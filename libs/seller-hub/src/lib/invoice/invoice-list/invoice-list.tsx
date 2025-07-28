@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, View } from '../../common';
 import {
   ChipFilters,
@@ -16,6 +16,7 @@ import {
   getSelectedItemIds,
   Invoice,
   OrderSearchParameter,
+  updateSelectedItemsMap,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
@@ -31,9 +32,9 @@ interface InvoiceScreenProps {
       value: string;
       selected: boolean;
     }[];
-    onItemPress: () => void;
+    onItemPress: ({ id }: { id: string }) => void;
   }[];
-  emptyStateMap: Record<
+  emptyStateMap?: Record<
     string,
     {
       image: string;
@@ -51,18 +52,18 @@ interface InvoiceScreenProps {
   selectInvoice?: boolean;
   setSelectInvoice?: React.Dispatch<React.SetStateAction<boolean>>;
   handleSendBulkInvoice: () => void;
+  onSelectAllPress: (invoiceData: Invoice[]) => void;
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   isLoading,
   invoiceData,
   chips,
-  emptyStateMap,
-  lastPath,
   searchParameter,
   searchResult,
   dataToRender,
   onInvoiceItemPress,
+  onSelectAllPress,
   lastItemRef,
   pageNo,
   isPageLoading,
@@ -71,6 +72,10 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
 }) => {
   const navigate = useNavigate();
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
+
+  useEffect(() => {
+    console.log('invoiceData : ', invoiceData);
+  }, [invoiceData]);
 
   return isLoading ? (
     <ListSkeleton />
@@ -85,21 +90,21 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
         }`}
       >
         {isEmpty(invoiceData) ? (
-          <>
-            <EmptyStateView
-              imageSrc={PNGS.EmptyStateView}
-              message={'No Invoices Found'}
-            />
-          </>
+          <EmptyStateView
+            imageSrc={PNGS.EmptyStateView}
+            message={'No Invoices Found'}
+          />
         ) : (
           <>
             <Text
               className="invoice-list-content-select-invoice font-semibold"
               onPress={() => {
-                setSelectInvoice?.((prev) => !prev);
+                !selectInvoice
+                  ? setSelectInvoice?.((prev) => !prev)
+                  : onSelectAllPress(dataToRender as Invoice[]);
               }}
             >
-              {!selectInvoice ? 'Select' : 'Unselect'}
+              {!selectInvoice ? 'Select' : 'Select All'}
             </Text>
             {['invoiceId', 'customerId'].includes(
               searchParameter?.parameterId

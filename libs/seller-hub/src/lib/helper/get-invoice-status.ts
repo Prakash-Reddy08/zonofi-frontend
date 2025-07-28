@@ -1,6 +1,8 @@
 import { startCase } from 'lodash';
 import { InvoiceStatusEnum, IssueStatusEnum } from '../constants';
 
+export const invoiceStatusList = ['P', 'PD', 'PP', 'C'];
+
 export const getInvoiceStatus = (status: string) => {
   switch (status) {
     case InvoiceStatusEnum.PENDING:

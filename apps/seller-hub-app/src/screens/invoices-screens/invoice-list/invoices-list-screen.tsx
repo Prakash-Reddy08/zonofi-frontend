@@ -10,6 +10,7 @@ import {
   getSearchCriterias,
   InvoiceList,
   FilterModal,
+  InvoiceStatusEnum,
 } from '@zonofi/seller-hub';
 import { DateRangeState, FilterRoute } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
@@ -24,7 +25,6 @@ export const InvoiceListScreen: React.FC = () => {
     isPageLoading,
     lastPath,
     onInvoiceItemPress,
-    emptyStateMap,
     onScroll,
     onSearchCancel,
     selectedCriteria,
@@ -33,21 +33,21 @@ export const InvoiceListScreen: React.FC = () => {
     fetchSearchListApi,
     searchResult,
     searchParameter,
-    showSearchWindow,
-    setShowSearchWindow,
     searchFilterKey,
     setSearchFilterKey,
+    statusFilters,
+    showFilter,
     setShowFilter,
     showSearch,
     setShowSearch,
-    isCustomerSearchApiLoading,
     isLoading,
+    filterIndex,
     setFilterIndex,
     selectInvoice,
     setSelectInvoice,
     handleSendBulkInvoice,
-    showFilter,
-    filterIndex,
+    setAppliedStatus,
+    handleSelectAll,
   } = useInvoiceList();
 
   const location = useLocation();
@@ -59,7 +59,8 @@ export const InvoiceListScreen: React.FC = () => {
 
   const dataToRender =
     ['invoiceId', 'customerId'].includes(searchParameter?.parameterId) &&
-    searchResult
+    searchResult &&
+    searchResult?.length > 0
       ? searchResult
       : invoiceData;
 
@@ -71,8 +72,13 @@ export const InvoiceListScreen: React.FC = () => {
         ],
         onItemPress: () => {},
       },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) =>
+          setAppliedStatus(id ? [id as InvoiceStatusEnum] : []),
+      },
     ],
-    [appliedDateRange]
+    [appliedDateRange, statusFilters]
   );
 
   return (
@@ -102,8 +108,6 @@ export const InvoiceListScreen: React.FC = () => {
             },
           ],
           showSearch,
-          showSearchWindow,
-          setShowSearchWindow,
           searchElement: (
             <SearchByCriteria
               criterias={getSearchCriterias(path || 'invoices')}
@@ -139,11 +143,11 @@ export const InvoiceListScreen: React.FC = () => {
           isLoading={isLoading}
           invoiceData={invoiceData}
           chips={chips}
-          emptyStateMap={emptyStateMap}
           lastPath={lastPath}
           searchParameter={searchParameter}
           searchResult={searchResult}
           dataToRender={dataToRender}
+          onSelectAllPress={handleSelectAll}
           onInvoiceItemPress={onInvoiceItemPress}
           lastItemRef={lastItemRef}
           pageNo={pageNo}

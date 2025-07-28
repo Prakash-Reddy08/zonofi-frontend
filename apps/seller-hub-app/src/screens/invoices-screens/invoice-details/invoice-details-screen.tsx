@@ -15,7 +15,8 @@ import {
 export const InvoiceDetailsScreen = () => {
   const navigate = useNavigate();
 
-  const { invoiceDetails, invoiceDetailsRes } = useInvoiceDetails();
+  const { invoiceDetails, invoiceDetailsRes, handleDownloadInvoice } =
+    useInvoiceDetails();
   return (
     <BaseLayout
       headerProps={{
@@ -25,7 +26,13 @@ export const InvoiceDetailsScreen = () => {
         rightIcons: [
           {
             icon: <DownloadIcon color="#ffffff" />,
-            onPress: () => {},
+            onPress: () => {
+              console.log(
+                'calling handleDownloadInvoice invoiceDetails : ',
+                invoiceDetails?.id
+              );
+              invoiceDetails && handleDownloadInvoice(invoiceDetails?.id);
+            },
           },
         ],
       }}

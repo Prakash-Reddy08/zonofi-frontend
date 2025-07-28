@@ -15,15 +15,19 @@ import {
   MessageType,
   updateSelectedItemsMap,
 } from '@zonofi/zono-money-store';
-import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
+import {
+  InvoiceStatusEnum,
+  SELLER_WEBAPP_ROUTES,
+  SortDirection,
+} from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
-import { SVGS } from '../../assets';
 import { searchCriterias } from '../constants';
 import { useSearchListApi } from '../../hooks';
 import { isEmpty } from 'lodash';
 import { SendInvoiceRequest } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
+import { getInvoiceStatus, invoiceStatusList } from '../../helper';
 
 export const useInvoiceList = () => {
   const navigate = useNavigate();
@@ -43,10 +47,11 @@ export const useInvoiceList = () => {
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
   const [searchFilterKey, setSearchFilterKey] = useState('');
+  const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
   const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
   const [showFilter, setShowFilter] = useState(false);
   const [filterIndex, setFilterIndex] = useState(0);
-  const [showSearch, setShowSearch] = useState(false);
+  const [showSearch, setShowSearch] = useState<boolean>(false);
   const [showSearchWindow, setShowSearchWindow] = useState<boolean>(false);
   const [selectedCriteria, setSelectedCriteria] = useState(
     searchCriterias?.[0]?.id
@@ -61,6 +66,23 @@ export const useInvoiceList = () => {
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
+  const statusFilters = useMemo(() => {
+    const statusList = invoiceStatusList ?? [];
+    const filters = statusList.map((status) => ({
+      id: status,
+      value: getInvoiceStatus(status),
+      selected: appliedStatus.includes(status),
+    }));
+
+    filters.unshift({
+      id: InvoiceStatusEnum.DEFAULT,
+      value: 'All',
+      selected: appliedStatus.length === 0,
+    });
+
+    return filters;
+  }, [appliedStatus]);
+
   const { fetchSearchListApi } = useSearchListApi({
     fetchInvoiceSearchApi: fetchInvoicesSearchApi,
     fetchCustomerSearchApi: getCustomerSearchApi,
@@ -72,23 +94,9 @@ export const useInvoiceList = () => {
       : navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
   };
 
-  const emptyStateMap: Record<string, { image: string; message: string }> = {
-    submitted: {
-      image: SVGS.NoAcceptOrder,
-      message: 'No Orders Found',
-    },
-    draft: {
-      image: SVGS.NoDraftOrder,
-      message: 'No Draft Orders Found',
-    },
-    accepted: {
-      image: SVGS.NoFulfillOrder,
-      message: 'No orders to fulfil',
-    },
-    orders: {
-      image: SVGS.NoFulfillOrder,
-      message: 'No orders found',
-    },
+  const handleSelectAll = (invoiceData: Invoice[]) => {
+    if (invoiceData && invoiceData?.length > 0)
+      dispatch(updateSelectedItemsMap(invoiceData));
   };
 
   const handleSendBulkInvoice = async () => {
@@ -129,6 +137,7 @@ export const useInvoiceList = () => {
         const results = await Promise.all(
           payload.map((request) => sendInvoiceApi(request))
         );
+        setSelectInvoice(false);
         setShowSendInvoiceSuccessModal(true);
         console.log('All invoices sent successfully:', results);
       } catch (error) {
@@ -202,6 +211,8 @@ export const useInvoiceList = () => {
         )} 23:59:59`,
         sortBy: 'invoiceDate',
         sortDirection: SortDirection.DESCENDING,
+        ...(appliedStatus &&
+          appliedStatus?.length > 0 && { invoiceStatus: appliedStatus }),
         dispatchFilter: true,
         ...(updateSearchValue &&
           updateSearchValue?.length && {
@@ -209,7 +220,7 @@ export const useInvoiceList = () => {
           }),
       });
     },
-    [appliedDateRange]
+    [appliedDateRange, appliedStatus]
   );
 
   const {
@@ -226,6 +237,9 @@ export const useInvoiceList = () => {
     dependencies: [
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
+      statusFilters,
+      searchParameter?.parameterId,
+      searchParameter?.value,
     ],
     isError: invoicesApiResponse.isError,
   });
@@ -250,6 +264,15 @@ export const useInvoiceList = () => {
     }
   }, [searchResult, searchKey]);
 
+  useEffect(() => {
+    if (
+      invoicesApiResponse?.isLoading ||
+      invoicesApiResponse?.isUninitialized
+    ) {
+      console.log('isloading : ', invoicesApiResponse?.isFetching);
+    }
+  }, [invoicesApiResponse]);
+
   return {
     invoiceData,
     pageNo,
@@ -257,7 +280,6 @@ export const useInvoiceList = () => {
     isPageLoading,
     lastPath,
     onInvoiceItemPress,
-    emptyStateMap,
     onScroll,
     onSearchCancel,
     updateSearchParameter,
@@ -265,6 +287,7 @@ export const useInvoiceList = () => {
     selectedCriteria,
     setSelectedCriteria,
     fetchSearchListApi,
+    statusFilters,
     searchResult,
     searchParameter,
     showSearchWindow,
@@ -280,7 +303,7 @@ export const useInvoiceList = () => {
     isInvoicesApiLoading,
     isLoading:
       pageNo === 1 &&
-      (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isLoading),
+      (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isFetching),
     filterIndex,
     setFilterIndex,
     selectInvoice,
@@ -288,5 +311,7 @@ export const useInvoiceList = () => {
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
     setShowSendInvoiceSuccessModal,
+    setAppliedStatus,
+    handleSelectAll,
   };
 };

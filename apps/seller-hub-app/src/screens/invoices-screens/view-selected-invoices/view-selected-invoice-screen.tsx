@@ -2,7 +2,13 @@ import React from 'react';
 import './view-selected-invoice-screen.scss';
 import { BaseLayout } from '../../../layout';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/arrow_left.svg';
-import { useInvoiceList, ViewSelectedInvoices } from '@zonofi/seller-hub';
+import {
+  BottomModal,
+  SELLER_WEBAPP_ROUTES,
+  SendInvoiceSuccessDrawer,
+  useInvoiceList,
+  ViewSelectedInvoices,
+} from '@zonofi/seller-hub';
 import {
   dispatch,
   clearSelectedItemsMap,
@@ -19,23 +25,35 @@ export const ViewSelectedInvoicesScreen = () => {
   } = useInvoiceList();
 
   return (
-    <BaseLayout
-      headerProps={{
-        title: 'Selected Invoices',
-        leftIcon: <BackArrow color="#ffffff" />,
-        onLeftPress: () => {
-          dispatch(clearSelectedItemsMap());
-          dispatch(clearSelectedItemIds());
-          navigate(-1);
-        },
-      }}
-      screenProps={{}}
-    >
-      <ViewSelectedInvoices
-        onSendInvoices={handleSendBulkInvoice}
-        showSendInvoiceSuccessModal={showSendInvoiceSuccessModal}
-        setShowSendInvoiceSuccessModal={setShowSendInvoiceSuccessModal}
-      />
-    </BaseLayout>
+    <>
+      <BaseLayout
+        headerProps={{
+          title: 'Selected Invoices',
+          leftIcon: <BackArrow color="#ffffff" />,
+          onLeftPress: () => {
+            dispatch(clearSelectedItemsMap());
+            dispatch(clearSelectedItemIds());
+            navigate(-1);
+          },
+        }}
+        screenProps={{}}
+      >
+        <ViewSelectedInvoices onSendInvoices={handleSendBulkInvoice} />
+      </BaseLayout>
+      {showSendInvoiceSuccessModal && (
+        <BottomModal
+          children={<SendInvoiceSuccessDrawer />}
+          isVisible={showSendInvoiceSuccessModal}
+          onLeftAction={() => {
+            setShowSendInvoiceSuccessModal(false);
+            dispatch(clearSelectedItemsMap());
+            dispatch(clearSelectedItemIds());
+            navigate(SELLER_WEBAPP_ROUTES.INVOICES_LIST);
+          }}
+          showHeader={false}
+          showDivider={false}
+        />
+      )}
+    </>
   );
 };
