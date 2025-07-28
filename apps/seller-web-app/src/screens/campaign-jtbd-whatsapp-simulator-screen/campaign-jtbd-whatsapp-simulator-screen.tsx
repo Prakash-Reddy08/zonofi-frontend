@@ -15,7 +15,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
   const navigate = useNavigate();
   const {
     changeToZonoMoneySimulator,
-    setSimulatorScreen,
+    index,
+    leftBodyContent,
     simulatorScreen,
     zonoMoneyUrl,
   } = useCampaignJTBDWhatsappSimulator();
@@ -46,14 +47,12 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           src={SHARED_SVGS.LeftArrowBlack}
           alt=""
           onClick={() => {
-            setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
+            navigate(-1);
           }}
         />
       }
-      leftBodyHeading={'View Campaign'}
-      leftBodyDescription={
-        "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries,"
-      }
+      leftBodyHeading={leftBodyContent[index].heading}
+      leftBodyDescription={leftBodyContent[index].description}
       rightHeading={'Buyer Journey on WhatsApp'}
       rightBody={
         <SimulatorMobileLayout>{renderSimulator()}</SimulatorMobileLayout>
