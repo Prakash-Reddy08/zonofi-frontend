@@ -8,7 +8,6 @@ import {
   dispatch,
   getSelectedItems,
   Invoice,
-  updateSelectedItemIds,
   updateSelectedItemsMap,
   useAppSelector,
 } from '@zonofi/zono-money-store';
