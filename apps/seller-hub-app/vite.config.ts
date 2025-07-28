@@ -14,7 +14,7 @@ export const manifestForPlugIn = {
     'apple-touch-icon.png',
   ],
   manifest: {
-    name: 'Zotok Seller Hub',
+    name: process.env['NX_SELLER_HUB_SHORTCUT'],
     short_name: 'Zotok Seller Hub',
     description: 'Seller Hub PWA App',
     icons: [
@@ -65,7 +65,10 @@ export default defineConfig({
     react(),
     svgr({
       svgrOptions: { exportType: 'named' },
-      include: ['**/svg-kit/src/icons/**/*.svg'],
+      include: [
+        '**/svg-kit/src/icons/**/*.svg',
+        'libs/seller-hub/src/lib/assets/svgs/download.svg',
+      ],
     }),
     nxViteTsPaths(),
     VitePWA(manifestForPlugIn as Partial<VitePWAOptions>),

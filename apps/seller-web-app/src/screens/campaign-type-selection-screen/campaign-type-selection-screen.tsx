@@ -17,13 +17,7 @@ import { useAppSelector, getCampaignData } from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { SHARED_LOTTIES } from '@zonofi/shared';
 
-interface CampaignTypeSelectionScreenProps {
-  dummy?: never;
-}
-
-export const CampaignTypeSelectionScreen: React.FC<
-  CampaignTypeSelectionScreenProps
-> = ({ dummy }) => {
+export const CampaignTypeSelectionScreen: React.FC = () => {
   const navigate = useNavigate();
   const [open, setIsOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);

@@ -6,11 +6,13 @@ export const COMMON_FEATURE_KEY = 'commonData';
 export interface CommonDataState {
   searchKey: string;
   selectedItemIds: string[];
+  selectedItemsMap: Record<any, any>;
 }
 
 export const initialCommonDataState: CommonDataState = {
   searchKey: '',
   selectedItemIds: [],
+  selectedItemsMap: {},
 };
 
 export const commonDataSlice = createSlice({
@@ -23,18 +25,49 @@ export const commonDataSlice = createSlice({
     removeSearchKey: (state) => {
       state.searchKey = '';
     },
-    updateSelectedItemIds(state, action: PayloadAction<string>) {
+    updateSelectedItemIds: (state, action: PayloadAction<string>) => {
       const id = action.payload;
-
       const index = state.selectedItemIds.indexOf(id);
+
       if (index > -1) {
         state.selectedItemIds.splice(index, 1);
       } else {
         state.selectedItemIds.push(id);
       }
     },
-    clearSelectedItemIds(state) {
+    updateSelectedItemsMap: (state, action: PayloadAction<any>) => {
+      if (Array.isArray(action.payload)) {
+        state.selectedItemIds = action.payload.map((item: any) => item.id);
+        state.selectedItemsMap = action.payload.reduce(
+          (acc: any, item: any) => {
+            acc[item.id] = item;
+            return acc;
+          },
+          {}
+        );
+        return;
+      }
+
+      const item = action.payload;
+      const itemId = item.id;
+
+      const alreadySelected = state.selectedItemIds.includes(itemId);
+
+      if (alreadySelected) {
+        state.selectedItemIds = state.selectedItemIds.filter(
+          (id) => id !== itemId
+        );
+        delete state.selectedItemsMap[itemId];
+      } else {
+        state.selectedItemIds.push(itemId);
+        state.selectedItemsMap[itemId] = item;
+      }
+    },
+    clearSelectedItemIds: (state) => {
       state.selectedItemIds = [];
+    },
+    clearSelectedItemsMap: (state) => {
+      state.selectedItemsMap = {};
     },
   },
 });
@@ -45,7 +78,9 @@ export const {
   updateSearchKey,
   removeSearchKey,
   updateSelectedItemIds,
+  updateSelectedItemsMap,
   clearSelectedItemIds,
+  clearSelectedItemsMap,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
@@ -60,4 +95,9 @@ export const getSearchKey = createSelector(
 export const getSelectedItemIds = createSelector(
   getCommonDataSliceState,
   (state) => state.selectedItemIds
+);
+
+export const getSelectedItems = createSelector(
+  getCommonDataSliceState,
+  (state) => Object.values(state.selectedItemsMap)
 );

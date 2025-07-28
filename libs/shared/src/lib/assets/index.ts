@@ -270,6 +270,7 @@ import VectorIcon from './svgs/Vector.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
+import OutlineWarningIcon from './svgs/outlined-warning.svg';
 import MertricsIcon from './svgs/metrics-icon.svg';
 import ClickIcon from './svgs/click.svg';
 import KPIIcon from './svgs/kpi.svg';
@@ -654,6 +655,8 @@ import PaymentImg from './pngs/payment.png';
 import RupeeImg from './pngs/rupee-coin.png';
 import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
+import SendBlueIcon from './svgs/send-blue-icon.svg';
+import CampaignFacebook from './svgs/campaignFacebook.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1315,6 +1318,9 @@ export const SHARED_SVGS = {
   BackBlueIcon,
   StickersBlueIcon,
   AddMediaIcon,
+  SendBlueIcon,
+  OutlineWarningIcon,
+  CampaignFacebook,
 };
 
 export * from './svgs/sidebar-icons';

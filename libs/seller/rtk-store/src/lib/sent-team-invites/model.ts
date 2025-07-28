@@ -107,6 +107,9 @@ export interface SuperAdminTeamMember {
 }
 
 export interface TeamMember {
+  TotalSales: string;
+  beatPlanning?: string;
+  beatPlansCount: number;
   mobile: string;
   name: string;
   employeeCode: string;

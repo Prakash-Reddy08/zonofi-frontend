@@ -30,6 +30,7 @@ export const usePaginatedList = <T>({
   const fetchedPagesRef = useRef<Set<number>>(new Set());
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   const hasMoreDataRef = useRef(true);
+  const paginationLock = useRef(false);
 
   const onScroll = () => {
     if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
@@ -42,23 +43,26 @@ export const usePaginatedList = <T>({
         node &&
         !isLoading &&
         !isPageLoading &&
-        hasMoreDataRef.current &&
         !justReset &&
+        !paginationLock.current &&
+        hasMoreDataRef.current &&
         !fetchedPagesRef.current.has(pageNo + 1)
       ) {
         const rect = node.getBoundingClientRect();
         const reachedBottom = rect.bottom - 50 <= window.innerHeight;
         if (reachedBottom) {
+          paginationLock.current = true;
           setIsPageLoading(true);
           setPageNo((prev) => prev + 1);
         }
       }
-    }, 100);
+    }, 200);
   };
 
   useEffect(() => {
     fetchedPagesRef.current.clear();
     hasMoreDataRef.current = true;
+    paginationLock.current = false;
     setPageNo(1);
     fetchDataApiCall({ pageNo: 1, pageSize });
   }, dependencies);
@@ -69,37 +73,39 @@ export const usePaginatedList = <T>({
       hasMoreDataRef.current &&
       !isError
     ) {
+      console.log('pageNo2', pageNo);
       fetchDataApiCall({ pageNo, pageSize });
     }
   }, [pageNo, ...dependencies]);
 
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
+      console.log('pageNo3: ', pageNo);
       setData((prevData) => {
         const merged =
           pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
+        console.log('merged: ', merged, uniqBy(merged, uniqueKey as string));
         return uniqBy(merged, uniqueKey as string);
       });
 
       fetchedPagesRef.current.add(pageNo);
-
-      if (apiResponseData.length < pageSize) {
-        hasMoreDataRef.current = false;
-      } else {
-        hasMoreDataRef.current = true;
-      }
+      hasMoreDataRef.current = apiResponseData.length >= pageSize;
 
       setIsPageLoading(false);
+      paginationLock.current = false;
     } else if (isError) {
       setIsPageLoading(false);
+      paginationLock.current = false;
     }
   }, [apiResponseData, isLoading, isError, pageNo]);
 
   const resetAll = () => {
+    setData([]);
     setPageNo(1);
     setIsPageLoading(false);
     fetchedPagesRef.current.clear();
     hasMoreDataRef.current = true;
+    paginationLock.current = false;
   };
 
   return {

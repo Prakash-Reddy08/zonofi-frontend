@@ -612,7 +612,7 @@ export const useCampaignJtbdCreation = () => {
         })
       );
       onClickPublish(false);
-      navigate(ALL_ROUTES.SIMULATOR_PAGE.path);
+      navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
     } else {
       dispatch(
         updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })

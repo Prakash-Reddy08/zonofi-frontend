@@ -89,7 +89,7 @@ export const useFooter = (props: FooterProps) => {
             _.isEmpty(campaignData?.campaignFrequency?.endDate))) ||
         campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
         (campaignData?.whatsAddEnabled
-          ? _.isEmpty(campaignData?.postId) || _.isEmpty(campaignData?.AddId)
+          ? _.isEmpty(campaignData?.AddId)
           : false) ||
         (_.isEmpty(fileData?.uri) &&
           _.isEmpty(campaignData.imageUri) &&

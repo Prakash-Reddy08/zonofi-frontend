@@ -53,6 +53,9 @@ export const productSlice = createSlice({
     ) => {
       state.orderDetails = action.payload;
     },
+    clearOrderDetails: (state) => {
+      state.orderDetails = initialProductState.orderDetails;
+    },
     updateSelectedProductIds: (
       state,
       action: PayloadAction<ProductVariant['id']>
@@ -153,6 +156,7 @@ export const {
   updateSelectedProducts,
   removeSelectedProducts,
   updateSelectedTemplate,
+  clearOrderDetails,
 } = productSlice.actions;
 
 export const getproductsSliceState = (

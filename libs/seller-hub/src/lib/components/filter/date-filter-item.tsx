@@ -4,7 +4,7 @@ import { DateRangeState } from '@zonofi/zono-money-store';
 import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
 import RadioButtonCheckedOutlinedIcon from '@mui/icons-material/RadioButtonCheckedOutlined';
 import { DATE_RANGE_FILTERS } from './date-range-filters';
-import { CommonModal } from '../modal';
+import { BottomModal } from '../bottom-modal';
 import { DateRangeSelector } from '../date-range';
 import moment from 'moment';
 import { useCustomDateRange } from '../../hooks';
@@ -107,40 +107,39 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
           })}
         </View>
       </View>
-
-      {showCalender && (
-        <CommonModal
-          title={'Date Selection'}
-          leftText={'Close'}
-          rightText={'Reset'}
-          onRightAction={() => {
-            setShowCalender(false);
-            setDateRangeSelection(null);
-          }}
-          children={
-            <DateRangeSelector
-              dateState={[
-                {
-                  key: 'selection',
-                  startDate: moment(
-                    dateRangeSelection?.startDate ?? dateRangeFromUrl?.startDate
-                  ).toDate(),
-                  endDate: moment(
-                    dateRangeSelection?.endDate ?? dateRangeFromUrl?.endDate
-                  ).toDate(),
-                },
-              ]}
-              onDateChange={handleSelect}
-            />
-          }
-          showDivider
-          bottomButton={'Apply'}
-          onBottomAction={() => {
-            setSelectedRange(dateRangeSelection as DateRangeState);
-            setShowCalender(false);
-          }}
-        />
-      )}
+      <BottomModal
+        title={'Date Selection'}
+        leftText={'Close'}
+        onLeftAction={() => setShowCalender(false)}
+        rightText={'Reset'}
+        isVisible={showCalender}
+        onRightAction={() => {
+          setShowCalender(false);
+          setDateRangeSelection(null);
+        }}
+        children={
+          <DateRangeSelector
+            dateState={[
+              {
+                key: 'selection',
+                startDate: moment(
+                  dateRangeSelection?.startDate ?? dateRangeFromUrl?.startDate
+                ).toDate(),
+                endDate: moment(
+                  dateRangeSelection?.endDate ?? dateRangeFromUrl?.endDate
+                ).toDate(),
+              },
+            ]}
+            onDateChange={handleSelect}
+          />
+        }
+        showDivider
+        bottomButton={'Apply'}
+        onBottomAction={() => {
+          setSelectedRange(dateRangeSelection as DateRangeState);
+          setShowCalender(false);
+        }}
+      />
     </View>
   );
 };

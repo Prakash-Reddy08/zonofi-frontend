@@ -32,6 +32,20 @@
     font-size: 16px;
     color: #262626;
   }
+
+  button.closeButton {
+    padding: 8px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
+  }
 }
 
 .modal-close-btn {

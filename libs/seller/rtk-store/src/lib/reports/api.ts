@@ -107,6 +107,7 @@ import {
   WeeklySalesReportRequest,
   MonthlySalesReportResponse,
   MonthlySalesReportRequest,
+  salesManReportRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -1374,6 +1375,16 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    salesManReport: builder.mutation<any, salesManReportRequest>({
+      query(args) {
+        return {
+          url: `/hub/reports/api/v1/salesmen-metrics-report`,
+          method: 'POST',
+          params: args?.params,
+          body: args?.payload,
+        };
+      },
+    }),
   }),
 });
 
@@ -1435,4 +1446,5 @@ export const {
   useDownloadDynamicSegmentsDetailsMutation,
   useGetWeeklySalesReportMutation,
   useGetMonthlySalesReportMutation,
+  useSalesManReportMutation,
 } = reportsApi;
