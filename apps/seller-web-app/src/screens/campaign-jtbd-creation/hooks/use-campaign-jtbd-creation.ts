@@ -334,9 +334,10 @@ export const useCampaignJtbdCreation = () => {
 
   useEffect(() => {
     if (campaignListResponse?.data && campaignListResponse?.isSuccess) {
-      const data_ = campaignListResponse?.data?.data?.find((x) =>
-        x?.name?.includes('Trial')
-      );
+      const data_ =
+        campaignListResponse?.data?.data?.find((x) =>
+          x?.name?.includes('Trial')
+        ) ?? campaignListResponse?.data?.data?.[0];
       const data = getCampaignTemplateResponse(
         [data_.template],
         SelectedTemplate.ALL,
@@ -599,14 +600,15 @@ export const useCampaignJtbdCreation = () => {
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
 
   const trialCampaignAction = () => {
-    dispatch(updateCampaignData(campaignData));
     if (
       planDetails?.subscription?.subscriptionId &&
       !_.isEmpty(planDetails?.subscription?.subscriptionId)
     ) {
+      dispatch(updateCampaignData({ ...campaignData, isSubscribed: true }));
       onClickPublish(false);
       navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
     } else {
+      dispatch(updateCampaignData({ ...campaignData, isSubscribed: false }));
       onClickPublish(false);
       setIsOpen(true);
     }
