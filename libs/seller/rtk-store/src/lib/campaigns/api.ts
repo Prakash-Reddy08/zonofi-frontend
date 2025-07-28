@@ -97,6 +97,17 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+    deleteCampaign: builder.mutation<any, any>({
+      query(args) {
+        return {
+          url: `hub/commerce-v2/campaigns/${args?.workspaceId}/${args?.campaignId}`,
+          method: 'DELETE',
+          params: {
+            sellerWorkspaceId: args?.workspaceId,
+          },
+        };
+      },
+    }),
     getAllCampaigns: builder.mutation<
       CampaignListResponse,
       CampaignListRequest
@@ -424,4 +435,5 @@ export const {
   useCampaignCustomerReportDownloadMutation,
   useGetRevenueReportMutation,
   useGetCampaignReportMutation,
+  useDeleteCampaignMutation,
 } = campaginsApi;

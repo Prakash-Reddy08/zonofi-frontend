@@ -279,7 +279,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 ...globalStyles.flexRowAlCenter,
               }}
             >
-              {(currentStep === 'Products' || currentStep === 'Customers') && (
+              {(currentStep === 'Products' ||
+                (currentStep === 'Customers' &&
+                  campaignData?.whatsAddEnabled)) && (
                 <DualButton
                   primary={{
                     text: 'Skip',
@@ -386,7 +388,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               >
                 <DualButton
                   primary={{
-                    text: 'Save',
+                    text: 'Save ',
                     onClick: () => {
                       onChange('publishNow', false);
                       setPublishNow && setPublishNow(false);

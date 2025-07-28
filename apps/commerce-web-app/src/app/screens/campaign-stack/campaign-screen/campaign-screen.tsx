@@ -18,6 +18,7 @@ import {
   EmptyViewNew,
   CustomBeacon,
   VideoThumbnail,
+  WarningModal,
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
@@ -83,6 +84,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     searchKey,
     setCampaignId,
     updatePreferences,
+    setWarningModal,
+    warningModal,
   } = useCampaingScreen();
 
   useEffect(() => {
@@ -570,6 +573,24 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       /> */}
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.Delete}
+      />
       <SuccessModal
         open={successModal}
         onClose={() => {
