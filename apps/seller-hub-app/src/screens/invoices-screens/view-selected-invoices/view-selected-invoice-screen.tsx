@@ -21,7 +21,7 @@ export const ViewSelectedInvoicesScreen = () => {
   return (
     <BaseLayout
       headerProps={{
-        title: 'View Selected',
+        title: 'Selected Invoices',
         leftIcon: <BackArrow color="#ffffff" />,
         onLeftPress: () => {
           dispatch(clearSelectedItemsMap());
