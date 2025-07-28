@@ -1,0 +1,163 @@
+import {
+  CreatePaymentTransactionRequest,
+  dispatch,
+  ErrorVariants,
+  getPaymentCustomerInfo,
+  getSelectedItems,
+  getSellerWorkspaceId,
+  MediaItem,
+  PaymentDetailsMap,
+  showToast,
+  useAppSelector,
+  useCreatePaymentTransactionMutation,
+  useUploadDocumentsMutation,
+} from '@zonofi/zono-money-store';
+import { PaymentModeType } from '../../../constants';
+import { convertToISTDateTime } from '../../helper';
+import { sanitizeValue, urlToFile } from '../../../helper';
+import { useEffect } from 'react';
+import { isEmpty } from 'lodash';
+import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
+
+const getPaymentModeKey = (value: string) => {
+  const entry = Object.entries(PaymentModeType).find(
+    ([key, val]) => val === value
+  );
+  return entry ? entry[0] : value;
+};
+
+interface UseSavePaymentProps {
+  paymentDetails: PaymentDetailsMap;
+  paymentId: string | undefined;
+  paymentType: string;
+  uploadedMedia: MediaItem[];
+}
+
+export const useSavePayment = ({
+  paymentDetails,
+  paymentId,
+  paymentType,
+  uploadedMedia,
+}: UseSavePaymentProps) => {
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
+  const selectedInvoiceItems = useAppSelector(getSelectedItems);
+
+  const [createPaymentTransaction, createPaymentTransactionResponse] =
+    useCreatePaymentTransactionMutation();
+  const [uploadDocument] = useUploadDocumentsMutation();
+
+  const createPaymentPayload = () => {
+    const paymentDate = convertToISTDateTime(
+      String(paymentDetails.paymentDate ?? ''),
+      String(paymentDetails.paymentTime ?? '')
+    );
+
+    const paymentMode = getPaymentModeKey(String(paymentDetails?.paymentMode));
+
+    const payload: CreatePaymentTransactionRequest = {
+      sellerWorkspaceId: sellerWorkspaceId,
+      inviteId: sanitizeValue(paymentCustomerInfo?.inviteId),
+      createdBy: paymentCustomerInfo?.createdBy,
+      paymentDate: paymentDate,
+      paymentMode: paymentMode,
+      amountPaid: Number(paymentDetails.amountPaid),
+      doctype: 'PYMNT',
+      currencyCode: 'INR',
+      paymentTransactionId: paymentId,
+      bankReference: sanitizeValue(paymentDetails?.bankReference),
+      bankName: sanitizeValue(paymentDetails?.bankName),
+      bankAccountNumber: sanitizeValue(paymentDetails?.bankAccountNumber),
+      upiId: sanitizeValue(paymentDetails?.upiId),
+      paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
+      paymentRefCode: sanitizeValue(paymentDetails?.paymentRefCode),
+      instrumentNumber: sanitizeValue(paymentDetails?.instrumentNumber),
+      cardNumber: sanitizeValue(paymentDetails?.cardNumber),
+      cardType: sanitizeValue(paymentDetails?.cardType),
+      paymentProvider: sanitizeValue(paymentDetails?.paymentProvider),
+      narration: sanitizeValue(paymentDetails?.narration),
+    };
+
+    if (selectedInvoiceItems && selectedInvoiceItems.length > 0) {
+      payload.invoices = selectedInvoiceItems.map((invoice) => ({
+        docNumber: invoice?.docNumber,
+      }));
+    }
+
+    return payload;
+  };
+
+  const onSavePrices = async () => {
+    const payload = createPaymentPayload();
+    await createPaymentTransaction(payload);
+  };
+
+  useEffect(() => {
+    if (
+      createPaymentTransactionResponse.isSuccess &&
+      createPaymentTransactionResponse.data
+    ) {
+      if (uploadedMedia.length > 0) {
+        uploadPaymentDocuments(createPaymentTransactionResponse.data?.id);
+      }
+    }
+  }, [createPaymentTransactionResponse]);
+
+  const uploadPaymentDocuments = async (id: string) => {
+    try {
+      const filesToUpload = uploadedMedia.filter(
+        (file) => !file.path.startsWith('https://')
+      );
+      if (filesToUpload.length === 0) return;
+
+      const maxSequenceNo = uploadedMedia
+        .filter((file) => file.path.startsWith('https://'))
+        .reduce((max, file) => {
+          const sequenceMatch = file.name.match(/^(\d+)\//);
+          if (sequenceMatch) {
+            const currentSeq = parseInt(sequenceMatch[1], 10);
+            return Math.max(max, isNaN(currentSeq) ? 0 : currentSeq);
+          }
+          return max;
+        }, 0);
+
+      const uploadPromises = filesToUpload.map(async (item, index) => {
+        const sequenceNo = (maxSequenceNo + index + 1).toString();
+        const response = await uploadDocument({
+          workspaceId: sellerWorkspaceId,
+          documentType: 'payment',
+          entityId: id,
+          mimeType: item?.mime || 'image/jpeg',
+          subType: 'transactions',
+          sequenceNo: sequenceNo,
+        }).unwrap();
+
+        const fileData = await urlToFile(item?.path);
+
+        if (response?.presignedUrl && fileData) {
+          await UploadToS3(response.presignedUrl, {
+            uri: fileData,
+            type: item?.mime || 'image/jpeg',
+          });
+        }
+      });
+
+      await Promise.all(uploadPromises);
+    } catch (error) {
+      if (!isEmpty(error)) {
+        setTimeout(() => {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: 'Failed to upload file(s)',
+              responseStatus: 'Error',
+              type: ErrorVariants.DANGER,
+            })
+          );
+        }, 100);
+      }
+    }
+  };
+
+  return { onSavePrices };
+};
