@@ -88,7 +88,9 @@ export const useCustomersUpload = () => {
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return getErpColumnMappingResponse?.data?.masterColumnNames?.length;
+      return Object.entries(
+        getErpColumnMappingResponse?.data?.masterColumnNames
+      )?.length;
     }
     return 0;
   }, [getErpColumnMappingResponse]);
@@ -258,34 +260,34 @@ export const useCustomersUpload = () => {
         const requiredColumns =
           getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryColumns;
         setListData(() => {
-          return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
-            (i, index) => {
-              let selectedVal = null;
-              if (
-                getErpColumnMappingResponse?.data?.columnMapping?.[i] &&
-                getErpColumnMappingResponse?.data?.fileColumnNames?.includes(
-                  getErpColumnMappingResponse?.data?.columnMapping?.[i]
-                )
-              ) {
-                selectedVal = {
-                  label:
-                    getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
-                  value:
-                    getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
-                };
-              }
-              return {
-                id: index,
-                masterColumn: i,
-                masterColumnLabel: startCase(camelCase(i)),
-                selectedFileColumn: selectedVal,
-                // type: 'Type: Value - 13 Char',
-                type: '',
-                required: requiredColumns?.includes(i),
-                error: false,
+          return Object.entries(
+            getErpColumnMappingResponse?.data?.masterColumnNames
+          )?.map(([i, value], index) => {
+            let selectedVal = null;
+            if (
+              getErpColumnMappingResponse?.data?.columnMapping?.[i] &&
+              getErpColumnMappingResponse?.data?.fileColumnNames?.includes(
+                getErpColumnMappingResponse?.data?.columnMapping?.[i]
+              )
+            ) {
+              selectedVal = {
+                label:
+                  getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
+                value:
+                  getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
               };
             }
-          );
+            return {
+              id: index,
+              masterColumn: i,
+              masterColumnLabel: i,
+              selectedFileColumn: selectedVal,
+              // type: 'Type: Value - 13 Char',
+              type: '',
+              required: requiredColumns?.includes(value),
+              error: false,
+            };
+          });
         });
       }
     }
