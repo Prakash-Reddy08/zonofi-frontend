@@ -53,8 +53,66 @@ export const useWeeklySalesTrends = () => {
     [getWeeklySalesReportAPIResponse]
   );
 
-  const toLakhs = (value: string) =>
-    Math.round(((parseFloat(value) || 0) / 100 / 100000) * 10) / 10;
+  const { convertedSalesData, salesUnit } = useMemo(() => {
+    const allRawValues = [
+      ...(data?.week.map((w) => parseFloat(w.totalSalesValue) || 0) || []),
+      ...(data?.week.map((w) => parseFloat(w.totalFieldSales) || 0) || []),
+      ...(data?.week.map((w) => parseFloat(w.totalInvoiceValue) || 0) || []),
+    ].filter((val) => val > 0);
+
+    const convertValue = (value: string) => {
+      if (allRawValues.length === 0) {
+        return Math.round(((parseFloat(value) || 0) / 100000) * 100) / 100;
+      }
+
+      const maxValue = Math.max(...allRawValues);
+      let divisor: number;
+
+      if (maxValue >= 1000000000) {
+        // >= 10 Crores in paise
+        divisor = 10000000; // Convert paise to crores
+      } else if (maxValue >= 10000000) {
+        // >= 1 Lakh in paise
+        divisor = 10000000; // Convert paise to lakhs
+      } else {
+        divisor = 100000; // Convert paise to thousands
+      }
+
+      return Math.round(((parseFloat(value) || 0) / divisor) * 100) / 100;
+    };
+
+    // Determine appropriate unit based on maximum value
+    let unit: string;
+
+    if (allRawValues.length === 0) {
+      unit = 'Thousands';
+    } else {
+      const maxValue = Math.max(...allRawValues);
+
+      if (maxValue >= 1000000000) {
+        // >= 10 Crores in paise
+        unit = 'Crores';
+      } else if (maxValue >= 10000000) {
+        // >= 1 Lakh in paise
+        unit = 'Lakhs';
+      } else {
+        unit = 'Thousands';
+      }
+    }
+
+    return {
+      convertedSalesData: {
+        totalSales:
+          data?.week.map((w) => convertValue(w.totalSalesValue)) || [],
+        totalFieldSales:
+          data?.week.map((w) => convertValue(w.totalFieldSales)) || [],
+        totalInvoiceValue:
+          data?.week.map((w) => convertValue(w.totalInvoiceValue)) || [],
+      },
+      salesUnit: unit,
+    };
+  }, [data]);
+
   const fetchSegmentsData = async (search: string) => {
     const response = await getSegmentsAPI({
       sellerWorkspaceId: workspaceId,
@@ -70,6 +128,7 @@ export const useWeeklySalesTrends = () => {
     data.unshift({ id: 'all', title: 'All Segments' });
     return data;
   };
+
   const option: EChartsOption = {
     tooltip: {
       show: (getWeeklySalesReportAPIResponse.data?.week?.length || 0) > 0,
@@ -189,13 +248,17 @@ export const useWeeklySalesTrends = () => {
           color: '#000',
         },
         axisLabel: {
-          formatter: '{value}',
+          formatter: function (value: number) {
+            return Math.round(value).toString();
+          },
         },
-        // splitLine: { show: false },
+        // Ensure unique tick values to avoid duplicates
+        splitNumber: 5,
+        minInterval: 1,
       },
       {
         type: 'value',
-        name: 'Total Sales (₹ Lakhs)',
+        name: `Total Sales (₹ ${salesUnit})`,
         min: 0,
         nameLocation: 'middle',
         nameRotate: 270,
@@ -208,9 +271,23 @@ export const useWeeklySalesTrends = () => {
         },
         position: 'right',
         axisLabel: {
-          formatter: '{value}L',
+          formatter: function (value: number) {
+            // Format based on the unit
+            const unitSymbol =
+              salesUnit === 'Crores' ? 'Cr' : salesUnit === 'Lakhs' ? 'L' : 'K';
+
+            if (value >= 100) {
+              return `${Math.round(value)}${unitSymbol}`;
+            } else if (value >= 10) {
+              return `${Math.round(value * 10) / 10}${unitSymbol}`;
+            } else {
+              return `${Math.round(value * 100) / 100}${unitSymbol}`;
+            }
+          },
         },
-        // splitLine: { show: false },
+        // Ensure unique tick values to avoid duplicates
+        splitNumber: 5,
+        minInterval: 1,
       },
     ],
     series: [
@@ -245,7 +322,7 @@ export const useWeeklySalesTrends = () => {
       {
         name: 'Total Sales',
         type: 'line',
-        data: data?.week.map((w) => toLakhs(w.totalSalesValue)) || [],
+        data: convertedSalesData.totalSales || [],
         smooth: true,
         symbol: `image://${SHARED_SVGS.GreenDiamondFill}`,
         symbolSize: 8,
@@ -257,7 +334,7 @@ export const useWeeklySalesTrends = () => {
       {
         name: 'Total Field Sales',
         type: 'line',
-        data: data?.week.map((w) => toLakhs(w.totalFieldSales)) || [],
+        data: convertedSalesData.totalFieldSales || [],
         smooth: true,
         symbol: `image://${SHARED_SVGS.GreenSquareOutlined}`,
         symbolSize: 8,
@@ -269,7 +346,7 @@ export const useWeeklySalesTrends = () => {
       {
         name: 'Total Invoice Value',
         type: 'line',
-        data: data?.week.map((w) => toLakhs(w.totalInvoiceValue)) || [],
+        data: convertedSalesData.totalInvoiceValue || [],
         smooth: true,
         symbol: `image://${SHARED_SVGS.RedCircleOutlined}`,
         symbolSize: 8,
