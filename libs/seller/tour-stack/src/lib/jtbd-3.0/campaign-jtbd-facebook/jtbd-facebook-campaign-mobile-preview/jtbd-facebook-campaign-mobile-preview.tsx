@@ -1,7 +1,13 @@
 import React from 'react';
 import './jtbd-facebook-campaign-mobile-preview.scss';
 import { SimulatorMobileLayout } from '../../../campaign-simulator';
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import {
+  getCampaignData,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
 
 interface FacebookCampaignMobilePreviewProps {
   profileName: string;
@@ -14,6 +20,9 @@ interface FacebookCampaignMobilePreviewProps {
 export const FaceBookCampaignMobilePreview: React.FC<
   FacebookCampaignMobilePreviewProps
 > = ({ profileName, description, imageUrl, domain, headline }) => {
+  const campaignData = useAppSelector(getCampaignData);
+  const workspace = useAppSelector(getWorkspace);
+  const navigate = useNavigate();
   return (
     <SimulatorMobileLayout>
       <div className="facebook-campaign-mobile-preview-container">
@@ -32,7 +41,7 @@ export const FaceBookCampaignMobilePreview: React.FC<
                 alt=""
               />
               <div className="profile-details">
-                <div className="profile-name">{profileName}</div>
+                <div className="profile-name">{workspace?.spaceName}</div>
                 <div className="profile-meta">Sponsored</div>
               </div>
             </div>
@@ -42,15 +51,15 @@ export const FaceBookCampaignMobilePreview: React.FC<
           <div className="facebook-campaign-mobile-preview-content">
             <div className="text-section">
               <p>
-                <strong>{headline}</strong>
+                <strong>{campaignData?.campaignName}</strong>
                 <br />
-                {description}
+                {campaignData?.campaignDescription}
               </p>
             </div>
 
             <img
               className="image-section"
-              src={imageUrl}
+              src={campaignData?.imageUri}
               alt=""
               onError={(e) => {
                 e.currentTarget.src = SHARED_PNGS.GenerationFailedImage;
@@ -62,7 +71,12 @@ export const FaceBookCampaignMobilePreview: React.FC<
                 <div className="link-domain">{domain}</div>
                 <div className="link-headline">{headline}</div>
               </div>
-              <button className="cta-button">
+              <button
+                className="cta-button"
+                onClick={() => {
+                  navigate(ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path);
+                }}
+              >
                 <img src={SHARED_SVGS.WhatsAppIcon} alt="" width={20} />
                 Whatsapp
               </button>
