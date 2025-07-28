@@ -12,20 +12,57 @@ export const usePrincipalUserDrawerHook = () => {
         title: 'Company Details',
         titleObj: [
           {
-            name: 'Contact Name',
-            value: 'Saiteja',
+            name: 'Company Name',
+            value: 'ZoTok',
           },
           {
-            name: 'Mobile Name',
-            value: '8019456164',
+            name: 'Trade Name',
+            value: 'ZoTok',
           },
+
+          {
+            name: 'GST',
+            value: '29AAACH1925Q1Z6',
+          },
+          {
+            name: 'Address',
+            value: 'secunderabad hyderabad telangana 500003',
+          },
+        ],
+      },
+      {
+        title: 'Contact Details',
+        titleObj: [
+          {
+            name: 'Contact Name',
+            value: 'ZoTok',
+          },
+          {
+            name: 'Mobile Number',
+            value: 'ZoTok',
+          },
+
           {
             name: 'Email',
             value: 'teja.badini@zotok.ai',
           },
+        ],
+      },
+      {
+        title: 'Other Details',
+        titleObj: [
           {
-            name: 'GST',
-            value: '',
+            name: 'Business Category',
+            value: 'ZoTok',
+          },
+          {
+            name: 'Mobile Number',
+            value: 'ZoTok',
+          },
+
+          {
+            name: 'Email',
+            value: 'teja.badini@zotok.ai',
           },
         ],
       },

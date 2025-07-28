@@ -35,6 +35,7 @@ export const PrincipalUserDrawer: React.FC<PrincipalUserDrawerProps> = ({
     >
       {isLoading ? (
         <div className="principal-user-drawer-spinner">
+          add-principal-modal-super
           <TailSpin height={26} width={26} color={'#0000FF'} />
         </div>
       ) : (
@@ -51,7 +52,7 @@ export const PrincipalUserDrawer: React.FC<PrincipalUserDrawerProps> = ({
           <div className="add-principal-modal-super-body">
             {principalUserDetails.map((item, index) => (
               <div key={index} className="add-principal-modal-super-body-item">
-                <div className="add-principal-modal-super-body-item-title">
+                <div className="add-principal-modal-super-body-item-title primary-font-regular">
                   {item.title}
                 </div>
                 <div className="add-principal-modal-super-body-item-content">
@@ -60,10 +61,12 @@ export const PrincipalUserDrawer: React.FC<PrincipalUserDrawerProps> = ({
                       key={idx}
                       className="add-principal-modal-super-body-item-content-row"
                     >
-                      <span className="primary-font-semibold">
-                        {detail.name}:
+                      <span className=" add-principal-modal-super-body-item-content-row-head primary-font-regular">
+                        {detail.name}
                       </span>
-                      <span>{detail.value}</span>
+                      <span className="add-principal-modal-super-body-item-content-row-value primary-font-regular">
+                        {detail.value}
+                      </span>
                     </div>
                   ))}
                 </div>
