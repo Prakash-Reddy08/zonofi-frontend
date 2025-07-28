@@ -75,6 +75,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       className={`whatsapp-chat-item ${
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
       }`}
+      data-key={msgId}
     >
       <div className="message-template tertiary-font-regular">
         {isForwarded && (
@@ -93,7 +94,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         {(repliedForMessage || repliedForMessageData) && (
           <ReplyView
             envelope={repliedForMessage}
-            replyData={repliedForMessageData}
+            replyData={repliedForMessage}
             key={key}
             scrollToItem={scrollToItem}
             msgId={msgId}
