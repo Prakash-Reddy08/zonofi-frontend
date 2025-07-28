@@ -12,6 +12,8 @@ import {
   PaymentModalGroup,
   SELLER_WEBAPP_ROUTES,
   PaymentInvoiceCard,
+  Text,
+  TouchableOpacity,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -23,6 +25,7 @@ import {
   updateEditPaymentDetails,
   updatePaymentCustomerInfo,
 } from '@zonofi/zono-money-store';
+import Popup from 'reactjs-popup';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -48,6 +51,23 @@ export const PaymentDetailsScreen: React.FC = () => {
     response,
   } = usePaymentDetails();
 
+  const toolTipAction = [
+    {
+      icon: SVGS.PencilIcon,
+      text: 'Edit',
+      onPress: () => {
+        dispatch(updateEditPaymentDetails(mappedPaymentDetails));
+        dispatch(
+          updatePaymentCustomerInfo({
+            createdBy: response?.createdBy,
+            inviteId: response?.inviteId,
+          })
+        );
+        navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS}/${paymentId}`);
+      },
+    },
+  ];
+
   return (
     <ScreenWrapper
       headerProps={{
@@ -57,17 +77,28 @@ export const PaymentDetailsScreen: React.FC = () => {
         ...(isPermittedToAcceptReject && {
           rightIcons: [
             {
-              icon: <ThreeDot color="#ffffff" />,
-              onPress: () => {
-                dispatch(updateEditPaymentDetails(mappedPaymentDetails));
-                dispatch(
-                  updatePaymentCustomerInfo({
-                    createdBy: response?.createdBy,
-                    inviteId: response?.inviteId,
-                  })
-                );
-                navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS}/${paymentId}`);
-              },
+              icon: (
+                <Popup
+                  trigger={<ThreeDot color="#ffffff" />}
+                  arrowStyle={{ color: 'transparent' }}
+                  on={['click']}
+                  children={
+                    <View className="tool-tip-view">
+                      {toolTipAction.map((item) => (
+                        <TouchableOpacity
+                          className="tool-tip-view--content"
+                          onPress={item.onPress}
+                        >
+                          <img src={item.icon} />
+                          <Text className="tool-tip-view--text font-semiBold">
+                            {item.text}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  }
+                />
+              ),
             },
           ],
         }),

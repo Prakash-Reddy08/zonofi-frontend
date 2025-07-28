@@ -84,8 +84,10 @@ import InvoiceBlack from './invoices-black.svg';
 import Engaged from './engaged.svg';
 import ParseIcon from './parse-icon.svg';
 import ImageFrame from './image-frame.svg';
+import PencilIcon from './pencil.svg';
 
 export const SVGS = {
+  PencilIcon,
   Engaged,
   ImageFrame,
   ParseIcon,
