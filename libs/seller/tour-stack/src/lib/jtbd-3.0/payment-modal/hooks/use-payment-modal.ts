@@ -112,7 +112,19 @@ export const usePaymentModal = () => {
   ];
 
   const handlePlanSelect = (plan: Plan) => {
+    if (!plan?.planCode) return;
     setSelectedPlan(plan);
+    subscribeAPI({
+      body: {
+        plan: {
+          plan_code: plan?.planCode,
+        },
+        workspaceId,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
   };
 
   const formatPrice = (priceINR: number, priceUSD: number) => {
@@ -158,7 +170,7 @@ export const usePaymentModal = () => {
             }
             case 'small-business': {
               const currPlan = plansAPIResponse?.data?.plans?.find(
-                (x) => x?.name.trim() === 'Basic'
+                (x) => x?.name.trim() === 'Small Business'
               );
               plan.planCode = currPlan?.plan_code;
               plan.priceINR = currPlan?.price_brackets?.[0]?.price || 0;
@@ -166,7 +178,7 @@ export const usePaymentModal = () => {
             }
             case 'mid-size': {
               const currPlan = plansAPIResponse?.data?.plans?.find(
-                (x) => x?.name.trim() === 'Pro'
+                (x) => x?.name.trim() === 'Mid Size Business'
               );
               plan.planCode = currPlan?.plan_code;
               plan.priceINR = currPlan?.price_brackets?.[0]?.price || 0;
@@ -184,21 +196,6 @@ export const usePaymentModal = () => {
       });
     }
   }, [plansAPIResponse]);
-
-  useEffect(() => {
-    if (!selectedPlan?.planCode) return;
-    subscribeAPI({
-      body: {
-        plan: {
-          plan_code: selectedPlan?.planCode,
-        },
-        workspaceId,
-      },
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    });
-  }, [selectedPlan]);
 
   useEffect(() => {
     if (!subscribeAPIResponse.isLoading && subscribeAPIResponse.isSuccess) {
