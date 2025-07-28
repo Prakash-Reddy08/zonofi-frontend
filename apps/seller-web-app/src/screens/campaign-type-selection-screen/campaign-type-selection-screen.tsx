@@ -1,8 +1,10 @@
 import {
   ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
   CustomPopUp,
   SHARED_PNGS,
   SHARED_SVGS,
+  SuccessModal,
   globalStyles,
 } from '@zonofi/shared';
 import { GetString, ZoButton } from '@zonofi/zo-components';
@@ -25,6 +27,7 @@ export const CampaignTypeSelectionScreen: React.FC<
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState<boolean>(false);
   const [isTrialCustomer, setIsTrialCustomer] = useState<boolean>(false);
+  const [successModal, setSuccessModal] = useState(false);
   const campaignData = useAppSelector(getCampaignData);
 
   return (
@@ -164,7 +167,9 @@ export const CampaignTypeSelectionScreen: React.FC<
               ) : (
                 <ZoButton
                   label={'Publish on WhatsApp'}
-                  onClick={() => {}}
+                  onClick={() => {
+                    setSuccessModal(true);
+                  }}
                   className="card-button whatsapp-btn"
                   startIcon={<img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />}
                 />
@@ -181,7 +186,7 @@ export const CampaignTypeSelectionScreen: React.FC<
                   CTWA
                 </span>
                 <span className="card-text-description primary-font-regular">
-                  SPublish your campaign to Facebook and reach a broader
+                  Publish your campaign to Facebook and reach a broader
                   audience. Boost visibility with engaging visuals and drive
                   interest through likes, shares, and comments.
                 </span>
@@ -205,10 +210,63 @@ export const CampaignTypeSelectionScreen: React.FC<
           onClose={() => {
             setDrawerOpen(false);
           }}
+          setSuccessModal={setSuccessModal}
           showTrialCustomers={campaignData?.isSubscribed && isTrialCustomer}
           assignedCustomerIds={[]}
         />
       )}
+      <SuccessModal
+        open={successModal}
+        onClose={() => {
+          setSuccessModal(false);
+        }}
+        heading={
+          campaignData?.isSubscribed
+            ? 'Campaign Published'
+            : 'Campaign Saved as Draft'
+        }
+        content={
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <GetString
+              text={
+                campaignData?.isSubscribed
+                  ? 'You have successfully published campaign'
+                  : 'Campaign saved successfully! You can publish later from the campaign list or detailed view'
+              }
+              fontColor="#595959"
+              fontSize="16px"
+              fontStyle="regular"
+            />
+          </div>
+        }
+        primaryButton={{
+          text: 'View Campaign',
+          onPress: () => {
+            if (campaignData?.isSubscribed) {
+              navigate(
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignData?.selectedCampaignId}`
+              );
+            }
+          },
+        }}
+        cancelButton={{
+          text: 'Close',
+          onPress: () => {
+            setSuccessModal(false);
+          },
+        }}
+        headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
+        contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
+        imageContent={
+          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
+        }
+      />
     </>
   );
 };

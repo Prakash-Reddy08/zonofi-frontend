@@ -32,11 +32,18 @@ interface SearchSelectCustomersDrawerProps {
   onClose: () => void;
   assignedCustomerIds?: string[];
   showTrialCustomers?: boolean;
+  setSuccessModal: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const SearchSelectCustomersDrawer: React.FC<
   SearchSelectCustomersDrawerProps
-> = ({ drawerOpen, onClose, assignedCustomerIds, showTrialCustomers }) => {
+> = ({
+  drawerOpen,
+  onClose,
+  assignedCustomerIds,
+  showTrialCustomers,
+  setSuccessModal,
+}) => {
   const campaignData = useAppSelector(getCampaignData);
 
   const onChange = (key: string, val: any) => {
@@ -66,6 +73,7 @@ export const SearchSelectCustomersDrawer: React.FC<
     onChange,
     drawerOpen,
     onClose,
+    setSuccessModal,
   });
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
