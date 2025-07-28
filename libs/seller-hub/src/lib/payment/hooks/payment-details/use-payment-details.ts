@@ -15,9 +15,9 @@ import {
 } from '@zonofi/zono-money-store';
 import { useParams } from 'react-router-dom';
 import { useMappedDetails } from './use-mapped-details';
-import { convertToISTDateTime } from '../helper';
-import { PaymentStatusEnum } from '../../constants';
-import { onClickBackToWhatsapp } from '../../helper';
+import { convertToISTDateTime } from '../../helper';
+import { PaymentStatusEnum } from '../../../constants';
+import { onClickBackToWhatsapp } from '../../../helper';
 
 export function usePaymentDetails() {
   const { paymentId } = useParams();
