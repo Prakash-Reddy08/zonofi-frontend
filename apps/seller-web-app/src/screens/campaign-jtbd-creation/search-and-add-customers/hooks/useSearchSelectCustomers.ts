@@ -30,10 +30,11 @@ interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   drawerOpen: boolean;
+  onClose: () => void;
 }
 
 export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
-  const { campaignData, onChange, drawerOpen } = props;
+  const { campaignData, onChange, drawerOpen, onClose } = props;
   const { customersIds, assignedCustomerIds } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -137,13 +138,13 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
     },
   };
 
-  const onAddCustomersToCampaign = async (
+  const onPublishCustomersToCampaign = async (
     customerIds: string[],
     campaignId: string
   ) => {
     const formData = new FormData();
     //@ts-ignore
-    formData.append('sendNow', false);
+    formData.append('sendNow', true);
 
     const newCustomerIds = customerIds?.filter(
       (id) => !campaignData.assignedCustomerIds?.includes(id)
@@ -184,7 +185,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
       campaignData?.selectedCampaignId &&
       !_.isEmpty(campaignData?.selectedCampaignId)
     ) {
-      onAddCustomersToCampaign(
+      onPublishCustomersToCampaign(
         customersIds ?? [],
         campaignData?.selectedCampaignId
       );
@@ -406,6 +407,14 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   const handleSearchSelectCancelSearch = () => {
     buildData('');
   };
+
+  useEffect(() => {
+    if (createCampaignResponse?.isSuccess) {
+      onClose();
+    } else if (createCampaignResponse?.isError) {
+      onClose();
+    }
+  }, [createCampaignResponse]);
 
   return {
     columns,
