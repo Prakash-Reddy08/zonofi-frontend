@@ -270,6 +270,7 @@ import VectorIcon from './svgs/Vector.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
+import OutlineWarningIcon from './svgs/outlined-warning.svg';
 import MertricsIcon from './svgs/metrics-icon.svg';
 import ClickIcon from './svgs/click.svg';
 import KPIIcon from './svgs/kpi.svg';
@@ -1315,6 +1316,7 @@ export const SHARED_SVGS = {
   StickersBlueIcon,
   AddMediaIcon,
   SendBlueIcon,
+  OutlineWarningIcon,
 };
 
 export * from './svgs/sidebar-icons';
