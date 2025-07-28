@@ -67,7 +67,16 @@ export const CampaignTypeSelectionScreen: React.FC<
                 </span>
               </div>
 
-              <CustomPopUp
+              <ZoButton
+                label={'Publish on WhatsApp'}
+                onClick={() => {
+                  navigate(ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path);
+                }}
+                className="card-button whatsapp-btn"
+                startIcon={<img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />}
+              />
+
+              {/* <CustomPopUp
                 icon={
                   <ZoButton
                     label={'Publish on WhatsApp'}
@@ -155,7 +164,7 @@ export const CampaignTypeSelectionScreen: React.FC<
                     </div>
                   </div>
                 }
-              />
+              /> */}
             </div>
             <div className="campaign-type-selection-screen-body-cards-card">
               <img

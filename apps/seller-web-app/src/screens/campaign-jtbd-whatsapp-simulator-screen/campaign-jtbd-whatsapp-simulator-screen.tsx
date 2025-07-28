@@ -1,6 +1,6 @@
 import React from 'react';
 import { SimulatorLayout } from '../simulator-layout/simulator-layout';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import './campaign-jtbd-whatsapp-simulator-screen.scss';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -47,7 +47,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           src={SHARED_SVGS.LeftArrowBlack}
           alt=""
           onClick={() => {
-            navigate(-1);
+            navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
           }}
         />
       }
