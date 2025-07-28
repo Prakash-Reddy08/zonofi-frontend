@@ -655,6 +655,7 @@ import RupeeImg from './pngs/rupee-coin.png';
 import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
 import SendBlueIcon from './svgs/send-blue-icon.svg';
+import CampaignFacebook from './svgs/campaignFacebook.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1317,6 +1318,7 @@ export const SHARED_SVGS = {
   AddMediaIcon,
   SendBlueIcon,
   OutlineWarningIcon,
+  CampaignFacebook,
 };
 
 export * from './svgs/sidebar-icons';

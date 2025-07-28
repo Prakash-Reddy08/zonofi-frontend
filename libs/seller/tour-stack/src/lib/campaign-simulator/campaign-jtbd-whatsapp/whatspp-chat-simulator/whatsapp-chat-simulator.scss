@@ -1,8 +1,4 @@
-@mixin flexGap($direction: row, $gap: 8px) {
-  display: flex;
-  flex-direction: $direction;
-  gap: $gap;
-}
+@use '../../common/campaign-simulator-common.scss' as *;
 
 .whatsapp-chat-simulator {
   @include flexGap(column-reverse, 12px);

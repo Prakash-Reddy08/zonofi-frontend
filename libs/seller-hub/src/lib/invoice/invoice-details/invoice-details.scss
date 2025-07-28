@@ -1,0 +1,12 @@
+.invoice-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+  width: 100%;
+
+  &-invoiced-products {
+    font-size: 10px;
+    line-height: 14px;
+  }
+}

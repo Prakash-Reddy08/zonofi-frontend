@@ -9,6 +9,7 @@ import { GetString, ZoButton } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import './campaign-type-selection-screen.scss';
 import { useNavigate } from 'react-router-dom';
+import { SearchSelectCustomersDrawer } from '../campaign-jtbd-creation/search-and-add-customers/search-select-customers-drawer';
 
 export const CampaignTypeSelectionScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -56,35 +57,38 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
               </span>
             </div>
 
-            <CustomPopUp
-              icon={
-                <ZoButton
-                  label={'Publish on WhatsApp'}
-                  onClick={() => {
-                    // navigate(
-                    //   ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path
-                    // );
-                  }}
-                  className="card-button whatsapp-btn"
-                  startIcon={<img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />}
-                />
-              }
-              open={isPopupOpen}
-              event="click"
-              onOpen={() => setIsPopupOpen(true)}
-              onClose={() => setIsPopupOpen(false)}
-              position={['bottom left', 'bottom right']}
-              arrow={false}
-              topContainerStyles={{ alignSelf: 'flex-start', width: '100%' }}
-              content={
-                <div
-                  style={{
-                    borderRadius: 6,
-                    height: 'auto',
-                    boxShadow: '0 0 12px 0 rgba(0, 0, 0, 0.25)',
-                    paddingBottom: 4,
-                  }}
-                >
+            <ZoButton
+              label={'Publish on WhatsApp'}
+              onClick={() => {
+                navigate(ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path);
+              }}
+              className="card-button whatsapp-btn"
+              startIcon={<img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />}
+            />
+
+            {/* <CustomPopUp
+                icon={
+                  <ZoButton
+                    label={'Publish on WhatsApp'}
+                    onClick={() => {
+                      // navigate(
+                      //   ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path
+                      // );
+                    }}
+                    className="card-button whatsapp-btn"
+                    startIcon={
+                      <img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />
+                    }
+                  />
+                }
+                open={isPopupOpen}
+                event="click"
+                onOpen={() => setIsPopupOpen(true)}
+                onClose={() => setIsPopupOpen(false)}
+                position={['bottom left', 'bottom right']}
+                arrow={false}
+                topContainerStyles={{ alignSelf: 'flex-start', width: '100%' }}
+                content={
                   <div
                     className="select-customers-container"
                     onClick={() => {
@@ -96,12 +100,59 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                     }}
                   >
                     <div
+                      className="select-customers-container"
+                      onClick={() => {
+                        setIsPopupOpen(false);
+                        setDrawerOpen(true);
+                      }}
                       style={{
                         fontSize: 14,
                       }}
                       className="primary-font-regular"
                     >
-                      Publish to Trial Customers
+                      <div
+                        style={{
+                          fontSize: 14,
+                        }}
+                        className="primary-font-regular"
+                      >
+                        Publish to Trial Customers
+                      </div>
+                      <GetString
+                        text={
+                          'Try and experience the campaign journey with test customers.'
+                        }
+                        fontColor="#595959"
+                        fontSize="12px"
+                      />
+                    </div>
+
+                    <div
+                      className="select-customers-container"
+                      onClick={() => {
+                        setIsPopupOpen(false);
+                        setDrawerOpen(true);
+                      }}
+                      style={{
+                        ...globalStyles.flexColumnAlFlexStart,
+                        padding: '12px 12px 12px 16px',
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: 14,
+                        }}
+                        className="primary-font-regular"
+                      >
+                        Publish to Active Customers
+                      </div>
+                      <GetString
+                        text={
+                          'Select your customers and publish the campaign to your actual active audience.'
+                        }
+                        fontColor="#595959"
+                        fontSize="12px"
+                      />
                     </div>
                     <GetString
                       text={
@@ -111,36 +162,8 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                       fontSize="12px"
                     />
                   </div>
-
-                  <div
-                    className="select-customers-container"
-                    onClick={() => {
-                      setIsPopupOpen(false);
-                    }}
-                    style={{
-                      ...globalStyles.flexColumnAlFlexStart,
-                      padding: '12px 12px 12px 16px',
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: 14,
-                      }}
-                      className="primary-font-regular"
-                    >
-                      Publish to Active Customers
-                    </div>
-                    <GetString
-                      text={
-                        'Select your customers and publish the campaign to your actual active audience.'
-                      }
-                      fontColor="#595959"
-                      fontSize="12px"
-                    />
-                  </div>
-                </div>
-              }
-            />
+                }
+              /> */}
           </div>
           <div className="campaign-type-selection-screen-body-cards-card">
             <img
@@ -167,6 +190,14 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
               startIcon={<img src={SHARED_SVGS.FacebookWhiteIcon} alt="" />}
             />
           </div>
+          <ZoButton
+            label={'Post Ad for CTWA'}
+            onClick={() => {
+              navigate(ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.path);
+            }}
+            className="card-button ctwa-btn"
+            startIcon={<img src={SHARED_SVGS.FacebookWhiteIcon} alt="" />}
+          />
         </div>
       </div>
     </div>

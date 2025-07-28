@@ -1,7 +1,7 @@
 .edit-payment-container {
   flex: 1;
   gap: 16px;
-  padding: 16px 16px 40px 16px;
+  padding: 16px 16px 100px 16px;
 }
 
 .upload-payment-media {
@@ -73,44 +73,19 @@
   gap: 10px;
 }
 
-.media-action-container {
-  flex: 1;
-  padding: 20px;
-  width: 95vw;
-  border-radius: 12px;
-  overflow: hidden;
-
-  &.show-image {
-    align-items: center;
-  }
-}
-
-.media-action-inner {
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.media-action-view {
-  flex-direction: row;
-  padding: 16px 12px;
+.payment-save-button-view {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 12px;
+  background: white;
+  box-shadow: 0px -2px 6px 0px var(--black-20);
   background-color: var(--white);
-  gap: 10px;
-  align-items: center;
-
-  &--text {
-    font-size: 16px;
-
-    &.text-black {
-      color: #000000;
-    }
-
-    &.text-red {
-      color: #dd360c;
-    }
-  }
 }
 
-.media-action-modal-image {
-  width: 70vw;
-  height: 70vh;
+.disabled-button-style {
+  opacity: 0.5;
 }

@@ -249,7 +249,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               className="try-now-btn"
               onClick={() => {
                 setIsOpen(false);
-                navigate(ALL_ROUTES.SIMULATOR_PAGE.path);
+                navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
               }}
               label={'Try Now'}
             />

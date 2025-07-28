@@ -1,10 +1,4 @@
-import React, {
-  useMemo,
-  useState,
-  useCallback,
-  useEffect,
-  useRef,
-} from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './payment-edit-screen.scss';
 import {
   SVGS,
@@ -15,51 +9,43 @@ import {
   PaymentFieldKeys,
   paymentTypeFields,
   PaymentModeType,
-  initialPaymentModeData,
   SELLER_WEBAPP_ROUTES,
   InvoiceCard,
   PaymentHeaderCard,
   MediaItemView,
-  CommonModal,
+  BottomModal,
   ActionListView,
+  CommonButton,
+  isSaveButtonDisabled,
+  PickerInputCard,
+  PaymentInputField,
+  useInitializePaymentData,
+  useParseImageFile,
+  useSavePayment,
+  usePaymentEditHandlers,
+  ListSkeleton,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
-import { useNavigate } from 'react-router-dom';
-import TextField from '@mui/material/TextField';
-import MenuItem from '@mui/material/MenuItem';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { TimePicker } from '@mui/x-date-pickers/TimePicker';
-import dayjs from 'dayjs';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
-  clearSelectedItemsMap,
   dispatch,
-  FieldState,
-  getEditPaymentDetails,
   getSelectedItems,
   Invoice,
   MediaItem,
   PaymentDetailsMap,
-  PaymentDetailsState,
   updateSelectedItemsMap,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
-import { isEmpty } from 'lodash';
 
 export const PaymentEditScreen: React.FC = () => {
   const navigate = useNavigate();
-  const paymentData: PaymentDetailsState = useAppSelector(
-    getEditPaymentDetails
-  );
-  const selctedInvoiceItems = useAppSelector(getSelectedItems);
+  const { paymentId } = useParams();
+
+  const selectedInvoiceItems = useAppSelector(getSelectedItems);
 
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
   const [uploadedMedia, setUploadedMedia] = useState<MediaItem[]>([]);
-  const hiddenFileInputRef = useRef<HTMLInputElement | null>(null);
-  const hiddenCameraInputRef = useRef<HTMLInputElement | null>(null);
-
   const [paymentState, setPaymentState] = useState<{
     paymentMode: PaymentModeType | null;
     paymentType: string;
@@ -68,208 +54,67 @@ export const PaymentEditScreen: React.FC = () => {
     paymentType: '',
   });
 
-  const handleBackState = () => {
-    dispatch(clearSelectedItemsMap());
-    navigate(-1);
-  };
+  const [showMediaActionModal, setShowMediaActionModal] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<MediaItem>();
+  const [modalActionState, setModalActionState] = useState({
+    showActionOption: false,
+    showImage: false,
+  });
+  const [showUploadActionModal, setShowUploadActionModal] = useState(false);
+  const [parseImage, setParseImage] = useState(false);
+  const [parseId, setParseId] = useState<number>();
+  const [saveLoader, setSaveLoader] = useState(false);
+
+  const { handleBackState } = useInitializePaymentData({
+    setPaymentDetails,
+    setPaymentState,
+    setUploadedMedia,
+  });
+
+  const { parseImageFile } = useParseImageFile({
+    setParseImage,
+    selectedMedia,
+    setPaymentState,
+    setPaymentDetails,
+    setParseId,
+  });
+
+  const { onSavePrices } = useSavePayment({
+    paymentDetails,
+    paymentId,
+    paymentType: paymentState.paymentType,
+    uploadedMedia,
+    setSaveLoader,
+  });
+
+  const {
+    handleFieldChange,
+    handleFileSelect,
+    onMediaPress,
+    uploadMediaAction,
+    mediaAction,
+    galleryRef,
+    cameraRef,
+  } = usePaymentEditHandlers({
+    setPaymentState,
+    setPaymentDetails,
+    setUploadedMedia,
+    setShowUploadActionModal,
+    setSelectedMedia,
+    setParseImage,
+    setShowMediaActionModal,
+    setModalActionState,
+    selectedMedia,
+    uploadedMedia,
+    paymentId,
+    parseId,
+  });
 
   useEffect(() => {
-    const handleWindowBack = () => {
-      handleBackState();
-    };
-
-    window.addEventListener('popstate', handleWindowBack);
-    return () => {
-      window.removeEventListener('popstate', handleWindowBack);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (paymentData?.paymentDetails?.length > 0) {
-      const initialData: PaymentDetailsMap = {};
-
-      paymentData.paymentDetails.forEach((field) => {
-        let value = field.value ?? '';
-
-        switch (field.key) {
-          case PaymentFieldKeys.PAYMENT_DATE:
-            if (typeof value === 'string') {
-              const [day, month, year] = value.split('/');
-              value = `${year}-${month}-${day}`;
-            }
-            break;
-          case PaymentFieldKeys.PAYMENT_TIME:
-            if (typeof value === 'string') {
-              const parsed = dayjs(value, ['h:mm A', 'H:mm']);
-              value = parsed.isValid() ? parsed.format('HH:mm') : value;
-            }
-            break;
-          case PaymentFieldKeys.AMOUNT_PAID:
-            if (typeof value === 'string') {
-              value = value.replace(/^₹\s?/, '');
-            }
-            break;
-          default:
-            break;
-        }
-        initialData[field.key] = value;
-      });
-
-      setPaymentDetails(initialData);
-
-      const modeField = paymentData.paymentDetails.find(
-        (field) => field.key === PaymentFieldKeys.PAYMENT_MODE
-      );
-      if (modeField?.value) {
-        setPaymentState((prev) => ({
-          ...prev,
-          paymentMode: modeField.value as PaymentModeType,
-        }));
-      }
+    if (parseImage && selectedMedia) {
+      parseImageFile(selectedMedia);
     }
-
-    if (
-      isEmpty(selctedInvoiceItems) &&
-      paymentData?.paymentInvoice?.length > 0
-    ) {
-      paymentData.paymentInvoice.forEach((invoice, index) => {
-        dispatch(updateSelectedItemsMap(invoice));
-      });
-    }
-
-    if (paymentData?.paymentMedia?.length > 0) {
-      setUploadedMedia(paymentData.paymentMedia);
-    }
-  }, [paymentData]);
-
-  const handleFieldChange = useCallback((key: string, value: any) => {
-    setPaymentDetails((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
-
-    if (key === PaymentFieldKeys.PAYMENT_MODE) {
-      setPaymentState((prev) => ({
-        ...prev,
-        paymentMode: value as PaymentModeType,
-      }));
-    }
-  }, []);
-
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (files) {
-      const newMedia: MediaItem[] = Array.from(files).map((file, index) => ({
-        id: Date.now() + index,
-        name: file.name,
-        path: URL.createObjectURL(file),
-        mime: file.type,
-      }));
-
-      setUploadedMedia((prev) => [...prev, ...newMedia]);
-    }
-
-    setShowUploadActionModal(false);
-    event.target.value = '';
-  };
-
-  const renderInputField = useCallback(
-    (item: FieldState, index: number) => {
-      const currentValue = paymentDetails[item.key] ?? '';
-      const label = `${item.label}${item?.required ? '*' : ''} `;
-
-      switch (item.type) {
-        case 'dropdown':
-          return (
-            <TextField
-              key={`${item.key}-${index}`}
-              select
-              label={label}
-              value={currentValue}
-              onChange={(e) => handleFieldChange(item.key, e.target.value)}
-              fullWidth
-              margin="normal"
-              variant="outlined"
-            >
-              {initialPaymentModeData.map((opt) => (
-                <MenuItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </MenuItem>
-              ))}
-            </TextField>
-          );
-
-        case 'date':
-          return (
-            <LocalizationProvider
-              dateAdapter={AdapterDayjs}
-              key={`${item.key}-${index}`}
-            >
-              <DatePicker
-                label={label}
-                value={currentValue ? dayjs(currentValue) : null}
-                onChange={(newValue) =>
-                  handleFieldChange(
-                    item.key,
-                    newValue?.format('YYYY-MM-DD') ?? ''
-                  )
-                }
-                slotProps={{
-                  textField: {
-                    fullWidth: true,
-                    margin: 'normal',
-                    variant: 'outlined',
-                  },
-                }}
-              />
-            </LocalizationProvider>
-          );
-
-        case 'time':
-          return (
-            <LocalizationProvider
-              dateAdapter={AdapterDayjs}
-              key={`${item.key}-${index}`}
-            >
-              <TimePicker
-                label={label}
-                value={currentValue ? dayjs(currentValue, 'HH:mm') : null}
-                onChange={(newValue) =>
-                  handleFieldChange(item.key, newValue?.format('HH:mm') ?? '')
-                }
-                slotProps={{
-                  textField: {
-                    fullWidth: true,
-                    margin: 'normal',
-                    variant: 'outlined',
-                  },
-                }}
-              />
-            </LocalizationProvider>
-          );
-
-        default:
-          return (
-            <TextField
-              key={`${item.key}-${index}`}
-              label={label}
-              value={currentValue}
-              onChange={(e) => handleFieldChange(item.key, e.target.value)}
-              fullWidth
-              margin="normal"
-              variant="outlined"
-              InputProps={{
-                startAdornment:
-                  item.key === PaymentFieldKeys.AMOUNT_PAID ? (
-                    <span style={{ marginRight: 2 }}>{item.prefix}</span>
-                  ) : undefined,
-              }}
-            />
-          );
-      }
-    },
-    [paymentDetails, handleFieldChange]
-  );
+  }, [parseImage, selectedMedia]);
 
   const renderPaymentFields = useMemo(() => {
     const defaultFields = [...defaultPaymentDetails];
@@ -296,60 +141,15 @@ export const PaymentEditScreen: React.FC = () => {
 
     return finalPaymentFields.map((field, index) => (
       <View key={`${field.key}-${index}`}>
-        {renderInputField(field, index)}
+        <PaymentInputField
+          field={field}
+          value={paymentDetails[field.key]}
+          onChange={handleFieldChange}
+          index={index}
+        />
       </View>
     ));
-  }, [paymentState.paymentMode, renderInputField]);
-
-  const [showMediaActionModal, setShowMediaActionModal] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState<MediaItem>();
-  const [modalActionState, setModalActionState] = useState({
-    showActionOption: false,
-    showImage: false,
-  });
-  const [showUploadActionModal, setShowUploadActionModal] = useState(false);
-
-  const mediaAction = [
-    {
-      icon: SVGS.ViewImage,
-      text: 'View Image',
-      textClass: 'text-black',
-      onPress: () => {
-        setModalActionState({ showActionOption: false, showImage: true });
-      },
-    },
-    {
-      icon: SVGS.ParseIcon,
-      text: 'Parse',
-      textClass: 'text-black',
-      onPress: () => {},
-    },
-    {
-      icon: SVGS.DeleteIcon,
-      text: 'Delete',
-      textClass: 'text-red',
-      onPress: () => {},
-    },
-  ];
-
-  const uploadMediaAction = [
-    {
-      icon: SVGS.ImageFrame,
-      text: 'Choose from Photos',
-      textClass: 'text-black',
-      onPress: () => {
-        hiddenFileInputRef.current?.click();
-      },
-    },
-    {
-      icon: SVGS.CameraIcon,
-      text: 'Take Photo',
-      textClass: 'text-black',
-      onPress: () => {
-        hiddenCameraInputRef.current?.click();
-      },
-    },
-  ];
+  }, [paymentState.paymentMode, paymentDetails, handleFieldChange]);
 
   return (
     <ScreenWrapper
@@ -360,6 +160,7 @@ export const PaymentEditScreen: React.FC = () => {
       }}
     >
       <View className="edit-payment-container">
+        {/* upload media */}
         <View>
           <PaymentHeaderCard
             title={'UPLOAD PAYMENT RECEIPT'}
@@ -390,6 +191,7 @@ export const PaymentEditScreen: React.FC = () => {
                     showActionOption: true,
                     showImage: false,
                   });
+                  setParseImage(false);
                 }}
                 className={`upload-payment-media-pick--bg ${
                   selectedMedia?.id === media.id
@@ -397,10 +199,9 @@ export const PaymentEditScreen: React.FC = () => {
                     : ''
                 }`}
                 leftIcon={
-                  selectedMedia?.id === media.id
-                    ? SVGS.CheckGreen
-                    : SVGS.ImageFrame
+                  parseId === media.id ? SVGS.CheckGreen : SVGS.ImageFrame
                 }
+                onMediaPress={onMediaPress}
               />
             ))}
           </View>
@@ -414,10 +215,16 @@ export const PaymentEditScreen: React.FC = () => {
               'The information below is pre-populated from the uploaded image'
             }
           />
-          <View className="payment-details-content">{renderPaymentFields}</View>
+          {parseImage ? (
+            <ListSkeleton />
+          ) : (
+            <View className="payment-details-content">
+              {renderPaymentFields}
+            </View>
+          )}
         </View>
 
-        {/* invoice */}
+        {/* select invoice */}
         <View>
           <PaymentHeaderCard
             title={'SELECT INVOICES'}
@@ -436,9 +243,9 @@ export const PaymentEditScreen: React.FC = () => {
             <RightArrow />
           </TouchableOpacity>
 
-          {selctedInvoiceItems?.length > 0 && (
+          {selectedInvoiceItems?.length > 0 && (
             <View className="payment-invoice-list-content">
-              {selctedInvoiceItems.map((invoiceItem: Invoice) => (
+              {selectedInvoiceItems.map((invoiceItem: Invoice) => (
                 <InvoiceCard
                   key={invoiceItem.id}
                   invoiceItem={invoiceItem}
@@ -453,8 +260,28 @@ export const PaymentEditScreen: React.FC = () => {
           )}
         </View>
       </View>
+      <View className="payment-save-button-view">
+        <CommonButton
+          text="Save"
+          onPress={onSavePrices}
+          loading={saveLoader}
+          spinnerColor={'white'}
+          disabled={isSaveButtonDisabled(
+            paymentDetails,
+            paymentDetails?.paymentMode as PaymentModeType
+          )}
+          buttonStyle={
+            isSaveButtonDisabled(
+              paymentDetails,
+              paymentDetails?.paymentMode as PaymentModeType
+            )
+              ? 'disabled-button-style'
+              : ''
+          }
+        />
+      </View>
 
-      <CommonModal
+      <BottomModal
         isVisible={showMediaActionModal}
         title="Actions"
         leftText="Close"
@@ -469,9 +296,9 @@ export const PaymentEditScreen: React.FC = () => {
           shouldShowImage={modalActionState.showImage}
           imageSrc={selectedMedia?.path}
         />
-      </CommonModal>
+      </BottomModal>
 
-      <CommonModal
+      <BottomModal
         isVisible={showUploadActionModal}
         title="Actions"
         leftText="Close"
@@ -482,23 +309,13 @@ export const PaymentEditScreen: React.FC = () => {
         showDivider
       >
         <ActionListView actions={uploadMediaAction} />
-      </CommonModal>
+      </BottomModal>
 
-      <input
-        type="file"
-        accept="image/*"
+      <PickerInputCard
+        galleryInputRef={galleryRef}
+        cameraInputRef={cameraRef}
+        onChange={handleFileSelect}
         multiple
-        ref={hiddenFileInputRef}
-        style={{ display: 'none' }}
-        onChange={handleFileSelect}
-      />
-      <input
-        type="file"
-        accept="image/*"
-        capture="environment"
-        ref={hiddenCameraInputRef}
-        style={{ display: 'none' }}
-        onChange={handleFileSelect}
       />
     </ScreenWrapper>
   );

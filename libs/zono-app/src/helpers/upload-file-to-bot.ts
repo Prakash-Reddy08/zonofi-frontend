@@ -7,12 +7,15 @@ export const UploadFileToBotApi = async (
   file: { fileSource: string; contentType: string },
   activityPayload: Record<string, unknown>,
   onSuccess: (value?: any) => void,
-  onError?: (value?: any) => void
+  onError?: (value?: any) => void,
+  endPoint?: string
 ) => {
   const accessToken = getToken(store.getState());
-  const apiUrl = `${getConfigValue(
-    'API_ENDPOINT'
-  )}hub/bot/api/v1/messages?sellerWorkspaceId=${sellerWorkspaceId}`;
+  const apiUrl = `${getConfigValue('API_ENDPOINT')}${
+    endPoint
+      ? endPoint
+      : `hub/bot/api/v1/messages?sellerWorkspaceId=${sellerWorkspaceId}`
+  }`;
   const { contentType, fileSource } = file;
 
   const cntType =

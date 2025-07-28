@@ -31,6 +31,7 @@ export const PaymentMediaCard: React.FC<PaymentMediaCardProps> = ({
             key={media.id}
             media={media}
             onThreeDotPress={(item) => onThreeDotPress?.(item)}
+            isDisable
           />
         ))}
       </View>

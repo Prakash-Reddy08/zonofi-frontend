@@ -5,7 +5,7 @@ interface SimulatorLayoutScreenProps {
   leftHeading: string;
   leftHeadingIcon: JSX.Element;
   leftBodyHeading: string;
-  leftBodyDescription: string;
+  leftBodyDescription: string | string[];
   rightHeading: string;
   rightBody: JSX.Element;
 }
@@ -34,9 +34,19 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
           <span className="simulator-layout-left-body-heading primary-font-semibold">
             {leftBodyHeading}
           </span>
-          <span className="simulator-layout-left-body-description primary-font-regular">
-            {leftBodyDescription}
-          </span>
+          {typeof leftBodyDescription === 'string' ? (
+            <span className="simulator-layout-left-body-description primary-font-regular">
+              {leftBodyDescription}
+            </span>
+          ) : (
+            <div className="simulator-layout-left-body-description primary-font-regular">
+              <ul>
+                {leftBodyDescription?.map((item) => {
+                  return <li>{item}</li>;
+                })}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
       <div className="simulator-layout-right">

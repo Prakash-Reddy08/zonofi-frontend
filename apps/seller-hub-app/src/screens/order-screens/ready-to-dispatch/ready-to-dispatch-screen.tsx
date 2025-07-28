@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import './ready-to-dispatch-screen.scss';
 import { BaseLayout } from '../../../layout';
 import {
-  CommonModal,
+  BottomModal,
   InvoiceForm,
   SVGS,
   UploadInvoice,
@@ -118,7 +118,7 @@ export const ReadyToDispatchScreen: React.FC = () => {
           />
         </View>
       </BaseLayout>
-      <CommonModal
+      <BottomModal
         isVisible={showUploadInvoiceDrawer}
         title={'Upload Invoice'}
         leftText={'Close'}

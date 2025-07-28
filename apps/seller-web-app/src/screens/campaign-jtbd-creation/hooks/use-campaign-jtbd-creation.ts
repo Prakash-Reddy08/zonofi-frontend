@@ -3,19 +3,19 @@ import {
   useAppSelector,
   useCreateCampaignMutation,
   useUploadOrgsWorkspaceDocumentsMutation,
-  dispatch,
   updateActionToastData,
   MultiToastType,
   CampaignTemplate,
   WhatsappTemplateData,
   CampaignMessage,
   CampaignDataProps,
-  RepeatTypeEnum,
-  useGetCampaignCustomTemplatesMutation,
   SelectedTemplate,
   useGetAllCampaignsMutation,
   useLazyGetBillingAndPlanDetailsQuery,
   PlanAndSubscriptionDetails,
+  campaignInitialState,
+  dispatch,
+  updateCampaignData,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -39,62 +39,6 @@ export interface fileData {
   data: any;
   fileName?: string;
 }
-
-const campaignInitialState: CampaignDataProps = {
-  customersIds: [],
-  selectedCampaignId: '',
-  draftCustomerIds: [],
-  draftProductIds: [],
-  productsIds: [],
-  assignedCustomerIds: [],
-  assignedProductIds: [],
-  assignedParsedCustomerIds: [],
-  assignedParsedProductIds: [],
-  campaignName: '',
-  campaignDescription: '',
-  templateDescription: '',
-  scheduleId: '',
-  campaignType: 'ORDER',
-  productView: 'LIST',
-  uri: '',
-  imageUri: '',
-  uploadFile: undefined,
-  fileError: false,
-  publishNow: false,
-  whatsAddEnabled: false,
-  scheduleEnable: false,
-  messages: [],
-  AddId: '',
-  postId: '',
-  startDate: '',
-  endDate: '',
-  startTime: '',
-  endTime: '',
-  totalCustomers: 0,
-  totalProducts: 0,
-  productList: [],
-  productsData: [],
-  dateError: '',
-  buttons: [],
-  headerDetails: {
-    campaignHeaderFormat: '',
-    headerText: '',
-    dataUrl: '',
-  },
-  footerText: '',
-  campaignFrequencyEnable: false,
-  campaignFrequency: {
-    startDate: '',
-    startTime: '',
-    repeatFrequency: '1',
-    repeatType: RepeatTypeEnum.DAY,
-    endDate: '',
-    weekDays: '',
-    triggerOnDay: '',
-    triggerOnWeekDay: '',
-    isTriggerOnDay: true,
-  },
-};
 
 const trialImages = [
   {
@@ -266,8 +210,6 @@ export const useCampaignJtbdCreation = () => {
   const [warningModal, setWarningModal] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [error, setError] = useState('');
-  const [createDraftCampaign, createDraftCampaignResponse] =
-    useCreateCampaignMutation();
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -392,18 +334,22 @@ export const useCampaignJtbdCreation = () => {
 
   useEffect(() => {
     if (campaignListResponse?.data && campaignListResponse?.isSuccess) {
-      const template = campaignListResponse?.data?.data?.find((x) =>
-        x?.name?.includes('Trial')
-      )?.template;
+      const data_ =
+        campaignListResponse?.data?.data?.find((x) =>
+          x?.name?.includes('Trial')
+        ) ?? campaignListResponse?.data?.data?.[0];
       const data = getCampaignTemplateResponse(
-        [template],
+        [data_.template],
         SelectedTemplate.ALL,
         'en',
         ''
       );
+
+      onChange('selectedCampaignId', data_.id);
       setSelectedTemplate(data[0]);
     }
   }, [campaignListResponse]);
+  console.log('selectedCampaignId', campaignData?.selectedCampaignId);
 
   useEffect(() => {
     let dateError = '';
@@ -475,7 +421,6 @@ export const useCampaignJtbdCreation = () => {
         endDate: '',
         startTime: '',
         endTime: '',
-        selectedCampaignId: '',
       });
     }
   }, [selectedTemplate]);
@@ -520,16 +465,6 @@ export const useCampaignJtbdCreation = () => {
       });
   };
 
-  useEffect(() => {
-    if (
-      createDraftCampaignResponse?.isSuccess &&
-      createDraftCampaignResponse?.data
-    ) {
-      UploadFileToS3(createDraftCampaignResponse?.data?.id);
-      onChange('selectedCampaignId', createDraftCampaignResponse?.data?.id);
-    }
-  }, [createDraftCampaignResponse]);
-
   const onClickPublish = async (
     publishedNow: boolean,
     s3Url?: string,
@@ -573,25 +508,31 @@ export const useCampaignJtbdCreation = () => {
       //@ts-ignore
       formData.append('isCTWAEnabled', false);
     }
-    if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
-      //@ts-ignore
-      formData.append('sendNow', false);
-      if (_.isUndefined(s3Url)) {
-        createDraftCampaign({
-          workspaceId: workspace.id,
-          sellerWorkspaceId: workspace.id,
-          body: formData,
-        });
-        return;
-      }
-    }
-
-    if (s3Url && !_.isEmpty(s3Url)) {
-      formData.append('urls[]', s3Url);
-    }
 
     if (campId && !_.isEmpty(campId)) {
       formData.append('id', campId);
+    } else if (
+      campaignData?.selectedCampaignId &&
+      !_.isEmpty(campaignData?.selectedCampaignId)
+    ) {
+      formData.append('id', campaignData?.selectedCampaignId);
+    }
+
+    if (
+      fileData?.uri &&
+      !_.isEmpty(fileData?.uri) &&
+      _.isUndefined(s3Url) &&
+      _.isEmpty(selectedTrialImage)
+    ) {
+      if (_.isUndefined(s3Url)) {
+        UploadFileToS3(campaignData?.selectedCampaignId);
+        return;
+      }
+    }
+    if (!_.isEmpty(selectedTrialImage)) {
+      formData.append('urls[]', selectedTrialImage);
+    } else if (s3Url && !_.isEmpty(s3Url)) {
+      formData.append('urls[]', s3Url);
     }
 
     //@ts-ignore
@@ -656,16 +597,19 @@ export const useCampaignJtbdCreation = () => {
       });
   };
 
-  const isSendCampaignLoading =
-    createDraftCampaignResponse?.isLoading || createCampaignResponse?.isLoading;
+  const isSendCampaignLoading = createCampaignResponse?.isLoading;
 
   const trialCampaignAction = () => {
     if (
       planDetails?.subscription?.subscriptionId &&
       !_.isEmpty(planDetails?.subscription?.subscriptionId)
     ) {
-      navigate(ALL_ROUTES.SIMULATOR_PAGE.path);
+      dispatch(updateCampaignData({ ...campaignData, isSubscribed: true }));
+      onClickPublish(false);
+      navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
     } else {
+      dispatch(updateCampaignData({ ...campaignData, isSubscribed: false }));
+      onClickPublish(false);
       setIsOpen(true);
     }
   };

@@ -1,8 +1,4 @@
-@mixin flexGap($direction: row, $gap: 8px) {
-  display: flex;
-  flex-direction: $direction;
-  gap: $gap;
-}
+@use '../../common/campaign-simulator-common.scss' as *;
 
 .mobile-whatsapp-simulator {
   @include flexGap(column, 0px);
@@ -10,6 +6,7 @@
   height: 660px;
   width: 100%;
   overflow: hidden;
+  position: relative;
 
   &-header {
     @include flexGap(column, 0px);
@@ -28,6 +25,8 @@
 
       &-left {
         &-time {
+          width: 54px;
+          text-align: center;
           color: #171717;
           font-size: 15px;
         }

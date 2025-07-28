@@ -68,7 +68,6 @@ import ThumbnailViewTemplate from './thumbnail-view-template.svg';
 import ExcelViewTemplate from './excel-view-template.svg';
 import Checked from './white-check.svg';
 import CopyIcon from './copy-icon.svg';
-import Download from './download.svg';
 import Retry from './retry.svg';
 import InvoicePending from './pending-invoice.svg';
 import Seen from './seen.svg';
@@ -85,8 +84,10 @@ import InvoiceBlack from './invoices-black.svg';
 import Engaged from './engaged.svg';
 import ParseIcon from './parse-icon.svg';
 import ImageFrame from './image-frame.svg';
+import PencilIcon from './pencil.svg';
 
 export const SVGS = {
+  PencilIcon,
   Engaged,
   ImageFrame,
   ParseIcon,
@@ -168,7 +169,6 @@ export const SVGS = {
   ExcelViewTemplate,
   Checked,
   CopyIcon,
-  Download,
   Retry,
   InvoicePending,
   Seen,

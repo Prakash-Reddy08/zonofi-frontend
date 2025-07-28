@@ -3,7 +3,7 @@ import './active-customers-screen.scss';
 import {
   View,
   SVGS,
-  CommonModal,
+  BottomModal,
   DateRangeSelector,
   CommonButton,
   CustomerCard,
@@ -117,7 +117,7 @@ export const ActiveCustomersScreen: React.FC = () => {
         )}
       </BaseLayout>
 
-      <CommonModal
+      <BottomModal
         isVisible={showCalender}
         title="Date Selection"
         leftText="Close"
