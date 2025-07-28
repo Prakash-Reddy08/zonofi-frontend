@@ -329,6 +329,23 @@ export const useCampaingScreen = () => {
           },
           icon: SHARED_SVGS.ShareIcon,
         },
+        {
+          text: 'Delete',
+
+          onClick: (campaignId: string, name: string) => {
+            setWarningModal({
+              open: true,
+              heading: `Delete Campaign`,
+              description: `Are you sure you want to delete ${name} campaign`,
+
+              onClick: () => {
+                deleteCampaignItem(campaignId);
+              },
+              varient: 'delete',
+            });
+          },
+          icon: SHARED_SVGS.DeleteIcon,
+        },
       ],
     };
   };
