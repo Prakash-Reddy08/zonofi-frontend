@@ -6,6 +6,7 @@ import {
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
+  updateisSimulation,
   useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
@@ -38,6 +39,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const productId = searchParams.get('productId');
   const pvId = searchParams.get('pvId');
   const userId = searchParams.get('userId');
+  const isSimulation = searchParams.get('isSimulation');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
@@ -171,10 +173,15 @@ export const InviteLoadingScreen: React.FC = () => {
             );
           } else if (target) {
             if (target === 'catalog') {
+              dispatch(
+                updateisSimulation(isSimulation === 'true' ? true : false)
+              );
               if (pvIds) {
-                navigate(`${WEBROUTES.CATALOGUE}?pvIds=${pvIds}`);
+                navigate(
+                  `${WEBROUTES.CATALOGUE}?pvIds=${pvIds}&isSimulation=${isSimulation}`
+                );
               } else {
-                navigate(`${WEBROUTES.CATALOGUE}`);
+                navigate(`${WEBROUTES.CATALOGUE}?isSimulation=${isSimulation}`);
               }
             } else if (target === 'kyc') {
               navigate(`${WEBROUTES.GST_SCREEN}`);
