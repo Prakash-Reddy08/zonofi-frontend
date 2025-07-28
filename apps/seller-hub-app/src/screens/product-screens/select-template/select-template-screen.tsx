@@ -1,7 +1,7 @@
 import React from 'react';
 import './select-template-screen.scss';
 import {
-  CommonModal,
+  BottomModal,
   GeneratePDFContent,
   SelectedTemplate,
   SVGS,
@@ -41,7 +41,7 @@ export const SelectTemplateScreen = () => {
           generatePdfResponse={generatePDFResponse}
         />
       </BaseLayout>
-      <CommonModal
+      <BottomModal
         isVisible={showPDFDrawer}
         showHeader={false}
         showDivider={false}

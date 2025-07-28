@@ -19,7 +19,7 @@ import {
   InvoiceCard,
   PaymentHeaderCard,
   MediaItemView,
-  CommonModal,
+  BottomModal,
   ActionListView,
   CommonButton,
   isSaveButtonDisabled,
@@ -715,7 +715,7 @@ export const PaymentEditScreen: React.FC = () => {
         />
       </View>
 
-      <CommonModal
+      <BottomModal
         isVisible={showMediaActionModal}
         title="Actions"
         leftText="Close"
@@ -730,9 +730,9 @@ export const PaymentEditScreen: React.FC = () => {
           shouldShowImage={modalActionState.showImage}
           imageSrc={selectedMedia?.path}
         />
-      </CommonModal>
+      </BottomModal>
 
-      <CommonModal
+      <BottomModal
         isVisible={showUploadActionModal}
         title="Actions"
         leftText="Close"
@@ -743,7 +743,7 @@ export const PaymentEditScreen: React.FC = () => {
         showDivider
       >
         <ActionListView actions={uploadMediaAction} />
-      </CommonModal>
+      </BottomModal>
 
       <PickerInputCard
         galleryInputRef={galleryRef}

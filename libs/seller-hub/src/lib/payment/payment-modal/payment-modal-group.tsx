@@ -1,5 +1,5 @@
 import React from 'react';
-import { CommonModal, SuccessModal } from '../../components';
+import { BottomModal, SuccessModal } from '../../components';
 import { SVGS } from '../../assets';
 import { MediaItem } from '@zonofi/zono-money-store';
 import { ActionListView } from '../action-view';
@@ -49,7 +49,7 @@ export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
         mainText="Go to WhatsApp"
       />
 
-      <CommonModal
+      <BottomModal
         isVisible={threeDotState}
         title="Actions"
         leftText="Close"
@@ -64,7 +64,7 @@ export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
           shouldShowImage={modalState.showImage}
           imageSrc={selectedMedia?.path}
         />
-      </CommonModal>
+      </BottomModal>
     </>
   );
 };
