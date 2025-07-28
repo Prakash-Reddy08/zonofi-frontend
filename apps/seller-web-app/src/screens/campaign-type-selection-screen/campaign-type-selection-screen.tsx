@@ -11,6 +11,7 @@ import './campaign-type-selection-screen.scss';
 import { useNavigate } from 'react-router-dom';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 import { SearchSelectCustomersDrawer } from '../campaign-jtbd-creation/search-and-add-customers/search-select-customers-drawer';
+import { useAppSelector, getCampaignData } from '@zonofi/seller-rtk-store';
 
 interface CampaignTypeSelectionScreenProps {
   dummy?: never;
@@ -23,6 +24,9 @@ export const CampaignTypeSelectionScreen: React.FC<
   const [open, setIsOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState<boolean>(false);
+  const [isTrialCustomer, setIsTrialCustomer] = useState<boolean>(false);
+  const campaignData = useAppSelector(getCampaignData);
+
   return (
     <>
       <div className="campaign-type-selection-screen">
@@ -66,96 +70,105 @@ export const CampaignTypeSelectionScreen: React.FC<
                   delivered straight to their chats.
                 </span>
               </div>
-
-              <CustomPopUp
-                icon={
-                  <ZoButton
-                    label={'Publish on WhatsApp'}
-                    onClick={() => {
-                      // navigate(
-                      //   ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path
-                      // );
-                    }}
-                    className="card-button whatsapp-btn"
-                    startIcon={
-                      <img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />
-                    }
-                  />
-                }
-                open={isPopupOpen}
-                event="click"
-                onOpen={() => setIsPopupOpen(true)}
-                onClose={() => setIsPopupOpen(false)}
-                position={['bottom left', 'bottom right']}
-                arrow={false}
-                topContainerStyles={{ alignSelf: 'flex-start', width: '100%' }}
-                content={
-                  <div
-                    style={{
-                      borderRadius: 6,
-                      height: 'auto',
-                      boxShadow: '0 0 12px 0 rgba(0, 0, 0, 0.25)',
-                      paddingBottom: 4,
-                    }}
-                  >
+              {campaignData?.isSubscribed ? (
+                <CustomPopUp
+                  icon={
+                    <ZoButton
+                      label={'Publish on WhatsApp'}
+                      className="card-button whatsapp-btn"
+                      onClick={() => {}}
+                      startIcon={
+                        <img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />
+                      }
+                    />
+                  }
+                  open={isPopupOpen}
+                  event="click"
+                  onOpen={() => setIsPopupOpen(true)}
+                  onClose={() => setIsPopupOpen(false)}
+                  position={['bottom left', 'bottom right']}
+                  arrow={false}
+                  topContainerStyles={{
+                    alignSelf: 'flex-start',
+                    width: '100%',
+                  }}
+                  content={
                     <div
-                      className="select-customers-container"
-                      onClick={() => {
-                        setIsPopupOpen(false);
-                        setDrawerOpen(true);
-                      }}
                       style={{
-                        ...globalStyles.flexColumnAlFlexStart,
-                        padding: '12px 12px 12px 16px',
+                        borderRadius: 6,
+                        height: 'auto',
+                        boxShadow: '0 0 12px 0 rgba(0, 0, 0, 0.25)',
+                        paddingBottom: 4,
                       }}
                     >
                       <div
-                        style={{
-                          fontSize: 14,
+                        className="select-customers-container"
+                        onClick={() => {
+                          setIsPopupOpen(false);
+                          setIsTrialCustomer(true);
+                          setDrawerOpen(true);
                         }}
-                        className="primary-font-regular"
+                        style={{
+                          ...globalStyles.flexColumnAlFlexStart,
+                          padding: '12px 12px 12px 16px',
+                        }}
                       >
-                        Publish to Trial Customers
+                        <div
+                          style={{
+                            fontSize: 14,
+                          }}
+                          className="primary-font-regular"
+                        >
+                          Publish to Trial Customers
+                        </div>
+                        <GetString
+                          text={
+                            'Try and experience the campaign journey with test customers.'
+                          }
+                          fontColor="#595959"
+                          fontSize="12px"
+                        />
                       </div>
-                      <GetString
-                        text={
-                          'Try and experience the campaign journey with test customers.'
-                        }
-                        fontColor="#595959"
-                        fontSize="12px"
-                      />
-                    </div>
 
-                    <div
-                      className="select-customers-container"
-                      onClick={() => {
-                        setIsPopupOpen(false);
-                        setDrawerOpen(true);
-                      }}
-                      style={{
-                        ...globalStyles.flexColumnAlFlexStart,
-                        padding: '12px 12px 12px 16px',
-                      }}
-                    >
                       <div
-                        style={{
-                          fontSize: 14,
+                        className="select-customers-container"
+                        onClick={() => {
+                          setIsTrialCustomer(false);
+                          setIsPopupOpen(false);
+                          setDrawerOpen(true);
                         }}
-                        className="primary-font-regular"
+                        style={{
+                          ...globalStyles.flexColumnAlFlexStart,
+                          padding: '12px 12px 12px 16px',
+                        }}
                       >
-                        Publish to Active Customers
+                        <div
+                          style={{
+                            fontSize: 14,
+                          }}
+                          className="primary-font-regular"
+                        >
+                          Publish to Active Customers
+                        </div>
+                        <GetString
+                          text={
+                            'Select your customers and publish the campaign to your actual active audience.'
+                          }
+                          fontColor="#595959"
+                          fontSize="12px"
+                        />
                       </div>
-                      <GetString
-                        text={
-                          'Select your customers and publish the campaign to your actual active audience.'
-                        }
-                        fontColor="#595959"
-                        fontSize="12px"
-                      />
                     </div>
-                  </div>
-                }
-              />
+                  }
+                />
+              ) : (
+                <ZoButton
+                  label={'Publish on WhatsApp'}
+                  onClick={() => {}}
+                  className="card-button whatsapp-btn"
+                  startIcon={<img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />}
+                />
+              )}
             </div>
             <div className="campaign-type-selection-screen-body-cards-card">
               <img
@@ -192,6 +205,7 @@ export const CampaignTypeSelectionScreen: React.FC<
           onClose={() => {
             setDrawerOpen(false);
           }}
+          showTrialCustomers={campaignData?.isSubscribed && isTrialCustomer}
           assignedCustomerIds={[]}
         />
       )}

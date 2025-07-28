@@ -349,7 +349,6 @@ export const useCampaignJtbdCreation = () => {
       setSelectedTemplate(data[0]);
     }
   }, [campaignListResponse]);
-  console.log('selectedCampaignId', campaignData?.selectedCampaignId);
 
   useEffect(() => {
     let dateError = '';
@@ -401,8 +400,7 @@ export const useCampaignJtbdCreation = () => {
     if (selectedTemplate) {
       setCampaignData({
         ...campaignData,
-        campaignName: selectedTemplate?.campaignName ?? '',
-        campaignDescription: selectedTemplate?.campaignDescription ?? '',
+        // campaignName: selectedTemplate?.campaignName ?? '',
         productView: selectedTemplate?.productView ?? '',
         template: selectedTemplate?.template,
         messages: selectedTemplate?.messages,
@@ -490,7 +488,6 @@ export const useCampaignJtbdCreation = () => {
       components: modifiedComponent,
     };
 
-    formData.append('name', campaignData?.campaignName);
     formData.append('type', campaignData?.campaignType);
     formData.append('template', JSON.stringify(template));
     formData.append(
@@ -600,15 +597,26 @@ export const useCampaignJtbdCreation = () => {
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
 
   const trialCampaignAction = () => {
+    const imageUri = !_.isEmpty(fileData?.uri)
+      ? fileData?.uri
+      : selectedTrialImage;
     if (
       planDetails?.subscription?.subscriptionId &&
       !_.isEmpty(planDetails?.subscription?.subscriptionId)
     ) {
-      dispatch(updateCampaignData({ ...campaignData, isSubscribed: true }));
+      dispatch(
+        updateCampaignData({
+          ...campaignData,
+          isSubscribed: true,
+          imageUri,
+        })
+      );
       onClickPublish(false);
       navigate(ALL_ROUTES.SIMULATOR_PAGE.path);
     } else {
-      dispatch(updateCampaignData({ ...campaignData, isSubscribed: false }));
+      dispatch(
+        updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
+      );
       onClickPublish(false);
       setIsOpen(true);
     }
