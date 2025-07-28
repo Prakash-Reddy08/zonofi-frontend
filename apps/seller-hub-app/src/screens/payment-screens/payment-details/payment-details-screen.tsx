@@ -21,11 +21,11 @@ import { isEmpty } from 'lodash';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import {
   dispatch,
-  MediaItem,
   updateEditPaymentDetails,
   updatePaymentCustomerInfo,
 } from '@zonofi/zono-money-store';
 import Popup from 'reactjs-popup';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -166,7 +166,7 @@ export const PaymentDetailsScreen: React.FC = () => {
       <PaymentModalGroup
         successState={successState}
         threeDotState={showThreeDotModal}
-        selectedMedia={selectedMedia as MediaItem}
+        selectedMedia={selectedMedia as FileUploadOutput}
         modalState={modalState}
         onWhatsAppPress={onWhatsAppPress}
         onCloseMediaModal={() => setShowThreeDotModal(false)}

@@ -17,7 +17,6 @@ import {
   ActionListView,
   CommonButton,
   isSaveButtonDisabled,
-  PickerInputCard,
   PaymentInputField,
   useInitializePaymentData,
   useParseImageFile,
@@ -31,12 +30,12 @@ import {
   dispatch,
   getSelectedItems,
   Invoice,
-  MediaItem,
   PaymentDetailsMap,
   updateSelectedItemsMap,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 export const PaymentEditScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -45,7 +44,7 @@ export const PaymentEditScreen: React.FC = () => {
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
 
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
-  const [uploadedMedia, setUploadedMedia] = useState<MediaItem[]>([]);
+  const [uploadedMedia, setUploadedMedia] = useState<FileUploadOutput[]>([]);
   const [paymentState, setPaymentState] = useState<{
     paymentMode: PaymentModeType | null;
     paymentType: string;
@@ -55,7 +54,7 @@ export const PaymentEditScreen: React.FC = () => {
   });
 
   const [showMediaActionModal, setShowMediaActionModal] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState<MediaItem>();
+  const [selectedMedia, setSelectedMedia] = useState<FileUploadOutput>();
   const [modalActionState, setModalActionState] = useState({
     showActionOption: false,
     showImage: false,
@@ -175,7 +174,7 @@ export const PaymentEditScreen: React.FC = () => {
 
             {uploadedMedia?.map((media) => (
               <MediaItemView
-                key={media.id}
+                key={media.lastModified}
                 media={media}
                 onThreeDotPress={(item) => {
                   setSelectedMedia(item);
@@ -187,12 +186,14 @@ export const PaymentEditScreen: React.FC = () => {
                   setParseImage(false);
                 }}
                 className={`upload-payment-media-pick--bg ${
-                  selectedMedia?.id === media.id
+                  selectedMedia?.lastModified === media.lastModified
                     ? 'upload-payment-media-pick--selected'
                     : ''
                 }`}
                 leftIcon={
-                  parseId === media.id ? SVGS.CheckGreen : SVGS.ImageFrame
+                  parseId === media.lastModified
+                    ? SVGS.CheckGreen
+                    : SVGS.ImageFrame
                 }
                 onMediaPress={onMediaPress}
               />
@@ -208,13 +209,14 @@ export const PaymentEditScreen: React.FC = () => {
               'The information below is pre-populated from the uploaded image'
             }
           />
-          {parseImage ? (
-            <ListSkeleton />
-          ) : (
-            <View className="payment-details-content">
-              {renderPaymentFields}
-            </View>
-          )}
+
+          <View className="payment-details-content">
+            {parseImage ? (
+              <ListSkeleton height={50} className="list-skeleton-view" />
+            ) : (
+              renderPaymentFields
+            )}
+          </View>
         </View>
 
         {/* select invoice */}
@@ -229,7 +231,7 @@ export const PaymentEditScreen: React.FC = () => {
           >
             <View className="payment-invoice-content--view">
               <img src={SVGS.InvoiceBlack} />
-              <Text className="payment-invoice-content--text font-regular">
+              <Text className="payment-invoice-content--text font-medium">
                 {'Select Invoices'}
               </Text>
             </View>
@@ -287,7 +289,7 @@ export const PaymentEditScreen: React.FC = () => {
         <ActionListView
           actions={mediaAction}
           shouldShowImage={modalActionState.showImage}
-          imageSrc={selectedMedia?.path}
+          imageSrc={selectedMedia?.uri as string}
         />
       </BottomModal>
 

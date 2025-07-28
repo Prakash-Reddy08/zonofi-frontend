@@ -18,23 +18,25 @@ interface PaymentInputFieldProps {
 }
 
 const commonSx = {
+  '& label:not(.MuiInputLabel-shrink)': {
+    lineHeight: '16px',
+  },
+
   '& label.MuiInputLabel-root': {
     fontSize: '14px',
     fontWeight: 600,
     fontFamily: 'Segoe-UI-VF, Segoe UI, sans-serif !important',
     color: '#8C8C8C',
-    lineHeight: '16px',
   },
+
   '& .MuiOutlinedInput-root': {
     height: '50px',
     alignItems: 'center',
     borderRadius: '8px',
     '& fieldset': {
-      borderWidth: '1px',
       borderColor: '#8C8C8C',
     },
     '&:hover fieldset': {
-      borderWidth: '1px',
       borderColor: '#8C8C8C',
     },
     '&.Mui-focused fieldset': {
@@ -42,6 +44,7 @@ const commonSx = {
       borderColor: '#8C8C8C',
     },
   },
+
   '& .MuiOutlinedInput-input': {
     height: '100%',
     fontSize: '16px',

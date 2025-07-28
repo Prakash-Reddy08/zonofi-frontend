@@ -6,7 +6,6 @@ import {
   getCustomerInvite,
   getPaymentCustomerInfo,
   getSellerWorkspaceId,
-  MediaItem,
   PaymentDetailsState,
   showToast,
   useAppSelector,
@@ -18,6 +17,7 @@ import { useMappedDetails } from './use-mapped-details';
 import { convertToISTDateTime } from '../../helper';
 import { PaymentStatusEnum } from '../../../constants';
 import { onClickBackToWhatsapp } from '../../../helper';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 export function usePaymentDetails() {
   const { paymentId } = useParams();
@@ -39,7 +39,7 @@ export function usePaymentDetails() {
     showOption: false,
     showImage: false,
   });
-  const [selectedMedia, setSelectedMedia] = useState<MediaItem>();
+  const [selectedMedia, setSelectedMedia] = useState<FileUploadOutput>();
   const [paymentCustInfo, setPaymentCustInfo] = useState({
     paymentRefCode: '',
     customerName: '',
@@ -173,7 +173,7 @@ export function usePaymentDetails() {
     });
   };
 
-  const onThreeDotPress = (media: MediaItem) => {
+  const onThreeDotPress = (media: FileUploadOutput) => {
     setSelectedMedia(media);
     setShowThreeDotModal(true);
     setModalState({ showOption: true, showImage: false });

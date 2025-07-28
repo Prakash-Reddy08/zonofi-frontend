@@ -1,15 +1,15 @@
 import React from 'react';
 import './media-item-view.scss';
-import { MediaItem } from '@zonofi/zono-money-store';
 import { View, Text, TouchableOpacity } from '../../common';
 import { SVGS } from '../../assets';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 interface MediaItemViewProps {
-  media: MediaItem;
-  onThreeDotPress?: (media: MediaItem) => void;
+  media: FileUploadOutput;
+  onThreeDotPress?: (media: FileUploadOutput) => void;
   className?: string;
   leftIcon?: string;
-  onMediaPress?: (media: MediaItem) => void;
+  onMediaPress?: (media: FileUploadOutput) => void;
   isDisable?: boolean;
 }
 
@@ -23,7 +23,7 @@ export const MediaItemView: React.FC<MediaItemViewProps> = ({
 }) => {
   return (
     <TouchableOpacity
-      key={media.id}
+      key={media.lastModified}
       className={`media-main-view ${className}`}
       onPress={() => onMediaPress?.(media)}
       disabled={isDisable}

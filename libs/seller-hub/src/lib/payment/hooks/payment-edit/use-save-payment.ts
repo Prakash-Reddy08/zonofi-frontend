@@ -5,7 +5,6 @@ import {
   getPaymentCustomerInfo,
   getSelectedItems,
   getSellerWorkspaceId,
-  MediaItem,
   PaymentDetailsMap,
   showToast,
   useAppSelector,
@@ -19,6 +18,7 @@ import { Dispatch, SetStateAction, useEffect } from 'react';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
 import { useNavigate } from 'react-router-dom';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 const getPaymentModeKey = (value: string) => {
   const entry = Object.entries(PaymentModeType).find(
@@ -31,7 +31,7 @@ interface UseSavePaymentProps {
   paymentDetails: PaymentDetailsMap;
   paymentId: string | undefined;
   paymentType: string;
-  uploadedMedia: MediaItem[];
+  uploadedMedia: FileUploadOutput[];
   setSaveLoader: Dispatch<SetStateAction<boolean>>;
 }
 
@@ -136,12 +136,12 @@ export const useSavePayment = ({
   const uploadPaymentDocuments = async (id: string) => {
     try {
       const filesToUpload = uploadedMedia.filter(
-        (file) => !file.path.startsWith('https://')
+        (file) => !(file?.uri as string)?.startsWith('https://')
       );
       if (filesToUpload.length === 0) return;
 
       const maxSequenceNo = uploadedMedia
-        .filter((file) => file.path.startsWith('https://'))
+        .filter((file) => (file?.uri as string)?.startsWith('https://'))
         .reduce((max, file) => {
           const sequenceMatch = file.name.match(/^(\d+)\//);
           if (sequenceMatch) {
@@ -157,17 +157,17 @@ export const useSavePayment = ({
           workspaceId: sellerWorkspaceId,
           documentType: 'payment',
           entityId: id,
-          mimeType: item?.mime || 'image/jpeg',
+          mimeType: item?.type || 'image/jpeg',
           subType: 'transactions',
           sequenceNo: sequenceNo,
         }).unwrap();
 
-        const fileData = await urlToFile(item?.path);
+        const fileData = await urlToFile(item?.uri as string);
 
         if (response?.presignedUrl && fileData) {
           await UploadToS3(response.presignedUrl, {
             uri: fileData,
-            type: item?.mime || 'image/jpeg',
+            type: item?.type || 'image/jpeg',
           });
         }
       });

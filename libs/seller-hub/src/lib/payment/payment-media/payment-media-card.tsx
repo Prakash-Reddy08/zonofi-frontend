@@ -1,14 +1,14 @@
 import React from 'react';
 import './payment-media-card.scss';
 import { isEmpty } from 'lodash';
-import { MediaItem } from '@zonofi/zono-money-store';
 import { View } from '../../common';
 import { PaymentHeaderCard } from '../payment-header';
 import { MediaItemView } from '../../components';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 interface PaymentMediaCardProps {
-  mediaFile: MediaItem[];
-  onThreeDotPress?: (media: MediaItem) => void;
+  mediaFile: FileUploadOutput[];
+  onThreeDotPress?: (media: FileUploadOutput) => void;
 }
 
 export const PaymentMediaCard: React.FC<PaymentMediaCardProps> = ({
@@ -28,7 +28,7 @@ export const PaymentMediaCard: React.FC<PaymentMediaCardProps> = ({
       <View className="payment-details-media-container">
         {mediaFile?.map((media) => (
           <MediaItemView
-            key={media.id}
+            key={media.lastModified}
             media={media}
             onThreeDotPress={(item) => onThreeDotPress?.(item)}
             isDisable

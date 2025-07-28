@@ -211,19 +211,19 @@ export interface FieldState {
   required?: boolean;
 }
 
-export interface MediaItem {
-  id: number;
-  path: string;
+export interface FileUploadOutput {
+  uri: string | null | ArrayBuffer;
   name: string;
-  mime: string;
+  file: File;
+  lastModified: number;
+  size: number;
+  data: any;
   type?: string;
-  size?: number;
-  file?: File;
 }
 
 export interface PaymentDetailsState {
   paymentDetails: FieldState[];
-  paymentMedia: MediaItem[];
+  paymentMedia: FileUploadOutput[];
   paymentInvoice: Invoice[];
 }
 
