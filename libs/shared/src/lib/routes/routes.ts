@@ -87,7 +87,7 @@ export const ALL_ROUTES: any = {
     path: '/admin/campaign-jtbd/create-campaign',
     permissions: [],
   },
-  SIMULATOR_PAGE: {
+  CAMPAIGN_JTBD_TYPE_SELECTION_PAGE: {
     path: '/admin/campaign-jtbd/select-campaign',
     permissions: [],
   },
