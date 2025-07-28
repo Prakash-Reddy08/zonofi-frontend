@@ -10,10 +10,10 @@ import {
   getSearchKey,
   useLazyGetInvoiceListQuery,
   Invoice,
-  getSelectedItemIds,
   useSendInvoiceMutation,
   getSelectedItems,
   MessageType,
+  updateSelectedItemsMap,
 } from '@zonofi/zono-money-store';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
@@ -67,7 +67,9 @@ export const useInvoiceList = () => {
   });
 
   const onInvoiceItemPress = (invoice: Invoice) => {
-    navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
+    selectInvoice
+      ? dispatch(updateSelectedItemsMap(invoice))
+      : navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
   };
 
   const emptyStateMap: Record<string, { image: string; message: string }> = {

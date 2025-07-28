@@ -121,6 +121,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
                 invoiceItem={invoiceItem}
                 onInvoiceItemPress={onInvoiceItemPress}
                 showSelection={selectInvoice}
+                setSelectInvoice={setSelectInvoice}
               />
             ))}
 
