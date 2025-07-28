@@ -32,7 +32,7 @@ export interface UsePaymentEditHandlersProps {
   selectedMedia?: FileUploadOutput;
   uploadedMedia: FileUploadOutput[];
   paymentId: string | undefined;
-  parseId?: number;
+  parseId: number | undefined;
 }
 
 export const usePaymentEditHandlers = ({
