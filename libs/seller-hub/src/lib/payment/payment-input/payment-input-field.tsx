@@ -17,6 +17,42 @@ interface PaymentInputFieldProps {
   index?: number;
 }
 
+const commonSx = {
+  '& label.MuiInputLabel-root': {
+    fontSize: '14px',
+    fontWeight: 600,
+    fontFamily: 'Segoe-UI-VF, Segoe UI, sans-serif !important',
+    color: '#8C8C8C',
+    lineHeight: '16px',
+  },
+  '& .MuiOutlinedInput-root': {
+    height: '50px',
+    alignItems: 'center',
+    borderRadius: '8px',
+    '& fieldset': {
+      borderWidth: '1px',
+      borderColor: '#8C8C8C',
+    },
+    '&:hover fieldset': {
+      borderWidth: '1px',
+      borderColor: '#8C8C8C',
+    },
+    '&.Mui-focused fieldset': {
+      borderWidth: '1.5px',
+      borderColor: '#8C8C8C',
+    },
+  },
+  '& .MuiOutlinedInput-input': {
+    height: '100%',
+    fontSize: '16px',
+    fontWeight: 600,
+    fontFamily: 'Segoe-UI-VF, Segoe UI, sans-serif !important',
+    color: '#000000',
+    display: 'flex',
+    alignItems: 'center',
+  },
+};
+
 export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
   field,
   value,
@@ -37,6 +73,7 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
           fullWidth
           margin="normal"
           variant="outlined"
+          sx={commonSx}
         >
           {initialPaymentModeData.map((opt) => (
             <MenuItem key={opt.value} value={opt.value}>
@@ -63,6 +100,7 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
                 fullWidth: true,
                 margin: 'normal',
                 variant: 'outlined',
+                sx: commonSx,
               },
             }}
           />
@@ -86,6 +124,7 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
                 fullWidth: true,
                 margin: 'normal',
                 variant: 'outlined',
+                sx: commonSx,
               },
             }}
           />
@@ -108,6 +147,7 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
                 <span style={{ marginRight: 2 }}>{field.prefix}</span>
               ) : undefined,
           }}
+          sx={commonSx}
         />
       );
   }
