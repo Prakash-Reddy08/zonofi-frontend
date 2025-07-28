@@ -67,7 +67,7 @@ export const useParseImageFile = ({
         const mode = PaymentModeType[modeKey];
         setPaymentState((prev) => ({
           ...prev,
-          selectedPaymentMode: mode as PaymentModeType,
+          paymentMode: mode as PaymentModeType,
           paymentType: data.paymentType,
         }));
 
