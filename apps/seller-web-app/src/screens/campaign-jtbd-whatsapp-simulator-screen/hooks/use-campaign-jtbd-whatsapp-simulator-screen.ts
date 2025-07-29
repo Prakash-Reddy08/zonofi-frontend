@@ -44,7 +44,7 @@ export const useCampaignJTBDWhatsappSimulator = () => {
   ];
 
   const changeToZonoMoneySimulator = (url: string) => {
-    setZonoMoneyUrl(url);
+    setZonoMoneyUrl(`${url}?isSimulation=true`);
     setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
   };
 
@@ -55,6 +55,19 @@ export const useCampaignJTBDWhatsappSimulator = () => {
 
     return () => clearInterval(timer);
   }, [leftBodyContent.length]);
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'BACK_TO_WHATSAPP_CLICKED') {
+        if (event.data?.payload?.goBackToWhatsapp) {
+          setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
+        }
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
 
   return {
     changeToZonoMoneySimulator,

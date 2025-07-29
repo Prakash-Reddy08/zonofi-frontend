@@ -30,7 +30,11 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           />
         );
       case SimulatorScreenEnum.ZONOMONEY:
-        return <ZonoMoneySimulator zonoMoneyUrl={zonoMoneyUrl} />;
+        return (
+          <ZonoMoneySimulator
+            zonoMoneyUrl={`${zonoMoneyUrl}?isSimulation=true`}
+          />
+        );
       default:
         return (
           <MobileWhatsappSimulator
