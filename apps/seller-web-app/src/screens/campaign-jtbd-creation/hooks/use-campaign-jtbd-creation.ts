@@ -602,26 +602,28 @@ export const useCampaignJtbdCreation = () => {
     const imageUri = !_.isEmpty(fileData?.uri)
       ? fileData?.uri
       : selectedTrialImage;
-    // if (
-    //   planDetails?.subscription?.subscriptionId &&
-    //   !_.isEmpty(planDetails?.subscription?.subscriptionId)
-    // ) {
-    //   dispatch(
-    //     updateCampaignData({
-    //       ...campaignData,
-    //       isSubscribed: true,
-    //       imageUri,
-    //     })
-    //   );
-    //   onClickPublish(false);
-    //   navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
-    // } else {
-    dispatch(
-      updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
-    );
-    onClickPublish(false);
-    setIsOpen(true);
-    // }
+
+    if (
+      planDetails?.subscription?.subscriptionId &&
+      !_.isEmpty(planDetails?.subscription?.subscriptionId)
+    ) {
+      dispatch(
+        updateCampaignData({
+          ...campaignData,
+          isSubscribed: true,
+          imageUri,
+          selectedTemplate,
+        })
+      );
+      onClickPublish(false);
+      navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
+    } else {
+      dispatch(
+        updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
+      );
+      onClickPublish(false);
+      setIsOpen(true);
+    }
   };
 
   return {
