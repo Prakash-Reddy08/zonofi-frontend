@@ -360,6 +360,7 @@ export const useProductByCustomerList = () => {
             id: inviteId,
           },
         ],
+        doMerge: !!existingPriceList?.code,
       };
 
       createUpdatePriceListReq(payload);
