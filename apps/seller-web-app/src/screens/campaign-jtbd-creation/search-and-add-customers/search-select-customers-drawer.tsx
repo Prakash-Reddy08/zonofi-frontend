@@ -77,7 +77,6 @@ export const SearchSelectCustomersDrawer: React.FC<
     showTrialCustomers,
   });
 
-  console.log();
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
       firmName: {

@@ -80,6 +80,7 @@ import OtherNoProducts from './svgs/OtherNoProducts.svg';
 import FilterBlue from './svgs/filterBlue.svg';
 import NoCFA from './svgs/NoCFA.svg';
 import NoSchemeIcon from './svgs/NoSchemeIcon.svg';
+import NewCalenderIcon from './svgs/newCalenderIcon.svg';
 import Ascending from './svgs/Assending.svg';
 import Descending from './svgs/Decending.svg';
 import Search from './svgs/search.svg';
@@ -261,6 +262,7 @@ export const SVGS = {
   CommingSoon: CommingSoon,
   Active: Active,
   NoSchemeIcon: NoSchemeIcon,
+  NewCalenderIcon,
   Ascending: Ascending,
   Descending: Descending,
   Search: Search,
