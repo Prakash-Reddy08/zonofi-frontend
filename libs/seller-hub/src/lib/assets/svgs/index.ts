@@ -87,9 +87,11 @@ import ParseIcon from './parse-icon.svg';
 import ImageFrame from './image-frame.svg';
 import PencilIcon from './pencil.svg';
 import InvoicePaid from './paid-invoice.svg';
+import NoInvoicesFound from './no-inovices.svg';
 
 export const SVGS = {
   PencilIcon,
+  NoInvoicesFound,
   Engaged,
   ImageFrame,
   ParseIcon,

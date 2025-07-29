@@ -129,7 +129,10 @@ export const SelectInvoicesScreen: React.FC = () => {
       ) : (
         <View className="invoice-list-container">
           {isEmpty(invoiceData) && (
-            <EmptyStateView imageSrc={''} message={'No Invoice Found'} />
+            <EmptyStateView
+              imageSrc={SVGS.NoInvoicesFound}
+              message={'No Invoice Found'}
+            />
           )}
           {invoiceData?.map((invoiceItem: Invoice) => (
             <InvoiceCard
