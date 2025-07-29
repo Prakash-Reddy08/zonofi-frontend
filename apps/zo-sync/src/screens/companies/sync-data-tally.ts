@@ -130,7 +130,9 @@ export const useSyncData = () => {
       const isDisconnectedCompany =
         finalSelectedCompany &&
         disconnectedCompanies.some(
-          (company) => company.guid === finalSelectedCompany.guid
+          (company) =>
+            company.guid === finalSelectedCompany.guid &&
+            company.name === finalSelectedCompany.name
         );
 
       if (isDisconnectedCompany) {
@@ -266,7 +268,9 @@ export const useSyncData = () => {
       const isDisconnectedCompany =
         finalSelectedCompany &&
         disconnectedCompanies.some(
-          (company) => company.guid === finalSelectedCompany.guid
+          (company) =>
+            company.guid === finalSelectedCompany.guid &&
+            company.name === finalSelectedCompany.name
         );
 
       if (isDisconnectedCompany) {
@@ -355,16 +359,7 @@ export const useSyncData = () => {
       await saveSalesOrders(updatedJson);
 
       if (isManual) {
-        // @ts-ignore
-        const latestPref = await window.electron?.getPreferences();
-        // @ts-ignore
-        await window.electron?.setPreferences({
-          ...latestPref,
-          settings: {
-            ...latestPref?.settings,
-            companyNamePrev: latestPref?.settings?.companyName || '',
-          },
-        });
+        await updatePreviousCompanyPreferences();
       }
 
       setOrderLoading(false);
