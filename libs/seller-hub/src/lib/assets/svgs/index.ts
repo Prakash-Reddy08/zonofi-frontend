@@ -74,7 +74,8 @@ import Seen from './seen.svg';
 import Sent from './sent.svg';
 import Delivered from './delivered.svg';
 import SelectedRadio from './selected-radio.svg';
-import ProductCardIcon from './payment-card-icon.svg';
+import PaymentPaidIcon from './payment-paid.svg';
+import PaymentConfirmedIcon from './payment-confirmed.svg';
 import NoPaymentIcon from './no-payments-icon.svg';
 import CheckGreen from './check-green.svg';
 import ThreeDot from './three-dot.svg';
@@ -97,7 +98,8 @@ export const SVGS = {
   ThreeDot,
   CheckGreen,
   NoPaymentIcon,
-  ProductCardIcon,
+  PaymentPaidIcon,
+  PaymentConfirmedIcon,
   SelectedRadio,
   DiscountRedIcon,
   ReplaceIcon,
