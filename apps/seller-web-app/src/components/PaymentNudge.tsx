@@ -12,6 +12,7 @@ import {
   useAppSelector,
   finService,
   updateIsPaymentModalOpen,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -19,11 +20,11 @@ import { useNavigate } from 'react-router-dom';
 export const PaymentNudge: React.FC = () => {
   const navigate = useNavigate();
 
-  const accountBalance = useAppSelector(getAccountBalance);
-
   const workspacesData = useAppSelector(getWorkspaces);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const workspaceData = useAppSelector(getWorkspace);
 
   useEffect(() => {
     if (workspacesData) {
@@ -40,7 +41,9 @@ export const PaymentNudge: React.FC = () => {
     }
   }, [workspaceId, workspacesData]);
 
-  return true ? (
+  const isActivePlan = workspaceData?.isActivePlan;
+
+  return !isActivePlan ? (
     <div className="payment-nudge">
       <div className="payment-nudge-container">
         <Z_SVGS.WarningBlack width={20} height={20} />
