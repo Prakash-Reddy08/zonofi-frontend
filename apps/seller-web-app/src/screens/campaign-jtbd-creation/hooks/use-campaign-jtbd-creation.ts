@@ -222,6 +222,8 @@ export const useCampaignJtbdCreation = () => {
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
+  const [wabaSetupDrawerOpen, setWabaSetupDrawerOpen] = useState(false);
+  const [bookSlotDrawerOpen, setBookSlotDrawerOpen] = useState(false);
 
   const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
     useLazyGetBillingAndPlanDetailsQuery();
@@ -658,5 +660,9 @@ export const useCampaignJtbdCreation = () => {
     trialCampaignAction,
     isOpen,
     setIsOpen,
+    wabaSetupDrawerOpen,
+    setWabaSetupDrawerOpen,
+    bookSlotDrawerOpen,
+    setBookSlotDrawerOpen,
   };
 };

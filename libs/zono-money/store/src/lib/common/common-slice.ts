@@ -7,12 +7,14 @@ export interface CommonDataState {
   searchKey: string;
   selectedItemIds: string[];
   selectedItemsMap: Record<any, any>;
+  isSimulation: boolean;
 }
 
 export const initialCommonDataState: CommonDataState = {
   searchKey: '',
   selectedItemIds: [],
   selectedItemsMap: {},
+  isSimulation: false,
 };
 
 export const commonDataSlice = createSlice({
@@ -69,6 +71,9 @@ export const commonDataSlice = createSlice({
     clearSelectedItemsMap: (state) => {
       state.selectedItemsMap = {};
     },
+    updateisSimulation: (state, action: PayloadAction<boolean>) => {
+      state.isSimulation = action.payload;
+    },
   },
 });
 
@@ -81,6 +86,7 @@ export const {
   updateSelectedItemsMap,
   clearSelectedItemIds,
   clearSelectedItemsMap,
+  updateisSimulation,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
@@ -100,4 +106,9 @@ export const getSelectedItemIds = createSelector(
 export const getSelectedItems = createSelector(
   getCommonDataSliceState,
   (state) => Object.values(state.selectedItemsMap)
+);
+
+export const getIsSimulation = createSelector(
+  getCommonDataSliceState,
+  (state) => state.isSimulation
 );

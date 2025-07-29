@@ -150,11 +150,15 @@ export const usePaymentModal = () => {
       });
     });
   };
+
   useEffect(() => {
     plansAPI({
-      sellerWorkspaceId: workspaceId,
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
     });
   }, []);
+
   useEffect(() => {
     if (!plansAPIResponse.isFetching && plansAPIResponse.isSuccess) {
       setPlans((prev) => {

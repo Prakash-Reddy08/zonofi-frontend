@@ -27,6 +27,7 @@ import { debounce, isEmpty } from 'lodash';
 import { useNavigate, useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
+import moment from 'moment';
 
 export const useProductByCustomerList = () => {
   const { orderId } = useParams();
@@ -360,8 +361,14 @@ export const useProductByCustomerList = () => {
             id: inviteId,
           },
         ],
+        doMerge: true,
+        ...(existingPriceList?.code
+          ? {}
+          : {
+              startDate: moment().format('YYYY-MM-DD'),
+              endDate: moment().add(1, 'month').format('YYYY-MM-DD'),
+            }),
       };
-
       createUpdatePriceListReq(payload);
     }
   }, [customerDetailsApi]);

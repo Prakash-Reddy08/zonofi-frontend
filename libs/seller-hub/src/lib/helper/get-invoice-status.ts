@@ -27,13 +27,13 @@ export const getInvoiceStatusStyle = (status: string) => {
       };
     case InvoiceStatusEnum.PARTIAL:
       return {
-        backgroundClass: 'status-partial-bg',
-        textClass: 'status-partial-text',
+        backgroundClass: 'status-pending-bg',
+        textClass: 'status-pending-text',
       };
     case InvoiceStatusEnum.PAID:
       return {
-        backgroundClass: 'status-paid-bg',
-        textClass: 'status-paid-text',
+        backgroundClass: 'status-approved-bg',
+        textClass: 'status-approved-text',
       };
     case InvoiceStatusEnum.CANCELLED:
       return {
