@@ -657,6 +657,8 @@ import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
 import SendBlueIcon from './svgs/send-blue-icon.svg';
 import CampaignFacebook from './svgs/campaignFacebook.svg';
+import CampaignGraphView from './svgs/MoreActions.svg';
+import CampaignGraphHide from './svgs/MoreActionIcon.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1321,6 +1323,8 @@ export const SHARED_SVGS = {
   SendBlueIcon,
   OutlineWarningIcon,
   CampaignFacebook,
+  CampaignGraphView,
+  CampaignGraphHide,
 };
 
 export * from './svgs/sidebar-icons';

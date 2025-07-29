@@ -257,7 +257,7 @@ export const SalesTeamContainer: React.FC = () => {
   return (
     <>
       <CustomHeader
-        left={[]}
+        left={['heading']}
         right={[
           'search',
           'filter',
