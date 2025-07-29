@@ -9,10 +9,10 @@ export const onClickBackToWhatsapp = ({
   whatsappPhoneNo?: string;
   workspaceId?: string;
   isSimulation?: boolean;
-  sendEventToParent: () => void;
+  sendEventToParent?: () => void;
 }) => {
   if (isSimulation) {
-    sendEventToParent();
+    sendEventToParent?.();
   }
   if (whatsappPhoneNo && whatsappPhoneNo?.trim()) {
     window.location.href = `https://wa.me/${whatsappPhoneNo}`;
