@@ -35,7 +35,7 @@ export const SurveyFormsApi = zonoApi.injectEndpoints({
         return {
           url: `/bot/api/v1/continue-chat/${arg?.sessionId}`,
           params: arg?.params,
-          body: {},
+          body: arg.body,
           method: 'POST',
         };
       },
