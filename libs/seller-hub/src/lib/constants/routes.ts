@@ -20,8 +20,12 @@ export const SELLER_WEBAPP_ROUTES = {
   CUSTOMER_PRICING_PRODUCTS: '/pricing/customer/products',
   CFA_PRICING_PRODUCTS: '/pricing/cfa/products',
   INVOICES_LIST: '/invoices',
+  INVOICE_DETAILS: '/invoices/:invoiceId',
+  VIEW_SELECTED_INVOICES: '/invoices/view-selected',
   ACCEPT_PAYMENTS: '/payments/accept',
   PAYMENT_DETAILS: '/payment/details',
+  EDIT_PAYMENTS: '/payment/edit',
+  SELECT_INVOICES: '/payment/invoices',
   LOADING_SCREEN: '/loading',
 };
 

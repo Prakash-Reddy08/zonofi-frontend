@@ -17,3 +17,4 @@ export * from './lib/date';
 export * from './lib/common';
 export * from './lib/filter';
 export * from './lib/payment';
+export * from './lib/channel';

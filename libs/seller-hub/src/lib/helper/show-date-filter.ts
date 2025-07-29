@@ -3,6 +3,7 @@ import { FilterRoute } from '@zonofi/zono-money-store';
 const ROUTES_WITH_DATE_FILTER: FilterRoute[] = [
   FilterRoute.Order,
   FilterRoute.Payment,
+  FilterRoute.Invoice,
 ];
 
 export function showDateFilter(route: FilterRoute): boolean {

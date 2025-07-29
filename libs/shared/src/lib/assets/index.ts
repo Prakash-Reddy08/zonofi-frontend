@@ -270,6 +270,7 @@ import VectorIcon from './svgs/Vector.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
+import OutlineWarningIcon from './svgs/outlined-warning.svg';
 import MertricsIcon from './svgs/metrics-icon.svg';
 import ClickIcon from './svgs/click.svg';
 import KPIIcon from './svgs/kpi.svg';
@@ -427,6 +428,7 @@ import ReminderIcon from './svgs/reminder-icon.svg';
 import { ReactComponent as ReminderIconNew } from './svgs/reminder-iconNew.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
+import LoadingLottie from './lotties/loader.json';
 import ProductsEmpty from './pngs/products-empty.png';
 import BuildCustomerList from './pngs/build-customer-list.png';
 import ManageCatalogue from './pngs/manage-catalogue.png';
@@ -654,6 +656,7 @@ import RupeeImg from './pngs/rupee-coin.png';
 import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
 import SendBlueIcon from './svgs/send-blue-icon.svg';
+import CampaignFacebook from './svgs/campaignFacebook.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -661,6 +664,7 @@ export const SHARED_LOTTIES = {
   OfferDiscountLottie,
   TopUpFailureLottie,
   TopUpSuccessLottie,
+  LoadingLottie,
 };
 
 export const SHARED_GIFS = {
@@ -1315,6 +1319,8 @@ export const SHARED_SVGS = {
   StickersBlueIcon,
   AddMediaIcon,
   SendBlueIcon,
+  OutlineWarningIcon,
+  CampaignFacebook,
 };
 
 export * from './svgs/sidebar-icons';

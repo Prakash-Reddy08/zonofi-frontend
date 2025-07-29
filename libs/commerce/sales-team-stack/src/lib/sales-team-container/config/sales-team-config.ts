@@ -22,7 +22,7 @@ export const salesTeamConfig: Record<any, ColumnConfig> = {
   },
   totalSales: {
     name: 'Total Sales',
-    alignment: 'center',
+    alignment: 'flex-end',
   },
   beatPlan: {
     name: 'BeatPlan',

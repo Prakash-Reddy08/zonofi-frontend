@@ -7,12 +7,15 @@ import {
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogScreen } from './hooks/useCatalogScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { isUndefined } from 'lodash';
 import { FallBackScreen } from '@zonofi/zono-money-whatsapp-stack';
+import { getIsSimulation, useAppSelector } from '@zonofi/zono-money-store';
 
 export const CatalogScreen: React.FC = () => {
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const isSimulation = useAppSelector(getIsSimulation);
 
   const isCatalogue = location?.pathname?.includes('catalogue');
   const isPriceList = location?.pathname?.includes('pricelist');

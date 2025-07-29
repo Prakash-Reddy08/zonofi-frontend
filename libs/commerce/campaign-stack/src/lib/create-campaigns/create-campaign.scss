@@ -108,7 +108,7 @@
   &::-webkit-scrollbar {
     display: none;
   }
-  scrollbar-width: none;
+  scrollbar-width: thin;
   -ms-overflow-style: none;
 
   &-card {
@@ -599,7 +599,6 @@
   display: flex;
   justify-content: flex-start !important;
   flex-direction: column;
-
   &-msg-template {
     display: flex;
     flex-direction: column;

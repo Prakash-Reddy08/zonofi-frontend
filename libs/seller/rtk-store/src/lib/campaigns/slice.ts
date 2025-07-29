@@ -3,6 +3,7 @@ import { isEmpty, isArray, defaultTo } from 'lodash';
 import { RootState } from '../root';
 import { ProductVariants } from '../products';
 import { WhatsappTemplateData } from '../channel';
+import { CampaignDataProps, RepeatTypeEnum } from './model';
 
 export interface campaignState {
   selectedIds: number[];
@@ -19,7 +20,64 @@ export interface campaignState {
   campaignName: string;
   templateCampaignType: string;
   screenRoute: string;
+  campaignData: CampaignDataProps;
 }
+
+export const campaignInitialState: CampaignDataProps = {
+  customersIds: [],
+  selectedCampaignId: '',
+  draftCustomerIds: [],
+  draftProductIds: [],
+  productsIds: [],
+  assignedCustomerIds: [],
+  assignedProductIds: [],
+  assignedParsedCustomerIds: [],
+  assignedParsedProductIds: [],
+  campaignName: '',
+  campaignDescription: '',
+  templateDescription: '',
+  scheduleId: '',
+  campaignType: 'ORDER',
+  productView: 'LIST',
+  uri: '',
+  imageUri: '',
+  uploadFile: undefined,
+  fileError: false,
+  publishNow: false,
+  whatsAddEnabled: false,
+  scheduleEnable: false,
+  messages: [],
+  AddId: '',
+  postId: '',
+  startDate: '',
+  endDate: '',
+  startTime: '',
+  endTime: '',
+  totalCustomers: 0,
+  totalProducts: 0,
+  productList: [],
+  productsData: [],
+  dateError: '',
+  buttons: [],
+  headerDetails: {
+    campaignHeaderFormat: '',
+    headerText: '',
+    dataUrl: '',
+  },
+  footerText: '',
+  campaignFrequencyEnable: false,
+  campaignFrequency: {
+    startDate: '',
+    startTime: '',
+    repeatFrequency: '1',
+    repeatType: RepeatTypeEnum.DAY,
+    endDate: '',
+    weekDays: '',
+    triggerOnDay: '',
+    triggerOnWeekDay: '',
+    isTriggerOnDay: true,
+  },
+};
 
 export const initialcampaignState: campaignState = {
   selectedIds: [],
@@ -33,6 +91,7 @@ export const initialcampaignState: campaignState = {
   campaignName: '',
   templateCampaignType: '',
   screenRoute: '',
+  campaignData: campaignInitialState,
 };
 
 const CAMPAIGN_FEATURE_KEY = 'campaign';
@@ -115,6 +174,19 @@ export const campaignSlice = createSlice({
     updateScreenRoute(state, action: PayloadAction<string>) {
       state.screenRoute = action.payload;
     },
+    updateCampaignData(state, action: PayloadAction<CampaignDataProps>) {
+      state.campaignData = action.payload;
+    },
+    onChangeCampaignData(
+      state,
+      action: PayloadAction<{ key: string; val: any }>
+    ) {
+      const data = {
+        ...state.campaignData,
+        [action.payload.key]: action.payload.val,
+      };
+      state.campaignData = data;
+    },
   },
 });
 
@@ -129,6 +201,8 @@ export const {
   updateTemplateData,
   updateTemplateCampaignType,
   updateScreenRoute,
+  updateCampaignData,
+  onChangeCampaignData,
 } = campaignSlice.actions;
 
 const getcampaignState = (rootState: RootState): campaignState =>
@@ -187,4 +261,9 @@ export const getTemplateCampaignType = createSelector(
 export const getScreenRoute = createSelector(
   getcampaignState,
   (state) => state.screenRoute
+);
+
+export const getCampaignData = createSelector(
+  getcampaignState,
+  (state) => state.campaignData
 );

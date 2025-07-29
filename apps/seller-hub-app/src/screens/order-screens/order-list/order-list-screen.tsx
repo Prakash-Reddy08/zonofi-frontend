@@ -66,7 +66,9 @@ export const OrderListScreen: React.FC = () => {
   const { applyNewDateRange } = useCustomDateRange();
 
   const dataToRender =
-    searchParameter?.parameterId === 'searchKeyword' && searchResult
+    searchParameter?.parameterId === 'searchKeyword' &&
+    searchResult &&
+    searchResult.length > 0
       ? searchResult
       : ordersData;
 
