@@ -8,11 +8,13 @@ import { ALL_ROUTES } from '@zonofi/shared';
 interface PaymentSuccessProps {
   plan: Plan;
   currency: AvailableCurrency;
+  onSetupWaba: () => void;
 }
 
 export const PaymentSuccess: React.FC<PaymentSuccessProps> = ({
   plan,
   currency,
+  onSetupWaba,
 }) => {
   const formattedPrice =
     currency === 'INR'
@@ -40,7 +42,9 @@ export const PaymentSuccess: React.FC<PaymentSuccessProps> = ({
           </div>
           <ZoButton
             label={'Setup WhatsApp Business Account (WABA)'}
-            onClick={() => {}}
+            onClick={() => {
+              onSetupWaba();
+            }}
             className="payment-success-setup-btn"
           />
           <ZoButton

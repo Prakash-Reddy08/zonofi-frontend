@@ -70,10 +70,10 @@ export const FaceBookCampaignMobilePreview: React.FC<
 
             <div className="link-box">
               <div className="link-texts">
-                <div className="link-domain">{user?.email}</div>
-                <div className="link-headline">
-                  {campaignData?.headerDetails?.headerText}
+                <div className="link-domain">
+                  {user?.mobile ? `+91${user?.mobile.slice(-10)}` : '-'}
                 </div>
+                <div className="link-headline">{headline}</div>
               </div>
               <button
                 className="cta-button"

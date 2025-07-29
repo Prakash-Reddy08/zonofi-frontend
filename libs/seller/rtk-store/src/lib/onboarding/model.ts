@@ -218,6 +218,11 @@ export interface BusinessPlanDetailsResponse {
   page_context: PageContext;
 }
 
+export interface BusinessPlanDetailsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
 export interface Plan {
   plan_code: string;
   plan_id: string;

@@ -107,7 +107,7 @@ export const useMobileWhatsappSimulator = () => {
   const onSendMenuClick = () => {
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.mobile?.slice(1) || '',
+      customerPhone: customer?.phone?.slice(1) || '',
       text: quickReply,
       contextId: msgId,
     });
@@ -119,7 +119,7 @@ export const useMobileWhatsappSimulator = () => {
   const publishQuickReply = (contextId: string, text: string) => {
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.mobile?.slice(1) || '',
+      customerPhone: customer?.phone?.slice(1) || '',
       text: text,
       contextId: contextId,
     });
@@ -129,7 +129,7 @@ export const useMobileWhatsappSimulator = () => {
     if (!isEmpty(msgText.trim())) {
       publishWhatsappMessage({
         name: customer?.name || '',
-        customerPhone: customer?.mobile?.slice(1) || '',
+        customerPhone: customer?.phone?.slice(1) || '',
         text: msgText.trim(),
       });
       setMsgText('');
