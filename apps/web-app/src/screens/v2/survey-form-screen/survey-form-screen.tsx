@@ -87,6 +87,11 @@ export const SurveyFormScreen: React.FC = () => {
         params: {
           sellerWorkspaceId: workspaceId,
         },
+        body: {
+          prefilledVariables: {
+            answerId: submitSurveyFormAPIResponse?.data?.id,
+          },
+        },
       });
     }
   }, [submitSurveyFormAPIResponse]);
