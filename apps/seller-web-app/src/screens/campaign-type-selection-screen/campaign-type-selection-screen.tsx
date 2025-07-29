@@ -14,6 +14,7 @@ import { SearchSelectCustomersDrawer } from '../campaign-jtbd-creation/search-an
 
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useCampaignTypeSelection } from './hooks/use-campaign-type-selection-screen';
+import { CampaignProgressBar } from './campaign-progress-bar';
 
 export const CampaignTypeSelectionScreen: React.FC = () => {
   const {
@@ -34,181 +35,231 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
     lottieIndex,
     navigate,
   } = useCampaignTypeSelection();
+
+  const getStage = (index: number) => {
+    switch (index) {
+      case 0:
+        return 'prepare';
+      case 1:
+        return 'publish';
+      case 2:
+        return 'send';
+      case 3:
+        return 'complete';
+      default:
+        return 'prepare';
+    }
+  };
+
   return (
     <>
-      <div className="campaign-type-selection-screen">
-        <div className="campaign-type-selection-screen-header">
-          <div className="campaign-type-selection-screen-header-line1">
-            <span className="line1-text primary-font-bold">
-              Seems no plan is active.{' '}
-            </span>
-            <span className="line1-text-btn primary-font-semibold">
-              Select your plan
-            </span>
-          </div>
-          <div className="campaign-type-selection-screen-header-line2">
-            <span className="line2-text primary-font-bold">
-              Let us still publish the test campaign and review the customer
-              experience here{' '}
-              <span role="img" aria-label="rocket">
-                🚀
-              </span>
-            </span>
-          </div>
-        </div>
-        <div className="campaign-type-selection-screen-body">
-          <span className="campaign-type-selection-screen-body-header primary-font-bold">
-            How would you want to publish the campaign?
-          </span>
-          <div className="campaign-type-selection-screen-body-cards">
-            <div className="campaign-type-selection-screen-body-cards-card">
-              <img
-                src={SHARED_PNGS.PublishOnWhatsapp}
-                alt=""
-                className="card-image"
-              />
-              <div className="card-text">
-                <span className="card-text-heading primary-font-semibold">
-                  WhatsApp
+      {!successModal && (
+        <div className="campaign-type-selection-screen">
+          {!campaignData?.isSubscribed ? (
+            <div className="campaign-type-selection-screen-header">
+              <div className="campaign-type-selection-screen-header-line1">
+                <span className="line1-text primary-font-bold">
+                  Seems no plan is active.{' '}
                 </span>
-                <span className="card-text-description primary-font-regular">
-                  Send your campaign directly to your customers on WhatsApp. Get
-                  faster engagement with images, offers, and order links
-                  delivered straight to their chats.
+                <span className="line1-text-btn primary-font-semibold">
+                  Select your plan
                 </span>
               </div>
-              {campaignData?.isSubscribed ? (
-                <CustomPopUp
-                  icon={
-                    <ZoButton
-                      label={'Publish on WhatsApp'}
-                      className="card-button whatsapp-btn"
-                      onClick={() => {}}
-                      startIcon={
-                        <img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />
-                      }
-                    />
-                  }
-                  open={isPopupOpen}
-                  event="click"
-                  onOpen={() => setIsPopupOpen(true)}
-                  onClose={() => setIsPopupOpen(false)}
-                  position={['bottom left', 'bottom right']}
-                  arrow={false}
-                  topContainerStyles={{
-                    alignSelf: 'flex-start',
-                    width: '100%',
-                  }}
-                  content={
-                    <div
-                      style={{
-                        borderRadius: 6,
-                        height: 'auto',
-                        boxShadow: '0 0 12px 0 rgba(0, 0, 0, 0.25)',
-                        paddingBottom: 4,
-                      }}
-                    >
-                      <div
-                        className="select-customers-container"
-                        onClick={() => {
-                          setIsPopupOpen(false);
-                          setIsTrialCustomer(true);
-                          setDrawerOpen(true);
-                        }}
-                        style={{
-                          ...globalStyles.flexColumnAlFlexStart,
-                          padding: '12px 12px 12px 16px',
-                        }}
-                      >
-                        <div
-                          style={{
-                            fontSize: 14,
-                          }}
-                          className="primary-font-regular"
-                        >
-                          Publish to Trial Customers
-                        </div>
-                        <GetString
-                          text={
-                            'Try and experience the campaign journey with test customers.'
-                          }
-                          fontColor="#595959"
-                          fontSize="12px"
-                        />
-                      </div>
-
-                      <div
-                        className="select-customers-container"
-                        onClick={() => {
-                          setIsTrialCustomer(false);
-                          setIsPopupOpen(false);
-                          setDrawerOpen(true);
-                        }}
-                        style={{
-                          ...globalStyles.flexColumnAlFlexStart,
-                          padding: '12px 12px 12px 16px',
-                        }}
-                      >
-                        <div
-                          style={{
-                            fontSize: 14,
-                          }}
-                          className="primary-font-regular"
-                        >
-                          Publish to Active Customers
-                        </div>
-                        <GetString
-                          text={
-                            'Select your customers and publish the campaign to your actual active audience.'
-                          }
-                          fontColor="#595959"
-                          fontSize="12px"
-                        />
-                      </div>
-                    </div>
-                  }
-                />
-              ) : (
-                <ZoButton
-                  label={'Publish on WhatsApp'}
-                  onClick={() => {
-                    onClickPublish(true, campaignData?.selectedCampaignId, []);
-                    setSuccessModal(true);
-                  }}
-                  className="card-button whatsapp-btn"
-                  startIcon={<img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />}
-                />
-              )}
+              <div className="campaign-type-selection-screen-header-line2">
+                <span className="line2-text primary-font-bold">
+                  Let us still publish the test campaign and review the customer
+                  experience here{' '}
+                  <span role="img" aria-label="rocket">
+                    🚀
+                  </span>
+                </span>
+              </div>
             </div>
-            <div className="campaign-type-selection-screen-body-cards-card">
+          ) : (
+            <div className="campaign-type-selection-screen-waba-setup-popup">
               <img
-                src={SHARED_PNGS.PublishOnCtwa}
-                alt=""
-                className="card-image"
+                src={SHARED_SVGS.iconInfo}
+                style={{ height: 20, width: 20 }}
               />
-              <div className="card-text">
-                <span className="card-text-heading primary-font-semibold">
-                  CTWA
-                </span>
-                <span className="card-text-description primary-font-regular">
-                  Publish your campaign to Facebook and reach a broader
-                  audience. Boost visibility with engaging visuals and drive
-                  interest through likes, shares, and comments.
-                </span>
-              </div>
-              <ZoButton
-                label={'Post Ad for CTWA'}
-                onClick={() => {
-                  navigate(ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.path);
+              <GetString
+                text={`Select a plan to setup your WhatsApp Business Account (WABA) on ZöTok! `}
+                fontStyle="semibold"
+                fontSize="14px"
+              />
+              <GetString
+                text={'Select your Plan'}
+                fontColor="#32A7E8"
+                fontStyle="semibold"
+                fontSize="14px"
+                style={{
+                  cursor: 'pointer',
+                  ...globalStyles.mL6,
                 }}
-                className="card-button ctwa-btn"
-                startIcon={<img src={SHARED_SVGS.FacebookWhiteIcon} alt="" />}
+                onClick={() => {}}
               />
+            </div>
+          )}
+          <div className="campaign-type-selection-screen-body">
+            <span className="campaign-type-selection-screen-body-header primary-font-bold">
+              How would you want to publish the campaign?
+            </span>
+            <div className="campaign-type-selection-screen-body-cards">
+              <div className="campaign-type-selection-screen-body-cards-card">
+                <img
+                  src={SHARED_PNGS.PublishOnWhatsapp}
+                  alt=""
+                  className="card-image"
+                />
+                <div className="card-text">
+                  <span className="card-text-heading primary-font-semibold">
+                    WhatsApp
+                  </span>
+                  <span className="card-text-description primary-font-regular">
+                    Send your campaign directly to your customers on WhatsApp.
+                    Get faster engagement with images, offers, and order links
+                    delivered straight to their chats.
+                  </span>
+                </div>
+                {campaignData?.isSubscribed ? (
+                  <CustomPopUp
+                    icon={
+                      <ZoButton
+                        label={'Publish on WhatsApp'}
+                        className="card-button whatsapp-btn"
+                        onClick={() => {}}
+                        startIcon={
+                          <img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />
+                        }
+                      />
+                    }
+                    open={isPopupOpen}
+                    event="click"
+                    onOpen={() => setIsPopupOpen(true)}
+                    onClose={() => setIsPopupOpen(false)}
+                    position={['bottom left', 'bottom right']}
+                    arrow={false}
+                    topContainerStyles={{
+                      alignSelf: 'flex-start',
+                      width: '100%',
+                    }}
+                    content={
+                      <div
+                        style={{
+                          borderRadius: 6,
+                          height: 'auto',
+                          boxShadow: '0 0 12px 0 rgba(0, 0, 0, 0.25)',
+                          paddingBottom: 4,
+                        }}
+                      >
+                        <div
+                          className="select-customers-container"
+                          onClick={() => {
+                            setIsPopupOpen(false);
+                            setIsTrialCustomer(true);
+                            setDrawerOpen(true);
+                          }}
+                          style={{
+                            ...globalStyles.flexColumnAlFlexStart,
+                            padding: '12px 12px 12px 16px',
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: 14,
+                            }}
+                            className="primary-font-regular"
+                          >
+                            Publish to Trial Customers
+                          </div>
+                          <GetString
+                            text={
+                              'Try and experience the campaign journey with test customers.'
+                            }
+                            fontColor="#595959"
+                            fontSize="12px"
+                          />
+                        </div>
+
+                        <div
+                          className="select-customers-container"
+                          onClick={() => {
+                            setIsTrialCustomer(false);
+                            setIsPopupOpen(false);
+                            setDrawerOpen(true);
+                          }}
+                          style={{
+                            ...globalStyles.flexColumnAlFlexStart,
+                            padding: '12px 12px 12px 16px',
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: 14,
+                            }}
+                            className="primary-font-regular"
+                          >
+                            Publish to Active Customers
+                          </div>
+                          <GetString
+                            text={
+                              'Select your customers and publish the campaign to your actual active audience.'
+                            }
+                            fontColor="#595959"
+                            fontSize="12px"
+                          />
+                        </div>
+                      </div>
+                    }
+                  />
+                ) : (
+                  <ZoButton
+                    label={'Publish on WhatsApp'}
+                    onClick={() => {
+                      onClickPublish(
+                        true,
+                        campaignData?.selectedCampaignId,
+                        []
+                      );
+                      setSuccessModal(true);
+                    }}
+                    className="card-button whatsapp-btn"
+                    startIcon={
+                      <img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />
+                    }
+                  />
+                )}
+              </div>
+              <div className="campaign-type-selection-screen-body-cards-card">
+                <img
+                  src={SHARED_PNGS.PublishOnCtwa}
+                  alt=""
+                  className="card-image"
+                />
+                <div className="card-text">
+                  <span className="card-text-heading primary-font-semibold">
+                    CTWA
+                  </span>
+                  <span className="card-text-description primary-font-regular">
+                    Publish your campaign to Facebook and reach a broader
+                    audience. Boost visibility with engaging visuals and drive
+                    interest through likes, shares, and comments.
+                  </span>
+                </div>
+                <ZoButton
+                  label={'Post Ad for CTWA'}
+                  onClick={() => {
+                    navigate(ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.path);
+                  }}
+                  className="card-button ctwa-btn"
+                  startIcon={<img src={SHARED_SVGS.FacebookWhiteIcon} alt="" />}
+                />
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      {/* {open && <PaymentModal onSetupWaba={() => {}} setIsOpen={setIsOpen} />} */}
+      )}
+
+      {open && <PaymentModal onSetupWaba={() => {}} setIsOpen={setIsOpen} />}
       {drawerOpen && (
         <SearchSelectCustomersDrawer
           drawerOpen={drawerOpen}
@@ -244,6 +295,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
               }}
             />
           </div>
+          <CampaignProgressBar stage={getStage(lottieIndex)} />
         </div>
       )}
     </>
