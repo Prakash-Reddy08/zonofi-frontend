@@ -268,36 +268,54 @@ export const SalesTeamContainer: React.FC = () => {
     });
   };
 
-  const [selectedFilter, setSelectedFilter] = React.useState('last_30');
+  const [selectedFilter, setSelectedFilter] = React.useState('Last 30 Days');
 
   const filterOptions = [
     {
       label: 'Last 7 Days',
-      value: 'last_7',
+      value: 'Last 7 Days',
       icon:
-        selectedFilter === 'last_7'
+        selectedFilter === 'Last 7 Days'
           ? () => (
-              <Icon type="antdesign" name="check" size={20} color="#2C9AD9" />
+              <Icon
+                type="antdesign"
+                name="check"
+                size={20}
+                color="#2C9AD9"
+                style={{ marginTop: 2 }}
+              />
             )
           : undefined,
     },
     {
       label: 'Last 15 Days',
-      value: 'last_15',
+      value: 'Last 15 Days',
       icon:
-        selectedFilter === 'last_15'
+        selectedFilter === 'Last 15 Days'
           ? () => (
-              <Icon type="antdesign" name="check" size={20} color="#2C9AD9" />
+              <Icon
+                type="antdesign"
+                name="check"
+                size={20}
+                color="#2C9AD9"
+                style={{ marginTop: 2 }}
+              />
             )
           : undefined,
     },
     {
       label: 'Last 30 Days',
-      value: 'last_30',
+      value: 'Last 30 Days',
       icon:
-        selectedFilter === 'last_30'
+        selectedFilter === 'Last 30 Days'
           ? () => (
-              <Icon type="antdesign" name="check" size={20} color="#2C9AD9" />
+              <Icon
+                type="antdesign"
+                name="check"
+                size={20}
+                color="#2C9AD9"
+                style={{ marginTop: 2 }}
+              />
             )
           : undefined,
     },
@@ -327,7 +345,7 @@ export const SalesTeamContainer: React.FC = () => {
           placeholder="Select Date Range"
           singleSelect
           showIcon={true}
-          selectInputStyle={{ minWidth: 88 }}
+          selectInputStyle={{ minWidth: 100 }}
           customMenuItemStyles={{
             '& .option-container span': {
               width: '16px !important',
