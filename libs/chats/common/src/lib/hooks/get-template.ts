@@ -604,8 +604,12 @@ export const useGetTemplateFromData = (
     return {
       template: getMediaTemplateFromObject(media, text, fileUrl),
       buttons: [],
-      systemButtons: [],
+      systemButtons: templateName ? getButtons(templateName) : [],
     };
   }
-  return { template: getUnknownTemplate(text), buttons: [], systemButtons: [] };
+  return {
+    template: getUnknownTemplate(text),
+    buttons: [],
+    systemButtons: templateName ? getButtons(templateName) : [],
+  };
 };
