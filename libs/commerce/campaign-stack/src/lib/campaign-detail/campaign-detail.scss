@@ -435,3 +435,14 @@
 .recharts-pie .recharts-sector {
   cursor: pointer !important;
 }
+
+.campaign-detail-header-container {
+  display: flex;
+  flex-direction: column;
+  &-top {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    align-items: center;
+  }
+}
