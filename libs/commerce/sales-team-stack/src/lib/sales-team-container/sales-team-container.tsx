@@ -12,7 +12,12 @@ import {
 
 import { TeamRole, RoleStyles } from './config/sales-team-enum';
 import { useSalesTeamContainer } from './hooks/use-sales-team-container';
-import { AvatarSizeVariants, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
+import {
+  AvatarSizeVariants,
+  KebabMenu,
+  ZoAvatar,
+  ZoSelect,
+} from '@zonofi/zo-components';
 import './sales-team-container.scss';
 import { AddMemberDropDown } from '../add-member-drop-down/add-member-drop-down';
 import { AddSalesTeamDrawer } from '../add-sales-team-drawer/add-sales-team-drawer';
@@ -22,6 +27,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
 import { useNavigate } from 'react-router-dom';
+import Icon from 'react-native-easy-icon';
 
 export const SalesTeamContainer: React.FC = () => {
   const {
@@ -183,6 +189,13 @@ export const SalesTeamContainer: React.FC = () => {
               )}
             </span>
           ),
+        lastUpdated: (
+          <span className="last-update-section primary-font-regular">
+            {/* {eachSales?.updatedDate ?? '-'} */}
+            <span className="date">4th July, 2025</span>
+            <span className="time">05:14:17 AM</span>
+          </span>
+        ),
         action: (
           <KebabMenu
             options={[
@@ -254,10 +267,82 @@ export const SalesTeamContainer: React.FC = () => {
       };
     });
   };
+
+  const [selectedFilter, setSelectedFilter] = React.useState('last_30');
+
+  const filterOptions = [
+    {
+      label: 'Last 7 Days',
+      value: 'last_7',
+      icon:
+        selectedFilter === 'last_7'
+          ? () => (
+              <Icon type="antdesign" name="check" size={20} color="#2C9AD9" />
+            )
+          : undefined,
+    },
+    {
+      label: 'Last 15 Days',
+      value: 'last_15',
+      icon:
+        selectedFilter === 'last_15'
+          ? () => (
+              <Icon type="antdesign" name="check" size={20} color="#2C9AD9" />
+            )
+          : undefined,
+    },
+    {
+      label: 'Last 30 Days',
+      value: 'last_30',
+      icon:
+        selectedFilter === 'last_30'
+          ? () => (
+              <Icon type="antdesign" name="check" size={20} color="#2C9AD9" />
+            )
+          : undefined,
+    },
+  ];
+
+  const customHeading = () => {
+    return (
+      <div className="salesTeamLeftCalander" style={{ marginLeft: '16px' }}>
+        <style>
+          {`
+      .css-42y3ld-MuiList-root-MuiMenu-list {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+      }
+    `}
+        </style>
+        <ZoSelect
+          options={filterOptions}
+          value={selectedFilter}
+          onSelectValue={(val) => {
+            setSelectedFilter(val);
+            // Optional: trigger API or action
+          }}
+          startAdornment={
+            <SHARED_SVGS.CalendarIconComponent width={16} height={16} />
+          }
+          placeholder="Select Date Range"
+          singleSelect
+          showIcon={true}
+          selectInputStyle={{ minWidth: 88 }}
+          customMenuItemStyles={{
+            '& .option-container span': {
+              width: '16px !important',
+            },
+          }}
+        />
+      </div>
+    );
+  };
+
   return (
     <>
       <CustomHeader
-        left={[]}
+        left={['heading']}
+        customHeading={customHeading()}
         right={[
           'search',
           'filter',
