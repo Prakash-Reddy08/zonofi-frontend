@@ -86,6 +86,7 @@ import Engaged from './engaged.svg';
 import ParseIcon from './parse-icon.svg';
 import ImageFrame from './image-frame.svg';
 import PencilIcon from './pencil.svg';
+import InvoicePaid from './paid-invoice.svg';
 
 export const SVGS = {
   PencilIcon,
@@ -176,4 +177,5 @@ export const SVGS = {
   Seen,
   Sent,
   Delivered,
+  InvoicePaid,
 };
