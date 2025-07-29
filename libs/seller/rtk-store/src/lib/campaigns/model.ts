@@ -963,6 +963,7 @@ export interface CampaignDataProps {
   imageUri?: string;
   scheduleId?: string;
   fileError?: boolean;
+  selectedTemplate?: CampaignTemplate;
   uploadFile?: File | undefined;
   publishNow: boolean;
   status?: PublishStatus;

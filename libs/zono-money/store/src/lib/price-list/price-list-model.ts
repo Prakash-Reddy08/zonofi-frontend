@@ -70,7 +70,7 @@ export interface UpdatedValue {
 }
 
 export interface PriceConditions {
-  criteria: CriteriaEnum;
-  id: string;
+  criteria?: CriteriaEnum;
+  id?: string;
   tobedeleted?: boolean;
 }

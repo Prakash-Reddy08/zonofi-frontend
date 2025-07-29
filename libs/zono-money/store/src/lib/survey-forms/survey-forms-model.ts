@@ -39,4 +39,9 @@ export interface ContinueChatRequest {
   params: {
     sellerWorkspaceId: string;
   };
+  body: {
+    prefilledVariables: {
+      formAnswerId: string;
+    };
+  };
 }

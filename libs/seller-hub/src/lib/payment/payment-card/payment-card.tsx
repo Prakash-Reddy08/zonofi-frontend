@@ -2,12 +2,12 @@ import React, { useMemo } from 'react';
 import './payment-card.scss';
 import { TouchableOpacity, View, Text } from '../../common';
 import { Payment } from '@zonofi/zono-money-store';
-import { SVGS } from '../../assets';
 import { Divider, KeyValuePair, StatusBadge } from '../../components';
 import { getPaymentStatusStyle, getPaymentStatusText } from '../../helper';
 import { DividerColorVariant } from '../../constants';
 import moment from 'moment';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
+import { getPaymentStatusIcon } from '../helper';
 
 interface PaymentCardProps {
   item: Payment;
@@ -49,7 +49,7 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
     >
       <View className="payment-card-view-v1">
         <View className="payment-card-view-v1--left">
-          <img src={SVGS.ProductCardIcon} />
+          <img src={getPaymentStatusIcon(item?.status ?? '')} />
           <View className="payment-card-text">
             <Text className="payment-card-text--ref font-semibold">
               {item?.paymentRefCode}
