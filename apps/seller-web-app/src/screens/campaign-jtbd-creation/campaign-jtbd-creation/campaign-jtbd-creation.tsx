@@ -7,6 +7,7 @@ import { ImageUploadModalContent } from '../image-upload-modal-content/image-upl
 import { CampaignForm } from '../campaign-form/campaign-form';
 import { GetString } from '@zonofi/zo-components';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
+import { BookSlotDrawer, WabaSetupDrawerNew } from '@zonofi/seller-components';
 
 export const CampaignJTBDCreation: React.FC = () => {
   const {
@@ -35,6 +36,10 @@ export const CampaignJTBDCreation: React.FC = () => {
     trialCampaignAction,
     isOpen,
     setIsOpen,
+    wabaSetupDrawerOpen,
+    setWabaSetupDrawerOpen,
+    bookSlotDrawerOpen,
+    setBookSlotDrawerOpen,
   } = useCampaignJtbdCreation();
   return (
     <div className="campaign-jtbd-creation">
@@ -122,7 +127,28 @@ export const CampaignJTBDCreation: React.FC = () => {
           color: '#9295A5',
         }}
       />
-      {isOpen && <PaymentModal setIsOpen={setIsOpen} />}
+      {isOpen && (
+        <PaymentModal
+          onSetupWaba={() => {
+            setIsOpen(false);
+            setWabaSetupDrawerOpen(true);
+          }}
+          setIsOpen={setIsOpen}
+        />
+      )}
+      {wabaSetupDrawerOpen && (
+        <WabaSetupDrawerNew
+          isOpen={wabaSetupDrawerOpen}
+          onClose={() => setWabaSetupDrawerOpen(false)}
+          setBookSlotDrawerOpen={setBookSlotDrawerOpen}
+        />
+      )}
+      {bookSlotDrawerOpen && (
+        <BookSlotDrawer
+          isOpen={bookSlotDrawerOpen}
+          onClose={() => setBookSlotDrawerOpen(false)}
+        />
+      )}
     </div>
   );
 };

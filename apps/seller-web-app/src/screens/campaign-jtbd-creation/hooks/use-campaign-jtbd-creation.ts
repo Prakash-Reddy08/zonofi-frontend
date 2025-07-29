@@ -222,6 +222,8 @@ export const useCampaignJtbdCreation = () => {
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
+  const [wabaSetupDrawerOpen, setWabaSetupDrawerOpen] = useState(true);
+  const [bookSlotDrawerOpen, setBookSlotDrawerOpen] = useState(false);
 
   const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
     useLazyGetBillingAndPlanDetailsQuery();
@@ -600,26 +602,26 @@ export const useCampaignJtbdCreation = () => {
     const imageUri = !_.isEmpty(fileData?.uri)
       ? fileData?.uri
       : selectedTrialImage;
-    if (
-      planDetails?.subscription?.subscriptionId &&
-      !_.isEmpty(planDetails?.subscription?.subscriptionId)
-    ) {
-      dispatch(
-        updateCampaignData({
-          ...campaignData,
-          isSubscribed: true,
-          imageUri,
-        })
-      );
-      onClickPublish(false);
-      navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
-    } else {
-      dispatch(
-        updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
-      );
-      onClickPublish(false);
-      setIsOpen(true);
-    }
+    // if (
+    //   planDetails?.subscription?.subscriptionId &&
+    //   !_.isEmpty(planDetails?.subscription?.subscriptionId)
+    // ) {
+    //   dispatch(
+    //     updateCampaignData({
+    //       ...campaignData,
+    //       isSubscribed: true,
+    //       imageUri,
+    //     })
+    //   );
+    //   onClickPublish(false);
+    //   navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
+    // } else {
+    dispatch(
+      updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
+    );
+    onClickPublish(false);
+    setIsOpen(true);
+    // }
   };
 
   return {
@@ -656,5 +658,9 @@ export const useCampaignJtbdCreation = () => {
     trialCampaignAction,
     isOpen,
     setIsOpen,
+    wabaSetupDrawerOpen,
+    setWabaSetupDrawerOpen,
+    bookSlotDrawerOpen,
+    setBookSlotDrawerOpen,
   };
 };
