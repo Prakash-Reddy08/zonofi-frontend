@@ -33,6 +33,11 @@ interface SearchSelectCustomersDrawerProps {
   assignedCustomerIds?: string[];
   showTrialCustomers?: boolean;
   setSuccessModal: React.Dispatch<React.SetStateAction<boolean>>;
+  onClickPublish: (
+    sendAll: boolean,
+    campaignId: string,
+    customerIds?: string[]
+  ) => void;
 }
 
 export const SearchSelectCustomersDrawer: React.FC<
