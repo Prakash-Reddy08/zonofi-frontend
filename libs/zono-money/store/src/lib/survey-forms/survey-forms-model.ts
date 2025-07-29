@@ -33,3 +33,10 @@ export interface SubmitSurveyFormRequest {
     answers: any;
   };
 }
+
+export interface ContinueChatRequest {
+  sessionId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
