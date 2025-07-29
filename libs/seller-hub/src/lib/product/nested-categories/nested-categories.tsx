@@ -15,7 +15,6 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
   categories,
   updateSelectedCategories,
 }) => {
-  console.log('categories', categories);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);

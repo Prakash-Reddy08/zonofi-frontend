@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import {
   dispatch,
+  getPaymentCustomerInfo,
   getSearchKey,
   getSelectedItems,
   getSellerWorkspaceId,
@@ -32,6 +33,7 @@ export const SelectInvoicesScreen: React.FC = () => {
   const selctedInvoiceItems = useAppSelector(getSelectedItems);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
 
   const [fetchInvoicesApi, invoicesApiResponse] = useLazyGetInvoiceListQuery();
   const [showSearch, setShowSearch] = useState(false);
@@ -56,6 +58,7 @@ export const SelectInvoicesScreen: React.FC = () => {
         sortBy: 'invoiceDate',
         sortDirection: SortDirection.DESCENDING,
         dispatchFilter: false,
+        inviteId: paymentCustomerInfo?.inviteId,
         ...params,
         ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
       });
