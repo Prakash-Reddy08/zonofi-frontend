@@ -6,6 +6,7 @@ import {
   getCustomerInvite,
   getPaymentCustomerInfo,
   getSellerWorkspaceId,
+  Invoice,
   PaymentDetailsState,
   showToast,
   useAppSelector,
@@ -91,11 +92,23 @@ export function usePaymentDetails() {
     return paymentDetailsByIdResponse.data?.status === PaymentStatusEnum.SENT;
   }, [paymentDetailsByIdResponse.data?.status]);
 
-  const createPaymentPayload = (paymentDetails: Record<string, string>) => {
+  const createPaymentPayload = (
+    paymentDetails: Record<string, string>,
+    invoiceDetail: Invoice[]
+  ) => {
     const paymentDate = convertToISTDateTime(
       paymentDetails.paymentDate ?? '',
       paymentDetails.paymentTime ?? ''
     );
+
+    const invoices =
+      Array.isArray(invoiceDetail) && invoiceDetail.length > 0
+        ? invoiceDetail.map((item) => ({
+            docNumber: item?.docNumber,
+            doctype: 'PYMNT',
+            referenceInvoiceNumber: item?.referenceInvoiceNumber,
+          }))
+        : [];
 
     const {
       inviteId,
@@ -128,12 +141,13 @@ export function usePaymentDetails() {
       paymentType,
       narration,
       doctype: 'PYMNT',
-      invoices: [],
+      invoices,
     };
   };
 
   const onAcceptPress = async () => {
     const paymentDetailsArray = mappedPaymentDetails.paymentDetails;
+    const invoiceDetail = mappedPaymentDetails.paymentInvoice;
     if (!paymentDetailsArray || paymentDetailsArray.length === 0) return;
     const paymentDetailsMap = paymentDetailsArray.reduce(
       (acc, { key, value }) => {
@@ -143,7 +157,7 @@ export function usePaymentDetails() {
       {} as Record<string, string>
     );
 
-    const payload = createPaymentPayload(paymentDetailsMap);
+    const payload = createPaymentPayload(paymentDetailsMap, invoiceDetail);
     await confirmPaymentTransactionAPI(
       payload as ConfirmPaymentTransactionRequest
     );
