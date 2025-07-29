@@ -44,15 +44,14 @@ export const usePaginatedList = <T>({
         !isLoading &&
         !isPageLoading &&
         !justReset &&
-        !paginationLock.current &&
         hasMoreDataRef.current &&
         !fetchedPagesRef.current.has(pageNo + 1)
       ) {
         const rect = node.getBoundingClientRect();
         const reachedBottom = rect.bottom - 50 <= window.innerHeight;
-        if (reachedBottom) {
+
+        if (reachedBottom && !paginationLock.current) {
           paginationLock.current = true;
-          setIsPageLoading(true);
           setPageNo((prev) => prev + 1);
         }
       }
@@ -71,8 +70,10 @@ export const usePaginatedList = <T>({
     if (
       !fetchedPagesRef.current.has(pageNo) &&
       hasMoreDataRef.current &&
-      !isError
+      !isError &&
+      !isLoading
     ) {
+      setIsPageLoading(true);
       fetchDataApiCall({ pageNo, pageSize });
     }
   }, [pageNo, ...dependencies]);
