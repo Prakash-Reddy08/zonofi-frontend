@@ -13,6 +13,7 @@ export const onClickBackToWhatsapp = ({
 }) => {
   if (isSimulation) {
     sendEventToParent?.();
+    return;
   }
   if (whatsappPhoneNo && whatsappPhoneNo?.trim()) {
     window.location.href = `https://wa.me/${whatsappPhoneNo}`;
