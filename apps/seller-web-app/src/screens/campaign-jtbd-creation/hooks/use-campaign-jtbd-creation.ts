@@ -600,6 +600,7 @@ export const useCampaignJtbdCreation = () => {
     const imageUri = !_.isEmpty(fileData?.uri)
       ? fileData?.uri
       : selectedTrialImage;
+
     if (
       planDetails?.subscription?.subscriptionId &&
       !_.isEmpty(planDetails?.subscription?.subscriptionId)
@@ -609,6 +610,7 @@ export const useCampaignJtbdCreation = () => {
           ...campaignData,
           isSubscribed: true,
           imageUri,
+          selectedTemplate,
         })
       );
       onClickPublish(false);
