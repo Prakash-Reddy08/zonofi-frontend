@@ -8,10 +8,13 @@ import {
   getIsTourActive,
   getWorkspaceId,
   updateActiveTourTooltipIndex,
+  updateIsEmbeddedSignupScreenOpen,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
+  updateIsWabaSetupDrawerOpen,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { useSearchParams } from 'react-router-dom';
 
 interface WabaSetupDrawerProps {
   isOpen: boolean;
@@ -49,13 +52,40 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
     return () => {};
   }, []);
 
+  const [searchParams, setSearchParams] = useSearchParams();
+
   React.useEffect(() => {
     if (generateEmbeddedSignupLinkResponse?.isSuccess) {
       const redirectLink = generateEmbeddedSignupLinkResponse?.data?.esLink;
+
       console.log('redirectLink', redirectLink);
       if (redirectLink) {
-        // Navigate to the link in the current window
-        window.location.href = redirectLink;
+        try {
+          // Parse the URL to extract or add esLinkId
+          const url = new URL(redirectLink);
+          console.log('url ===========================> jtnd', url);
+          const esLinkId = generateEmbeddedSignupLinkResponse?.data?.esLinkID;
+          console.log('esLinkId ===========================> jtnd', esLinkId);
+
+          const updateQuery = () => {
+            // clone existing params to keep them
+            const params = new URLSearchParams(searchParams);
+            params.set('esLinkId', esLinkId); // set/update param
+            setSearchParams(params); // updates URL without page reload
+          };
+          // Ensure esLinkId is in the URL params
+          updateQuery();
+          // Dispatch action to update embedded signup screen state
+          dispatch(updateIsEmbeddedSignupScreenOpen(true));
+          dispatch(updateIsWabaSetupDrawerOpen(false));
+
+          // Navigate to the link in the current window with added params
+          // window.location.href = url.toString();
+        } catch (error) {
+          console.error('Error processing redirect URL:', error);
+          // Navigate to the original link if there's an error
+          // window.location.href = redirectLink;
+        }
       }
     }
   }, [generateEmbeddedSignupLinkResponse]);

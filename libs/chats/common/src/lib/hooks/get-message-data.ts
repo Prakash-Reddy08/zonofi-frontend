@@ -217,7 +217,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isWhatsapp = source === 'whatsapp';
 
   const { template, buttons, systemButtons } = useGetTemplateFromData(envelope);
-  // console.log(timetoken, template, buttons);
+  console.log(timetoken, template, buttons, systemButtons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   const reactions = actions?.['reaction'] || {};
   const reactionList = processReactions(reactions);

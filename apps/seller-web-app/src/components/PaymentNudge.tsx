@@ -11,6 +11,7 @@ import {
   updateAccountBalance,
   useAppSelector,
   finService,
+  updateIsPaymentModalOpen,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -39,27 +40,27 @@ export const PaymentNudge: React.FC = () => {
     }
   }, [workspaceId, workspacesData]);
 
-  return accountBalance < 150 ? (
+  return true ? (
     <div className="payment-nudge">
       <div className="payment-nudge-container">
         <Z_SVGS.WarningBlack width={20} height={20} />
         <span className="payment-nudge-container-text primary-font-semibold">
-          Your credit balance is low. Please top up your wallet to ensure
-          uninterrupted automated conversations, campaigns, and order processing
+          Select a plan to setup your WhatsApp Business Account (WABA) on ZöTok!
         </span>
         <Button
           className="payment-nudge-container-topup-btn primary-font-regular"
-          variant="contained"
+          variant="text"
           autoCapitalize="none"
           sx={{
             textTransform: 'none !important',
           }}
           onClick={() => {
-            navigate(ALL_ROUTES.FIRM_DETAILS.path);
-            finService.trackEvent(TrackEventType.TOPUP_VIEW);
+            dispatch(updateIsPaymentModalOpen(true));
+            // navigate(ALL_ROUTES.FIRM_DETAILS.path);
+            // finService.trackEvent(TrackEventType.TOPUP_VIEW);
           }}
         >
-          View Account
+          Select your Plan
         </Button>{' '}
       </div>
     </div>

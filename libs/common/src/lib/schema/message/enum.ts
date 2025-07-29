@@ -23,6 +23,7 @@ export enum MessageType {
   DISPACH_NOTE = 'dispatchList',
   ORDER_RECEIPT = 'orderReceipt',
   PAYMENT_RECEIPT = 'paymentReceipt',
+  SURVEY_FORM = 'survey-form',
 }
 
 export const ImageFileExtentions = [

@@ -21,6 +21,7 @@ import moment from 'moment';
 import React from 'react';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { finService } from '@zonofi/seller-rtk-store';
+import { CampaignDetail } from '../campaign-detail';
 
 interface CampaignInformationProps {
   campaginDetails: {
@@ -47,7 +48,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
     <div className="campaign-detail-info">
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Campaign Name"
+          text="Ad ID"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"
@@ -55,10 +56,24 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         {isRefreshing ? (
           <Skeleton width={150} />
         ) : (
-          <TexWithTruncate
-            title={campaginDetails?.data?.campaignName ?? '-'}
-            truncateValue={20}
-          />
+          <GetString text={campaginDetails?.data?.adId ?? '-'} />
+          // <TexWithTruncate
+          //   title={campaginDetails?.data?.campaignName ?? '-'}
+          //   truncateValue={20}
+          // />
+        )}
+      </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Post ID"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={150} />
+        ) : (
+          <GetString text={campaginDetails?.data?.postId ?? '-'} />
         )}
       </div>
       <div className="campaign-detail-info-desc">
@@ -82,30 +97,8 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           />
         )}
       </div>
-      <div className="campaign-detail-info-desc">
-        <GetString
-          text="View"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
-        {isRefreshing ? (
-          <Skeleton width={150} />
-        ) : (
-          <GetString
-            text={
-              campaginDetails?.data?.productView
-                ? campaginDetails?.data?.productView === 'LIST'
-                  ? 'One Frame'
-                  : campaginDetails?.data?.productView === 'CUSTOM'
-                  ? 'Custom'
-                  : 'Carousel'
-                : '-'
-            }
-          />
-        )}
-      </div>
-      <div className="campaign-detail-info-desc">
+
+      {/* <div className="campaign-detail-info-desc">
         <GetString
           text="Customers"
           fontStyle="semibold"
@@ -134,28 +127,8 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             text={campaginDetails?.data?.productCount?.toString() ?? '-'}
           />
         )}
-      </div>
-      <div className="campaign-detail-info-desc">
-        <GetString
-          text="Created Date"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
-        {isRefreshing ? (
-          <Skeleton width={100} />
-        ) : (
-          <GetString
-            text={
-              campaginDetails?.data?.createdDate
-                ? moment(campaginDetails?.data?.createdDate).format(
-                    'Do MMM, YYYY'
-                  )
-                : '-'
-            }
-          />
-        )}
-      </div>
+      </div> */}
+
       <div className="campaign-detail-info-desc">
         <GetString
           text="Published Date"
@@ -196,6 +169,29 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
                 : '-'
             }
           />
+        )}
+      </div>
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="ScheduleFrom - To"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={50} />
+        ) : campaginDetails?.data?.startDate ? (
+          <GetString
+            text={`${moment(
+              campaginDetails?.data?.startDate,
+              'DD-MM-YYYY HH:mm:ss'
+            ).format('DD MMM, hh:mm A')} - ${moment(
+              campaginDetails?.data?.endDate,
+              'DD-MM-YYYY HH:mm:ss'
+            ).format('DD MMM, hh:mm A')}`}
+          />
+        ) : (
+          <GetString text="-" />
         )}
       </div>
       {!isRefreshing && isUserPermittedToEditCampaign && (

@@ -26,6 +26,7 @@ export const DrawerWrapperNew: React.FC<DrawerWrapperProps> = ({
           width: variant === 'default' ? width : '30%',
           overflowX: 'hidden',
           zIndex: 999999,
+          // display: 'flex',
         },
       }}
       id="chat-drawer-root"

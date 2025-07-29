@@ -173,3 +173,33 @@ export interface UpdateSurveyFormByIdRequest {
     formJson?: FormJson;
   };
 }
+
+export interface GetSurveyFormDetailsByIdRequest {
+  answerId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface GetSurveyFormDetailsByIdResponse {
+  id: string;
+  formId: string;
+  customerId: string;
+  typebotId: any;
+  resultId: string;
+  answers: Record<string, any>;
+  metadata: any;
+  submittedAt: string;
+  submittedBy: string;
+  formJson: {
+    pages: Array<{
+      name: string;
+      elements: Array<{
+        name: string;
+        type: string;
+        title: string;
+      }>;
+    }>;
+    title: string;
+  };
+}

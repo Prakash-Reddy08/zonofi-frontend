@@ -3,6 +3,7 @@ import './jtbd-facebook-campaign-mobile-preview.scss';
 import { SimulatorMobileLayout } from '../../../campaign-simulator';
 import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import {
+  CampaignMessage,
   getCampaignData,
   getUser,
   getWorkspace,
@@ -18,6 +19,58 @@ interface FacebookCampaignMobilePreviewProps {
   headline: string;
 }
 
+export const processText = (
+  campaignData: {
+    messages?: {
+      id: string;
+      value: string;
+      msgId: string;
+    }[];
+    templateDescription: string;
+  },
+  heighlightText?: boolean
+) => {
+  const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
+
+  const processedText = campaignData?.templateDescription
+    ?.split('\n\n')
+    .map((segment, index) => {
+      const replacedSegment = segment
+        .replace(/\*?\{\{(\d)\}\}\*?/g, (_, number) => {
+          // Find the corresponding message or fallback to [number] if message is empty
+          const message = messages[parseInt(number) - 1]
+            ? Object.values(CampaignMessage)?.includes(
+                messages[parseInt(number) - 1] as CampaignMessage
+              )
+              ? `<span style="color: #1E855A; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #EAF8F2; padding: 2px 6px; border-radius: 4px;">${`${
+                  messages[parseInt(number) - 1]
+                }`}</span>`
+              : heighlightText
+              ? `<span style="color: #0049B5; background-color: #E6F0FF; font-family: Segoe-UI-VF; font-size: 14px; padding: 2px 6px; border-radius: 4px;">${
+                  messages[parseInt(number) - 1]
+                }</span>`
+              : messages[parseInt(number) - 1]
+            : `<span style="color: #0049B5; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #E6F0FF; padding: 2px 6px; border-radius: 4px;">${`{{${number}}}_custom_message`}</span> `;
+          return message.replace(/\n/g, '<br>');
+        })
+        .replace(/\*/g, '')
+        ?.replace(/\n/g, '<br>');
+
+      return (
+        <div
+          key={index}
+          dangerouslySetInnerHTML={{ __html: replacedSegment }}
+          className="primary-font-regular"
+          style={{
+            fontSize: '14px',
+            lineHeight: '24px',
+            wordBreak: 'break-word',
+          }}
+        />
+      );
+    });
+  return processedText;
+};
 export const FaceBookCampaignMobilePreview: React.FC<
   FacebookCampaignMobilePreviewProps
 > = ({ profileName, description, imageUrl, domain, headline }) => {
@@ -55,7 +108,14 @@ export const FaceBookCampaignMobilePreview: React.FC<
               <p>
                 <strong>{campaignData?.campaignName}</strong>
                 <br />
-                {campaignData?.campaignDescription}
+                {processText(
+                  {
+                    messages: campaignData?.messages,
+                    templateDescription:
+                      campaignData?.templateDescription ?? '',
+                  },
+                  true
+                )}
               </p>
             </div>
 
@@ -71,7 +131,7 @@ export const FaceBookCampaignMobilePreview: React.FC<
             <div className="link-box">
               <div className="link-texts">
                 <div className="link-domain">
-                  {user?.mobile ? `+91${user?.mobile.slice(-10)}` : '-'}
+                  {user?.mobile ? `+91 ${user?.mobile.slice(-10)}` : '-'}
                 </div>
                 <div className="link-headline">{headline}</div>
               </div>

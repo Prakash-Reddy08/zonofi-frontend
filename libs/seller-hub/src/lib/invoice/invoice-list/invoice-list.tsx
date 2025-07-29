@@ -16,12 +16,11 @@ import {
   getSelectedItemIds,
   Invoice,
   OrderSearchParameter,
-  updateSelectedItemsMap,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import { useNavigate } from 'react-router-dom';
-import { PNGS } from '../../assets';
+import { SVGS } from '../../assets';
 
 interface InvoiceScreenProps {
   isLoading: boolean;
@@ -91,7 +90,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
       >
         {isEmpty(invoiceData) ? (
           <EmptyStateView
-            imageSrc={PNGS.EmptyStateView}
+            imageSrc={SVGS.NoInvoicesFound}
             message={'No Invoices Found'}
           />
         ) : (
