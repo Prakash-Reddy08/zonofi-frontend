@@ -454,7 +454,7 @@ export interface SendInvoiceRequest {
         docNumber: string;
         dueDate: string;
         invoiceAmount: number;
-        docs: string[];
+        docs: string[][];
         invoiceDate: string;
       }[];
     };
