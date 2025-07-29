@@ -24,6 +24,7 @@ import {
   extractDataFromOrder,
   extractDataFromPO,
   extractDataFromPOForManual,
+  sendWAEventToParent,
   useAppSelector,
   useCart,
 } from '@zonofi/zono-money-helpers';
@@ -82,19 +83,6 @@ export const useOrderDetailsScreen = () => {
     editOrderResponse,
     deleteLinesAPIResponse,
   } = useCart();
-
-  const sendEvent = () => {
-    window.parent.postMessage(
-      {
-        source: 'iframe',
-        type: 'BACK_TO_WHATSAPP_CLICKED',
-        payload: {
-          goBackToWhatsapp: true,
-        },
-      },
-      '*'
-    );
-  };
 
   const isPoFile = useMemo(() => {
     return isNaN(Number(orderId));
@@ -280,7 +268,7 @@ export const useOrderDetailsScreen = () => {
         whatsappPhoneNo: waConfig?.whatsappPhoneNo,
         workspaceId: seller?.workspaceId,
         isSimulation: isSimulation,
-        sendEventToParent: sendEvent,
+        sendEventToParent: sendWAEventToParent,
       });
       return;
     }
@@ -578,6 +566,5 @@ export const useOrderDetailsScreen = () => {
     moqError,
     hideGoBack,
     primaryActionBtnText,
-    sendEvent,
   };
 };
