@@ -43,7 +43,15 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
 
   const navigate = useNavigate();
   return (
-    <div className="pricing-modal-content">
+    <div
+      className="pricing-modal-content"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        position: 'relative',
+      }}
+    >
       <div className="pricing-modal-header">
         <h2 className="primary-font-bold">
           Simple pricing. Single product. Unlimited users
@@ -56,7 +64,14 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
           className="close-btn"
         />
       </div>
-      <div className="plan-content">
+      <div
+        className="plan-content"
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          paddingBottom: '120px', // Add padding to ensure content isn't hidden behind the fixed footer
+        }}
+      >
         <div className="plan-content-top">
           <div className="plan-selector">
             <h3 className="primary-font-semibold">Choose your Plan</h3>
@@ -237,23 +252,34 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
             ))}
           </div>
         </div>
+      </div>
 
-        <div className="trial-section">
-          <div className="trial-content">
-            <p className="primary-font-semibold">
-              Still unsure? Send a test campaign and see exactly how customers
-              place orders in the simulator — you'll even receive the order
-              yourself. Click "Try Now" to experience it firsthand.
-            </p>
-            <ZoButton
-              className="try-now-btn"
-              onClick={() => {
-                setIsOpen(false);
-                navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
-              }}
-              label={'Try Now'}
-            />
-          </div>
+      {/* Fixed trial section that acts as a footer */}
+      <div
+        className="trial-section"
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          padding: '15px',
+          zIndex: 10,
+        }}
+      >
+        <div className="trial-content">
+          <p className="primary-font-semibold">
+            Still unsure? Send a test campaign and see exactly how customers
+            place orders in the simulator — you'll even receive the order
+            yourself. Click "Try Now" to experience it firsthand.
+          </p>
+          <ZoButton
+            className="try-now-btn"
+            onClick={() => {
+              setIsOpen(false);
+              navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
+            }}
+            label={'Try Now'}
+          />
         </div>
       </div>
     </div>

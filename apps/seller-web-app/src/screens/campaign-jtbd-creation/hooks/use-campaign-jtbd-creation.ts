@@ -16,6 +16,7 @@ import {
   campaignInitialState,
   dispatch,
   updateCampaignData,
+  updateIsPaymentModalOpen,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -218,12 +219,9 @@ export const useCampaignJtbdCreation = () => {
     fileName: '',
   });
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
-  const [isOpen, setIsOpen] = useState(false);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
-  const [wabaSetupDrawerOpen, setWabaSetupDrawerOpen] = useState(false);
-  const [bookSlotDrawerOpen, setBookSlotDrawerOpen] = useState(false);
 
   const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
     useLazyGetBillingAndPlanDetailsQuery();
@@ -620,7 +618,7 @@ export const useCampaignJtbdCreation = () => {
       updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
     );
     onClickPublish(false);
-    setIsOpen(true);
+    dispatch(updateIsPaymentModalOpen(true));
     // }
   };
 
@@ -656,11 +654,5 @@ export const useCampaignJtbdCreation = () => {
     selectedTrialImage,
     setSelectedTrialImage,
     trialCampaignAction,
-    isOpen,
-    setIsOpen,
-    wabaSetupDrawerOpen,
-    setWabaSetupDrawerOpen,
-    bookSlotDrawerOpen,
-    setBookSlotDrawerOpen,
   };
 };

@@ -34,12 +34,6 @@ export const CampaignJTBDCreation: React.FC = () => {
     selectedTrialImage,
     setSelectedTrialImage,
     trialCampaignAction,
-    isOpen,
-    setIsOpen,
-    wabaSetupDrawerOpen,
-    setWabaSetupDrawerOpen,
-    bookSlotDrawerOpen,
-    setBookSlotDrawerOpen,
   } = useCampaignJtbdCreation();
   return (
     <div className="campaign-jtbd-creation">
@@ -127,28 +121,6 @@ export const CampaignJTBDCreation: React.FC = () => {
           color: '#9295A5',
         }}
       />
-      {isOpen && (
-        <PaymentModal
-          onSetupWaba={() => {
-            setIsOpen(false);
-            setWabaSetupDrawerOpen(true);
-          }}
-          setIsOpen={setIsOpen}
-        />
-      )}
-      {wabaSetupDrawerOpen && (
-        <WabaSetupDrawerNew
-          isOpen={wabaSetupDrawerOpen}
-          onClose={() => setWabaSetupDrawerOpen(false)}
-          setBookSlotDrawerOpen={setBookSlotDrawerOpen}
-        />
-      )}
-      {bookSlotDrawerOpen && (
-        <BookSlotDrawer
-          isOpen={bookSlotDrawerOpen}
-          onClose={() => setBookSlotDrawerOpen(false)}
-        />
-      )}
     </div>
   );
 };
