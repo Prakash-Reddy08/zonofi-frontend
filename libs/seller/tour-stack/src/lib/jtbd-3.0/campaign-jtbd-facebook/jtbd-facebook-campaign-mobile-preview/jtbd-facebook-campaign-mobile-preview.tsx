@@ -4,6 +4,7 @@ import { SimulatorMobileLayout } from '../../../campaign-simulator';
 import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import {
   getCampaignData,
+  getUser,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -22,6 +23,7 @@ export const FaceBookCampaignMobilePreview: React.FC<
 > = ({ profileName, description, imageUrl, domain, headline }) => {
   const campaignData = useAppSelector(getCampaignData);
   const workspace = useAppSelector(getWorkspace);
+  const user = useAppSelector(getUser);
   const navigate = useNavigate();
   return (
     <SimulatorMobileLayout>
@@ -68,8 +70,10 @@ export const FaceBookCampaignMobilePreview: React.FC<
 
             <div className="link-box">
               <div className="link-texts">
-                <div className="link-domain">{domain}</div>
-                <div className="link-headline">{headline}</div>
+                <div className="link-domain">{user?.email}</div>
+                <div className="link-headline">
+                  {campaignData?.headerDetails?.headerText}
+                </div>
               </div>
               <button
                 className="cta-button"
