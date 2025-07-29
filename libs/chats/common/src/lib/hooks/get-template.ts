@@ -90,6 +90,7 @@ interface ButtonPayload {
   suggestions?: string[];
   status?: string;
   orderType?: string;
+  formAnswerId?: string;
 }
 
 const onButtonPress = (
@@ -98,7 +99,7 @@ const onButtonPress = (
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
-    const { customerId, entityId, suggestions, status } = payload;
+    const { customerId, entityId, suggestions, status, formAnswerId } = payload;
     dispatch(
       updateChatActionDrawer({
         open: true,
@@ -107,6 +108,7 @@ const onButtonPress = (
         entityId,
         orderStatus: status,
         suggestions,
+        formAnswerId,
       })
     );
   }
@@ -201,6 +203,12 @@ const TemplateButtonsMap = (
     text: 'View Dispatch',
     onPress: () => onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE, props),
     condition: true,
+    permissions: [],
+  },
+  view_survey_response: {
+    text: 'View Response',
+    onPress: () => onButtonPress(ChatActionType.SURVAY_FORM_ANSWERS, props),
+    condition: isWeb() && Object.values(props as ButtonPayload).every((x) => x),
     permissions: [],
   },
 });
@@ -329,6 +337,8 @@ export const useGetTemplateFromData = (
     sType,
     intent,
     fileUrl,
+    formAnswerId,
+    formId,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
@@ -402,6 +412,11 @@ export const useGetTemplateFromData = (
     view_dispatch: {
       customerId: msgCustomerId,
       entityId: msgData?.dispatchId,
+    },
+    view_survey_response: {
+      customerId: '',
+      entityId: formId,
+      formAnswerId,
     },
   };
 

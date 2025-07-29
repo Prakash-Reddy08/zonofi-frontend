@@ -30,7 +30,8 @@ export type TemplateButtonKeys =
   | 'accept_payment'
   | 'reject_payment'
   | 'review_invoice'
-  | 'view_dispatch';
+  | 'view_dispatch'
+  | 'view_survey_response';
 
 export type BannerTypeKeys =
   | 'impression'
