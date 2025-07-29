@@ -40,6 +40,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const pvId = searchParams.get('pvId');
   const userId = searchParams.get('userId');
   const isSimulation = searchParams.get('isSimulation');
+  const waSessionId = searchParams.get('sessionId');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
@@ -115,6 +116,7 @@ export const InviteLoadingScreen: React.FC = () => {
               phone: responseData?.telephone,
               workspaceId: '',
               inviteType: responseData?.invite?.inviteType,
+              waSessionId,
             },
             isMember,
           };
