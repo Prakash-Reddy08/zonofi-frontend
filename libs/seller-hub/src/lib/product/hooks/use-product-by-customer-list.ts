@@ -355,16 +355,18 @@ export const useProductByCustomerList = () => {
         criteria: CriteriaEnum.CUSTOMER,
         sellerWorkspaceId,
         priceListItems,
-        priceConditions: [
-          {
-            criteria: CriteriaEnum.CUSTOMER,
-            id: inviteId,
-          },
-        ],
         doMerge: true,
         ...(existingPriceList?.code
-          ? {}
+          ? {
+              priceConditions: [{}],
+            }
           : {
+              priceConditions: [
+                {
+                  criteria: CriteriaEnum.CUSTOMER,
+                  id: inviteId,
+                },
+              ],
               startDate: moment().format('YYYY-MM-DD'),
               endDate: moment().add(1, 'month').format('YYYY-MM-DD'),
             }),

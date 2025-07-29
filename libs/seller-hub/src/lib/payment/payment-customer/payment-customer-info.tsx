@@ -1,14 +1,10 @@
 import React from 'react';
 import './payment-customer-info.scss';
-import {
-  View,
-  Text,
-  StatusBadge,
-  SVGS,
-  getPaymentStatusText,
-  getPaymentStatusStyle,
-} from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
+import { View, Text } from '../../common';
+import { getPaymentStatusIcon } from '../helper';
+import { StatusBadge } from '../../components';
+import { getPaymentStatusStyle, getPaymentStatusText } from '../../helper';
 
 interface PaymentCustomerInfoProps {
   paymentCustInfo: {
@@ -26,7 +22,7 @@ export const PaymentCustomerInfo: React.FC<PaymentCustomerInfoProps> = ({
   return (
     <View className="payment-card-view">
       <View className="payment-card-view--left">
-        <img src={SVGS.ProductCardIcon} />
+        <img src={getPaymentStatusIcon(paymentCustInfo?.status ?? '')} />{' '}
         <View className="payment-card-text">
           <Text className="payment-card-text--ref font-semibold">
             {paymentCustInfo?.paymentRefCode ?? 'N/A'}
