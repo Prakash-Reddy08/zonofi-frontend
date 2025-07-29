@@ -208,7 +208,7 @@ const TemplateButtonsMap = (
   view_survey_response: {
     text: 'View Response',
     onPress: () => onButtonPress(ChatActionType.SURVAY_FORM_ANSWERS, props),
-    condition: Object.values(props as ButtonPayload).every((x) => x),
+    condition: isWeb() && Object.values(props as ButtonPayload).every((x) => x),
     permissions: [],
   },
 });
