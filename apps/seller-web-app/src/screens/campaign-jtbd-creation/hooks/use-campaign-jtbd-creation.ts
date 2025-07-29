@@ -16,6 +16,7 @@ import {
   campaignInitialState,
   dispatch,
   updateCampaignData,
+  updateIsPaymentModalOpen,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -218,12 +219,9 @@ export const useCampaignJtbdCreation = () => {
     fileName: '',
   });
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
-  const [isOpen, setIsOpen] = useState(false);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
-  const [wabaSetupDrawerOpen, setWabaSetupDrawerOpen] = useState(false);
-  const [bookSlotDrawerOpen, setBookSlotDrawerOpen] = useState(false);
 
   const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
     useLazyGetBillingAndPlanDetailsQuery();
@@ -603,27 +601,27 @@ export const useCampaignJtbdCreation = () => {
       ? fileData?.uri
       : selectedTrialImage;
 
-    if (
-      planDetails?.subscription?.subscriptionId &&
-      !_.isEmpty(planDetails?.subscription?.subscriptionId)
-    ) {
-      dispatch(
-        updateCampaignData({
-          ...campaignData,
-          isSubscribed: true,
-          imageUri,
-          selectedTemplate,
-        })
-      );
-      onClickPublish(false);
-      navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
-    } else {
-      dispatch(
-        updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
-      );
-      onClickPublish(false);
-      setIsOpen(true);
-    }
+    // if (
+    //   planDetails?.subscription?.subscriptionId &&
+    //   !_.isEmpty(planDetails?.subscription?.subscriptionId)
+    // ) {
+    //   dispatch(
+    //     updateCampaignData({
+    //       ...campaignData,
+    //       isSubscribed: true,
+    //       imageUri,
+    //       selectedTemplate,
+    //     })
+    //   );
+    //   onClickPublish(false);
+    //   navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
+    // } else {
+    dispatch(
+      updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
+    );
+    onClickPublish(false);
+    dispatch(updateIsPaymentModalOpen(true));
+    // }
   };
 
   return {
@@ -658,11 +656,5 @@ export const useCampaignJtbdCreation = () => {
     selectedTrialImage,
     setSelectedTrialImage,
     trialCampaignAction,
-    isOpen,
-    setIsOpen,
-    wabaSetupDrawerOpen,
-    setWabaSetupDrawerOpen,
-    bookSlotDrawerOpen,
-    setBookSlotDrawerOpen,
   };
 };

@@ -208,7 +208,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
           </div>
         </div>
       </div>
-      {open && <PaymentModal onSetupWaba={() => {}} setIsOpen={setIsOpen} />}
+      {/* {open && <PaymentModal onSetupWaba={() => {}} setIsOpen={setIsOpen} />} */}
       {drawerOpen && (
         <SearchSelectCustomersDrawer
           drawerOpen={drawerOpen}

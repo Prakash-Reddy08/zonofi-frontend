@@ -74,7 +74,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               plan={selectedPlan!}
             />
           ) : currentScreen === 'paymentFailed' ? (
-            <PaymentFailed currency={currency} plan={selectedPlan!} />
+            <PaymentFailed
+              currency={currency}
+              plan={selectedPlan!}
+              setCurrentScreen={
+                setCurrentScreen as React.Dispatch<React.SetStateAction<string>>
+              }
+            />
           ) : null}
         </div>
       </div>
