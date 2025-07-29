@@ -193,7 +193,9 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
 
   useEffect(() => {
     getBusinessPlanDetailsAPI({
-      sellerWorkspaceId: workspaceData.id,
+      params: {
+        sellerWorkspaceId: workspaceData.id,
+      },
     });
   }, []);
 
