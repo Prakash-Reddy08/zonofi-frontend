@@ -112,7 +112,7 @@ export const useInvoiceList = () => {
                 docNumber: invoice?.docNumber,
                 dueDate: invoice?.dueDate,
                 invoiceAmount: Number(invoice?.invoiceAmount),
-                docs: [invoice.docs || ''],
+                docs: [[invoice.docs || '']],
                 invoiceDate: invoice.invoiceDate,
               },
             ];
