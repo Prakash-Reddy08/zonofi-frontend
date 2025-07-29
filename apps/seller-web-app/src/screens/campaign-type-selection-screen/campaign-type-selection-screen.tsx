@@ -1,57 +1,39 @@
 import {
   ALL_ROUTES,
-  CFA_COMMERCE_APP_ROUTES,
   CustomPopUp,
   SHARED_PNGS,
   SHARED_SVGS,
-  SuccessModal,
   globalStyles,
 } from '@zonofi/shared';
 import { GetString, ZoButton } from '@zonofi/zo-components';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import './campaign-type-selection-screen.scss';
-import { useNavigate } from 'react-router-dom';
+
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 import { SearchSelectCustomersDrawer } from '../campaign-jtbd-creation/search-and-add-customers/search-select-customers-drawer';
-import { useAppSelector, getCampaignData } from '@zonofi/seller-rtk-store';
+
 import { Player } from '@lottiefiles/react-lottie-player';
+import { useCampaignTypeSelection } from './hooks/use-campaign-type-selection-screen';
 
 export const CampaignTypeSelectionScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const [open, setIsOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [isPopupOpen, setIsPopupOpen] = useState<boolean>(false);
-  const [isTrialCustomer, setIsTrialCustomer] = useState<boolean>(false);
-  const [successModal, setSuccessModal] = useState(false);
-  const campaignData = useAppSelector(getCampaignData);
-  const [lottieIndex, setLottieIndex] = useState(0);
-
-  const lotties = [
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/business-woman-working-on-laptop.json',
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Publishing.json',
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/loader.json',
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Sending.json',
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
-  ];
-
-  const handleLottieComplete = () => {
-    if (lottieIndex < lotties.length - 1) {
-      setLottieIndex((prev) => prev + 1);
-    } else {
-      setSuccessModal(false);
-      navigate(ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path);
-      setLottieIndex(0);
-    }
-  };
-
-  useEffect(() => {
-    if (!campaignData?.isSubscribed) {
-      setIsOpen(true);
-    } else {
-      setIsOpen(false);
-    }
-  }, []);
-
+  const {
+    campaignData,
+    open,
+    setIsOpen,
+    handleLottieComplete,
+    drawerOpen,
+    setDrawerOpen,
+    isPopupOpen,
+    setIsPopupOpen,
+    isTrialCustomer,
+    setIsTrialCustomer,
+    successModal,
+    setSuccessModal,
+    onClickPublish,
+    lotties,
+    lottieIndex,
+    navigate,
+  } = useCampaignTypeSelection();
   return (
     <>
       <div className="campaign-type-selection-screen">
@@ -190,6 +172,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 <ZoButton
                   label={'Publish on WhatsApp'}
                   onClick={() => {
+                    onClickPublish(true, campaignData?.selectedCampaignId, []);
                     setSuccessModal(true);
                   }}
                   className="card-button whatsapp-btn"
@@ -232,7 +215,11 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
           onClose={() => {
             setDrawerOpen(false);
           }}
-          setSuccessModal={setSuccessModal}
+          onClickPublish={onClickPublish}
+          setSuccessModal={(bool) => {
+            onClickPublish(true, campaignData?.selectedCampaignId, []);
+            setSuccessModal(bool);
+          }}
           showTrialCustomers={campaignData?.isSubscribed && isTrialCustomer}
           assignedCustomerIds={[]}
         />
