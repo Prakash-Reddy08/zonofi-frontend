@@ -38,6 +38,7 @@ export const SelectInvoicesScreen: React.FC = () => {
   const [fetchInvoicesApi, invoicesApiResponse] = useLazyGetInvoiceListQuery();
   const [showSearch, setShowSearch] = useState(false);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+  const [isSearching, setIsSearching] = useState(false);
 
   const debouncedFunction = useMemo(
     () =>
@@ -48,8 +49,17 @@ export const SelectInvoicesScreen: React.FC = () => {
   );
 
   useEffect(() => {
+    if (searchKey) {
+      setIsSearching(true);
+    }
     debouncedFunction(searchKey);
   }, [searchKey, debouncedFunction]);
+
+  useEffect(() => {
+    if (invoicesApiResponse.isSuccess && isSearching) {
+      setIsSearching(false);
+    }
+  }, [invoicesApiResponse]);
 
   const fetchInvoices = useCallback(
     (params: { pageNo: number; pageSize: number }) => {
@@ -113,7 +123,8 @@ export const SelectInvoicesScreen: React.FC = () => {
       {pageNo === 1 &&
       (invoicesApiResponse.isUninitialized ||
         invoicesApiResponse.isFetching ||
-        invoicesApiResponse.isLoading) ? (
+        invoicesApiResponse.isLoading ||
+        isSearching) ? (
         <ListSkeleton />
       ) : (
         <View className="invoice-list-container">
