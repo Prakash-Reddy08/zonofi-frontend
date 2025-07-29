@@ -89,7 +89,7 @@ export const SurveyFormScreen: React.FC = () => {
         },
         body: {
           prefilledVariables: {
-            answerId: submitSurveyFormAPIResponse?.data?.id,
+            formAnswerId: submitSurveyFormAPIResponse?.data?.id,
           },
         },
       });

@@ -41,7 +41,7 @@ export interface ContinueChatRequest {
   };
   body: {
     prefilledVariables: {
-      answerId: string;
+      formAnswerId: string;
     };
   };
 }
