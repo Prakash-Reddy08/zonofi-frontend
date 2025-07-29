@@ -32,6 +32,7 @@ export const usePaymentList = () => {
   const [showSearch, setShowSearch] = useState(false);
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+  const [isSearching, setIsSearching] = useState(false);
 
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
@@ -60,6 +61,9 @@ export const usePaymentList = () => {
   );
 
   useEffect(() => {
+    if (searchKey) {
+      setIsSearching(true);
+    }
     debouncedFunction(searchKey);
   }, [searchKey, debouncedFunction]);
 
@@ -164,6 +168,12 @@ export const usePaymentList = () => {
     navigate(`${SELLER_WEBAPP_ROUTES.PAYMENT_DETAILS}/${item?.id}`);
   };
 
+  useEffect(() => {
+    if (getPaymentListApiResponse.isSuccess && isSearching) {
+      setIsSearching(false);
+    }
+  }, [getPaymentListApiResponse]);
+
   return {
     // UI State
     filterIndex,
@@ -186,7 +196,8 @@ export const usePaymentList = () => {
     isLoading:
       pageNo === 1 &&
       (getPaymentListApiResponse?.isUninitialized ||
-        getPaymentListApiResponse?.isLoading),
+        getPaymentListApiResponse?.isLoading ||
+        isSearching),
     onPaymentCardPress,
   };
 };

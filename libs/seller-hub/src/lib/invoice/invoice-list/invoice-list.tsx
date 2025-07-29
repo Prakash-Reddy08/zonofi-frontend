@@ -101,10 +101,19 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
               onPress={() => {
                 !selectInvoice
                   ? setSelectInvoice?.((prev) => !prev)
+                  : selectedInvoiceIds?.length > 0
+                  ? (() => {
+                      dispatch(clearSelectedItemIds());
+                      dispatch(clearSelectedItemsMap());
+                    })()
                   : onSelectAllPress(dataToRender as Invoice[]);
               }}
             >
-              {!selectInvoice ? 'Select' : 'Select All'}
+              {!selectInvoice
+                ? 'Select'
+                : selectedInvoiceIds?.length > 0
+                ? 'Unselect All'
+                : 'Select All'}
             </Text>
             {['invoiceId', 'customerId'].includes(
               searchParameter?.parameterId
@@ -131,7 +140,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
               />
             ))}
 
-            {selectInvoice && selectedInvoiceIds?.length > 0 && (
+            {selectInvoice && (
               <View className="invoice-list-content-footer">
                 <CommonButton
                   text="Cancel"
@@ -145,6 +154,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
                 />
                 <CommonButton
                   text="Continue"
+                  disabled={selectedInvoiceIds?.length < 1}
                   buttonStyle="invoice-list-content-footer-send-btn"
                   textStyle="invoice-list-content-footer-send-btn-text font-semibold"
                   onPress={() =>

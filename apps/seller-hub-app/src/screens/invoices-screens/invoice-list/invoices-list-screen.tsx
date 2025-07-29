@@ -99,7 +99,7 @@ export const InvoiceListScreen: React.FC = () => {
                     applyNewDateRange(datesRange as DateRangeState);
                   }}
                   handleCustomRange={() => {
-                    setFilterIndex(2);
+                    setFilterIndex(0);
                     setShowFilter(true);
                   }}
                 />

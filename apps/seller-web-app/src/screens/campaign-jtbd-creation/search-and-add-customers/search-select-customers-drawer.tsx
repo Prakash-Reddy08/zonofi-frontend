@@ -74,7 +74,10 @@ export const SearchSelectCustomersDrawer: React.FC<
     drawerOpen,
     onClose,
     setSuccessModal,
+    showTrialCustomers,
   });
+
+  console.log();
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
       firmName: {
@@ -121,10 +124,10 @@ export const SearchSelectCustomersDrawer: React.FC<
               ) {
                 campaignData?.customersIds?.some((id) => item.id === id)
                   ? onChange(
-                      'draftCustomerIds',
+                      'customersIds',
                       campaignData?.customersIds?.filter((x) => x !== item?.id)
                     )
-                  : onChange('draftCustomerIds', [
+                  : onChange('customersIds', [
                       ...campaignData?.customersIds,
                       item?.id,
                     ]);
