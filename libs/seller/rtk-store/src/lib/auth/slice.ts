@@ -37,6 +37,7 @@ export interface UserAuthState {
   isPaymentModalOpen: boolean;
   isWabaSetupDrawerOpen: boolean;
   bookSlotDrawerOpen: boolean;
+  isEmbeddedSignupScreenOpen: boolean;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -88,6 +89,7 @@ export const initialUserAuthState: UserAuthState = {
   isPaymentModalOpen: false,
   isWabaSetupDrawerOpen: false,
   bookSlotDrawerOpen: false,
+  isEmbeddedSignupScreenOpen: false,
   tempSupportUserData: {
     mobile: '',
     firstName: '',
@@ -244,6 +246,9 @@ export const userSlice = createSlice({
     updateBookSlotDrawerOpen(state, action: PayloadAction<boolean>) {
       state.bookSlotDrawerOpen = action.payload;
     },
+    updateIsEmbeddedSignupScreenOpen(state, action: PayloadAction<boolean>) {
+      state.isEmbeddedSignupScreenOpen = action.payload;
+    },
     storeSupportUserTokens(state, action: PayloadAction<string>) {
       state.userData = {
         ...state.userData,
@@ -345,6 +350,7 @@ export const {
   updateIsPaymentModalOpen,
   updateIsWabaSetupDrawerOpen,
   updateBookSlotDrawerOpen,
+  updateIsEmbeddedSignupScreenOpen,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -458,4 +464,9 @@ export const getIsWabaSetupDrawerOpen = createSelector(
 export const getBookSlotDrawerOpen = createSelector(
   getUserAuthState,
   (state) => state.bookSlotDrawerOpen
+);
+
+export const getIsEmbeddedSignupScreenOpen = createSelector(
+  getUserAuthState,
+  (state) => state.isEmbeddedSignupScreenOpen
 );

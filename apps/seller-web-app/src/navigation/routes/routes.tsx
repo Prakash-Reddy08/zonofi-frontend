@@ -20,6 +20,8 @@ import {
   updateIsWabaSetupDrawerOpen,
   getBookSlotDrawerOpen,
   updateBookSlotDrawerOpen,
+  getIsEmbeddedSignupScreenOpen,
+  updateIsEmbeddedSignupScreenOpen,
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
@@ -30,7 +32,11 @@ import mixpanel from 'mixpanel-browser';
 import { isEmpty } from 'lodash';
 import { PaymentNudge } from '../../components/PaymentNudge';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
-import { BookSlotDrawer, WabaSetupDrawerNew } from '@zonofi/seller-components';
+import {
+  BookSlotDrawer,
+  EmbeddedSignupScreen,
+  WabaSetupDrawerNew,
+} from '@zonofi/seller-components';
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -40,6 +46,9 @@ function Routes() {
   const isPaymentModalOpen = useAppSelector(getIsPaymentModalOpen);
   const isWabaSetupDrawerOpen = useAppSelector(getIsWabaSetupDrawerOpen);
   const bookSlotDrawerOpen = useAppSelector(getBookSlotDrawerOpen);
+  const isEmbeddedSignupScreenOpen = useAppSelector(
+    getIsEmbeddedSignupScreenOpen
+  );
 
   const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');
 
@@ -144,6 +153,12 @@ function Routes() {
         <BookSlotDrawer
           isOpen={bookSlotDrawerOpen}
           onClose={() => dispatch(updateBookSlotDrawerOpen(false))}
+        />
+      )}
+      {isEmbeddedSignupScreenOpen && (
+        <EmbeddedSignupScreen
+          isEmbeddedSignupScreenOpen={isEmbeddedSignupScreenOpen}
+          onClose={() => dispatch(updateIsEmbeddedSignupScreenOpen(false))}
         />
       )}
     </PubNubProvider>

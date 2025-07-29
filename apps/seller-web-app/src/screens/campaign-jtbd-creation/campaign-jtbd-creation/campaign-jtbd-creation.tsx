@@ -8,6 +8,10 @@ import { CampaignForm } from '../campaign-form/campaign-form';
 import { GetString } from '@zonofi/zo-components';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 import { BookSlotDrawer, WabaSetupDrawerNew } from '@zonofi/seller-components';
+import {
+  dispatch,
+  updateIsWabaSetupDrawerOpen,
+} from '@zonofi/seller-rtk-store';
 
 export const CampaignJTBDCreation: React.FC = () => {
   const {
@@ -42,6 +46,9 @@ export const CampaignJTBDCreation: React.FC = () => {
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlCenter,
+          }}
+          onClick={() => {
+            dispatch(updateIsWabaSetupDrawerOpen(true));
           }}
         >
           <span>Seems no plan is active.</span>

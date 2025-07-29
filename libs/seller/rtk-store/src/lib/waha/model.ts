@@ -146,6 +146,7 @@ export interface GenerateEmbeddedSignupLinkResponse {
   success: boolean;
   message: string;
   esLink: string;
+  esLinkID: string;
 }
 
 export interface GenerateEmbeddedSignupLinkRequest {
