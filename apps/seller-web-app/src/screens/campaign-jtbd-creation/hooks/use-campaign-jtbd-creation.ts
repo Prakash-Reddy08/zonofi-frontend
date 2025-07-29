@@ -222,7 +222,7 @@ export const useCampaignJtbdCreation = () => {
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
-  const [wabaSetupDrawerOpen, setWabaSetupDrawerOpen] = useState(true);
+  const [wabaSetupDrawerOpen, setWabaSetupDrawerOpen] = useState(false);
   const [bookSlotDrawerOpen, setBookSlotDrawerOpen] = useState(false);
 
   const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
