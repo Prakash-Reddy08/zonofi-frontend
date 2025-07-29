@@ -71,7 +71,8 @@ export const usePaginatedList = <T>({
     if (
       !fetchedPagesRef.current.has(pageNo) &&
       hasMoreDataRef.current &&
-      !isError
+      !isError &&
+      !isLoading
     ) {
       fetchDataApiCall({ pageNo, pageSize });
     }
