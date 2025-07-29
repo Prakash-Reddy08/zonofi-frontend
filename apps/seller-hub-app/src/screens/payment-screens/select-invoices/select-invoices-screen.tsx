@@ -59,6 +59,7 @@ export const SelectInvoicesScreen: React.FC = () => {
         sortDirection: SortDirection.DESCENDING,
         dispatchFilter: false,
         inviteId: paymentCustomerInfo?.inviteId,
+        invoiceStatus: ['P'],
         ...params,
         ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
       });
