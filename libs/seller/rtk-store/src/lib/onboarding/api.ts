@@ -21,6 +21,7 @@ import {
   UpgradePlanRequest,
   UpgradePlanResponse,
   SubscribePlanRequest,
+  BusinessPlanDetailsRequest,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -91,13 +92,13 @@ export const onboardingApi = Api.injectEndpoints({
     }),
     getBusinessPlanDetails: builder.query<
       BusinessPlanDetailsResponse,
-      { sellerWorkspaceId: string }
+      BusinessPlanDetailsRequest
     >({
       query(args) {
         return {
           url: '/hub/rewards-vault/api/billing/plans',
           params: {
-            sellerWorkspaceId: args.sellerWorkspaceId,
+            sellerWorkspaceId: args.params.sellerWorkspaceId,
           },
 
           method: 'GET',

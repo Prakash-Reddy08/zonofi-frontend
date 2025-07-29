@@ -21,7 +21,9 @@ export const InvoiceDetailsProductCard: React.FC<
             ? invoiceDetailsItem?.skuCode
             : invoiceDetailsItem?.sku}
         </Text>
-        <OfferIcon width={16} height={16} />
+        {invoiceDetailsItem?.lineDiscount && (
+          <OfferIcon width={16} height={16} />
+        )}
       </View>
       <View className="invoice-details-product-card-title">
         <Text className="invoice-details-product-card-title-text font-semibold">
@@ -41,7 +43,7 @@ export const InvoiceDetailsProductCard: React.FC<
         <Text className="invoice-details-product-card-data-qty font-regular">
           Order Qty:{' '}
           <Text className="invoice-details-product-card-data-qty-num font-semibold">
-            {getFormattedAmount(invoiceDetailsItem?.orderedQuantity)}
+            {invoiceDetailsItem?.orderedQuantity}
           </Text>
         </Text>
         <Text className="invoice-details-product-card-bullet font-regular">

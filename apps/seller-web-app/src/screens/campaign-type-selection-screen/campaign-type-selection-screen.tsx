@@ -15,7 +15,6 @@ import { PaymentModal } from '@zonofi/seller-tour-stack';
 import { SearchSelectCustomersDrawer } from '../campaign-jtbd-creation/search-and-add-customers/search-select-customers-drawer';
 import { useAppSelector, getCampaignData } from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
-import { SHARED_LOTTIES } from '@zonofi/shared';
 
 export const CampaignTypeSelectionScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -27,25 +26,29 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
   const campaignData = useAppSelector(getCampaignData);
   const [lottieIndex, setLottieIndex] = useState(0);
 
+  const lotties = [
+    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/business-woman-working-on-laptop.json',
+    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Publishing.json',
+    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/loader.json',
+    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Sending.json',
+    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
+  ];
+
   const handleLottieComplete = () => {
     if (lottieIndex < lotties.length - 1) {
       setLottieIndex((prev) => prev + 1);
     } else {
       setSuccessModal(false);
+      navigate(ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path);
       setLottieIndex(0);
     }
   };
-  const lotties = [
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/business-woman-working-on-laptop.json',
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Publishing.json',
-    SHARED_LOTTIES.LoadingLottie,
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Sending.json',
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
-  ];
 
   useEffect(() => {
     if (!campaignData?.isSubscribed) {
-      setDrawerOpen(true);
+      setIsOpen(true);
+    } else {
+      setIsOpen(false);
     }
   }, []);
 
@@ -222,7 +225,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
           </div>
         </div>
       </div>
-      {open && <PaymentModal setIsOpen={setIsOpen} />}
+      {open && <PaymentModal onSetupWaba={() => {}} setIsOpen={setIsOpen} />}
       {drawerOpen && (
         <SearchSelectCustomersDrawer
           drawerOpen={drawerOpen}
@@ -236,16 +239,25 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
       )}
 
       {successModal && (
-        <Player
-          src={lotties[lottieIndex]}
-          autoplay
-          keepLastFrame
-          onEvent={(event) => {
-            if (event === 'complete') {
-              handleLottieComplete();
-            }
-          }}
-        />
+        <div className="lotties-module-container">
+          <GetString
+            text={'Publish on WhatsApp'}
+            fontStyle="bold"
+            fontSize="24px"
+          />
+          <div className="lotties-loader-container">
+            <Player
+              src={lotties[lottieIndex]}
+              autoplay
+              keepLastFrame
+              onEvent={(event) => {
+                if (event === 'complete') {
+                  handleLottieComplete();
+                }
+              }}
+            />
+          </div>
+        </div>
       )}
     </>
   );
