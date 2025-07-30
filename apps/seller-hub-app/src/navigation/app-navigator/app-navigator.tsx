@@ -39,6 +39,7 @@ import {
   SelectInvoicesScreen,
   InvoiceDetailsScreen,
   ViewSelectedInvoicesScreen,
+  CollectPaymentsScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -333,6 +334,7 @@ export const AppNavigator: React.FC = () => {
             <Route path=":cfaId" element={<PricingProductScreen />} />
           </Route> */}
 
+          {/* Invoice Routes */}
           <Route
             path={SELLER_WEBAPP_ROUTES.INVOICES_LIST}
             element={<InvoiceListScreen />}
@@ -345,7 +347,12 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES}
             element={<ViewSelectedInvoicesScreen />}
           />
+
           {/* Payment Routes */}
+          <Route
+            path={SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT}
+            element={<CollectPaymentsScreen />}
+          />
           <Route
             path={SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS}
             element={<AcceptPaymentsScreen />}
