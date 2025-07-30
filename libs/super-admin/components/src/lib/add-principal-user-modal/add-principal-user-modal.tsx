@@ -38,7 +38,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     createPrincipalUserAPIResponse,
     setFormData,
     initialFormData,
-  } = useAddPrincipalUser({ onClose, principalUserId });
+  } = useAddPrincipalUser({ onClose, principalUserId, isOpen });
 
   const errorTextStyle = { color: '#e53935' };
 
@@ -270,7 +270,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                 }}
                 endAdornment={
                   <span className="pin-code primary-font-regular">
-                    {formData.pinCode.length}/6
+                    {formData?.pinCode?.length}/6
                   </span>
                 }
                 name="pinCode"
