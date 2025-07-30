@@ -29,6 +29,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     setGstToggle,
     categories,
     industries,
+    accountStatusOption,
     formData,
     errors,
     handleInputChange,
@@ -47,7 +48,8 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
       open={isOpen?.isOpen}
       onClose={() => {
         onClose();
-        setFormData(initialFormData); // Reset form data when modal is closed
+        setFormData(initialFormData);
+        setGstToggle(false); // Reset form data when modal is closed
       }}
       anchor="right"
       //   PaperProps={{
@@ -175,6 +177,27 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             }
             helperTextProps={{ style: errors.tradeName ? errorTextStyle : {} }}
           />
+          <div className="principal-user-other-details-select-with-error">
+            <ZoSelect
+              title="Account Status"
+              value={formData.accountStatus}
+              placeholder="Account Status"
+              onSelectValue={(val: string) => {
+                handleInputChange('accountStatus', val);
+              }}
+              options={accountStatusOption.map((category) => ({
+                label: category.title,
+                value: category.title,
+              }))}
+            />
+            {/* {!!errors.businessCategory && (
+              <div className="other-details-error primary-font-regular">
+                <img src={SHARED_SVGS.InputInfoError} alt="info" />{' '}
+                {errors.businessCategory}
+              </div>
+            )} */}
+          </div>
+
           {/* <ZoInputText
             title="Company Code"
             name="companyCode"

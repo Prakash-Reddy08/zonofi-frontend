@@ -2,6 +2,7 @@ import {
   AddPrincipalUserRequest,
   dispatch,
   ErrorVariants,
+  SellerDetailsAccountStatus,
   SellerDetailsBusinessCategory,
   SellerDetailsIndustry,
   showToast,
@@ -25,6 +26,7 @@ interface FormState {
   state: string;
   pinCode: string;
   contactName: string;
+  accountStatus?: string;
   mobileNumber: string;
   email: string;
   businessCategory: string;
@@ -102,6 +104,24 @@ export const useAddPrincipalUser = ({
         title: 'Retailer',
         description:
           'You sell products directly to end customers through a physical or online store.',
+      },
+    ],
+    []
+  );
+
+  const accountStatusOption = useMemo(
+    () => [
+      {
+        id: SellerDetailsAccountStatus.LIV,
+        title: 'Live',
+      },
+      {
+        id: SellerDetailsAccountStatus.IMP,
+        title: 'Implementation',
+      },
+      {
+        id: SellerDetailsAccountStatus.HLD,
+        title: 'Hold',
       },
     ],
     []
@@ -288,6 +308,9 @@ export const useAddPrincipalUser = ({
         industry:
           industries.find((i) => i.title === formData.industry)?.id ||
           formData.industry,
+        accountStatus:
+          accountStatusOption?.find((i) => i.title === formData?.accountStatus)
+            ?.id || formData?.accountStatus,
         mobile: '091' + formData.mobileNumber,
         address: {
           address1: formData.addressLine1,
@@ -326,7 +349,32 @@ export const useAddPrincipalUser = ({
   const showOtherIndustryField = formData.industry === 'Other';
 
   useEffect(() => {
-    if (principalUserId && isOpen?.isOpen) {
+    if (updatePrincipalUserResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: `User updated Successfully!`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      onClose();
+      setFormData(initialFormData);
+      setGstToggle(false);
+    } else if (updatePrincipalUserResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (updatePrincipalUserResponse?.error as any)?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [updatePrincipalUserResponse]);
+
+  useEffect(() => {
+    if (principalUserId && isOpen?.isOpen && isOpen.text === 'Edit') {
       fetchPrincipalUser({ principalUserId: principalUserId });
     }
   }, [principalUserId, isOpen?.isOpen]);
@@ -337,6 +385,10 @@ export const useAddPrincipalUser = ({
       const categoryList = categories.find(
         (c) => c.id === workspceDetails?.businessCategory
       )?.title;
+      const statusMap = {
+        IMP: 'Implementation',
+        LIV: 'Live',
+      };
       setFormData({
         gstin: workspceDetails?.businessDetails?.gstin,
         gstVerified: workspceDetails?.businessDetails?.gstin?.length > 0,
@@ -350,6 +402,10 @@ export const useAddPrincipalUser = ({
         contactName: workspceDetails?.user?.firstName,
         mobileNumber: workspceDetails?.user?.mobile.substring(3),
         email: workspceDetails?.user?.email,
+        accountStatus: workspceDetails?.businessDetails?.accountStatus
+          ? statusMap[workspceDetails.businessDetails.accountStatus] || 'Hold'
+          : '',
+
         businessCategory: categoryList,
         industry:
           industries.find((i) => i.id === workspceDetails.id)?.title ||
@@ -441,6 +497,7 @@ export const useAddPrincipalUser = ({
     states,
     categories,
     industries,
+    accountStatusOption,
     formData,
     errors,
     handleInputChange,

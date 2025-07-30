@@ -614,6 +614,7 @@ export type AddPrincipalUserRequest = {
   email: string;
   businessCategory: string;
   industry: string;
+  accountStatus?: string;
   gstValidityEndDate?: string;
   isTrialDataNeeded?: boolean;
 };

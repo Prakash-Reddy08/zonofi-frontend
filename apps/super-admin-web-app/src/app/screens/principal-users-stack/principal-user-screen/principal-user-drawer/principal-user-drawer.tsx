@@ -10,6 +10,7 @@ interface PrincipalUserDrawerProps {
   onCloseDrawer: () => void;
   isLoading?: boolean;
   principalUserId?: string;
+  editHandle: () => void;
 }
 
 export const PrincipalUserDrawer: React.FC<PrincipalUserDrawerProps> = ({
@@ -17,6 +18,7 @@ export const PrincipalUserDrawer: React.FC<PrincipalUserDrawerProps> = ({
   onCloseDrawer,
   isLoading = false,
   principalUserId = '',
+  editHandle,
 }) => {
   const { principalUserDetails } = usePrincipalUserDrawerHook({
     principalUserId,
@@ -46,10 +48,22 @@ export const PrincipalUserDrawer: React.FC<PrincipalUserDrawerProps> = ({
         <div className="principal-user-drawer-container">
           <div className="add-principal-modal-header">
             <div className="add-principal-modal-header-left primary-font-semibold">
-              Add Principal User
+              Principal User Details
             </div>
             <div className="add-principal-modal-header-right">
-              <img src={SHARED_SVGS?.CloseIconNew} alt="shared-svg-close" />
+              <SHARED_SVGS.EditIcon
+                title="edit"
+                width={24}
+                height={24}
+                onClick={() => {
+                  editHandle();
+                }}
+              />
+              <img
+                src={SHARED_SVGS?.CloseIconNew}
+                alt="shared-svg-close"
+                onClick={() => onCloseDrawer()}
+              />
               {/* <SHARED_SVGS.CloseGrey onClick={onClose} /> */}
             </div>
           </div>
