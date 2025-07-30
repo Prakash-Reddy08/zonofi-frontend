@@ -5,6 +5,7 @@
   margin-top: 30px;
   flex: 1;
 }
+
 .add-principal-modal-header {
   background-color: #ffffff;
   display: flex;
@@ -16,6 +17,7 @@
 
 .add-principal-modal-super-body {
   margin: 16px;
+
   &-item {
     display: flex;
     flex-direction: column;
@@ -24,23 +26,29 @@
     background-color: #ffffff;
     border-radius: 12px;
     margin-top: 10px;
+
     &-title {
       color: rgb(0, 0, 0);
-        }
+    }
+
     &-content {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      gap: 12px;
+
       &-row {
         display: flex;
         flex-direction: column;
         gap: 2px;
-        margin-bottom: 6px;
+        width: 48%;
+
         &-head {
           color: rgb(140, 140, 140);
           font-size: 12px;
           padding-bottom: 4px;
         }
+
         &-value {
           font-size: 14px;
           color: rgb(36, 43, 53);
