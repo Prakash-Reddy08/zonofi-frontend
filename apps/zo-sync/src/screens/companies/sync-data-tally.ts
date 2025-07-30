@@ -87,33 +87,13 @@ export const useSyncData = () => {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
 
-      if (!selectedCompany && !pref?.settings?.companyName) {
-        try {
-          const { name, guid } = await getActiveCompanyInfo(pref);
-          if (name && guid) {
-            // @ts-ignore
-            await window.electron?.setPreferences({
-              ...pref,
-              settings: {
-                ...pref?.settings,
-                companyName: name,
-                companyGuid: guid,
-              },
-            });
-            // @ts-ignore
-            pref.settings = (await window.electron?.getPreferences()).settings;
-            selectedCompany = { name, guid };
-          } else {
-            setIsSyncing(false);
-            return;
-          }
-        } catch (error) {
-          setIsSyncing(false);
-          return;
-        }
+      if (!pref?.settings?.companyNamePrev && !isManual) {
+        console.log('No connected company to auto sync');
+        setIsSyncing(false);
+        return;
       }
 
-      if (!pref?.settings?.companyGuidPrev && fromButton) {
+      if (!pref?.settings?.companyNamePrev && fromButton) {
         const companyName = pref?.settings?.companyName;
         setCompanyNameFromPref(companyName);
         setShowCompanyGuidDialog(true);
@@ -219,36 +199,14 @@ export const useSyncData = () => {
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
 
-      if (!selectedCompany && !configOrder?.settings?.companyName) {
-        try {
-          const { name, guid } = await getActiveCompanyInfo(configOrder);
-          if (name && guid) {
-            // @ts-ignore
-            await window.electron?.setPreferences({
-              ...configOrder,
-              settings: {
-                ...configOrder?.settings,
-                companyName: name,
-                companyGuid: guid,
-              },
-            });
-            configOrder.settings = // @ts-ignore
-              (await window.electron?.getPreferences()).settings;
-            selectedCompany = { name, guid };
-          } else {
-            toast.error(
-              'No active company found in Tally. Please ensure Tally is running and a company is open.'
-            );
-            setIsSyncing(false);
-            return;
-          }
-        } catch (error) {
-          setIsSyncing(false);
-          return;
-        }
+      if (!configOrder?.settings?.companyNamePrev && !isManual) {
+        console.log('No connected company to auto sync orders');
+        setIsSyncing(false);
+        return;
       }
 
-      if (!configOrder?.settings?.companyGuidPrev && fromButton) {
+      // For manual sync, show dialog if no previous company GUID
+      if (!configOrder?.settings?.companyNamePrev && fromButton) {
         const companyName = configOrder?.settings?.companyName;
         setCompanyNameFromPref(companyName);
         setShowCompanyGuidDialog(true);
@@ -417,7 +375,7 @@ export const useSyncData = () => {
 
   const handleCompanyGuidDialogConfirm = async (): Promise<void> => {
     setShowCompanyGuidDialog(false);
-    await SyncData(true, false, null, false);
+    await SyncData(true, false, null);
   };
 
   const handleCompanyGuidDialogCancel = (): void => {
