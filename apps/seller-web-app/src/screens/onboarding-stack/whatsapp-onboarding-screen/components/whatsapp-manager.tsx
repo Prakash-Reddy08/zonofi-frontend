@@ -96,11 +96,13 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   wahaColumns,
   fetchDeletedUserEntry,
   makeWabaAsDefaultApi,
+  reSyncWhatsappCatalogue,
   disconnectWahaUser,
   updateWahaQrCodeApi,
   setWarningModal,
   deleteWabaAccountApi,
   deleteWabaAccountApiResponse,
+  toggleWhatsappCatalogue,
 }) => {
   const dropdownRef = useRef(null);
   const [popup, setPopup] = React.useState(false);
@@ -210,10 +212,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     );
   };
 
-  const wabakebabMenuOptions = (
-    status: ConnectedUsersStatusEnum,
-    id: string
-  ) => {
+  const wabakebabMenuOptions = (item: GetConnectedUsersApiResponse) => {
+    const status = item?.status;
+    const id = item?.id;
+    const isCatalogueSynced = item?.isCatalogueSynced;
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
@@ -225,6 +227,32 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               icon: SHARED_SVGS.RightBlack,
               onClick: (sessionId) => {
                 makeWabaAsDefaultApi(id, true);
+              },
+            },
+          ]
+        : []),
+      {
+        text: isCatalogueSynced
+          ? 'Disable WhatsApp Catalogue Sync'
+          : 'Enable WhatsApp Catalogue Sync',
+        icon: isCatalogueSynced
+          ? SHARED_SVGS.WhatsAppDisabledIconOutlined
+          : SHARED_SVGS.WhatsAppIconOutlined,
+        onClick: (sessionId) => {
+          toggleWhatsappCatalogue(item?.wabaId, !isCatalogueSynced);
+        },
+      },
+      ...(isCatalogueSynced
+        ? [
+            {
+              text: isCatalogueSynced
+                ? 'Disable WhatsApp Catalogue Sync'
+                : 'Enable WhatsApp Catalogue Sync',
+              icon: isCatalogueSynced
+                ? SHARED_SVGS.WhatsAppDisabledIconOutlined
+                : SHARED_SVGS.WhatsAppIconOutlined,
+              onClick: (sessionId) => {
+                reSyncWhatsappCatalogue(item?.wabaId);
               },
             },
           ]
@@ -353,10 +381,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         status: getStatusTag(item?.status),
         action: (
           <div className="whatsapp-manager-kebab-menu">
-            <KebabMenu
-              options={wabakebabMenuOptions(item?.status, item?.id)}
-              CamId={item?.id}
-            />
+            <KebabMenu options={wabakebabMenuOptions(item)} CamId={item?.id} />
           </div>
         ),
       })) ?? []
