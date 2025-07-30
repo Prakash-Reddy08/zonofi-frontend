@@ -301,7 +301,12 @@ export const EmbeddedSignupScreen: React.FC<{
     >
       <div
         className="embedded-signup-screen"
-        style={{ fontFamily: 'Segoe-UI, sans-serif' }}
+        style={{
+          fontFamily: 'Segoe-UI, sans-serif',
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+        }}
       >
         {/* Header */}
         <header className="header">
