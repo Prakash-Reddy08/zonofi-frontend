@@ -147,6 +147,8 @@ const messagePayloadSchema = (
         name: z.string(),
       })
       .optional(),
+    formAnswerId: z.string().optional(),
+    formId: z.string().optional(),
   });
 
 export const messagePayload = z.union([

@@ -343,6 +343,8 @@ export const BeatPlanScreen: React.FC = () => {
               right={[
                 'search',
                 'break',
+                'filter',
+                'break',
                 'pagination',
                 'break',
                 'columns',

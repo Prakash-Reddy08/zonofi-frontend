@@ -3,7 +3,11 @@ import './invoice-card.scss';
 import { Text, TouchableOpacity, View } from '../../common';
 import { SVGS } from '../../assets';
 import { Divider, StatusBadge } from '../../components';
-import { DividerColorVariant, MessageStatus } from '../../constants';
+import {
+  DividerColorVariant,
+  InvoiceStatusEnum,
+  MessageStatus,
+} from '../../constants';
 import {
   dispatch,
   getSelectedItems,
@@ -110,7 +114,11 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                   />
                 ))}
               <img
-                src={SVGS.InvoicePending}
+                src={
+                  invoiceItem?.invoiceStatus === InvoiceStatusEnum.PAID
+                    ? SVGS.InvoicePaid
+                    : SVGS.InvoicePending
+                }
                 alt="invoice pending"
                 width={36}
                 height={36}

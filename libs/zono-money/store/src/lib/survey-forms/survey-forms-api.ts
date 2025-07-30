@@ -33,7 +33,7 @@ export const SurveyFormsApi = zonoApi.injectEndpoints({
     continueChat: builder.mutation<any, ContinueChatRequest>({
       query(arg) {
         return {
-          url: `/bot/api/v1/continue-chat/${arg?.sessionId}`,
+          url: `/hub/bot/api/v1/continue-chat/${arg?.sessionId}`,
           params: arg?.params,
           body: arg.body,
           method: 'POST',

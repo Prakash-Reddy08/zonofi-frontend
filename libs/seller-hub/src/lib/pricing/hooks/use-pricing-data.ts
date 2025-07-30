@@ -77,7 +77,7 @@ export const usePricingData = (pathname: string) => {
         });
       }
     },
-    [debouncedSearchValue, pricingType, sellerWorkspaceId]
+    [debouncedSearchValue, pricingType]
   );
 
   const memoizedCustomerData = useMemo(() => {
