@@ -3,6 +3,7 @@ import {
   useAppSelector,
   usePublishCampaignMutation,
   getWorkspaceId,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import _ from 'lodash';
@@ -21,9 +22,14 @@ export const useCampaignTypeSelection = () => {
   const campaignData = useAppSelector(getCampaignData);
   const [lottieIndex, setLottieIndex] = useState(0);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [openWabaSetupNudgeModal, setOpenWabaSetupNudgeModal] = useState(false);
   const [selectedCampaignAction, setSelectedCampaignAction] = useState<
     'whatsApp' | 'CTWA'
   >();
+
+  const workspaceData = useAppSelector(getWorkspace);
+
+  // const isActiveWaba = workspaceData?.whatsappConfigs?.length > 0;
 
   const lotties =
     selectedCampaignAction === 'whatsApp'
@@ -97,5 +103,7 @@ export const useCampaignTypeSelection = () => {
     navigate,
     selectedCampaignAction,
     setSelectedCampaignAction,
+    openWabaSetupNudgeModal,
+    setOpenWabaSetupNudgeModal,
   };
 };
