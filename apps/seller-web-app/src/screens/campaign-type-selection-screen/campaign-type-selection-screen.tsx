@@ -279,6 +279,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
           onClickPublish={onClickPublish}
           setSuccessModal={(bool) => {
             onClickPublish(true, campaignData?.selectedCampaignId, []);
+            setSelectedCampaignAction('whatsApp');
             setSuccessModal(bool);
           }}
           showTrialCustomers={campaignData?.isSubscribed && isTrialCustomer}
