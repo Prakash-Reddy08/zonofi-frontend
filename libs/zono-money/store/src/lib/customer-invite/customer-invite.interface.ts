@@ -27,6 +27,7 @@ export interface Buyer {
   customerCode?: string;
   userId?: string;
   inviteType?: string;
+  waSessionId?: string;
 }
 
 export interface WAConfig {

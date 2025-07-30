@@ -4,14 +4,17 @@ import './payment-failed.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Plan, AvailableCurrency } from './hooks/use-payment-modal';
+import { updateIsPaymentModalOpen, dispatch } from '@zonofi/seller-rtk-store';
 interface PaymentFailedProps {
   plan: Plan;
   currency: AvailableCurrency;
+  setCurrentScreen: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const PaymentFailed: React.FC<PaymentFailedProps> = ({
   plan,
   currency,
+  setCurrentScreen,
 }) => {
   const formattedPrice =
     currency === 'INR'
@@ -37,7 +40,9 @@ export const PaymentFailed: React.FC<PaymentFailedProps> = ({
           </div>
           <ZoButton
             label={'Retry Payment'}
-            onClick={() => {}}
+            onClick={() => {
+              setCurrentScreen('planSelection');
+            }}
             className="payment-failed-setup-btn"
           />
           <ZoButton

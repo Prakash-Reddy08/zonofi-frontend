@@ -22,3 +22,4 @@ export * from './send-dispatch-note/chat-action-send-dispatch-note-drawer';
 export * from './send-order-receipt/chat-action-send-order-receipt-drawer';
 export * from './send-payment-receipt/chat-action-send-payment-receipt-drawer';
 export * from './view-whatsapp-group-messages-drawer/view-whatsapp-group-messages-drawer';
+export * from './survey-details-drawer/survey-details-drawer';

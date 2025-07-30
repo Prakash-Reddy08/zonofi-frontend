@@ -32,11 +32,18 @@ interface CustomersListHookProps {
   drawerOpen: boolean;
   onClose: () => void;
   setSuccessModal: React.Dispatch<React.SetStateAction<boolean>>;
+  showTrialCustomers: boolean;
 }
 
 export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
-  const { campaignData, onChange, drawerOpen, onClose, setSuccessModal } =
-    props;
+  const {
+    campaignData,
+    onChange,
+    drawerOpen,
+    onClose,
+    setSuccessModal,
+    showTrialCustomers,
+  } = props;
   const { customersIds, assignedCustomerIds } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -183,17 +190,21 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   }, [drawerOpen]);
 
   const searchAddCustomers = () => {
-    if (
-      campaignData?.selectedCampaignId &&
-      !_.isEmpty(campaignData?.selectedCampaignId)
-    ) {
-      onPublishCustomersToCampaign(
-        customersIds ?? [],
-        campaignData?.selectedCampaignId
-      );
-      onChange('customersIds', []);
-      dispatch(updateSearchKey(''));
-      dispatch(updateSearchActive(false));
+    if (showTrialCustomers) {
+      setSuccessModal(true);
+    } else {
+      if (
+        campaignData?.selectedCampaignId &&
+        !_.isEmpty(campaignData?.selectedCampaignId)
+      ) {
+        onPublishCustomersToCampaign(
+          customersIds ?? [],
+          campaignData?.selectedCampaignId
+        );
+        onChange('customersIds', []);
+        dispatch(updateSearchKey(''));
+        dispatch(updateSearchActive(false));
+      }
     }
   };
 

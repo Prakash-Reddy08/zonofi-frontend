@@ -122,6 +122,7 @@ export const useCampaingScreen = () => {
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
   const [openCreateCampaign, setOpenCreateCampaign] = useState(false);
+  const [viewCampaignGraph, setViewCampaignGraph] = useState<boolean>(false);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
@@ -611,5 +612,7 @@ export const useCampaingScreen = () => {
     updatePreferences,
     warningModal,
     setWarningModal,
+    setViewCampaignGraph,
+    viewCampaignGraph,
   };
 };

@@ -10,8 +10,12 @@ import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
 
 interface PaymentModalProps {
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  onSetupWaba: () => void;
 }
-export const PaymentModal: React.FC<PaymentModalProps> = ({ setIsOpen }) => {
+export const PaymentModal: React.FC<PaymentModalProps> = ({
+  setIsOpen,
+  onSetupWaba,
+}) => {
   const {
     currentScreen,
     setCurrentScreen,
@@ -64,9 +68,19 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ setIsOpen }) => {
               hostedPageId={subscribeAPIResponse?.data?.hostedpage_id || ''}
             />
           ) : currentScreen === 'paymentSuccessful' ? (
-            <PaymentSuccess currency={currency} plan={selectedPlan!} />
+            <PaymentSuccess
+              onSetupWaba={onSetupWaba}
+              currency={currency}
+              plan={selectedPlan!}
+            />
           ) : currentScreen === 'paymentFailed' ? (
-            <PaymentFailed currency={currency} plan={selectedPlan!} />
+            <PaymentFailed
+              currency={currency}
+              plan={selectedPlan!}
+              setCurrentScreen={
+                setCurrentScreen as React.Dispatch<React.SetStateAction<string>>
+              }
+            />
           ) : null}
         </div>
       </div>

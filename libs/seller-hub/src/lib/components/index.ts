@@ -26,3 +26,4 @@ export * from './list-skeleton';
 export * from './custom-radio';
 export * from './status-badge';
 export * from './media-item';
+export * from './swipeable-card';

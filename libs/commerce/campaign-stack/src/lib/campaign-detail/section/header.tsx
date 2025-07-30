@@ -20,6 +20,7 @@ import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
+import moment from 'moment';
 
 interface CampaignDetailsHeaderProps {
   campaginDetails: {
@@ -62,19 +63,43 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
           onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST)}
           className="campaign-detail-header-back-btn-img"
         />
-        <GetString
-          text={'Detail View'}
-          fontSize="16px"
-          fontStyle="semibold"
-          fontColor="#595959"
-        />
-        {campaginDetails?.data?.status && (
-          <GetStatus
-            text={campaginDetails?.data?.status}
-            bgColor={getColor(campaginDetails?.data?.status).bgColor}
-            fontColor={getColor(campaginDetails?.data?.status).fontColor}
+        <div className="campaign-detail-header-container">
+          <div className="campaign-detail-header-container-top">
+            <GetString
+              text={campaginDetails?.data?.campaignName ?? ''}
+              fontSize="16px"
+              fontStyle="semibold"
+              fontColor="#595959"
+            />
+
+            {campaginDetails?.data?.status && (
+              <GetStatus
+                text={campaginDetails?.data?.status}
+                bgColor={getColor(campaginDetails?.data?.status).bgColor}
+                fontColor={getColor(campaginDetails?.data?.status).fontColor}
+              />
+            )}
+            {campaginDetails?.data?.isCTWAEnabled && (
+              <img
+                src={SHARED_SVGS?.CampaignFacebook}
+                alt="CampaignFaceBook"
+                width={20}
+                height={20}
+              />
+            )}
+          </div>
+          <GetString
+            text={`Created on ${
+              campaginDetails?.data?.createdDate
+                ? moment(campaginDetails?.data?.createdDate).format(
+                    'Do MMM, YYYY'
+                  )
+                : '-'
+            }`}
+            fontSize="12px"
+            fontColor="#595959"
           />
-        )}
+        </div>
       </div>
 
       <div

@@ -1,5 +1,6 @@
 import { zonoApi } from '../api';
 import {
+  ContinueChatRequest,
   GetSurveyFormByIdRequest,
   GetSurveyFormByIdResponse,
   SubmitSurveyFormRequest,
@@ -29,8 +30,21 @@ export const SurveyFormsApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    continueChat: builder.mutation<any, ContinueChatRequest>({
+      query(arg) {
+        return {
+          url: `/hub/bot/api/v1/continue-chat/${arg?.sessionId}`,
+          params: arg?.params,
+          body: arg.body,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
-export const { useLazyGetSurveyFormByIdQuery, useSubmitSurveyFormMutation } =
-  SurveyFormsApi;
+export const {
+  useLazyGetSurveyFormByIdQuery,
+  useSubmitSurveyFormMutation,
+  useContinueChatMutation,
+} = SurveyFormsApi;

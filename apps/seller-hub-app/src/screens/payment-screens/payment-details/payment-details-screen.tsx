@@ -82,25 +82,31 @@ export const PaymentDetailsScreen: React.FC = () => {
             {
               icon: (
                 <Popup
-                  trigger={<ThreeDot color="#ffffff" />}
-                  arrowStyle={{ color: 'transparent' }}
-                  on={['click']}
-                  children={
-                    <View className="tool-tip-view">
-                      {toolTipAction.map((item) => (
-                        <TouchableOpacity
-                          className="tool-tip-view--content"
-                          onPress={item.onPress}
-                        >
-                          <img src={item.icon} />
-                          <Text className="tool-tip-view--text font-semiBold">
-                            {item.text}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
+                  trigger={
+                    <div className="popup-trigger">
+                      <ThreeDot color="#ffffff" />
+                    </div>
                   }
-                />
+                  position="bottom right"
+                  closeOnDocumentClick
+                  nested
+                  arrow={false}
+                >
+                  <View className="tool-tip-view">
+                    {toolTipAction.map((item, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        className="tool-tip-view--content"
+                        onPress={item.onPress}
+                      >
+                        <img src={item.icon} />
+                        <Text className="tool-tip-view--text font-semiBold">
+                          {item.text}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </Popup>
               ),
             },
           ],

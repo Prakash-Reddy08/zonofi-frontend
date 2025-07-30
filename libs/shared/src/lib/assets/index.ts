@@ -657,6 +657,14 @@ import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
 import SendBlueIcon from './svgs/send-blue-icon.svg';
 import CampaignFacebook from './svgs/campaignFacebook.svg';
+import CampaignGraphView from './svgs/MoreActions.svg';
+import CampaignGraphHide from './svgs/MoreActionIcon.svg';
+import LegalDocuments from './svgs/legal-documents.svg';
+import WebsiteEmail from './svgs/website-email.svg';
+import WabaSetupIcon from './pngs/waba-setup-icon.png';
+// import MetaIcon from './svgs/meta-icon.svg';
+// import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
+// import FacebookBusinessManagerAccount from './svgs/facebook-business-manager-account.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -802,6 +810,8 @@ export const SHARED_PNGS = {
   RupeeImg,
   CalendarImg,
   FreeImg,
+  LegalDocuments,
+  WabaSetupIcon,
 };
 
 export const SHARED_SVGS = {
@@ -1321,6 +1331,9 @@ export const SHARED_SVGS = {
   SendBlueIcon,
   OutlineWarningIcon,
   CampaignFacebook,
+  CampaignGraphView,
+  CampaignGraphHide,
+  WebsiteEmail,
 };
 
 export * from './svgs/sidebar-icons';

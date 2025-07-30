@@ -16,6 +16,7 @@ import {
   campaignInitialState,
   dispatch,
   updateCampaignData,
+  updateIsPaymentModalOpen,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -218,7 +219,6 @@ export const useCampaignJtbdCreation = () => {
     fileName: '',
   });
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
-  const [isOpen, setIsOpen] = useState(false);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
@@ -595,20 +595,20 @@ export const useCampaignJtbdCreation = () => {
   };
 
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
+  const isPlanActive = useAppSelector(getWorkspace)?.isActivePlan;
 
   const trialCampaignAction = () => {
     const imageUri = !_.isEmpty(fileData?.uri)
       ? fileData?.uri
       : selectedTrialImage;
-    if (
-      planDetails?.subscription?.subscriptionId &&
-      !_.isEmpty(planDetails?.subscription?.subscriptionId)
-    ) {
+
+    if (isPlanActive) {
       dispatch(
         updateCampaignData({
           ...campaignData,
           isSubscribed: true,
           imageUri,
+          selectedTemplate,
         })
       );
       onClickPublish(false);
@@ -618,7 +618,7 @@ export const useCampaignJtbdCreation = () => {
         updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
       );
       onClickPublish(false);
-      setIsOpen(true);
+      dispatch(updateIsPaymentModalOpen(true));
     }
   };
 
@@ -654,7 +654,5 @@ export const useCampaignJtbdCreation = () => {
     selectedTrialImage,
     setSelectedTrialImage,
     trialCampaignAction,
-    isOpen,
-    setIsOpen,
   };
 };

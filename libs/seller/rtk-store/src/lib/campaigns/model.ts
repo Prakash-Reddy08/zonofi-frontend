@@ -226,9 +226,12 @@ export interface CampaignItem {
   createdDate: string;
   updatedDate: string;
   startDate: string;
+  adId?: string;
+  postId?: string;
   endDate: string;
   code: string;
   name: string;
+  isCTWAEnabled?: boolean;
   customers?: customer[];
   description: string;
   imagePreview: string;
@@ -963,6 +966,7 @@ export interface CampaignDataProps {
   imageUri?: string;
   scheduleId?: string;
   fileError?: boolean;
+  selectedTemplate?: CampaignTemplate;
   uploadFile?: File | undefined;
   publishNow: boolean;
   status?: PublishStatus;

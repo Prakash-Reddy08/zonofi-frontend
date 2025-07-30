@@ -71,20 +71,18 @@ export const usePaginatedList = <T>({
     if (
       !fetchedPagesRef.current.has(pageNo) &&
       hasMoreDataRef.current &&
-      !isError
+      !isError &&
+      !isLoading
     ) {
-      console.log('pageNo2', pageNo);
       fetchDataApiCall({ pageNo, pageSize });
     }
   }, [pageNo, ...dependencies]);
 
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
-      console.log('pageNo3: ', pageNo);
       setData((prevData) => {
         const merged =
           pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
-        console.log('merged: ', merged, uniqBy(merged, uniqueKey as string));
         return uniqBy(merged, uniqueKey as string);
       });
 
