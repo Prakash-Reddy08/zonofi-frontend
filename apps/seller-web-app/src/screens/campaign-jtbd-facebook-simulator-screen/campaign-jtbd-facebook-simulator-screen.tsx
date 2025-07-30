@@ -38,7 +38,7 @@ export const CampaignJTBDFacebookSimulatorScreen: React.FC = () => {
             description="🔥Hurry Up!!! Get your exclusive quote today"
             imageUrl="/images/sale-preview.jpg"
             domain="AGRITECHPVTLTD.COM"
-            headline="Amazing offer's on this sale"
+            headline="Amazing offer's on"
           />
         </div>
       }

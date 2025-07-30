@@ -28,6 +28,7 @@ import {
 import Popup from 'reactjs-popup';
 import { useNavigate } from 'react-router-dom';
 import Icon from 'react-native-easy-icon';
+import moment from 'moment';
 
 export const SalesTeamContainer: React.FC = () => {
   const {
@@ -53,12 +54,15 @@ export const SalesTeamContainer: React.FC = () => {
     startRecord,
     endRecord,
     teamMemberList,
+    selectedFilter,
+    setSelectedFilter,
   } = useSalesTeamContainer();
 
   const navigate = useNavigate();
 
   const getColumnData = () => {
     return teamMemberList?.map((eachSales: any, index) => {
+      console.log(eachSales, 'return the salesMan');
       const roleTitleRaw = eachSales?.roletitle ?? '-';
 
       const isValidRole = (Object.values(TeamRole) as string[]).includes(
@@ -192,8 +196,12 @@ export const SalesTeamContainer: React.FC = () => {
         lastUpdated: (
           <span className="last-update-section primary-font-regular">
             {/* {eachSales?.updatedDate ?? '-'} */}
-            <span className="date">4th July, 2025</span>
-            <span className="time">05:14:17 AM</span>
+            <span className="date">
+              {moment(eachSales?.lastUpdateDate).format('Do MMMM, YYYY')}
+            </span>
+            <span className="time">
+              {moment(eachSales?.lastUpdateDate).format('hh:mm:ss A')}
+            </span>
           </span>
         ),
         action: (
@@ -267,8 +275,6 @@ export const SalesTeamContainer: React.FC = () => {
       };
     });
   };
-
-  const [selectedFilter, setSelectedFilter] = React.useState('Last 30 Days');
 
   const filterOptions = [
     {

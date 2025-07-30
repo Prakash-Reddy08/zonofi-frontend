@@ -8,6 +8,13 @@ import { CampaignForm } from '../campaign-form/campaign-form';
 import { GetString } from '@zonofi/zo-components';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 import { BookSlotDrawer, WabaSetupDrawerNew } from '@zonofi/seller-components';
+import {
+  dispatch,
+  getWorkspace,
+  updateIsPaymentModalOpen,
+  updateIsWabaSetupDrawerOpen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const CampaignJTBDCreation: React.FC = () => {
   const {
@@ -34,31 +41,32 @@ export const CampaignJTBDCreation: React.FC = () => {
     selectedTrialImage,
     setSelectedTrialImage,
     trialCampaignAction,
-    isOpen,
-    setIsOpen,
-    wabaSetupDrawerOpen,
-    setWabaSetupDrawerOpen,
-    bookSlotDrawerOpen,
-    setBookSlotDrawerOpen,
   } = useCampaignJtbdCreation();
+  const isActivePlan = useAppSelector(getWorkspace)?.isActivePlan;
   return (
     <div className="campaign-jtbd-creation">
       <div className="seller-font-size-sub-heading campaign-jtbd-creation-header primary-font-bold">
-        <div
-          style={{
-            ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenter,
-          }}
-        >
-          <span>Seems no plan is active.</span>
-          <GetString
-            text="Select your plan"
-            fontColor="#32A7E8"
-            fontSize="14px"
-            fontStyle="semibold"
-            style={{ ...globalStyles.mL10 }}
-          />
-        </div>
+        {!isActivePlan && (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+            onClick={() => {
+              dispatch(updateIsPaymentModalOpen(true));
+              // dispatch(updateIsWabaSetupDrawerOpen(true));
+            }}
+          >
+            <span>Seems no plan is active.</span>
+            <GetString
+              text="Select your plan"
+              fontColor="#32A7E8"
+              fontSize="14px"
+              fontStyle="semibold"
+              style={{ ...globalStyles.mL10 }}
+            />
+          </div>
+        )}
 
         <span>
           Let us still publish the test campaign and review the customer
@@ -127,28 +135,6 @@ export const CampaignJTBDCreation: React.FC = () => {
           color: '#9295A5',
         }}
       />
-      {isOpen && (
-        <PaymentModal
-          onSetupWaba={() => {
-            setIsOpen(false);
-            setWabaSetupDrawerOpen(true);
-          }}
-          setIsOpen={setIsOpen}
-        />
-      )}
-      {wabaSetupDrawerOpen && (
-        <WabaSetupDrawerNew
-          isOpen={wabaSetupDrawerOpen}
-          onClose={() => setWabaSetupDrawerOpen(false)}
-          setBookSlotDrawerOpen={setBookSlotDrawerOpen}
-        />
-      )}
-      {bookSlotDrawerOpen && (
-        <BookSlotDrawer
-          isOpen={bookSlotDrawerOpen}
-          onClose={() => setBookSlotDrawerOpen(false)}
-        />
-      )}
     </div>
   );
 };

@@ -18,6 +18,7 @@ export type TemplateKeys =
   | 'campaign'
   | 'media'
   | 'dispatch'
+  | 'survey-form'
   | 'unknown';
 
 export type TemplateButtonKeys =
