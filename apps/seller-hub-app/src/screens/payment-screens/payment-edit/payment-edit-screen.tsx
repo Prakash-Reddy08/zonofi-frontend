@@ -148,7 +148,6 @@ export const PaymentEditScreen: React.FC = () => {
       headerProps={{
         title: 'Edit Payment Details',
         onLeftPress: handleBackState,
-        leftIcon: SVGS.BackArrow,
       }}
     >
       <View className="edit-payment-container">

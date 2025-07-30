@@ -105,7 +105,6 @@ export const SelectInvoicesScreen: React.FC = () => {
       headerProps={{
         title: 'Select Invoices',
         onLeftPress: () => navigate(-1),
-        leftIcon: SVGS.BackArrow,
         rightIcons: [
           {
             icon: <SearchIcon color="#ffffff" />,
