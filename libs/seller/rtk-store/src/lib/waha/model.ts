@@ -302,8 +302,10 @@ export interface ReSyncWhatsappCatalogueRequest {
 }
 export interface ToggleWhatsappCatalogueRequest {
   body: {
-    wabaId: string;
+    waConfigId: string;
+    workspaceId: string;
     isCatalogueSyncEnable: boolean;
+    provider: string;
   };
   params: {
     sellerWorkspaceId: string;
