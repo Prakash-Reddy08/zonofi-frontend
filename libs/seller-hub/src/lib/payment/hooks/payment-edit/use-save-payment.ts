@@ -68,7 +68,6 @@ export const useSavePayment = ({
       amountPaid: Number(paymentDetails.amountPaid),
       doctype: 'PYMNT',
       currencyCode: 'INR',
-      paymentTransactionId: paymentId,
       bankReference: sanitizeValue(paymentDetails?.bankReference),
       bankName: sanitizeValue(paymentDetails?.bankName),
       bankAccountNumber: sanitizeValue(paymentDetails?.bankAccountNumber),
@@ -80,6 +79,7 @@ export const useSavePayment = ({
       cardType: sanitizeValue(paymentDetails?.cardType),
       paymentProvider: sanitizeValue(paymentDetails?.paymentProvider),
       narration: sanitizeValue(paymentDetails?.narration),
+      ...(paymentId ? { paymentTransactionId: paymentId } : {}),
     };
 
     if (selectedInvoiceItems && selectedInvoiceItems.length > 0) {
@@ -103,7 +103,9 @@ export const useSavePayment = ({
     dispatch(
       showToast({
         canDisplay: true,
-        message: 'Changes saved Successfully',
+        message: paymentId
+          ? 'Changes saved Successfully'
+          : 'Payment created Successfully',
         responseStatus: 'Success',
         type: ErrorVariants.SUCCESS,
       })
@@ -125,7 +127,9 @@ export const useSavePayment = ({
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Failed to update payment',
+          message: paymentId
+            ? 'Failed to update payment'
+            : 'Failed to create payment',
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })

@@ -7,7 +7,7 @@ import {
   dispatch,
   getSearchKey,
   getSellerWorkspaceId,
-  updateExtraDetails,
+  updatePaymentCustomerInfo,
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/zono-money-store';
@@ -139,14 +139,12 @@ export const CollectPaymentsScreen: React.FC = () => {
               text="Next"
               onPress={() => {
                 dispatch(
-                  updateExtraDetails({
-                    customerId: selectedItems.id,
+                  updatePaymentCustomerInfo({
                     customerName: selectedItems?.companyName,
+                    id: selectedItems?.inviteId,
                   })
                 );
-                navigate(
-                  `${SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS}/${selectedItems?.id}`
-                );
+                navigate(SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS);
               }}
               loading={false}
             />

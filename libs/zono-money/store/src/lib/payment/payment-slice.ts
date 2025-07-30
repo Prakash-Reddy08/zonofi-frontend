@@ -11,6 +11,7 @@ interface PaymentDataState {
     status?: string;
     createdBy?: string;
     inviteId?: string;
+    id?: string;
   };
   paymentEditData: PaymentDetailsState;
 }
@@ -37,12 +38,22 @@ export const paymentSlice = createSlice({
     ) => {
       state.paymentEditData = action.payload;
     },
+    clearEditPaymentDetails: (state) => {
+      state.paymentEditData = initialPaymentDataState.paymentEditData;
+    },
+    clearPaymentCustomerInfo: (state) => {
+      state.paymentCustomerInfo = initialPaymentDataState.paymentCustomerInfo;
+    },
   },
 });
 
 export const PaymentDataReducer = paymentSlice.reducer;
-export const { updatePaymentCustomerInfo, updateEditPaymentDetails } =
-  paymentSlice.actions;
+export const {
+  updatePaymentCustomerInfo,
+  updateEditPaymentDetails,
+  clearEditPaymentDetails,
+  clearPaymentCustomerInfo,
+} = paymentSlice.actions;
 
 export const getPaymentDataSliceState = (
   rootState: ReturnType<typeof store.getState>
