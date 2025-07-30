@@ -4,9 +4,8 @@ import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
 import svgr from 'vite-plugin-svgr';
-import { readFileSync } from 'fs';
 
-export const manifestForPlugIn: Partial<VitePWAOptions> = {
+export const manifestForPlugIn = {
   registerType: 'autoUpdate',
   includeAssets: [
     'favicon.ico',
@@ -43,17 +42,10 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     orientation: 'portrait',
   },
   devOptions: {
-    enabled: false,
+    enabled: true,
   },
-  filename: 'seller-hub-service-worker.js',
-  strategies: 'injectManifest',
   workbox: {
-    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 5 MB
-    globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-    globIgnores: ['**/node_modules/**/*'],
-    cleanupOutdatedCaches: true,
-    skipWaiting: true,
-    clientsClaim: true,
+    maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB
   },
 };
 
@@ -62,10 +54,6 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 4200,
-    // https: {
-    //   key: readFileSync(path.resolve(__dirname, './cert.key')),
-    //   cert: readFileSync(path.resolve(__dirname, './cert.crt')),
-    // },
     fs: {
       allow: [
         path.resolve(__dirname, '../../libs'),
@@ -83,20 +71,7 @@ export default defineConfig({
       ],
     }),
     nxViteTsPaths(),
-    VitePWA({
-      strategies: 'injectManifest',
-      srcDir: 'src',
-      filename: 'seller-hub-service-worker.js',
-      injectManifest: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-      },
-      injectRegister: null,
-      registerType: 'autoUpdate',
-      devOptions: {
-        enabled: true,
-        type: 'module', // if you need to test as ESM
-      },
-    }),
+    VitePWA(manifestForPlugIn as Partial<VitePWAOptions>),
   ],
   resolve: {
     alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
