@@ -144,7 +144,7 @@ const getCampaignTemplateResponse = (
 
         return {
           id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
-          value: isPredefined ? key : '',
+          value: isPredefined ? key : value,
           msgId: isPredefined ? key : `customTemplate${index}`,
           isActive: false,
         };
@@ -344,9 +344,9 @@ export const useCampaignJtbdCreation = () => {
         'en',
         ''
       );
-
+      onChange('messages', data?.[0].messages);
       onChange('selectedCampaignId', data_.id);
-      setSelectedTemplate(data[0]);
+      setSelectedTemplate(data?.[0]);
     }
   }, [campaignListResponse]);
 
