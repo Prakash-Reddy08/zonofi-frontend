@@ -238,7 +238,12 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           ? SHARED_SVGS.WhatsAppDisabledIconOutlined
           : SHARED_SVGS.WhatsAppIconOutlined,
         onClick: (sessionId) => {
-          toggleWhatsappCatalogue(item?.id, !isCatalogueSynced, item?.provider);
+          toggleWhatsappCatalogue(
+            item?.id,
+            !isCatalogueSynced,
+            item?.provider,
+            item?.wabaId
+          );
         },
       },
       ...(isCatalogueSynced
