@@ -1,6 +1,14 @@
 import React from 'react';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { CatalogListData, LineInOrder, Seller } from '@zonofi/zono-money-store';
+import {
+  CatalogListData,
+  dispatch,
+  getIsSimulation,
+  LineInOrder,
+  Seller,
+  updateCurrentTooltipIndex,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { TailSpin } from 'react-loader-spinner';
 
 interface RenderAddButtonProps {
@@ -54,6 +62,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
   listView,
   parentInfo,
 }) => {
+  const isSimulation = useAppSelector(getIsSimulation);
   const onClickAddBtn = (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>
   ) => {
@@ -89,7 +98,12 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
         className={`catalog-list-item${
           listView ? '-grid-' : '-'
         }add-to-cart font-primary-semibold`}
-        onClick={(e) => onClickAddBtn(e)}
+        onClick={(e) => {
+          if (isSimulation) {
+            dispatch(updateCurrentTooltipIndex(1));
+          }
+          onClickAddBtn(e);
+        }}
       >
         <span>Add</span>
       </button>
@@ -190,7 +204,12 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
       className={`catalog-list-item${
         listView ? '-grid-' : '-'
       }add-to-cart font-primary-semibold`}
-      onClick={(e) => onClickAddBtn(e)}
+      onClick={(e) => {
+        onClickAddBtn(e);
+        if (isSimulation) {
+          dispatch(updateCurrentTooltipIndex(1));
+        }
+      }}
     >
       {item?.isLoading ? <TailSpin width={15} /> : <span>Add</span>}
     </button>
