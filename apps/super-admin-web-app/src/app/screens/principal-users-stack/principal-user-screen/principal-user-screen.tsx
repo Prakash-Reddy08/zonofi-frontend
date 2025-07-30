@@ -38,7 +38,7 @@ export const PrincipalUserScreen: React.FC = () => {
   >([]);
   principalsRes;
 
-  const [open, setOpen] = React.useState<boolean>(true);
+  const [open, setOpen] = React.useState<boolean>(false);
 
   const [pageNo, setPageNo] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
@@ -161,12 +161,16 @@ export const PrincipalUserScreen: React.FC = () => {
           userList={principalsRes.data?.workspaces ?? []}
           // @ts-ignore
           columnConfig={columnConfig}
-          onClickEvent={(id) => {
+          onClickEvent={(id: string, text: string) => {
             setPrincipalUserId(id);
-            setOpenAddPrincipalModal({
-              isOpen: true,
-              text: 'Edit',
-            });
+            if (text === 'Edit') {
+              setOpenAddPrincipalModal({
+                isOpen: true,
+                text: 'Edit',
+              });
+            } else {
+              setOpen(true);
+            }
           }}
         />
       ) : (
@@ -192,6 +196,7 @@ export const PrincipalUserScreen: React.FC = () => {
         onCloseDrawer={() => {
           setOpen(false);
         }}
+        principalUserId={principalUserId}
       />
     </ListingPageBaseLayout>
   );
