@@ -74,9 +74,14 @@ const initialFormData = {
 export const useAddPrincipalUser = ({
   onClose,
   principalUserId,
+  isOpen,
 }: {
   onClose: () => void;
   principalUserId: string;
+  isOpen: {
+    isOpen: boolean;
+    text: 'New' | 'Edit';
+  };
 }) => {
   const categories = useMemo(
     () => [
@@ -312,19 +317,19 @@ export const useAddPrincipalUser = ({
       if (principalUserId) {
         payload.workspaceId = principalUserId;
         updatePrincipalUserAPI({ payload: payload });
+      } else {
+        createPrincipalUserAPI(payload);
       }
-
-      createPrincipalUserAPI(payload);
     }
   };
 
   const showOtherIndustryField = formData.industry === 'Other';
 
   useEffect(() => {
-    if (principalUserId) {
+    if (principalUserId && isOpen?.isOpen) {
       fetchPrincipalUser({ principalUserId: principalUserId });
     }
-  }, [principalUserId]);
+  }, [principalUserId, isOpen?.isOpen]);
 
   useEffect(() => {
     if (fetchPrincipalUserResponse?.isSuccess) {

@@ -38,7 +38,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     createPrincipalUserAPIResponse,
     setFormData,
     initialFormData,
-  } = useAddPrincipalUser({ onClose, principalUserId });
+  } = useAddPrincipalUser({ onClose, principalUserId, isOpen });
 
   const errorTextStyle = { color: '#e53935' };
 
@@ -175,6 +175,28 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             }
             helperTextProps={{ style: errors.tradeName ? errorTextStyle : {} }}
           />
+          <ZoInputText
+            title="Company Name"
+            placeholder="Enter Company Name"
+            onBlur={() => {}}
+            required={true}
+            startAdornment={<img src={SUPER_SVGS.CompanyIcon} alt="" />}
+            inputFieldProps={{
+              name: 'companyName',
+              placeholder: 'Enter Company Name',
+              onChange: (e: { target: { value: string } }) => {
+                handleInputChange('companyName', e.target.value);
+              },
+              value: formData.companyName,
+              required: true,
+            }}
+            disabled={formData.gstVerified}
+            showIcon
+            error={!!errors.companyName}
+            name="companyName"
+            helperText={errors.companyName}
+            helperTextProps={{ style: errorTextStyle }}
+          />
           {/* <ZoInputText
             title="Company Code"
             name="companyCode"
@@ -270,7 +292,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                 }}
                 endAdornment={
                   <span className="pin-code primary-font-regular">
-                    {formData.pinCode.length}/6
+                    {formData?.pinCode?.length}/6
                   </span>
                 }
                 name="pinCode"
