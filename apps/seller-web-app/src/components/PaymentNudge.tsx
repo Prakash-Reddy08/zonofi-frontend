@@ -12,6 +12,8 @@ import {
   useAppSelector,
   finService,
   updateIsPaymentModalOpen,
+  getWorkspace,
+  updateIsWabaSetupDrawerOpen,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -19,11 +21,11 @@ import { useNavigate } from 'react-router-dom';
 export const PaymentNudge: React.FC = () => {
   const navigate = useNavigate();
 
-  const accountBalance = useAppSelector(getAccountBalance);
-
   const workspacesData = useAppSelector(getWorkspaces);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const workspaceData = useAppSelector(getWorkspace);
 
   useEffect(() => {
     if (workspacesData) {
@@ -40,7 +42,10 @@ export const PaymentNudge: React.FC = () => {
     }
   }, [workspaceId, workspacesData]);
 
-  return true ? (
+  const isActivePlan = workspaceData?.isActivePlan;
+  const isActiveWaba = workspaceData?.whatsappConfigs?.length > 0;
+
+  return !isActivePlan ? (
     <div className="payment-nudge">
       <div className="payment-nudge-container">
         <Z_SVGS.WarningBlack width={20} height={20} />
@@ -61,6 +66,30 @@ export const PaymentNudge: React.FC = () => {
           }}
         >
           Select your Plan
+        </Button>{' '}
+      </div>
+    </div>
+  ) : !isActiveWaba ? (
+    <div className="waba-nudge">
+      <div className="waba-nudge-container">
+        <Z_SVGS.WarningBlack width={20} height={20} />
+        <span className="waba-nudge-container-text primary-font-semibold">
+          Your WhatsApp Business Account is not set up yet! Please set up now.{' '}
+        </span>
+        <Button
+          className="waba-nudge-container-topup-btn primary-font-regular"
+          variant="text"
+          autoCapitalize="none"
+          sx={{
+            textTransform: 'none !important',
+          }}
+          onClick={() => {
+            dispatch(updateIsWabaSetupDrawerOpen(true));
+            // navigate(ALL_ROUTES.FIRM_DETAILS.path);
+            // finService.trackEvent(TrackEventType.TOPUP_VIEW);
+          }}
+        >
+          Set up now
         </Button>{' '}
       </div>
     </div>

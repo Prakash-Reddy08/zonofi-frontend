@@ -53,32 +53,35 @@ export const usePaymentEditHandlers = ({
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [deleteFile] = useLazyDeleteDocumentQuery();
 
-  const handleFieldChange = useCallback((key: string, value: any) => {
-    setPaymentDetails((prev) => {
-      const updated = { ...prev, [key]: value };
+  const handleFieldChange = useCallback(
+    (key: string, value: any) => {
+      setPaymentDetails((prev) => {
+        const updated = { ...prev, [key]: value };
+        if (key === PaymentFieldKeys.PAYMENT_MODE) {
+          const mode = value as PaymentModeType;
+
+          const newModeFields = paymentTypeFields[mode] || [];
+          const updatedDetails: PaymentDetailsMap = {};
+
+          [...defaultPaymentDetails, ...newModeFields].forEach((field) => {
+            updatedDetails[field.key] = updated[field.key] ?? '';
+          });
+
+          return updatedDetails;
+        }
+
+        return updated;
+      });
+
       if (key === PaymentFieldKeys.PAYMENT_MODE) {
-        const mode = value as PaymentModeType;
-
-        const newModeFields = paymentTypeFields[mode] || [];
-        const updatedDetails: PaymentDetailsMap = {};
-
-        [...defaultPaymentDetails, ...newModeFields].forEach((field) => {
-          updatedDetails[field.key] = updated[field.key] ?? '';
-        });
-
-        return updatedDetails;
+        setPaymentState((prev) => ({
+          ...prev,
+          paymentMode: value as PaymentModeType,
+        }));
       }
-
-      return updated;
-    });
-
-    if (key === PaymentFieldKeys.PAYMENT_MODE) {
-      setPaymentState((prev) => ({
-        ...prev,
-        paymentMode: value as PaymentModeType,
-      }));
-    }
-  }, []);
+    },
+    [paymentTypeFields]
+  );
 
   const handleFileSelect = async (type: 'gallery' | 'camera') => {
     const result = await getDocumentAsync({

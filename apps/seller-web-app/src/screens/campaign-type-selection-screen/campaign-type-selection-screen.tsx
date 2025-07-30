@@ -11,7 +11,11 @@ import './campaign-type-selection-screen.scss';
 
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 import { SearchSelectCustomersDrawer } from '../campaign-jtbd-creation/search-and-add-customers/search-select-customers-drawer';
-
+import {
+  useAppSelector,
+  getCampaignData,
+  getWorkspace,
+} from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useCampaignTypeSelection } from './hooks/use-campaign-type-selection-screen';
 import { CampaignProgressBar } from './campaign-progress-bar';
@@ -55,11 +59,13 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
     }
   };
 
+  const isPlanActive = useAppSelector(getWorkspace)?.isActivePlan;
+
   return (
     <>
       {!successModal && (
         <div className="campaign-type-selection-screen">
-          {!campaignData?.isSubscribed ? (
+          {!isPlanActive ? (
             <div className="campaign-type-selection-screen-header">
               <div className="campaign-type-selection-screen-header-line1">
                 <span className="line1-text primary-font-bold">
@@ -80,28 +86,29 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="campaign-type-selection-screen-waba-setup-popup">
-              <img
-                src={SHARED_SVGS.iconInfo}
-                style={{ height: 20, width: 20 }}
-              />
-              <GetString
-                text={`Select a plan to setup your WhatsApp Business Account (WABA) on ZöTok! `}
-                fontStyle="semibold"
-                fontSize="14px"
-              />
-              <GetString
-                text={'Select your Plan'}
-                fontColor="#32A7E8"
-                fontStyle="semibold"
-                fontSize="14px"
-                style={{
-                  cursor: 'pointer',
-                  ...globalStyles.mL6,
-                }}
-                onClick={() => {}}
-              />
-            </div>
+            <></>
+            // <div className="campaign-type-selection-screen-waba-setup-popup">
+            //   <img
+            //     src={SHARED_SVGS.iconInfo}
+            //     style={{ height: 20, width: 20 }}
+            //   />
+            //   <GetString
+            //     text={`Select a plan to setup your WhatsApp Business Account (WABA) on ZöTok! `}
+            //     fontStyle="semibold"
+            //     fontSize="14px"
+            //   />
+            //   <GetString
+            //     text={'Select your Plan'}
+            //     fontColor="#32A7E8"
+            //     fontStyle="semibold"
+            //     fontSize="14px"
+            //     style={{
+            //       cursor: 'pointer',
+            //       ...globalStyles.mL6,
+            //     }}
+            //     onClick={() => {}}
+            //   />
+            // </div>
           )}
           <div className="campaign-type-selection-screen-body">
             <span className="campaign-type-selection-screen-body-header primary-font-bold">
@@ -265,7 +272,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
         </div>
       )}
 
-      {open && <PaymentModal onSetupWaba={() => {}} setIsOpen={setIsOpen} />}
+      {/* {open && <PaymentModal onSetupWaba={() => {}} setIsOpen={setIsOpen} />} */}
       {drawerOpen && (
         <SearchSelectCustomersDrawer
           drawerOpen={drawerOpen}

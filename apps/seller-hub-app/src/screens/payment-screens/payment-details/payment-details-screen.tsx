@@ -76,7 +76,6 @@ export const PaymentDetailsScreen: React.FC = () => {
       headerProps={{
         title: 'Payment Details',
         onLeftPress: () => navigate(-1),
-        leftIcon: SVGS.BackArrow,
         ...(isPermittedToAcceptReject && {
           rightIcons: [
             {

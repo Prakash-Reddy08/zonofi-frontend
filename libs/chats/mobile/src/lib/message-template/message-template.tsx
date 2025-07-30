@@ -319,18 +319,19 @@ const TemplateComponents = (
   variant: MessageVariant,
   onLongPress: () => void
 ): TemplateComponentsProps => ({
-  header: (_: string, text: string) => (
-    <Text
-      key={'header'}
-      style={[
-        styles.header,
-        styles[`${variant}Header`],
-        chatStyles.fontSemiBold14Primary,
-      ]}
-    >
-      {text}
-    </Text>
-  ),
+  header: (_: string, text: string) =>
+    text.length > 0 ? (
+      <Text
+        key={'header'}
+        style={[
+          styles.header,
+          styles[`${variant}Header`],
+          chatStyles.fontSemiBold14Primary,
+        ]}
+      >
+        {text}
+      </Text>
+    ) : null,
   image: (templateName: string, text: string, file?: FileParams[]) => (
     <View key={'image'}>
       {text.length > 0 && (

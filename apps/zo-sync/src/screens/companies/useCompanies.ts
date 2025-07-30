@@ -80,8 +80,7 @@ export const useCompanies = () => {
       setRefreshing(false);
       return;
     }
-
-    fetchCompaniesData();
+    await fetchCompaniesData();
   };
 
   const fetchCompaniesData = async () => {
@@ -193,6 +192,10 @@ export const useCompanies = () => {
             isTallyConnected: false,
           })
         );
+
+        setCompaniesList([]);
+        setSelectedCompany(null);
+
         setLoading(false);
         console.error('Error fetching companies:', error);
       } finally {

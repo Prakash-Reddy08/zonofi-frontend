@@ -7,14 +7,18 @@ import {
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogScreen } from './hooks/useCatalogScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { isUndefined } from 'lodash';
 import { FallBackScreen } from '@zonofi/zono-money-whatsapp-stack';
-import { getIsSimulation, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  getIsSimulation,
+  updateCurrentTooltipIndex,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 export const CatalogScreen: React.FC = () => {
   const location = useLocation();
-  const [searchParams] = useSearchParams();
   const isSimulation = useAppSelector(getIsSimulation);
 
   const isCatalogue = location?.pathname?.includes('catalogue');
@@ -153,7 +157,12 @@ export const CatalogScreen: React.FC = () => {
               </div>
               <div
                 className="catalog-screen-v2-footer-popup-right"
-                onClick={onSuccess}
+                onClick={() => {
+                  onSuccess();
+                  if (isSimulation) {
+                    dispatch(updateCurrentTooltipIndex(2));
+                  }
+                }}
               >
                 <span>Go To Cart</span>
                 <img

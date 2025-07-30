@@ -32,6 +32,7 @@ interface TemMemberListState {
   beatPlanning: number;
   isActive: boolean;
   beatPlansCount: number;
+  lastUpdateDate: string;
 }
 
 export const useSalesTeamContainer = () => {
@@ -70,6 +71,7 @@ export const useSalesTeamContainer = () => {
   const actionToastData = useAppSelector(getActionToastData);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [teamMemberIdsList, setTeamMemberIdsList] = useState<string[]>([]);
 
   const [fetchTeamMembers, fetchTeamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
@@ -82,6 +84,8 @@ export const useSalesTeamContainer = () => {
 
   const [deleteTeamMember, deleteTeamMemberResponse] =
     useDeleteTeamMemberMutation();
+
+  const [selectedFilter, setSelectedFilter] = React.useState('Last 30 Days');
 
   const columns = useReactTableCell(
     salesTeamConfig,
@@ -170,6 +174,7 @@ export const useSalesTeamContainer = () => {
             beatPlanning: Number(each?.beatPlanning) ?? 0,
             isActive: each?.isActive ?? false,
             beatPlansCount: Number(each?.beatPlansCount) ?? 0,
+            lastUpdateDate: each?.updatedDate,
           };
         }
       );
@@ -177,6 +182,7 @@ export const useSalesTeamContainer = () => {
       const teamMemberIds = fetchTeamMembersResponse?.data?.data?.map(
         (eachTeamMeber) => eachTeamMeber?.id
       );
+      setTeamMemberIdsList(teamMemberIds ?? []);
       if (teamMemberIds) {
         fetchSalesManReport({
           params: {
@@ -205,6 +211,25 @@ export const useSalesTeamContainer = () => {
       setEndRecord(endRecordCal);
     }
   }, [fetchTeamMembersResponse]);
+
+  useEffect(() => {
+    if (teamMemberIdsList) {
+      fetchSalesManReport({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        payload: {
+          teamMemberId: teamMemberIdsList,
+          period:
+            selectedFilter === 'Last 7 Days'
+              ? '7'
+              : selectedFilter === 'Last 15 Days'
+              ? '15'
+              : '30',
+        },
+      });
+    }
+  }, [selectedFilter]);
 
   useEffect(() => {
     if (salesManReportResponse?.isSuccess) {
@@ -248,5 +273,7 @@ export const useSalesTeamContainer = () => {
     startRecord,
     endRecord,
     teamMemberList,
+    selectedFilter,
+    setSelectedFilter,
   };
 };

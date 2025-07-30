@@ -279,7 +279,7 @@ export interface CreateCampaignResponse {
 export interface CampaignListRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
-  body: {
+  body?: {
     status?: string[];
     imagePreview?: string[];
     type?: string[];

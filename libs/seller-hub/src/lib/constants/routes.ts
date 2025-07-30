@@ -22,6 +22,7 @@ export const SELLER_WEBAPP_ROUTES = {
   INVOICES_LIST: '/invoices',
   INVOICE_DETAILS: '/invoices/:invoiceId',
   VIEW_SELECTED_INVOICES: '/invoices/view-selected',
+  COLLECT_PAYMENT: '/payment',
   ACCEPT_PAYMENTS: '/payments/accept',
   PAYMENT_DETAILS: '/payment/details',
   EDIT_PAYMENTS: '/payment/edit',

@@ -12,6 +12,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import {
+  Avatar,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
   useInstaller,
@@ -37,6 +38,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const workspace = useAppSelector(getWorkspace);
   const [items, setItems] = useState(DRAWER_ITEMS);
   const currentPath = location.pathname;
+  const currentPathWithParams = `${location.pathname}${location.search}`;
   const { canInstall, handleInstall } = useInstaller();
 
   useEffect(() => {
@@ -74,10 +76,18 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
     >
       <div className="side-drawer-root">
         <div className="side-drawer-header">
+          <div className="side-drawer-header--left">
+            <Avatar
+              profileUrl={workspace?.profilePic}
+              id={workspace?.id}
+              title={workspace?.spaceName}
+              size={34}
+            />
+            <span className="font-semibold">{workspace?.spaceName}</span>
+          </div>
           <IconButton onClick={onClose} sx={{ color: '#fff' }}>
             <CloseIcon />
           </IconButton>
-          <span className="font-semibold">{workspace?.spaceName}</span>
         </div>
         <div className="side-drawer-divider" />
         <div className="side-drawer-list">
@@ -121,12 +131,16 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
 
               {isExpanded && (
                 <div className="side-drawer-list-child">
-                  {children.map(({ label, route: childRoute }) => (
+                  {children.map(({ label, route: childRoute, fullMatch }) => (
                     <div
                       key={label}
                       className="side-drawer-list-child-item font-regular"
                       style={
-                        childRoute === currentPath
+                        !fullMatch
+                          ? childRoute === currentPath
+                            ? { borderLeftColor: 'white' }
+                            : {}
+                          : childRoute === currentPathWithParams
                           ? { borderLeftColor: 'white' }
                           : {}
                       }
@@ -267,6 +281,10 @@ const DRAWER_ITEMS: DrawerItems[] = [
     icon: PaymentIcon,
     isExpanded: false,
     children: [
+      {
+        label: 'Collect Payment',
+        route: SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT,
+      },
       {
         label: 'Accept Payment',
         route: SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS,

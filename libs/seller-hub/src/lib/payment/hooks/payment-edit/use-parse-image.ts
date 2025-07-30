@@ -1,9 +1,10 @@
 import {
   dispatch,
   ErrorVariants,
+  FieldState,
   getSellerWorkspaceId,
-  PaymentDetailsMap,
   showToast,
+  updateEditPaymentDetails,
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/zono-money-store';
@@ -24,7 +25,6 @@ interface UseParseImageFileProps {
       paymentType: string;
     }>
   >;
-  setPaymentDetails: React.Dispatch<React.SetStateAction<PaymentDetailsMap>>;
   setParseId: Dispatch<SetStateAction<number | undefined>>;
 }
 
@@ -32,7 +32,6 @@ export const useParseImageFile = ({
   setParseImage,
   selectedMedia,
   setPaymentState,
-  setPaymentDetails,
   setParseId,
 }: UseParseImageFileProps) => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
@@ -59,12 +58,15 @@ export const useParseImageFile = ({
 
   useEffect(() => {
     if (publishToBotRes.isSuccess && publishToBotRes.data) {
-      if (publishToBotRes.data?.paymentMode) {
-        const { data } = publishToBotRes;
+      const { data } = publishToBotRes;
+
+      if (data?.paymentMode) {
         const modeKey = Object.keys(PaymentModeType).find(
           (key) => key === data.paymentMode.toUpperCase()
         ) as keyof typeof PaymentModeType;
+
         const mode = PaymentModeType[modeKey];
+
         setPaymentState((prev) => ({
           ...prev,
           paymentMode: mode as PaymentModeType,
@@ -86,14 +88,13 @@ export const useParseImageFile = ({
               break;
 
             case PaymentFieldKeys.PAYMENT_REFERENCE_CODE:
-              extractedData[field.key] = data?.[field.key]
-                ? data[field.key]
-                : String(Date.now());
+              extractedData[field.key] = value ? value : String(Date.now());
               break;
+
             case PaymentFieldKeys.AMOUNT_PAID:
-              if (value) {
-                extractedData[field.key] = String(value).replace(/^₹\s?/, '');
-              }
+              extractedData[field.key] = value
+                ? String(value).replace(/^₹\s?/, '')
+                : '';
               break;
 
             case PaymentFieldKeys.PAYMENT_DATE:
@@ -122,12 +123,25 @@ export const useParseImageFile = ({
                 extractedData[field.key] = '';
               }
               break;
+
             default:
               extractedData[field.key] = value ?? '';
           }
         });
 
-        setPaymentDetails(extractedData);
+        const fieldStateArray: FieldState[] = allFields.map((field) => ({
+          ...field,
+          value: extractedData[field.key] ?? '',
+        }));
+
+        dispatch(
+          updateEditPaymentDetails({
+            paymentDetails: fieldStateArray,
+            paymentMedia: selectedMedia ? [selectedMedia] : [],
+            paymentInvoice: [],
+          })
+        );
+
         setParseId(selectedMedia?.lastModified as number);
         setParseImage(false);
       } else {

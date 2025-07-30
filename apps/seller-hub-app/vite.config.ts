@@ -5,7 +5,7 @@ import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
 import svgr from 'vite-plugin-svgr';
 
-export const manifestForPlugIn = {
+export const manifestForPlugIn: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
   includeAssets: [
     'favicon.ico',
@@ -42,10 +42,16 @@ export const manifestForPlugIn = {
     orientation: 'portrait',
   },
   devOptions: {
-    enabled: true,
+    enabled: false,
   },
+  strategies: 'injectManifest',
   workbox: {
-    maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB
+    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 5 MB
+    globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+    globIgnores: ['**/node_modules/**/*'],
+    cleanupOutdatedCaches: true,
+    skipWaiting: true,
+    clientsClaim: true,
   },
 };
 
@@ -71,7 +77,20 @@ export default defineConfig({
       ],
     }),
     nxViteTsPaths(),
-    VitePWA(manifestForPlugIn as Partial<VitePWAOptions>),
+    VitePWA({
+      ...manifestForPlugIn,
+      srcDir: '.',
+      filename: 'custom-sw.js',
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+      },
+      injectRegister: false,
+      devOptions: {
+        enabled: true,
+        type: 'module',
+      },
+    }),
   ],
   resolve: {
     alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
