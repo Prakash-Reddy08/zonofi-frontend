@@ -13,7 +13,11 @@ import './campaign-type-selection-screen.scss';
 import { useNavigate } from 'react-router-dom';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 import { SearchSelectCustomersDrawer } from '../campaign-jtbd-creation/search-and-add-customers/search-select-customers-drawer';
-import { useAppSelector, getCampaignData } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getCampaignData,
+  getWorkspace,
+} from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 
 export const CampaignTypeSelectionScreen: React.FC = () => {
@@ -52,18 +56,22 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
     }
   }, []);
 
+  const isPlanActive = useAppSelector(getWorkspace)?.isActivePlan;
+
   return (
     <>
       <div className="campaign-type-selection-screen">
         <div className="campaign-type-selection-screen-header">
-          <div className="campaign-type-selection-screen-header-line1">
-            <span className="line1-text primary-font-bold">
-              Seems no plan is active.{' '}
-            </span>
-            <span className="line1-text-btn primary-font-semibold">
-              Select your plan
-            </span>
-          </div>
+          {!isPlanActive && (
+            <div className="campaign-type-selection-screen-header-line1">
+              <span className="line1-text primary-font-bold">
+                Seems no plan is active.{' '}
+              </span>
+              <span className="line1-text-btn primary-font-semibold">
+                Select your plan
+              </span>
+            </div>
+          )}
           <div className="campaign-type-selection-screen-header-line2">
             <span className="line2-text primary-font-bold">
               Let us still publish the test campaign and review the customer
