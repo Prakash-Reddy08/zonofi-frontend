@@ -14,6 +14,12 @@ interface PaymentDataState {
     id?: string;
   };
   paymentEditData: PaymentDetailsState;
+  collectPaymentSuccess: {
+    showSuccess: boolean;
+    amount: number;
+    customerName: string;
+    mode: string;
+  };
 }
 
 const initialPaymentDataState: PaymentDataState = {
@@ -22,6 +28,12 @@ const initialPaymentDataState: PaymentDataState = {
     paymentDetails: [],
     paymentMedia: [],
     paymentInvoice: [],
+  },
+  collectPaymentSuccess: {
+    showSuccess: false,
+    amount: 0,
+    customerName: '',
+    mode: '',
   },
 };
 
@@ -44,6 +56,21 @@ export const paymentSlice = createSlice({
     clearPaymentCustomerInfo: (state) => {
       state.paymentCustomerInfo = initialPaymentDataState.paymentCustomerInfo;
     },
+    updateCollectPaymentSuccess: (
+      state,
+      action: PayloadAction<{
+        showSuccess: boolean;
+        amount: number;
+        customerName: string;
+        mode: string;
+      }>
+    ) => {
+      state.collectPaymentSuccess = action.payload;
+    },
+    clearCollectPaymentSuccess: (state) => {
+      state.collectPaymentSuccess =
+        initialPaymentDataState.collectPaymentSuccess;
+    },
   },
 });
 
@@ -53,6 +80,8 @@ export const {
   updateEditPaymentDetails,
   clearEditPaymentDetails,
   clearPaymentCustomerInfo,
+  updateCollectPaymentSuccess,
+  clearCollectPaymentSuccess,
 } = paymentSlice.actions;
 
 export const getPaymentDataSliceState = (
@@ -67,4 +96,9 @@ export const getPaymentCustomerInfo = createSelector(
 export const getEditPaymentDetails = createSelector(
   getPaymentDataSliceState,
   (state) => state.paymentEditData
+);
+
+export const getCollectPaymentSuccess = createSelector(
+  getPaymentDataSliceState,
+  (state) => state.collectPaymentSuccess
 );

@@ -3,8 +3,12 @@ import './collect-payment-screen.scss';
 import { BaseLayout } from '../../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import {
+  clearCollectPaymentSuccess,
+  clearEditPaymentDetails,
   CustomerData,
   dispatch,
+  getCollectPaymentSuccess,
+  getCustomerInvite,
   getSearchKey,
   getSellerWorkspaceId,
   updatePaymentCustomerInfo,
@@ -16,9 +20,11 @@ import {
   CommonButton,
   CustomerCard,
   EmptyStateView,
+  onClickBackToWhatsapp,
   PaymentHeaderCard,
   SELLER_WEBAPP_ROUTES,
   SpinnerLoader,
+  SuccessModal,
   SVGS,
   usePaginatedList,
   View,
@@ -33,6 +39,9 @@ export const CollectPaymentsScreen: React.FC = () => {
 
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const collectPaymentSuccess = useAppSelector(getCollectPaymentSuccess);
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const { seller, waConfig } = inviteDetails;
 
   const [getCustomerListApi, customerListApiResponse] =
     useLazyGetCustomerListQuery();
@@ -81,6 +90,13 @@ export const CollectPaymentsScreen: React.FC = () => {
 
   const onCustomerSelect = (item: CustomerData) => {
     setSelectedItems(item);
+  };
+
+  const onWhatsAppPress = () => {
+    onClickBackToWhatsapp({
+      whatsappPhoneNo: waConfig?.whatsappPhoneNo,
+      workspaceId: seller?.workspaceId,
+    });
   };
 
   return (
@@ -141,9 +157,10 @@ export const CollectPaymentsScreen: React.FC = () => {
                 dispatch(
                   updatePaymentCustomerInfo({
                     customerName: selectedItems?.companyName,
-                    id: selectedItems?.inviteId,
+                    inviteId: selectedItems?.id,
                   })
                 );
+                dispatch(clearEditPaymentDetails());
                 navigate(SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS);
               }}
               loading={false}
@@ -151,6 +168,15 @@ export const CollectPaymentsScreen: React.FC = () => {
           </View>
         )}
       </View>
+      <SuccessModal
+        open={collectPaymentSuccess?.showSuccess}
+        onClose={() => dispatch(clearCollectPaymentSuccess())}
+        message={'Payment Collected Successfully!'}
+        description={`Payment of ₹${collectPaymentSuccess?.amount} via ${collectPaymentSuccess?.mode} has been collected from ${collectPaymentSuccess?.customerName}`}
+        showShareButton={false}
+        onMainTextPress={onWhatsAppPress}
+        mainText="Go to WhatsApp"
+      />
     </BaseLayout>
   );
 };

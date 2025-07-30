@@ -7,6 +7,7 @@ import {
   getSellerWorkspaceId,
   PaymentDetailsMap,
   showToast,
+  updateCollectPaymentSuccess,
   useAppSelector,
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
@@ -65,7 +66,7 @@ export const useSavePayment = ({
       createdBy: paymentCustomerInfo?.createdBy,
       paymentDate: paymentDate,
       paymentMode: paymentMode,
-      amountPaid: Number(paymentDetails.amountPaid),
+      amountPaid: Number(String(paymentDetails?.amountPaid)?.replace(/,/g, '')),
       doctype: 'PYMNT',
       currencyCode: 'INR',
       bankReference: sanitizeValue(paymentDetails?.bankReference),
@@ -98,6 +99,16 @@ export const useSavePayment = ({
   };
 
   const naviagteSuccess = () => {
+    if (!paymentId) {
+      dispatch(
+        updateCollectPaymentSuccess({
+          showSuccess: true,
+          amount: Number(paymentDetails.amountPaid),
+          customerName: String(paymentCustomerInfo?.customerName),
+          mode: String(paymentDetails?.paymentMode),
+        })
+      );
+    }
     setSaveLoader(false);
     navigate(-1);
     dispatch(
