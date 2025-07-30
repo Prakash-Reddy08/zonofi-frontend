@@ -36,7 +36,6 @@ export const CustomerDetailsScreen: React.FC = () => {
       headerProps={{
         title: 'Customer Profile',
         onLeftPress: () => navigate(-1),
-        leftIcon: SVGS.BackArrow,
       }}
     >
       <View className="customer-details-container">
