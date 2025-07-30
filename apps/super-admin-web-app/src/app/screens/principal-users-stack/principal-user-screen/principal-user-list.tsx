@@ -25,6 +25,7 @@ import { KebabMenu } from '@zonofi/zo-components';
 interface PrincipaltUserList {
   userList: PrincipalWorkspace[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
+  onClickEvent: (principalUserId: string) => void;
 }
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
@@ -63,6 +64,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
 export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
   userList,
   columnConfig,
+  onClickEvent,
 }) => {
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
@@ -165,7 +167,9 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
             {
               icon: SHARED_SVGS.EditIcon,
               text: 'Edit',
-              onClick: () => {},
+              onClick: () => {
+                onClickEvent(item?.id);
+              },
               fontColor: 'black',
             },
             {

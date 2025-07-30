@@ -46,9 +46,16 @@ export const PrincipalUserScreen: React.FC = () => {
   const searchKey = useAppSelector(getSearchKey);
   const [sortBy, setSortBy] = React.useState('spaceName');
   const [showSearchCard, setShowSearchCard] = React.useState(true);
-  const [openAddPrincipalModal, setOpenAddPrincipalModal] =
-    React.useState(false);
-  console.log(principalsRes, 'return the principalsREsponse');
+  const [openAddPrincipalModal, setOpenAddPrincipalModal] = React.useState<{
+    isOpen: boolean;
+    text: 'New' | 'Edit';
+  }>({
+    isOpen: false,
+    text: 'New',
+  });
+
+  const [principalUserId, setPrincipalUserId] = React.useState<string>('');
+  console.log(principalUserId, 'return the PrinicpalId');
   const payloadParams = {
     pageNo,
     pageSize,
@@ -138,7 +145,10 @@ export const PrincipalUserScreen: React.FC = () => {
                 fetchPrincipals(payloadParams);
               }}
               openAddPrincipalModal={() => {
-                setOpenAddPrincipalModal(true);
+                setOpenAddPrincipalModal({
+                  isOpen: true,
+                  text: 'New',
+                });
               }}
             />,
           ]}
@@ -151,6 +161,13 @@ export const PrincipalUserScreen: React.FC = () => {
           userList={principalsRes.data?.workspaces ?? []}
           // @ts-ignore
           columnConfig={columnConfig}
+          onClickEvent={(id) => {
+            setPrincipalUserId(id);
+            setOpenAddPrincipalModal({
+              isOpen: true,
+              text: 'Edit',
+            });
+          }}
         />
       ) : (
         <EmptyView
@@ -161,7 +178,13 @@ export const PrincipalUserScreen: React.FC = () => {
       {openAddPrincipalModal && (
         <AddPrincipalUserModal
           isOpen={openAddPrincipalModal}
-          onClose={() => setOpenAddPrincipalModal(false)}
+          onClose={() =>
+            setOpenAddPrincipalModal({
+              isOpen: false,
+              text: 'New',
+            })
+          }
+          principalUserId={principalUserId}
         />
       )}
       <PrincipalUserDrawer
