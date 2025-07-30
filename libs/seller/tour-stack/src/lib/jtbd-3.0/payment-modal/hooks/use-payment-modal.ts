@@ -134,7 +134,7 @@ export const usePaymentModal = () => {
   };
 
   const handleSuggestPlan = (ordersPerQuarter: number) => {
-    let planSuggestedFor = '';
+    let planSuggestedFor = 'entrepreneur';
     if (ordersPerQuarter < 2_000) {
       planSuggestedFor = 'entrepreneur';
     } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 6_000) {
@@ -230,6 +230,13 @@ export const usePaymentModal = () => {
       });
     }
   }, [subscribeAPIResponse]);
+
+  React.useEffect(() => {
+    if (plans.length > 0) {
+      handleSuggestPlan(0);
+    }
+  }, [activeCustomers, plans]);
+
   return {
     currentScreen,
     setCurrentScreen,
