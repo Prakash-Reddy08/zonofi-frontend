@@ -2,7 +2,7 @@ import React from 'react';
 import './invoice-details-screen.scss';
 import { BaseLayout } from '../../../layout';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/arrow_left.svg';
-import { ReactComponent as DownloadIcon } from '@zonofi/seller-hub-svgs/download.svg';
+import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate } from 'react-router-dom';
 import {
   InvoiceCard,
@@ -12,7 +12,7 @@ import {
   View,
 } from '@zonofi/seller-hub';
 
-export const InvoiceDetailsScreen = () => {
+export const InvoiceDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
   const { invoiceDetails, invoiceDetailsRes, handleDownloadInvoice } =

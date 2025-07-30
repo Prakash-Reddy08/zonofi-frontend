@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/seller-hub-svgs/index';
+import { SVGS } from '../../assets';
 import { PaymentStatusEnum } from '../../constants';
 
 export const getPaymentStatusIcon = (status: string) => {
