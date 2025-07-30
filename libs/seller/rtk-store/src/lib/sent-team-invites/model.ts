@@ -435,6 +435,7 @@ export interface CustomerWorkspace {
   isSeller: boolean;
   isBuyer: boolean;
   customerCount?: number;
+  accountStatus?: string;
 }
 
 export interface MappingReportWorkspace {
