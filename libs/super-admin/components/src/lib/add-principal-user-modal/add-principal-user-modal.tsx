@@ -175,28 +175,6 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             }
             helperTextProps={{ style: errors.tradeName ? errorTextStyle : {} }}
           />
-          <ZoInputText
-            title="Company Name"
-            placeholder="Enter Company Name"
-            onBlur={() => {}}
-            required={true}
-            startAdornment={<img src={SUPER_SVGS.CompanyIcon} alt="" />}
-            inputFieldProps={{
-              name: 'companyName',
-              placeholder: 'Enter Company Name',
-              onChange: (e: { target: { value: string } }) => {
-                handleInputChange('companyName', e.target.value);
-              },
-              value: formData.companyName,
-              required: true,
-            }}
-            disabled={formData.gstVerified}
-            showIcon
-            error={!!errors.companyName}
-            name="companyName"
-            helperText={errors.companyName}
-            helperTextProps={{ style: errorTextStyle }}
-          />
           {/* <ZoInputText
             title="Company Code"
             name="companyCode"
