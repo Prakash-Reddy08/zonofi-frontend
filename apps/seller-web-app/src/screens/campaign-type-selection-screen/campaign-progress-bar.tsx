@@ -8,33 +8,42 @@ interface StepProps {
   status: 'idle' | 'loading' | 'done';
   label: string;
   subLabel?: string;
+  showLine?: boolean;
 }
 
-const Step: React.FC<StepProps> = ({ status, label }) => {
+const Step: React.FC<StepProps> = ({ status, label, showLine }) => {
   return (
-    <div className={`step ${status}`}>
-      {status === 'done' ? (
-        <img
-          src={SHARED_SVGS.TickDoneCheckGreen}
-          style={{ height: 20, width: 20 }}
+    <>
+      <div className={`step ${status}`}>
+        {status === 'done' ? (
+          <img
+            src={SHARED_SVGS.TickDoneCheckGreen}
+            style={{ height: 20, width: 20 }}
+          />
+        ) : status === 'loading' ? (
+          <Player
+            autoplay
+            loop
+            src="https://assets1.lottiefiles.com/packages/lf20_usmfx6bp.json"
+            style={{ height: 26, width: 26 }}
+          />
+        ) : (
+          <span className="circle-placeholder" />
+        )}
+        <GetString
+          text={label}
+          fontStyle="semibold"
+          fontColor={status === 'done' ? '#000' : '#999'}
+          className="label-text"
         />
-      ) : status === 'loading' ? (
-        <Player
-          autoplay
-          loop
-          src="https://assets1.lottiefiles.com/packages/lf20_usmfx6bp.json"
-          className="lottie-loader"
+      </div>
+      {showLine && (
+        <div
+          className="step-divider"
+          style={{ backgroundColor: status === 'done' ? '#2ABB7F' : '#d1d1d1' }}
         />
-      ) : (
-        <span className="circle-placeholder" />
       )}
-      <GetString
-        text={label}
-        fontStyle="semibold"
-        fontColor={status === 'done' ? '#000' : '#999'}
-        className="label-text"
-      />
-    </div>
+    </>
   );
 };
 
@@ -64,13 +73,13 @@ export const CampaignProgressBar: React.FC<CampaignProgressBarProps> = ({
         label={
           stage === 'prepare' ? 'Preparing campaign...' : 'Campaign Prepared'
         }
+        showLine={true}
       />
-      <div className="step-divider" />
       <Step
         status={getStatus('publish')}
         label={stage === 'publish' ? 'Publishing...' : 'Published'}
+        showLine={true}
       />
-      <div className="step-divider" />
       <Step
         status={getStatus('send')}
         label={stage === 'send' ? 'Sending...' : 'Sent to 20 test customers'}

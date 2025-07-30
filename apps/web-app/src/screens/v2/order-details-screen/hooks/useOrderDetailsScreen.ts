@@ -15,6 +15,8 @@ import {
   useGetConfigDetailsMutation,
   useLazyPoFileDetailsByIdQuery,
   getIsSimulation,
+  dispatch,
+  updateCurrentTooltipIndex,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -271,6 +273,9 @@ export const useOrderDetailsScreen = () => {
         sendEventToParent: sendWAEventToParent,
       });
       return;
+    }
+    if (isSimulation) {
+      dispatch(updateCurrentTooltipIndex(3));
     }
     checkout({
       sellerWorkspaceId: seller?.workspaceId,

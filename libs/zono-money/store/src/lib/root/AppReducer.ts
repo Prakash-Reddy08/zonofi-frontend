@@ -10,6 +10,7 @@ import { productSlice } from '../product/product-slice';
 import { commonDataSlice } from '../common/common-slice';
 import { filtersSlice } from '../filter/filter-slice';
 import { paymentSlice } from '../payment/payment-slice';
+import { tourSlice } from '../tour';
 
 const appReducer = combineReducers({
   [zonoApi.reducerPath]: zonoApi.reducer,
@@ -23,6 +24,7 @@ const appReducer = combineReducers({
   [commonDataSlice.name]: commonDataSlice.reducer,
   [filtersSlice.name]: filtersSlice.reducer,
   [paymentSlice.name]: paymentSlice.reducer,
+  [tourSlice.name]: tourSlice.reducer,
 });
 
 export default appReducer;
