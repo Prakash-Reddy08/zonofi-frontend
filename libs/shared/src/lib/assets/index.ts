@@ -663,6 +663,8 @@ import CampaignGraphHide from './svgs/MoreActionIcon.svg';
 import LegalDocuments from './svgs/legal-documents.svg';
 import WebsiteEmail from './svgs/website-email.svg';
 import WabaSetupIcon from './pngs/waba-setup-icon.png';
+import WabaSetupNudgeIcon from './pngs/waba-setup-nudge.png';
+
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
 // import FacebookBusinessManagerAccount from './svgs/facebook-business-manager-account.svg';
@@ -814,6 +816,7 @@ export const SHARED_PNGS = {
   FreeImg,
   LegalDocuments,
   WabaSetupIcon,
+  WabaSetupNudgeIcon,
 };
 
 export const SHARED_SVGS = {
