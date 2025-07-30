@@ -153,7 +153,9 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
           onClick={() => onClickEvent(item?.id, 'Details')}
         >
           <ZoAvatar title={item?.spaceName} />
-          <span className="primary-font-regular">{item?.spaceName}</span>
+          <span className="primary-font-regular PriTitle">
+            {item?.spaceName}
+          </span>
         </div>
       ),
       mobile: item?.user?.mobile ? `+91 ${item?.user?.mobile.slice(3)}` : '-',
@@ -161,32 +163,34 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
       gst: item?.gstIn ?? '-',
       accountStatus: item?.accountStatus,
       action: (
-        <KebabMenu
-          options={[
-            {
-              icon: SHARED_SVGS.EditIcon,
-              text: 'Edit',
-              onClick: () => {
-                onClickEvent(item?.id, 'Edit');
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <KebabMenu
+            options={[
+              {
+                icon: SHARED_SVGS.EditIcon,
+                text: 'Edit',
+                onClick: () => {
+                  onClickEvent(item?.id, 'Edit');
+                },
+                fontColor: 'black',
               },
-              fontColor: 'black',
-            },
-            {
-              icon: SHARED_SVGS.DeleteIcon,
-              text: 'Delete',
-              onClick: () => {},
-              fontColor: '#DD360C',
-            },
-          ]}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'right',
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'right',
-          }}
-        />
+              {
+                icon: SHARED_SVGS.DeleteIcon,
+                text: 'Delete',
+                onClick: () => {},
+                fontColor: '#DD360C',
+              },
+            ]}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'right',
+            }}
+          />
+        </div>
         // <div
         //   style={{
         //     display: 'flex',

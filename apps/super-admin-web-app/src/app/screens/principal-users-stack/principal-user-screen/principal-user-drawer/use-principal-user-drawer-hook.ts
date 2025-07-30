@@ -21,13 +21,18 @@ export const usePrincipalUserDrawerHook = ({ principalUserId }) => {
               value: workspace?.businessDetails?.companyName || 'N/A',
             },
             {
+              name: 'GST',
+              value: workspace?.businessDetails?.gstin || 'N/A',
+            },
+            {
               name: 'Trade Name',
               value: workspace?.spaceName || 'N/A',
             },
             {
-              name: 'GST',
-              value: workspace?.businessDetails?.gstin || 'N/A',
+              name: 'Account Status',
+              value: workspace?.businessDetails?.accountStatus || 'N/A',
             },
+
             {
               name: 'Address',
               value:
