@@ -65,6 +65,7 @@ import {
   authenticate,
   logOut,
   clearCollectPaymentSuccess,
+  clearSelectedItemsMap,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -204,6 +205,7 @@ export const AppNavigator: React.FC = () => {
       dispatch(updateAppliedDateRange(defaultDateRangeValue));
       dispatch(clearSelectedItemIds());
       dispatch(clearCollectPaymentSuccess());
+      dispatch(clearSelectedItemsMap());
     };
 
     window.addEventListener('beforeunload', handleBeforeUnload);
