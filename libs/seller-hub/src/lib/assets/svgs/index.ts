@@ -68,27 +68,41 @@ import ThumbnailViewTemplate from './thumbnail-view-template.svg';
 import ExcelViewTemplate from './excel-view-template.svg';
 import Checked from './white-check.svg';
 import CopyIcon from './copy-icon.svg';
-import Download from './download.svg';
 import Retry from './retry.svg';
 import InvoicePending from './pending-invoice.svg';
 import Seen from './seen.svg';
 import Sent from './sent.svg';
 import Delivered from './delivered.svg';
 import SelectedRadio from './selected-radio.svg';
-import ProductCardIcon from './payment-card-icon.svg';
+import PaymentPaidIcon from './payment-paid.svg';
+import PaymentConfirmedIcon from './payment-confirmed.svg';
 import NoPaymentIcon from './no-payments-icon.svg';
 import CheckGreen from './check-green.svg';
 import ThreeDot from './three-dot.svg';
 import CloseWhite from './close-white.svg';
 import ViewImage from './view-image.svg';
+import InvoiceBlack from './invoices-black.svg';
+import Engaged from './engaged.svg';
+import ParseIcon from './parse-icon.svg';
+import ImageFrame from './image-frame.svg';
+import PencilIcon from './pencil.svg';
+import InvoicePaid from './paid-invoice.svg';
+import NoInvoicesFound from './no-inovices.svg';
 
 export const SVGS = {
+  PencilIcon,
+  NoInvoicesFound,
+  Engaged,
+  ImageFrame,
+  ParseIcon,
+  InvoiceBlack,
   ViewImage,
   CloseWhite,
   ThreeDot,
   CheckGreen,
   NoPaymentIcon,
-  ProductCardIcon,
+  PaymentPaidIcon,
+  PaymentConfirmedIcon,
   SelectedRadio,
   DiscountRedIcon,
   ReplaceIcon,
@@ -160,10 +174,10 @@ export const SVGS = {
   ExcelViewTemplate,
   Checked,
   CopyIcon,
-  Download,
   Retry,
   InvoicePending,
   Seen,
   Sent,
   Delivered,
+  InvoicePaid,
 };

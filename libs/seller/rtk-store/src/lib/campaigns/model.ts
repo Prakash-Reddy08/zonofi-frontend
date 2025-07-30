@@ -226,9 +226,12 @@ export interface CampaignItem {
   createdDate: string;
   updatedDate: string;
   startDate: string;
+  adId?: string;
+  postId?: string;
   endDate: string;
   code: string;
   name: string;
+  isCTWAEnabled?: boolean;
   customers?: customer[];
   description: string;
   imagePreview: string;
@@ -276,7 +279,7 @@ export interface CreateCampaignResponse {
 export interface CampaignListRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
-  body: {
+  body?: {
     status?: string[];
     imagePreview?: string[];
     type?: string[];
@@ -450,6 +453,7 @@ export interface CampaignDetails {
     scheduleId: string;
   };
   imagePreview: string;
+  isCTWAEnabled: boolean;
   productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
   returnOnInvestments: ReturnOnInvestmentsDetails;
@@ -962,6 +966,7 @@ export interface CampaignDataProps {
   imageUri?: string;
   scheduleId?: string;
   fileError?: boolean;
+  selectedTemplate?: CampaignTemplate;
   uploadFile?: File | undefined;
   publishNow: boolean;
   status?: PublishStatus;
@@ -995,6 +1000,7 @@ export interface CampaignDataProps {
   }[];
   dateError: string;
   campaignFrequencyEnable?: boolean;
+  isSubscribed?: boolean;
   campaignFrequency?: {
     startDate: any;
     startTime: any;

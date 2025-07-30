@@ -1,0 +1,52 @@
+import {
+  getSellerWorkspaceId,
+  useAppSelector,
+  useLazyGetInvoiceDetailsQuery,
+} from '@zonofi/zono-money-store';
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+
+export const useInvoiceDetails = () => {
+  const params = useParams();
+
+  const { invoiceId } = params;
+
+  const workspaceId = useAppSelector(getSellerWorkspaceId);
+
+  const [invoiceDocBlob, setInvoiceDocBlob] = useState<Blob | null>(null);
+
+  const [fetchInvoiceApi, fetchInvoiceApiResponse] =
+    useLazyGetInvoiceDetailsQuery();
+
+  const createBlob = async (url: string) => {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    setInvoiceDocBlob(blob);
+  };
+
+  useEffect(() => {
+    if (invoiceId) {
+      fetchInvoiceApi({
+        invoiceId,
+        workspaceId,
+      });
+    }
+  }, [invoiceId, workspaceId]);
+
+  useEffect(() => {
+    if (fetchInvoiceApiResponse?.data) {
+      const docUrl = fetchInvoiceApiResponse?.data?.docs?.[0];
+      if (docUrl) {
+        createBlob(docUrl);
+      }
+    }
+  }, [fetchInvoiceApiResponse]);
+
+  return {
+    invoiceDetailsRes: fetchInvoiceApiResponse,
+    invoiceDetails: fetchInvoiceApiResponse?.data,
+    invoiceDetailsLoading: fetchInvoiceApiResponse?.isLoading,
+    invoiceDetailsError: fetchInvoiceApiResponse?.error,
+    invoiceDocBlob,
+  };
+};

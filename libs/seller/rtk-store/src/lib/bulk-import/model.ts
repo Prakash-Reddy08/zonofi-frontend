@@ -870,7 +870,7 @@ export interface GetErpColumnMappingResponse {
   workspaceId: string;
   master: string;
   erpSystemId: string;
-  masterColumnNames: string[];
+  masterColumnNames: Record<string, string>;
   columnMapping:
     | CustomerMasterColumnsForMapping
     | ProductMasterColumnsForMapping

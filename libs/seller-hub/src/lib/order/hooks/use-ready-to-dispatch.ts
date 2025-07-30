@@ -82,7 +82,8 @@ export const useReadyToDispatch = (
     useState<boolean>(false);
 
   const checkIfValidFile = (file: FileUploadOutput) => {
-    if (!ALLOWED_FILE_TYPES.includes(file.type!)) {
+    console.log('filetype : ', file?.file?.type);
+    if (!ALLOWED_FILE_TYPES.includes(file.file.type!)) {
       return false;
     }
     const fileNameParts = file.name.split('.');
@@ -107,12 +108,16 @@ export const useReadyToDispatch = (
 
     try {
       if (options.useDocumentAsync) {
-        const result = await getDocumentAsync({
-          type: '*',
-          multiple: true,
-        });
-        if (result && result.type === 'success' && result?.output) {
-          processFiles(result?.output);
+        try {
+          const result = await getDocumentAsync({
+            multiple: true,
+          });
+          console.log('result : ', result);
+          if (result && result.type === 'success' && result?.output) {
+            processFiles(result?.output);
+          }
+        } catch (e) {
+          console.error('Error during file upload:', e);
         }
       } else {
         // New camera/gallery logic
@@ -147,7 +152,7 @@ export const useReadyToDispatch = (
 
     let areFilesValid = true;
     files.forEach((file) => {
-      const fileSize = getFileSize(file.size);
+      const fileSize = getFileSize(Number(file?.size));
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setUploadError('Max File Size Exceeded');
         areFilesValid = false;

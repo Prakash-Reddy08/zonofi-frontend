@@ -79,11 +79,13 @@ export const SupportUsers: React.FC = () => {
           right={['search', 'break', 'other']}
           filter={{}}
           search={{
-            searchData: [],
             handleKeyEnter: () => {},
+            renderSearchCard: () => null,
+            searchData: [],
             showSearchCard: false,
+            isLoading: false,
+            showEnterIcon: true,
             placeholderText: 'Search by user, mobile number and email Id',
-            searchKeyboardHandler: false,
           }}
           extraJSXElements={[<AddUserAction getUserList={getSupportList} />]}
         />

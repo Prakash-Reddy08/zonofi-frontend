@@ -3,7 +3,6 @@ import './create-invoice-success.scss';
 import { onClickBackToWhatsapp, SVGS, Text, View } from '@zonofi/seller-hub';
 import { useSearchParams } from 'react-router-dom';
 import { getCustomerInvite, useAppSelector } from '@zonofi/zono-money-store';
-import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 
 export const CreateInvoiceSucessScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -12,17 +11,6 @@ export const CreateInvoiceSucessScreen: React.FC = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
 
   const { seller, waConfig } = inviteDetails;
-
-  const handleShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share();
-        console.log('shared successfully');
-      } catch (e) {
-        console.error('Error sharing:', e);
-      }
-    }
-  };
 
   const handleGoToWhatsAppClick = () => {
     console.log(
@@ -63,7 +51,7 @@ export const CreateInvoiceSucessScreen: React.FC = () => {
               Go To WhatsApp
             </Text>
           </View>
-          <View
+          {/* <View
             className="create-invoice-success-container-button-share"
             onPress={handleShare}
           >
@@ -71,7 +59,7 @@ export const CreateInvoiceSucessScreen: React.FC = () => {
             <Text className="create-invoice-success-container-button-share-text font-semibold">
               Share
             </Text>
-          </View>
+          </View> */}
         </View>
       </View>
     </View>

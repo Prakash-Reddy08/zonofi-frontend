@@ -53,13 +53,14 @@ export interface PriceList {
 export interface CreatePriceListRequest {
   name: string;
   code: string;
-  type?: string;
   criteria?: string;
-  startDate?: string;
-  endDate?: string;
   sellerWorkspaceId?: string;
   priceListItems?: UpdatedValue[];
   priceConditions?: PriceConditions[];
+  doMerge?: boolean;
+  type?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface UpdatedValue {
@@ -69,7 +70,7 @@ export interface UpdatedValue {
 }
 
 export interface PriceConditions {
-  criteria: CriteriaEnum;
-  id: string;
+  criteria?: CriteriaEnum;
+  id?: string;
   tobedeleted?: boolean;
 }

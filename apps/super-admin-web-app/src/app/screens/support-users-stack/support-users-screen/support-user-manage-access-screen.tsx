@@ -9,15 +9,18 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   ListingPageBaseLayout,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { SupportUserManageAccessList } from './support-user-manage-access-list';
 import WorkSpaceSearchCard from './workspace-search-card';
+import { useNavigate } from 'react-router-dom';
 
 export const SupportUserManageAccessScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
   const columnConfig = useAppSelector(
     getConfigByTableKey('supportUserManageAccess')
   );
@@ -64,6 +67,24 @@ export const SupportUserManageAccessScreen: React.FC = () => {
     }
   }, [searchTerm]);
 
+  const customHeading = () => {
+    return (
+      <div className="super-admin-manage-access-container">
+        <img
+          alt="back-btn"
+          src={SHARED_SVGS.LeftArrowIcon}
+          height={'20px'}
+          width={'20px'}
+          onClick={() => navigate('/support/users')}
+          className="super-admin-manage-access-container-img"
+        />
+        <span className="super-admin-manage-access-container-text primary-font-semibold">
+          Manage access
+        </span>
+      </div>
+    );
+  };
+
   const renderSearchCard = (item: CustomerWorkspace, searchKey: string) => {
     return <WorkSpaceSearchCard workspacename={item?.spaceName ?? ''} />;
   };
@@ -78,6 +99,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
       <div style={{ paddingLeft: 16, paddingBlock: 4 }}>
         <CustomHeader
           heading={{ text: 'Manage Access' }}
+          customHeading={customHeading()}
           left={['heading']}
           right={['search', 'pagination']}
           filter={{}}
@@ -92,12 +114,13 @@ export const SupportUserManageAccessScreen: React.FC = () => {
             lastPage: Math.ceil(customersResponse.data?.total / pageSize),
           }}
           search={{
-            searchData: customersSearchResponse?.data?.workspaces,
-            renderSearchCard: renderSearchCard,
             handleKeyEnter: handleKeyEnter,
-            showSearchCard: showSearchCard,
+            renderSearchCard: () => null,
+            searchData: customersSearchResponse?.data?.workspaces ?? [],
+            showSearchCard: false,
+            isLoading: customersSearchResponse?.isLoading,
+            showEnterIcon: true,
             placeholderText: 'Search by user, mobile number and email Id',
-            searchKeyboardHandler: false,
           }}
         />
       </div>

@@ -8,9 +8,6 @@ export const campaignConfig: Record<any, ColumnConfig> = {
   type: {
     name: 'Type',
   },
-  view: {
-    name: 'View',
-  },
   target: {
     name: 'Target',
     alignment: 'flex-end',
@@ -31,9 +28,7 @@ export const campaignConfig: Record<any, ColumnConfig> = {
     name: 'Ordered',
     alignment: 'flex-end',
   },
-  roi: {
-    name: 'ROI',
-  },
+
   status: {
     name: 'Status',
   },

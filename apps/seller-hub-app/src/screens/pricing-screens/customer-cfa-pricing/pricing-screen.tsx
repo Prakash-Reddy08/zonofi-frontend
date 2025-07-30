@@ -65,7 +65,7 @@ export const PricingScreen: React.FC = () => {
         </View>
 
         {isLoading ? (
-          <ListSkeleton />
+          <ListSkeleton className="list-skeleton-view" />
         ) : (
           <View
             className={`customer-list-container ${

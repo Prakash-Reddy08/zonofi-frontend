@@ -5,18 +5,28 @@ import CloseIcon from '@mui/icons-material/Close';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
 import './side-drawer.scss';
-import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 import {
+  dispatch,
+  getWorkspace,
+  logOut,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import {
+  Avatar,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
+  useInstaller,
 } from '@zonofi/seller-hub';
 import { useLocation, useNavigate } from 'react-router-dom';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import GetAppIcon from '@mui/icons-material/GetApp';
 import OrdersIcon from '../../assets/svgs/order.svg';
 import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
 import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
 import PaymentIcon from '../../assets/svgs/payment.svg';
+import CustomersIcon from '../../assets/svgs/customers.svg';
+import Logout from '../../assets/svgs/logout.svg';
 import moment from 'moment';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
@@ -28,6 +38,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const workspace = useAppSelector(getWorkspace);
   const [items, setItems] = useState(DRAWER_ITEMS);
   const currentPath = location.pathname;
+  const { canInstall, handleInstall } = useInstaller();
 
   useEffect(() => {
     if (open) {
@@ -57,17 +68,25 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '16px',
-          height: '100vh',
+          height: '100dvh',
           boxSizing: 'border-box',
         },
       }}
     >
       <div className="side-drawer-root">
         <div className="side-drawer-header">
+          <div className="side-drawer-header--left">
+            <Avatar
+              profileUrl={workspace?.profilePic}
+              id={workspace?.id}
+              title={workspace?.spaceName}
+              size={34}
+            />
+            <span className="font-semibold">{workspace?.spaceName}</span>
+          </div>
           <IconButton onClick={onClose} sx={{ color: '#fff' }}>
             <CloseIcon />
           </IconButton>
-          <span className="font-semibold">{workspace?.spaceName}</span>
         </div>
         <div className="side-drawer-divider" />
         <div className="side-drawer-list">
@@ -137,24 +156,43 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
         </div>
       </div>
       <div className="side-drawer-footer font-regular">
-        <div className="side-drawer-divider" />
-        <div className="side-drawer-contact-label">Contact Us</div>
-        <div className="contact-row">
-          <PhoneIcon height={16} width={16} />
-          <a href="tel:+917893051518" className="side-drawer-contact-link">
-            +91 - 7893051518
-          </a>
-          |
-          <EmailIcon height={16} width={16} />
-          <a
-            href="mailto:support@zotok.ai"
-            className="side-drawer-contact-link"
-          >
-            support@zotok.ai
-          </a>
+        <div className="side-drawer-list">
+          {canInstall && (
+            <div className="install-btn font-semibold" onClick={handleInstall}>
+              <GetAppIcon height={20} width={20} />
+              Install as App
+            </div>
+          )}
         </div>
-        <div className="side-drawer-powered">
-          Powered by <span>ZoTok</span>
+        <div
+          className="logout-btn font-semibold"
+          onClick={() => {
+            dispatch(logOut());
+          }}
+        >
+          <img src={Logout} alt="logout icon" height={20} width={20} />
+          Logout
+        </div>
+        <div className="side-drawer-divider" />
+        <div className="contact-container">
+          <div className="side-drawer-contact-label">Contact Us</div>
+          <div className="contact-row">
+            <PhoneIcon height={16} width={16} />
+            <a href="tel:+917893051518" className="side-drawer-contact-link">
+              +91 - 7893051518
+            </a>
+            |
+            <EmailIcon height={16} width={16} />
+            <a
+              href="mailto:support@zotok.ai"
+              className="side-drawer-contact-link"
+            >
+              support@zotok.ai
+            </a>
+          </div>
+          <div className="side-drawer-powered">
+            Powered by <span>ZoTok</span>
+          </div>
         </div>
       </div>
     </Drawer>
@@ -174,6 +212,11 @@ const today = moment().format('DD-MM-YYYY');
 const week = moment().subtract(7, 'days').format('DD-MM-YYYY');
 
 const DRAWER_ITEMS: DrawerItems[] = [
+  {
+    label: 'Active Customers',
+    icon: CustomersIcon,
+    route: SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST,
+  },
   {
     label: 'Orders to Accept',
     icon: OrdersIcon,

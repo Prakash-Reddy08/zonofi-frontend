@@ -1,5 +1,9 @@
 import React, { useEffect } from 'react';
-import { CFA_COMMERCE_APP_ROUTES, SHARED_PNGS } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  SHARED_PNGS,
+} from '@zonofi/shared';
 import './welcome-screen.scss';
 import {
   dispatch,
@@ -61,7 +65,7 @@ export const WelcomeScreen = () => {
       onBtnClick: () => {
         dispatch(updateCurrentTourId('user_tour'));
         dispatch(updateIsTourActive(true));
-        navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+        navigate(ALL_ROUTES.JTBD_CREATE_CAMPAIGN.path);
       },
     },
     {

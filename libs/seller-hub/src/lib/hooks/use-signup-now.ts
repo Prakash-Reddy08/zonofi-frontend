@@ -17,16 +17,13 @@ import {
   onAuthSuccess,
   AuthChannel,
   updateUserRoles,
-  useLazyGetUserPermissionsQuery,
   OnGuestUserAuthenticated,
 } from '@zonofi/zono-money-store';
 import { SellerDetails } from '@zonofi/zo-types';
 
-// import { finService } from '@zonofi/shared/finService'
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
-import { SELLER_WEBAPP_ROUTES } from '../constants';
 import { isEmpty } from 'lodash';
 
 export const useSignUpNow = ({
@@ -269,7 +266,6 @@ export const useSignUpNow = ({
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
       setIsLoading(false);
-      dispatch(authenticate());
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
       } else {
@@ -298,7 +294,7 @@ export const useSignUpNow = ({
         }
         console.log('baseUrl: ', baseUrl);
         // window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
-        navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+        dispatch(authenticate());
       }
     }
   }, [verifyOtpAPIResponse]);

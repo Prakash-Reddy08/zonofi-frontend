@@ -23,6 +23,7 @@ export enum MessageType {
   DISPACH_NOTE = 'dispatchList',
   ORDER_RECEIPT = 'orderReceipt',
   PAYMENT_RECEIPT = 'paymentReceipt',
+  SURVEY_FORM = 'survey-form',
 }
 
 export const ImageFileExtentions = [
@@ -92,6 +93,7 @@ export enum ChatActionType {
   VIEW_WHATSAPP_GROUP_MESSAGES = 'View Whatsapp Group Messages',
   TAG_MANAGEMENT = 'Modify Tags',
   REVIEW_AND_ACCEPT_PAYMENT = 'Review and Accept Payment',
+  SURVAY_FORM_ANSWERS = 'Survey Form Answers',
 }
 
 export enum CommerceActionType {

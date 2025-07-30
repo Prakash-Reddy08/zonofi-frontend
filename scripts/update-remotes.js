@@ -51,7 +51,7 @@ const generateRemotesMapContent = () => {
   }
 
   // Pretty-print the object like a JSON file (2-space indentation)
-  return JSON.stringify(remotesMap, null, 2);
+  return `${JSON.stringify(remotesMap, null, 2)}\n`;
 };
 
 fs.writeFileSync(remotesMapPath, generateRemotesMapContent());

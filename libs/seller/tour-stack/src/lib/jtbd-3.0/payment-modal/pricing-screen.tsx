@@ -1,7 +1,8 @@
-import React from 'react';
-import { Feature, Plan } from './payment-modal';
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import React, { useState } from 'react';
+import { Feature, Plan } from './hooks/use-payment-modal';
+import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton, ZoSelect, Slider } from '@zonofi/zo-components';
+import { useNavigate } from 'react-router-dom';
 
 type PricingScreenProps = {
   setIsOpen: (open: boolean) => void;
@@ -13,6 +14,9 @@ type PricingScreenProps = {
   formatPrice: (inr: number, usd: number) => string;
   handlePlanSelect: (plan: Plan) => void;
   features: Feature[];
+  handleSuggestPlan: (ordersPerQuarter: number) => void;
+  isLoading: boolean;
+  selectedPlan: Plan | null;
 };
 
 export const PricingScreen: React.FC<PricingScreenProps> = ({
@@ -25,6 +29,9 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   formatPrice,
   handlePlanSelect,
   features,
+  handleSuggestPlan,
+  isLoading,
+  selectedPlan,
 }) => {
   const formatLabel = (value: number): string => {
     if (value > 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`;
@@ -32,9 +39,20 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
     if (value > 1_000) return `${(value / 1_000).toFixed(1)}k`;
     return `${Math.round(value).toFixed(0)}`;
   };
+  const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(0);
+
+  const navigate = useNavigate();
   return (
-    <div className="pricing-modal-content">
-      <div className="modal-header">
+    <div
+      className="pricing-modal-content"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        position: 'relative',
+      }}
+    >
+      <div className="pricing-modal-header">
         <h2 className="primary-font-bold">
           Simple pricing. Single product. Unlimited users
         </h2>
@@ -46,7 +64,14 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
           className="close-btn"
         />
       </div>
-      <div className="plan-content">
+      <div
+        className="plan-content"
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          paddingBottom: '120px', // Add padding to ensure content isn't hidden behind the fixed footer
+        }}
+      >
         <div className="plan-content-top">
           <div className="plan-selector">
             <h3 className="primary-font-semibold">Choose your Plan</h3>
@@ -78,7 +103,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                 No.of active customers per month
               </h4>
               <p className="primary-font-regular">
-                Active Customer = Any inbound or outbound communication on Zofok
+                Active Customer = Any inbound or outbound communication on ZöTok
                 in a month - excluding Marketing Campaigns.
               </p>
             </div>
@@ -92,9 +117,11 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                 sliderMarkingsTextClassName="slider-markings-text-pricing-screen primary-font-regular"
                 sliderValueDisplayClassName="slider-value-display-pricing-screen primary-font-semibold"
                 formatLabel={formatLabel}
-                setOrdersPerQuarter={() => {}}
+                setOrdersPerQuarter={setOrdersPerQuarter}
                 defaultValue={0}
-                onUpdatePlan={() => {}}
+                onUpdatePlan={() => {
+                  handleSuggestPlan(ordersPerQuarter);
+                }}
                 sliderMarkingFill="slider-markings-fill-pricing-screen"
                 sliderPinClassName="slider-pin-pricing-screen"
               />
@@ -152,6 +179,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                     className={`plan-btn ${
                       plan.suggested ? 'btn-suggested' : ''
                     }`}
+                    isLoading={isLoading && selectedPlan?.id === plan.id}
                   />
                 </div>
               </div>
@@ -224,20 +252,34 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
             ))}
           </div>
         </div>
+      </div>
 
-        <div className="trial-section">
-          <div className="trial-content">
-            <p className="primary-font-semibold">
-              Still unsure? Send a test campaign and see exactly how customers
-              place orders in the simulator — you'll even receive the order
-              yourself. Click "Try Now" to experience it firsthand.
-            </p>
-            <ZoButton
-              className="try-now-btn"
-              onClick={() => {}}
-              label={'Try Now'}
-            />
-          </div>
+      {/* Fixed trial section that acts as a footer */}
+      <div
+        className="trial-section"
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          padding: '15px',
+          zIndex: 10,
+        }}
+      >
+        <div className="trial-content">
+          <p className="primary-font-semibold">
+            Still unsure? Send a test campaign and see exactly how customers
+            place orders in the simulator — you'll even receive the order
+            yourself. Click "Try Now" to experience it firsthand.
+          </p>
+          <ZoButton
+            className="try-now-btn"
+            onClick={() => {
+              setIsOpen(false);
+              navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
+            }}
+            label={'Try Now'}
+          />
         </div>
       </div>
     </div>

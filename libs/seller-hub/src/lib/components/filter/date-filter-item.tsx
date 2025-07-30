@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity } from '../../common';
 import { DateRangeState } from '@zonofi/zono-money-store';
 import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
 import RadioButtonCheckedOutlinedIcon from '@mui/icons-material/RadioButtonCheckedOutlined';
 import { DATE_RANGE_FILTERS } from './date-range-filters';
-import { CommonModal } from '../modal';
+import { BottomModal } from '../bottom-modal';
 import { DateRangeSelector } from '../date-range';
 import moment from 'moment';
 import { useCustomDateRange } from '../../hooks';
@@ -31,6 +31,28 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
     startDate: data?.startDate,
     endDate: data?.endDate,
   });
+
+  const isUserActionRef = useRef(false);
+
+  useEffect(() => {
+    if (isUserActionRef.current) {
+      isUserActionRef.current = false;
+      return;
+    }
+
+    const isStartSame = moment(selectedRange.startDate).isSame(
+      data.startDate,
+      'day'
+    );
+    const isEndSame = moment(selectedRange.endDate).isSame(data.endDate, 'day');
+
+    if (!isStartSame || !isEndSame) {
+      setSelectedRange({
+        startDate: data?.startDate,
+        endDate: data?.endDate,
+      });
+    }
+  }, [data]);
 
   const displayItems = useMemo(() => {
     const items = Object.entries(DATE_RANGE_FILTERS).map(
@@ -60,6 +82,8 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
   }, [selectedRange]);
 
   const onPress = (id: string) => {
+    isUserActionRef.current = true;
+
     if (id === 'Custom') {
       setDateRangeSelection(null);
       setShowCalender(true);
@@ -83,64 +107,62 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
         </Text>
 
         <View className="filter-modal__sort-options">
-          {displayItems.map(({ id, value, selected }) => {
-            return (
-              <TouchableOpacity
-                key={id}
-                className="filter-modal__sort-option-view"
-                onPress={() => onPress(id)}
+          {displayItems.map(({ id, value, selected }) => (
+            <TouchableOpacity
+              key={id}
+              className="filter-modal__sort-option-view"
+              onPress={() => onPress(id)}
+            >
+              {selected ? (
+                <RadioButtonCheckedOutlinedIcon className="filter-radio-checked" />
+              ) : (
+                <RadioButtonUncheckedOutlinedIcon className="filter-radio-unchecked" />
+              )}
+              <Text
+                className={`filter-modal__sort-option-text font-semibold ${
+                  selected ? 'selected-value' : ''
+                }`}
               >
-                {selected ? (
-                  <RadioButtonCheckedOutlinedIcon className="filter-radio-checked" />
-                ) : (
-                  <RadioButtonUncheckedOutlinedIcon className="filter-radio-unchecked" />
-                )}
-                <Text
-                  className={`filter-modal__sort-option-text font-semibold ${
-                    selected ? 'selected-value' : ''
-                  }`}
-                >
-                  {value}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+                {value}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
       </View>
 
-      {showCalender && (
-        <CommonModal
-          title={'Date Selection'}
-          leftText={'Close'}
-          rightText={'Reset'}
-          onRightAction={() => {
-            setShowCalender(false);
-            setDateRangeSelection(null);
-          }}
-          children={
-            <DateRangeSelector
-              dateState={[
-                {
-                  key: 'selection',
-                  startDate: moment(
-                    dateRangeSelection?.startDate ?? dateRangeFromUrl?.startDate
-                  ).toDate(),
-                  endDate: moment(
-                    dateRangeSelection?.endDate ?? dateRangeFromUrl?.endDate
-                  ).toDate(),
-                },
-              ]}
-              onDateChange={handleSelect}
-            />
-          }
-          showDivider
-          bottomButton={'Apply'}
-          onBottomAction={() => {
-            setSelectedRange(dateRangeSelection as DateRangeState);
-            setShowCalender(false);
-          }}
+      <BottomModal
+        title={'Date Selection'}
+        leftText={'Close'}
+        onLeftAction={() => setShowCalender(false)}
+        rightText={'Reset'}
+        isVisible={showCalender}
+        onRightAction={() => {
+          setShowCalender(false);
+          setDateRangeSelection(null);
+        }}
+        showDivider
+        bottomButton={'Apply'}
+        onBottomAction={() => {
+          isUserActionRef.current = true;
+          setSelectedRange(dateRangeSelection as DateRangeState);
+          setShowCalender(false);
+        }}
+      >
+        <DateRangeSelector
+          dateState={[
+            {
+              key: 'selection',
+              startDate: moment(
+                dateRangeSelection?.startDate ?? dateRangeFromUrl?.startDate
+              ).toDate(),
+              endDate: moment(
+                dateRangeSelection?.endDate ?? dateRangeFromUrl?.endDate
+              ).toDate(),
+            },
+          ]}
+          onDateChange={handleSelect}
         />
-      )}
+      </BottomModal>
     </View>
   );
 };

@@ -168,7 +168,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const channelMessagesSelector = getChannelMessages(channel);
   const messages = channelMessagesSelector(store.getState());
   const repliedForMessage = messages?.find(
-    (x) => !isUndefined(rFor) && x.message._id === rFor
+    (x) => !isUndefined(rFor) && !isEmpty(rFor) && x.message._id === rFor
   ) as MessageEnvelope;
   const repliedForMessageData = message?.replyData;
   const { msgActions, actionsLoading, messageTag } =
@@ -217,7 +217,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isWhatsapp = source === 'whatsapp';
 
   const { template, buttons, systemButtons } = useGetTemplateFromData(envelope);
-  // console.log(timetoken, template, buttons);
+  console.log(timetoken, template, buttons, systemButtons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   const reactions = actions?.['reaction'] || {};
   const reactionList = processReactions(reactions);

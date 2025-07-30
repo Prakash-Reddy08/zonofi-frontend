@@ -24,6 +24,7 @@ import { PrincipalUserList } from './principal-user-list';
 import { AddPrincipalUserAction } from './add-principal-user-action';
 import { isEmpty } from 'lodash';
 import { AddPrincipalUserModal } from '@zonofi/super-admin-components';
+import { PrincipalUserDrawer } from './principal-user-drawer/principal-user-drawer';
 // import './style.css';
 
 export const PrincipalUserScreen: React.FC = () => {
@@ -36,6 +37,8 @@ export const PrincipalUserScreen: React.FC = () => {
     PrincipalUser[]
   >([]);
   principalsRes;
+
+  const [open, setOpen] = React.useState<boolean>(true);
 
   const [pageNo, setPageNo] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
@@ -161,6 +164,12 @@ export const PrincipalUserScreen: React.FC = () => {
           onClose={() => setOpenAddPrincipalModal(false)}
         />
       )}
+      <PrincipalUserDrawer
+        open={open}
+        onCloseDrawer={() => {
+          setOpen(false);
+        }}
+      />
     </ListingPageBaseLayout>
   );
 };

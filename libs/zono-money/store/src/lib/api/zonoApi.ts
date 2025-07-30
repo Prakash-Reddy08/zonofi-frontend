@@ -44,7 +44,14 @@ export const baseQueryWithReAuth: BaseQueryFn<
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
   const workspaceId = getSellerWorkspaceId(store.getState());
-  if (result?.error?.status === 401 && api.endpoint !== 'verifyOTP') {
+
+  const shouldAttemptRefresh =
+    (result.error?.status === 401 ||
+      (result.error?.status === 'PARSING_ERROR' &&
+        result.error?.originalStatus === 401)) &&
+    api.endpoint !== 'verifyOTP';
+
+  if (shouldAttemptRefresh) {
     //using js redirect to /error-screen
     if (window.location.pathname.includes('seller')) {
       const refreshResult = await baseQuery(
@@ -67,7 +74,6 @@ export const baseQueryWithReAuth: BaseQueryFn<
         result = await baseQuery(args, api, extraOptions);
       } else {
         api.dispatch(logOut());
-        window.location.href = '/seller/login';
       }
     } else {
       window.location.href = '/error-screen';

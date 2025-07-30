@@ -6,6 +6,7 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import { ActivityIndicator } from 'react-native-paper';
 import {
   dispatch,
+  DispatchNoteParsedDataResponse,
   ErrorVariants,
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -136,7 +137,8 @@ export const UploadDispatchScreen: React.FC<
 
   // Called after file is parsed successfully
   const onUploadFileParseSuccess = React.useCallback(
-    (response: InvoiceParsedDataResponse) => {
+    (res: DispatchNoteParsedDataResponse) => {
+      const response = res.parsedText.response.extracted_data;
       setIsFileParsing(false);
       setUploadForm((prev) => ({
         ...prev,
@@ -181,7 +183,8 @@ export const UploadDispatchScreen: React.FC<
         file,
         activity,
         onUploadFileParseSuccess,
-        () => setIsFileParsing(false)
+        () => setIsFileParsing(false),
+        `invoiceservice/dispatch-parser?workspaceId=${workspaceId}`
       );
     },
     [channelId, selectedPrincipal, workspaceId, onUploadFileParseSuccess]
@@ -274,7 +277,7 @@ export const UploadDispatchScreen: React.FC<
         workspaceId,
         dispatchDocNumber: uploadForm.dispatchDocNumber,
         dispatchDate: uploadForm.dispatchDate
-          ? moment(uploadForm.dispatchDate).format()
+          ? moment(uploadForm.dispatchDate).format('YYYY-MM-DD')
           : '',
         numOfBoxes: uploadForm.numOfBoxes,
         totalWeightINKg: uploadForm.totalWeightINKg,
@@ -321,8 +324,9 @@ export const UploadDispatchScreen: React.FC<
           workspaceId,
           dispatchDocNumber: createRes.dispatchDocNumber,
           dispatchDate: uploadForm.dispatchDate
-            ? moment(uploadForm.dispatchDate).format()
+            ? moment(uploadForm.dispatchDate).format('YYYY-MM-DD')
             : '',
+          type: getDispatchNoteEnum(),
           docs: { [getDispatchNoteEnum()]: presignedUrl },
         }).unwrap();
         showSuccessToast();

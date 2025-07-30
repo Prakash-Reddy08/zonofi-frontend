@@ -39,6 +39,7 @@ interface DatePickerProps {
   width?: number;
   /** Array of allowed dates (parseable by dayjs) - only these dates are enable for selection */
   allowedDates?: string[];
+  inputSx?: any;
 }
 
 export const ZoDatePicker: React.FC<DatePickerProps> = ({
@@ -59,6 +60,7 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
   height = 42,
   width,
   allowedDates = [],
+  inputSx,
 }) => {
   const [open, setOpen] = useState(false);
 
@@ -273,7 +275,10 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
                 ),
                 placeholder: placeholder,
                 error,
-                sx: { ...dateFeildStyleProps },
+                sx: {
+                  ...dateFeildStyleProps,
+                  ...inputSx,
+                },
               },
             },
           }}
