@@ -7,7 +7,9 @@ import {
   showToast,
   useCretePrincipalUserMutation,
   useLazyGetAllStatesQuery,
+  useLazyGetPrincipalUserQuery,
   useLazyValidateGSTDetailsQuery,
+  useUpdatePrincipalUserMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -69,7 +71,13 @@ const initialFormData = {
   isTrialDataNeeded: false,
 };
 
-export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
+export const useAddPrincipalUser = ({
+  onClose,
+  principalUserId,
+}: {
+  onClose: () => void;
+  principalUserId: string;
+}) => {
   const categories = useMemo(
     () => [
       {
@@ -153,6 +161,10 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     useLazyValidateGSTDetailsQuery();
   const [createPrincipalUserAPI, createPrincipalUserAPIResponse] =
     useCretePrincipalUserMutation();
+  const [updatePrincipalUserAPI, updatePrincipalUserResponse] =
+    useUpdatePrincipalUserMutation();
+  const [fetchPrincipalUser, fetchPrincipalUserResponse] =
+    useLazyGetPrincipalUserQuery();
   const [states, setStates] = useState<{ label: string; value: string }[]>([]);
 
   const handleInputChange = (name: keyof FormState, value: string) => {
@@ -283,7 +295,12 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
 
       // Only add GST-related fields if GST toggle is on and GST number exists
       if (gstToggle && formData.gstin) {
-        payload.gstIn = formData.gstin;
+        if (principalUserId) {
+          payload.gstin = formData.gstin;
+        } else {
+          payload.gstIn = formData.gstin;
+        }
+
         if (formData.validTill) {
           payload.gstValidityEndDate = moment(
             formData.validTill,
@@ -292,11 +309,55 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
         }
       }
 
+      if (principalUserId) {
+        payload.workspaceId = principalUserId;
+        updatePrincipalUserAPI({ payload: payload });
+      }
+
       createPrincipalUserAPI(payload);
     }
   };
 
   const showOtherIndustryField = formData.industry === 'Other';
+
+  useEffect(() => {
+    if (principalUserId) {
+      fetchPrincipalUser({ principalUserId: principalUserId });
+    }
+  }, [principalUserId]);
+
+  useEffect(() => {
+    if (fetchPrincipalUserResponse?.isSuccess) {
+      const workspceDetails = fetchPrincipalUserResponse?.data?.workspace;
+      const categoryList = categories.find(
+        (c) => c.id === workspceDetails?.businessCategory
+      )?.title;
+      setFormData({
+        gstin: workspceDetails?.businessDetails?.gstin,
+        gstVerified: workspceDetails?.businessDetails?.gstin?.length > 0,
+        companyName: workspceDetails?.businessDetails?.companyName,
+        tradeName: workspceDetails?.spaceName,
+        addressLine1:
+          workspceDetails?.businessDetails?.physicalAddress?.address1,
+        city: workspceDetails?.businessDetails?.physicalAddress?.city,
+        state: workspceDetails?.businessDetails?.physicalAddress?.state,
+        pinCode: workspceDetails?.businessDetails?.physicalAddress?.pincode,
+        contactName: workspceDetails?.user?.firstName,
+        mobileNumber: workspceDetails?.user?.mobile.substring(3),
+        email: workspceDetails?.user?.email,
+        businessCategory: categoryList,
+        industry:
+          industries.find((i) => i.id === workspceDetails.id)?.title ||
+          workspceDetails.industry,
+        otherIndustry: '', // Ensure this required property is included
+        validTill: '',
+        isTrialDataNeeded: false,
+      });
+      if (workspceDetails?.businessDetails?.gstin) {
+        setGstToggle(true);
+      }
+    }
+  }, [fetchPrincipalUserResponse]);
 
   useEffect(() => {
     if (createPrincipalUserAPIResponse?.isSuccess) {
@@ -383,5 +444,6 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     showOtherIndustryField,
     createPrincipalUserAPIResponse,
     setFormData,
+    initialFormData,
   };
 };

@@ -27,6 +27,7 @@ import {
   AddPrincipalUserResponse,
   DeleteTeaMemberRequest,
   DeleteTeamMemberResponse,
+  GetPrincipalUserResponse,
 } from './model';
 import { sentTeamInvitesSlice } from './slice';
 
@@ -203,6 +204,23 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    getPrincipalUser: builder.query<GetPrincipalUserResponse, any>({
+      query(args) {
+        return {
+          url: `admin/workspace/details/${args?.principalUserId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    updatePrincipalUser: builder.mutation<any, any>({
+      query(args) {
+        return {
+          url: `admin/workspace/details/update`,
+          method: 'POST',
+          body: args?.payload,
+        };
+      },
+    }),
     deleteCustomer: builder.mutation<any, { id: string }>({
       query: (args) => {
         return {
@@ -294,4 +312,6 @@ export const {
   useLazyGetTeamMemberDetailQuery,
   useCretePrincipalUserMutation,
   useDeleteTeamMemberMutation,
+  useLazyGetPrincipalUserQuery,
+  useUpdatePrincipalUserMutation,
 } = sentTeamsInvitesApi;
