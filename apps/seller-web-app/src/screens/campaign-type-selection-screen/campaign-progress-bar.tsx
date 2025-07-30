@@ -21,12 +21,13 @@ const Step: React.FC<StepProps> = ({ status, label, showLine }) => {
             style={{ height: 20, width: 20 }}
           />
         ) : status === 'loading' ? (
-          <Player
-            autoplay
-            loop
-            src="https://assets1.lottiefiles.com/packages/lf20_usmfx6bp.json"
-            style={{ height: 20, width: 20 }}
-          />
+          <div style={{ height: 20, width: 20 }}>
+            <Player
+              autoplay
+              loop
+              src="https://assets1.lottiefiles.com/packages/lf20_usmfx6bp.json"
+            />
+          </div>
         ) : (
           <span className="circle-placeholder" />
         )}

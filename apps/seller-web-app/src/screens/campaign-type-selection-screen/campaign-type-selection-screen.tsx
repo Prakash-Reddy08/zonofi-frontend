@@ -38,6 +38,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
     lotties,
     lottieIndex,
     setSelectedCampaignAction,
+    selectedCampaignAction,
   } = useCampaignTypeSelection();
 
   const getStage = (index: number) => {
@@ -288,7 +289,11 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
       {successModal && (
         <div className="lotties-module-container">
           <GetString
-            text={'Publish on WhatsApp'}
+            text={
+              selectedCampaignAction === 'whatsApp'
+                ? 'Publish on WhatsApp'
+                : 'Post Ad for CTWA'
+            }
             fontStyle="bold"
             fontSize="24px"
           />
