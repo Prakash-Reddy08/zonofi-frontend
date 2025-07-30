@@ -7,7 +7,7 @@ import {
   dispatch,
   getSearchKey,
   getSellerWorkspaceId,
-  updateOrderDetails,
+  updateExtraDetails,
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/zono-money-store';
@@ -139,7 +139,7 @@ export const CollectPaymentsScreen: React.FC = () => {
               text="Next"
               onPress={() => {
                 dispatch(
-                  updateOrderDetails({
+                  updateExtraDetails({
                     customerId: selectedItems.id,
                     customerName: selectedItems?.companyName,
                   })

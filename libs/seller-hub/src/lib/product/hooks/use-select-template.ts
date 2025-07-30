@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   dispatch,
   GenerateProductCatalogPDFRequest,
-  getOrderDetails,
+  getExtraDetails,
   getSelectedProducts,
   getSellerWorkspaceId,
   SelectedTemplateType,
@@ -14,7 +14,7 @@ import {
 
 export const useSelectTemplate = () => {
   const workspaceId = useAppSelector(getSellerWorkspaceId);
-  const customerInfo = useAppSelector(getOrderDetails);
+  const customerInfo = useAppSelector(getExtraDetails);
   const selectedProducts = useAppSelector(getSelectedProducts);
 
   const [generateGeneralProductPDF, generateGeneralProductPDFResponse] =

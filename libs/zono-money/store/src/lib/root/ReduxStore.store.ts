@@ -10,6 +10,7 @@ import { orderDataSlice } from '../order';
 import { dateStateSlice } from '../date/date-slice';
 import { productSlice } from '../product';
 import { paymentSlice } from '../payment/payment-slice';
+import { commonDataSlice } from '../common';
 
 const persistConfig = {
   key: 'root',
@@ -22,6 +23,7 @@ const persistConfig = {
     dateStateSlice.name,
     productSlice.name,
     paymentSlice.name,
+    commonDataSlice.name,
   ],
 };
 
