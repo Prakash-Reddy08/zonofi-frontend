@@ -286,4 +286,9 @@ const DRAWER_ITEMS: DrawerItems[] = [
       },
     ],
   },
+  {
+    label: 'Conversations',
+    icon: PaymentIcon,
+    route: SELLER_WEBAPP_ROUTES.CONVERSATION_LIST,
+  },
 ];

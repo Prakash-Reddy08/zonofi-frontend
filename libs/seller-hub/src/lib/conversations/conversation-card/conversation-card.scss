@@ -1,0 +1,68 @@
+.conversation {
+  &-card {
+    background: #ffffff;
+    border-radius: 6px;
+    padding: 16px;
+    gap: 8px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    &-swipeable {
+      margin: 0 12px;
+      display: flex;
+    }
+
+    &-container {
+      display: flex;
+      flex: 1;
+    }
+  }
+
+  &-customer {
+    display: flex;
+    flex-direction: column;
+
+    &-details {
+      color: #262626;
+      gap: 6px;
+      font-size: 16px;
+
+      .classification-tag {
+        border-radius: 4px;
+        color: #ffffff;
+        gap: 3px;
+        padding: 1px 4px 2px 2px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+
+        &.new {
+          background: #0067ff;
+        }
+      }
+    }
+
+    &-last-message {
+      color: #595959;
+      font-size: 14px;
+    }
+  }
+
+  &-metadata {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+
+    .conversation-status {
+    }
+
+    .conversation-time {
+      color: #8c8c8c;
+      gap: 4px;
+      display: flex;
+      align-items: center;
+    }
+  }
+}

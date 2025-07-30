@@ -6,14 +6,16 @@ import { SwipeButtons, useSwipeableCard } from './use-swipeable-card';
 interface SwipeableCardProps {
   leftButtons?: SwipeButtons[];
   rightButtons?: SwipeButtons[];
-  className: string;
+  className?: string;
+  swipeableClassName?: string;
 }
 
 type Props = PropsWithChildren<SwipeableCardProps>;
 
 export const SwipeableCard: React.FC<Props> = ({
   children,
-  className,
+  className = '',
+  swipeableClassName = '',
   leftButtons = [],
   rightButtons = [],
 }) => {
@@ -27,7 +29,7 @@ export const SwipeableCard: React.FC<Props> = ({
   } = useSwipeableCard({ leftButtons, rightButtons });
 
   return (
-    <div className={`swipeable-card-container ${className}`}>
+    <div className={`swipeable-card-container ${swipeableClassName}`}>
       <div
         className="buttons-container left"
         style={{
@@ -65,6 +67,7 @@ export const SwipeableCard: React.FC<Props> = ({
         ))}
       </div>
       <div
+        className={className}
         style={{
           transform: `translateX(${translateX}px)`,
           transition: isDragging

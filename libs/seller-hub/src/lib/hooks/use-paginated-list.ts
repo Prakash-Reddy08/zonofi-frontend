@@ -6,7 +6,7 @@ interface UsePaginatedListProps<T> {
   apiResponseData: T[];
   isLoading: boolean;
   isError?: boolean;
-  uniqueKey: string;
+  uniqueKey: keyof T;
   dependencies?: any[];
   pageSize?: number;
 }
