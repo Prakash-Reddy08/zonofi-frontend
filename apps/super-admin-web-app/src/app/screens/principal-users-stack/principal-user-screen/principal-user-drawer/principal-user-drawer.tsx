@@ -9,14 +9,18 @@ interface PrincipalUserDrawerProps {
   open: boolean;
   onCloseDrawer: () => void;
   isLoading?: boolean;
+  principalUserId?: string;
 }
 
 export const PrincipalUserDrawer: React.FC<PrincipalUserDrawerProps> = ({
   open,
   onCloseDrawer,
   isLoading = false,
+  principalUserId = '',
 }) => {
-  const { principalUserDetails } = usePrincipalUserDrawerHook();
+  const { principalUserDetails } = usePrincipalUserDrawerHook({
+    principalUserId,
+  });
   return (
     <Drawer
       open={open}
