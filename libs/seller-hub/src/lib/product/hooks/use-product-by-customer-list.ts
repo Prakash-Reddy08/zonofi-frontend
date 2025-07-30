@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import {
   useAppSelector,
-  getOrderDetails,
+  getExtraDetails,
   getSearchKey,
   getSellerWorkspaceId,
   useEditOrderMutation,
@@ -32,7 +32,7 @@ import moment from 'moment';
 export const useProductByCustomerList = () => {
   const { orderId } = useParams();
   const navigate = useNavigate();
-  const orderInfo = useAppSelector(getOrderDetails);
+  const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const appliedFilters = useAppSelector(

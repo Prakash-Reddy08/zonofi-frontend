@@ -14,8 +14,6 @@ export const TourController: React.FC = () => {
     steps,
   } = useTourController();
 
-  console.log('test: isTourActive: ', isTourActive, !holdTourRun);
-
   return (
     <Joyride
       ref={joyrideRef}

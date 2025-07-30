@@ -33,6 +33,12 @@ export interface WhatsAppAccountManagerProps {
   >;
   deleteWabaAccountApi?: (payload: DeleteWabaAccountRequest) => void;
   deleteWabaAccountApiResponse?: any;
+  reSyncWhatsappCatalogue: (wabaId: string) => void;
+  toggleWhatsappCatalogue: (
+    waconfigId: string,
+    enable: boolean,
+    provider: string
+  ) => void;
 }
 
 const theme = createTheme({
@@ -62,6 +68,8 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
   setWarningModal,
   deleteWabaAccountApi,
   deleteWabaAccountApiResponse,
+  reSyncWhatsappCatalogue,
+  toggleWhatsappCatalogue,
 }) => {
   const { isConnectedUsersListLoading } = useWhatsappManager();
   return (
@@ -84,6 +92,8 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
         setWarningModal={setWarningModal}
         deleteWabaAccountApi={deleteWabaAccountApi}
         deleteWabaAccountApiResponse={deleteWabaAccountApiResponse}
+        reSyncWhatsappCatalogue={reSyncWhatsappCatalogue}
+        toggleWhatsappCatalogue={toggleWhatsappCatalogue}
       />
     </ThemeProvider>
   );

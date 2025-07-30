@@ -43,6 +43,7 @@ export const PaymentNudge: React.FC = () => {
   }, [workspaceId, workspacesData]);
 
   const isActivePlan = workspaceData?.isActivePlan;
+  const isActiveWaba = workspaceData?.whatsappConfigs?.length > 0;
 
   return !isActivePlan ? (
     <div className="payment-nudge">
@@ -68,7 +69,7 @@ export const PaymentNudge: React.FC = () => {
         </Button>{' '}
       </div>
     </div>
-  ) : (
+  ) : !isActiveWaba ? (
     <div className="waba-nudge">
       <div className="waba-nudge-container">
         <Z_SVGS.WarningBlack width={20} height={20} />
@@ -92,5 +93,5 @@ export const PaymentNudge: React.FC = () => {
         </Button>{' '}
       </div>
     </div>
-  );
+  ) : null;
 };

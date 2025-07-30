@@ -134,14 +134,14 @@ export const usePaymentModal = () => {
   };
 
   const handleSuggestPlan = (ordersPerQuarter: number) => {
-    let planSuggestedFor = '';
+    let planSuggestedFor = 'entrepreneur';
     if (ordersPerQuarter < 2_000) {
       planSuggestedFor = 'entrepreneur';
     } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 6_000) {
       planSuggestedFor = 'small-business';
     } else if (ordersPerQuarter >= 6_000 && ordersPerQuarter < 10_000) {
       planSuggestedFor = 'mid-size';
-    } else {
+    } else if (ordersPerQuarter >= 10_000) {
       planSuggestedFor = 'corporate';
     }
     setPlans((prev) => {
@@ -150,6 +150,12 @@ export const usePaymentModal = () => {
       });
     });
   };
+
+  React.useEffect(() => {
+    // if (plans.length > 0) {
+    handleSuggestPlan(0);
+    // }
+  }, []);
 
   useEffect(() => {
     plansAPI({
@@ -230,6 +236,13 @@ export const usePaymentModal = () => {
       });
     }
   }, [subscribeAPIResponse]);
+
+  // React.useEffect(() => {
+  //   if (plans.length > 0) {
+  //     handleSuggestPlan(0);
+  //   }
+  // }, [activeCustomers, plans]);
+
   return {
     currentScreen,
     setCurrentScreen,

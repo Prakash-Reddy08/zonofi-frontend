@@ -87,6 +87,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setErrorHandler,
     deleteWabaAccountApi,
     deleteWabaAccountApiResponse,
+    reSyncWhatsappCatalogue,
+    toggleWhatsappCatalogue,
   } = useWhatsappManager();
 
   const navigate = useNavigate();
@@ -207,6 +209,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         setWarningModal={setWarningModal}
         deleteWabaAccountApi={deleteWabaAccountApi}
         deleteWabaAccountApiResponse={deleteWabaAccountApiResponse}
+        reSyncWhatsappCatalogue={reSyncWhatsappCatalogue}
+        toggleWhatsappCatalogue={toggleWhatsappCatalogue}
       />
       <WhatsappAddWabaAccountDrawer
         disabled={disabled}

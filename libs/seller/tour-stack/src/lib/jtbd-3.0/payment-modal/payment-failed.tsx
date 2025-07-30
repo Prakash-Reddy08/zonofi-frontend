@@ -5,6 +5,8 @@ import { ZoButton } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { Plan, AvailableCurrency } from './hooks/use-payment-modal';
 import { updateIsPaymentModalOpen, dispatch } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 interface PaymentFailedProps {
   plan: Plan;
   currency: AvailableCurrency;
@@ -16,6 +18,7 @@ export const PaymentFailed: React.FC<PaymentFailedProps> = ({
   currency,
   setCurrentScreen,
 }) => {
+  const navigate = useNavigate();
   const formattedPrice =
     currency === 'INR'
       ? `₹${plan.priceINR.toLocaleString()}`
@@ -47,7 +50,10 @@ export const PaymentFailed: React.FC<PaymentFailedProps> = ({
           />
           <ZoButton
             label={'Continue Without Payment'}
-            onClick={() => {}}
+            onClick={() => {
+              navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
+              dispatch(updateIsPaymentModalOpen(false));
+            }}
             variant={'secondary'}
             className="payment-failed-explore-btn"
           />

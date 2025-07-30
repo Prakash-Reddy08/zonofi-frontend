@@ -11,8 +11,15 @@ interface PaymentDataState {
     status?: string;
     createdBy?: string;
     inviteId?: string;
+    id?: string;
   };
   paymentEditData: PaymentDetailsState;
+  collectPaymentSuccess: {
+    showSuccess: boolean;
+    amount: number;
+    customerName: string;
+    mode: string;
+  };
 }
 
 const initialPaymentDataState: PaymentDataState = {
@@ -21,6 +28,12 @@ const initialPaymentDataState: PaymentDataState = {
     paymentDetails: [],
     paymentMedia: [],
     paymentInvoice: [],
+  },
+  collectPaymentSuccess: {
+    showSuccess: false,
+    amount: 0,
+    customerName: '',
+    mode: '',
   },
 };
 
@@ -37,12 +50,39 @@ export const paymentSlice = createSlice({
     ) => {
       state.paymentEditData = action.payload;
     },
+    clearEditPaymentDetails: (state) => {
+      state.paymentEditData = initialPaymentDataState.paymentEditData;
+    },
+    clearPaymentCustomerInfo: (state) => {
+      state.paymentCustomerInfo = initialPaymentDataState.paymentCustomerInfo;
+    },
+    updateCollectPaymentSuccess: (
+      state,
+      action: PayloadAction<{
+        showSuccess: boolean;
+        amount: number;
+        customerName: string;
+        mode: string;
+      }>
+    ) => {
+      state.collectPaymentSuccess = action.payload;
+    },
+    clearCollectPaymentSuccess: (state) => {
+      state.collectPaymentSuccess =
+        initialPaymentDataState.collectPaymentSuccess;
+    },
   },
 });
 
 export const PaymentDataReducer = paymentSlice.reducer;
-export const { updatePaymentCustomerInfo, updateEditPaymentDetails } =
-  paymentSlice.actions;
+export const {
+  updatePaymentCustomerInfo,
+  updateEditPaymentDetails,
+  clearEditPaymentDetails,
+  clearPaymentCustomerInfo,
+  updateCollectPaymentSuccess,
+  clearCollectPaymentSuccess,
+} = paymentSlice.actions;
 
 export const getPaymentDataSliceState = (
   rootState: ReturnType<typeof store.getState>
@@ -56,4 +96,9 @@ export const getPaymentCustomerInfo = createSelector(
 export const getEditPaymentDetails = createSelector(
   getPaymentDataSliceState,
   (state) => state.paymentEditData
+);
+
+export const getCollectPaymentSuccess = createSelector(
+  getPaymentDataSliceState,
+  (state) => state.collectPaymentSuccess
 );

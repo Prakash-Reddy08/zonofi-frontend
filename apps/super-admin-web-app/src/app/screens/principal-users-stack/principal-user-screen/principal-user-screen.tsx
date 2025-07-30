@@ -38,7 +38,7 @@ export const PrincipalUserScreen: React.FC = () => {
   >([]);
   principalsRes;
 
-  const [open, setOpen] = React.useState<boolean>(true);
+  const [open, setOpen] = React.useState<boolean>(false);
 
   const [pageNo, setPageNo] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
@@ -46,9 +46,16 @@ export const PrincipalUserScreen: React.FC = () => {
   const searchKey = useAppSelector(getSearchKey);
   const [sortBy, setSortBy] = React.useState('spaceName');
   const [showSearchCard, setShowSearchCard] = React.useState(true);
-  const [openAddPrincipalModal, setOpenAddPrincipalModal] =
-    React.useState(false);
-  console.log(principalsRes, 'return the principalsREsponse');
+  const [openAddPrincipalModal, setOpenAddPrincipalModal] = React.useState<{
+    isOpen: boolean;
+    text: 'New' | 'Edit';
+  }>({
+    isOpen: false,
+    text: 'New',
+  });
+
+  const [principalUserId, setPrincipalUserId] = React.useState<string>('');
+  console.log(principalUserId, 'return the PrinicpalId');
   const payloadParams = {
     pageNo,
     pageSize,
@@ -138,7 +145,10 @@ export const PrincipalUserScreen: React.FC = () => {
                 fetchPrincipals(payloadParams);
               }}
               openAddPrincipalModal={() => {
-                setOpenAddPrincipalModal(true);
+                setOpenAddPrincipalModal({
+                  isOpen: true,
+                  text: 'New',
+                });
               }}
             />,
           ]}
@@ -151,6 +161,17 @@ export const PrincipalUserScreen: React.FC = () => {
           userList={principalsRes.data?.workspaces ?? []}
           // @ts-ignore
           columnConfig={columnConfig}
+          onClickEvent={(id: string, text: string) => {
+            setPrincipalUserId(id);
+            if (text === 'Edit') {
+              setOpenAddPrincipalModal({
+                isOpen: true,
+                text: 'Edit',
+              });
+            } else {
+              setOpen(true);
+            }
+          }}
         />
       ) : (
         <EmptyView
@@ -161,7 +182,13 @@ export const PrincipalUserScreen: React.FC = () => {
       {openAddPrincipalModal && (
         <AddPrincipalUserModal
           isOpen={openAddPrincipalModal}
-          onClose={() => setOpenAddPrincipalModal(false)}
+          onClose={() =>
+            setOpenAddPrincipalModal({
+              isOpen: false,
+              text: 'New',
+            })
+          }
+          principalUserId={principalUserId}
         />
       )}
       <PrincipalUserDrawer
@@ -169,6 +196,7 @@ export const PrincipalUserScreen: React.FC = () => {
         onCloseDrawer={() => {
           setOpen(false);
         }}
+        principalUserId={principalUserId}
       />
     </ListingPageBaseLayout>
   );

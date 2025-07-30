@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CategoryTreeItem,
-  clearOrderDetails,
+  clearExtraDetails,
   dispatch,
   ErrorVariants,
   FilterRoute,
@@ -239,7 +239,7 @@ export const useProductList = () => {
         };
       });
     dispatch(updateSelectedProducts(selectedProducts));
-    dispatch(clearOrderDetails());
+    dispatch(clearExtraDetails());
     buldUpdateProduct({ sellerWorkspaceId, items: products });
   };
 
