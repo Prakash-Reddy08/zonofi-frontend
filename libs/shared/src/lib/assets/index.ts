@@ -111,6 +111,7 @@ import { ReactComponent as ListViewNew } from './svgs/info.svg';
 import { ReactComponent as CalendarIconComponent } from './svgs/calendarIcon.svg';
 import InputInfo from './svgs/InputInfo.svg';
 import InputInfoError from './svgs/InputInfo_error.svg';
+import Spinner from './svgs/Spinner3.svg';
 import LockIconNew from './svgs/Lock-Icon.svg';
 import UnLockIconNew from './svgs/Unlock-Icon.svg';
 import MapIconNew from './svgs/MapIcon.svg';
@@ -1083,6 +1084,7 @@ export const SHARED_SVGS = {
   InfoIconButton: InfoIconButton,
   InputInfo,
   InputInfoError,
+  Spinner,
   LockIconNew,
   UnLockIconNew,
   MapIconNew,
