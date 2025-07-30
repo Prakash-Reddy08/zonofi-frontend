@@ -21,21 +21,35 @@ export const useCampaignTypeSelection = () => {
   const campaignData = useAppSelector(getCampaignData);
   const [lottieIndex, setLottieIndex] = useState(0);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [selectedCampaignAction, setSelectedCampaignAction] = useState<
+    'whatsApp' | 'CTWA'
+  >();
 
-  const lotties = [
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/business-woman-working-on-laptop.json',
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Publishing.json',
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/loader.json',
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Sending.json',
-    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
-  ];
+  const lotties =
+    selectedCampaignAction === 'whatsApp'
+      ? [
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/business-woman-working-on-laptop.json',
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Publishing.json',
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Sending.json',
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
+        ]
+      : [
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/business-woman-working-on-laptop.json',
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Publishing.json',
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/loader.json',
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
+        ];
 
   const handleLottieComplete = () => {
     if (lottieIndex < lotties.length - 1) {
       setLottieIndex((prev) => prev + 1);
     } else {
       setSuccessModal(false);
-      navigate(ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path);
+      if (selectedCampaignAction === 'whatsApp') {
+        navigate(ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path);
+      } else {
+        navigate(ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.path);
+      }
       setLottieIndex(0);
     }
   };
@@ -81,5 +95,7 @@ export const useCampaignTypeSelection = () => {
     lotties,
     lottieIndex,
     navigate,
+    selectedCampaignAction,
+    setSelectedCampaignAction,
   };
 };

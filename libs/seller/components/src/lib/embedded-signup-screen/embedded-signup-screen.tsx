@@ -72,7 +72,7 @@ export const EmbeddedSignupScreen: React.FC<{
   const [isSuccess, setIsSuccess] = React.useState(false);
   const workspaceData = useAppSelector(getWorkspace);
   const [facebookSDKLoaded, setFacebookSDKLoaded] =
-    React.useState<boolean>(false);
+    React.useState<boolean>(true);
   const [embeddedSignupCallback] = useEmbeddedSignupCallbackMutation();
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
@@ -301,7 +301,12 @@ export const EmbeddedSignupScreen: React.FC<{
     >
       <div
         className="embedded-signup-screen"
-        style={{ fontFamily: 'Segoe-UI, sans-serif' }}
+        style={{
+          fontFamily: 'Segoe-UI, sans-serif',
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+        }}
       >
         {/* Header */}
         <header className="header">

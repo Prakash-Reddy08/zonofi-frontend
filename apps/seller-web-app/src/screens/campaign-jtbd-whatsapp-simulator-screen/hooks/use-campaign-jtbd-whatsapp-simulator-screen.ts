@@ -44,7 +44,8 @@ export const useCampaignJTBDWhatsappSimulator = () => {
   ];
 
   const changeToZonoMoneySimulator = (url: string) => {
-    setZonoMoneyUrl(`${url}?isSimulation=true`);
+    const separator = url.includes('?') ? '&' : '?';
+    setZonoMoneyUrl(`${url}${separator}isSimulation=true`);
     setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
   };
 
