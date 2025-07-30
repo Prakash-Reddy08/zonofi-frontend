@@ -219,7 +219,7 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
       ToggleWhatsappCatalogueRequest
     >({
       query: (args) => ({
-        url: `/hub/orgs/api/hub/whatsapp-config`,
+        url: `/hub/orgs/api/whatsapp-config`,
         method: 'PUT',
         body: args.body,
         params: args.params,
