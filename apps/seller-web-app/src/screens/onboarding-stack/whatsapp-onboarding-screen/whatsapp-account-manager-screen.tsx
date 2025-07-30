@@ -37,7 +37,8 @@ export interface WhatsAppAccountManagerProps {
   toggleWhatsappCatalogue: (
     waconfigId: string,
     enable: boolean,
-    provider: string
+    provider: string,
+    wabaId: string
   ) => void;
 }
 
