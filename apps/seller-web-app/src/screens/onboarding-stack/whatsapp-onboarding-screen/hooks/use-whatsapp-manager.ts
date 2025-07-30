@@ -15,6 +15,8 @@ import {
   dispatch,
   MultiToastType,
   useDeleteWabaAccountMutation,
+  useReSyncWhatsappCatalogueMutation,
+  useToggleWhatsappCatalogueMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
@@ -50,7 +52,10 @@ export const useWhatsappManager = () => {
 
   const [getConnectedUsersById, getConnectedUsersByIdResponse] =
     useLazyGetConnectedUsersDataApiQuery();
-
+  const [syncWhatsappCatalogueApi, syncWhatsappCatalogueApiResponse] =
+    useReSyncWhatsappCatalogueMutation();
+  const [toggleWhatsappCatalogueAPI, toggleWhatsappCatalogueAPIResponse] =
+    useToggleWhatsappCatalogueMutation();
   const [deleteUserEntry, deleteUserEntryResonse] =
     useDeleteUserEntryMutation();
   const [makeWabaAsDefault, makeWabaAsDefaultResponse] =
@@ -219,6 +224,28 @@ export const useWhatsappManager = () => {
     fetchUpdateWahaQrCodeApi(id);
   };
 
+  const reSyncWhatsappCatalogue = (wabaId: string) => {
+    syncWhatsappCatalogueApi({
+      body: {
+        wabaId: wabaId,
+        workspaceId: workspaceId,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+  const toggleWhatsappCatalogue = (wabaId: string, enable: boolean) => {
+    toggleWhatsappCatalogueAPI({
+      body: {
+        wabaId: wabaId,
+        isCatalogueSyncEnable: enable,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
   useEffect(() => {
     if (
       (isLinkWhatsappOpen &&
@@ -511,7 +538,16 @@ export const useWhatsappManager = () => {
       }
     }
   }, [getConnectedUsersByIdResponse]);
-
+  useEffect(() => {
+    if (syncWhatsappCatalogueApiResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
+  }, [syncWhatsappCatalogueApiResponse]);
+  useEffect(() => {
+    if (toggleWhatsappCatalogueAPIResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
+  }, [toggleWhatsappCatalogueAPIResponse]);
   return {
     phoneNumber,
     setPhoneNumber,
@@ -553,5 +589,7 @@ export const useWhatsappManager = () => {
     setErrorHandler,
     deleteWabaAccountApi,
     deleteWabaAccountApiResponse,
+    reSyncWhatsappCatalogue,
+    toggleWhatsappCatalogue,
   };
 };
