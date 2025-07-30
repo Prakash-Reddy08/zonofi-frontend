@@ -17,7 +17,7 @@ import {
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { dispatch, updateOrderDetails } from '@zonofi/zono-money-store';
+import { dispatch, updateExtraDetails } from '@zonofi/zono-money-store';
 
 export const PricingScreen: React.FC = () => {
   const { pathname } = useLocation();
@@ -106,7 +106,7 @@ export const PricingScreen: React.FC = () => {
             onPress={() => {
               if (pricingType === PricingType.CUSTOMER) {
                 dispatch(
-                  updateOrderDetails({
+                  updateExtraDetails({
                     customerId: selectedItems.id,
                     customerName: selectedItems?.companyName,
                   })
