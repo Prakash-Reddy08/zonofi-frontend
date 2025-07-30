@@ -34,7 +34,11 @@ export interface WhatsAppAccountManagerProps {
   deleteWabaAccountApi?: (payload: DeleteWabaAccountRequest) => void;
   deleteWabaAccountApiResponse?: any;
   reSyncWhatsappCatalogue: (wabaId: string) => void;
-  toggleWhatsappCatalogue: (wabaId: string, enable: boolean) => void;
+  toggleWhatsappCatalogue: (
+    waconfigId: string,
+    enable: boolean,
+    provider: string
+  ) => void;
 }
 
 const theme = createTheme({

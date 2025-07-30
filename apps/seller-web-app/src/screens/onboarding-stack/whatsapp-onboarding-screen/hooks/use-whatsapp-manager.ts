@@ -235,10 +235,16 @@ export const useWhatsappManager = () => {
       },
     });
   };
-  const toggleWhatsappCatalogue = (wabaId: string, enable: boolean) => {
+  const toggleWhatsappCatalogue = (
+    waconfigId: string,
+    enable: boolean,
+    provider: string
+  ) => {
     toggleWhatsappCatalogueAPI({
       body: {
-        wabaId: wabaId,
+        waConfigId: waconfigId,
+        workspaceId,
+        provider,
         isCatalogueSyncEnable: enable,
       },
       params: {
