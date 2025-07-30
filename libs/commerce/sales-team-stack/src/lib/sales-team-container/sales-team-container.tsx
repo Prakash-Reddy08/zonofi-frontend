@@ -62,7 +62,6 @@ export const SalesTeamContainer: React.FC = () => {
 
   const getColumnData = () => {
     return teamMemberList?.map((eachSales: any, index) => {
-      console.log(eachSales, 'return the salesMan');
       const roleTitleRaw = eachSales?.roletitle ?? '-';
 
       const isValidRole = (Object.values(TeamRole) as string[]).includes(
@@ -217,7 +216,7 @@ export const SalesTeamContainer: React.FC = () => {
                     mobile: eachSales?.mobile.slice(3) ?? '',
                     email: eachSales?.email ?? '',
                     code: eachSales?.employeeCode ?? '',
-                    role: eachSales?.teamMemberRole[0]?.title ?? '',
+                    role: eachSales?.roletitle ?? '',
                   }));
                   setOpenMemberDrawer({
                     open: true,
