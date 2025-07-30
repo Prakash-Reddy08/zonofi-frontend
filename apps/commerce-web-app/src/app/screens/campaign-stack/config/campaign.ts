@@ -31,6 +31,7 @@ export const campaignConfig: Record<any, ColumnConfig> = {
 
   status: {
     name: 'Status',
+    alignment: 'flex-end',
   },
   actions: {
     name: 'Actions',

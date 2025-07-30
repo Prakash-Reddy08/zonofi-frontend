@@ -131,7 +131,7 @@ function Routes() {
 
   return (
     <PubNubProvider client={pubnub}>
-      <PaymentNudge />
+      {isAuthenticated && <PaymentNudge />}
       <Navigator />
       {isPaymentModalOpen && (
         <PaymentModal

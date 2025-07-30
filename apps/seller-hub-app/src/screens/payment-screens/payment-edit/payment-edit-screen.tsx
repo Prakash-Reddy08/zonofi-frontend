@@ -28,6 +28,7 @@ import { ScreenWrapper } from '../../../layout';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   dispatch,
+  getPaymentCustomerInfo,
   getSelectedItems,
   Invoice,
   PaymentDetailsMap,
@@ -42,6 +43,7 @@ export const PaymentEditScreen: React.FC = () => {
   const { paymentId } = useParams();
 
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
+  const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
 
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
   const [uploadedMedia, setUploadedMedia] = useState<FileUploadOutput[]>([]);
@@ -74,7 +76,6 @@ export const PaymentEditScreen: React.FC = () => {
     setParseImage,
     selectedMedia,
     setPaymentState,
-    setPaymentDetails,
     setParseId,
   });
 
@@ -146,7 +147,8 @@ export const PaymentEditScreen: React.FC = () => {
   return (
     <ScreenWrapper
       headerProps={{
-        title: 'Edit Payment Details',
+        title: paymentId ? 'Collect Payment' : 'Edit Payment Details',
+        subtitle: paymentCustomerInfo?.customerName,
         onLeftPress: handleBackState,
       }}
     >
@@ -256,7 +258,7 @@ export const PaymentEditScreen: React.FC = () => {
       </View>
       <View className="payment-save-button-view">
         <CommonButton
-          text="Save"
+          text={paymentId ? 'Save' : 'Collect Payment'}
           onPress={onSavePrices}
           loading={saveLoader}
           spinnerColor={'white'}

@@ -82,7 +82,7 @@ export const CampaignProgressBar: React.FC<CampaignProgressBarProps> = ({
       />
       <Step
         status={getStatus('send')}
-        label={stage === 'send' ? 'Sending...' : 'Sent to 20 test customers'}
+        label={stage === 'send' ? 'Sending...' : 'Sent to test customers'}
       />
     </div>
   );

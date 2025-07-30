@@ -63,6 +63,9 @@
 
   .contact-container {
     padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 
     .contact-row {
       display: flex;

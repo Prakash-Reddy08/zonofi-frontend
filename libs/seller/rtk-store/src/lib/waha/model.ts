@@ -52,6 +52,7 @@ export interface GetConnectedUsersApiResponse {
   displayName: string;
   profilePic?: string;
   projectId: string | null;
+  isCatalogueSynced?: boolean;
 }
 
 interface WaConfig {
@@ -288,4 +289,25 @@ export interface EmbeddedSignupCallbackRequest {
 export interface EmbeddedSignupCallbackResponse {
   message: string;
   requestId: number;
+}
+
+export interface ReSyncWhatsappCatalogueRequest {
+  body: {
+    wabaId: string;
+    workspaceId: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+export interface ToggleWhatsappCatalogueRequest {
+  body: {
+    waConfigId: string;
+    workspaceId: string;
+    isCatalogueSyncEnable: boolean;
+    provider: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
 }

@@ -204,13 +204,13 @@ export const Companies: React.FC = () => {
                   return 1;
                 return 0;
               })
-              .map((company) => {
+              .map((company, index) => {
                 const isActive = company.status === 'Connected';
                 const isMatch = company.guid === previousGuid;
 
                 return (
                   <li
-                    key={company.id}
+                    key={`${company.id}-${company.name}-${company.status}-${index}`}
                     className={`company-item ${
                       isActive ? 'connected' : 'disconnected'
                     }`}
