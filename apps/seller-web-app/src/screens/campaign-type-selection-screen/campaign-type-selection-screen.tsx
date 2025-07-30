@@ -37,7 +37,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
     onClickPublish,
     lotties,
     lottieIndex,
-    navigate,
+    setSelectedCampaignAction,
   } = useCampaignTypeSelection();
 
   const getStage = (index: number) => {
@@ -48,10 +48,10 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
         return 'publish';
       case 2:
         return 'send';
-      case 3:
-        return 'complete';
+      // case 3:
+      //   return 'complete';
       default:
-        return 'prepare';
+        return 'complete';
     }
   };
 
@@ -227,6 +227,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                         campaignData?.selectedCampaignId,
                         []
                       );
+                      setSelectedCampaignAction('whatsApp');
                       setSuccessModal(true);
                     }}
                     className="card-button whatsapp-btn"
@@ -255,7 +256,8 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 <ZoButton
                   label={'Post Ad for CTWA'}
                   onClick={() => {
-                    navigate(ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.path);
+                    setSelectedCampaignAction('CTWA');
+                    setSuccessModal(true);
                   }}
                   className="card-button ctwa-btn"
                   startIcon={<img src={SHARED_SVGS.FacebookWhiteIcon} alt="" />}
