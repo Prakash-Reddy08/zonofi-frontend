@@ -34,8 +34,14 @@ export const useInvoiceDetails = () => {
   }, [invoiceId, workspaceId]);
 
   useEffect(() => {
-    if (fetchInvoiceApiResponse?.data) {
-      const docUrl = fetchInvoiceApiResponse?.data?.docs?.[0];
+    if (fetchInvoiceApiResponse?.data && fetchInvoiceApiResponse?.data?.docs) {
+      const docUrl =
+        fetchInvoiceApiResponse?.data?.docs?.length > 1
+          ? fetchInvoiceApiResponse?.data?.docs?.find((url) =>
+              url?.includes('official')
+            )
+          : fetchInvoiceApiResponse?.data?.docs?.[0];
+
       if (docUrl) {
         createBlob(docUrl);
       }
