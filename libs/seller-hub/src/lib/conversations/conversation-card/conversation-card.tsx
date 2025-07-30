@@ -2,11 +2,23 @@ import React from 'react';
 import { SwipeableCard } from '../../components';
 import './conversation-card.scss';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import { ConversationData } from '@zonofi/zono-money-store';
+import {
+  ConversationData,
+  ConversationStatusGroup,
+} from '@zonofi/zono-money-store';
 import { formatRelativeTime } from '@zonofi/common/functions/datetime-operations';
 import { SVGS } from '../../assets';
+import { camelCase, startCase } from 'lodash';
+import { OptionButtonsProps, SwipeOptionButtons } from './swipe-option-buttons';
+import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 
 interface ConversationCardProps {}
+
+const StatusClassMap: Record<ConversationStatusGroup, string> = {
+  [ConversationStatusGroup.OPEN]: 'open',
+  [ConversationStatusGroup.INPROGRESS]: 'in-progress',
+  [ConversationStatusGroup.CLOSED]: 'closed',
+};
 
 export const ConversationCard: React.FC<ConversationData> = ({
   customerName = '',
@@ -14,14 +26,52 @@ export const ConversationCard: React.FC<ConversationData> = ({
   status,
   lastMessageAt,
 }) => {
+  const options: OptionButtonsProps[] = [
+    {
+      background: '#FFFFFF',
+      icon: <ThreeDot color="#000000" height={24} width={24} />,
+      onPress: () => {},
+      title: 'More',
+    },
+    {
+      background: '#8C3CFF',
+      icon: <img src={SVGS.AssignMember} alt="assign" />,
+      onPress: () => {},
+      title: 'Assign Team Member',
+    },
+  ];
+
   return (
     <SwipeableCard
       swipeableClassName="conversation-card-swipeable font-regular"
       className="conversation-card-container font-regular"
+      rightButton={{
+        element: <SwipeOptionButtons options={options} />,
+        onPress: () => {},
+        buttonWidth: 180,
+      }}
     >
       <div className="conversation-card">
         <div className="conversation-metadata font-semibold">
-          <div className="conversation-status">{status}</div>
+          <div className="conversation-status">
+            <div className="ticket-details"></div>
+            <div
+              className={`status-details ${
+                StatusClassMap[
+                  status.toLowerCase() as ConversationStatusGroup
+                ] ?? 'open'
+              }`}
+            >
+              <div
+                className={`marker ${
+                  StatusClassMap[
+                    status.toLowerCase() as ConversationStatusGroup
+                  ] ?? 'open'
+                }`}
+              />
+              {startCase(status)}
+            </div>
+          </div>
           <div className="conversation-time">
             <img src={SVGS.Clock} alt="clock" height={16} width={16} />
             {formatRelativeTime(new Date(lastMessageAt))}

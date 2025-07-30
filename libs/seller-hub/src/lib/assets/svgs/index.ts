@@ -86,6 +86,7 @@ import PencilIcon from './pencil.svg';
 import InvoicePaid from './paid-invoice.svg';
 import NoInvoicesFound from './no-inovices.svg';
 import Clock from './clock.svg';
+import AssignMember from './assign-member.svg';
 
 export const SVGS = {
   PencilIcon,
@@ -176,4 +177,5 @@ export const SVGS = {
   Delivered,
   InvoicePaid,
   Clock,
+  AssignMember,
 };
