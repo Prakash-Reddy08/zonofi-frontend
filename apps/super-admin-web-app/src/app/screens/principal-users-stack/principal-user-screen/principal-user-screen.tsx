@@ -118,7 +118,7 @@ export const PrincipalUserScreen: React.FC = () => {
         <CustomHeader
           heading={{ text: 'Principal User' }}
           left={['heading']}
-          right={['search', 'pagination', 'break', 'other']}
+          right={['search', 'filter', 'pagination', 'break', 'other']}
           filter={{}}
           pagination={{
             pageNo,
@@ -182,12 +182,13 @@ export const PrincipalUserScreen: React.FC = () => {
       {openAddPrincipalModal && (
         <AddPrincipalUserModal
           isOpen={openAddPrincipalModal}
-          onClose={() =>
+          onClose={() => {
             setOpenAddPrincipalModal({
               isOpen: false,
               text: 'New',
-            })
-          }
+            });
+            setPrincipalUserId('');
+          }}
           principalUserId={principalUserId}
         />
       )}
@@ -197,6 +198,12 @@ export const PrincipalUserScreen: React.FC = () => {
           setOpen(false);
         }}
         principalUserId={principalUserId}
+        editHandle={() => {
+          setOpenAddPrincipalModal({
+            isOpen: true,
+            text: 'Edit',
+          });
+        }}
       />
     </ListingPageBaseLayout>
   );
