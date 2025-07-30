@@ -5,13 +5,13 @@ import {
 } from '@zonofi/chats-common';
 import { MessageEnvelope, MessageType } from '@zonofi/common';
 import {
-  CustomerData,
-  // CustomerSearchResponse,
+  CustomerSearchResponse,
   getChannelMessages,
   getWorkspace,
   useAppSelector,
-  useLazyGetCustomerListSearchQuery,
-  // useLazySearchCustomerQuery,
+  useGetAllCampaignsMutation,
+  useLazyGetCampaignCustomersQuery,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -21,8 +21,7 @@ export const useMobileWhatsappSimulator = () => {
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [channelId, setChannelId] = useState<string>('');
-  // const customerId = 'd8d23c13-38e4-453d-9f61-025daf3b9497';
-  const [customer, setCustomer] = useState<CustomerData | null>(null);
+  const [customer, setCustomer] = useState<CustomerSearchResponse | null>(null);
   const [msgText, setMsgText] = useState<string>('');
   const [quickReply, setQuickReply] = useState<string>('');
   const [openMenu, setOpenMenu] = useState<boolean>(false);
@@ -32,10 +31,14 @@ export const useMobileWhatsappSimulator = () => {
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
-  const [getCustomersApiReq, getCustomersApiRes] =
-    useLazyGetCustomerListSearchQuery();
-  // const [getCustomerDetailsReq, getCustomerDetailsRes] =
-  //   useLazySearchCustomerQuery();
+  // const [getCustomersApiReq, getCustomersApiRes] =
+  //   useLazyGetCustomerListSearchQuery();
+  const [getCampaignsListReq, getCampaignsListRes] =
+    useGetAllCampaignsMutation();
+  const [getCampaignCustomersReq, getCampaignCustomersRes] =
+    useLazyGetCampaignCustomersQuery();
+  const [getCustomerDetailsReq, getCustomerDetailsRes] =
+    useLazySearchCustomerQuery();
   const { publishWhatsappMessage } = usePublishMessage();
 
   const { channelDetails, getChannelDetailsByCustomer } = useGetChannelDetails(
@@ -107,7 +110,7 @@ export const useMobileWhatsappSimulator = () => {
   const onSendMenuClick = () => {
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.phone?.slice(1) || '',
+      customerPhone: customer?.telephone?.slice(1) || '',
       text: quickReply,
       contextId: msgId,
     });
@@ -119,7 +122,7 @@ export const useMobileWhatsappSimulator = () => {
   const publishQuickReply = (contextId: string, text: string) => {
     publishWhatsappMessage({
       name: customer?.name || '',
-      customerPhone: customer?.phone?.slice(1) || '',
+      customerPhone: customer?.telephone?.slice(1) || '',
       text: text,
       contextId: contextId,
     });
@@ -129,7 +132,7 @@ export const useMobileWhatsappSimulator = () => {
     if (!isEmpty(msgText.trim())) {
       publishWhatsappMessage({
         name: customer?.name || '',
-        customerPhone: customer?.phone?.slice(1) || '',
+        customerPhone: customer?.telephone?.slice(1) || '',
         text: msgText.trim(),
       });
       setMsgText('');
@@ -146,34 +149,52 @@ export const useMobileWhatsappSimulator = () => {
   };
 
   useEffect(() => {
-    getCustomersApiReq({
+    getCampaignsListReq({
       workspaceId: workspace?.id,
+      sellerWorkspaceId: workspace?.id,
+      body: {},
     });
-    // getCustomerDetailsReq({
-    //   workspaceId: workspace?.id,
-    //   inviteId: customerId,
-    //   includeCFA: false,
-    //   includeInactive: false,
-    // });
   }, []);
 
   useEffect(() => {
-    if (getCustomersApiRes?.isSuccess) {
-      const customer = getCustomersApiRes?.data?.customers?.[0];
-      setCustomer(customer ?? null);
-      getChannelDetailsByCustomer(customer?.id ?? '', 'C');
+    if (getCampaignsListRes?.isSuccess && getCampaignsListRes?.data) {
+      const data = getCampaignsListRes?.data?.data || [];
+      const trailCampaign = data?.find(
+        (item) => item?.name === 'Test Campaign'
+      );
+      getCampaignCustomersReq({
+        id: trailCampaign?.id ?? '',
+        workspaceId: workspace?.id,
+        sellerWorkspaceId: workspace?.id,
+        pageNo: 1,
+        pageSize: 20,
+      });
     }
-  }, [getCustomersApiRes]);
+  }, [getCampaignsListRes]);
 
-  // useEffect(() => {
-  //   if (getCustomerDetailsRes?.isSuccess) {
-  //     setCustomer(getCustomerDetailsRes?.data);
-  //     getChannelDetailsByCustomer(
-  //       getCustomerDetailsRes?.data?.inviteId ?? '',
-  //       'C'
-  //     );
-  //   }
-  // }, [getCustomerDetailsRes]);
+  useEffect(() => {
+    if (getCampaignCustomersRes?.isSuccess && getCampaignCustomersRes?.data) {
+      const data = getCampaignCustomersRes?.data?.data;
+      const customerId = data?.customers?.[0]?.inviteId ?? '';
+
+      getCustomerDetailsReq({
+        workspaceId: workspace?.id,
+        inviteId: customerId,
+        includeCFA: false,
+        includeInactive: false,
+      });
+    }
+  }, [getCampaignCustomersRes]);
+
+  useEffect(() => {
+    if (getCustomerDetailsRes?.isSuccess) {
+      setCustomer(getCustomerDetailsRes?.data);
+      getChannelDetailsByCustomer(
+        getCustomerDetailsRes?.data?.inviteId ?? '',
+        'C'
+      );
+    }
+  }, [getCustomerDetailsRes]);
 
   useEffect(() => {
     if (channelDetails) {
