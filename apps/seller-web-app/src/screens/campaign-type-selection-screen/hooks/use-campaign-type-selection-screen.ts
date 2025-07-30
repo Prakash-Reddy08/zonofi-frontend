@@ -29,7 +29,7 @@ export const useCampaignTypeSelection = () => {
 
   const workspaceData = useAppSelector(getWorkspace);
 
-  // const isActiveWaba = workspaceData?.whatsappConfigs?.length > 0;
+  const isActiveWaba = workspaceData?.whatsappConfigs?.length > 0;
 
   const lotties =
     selectedCampaignAction === 'whatsApp'
@@ -80,6 +80,7 @@ export const useCampaignTypeSelection = () => {
     if (!campaignData?.isSubscribed) {
       setIsOpen(true);
     } else {
+      setOpenWabaSetupNudgeModal(!isActiveWaba);
       setIsOpen(false);
     }
   }, []);

@@ -83,9 +83,7 @@ export const WabaSetupNudgeModal: React.FC<WabaSetupNudgeModalProps> = ({
             <div
               style={{
                 width: '100%',
-                border: `1px solid `,
-                ...globalStyles.pT12,
-                ...globalStyles.pB12,
+                padding: '12px 6px',
                 ...globalStyles.borderRd6,
                 background: gradientColor,
               }}
@@ -105,10 +103,11 @@ export const WabaSetupNudgeModal: React.FC<WabaSetupNudgeModalProps> = ({
             <div
               style={{
                 width: '100%',
-                ...globalStyles.pT12,
-                ...globalStyles.pB12,
+                padding: '12px 6px',
                 ...globalStyles.borderRd6,
                 cursor: 'pointer',
+                ...globalStyles.mT10,
+                border: '1px solid #32A7E8',
                 backgroundColor: 'transparent',
               }}
               onClick={secondaryButton?.onPress}

@@ -296,6 +296,14 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
           onClose={() => {
             setOpenWabaSetupNudgeModal(false);
           }}
+          primaryButton={{
+            onPress: () => {},
+          }}
+          secondaryButton={{
+            onPress: () => {
+              setOpenWabaSetupNudgeModal(false);
+            },
+          }}
         />
       }
 
