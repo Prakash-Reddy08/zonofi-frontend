@@ -76,7 +76,6 @@ export const PaymentEditScreen: React.FC = () => {
     setParseImage,
     selectedMedia,
     setPaymentState,
-    setPaymentDetails,
     setParseId,
   });
 
