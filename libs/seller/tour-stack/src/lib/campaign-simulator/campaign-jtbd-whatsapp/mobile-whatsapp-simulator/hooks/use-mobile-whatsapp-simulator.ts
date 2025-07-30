@@ -160,7 +160,7 @@ export const useMobileWhatsappSimulator = () => {
     if (getCampaignsListRes?.isSuccess && getCampaignsListRes?.data) {
       const data = getCampaignsListRes?.data?.data || [];
       const trailCampaign = data?.find(
-        (item) => item?.name === 'Trail Campaign'
+        (item) => item?.name === 'Trial Campaign'
       );
       getCampaignCustomersReq({
         id: trailCampaign?.id ?? '',
