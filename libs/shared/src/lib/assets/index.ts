@@ -623,7 +623,8 @@ import ThumbnailView from './pngs/thumbnail-view.png';
 import ExcelView from './pngs/excel-view.png';
 import GenerationFailedImage from './pngs/generation-failed-image.png';
 import LoadingAnimationLottie from './lotties/loading_animation_lottie.json';
-
+import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
+import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1253,6 +1254,8 @@ export const SHARED_SVGS = {
   BotIcon,
   PieIcon,
   AddCircleWhite,
+  WhatsAppIconOutlined,
+  WhatsAppDisabledIconOutlined,
 };
 
 export * from './svgs/sidebar-icons';
