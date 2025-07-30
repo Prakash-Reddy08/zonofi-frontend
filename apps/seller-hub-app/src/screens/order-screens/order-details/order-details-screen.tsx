@@ -144,7 +144,6 @@ export const OrderDetailsScreen: React.FC = () => {
         headerProps={{
           title: 'Order Details',
           onLeftPress: () => navigate(-1),
-          leftIcon: SVGS.BackArrow,
           ...(poDetailsData?.orderState === 'Approved'
             ? {}
             : {

@@ -12,6 +12,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import {
+  Avatar,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
   useInstaller,
@@ -74,10 +75,18 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
     >
       <div className="side-drawer-root">
         <div className="side-drawer-header">
+          <div className="side-drawer-header--left">
+            <Avatar
+              profileUrl={workspace?.profilePic}
+              id={workspace?.id}
+              title={workspace?.spaceName}
+              size={34}
+            />
+            <span className="font-semibold">{workspace?.spaceName}</span>
+          </div>
           <IconButton onClick={onClose} sx={{ color: '#fff' }}>
             <CloseIcon />
           </IconButton>
-          <span className="font-semibold">{workspace?.spaceName}</span>
         </div>
         <div className="side-drawer-divider" />
         <div className="side-drawer-list">
