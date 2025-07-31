@@ -76,6 +76,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
           margin="normal"
           variant="outlined"
           sx={commonSx}
+          InputLabelProps={{
+            shrink: Boolean(value && value.trim() !== ''),
+          }}
         >
           {initialPaymentModeData.map((opt) => (
             <MenuItem key={opt.value} value={opt.value}>
@@ -103,6 +106,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
                 margin: 'normal',
                 variant: 'outlined',
                 sx: commonSx,
+                InputLabelProps: {
+                  shrink: Boolean(value && value.trim() !== ''),
+                },
               },
             }}
           />
@@ -127,6 +133,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
                 margin: 'normal',
                 variant: 'outlined',
                 sx: commonSx,
+                InputLabelProps: {
+                  shrink: Boolean(value && value.trim() !== ''),
+                },
               },
             }}
           />
@@ -158,6 +167,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
           margin="normal"
           variant="outlined"
           sx={commonSx}
+          InputLabelProps={{
+            shrink: Boolean(value && value.trim() !== ''),
+          }}
         />
       );
   }
