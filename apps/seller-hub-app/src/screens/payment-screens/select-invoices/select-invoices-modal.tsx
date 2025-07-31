@@ -93,17 +93,12 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
     );
   }, [invoicesApiResponse?.data?.invoices]);
 
-  // const memoizedInvoiceData = useMemo(() => {
-  //   return invoicesApiResponse?.data?.invoices ?? [];
-  // }, [invoicesApiResponse?.data?.invoices]);
-
   const {
     data: invoiceData,
     pageNo,
     lastItemRef,
     isPageLoading,
     onScroll,
-    resetAll,
   } = usePaginatedList<Invoice>({
     fetchDataApiCall: fetchInvoices,
     apiResponseData: memoizedInvoiceData,
@@ -129,10 +124,7 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
         key={open ? 'open' : 'closed'}
         headerProps={{
           title: 'Select Invoices',
-          onLeftPress: () => {
-            resetAll();
-            onClose();
-          },
+          onLeftPress: () => onClose(),
           rightIcons: [
             {
               icon: <SearchIcon color="#ffffff" />,
