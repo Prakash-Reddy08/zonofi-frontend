@@ -107,9 +107,6 @@ export const CatalogList: React.FC<CatalogListProps> = ({
         openProductDetails(item?.productId, item?.productVariantId),
     };
 
-    const imageList = [PNGS.RosePinkImage, PNGS.CamelImage];
-    const selectedImage = imageList[index % imageList.length];
-
     return (
       <>
         <div
@@ -128,16 +125,12 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   listView ? '-grid-' : '-'
                 }img-container`}
               >
-                {/* <img
+                <img
                   src={updatedImageURL ? updatedImageURL : SVGS.DefaultProduct}
                   alt=""
                   className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
-                /> */}
-                <img
-                  src={selectedImage}
-                  alt=""
-                  className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
                 />
+
                 {listView && (
                   <RenderAddButton
                     item={item}
