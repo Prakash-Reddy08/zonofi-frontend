@@ -330,6 +330,6 @@ export interface GetAccountsReponse {
   }[];
 }
 
-export type PaymentAccountsType =
+export type PaymentAccountsMethodType =
   | ({ type: 'upi' } & GetAccountsReponse['upiAccounts'][number])
   | ({ type: 'bank' } & GetAccountsReponse['bankAccounts'][number]);
