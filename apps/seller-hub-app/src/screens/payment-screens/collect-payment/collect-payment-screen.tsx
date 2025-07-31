@@ -161,7 +161,7 @@ export const CollectPaymentsScreen: React.FC = () => {
                   })
                 );
                 dispatch(clearEditPaymentDetails());
-                navigate(SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS);
+                navigate(SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT);
               }}
               loading={false}
             />

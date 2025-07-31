@@ -22,10 +22,11 @@ export const SELLER_WEBAPP_ROUTES = {
   INVOICES_LIST: '/invoices',
   INVOICE_DETAILS: '/invoices/:invoiceId',
   VIEW_SELECTED_INVOICES: '/invoices/view-selected',
-  COLLECT_PAYMENT: '/payment',
+  PAYMENT: '/payment',
   ACCEPT_PAYMENTS: '/payments/accept',
   PAYMENT_DETAILS: '/payment/details',
-  EDIT_PAYMENTS: '/payment/edit',
+  EDIT_PAYMENT: '/payment/edit',
+  COLLECT_PAYMENT: '/payment/collect',
   CONVERSATION_LIST: '/conversations',
   LOADING_SCREEN: '/loading',
 };

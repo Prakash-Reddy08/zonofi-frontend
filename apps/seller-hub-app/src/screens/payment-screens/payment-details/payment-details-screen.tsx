@@ -67,7 +67,7 @@ export const PaymentDetailsScreen: React.FC = () => {
             inviteId: response?.inviteId,
           })
         );
-        navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS}/${paymentId}`);
+        navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENT}/${paymentId}`);
       },
     },
   ];
