@@ -69,7 +69,6 @@ export const SelectInvoicesScreen: React.FC = () => {
         sortDirection: SortDirection.DESCENDING,
         dispatchFilter: false,
         inviteId: paymentCustomerInfo?.inviteId,
-        invoiceStatus: ['P'],
         ...params,
         ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
       });
@@ -78,7 +77,12 @@ export const SelectInvoicesScreen: React.FC = () => {
   );
 
   const memoizedInvoiceData = useMemo(() => {
-    return invoicesApiResponse?.data?.invoices ?? [];
+    return (
+      invoicesApiResponse?.data?.invoices?.filter(
+        (invoice) =>
+          invoice.invoiceStatus === 'PP' || invoice.invoiceStatus === 'P'
+      ) ?? []
+    );
   }, [invoicesApiResponse?.data?.invoices]);
 
   const {

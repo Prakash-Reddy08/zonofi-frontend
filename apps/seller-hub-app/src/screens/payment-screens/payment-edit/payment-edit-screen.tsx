@@ -147,7 +147,7 @@ export const PaymentEditScreen: React.FC = () => {
   return (
     <ScreenWrapper
       headerProps={{
-        title: paymentId ? 'Collect Payment' : 'Edit Payment Details',
+        title: paymentId ? 'Edit Payment Details' : 'Collect Payment',
         subtitle: paymentCustomerInfo?.customerName,
         onLeftPress: handleBackState,
       }}

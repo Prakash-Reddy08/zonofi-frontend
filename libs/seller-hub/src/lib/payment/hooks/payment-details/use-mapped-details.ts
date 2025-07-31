@@ -75,11 +75,15 @@ export const useMappedDetails = () => {
             break;
 
           case PaymentFieldKeys.AMOUNT_PAID:
-            value = value ? getFormattedAmount(value) : '₹ 0';
+            value = value ? getFormattedAmount(value) : '';
             break;
 
           case PaymentFieldKeys.PAYMENT_DATE:
             value = formatDate(value);
+            break;
+
+          case PaymentFieldKeys.PAYMENT_REFERENCE_CODE:
+            value = value ? value : String(Date.now());
             break;
         }
 
