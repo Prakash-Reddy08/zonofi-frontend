@@ -26,6 +26,8 @@ import {
   DeleteWabaAccountRequest,
   EmbeddedSignupCallbackResponse,
   EmbeddedSignupCallbackRequest,
+  ToggleWhatsappCatalogueRequest,
+  ReSyncWhatsappCatalogueRequest,
 } from './model';
 
 export const getConnectedUsersDataApi = Api.injectEndpoints({
@@ -201,6 +203,28 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         },
       }),
     }),
+    reSyncWhatsappCatalogue: builder.mutation<
+      any,
+      ReSyncWhatsappCatalogueRequest
+    >({
+      query: (args) => ({
+        url: `/hub/commerce-v2/Wacatalog/catalog-sync`,
+        method: 'POST',
+        body: args.body,
+        params: args.params,
+      }),
+    }),
+    toggleWhatsappCatalogue: builder.mutation<
+      any,
+      ToggleWhatsappCatalogueRequest
+    >({
+      query: (args) => ({
+        url: `/hub/orgs/api/whatsapp-config`,
+        method: 'PUT',
+        body: args.body,
+        params: args.params,
+      }),
+    }),
   }),
 });
 
@@ -218,4 +242,6 @@ export const {
   useCreateBulkWAHACustomersMutation,
   useDeleteWabaAccountMutation,
   useEmbeddedSignupCallbackMutation,
+  useReSyncWhatsappCatalogueMutation,
+  useToggleWhatsappCatalogueMutation,
 } = getConnectedUsersDataApi;

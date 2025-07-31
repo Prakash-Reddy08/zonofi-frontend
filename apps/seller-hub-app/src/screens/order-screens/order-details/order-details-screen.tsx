@@ -29,7 +29,7 @@ import {
   PoOrderDetailsResponse,
   ProductCardVariant,
   ScreenOrientationType,
-  updateOrderDetails,
+  updateExtraDetails,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
@@ -117,7 +117,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const onAddComponentPress = () => {
     dispatch(
-      updateOrderDetails({
+      updateExtraDetails({
         customerName: poDetailsData?.customerFirmName ?? 'N/A',
         orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
         customerId: poDetailsData?.customerId ?? '',

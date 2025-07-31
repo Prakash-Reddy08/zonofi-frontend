@@ -19,3 +19,4 @@ export * from './lib/filter';
 export * from './lib/payment';
 export * from './lib/channel';
 export * from './lib/conversations';
+export * from './lib/tour';

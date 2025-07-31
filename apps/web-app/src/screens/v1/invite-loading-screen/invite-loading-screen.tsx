@@ -6,7 +6,9 @@ import {
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
+  updateCurrentTooltipIndex,
   updateisSimulation,
+  updateIsTourActive,
   useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
@@ -175,15 +177,16 @@ export const InviteLoadingScreen: React.FC = () => {
             );
           } else if (target) {
             if (target === 'catalog') {
-              dispatch(
-                updateisSimulation(isSimulation === 'true' ? true : false)
-              );
+              const isSimulationState = isSimulation === 'true' ? true : false;
+              dispatch(updateisSimulation(isSimulationState));
+              dispatch(updateIsTourActive(isSimulationState));
+              if (isSimulationState) {
+                dispatch(updateCurrentTooltipIndex(0));
+              }
               if (pvIds) {
-                navigate(
-                  `${WEBROUTES.CATALOGUE}?pvIds=${pvIds}&isSimulation=${isSimulation}`
-                );
+                navigate(`${WEBROUTES.CATALOGUE}?pvIds=${pvIds}`);
               } else {
-                navigate(`${WEBROUTES.CATALOGUE}?isSimulation=${isSimulation}`);
+                navigate(`${WEBROUTES.CATALOGUE}`);
               }
             } else if (target === 'kyc') {
               navigate(`${WEBROUTES.GST_SCREEN}`);

@@ -25,6 +25,7 @@
     "src/**/*.jsx",
     "src/**/*.ts",
     "src/**/*.tsx",
-    "seller-hub-service-worker.js"
+    "seller-hub-service-worker.js",
+    "custom-sw.js"
   ]
 }

@@ -234,7 +234,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               <div className="campaign-screen-container-date-desc">
                 <img src={SVGS.NewCalenderIcon} height={16} width={16} alt="" />
                 <GetString
-                  text={` Created ${
+                  text={` Created on ${
                     item?.createdDate && !_.isEmpty(item?.createdDate)
                       ? moment(item?.createdDate, 'DD-MM-YYYY HH:mm:ss').format(
                           'DD MMM, hh:mm A'

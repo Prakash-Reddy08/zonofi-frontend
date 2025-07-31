@@ -21,13 +21,12 @@ const Step: React.FC<StepProps> = ({ status, label, showLine }) => {
             style={{ height: 20, width: 20 }}
           />
         ) : status === 'loading' ? (
-          <div style={{ height: 20, width: 20 }}>
-            <Player
-              autoplay
-              loop
-              src="https://assets1.lottiefiles.com/packages/lf20_usmfx6bp.json"
-            />
-          </div>
+          <Player
+            autoplay
+            loop
+            src="https://assets1.lottiefiles.com/packages/lf20_usmfx6bp.json"
+            style={{ height: 26, width: 26 }}
+          />
         ) : (
           <span className="circle-placeholder" />
         )}
@@ -83,7 +82,7 @@ export const CampaignProgressBar: React.FC<CampaignProgressBarProps> = ({
       />
       <Step
         status={getStatus('send')}
-        label={stage === 'send' ? 'Sending...' : 'Sent to 20 test customers'}
+        label={stage === 'send' ? 'Sending...' : 'Sent to test customers'}
       />
     </div>
   );

@@ -70,5 +70,6 @@ export const useSurveyDetailsDrawer = () => {
     chatActionData,
     onCloseDrawer,
     submittedAt: getSurveyFormDetailsAPIResponse?.data?.submittedAt,
+    isLoading: getSurveyFormDetailsAPIResponse?.isFetching,
   };
 };
