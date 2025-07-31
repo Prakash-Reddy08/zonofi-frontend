@@ -34,7 +34,7 @@ export const PaymentMethodsList: React.FC = () => {
         </View>
 
         {isLoading ? (
-          <ListSkeleton height={50} className="list-skeleton" />
+          <ListSkeleton height={50} className="list-skeleton-view" />
         ) : paymentMethodData.length === 0 ? (
           <EmptyStateView message={'NO UPI OR BANK FOUND'} />
         ) : (
