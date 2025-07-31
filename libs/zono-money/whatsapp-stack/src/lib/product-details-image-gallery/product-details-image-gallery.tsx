@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { PNGS, SVGS } from '@zonofi/zono-money-design-system';
 import React, { useState } from 'react';
 import './product-details-image-gallery.scss';
 interface ProductDetailsImageGalleryProps {
@@ -55,8 +55,16 @@ export const ProductDetailsImageGallery: React.FC<
       onTouchEnd={handleTouchEnd}
     >
       <div className="product-gallery-images">
-        <img
+        {/* <img
           src={getModifiedImageUrl(images[currentImage]) || SVGS.DefaultProduct}
+          alt=""
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = SVGS.DefaultProduct;
+          }}
+        /> */}
+        <img
+          src={PNGS.RosePinkImage}
           alt=""
           onError={(e) => {
             e.currentTarget.onerror = null;
