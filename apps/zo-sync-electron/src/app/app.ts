@@ -1312,12 +1312,25 @@ export default class App {
           /[\/\\:*?"<>|]/g,
           '-'
         );
-
-        console.log('substituteCompanyName', substituteCompanyName);
+        const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
 
         let finalFolderPath = folderPath;
-        if (!folderPath.includes(substituteCompanyName)) {
-          finalFolderPath = path.join(folderPath, substituteCompanyName);
+        const companyNameFolderPath = path.join(
+          folderPath,
+          substituteCompanyName
+        );
+        const companyGuidFolderPath = path.join(folderPath, companyGuidPrev);
+
+        if (existsSync(companyNameFolderPath)) {
+          finalFolderPath = companyNameFolderPath;
+        } else if (existsSync(companyGuidFolderPath)) {
+          finalFolderPath = companyGuidFolderPath;
+        } else {
+          return {
+            success: false,
+            message: 'No company folder found',
+            files: null,
+          };
         }
 
         console.log('Final folderPath (TALLY): ', finalFolderPath);
@@ -1574,13 +1587,27 @@ export default class App {
             };
           }
 
-          const CompanyNameBackUp = companyNamePrev.replace(
+          const substituteCompanyName = companyNamePrev.replace(
             /[\/\\:*?"<>|]/g,
             '-'
           );
+          const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
 
-          if (!folderPath.includes(CompanyNameBackUp)) {
-            finalFolderPath = path.join(folderPath, CompanyNameBackUp);
+          const companyNameFolderPath = path.join(
+            folderPath,
+            substituteCompanyName
+          );
+          const companyGuidFolderPath = path.join(folderPath, companyGuidPrev);
+
+          if (existsSync(companyNameFolderPath)) {
+            finalFolderPath = companyNameFolderPath;
+          } else if (existsSync(companyGuidFolderPath)) {
+            finalFolderPath = companyGuidFolderPath;
+          } else {
+            return {
+              success: false,
+              message: '',
+            };
           }
         }
 
