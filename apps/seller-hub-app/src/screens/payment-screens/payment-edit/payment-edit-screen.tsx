@@ -12,8 +12,6 @@ import {
   InvoiceCard,
   PaymentHeaderCard,
   MediaItemView,
-  BottomModal,
-  ActionListView,
   CommonButton,
   isSaveButtonDisabled,
   PaymentInputField,
@@ -22,9 +20,10 @@ import {
   useSavePayment,
   usePaymentEditHandlers,
   ListSkeleton,
+  PaymentModalGroup,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   dispatch,
   getPaymentCustomerInfo,
@@ -39,7 +38,6 @@ import { FileUploadOutput } from '@zonofi/common/types/interface';
 import { SelectInvoicesModal } from '../select-invoices';
 
 export const PaymentEditScreen: React.FC = () => {
-  const navigate = useNavigate();
   const { paymentId } = useParams();
 
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
@@ -277,36 +275,16 @@ export const PaymentEditScreen: React.FC = () => {
           }
         />
       </View>
-
-      <BottomModal
-        isVisible={showMediaActionModal}
-        title="Actions"
-        leftText="Close"
-        rightText="Cancel"
-        onLeftAction={() => setShowMediaActionModal(false)}
-        onRightAction={() => setShowMediaActionModal(false)}
-        modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
-        showDivider
-      >
-        <ActionListView
-          actions={mediaAction}
-          shouldShowImage={modalActionState.showImage}
-          imageSrc={selectedMedia?.uri as string}
-        />
-      </BottomModal>
-
-      <BottomModal
-        isVisible={showUploadActionModal}
-        title="Actions"
-        leftText="Close"
-        rightText="Cancel"
-        onLeftAction={() => setShowUploadActionModal(false)}
-        onRightAction={() => setShowUploadActionModal(false)}
-        modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
-        showDivider
-      >
-        <ActionListView actions={uploadMediaAction} />
-      </BottomModal>
+      <PaymentModalGroup
+        showMediaActionModal={showMediaActionModal}
+        onMediaActionClose={() => setShowMediaActionModal(false)}
+        showUploadActionModal={showUploadActionModal}
+        onUploadActionClose={() => setShowUploadActionModal(false)}
+        modalActionState={modalActionState}
+        mediaAction={mediaAction}
+        uploadMediaAction={uploadMediaAction}
+        selectedMedia={selectedMedia}
+      />
 
       <SelectInvoicesModal
         open={showInvoiceModal}
