@@ -4,7 +4,7 @@ import { isEmpty } from 'lodash';
 import { FieldState } from '@zonofi/zono-money-store';
 import { PaymentFieldKeys } from '../../constants';
 import { View, Text } from '../../common';
-import { PaymentHeaderCard } from '../payment-header';
+import { HeaderCard } from '../../components';
 
 interface PaymentDetailsCardProps {
   paymentDetails: FieldState[];
@@ -23,7 +23,7 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
 
   return (
     <View>
-      <PaymentHeaderCard
+      <HeaderCard
         title={'PARSED PAYMENT DETAILS'}
         subtitle={
           'The information below is pre-populated from the uploaded image'

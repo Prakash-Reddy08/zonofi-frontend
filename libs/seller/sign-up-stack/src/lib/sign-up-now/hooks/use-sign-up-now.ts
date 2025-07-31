@@ -331,7 +331,7 @@ export const useSignUpNow = ({
         } else if (verifyOtpAPIResponse?.data?.role === 'admin') {
           dispatch(authenticate());
           navigate(SUPER_ADMIN_ROUTES.ROLES_LIST);
-        } else {
+        } else if (verifyOtpAPIResponse?.data?.workspaceId) {
           if (
             !['support', 'admin'].includes(verifyOtpAPIResponse?.data?.role)
           ) {
@@ -351,7 +351,7 @@ export const useSignUpNow = ({
             getUserPermissions();
           }
         }
-      } else if (!isLoginScreen) {
+      } else if (!isLoginScreen || !verifyOtpAPIResponse?.data?.workspaceId) {
         if (!sellerDetails.isEmail) {
           onUpdateValue('phoneNumber', loginVal || '');
         } else {

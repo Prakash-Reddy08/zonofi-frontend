@@ -14,7 +14,7 @@ import {
   useCheckoutOrdersMutation,
   updateProductLineItems,
   OrderDataLine,
-  updateOrderDetails,
+  updateExtraDetails,
   ProductCardVariant,
   updateOrderStatus,
 } from '@zonofi/zono-money-store';
@@ -289,7 +289,7 @@ export const useOrderDetailsApi = ({
 
   const onReplacePress = (lineItem: POLine, type: ProductCardVariant) => {
     dispatch(
-      updateOrderDetails({
+      updateExtraDetails({
         customerName: poDetailsData?.customerFirmName ?? 'N/A',
         orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
         customerId: poDetailsData?.customerId ?? '',

@@ -178,7 +178,11 @@ export const useProductUpload = () => {
     const columnMapping = {};
     listData?.forEach((i) => {
       if (i?.selectedFileColumn?.value) {
-        columnMapping[i?.masterColumn] = i?.selectedFileColumn?.value;
+        columnMapping[
+          (getErpColumnMappingResponse?.data?.masterColumnNames || {})[
+            i?.masterColumn
+          ]
+        ] = i?.selectedFileColumn?.value;
       }
     });
 

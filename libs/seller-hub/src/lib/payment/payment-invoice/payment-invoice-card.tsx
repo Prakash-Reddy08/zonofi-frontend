@@ -3,7 +3,7 @@ import './payment-invoice-card.scss';
 import { View } from '../../common';
 import { InvoiceCard } from '../../invoice';
 import { Invoice } from '@zonofi/zono-money-store';
-import { PaymentHeaderCard } from '../payment-header';
+import { HeaderCard } from '../../components';
 
 interface PaymentInvoiceCardProps {
   paymentInvoice: Invoice[];
@@ -14,7 +14,7 @@ export const PaymentInvoiceCard: React.FC<PaymentInvoiceCardProps> = ({
 }) => {
   return (
     <View>
-      <PaymentHeaderCard
+      <HeaderCard
         title={'SELECT INVOICES'}
         subtitle={'Linked payment to outstanding invoices'}
       />

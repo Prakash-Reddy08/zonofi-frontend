@@ -1,7 +1,7 @@
 import React from 'react';
 import { Drawer } from '@mui/material';
 import { TailSpin } from 'react-loader-spinner';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import './principal-user-drawer.scss';
 import { usePrincipalUserDrawerHook } from './use-principal-user-drawer-hook';
 
@@ -9,14 +9,20 @@ interface PrincipalUserDrawerProps {
   open: boolean;
   onCloseDrawer: () => void;
   isLoading?: boolean;
+  principalUserId?: string;
+  editHandle: () => void;
 }
 
 export const PrincipalUserDrawer: React.FC<PrincipalUserDrawerProps> = ({
   open,
   onCloseDrawer,
   isLoading = false,
+  principalUserId = '',
+  editHandle,
 }) => {
-  const { principalUserDetails } = usePrincipalUserDrawerHook();
+  const { principalUserDetails } = usePrincipalUserDrawerHook({
+    principalUserId,
+  });
   return (
     <Drawer
       open={open}
@@ -42,17 +48,36 @@ export const PrincipalUserDrawer: React.FC<PrincipalUserDrawerProps> = ({
         <div className="principal-user-drawer-container">
           <div className="add-principal-modal-header">
             <div className="add-principal-modal-header-left primary-font-semibold">
-              Add Principal User
+              Principal User Details
             </div>
             <div className="add-principal-modal-header-right">
-              <img src={SHARED_SVGS?.CloseIconNew} alt="shared-svg-close" />
+              <Tooltip title="Edit" arrow>
+                <div className="principal-drawer-edit-icon">
+                  <SHARED_SVGS.EditIcon
+                    width={24}
+                    height={24}
+                    onClick={() => {
+                      editHandle();
+                    }}
+                  />
+                </div>
+              </Tooltip>
+              <Tooltip title="Close" arrow>
+                <div className="principal-drawer-close-icon">
+                  <img
+                    src={SHARED_SVGS?.CloseIconNew}
+                    alt="shared-svg-close"
+                    onClick={() => onCloseDrawer()}
+                  />
+                </div>
+              </Tooltip>
               {/* <SHARED_SVGS.CloseGrey onClick={onClose} /> */}
             </div>
           </div>
           <div className="add-principal-modal-super-body">
             {principalUserDetails.map((item, index) => (
               <div key={index} className="add-principal-modal-super-body-item">
-                <div className="add-principal-modal-super-body-item-title primary-font-regular">
+                <div className="add-principal-modal-super-body-item-title primary-font-semibold">
                   {item.title}
                 </div>
                 <div className="add-principal-modal-super-body-item-content">

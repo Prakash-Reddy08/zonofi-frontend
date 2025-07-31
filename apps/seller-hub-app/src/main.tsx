@@ -9,7 +9,7 @@ const root = ReactDOM.createRoot(
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/seller/seller-hub-service-worker.js', {
+      .register('/seller/custom-sw.js', {
         type: 'module',
         scope: '/seller/',
       })

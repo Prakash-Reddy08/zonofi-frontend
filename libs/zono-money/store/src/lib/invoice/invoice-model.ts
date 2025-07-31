@@ -24,7 +24,7 @@ export interface Invoice {
   narration?: string;
   workspaceId: string;
   inviteId: string;
-  docs?: string;
+  docs?: string[];
   info?: string;
   url?: string;
   linkedWorkspacesId: string;

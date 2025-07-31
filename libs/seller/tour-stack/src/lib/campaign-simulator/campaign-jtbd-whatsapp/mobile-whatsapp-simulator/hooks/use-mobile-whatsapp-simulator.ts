@@ -31,8 +31,6 @@ export const useMobileWhatsappSimulator = () => {
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
-  // const [getCustomersApiReq, getCustomersApiRes] =
-  //   useLazyGetCustomerListSearchQuery();
   const [getCampaignsListReq, getCampaignsListRes] =
     useGetAllCampaignsMutation();
   const [getCampaignCustomersReq, getCampaignCustomersRes] =
@@ -46,12 +44,12 @@ export const useMobileWhatsappSimulator = () => {
   );
 
   const textLines = useMemo(() => {
-    if (!msgText) return 1;
-    return msgText.split('\n').length;
+    if (!msgText) return false;
+    return msgText.includes('\n') || msgText.length > 35;
   }, [msgText]);
 
   const chatInputBorderRadius = useMemo(
-    () => (textLines === 1 ? '50px' : '12px'),
+    () => (textLines ? '12px' : '50px'),
     [textLines]
   );
 

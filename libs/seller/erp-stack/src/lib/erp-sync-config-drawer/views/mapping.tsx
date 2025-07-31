@@ -226,6 +226,8 @@ export const Mapping: React.FC<MappingProps> = ({
       params: {
         master: selectedMaster.endsWith('Beat Plan')
           ? codeToMaster['BeatPlan']
+          : selectedMaster.startsWith('Trial')
+          ? codeToMaster['TrialBalance']
           : // @ts-ignore
             codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
@@ -245,6 +247,8 @@ export const Mapping: React.FC<MappingProps> = ({
     if (selectedMaster.endsWith('Beat Plan')) {
       master = 'BeatPlan';
       beatType = selectedMaster?.split(' ')?.[0]?.toLowerCase();
+    } else if (selectedMaster.startsWith('Trial')) {
+      master = 'TrialBalance';
     }
 
     getErpColumnMappingRequest({
@@ -464,6 +468,13 @@ export const Mapping: React.FC<MappingProps> = ({
               <ListItemText
                 disableTypography
                 primary={'Route Beat Plan'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'trial balance'} value={'Trial Balance'}>
+              <ListItemText
+                disableTypography
+                primary={'Trial Balance'}
                 sx={{ margin: 0 }}
               />
             </MenuItem>

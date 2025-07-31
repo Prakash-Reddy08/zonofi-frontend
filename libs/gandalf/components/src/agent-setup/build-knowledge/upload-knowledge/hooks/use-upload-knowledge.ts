@@ -76,6 +76,7 @@ export const useUploadKnowledge = ({
   }, []);
 
   const deleteKnowledgeFile = useCallback((suffix: string) => {
+    setFiles((prevFiles) => prevFiles.filter((file) => file.name !== suffix));
     performAction('delete', suffix);
   }, []);
 
@@ -329,22 +330,7 @@ export const useUploadKnowledge = ({
         setInitialFileCount(filteredFiles?.length || 0);
       }
 
-      if (filteredFiles && filteredFiles.length === 0) {
-        // Add hardcoded file when no files are present
-        // const industryFile = {
-        //   name: `${workspaceData?.industry}.docx`,
-        //   url: `https://zotok-marketing.s3.ap-south-1.amazonaws.com/bot-traning-files/${workspaceData?.industry}.docx`,
-        //   size: 0, // Default size since we don't know the actual size
-        //   type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        //   isUploaded: true,
-        //   id: `${workspaceData?.industry}-doc`,
-        //   isDir: false,
-        //   documentType: 'knowledge',
-        // };
-        // setKnowledgeFiles([industryFile]);
-      } else {
-        setKnowledgeFiles(filteredFiles);
-      }
+      setKnowledgeFiles(filteredFiles);
     }
   }, [
     fetchFilesRes?.data,
