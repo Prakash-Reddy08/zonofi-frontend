@@ -1561,21 +1561,26 @@ export default class App {
     ipcMain.handle('moveLocalInvoicesFiles', async (event, { folderPath }) => {
       try {
         const savedPreferences = loadPreferences();
-        const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+        const companyNamePrev = savedPreferences?.settings?.companyNamePrev;
         const erpSystemCode = savedPreferences?.userData?.selectedErpType;
 
         let finalFolderPath = folderPath;
 
         if (erpSystemCode === 'TALLY') {
-          if (!companyGuidPrev) {
+          if (!companyNamePrev) {
             return {
               success: false,
-              message: '',
+              message: 'No company name found in preferences',
             };
           }
 
-          if (!folderPath.includes(companyGuidPrev)) {
-            finalFolderPath = path.join(folderPath, companyGuidPrev);
+          const CompanyNameBackUp = companyNamePrev.replace(
+            /[\/\\:*?"<>|]/g,
+            '-'
+          );
+
+          if (!folderPath.includes(CompanyNameBackUp)) {
+            finalFolderPath = path.join(folderPath, CompanyNameBackUp);
           }
         }
 
