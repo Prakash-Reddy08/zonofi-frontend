@@ -7,7 +7,7 @@ import { useGeneratePdfContent } from './use-generate-pdf-content';
 import Lottie from 'lottie-react';
 import loadingAnimation from '../../assets/lottie-loader.json';
 import { handleShare } from '../../helper';
-import { ReactComponent as DownloadIcon } from '../../assets/svgs/download.svg';
+import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 
 interface GeneratePDFContentProps {
   generatePdfApiResponse: any;

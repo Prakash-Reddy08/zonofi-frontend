@@ -26,6 +26,7 @@ import {
 } from '@zonofi/zono-money-store';
 import Popup from 'reactjs-popup';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -159,7 +160,7 @@ export const PaymentDetailsScreen: React.FC = () => {
             text="Accept"
             buttonStyle="accept-button-view"
             onPress={onAcceptPress}
-            endIcon={SVGS.ArrowRightWhite}
+            endIcon={<ArrowRight color="#ffffff" />}
             spinnerStyle="accept-button-view-spinner"
             spinnerColor="white"
             spinnerSize={20}

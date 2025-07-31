@@ -1,19 +1,19 @@
 import { useState, TouchEvent } from 'react';
-import { BUTTON_WIDTH } from './swipeable-card-button';
 
 const THRESHOLD = 60;
-
+export const BUTTON_WIDTH = 80;
 export interface SwipeButtons {
   element: JSX.Element;
   onPress: () => void;
+  buttonWidth?: number;
 }
 
 export const useSwipeableCard = ({
-  leftButtons,
-  rightButtons,
+  leftButton,
+  rightButton,
 }: {
-  leftButtons: SwipeButtons[];
-  rightButtons: SwipeButtons[];
+  leftButton?: SwipeButtons;
+  rightButton?: SwipeButtons;
 }) => {
   const [startX, setStartX] = useState<number | null>(null);
   const [translateX, setTranslateX] = useState(0);
@@ -33,9 +33,9 @@ export const useSwipeableCard = ({
   const handleTouchEnd = () => {
     setIsDragging(false);
     if (translateX < -THRESHOLD) {
-      setTranslateX(rightButtons.length * -BUTTON_WIDTH); // Snap left for left action buttons
+      setTranslateX(-(rightButton?.buttonWidth ?? BUTTON_WIDTH)); // Snap left for left action buttons
     } else if (translateX > BUTTON_WIDTH) {
-      setTranslateX(leftButtons.length * BUTTON_WIDTH); // Snap left for left action buttons
+      setTranslateX(leftButton?.buttonWidth ?? BUTTON_WIDTH); // Snap left for left action buttons
     } else {
       setTranslateX(0); // Not enough swipe, snap back
     }
