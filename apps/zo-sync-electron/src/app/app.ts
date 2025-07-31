@@ -2574,6 +2574,39 @@ export default class App {
       }
     });
 
+    ipcMain.handle('get-sales-data', async (_, timestamp, erpSystemCode) => {
+      try {
+        console.log(
+          'Fetching sales data for:',
+          erpSystemCode,
+          'Timestamp:',
+          timestamp
+        );
+
+        if (!erpSystemCode || !timestamp) return [];
+
+        const userDataPath = app.getPath('userData');
+        const filePath = path.join(
+          userDataPath,
+          `salesOrderHistory${erpSystemCode}`,
+          `${timestamp}.json`
+        );
+
+        console.log('filePath', filePath);
+
+        if (!fs.existsSync(filePath)) return [];
+
+        const fileData = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+        console.log('fileData', fileData);
+        console.log('fileData.orders', fileData.orders);
+
+        return fileData || [];
+      } catch (error) {
+        console.error('Error fetching sales order data:', error);
+        return [];
+      }
+    });
+
     ipcMain.handle(
       'createExcelFile',
       async (event, uploadStatus: { fileName: string; status: string }[]) => {
