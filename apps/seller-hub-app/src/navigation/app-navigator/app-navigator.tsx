@@ -38,6 +38,7 @@ import {
   InvoiceListScreen,
   InvoiceDetailsScreen,
   ViewSelectedInvoicesScreen,
+  ConversationListScreen,
   CollectPaymentsScreen,
 } from '../../screens';
 import {
@@ -372,6 +373,11 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":paymentId" element={<PaymentEditScreen />} />
           </Route>
+          {/* Conversation Routes */}
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}
+            element={<ConversationListScreen />}
+          />
         </>
       )}
       {/* Extra/No route */}

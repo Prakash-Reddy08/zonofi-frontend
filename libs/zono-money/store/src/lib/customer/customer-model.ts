@@ -606,12 +606,14 @@ export interface TeamSearchRequest {
   searchKey?: string;
   page?: number;
   pageSize?: number;
+  userType?: UserType[];
 }
 
 export enum UserType {
   CFA = 'CFA',
   SALES = 'Sales',
-  MEMBER = 'Member',
+  MEMBER = 'M',
+  OWNER = 'TeamOwner',
 }
 
 enum InviteStatus {

@@ -4,6 +4,7 @@ import {
   usePublishCampaignMutation,
   getWorkspaceId,
   getWorkspace,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import _ from 'lodash';
@@ -28,8 +29,12 @@ export const useCampaignTypeSelection = () => {
   >();
 
   const workspaceData = useAppSelector(getWorkspace);
+  const isTourActive = useAppSelector(getIsTourActive);
 
-  const isActiveWaba = workspaceData?.whatsappConfigs?.length > 0;
+  const isActiveWaba =
+    workspaceData?.whatsappConfigs?.length > 0 &&
+    workspaceData?.whatsappConfigs?.find((x) => x.provider === 'redington')
+      ?.length > 0;
 
   const lotties =
     selectedCampaignAction === 'whatsApp'
@@ -86,6 +91,7 @@ export const useCampaignTypeSelection = () => {
   }, []);
 
   return {
+    isTourActive,
     campaignData,
     open,
     setIsOpen,

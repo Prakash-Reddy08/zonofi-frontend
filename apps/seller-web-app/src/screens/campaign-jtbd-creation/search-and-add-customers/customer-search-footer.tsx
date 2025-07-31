@@ -2,6 +2,12 @@ import React from 'react';
 import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { DualButton, GetString, ZoSelect } from '@zonofi/zo-components';
 import _ from 'lodash';
+import {
+  dispatch,
+  getIsTourActive,
+  updateActiveTourTooltipIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface CustomerSearchFooterProps {
   selectedIds: string[];
@@ -18,6 +24,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
   isMappingLoading,
   assignedCustomerIds,
 }) => {
+  const isTourActive = useAppSelector(getIsTourActive);
   const isContinueDisabled = _.isEmpty(selectedIds);
   const newCustomerIds = selectedIds?.filter(
     (id) => !assignedCustomerIds?.includes(id)
@@ -55,6 +62,9 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
         primary={{
           text: 'Publish',
           onClick: () => {
+            if (isTourActive) {
+              dispatch(updateActiveTourTooltipIndex(12));
+            }
             searchAddCustomers();
           },
           disabled: isMappingLoading || isContinueDisabled ? true : false,

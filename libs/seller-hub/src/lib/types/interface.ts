@@ -1,5 +1,3 @@
-import { Invoice } from '@zonofi/zono-money-store';
-
 export interface PriceUpdatedProduct {
   productId: number;
   pvId: number;
@@ -32,4 +30,11 @@ export interface ChipDataItem {
   id: string;
   value: string;
   selected: boolean;
+}
+
+export interface ModalContentItemData {
+  icon: JSX.Element;
+  title: string;
+  description?: string;
+  onPress: () => void;
 }

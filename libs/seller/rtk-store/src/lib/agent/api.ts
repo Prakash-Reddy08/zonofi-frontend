@@ -1,5 +1,5 @@
+import { getQueryParams } from '@zonofi/common';
 import { Api } from '../api';
-import { getQueryParams } from '../helpers';
 import {
   AgentSettingsUpdateRequest,
   AgentSettingsResponse,

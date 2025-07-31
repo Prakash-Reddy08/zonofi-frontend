@@ -43,7 +43,10 @@ export const PaymentNudge: React.FC = () => {
   }, [workspaceId, workspacesData]);
 
   const isActivePlan = workspaceData?.isActivePlan;
-  const isActiveWaba = workspaceData?.whatsappConfigs?.length > 0;
+  const isActiveWaba =
+    workspaceData?.whatsappConfigs?.length > 0 &&
+    workspaceData?.whatsappConfigs?.find((x) => x.provider === 'redington')
+      ?.length > 0;
 
   return !isActivePlan ? (
     <div className="payment-nudge">

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Drawer } from '@mui/material';
 import { TailSpin } from 'react-loader-spinner';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import './principal-user-drawer.scss';
 import { usePrincipalUserDrawerHook } from './use-principal-user-drawer-hook';
 
@@ -51,26 +51,33 @@ export const PrincipalUserDrawer: React.FC<PrincipalUserDrawerProps> = ({
               Principal User Details
             </div>
             <div className="add-principal-modal-header-right">
-              <SHARED_SVGS.EditIcon
-                title="edit"
-                width={24}
-                height={24}
-                onClick={() => {
-                  editHandle();
-                }}
-              />
-              <img
-                src={SHARED_SVGS?.CloseIconNew}
-                alt="shared-svg-close"
-                onClick={() => onCloseDrawer()}
-              />
+              <Tooltip title="Edit" arrow>
+                <div className="principal-drawer-edit-icon">
+                  <SHARED_SVGS.EditIcon
+                    width={24}
+                    height={24}
+                    onClick={() => {
+                      editHandle();
+                    }}
+                  />
+                </div>
+              </Tooltip>
+              <Tooltip title="Close" arrow>
+                <div className="principal-drawer-close-icon">
+                  <img
+                    src={SHARED_SVGS?.CloseIconNew}
+                    alt="shared-svg-close"
+                    onClick={() => onCloseDrawer()}
+                  />
+                </div>
+              </Tooltip>
               {/* <SHARED_SVGS.CloseGrey onClick={onClose} /> */}
             </div>
           </div>
           <div className="add-principal-modal-super-body">
             {principalUserDetails.map((item, index) => (
               <div key={index} className="add-principal-modal-super-body-item">
-                <div className="add-principal-modal-super-body-item-title primary-font-regular">
+                <div className="add-principal-modal-super-body-item-title primary-font-semibold">
                   {item.title}
                 </div>
                 <div className="add-principal-modal-super-body-item-content">
