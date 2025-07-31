@@ -76,6 +76,7 @@ export const useUploadKnowledge = ({
   }, []);
 
   const deleteKnowledgeFile = useCallback((suffix: string) => {
+    setFiles((prevFiles) => prevFiles.filter((file) => file.name !== suffix));
     performAction('delete', suffix);
   }, []);
 
