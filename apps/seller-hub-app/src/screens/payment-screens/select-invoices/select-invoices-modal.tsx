@@ -113,7 +113,13 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullScreen scroll="paper">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullScreen
+      scroll="paper"
+      className="invoice-modal-main"
+    >
       <Header
         title="Select Invoices"
         onLeftPress={onClose}
