@@ -37,6 +37,7 @@ export interface WabaAccountDetails {
   password: string;
   email: string;
   wabaId: string;
+  wabaType: string;
 }
 
 export const useWhatsappManager = () => {
@@ -82,6 +83,7 @@ export const useWhatsappManager = () => {
       password: '',
       email: '',
       wabaId: '',
+      wabaType: '',
     });
   const [userList, setUserList] = useState<UserList[]>([]);
   const [isEdit, setIsEdit] = useState<boolean>(false);
@@ -459,6 +461,9 @@ export const useWhatsappManager = () => {
       case !wabaAccountDetails?.wabaId:
         handleValidationError('wabaId', 'WABAID is required');
         return;
+      case !wabaAccountDetails?.wabaType:
+        handleValidationError('wabaType', 'WABA Type is required');
+        return;
 
       default:
         setErrorHandler({
@@ -476,6 +481,7 @@ export const useWhatsappManager = () => {
         provider: 'redington',
         email: wabaAccountDetails?.email,
         wabaId: wabaAccountDetails?.wabaId,
+        isCoexistence: wabaAccountDetails?.wabaType === 'Co-existence',
       },
       params: {
         sellerWorkspaceId: workspaceId,
