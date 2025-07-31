@@ -1,25 +1,66 @@
 import {
+  ConversationAssignee,
   ConversationData,
   getSellerWorkspaceId,
   useAppSelector,
   useLazyGetConversationsQuery,
 } from '@zonofi/zono-money-store';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { usePaginatedList } from '../../hooks';
+
+type ConvervationModalVariant = 'none' | 'assign';
+interface ConversationModalState {
+  variant: ConvervationModalVariant;
+  open: boolean;
+  customerName: string;
+  conversationId: string;
+}
+
+const modalInitialState: ConversationModalState = {
+  conversationId: '',
+  customerName: '',
+  open: false,
+  variant: 'none',
+};
 
 export const useGetConversationList = () => {
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
   const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const [conversations, setConversations] = useState<ConversationData[]>([]);
+
+  const [modalState, setModalState] =
+    useState<ConversationModalState>(modalInitialState);
+  const [assignedTeamMembers, setAssignedTeamMembers] = useState<
+    ConversationAssignee[]
+  >([]);
 
   const getConversations = () => {
     fetchConversations({ sellerWorkspaceId: workspaceId });
   };
 
-  const memoizedData = useMemo(
-    () => conversationsResponse.data?.data ?? [],
-    [conversationsResponse.data]
-  );
+  useEffect(() => {
+    setConversations(conversationsResponse.data?.data ?? []);
+  }, [conversationsResponse.data]);
+
+  const onAssignTeamMemberPress = ({
+    conversationId,
+    customerName,
+    metadata,
+  }: ConversationData) => {
+    setModalState({
+      variant: 'assign',
+      open: true,
+      conversationId,
+      customerName: customerName ?? '',
+    });
+    setAssignedTeamMembers(metadata.assignedTo ?? []);
+  };
+
+  const onCloseModal = () => {
+    setModalState(modalInitialState);
+    setAssignedTeamMembers([]);
+  };
 
   const {
     data: conversationsData,
@@ -29,14 +70,34 @@ export const useGetConversationList = () => {
     onScroll,
   } = usePaginatedList<ConversationData>({
     fetchDataApiCall: getConversations,
-    apiResponseData: memoizedData,
+    apiResponseData: conversations,
     isLoading: conversationsResponse.isLoading,
     uniqueKey: 'conversationId',
     dependencies: [],
     isError: conversationsResponse.isError,
   });
 
+  const updateConversations = (data: ConversationData) => {
+    const updated = conversations.map((item) =>
+      item.conversationId === data.conversationId ? data : item
+    );
+    setConversations(updated);
+  };
+
   return {
     conversationsData,
+    onAssignTeamMemberPress,
+    modalState,
+    onCloseModal,
+    assignedTeamMembers,
+    onScroll,
+    lastItemRef,
+    isPageLoading,
+    isLoading:
+      pageNo === 1 &&
+      (conversationsResponse.isUninitialized ||
+        conversationsResponse.isFetching ||
+        conversationsResponse.isLoading),
+    updateConversations,
   };
 };

@@ -18,7 +18,7 @@ export const usePaginatedList = <T>({
   apiResponseData = [],
   isLoading = false,
   isError = false,
-  uniqueKey = '',
+  uniqueKey,
   dependencies = [],
   pageSize = DEFAULT_PAGE_SIZE,
 }: UsePaginatedListProps<T>) => {

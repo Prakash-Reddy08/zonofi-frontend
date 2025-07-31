@@ -12,8 +12,8 @@ export const SwipeOptionButtons: React.FC<{
 }> = ({ options }) => {
   return (
     <div className="conversation-card-swipeable-btn-list font-semibold">
-      {options.map((item) => (
-        <OptionButtons {...item} />
+      {options.map((item, index) => (
+        <OptionButtons key={index} {...item} />
       ))}
     </div>
   );
@@ -23,9 +23,10 @@ const OptionButtons: React.FC<OptionButtonsProps> = ({
   background,
   title,
   icon,
+  onPress,
 }) => {
   return (
-    <div className="option-button">
+    <div className="option-button" onClick={onPress}>
       <div className="btn-icon" style={{ background }}>
         {icon}
       </div>

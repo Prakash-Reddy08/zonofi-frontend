@@ -36,7 +36,6 @@ $statuses: (
     display: flex;
     flex: 1;
     flex-direction: column;
-    min-height: 120px;
     box-sizing: border-box;
     justify-content: center;
 
@@ -55,6 +54,7 @@ $statuses: (
         gap: 8px;
         border-radius: 0 6px 6px 0;
         align-items: flex-start;
+        justify-content: space-around;
 
         .option-button {
           display: flex;
@@ -123,6 +123,11 @@ $statuses: (
     font-size: 12px;
 
     .conversation-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+
       .ticket-details {
         color: #8c8c8c;
         gap: 4px;
@@ -131,6 +136,13 @@ $statuses: (
       }
 
       @include status-styles($statuses);
+
+      .assignee-details {
+        gap: 4px;
+        display: flex;
+        align-items: center;
+        color: #249f6c;
+      }
     }
 
     .conversation-time {

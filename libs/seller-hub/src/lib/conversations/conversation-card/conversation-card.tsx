@@ -1,18 +1,20 @@
 import React from 'react';
 import { SwipeableCard } from '../../components';
 import './conversation-card.scss';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import {
   ConversationData,
   ConversationStatusGroup,
 } from '@zonofi/zono-money-store';
 import { formatRelativeTime } from '@zonofi/common/functions/datetime-operations';
 import { SVGS } from '../../assets';
-import { camelCase, startCase } from 'lodash';
+import { startCase } from 'lodash';
 import { OptionButtonsProps, SwipeOptionButtons } from './swipe-option-buttons';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
+import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 
-interface ConversationCardProps {}
+interface ConversationCardProps extends ConversationData {
+  onAssignTeamMember: () => void;
+}
 
 const StatusClassMap: Record<ConversationStatusGroup, string> = {
   [ConversationStatusGroup.OPEN]: 'open',
@@ -20,11 +22,13 @@ const StatusClassMap: Record<ConversationStatusGroup, string> = {
   [ConversationStatusGroup.CLOSED]: 'closed',
 };
 
-export const ConversationCard: React.FC<ConversationData> = ({
+export const ConversationCard: React.FC<ConversationCardProps> = ({
   customerName = '',
   lastMessage,
   status,
   lastMessageAt,
+  onAssignTeamMember,
+  metadata: { assignedTo = [] },
 }) => {
   const options: OptionButtonsProps[] = [
     {
@@ -36,8 +40,8 @@ export const ConversationCard: React.FC<ConversationData> = ({
     {
       background: '#8C3CFF',
       icon: <img src={SVGS.AssignMember} alt="assign" />,
-      onPress: () => {},
-      title: 'Assign Team Member',
+      onPress: onAssignTeamMember,
+      title: 'Assign',
     },
   ];
 
@@ -54,7 +58,7 @@ export const ConversationCard: React.FC<ConversationData> = ({
       <div className="conversation-card">
         <div className="conversation-metadata font-semibold">
           <div className="conversation-status">
-            <div className="ticket-details"></div>
+            {/* <div className="ticket-details"></div> */}
             <div
               className={`status-details ${
                 StatusClassMap[
@@ -71,6 +75,12 @@ export const ConversationCard: React.FC<ConversationData> = ({
               />
               {startCase(status)}
             </div>
+            {assignedTo?.length > 0 && (
+              <div className="assignee-details">
+                <UserFilled color="#249F6C" />
+                {assignedTo?.[0]?.teamMemberName}
+              </div>
+            )}
           </div>
           <div className="conversation-time">
             <img src={SVGS.Clock} alt="clock" height={16} width={16} />

@@ -1,2 +1,2 @@
-export * from './api';
-export * from './model';
+export * from './conversations-api';
+export * from './conversations-model';
