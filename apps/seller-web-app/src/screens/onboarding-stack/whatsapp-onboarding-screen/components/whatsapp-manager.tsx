@@ -214,7 +214,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   const wabakebabMenuOptions = (item: GetConnectedUsersApiResponse) => {
     const status = item?.status;
     const id = item?.id;
-    const isCatalogueSynced = item?.isCatalogueSynced;
+    const isCatalogueSynced = item?.isCatalogueSyncEnable;
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
@@ -249,12 +249,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       ...(isCatalogueSynced
         ? [
             {
-              text: isCatalogueSynced
-                ? 'Disable WhatsApp Catalogue Sync'
-                : 'Enable WhatsApp Catalogue Sync',
-              icon: isCatalogueSynced
-                ? SHARED_SVGS.WhatsAppDisabledIconOutlined
-                : SHARED_SVGS.WhatsAppIconOutlined,
+              text: 'Resync WhatsApp Catalogue',
+              icon: SHARED_SVGS.Synchronize,
               onClick: (sessionId) => {
                 reSyncWhatsappCatalogue(item?.wabaId);
               },
