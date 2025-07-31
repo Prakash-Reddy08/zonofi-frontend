@@ -193,7 +193,9 @@ export const useCompanies = () => {
           })
         );
 
-        setCompaniesList([]);
+        const disconnectedCompanies =
+          pref?.settings?.disconnectedCompanies ?? [];
+        setCompaniesList(disconnectedCompanies);
         setSelectedCompany(null);
 
         setLoading(false);
