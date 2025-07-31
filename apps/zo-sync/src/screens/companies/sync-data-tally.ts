@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
 import { useNavigate } from 'react-router-dom';
 import { Company, SyncConfirmation, Preferences, SalesOrder } from './types';
+import { useCompanies } from './useCompanies';
 import {
   getCurrentTimestamp,
   buildHostname,
@@ -62,6 +63,7 @@ export const useSyncData = () => {
   // Hooks and selectors
   const { fetchAndUploadLocalFiles, isSyncing: isUploadSyncing } =
     useUploadFiles();
+  const { fetchCompaniesData } = useCompanies();
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [erpFileUploadAPI] = useErpFileUploadMutation();
   const [salesOrderApi] = useGetSalesOrdersMutation();
@@ -84,6 +86,9 @@ export const useSyncData = () => {
     setIsSyncing(true);
 
     try {
+      // Fetch companies data before sync
+      await fetchCompaniesData();
+
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
 
@@ -196,6 +201,9 @@ export const useSyncData = () => {
     console.log(`SyncOrder called at ${getCurrentTimestamp()} IST sync_Order`);
 
     try {
+      // Fetch companies data before sync
+      await fetchCompaniesData();
+
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
 
