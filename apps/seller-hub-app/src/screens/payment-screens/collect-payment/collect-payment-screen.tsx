@@ -20,8 +20,8 @@ import {
   CommonButton,
   CustomerCard,
   EmptyStateView,
+  HeaderCard,
   onClickBackToWhatsapp,
-  PaymentHeaderCard,
   SELLER_WEBAPP_ROUTES,
   SpinnerLoader,
   SuccessModal,
@@ -122,7 +122,7 @@ export const CollectPaymentsScreen: React.FC = () => {
           selectedItems ? 'with-padding-bottom' : ''
         }`}
       >
-        <PaymentHeaderCard
+        <HeaderCard
           title={'SELECT A CUSTOMER'}
           subtitle={'Select a customer to collect payment'}
         />

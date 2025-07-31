@@ -10,7 +10,7 @@ import {
   paymentTypeFields,
   PaymentModeType,
   InvoiceCard,
-  PaymentHeaderCard,
+  HeaderCard,
   MediaItemView,
   CommonButton,
   isSaveButtonDisabled,
@@ -162,7 +162,7 @@ export const PaymentEditScreen: React.FC = () => {
       <View className="edit-payment-container">
         {/* upload media */}
         <View>
-          <PaymentHeaderCard
+          <HeaderCard
             title={'UPLOAD PAYMENT RECEIPT'}
             subtitle={
               'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'
@@ -222,7 +222,7 @@ export const PaymentEditScreen: React.FC = () => {
 
         {/* render payment fields */}
         <View>
-          <PaymentHeaderCard
+          <HeaderCard
             title={'PARSED PAYMENT DETAILS'}
             subtitle={
               'The information below is pre-populated from the uploaded image'
@@ -240,7 +240,7 @@ export const PaymentEditScreen: React.FC = () => {
 
         {/* select invoice */}
         <View>
-          <PaymentHeaderCard
+          <HeaderCard
             title={'SELECT INVOICES'}
             subtitle={'Link payment to outstanding invoices'}
           />
