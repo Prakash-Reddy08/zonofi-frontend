@@ -262,7 +262,7 @@ export const useSignUpNow = ({
 
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
-      } else if (isLoginScreen) {
+      } else if (isLoginScreen && verifyOtpAPIResponse?.data?.workspaceId) {
         // Update user invite Id
         dispatch(
           updateUserInviteId(verifyOtpAPIResponse?.data?.inviteId ?? '')
@@ -351,7 +351,7 @@ export const useSignUpNow = ({
             getUserPermissions();
           }
         }
-      } else if (!isLoginScreen) {
+      } else if (!isLoginScreen || !verifyOtpAPIResponse?.data?.workspaceId) {
         if (!sellerDetails.isEmail) {
           onUpdateValue('phoneNumber', loginVal || '');
         } else {
