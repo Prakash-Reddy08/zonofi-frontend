@@ -52,7 +52,7 @@ export interface GetConnectedUsersApiResponse {
   displayName: string;
   profilePic?: string;
   projectId: string | null;
-  isCatalogueSynced?: boolean;
+  isCatalogueSyncEnable?: boolean;
 }
 
 interface WaConfig {
