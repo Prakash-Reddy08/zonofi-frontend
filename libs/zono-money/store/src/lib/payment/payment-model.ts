@@ -305,3 +305,31 @@ export interface CreatePaymentTransactionResponse {
   statusCode: number;
   responseStatus: string;
 }
+
+export interface GetAccountsRequest {
+  params: {
+    sellerWorkspaceId: string;
+    workspaceId: string;
+  };
+}
+
+export interface GetAccountsReponse {
+  bankAccounts: {
+    id: string;
+    bankName: string;
+    accountNumber: string;
+    accountHolderName: string;
+    ifscCode: string;
+  }[];
+  upiAccounts: {
+    id: string;
+    upiId: string;
+    mobileNo: string;
+    upiAccountHolderName: string;
+    qrCodeUrl?: string;
+  }[];
+}
+
+export type PaymentAccountsType =
+  | ({ type: 'upi' } & GetAccountsReponse['upiAccounts'][number])
+  | ({ type: 'bank' } & GetAccountsReponse['bankAccounts'][number]);
