@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import './select-invoice-screen.scss';
+import './select-invoice-modal.scss';
+import { Dialog } from '@mui/material';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import {
   CommonButton,
   EmptyStateView,
@@ -8,12 +10,9 @@ import {
   SortDirection,
   SpinnerLoader,
   SVGS,
-  usePaginatedList,
   View,
+  usePaginatedList,
 } from '@zonofi/seller-hub';
-import { ScreenWrapper } from '../../../layout';
-import { useNavigate } from 'react-router-dom';
-import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import {
   dispatch,
   getPaymentCustomerInfo,
@@ -26,9 +25,18 @@ import {
   useLazyGetInvoiceListQuery,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty } from 'lodash';
+import { Header } from '../../../layout';
 
-export const SelectInvoicesScreen: React.FC = () => {
-  const navigate = useNavigate();
+interface SelectInvoicesModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
+  open,
+  onClose,
+}) => {
+  const navigateBack = onClose;
 
   const selctedInvoiceItems = useAppSelector(getSelectedItems);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
@@ -105,61 +113,61 @@ export const SelectInvoicesScreen: React.FC = () => {
   };
 
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: 'Select Invoices',
-        onLeftPress: () => navigate(-1),
-        rightIcons: [
+    <Dialog open={open} onClose={onClose} fullScreen scroll="paper">
+      <Header
+        title="Select Invoices"
+        onLeftPress={onClose}
+        rightIcons={[
           {
             icon: <SearchIcon color="#ffffff" />,
             onPress: () => setShowSearch(true),
           },
-        ],
-        showSearch,
-        placeholderText: 'Search for Invoices',
-        onSearchLeft: () => {
-          setShowSearch(false);
-        },
-      }}
-      onScroll={onScroll}
-    >
-      {pageNo === 1 &&
-      (invoicesApiResponse.isUninitialized ||
-        invoicesApiResponse.isFetching ||
-        invoicesApiResponse.isLoading ||
-        isSearching) ? (
-        <ListSkeleton />
-      ) : (
-        <View className="invoice-list-container">
-          {isEmpty(invoiceData) && (
-            <EmptyStateView
-              imageSrc={SVGS.NoInvoicesFound}
-              message={'No Invoice Found'}
-            />
-          )}
-          {invoiceData?.map((invoiceItem: Invoice) => (
-            <InvoiceCard
-              key={invoiceItem.id}
-              invoiceItem={invoiceItem}
-              onInvoiceItemPress={(item) => onInvoiceItemPress(item)}
-              showSelection
-            />
-          ))}
-          <View ref={lastItemRef} />
-          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
-        </View>
-      )}
+        ]}
+        showSearch={showSearch}
+        placeholderText="Search for Invoices"
+        onSearchLeft={() => setShowSearch(false)}
+      />
+
+      <View className="invoice-modal-content" onScroll={onScroll}>
+        {pageNo === 1 &&
+        (invoicesApiResponse.isUninitialized ||
+          invoicesApiResponse.isFetching ||
+          invoicesApiResponse.isLoading ||
+          isSearching) ? (
+          <ListSkeleton />
+        ) : (
+          <View className="invoice-list-container">
+            {isEmpty(invoiceData) && (
+              <EmptyStateView
+                imageSrc={SVGS.NoInvoicesFound}
+                message={'No Invoice Found'}
+              />
+            )}
+            {invoiceData?.map((invoiceItem: Invoice) => (
+              <InvoiceCard
+                key={invoiceItem.id}
+                invoiceItem={invoiceItem}
+                onInvoiceItemPress={(item) => onInvoiceItemPress(item)}
+                showSelection
+              />
+            ))}
+            <View ref={lastItemRef} />
+            {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+          </View>
+        )}
+      </View>
+
       {selctedInvoiceItems.length > 0 && (
         <View className="invoice-list-button-view">
           <CommonButton
             text="Continue"
-            onPress={() => navigate(-1)}
+            onPress={navigateBack}
             spinnerStyle="invoice-list-button-view-spinner"
             loading={false}
             spinnerColor={'white'}
           />
         </View>
       )}
-    </ScreenWrapper>
+    </Dialog>
   );
 };

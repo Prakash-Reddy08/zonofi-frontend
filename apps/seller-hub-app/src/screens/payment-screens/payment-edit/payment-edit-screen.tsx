@@ -9,7 +9,6 @@ import {
   PaymentFieldKeys,
   paymentTypeFields,
   PaymentModeType,
-  SELLER_WEBAPP_ROUTES,
   InvoiceCard,
   PaymentHeaderCard,
   MediaItemView,
@@ -37,6 +36,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { SelectInvoicesModal } from '../select-invoices';
 
 export const PaymentEditScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -45,6 +45,7 @@ export const PaymentEditScreen: React.FC = () => {
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
 
+  const [showInvoiceModal, setShowInvoiceModal] = useState<boolean>(false);
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
   const [uploadedMedia, setUploadedMedia] = useState<FileUploadOutput[]>([]);
   const [paymentState, setPaymentState] = useState<{
@@ -228,7 +229,7 @@ export const PaymentEditScreen: React.FC = () => {
           />
           <TouchableOpacity
             className="payment-invoice-content"
-            onPress={() => navigate(SELLER_WEBAPP_ROUTES.SELECT_INVOICES)}
+            onPress={() => setShowInvoiceModal(true)}
           >
             <View className="payment-invoice-content--view">
               <img src={SVGS.InvoiceBlack} />
@@ -306,6 +307,11 @@ export const PaymentEditScreen: React.FC = () => {
       >
         <ActionListView actions={uploadMediaAction} />
       </BottomModal>
+
+      <SelectInvoicesModal
+        open={showInvoiceModal}
+        onClose={() => setShowInvoiceModal(false)}
+      />
     </ScreenWrapper>
   );
 };
