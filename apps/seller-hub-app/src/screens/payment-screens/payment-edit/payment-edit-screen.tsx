@@ -55,14 +55,23 @@ export const PaymentEditScreen: React.FC = () => {
     paymentType: '',
   });
 
-  const [modalActionState, setModalActionState] = useState({
-    showActionOption: false,
-    showImage: false,
+  const [actionModalState, setActionModalState] = useState({
+    isActionOptionsVisible: false,
+    isImagePreviewVisible: false,
   });
-  const [showMediaActionModal, setShowMediaActionModal] = useState(false);
-  const [showUploadActionModal, setShowUploadActionModal] = useState(false);
-  const [parseImage, setParseImage] = useState(false);
-  const [parseId, setParseId] = useState<number>();
+
+  const [mediaModalVisibility, setMediaModalVisibility] = useState({
+    isMediaActionsVisible: false,
+    isMediaUploadVisible: false,
+  });
+
+  const [imageParseState, setImageParseState] = useState<{
+    shouldParseImage: boolean;
+    imageIdToParse?: number;
+  }>({
+    shouldParseImage: false,
+    imageIdToParse: undefined,
+  });
 
   const [saveLoader, setSaveLoader] = useState(false);
 
@@ -73,10 +82,9 @@ export const PaymentEditScreen: React.FC = () => {
   });
 
   const { parseImageFile } = useParseImageFile({
-    setParseImage,
     selectedMedia,
     setPaymentState,
-    setParseId,
+    setImageParseState,
   });
 
   const { onSavePrices } = useSavePayment({
@@ -92,22 +100,21 @@ export const PaymentEditScreen: React.FC = () => {
       setPaymentState,
       setPaymentDetails,
       setUploadedMedia,
-      setShowUploadActionModal,
       setSelectedMedia,
-      setParseImage,
-      setShowMediaActionModal,
-      setModalActionState,
       selectedMedia,
       uploadedMedia,
       paymentId,
-      parseId,
+      setMediaModalVisibility,
+      setActionModalState,
+      setImageParseState,
+      parseId: imageParseState?.imageIdToParse,
     });
 
   useEffect(() => {
-    if (parseImage && selectedMedia) {
+    if (imageParseState.shouldParseImage && selectedMedia) {
       parseImageFile(selectedMedia);
     }
-  }, [parseImage, selectedMedia]);
+  }, [imageParseState.shouldParseImage, selectedMedia]);
 
   const renderPaymentFields = useMemo(() => {
     const defaultFields = [...defaultPaymentDetails];
@@ -165,7 +172,12 @@ export const PaymentEditScreen: React.FC = () => {
           <View className="upload-payment-media">
             <TouchableOpacity
               className="upload-payment-media-pick"
-              onPress={() => setShowUploadActionModal(true)}
+              onPress={() =>
+                setMediaModalVisibility((prev) => ({
+                  ...prev,
+                  isMediaUploadVisible: true,
+                }))
+              }
             >
               <img src={SVGS.UploadFile} alt="Upload icon" />
               <Text className="upload-payment-media-pick--text font-regular">
@@ -179,12 +191,18 @@ export const PaymentEditScreen: React.FC = () => {
                 media={media}
                 onThreeDotPress={(item) => {
                   setSelectedMedia(item);
-                  setShowMediaActionModal(true);
-                  setModalActionState({
-                    showActionOption: true,
-                    showImage: false,
+                  setMediaModalVisibility((prev) => ({
+                    ...prev,
+                    isMediaActionsVisible: true,
+                  }));
+                  setActionModalState({
+                    isActionOptionsVisible: true,
+                    isImagePreviewVisible: false,
                   });
-                  setParseImage(false);
+                  setImageParseState((prev) => ({
+                    ...prev,
+                    shouldParseImage: false,
+                  }));
                 }}
                 className={`upload-payment-media-pick--bg ${
                   selectedMedia?.lastModified === media.lastModified
@@ -192,7 +210,7 @@ export const PaymentEditScreen: React.FC = () => {
                     : ''
                 }`}
                 leftIcon={
-                  parseId === media.lastModified
+                  imageParseState.imageIdToParse === media.lastModified
                     ? SVGS.CheckGreen
                     : SVGS.ImageFrame
                 }
@@ -212,7 +230,7 @@ export const PaymentEditScreen: React.FC = () => {
           />
 
           <View className="payment-details-content">
-            {parseImage ? (
+            {imageParseState.shouldParseImage ? (
               <ListSkeleton height={50} className="list-skeleton-view" />
             ) : (
               renderPaymentFields
@@ -256,6 +274,7 @@ export const PaymentEditScreen: React.FC = () => {
           )}
         </View>
       </View>
+
       <View className="payment-save-button-view">
         <CommonButton
           text={paymentId ? 'Save' : 'Collect Payment'}
@@ -276,15 +295,26 @@ export const PaymentEditScreen: React.FC = () => {
           }
         />
       </View>
+
       <PaymentModalGroup
-        showMediaActionModal={showMediaActionModal}
-        onMediaActionClose={() => setShowMediaActionModal(false)}
-        showUploadActionModal={showUploadActionModal}
-        onUploadActionClose={() => setShowUploadActionModal(false)}
-        modalActionState={modalActionState}
-        mediaAction={mediaAction}
-        uploadMediaAction={uploadMediaAction}
-        selectedMedia={selectedMedia}
+        selectedMediaItem={selectedMedia}
+        isMediaActionModalVisible={mediaModalVisibility.isMediaActionsVisible}
+        onCloseMediaActionModal={() =>
+          setMediaModalVisibility((prev) => ({
+            ...prev,
+            isMediaActionsVisible: false,
+          }))
+        }
+        isMediaUploadModalVisible={mediaModalVisibility.isMediaUploadVisible}
+        onCloseMediaUploadModal={() =>
+          setMediaModalVisibility((prev) => ({
+            ...prev,
+            isMediaUploadVisible: false,
+          }))
+        }
+        mediaActionState={actionModalState}
+        mediaActions={mediaAction}
+        uploadMediaActions={uploadMediaAction}
       />
 
       <SelectInvoicesModal
