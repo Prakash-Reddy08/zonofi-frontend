@@ -46,6 +46,7 @@ export const PaymentEditScreen: React.FC = () => {
   const [showInvoiceModal, setShowInvoiceModal] = useState<boolean>(false);
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
   const [uploadedMedia, setUploadedMedia] = useState<FileUploadOutput[]>([]);
+  const [selectedMedia, setSelectedMedia] = useState<FileUploadOutput>();
   const [paymentState, setPaymentState] = useState<{
     paymentMode: PaymentModeType | null;
     paymentType: string;
@@ -55,7 +56,6 @@ export const PaymentEditScreen: React.FC = () => {
   });
 
   const [showMediaActionModal, setShowMediaActionModal] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState<FileUploadOutput>();
   const [modalActionState, setModalActionState] = useState({
     showActionOption: false,
     showImage: false,
@@ -63,6 +63,7 @@ export const PaymentEditScreen: React.FC = () => {
   const [showUploadActionModal, setShowUploadActionModal] = useState(false);
   const [parseImage, setParseImage] = useState(false);
   const [parseId, setParseId] = useState<number>();
+
   const [saveLoader, setSaveLoader] = useState(false);
 
   const { handleBackState } = useInitializePaymentData({
