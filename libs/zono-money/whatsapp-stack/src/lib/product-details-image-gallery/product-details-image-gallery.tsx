@@ -55,16 +55,8 @@ export const ProductDetailsImageGallery: React.FC<
       onTouchEnd={handleTouchEnd}
     >
       <div className="product-gallery-images">
-        {/* <img
-          src={getModifiedImageUrl(images[currentImage]) || SVGS.DefaultProduct}
-          alt=""
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = SVGS.DefaultProduct;
-          }}
-        /> */}
         <img
-          src={PNGS.RosePinkImage}
+          src={getModifiedImageUrl(images[currentImage]) || SVGS.DefaultProduct}
           alt=""
           onError={(e) => {
             e.currentTarget.onerror = null;
