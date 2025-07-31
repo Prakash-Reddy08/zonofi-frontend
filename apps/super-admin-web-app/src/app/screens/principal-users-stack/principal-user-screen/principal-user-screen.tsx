@@ -55,7 +55,6 @@ export const PrincipalUserScreen: React.FC = () => {
   });
 
   const [principalUserId, setPrincipalUserId] = React.useState<string>('');
-  console.log(principalUserId, 'return the PrinicpalId');
   const payloadParams = {
     pageNo,
     pageSize,
@@ -188,6 +187,7 @@ export const PrincipalUserScreen: React.FC = () => {
               text: 'New',
             });
             setPrincipalUserId('');
+            fetchPrincipals(payloadParams);
           }}
           principalUserId={principalUserId}
         />

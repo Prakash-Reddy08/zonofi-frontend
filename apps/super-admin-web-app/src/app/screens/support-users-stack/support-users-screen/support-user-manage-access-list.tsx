@@ -42,6 +42,7 @@ const initialRoleList = [
 interface Props {
   accessList: CustomerWorkspace[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
+  onClickEvent: (id: string, text: string) => void;
 }
 
 enum ActionType {
