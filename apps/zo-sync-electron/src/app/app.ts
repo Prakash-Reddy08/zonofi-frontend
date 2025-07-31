@@ -1224,7 +1224,7 @@ export default class App {
 
     ipcMain.handle('getLocalInvoiceFiles', async (event, { folderPath }) => {
       const savedPreferences = loadPreferences();
-      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+      const companyNamePrev = savedPreferences?.settings?.companyNamePrev;
 
       const processFilesInFolder = async (finalFolderPath) => {
         if (!fs.existsSync(finalFolderPath)) {
@@ -1300,7 +1300,7 @@ export default class App {
       };
 
       if (savedPreferences?.userData?.selectedErpType === 'TALLY') {
-        if (!companyGuidPrev) {
+        if (!companyNamePrev) {
           return {
             success: false,
             message: 'No files found',
@@ -1308,9 +1308,16 @@ export default class App {
           };
         }
 
+        const substituteCompanyName = companyNamePrev.replace(
+          /[\/\\:*?"<>|]/g,
+          '-'
+        );
+
+        console.log('substituteCompanyName', substituteCompanyName);
+
         let finalFolderPath = folderPath;
-        if (!folderPath.includes(companyGuidPrev)) {
-          finalFolderPath = path.join(folderPath, companyGuidPrev);
+        if (!folderPath.includes(substituteCompanyName)) {
+          finalFolderPath = path.join(folderPath, substituteCompanyName);
         }
 
         console.log('Final folderPath (TALLY): ', finalFolderPath);

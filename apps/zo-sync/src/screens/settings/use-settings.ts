@@ -722,15 +722,6 @@ export const useSettings = () => {
   }, [config?.isProductMaster]);
 
   useEffect(() => {
-    if (!config?.voucherCustomerStartDate) {
-      setConfig((prev) => ({
-        ...prev,
-        voucherCustomerStartDate: moment().format('YYYYMMDD'),
-      }));
-    }
-  }, [config?.voucherCustomerStartDate]);
-
-  useEffect(() => {
     if (!config?.isSyncVoucher) {
       setConfig((prev) => ({
         ...prev,
