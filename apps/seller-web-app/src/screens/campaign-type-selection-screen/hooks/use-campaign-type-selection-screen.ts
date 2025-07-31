@@ -4,6 +4,7 @@ import {
   usePublishCampaignMutation,
   getWorkspaceId,
   getWorkspace,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import _ from 'lodash';
@@ -28,6 +29,7 @@ export const useCampaignTypeSelection = () => {
   >();
 
   const workspaceData = useAppSelector(getWorkspace);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const isActiveWaba = workspaceData?.whatsappConfigs?.length > 0;
 
@@ -86,6 +88,7 @@ export const useCampaignTypeSelection = () => {
   }, []);
 
   return {
+    isTourActive,
     campaignData,
     open,
     setIsOpen,
