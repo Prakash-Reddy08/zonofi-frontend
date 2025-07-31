@@ -17,6 +17,7 @@ import {
   getWorkspace,
   dispatch,
   updateIsWabaSetupDrawerOpen,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useCampaignTypeSelection } from './hooks/use-campaign-type-selection-screen';
@@ -25,6 +26,7 @@ import WabaSetupNudgeModal from './waba-setup-nudge-modal';
 
 export const CampaignTypeSelectionScreen: React.FC = () => {
   const {
+    isTourActive,
     campaignData,
     open,
     setIsOpen,
@@ -228,6 +230,9 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                   <ZoButton
                     label={'Publish on WhatsApp'}
                     onClick={() => {
+                      if (isTourActive) {
+                        dispatch(updateActiveTourTooltipIndex(11));
+                      }
                       onClickPublish(
                         true,
                         campaignData?.selectedCampaignId,
