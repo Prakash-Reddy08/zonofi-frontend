@@ -216,6 +216,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     const status = item?.status;
     const id = item?.id;
     const isCatalogueSynced = item?.isCatalogueSyncEnable;
+    const isCoexistence = item?.isCoexistence;
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
@@ -231,23 +232,27 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             },
           ]
         : []),
-      {
-        text: isCatalogueSynced
-          ? 'Disable WhatsApp Catalogue Sync'
-          : 'Enable WhatsApp Catalogue Sync',
-        icon: isCatalogueSynced
-          ? SHARED_SVGS.WhatsAppDisabledIconOutlined
-          : SHARED_SVGS.WhatsAppIconOutlined,
-        onClick: (sessionId) => {
-          toggleWhatsappCatalogue(
-            item?.id,
-            !isCatalogueSynced,
-            item?.provider,
-            item?.wabaId
-          );
-        },
-      },
-      ...(isCatalogueSynced
+      ...(!isCoexistence
+        ? [
+            {
+              text: isCatalogueSynced
+                ? 'Disable WhatsApp Catalogue Sync'
+                : 'Enable WhatsApp Catalogue Sync',
+              icon: isCatalogueSynced
+                ? SHARED_SVGS.WhatsAppDisabledIconOutlined
+                : SHARED_SVGS.WhatsAppIconOutlined,
+              onClick: (sessionId) => {
+                toggleWhatsappCatalogue(
+                  item?.id,
+                  !isCatalogueSynced,
+                  item?.provider,
+                  item?.wabaId
+                );
+              },
+            },
+          ]
+        : []),
+      ...(!isCoexistence && isCatalogueSynced
         ? [
             {
               text: 'Resync WhatsApp Catalogue',

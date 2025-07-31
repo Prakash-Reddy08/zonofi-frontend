@@ -12,6 +12,7 @@ export interface CreateLinkApiRequest {
     email?: string;
     wabaId?: string;
     disableMessageEventWebhooks?: boolean;
+    isCoexistence?: boolean;
   };
   params: {
     sellerWorkspaceId: string;
@@ -53,6 +54,7 @@ export interface GetConnectedUsersApiResponse {
   profilePic?: string;
   projectId: string | null;
   isCatalogueSyncEnable?: boolean;
+  isCoexistence?: boolean;
 }
 
 interface WaConfig {
