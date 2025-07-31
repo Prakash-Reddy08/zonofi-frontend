@@ -55,11 +55,11 @@ export const PaymentEditScreen: React.FC = () => {
     paymentType: '',
   });
 
-  const [showMediaActionModal, setShowMediaActionModal] = useState(false);
   const [modalActionState, setModalActionState] = useState({
     showActionOption: false,
     showImage: false,
   });
+  const [showMediaActionModal, setShowMediaActionModal] = useState(false);
   const [showUploadActionModal, setShowUploadActionModal] = useState(false);
   const [parseImage, setParseImage] = useState(false);
   const [parseId, setParseId] = useState<number>();
