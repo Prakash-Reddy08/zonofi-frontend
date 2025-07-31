@@ -6,7 +6,7 @@ import {
   useLazyGetConversationsQuery,
 } from '@zonofi/zono-money-store';
 import { useState, useEffect } from 'react';
-import { usePaginatedList } from '../../hooks';
+import { useTokenizedPaginatedList } from '../../hooks';
 
 type ConvervationModalVariant = 'none' | 'assign';
 interface ConversationModalState {
@@ -35,8 +35,18 @@ export const useGetConversationList = () => {
     ConversationAssignee[]
   >([]);
 
-  const getConversations = () => {
-    fetchConversations({ sellerWorkspaceId: workspaceId });
+  const getConversations = ({
+    pageSize,
+    nextToken,
+  }: {
+    nextToken?: string;
+    pageSize: number;
+  }) => {
+    fetchConversations({
+      sellerWorkspaceId: workspaceId,
+      limit: pageSize,
+      lastMessageAt: nextToken,
+    });
   };
 
   useEffect(() => {
@@ -64,17 +74,20 @@ export const useGetConversationList = () => {
 
   const {
     data: conversationsData,
-    pageNo,
     lastItemRef,
     isPageLoading,
+    nextToken,
     onScroll,
-  } = usePaginatedList<ConversationData>({
+  } = useTokenizedPaginatedList<ConversationData>({
     fetchDataApiCall: getConversations,
     apiResponseData: conversations,
     isLoading: conversationsResponse.isLoading,
     uniqueKey: 'conversationId',
     dependencies: [],
     isError: conversationsResponse.isError,
+    nextToken: conversationsResponse.data?.pagination?.nextCursor
+      ? conversationsResponse.data?.pagination?.nextCursor?.lastMessageAt
+      : 'stop',
   });
 
   const updateConversations = (data: ConversationData) => {
@@ -94,7 +107,7 @@ export const useGetConversationList = () => {
     lastItemRef,
     isPageLoading,
     isLoading:
-      pageNo === 1 &&
+      nextToken === undefined &&
       (conversationsResponse.isUninitialized ||
         conversationsResponse.isFetching ||
         conversationsResponse.isLoading),

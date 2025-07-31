@@ -13,11 +13,11 @@ export const conversationApi = zonoApi.injectEndpoints({
       ConversationListResponse,
       ConversationListRequest
     >({
-      query({ sellerWorkspaceId }) {
+      query({ sellerWorkspaceId, ...args }) {
         return {
           url: `hub/communication-v2/api/conversations/${sellerWorkspaceId}`,
           method: 'GET',
-          params: { sellerWorkspaceId },
+          params: { sellerWorkspaceId, ...args },
         };
       },
     }),

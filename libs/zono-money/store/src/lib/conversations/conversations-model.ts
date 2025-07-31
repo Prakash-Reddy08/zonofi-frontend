@@ -1,11 +1,14 @@
 export interface ConversationListRequest {
   sellerWorkspaceId: string;
+  limit: number;
+  lastMessageAt?: string;
 }
 
 export interface ConversationListResponse {
   success: boolean;
   data: ConversationData[];
   message: string;
+  pagination: ConversationPagination;
 }
 
 export interface ConversationData {
@@ -24,6 +27,17 @@ export interface ConversationData {
 interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
   tags: unknown[];
+}
+
+interface ConversationPagination {
+  hasMore: boolean;
+  nextCursor: NextCursor;
+  total: number;
+}
+
+interface NextCursor {
+  lastMessageAt: string;
+  startKey: string;
 }
 
 export enum ConversationStatusGroup {
