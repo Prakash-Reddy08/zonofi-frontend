@@ -31,8 +31,6 @@ export const useMobileWhatsappSimulator = () => {
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
-  // const [getCustomersApiReq, getCustomersApiRes] =
-  //   useLazyGetCustomerListSearchQuery();
   const [getCampaignsListReq, getCampaignsListRes] =
     useGetAllCampaignsMutation();
   const [getCampaignCustomersReq, getCampaignCustomersRes] =

@@ -262,7 +262,7 @@ export const useSignUpNow = ({
 
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
-      } else if (isLoginScreen && verifyOtpAPIResponse?.data?.workspaceId) {
+      } else if (isLoginScreen) {
         // Update user invite Id
         dispatch(
           updateUserInviteId(verifyOtpAPIResponse?.data?.inviteId ?? '')
@@ -331,7 +331,7 @@ export const useSignUpNow = ({
         } else if (verifyOtpAPIResponse?.data?.role === 'admin') {
           dispatch(authenticate());
           navigate(SUPER_ADMIN_ROUTES.ROLES_LIST);
-        } else {
+        } else if (verifyOtpAPIResponse?.data?.workspaceId) {
           if (
             !['support', 'admin'].includes(verifyOtpAPIResponse?.data?.role)
           ) {
