@@ -99,6 +99,7 @@ export const usePubnubListener = () => {
         Pick<MessageEnvelope, 'channel' | 'message' | 'timetoken' | 'publisher'>
       >
     ) => {
+      console.log('pubnum-listener Debug: handleMessage function: ', envelope);
       try {
         const { message, channel, timetoken } = envelope;
         const {
@@ -201,6 +202,7 @@ export const usePubnubListener = () => {
   // Handle message actions
   const handleAction = useCallback(
     (action: MessageActionEvent) => {
+      console.log('pubnum-listener Debug: handleAction function: ', action);
       try {
         const { channel, event, data } = action;
         const { type, value, actionTimetoken, messageTimetoken, uuid } = data;
@@ -255,6 +257,10 @@ export const usePubnubListener = () => {
   // Handle objects events
   const handleObjectsEvent = useCallback(
     (event: BaseObjectsEvent) => {
+      console.log(
+        'pubnum-listener Debug: handleObjectsEvent function: ',
+        event
+      );
       try {
         const { channel, message } = event;
         const { data, type } = message;
