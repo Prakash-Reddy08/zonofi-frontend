@@ -4,7 +4,7 @@ import { SVGS } from '../../assets';
 import { ActionListView } from '../action-view';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
 
-interface PaymentModalGroupProps {
+interface PaymentDetailsModalGroupProps {
   successState: boolean;
   threeDotState: boolean;
   selectedMedia: FileUploadOutput;
@@ -18,7 +18,9 @@ interface PaymentModalGroupProps {
   onViewImagePress: () => void;
 }
 
-export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
+export const PaymentDetailsModalGroup: React.FC<
+  PaymentDetailsModalGroupProps
+> = ({
   successState,
   threeDotState,
   selectedMedia,
