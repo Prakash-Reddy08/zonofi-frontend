@@ -13,7 +13,6 @@ export const EmptyStateView: React.FC<EmptyStateViewProps> = ({
   message,
   className = '',
 }) => {
-  console.log('message : ', message);
   return (
     <View className={`empty-state-view ${className}`}>
       <View className="empty-state-view-content">

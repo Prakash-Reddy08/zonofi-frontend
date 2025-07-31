@@ -25,8 +25,7 @@ const commonSx = {
 
   '& label.MuiInputLabel-root': {
     fontSize: '14px',
-    fontWeight: 600,
-    fontFamily: 'Segoe-UI-VF, Segoe UI, sans-serif !important',
+    fontFamily: 'Segoe-UI-VF',
     color: '#8C8C8C',
   },
 
@@ -49,8 +48,7 @@ const commonSx = {
   '& .MuiOutlinedInput-input': {
     height: '100%',
     fontSize: '16px',
-    fontWeight: 600,
-    fontFamily: 'Segoe-UI-VF, Segoe UI, sans-serif !important',
+    fontFamily: 'Segoe-UI-VF',
     color: '#000000',
     display: 'flex',
     alignItems: 'center',
