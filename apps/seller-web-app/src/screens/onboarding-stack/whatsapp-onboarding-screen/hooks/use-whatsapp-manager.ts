@@ -17,6 +17,7 @@ import {
   useDeleteWabaAccountMutation,
   useReSyncWhatsappCatalogueMutation,
   useToggleWhatsappCatalogueMutation,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
@@ -89,6 +90,7 @@ export const useWhatsappManager = () => {
   const [timeIntervalId, setTimeIntervalId] = useState<any>();
   const [getCalltimeIntervalId, setGetCalltimeIntervalId] = useState<any>();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceData = useAppSelector(getWorkspace);
   const [isQrConnectfetched, seIsQrConnectfetched] = useState({
     fetched: false,
     success: false,
@@ -229,6 +231,7 @@ export const useWhatsappManager = () => {
       body: {
         wabaId: wabaId,
         workspaceId: workspaceId,
+        catalogueName: workspaceData?.spaceName ?? '',
       },
       params: {
         sellerWorkspaceId: workspaceId,
@@ -238,7 +241,8 @@ export const useWhatsappManager = () => {
   const toggleWhatsappCatalogue = (
     waconfigId: string,
     enable: boolean,
-    provider: string
+    provider: string,
+    wabaId: string
   ) => {
     toggleWhatsappCatalogueAPI({
       body: {
@@ -246,6 +250,7 @@ export const useWhatsappManager = () => {
         workspaceId,
         provider,
         isCatalogueSyncEnable: enable,
+        wabaId,
       },
       params: {
         sellerWorkspaceId: workspaceId,
@@ -551,7 +556,24 @@ export const useWhatsappManager = () => {
   }, [syncWhatsappCatalogueApiResponse]);
   useEffect(() => {
     if (toggleWhatsappCatalogueAPIResponse?.isSuccess) {
-      fetchConnectedUsersData();
+      if (
+        toggleWhatsappCatalogueAPIResponse?.originalArgs?.body
+          ?.isCatalogueSyncEnable
+      ) {
+        syncWhatsappCatalogueApi({
+          body: {
+            wabaId:
+              toggleWhatsappCatalogueAPIResponse?.originalArgs?.body?.wabaId,
+            workspaceId: workspaceId,
+            catalogueName: workspaceData?.spaceName,
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+      } else {
+        fetchConnectedUsersData();
+      }
     }
   }, [toggleWhatsappCatalogueAPIResponse]);
   return {
