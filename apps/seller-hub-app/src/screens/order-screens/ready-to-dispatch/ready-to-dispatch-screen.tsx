@@ -4,7 +4,6 @@ import { BaseLayout } from '../../../layout';
 import {
   BottomModal,
   InvoiceForm,
-  SVGS,
   UploadInvoice,
   UploadInvoiceActions,
   useReadyToDispatch,
@@ -80,7 +79,6 @@ export const ReadyToDispatchScreen: React.FC = () => {
         headerProps={{
           title: 'Ready To Dispatch',
           subtitle: `${customerFirmName} • #${orderNumber}`,
-          leftIcon: SVGS.BackArrow,
           onLeftPress: () => {
             navigate(-1);
           },

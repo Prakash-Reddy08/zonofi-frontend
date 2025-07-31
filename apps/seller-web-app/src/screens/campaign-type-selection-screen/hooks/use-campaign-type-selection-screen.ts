@@ -31,7 +31,10 @@ export const useCampaignTypeSelection = () => {
   const workspaceData = useAppSelector(getWorkspace);
   const isTourActive = useAppSelector(getIsTourActive);
 
-  const isActiveWaba = workspaceData?.whatsappConfigs?.length > 0;
+  const isActiveWaba =
+    workspaceData?.whatsappConfigs?.length > 0 &&
+    workspaceData?.whatsappConfigs?.find((x) => x.provider === 'redington')
+      ?.length > 0;
 
   const lotties =
     selectedCampaignAction === 'whatsApp'

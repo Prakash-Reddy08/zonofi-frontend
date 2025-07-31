@@ -344,7 +344,7 @@ export const useCampaignJtbdCreation = () => {
         'en',
         ''
       );
-      onChange('messages', data?.[0].messages);
+      onChange('messages', data?.[0]?.messages);
       onChange('selectedCampaignId', data_.id);
       setSelectedTemplate(data?.[0]);
     }

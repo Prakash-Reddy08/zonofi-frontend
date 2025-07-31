@@ -459,6 +459,7 @@ import BookEnquiries from './svgs/book-enquiries-view.svg';
 import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
+import WelcomeSplashLottie from './lotties/Welcome.json';
 import NoTemplates from './svgs/no-templates.svg';
 import ThankYou from './pngs/thank-you.png';
 import HourGlass from './svgs/hour-glass.svg';
@@ -679,6 +680,7 @@ export const SHARED_LOTTIES = {
   TopUpFailureLottie,
   TopUpSuccessLottie,
   LoadingLottie,
+  WelcomeSplashLottie,
 };
 
 export const SHARED_GIFS = {
