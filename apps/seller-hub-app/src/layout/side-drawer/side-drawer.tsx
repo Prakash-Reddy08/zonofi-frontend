@@ -62,7 +62,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       onClose={onClose}
       PaperProps={{
         sx: {
-          width: 340,
+          width: '80vw',
           bgcolor: '#1A2B44',
           color: '#fff',
           display: 'flex',

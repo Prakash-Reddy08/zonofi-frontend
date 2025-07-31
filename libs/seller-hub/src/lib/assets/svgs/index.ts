@@ -87,8 +87,12 @@ import InvoicePaid from './paid-invoice.svg';
 import NoInvoicesFound from './no-inovices.svg';
 import Clock from './clock.svg';
 import AssignMember from './assign-member.svg';
+import UpiIcon from './upi-icon.svg';
+import BankIcon from './bank-icon.svg';
 
 export const SVGS = {
+  UpiIcon,
+  BankIcon,
   PencilIcon,
   NoInvoicesFound,
   Engaged,
