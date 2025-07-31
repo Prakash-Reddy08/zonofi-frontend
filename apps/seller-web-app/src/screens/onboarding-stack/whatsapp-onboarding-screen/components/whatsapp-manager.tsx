@@ -384,6 +384,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
 
         serviceProvider: 'Redington Group',
         status: getStatusTag(item?.status),
+        wabaType: item?.isCoexistence ? 'Co-existence' : 'Cloud API',
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu options={wabakebabMenuOptions(item)} CamId={item?.id} />
