@@ -300,8 +300,8 @@ export const useAddPrincipalUser = ({
         businessCategory:
           categories.find((c) => c.title === formData.businessCategory)?.id ||
           formData.businessCategory,
-        spaceName: formData.companyName,
-        ...(formData.tradeName ? { companyName: formData.tradeName } : {}),
+        spaceName: formData?.tradeName || '',
+        ...(formData.companyName ? { companyName: formData.companyName } : {}),
         firstName: formData.contactName,
         email: formData.email,
         companyEmail: formData.email,
