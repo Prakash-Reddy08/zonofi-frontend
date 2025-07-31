@@ -25,8 +25,7 @@ const commonSx = {
 
   '& label.MuiInputLabel-root': {
     fontSize: '14px',
-    fontWeight: 600,
-    fontFamily: 'Segoe-UI-VF, Segoe UI, sans-serif !important',
+    fontFamily: 'Segoe-UI-VF',
     color: '#8C8C8C',
   },
 
@@ -49,8 +48,7 @@ const commonSx = {
   '& .MuiOutlinedInput-input': {
     height: '100%',
     fontSize: '16px',
-    fontWeight: 600,
-    fontFamily: 'Segoe-UI-VF, Segoe UI, sans-serif !important',
+    fontFamily: 'Segoe-UI-VF',
     color: '#000000',
     display: 'flex',
     alignItems: 'center',
@@ -78,6 +76,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
           margin="normal"
           variant="outlined"
           sx={commonSx}
+          InputLabelProps={{
+            shrink: Boolean(value && value.trim() !== ''),
+          }}
         >
           {initialPaymentModeData.map((opt) => (
             <MenuItem key={opt.value} value={opt.value}>
@@ -105,6 +106,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
                 margin: 'normal',
                 variant: 'outlined',
                 sx: commonSx,
+                InputLabelProps: {
+                  shrink: Boolean(value && value.trim() !== ''),
+                },
               },
             }}
           />
@@ -129,6 +133,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
                 margin: 'normal',
                 variant: 'outlined',
                 sx: commonSx,
+                InputLabelProps: {
+                  shrink: Boolean(value && value.trim() !== ''),
+                },
               },
             }}
           />
@@ -160,6 +167,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
           margin="normal"
           variant="outlined"
           sx={commonSx}
+          InputLabelProps={{
+            shrink: Boolean(value && value.trim() !== ''),
+          }}
         />
       );
   }

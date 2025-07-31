@@ -1,69 +1,65 @@
-import React from 'react';
-import { BottomModal, SuccessModal } from '../../components';
-import { SVGS } from '../../assets';
+import { FileUploadOutput } from '@zonofi/zono-money-store';
+import { BottomModal } from '../../components';
 import { ActionListView } from '../action-view';
-import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 interface PaymentModalGroupProps {
-  successState: boolean;
-  threeDotState: boolean;
-  selectedMedia: FileUploadOutput;
-  modalState: {
-    showImage: boolean;
-    showOption: boolean;
+  isMediaActionModalVisible: boolean;
+  onCloseMediaActionModal: () => void;
+
+  isMediaUploadModalVisible: boolean;
+  onCloseMediaUploadModal: () => void;
+
+  selectedMediaItem?: FileUploadOutput;
+
+  mediaActionState: {
+    isActionOptionsVisible: boolean;
+    isImagePreviewVisible: boolean;
   };
-  onWhatsAppPress: () => void;
-  onCloseMediaModal: () => void;
-  onCloseSuccessModal: () => void;
-  onViewImagePress: () => void;
+
+  mediaActions: any[];
+  uploadMediaActions: any[];
 }
 
 export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
-  successState,
-  threeDotState,
-  selectedMedia,
-  modalState,
-  onWhatsAppPress,
-  onCloseMediaModal,
-  onCloseSuccessModal,
-  onViewImagePress,
+  isMediaActionModalVisible,
+  onCloseMediaActionModal,
+  isMediaUploadModalVisible,
+  onCloseMediaUploadModal,
+  selectedMediaItem,
+  mediaActionState,
+  mediaActions,
+  uploadMediaActions,
 }) => {
-  const mediaAction = [
-    {
-      icon: SVGS.ViewImage,
-      text: 'View Image',
-      textClass: 'text-black',
-      onPress: onViewImagePress,
-    },
-  ];
-
   return (
     <>
-      <SuccessModal
-        open={successState}
-        onClose={onCloseSuccessModal}
-        message={'Payment Accepted!'}
-        description={'You have successfully accepted the payment.'}
-        showShareButton={false}
-        onMainTextPress={onWhatsAppPress}
-        mainText="Go to WhatsApp"
-      />
-
       <BottomModal
-        isVisible={threeDotState}
+        isVisible={isMediaActionModalVisible}
         title="Actions"
         leftText="Close"
         rightText="Cancel"
-        onLeftAction={onCloseMediaModal}
-        onRightAction={onCloseMediaModal}
+        onLeftAction={onCloseMediaActionModal}
+        onRightAction={onCloseMediaActionModal}
         modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
         showDivider
       >
         <ActionListView
-          actions={mediaAction}
-          shouldShowImage={modalState.showImage}
-          imageSrc={selectedMedia?.uri as string}
+          actions={mediaActions}
+          shouldShowImage={mediaActionState.isImagePreviewVisible}
+          imageSrc={selectedMediaItem?.uri as string}
         />
+      </BottomModal>
+
+      <BottomModal
+        isVisible={isMediaUploadModalVisible}
+        title="Actions"
+        leftText="Close"
+        rightText="Cancel"
+        onLeftAction={onCloseMediaUploadModal}
+        onRightAction={onCloseMediaUploadModal}
+        modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
+        showDivider
+      >
+        <ActionListView actions={uploadMediaActions} />
       </BottomModal>
     </>
   );

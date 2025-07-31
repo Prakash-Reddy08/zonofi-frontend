@@ -283,7 +283,7 @@ const DRAWER_ITEMS: DrawerItems[] = [
     children: [
       {
         label: 'Collect Payment',
-        route: SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT,
+        route: SELLER_WEBAPP_ROUTES.PAYMENT,
       },
       {
         label: 'Accept Payment',

@@ -20,19 +20,28 @@ export interface UsePaymentEditHandlersProps {
   >;
   setPaymentDetails: Dispatch<SetStateAction<PaymentDetailsMap>>;
   setUploadedMedia: Dispatch<SetStateAction<FileUploadOutput[]>>;
-  setShowUploadActionModal: Dispatch<SetStateAction<boolean>>;
   setSelectedMedia: Dispatch<SetStateAction<FileUploadOutput | undefined>>;
-  setParseImage: Dispatch<SetStateAction<boolean>>;
-  setShowMediaActionModal: Dispatch<SetStateAction<boolean>>;
-  setModalActionState: Dispatch<
-    SetStateAction<{
-      showActionOption: boolean;
-      showImage: boolean;
-    }>
-  >;
   selectedMedia?: FileUploadOutput;
   uploadedMedia: FileUploadOutput[];
   paymentId: string | undefined;
+  setMediaModalVisibility: Dispatch<
+    SetStateAction<{
+      isMediaActionsVisible: boolean;
+      isMediaUploadVisible: boolean;
+    }>
+  >;
+  setActionModalState: Dispatch<
+    SetStateAction<{
+      isActionOptionsVisible: boolean;
+      isImagePreviewVisible: boolean;
+    }>
+  >;
+  setImageParseState: Dispatch<
+    SetStateAction<{
+      shouldParseImage: boolean;
+      imageIdToParse?: number;
+    }>
+  >;
   parseId: number | undefined;
 }
 
@@ -40,14 +49,13 @@ export const usePaymentEditHandlers = ({
   setPaymentState,
   setPaymentDetails,
   setUploadedMedia,
-  setShowUploadActionModal,
   setSelectedMedia,
-  setParseImage,
-  setShowMediaActionModal,
-  setModalActionState,
   selectedMedia,
   uploadedMedia,
   paymentId,
+  setMediaModalVisibility,
+  setActionModalState,
+  setImageParseState,
   parseId,
 }: UsePaymentEditHandlersProps) => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
@@ -93,7 +101,10 @@ export const usePaymentEditHandlers = ({
     if (result?.type === 'success' && result.output?.length) {
       processFiles(result.output);
     }
-    setShowUploadActionModal(false);
+    setMediaModalVisibility((prev) => ({
+      ...prev,
+      isMediaUploadVisible: false,
+    }));
   };
 
   const processFiles = (files: FileUploadOutput[]) => {
@@ -109,19 +120,30 @@ export const usePaymentEditHandlers = ({
       };
       setUploadedMedia((prev) => [...prev, newMedia]);
     }
-
-    setShowUploadActionModal(false);
+    setMediaModalVisibility((prev) => ({
+      ...prev,
+      isMediaUploadVisible: false,
+    }));
   };
 
   const onMediaPress = (media: FileUploadOutput) => {
     setSelectedMedia(media);
-    setParseImage(true);
+    setImageParseState((prev) => ({
+      ...prev,
+      shouldParseImage: true,
+    }));
   };
 
   const onParsePress = (media: FileUploadOutput) => {
     setSelectedMedia(media);
-    setParseImage(true);
-    setShowMediaActionModal(false);
+    setImageParseState((prev) => ({
+      ...prev,
+      shouldParseImage: true,
+    }));
+    setMediaModalVisibility((prev) => ({
+      ...prev,
+      isMediaActionsVisible: false,
+    }));
   };
 
   const mediaAction = [
@@ -130,7 +152,10 @@ export const usePaymentEditHandlers = ({
       text: 'View Image',
       textClass: 'text-black',
       onPress: () => {
-        setModalActionState({ showActionOption: false, showImage: true });
+        setActionModalState({
+          isActionOptionsVisible: false,
+          isImagePreviewVisible: true,
+        });
       },
     },
     {
@@ -195,7 +220,10 @@ export const usePaymentEditHandlers = ({
         }, {} as PaymentDetailsMap)
       );
     }
-    setShowMediaActionModal(false);
+    setMediaModalVisibility((prev) => ({
+      ...prev,
+      isMediaActionsVisible: false,
+    }));
   };
 
   return {

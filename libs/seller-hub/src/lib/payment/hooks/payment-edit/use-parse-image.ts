@@ -17,7 +17,6 @@ import dayjs from 'dayjs';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 interface UseParseImageFileProps {
-  setParseImage: Dispatch<SetStateAction<boolean>>;
   selectedMedia?: FileUploadOutput;
   setPaymentState: Dispatch<
     SetStateAction<{
@@ -25,14 +24,18 @@ interface UseParseImageFileProps {
       paymentType: string;
     }>
   >;
-  setParseId: Dispatch<SetStateAction<number | undefined>>;
+  setImageParseState: Dispatch<
+    SetStateAction<{
+      shouldParseImage: boolean;
+      imageIdToParse?: number;
+    }>
+  >;
 }
 
 export const useParseImageFile = ({
-  setParseImage,
   selectedMedia,
   setPaymentState,
-  setParseId,
+  setImageParseState,
 }: UseParseImageFileProps) => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [publishToBot, publishToBotRes] = usePublishToBotMutation();
@@ -142,8 +145,10 @@ export const useParseImageFile = ({
           })
         );
 
-        setParseId(selectedMedia?.lastModified as number);
-        setParseImage(false);
+        setImageParseState({
+          shouldParseImage: false,
+          imageIdToParse: selectedMedia?.lastModified,
+        });
       } else {
         dispatch(
           showToast({
@@ -153,7 +158,10 @@ export const useParseImageFile = ({
             responseStatus: 'Error',
           })
         );
-        setParseImage(false);
+        setImageParseState((prev) => ({
+          ...prev,
+          shouldParseImage: false,
+        }));
       }
     } else if (publishToBotRes.isError) {
       dispatch(
@@ -164,7 +172,10 @@ export const useParseImageFile = ({
           responseStatus: 'Error',
         })
       );
-      setParseImage(false);
+      setImageParseState((prev) => ({
+        ...prev,
+        shouldParseImage: false,
+      }));
     }
   }, [publishToBotRes]);
 
