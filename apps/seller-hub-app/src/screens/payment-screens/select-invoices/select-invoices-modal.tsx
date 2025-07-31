@@ -25,7 +25,7 @@ import {
   useLazyGetInvoiceListQuery,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty } from 'lodash';
-import { Header } from '../../../layout';
+import { ScreenWrapper } from '../../../layout';
 
 interface SelectInvoicesModalProps {
   open: boolean;
@@ -93,12 +93,17 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
     );
   }, [invoicesApiResponse?.data?.invoices]);
 
+  // const memoizedInvoiceData = useMemo(() => {
+  //   return invoicesApiResponse?.data?.invoices ?? [];
+  // }, [invoicesApiResponse?.data?.invoices]);
+
   const {
     data: invoiceData,
     pageNo,
     lastItemRef,
     isPageLoading,
     onScroll,
+    resetAll,
   } = usePaginatedList<Invoice>({
     fetchDataApiCall: fetchInvoices,
     apiResponseData: memoizedInvoiceData,
@@ -120,21 +125,26 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
       scroll="paper"
       className="invoice-modal-main"
     >
-      <Header
-        title="Select Invoices"
-        onLeftPress={onClose}
-        rightIcons={[
-          {
-            icon: <SearchIcon color="#ffffff" />,
-            onPress: () => setShowSearch(true),
+      <ScreenWrapper
+        key={open ? 'open' : 'closed'}
+        headerProps={{
+          title: 'Select Invoices',
+          onLeftPress: () => {
+            resetAll();
+            onClose();
           },
-        ]}
-        showSearch={showSearch}
-        placeholderText="Search for Invoices"
-        onSearchLeft={() => setShowSearch(false)}
-      />
-
-      <View className="invoice-modal-content" onScroll={onScroll}>
+          rightIcons: [
+            {
+              icon: <SearchIcon color="#ffffff" />,
+              onPress: () => setShowSearch(true),
+            },
+          ],
+          showSearch,
+          placeholderText: 'Search for Invoices',
+          onSearchLeft: () => setShowSearch(false),
+        }}
+        onScroll={onScroll}
+      >
         {pageNo === 1 &&
         (invoicesApiResponse.isUninitialized ||
           invoicesApiResponse.isFetching ||
@@ -161,19 +171,19 @@ export const SelectInvoicesModal: React.FC<SelectInvoicesModalProps> = ({
             {pageNo > 1 && isPageLoading && <SpinnerLoader />}
           </View>
         )}
-      </View>
 
-      {selctedInvoiceItems.length > 0 && (
-        <View className="invoice-list-button-view">
-          <CommonButton
-            text="Continue"
-            onPress={navigateBack}
-            spinnerStyle="invoice-list-button-view-spinner"
-            loading={false}
-            spinnerColor={'white'}
-          />
-        </View>
-      )}
+        {selctedInvoiceItems.length > 0 && (
+          <View className="invoice-list-button-view">
+            <CommonButton
+              text="Continue"
+              onPress={navigateBack}
+              spinnerStyle="invoice-list-button-view-spinner"
+              loading={false}
+              spinnerColor={'white'}
+            />
+          </View>
+        )}
+      </ScreenWrapper>
     </Dialog>
   );
 };
