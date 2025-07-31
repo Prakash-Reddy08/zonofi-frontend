@@ -147,6 +147,7 @@ export const useSyncData = () => {
 
       // @ts-ignore
       await window.electron?.logCompany(activeCompanyName);
+      await updatePreviousCompanyPreferences(finalSelectedCompany);
 
       await handleInvoiceDocuments(pref, fetchAndUploadLocalFiles);
       await handleProductsAndCustomers(
@@ -177,7 +178,6 @@ export const useSyncData = () => {
         sellerWorkspaceId
       );
       await handleManualSyncCompletion(isManual);
-      await updatePreviousCompanyPreferences(finalSelectedCompany);
       handleNavigationAfterSync(erpSystemCode, config, navigate, isManual);
     } catch (error) {
       console.error('Error in API calls or combining XML data:', error);
