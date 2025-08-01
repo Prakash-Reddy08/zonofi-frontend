@@ -176,9 +176,10 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   useEffect(() => {
     buildData();
   }, [
-    searchAddPageNo,
-    searchAddPageSize,
+    pageNo,
+    pageSize,
     drawerOpen,
+    searchAddPageSize,
     drawerOpen ? Object.keys(appliedFilters)?.length && appliedFilters : null,
   ]);
 
@@ -283,8 +284,8 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
       includeTeamCustomersMapping: true,
-      pageNo: searchAddPageNo,
-      pageSize: searchAddPageSize,
+      pageNo: pageNo,
+      pageSize: pageSize,
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
