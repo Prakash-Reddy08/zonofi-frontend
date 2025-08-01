@@ -75,7 +75,7 @@ export const ConnectedAccountsDisplay: React.FC<
   };
 
   const connectedCount = phones?.length || 0;
-  const selectedWaConfigId = useAppSelector(getWaCoupdateWaConfigIdnfigId);
+  const selectedWaConfigId = useAppSelector(getWaConfigId);
   let defaultPhone = null;
   if (selectedWaConfigId) {
     defaultPhone = getConnectedWabaWahaAccountsResponse?.find(
