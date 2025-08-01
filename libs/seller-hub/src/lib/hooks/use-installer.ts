@@ -32,18 +32,6 @@ export function useInstaller() {
       return;
     }
 
-    if (isIos) {
-      setPlatform('ios');
-      setCanInstall(true); // Show custom guide
-      return;
-    }
-
-    if (isFirefox) {
-      setPlatform('firefox');
-      setCanInstall(true); // Show custom guide
-      return;
-    }
-
     if (isChromium) {
       const handleBeforeInstallPrompt = (e: Event) => {
         e.preventDefault();
@@ -59,6 +47,18 @@ export function useInstaller() {
           handleBeforeInstallPrompt
         );
       };
+    }
+
+    if (isFirefox) {
+      setPlatform('firefox');
+      setCanInstall(true); // Show custom guide
+      return;
+    }
+
+    if (isIos) {
+      setPlatform('ios');
+      setCanInstall(true); // Show custom guide
+      return;
     }
 
     setPlatform('unsupported');
@@ -78,13 +78,13 @@ export function useInstaller() {
   const handleInstall = async () => {
     if (platform === 'chromium' && promptInstall) {
       await promptInstall();
-    } else if (platform === 'ios') {
-      alert(
-        'To install this app:\n\n1. Tap the Share button in Safari (bottom toolbar).\n2. Scroll down and tap "Add to Home Screen".'
-      );
     } else if (platform === 'firefox') {
       alert(
         'To install this app:\n\n1. Tap the browser menu (three dots).\n2. Choose "Install" or "Add to Home Screen".'
+      );
+    } else if (platform === 'ios') {
+      alert(
+        'To install this app:\n\n1. Tap the Share button in Safari (bottom toolbar).\n2. Scroll down and tap "Add to Home Screen".'
       );
     } else {
       alert('This device or browser does not support installing this PWA.');

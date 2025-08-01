@@ -1,0 +1,33 @@
+.swipeable-card-container {
+  position: relative;
+
+  .swipeable-card {
+    position: relative;
+    touch-action: pan-y;
+    z-index: 1;
+    user-select: none;
+  }
+
+  .buttons-container {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+    justify-content: flex-start;
+
+    &.left {
+      left: 0;
+    }
+
+    &.right {
+      right: 0;
+    }
+
+    button.swipe-btn {
+      cursor: pointer;
+      border: none;
+      padding: 0;
+      margin: 0;
+    }
+  }
+}

@@ -286,6 +286,10 @@ export interface BulkImportDataRecord {
   teamMemberId?: string;
   beatType?: string;
   headDivisionCode?: string;
+  fromDate?: string;
+  toDate?: string;
+  openingBalance?: number;
+  closingBalance?: number;
 }
 
 export interface ERPMappingSuggested {
@@ -870,7 +874,7 @@ export interface GetErpColumnMappingResponse {
   workspaceId: string;
   master: string;
   erpSystemId: string;
-  masterColumnNames: string[];
+  masterColumnNames: Record<string, string>;
   columnMapping:
     | CustomerMasterColumnsForMapping
     | ProductMasterColumnsForMapping
@@ -924,6 +928,7 @@ export const codeToMaster = {
   Cfa: 'CFA_MASTER',
   BeatPlan: 'BEATPLAN_MASTER',
   Division: 'DIVISION_MASTER',
+  TrialBalance: 'TRIALBALANCE_MASTER',
 };
 
 export const mastersToCode = {
@@ -935,6 +940,7 @@ export const mastersToCode = {
   CFA_MASTER: 'Cfa',
   BEATPLAN_MASTER: 'BeatPlan',
   DIVISION_MASTER: 'Division',
+  TRIALBALANCE_MASTER: 'TrialBalance',
 };
 
 export interface ListData {
@@ -1136,4 +1142,5 @@ export enum MasterEnum {
   'PRICE_LIST' = 'PRICE_LIST',
   'CART_INBOUND' = 'CART_INBOUND',
   'BEATPLAN_MASTER' = 'BEATPLAN_MASTER',
+  'TRIALBALANCE_MASTER' = 'TRIALBALANCE_MASTER',
 }

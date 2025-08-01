@@ -641,3 +641,24 @@ export interface BeatPlanCalenderItem {
 export interface GetBeatPlanCalenderResponse {
   data: BeatPlanCalenderItem[];
 }
+
+export interface GetBeatPlansFilterResponse {
+  teamMembers: {
+    employeeName: string;
+    teamMemberId: string;
+  }[];
+  customers: {
+    inviteId: string;
+    companyName: string;
+  }[];
+  customerGroups: {
+    customerGroupName: string;
+    customerGroupId: string;
+  }[];
+}
+
+export interface GetBeatPlansFilterRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+}

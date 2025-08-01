@@ -1,5 +1,7 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CategoryTreeItem,
+  clearExtraDetails,
   dispatch,
   ErrorVariants,
   FilterRoute,
@@ -15,7 +17,6 @@ import {
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty, isNil } from 'lodash';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SELLER_WEBAPP_SHARE_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
@@ -237,8 +238,8 @@ export const useProductList = () => {
             )?.productVariants?.[0]?.price || x?.price,
         };
       });
-    console.log('selected products with updated price : ', selectedProducts);
     dispatch(updateSelectedProducts(selectedProducts));
+    dispatch(clearExtraDetails());
     buldUpdateProduct({ sellerWorkspaceId, items: products });
   };
 

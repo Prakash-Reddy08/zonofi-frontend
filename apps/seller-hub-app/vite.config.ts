@@ -5,7 +5,7 @@ import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
 import svgr from 'vite-plugin-svgr';
 
-export const manifestForPlugIn = {
+export const manifestForPlugIn: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
   includeAssets: [
     'favicon.ico',
@@ -14,7 +14,7 @@ export const manifestForPlugIn = {
     'apple-touch-icon.png',
   ],
   manifest: {
-    name: 'Zotok Seller Hub',
+    name: process.env['NX_SELLER_HUB_SHORTCUT'],
     short_name: 'Zotok Seller Hub',
     description: 'Seller Hub PWA App',
     icons: [
@@ -36,16 +36,22 @@ export const manifestForPlugIn = {
     ],
     theme_color: '#ffffff',
     background_color: '#ffffff',
+    start_url: '/seller/',
+    scope: '/seller/',
     display: 'standalone',
-    scope: '/',
-    start_url: '/',
     orientation: 'portrait',
   },
   devOptions: {
-    enabled: true,
+    enabled: false,
   },
+  strategies: 'injectManifest',
   workbox: {
-    maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB
+    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 5 MB
+    globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+    globIgnores: ['**/node_modules/**/*'],
+    cleanupOutdatedCaches: true,
+    skipWaiting: true,
+    clientsClaim: true,
   },
 };
 
@@ -68,7 +74,20 @@ export default defineConfig({
       include: ['**/svg-kit/src/icons/**/*.svg'],
     }),
     nxViteTsPaths(),
-    VitePWA(manifestForPlugIn as Partial<VitePWAOptions>),
+    VitePWA({
+      ...manifestForPlugIn,
+      srcDir: '.',
+      filename: 'custom-sw.js',
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+      },
+      injectRegister: false,
+      devOptions: {
+        enabled: true,
+        type: 'module',
+      },
+    }),
   ],
   resolve: {
     alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
+import './invoice-seen-status.scss';
 import { MessageStatus } from '../../constants/enum';
 import { SVGS } from '../../assets';
-import './invoice-seen-status.scss';
 import { Text, View } from '../../common';
 
 export const InvoiceSeenStatus: React.FC<{
@@ -27,18 +27,27 @@ export const InvoiceSeenStatus: React.FC<{
           text: 'Sent',
           classSuffix: 'sent',
         };
+      case MessageStatus.ENGAGED:
+        return {
+          img: SVGS.Engaged,
+          text: 'Engaged',
+          classSuffix: 'engaged',
+        };
       default:
         return {
-          img: '-',
           text: '-',
-          classSuffix: '-',
+          classSuffix: 'default',
         };
     }
   }, [messageStatus]);
 
+  if (!statusDetails) return null;
+
   return (
     <View className="invoice-seen-status">
-      <img src={statusDetails.img} alt="" />
+      {statusDetails?.img && (
+        <img src={statusDetails.img} alt={statusDetails.text} />
+      )}
       <Text
         className={`invoice-seen-status-text-${statusDetails.classSuffix} font-semibold`}
       >

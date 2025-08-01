@@ -15,6 +15,9 @@ import {
   dispatch,
   MultiToastType,
   useDeleteWabaAccountMutation,
+  useReSyncWhatsappCatalogueMutation,
+  useToggleWhatsappCatalogueMutation,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
@@ -34,6 +37,7 @@ export interface WabaAccountDetails {
   password: string;
   email: string;
   wabaId: string;
+  wabaType: string;
 }
 
 export const useWhatsappManager = () => {
@@ -50,7 +54,10 @@ export const useWhatsappManager = () => {
 
   const [getConnectedUsersById, getConnectedUsersByIdResponse] =
     useLazyGetConnectedUsersDataApiQuery();
-
+  const [syncWhatsappCatalogueApi, syncWhatsappCatalogueApiResponse] =
+    useReSyncWhatsappCatalogueMutation();
+  const [toggleWhatsappCatalogueAPI, toggleWhatsappCatalogueAPIResponse] =
+    useToggleWhatsappCatalogueMutation();
   const [deleteUserEntry, deleteUserEntryResonse] =
     useDeleteUserEntryMutation();
   const [makeWabaAsDefault, makeWabaAsDefaultResponse] =
@@ -76,6 +83,7 @@ export const useWhatsappManager = () => {
       password: '',
       email: '',
       wabaId: '',
+      wabaType: '',
     });
   const [userList, setUserList] = useState<UserList[]>([]);
   const [isEdit, setIsEdit] = useState<boolean>(false);
@@ -84,6 +92,7 @@ export const useWhatsappManager = () => {
   const [timeIntervalId, setTimeIntervalId] = useState<any>();
   const [getCalltimeIntervalId, setGetCalltimeIntervalId] = useState<any>();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceData = useAppSelector(getWorkspace);
   const [isQrConnectfetched, seIsQrConnectfetched] = useState({
     fetched: false,
     success: false,
@@ -219,6 +228,37 @@ export const useWhatsappManager = () => {
     fetchUpdateWahaQrCodeApi(id);
   };
 
+  const reSyncWhatsappCatalogue = (wabaId: string) => {
+    syncWhatsappCatalogueApi({
+      body: {
+        wabaId: wabaId,
+        workspaceId: workspaceId,
+        catalogueName: workspaceData?.spaceName ?? '',
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+  const toggleWhatsappCatalogue = (
+    waconfigId: string,
+    enable: boolean,
+    provider: string,
+    wabaId: string
+  ) => {
+    toggleWhatsappCatalogueAPI({
+      body: {
+        waConfigId: waconfigId,
+        workspaceId,
+        provider,
+        isCatalogueSyncEnable: enable,
+        wabaId,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
   useEffect(() => {
     if (
       (isLinkWhatsappOpen &&
@@ -421,6 +461,9 @@ export const useWhatsappManager = () => {
       case !wabaAccountDetails?.wabaId:
         handleValidationError('wabaId', 'WABAID is required');
         return;
+      case !wabaAccountDetails?.wabaType:
+        handleValidationError('wabaType', 'WABA Type is required');
+        return;
 
       default:
         setErrorHandler({
@@ -438,6 +481,7 @@ export const useWhatsappManager = () => {
         provider: 'redington',
         email: wabaAccountDetails?.email,
         wabaId: wabaAccountDetails?.wabaId,
+        isCoexistence: wabaAccountDetails?.wabaType === 'Co-existence',
       },
       params: {
         sellerWorkspaceId: workspaceId,
@@ -511,7 +555,33 @@ export const useWhatsappManager = () => {
       }
     }
   }, [getConnectedUsersByIdResponse]);
-
+  useEffect(() => {
+    if (syncWhatsappCatalogueApiResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
+  }, [syncWhatsappCatalogueApiResponse]);
+  useEffect(() => {
+    if (toggleWhatsappCatalogueAPIResponse?.isSuccess) {
+      if (
+        toggleWhatsappCatalogueAPIResponse?.originalArgs?.body
+          ?.isCatalogueSyncEnable
+      ) {
+        syncWhatsappCatalogueApi({
+          body: {
+            wabaId:
+              toggleWhatsappCatalogueAPIResponse?.originalArgs?.body?.wabaId,
+            workspaceId: workspaceId,
+            catalogueName: workspaceData?.spaceName,
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+      } else {
+        fetchConnectedUsersData();
+      }
+    }
+  }, [toggleWhatsappCatalogueAPIResponse]);
   return {
     phoneNumber,
     setPhoneNumber,
@@ -553,5 +623,7 @@ export const useWhatsappManager = () => {
     setErrorHandler,
     deleteWabaAccountApi,
     deleteWabaAccountApiResponse,
+    reSyncWhatsappCatalogue,
+    toggleWhatsappCatalogue,
   };
 };

@@ -1,4 +1,7 @@
-import { /*ALL_ROUTES,*/ CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import {
+  /*ALL_ROUTES,*/ ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
 import { CSSProperties } from 'react';
 
 export const redirectChecklistRoutes: Record<
@@ -18,7 +21,7 @@ export const redirectChecklistRoutes: Record<
   //   action: 'startWABATour',
   // },
   'Launch Your Campaign': {
-    route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+    route: ALL_ROUTES.CAMPAIGN_JTBD_CREATION.path,
     action: true,
   },
 };

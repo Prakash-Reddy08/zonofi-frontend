@@ -8,8 +8,10 @@ import {
   getUserData,
   getWorkspace,
   getWorkspaceId,
+  updateIsWabaSetupDrawerOpen,
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 
@@ -244,12 +246,14 @@ export const WabaAddNewAccountDrawer: React.FC<
             {!embeddedSignupLink && (
               <ZoButton
                 variant="primary"
-                label="Generate Link"
+                label="I will do it myself"
                 className="tour-waba-embedded-signup-card"
                 onClick={() => {
-                  generateEmbeddedSignupLink({
-                    sellerWorkspaceId: sellerWorkspaceId,
-                  });
+                  // generateEmbeddedSignupLink({
+                  //   sellerWorkspaceId: sellerWorkspaceId,
+                  // });
+                  dispatch(updateIsWabaSetupDrawerOpen(true));
+                  onClose();
                 }}
                 type="button"
               />

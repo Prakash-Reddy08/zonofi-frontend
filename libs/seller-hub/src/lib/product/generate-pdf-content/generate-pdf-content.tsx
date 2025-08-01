@@ -7,6 +7,7 @@ import { useGeneratePdfContent } from './use-generate-pdf-content';
 import Lottie from 'lottie-react';
 import loadingAnimation from '../../assets/lottie-loader.json';
 import { handleShare } from '../../helper';
+import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 
 interface GeneratePDFContentProps {
   generatePdfApiResponse: any;
@@ -120,11 +121,8 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
               </View>
               <CommonButton
                 onPress={() =>
-                  handleShare(
-                    generatePdfApiResponse?.data,
-                    'Product Catalogue',
-                    [onClose]
-                  )
+                  blobObj &&
+                  handleShare(blobObj, 'Product Catalogue', [onClose])
                 }
                 buttonStyle="generate-pdf-content-success-container-link-btn primary-bg font-semibold"
                 text="Share"
@@ -141,7 +139,9 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
                 buttonStyle="generate-pdf-content-success-container-link-btn secondary-bg font-semibold"
                 text="Download"
                 textStyle="secondary-txt"
-                startIcon={SVGS.Download}
+                startIcon={
+                  <DownloadIcon color="black" width={20} height={20} />
+                }
                 loading={downloading}
               />
             </View>

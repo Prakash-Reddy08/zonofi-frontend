@@ -6,7 +6,15 @@
   .side-drawer-header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     font-size: 16px;
+
+    &--left {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+    }
   }
 
   .side-drawer-list {
@@ -55,6 +63,9 @@
 
   .contact-container {
     padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 
     .contact-row {
       display: flex;
@@ -70,6 +81,19 @@
   }
 
   .install-btn {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    justify-content: flex-start;
+    align-items: center;
+    font-size: 14px;
+    padding: 8px 4px;
+    text-align: left;
+    gap: 8px;
+    display: flex;
+  }
+
+  .logout-btn {
     font-size: 14px;
     padding: 8px 4px;
     text-align: left;

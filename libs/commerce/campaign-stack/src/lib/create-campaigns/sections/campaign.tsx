@@ -42,14 +42,6 @@ interface CampaignProps {
   setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openProductsDrawer: boolean;
   getCampaignFrequencyText: () => string;
-  isTrialCampaign: boolean;
-  setSelectedTrialImage: React.Dispatch<React.SetStateAction<string>>;
-  selectedTrialImage: string;
-  trialImages: {
-    id: string;
-    uri: string;
-  }[];
-  trialCampaignAction?: () => void;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -76,11 +68,6 @@ export const Campaign: React.FC<CampaignProps> = ({
   openProductsDrawer,
   addProductSuccess,
   getCampaignFrequencyText,
-  isTrialCampaign,
-  setSelectedTrialImage,
-  selectedTrialImage,
-  trialImages,
-  trialCampaignAction,
 }) => {
   return (
     <div className="create-campaign-campaign-page">
@@ -112,10 +99,6 @@ export const Campaign: React.FC<CampaignProps> = ({
               currentStep={currentStep}
               actionType={actionType}
               getCampaignFrequencyText={getCampaignFrequencyText}
-              isTrialCampaign={isTrialCampaign}
-              setSelectedTrialImage={setSelectedTrialImage}
-              selectedTrialImage={selectedTrialImage}
-              trialImages={trialImages}
             />
           )}
 
@@ -134,9 +117,6 @@ export const Campaign: React.FC<CampaignProps> = ({
             fileUploaded={fileUploaded}
             openUploadModal={openUploadModal}
             uploadedFileDetails={uploadedFileDetails}
-            selectedTrialImage={selectedTrialImage}
-            isTrialCampaign={isTrialCampaign}
-            trialCampaignAction={trialCampaignAction}
           />
         </div>
       )}

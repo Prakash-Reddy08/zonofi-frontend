@@ -1,10 +1,12 @@
-import { getConfigValue, MessagePayload } from '@zonofi/common';
+import { MessagePayload } from '@zonofi/common';
+import { v4 as uuidv4 } from 'uuid';
 import {
   ChannelTypeEnum,
   dispatch,
   getAllChannelsAndThreads,
   getUserId,
   getWaConfigId,
+  getWorkspace,
   getWorkspaceId,
   PublishMessagePayload,
   PublishToBotRes,
@@ -14,7 +16,7 @@ import {
   useAppSelector,
   usePublishMessageMutation,
   usePublishToBotMutation,
-  useWhatsappWebhookMutation,
+  useSendWhatsappMessageMutation,
 } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { updateChannelMetaData } from '../functions';
@@ -23,17 +25,18 @@ interface PublishWhatsapp {
   name: string;
   customerPhone: string;
   text: string;
-  contextId: string;
+  contextId?: string;
 }
 
 export const usePublishMessage = () => {
   const pubnub = usePubNub();
   const [publish] = usePublishMessageMutation();
   const [publishToBot, publishToBotRes] = usePublishToBotMutation();
-  const [publishToWhatsapp] = useWhatsappWebhookMutation();
+  const [sendWhatsappMessage] = useSendWhatsappMessageMutation();
   const uuid = getUserId(store.getState());
   const allChannels = getAllChannelsAndThreads(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
+  const workspace = getWorkspace(store.getState());
   const waConfigId = useAppSelector(getWaConfigId);
 
   const publishMessage = async (
@@ -113,43 +116,48 @@ export const usePublishMessage = () => {
     text,
     contextId,
   }: PublishWhatsapp) => {
-    publishToWhatsapp({
-      object: 'whatsapp_business_account',
-      entry: [
-        {
-          id: '',
-          changes: [
-            {
-              field: 'messages',
-              value: {
-                messaging_product: 'whatsapp',
-                metadata: {
-                  display_phone_number: getConfigValue(
-                    'WAPP_PLATFORM_NUMBER'
-                  ).slice(1),
-                  phone_number_id: '482675131604344',
+    sendWhatsappMessage({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        object: 'whatsapp_business_account',
+        entry: [
+          {
+            id: '518047538061874',
+            changes: [
+              {
+                field: 'messages',
+                value: {
+                  messaging_product: 'whatsapp',
+                  metadata: {
+                    display_phone_number:
+                      workspace?.user?.mobile?.slice(1) ?? '',
+                    phone_number_id: '482675131604344',
+                    workspace_id: workspaceId,
+                  },
+                  contacts: [
+                    {
+                      profile: { name },
+                      wa_id: customerPhone,
+                    },
+                  ],
+                  messages: [
+                    {
+                      from: customerPhone,
+                      id: `campaign-jtbd-${uuidv4()}`,
+                      timestamp: `${Math.floor(Date.now() / 1000)}`,
+                      type: 'text',
+                      ...(contextId ? { context: { id: contextId } } : {}),
+                      text: { body: text },
+                    },
+                  ],
                 },
-                contacts: [
-                  {
-                    profile: { name },
-                    wa_id: customerPhone,
-                  },
-                ],
-                messages: [
-                  {
-                    from: customerPhone,
-                    id: `msg-${Date.now()}`,
-                    timestamp: `${Math.floor(Date.now() / 1000)}`,
-                    type: 'text',
-                    context: { id: contextId },
-                    text: { body: text },
-                  },
-                ],
               },
-            },
-          ],
-        },
-      ],
+            ],
+          },
+        ],
+      },
     });
   };
 

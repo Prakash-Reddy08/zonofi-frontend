@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import {
   useAppSelector,
-  getOrderDetails,
+  getExtraDetails,
   getSearchKey,
   getSellerWorkspaceId,
   useEditOrderMutation,
@@ -27,11 +27,12 @@ import { debounce, isEmpty } from 'lodash';
 import { useNavigate, useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
+import moment from 'moment';
 
 export const useProductByCustomerList = () => {
   const { orderId } = useParams();
   const navigate = useNavigate();
-  const orderInfo = useAppSelector(getOrderDetails);
+  const orderInfo = useAppSelector(getExtraDetails);
   const searchKey = useAppSelector(getSearchKey);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const appliedFilters = useAppSelector(
@@ -354,14 +355,22 @@ export const useProductByCustomerList = () => {
         criteria: CriteriaEnum.CUSTOMER,
         sellerWorkspaceId,
         priceListItems,
-        priceConditions: [
-          {
-            criteria: CriteriaEnum.CUSTOMER,
-            id: inviteId,
-          },
-        ],
+        doMerge: true,
+        ...(existingPriceList?.code
+          ? {
+              priceConditions: [{}],
+            }
+          : {
+              priceConditions: [
+                {
+                  criteria: CriteriaEnum.CUSTOMER,
+                  id: inviteId,
+                },
+              ],
+              startDate: moment().format('YYYY-MM-DD'),
+              endDate: moment().add(1, 'month').format('YYYY-MM-DD'),
+            }),
       };
-
       createUpdatePriceListReq(payload);
     }
   }, [customerDetailsApi]);
@@ -383,9 +392,7 @@ export const useProductByCustomerList = () => {
         });
 
       dispatch(updateSelectedProducts(matchedProducts));
-
       setSuccessState(true);
-      setUpdatedProducts({});
     } else if (createUpdatePriceListres.isError) {
       dispatch(
         showToast({

@@ -1,10 +1,10 @@
+import { getQueryParams } from '@zonofi/common';
 import { Api } from '../api';
 import {
   ListInputItemOptions,
   addListInputItems,
   mapDataToInputItems,
 } from '../filter';
-import { getQueryParams } from '../helpers';
 import { Products, ProductsRequestBody } from '../products';
 import {
   PriceListResponse,

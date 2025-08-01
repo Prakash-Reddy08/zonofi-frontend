@@ -2,12 +2,15 @@ import {
   AddPrincipalUserRequest,
   dispatch,
   ErrorVariants,
+  SellerDetailsAccountStatus,
   SellerDetailsBusinessCategory,
   SellerDetailsIndustry,
   showToast,
   useCretePrincipalUserMutation,
   useLazyGetAllStatesQuery,
+  useLazyGetPrincipalUserQuery,
   useLazyValidateGSTDetailsQuery,
+  useUpdatePrincipalUserMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -23,6 +26,7 @@ interface FormState {
   state: string;
   pinCode: string;
   contactName: string;
+  accountStatus?: string;
   mobileNumber: string;
   email: string;
   businessCategory: string;
@@ -69,7 +73,18 @@ const initialFormData = {
   isTrialDataNeeded: false,
 };
 
-export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
+export const useAddPrincipalUser = ({
+  onClose,
+  principalUserId,
+  isOpen,
+}: {
+  onClose: () => void;
+  principalUserId: string;
+  isOpen: {
+    isOpen: boolean;
+    text: 'New' | 'Edit';
+  };
+}) => {
   const categories = useMemo(
     () => [
       {
@@ -89,6 +104,24 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
         title: 'Retailer',
         description:
           'You sell products directly to end customers through a physical or online store.',
+      },
+    ],
+    []
+  );
+
+  const accountStatusOption = useMemo(
+    () => [
+      {
+        id: SellerDetailsAccountStatus.LIV,
+        title: 'Live',
+      },
+      {
+        id: SellerDetailsAccountStatus.IMP,
+        title: 'Implementation',
+      },
+      {
+        id: SellerDetailsAccountStatus.HLD,
+        title: 'Hold',
       },
     ],
     []
@@ -153,6 +186,10 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     useLazyValidateGSTDetailsQuery();
   const [createPrincipalUserAPI, createPrincipalUserAPIResponse] =
     useCretePrincipalUserMutation();
+  const [updatePrincipalUserAPI, updatePrincipalUserResponse] =
+    useUpdatePrincipalUserMutation();
+  const [fetchPrincipalUser, fetchPrincipalUserResponse] =
+    useLazyGetPrincipalUserQuery();
   const [states, setStates] = useState<{ label: string; value: string }[]>([]);
 
   const handleInputChange = (name: keyof FormState, value: string) => {
@@ -263,14 +300,17 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
         businessCategory:
           categories.find((c) => c.title === formData.businessCategory)?.id ||
           formData.businessCategory,
-        spaceName: formData.companyName,
-        ...(formData.tradeName ? { companyName: formData.tradeName } : {}),
+        spaceName: formData?.tradeName || '',
+        ...(formData.companyName ? { companyName: formData.companyName } : {}),
         firstName: formData.contactName,
         email: formData.email,
         companyEmail: formData.email,
         industry:
           industries.find((i) => i.title === formData.industry)?.id ||
           formData.industry,
+        accountStatus:
+          accountStatusOption?.find((i) => i.title === formData?.accountStatus)
+            ?.id || formData?.accountStatus,
         mobile: '091' + formData.mobileNumber,
         address: {
           address1: formData.addressLine1,
@@ -283,7 +323,12 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
 
       // Only add GST-related fields if GST toggle is on and GST number exists
       if (gstToggle && formData.gstin) {
-        payload.gstIn = formData.gstin;
+        if (principalUserId) {
+          payload.gstin = formData.gstin;
+        } else {
+          payload.gstIn = formData.gstin;
+        }
+
         if (formData.validTill) {
           payload.gstValidityEndDate = moment(
             formData.validTill,
@@ -292,11 +337,88 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
         }
       }
 
-      createPrincipalUserAPI(payload);
+      if (principalUserId) {
+        payload.workspaceId = principalUserId;
+        updatePrincipalUserAPI({ payload: payload });
+      } else {
+        createPrincipalUserAPI(payload);
+      }
     }
   };
 
   const showOtherIndustryField = formData.industry === 'Other';
+
+  useEffect(() => {
+    if (updatePrincipalUserResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: `User updated Successfully!`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      onClose();
+      setFormData(initialFormData);
+      setGstToggle(false);
+    } else if (updatePrincipalUserResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (updatePrincipalUserResponse?.error as any)?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [updatePrincipalUserResponse]);
+
+  useEffect(() => {
+    if (principalUserId && isOpen?.isOpen && isOpen.text === 'Edit') {
+      fetchPrincipalUser({ principalUserId: principalUserId });
+    }
+  }, [principalUserId, isOpen?.isOpen]);
+
+  useEffect(() => {
+    if (fetchPrincipalUserResponse?.isSuccess) {
+      const workspceDetails = fetchPrincipalUserResponse?.data?.workspace;
+      const categoryList = categories.find(
+        (c) => c.id === workspceDetails?.businessCategory
+      )?.title;
+      const statusMap = {
+        IMP: 'Implementation',
+        LIV: 'Live',
+      };
+      setFormData({
+        gstin: workspceDetails?.businessDetails?.gstin,
+        gstVerified: workspceDetails?.businessDetails?.gstin?.length > 0,
+        companyName: workspceDetails?.businessDetails?.companyName,
+        tradeName: workspceDetails?.spaceName,
+        addressLine1:
+          workspceDetails?.businessDetails?.physicalAddress?.address1,
+        city: workspceDetails?.businessDetails?.physicalAddress?.city,
+        state: workspceDetails?.businessDetails?.physicalAddress?.state,
+        pinCode: workspceDetails?.businessDetails?.physicalAddress?.pincode,
+        contactName: workspceDetails?.user?.firstName,
+        mobileNumber: workspceDetails?.user?.mobile.substring(3),
+        email: workspceDetails?.user?.email,
+        accountStatus: workspceDetails?.businessDetails?.accountStatus
+          ? statusMap[workspceDetails.businessDetails.accountStatus] || 'Hold'
+          : '',
+
+        businessCategory: categoryList,
+        industry:
+          industries.find((i) => i.id === workspceDetails.id)?.title ||
+          workspceDetails.industry,
+        otherIndustry: '', // Ensure this required property is included
+        validTill: '',
+        isTrialDataNeeded: false,
+      });
+      if (workspceDetails?.businessDetails?.gstin) {
+        setGstToggle(true);
+      }
+    }
+  }, [fetchPrincipalUserResponse]);
 
   useEffect(() => {
     if (createPrincipalUserAPIResponse?.isSuccess) {
@@ -375,6 +497,7 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     states,
     categories,
     industries,
+    accountStatusOption,
     formData,
     errors,
     handleInputChange,
@@ -383,5 +506,6 @@ export const useAddPrincipalUser = ({ onClose }: { onClose: () => void }) => {
     showOtherIndustryField,
     createPrincipalUserAPIResponse,
     setFormData,
+    initialFormData,
   };
 };

@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { CSSProperties } from 'react';
 import './divider.scss';
 import { View } from '../../common';
 import { DividerColorVariant } from '../../constants';
 
 interface DividerProps {
-  colorVariant?: DividerColorVariant;
+  colorVariant?: DividerColorVariant | CSSProperties['color'];
   className?: string;
 }
 

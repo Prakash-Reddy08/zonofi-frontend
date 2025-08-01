@@ -87,6 +87,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setErrorHandler,
     deleteWabaAccountApi,
     deleteWabaAccountApiResponse,
+    reSyncWhatsappCatalogue,
+    toggleWhatsappCatalogue,
   } = useWhatsappManager();
 
   const navigate = useNavigate();
@@ -106,7 +108,6 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isAddNewWabaDrawerOpen, setIsAddNewWabaDrawerOpen] =
     useState<boolean>(false);
-
   const shouldChecklistSidebarBeRendered = useAppSelector(
     getShowChecklistSidebar
   );
@@ -144,6 +145,16 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     {
       label: 'example',
       value: 'example',
+    },
+  ];
+  const wabaTypeOptions = [
+    {
+      label: 'Co-existence',
+      value: 'Co-existence',
+    },
+    {
+      label: 'Cloud API',
+      value: 'Cloud API',
     },
   ];
 
@@ -207,6 +218,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         setWarningModal={setWarningModal}
         deleteWabaAccountApi={deleteWabaAccountApi}
         deleteWabaAccountApiResponse={deleteWabaAccountApiResponse}
+        reSyncWhatsappCatalogue={reSyncWhatsappCatalogue}
+        toggleWhatsappCatalogue={toggleWhatsappCatalogue}
       />
       <WhatsappAddWabaAccountDrawer
         disabled={disabled}
@@ -220,6 +233,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         wabaAccountDetails={wabaAccountDetails}
         onChange={onChange}
         options={options}
+        wabaTypeOptions={wabaTypeOptions}
         isSuccess={isSuccess}
         value={value}
         width="56%"

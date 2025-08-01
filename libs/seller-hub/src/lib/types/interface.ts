@@ -1,4 +1,4 @@
-import { Invoice } from '@zonofi/zono-money-store';
+import { ConversationData } from '@zonofi/zono-money-store';
 
 export interface PriceUpdatedProduct {
   productId: number;
@@ -34,21 +34,21 @@ export interface ChipDataItem {
   selected: boolean;
 }
 
-export interface FieldState {
-  key: string;
-  label: string;
-  value?: string;
+export interface ModalContentItemData {
+  icon: JSX.Element;
+  title: string;
+  description?: string;
+  onPress: () => void;
 }
 
-export interface MediaItem {
-  id: number;
-  path: string;
-  name: string;
-  mime: string;
-}
+export type ConvervationModalVariant =
+  | 'none'
+  | 'assign'
+  | 'update-status'
+  | 'more';
 
-export interface PaymentDetailsState {
-  paymentDetails: FieldState[];
-  paymentMedia: MediaItem[];
-  paymentInvoice: Invoice[];
+export interface ConversationModalState {
+  variant: ConvervationModalVariant;
+  open: boolean;
+  conversation: ConversationData;
 }

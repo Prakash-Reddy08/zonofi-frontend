@@ -18,6 +18,7 @@ export type TemplateKeys =
   | 'campaign'
   | 'media'
   | 'dispatch'
+  | 'survey-form'
   | 'unknown';
 
 export type TemplateButtonKeys =
@@ -30,7 +31,8 @@ export type TemplateButtonKeys =
   | 'accept_payment'
   | 'reject_payment'
   | 'review_invoice'
-  | 'view_dispatch';
+  | 'view_dispatch'
+  | 'view_survey_response';
 
 export type BannerTypeKeys =
   | 'impression'

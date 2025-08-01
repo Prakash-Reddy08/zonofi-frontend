@@ -550,6 +550,8 @@ export const getTemplateKey = (
     case MessageType.FORWARD.toLowerCase():
     case MessageType.ISSUE.toLowerCase():
       return 'media';
+    case MessageType.SURVEY_FORM.toLowerCase():
+      return 'survey-form';
     default:
       if (templateName?.includes('campaign')) return 'campaign';
       if (templateName?.includes('order')) return 'new_order_created';

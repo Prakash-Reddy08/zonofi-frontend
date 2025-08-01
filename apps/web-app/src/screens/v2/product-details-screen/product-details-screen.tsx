@@ -90,7 +90,7 @@ export const ProductDetailsScreen = () => {
               const urlObj = new URL(image ?? '');
               if (urlObj) {
                 urlObj.searchParams.set('width', '500');
-                urlObj.searchParams.set('height', '500');
+                urlObj.searchParams.delete('height', '500');
                 newImage = urlObj.toString();
               }
             }

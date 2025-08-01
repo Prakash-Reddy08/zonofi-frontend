@@ -3,8 +3,11 @@ import './product-details-footer.scss';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import {
+  dispatch,
   getCustomerInvite,
+  getIsSimulation,
   ProductVariantCategory,
+  updateCurrentTooltipIndex,
 } from '@zonofi/zono-money-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { onClickRaiseRequest } from '../utilities';
@@ -70,6 +73,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   const hideAddToCart = searchParams?.get('hideAddToCart') === 'true';
   const orderId = searchParams?.get('orderId');
   const inviteData = useAppSelector(getCustomerInvite);
+  const isSimulation = useAppSelector(getIsSimulation);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
   const { waConfig } = inviteData;
@@ -213,7 +217,12 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
         // </div>
         <div
           className="product-details-footer-cart-button"
-          onClick={() => navigate('/cart')}
+          onClick={() => {
+            if (isSimulation) {
+              dispatch(updateCurrentTooltipIndex(2));
+            }
+            navigate('/cart');
+          }}
         >
           <img src={SVGS.AddedToCart} />
         </div>

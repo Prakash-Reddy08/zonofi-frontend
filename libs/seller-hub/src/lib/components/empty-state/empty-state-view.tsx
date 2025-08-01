@@ -3,7 +3,7 @@ import './empty-state-view.scss';
 import { View, Text } from '../../common';
 
 interface EmptyStateViewProps {
-  imageSrc: string;
+  imageSrc?: string;
   message: string;
   className?: string;
 }
@@ -15,10 +15,14 @@ export const EmptyStateView: React.FC<EmptyStateViewProps> = ({
 }) => {
   return (
     <View className={`empty-state-view ${className}`}>
-      <>
-        <img src={imageSrc} alt="Empty State" />
-        <Text className="empty-state-view-text font-medium">{message}</Text>
-      </>
+      <View className="empty-state-view-content">
+        {imageSrc && (
+          <img src={imageSrc} alt="Empty State" width={180} height={180} />
+        )}
+        <Text className="empty-state-view-content-text font-medium">
+          {message}
+        </Text>
+      </View>
     </View>
   );
 };
