@@ -236,7 +236,7 @@ export const useMobileWhatsappSimulator = () => {
       (item) => typeof item !== 'string' && item?.message?.data?.campaign
     );
 
-    if (hasCampaign) {
+    if (!hasCampaign) {
       createTrailCampaign();
       setFoundCampaign(true);
     }
