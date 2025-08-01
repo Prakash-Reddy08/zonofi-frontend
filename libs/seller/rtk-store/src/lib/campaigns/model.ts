@@ -990,6 +990,7 @@ export interface CampaignDataProps {
     headerText: string;
     dataUrl: any;
   };
+  audienceType?: 'static' | 'dynamic' | 'ctwa';
   footerText?: string;
   isfooterIncludes?: boolean;
   productList?: {

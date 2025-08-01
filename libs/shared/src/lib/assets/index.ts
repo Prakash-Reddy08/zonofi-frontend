@@ -656,6 +656,11 @@ import PaymentImg from './pngs/payment.png';
 import RupeeImg from './pngs/rupee-coin.png';
 import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
+
+import Bysegments from './svgs/by-segments.svg';
+import Standard from './svgs/standard-icon.svg';
+import OnClickIcon from './svgs/on-click.svg';
+
 import SendBlueIcon from './svgs/send-blue-icon.svg';
 import CampaignFacebook from './svgs/campaignFacebook.svg';
 import CampaignGraphView from './svgs/MoreActions.svg';
@@ -821,6 +826,9 @@ export const SHARED_SVGS = {
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
   DragHandle: DragHandleComp,
+  Bysegments,
+  Standard,
+  OnClickIcon,
   BookOrderView,
   BookEnquiries,
   BulbIcon,

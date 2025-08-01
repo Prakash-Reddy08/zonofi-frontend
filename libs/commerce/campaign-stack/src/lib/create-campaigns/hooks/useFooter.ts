@@ -48,15 +48,15 @@ export const useFooter = (props: FooterProps) => {
               campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' &&
               !_.isEmpty(campaignData.headerDetails?.headerText)) ||
             _.isEmpty(campaignData.headerDetails?.campaignHeaderFormat)) &&
-          ((campaignData?.whatsAddEnabled && !_.isEmpty(campaignData?.AddId)) ||
-            campaignData?.whatsAddEnabled === false) &&
+          // ((campaignData?.whatsAddEnabled && !_.isEmpty(campaignData?.AddId)) ||
+          //   campaignData?.whatsAddEnabled === false) &&
           !_.isEmpty(campaignData?.campaignName) &&
           (campaignData?.productView === 'CUSTOM' ||
             campaignData?.messages?.every((x) => !_.isEmpty(x?.value)))
         );
       case 'Products':
         return !isEmpty(productsIds);
-      case 'Customers':
+      case 'Audience':
         return !isEmpty(customersIds);
       case 'Preview':
         return (

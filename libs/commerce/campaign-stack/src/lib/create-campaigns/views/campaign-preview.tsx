@@ -675,6 +675,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
 
         <div className="campaign-preview-card">
           <GetString text="Details" fontStyle="semibold" fontSize="16px" />
+
           <div
             style={{
               ...globalStyles.displayFlex,

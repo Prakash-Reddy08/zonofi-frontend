@@ -29,7 +29,7 @@ import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
 import { useTemplates } from './useTemplates';
 
-const steps = ['Template', 'Details', 'Products', 'Customers', 'Preview'];
+const steps = ['Template', 'Details', 'Products', 'Audience', 'Preview'];
 interface CreateCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
@@ -217,7 +217,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
           : Strings.DOC_SIZE_EXCEEDED_ERROR;
 
-      console.log(uploadedFileDetails?.type, 'check47');
       if (
         (videoValidation || imageValidation || docformatValidation) &&
         fileSize.unit === 'mb'
