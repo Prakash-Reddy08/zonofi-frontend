@@ -35,6 +35,11 @@ import Kyc from './pngs/kycImage.png';
 import PinkImage from './pngs/J-7120 - Pink_image.png';
 import RosePinkImage from './pngs/rosepink_image.png';
 import CamelImage from './pngs/camel_image.png';
+import SaheliGhera1 from './pngs/Saheli_Ghera1.jpeg';
+import SaheliGhera2 from './pngs/Saheli_Ghera2.jpeg';
+import TruptiFeedinggheraGrey from './pngs/Trupti_FeedinggheraGrey.jpeg';
+import TruptiFeedinggheraPurple from './pngs/Trupti_FeedinggheraPurple.jpeg';
+import TruptiFeedinggheraRed from './pngs/Trupti_FeedinggheraRed.jpeg';
 import UserLogin from './svgs/login_user.svg';
 import ZCoinBackground from './svgs/Zcoins.svg';
 import Promo from './svgs/promo.svg';
@@ -263,4 +268,9 @@ export const PNGS = {
   PinkImage,
   RosePinkImage,
   CamelImage,
+  SaheliGhera1,
+  SaheliGhera2,
+  TruptiFeedinggheraGrey,
+  TruptiFeedinggheraPurple,
+  TruptiFeedinggheraRed,
 };
