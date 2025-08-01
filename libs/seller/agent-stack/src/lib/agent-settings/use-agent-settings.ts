@@ -37,13 +37,18 @@ export interface GuidanceContent {
 
 export type AgentGuidance = Record<GuidanceAssistantId, GuidanceContent[]>[];
 
+export type GuidanceEntries = Record<
+  GuidanceAssistantId,
+  AgentGuidanceTaskEnum[]
+>;
+
 interface TaskContent {
   id: AgentGuidanceTaskEnum;
   title: string;
   description: string;
 }
 
-export const agentTaskToIconMap: Record<AgentGuidanceTaskEnum, string> = {
+export const agentTaskToIconMap: Record<AgentGuidanceTaskEnum, any> = {
   [AgentGuidanceTaskEnum.ORDER]: SHARED_SVGS.OrderAgent,
   [AgentGuidanceTaskEnum.CATALOG]: SHARED_SVGS.Product,
   [AgentGuidanceTaskEnum.ACCOUNT]: SHARED_SVGS.Payment,
@@ -57,10 +62,7 @@ export enum AgentGuidanceKeyEnum {
   service_agent = 'Service Agent',
 }
 
-export const assistantIdToTaskIdMap: Record<
-  GuidanceAssistantId,
-  AgentGuidanceTaskEnum[]
-> = {
+export const assistantIdToTaskIdMap: GuidanceEntries = {
   order: [
     AgentGuidanceTaskEnum.PARSE_PRODUCTS,
     AgentGuidanceTaskEnum.IDENTIFY_QUANTITY,

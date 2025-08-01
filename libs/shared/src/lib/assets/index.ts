@@ -673,14 +673,14 @@ import WabaSetupNudgeIcon from './pngs/waba-setup-nudge.png';
 import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
 import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
 
-import Chat from './svgs/Chat.svg';
-import Esacalate from './svgs/Escalate.svg';
-import Ledger from './svgs/Ledger.svg';
-import Order_ from './svgs/Order.svg';
-import Parse from './svgs/Parse.svg';
-import Payment_ from './svgs/Payment.svg';
-import Product from './svgs/Product.svg';
-import Search from './svgs/search.svg';
+import { ReactComponent as Chat } from './svgs/Chat.svg';
+import { ReactComponent as Esacalate } from './svgs/Escalate.svg';
+import { ReactComponent as Ledger } from './svgs/Ledger.svg';
+import { ReactComponent as Order_ } from './svgs/Order.svg';
+import { ReactComponent as Parse } from './svgs/Parse.svg';
+import { ReactComponent as Payment_ } from './svgs/Payment.svg';
+import { ReactComponent as Product } from './svgs/Product.svg';
+import { ReactComponent as Search } from './svgs/search.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,

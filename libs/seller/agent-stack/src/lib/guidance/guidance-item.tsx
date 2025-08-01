@@ -5,11 +5,17 @@ import {
   agentTaskToIconMap,
   GuidanceContent,
 } from '../agent-settings/use-agent-settings';
-import { AgentGuidanceTaskEnum, AgentPrompt } from '@zonofi/seller-rtk-store';
+import {
+  AgentGuidanceTaskEnum,
+  AgentPrompt,
+  GuidanceAssistantId,
+} from '@zonofi/seller-rtk-store';
 import { PromptItem } from './prompt-item';
 import { camelCase, startCase } from 'lodash';
+import { CustomSvg } from '@zonofi/shared';
 
 interface GuidanceItemProps extends GuidanceContent {
+  assistantId: GuidanceAssistantId;
   setExpanded: (id: AgentGuidanceTaskEnum, isAddNew?: boolean) => void;
   updatePrompt: (
     key: AgentGuidanceTaskEnum,
@@ -17,8 +23,16 @@ interface GuidanceItemProps extends GuidanceContent {
     promptKey: keyof AgentPrompt,
     value: string | boolean
   ) => void;
-  addNewPrompt: (key: AgentGuidanceTaskEnum, prompt: AgentPrompt) => void;
-  deletePrompt: (key: AgentGuidanceTaskEnum, promptId: number) => void;
+  addNewPrompt: (
+    assistantId: GuidanceAssistantId,
+    key: AgentGuidanceTaskEnum,
+    prompt: AgentPrompt
+  ) => void;
+  deletePrompt: (
+    assistantId: GuidanceAssistantId,
+    key: AgentGuidanceTaskEnum,
+    promptId: number
+  ) => void;
 }
 
 type GuidancePromptData = AgentPrompt & { isNew: boolean };
@@ -26,6 +40,7 @@ type GuidancePromptData = AgentPrompt & { isNew: boolean };
 export const GuidanceItem: React.FC<GuidanceItemProps> = ({
   expanded,
   id,
+  assistantId,
   prompts,
   setExpanded,
   title,
@@ -45,7 +60,7 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
   }, [prompts]);
 
   const onDeletePrompt = (promptId: number, isNew: boolean) => {
-    if (!isNew) deletePrompt(id, promptId);
+    if (!isNew) deletePrompt(assistantId, id, promptId);
     const temp = promptsData.filter((_, id) => id !== promptId);
     setPromptsData(temp);
   };
@@ -60,18 +75,18 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
       >
         <div className="guidance-container-item-header-left">
           <div className="guidance-container-item-header-left-img">
-            <img
-              src={agentTaskToIconMap[id as AgentGuidanceTaskEnum]}
+            <CustomSvg
+              svg={agentTaskToIconMap[id as AgentGuidanceTaskEnum]}
               width={20}
               height={20}
-              alt={`${id}-icon`}
+              colors={{ fill: 'white' }}
             />
           </div>
           <div className="guidance-container-item-header-left-info">
             <div className="primary-font-semibold guidance-container-item-header-left-info-title">
               {startCase(camelCase(title))}
             </div>
-            {promptsData && promptsData?.length && (
+            {promptsData && promptsData?.length > 0 && (
               <div className="primary-font-regular guidance-container-item-header-left-info-prompt">
                 {promptsData?.length} Prompts
               </div>
@@ -88,7 +103,7 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
             updatePrompt={(promptKey, value) =>
               updatePrompt(id, idx, promptKey, value)
             }
-            addNewPrompt={(prompt) => addNewPrompt(id, prompt)}
+            addNewPrompt={(prompt) => addNewPrompt(assistantId, id, prompt)}
             deletePrompt={() => onDeletePrompt(idx, prompt.isNew)}
           />
         ))}
