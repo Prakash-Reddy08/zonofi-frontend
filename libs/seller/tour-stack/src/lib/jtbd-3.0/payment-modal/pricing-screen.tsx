@@ -17,6 +17,7 @@ type PricingScreenProps = {
   handleSuggestPlan: (ordersPerQuarter: number) => void;
   isLoading: boolean;
   selectedPlan: Plan | null;
+  isPaymentScreen?: boolean;
 };
 
 export const PricingScreen: React.FC<PricingScreenProps> = ({
@@ -32,6 +33,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   handleSuggestPlan,
   isLoading,
   selectedPlan,
+  isPaymentScreen,
 }) => {
   const formatLabel = (value: number): string => {
     if (value > 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`;
@@ -52,18 +54,6 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
         position: 'relative',
       }}
     >
-      <div className="pricing-modal-header">
-        <h2 className="primary-font-bold">
-          Simple pricing. Single product. Unlimited users
-        </h2>
-        <img
-          src={SHARED_SVGS.CloseCrossIcon}
-          width={16}
-          onClick={() => setIsOpen(false)}
-          alt=""
-          className="close-btn"
-        />
-      </div>
       <div
         className="plan-content"
         style={{
@@ -72,6 +62,20 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
           paddingBottom: '120px', // Add padding to ensure content isn't hidden behind the fixed footer
         }}
       >
+        <div className="pricing-modal-header">
+          <h2 className="primary-font-bold">
+            Simple pricing. Single product. Unlimited users
+          </h2>
+          {!isPaymentScreen && (
+            <img
+              src={SHARED_SVGS.CloseCrossIcon}
+              width={16}
+              onClick={() => setIsOpen(false)}
+              alt=""
+              className="close-btn"
+            />
+          )}
+        </div>
         <div className="plan-content-top">
           <div className="plan-selector">
             <h3 className="primary-font-semibold">Choose your Plan</h3>
@@ -255,33 +259,35 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
       </div>
 
       {/* Fixed trial section that acts as a footer */}
-      <div
-        className="trial-section"
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          padding: '15px',
-          zIndex: 10,
-        }}
-      >
-        <div className="trial-content">
-          <p className="primary-font-semibold">
-            Still unsure? Send a test campaign and see exactly how customers
-            place orders in the simulator — you'll even receive the order
-            yourself. Click "Try Now" to experience it firsthand.
-          </p>
-          <ZoButton
-            className="try-now-btn"
-            onClick={() => {
-              setIsOpen(false);
-              navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
-            }}
-            label={'Try Now'}
-          />
+      {!isPaymentScreen && (
+        <div
+          className="trial-section"
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            padding: '4px 8px',
+            zIndex: 10,
+          }}
+        >
+          <div className="trial-content">
+            <p className="primary-font-semibold">
+              Still unsure? Send a test campaign and see exactly how customers
+              place orders in the simulator — you'll even receive the order
+              yourself. Click "Try Now" to experience it firsthand.
+            </p>
+            <ZoButton
+              className="try-now-btn"
+              onClick={() => {
+                setIsOpen(false);
+                navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
+              }}
+              label={'Try Now'}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
