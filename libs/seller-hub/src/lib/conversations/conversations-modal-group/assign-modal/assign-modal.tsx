@@ -4,9 +4,11 @@ import { ModalContentsList } from '../../modal-contents-list';
 import {
   ConversationAssignee,
   ConversationData,
+  dispatch,
+  updateSearchKey,
 } from '@zonofi/zono-money-store';
 import { ModalContentItemData } from '../../../types';
-import { Avatar } from '../../../components';
+import { Avatar, SearchBar } from '../../../components';
 import './assign-modal.scss';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { useAssignTeamMember } from '../../hooks/assign-team-member';
@@ -33,6 +35,12 @@ export const AssignModal: React.FC<AssignModalProps> = ({
     open,
     updateConversations,
   });
+
+  const onCloseModal = () => {
+    dispatch(updateSearchKey(''));
+    onClose();
+  };
+
   const assignedData: ModalContentItemData[] = useMemo(
     () =>
       assignedTeamMembers.length > 0
@@ -69,7 +77,7 @@ export const AssignModal: React.FC<AssignModalProps> = ({
         } • ${teamMemberRole?.[0]?.title}`,
         onPress: () => {
           onUpdateAssignee({ conversationId, teamMemberId: id });
-          onClose();
+          onCloseModal();
         },
       })),
     [teamMemberData, conversationId]
@@ -78,10 +86,17 @@ export const AssignModal: React.FC<AssignModalProps> = ({
   return (
     <ConversationUpdateModal
       open={open}
-      onClose={onClose}
+      onClose={onCloseModal}
       header="Assign Team Member"
       customerName={customerName}
+      style={{ height: '90dvh' }}
     >
+      <div className="assign-modal-search-container">
+        <SearchBar
+          placeholderText={'Search Team Member'}
+          className="assign-modal-search-bar"
+        />
+      </div>
       <div className="assign-modal-section">
         <div className="assign-modal-section-title font-semibold">ASSIGNED</div>
         <ModalContentsList data={assignedData} showSelection={false} />
