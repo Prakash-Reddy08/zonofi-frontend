@@ -179,11 +179,11 @@ export const useMobileWhatsappSimulator = () => {
   useEffect(() => {
     if (getCampaignsListRes?.isSuccess && getCampaignsListRes?.data) {
       const data = getCampaignsListRes?.data?.data || [];
-      const trailCampaign = data?.find(
+      const trialCampaign = data?.find(
         (item) => item?.name === 'Trial Campaign'
       );
-      if (trailCampaign) {
-        getCampaignCustomers(trailCampaign?.id ?? '');
+      if (trialCampaign) {
+        getCampaignCustomers(trialCampaign?.id ?? '');
       } else {
         createTrialCampaign();
       }
