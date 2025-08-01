@@ -467,7 +467,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           </div>
         ) : null}
 
-        <div className="campaign-form-card">
+        {/* <div className="campaign-form-card">
           <div>
             <GetString
               text="Campaign Type"
@@ -583,7 +583,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (
           <div className="campaign-preview-card">
@@ -1209,7 +1209,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           </div>
         )}
 
-        <div className="campaign-form-card">
+        {/* <div className="campaign-form-card">
           <div className="campaign-form-card-content">
             <div
               style={{
@@ -1310,7 +1310,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
           )}
-        </div>
+        </div> */}
       </div>
     </div>
   );
