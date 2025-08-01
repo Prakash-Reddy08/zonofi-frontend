@@ -86,6 +86,10 @@ export const usePaymentEditHandlers = ({
           ...prev,
           paymentMode: value as PaymentModeType,
         }));
+        setPaymentDetails((prev) => ({
+          ...prev,
+          paymentRefCode: String(Date.now()),
+        }));
       }
     },
     [paymentTypeFields]
