@@ -21,6 +21,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import GetAppIcon from '@mui/icons-material/GetApp';
+import ConversationsIcon from '../../assets/svgs/conversations.svg';
 import OrdersIcon from '../../assets/svgs/order.svg';
 import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
 import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
@@ -62,7 +63,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       onClose={onClose}
       PaperProps={{
         sx: {
-          width: 340,
+          width: '80vw',
           bgcolor: '#1A2B44',
           color: '#fff',
           display: 'flex',
@@ -218,6 +219,11 @@ const week = moment().subtract(7, 'days').format('DD-MM-YYYY');
 
 const DRAWER_ITEMS: DrawerItems[] = [
   {
+    label: 'Conversations',
+    icon: ConversationsIcon,
+    route: SELLER_WEBAPP_ROUTES.CONVERSATION_LIST,
+  },
+  {
     label: 'Active Customers',
     icon: CustomersIcon,
     route: SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST,
@@ -283,7 +289,7 @@ const DRAWER_ITEMS: DrawerItems[] = [
     children: [
       {
         label: 'Collect Payment',
-        route: SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT,
+        route: SELLER_WEBAPP_ROUTES.PAYMENT,
       },
       {
         label: 'Accept Payment',

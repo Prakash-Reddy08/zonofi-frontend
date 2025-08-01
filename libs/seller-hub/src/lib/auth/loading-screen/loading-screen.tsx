@@ -4,7 +4,6 @@ import './loading-screen.scss';
 import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 export const LoadingScreen: React.FC = () => {
-  console.log('showing loader screen');
   // const workspace = useAppSelector(getWorkspace);
 
   // useEffect(() => {

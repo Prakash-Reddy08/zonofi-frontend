@@ -20,8 +20,8 @@ import {
   CommonButton,
   CustomerCard,
   EmptyStateView,
+  HeaderCard,
   onClickBackToWhatsapp,
-  PaymentHeaderCard,
   SELLER_WEBAPP_ROUTES,
   SpinnerLoader,
   SuccessModal,
@@ -102,7 +102,7 @@ export const CollectPaymentsScreen: React.FC = () => {
   return (
     <BaseLayout
       headerProps={{
-        title: 'Collect Payments',
+        title: 'Collect Payment',
         rightIcons: [
           {
             icon: <SearchIcon color="#ffffff" />,
@@ -122,9 +122,9 @@ export const CollectPaymentsScreen: React.FC = () => {
           selectedItems ? 'with-padding-bottom' : ''
         }`}
       >
-        <PaymentHeaderCard
+        <HeaderCard
           title={'SELECT A CUSTOMER'}
-          subtitle={'Select a customer to send payment request'}
+          subtitle={'Select a customer to collect payment'}
         />
 
         <View className="collect-payment-customer-container">
@@ -161,7 +161,7 @@ export const CollectPaymentsScreen: React.FC = () => {
                   })
                 );
                 dispatch(clearEditPaymentDetails());
-                navigate(SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS);
+                navigate(SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT);
               }}
               loading={false}
             />

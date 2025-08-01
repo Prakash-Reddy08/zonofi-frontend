@@ -13,6 +13,7 @@ import {
   usePricingData,
   PricingType,
   SELLER_WEBAPP_ROUTES,
+  HeaderCard,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
@@ -55,14 +56,10 @@ export const PricingScreen: React.FC = () => {
       screenProps={{ onScroll }}
     >
       <View className="customer-pricing-container">
-        <View>
-          <Text className="customer-pricing-container--heading font-semibold">
-            {texts.selectHeading}
-          </Text>
-          <Text className="customer-pricing-container--sub-heading font-regular">
-            {texts.selectSubHeading}
-          </Text>
-        </View>
+        <HeaderCard
+          title={texts.selectHeading}
+          subtitle={texts.selectSubHeading}
+        />
 
         {isLoading ? (
           <ListSkeleton className="list-skeleton-view" />

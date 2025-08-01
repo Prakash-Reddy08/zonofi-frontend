@@ -101,7 +101,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   } else {
                     value = e.target.value;
                   }
-                  console.log(errorMessage, value, '23 errorMessage');
                   inputErrors?.isError && validateInput(value);
                   if (!isLoginScreen && isNaN(Number(value))) {
                     setErrorMessage('Please enter a valid mobile number');

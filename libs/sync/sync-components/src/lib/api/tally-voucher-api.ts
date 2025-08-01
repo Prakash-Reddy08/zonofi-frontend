@@ -80,9 +80,9 @@ export const TallyVoucherAPI = async ({
   const ledgerNamesSet = new Set<string>();
 
   // @ts-ignore
-  let pref;
-  // @ts-ignore
   const preferences = await window.electron?.getPreferences();
+  // @ts-ignore
+  let pref = preferences;
 
   try {
     if (
@@ -103,7 +103,7 @@ export const TallyVoucherAPI = async ({
         xmlReqData: tallyInvoicesGroupRequestPayload(
           companyName || preferences?.settings?.companyNamePrev
         ),
-        workspaceId,
+        workspaceId: pref?.userData?.workspaceId,
         companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
       });
 
@@ -115,7 +115,7 @@ export const TallyVoucherAPI = async ({
             VOUCHERS_ALTERID,
             companyName || preferences?.settings?.companyNamePrev
           ),
-          workspaceId,
+          workspaceId: pref?.userData?.workspaceId,
           companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
         });
       console.log(
@@ -188,7 +188,7 @@ export const TallyVoucherAPI = async ({
                 voucherTypeNames,
                 companyName || preferences?.settings?.companyNamePrev
               ),
-              workspaceId,
+              workspaceId: pref?.userData?.workspaceId,
               companyName:
                 companyName || preferences?.settings?.companyNamePrev,
               companyGuid:
@@ -326,7 +326,7 @@ export const TallyVoucherAPI = async ({
             toDate,
             companyName || preferences?.settings?.companyNamePrev
           ),
-          workspaceId,
+          workspaceId: pref?.userData?.workspaceId,
           companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
         }
       );
@@ -390,7 +390,7 @@ export const TallyVoucherAPI = async ({
                   voucherTypeNames,
                   companyName || preferences?.settings?.companyNamePrev
                 ),
-                workspaceId,
+                workspaceId: pref?.userData?.workspaceId,
                 companyName: companyName || pref?.settings?.companyNamePrev,
                 companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
               });
@@ -497,7 +497,7 @@ export const TallyVoucherAPI = async ({
         xmlReqData: tallyCustomersGroupRequestPayload(
           companyName || preferences?.settings?.companyNamePrev
         ),
-        workspaceId,
+        workspaceId: pref?.userData?.workspaceId,
         companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
       });
       console.log('customerGroupsResponse: ', customerGroupsResponse);
@@ -550,7 +550,7 @@ export const TallyVoucherAPI = async ({
       trialBalanceResponse = await window.electron.getTrailBalance({
         hostname,
         xmlReqData: trailBalancePayload,
-        workspaceId,
+        workspaceId: pref?.userData?.workspaceId,
       });
       console.log('trialBalanceResponse: ', trialBalanceResponse);
 

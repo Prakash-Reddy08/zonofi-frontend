@@ -115,7 +115,6 @@
       ],
       "@zonofi/seller-erp-stack": ["libs/seller/erp-stack/src/index.ts"],
       "@zonofi/seller-hub": ["libs/seller-hub/src/index.ts"],
-      "@zonofi/seller-hub-svgs/*": ["libs/seller-hub/src/lib/assets/svgs/*"],
       "@zonofi/seller-onboarding-stack": [
         "libs/seller/onboarding-stack/src/index.ts"
       ],

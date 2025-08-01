@@ -5,6 +5,7 @@ import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
 import { Avatar, Divider } from '../../components';
 import { DividerColorVariant, SelectionModeType } from '../../constants';
+import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 
 interface CustomerCardProps {
   customer: any;
@@ -107,7 +108,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
                 : customer?.phone}
             </Text>
           </View>
-          <img src={SVGS.ArrowLeft} width={20} height={20} alt="arrow" />
+          <ArrowLeft color="#ffffff" width={20} height={20} />
         </TouchableOpacity>
       </View>
 
