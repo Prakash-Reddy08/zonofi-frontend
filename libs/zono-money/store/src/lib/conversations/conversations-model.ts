@@ -40,12 +40,6 @@ interface NextCursor {
   startKey: string;
 }
 
-export enum ConversationStatusGroup {
-  OPEN = 'open',
-  INPROGRESS = 'inprogress',
-  CLOSED = 'closed',
-}
-
 export interface UpdateConversationStatusRequest {
   sellerWorkspaceId: string;
   conversationId: string;
@@ -67,4 +61,21 @@ export interface UpdateConversationResponse {
   data: ConversationData;
   message: string;
   success: boolean;
+}
+
+export interface ConversationStatusResponse {
+  statuses: Status[];
+  workspaceId: string;
+  totalCount: number;
+}
+
+export enum ConversationStatusGroup {
+  OPEN = 'Open',
+  INPROGRESS = 'InProgress',
+  CLOSED = 'Close',
+}
+
+interface Status {
+  status: string;
+  category: ConversationStatusGroup;
 }

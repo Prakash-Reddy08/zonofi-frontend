@@ -120,7 +120,11 @@ export const useTokenizedPaginatedList = <T>({
         const merged = isInitialLoad.current
           ? apiResponseData
           : [...prevData, ...apiResponseData];
-        return uniqBy(merged, uniqueKey as string);
+        const map = new Map<string, T>();
+        for (const item of merged) {
+          map.set(String(item[uniqueKey]), item);
+        }
+        return Array.from(map.values());
       });
 
       // Track fetched tokens
