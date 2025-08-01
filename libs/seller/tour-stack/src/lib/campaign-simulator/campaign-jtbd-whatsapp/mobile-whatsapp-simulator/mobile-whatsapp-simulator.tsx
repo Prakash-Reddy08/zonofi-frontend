@@ -134,18 +134,20 @@ export const MobileWhatsappSimulator: React.FC<
           <div className="footer-navigation-bar" />
         </div>
       </div>
-      <CustomSwipeableDrawer
-        open={openMenu}
-        onClose={onCloseMenu}
-        maxHeight="80%"
-      >
-        <WhatsappChatMenu
-          items={menuItems}
-          onMenuItemClick={onMenuItemClick}
-          onSendClick={onSendMenuClick}
-          quickReply={quickReply}
-        />
-      </CustomSwipeableDrawer>
+      {openMenu && (
+        <CustomSwipeableDrawer
+          open={openMenu}
+          onClose={onCloseMenu}
+          maxHeight="80%"
+        >
+          <WhatsappChatMenu
+            items={menuItems}
+            onMenuItemClick={onMenuItemClick}
+            onSendClick={onSendMenuClick}
+            quickReply={quickReply}
+          />
+        </CustomSwipeableDrawer>
+      )}
     </div>
   );
 };

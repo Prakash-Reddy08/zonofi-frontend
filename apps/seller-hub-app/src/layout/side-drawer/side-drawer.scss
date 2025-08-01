@@ -6,7 +6,15 @@
   .side-drawer-header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     font-size: 16px;
+
+    &--left {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+    }
   }
 
   .side-drawer-list {
@@ -55,6 +63,9 @@
 
   .contact-container {
     padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 
     .contact-row {
       display: flex;

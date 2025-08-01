@@ -8,6 +8,7 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
+  Avatar,
   Button,
   LoadingSpinner,
   SHARED_SVGS,
@@ -20,11 +21,13 @@ import React, { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
-import { KebabMenu } from '@zonofi/zo-components';
+import { KebabMenu, ZoAvatar } from '@zonofi/zo-components';
+import './principal-user-screen.scss';
 
 interface PrincipaltUserList {
   userList: PrincipalWorkspace[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
+  onClickEvent: (principalUserId: string, text: string) => void;
 }
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
@@ -63,6 +66,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
 export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
   userList,
   columnConfig,
+  onClickEvent,
 }) => {
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
@@ -141,49 +145,57 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
     );
   };
 
-  const actionMenuList = [
-    {
-      text: 'Edit User',
-      onClick: () => {},
-    },
-  ];
-
   const getRowCellDataMap = (userList: PrincipalWorkspace[]) => {
     return userList.map((item: PrincipalWorkspace) => ({
-      user: {
-        companyName: item?.spaceName ?? '',
-        profilePic: '',
-        textStyle: { color: theme.text.primary },
-      },
+      user: (
+        <div
+          className="principal-user-list-container"
+          onClick={() => onClickEvent(item?.id, 'Details')}
+        >
+          <ZoAvatar title={item?.spaceName} />
+          <span className="primary-font-regular PriTitle">
+            {item?.spaceName}
+          </span>
+        </div>
+      ),
       mobile: item?.user?.mobile ? `+91 ${item?.user?.mobile.slice(3)}` : '-',
       email: item?.user?.email ?? '-',
       gst: item?.gstIn ?? '-',
-      accountStatus: '-',
+      accountStatus:
+        item?.accountStatus === 'IMP'
+          ? 'Implementation'
+          : item?.accountStatus === 'LIV'
+          ? 'Live'
+          : 'Hold',
       action: (
-        <KebabMenu
-          options={[
-            {
-              icon: SHARED_SVGS.EditIcon,
-              text: 'Edit',
-              onClick: () => {},
-              fontColor: 'black',
-            },
-            {
-              icon: SHARED_SVGS.DeleteIcon,
-              text: 'Delete',
-              onClick: () => {},
-              fontColor: '#DD360C',
-            },
-          ]}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'right',
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'right',
-          }}
-        />
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <KebabMenu
+            options={[
+              {
+                icon: SHARED_SVGS.EditIcon,
+                text: 'Edit',
+                onClick: () => {
+                  onClickEvent(item?.id, 'Edit');
+                },
+                fontColor: 'black',
+              },
+              {
+                icon: SHARED_SVGS.DeleteIcon,
+                text: 'Delete',
+                onClick: () => {},
+                fontColor: '#DD360C',
+              },
+            ]}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'right',
+            }}
+          />
+        </div>
         // <div
         //   style={{
         //     display: 'flex',

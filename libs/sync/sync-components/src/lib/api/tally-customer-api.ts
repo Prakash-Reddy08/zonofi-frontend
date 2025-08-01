@@ -66,10 +66,12 @@ export const TallyCustomerAPI = async ({
         CUSTOMER_ALTERID,
         companyName || pref?.settings?.companyNamePrev
       ),
-      workspaceId,
+      workspaceId: pref?.userData?.workspaceId,
     });
     console.log('customersResponse', customersResponse);
   } else {
+    // @ts-ignore
+    const pref = await window.electron?.getPreferences();
     const getCustomerGroupsRequestPayload = tallyCustomersGroupRequestPayload(
       companyName || pref?.settings?.companyNamePrev
     );
@@ -102,7 +104,7 @@ export const TallyCustomerAPI = async ({
         toDate,
         companyName || pref?.settings?.companyNamePrev
       ),
-      workspaceId,
+      workspaceId: pref?.userData?.workspaceId,
     });
     console.log('customersResponse', customersResponse);
   }

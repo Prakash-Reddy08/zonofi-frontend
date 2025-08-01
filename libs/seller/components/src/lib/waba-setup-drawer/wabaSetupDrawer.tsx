@@ -16,6 +16,7 @@ import {
   useAppSelector,
   useEventTracking,
   useLazyGenerateEmbeddedSignupLinkQuery,
+  updateIsWabaSetupDrawerOpen,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { finService } from '@zonofi/seller-rtk-store';
@@ -279,15 +280,17 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
           <>
             <ZoButton
               variant="primary"
-              label="Generate Link"
+              label="I will do it myself"
               className="waba-setup-primary-button tour-waba-embedded-signup-card"
               style={{ marginTop: '0px', width: '340px' }}
               isLoading={generateEmbeddedSignupLinkResponse.isLoading}
               onClick={() => {
                 trackEvent(JTBDEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED);
-                generateEmbeddedSignupLink({
-                  sellerWorkspaceId: sellerWorkspaceId,
-                });
+                dispatch(updateIsWabaSetupDrawerOpen(true));
+                onClose();
+                // generateEmbeddedSignupLink({
+                //   sellerWorkspaceId: sellerWorkspaceId,
+                // });
                 finService.trackEvent('waba-generate-link', {
                   user_id: userData?.id,
                   email: userData?.email,

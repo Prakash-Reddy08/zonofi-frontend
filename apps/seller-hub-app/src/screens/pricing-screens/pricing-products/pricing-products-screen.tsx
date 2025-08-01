@@ -1,4 +1,5 @@
 import React from 'react';
+import './pricing-products-screen.scss';
 import {
   FilterButton,
   useProductByCustomerList,
@@ -6,6 +7,7 @@ import {
   CommonButton,
   SuccessModal,
   SELLER_WEBAPP_SHARE_ROUTES,
+  View,
 } from '@zonofi/seller-hub';
 import '../general-pricing/general-pricing-screen.scss';
 import { ScreenWrapper } from '../../../layout';
@@ -14,7 +16,7 @@ import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg'
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import {
   FilterRoute,
-  getOrderDetails,
+  getExtraDetails,
   ProductCardVariant,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -22,7 +24,7 @@ import {
 export const PricingProductScreen: React.FC = () => {
   const navigate = useNavigate();
 
-  const { customerId, customerName } = useAppSelector(getOrderDetails);
+  const { customerId, customerName } = useAppSelector(getExtraDetails);
 
   const {
     productsData,
@@ -91,14 +93,14 @@ export const PricingProductScreen: React.FC = () => {
         onUpdatePrice={onUpdatePrice}
       />
       {Object.keys(updatedProducts).length > 0 && (
-        <div className="save-prices-btn">
+        <View className="save-product-prices-button">
           <CommonButton
             text="Save Prices"
             onPress={() => onSaveCustomerPrices(customerId)}
             loading={priceLoading}
             spinnerColor={'white'}
           />
-        </div>
+        </View>
       )}
       <SuccessModal
         open={successState}

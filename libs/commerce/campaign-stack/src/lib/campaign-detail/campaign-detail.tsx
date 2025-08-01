@@ -254,7 +254,18 @@ export const CampaignDetail = () => {
                           }}
                         />
                         <div className="campaign-tab-name primary-font-regular">
-                          {tab.tabName}
+                          {tab.tabName}{' '}
+                          {index !== 0 && (
+                            <span>
+                              (
+                              {tab?.tabName === 'Customers'
+                                ? campaginDetails?.data?.customerCount?.toString() ??
+                                  '-'
+                                : campaginDetails?.data?.productCount?.toString() ??
+                                  '-'}
+                              )
+                            </span>
+                          )}
                         </div>
                         {isTourActive &&
                           ((activeTourTooltipIndex === 3 && index === 1) ||

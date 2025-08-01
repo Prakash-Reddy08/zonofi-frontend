@@ -26,15 +26,29 @@ import {
 import { CustomerSearchFooter } from './customer-search-footer';
 import './search-select-customers-drawer.scss';
 import { useSearchSelectCustomers } from './hooks/useSearchSelectCustomers';
+import { customerTrialData } from './customers-trial-data';
 interface SearchSelectCustomersDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
   assignedCustomerIds?: string[];
+  showTrialCustomers?: boolean;
+  setSuccessModal: React.Dispatch<React.SetStateAction<boolean>>;
+  onClickPublish: (
+    sendAll: boolean,
+    campaignId: string,
+    customerIds?: string[]
+  ) => void;
 }
 
 export const SearchSelectCustomersDrawer: React.FC<
   SearchSelectCustomersDrawerProps
-> = ({ drawerOpen, onClose, assignedCustomerIds }) => {
+> = ({
+  drawerOpen,
+  onClose,
+  assignedCustomerIds,
+  showTrialCustomers,
+  setSuccessModal,
+}) => {
   const campaignData = useAppSelector(getCampaignData);
 
   const onChange = (key: string, val: any) => {
@@ -63,7 +77,11 @@ export const SearchSelectCustomersDrawer: React.FC<
     campaignData,
     onChange,
     drawerOpen,
+    onClose,
+    setSuccessModal,
+    showTrialCustomers,
   });
+
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
       firmName: {
@@ -110,10 +128,10 @@ export const SearchSelectCustomersDrawer: React.FC<
               ) {
                 campaignData?.customersIds?.some((id) => item.id === id)
                   ? onChange(
-                      'draftCustomerIds',
+                      'customersIds',
                       campaignData?.customersIds?.filter((x) => x !== item?.id)
                     )
-                  : onChange('draftCustomerIds', [
+                  : onChange('customersIds', [
                       ...campaignData?.customersIds,
                       item?.id,
                     ]);
@@ -148,6 +166,10 @@ export const SearchSelectCustomersDrawer: React.FC<
     </div>
   );
 
+  const listData = showTrialCustomers
+    ? (customerTrialData as CustomerData[])
+    : customersListResponse?.data?.customers;
+
   return (
     <DrawerWrapperNew
       width="auto"
@@ -168,7 +190,11 @@ export const SearchSelectCustomersDrawer: React.FC<
         >
           <CustomHeader
             left={['action', 'heading']}
-            right={['search', 'filter', 'break', 'pagination']}
+            right={
+              showTrialCustomers
+                ? []
+                : ['search', 'filter', 'break', 'pagination']
+            }
             heading={{
               text: 'Select Customers to Publish on WhatsApp',
               fontSize: 16,
@@ -233,9 +259,7 @@ export const SearchSelectCustomersDrawer: React.FC<
           ) : (
             <AllInclusiveTable
               columns={columns}
-              data={getCustomerData(
-                customersListResponse?.data?.customers ?? []
-              )}
+              data={getCustomerData(listData ?? [])}
               wrapperClassName={'fixActionColumn custom-table'}
               overrideCellWidth={true}
               customStyles={{
@@ -248,7 +272,7 @@ export const SearchSelectCustomersDrawer: React.FC<
         <CustomerSearchFooter
           selectedIds={campaignData?.customersIds ?? []}
           setSelectedIds={(ids) => {
-            onChange('CustomersIds', ids);
+            onChange('customersIds', ids);
           }}
           searchAddCustomers={searchAddCustomers}
           isMappingLoading={isMappingLoading}

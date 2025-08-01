@@ -51,7 +51,7 @@ export const CHECKLIST_NAV_MAP: Record<
     openDrawer: null,
   },
   'Test & Publish Campaign': {
-    route: ALL_ROUTES.SIMULATOR_PAGE.path,
+    route: ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path,
     params: 'edit',
     openDrawer: null,
   },

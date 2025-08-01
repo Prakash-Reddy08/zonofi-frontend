@@ -1,1 +1,1 @@
-export * from './select-invoices-screen';
+export * from './select-invoices-modal';

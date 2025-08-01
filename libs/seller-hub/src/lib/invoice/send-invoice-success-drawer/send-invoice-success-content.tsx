@@ -9,24 +9,22 @@ import {
 } from '@zonofi/zono-money-store';
 import { CommonButton } from '../../components';
 import { onClickBackToWhatsapp } from '../../helper';
+import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { useNavigate } from 'react-router-dom';
 
 interface SendInvoiceSuccessContentProps {}
 
 export const SendInvoiceSuccessDrawer: React.FC<
   SendInvoiceSuccessContentProps
 > = () => {
+  const navigate = useNavigate();
   const sentInvoices = useAppSelector(getSelectedItemIds);
   const inviteDetails = useAppSelector(getCustomerInvite);
 
   const { seller, waConfig } = inviteDetails;
 
   const handleGoToWhatsAppClick = () => {
-    console.log(
-      'whatsAppPhoneNo, WorkspaceId',
-      inviteDetails,
-      waConfig?.whatsappPhoneNo,
-      seller?.workspaceId
-    );
+    navigate(SELLER_WEBAPP_ROUTES.INVOICES_LIST);
     onClickBackToWhatsapp({
       whatsappPhoneNo: waConfig?.whatsappPhoneNo,
       workspaceId: seller?.workspaceId,

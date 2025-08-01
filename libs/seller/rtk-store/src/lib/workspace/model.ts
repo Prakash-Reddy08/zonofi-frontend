@@ -32,6 +32,8 @@ export interface Workspace {
   user?: User;
   hostedPaymentPageUrl?: string;
   teamOwnerInviteId?: string;
+  isActivePlan?: boolean;
+  whatsappConfigs?: any[];
 }
 
 export interface Address {

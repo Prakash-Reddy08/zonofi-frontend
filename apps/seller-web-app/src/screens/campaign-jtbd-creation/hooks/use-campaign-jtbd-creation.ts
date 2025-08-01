@@ -16,6 +16,7 @@ import {
   campaignInitialState,
   dispatch,
   updateCampaignData,
+  updateIsPaymentModalOpen,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -143,7 +144,7 @@ const getCampaignTemplateResponse = (
 
         return {
           id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
-          value: isPredefined ? key : '',
+          value: isPredefined ? key : value,
           msgId: isPredefined ? key : `customTemplate${index}`,
           isActive: false,
         };
@@ -210,8 +211,6 @@ export const useCampaignJtbdCreation = () => {
   const [warningModal, setWarningModal] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [error, setError] = useState('');
-  const [createDraftCampaign, createDraftCampaignResponse] =
-    useCreateCampaignMutation();
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -220,7 +219,6 @@ export const useCampaignJtbdCreation = () => {
     fileName: '',
   });
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
-  const [isOpen, setIsOpen] = useState(false);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
@@ -336,17 +334,19 @@ export const useCampaignJtbdCreation = () => {
 
   useEffect(() => {
     if (campaignListResponse?.data && campaignListResponse?.isSuccess) {
-      const data_ = campaignListResponse?.data?.data?.find((x) =>
-        x?.name?.includes('Trial')
-      );
+      const data_ =
+        campaignListResponse?.data?.data?.find((x) =>
+          x?.name?.includes('Trial')
+        ) ?? campaignListResponse?.data?.data?.[0];
       const data = getCampaignTemplateResponse(
         [data_.template],
         SelectedTemplate.ALL,
         'en',
         ''
       );
+      onChange('messages', data?.[0]?.messages);
       onChange('selectedCampaignId', data_.id);
-      setSelectedTemplate(data[0]);
+      setSelectedTemplate(data?.[0]);
     }
   }, [campaignListResponse]);
 
@@ -400,8 +400,7 @@ export const useCampaignJtbdCreation = () => {
     if (selectedTemplate) {
       setCampaignData({
         ...campaignData,
-        campaignName: selectedTemplate?.campaignName ?? '',
-        campaignDescription: selectedTemplate?.campaignDescription ?? '',
+        // campaignName: selectedTemplate?.campaignName ?? '',
         productView: selectedTemplate?.productView ?? '',
         template: selectedTemplate?.template,
         messages: selectedTemplate?.messages,
@@ -420,7 +419,6 @@ export const useCampaignJtbdCreation = () => {
         endDate: '',
         startTime: '',
         endTime: '',
-        selectedCampaignId: '',
       });
     }
   }, [selectedTemplate]);
@@ -465,16 +463,6 @@ export const useCampaignJtbdCreation = () => {
       });
   };
 
-  useEffect(() => {
-    if (
-      createDraftCampaignResponse?.isSuccess &&
-      createDraftCampaignResponse?.data
-    ) {
-      UploadFileToS3(createDraftCampaignResponse?.data?.id);
-      onChange('selectedCampaignId', createDraftCampaignResponse?.data?.id);
-    }
-  }, [createDraftCampaignResponse]);
-
   const onClickPublish = async (
     publishedNow: boolean,
     s3Url?: string,
@@ -500,7 +488,6 @@ export const useCampaignJtbdCreation = () => {
       components: modifiedComponent,
     };
 
-    formData.append('name', campaignData?.campaignName);
     formData.append('type', campaignData?.campaignType);
     formData.append('template', JSON.stringify(template));
     formData.append(
@@ -518,22 +505,6 @@ export const useCampaignJtbdCreation = () => {
       //@ts-ignore
       formData.append('isCTWAEnabled', false);
     }
-    if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
-      //@ts-ignore
-      formData.append('sendNow', false);
-      if (_.isUndefined(s3Url)) {
-        createDraftCampaign({
-          workspaceId: workspace.id,
-          sellerWorkspaceId: workspace.id,
-          body: formData,
-        });
-        return;
-      }
-    }
-
-    if (s3Url && !_.isEmpty(s3Url)) {
-      formData.append('urls[]', s3Url);
-    }
 
     if (campId && !_.isEmpty(campId)) {
       formData.append('id', campId);
@@ -542,6 +513,23 @@ export const useCampaignJtbdCreation = () => {
       !_.isEmpty(campaignData?.selectedCampaignId)
     ) {
       formData.append('id', campaignData?.selectedCampaignId);
+    }
+
+    if (
+      fileData?.uri &&
+      !_.isEmpty(fileData?.uri) &&
+      _.isUndefined(s3Url) &&
+      _.isEmpty(selectedTrialImage)
+    ) {
+      if (_.isUndefined(s3Url)) {
+        UploadFileToS3(campaignData?.selectedCampaignId);
+        return;
+      }
+    }
+    if (!_.isEmpty(selectedTrialImage)) {
+      formData.append('urls[]', selectedTrialImage);
+    } else if (s3Url && !_.isEmpty(s3Url)) {
+      formData.append('urls[]', s3Url);
     }
 
     //@ts-ignore
@@ -606,20 +594,31 @@ export const useCampaignJtbdCreation = () => {
       });
   };
 
-  const isSendCampaignLoading =
-    createDraftCampaignResponse?.isLoading || createCampaignResponse?.isLoading;
+  const isSendCampaignLoading = createCampaignResponse?.isLoading;
+  const isPlanActive = useAppSelector(getWorkspace)?.isActivePlan;
 
   const trialCampaignAction = () => {
-    dispatch(updateCampaignData(campaignData));
-    if (
-      planDetails?.subscription?.subscriptionId &&
-      !_.isEmpty(planDetails?.subscription?.subscriptionId)
-    ) {
+    const imageUri = !_.isEmpty(fileData?.uri)
+      ? fileData?.uri
+      : selectedTrialImage;
+
+    if (isPlanActive) {
+      dispatch(
+        updateCampaignData({
+          ...campaignData,
+          isSubscribed: true,
+          imageUri,
+          selectedTemplate,
+        })
+      );
       onClickPublish(false);
-      navigate(ALL_ROUTES.SIMULATOR_PAGE.path);
+      navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
     } else {
+      dispatch(
+        updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
+      );
       onClickPublish(false);
-      setIsOpen(true);
+      dispatch(updateIsPaymentModalOpen(true));
     }
   };
 
@@ -655,7 +654,5 @@ export const useCampaignJtbdCreation = () => {
     selectedTrialImage,
     setSelectedTrialImage,
     trialCampaignAction,
-    isOpen,
-    setIsOpen,
   };
 };

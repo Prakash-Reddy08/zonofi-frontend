@@ -28,11 +28,10 @@ export const campaignConfig: Record<any, ColumnConfig> = {
     name: 'Ordered',
     alignment: 'flex-end',
   },
-  roi: {
-    name: 'ROI',
-  },
+
   status: {
     name: 'Status',
+    alignment: 'flex-end',
   },
   actions: {
     name: 'Actions',

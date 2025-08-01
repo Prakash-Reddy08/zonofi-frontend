@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, View } from '../../common';
 import {
   ChipFilters,
@@ -20,6 +20,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import { useNavigate } from 'react-router-dom';
+import { SVGS } from '../../assets';
 
 interface InvoiceScreenProps {
   isLoading: boolean;
@@ -30,9 +31,9 @@ interface InvoiceScreenProps {
       value: string;
       selected: boolean;
     }[];
-    onItemPress: () => void;
+    onItemPress: ({ id }: { id: string }) => void;
   }[];
-  emptyStateMap: Record<
+  emptyStateMap?: Record<
     string,
     {
       image: string;
@@ -50,18 +51,18 @@ interface InvoiceScreenProps {
   selectInvoice?: boolean;
   setSelectInvoice?: React.Dispatch<React.SetStateAction<boolean>>;
   handleSendBulkInvoice: () => void;
+  onSelectAllPress: (invoiceData: Invoice[]) => void;
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   isLoading,
   invoiceData,
   chips,
-  emptyStateMap,
-  lastPath,
   searchParameter,
   searchResult,
   dataToRender,
   onInvoiceItemPress,
+  onSelectAllPress,
   lastItemRef,
   pageNo,
   isPageLoading,
@@ -84,21 +85,30 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
         }`}
       >
         {isEmpty(invoiceData) ? (
-          <>
-            <EmptyStateView
-              imageSrc={emptyStateMap[lastPath as string]?.image}
-              message={emptyStateMap[lastPath as string]?.message}
-            />
-          </>
+          <EmptyStateView
+            imageSrc={SVGS.NoInvoicesFound}
+            message={'No Invoices Found'}
+          />
         ) : (
           <>
             <Text
               className="invoice-list-content-select-invoice font-semibold"
               onPress={() => {
-                setSelectInvoice?.((prev) => !prev);
+                !selectInvoice
+                  ? setSelectInvoice?.((prev) => !prev)
+                  : selectedInvoiceIds?.length > 0
+                  ? (() => {
+                      dispatch(clearSelectedItemIds());
+                      dispatch(clearSelectedItemsMap());
+                    })()
+                  : onSelectAllPress(dataToRender as Invoice[]);
               }}
             >
-              {!selectInvoice ? 'Select' : 'Unselect'}
+              {!selectInvoice
+                ? 'Select'
+                : selectedInvoiceIds?.length > 0
+                ? 'Unselect All'
+                : 'Select All'}
             </Text>
             {['invoiceId', 'customerId'].includes(
               searchParameter?.parameterId
@@ -125,7 +135,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
               />
             ))}
 
-            {selectInvoice && selectedInvoiceIds?.length > 0 && (
+            {selectInvoice && (
               <View className="invoice-list-content-footer">
                 <CommonButton
                   text="Cancel"
@@ -139,6 +149,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
                 />
                 <CommonButton
                   text="Continue"
+                  disabled={selectedInvoiceIds?.length < 1}
                   buttonStyle="invoice-list-content-footer-send-btn"
                   textStyle="invoice-list-content-footer-send-btn-text font-semibold"
                   onPress={() =>

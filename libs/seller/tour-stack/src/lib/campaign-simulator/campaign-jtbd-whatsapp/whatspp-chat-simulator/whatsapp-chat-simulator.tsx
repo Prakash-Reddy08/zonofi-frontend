@@ -22,7 +22,6 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
 }) => {
   const scrollToItem = useCallback(
     (key: string) => {
-      // Check if the message exists in allMessages
       if (
         !groupedMessages.some(
           (msg) => typeof msg === 'object' && msg?.message?._id === key
@@ -40,7 +39,6 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
       if (item && ref?.current) {
         const parent = ref.current;
 
-        // New behavior: Scroll item to center
         const parentHeight = parent.clientHeight;
         const itemTop = item.offsetTop;
         const itemHeight = item.clientHeight;
@@ -50,8 +48,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
           top: scrollPosition,
           behavior: 'smooth',
         });
-        // Original behavior: Just bring item into view
-        item.scrollIntoView({ behavior: 'smooth' });
+        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else {
         console.warn('Message element not found in DOM, skipping scroll');
       }

@@ -1,8 +1,13 @@
 import React from 'react';
 import './view-selected-invoice-screen.scss';
-import { BaseLayout } from '../../../layout';
-import { ReactComponent as BackArrow } from '@zonofi/svg-icons/arrow_left.svg';
-import { useInvoiceList, ViewSelectedInvoices } from '@zonofi/seller-hub';
+import { ScreenWrapper } from '../../../layout';
+import {
+  BottomModal,
+  SELLER_WEBAPP_ROUTES,
+  SendInvoiceSuccessDrawer,
+  useInvoiceList,
+  ViewSelectedInvoices,
+} from '@zonofi/seller-hub';
 import {
   dispatch,
   clearSelectedItemsMap,
@@ -10,7 +15,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
 
-export const ViewSelectedInvoicesScreen = () => {
+export const ViewSelectedInvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const {
     handleSendBulkInvoice,
@@ -19,23 +24,33 @@ export const ViewSelectedInvoicesScreen = () => {
   } = useInvoiceList();
 
   return (
-    <BaseLayout
-      headerProps={{
-        title: 'View Selected',
-        leftIcon: <BackArrow color="#ffffff" />,
-        onLeftPress: () => {
-          dispatch(clearSelectedItemsMap());
-          dispatch(clearSelectedItemIds());
-          navigate(-1);
-        },
-      }}
-      screenProps={{}}
-    >
-      <ViewSelectedInvoices
-        onSendInvoices={handleSendBulkInvoice}
-        showSendInvoiceSuccessModal={showSendInvoiceSuccessModal}
-        setShowSendInvoiceSuccessModal={setShowSendInvoiceSuccessModal}
-      />
-    </BaseLayout>
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: 'Selected Invoices',
+          onLeftPress: () => {
+            dispatch(clearSelectedItemsMap());
+            dispatch(clearSelectedItemIds());
+            navigate(-1);
+          },
+        }}
+      >
+        <ViewSelectedInvoices onSendInvoices={handleSendBulkInvoice} />
+      </ScreenWrapper>
+      {showSendInvoiceSuccessModal && (
+        <BottomModal
+          children={<SendInvoiceSuccessDrawer />}
+          isVisible={showSendInvoiceSuccessModal}
+          onLeftAction={() => {
+            setShowSendInvoiceSuccessModal(false);
+            dispatch(clearSelectedItemsMap());
+            dispatch(clearSelectedItemIds());
+            navigate(SELLER_WEBAPP_ROUTES.INVOICES_LIST);
+          }}
+          showHeader={false}
+          showDivider={false}
+        />
+      )}
+    </>
   );
 };

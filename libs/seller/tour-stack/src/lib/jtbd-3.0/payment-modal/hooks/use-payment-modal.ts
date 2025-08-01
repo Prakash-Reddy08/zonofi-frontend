@@ -112,7 +112,19 @@ export const usePaymentModal = () => {
   ];
 
   const handlePlanSelect = (plan: Plan) => {
+    if (!plan?.planCode) return;
     setSelectedPlan(plan);
+    subscribeAPI({
+      body: {
+        plan: {
+          plan_code: plan?.planCode,
+        },
+        workspaceId,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
   };
 
   const formatPrice = (priceINR: number, priceUSD: number) => {
@@ -122,14 +134,14 @@ export const usePaymentModal = () => {
   };
 
   const handleSuggestPlan = (ordersPerQuarter: number) => {
-    let planSuggestedFor = '';
+    let planSuggestedFor = 'entrepreneur';
     if (ordersPerQuarter < 2_000) {
       planSuggestedFor = 'entrepreneur';
     } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 6_000) {
       planSuggestedFor = 'small-business';
     } else if (ordersPerQuarter >= 6_000 && ordersPerQuarter < 10_000) {
       planSuggestedFor = 'mid-size';
-    } else {
+    } else if (ordersPerQuarter >= 10_000) {
       planSuggestedFor = 'corporate';
     }
     setPlans((prev) => {
@@ -138,9 +150,21 @@ export const usePaymentModal = () => {
       });
     });
   };
-  useEffect(() => {
-    plansAPI();
+
+  React.useEffect(() => {
+    // if (plans.length > 0) {
+    handleSuggestPlan(0);
+    // }
   }, []);
+
+  useEffect(() => {
+    plansAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
+
   useEffect(() => {
     if (!plansAPIResponse.isFetching && plansAPIResponse.isSuccess) {
       setPlans((prev) => {
@@ -156,7 +180,7 @@ export const usePaymentModal = () => {
             }
             case 'small-business': {
               const currPlan = plansAPIResponse?.data?.plans?.find(
-                (x) => x?.name.trim() === 'Basic'
+                (x) => x?.name.trim() === 'Small Business'
               );
               plan.planCode = currPlan?.plan_code;
               plan.priceINR = currPlan?.price_brackets?.[0]?.price || 0;
@@ -164,7 +188,7 @@ export const usePaymentModal = () => {
             }
             case 'mid-size': {
               const currPlan = plansAPIResponse?.data?.plans?.find(
-                (x) => x?.name.trim() === 'Pro'
+                (x) => x?.name.trim() === 'Mid Size Business'
               );
               plan.planCode = currPlan?.plan_code;
               plan.priceINR = currPlan?.price_brackets?.[0]?.price || 0;
@@ -182,21 +206,6 @@ export const usePaymentModal = () => {
       });
     }
   }, [plansAPIResponse]);
-
-  useEffect(() => {
-    if (!selectedPlan?.planCode) return;
-    subscribeAPI({
-      body: {
-        plan: {
-          plan_code: selectedPlan?.planCode,
-        },
-        workspaceId,
-      },
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    });
-  }, [selectedPlan]);
 
   useEffect(() => {
     if (!subscribeAPIResponse.isLoading && subscribeAPIResponse.isSuccess) {
@@ -227,6 +236,13 @@ export const usePaymentModal = () => {
       });
     }
   }, [subscribeAPIResponse]);
+
+  // React.useEffect(() => {
+  //   if (plans.length > 0) {
+  //     handleSuggestPlan(0);
+  //   }
+  // }, [activeCustomers, plans]);
+
   return {
     currentScreen,
     setCurrentScreen,

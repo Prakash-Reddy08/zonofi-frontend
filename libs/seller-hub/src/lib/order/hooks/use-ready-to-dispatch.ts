@@ -82,7 +82,6 @@ export const useReadyToDispatch = (
     useState<boolean>(false);
 
   const checkIfValidFile = (file: FileUploadOutput) => {
-    console.log('filetype : ', file?.file?.type);
     if (!ALLOWED_FILE_TYPES.includes(file.file.type!)) {
       return false;
     }
@@ -112,7 +111,6 @@ export const useReadyToDispatch = (
           const result = await getDocumentAsync({
             multiple: true,
           });
-          console.log('result : ', result);
           if (result && result.type === 'success' && result?.output) {
             processFiles(result?.output);
           }
@@ -121,7 +119,6 @@ export const useReadyToDispatch = (
         }
       } else {
         // New camera/gallery logic
-        console.log('options: ', options);
         const input = document.createElement('input');
         input.type = 'file';
         input.accept = options.type === 'camera' ? 'image/*' : 'image/*';
@@ -147,12 +144,11 @@ export const useReadyToDispatch = (
   };
 
   const processFiles = (files: FileUploadOutput[]) => {
-    console.log('files: ', files);
     setUploadedFileDetails(files?.[0]);
 
     let areFilesValid = true;
     files.forEach((file) => {
-      const fileSize = getFileSize(file.size);
+      const fileSize = getFileSize(Number(file?.size));
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setUploadError('Max File Size Exceeded');
         areFilesValid = false;
@@ -167,19 +163,8 @@ export const useReadyToDispatch = (
     if (areFilesValid) {
       setUploadedFiles(files?.slice(0, 5));
       setShowUploadInvoiceDrawer(false);
-    } else {
-      console.log('Not a valid format');
     }
   };
-
-  useEffect(() => {
-    console.log(
-      'uploaded Files : ',
-      uploadedFiles,
-      ' uploadedFileDetails : ',
-      uploadedFileDetails
-    );
-  }, [uploadedFiles, uploadedFileDetails]);
 
   useEffect(() => {
     setInvoiceDetails((prevState) => {

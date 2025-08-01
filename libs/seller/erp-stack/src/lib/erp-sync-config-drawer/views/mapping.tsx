@@ -179,7 +179,9 @@ export const Mapping: React.FC<MappingProps> = ({
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return getErpColumnMappingResponse?.data?.masterColumnNames?.length;
+      return Object.entries(
+        getErpColumnMappingResponse?.data?.masterColumnNames || {}
+      ).length;
     }
     return 0;
   }, [getErpColumnMappingResponse]);
@@ -212,7 +214,11 @@ export const Mapping: React.FC<MappingProps> = ({
     const columnMapping: Record<string, any> = {};
     listData?.forEach((i) => {
       if (i?.selectedFileColumn?.value) {
-        columnMapping[i?.masterColumn] = i?.selectedFileColumn?.value;
+        columnMapping[
+          (getErpColumnMappingResponse?.data?.masterColumnNames || {})[
+            i?.masterColumn
+          ]
+        ] = i?.selectedFileColumn?.value;
       }
     });
 
@@ -220,6 +226,8 @@ export const Mapping: React.FC<MappingProps> = ({
       params: {
         master: selectedMaster.endsWith('Beat Plan')
           ? codeToMaster['BeatPlan']
+          : selectedMaster.startsWith('Trial')
+          ? codeToMaster['TrialBalance']
           : // @ts-ignore
             codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
@@ -239,6 +247,8 @@ export const Mapping: React.FC<MappingProps> = ({
     if (selectedMaster.endsWith('Beat Plan')) {
       master = 'BeatPlan';
       beatType = selectedMaster?.split(' ')?.[0]?.toLowerCase();
+    } else if (selectedMaster.startsWith('Trial')) {
+      master = 'TrialBalance';
     }
 
     getErpColumnMappingRequest({
@@ -293,7 +303,7 @@ export const Mapping: React.FC<MappingProps> = ({
         mandatoryColumns,
       } = data || {};
 
-      if (!masterColumnNames.length) {
+      if (!Object.values(masterColumnNames).length) {
         setError(true);
         return;
       }
@@ -315,34 +325,36 @@ export const Mapping: React.FC<MappingProps> = ({
       const requiredColumnsSet = new Set(
         mandatoryColumns?.mandatoryColumns || []
       );
-      const newListData = masterColumnNames?.map((column, index) => {
-        if (columnMapping) {
+      const newListData = Object.entries(masterColumnNames)?.map(
+        ([column, value], index) => {
+          if (columnMapping) {
+            return {
+              id: index,
+              masterColumn: column,
+              masterColumnLabel: column,
+              selectedFileColumn: {
+                label: columnMapping[value] || '',
+                value: columnMapping[value] || '',
+              },
+              type: '',
+              required: requiredColumnsSet.has(value),
+              error: false,
+            };
+          }
           return {
             id: index,
             masterColumn: column,
-            masterColumnLabel: startCase(camelCase(column)),
+            masterColumnLabel: column,
             selectedFileColumn: {
-              label: columnMapping[column] || '',
-              value: columnMapping[column] || '',
+              label: '',
+              value: '',
             },
             type: '',
-            required: requiredColumnsSet.has(column),
+            required: requiredColumnsSet.has(value),
             error: false,
           };
         }
-        return {
-          id: index,
-          masterColumn: column,
-          masterColumnLabel: startCase(camelCase(column)),
-          selectedFileColumn: {
-            label: '',
-            value: '',
-          },
-          type: '',
-          required: requiredColumnsSet.has(column),
-          error: false,
-        };
-      });
+      );
 
       setListData(newListData);
     }
@@ -456,6 +468,13 @@ export const Mapping: React.FC<MappingProps> = ({
               <ListItemText
                 disableTypography
                 primary={'Route Beat Plan'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'trial balance'} value={'Trial Balance'}>
+              <ListItemText
+                disableTypography
+                primary={'Trial Balance'}
                 sx={{ margin: 0 }}
               />
             </MenuItem>

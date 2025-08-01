@@ -28,6 +28,10 @@ export const salesTeamConfig: Record<any, ColumnConfig> = {
     name: 'BeatPlan',
     alignment: 'flex-end',
   },
+  lastUpdated: {
+    name: 'Last Updated at',
+    alignment: 'flex-end',
+  },
   action: {
     name: 'Actions',
     isComponent: true,

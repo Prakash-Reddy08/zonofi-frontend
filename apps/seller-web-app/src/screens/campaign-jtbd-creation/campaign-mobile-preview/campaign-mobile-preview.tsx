@@ -85,7 +85,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
     (!_.isEmpty(selectedTrialImage) || !_.isEmpty(fileData?.uri)) &&
     ((campaignData?.whatsAddEnabled && !_.isEmpty(campaignData?.AddId)) ||
       campaignData?.whatsAddEnabled === false) &&
-    !_.isEmpty(campaignData?.campaignName) &&
     campaignData?.messages?.every((x) => !_.isEmpty(x?.value));
   return (
     <div className="campaign-mobile-preview">

@@ -90,6 +90,7 @@ interface ButtonPayload {
   suggestions?: string[];
   status?: string;
   orderType?: string;
+  formAnswerId?: string;
 }
 
 const onButtonPress = (
@@ -98,7 +99,7 @@ const onButtonPress = (
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
-    const { customerId, entityId, suggestions, status } = payload;
+    const { customerId, entityId, suggestions, status, formAnswerId } = payload;
     dispatch(
       updateChatActionDrawer({
         open: true,
@@ -107,6 +108,7 @@ const onButtonPress = (
         entityId,
         orderStatus: status,
         suggestions,
+        formAnswerId,
       })
     );
   }
@@ -201,6 +203,12 @@ const TemplateButtonsMap = (
     text: 'View Dispatch',
     onPress: () => onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE, props),
     condition: true,
+    permissions: [],
+  },
+  view_survey_response: {
+    text: 'View Response',
+    onPress: () => onButtonPress(ChatActionType.SURVAY_FORM_ANSWERS, props),
+    condition: isWeb() && Object.values(props as ButtonPayload).every((x) => x),
     permissions: [],
   },
 });
@@ -329,6 +337,8 @@ export const useGetTemplateFromData = (
     sType,
     intent,
     fileUrl,
+    formAnswerId,
+    formId,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
@@ -403,6 +413,11 @@ export const useGetTemplateFromData = (
       customerId: msgCustomerId,
       entityId: msgData?.dispatchId,
     },
+    view_survey_response: {
+      customerId: msgCustomerId,
+      entityId: formId,
+      formAnswerId,
+    },
   };
 
   const sellerName = useMemo(() => {
@@ -447,7 +462,9 @@ export const useGetTemplateFromData = (
 
   const hasMsgData = !isUndefined(msgData) && !isNull(msgData);
 
-  const msgType = hasMsgData
+  const msgType = formId
+    ? 'survey-form'
+    : hasMsgData
     ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
       ? 'Modified'
       : msgData.status === 'sendPaymentRequest'
@@ -464,7 +481,7 @@ export const useGetTemplateFromData = (
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
-  // console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
+  console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [], systemButtons: [] };
   } else if (type === MessageType.INTERACTIVE) {
@@ -472,7 +489,7 @@ export const useGetTemplateFromData = (
       return {
         template: getInteractiveTemplate(originalTemplate),
         buttons: getButtonsFromInteractiveTemplate(originalTemplate),
-        systemButtons: [],
+        systemButtons: templateName ? getButtons(templateName) : [],
       };
     } else {
       return {
@@ -587,8 +604,12 @@ export const useGetTemplateFromData = (
     return {
       template: getMediaTemplateFromObject(media, text, fileUrl),
       buttons: [],
-      systemButtons: [],
+      systemButtons: templateName ? getButtons(templateName) : [],
     };
   }
-  return { template: getUnknownTemplate(text), buttons: [], systemButtons: [] };
+  return {
+    template: getUnknownTemplate(text),
+    buttons: [],
+    systemButtons: templateName ? getButtons(templateName) : [],
+  };
 };

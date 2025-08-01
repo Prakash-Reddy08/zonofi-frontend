@@ -547,11 +547,24 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [createDraftCampaignResponse]);
 
+  const previewCompletedFn = () => {
+    onCloseActionDrawer();
+    setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
+    dispatch(updateSearchActive(false));
+    dispatch(updateSearchKey(''));
+    if (!campaignData?.whatsAddEnabled) {
+      setSuccessModal && setSuccessModal(true);
+    }
+    cancelUpload();
+    setCampaignData(campaignInitialState);
+  };
+
   const onClickPublish = async (
     publishedNow: boolean,
     s3Url?: string,
     campId?: string
   ) => {
+    console.log('onClickPublishCalled');
     const formData = new FormData();
 
     const campaignBody = campaignData?.template?.components?.find(
@@ -767,6 +780,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
     //@ts-ignore
     formData.append('sendNow', publishedNow);
+    if (publishedNow && campaignData?.whatsAddEnabled) {
+      previewCompletedFn();
+      return;
+    }
 
     await createCampaign({
       workspaceId: workspace.id,
@@ -847,13 +864,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         );
       }
       if (currentStep === 'Preview') {
-        onCloseActionDrawer();
-        setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
-        dispatch(updateSearchActive(false));
-        dispatch(updateSearchKey(''));
-        setSuccessModal && setSuccessModal(true);
-        cancelUpload();
-        setCampaignData(campaignInitialState);
+        previewCompletedFn();
       }
     } else if (createCampaignResponse.isError) {
       dispatch(

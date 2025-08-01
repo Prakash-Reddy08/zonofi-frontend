@@ -1,4 +1,4 @@
-export * from './modal';
+export * from './bottom-modal';
 export * from './date-range';
 export * from './avatar';
 export * from './divider';
@@ -26,3 +26,5 @@ export * from './list-skeleton';
 export * from './custom-radio';
 export * from './status-badge';
 export * from './media-item';
+export * from './swipeable-card';
+export * from './header-card';

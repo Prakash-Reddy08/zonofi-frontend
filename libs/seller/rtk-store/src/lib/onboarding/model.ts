@@ -174,6 +174,12 @@ export enum SellerDetailsBusinessCategory {
   RETAILER = 'RETAILER',
 }
 
+export enum SellerDetailsAccountStatus {
+  LIV = 'LIV',
+  IMP = 'IMP',
+  HLD = 'HLD',
+}
+
 export enum SellerDetailsIndustry {
   AGRICULTURE = 'AGRICULTURE',
   FMCG = 'FMCG',
@@ -218,6 +224,11 @@ export interface BusinessPlanDetailsResponse {
   page_context: PageContext;
 }
 
+export interface BusinessPlanDetailsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
 export interface Plan {
   plan_code: string;
   plan_id: string;

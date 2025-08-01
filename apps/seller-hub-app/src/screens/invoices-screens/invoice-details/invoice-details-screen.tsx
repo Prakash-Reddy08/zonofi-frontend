@@ -1,8 +1,7 @@
 import React from 'react';
 import './invoice-details-screen.scss';
-import { BaseLayout } from '../../../layout';
-import { ReactComponent as BackArrow } from '@zonofi/svg-icons/arrow_left.svg';
-import { ReactComponent as DownloadIcon } from '@zonofi/seller-hub-svgs/download.svg';
+import { ScreenWrapper } from '../../../layout';
+import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate } from 'react-router-dom';
 import {
   InvoiceCard,
@@ -12,24 +11,24 @@ import {
   View,
 } from '@zonofi/seller-hub';
 
-export const InvoiceDetailsScreen = () => {
+export const InvoiceDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
-  const { invoiceDetails, invoiceDetailsRes } = useInvoiceDetails();
+  const { invoiceDetails, invoiceDetailsRes, handleInvoiceDownload } =
+    useInvoiceDetails();
+
   return (
-    <BaseLayout
+    <ScreenWrapper
       headerProps={{
         title: 'Invoice Details',
-        leftIcon: <BackArrow color="white" />,
         onLeftPress: () => navigate(-1),
         rightIcons: [
           {
             icon: <DownloadIcon color="#ffffff" />,
-            onPress: () => {},
+            onPress: handleInvoiceDownload,
           },
         ],
       }}
-      screenProps={{}}
     >
       {invoiceDetailsRes?.isLoading ? (
         <ListSkeleton />
@@ -41,6 +40,6 @@ export const InvoiceDetailsScreen = () => {
           {invoiceDetails && <InvoiceDetails invoiceDetails={invoiceDetails} />}
         </View>
       )}
-    </BaseLayout>
+    </ScreenWrapper>
   );
 };

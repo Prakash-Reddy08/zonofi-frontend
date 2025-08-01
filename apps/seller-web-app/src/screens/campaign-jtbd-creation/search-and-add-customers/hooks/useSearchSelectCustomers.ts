@@ -30,10 +30,20 @@ interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   drawerOpen: boolean;
+  onClose: () => void;
+  setSuccessModal: React.Dispatch<React.SetStateAction<boolean>>;
+  showTrialCustomers: boolean;
 }
 
 export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
-  const { campaignData, onChange, drawerOpen } = props;
+  const {
+    campaignData,
+    onChange,
+    drawerOpen,
+    onClose,
+    setSuccessModal,
+    showTrialCustomers,
+  } = props;
   const { customersIds, assignedCustomerIds } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -137,13 +147,13 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
     },
   };
 
-  const onAddCustomersToCampaign = async (
+  const onPublishCustomersToCampaign = async (
     customerIds: string[],
     campaignId: string
   ) => {
     const formData = new FormData();
     //@ts-ignore
-    formData.append('sendNow', false);
+    formData.append('sendNow', true);
 
     const newCustomerIds = customerIds?.filter(
       (id) => !campaignData.assignedCustomerIds?.includes(id)
@@ -180,17 +190,21 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   }, [drawerOpen]);
 
   const searchAddCustomers = () => {
-    if (
-      campaignData?.selectedCampaignId &&
-      !_.isEmpty(campaignData?.selectedCampaignId)
-    ) {
-      onAddCustomersToCampaign(
-        customersIds ?? [],
-        campaignData?.selectedCampaignId
-      );
-      onChange('customersIds', []);
-      dispatch(updateSearchKey(''));
-      dispatch(updateSearchActive(false));
+    if (showTrialCustomers) {
+      setSuccessModal(true);
+    } else {
+      if (
+        campaignData?.selectedCampaignId &&
+        !_.isEmpty(campaignData?.selectedCampaignId)
+      ) {
+        onPublishCustomersToCampaign(
+          customersIds ?? [],
+          campaignData?.selectedCampaignId
+        );
+        onChange('customersIds', []);
+        dispatch(updateSearchKey(''));
+        dispatch(updateSearchActive(false));
+      }
     }
   };
 
@@ -406,6 +420,15 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   const handleSearchSelectCancelSearch = () => {
     buildData('');
   };
+
+  useEffect(() => {
+    if (createCampaignResponse?.isSuccess) {
+      onClose();
+      setSuccessModal(true);
+    } else if (createCampaignResponse?.isError) {
+      onClose();
+    }
+  }, [createCampaignResponse]);
 
   return {
     columns,

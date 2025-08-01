@@ -115,7 +115,6 @@
       ],
       "@zonofi/seller-erp-stack": ["libs/seller/erp-stack/src/index.ts"],
       "@zonofi/seller-hub": ["libs/seller-hub/src/index.ts"],
-      "@zonofi/seller-hub-svgs/*": ["libs/seller-hub/src/lib/assets/svgs/*"],
       "@zonofi/seller-onboarding-stack": [
         "libs/seller/onboarding-stack/src/index.ts"
       ],
@@ -145,6 +144,7 @@
       ],
       "@zonofi/zono-money-helpers": ["libs/zono-money/helpers/src/index.ts"],
       "@zonofi/zono-money-store": ["libs/zono-money/store/src/index.ts"],
+      "@zonofi/zono-money-tour": ["libs/zono-money/tour/src/index.ts"],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ]

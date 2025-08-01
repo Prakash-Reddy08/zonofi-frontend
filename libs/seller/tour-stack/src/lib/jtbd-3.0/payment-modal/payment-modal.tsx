@@ -6,12 +6,16 @@ import { PricingScreen } from './pricing-screen';
 import { PaymentSuccess } from './payment-success';
 import { PaymentFailed } from './payment-failed';
 import { usePaymentModal } from './hooks/use-payment-modal';
-import { Toast, ToastType } from '@zonofi/shared';
+import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
 
 interface PaymentModalProps {
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  onSetupWaba: () => void;
 }
-export const PaymentModal: React.FC<PaymentModalProps> = ({ setIsOpen }) => {
+export const PaymentModal: React.FC<PaymentModalProps> = ({
+  setIsOpen,
+  onSetupWaba,
+}) => {
   const {
     currentScreen,
     setCurrentScreen,
@@ -34,20 +38,26 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ setIsOpen }) => {
       <div className="pricing-modal-overlay">
         <div className="pricing-modal">
           {currentScreen === 'planSelection' ? (
-            <PricingScreen
-              plans={plans}
-              features={features}
-              activeCustomers={activeCustomers}
-              setIsOpen={setIsOpen}
-              formatPrice={formatPrice}
-              currency={currency}
-              setCurrency={setCurrency}
-              handlePlanSelect={handlePlanSelect}
-              setActiveCustomers={setActiveCustomers}
-              handleSuggestPlan={handleSuggestPlan}
-              isLoading={subscribeAPIResponse?.isLoading}
-              selectedPlan={selectedPlan}
-            />
+            <>
+              <div className="subscription-status primary-font-regular">
+                <img src={SHARED_SVGS.OutlineWarningIcon} width={24} alt="" />{' '}
+                You don't have a active plan to publish campaign
+              </div>
+              <PricingScreen
+                plans={plans}
+                features={features}
+                activeCustomers={activeCustomers}
+                setIsOpen={setIsOpen}
+                formatPrice={formatPrice}
+                currency={currency}
+                setCurrency={setCurrency}
+                handlePlanSelect={handlePlanSelect}
+                setActiveCustomers={setActiveCustomers}
+                handleSuggestPlan={handleSuggestPlan}
+                isLoading={subscribeAPIResponse?.isLoading}
+                selectedPlan={selectedPlan}
+              />
+            </>
           ) : currentScreen === 'purchasePlan' ? (
             <PurchasePlan
               formatPrice={formatPrice}
@@ -58,9 +68,19 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ setIsOpen }) => {
               hostedPageId={subscribeAPIResponse?.data?.hostedpage_id || ''}
             />
           ) : currentScreen === 'paymentSuccessful' ? (
-            <PaymentSuccess currency={currency} plan={selectedPlan!} />
+            <PaymentSuccess
+              onSetupWaba={onSetupWaba}
+              currency={currency}
+              plan={selectedPlan!}
+            />
           ) : currentScreen === 'paymentFailed' ? (
-            <PaymentFailed currency={currency} plan={selectedPlan!} />
+            <PaymentFailed
+              currency={currency}
+              plan={selectedPlan!}
+              setCurrentScreen={
+                setCurrentScreen as React.Dispatch<React.SetStateAction<string>>
+              }
+            />
           ) : null}
         </div>
       </div>

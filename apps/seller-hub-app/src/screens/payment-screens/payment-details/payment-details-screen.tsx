@@ -9,9 +9,11 @@ import {
   PaymentCustomerInfo,
   PaymentMediaCard,
   PaymentDetailsCard,
-  PaymentModalGroup,
   SELLER_WEBAPP_ROUTES,
   PaymentInvoiceCard,
+  Text,
+  TouchableOpacity,
+  PaymentDetailsModalGroup,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -19,9 +21,12 @@ import { isEmpty } from 'lodash';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import {
   dispatch,
-  MediaItem,
   updateEditPaymentDetails,
+  updatePaymentCustomerInfo,
 } from '@zonofi/zono-money-store';
+import Popup from 'reactjs-popup';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -43,22 +48,66 @@ export const PaymentDetailsScreen: React.FC = () => {
     modalState,
     setModalState,
     isLoading,
+    paymentId,
+    response,
   } = usePaymentDetails();
+
+  const toolTipAction = [
+    {
+      icon: SVGS.PencilIcon,
+      text: 'Edit',
+      onPress: () => {
+        dispatch(updateEditPaymentDetails(mappedPaymentDetails));
+        dispatch(
+          updatePaymentCustomerInfo({
+            paymentRefCode: paymentCustInfo?.paymentRefCode,
+            customerName: paymentCustInfo?.customerName,
+            status: paymentCustInfo?.status,
+            createdBy: response?.createdBy,
+            inviteId: response?.inviteId,
+          })
+        );
+        navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENT}/${paymentId}`);
+      },
+    },
+  ];
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Payment Details',
         onLeftPress: () => navigate(-1),
-        leftIcon: SVGS.BackArrow,
         ...(isPermittedToAcceptReject && {
           rightIcons: [
             {
-              icon: <ThreeDot color="#ffffff" />,
-              onPress: () => {
-                dispatch(updateEditPaymentDetails(mappedPaymentDetails));
-                navigate(SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS);
-              },
+              icon: (
+                <Popup
+                  trigger={
+                    <div className="popup-trigger">
+                      <ThreeDot color="#ffffff" />
+                    </div>
+                  }
+                  position="bottom right"
+                  closeOnDocumentClick
+                  nested
+                  arrow={false}
+                >
+                  <View className="tool-tip-view">
+                    {toolTipAction.map((item, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        className="tool-tip-view--content"
+                        onPress={item.onPress}
+                      >
+                        <img src={item.icon} />
+                        <Text className="tool-tip-view--text font-semiBold">
+                          {item.text}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </Popup>
+              ),
             },
           ],
         }),
@@ -111,7 +160,7 @@ export const PaymentDetailsScreen: React.FC = () => {
             text="Accept"
             buttonStyle="accept-button-view"
             onPress={onAcceptPress}
-            endIcon={SVGS.ArrowRightWhite}
+            endIcon={<ArrowRight color="#ffffff" />}
             spinnerStyle="accept-button-view-spinner"
             spinnerColor="white"
             spinnerSize={20}
@@ -120,10 +169,10 @@ export const PaymentDetailsScreen: React.FC = () => {
         </View>
       )}
 
-      <PaymentModalGroup
+      <PaymentDetailsModalGroup
         successState={successState}
         threeDotState={showThreeDotModal}
-        selectedMedia={selectedMedia as MediaItem}
+        selectedMedia={selectedMedia as FileUploadOutput}
         modalState={modalState}
         onWhatsAppPress={onWhatsAppPress}
         onCloseMediaModal={() => setShowThreeDotModal(false)}

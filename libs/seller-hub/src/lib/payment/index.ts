@@ -8,5 +8,5 @@ export * from './payment-media';
 export * from './payment-details';
 export * from './payment-modal';
 export * from './payment-invoice';
-export * from './payment-header';
 export * from './action-view';
+export * from './payment-input';

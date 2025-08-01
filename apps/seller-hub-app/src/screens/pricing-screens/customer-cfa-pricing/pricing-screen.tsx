@@ -13,11 +13,12 @@ import {
   usePricingData,
   PricingType,
   SELLER_WEBAPP_ROUTES,
+  HeaderCard,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { dispatch, updateOrderDetails } from '@zonofi/zono-money-store';
+import { dispatch, updateExtraDetails } from '@zonofi/zono-money-store';
 
 export const PricingScreen: React.FC = () => {
   const { pathname } = useLocation();
@@ -55,17 +56,13 @@ export const PricingScreen: React.FC = () => {
       screenProps={{ onScroll }}
     >
       <View className="customer-pricing-container">
-        <View>
-          <Text className="customer-pricing-container--heading font-semibold">
-            {texts.selectHeading}
-          </Text>
-          <Text className="customer-pricing-container--sub-heading font-regular">
-            {texts.selectSubHeading}
-          </Text>
-        </View>
+        <HeaderCard
+          title={texts.selectHeading}
+          subtitle={texts.selectSubHeading}
+        />
 
         {isLoading ? (
-          <ListSkeleton />
+          <ListSkeleton className="list-skeleton-view" />
         ) : (
           <View
             className={`customer-list-container ${
@@ -106,7 +103,7 @@ export const PricingScreen: React.FC = () => {
             onPress={() => {
               if (pricingType === PricingType.CUSTOMER) {
                 dispatch(
-                  updateOrderDetails({
+                  updateExtraDetails({
                     customerId: selectedItems.id,
                     customerName: selectedItems?.companyName,
                   })

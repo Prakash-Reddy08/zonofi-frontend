@@ -12,7 +12,12 @@ import {
 
 import { TeamRole, RoleStyles } from './config/sales-team-enum';
 import { useSalesTeamContainer } from './hooks/use-sales-team-container';
-import { AvatarSizeVariants, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
+import {
+  AvatarSizeVariants,
+  KebabMenu,
+  ZoAvatar,
+  ZoSelect,
+} from '@zonofi/zo-components';
 import './sales-team-container.scss';
 import { AddMemberDropDown } from '../add-member-drop-down/add-member-drop-down';
 import { AddSalesTeamDrawer } from '../add-sales-team-drawer/add-sales-team-drawer';
@@ -22,6 +27,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
 import { useNavigate } from 'react-router-dom';
+import Icon from 'react-native-easy-icon';
+import moment from 'moment';
 
 export const SalesTeamContainer: React.FC = () => {
   const {
@@ -47,6 +54,8 @@ export const SalesTeamContainer: React.FC = () => {
     startRecord,
     endRecord,
     teamMemberList,
+    selectedFilter,
+    setSelectedFilter,
   } = useSalesTeamContainer();
 
   const navigate = useNavigate();
@@ -183,6 +192,17 @@ export const SalesTeamContainer: React.FC = () => {
               )}
             </span>
           ),
+        lastUpdated: (
+          <span className="last-update-section primary-font-regular">
+            {/* {eachSales?.updatedDate ?? '-'} */}
+            <span className="date">
+              {moment(eachSales?.lastUpdateDate).format('Do MMMM, YYYY')}
+            </span>
+            <span className="time">
+              {moment(eachSales?.lastUpdateDate).format('hh:mm:ss A')}
+            </span>
+          </span>
+        ),
         action: (
           <KebabMenu
             options={[
@@ -196,7 +216,7 @@ export const SalesTeamContainer: React.FC = () => {
                     mobile: eachSales?.mobile.slice(3) ?? '',
                     email: eachSales?.email ?? '',
                     code: eachSales?.employeeCode ?? '',
-                    role: eachSales?.teamMemberRole[0]?.title ?? '',
+                    role: eachSales?.roletitle ?? '',
                   }));
                   setOpenMemberDrawer({
                     open: true,
@@ -254,10 +274,98 @@ export const SalesTeamContainer: React.FC = () => {
       };
     });
   };
+
+  const filterOptions = [
+    {
+      label: 'Last 7 Days',
+      value: 'Last 7 Days',
+      icon:
+        selectedFilter === 'Last 7 Days'
+          ? () => (
+              <Icon
+                type="antdesign"
+                name="check"
+                size={20}
+                color="#2C9AD9"
+                style={{ marginTop: 2 }}
+              />
+            )
+          : undefined,
+    },
+    {
+      label: 'Last 15 Days',
+      value: 'Last 15 Days',
+      icon:
+        selectedFilter === 'Last 15 Days'
+          ? () => (
+              <Icon
+                type="antdesign"
+                name="check"
+                size={20}
+                color="#2C9AD9"
+                style={{ marginTop: 2 }}
+              />
+            )
+          : undefined,
+    },
+    {
+      label: 'Last 30 Days',
+      value: 'Last 30 Days',
+      icon:
+        selectedFilter === 'Last 30 Days'
+          ? () => (
+              <Icon
+                type="antdesign"
+                name="check"
+                size={20}
+                color="#2C9AD9"
+                style={{ marginTop: 2 }}
+              />
+            )
+          : undefined,
+    },
+  ];
+
+  const customHeading = () => {
+    return (
+      <div className="salesTeamLeftCalander" style={{ marginLeft: '16px' }}>
+        <style>
+          {`
+      .css-42y3ld-MuiList-root-MuiMenu-list {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+      }
+    `}
+        </style>
+        <ZoSelect
+          options={filterOptions}
+          value={selectedFilter}
+          onSelectValue={(val) => {
+            setSelectedFilter(val);
+            // Optional: trigger API or action
+          }}
+          startAdornment={
+            <SHARED_SVGS.CalendarIconComponent width={16} height={16} />
+          }
+          placeholder="Select Date Range"
+          singleSelect
+          showIcon={true}
+          selectInputStyle={{ minWidth: 100 }}
+          customMenuItemStyles={{
+            '& .option-container span': {
+              width: '16px !important',
+            },
+          }}
+        />
+      </div>
+    );
+  };
+
   return (
     <>
       <CustomHeader
-        left={[]}
+        left={['heading']}
+        customHeading={customHeading()}
         right={[
           'search',
           'filter',

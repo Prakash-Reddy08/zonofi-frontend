@@ -6,7 +6,7 @@ interface UsePaginatedListProps<T> {
   apiResponseData: T[];
   isLoading: boolean;
   isError?: boolean;
-  uniqueKey: string;
+  uniqueKey: keyof T;
   dependencies?: any[];
   pageSize?: number;
 }
@@ -18,7 +18,7 @@ export const usePaginatedList = <T>({
   apiResponseData = [],
   isLoading = false,
   isError = false,
-  uniqueKey = '',
+  uniqueKey,
   dependencies = [],
   pageSize = DEFAULT_PAGE_SIZE,
 }: UsePaginatedListProps<T>) => {
@@ -71,7 +71,8 @@ export const usePaginatedList = <T>({
     if (
       !fetchedPagesRef.current.has(pageNo) &&
       hasMoreDataRef.current &&
-      !isError
+      !isError &&
+      !isLoading
     ) {
       fetchDataApiCall({ pageNo, pageSize });
     }

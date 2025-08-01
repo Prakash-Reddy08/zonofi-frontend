@@ -6,6 +6,7 @@
   flex-direction: column;
   overflow: hidden;
   margin-top: 4px;
+
   &-table {
     display: flex;
   }
@@ -42,6 +43,7 @@
   font-size: 14px;
   line-height: 20px;
 }
+
 .sales-team-role {
   display: flex;
   padding: 2px 4px;
@@ -60,17 +62,20 @@
   text-align: center;
   font-size: 12px;
   cursor: pointer;
+
   &-count {
     font-size: 12px;
   }
 }
 
-.fixActionColumn.product-data-table.tour-campaign-data-table
-  .generic-table.table
-  tr
-  td:first-child {
+.fixActionColumn.product-data-table.tour-campaign-data-table .generic-table.table tr td:first-child {
   padding-left: 28px !important;
 }
+
+.fixActionColumn.product-data-table.tour-campaign-data-table {
+  height: 92vh !important;
+}
+
 
 .sales-team-loader-container {
   flex: 1;
@@ -93,5 +98,19 @@
     &:hover {
       background-color: #ebf6fd;
     }
+  }
+}
+
+span.last-update-section {
+  display: flex;
+  flex-direction: column;
+
+  .date {
+    color: #262626;
+  }
+
+  .time {
+    color: #8c8c8c;
+    font-size: 12px;
   }
 }

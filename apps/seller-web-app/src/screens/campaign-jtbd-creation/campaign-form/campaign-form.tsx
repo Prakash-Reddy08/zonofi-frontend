@@ -238,37 +238,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   return (
     <div className="campaign-jtbd-form-wrapper">
       <div className="campaign-jtbd-form">
-        <div className="campaign-jtbd-form-card">
-          <ZoInputText
-            name="Campaign Name"
-            title="Campaign Name"
-            value={campaignData.campaignName}
-            inputFieldProps={{
-              name: 'campaignName',
-              value: campaignData.campaignName,
-              onChange: (e) => onChange('campaignName', e.target.value),
-              type: 'text',
-            }}
-            placeholder="Enter name"
-            required={true}
-            onFocus={() => {}}
-            onBlur={() => {}}
-            customZoInputContainerTitle={{
-              paddingBottom: 2,
-              marginBottom: 2,
-              fontWeight: 500,
-              lineHeight: '20px',
-              fontSize: '16px',
-              fontFamily: 'Segoe-UI-SemiBold',
-            }}
-            extraDescription={
-              <div className="campaign-jtbd-form-card-title">
-                Name your campaign
-              </div>
-            }
-          />
-        </div>
-
         <div
           className="campaign-jtbd-form-card"
           style={{

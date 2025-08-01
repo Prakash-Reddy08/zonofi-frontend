@@ -1,14 +1,14 @@
 import React from 'react';
 import './select-template-screen.scss';
 import {
-  CommonModal,
+  BottomModal,
   GeneratePDFContent,
   SelectedTemplate,
-  SVGS,
   useSelectTemplate,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import { BaseLayout } from '../../../layout';
+import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 
 export const SelectTemplateScreen = () => {
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ export const SelectTemplateScreen = () => {
       <BaseLayout
         headerProps={{
           title: 'Select Template',
-          leftIcon: SVGS.ArrowLeft,
+          leftIcon: <ArrowLeft color="#ffffff" />,
           onLeftPress: () => {
             navigate(-1);
           },
@@ -41,7 +41,7 @@ export const SelectTemplateScreen = () => {
           generatePdfResponse={generatePDFResponse}
         />
       </BaseLayout>
-      <CommonModal
+      <BottomModal
         isVisible={showPDFDrawer}
         showHeader={false}
         showDivider={false}

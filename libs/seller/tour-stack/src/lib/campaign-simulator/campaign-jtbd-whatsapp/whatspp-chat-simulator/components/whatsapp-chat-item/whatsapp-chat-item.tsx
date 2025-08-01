@@ -13,6 +13,12 @@ import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import './whatsapp-chat-item.scss';
 import { MenuItem } from '../../../../common/interface';
+import {
+  dispatch,
+  getIsTourActive,
+  updateActiveTourTooltipIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator: (url: string) => void;
@@ -67,6 +73,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     bannerData,
     TemplateComponents(variant)
   );
+  const isTourActive = useAppSelector(getIsTourActive);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
 
@@ -75,6 +82,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       className={`whatsapp-chat-item ${
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
       }`}
+      data-key={msgId}
     >
       <div className="message-template tertiary-font-regular">
         {isForwarded && (
@@ -93,7 +101,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         {(repliedForMessage || repliedForMessageData) && (
           <ReplyView
             envelope={repliedForMessage}
-            replyData={repliedForMessageData}
+            replyData={repliedForMessage}
             key={key}
             scrollToItem={scrollToItem}
             msgId={msgId}
@@ -135,6 +143,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       changeToZonoMoneySimulator(navigateTo);
                     }
                     if (type === TemplateButtonTypeEnum.QUICK_REPLY) {
+                      if (text === 'Know More' && isTourActive) {
+                        dispatch(updateActiveTourTooltipIndex(12));
+                      }
                       publishQuickReply(msgId, text);
                       isDisabled = true;
                     } else if (
@@ -146,7 +157,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                   }}
                   className={`template-button comms-font-size-regular tertiary-font-semibold ${
                     isDisabled ? 'disabled' : ''
-                  }`}
+                  } ${text?.toLowerCase().replace(/\s+/g, '-')}`}
                   disabled={isDisabled}
                   startIcon={
                     type === TemplateButtonTypeEnum.QUICK_REPLY ? (

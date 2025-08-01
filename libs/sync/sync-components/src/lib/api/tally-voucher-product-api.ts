@@ -52,7 +52,7 @@ export const TallyAPIVoucherProducts = async ({
       VOUCHERS_PRODUCTS_ALTERID,
       companyName || pref?.settings?.companyNamePrev
     ),
-    workspaceId,
+    workspaceId: pref?.userData?.workspaceId,
     companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
   });
   if (voucherProductsResponse) {

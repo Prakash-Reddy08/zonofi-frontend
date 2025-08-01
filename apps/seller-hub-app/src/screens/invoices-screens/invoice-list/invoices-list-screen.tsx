@@ -9,8 +9,10 @@ import {
   useCustomDateRange,
   getSearchCriterias,
   InvoiceList,
+  FilterModal,
+  InvoiceStatusEnum,
 } from '@zonofi/seller-hub';
-import { DateRangeState } from '@zonofi/zono-money-store';
+import { DateRangeState, FilterRoute } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { useLocation } from 'react-router-dom';
@@ -23,7 +25,6 @@ export const InvoiceListScreen: React.FC = () => {
     isPageLoading,
     lastPath,
     onInvoiceItemPress,
-    emptyStateMap,
     onScroll,
     onSearchCancel,
     selectedCriteria,
@@ -32,19 +33,21 @@ export const InvoiceListScreen: React.FC = () => {
     fetchSearchListApi,
     searchResult,
     searchParameter,
-    showSearchWindow,
-    setShowSearchWindow,
     searchFilterKey,
     setSearchFilterKey,
+    statusFilters,
+    showFilter,
     setShowFilter,
     showSearch,
     setShowSearch,
-    isCustomerSearchApiLoading,
     isLoading,
+    filterIndex,
     setFilterIndex,
     selectInvoice,
     setSelectInvoice,
     handleSendBulkInvoice,
+    setAppliedStatus,
+    handleSelectAll,
   } = useInvoiceList();
 
   const location = useLocation();
@@ -56,7 +59,8 @@ export const InvoiceListScreen: React.FC = () => {
 
   const dataToRender =
     ['invoiceId', 'customerId'].includes(searchParameter?.parameterId) &&
-    searchResult
+    searchResult &&
+    searchResult?.length > 0
       ? searchResult
       : invoiceData;
 
@@ -68,86 +72,97 @@ export const InvoiceListScreen: React.FC = () => {
         ],
         onItemPress: () => {},
       },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) =>
+          setAppliedStatus(id ? [id as InvoiceStatusEnum] : []),
+      },
     ],
-    [appliedDateRange]
+    [appliedDateRange, statusFilters]
   );
 
   return (
-    <BaseLayout
-      headerProps={{
-        title: 'Invoices',
-        rightIcons: [
-          {
-            icon: <SearchIcon color="#ffffff" />,
-            onPress: () => setShowSearch(true),
-          },
-          {
-            icon: (
-              <DateRangeFilter
-                dateRange={appliedDateRange}
-                setDateRange={(datesRange) => {
-                  applyNewDateRange(datesRange as DateRangeState);
-                }}
-                handleCustomRange={() => {
-                  setFilterIndex(2);
-                  setShowFilter(true);
-                }}
-              />
-            ),
-            allowCustomStyle: true,
-          },
-        ],
-        showSearch,
-        showSearchWindow,
-        setShowSearchWindow,
-        searchElement: (
-          <SearchByCriteria
-            criterias={getSearchCriterias(path || 'invoices')}
-            onSelectCriteria={setSelectedCriteria}
-            selectedCriteria={selectedCriteria}
-            onUpdateSearchParameter={updateSearchParameter}
-            fetchSearchListApi={fetchSearchListApi}
-            searchKey={searchFilterKey}
-            setSearchKey={setSearchFilterKey}
-            onSearchCancel={() => {
-              setShowSearch(false);
-              onSearchCancel();
-            }}
-          />
-        ),
-        // searchResults: searchResult &&
-        //   searchResult.length > 0 &&
-        //   ['invoiceId', 'customerId'].includes(
-        //     searchParameter?.parameterId
-        //   ) && (
-        //     <InvoiceSearchResult
-        //       searchResults={searchResult}
-        //       searchParameter={searchParameter}
-        //       onUpdateSearchParameter={updateSearchParameter}
-        //       setShowSearchWindow={setShowSearchWindow}
-        //       isLoading={isCustomerSearchApiLoading}
-        //     />
-        //   ),
-      }}
-      screenProps={{ onScroll }}
-    >
-      <InvoiceList
-        isLoading={isLoading}
-        invoiceData={invoiceData}
-        chips={chips}
-        emptyStateMap={emptyStateMap}
-        lastPath={lastPath}
-        searchParameter={searchParameter}
-        searchResult={searchResult}
-        dataToRender={dataToRender}
-        onInvoiceItemPress={onInvoiceItemPress}
-        lastItemRef={lastItemRef}
-        pageNo={pageNo}
-        isPageLoading={isPageLoading}
-        selectInvoice={selectInvoice}
-        setSelectInvoice={setSelectInvoice}
-        handleSendBulkInvoice={handleSendBulkInvoice}
+    <>
+      <BaseLayout
+        headerProps={{
+          title: 'Send Invoices',
+          rightIcons: [
+            {
+              icon: <SearchIcon color="#ffffff" />,
+              onPress: () => setShowSearch(true),
+            },
+            {
+              icon: (
+                <DateRangeFilter
+                  dateRange={appliedDateRange}
+                  setDateRange={(datesRange) => {
+                    applyNewDateRange(datesRange as DateRangeState);
+                  }}
+                  handleCustomRange={() => {
+                    setFilterIndex(0);
+                    setShowFilter(true);
+                  }}
+                />
+              ),
+              allowCustomStyle: true,
+            },
+          ],
+          showSearch,
+          searchElement: (
+            <SearchByCriteria
+              criterias={getSearchCriterias(path || 'invoices')}
+              onSelectCriteria={setSelectedCriteria}
+              selectedCriteria={selectedCriteria}
+              onUpdateSearchParameter={updateSearchParameter}
+              fetchSearchListApi={fetchSearchListApi}
+              searchKey={searchFilterKey}
+              setSearchKey={setSearchFilterKey}
+              onSearchCancel={() => {
+                setShowSearch(false);
+                onSearchCancel();
+              }}
+            />
+          ),
+          // searchResults: searchResult &&
+          //   searchResult.length > 0 &&
+          //   ['invoiceId', 'customerId'].includes(
+          //     searchParameter?.parameterId
+          //   ) && (
+          //     <InvoiceSearchResult
+          //       searchResults={searchResult}
+          //       searchParameter={searchParameter}
+          //       onUpdateSearchParameter={updateSearchParameter}
+          //       setShowSearchWindow={setShowSearchWindow}
+          //       isLoading={isCustomerSearchApiLoading}
+          //     />
+          //   ),
+        }}
+        screenProps={{ onScroll }}
+      >
+        <InvoiceList
+          isLoading={isLoading}
+          invoiceData={invoiceData}
+          chips={chips}
+          lastPath={lastPath}
+          searchParameter={searchParameter}
+          searchResult={searchResult}
+          dataToRender={dataToRender}
+          onSelectAllPress={handleSelectAll}
+          onInvoiceItemPress={onInvoiceItemPress}
+          lastItemRef={lastItemRef}
+          pageNo={pageNo}
+          isPageLoading={isPageLoading}
+          selectInvoice={selectInvoice}
+          setSelectInvoice={setSelectInvoice}
+          handleSendBulkInvoice={handleSendBulkInvoice}
+        />
+      </BaseLayout>
+      <FilterModal
+        route={FilterRoute.Invoice}
+        onClose={() => setShowFilter(false)}
+        open={showFilter}
+        openAtIndex={filterIndex}
       />
-    </BaseLayout>
+    </>
   );
 };
