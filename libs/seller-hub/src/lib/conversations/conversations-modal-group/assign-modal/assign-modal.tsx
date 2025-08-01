@@ -1,15 +1,15 @@
 import React, { useMemo } from 'react';
-import { ConversationUpdateModal } from '../conversation-update-modal/conversation-update-modal';
-import { ModalContentsList } from '../modal-contents-list';
+import { ConversationUpdateModal } from '../../conversation-update-modal/conversation-update-modal';
+import { ModalContentsList } from '../../modal-contents-list';
 import {
   ConversationAssignee,
   ConversationData,
 } from '@zonofi/zono-money-store';
-import { ModalContentItemData } from '../../types';
-import { Avatar } from '../../components';
+import { ModalContentItemData } from '../../../types';
+import { Avatar } from '../../../components';
 import './assign-modal.scss';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
-import { useAssignTeamMember } from '../hooks/assign-team-member';
+import { useAssignTeamMember } from '../../hooks/assign-team-member';
 
 interface AssignModalProps {
   open: boolean;

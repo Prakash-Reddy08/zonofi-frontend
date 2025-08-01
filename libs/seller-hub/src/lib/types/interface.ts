@@ -1,3 +1,5 @@
+import { ConversationData } from '@zonofi/zono-money-store';
+
 export interface PriceUpdatedProduct {
   productId: number;
   pvId: number;
@@ -37,4 +39,16 @@ export interface ModalContentItemData {
   title: string;
   description?: string;
   onPress: () => void;
+}
+
+export type ConvervationModalVariant =
+  | 'none'
+  | 'assign'
+  | 'update-status'
+  | 'more';
+
+export interface ConversationModalState {
+  variant: ConvervationModalVariant;
+  open: boolean;
+  conversation: ConversationData;
 }

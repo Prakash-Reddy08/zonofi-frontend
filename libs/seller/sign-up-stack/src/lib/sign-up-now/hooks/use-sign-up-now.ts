@@ -399,27 +399,27 @@ export const useSignUpNow = ({
       if (!_.isEmpty(workspacesResponse.data)) {
         if (!firebaseLoading) {
           console.log('firebaseLoading: ', firebaseLoading);
-          if (
-            workspacesResponse.data?.[0]?.isSelfService &&
-            agentDataFromFirebase &&
-            agentDataFromFirebase?.length > 0 &&
-            !agentDataFromFirebase?.find(
-              (i): i is AgentFlowOptIn => 'optedIn' in i
-            )?.optedIn
-          ) {
-            console.log(
-              'btoa encoded data : ',
-              btoa(JSON.stringify(verifyOtpAPIResponse?.data))
-            );
-            window.location.href = `https://signup${
-              process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
-            }.zotok.ai/login?data=${btoa(
-              JSON.stringify(verifyOtpAPIResponse?.data)
-            )}`;
-          } else {
-            dispatch(authenticate());
-            navigate(ALL_ROUTES.HOME_PAGE.path);
-          }
+          // if (
+          //   workspacesResponse.data?.[0]?.isSelfService &&
+          //   agentDataFromFirebase &&
+          //   agentDataFromFirebase?.length > 0 &&
+          //   !agentDataFromFirebase?.find(
+          //     (i): i is AgentFlowOptIn => 'optedIn' in i
+          //   )?.optedIn
+          // ) {
+          //   console.log(
+          //     'btoa encoded data : ',
+          //     btoa(JSON.stringify(verifyOtpAPIResponse?.data))
+          //   );
+          //   window.location.href = `https://signup${
+          //     process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
+          //   }.zotok.ai/login?data=${btoa(
+          //     JSON.stringify(verifyOtpAPIResponse?.data)
+          //   )}`;
+          // } else {
+          dispatch(authenticate());
+          navigate(ALL_ROUTES.HOME_PAGE.path);
+          // }
         }
 
         // if (

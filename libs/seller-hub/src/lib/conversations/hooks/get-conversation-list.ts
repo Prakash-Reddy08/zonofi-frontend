@@ -1,24 +1,31 @@
 import {
-  ConversationAssignee,
   ConversationData,
+  ConversationStatusGroup,
+  getConversationStatusMap,
   getSellerWorkspaceId,
   useAppSelector,
   useLazyGetConversationsQuery,
+  useLazyGetConversationStatusesQuery,
 } from '@zonofi/zono-money-store';
-import { useState, useEffect } from 'react';
-import { usePaginatedList } from '../../hooks';
-
-type ConvervationModalVariant = 'none' | 'assign';
-interface ConversationModalState {
-  variant: ConvervationModalVariant;
-  open: boolean;
-  customerName: string;
-  conversationId: string;
-}
+import { useState, useEffect, useCallback } from 'react';
+import { useTokenizedPaginatedList } from '../../hooks';
+import { ConversationModalState, ConvervationModalVariant } from '../../types';
 
 const modalInitialState: ConversationModalState = {
-  conversationId: '',
-  customerName: '',
+  conversation: {
+    metadata: {
+      assignedTo: [],
+      tags: [],
+    },
+    lastMessageAt: '',
+    status: '',
+    isAssigned: false,
+    createdAt: '',
+    lastMessage: null,
+    conversationId: '',
+    workspaceId: '',
+    customerId: '',
+  },
   open: false,
   variant: 'none',
 };
@@ -26,55 +33,80 @@ const modalInitialState: ConversationModalState = {
 export const useGetConversationList = () => {
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
+  const [fetchStatuses] = useLazyGetConversationStatusesQuery();
   const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const statusMap = useAppSelector(getConversationStatusMap);
+
   const [conversations, setConversations] = useState<ConversationData[]>([]);
 
   const [modalState, setModalState] =
     useState<ConversationModalState>(modalInitialState);
-  const [assignedTeamMembers, setAssignedTeamMembers] = useState<
-    ConversationAssignee[]
-  >([]);
 
-  const getConversations = () => {
-    fetchConversations({ sellerWorkspaceId: workspaceId });
+  const getConversations = ({
+    pageSize,
+    nextToken,
+  }: {
+    nextToken?: string;
+    pageSize: number;
+  }) => {
+    fetchConversations({
+      sellerWorkspaceId: workspaceId,
+      limit: pageSize,
+      lastMessageAt: nextToken,
+    });
   };
 
   useEffect(() => {
     setConversations(conversationsResponse.data?.data ?? []);
   }, [conversationsResponse.data]);
 
-  const onAssignTeamMemberPress = ({
-    conversationId,
-    customerName,
-    metadata,
-  }: ConversationData) => {
+  const onActionPress = ({
+    action,
+    conversation,
+  }: {
+    action: ConvervationModalVariant;
+    conversation: ConversationData;
+  }) => {
     setModalState({
-      variant: 'assign',
+      variant: action,
       open: true,
-      conversationId,
-      customerName: customerName ?? '',
+      conversation,
     });
-    setAssignedTeamMembers(metadata.assignedTo ?? []);
   };
+
+  useEffect(() => {
+    fetchStatuses({ sellerWorkspaceId: workspaceId });
+  }, []);
+
+  const findStatusCategory = useCallback(
+    (status: string): ConversationStatusGroup => {
+      return (Object.entries(statusMap).find(([_, values]) =>
+        values.includes(status)
+      )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;
+    },
+    [statusMap]
+  );
 
   const onCloseModal = () => {
     setModalState(modalInitialState);
-    setAssignedTeamMembers([]);
   };
 
   const {
     data: conversationsData,
-    pageNo,
     lastItemRef,
     isPageLoading,
+    nextToken,
     onScroll,
-  } = usePaginatedList<ConversationData>({
+  } = useTokenizedPaginatedList<ConversationData>({
     fetchDataApiCall: getConversations,
     apiResponseData: conversations,
     isLoading: conversationsResponse.isLoading,
     uniqueKey: 'conversationId',
     dependencies: [],
     isError: conversationsResponse.isError,
+    nextToken: conversationsResponse.data?.pagination?.nextCursor
+      ? conversationsResponse.data?.pagination?.nextCursor?.lastMessageAt
+      : 'stop',
   });
 
   const updateConversations = (data: ConversationData) => {
@@ -86,18 +118,18 @@ export const useGetConversationList = () => {
 
   return {
     conversationsData,
-    onAssignTeamMemberPress,
     modalState,
     onCloseModal,
-    assignedTeamMembers,
     onScroll,
     lastItemRef,
     isPageLoading,
     isLoading:
-      pageNo === 1 &&
+      nextToken === undefined &&
       (conversationsResponse.isUninitialized ||
         conversationsResponse.isFetching ||
         conversationsResponse.isLoading),
     updateConversations,
+    findStatusCategory,
+    onActionPress,
   };
 };

@@ -27,7 +27,7 @@ export const ConversationUpdateModal: React.FC<Props> = ({
       onOpen={() => {}}
       PaperProps={{
         className: 'conversation-update-modal font-regular',
-        style: { background: '#ecf0f5', maxHeight: '90vh' },
+        style: { background: '#ecf0f5', maxHeight: '90dvh' },
       }}
     >
       <div className="conversation-update-modal-header">
