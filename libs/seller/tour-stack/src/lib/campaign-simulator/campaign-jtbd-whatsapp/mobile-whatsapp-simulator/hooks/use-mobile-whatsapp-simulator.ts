@@ -57,7 +57,7 @@ export const useMobileWhatsappSimulator = () => {
     [textLines]
   );
 
-  const createTrailCampaign = () => {
+  const createTrialCampaign = () => {
     createTrialCampaignReq({
       params: {
         sellerWorkspaceId: workspace?.id,
@@ -185,7 +185,7 @@ export const useMobileWhatsappSimulator = () => {
       if (trailCampaign) {
         getCampaignCustomers(trailCampaign?.id ?? '');
       } else {
-        createTrailCampaign();
+        createTrialCampaign();
       }
     }
   }, [getCampaignsListRes]);
@@ -237,7 +237,7 @@ export const useMobileWhatsappSimulator = () => {
     );
 
     if (!hasCampaign) {
-      createTrailCampaign();
+      createTrialCampaign();
       setFoundCampaign(true);
     }
   }, [foundCampaign, groupedMessages]);
