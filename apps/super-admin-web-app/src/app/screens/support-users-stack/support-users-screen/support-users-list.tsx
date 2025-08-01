@@ -84,14 +84,14 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
       ),
       mobile: user?.mobile ? `+91 ${user.mobile.slice(3)}` : '-',
       email: user?.email ?? '-',
-      accountStatus: '-',
+
       access: (
         <div
           onClick={() => {
             onClickEvent(user?.id, 'Edit');
           }}
         >
-          {user?.workspaceRoles?.length}
+          {user?.workspaceAccessCount}
         </div>
       ),
       manage: {

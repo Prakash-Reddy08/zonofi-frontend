@@ -252,7 +252,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   );
 
   const inputFieldForm = () => {
-    const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles.find(
+    const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
       (item) => item.workspace.id === selectedWorkspace?.id
     );
     return (

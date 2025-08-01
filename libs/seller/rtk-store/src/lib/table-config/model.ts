@@ -325,7 +325,6 @@ export type SupportUserColumnKey =
   | 'mobile'
   | 'email'
   | 'access'
-  | 'accountStatus'
   | 'manage'
   | 'action';
 
