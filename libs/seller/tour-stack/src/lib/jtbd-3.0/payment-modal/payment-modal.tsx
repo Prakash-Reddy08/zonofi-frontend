@@ -7,16 +7,19 @@ import { PaymentSuccess } from './payment-success';
 import { PaymentFailed } from './payment-failed';
 import { usePaymentModal } from './hooks/use-payment-modal';
 import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
+import { Plan } from '@zonofi/seller-rtk-store';
 
 interface PaymentModalProps {
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
   onSetupWaba: () => void;
   isPaymentScreen?: boolean;
+  currentPlan?: string | null;
 }
 export const PaymentModal: React.FC<PaymentModalProps> = ({
   setIsOpen,
   onSetupWaba,
   isPaymentScreen,
+  currentPlan,
 }) => {
   const {
     currentScreen,
@@ -76,6 +79,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 isLoading={subscribeAPIResponse?.isLoading}
                 selectedPlan={selectedPlan}
                 isPaymentScreen={isPaymentScreen}
+                currentPlan={currentPlan}
               />
             </>
           ) : currentScreen === 'purchasePlan' ? (
