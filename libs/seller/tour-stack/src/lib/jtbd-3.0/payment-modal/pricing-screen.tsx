@@ -18,6 +18,7 @@ type PricingScreenProps = {
   isLoading: boolean;
   selectedPlan: Plan | null;
   isPaymentScreen?: boolean;
+  currentPlan?: string | null;
 };
 
 export const PricingScreen: React.FC<PricingScreenProps> = ({
@@ -34,6 +35,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   isLoading,
   selectedPlan,
   isPaymentScreen,
+  currentPlan,
 }) => {
   const formatLabel = (value: number): string => {
     if (value > 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`;
@@ -101,45 +103,57 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               }
             />
           </div>
-          <div className="customer-slider">
-            <div className="custom-slider-top">
-              <h4 className="primary-font-semibold">
-                No.of active customers per month
-              </h4>
-              <p className="primary-font-regular">
-                Active Customer = Any inbound or outbound communication on ZöTok
-                in a month - excluding Marketing Campaigns.
-              </p>
+          {!isPaymentScreen && (
+            <div className="customer-slider">
+              <div className="custom-slider-top">
+                <h4 className="primary-font-semibold">
+                  No.of active customers per month
+                </h4>
+                <p className="primary-font-regular">
+                  Active Customer = Any inbound or outbound communication on
+                  ZöTok in a month - excluding Marketing Campaigns.
+                </p>
+              </div>
+              <div className="pricing-screen-slider">
+                <Slider
+                  divisions={6}
+                  maxValue={12000}
+                  disableFloat={true}
+                  sliderClassName="slider-pricing-screen"
+                  sliderMarkingsClassName="slider-markings-pricing-screen"
+                  sliderMarkingsTextClassName="slider-markings-text-pricing-screen primary-font-regular"
+                  sliderValueDisplayClassName="slider-value-display-pricing-screen primary-font-semibold"
+                  formatLabel={formatLabel}
+                  setOrdersPerQuarter={setOrdersPerQuarter}
+                  defaultValue={0}
+                  onUpdatePlan={() => {
+                    handleSuggestPlan(ordersPerQuarter);
+                  }}
+                  sliderMarkingFill="slider-markings-fill-pricing-screen"
+                  sliderPinClassName="slider-pin-pricing-screen"
+                />
+              </div>
             </div>
-            <div className="pricing-screen-slider">
-              <Slider
-                divisions={6}
-                maxValue={12000}
-                disableFloat={true}
-                sliderClassName="slider-pricing-screen"
-                sliderMarkingsClassName="slider-markings-pricing-screen"
-                sliderMarkingsTextClassName="slider-markings-text-pricing-screen primary-font-regular"
-                sliderValueDisplayClassName="slider-value-display-pricing-screen primary-font-semibold"
-                formatLabel={formatLabel}
-                setOrdersPerQuarter={setOrdersPerQuarter}
-                defaultValue={0}
-                onUpdatePlan={() => {
-                  handleSuggestPlan(ordersPerQuarter);
-                }}
-                sliderMarkingFill="slider-markings-fill-pricing-screen"
-                sliderPinClassName="slider-pin-pricing-screen"
-              />
-            </div>
-          </div>
+          )}
           <div className="plans-grid">
             {plans.map((plan) => (
               <div
                 key={plan.id}
-                className={`plan-card ${plan.suggested ? 'suggested' : ''}`}
+                className={`plan-card ${
+                  (plan.suggested && !isPaymentScreen) ||
+                  (isPaymentScreen && plan.name === currentPlan)
+                    ? 'suggested'
+                    : ''
+                }`}
               >
-                {plan.suggested && (
+                {plan.suggested && !isPaymentScreen && (
                   <div className="suggested-badge primary-font-regular">
                     Suggested
+                  </div>
+                )}
+                {isPaymentScreen && plan.name === currentPlan && (
+                  <div className="suggested-badge primary-font-regular">
+                    Active
                   </div>
                 )}
                 {plan.discount && (
@@ -172,19 +186,21 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                       <p>Implementation support</p>
                     </div>
                   ) : null}
-                  <ZoButton
-                    label={
-                      plan.id === 'corporate'
-                        ? 'Contact Us'
-                        : 'Choose This Plan'
-                    }
-                    onClick={() => handlePlanSelect(plan)}
-                    variant="primary"
-                    className={`plan-btn ${
-                      plan.suggested ? 'btn-suggested' : ''
-                    }`}
-                    isLoading={isLoading && selectedPlan?.id === plan.id}
-                  />
+                  {isPaymentScreen && plan.name === currentPlan ? null : (
+                    <ZoButton
+                      label={
+                        plan.id === 'corporate'
+                          ? 'Contact Us'
+                          : 'Choose This Plan'
+                      }
+                      onClick={() => handlePlanSelect(plan)}
+                      variant="primary"
+                      className={`plan-btn ${
+                        plan.suggested ? 'btn-suggested' : ''
+                      }`}
+                      isLoading={isLoading && selectedPlan?.id === plan.id}
+                    />
+                  )}
                 </div>
               </div>
             ))}

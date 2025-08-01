@@ -1,19 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { GetString, ZoButton, Slider } from '@zonofi/zo-components';
+import React from 'react';
 import './planYourBusiness.scss';
 import {
   dispatch,
   getWorkspace,
-  PlanAndSubscriptionDetails,
   updateIsPaymentModalOpen,
   updateIsWabaSetupDrawerOpen,
   useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
-  useLazyGetBusinessPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
-import { Button } from '@mui/material';
-import moment from 'moment';
+
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 
 interface PlanYourBusinessProps {
@@ -21,22 +16,28 @@ interface PlanYourBusinessProps {
   updatePlanAPIResponse: any;
 }
 
-enum PlanName {
-  On_Demand = 'On Demand',
-  Prepaid_Basic = 'Basic - Prepaid',
-  Prepaid_Pro = 'Pro - Prepaid',
-  ' Enterprise Plan ' = 'Enterprise',
-}
-
 export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   onSelect,
   updatePlanAPIResponse,
 }) => {
   // local states
+  const workspace = useAppSelector(getWorkspace);
+  const [getBillingAndPlanDetailsAPI, getBillingAndPlanDetailsAPIResponse] =
+    useLazyGetBillingAndPlanDetailsQuery();
+
+  React.useEffect(() => {
+    getBillingAndPlanDetailsAPI({
+      sellerWorkspaceId: workspace.id,
+    });
+  }, []);
 
   return (
     <PaymentModal
       isPaymentScreen={true}
+      currentPlan={
+        getBillingAndPlanDetailsAPIResponse?.data?.planAndSubscriptionDetails
+          ?.subscription?.subscriptionName
+      }
       onSetupWaba={() => {
         dispatch(updateIsPaymentModalOpen(false));
         dispatch(updateIsWabaSetupDrawerOpen(true));
