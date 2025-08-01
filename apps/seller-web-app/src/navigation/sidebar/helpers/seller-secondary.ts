@@ -50,6 +50,7 @@ export const SecondarySidebar: Record<
         ALL_ROUTES.AI_AGENT_AUDIENCE.path,
         ALL_ROUTES.AI_AGENT_SETTINGS.path,
         ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
+        ALL_ROUTES.BOTLIBRARY.path,
       ],
     },
     {

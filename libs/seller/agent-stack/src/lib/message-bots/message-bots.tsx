@@ -26,6 +26,9 @@ export const MessageBots: React.FC = () => {
     listBotsAPIResponse,
     onCreateNewBot,
     deleteMessageBot,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   } = useMessageBots();
 
   const createNewBotButton = () => {
@@ -64,10 +67,15 @@ export const MessageBots: React.FC = () => {
     <div className="message-bots">
       <div className="message-bots-header">
         <CustomHeader
-          left={['heading']}
+          left={['tabs']}
           right={['search', 'break', 'other', 'break', 'pagination']}
           heading={{
             text: 'Message Bots',
+          }}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
           }}
           pagination={{
             startRecord: listBotsAPIResponse?.data?.meta?.skip + 1 ?? 0,

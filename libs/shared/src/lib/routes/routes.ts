@@ -407,6 +407,7 @@ export const ALL_ROUTES: any = {
   AI_AGENT_GUIDANCE: { path: '/admin/ai-agent/guidance', permissions: [] },
   AI_AGENT_AUDIENCE: { path: '/admin/ai-agent/audience', permissions: [] },
   AI_AGENT_SETTINGS: { path: '/admin/ai-agent/settings', permissions: [] },
+  BOTLIBRARY: { path: '/admin/bot-library', Permissions: [] },
   MESSAGE_BOTS_SETTING: {
     path: '/admin/bots/setting',
     permissions: [],
