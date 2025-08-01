@@ -47,6 +47,8 @@ import {
   RevenueBreakdownRequest,
   CampaignReportResponse,
   CampaignReportRequest,
+  CreateTrialCampaignResponse,
+  CreateTrialCampaignRequest,
 } from './model';
 import { isWeb } from '@zonofi/common';
 
@@ -414,6 +416,18 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+    createTrialCampaign: builder.mutation<
+      CreateTrialCampaignResponse,
+      CreateTrialCampaignRequest
+    >({
+      query: (args) => {
+        return {
+          url: `hub/commerce-v2/campaigns/trial/${args.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -436,4 +450,5 @@ export const {
   useGetRevenueReportMutation,
   useGetCampaignReportMutation,
   useDeleteCampaignMutation,
+  useCreateTrialCampaignMutation,
 } = campaginsApi;
