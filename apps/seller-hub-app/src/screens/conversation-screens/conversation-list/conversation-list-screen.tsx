@@ -1,6 +1,6 @@
 import {
-  AssignModal,
   ConversationList,
+  ConversationsModalGroup,
   useGetConversationList,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
@@ -9,15 +9,15 @@ import React from 'react';
 export const ConversationListScreen: React.FC = () => {
   const {
     conversationsData,
-    onAssignTeamMemberPress,
     modalState,
     onCloseModal,
-    assignedTeamMembers,
     onScroll,
     lastItemRef,
     isPageLoading,
     isLoading,
     updateConversations,
+    findStatusCategory,
+    onActionPress,
   } = useGetConversationList();
 
   return (
@@ -27,19 +27,18 @@ export const ConversationListScreen: React.FC = () => {
     >
       <ConversationList
         data={conversationsData}
-        onAssignTeamMemberPress={onAssignTeamMemberPress}
+        onActionPress={onActionPress}
         onScroll={onScroll}
         lastItemRef={lastItemRef}
         isPageLoading={isPageLoading}
         isLoading={isLoading}
+        findStatusCategory={findStatusCategory}
       />
-      <AssignModal
-        open={modalState.open && modalState.variant === 'assign'}
-        onClose={onCloseModal}
-        customerName={modalState.customerName}
-        conversationId={modalState.conversationId}
-        assignedTeamMembers={assignedTeamMembers}
+      <ConversationsModalGroup
+        modalState={modalState}
+        onCloseModal={onCloseModal}
         updateConversations={updateConversations}
+        onActionPress={onActionPress}
       />
     </BaseLayout>
   );

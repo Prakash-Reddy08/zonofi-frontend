@@ -87,6 +87,10 @@ import InvoicePaid from './paid-invoice.svg';
 import NoInvoicesFound from './no-inovices.svg';
 import Clock from './clock.svg';
 import AssignMember from './assign-member.svg';
+import NewConversation from './new-conversation.svg';
+import InProgressConversation from './in-progress-conversation.svg';
+import ClosedConversation from './closed-conversation.svg';
+import ChangeStatus from './change-status.svg';
 import UpiIcon from './upi-icon.svg';
 import BankIcon from './bank-icon.svg';
 
@@ -182,4 +186,8 @@ export const SVGS = {
   InvoicePaid,
   Clock,
   AssignMember,
+  NewConversation,
+  InProgressConversation,
+  ClosedConversation,
+  ChangeStatus,
 };

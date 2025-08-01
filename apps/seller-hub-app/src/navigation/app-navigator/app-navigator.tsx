@@ -242,7 +242,7 @@ export const AppNavigator: React.FC = () => {
                 <Navigate
                   to={
                     originalUrlPath?.current ??
-                    SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST
+                    SELLER_WEBAPP_ROUTES.CONVERSATION_LIST
                   }
                   replace
                   state={{

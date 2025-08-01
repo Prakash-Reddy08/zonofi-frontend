@@ -2,10 +2,13 @@ import { zonoApi } from '../api';
 import {
   ConversationListRequest,
   ConversationListResponse,
+  ConversationStatusGroup,
+  ConversationStatusResponse,
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
 } from './conversations-model';
+import { loadConversationStatusMap } from './conversations-slice';
 
 export const conversationApi = zonoApi.injectEndpoints({
   endpoints: (build) => ({
@@ -13,11 +16,11 @@ export const conversationApi = zonoApi.injectEndpoints({
       ConversationListResponse,
       ConversationListRequest
     >({
-      query({ sellerWorkspaceId }) {
+      query({ sellerWorkspaceId, ...args }) {
         return {
           url: `hub/communication-v2/api/conversations/${sellerWorkspaceId}`,
           method: 'GET',
-          params: { sellerWorkspaceId },
+          params: { sellerWorkspaceId, ...args },
         };
       },
     }),
@@ -47,6 +50,36 @@ export const conversationApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getConversationStatuses: build.query<
+      ConversationStatusResponse,
+      { sellerWorkspaceId: string }
+    >({
+      query({ sellerWorkspaceId }) {
+        return {
+          url: `hub/communication-v2/api/conversation-status/${sellerWorkspaceId}`,
+          method: 'GET',
+          params: { sellerWorkspaceId },
+        };
+      },
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            const statusMap: Record<ConversationStatusGroup, string[]> = {
+              [ConversationStatusGroup.OPEN]: [],
+              [ConversationStatusGroup.INPROGRESS]: [],
+              [ConversationStatusGroup.CLOSED]: [],
+            };
+            data.statuses.forEach(({ category, status }) => {
+              statusMap[category].push(status);
+            });
+            dispatch(loadConversationStatusMap(statusMap));
+          })
+          .catch((error) =>
+            console.log('getConversationStatuses error', error)
+          );
+      },
+    }),
   }),
 });
 
@@ -54,4 +87,5 @@ export const {
   useLazyGetConversationsQuery,
   useUpdateAssigneeMutation,
   useUpdateStatusMutation,
+  useLazyGetConversationStatusesQuery,
 } = conversationApi;

@@ -11,12 +11,15 @@ import { startCase } from 'lodash';
 import { OptionButtonsProps, SwipeOptionButtons } from './swipe-option-buttons';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
+import { titleTruncate } from '@zonofi/common/functions/title-truncate';
 
 interface ConversationCardProps extends ConversationData {
   onAssignTeamMember: () => void;
+  onMoreAction: () => void;
+  findStatusCategory: (status: string) => ConversationStatusGroup;
 }
 
-const StatusClassMap: Record<ConversationStatusGroup, string> = {
+const StatusClassMap: Record<string, string> = {
   [ConversationStatusGroup.OPEN]: 'open',
   [ConversationStatusGroup.INPROGRESS]: 'in-progress',
   [ConversationStatusGroup.CLOSED]: 'closed',
@@ -28,13 +31,15 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   status,
   lastMessageAt,
   onAssignTeamMember,
+  onMoreAction,
   metadata: { assignedTo = [] },
+  findStatusCategory,
 }) => {
   const options: OptionButtonsProps[] = [
     {
       background: '#FFFFFF',
       icon: <ThreeDot color="#000000" height={24} width={24} />,
-      onPress: () => {},
+      onPress: onMoreAction,
       title: 'More',
     },
     {
@@ -44,6 +49,8 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       title: 'Assign',
     },
   ];
+
+  const statusClassName = StatusClassMap[findStatusCategory(status)];
 
   return (
     <SwipeableCard
@@ -59,26 +66,16 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
         <div className="conversation-metadata font-semibold">
           <div className="conversation-status">
             {/* <div className="ticket-details"></div> */}
-            <div
-              className={`status-details ${
-                StatusClassMap[
-                  status.toLowerCase() as ConversationStatusGroup
-                ] ?? 'open'
-              }`}
-            >
-              <div
-                className={`marker ${
-                  StatusClassMap[
-                    status.toLowerCase() as ConversationStatusGroup
-                  ] ?? 'open'
-                }`}
-              />
+            <div className={`status-details ${statusClassName}`}>
+              <div className={`marker ${statusClassName}`} />
               {startCase(status)}
             </div>
             {assignedTo?.length > 0 && (
               <div className="assignee-details">
                 <UserFilled color="#249F6C" />
-                {assignedTo?.[0]?.teamMemberName}
+                {`${titleTruncate(assignedTo?.[0]?.teamMemberName, 20)}${
+                  assignedTo.length - 1 > 0 ? ` + ${assignedTo.length - 1}` : ''
+                }`}
               </div>
             )}
           </div>
