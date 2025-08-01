@@ -11,6 +11,7 @@ import {
   DatePickerModal,
   DateRangeInString,
   EmptyStateView,
+  FullScreenModalWrapperHandle,
   globalStyles,
   ScreenWrapper,
   Strings,
@@ -43,7 +44,8 @@ export const CustomerCheckinListScreen: React.FC<
   });
 
   // ref
-  const checkinSearchModalRef = React.useRef<BottomSheetModal>(null);
+  const checkinSearchModalRef =
+    React.useRef<FullScreenModalWrapperHandle>(null);
   // action handlers
   const onActionClick = (isBack = false) => {
     const action = isBack ? 'subtract' : 'add';
@@ -68,7 +70,7 @@ export const CustomerCheckinListScreen: React.FC<
         endDate: endDate,
       });
     },
-    [setOpenDateRange, setDateRange]
+    [setOpenDateRange, setDateRange],
   );
 
   const onRefresh = () => {
@@ -140,7 +142,7 @@ export const CustomerCheckinListScreen: React.FC<
             ]}
           >
             {`${moment(dateRange.startDate).format('Do MMM YYYY')}  - ${moment(
-              dateRange.endDate
+              dateRange.endDate,
             ).format('Do MMM YYYY')}`}
           </Text>
         </TouchableOpacity>

@@ -8,7 +8,6 @@ export * from './three-vertical-sections-card';
 export * from './header-with-sub';
 export * from './orders-screen-header';
 export * from './section-slider-all';
-export * from './feeds-modal';
 export * from './tab-bar';
 export * from './orders-view';
 export * from './orders-screen-search-modal';

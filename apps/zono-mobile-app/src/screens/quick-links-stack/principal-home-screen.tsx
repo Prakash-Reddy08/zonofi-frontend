@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, ScrollView, Image, Pressable, Linking } from 'react-native';
 import {
-  FeedsModal,
   OrdersAndDashboardInfo,
   PlaceOrderBanner,
   Strings,
@@ -44,8 +43,6 @@ export const PrincipalHomeScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-
   const allCampaigns = getCampaigns(store.getState());
 
   const filteredCampaigns = React.useMemo(
@@ -53,9 +50,9 @@ export const PrincipalHomeScreen: React.FC<
       allCampaigns.filter(
         (campaign) =>
           campaign?.principalWorkspaceId ===
-          selectedPrincipalAccount?.principalWorkspaceId
+          selectedPrincipalAccount?.principalWorkspaceId,
       ),
-    [allCampaigns, selectedPrincipalAccount]
+    [allCampaigns, selectedPrincipalAccount],
   );
 
   React.useEffect(() => {
@@ -170,7 +167,7 @@ export const PrincipalHomeScreen: React.FC<
 
   const onWhatsAppClick = () => {
     Linking.openURL(
-      `whatsapp://send?phone=${getConfigValue('WAPP_PLATFORM_NUMBER')}&text=Hi`
+      `whatsapp://send?phone=${getConfigValue('WAPP_PLATFORM_NUMBER')}&text=Hi`,
     );
   };
 
@@ -334,11 +331,6 @@ export const PrincipalHomeScreen: React.FC<
               textStyles={[fonts.ttHovesRegular]}
             />
           )}
-          <FeedsModal
-            ref={bottomSheetModalRef}
-            entityTypes={[EntityType.Order, EntityType.Claim]}
-            navigation={navigation}
-          />
         </View>
       </ScrollView>
     </ScreenWrapper>

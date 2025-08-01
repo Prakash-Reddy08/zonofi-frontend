@@ -1,5 +1,6 @@
 import {
   AddProductGroupModalRef,
+  FullScreenModalWrapperHandle,
   ImageCropModal,
   UploadFile,
 } from '@zonofi/zono-app';
@@ -16,7 +17,7 @@ interface AddProductGroupModalProps {
   onMediaUpload: (
     imgs: UploadFile[],
     isAppend: boolean,
-    currentIndex: string | null
+    currentIndex: string | null,
   ) => void;
   galleryImgs: PhotoProps[];
   actionImgId: string;
@@ -45,7 +46,7 @@ export const AddProductGroupModal = React.forwardRef<
   const cfaSelectionModalRef = React.useRef<BottomSheetModal>(null);
   const divisionSelectModalRef = React.useRef<BottomSheetModal>(null);
   const imageActionModalRef = React.useRef<BottomSheetModal>(null);
-  const imageCropModalRef = React.useRef<BottomSheetModal>(null);
+  const imageCropModalRef = React.useRef<FullScreenModalWrapperHandle>(null);
 
   React.useImperativeHandle(ref, () => ({
     onOpenAddProductModal: () => addProductModalRef.current?.present(),

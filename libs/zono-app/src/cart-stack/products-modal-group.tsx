@@ -4,12 +4,13 @@ import { ProductSearchWithImageModal } from '../modals';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ProductsScreenSearchFilterModal } from './products-screen-search-modal';
 import { ProductsScreenFilterModal } from './products-screen-filter-modal';
+import { FullScreenModalWrapperHandle } from '../common';
 
 interface ProductsModalGroupProps {}
 
 export const ProductsModalGroup = forwardRef(
   (props: ProductsModalGroupProps, ref: Ref<ProductsModalRef>) => {
-    const searchRef = useRef<BottomSheetModal>(null);
+    const searchRef = useRef<FullScreenModalWrapperHandle>(null);
     const imageSearchRef = useRef<BottomSheetModal>(null);
     const filterRef = useRef<SmartFilterRef>(null);
 
@@ -37,5 +38,5 @@ export const ProductsModalGroup = forwardRef(
         />
       </>
     );
-  }
+  },
 );

@@ -1,6 +1,9 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React from 'react';
-import { BottomSheetModalWrapper, Text } from '../../common';
+import {
+  FullScreenModalWrapper,
+  FullScreenModalWrapperHandle,
+  Text,
+} from '../../common';
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
@@ -18,107 +21,107 @@ type Props = {
   };
 };
 
-export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
-  ({ primaryBtn, secondaryBtn, primaryText, secondaryText }, ref) => {
-    const snapPoints = React.useMemo(() => ['100%'], []);
-    const onClose = () => {
-      ref?.current?.close();
-    };
-    return (
-      <BottomSheetModalWrapper ref={ref} snapPoints={snapPoints}>
-        <View
-          style={[
-            globalStyles.flex1,
-            globalStyles.flexColAlCenterJcCenter,
-            globalStyles.gap60,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
-        >
-          <View style={globalStyles.alignItemsCenter}>
-            <SVGS.VerifiedGreen height={120} width={120} />
-            <Text
+export const SuccessModal = React.forwardRef<
+  FullScreenModalWrapperHandle,
+  Props
+>(({ primaryBtn, secondaryBtn, primaryText, secondaryText }, ref) => {
+  const onClose = () => {
+    ref?.current?.close();
+  };
+  return (
+    <FullScreenModalWrapper ref={ref}>
+      <View
+        style={[
+          globalStyles.flex1,
+          globalStyles.flexColAlCenterJcCenter,
+          globalStyles.gap60,
+          {
+            backgroundColor: colors['lightTheme'].white,
+          },
+        ]}
+      >
+        <View style={globalStyles.alignItemsCenter}>
+          <SVGS.VerifiedGreen height={120} width={120} />
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              globalStyles.textAlignCenter,
+              globalStyles.mT24,
+              globalStyles.mB8,
+              {
+                color: colors['lightTheme'].primaryTextBlack,
+              },
+            ]}
+          >
+            {primaryText}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              globalStyles.lineHeight16,
+              globalStyles.textAlignCenter,
+              globalStyles.pH32,
+              {
+                color: colors['lightTheme'].deepIndigo,
+              },
+            ]}
+          >
+            {secondaryText}
+          </Text>
+        </View>
+        <View style={[globalStyles.alignItemsCenter, globalStyles.gap24]}>
+          {!!primaryBtn && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                primaryBtn.onPress();
+                onClose();
+              }}
               style={[
-                globalStyles.ttHovesDemiBold16,
-                globalStyles.textAlignCenter,
-                globalStyles.mT24,
-                globalStyles.mB8,
+                globalStyles.pH60,
+                globalStyles.borderRd12,
+                globalStyles.pV18,
                 {
-                  color: colors['lightTheme'].primaryTextBlack,
+                  backgroundColor: colors['lightTheme'].black,
                 },
               ]}
             >
-              {primaryText}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                globalStyles.lineHeight16,
-                globalStyles.textAlignCenter,
-                globalStyles.pH32,
-                {
-                  color: colors['lightTheme'].deepIndigo,
-                },
-              ]}
-            >
-              {secondaryText}
-            </Text>
-          </View>
-          <View style={[globalStyles.alignItemsCenter, globalStyles.gap24]}>
-            {!!primaryBtn && (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => {
-                  primaryBtn.onPress();
-                  onClose();
-                }}
+              <Text
                 style={[
-                  globalStyles.pH60,
-                  globalStyles.borderRd12,
-                  globalStyles.pV18,
+                  globalStyles.ttHovesDemiBold16,
+                  globalStyles.textAlignCenter,
                   {
-                    backgroundColor: colors['lightTheme'].black,
+                    color: colors['lightTheme'].white,
                   },
                 ]}
               >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    globalStyles.textAlignCenter,
-                    {
-                      color: colors['lightTheme'].white,
-                    },
-                  ]}
-                >
-                  {primaryBtn.text}
-                </Text>
-              </TouchableOpacity>
-            )}
-            {!!secondaryBtn && (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => {
-                  secondaryBtn.onPress();
-                  onClose();
-                }}
+                {primaryBtn.text}
+              </Text>
+            </TouchableOpacity>
+          )}
+          {!!secondaryBtn && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => {
+                secondaryBtn.onPress();
+                onClose();
+              }}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  globalStyles.textAlignCenter,
+                  {
+                    color: colors['lightTheme'].black,
+                  },
+                ]}
               >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    globalStyles.textAlignCenter,
-                    {
-                      color: colors['lightTheme'].black,
-                    },
-                  ]}
-                >
-                  {secondaryBtn.text}
-                </Text>
-              </TouchableOpacity>
-            )}
-          </View>
+                {secondaryBtn.text}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
-      </BottomSheetModalWrapper>
-    );
-  }
-);
+      </View>
+    </FullScreenModalWrapper>
+  );
+});

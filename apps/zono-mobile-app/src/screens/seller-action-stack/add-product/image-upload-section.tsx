@@ -20,7 +20,7 @@ interface ImageUploadSectionProps {
   onOpenCropPress: (
     imgs: UploadFile[],
     isAppend: boolean,
-    imgId: string | null
+    imgId: string | null,
   ) => void;
 }
 
@@ -64,6 +64,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
           .filter((img) => !img?.isArchive)
           .map((img, index) => (
             <TouchableOpacity
+              key={index}
               onPress={() => {
                 if (img.id) onOpenCropPress(cloneDeep(images), false, img?.id);
               }}

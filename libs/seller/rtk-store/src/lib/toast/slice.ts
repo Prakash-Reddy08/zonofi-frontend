@@ -49,9 +49,11 @@ export const getToastState = (rootState: RootState): Toast =>
 
 export const getToastVisibility = createSelector(
   getToastState,
-  (state) => state.canDisplay
+  (state) => state.canDisplay,
 );
 
-export const getToast = createSelector(getToastState, (state) => state);
+export const getToast = createSelector(getToastState, (state) => ({
+  ...state,
+}));
 
 export const getUpdatedToast = createSelector(getToastState, (state) => state);

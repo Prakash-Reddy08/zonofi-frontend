@@ -13,6 +13,7 @@ import { SuccessModal } from '../../modals';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { FullScreenModalWrapperHandle } from '../../common';
 
 interface CollectPaymentModalGroupProps {
   handleUploadPic?: (media: CollectMediaItem[]) => void;
@@ -41,8 +42,8 @@ export const CollectPaymentModalGroup = forwardRef(
     const uploadRef = useRef<BottomSheetModal>(null);
     const filesRef = useRef<BottomSheetModal>(null);
     const deleteFileRef = useRef<BottomSheetModal>(null);
-    const viewImageRef = useRef<BottomSheetModal>(null);
-    const successModalRef = useRef<BottomSheetModal>(null);
+    const viewImageRef = useRef<FullScreenModalWrapperHandle>(null);
+    const successModalRef = useRef<FullScreenModalWrapperHandle>(null);
 
     useImperativeHandle(ref, () => ({
       uploadFilesModal: () => uploadRef.current?.present(),
@@ -137,5 +138,5 @@ export const CollectPaymentModalGroup = forwardRef(
         />
       </>
     );
-  }
+  },
 );

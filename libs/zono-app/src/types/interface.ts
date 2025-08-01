@@ -147,7 +147,6 @@ export interface AssignSegmentsOrRoutesModalRef {
 }
 
 export interface ThreadScreenModalRef {
-  onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
   onOpenActiveCheckInModal: () => void;
   onCustomerSuccessModal: (val: {

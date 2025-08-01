@@ -29,6 +29,7 @@ import { OrderTagModal } from './order-tag-modal';
 import { Image, ImageSourcePropType } from 'react-native';
 import { PNGS } from '../../assets';
 import { Strings } from '../../constants';
+import { FullScreenModalWrapperHandle } from '../../common';
 
 interface OrderDetailsEditModalGroupProps {
   status?: string;
@@ -45,7 +46,7 @@ interface OrderDetailsEditModalGroupProps {
     line: ComOrderDataLine,
     discountType: DiscountType,
     discount: number,
-    orderDiscountType: OrderDiscountLevel
+    orderDiscountType: OrderDiscountLevel,
   ) => void;
   getOrder: () => void;
   orderId: string;
@@ -55,7 +56,7 @@ interface OrderDetailsEditModalGroupProps {
 export const OrderDetailsEditModalGroup = forwardRef(
   (
     props: OrderDetailsEditModalGroupProps,
-    ref: Ref<OrderDetailsEditModalGroupRefObject>
+    ref: Ref<OrderDetailsEditModalGroupRefObject>,
   ) => {
     const {
       status,
@@ -86,7 +87,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const orderSummaryModalRef = React.useRef<BottomSheetModal>(null);
     const orderTagModalRef = React.useRef<BottomSheetModal>(null);
     const cancelOrderRef = React.useRef<BottomSheetModal>(null);
-    const successOrderRef = React.useRef<BottomSheetModal>(null);
+    const successOrderRef = React.useRef<FullScreenModalWrapperHandle>(null);
 
     const showDownloadModal = () => downloadRef?.current?.present();
     const showStatusHistory = () => statusHistoryRef?.current?.present();
@@ -103,11 +104,11 @@ export const OrderDetailsEditModalGroup = forwardRef(
       orderSummaryModalRef?.current?.present();
     const showOrderTagModal = () => orderTagModalRef?.current?.present();
     const showSuccessOrderModal = () => successOrderRef?.current?.present();
-    const hideSuccessOrderModal = () => successOrderRef?.current?.dismiss();
+    const hideSuccessOrderModal = () => successOrderRef?.current?.close();
     const showCancelOrderModal = () => cancelOrderRef?.current?.present();
     const hideCancelOrderModal = React.useCallback(
       () => cancelOrderRef?.current?.dismiss(),
-      []
+      [],
     );
 
     const {
@@ -129,7 +130,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
             data: {
               customerName: orderSummary?.customerName,
             },
-          })
+          }),
         );
       },
       onClose: hideCancelOrderModal,
@@ -145,7 +146,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
           updateSuccesOrderModal({
             isOpen: false,
             type: null,
-          })
+          }),
         ),
     });
 
@@ -233,5 +234,5 @@ export const OrderDetailsEditModalGroup = forwardRef(
         />
       </React.Fragment>
     );
-  }
+  },
 );

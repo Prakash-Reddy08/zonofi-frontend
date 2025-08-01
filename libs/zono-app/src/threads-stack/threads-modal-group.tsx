@@ -16,7 +16,6 @@ import {
   useAppSelector,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import { FeedsModal } from '../bottom-navigation-stack';
 import { SmartFilter } from '../smart-filter';
 import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
@@ -31,18 +30,17 @@ interface ThreadsModalGroupProps {
 export const ThreadsModalGroup = forwardRef(
   (
     { filterScreen }: ThreadsModalGroupProps,
-    ref: Ref<ThreadScreenModalRef>
+    ref: Ref<ThreadScreenModalRef>,
   ) => {
     const navigation = useNavigation();
-    const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<SmartFilterRef>(null);
     const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
     const customerSuccessModalRef = React.useRef<BottomSheetModal>(null);
     const { filters } =
       useAppSelector(
         getMobileFilterByScreen(
-          filterScreen || MobileSiftScreen.CUSTOMER_THREADS
-        )
+          filterScreen || MobileSiftScreen.CUSTOMER_THREADS,
+        ),
       ) || {};
 
     const [customer, setCustomer] = useState<{
@@ -62,7 +60,7 @@ export const ThreadsModalGroup = forwardRef(
             screen: filterScreen,
             loading: true,
             filter: {},
-          })
+          }),
         );
         const channelType =
           filterScreen === MobileSiftScreen.ISSUE_THREADS
@@ -81,7 +79,6 @@ export const ThreadsModalGroup = forwardRef(
     }, [filterScreen]);
 
     React.useImperativeHandle(ref, () => ({
-      onShowFeedsModal: () => feedsModalRef?.current?.present(),
       onShowFilterModal: () => filterRef?.current?.openFilterModal(),
       onOpenActiveCheckInModal: () => activeCheckInModalRef?.current?.present(),
       onCustomerSuccessModal: (val) => {
@@ -119,11 +116,6 @@ export const ThreadsModalGroup = forwardRef(
 
     return (
       <>
-        <FeedsModal
-          ref={feedsModalRef}
-          entityTypes={[EntityType.Order, EntityType.Claim]}
-          navigation={navigation}
-        />
         {filterScreen && (
           <SmartFilter
             ref={filterRef}
@@ -137,7 +129,7 @@ export const ThreadsModalGroup = forwardRef(
         <Toast />
       </>
     );
-  }
+  },
 );
 
 const traverseForSelected = (data: TreeInputData[], path: string[] = []) => {
