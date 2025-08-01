@@ -1013,3 +1013,15 @@ export interface CampaignDataProps {
     triggerOnWeekDay: string;
   };
 }
+
+export interface CreateTrialCampaignRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface CreateTrialCampaignResponse {
+  id: string;
+  message: string;
+  statusCode: number;
+}
