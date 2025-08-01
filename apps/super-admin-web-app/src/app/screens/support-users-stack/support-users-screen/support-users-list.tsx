@@ -84,6 +84,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
       ),
       mobile: user?.mobile ? `+91 ${user.mobile.slice(3)}` : '-',
       email: user?.email ?? '-',
+      accountStatus: '-',
       access: (
         <div
           onClick={() => {
@@ -98,6 +99,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
         isHyperLink: true,
         navigate: () => onNavigate(user),
       },
+
       action: (
         <div
           style={{
