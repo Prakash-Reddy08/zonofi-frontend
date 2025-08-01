@@ -1,5 +1,5 @@
 .product-details-footer {
-  position: sticky;
+  position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
@@ -76,6 +76,7 @@
         font-size: 10px;
         font-weight: 400;
       }
+
       &-big {
         font-size: 14px;
         font-weight: 600;
@@ -125,6 +126,7 @@
     flex: 1;
     display: flex;
     justify-content: center;
+
     div {
       padding: 0 !important;
     }
