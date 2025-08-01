@@ -786,7 +786,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `/hub/reports/api/v1/customer-outstanding-report`,
+          url: `/hub/reports/api/v1/customer-metrics-report`,
           method: 'POST',
           params: args.params,
           body: args.body,
