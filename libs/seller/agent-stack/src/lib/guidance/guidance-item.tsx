@@ -1,26 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import { GuidanceContent } from '../agent-settings/use-agent-settings';
-import { AgentGuidanceEnum, GuidancePrompt } from '@zonofi/seller-rtk-store';
+import {
+  agentTaskToIconMap,
+  GuidanceContent,
+} from '../agent-settings/use-agent-settings';
+import { AgentGuidanceTaskEnum, AgentPrompt } from '@zonofi/seller-rtk-store';
 import { PromptItem } from './prompt-item';
 import { camelCase, startCase } from 'lodash';
-import { ZoButton } from '@zonofi/zo-components';
-import { SHARED_SVGS } from '@zonofi/shared';
 
 interface GuidanceItemProps extends GuidanceContent {
-  setExpanded: (id: AgentGuidanceEnum, isAddNew?: boolean) => void;
+  setExpanded: (id: AgentGuidanceTaskEnum, isAddNew?: boolean) => void;
   updatePrompt: (
-    key: AgentGuidanceEnum,
+    key: AgentGuidanceTaskEnum,
     promptId: number,
-    promptKey: keyof GuidancePrompt,
+    promptKey: keyof AgentPrompt,
     value: string | boolean
   ) => void;
-  addNewPrompt: (key: AgentGuidanceEnum, prompt: GuidancePrompt) => void;
-  deletePrompt: (key: AgentGuidanceEnum, promptId: number) => void;
+  addNewPrompt: (key: AgentGuidanceTaskEnum, prompt: AgentPrompt) => void;
+  deletePrompt: (key: AgentGuidanceTaskEnum, promptId: number) => void;
 }
 
-type GuidancePromptData = GuidancePrompt & { isNew: boolean };
+type GuidancePromptData = AgentPrompt & { isNew: boolean };
 
 export const GuidanceItem: React.FC<GuidanceItemProps> = ({
   expanded,
@@ -36,28 +37,12 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
 
   useEffect(() => {
     setPromptsData(
-      prompts.map((item) => ({
+      prompts?.map((item) => ({
         ...item,
         isNew: false,
       }))
     );
   }, [prompts]);
-
-  const addEmptyPrompt = () => {
-    const promptName =
-      promptsData.length === 0
-        ? '1'
-        : Number(promptsData.slice(-1)[0].name.split(' ')[1] || '0') + 1;
-    const prompt: GuidancePromptData = {
-      isNew: true,
-      enabled: true,
-      name: `Prompt ${promptName}`,
-      prompt: '',
-    };
-    const temp = [...promptsData, prompt];
-    setPromptsData(temp);
-    setExpanded(id, true);
-  };
 
   const onDeletePrompt = (promptId: number, isNew: boolean) => {
     if (!isNew) deletePrompt(id, promptId);
@@ -66,22 +51,35 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
   };
 
   return (
-    <div className="guidance-item">
+    <div className={`guidance-container-item ${expanded ? 'border' : ''}`}>
       <div
-        className="guidance-item-section guidance-item-header"
+        className={`guidance-container-item-section guidance-container-item-header ${
+          expanded ? 'expanded' : ''
+        }`}
         onClick={() => setExpanded(id)}
       >
-        <div>
-          <div className="primary-font-semibold seller-font-size-sub-heading">
-            {startCase(camelCase(title))}
+        <div className="guidance-container-item-header-left">
+          <div className="guidance-container-item-header-left-img">
+            <img
+              src={agentTaskToIconMap[id as AgentGuidanceTaskEnum]}
+              width={20}
+              height={20}
+              alt={`${id}-icon`}
+            />
           </div>
-          <div className="primary-font-regular seller-font-size-regular">
-            {promptsData.length} Prompts
+          <div className="guidance-container-item-header-left-info">
+            <div className="primary-font-semibold guidance-container-item-header-left-info-title">
+              {startCase(camelCase(title))}
+            </div>
+            {promptsData && promptsData?.length && (
+              <div className="primary-font-regular guidance-container-item-header-left-info-prompt">
+                {promptsData?.length} Prompts
+              </div>
+            )}
           </div>
         </div>
         {expanded ? <ExpandLess /> : <ExpandMore />}
       </div>
-      <div className="guidance-item-divider" />
       {expanded &&
         promptsData.map((prompt, idx) => (
           <PromptItem
@@ -94,15 +92,6 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
             deletePrompt={() => onDeletePrompt(idx, prompt.isNew)}
           />
         ))}
-      <div className="guidance-item-section">
-        <ZoButton
-          onClick={addEmptyPrompt}
-          label={'Add New Guidance'}
-          startIcon={<img src={SHARED_SVGS.Plus} alt="" />}
-          className="add-prompt-button primary-font-semibold seller-font-size-regular"
-          size="small"
-        />
-      </div>
     </div>
   );
 };

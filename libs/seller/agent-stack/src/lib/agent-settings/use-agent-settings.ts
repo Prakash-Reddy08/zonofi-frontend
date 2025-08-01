@@ -1,17 +1,21 @@
 import {
-  AgentGuidance,
-  AgentGuidanceEnum,
+  AgentGuidanceUpdateRequest,
+  AgentGuidanceGetRequest,
   AgentSettingsGetRequest,
   AgentSettingsUpdateRequest,
   AgentTasks,
-  AgentTasksEnum,
   getWorkspaceId,
-  GuidanceAudience,
-  GuidancePrompt,
   useAppSelector,
+  useLazyGetAgentGuidanceQuery,
   useLazyGetAgentSettingsQuery,
+  useUpdateAgentGuidanceMutation,
   useUpdateAgentSettingsMutation,
+  AgentPrompt,
+  AgentGuidanceAssistantIdEnum,
+  AgentGuidanceTaskEnum,
+  GuidanceAssistantId,
 } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { useState } from 'react';
 
 type GetAgentSettingsPayload = Omit<
@@ -25,57 +29,94 @@ type UpdateAgentSettingsPayload = Omit<
 >;
 
 export interface GuidanceContent {
-  id: AgentGuidanceEnum;
+  id: AgentGuidanceTaskEnum;
   title: string;
-  prompts: GuidancePrompt[];
+  prompts: AgentPrompt[];
   expanded: boolean;
 }
 
+export type AgentGuidance = Record<GuidanceAssistantId, GuidanceContent[]>[];
+
 interface TaskContent {
-  id: AgentTasksEnum;
+  id: AgentGuidanceTaskEnum;
   title: string;
   description: string;
 }
 
-export const TASK_DISPLAY: Record<AgentGuidanceEnum, string> = {
-  [AgentGuidanceEnum.COMMUNICATION_STYLE]: 'Communication Style',
-  [AgentGuidanceEnum.HANDOVER_ESCALATION]: 'Handover & Escalation',
-  [AgentGuidanceEnum.ORDER]: 'Order',
-  [AgentGuidanceEnum.CATALOG]: 'Catalogue',
-  [AgentGuidanceEnum.ACCOUNT]: 'Collect Payments',
-  [AgentGuidanceEnum.KNOWLEDGE]: 'Knowledge',
-  [AgentGuidanceEnum.LEDGER_INVOICE_OUTSTANDING]:
+export const agentTaskToIconMap: Record<AgentGuidanceTaskEnum, string> = {
+  [AgentGuidanceTaskEnum.ORDER]: SHARED_SVGS.OrderAgent,
+  [AgentGuidanceTaskEnum.CATALOG]: SHARED_SVGS.Product,
+  [AgentGuidanceTaskEnum.ACCOUNT]: SHARED_SVGS.Payment,
+  [AgentGuidanceTaskEnum.LEDGER_INVOICE_OUTSTANDING]: SHARED_SVGS.Ledger,
+  [AgentGuidanceTaskEnum.IDENTIFY_QUANTITY]: SHARED_SVGS.Search,
+  [AgentGuidanceTaskEnum.PARSE_PRODUCTS]: SHARED_SVGS.Parse,
+};
+
+export enum AgentGuidanceKeyEnum {
+  order = 'Order',
+  service_agent = 'Service Agent',
+}
+
+export const assistantIdToTaskIdMap: Record<
+  GuidanceAssistantId,
+  AgentGuidanceTaskEnum[]
+> = {
+  order: [
+    AgentGuidanceTaskEnum.PARSE_PRODUCTS,
+    AgentGuidanceTaskEnum.IDENTIFY_QUANTITY,
+  ],
+  service_agent: [
+    AgentGuidanceTaskEnum.ORDER,
+    AgentGuidanceTaskEnum.CATALOG,
+    AgentGuidanceTaskEnum.ACCOUNT,
+    AgentGuidanceTaskEnum.LEDGER_INVOICE_OUTSTANDING,
+  ],
+};
+
+export const AGENT_TASK_DISPLAY: Record<AgentGuidanceTaskEnum, string> = {
+  [AgentGuidanceTaskEnum.ORDER]: 'Order',
+  [AgentGuidanceTaskEnum.CATALOG]: 'Catalogue',
+  [AgentGuidanceTaskEnum.ACCOUNT]: 'Collect Payments',
+  [AgentGuidanceTaskEnum.LEDGER_INVOICE_OUTSTANDING]:
     'Ledger, Outstanding & Invoices',
+  [AgentGuidanceTaskEnum.PARSE_PRODUCTS]: 'Parse Products',
+  [AgentGuidanceTaskEnum.IDENTIFY_QUANTITY]: 'Identify Quantity',
 };
 
 export const TASKS_DETAILS: TaskContent[] = [
   {
-    id: AgentTasksEnum.ORDER,
-    title: TASK_DISPLAY[AgentGuidanceEnum.ORDER],
+    id: AgentGuidanceTaskEnum.ORDER,
+    title: AGENT_TASK_DISPLAY[AgentGuidanceTaskEnum.ORDER],
     description:
       'The bot helps customers track their complete order history, place new orders through a shared catalog link, and view dispatch updates including delivery details. It simplifies the entire post-order communication.',
   },
   {
-    id: AgentTasksEnum.CATALOG,
-    title: TASK_DISPLAY[AgentGuidanceEnum.CATALOG],
+    id: AgentGuidanceTaskEnum.CATALOG,
+    title: AGENT_TASK_DISPLAY[AgentGuidanceTaskEnum.CATALOG],
     description:
       'The bot allows customers to explore available products and view applicable schemes or offers. This improves discovery and helps buyers make quicker, more informed purchase decisions.',
   },
   {
-    id: AgentTasksEnum.LEDGER_INVOICE_OUTSTANDING,
-    title: TASK_DISPLAY[AgentGuidanceEnum.LEDGER_INVOICE_OUTSTANDING],
+    id: AgentGuidanceTaskEnum.LEDGER_INVOICE_OUTSTANDING,
+    title: AGENT_TASK_DISPLAY[AgentGuidanceTaskEnum.LEDGER_INVOICE_OUTSTANDING],
     description:
       'The bot provides visibility into all past payments, lists invoices with their payment status, and shows the current account balance including outstanding amounts and available credit. This ensures transparency in financial transactions.',
   },
   {
-    id: AgentTasksEnum.ACCOUNT,
-    title: TASK_DISPLAY[AgentGuidanceEnum.ACCOUNT],
+    id: AgentGuidanceTaskEnum.ACCOUNT,
+    title: AGENT_TASK_DISPLAY[AgentGuidanceTaskEnum.ACCOUNT],
     description:
       'The bot securely shares the seller’s bank account and UPI details, enabling customers to make payments easily without back-and-forth coordination.',
   },
   {
-    id: AgentTasksEnum.KNOWLEDGE,
-    title: TASK_DISPLAY[AgentGuidanceEnum.KNOWLEDGE],
+    id: AgentGuidanceTaskEnum.PARSE_PRODUCTS,
+    title: AGENT_TASK_DISPLAY[AgentGuidanceTaskEnum.PARSE_PRODUCTS],
+    description:
+      'The bot searches through configured documents and support material to answer customer queries related to products, orders, payments, or processes, helping resolve issues instantly without human support',
+  },
+  {
+    id: AgentGuidanceTaskEnum.IDENTIFY_QUANTITY,
+    title: AGENT_TASK_DISPLAY[AgentGuidanceTaskEnum.IDENTIFY_QUANTITY],
     description:
       'The bot searches through configured documents and support material to answer customer queries related to products, orders, payments, or processes, helping resolve issues instantly without human support',
   },
@@ -100,12 +141,25 @@ export const useAgentSettings = () => {
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchSettings, getSettingsResponse] = useLazyGetAgentSettingsQuery();
+  const [fetchAgentGuidanceSettings, getAgentGuidanceSettingsResponse] =
+    useLazyGetAgentGuidanceQuery();
   const [updateSettings, updateSettingsResponse] =
     useUpdateAgentSettingsMutation();
+  const [updateAgentGuidanceApi, updateAgentGuidanceResponse] =
+    useUpdateAgentGuidanceMutation();
 
   const getAgentSettings = (payload: GetAgentSettingsPayload) => {
     fetchSettings({ sellerWorkspaceId: workspaceId, ...payload });
     setIsUpdate(false);
+  };
+
+  const getAgentGuidanceSettings = (
+    paylaod: Omit<AgentGuidanceGetRequest, 'sellerWorkspaceId'>
+  ) => {
+    fetchAgentGuidanceSettings({
+      sellerWorkspaceId: workspaceId,
+      ...paylaod,
+    });
   };
 
   const updateAgentSettings = (payload: UpdateAgentSettingsPayload) => {
@@ -113,68 +167,114 @@ export const useAgentSettings = () => {
     setIsUpdate(true);
   };
 
+  const updateAgentGuidance = (
+    payload: Omit<AgentGuidanceUpdateRequest, 'params'>
+  ) => {
+    updateAgentGuidanceApi({
+      params: { sellerWorkspaceId: workspaceId },
+      ...payload,
+    });
+    setIsUpdate(true);
+  };
+
   const updateTasksData = (tasks: AgentTasks[]): TaskItemData[] => {
     return getTasksData(TASKS_DETAILS, tasks);
   };
 
-  const updateGuidanceData = (
-    guidance: AgentGuidance,
-    expandedItems: AgentGuidanceEnum[]
+  const updateAgentGuidanceData = (
+    guidance: Record<AgentGuidanceTaskEnum, AgentPrompt[]>,
+    expandedItems: AgentGuidanceAssistantIdEnum[]
   ): GuidanceContent[] => {
-    return Object.entries(guidance).map(([key, prompts]) => ({
-      id: key as AgentGuidanceEnum,
-      title: TASK_DISPLAY[key as AgentGuidanceEnum] || key,
-      prompts,
-      expanded: expandedItems.includes(key as AgentGuidanceEnum),
-    }));
+    return Object.entries(guidance).map(
+      ([key, prompts]) =>
+        ({
+          id: key as AgentGuidanceTaskEnum,
+          title: AGENT_TASK_DISPLAY[key as AgentGuidanceTaskEnum] || key,
+          prompts,
+          expanded: expandedItems.includes(key as AgentGuidanceAssistantIdEnum),
+        } as GuidanceContent)
+    );
   };
 
   const expandedSelectedGuidance = (
-    guidance: GuidanceContent[],
-    id: AgentGuidanceEnum,
+    guidance: AgentGuidance,
+    id: AgentGuidanceTaskEnum,
     isAddNew?: boolean
-  ): GuidanceContent[] => {
-    return guidance.map((item) => ({
-      ...item,
-      expanded:
-        id === item.id ? (isAddNew ? true : !item.expanded) : item.expanded,
-    }));
+  ): AgentGuidance => {
+    console.log('params: ', guidance, id, isAddNew);
+    const guidanceKey =
+      Object.entries(assistantIdToTaskIdMap)?.find(([key, val]) =>
+        val.includes(id)
+      )?.[0] || '';
+    return guidance.map((gItem) => {
+      if (Object.keys(gItem).includes(guidanceKey)) {
+        return {
+          ...gItem,
+          [guidanceKey as GuidanceAssistantId]: gItem[
+            guidanceKey as GuidanceAssistantId
+          ].map((item) => {
+            return item?.id === id
+              ? {
+                  ...item,
+                  expanded:
+                    id === item.id
+                      ? isAddNew
+                        ? true
+                        : !item.expanded
+                      : item.expanded,
+                }
+              : item;
+          }),
+        };
+      } else {
+        return gItem;
+      }
+    });
   };
 
-  const updateGuidance = (key: AgentGuidanceEnum, data: GuidancePrompt[]) => {
+  const updateGuidance = (key: AgentGuidanceTaskEnum, data: AgentPrompt[]) => {
     updateAgentSettings({ guidance: { [key]: data } });
   };
 
   const onUpdatePrompt = (
-    guidance: GuidanceContent[],
-    key: AgentGuidanceEnum,
+    guidance: AgentGuidance,
+    key: AgentGuidanceTaskEnum,
     promptId: number,
-    promptKey: keyof GuidancePrompt,
-    value: string | boolean | GuidanceAudience
+    promptKey: keyof AgentPrompt,
+    value: string | boolean
   ) => {
-    const currentGuidance = guidance.find(({ id }) => id === key);
+    const guidanceKey =
+      Object.entries(assistantIdToTaskIdMap)?.find(([guidanceKey, val]) =>
+        val.includes(key as AgentGuidanceTaskEnum)
+      )?.[0] || '';
+    const currentGuidance = guidance?.find((item) =>
+      Object.keys(item).includes(guidanceKey)
+    );
     if (currentGuidance) {
-      let currentPrompt = currentGuidance.prompts[promptId];
+      let currentPrompt = currentGuidance[
+        guidanceKey as GuidanceAssistantId
+      ].find((guidance) => guidance?.id === key)?.prompts[promptId];
       if (currentPrompt) {
         const typedValue =
-          promptKey === 'audience'
-            ? (value as GuidanceAudience)
-            : promptKey === 'enabled'
-            ? Boolean(value)
-            : String(value);
+          promptKey === 'enabled' ? Boolean(value) : String(value);
         currentPrompt = { ...currentPrompt, [promptKey]: typedValue };
-        const updatedPrompts = currentGuidance.prompts.map((prompt, idx) =>
-          idx === promptId ? currentPrompt : prompt
-        );
-        updateGuidance(key, updatedPrompts);
+        const updatedPrompts = currentGuidance[
+          guidanceKey as GuidanceAssistantId
+        ]
+          .find((guidance) => guidance?.id === key)
+          ?.prompts.map((prompt, idx) =>
+            idx === promptId ? currentPrompt : prompt
+          )
+          .filter((prompt): prompt is AgentPrompt => prompt !== undefined);
+        updatedPrompts && updateGuidance(key, updatedPrompts);
       }
     }
   };
 
   const onAddPrompt = (
     guidance: GuidanceContent[],
-    key: AgentGuidanceEnum,
-    prompt: GuidancePrompt
+    key: AgentGuidanceTaskEnum,
+    prompt: AgentPrompt
   ) => {
     const currentGuidance = guidance.find(({ id }) => id === key);
     if (currentGuidance) {
@@ -186,7 +286,7 @@ export const useAgentSettings = () => {
 
   const onDeletePrompt = (
     guidance: GuidanceContent[],
-    key: AgentGuidanceEnum,
+    key: AgentGuidanceTaskEnum,
     promptId: number
   ) => {
     const currentGuidance = guidance.find(({ id }) => id === key);
@@ -200,10 +300,14 @@ export const useAgentSettings = () => {
 
   return {
     getAgentSettings,
+    getAgentGuidanceSettings,
+    getAgentGuidanceSettingsResponse,
+    updateAgentGuidance,
+    updateAgentGuidanceResponse,
     updateAgentSettings,
     settingsResponse: isUpdate ? updateSettingsResponse : getSettingsResponse,
     updateTasksData,
-    updateGuidanceData,
+    updateGuidanceData: updateAgentGuidanceData,
     expandedSelectedGuidance,
     onUpdatePrompt,
     onAddPrompt,
