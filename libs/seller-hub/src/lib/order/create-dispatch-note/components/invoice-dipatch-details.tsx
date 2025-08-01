@@ -54,7 +54,6 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
         <Switcher
           checked={dispatchNoteData?.isDispatchSelected}
           onClick={() => {
-            console.log('is checked working');
             if (dispatchNoteData?.isDispatchSelected) {
               onChange(
                 'isDispatchSelected',

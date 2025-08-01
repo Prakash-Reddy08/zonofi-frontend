@@ -122,7 +122,6 @@ export const ProductList: React.FC<ProductListProps> = ({
               <View
                 className="view-selected-items"
                 onPress={() => {
-                  console.log('going to view selected');
                   dispatch(
                     updateSelectedProducts(
                       data?.filter((i) => selectedProducts?.has(i?.id)) || []

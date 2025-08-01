@@ -60,7 +60,6 @@ export const SurveyFormScreen: React.FC = () => {
     if (!survey) return;
 
     const handleComplete = (sender: any, options: any) => {
-      console.log('typeof:', typeof sender.data);
       options.showSaveInProgress();
       if (formId)
         submitSurveyFormAPI({
@@ -84,8 +83,6 @@ export const SurveyFormScreen: React.FC = () => {
       survey.onComplete.remove(handleComplete);
     };
   }, [survey]);
-
-  console.log('formJson: ', formJson);
 
   return (
     <div className="survey-form-screen font-primary">

@@ -85,6 +85,7 @@ export const PaymentEditScreen: React.FC = () => {
     selectedMedia,
     setPaymentState,
     setImageParseState,
+    uploadedMedia,
   });
 
   const { onSavePrices } = useSavePayment({
