@@ -7,9 +7,26 @@ import {
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
 } from '@zonofi/zono-money-store';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTokenizedPaginatedList } from '../../hooks';
-import { ConversationModalState, ConvervationModalVariant } from '../../types';
+import {
+  ChipDataItem,
+  ChipFilterSection,
+  ConversationModalState,
+  ConvervationModalVariant,
+} from '../../types';
+
+const CONVERSATION_FILTERS: ChipDataItem[] = [
+  { id: '', value: 'All', selected: true },
+  { id: 'assigned', value: 'Assigned To Me', selected: false },
+  { id: ConversationStatusGroup.OPEN, value: 'Open', selected: false },
+  {
+    id: ConversationStatusGroup.INPROGRESS,
+    value: 'In Progress',
+    selected: false,
+  },
+  { id: ConversationStatusGroup.CLOSED, value: 'Closed', selected: false },
+];
 
 const modalInitialState: ConversationModalState = {
   conversation: {
@@ -36,6 +53,7 @@ export const useGetConversationList = () => {
   const [fetchStatuses] = useLazyGetConversationStatusesQuery();
   const workspaceId = useAppSelector(getSellerWorkspaceId);
   const statusMap = useAppSelector(getConversationStatusMap);
+  const [appliedStatus, setAppliedStatus] = useState<string>('');
 
   const [conversations, setConversations] = useState<ConversationData[]>([]);
 
@@ -116,6 +134,19 @@ export const useGetConversationList = () => {
     setConversations(updated);
   };
 
+  const chipFilters: ChipFilterSection[] = useMemo(
+    () => [
+      {
+        items: CONVERSATION_FILTERS.map((x) => ({
+          ...x,
+          selected: appliedStatus === x.id,
+        })),
+        onItemPress: ({ id }: { id: string }) => setAppliedStatus(id),
+      },
+    ],
+    [appliedStatus]
+  );
+
   return {
     conversationsData,
     modalState,
@@ -131,5 +162,6 @@ export const useGetConversationList = () => {
     updateConversations,
     findStatusCategory,
     onActionPress,
+    chips: chipFilters,
   };
 };

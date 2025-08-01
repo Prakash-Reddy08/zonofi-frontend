@@ -1,4 +1,5 @@
 import {
+  ChipFilters,
   ConversationList,
   ConversationsModalGroup,
   useGetConversationList,
@@ -18,6 +19,7 @@ export const ConversationListScreen: React.FC = () => {
     updateConversations,
     findStatusCategory,
     onActionPress,
+    chips,
   } = useGetConversationList();
 
   return (
@@ -25,6 +27,7 @@ export const ConversationListScreen: React.FC = () => {
       headerProps={{ title: 'Conversations' }}
       screenProps={{ onScroll }}
     >
+      <ChipFilters sections={chips} />
       <ConversationList
         data={conversationsData}
         onActionPress={onActionPress}

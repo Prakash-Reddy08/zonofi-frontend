@@ -34,6 +34,11 @@ export interface ChipDataItem {
   selected: boolean;
 }
 
+export interface ChipFilterSection {
+  items: ChipDataItem[];
+  onItemPress: (item: ChipDataItem) => void;
+}
+
 export interface ModalContentItemData {
   icon: JSX.Element;
   title: string;
