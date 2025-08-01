@@ -192,6 +192,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   const searchAddCustomers = () => {
     if (showTrialCustomers) {
       setSuccessModal(true);
+      onClose();
     } else {
       if (
         campaignData?.selectedCampaignId &&
