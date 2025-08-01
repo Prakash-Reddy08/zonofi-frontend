@@ -87,10 +87,6 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
     updateSelectedCategories(selectedCategories);
   }, [selectedCategories]);
 
-  useEffect(() => {
-    console.log('activeParent', activeParent);
-  }, [activeParent]);
-
   return (
     <div className="category-container">
       <div className="category-list">
