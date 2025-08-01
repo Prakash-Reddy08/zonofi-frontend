@@ -308,7 +308,7 @@ export const BeatPlanScreen: React.FC = () => {
             ''
           ),
         reason: '-',
-        orders: '-',
+        orders: <div></div>,
         payments: '-',
       };
     });
