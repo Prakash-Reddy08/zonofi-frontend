@@ -128,7 +128,7 @@ export const useSettings = () => {
       setProductHideAlterId(
         Number(
           pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyGuidPrev
+            pref?.settings?.companyNamePrev
           ]
         ) || null
       );
@@ -136,7 +136,7 @@ export const useSettings = () => {
       setVoucherProductHideAlterId(
         Number(
           pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyGuidPrev
+            pref?.settings?.companyNamePrev
           ]
         ) || null
       );
@@ -144,21 +144,21 @@ export const useSettings = () => {
       setCustomerHideAlterId(
         Number(
           pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyGuidPrev
+            pref?.settings?.companyNamePrev
           ]
         ) || null
       );
       setVoucherCustomerHideAlterId(
         Number(
           pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyGuidPrev
+            pref?.settings?.companyNamePrev
           ]
         ) || null
       );
       setVouchersAlterId(
         Number(
           pref?.VOUCHERS_ALTERID?.[workspaceIdPref]?.[
-            pref?.settings?.companyGuidPrev
+            pref?.settings?.companyNamePrev
           ]
         ) || null
       );
@@ -205,23 +205,23 @@ export const useSettings = () => {
           isTallyConnected: pref?.settings?.isTallyConnected,
           customerAlterId:
             pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyGuidPrev
+              pref?.settings?.companyNamePrev
             ],
           productAlterId:
             pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyGuidPrev
+              pref?.settings?.companyNamePrev
             ],
           voucherProductAlterID:
             pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyGuidPrev
+              pref?.settings?.companyNamePrev
             ],
           voucherAlterId:
             pref?.VOUCHERS_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyGuidPrev
+              pref?.settings?.companyNamePrev
             ],
           voucherCustomerAlterId:
             pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
-              pref?.settings?.companyGuidPrev
+              pref?.settings?.companyNamePrev
             ],
         })
       );
@@ -260,70 +260,70 @@ export const useSettings = () => {
             ...pref?.PRODUCT_ALTERID,
             [workspaceIdPref]: {
               ...pref?.PRODUCT_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyGuidPrev]: config.productAlterId,
+              [pref?.settings?.companyNamePrev]: config.productAlterId,
             },
           },
           TEMP_PRODUCT_ALTERID: {
             ...pref?.TEMP_PRODUCT_ALTERID,
             [workspaceIdPref]: {
               ...pref?.TEMP_PRODUCT_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyGuidPrev]: config.productAlterId,
+              [pref?.settings?.companyNamePrev]: config.productAlterId,
             },
           },
           VOUCHERS_PRODUCTS_ALTERID: {
             ...pref?.VOUCHERS_PRODUCTS_ALTERID,
             [workspaceIdPref]: {
               ...pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyGuidPrev]: config.voucherProductAlterID,
+              [pref?.settings?.companyNamePrev]: config.voucherProductAlterID,
             },
           },
           TEMP_VOUCHERS_PRODUCTS_ALTERID: {
             ...pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID,
             [workspaceIdPref]: {
               ...pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyGuidPrev]: config.voucherProductAlterID,
+              [pref?.settings?.companyNamePrev]: config.voucherProductAlterID,
             },
           },
           CUSTOMER_ALTERID: {
             ...pref?.CUSTOMER_ALTERID,
             [workspaceIdPref]: {
               ...pref?.CUSTOMER_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyGuidPrev]: config.customerAlterId,
+              [pref?.settings?.companyNamePrev]: config.customerAlterId,
             },
           },
           TEMP_CUSTOMER_ALTERID: {
             ...pref?.TEMP_CUSTOMER_ALTERID,
             [workspaceIdPref]: {
               ...pref?.TEMP_CUSTOMER_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyGuidPrev]: config.customerAlterId,
+              [pref?.settings?.companyNamePrev]: config.customerAlterId,
             },
           },
           VOUCHERS_ALTERID: {
             ...pref?.VOUCHERS_ALTERID,
             [workspaceIdPref]: {
               ...pref?.VOUCHERS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyGuidPrev]: config.voucherAlterId,
+              [pref?.settings?.companyNamePrev]: config.voucherAlterId,
             },
           },
           TEMP_VOUCHERS_ALTERID: {
             ...pref?.TEMP_VOUCHERS_ALTERID,
             [workspaceIdPref]: {
               ...pref?.TEMP_VOUCHERS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyGuidPrev]: config.voucherAlterId,
+              [pref?.settings?.companyNamePrev]: config.voucherAlterId,
             },
           },
           VOUCHERS_CUSTOMERS_ALTERID: {
             ...pref?.VOUCHERS_CUSTOMERS_ALTERID,
             [workspaceIdPref]: {
               ...pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyGuidPrev]: config.voucherCustomerAlterId,
+              [pref?.settings?.companyNamePrev]: config.voucherCustomerAlterId,
             },
           },
           TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
             ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
             [workspaceIdPref]: {
               ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref],
-              [pref?.settings?.companyGuidPrev]: config.voucherCustomerAlterId,
+              [pref?.settings?.companyNamePrev]: config.voucherCustomerAlterId,
             },
           },
           settings: {
@@ -380,7 +380,7 @@ export const useSettings = () => {
       // Update alter ID handler to use preferences
       // @ts-ignore
       window.electron.setAlterId4({
-        workspaceId,
+        workspaceId: preferences?.userData?.workspaceId,
         companyNamePrev: preferences?.settings?.companyNamePrev,
       });
 
@@ -720,15 +720,6 @@ export const useSettings = () => {
       }));
     }
   }, [config?.isProductMaster]);
-
-  useEffect(() => {
-    if (!config?.voucherCustomerStartDate) {
-      setConfig((prev) => ({
-        ...prev,
-        voucherCustomerStartDate: moment().format('YYYYMMDD'),
-      }));
-    }
-  }, [config?.voucherCustomerStartDate]);
 
   useEffect(() => {
     if (!config?.isSyncVoucher) {

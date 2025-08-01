@@ -44,7 +44,7 @@ export const TallyVoucherCustomersAPI = async ({
       xmlReqData: tallyCustomersGroupRequestPayload(
         companyName || pref?.settings?.companyNamePrev
       ),
-      workspaceId,
+      workspaceId: pref?.userData?.workspaceId,
       companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
     });
 
@@ -71,7 +71,7 @@ export const TallyVoucherCustomersAPI = async ({
         VOUCHERS_CUSTOMERS_ALTERID,
         companyName || pref?.settings?.companyNamePrev
       ),
-      workspaceId,
+      workspaceId: pref?.userData?.workspaceId,
       companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
     });
 

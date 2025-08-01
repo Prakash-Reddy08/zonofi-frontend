@@ -91,8 +91,12 @@ import NewConversation from './new-conversation.svg';
 import InProgressConversation from './in-progress-conversation.svg';
 import ClosedConversation from './closed-conversation.svg';
 import ChangeStatus from './change-status.svg';
+import UpiIcon from './upi-icon.svg';
+import BankIcon from './bank-icon.svg';
 
 export const SVGS = {
+  UpiIcon,
+  BankIcon,
   PencilIcon,
   NoInvoicesFound,
   Engaged,

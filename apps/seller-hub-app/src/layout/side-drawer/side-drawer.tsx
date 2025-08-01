@@ -63,7 +63,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       onClose={onClose}
       PaperProps={{
         sx: {
-          width: 340,
+          width: '80vw',
           bgcolor: '#1A2B44',
           color: '#fff',
           display: 'flex',
@@ -289,7 +289,7 @@ const DRAWER_ITEMS: DrawerItems[] = [
     children: [
       {
         label: 'Collect Payment',
-        route: SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT,
+        route: SELLER_WEBAPP_ROUTES.PAYMENT,
       },
       {
         label: 'Accept Payment',

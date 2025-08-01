@@ -36,7 +36,6 @@ import {
   LoginSignupScreen,
   PaymentEditScreen,
   InvoiceListScreen,
-  SelectInvoicesScreen,
   InvoiceDetailsScreen,
   ViewSelectedInvoicesScreen,
   ConversationListScreen,
@@ -355,7 +354,7 @@ export const AppNavigator: React.FC = () => {
 
           {/* Payment Routes */}
           <Route
-            path={SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT}
+            path={SELLER_WEBAPP_ROUTES.PAYMENT}
             element={<CollectPaymentsScreen />}
           />
           <Route
@@ -369,15 +368,16 @@ export const AppNavigator: React.FC = () => {
             <Route path=":paymentId" element={<PaymentDetailsScreen />} />
           </Route>
           <Route
-            path={SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS}
+            path={SELLER_WEBAPP_ROUTES.EDIT_PAYMENT}
             element={<PaymentEditScreen />}
           >
             <Route path=":paymentId" element={<PaymentEditScreen />} />
           </Route>
           <Route
-            path={SELLER_WEBAPP_ROUTES.SELECT_INVOICES}
-            element={<SelectInvoicesScreen />}
+            path={SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT}
+            element={<PaymentEditScreen />}
           />
+
           {/* Conversation Routes */}
           <Route
             path={SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}

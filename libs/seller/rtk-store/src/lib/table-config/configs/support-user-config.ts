@@ -3,7 +3,6 @@ import { ColumnConfig, SupportUserColumnKey } from '../model';
 export const supportUserConfig: Record<SupportUserColumnKey, ColumnConfig> = {
   user: {
     name: 'User',
-    field: 'avatarName',
   },
   mobile: {
     name: 'Mobile Number',

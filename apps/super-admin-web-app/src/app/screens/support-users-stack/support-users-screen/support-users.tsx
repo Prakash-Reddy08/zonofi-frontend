@@ -15,6 +15,7 @@ import React, { useContext } from 'react';
 import { AddUserAction } from './add-user-action';
 import './style.css';
 import { NewSupportUserList } from './support-users-list';
+import { SupportUserDrawer } from './support-user-drawer/support-user-drawer';
 
 export const SupportUsers: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -25,6 +26,16 @@ export const SupportUsers: React.FC = () => {
   const [supportUserList, setSupportUserList] = React.useState<
     MappedWorskpaceForSupportResponse[]
   >([]);
+  const [openSupportUserModal, setOpenSupportUserModal] = React.useState<{
+    isOpen: boolean;
+    text: 'New' | 'Edit';
+  }>({
+    isOpen: false,
+    text: 'New',
+  });
+
+  const [supportUserId, setSupportUserId] = React.useState('');
+  const [open, setOpen] = React.useState(false);
 
   const getSupportList = () => {
     fetchsupportList();
@@ -76,7 +87,7 @@ export const SupportUsers: React.FC = () => {
         <CustomHeader
           heading={{ text: 'Support User' }}
           left={['heading']}
-          right={['search', 'break', 'other']}
+          right={['search', 'break', 'pagination', 'other']}
           filter={{}}
           search={{
             handleKeyEnter: () => {},
@@ -87,7 +98,15 @@ export const SupportUsers: React.FC = () => {
             showEnterIcon: true,
             placeholderText: 'Search by user, mobile number and email Id',
           }}
-          extraJSXElements={[<AddUserAction getUserList={getSupportList} />]}
+          extraJSXElements={[
+            <AddUserAction
+              getUserList={getSupportList}
+              supportUserId={supportUserId}
+              openAddSupportUserModal={openSupportUserModal}
+              setOpenSupportUserModal={setOpenSupportUserModal}
+              setSupportUserId={setSupportUserId}
+            />,
+          ]}
         />
       </div>
       {supportListResponse?.isUninitialized ||
@@ -98,8 +117,34 @@ export const SupportUsers: React.FC = () => {
           userList={supportUserList}
           // @ts-ignore
           columnConfig={columnConfig}
+          onClickEvent={(id: string, text: string) => {
+            if (text === 'Details') {
+              setOpen(true);
+            } else {
+              setOpenSupportUserModal({
+                isOpen: true,
+                text: 'Edit',
+              });
+            }
+
+            setSupportUserId(id);
+          }}
         />
       )}
+
+      <SupportUserDrawer
+        open={open}
+        onCloseDrawer={() => {
+          setOpen(false);
+        }}
+        supportUserId={supportUserId}
+        editHandle={() => {
+          setOpenSupportUserModal({
+            isOpen: true,
+            text: 'Edit',
+          });
+        }}
+      />
     </ListingPageBaseLayout>
   );
 };
