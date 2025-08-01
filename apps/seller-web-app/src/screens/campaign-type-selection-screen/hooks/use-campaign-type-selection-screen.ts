@@ -1,3 +1,19 @@
+/**
+ * Campaign Type Selection Screen Hook
+ *
+ * This hook handles the campaign type selection functionality, including:
+ * - Template processing and filtering
+ * - Campaign publishing
+ * - Navigation between campaign screens
+ * - State management for campaign data
+ */
+
+// External imports
+import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+// Internal imports
 import { convertKebabToRegular } from '@zonofi/common';
 import {
   getCampaignData,
@@ -6,10 +22,7 @@ import {
   getWorkspaceId,
   getWorkspace,
   getIsTourActive,
-  campaignInitialState,
-  CampaignDataProps,
   SelectedTemplate,
-  CampaignTemplate,
   useGetAllCampaignsMutation,
   WhatsappTemplateData,
   CampaignMessage,
@@ -17,25 +30,34 @@ import {
   updateCampaignData,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
-import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
+/**
+ * Processes campaign templates and returns filtered template data
+ *
+ * @param responseData - Raw campaign template data
+ * @param templateType - Type of template to filter (ALL, CUSTOM, etc.)
+ * @param selectedLanguage - Language filter
+ * @param searchKey - Search term for filtering
+ * @returns Processed and filtered campaign templates
+ */
 const getCampaignTemplateResponse = (
   responseData: WhatsappTemplateData[],
   templateType: SelectedTemplate,
   selectedLanguage: string,
   searchKey: string
 ) => {
-  let dataToUse =
+  // Filter templates based on type
+  const dataToUse =
     templateType === SelectedTemplate.CUSTOM
       ? responseData?.filter((x) => x?.isCustomized)
       : templateType === SelectedTemplate.ALL
       ? responseData
       : responseData?.filter((x) => !x?.isCustomized);
 
+  // Process each template
   const data =
     dataToUse?.map((campaign) => {
+      // Extract template components
       const headerBody = campaign?.components?.find(
         (x) => x?.type === 'HEADER'
       );
@@ -45,22 +67,27 @@ const getCampaignTemplateResponse = (
       const carouselBody = campaign?.components?.find(
         (x) => x?.type === 'CAROUSEL'
       );
+
+      // Process footer
       const footerText =
         campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
       const isfooterIncludes =
         !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
+      // Process buttons
       const buttons =
         campaign?.components
           ?.find((x) => x?.type === 'BUTTONS')
           ?.buttons?.map((x) => x?.text) ?? [];
 
+      // Process header details
       const headerDetails = {
         campaignHeaderFormat: headerBody?.format ?? '',
         headerText: headerBody?.text ?? '',
         dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
       };
 
+      // Process body content
       const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
 
       const campaignDescription =
@@ -68,12 +95,16 @@ const getCampaignTemplateResponse = (
           /\*?\{\{(\d)\}\}\*?/g,
           (_, index) => bodyTextValues[index - 1]
         ) ?? '';
+
+      // Determine product view type
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
           campaign?.name?.includes('carousel')
         ? 'GALLERY'
         : 'LIST';
+
+      // Process product list for carousel
       const productList =
         carouselBody?.cards?.map((x) => {
           const imgUrl =
@@ -100,6 +131,7 @@ const getCampaignTemplateResponse = (
           };
         }) ?? [];
 
+      // Process campaign messages
       const messages = (bodyTextValues ?? []).map((value, index) => {
         const key = value.replace(/^{{|}}$/g, '');
 
@@ -115,7 +147,7 @@ const getCampaignTemplateResponse = (
         };
       });
 
-      const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
+      // Return processed template data
       return {
         campaignTitle: convertKebabToRegular(
           campaign?.name
@@ -136,15 +168,21 @@ const getCampaignTemplateResponse = (
         productList,
         messages,
         template: campaign,
-        laguage: campaign?.language,
+        language: campaign?.language,
       };
     }) ?? [];
 
+  // Apply filters
   let filteredData = data;
 
+  // Filter by language
   if (!_.isEmpty(selectedLanguage)) {
-    filteredData = filteredData?.filter((x) => x?.laguage === selectedLanguage);
+    filteredData = filteredData?.filter(
+      (x) => x?.language === selectedLanguage
+    );
   }
+
+  // Filter by search term
   if (searchKey?.length > 0) {
     filteredData = filteredData?.filter((x) =>
       x?.campaignTitle
@@ -154,6 +192,7 @@ const getCampaignTemplateResponse = (
     );
   }
 
+  // Filter by template type
   if (templateType === SelectedTemplate.CAROUSEL) {
     return filteredData?.filter((x) => x?.productView === 'GALLERY');
   } else if (templateType === SelectedTemplate.ONE_FRAME) {
@@ -163,26 +202,39 @@ const getCampaignTemplateResponse = (
   }
 };
 
+/**
+ * Main hook for campaign type selection functionality
+ *
+ * @returns An object containing state values and functions for the campaign type selection screen
+ */
 export const useCampaignTypeSelection = () => {
-  const [publishCampaign, publishCampaignResponse] =
-    usePublishCampaignMutation();
+  // API hooks
+  const [publishCampaign] = usePublishCampaignMutation();
+  const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
+
+  // Navigation
   const navigate = useNavigate();
+
+  // Selectors for global state
+  const campaignData = useAppSelector(getCampaignData);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceData = useAppSelector(getWorkspace);
+  const workspace = useAppSelector(getWorkspace);
+  const isTourActive = useAppSelector(getIsTourActive);
+
+  // Local state
   const [open, setIsOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState<boolean>(false);
   const [isTrialCustomer, setIsTrialCustomer] = useState<boolean>(false);
   const [successModal, setSuccessModal] = useState(false);
-  const campaignData = useAppSelector(getCampaignData);
   const [lottieIndex, setLottieIndex] = useState(0);
-  const workspaceId = useAppSelector(getWorkspaceId);
   const [openWabaSetupNudgeModal, setOpenWabaSetupNudgeModal] = useState(false);
   const [selectedCampaignAction, setSelectedCampaignAction] = useState<
     'whatsApp' | 'CTWA'
   >();
 
-  const workspaceData = useAppSelector(getWorkspace);
-  const isTourActive = useAppSelector(getIsTourActive);
-
+  // Derived values
   const isActiveWaba =
     workspaceData?.whatsappConfigs?.length > 0 &&
     workspaceData?.whatsappConfigs?.filter((x) => x.provider === 'redington')
@@ -203,6 +255,9 @@ export const useCampaignTypeSelection = () => {
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
         ];
 
+  /**
+   * Handles the completion of a lottie animation
+   */
   const handleLottieComplete = () => {
     if (lottieIndex < lotties.length - 1) {
       setLottieIndex((prev) => prev + 1);
@@ -217,6 +272,13 @@ export const useCampaignTypeSelection = () => {
     }
   };
 
+  /**
+   * Publishes a campaign
+   *
+   * @param sendAll - Whether to send to all customers
+   * @param campaignId - ID of the campaign to publish
+   * @param customerIds - Optional array of customer IDs to send to
+   */
   const onClickPublish = (
     sendAll: boolean,
     campaignId: string,
@@ -232,40 +294,48 @@ export const useCampaignTypeSelection = () => {
       },
     });
   };
-  const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
 
-  const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
-  const [campaignDataInPage, setCampaignDataInPage] =
-    useState<CampaignDataProps>(campaignInitialState);
-  const onChange = (key: string, val: any) => {
-    setCampaignDataInPage((prevState) => {
-      return {
-        ...prevState,
-        [key]: val,
-      };
-    });
+  /**
+   * Updates campaign data properties
+   *
+   * @param key - Property key to update
+   * @param val - New value
+   */
+  const onChange = (key: string, val: unknown) => {
+    dispatch(updateCampaignData({ ...campaignData, [key]: val }));
   };
+
+  /**
+   * Process campaign data when API response is successful
+   */
   useEffect(() => {
     if (campaignListResponse?.data && campaignListResponse?.isSuccess) {
+      // Find trial campaign or use first available
       const data_ =
         campaignListResponse?.data?.data?.find((x) =>
           x?.name?.includes('Trial')
         ) ?? campaignListResponse?.data?.data?.[0];
+
+      // Process template data
       const data = getCampaignTemplateResponse(
         [data_.template],
         SelectedTemplate.ALL,
         'en',
         ''
       );
+
+      // Update campaign data
       onChange('messages', data?.[0]?.messages);
       onChange('selectedCampaignId', data_.id);
       dispatch(
         updateCampaignData({ ...campaignData, selectedCampaignId: data_.id })
       );
-      setSelectedTemplate(data?.[0]);
     }
   }, [campaignListResponse]);
-  const workspace = useAppSelector(getWorkspace);
+
+  /**
+   * Fetch campaign list if none is selected
+   */
   React.useEffect(() => {
     if (!campaignData?.selectedCampaignId) {
       getCampaignList({
@@ -279,6 +349,9 @@ export const useCampaignTypeSelection = () => {
     }
   }, [campaignData]);
 
+  /**
+   * Initial setup for subscription status
+   */
   useEffect(() => {
     if (!campaignData?.isSubscribed) {
       setIsOpen(true);
@@ -288,6 +361,7 @@ export const useCampaignTypeSelection = () => {
     }
   }, []);
 
+  // Return all values and functions needed by the component
   return {
     isTourActive,
     campaignData,
