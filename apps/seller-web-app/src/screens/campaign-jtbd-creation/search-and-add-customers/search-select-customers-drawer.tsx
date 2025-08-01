@@ -172,17 +172,6 @@ export const SearchSelectCustomersDrawer: React.FC<
     : customersListResponse?.data?.customers?.filter(
         (x) => !trialCustomersIds?.includes(x?.id)
       );
-  useEffect(() => {
-    if (
-      customersListResponse?.data?.customers?.length !== 0 &&
-      customersListResponse?.data?.customers?.filter(
-        (x) => !trialCustomersIds?.includes(x?.id)
-      )?.length === 0 &&
-      customersListResponse?.isSuccess
-    ) {
-      setPageNo(pageNo + 1);
-    }
-  }, [customersListResponse]);
 
   return (
     <DrawerWrapperNew
