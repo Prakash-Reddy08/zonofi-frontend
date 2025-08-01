@@ -72,10 +72,6 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   const navigate = useNavigate();
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
 
-  useEffect(() => {
-    console.log('invoiceData : ', invoiceData);
-  }, [invoiceData]);
-
   return isLoading ? (
     <ListSkeleton />
   ) : (

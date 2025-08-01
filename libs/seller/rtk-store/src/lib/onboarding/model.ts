@@ -174,6 +174,12 @@ export enum SellerDetailsBusinessCategory {
   RETAILER = 'RETAILER',
 }
 
+export enum SellerDetailsAccountStatus {
+  LIV = 'LIV',
+  IMP = 'IMP',
+  HLD = 'HLD',
+}
+
 export enum SellerDetailsIndustry {
   AGRICULTURE = 'AGRICULTURE',
   FMCG = 'FMCG',

@@ -6,6 +6,7 @@ import {
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
+  updateCurrentTooltipIndex,
   updateisSimulation,
   updateIsTourActive,
   useRecordEngagementMutation,
@@ -179,6 +180,9 @@ export const InviteLoadingScreen: React.FC = () => {
               const isSimulationState = isSimulation === 'true' ? true : false;
               dispatch(updateisSimulation(isSimulationState));
               dispatch(updateIsTourActive(isSimulationState));
+              if (isSimulationState) {
+                dispatch(updateCurrentTooltipIndex(0));
+              }
               if (pvIds) {
                 navigate(`${WEBROUTES.CATALOGUE}?pvIds=${pvIds}`);
               } else {

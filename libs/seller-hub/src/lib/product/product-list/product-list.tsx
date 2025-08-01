@@ -24,10 +24,7 @@ import { NestedCategories } from '../nested-categories/nested-categories';
 import './product-list.scss';
 import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
 import { useNavigate } from 'react-router-dom';
-import {
-  SELLER_WEBAPP_ROUTES,
-  SELLER_WEBAPP_SHARE_ROUTES,
-} from '../../constants';
+import { SELLER_WEBAPP_SHARE_ROUTES } from '../../constants';
 
 interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   data: ProductVariant[];
@@ -125,7 +122,6 @@ export const ProductList: React.FC<ProductListProps> = ({
               <View
                 className="view-selected-items"
                 onPress={() => {
-                  console.log('going to view selected');
                   dispatch(
                     updateSelectedProducts(
                       data?.filter((i) => selectedProducts?.has(i?.id)) || []

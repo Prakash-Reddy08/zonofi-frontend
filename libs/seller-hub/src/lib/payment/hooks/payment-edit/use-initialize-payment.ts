@@ -6,6 +6,7 @@ import {
   updateSelectedItemsMap,
   PaymentDetailsMap,
   clearSelectedItemsMap,
+  clearEditPaymentDetails,
 } from '@zonofi/zono-money-store';
 import dayjs from 'dayjs';
 import { isEmpty } from 'lodash';
@@ -90,6 +91,7 @@ export const useInitializePaymentData = ({
 
   const handleBackState = () => {
     dispatch(clearSelectedItemsMap());
+    dispatch(clearEditPaymentDetails());
     navigate(-1);
   };
 

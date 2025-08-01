@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { PNGS, SVGS } from '@zonofi/zono-money-design-system';
 import React, { useState } from 'react';
 import './product-details-image-gallery.scss';
 interface ProductDetailsImageGalleryProps {

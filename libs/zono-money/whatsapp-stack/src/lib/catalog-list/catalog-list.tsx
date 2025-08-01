@@ -1,7 +1,7 @@
 import React from 'react';
 import './catalog-list.scss';
 import { getFormattedAmount } from '@zonofi/common';
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { PNGS, SVGS } from '@zonofi/zono-money-design-system';
 import {
   CatalogListData,
   CatalogueView,
@@ -130,6 +130,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   alt=""
                   className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
                 />
+
                 {listView && (
                   <RenderAddButton
                     item={item}

@@ -17,6 +17,7 @@ export interface WabaAccountDetails {
   password: string;
   email: string;
   wabaId: string;
+  wabaType: string;
 }
 
 interface WhatappAddWabaAccountDrawerProps {
@@ -24,6 +25,7 @@ interface WhatappAddWabaAccountDrawerProps {
   onClose: () => void;
   width: string;
   options: option[];
+  wabaTypeOptions: option[];
   handleConnect: () => void;
   handleCreate: () => void;
   isSuccess: boolean;
@@ -55,6 +57,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
   wabaAccountDetails,
   wabaResponse,
   errorHandler,
+  wabaTypeOptions,
 }) => {
   const [showPassword, setShowPassword] = React.useState<boolean>(false);
 
@@ -177,7 +180,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
 
             <div
               className="add-waba-account-drawer-body-input"
-              style={{ width: '49%' }}
+              //   style={{ width: '49%' }}
             >
               <ZoInputText
                 title="WABA ID"
@@ -196,6 +199,17 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                   gap: 4,
                 }}
                 placeholder="WABAID"
+              />
+              <ZoSelect
+                title="WABA Type"
+                options={wabaTypeOptions}
+                required={true}
+                placeholder="Select WABA Type"
+                onSelectValue={(value) => {
+                  onChange('wabaType', value);
+                }}
+                error={errorHandler?.text === 'wabaType'}
+                value={wabaAccountDetails?.wabaType || ''}
               />
             </div>
 

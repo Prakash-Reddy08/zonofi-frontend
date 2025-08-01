@@ -27,7 +27,6 @@ export const InvoiceSearchResult: React.FC<InvoiceSearchResultProps> = ({
   setShowSearchWindow = () => {},
   isLoading,
 }) => {
-  console.log('searchParameter from search window : ', searchParameter);
   const searchKey = useAppSelector(getSearchKey);
   const { parameterId, value } = searchParameter!;
 
@@ -70,7 +69,6 @@ export const InvoiceSearchResult: React.FC<InvoiceSearchResultProps> = ({
                 className="invoice-search-result-customers-customer"
                 key={customer?.id}
                 onPress={() => {
-                  console.log('customer : ', customer);
                   onUpdateSearchParameter?.(
                     parameterId,
                     searchKey,

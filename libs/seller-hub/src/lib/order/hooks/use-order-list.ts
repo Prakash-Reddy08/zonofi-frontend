@@ -141,7 +141,6 @@ export const useOrderList = () => {
 
   const searchResult = useMemo(() => {
     if (!searchParameter?.parameterId) {
-      console.log('returning empty array : ', searchParameter);
       return [];
     }
 

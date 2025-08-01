@@ -36,9 +36,10 @@ import {
   LoginSignupScreen,
   PaymentEditScreen,
   InvoiceListScreen,
-  SelectInvoicesScreen,
   InvoiceDetailsScreen,
   ViewSelectedInvoicesScreen,
+  ConversationListScreen,
+  CollectPaymentsScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -63,6 +64,8 @@ import {
   updateUserPermissions,
   authenticate,
   logOut,
+  clearCollectPaymentSuccess,
+  clearSelectedItemsMap,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -201,6 +204,8 @@ export const AppNavigator: React.FC = () => {
     const handleBeforeUnload = () => {
       dispatch(updateAppliedDateRange(defaultDateRangeValue));
       dispatch(clearSelectedItemIds());
+      dispatch(clearCollectPaymentSuccess());
+      dispatch(clearSelectedItemsMap());
     };
 
     window.addEventListener('beforeunload', handleBeforeUnload);
@@ -237,7 +242,7 @@ export const AppNavigator: React.FC = () => {
                 <Navigate
                   to={
                     originalUrlPath?.current ??
-                    SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST
+                    SELLER_WEBAPP_ROUTES.CONVERSATION_LIST
                   }
                   replace
                   state={{
@@ -333,6 +338,7 @@ export const AppNavigator: React.FC = () => {
             <Route path=":cfaId" element={<PricingProductScreen />} />
           </Route> */}
 
+          {/* Invoice Routes */}
           <Route
             path={SELLER_WEBAPP_ROUTES.INVOICES_LIST}
             element={<InvoiceListScreen />}
@@ -345,7 +351,12 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES}
             element={<ViewSelectedInvoicesScreen />}
           />
+
           {/* Payment Routes */}
+          <Route
+            path={SELLER_WEBAPP_ROUTES.PAYMENT}
+            element={<CollectPaymentsScreen />}
+          />
           <Route
             path={SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS}
             element={<AcceptPaymentsScreen />}
@@ -357,14 +368,20 @@ export const AppNavigator: React.FC = () => {
             <Route path=":paymentId" element={<PaymentDetailsScreen />} />
           </Route>
           <Route
-            path={SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS}
+            path={SELLER_WEBAPP_ROUTES.EDIT_PAYMENT}
             element={<PaymentEditScreen />}
           >
             <Route path=":paymentId" element={<PaymentEditScreen />} />
           </Route>
           <Route
-            path={SELLER_WEBAPP_ROUTES.SELECT_INVOICES}
-            element={<SelectInvoicesScreen />}
+            path={SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT}
+            element={<PaymentEditScreen />}
+          />
+
+          {/* Conversation Routes */}
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}
+            element={<ConversationListScreen />}
           />
         </>
       )}

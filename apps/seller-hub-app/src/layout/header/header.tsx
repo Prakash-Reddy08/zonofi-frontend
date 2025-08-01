@@ -6,10 +6,10 @@ import {
   Text,
   SearchBar,
   Avatar,
-  SVGS,
 } from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
+import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { dispatch, updateSearchKey } from '@zonofi/zono-money-store';
 
 interface RightIconsProps {
@@ -40,7 +40,7 @@ export interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   title = '',
-  leftIcon = SVGS.BackArrow,
+  leftIcon = <BackArrow color="#ffffff" />,
   onLeftPress,
   subtitle = '',
   rightIcons = [],

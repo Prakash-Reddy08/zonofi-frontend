@@ -4,7 +4,6 @@ import { BaseLayout } from '../../../layout';
 import {
   BottomModal,
   InvoiceForm,
-  SVGS,
   UploadInvoice,
   UploadInvoiceActions,
   useReadyToDispatch,
@@ -53,16 +52,6 @@ export const ReadyToDispatchScreen: React.FC = () => {
     showUploadInvoiceDrawer,
     setShowUploadInvoiceDrawer,
   } = useReadyToDispatch(orderId, orderNumber, customerFirmName);
-  console.log(
-    'orderNumber',
-    orderNumber,
-    'customerFirmName',
-    customerFirmName,
-    'refOrderNo',
-    refOrderNo,
-    'customerId',
-    customerId
-  );
 
   useEffect(() => {
     const payload = {
@@ -80,7 +69,6 @@ export const ReadyToDispatchScreen: React.FC = () => {
         headerProps={{
           title: 'Ready To Dispatch',
           subtitle: `${customerFirmName} • #${orderNumber}`,
-          leftIcon: SVGS.BackArrow,
           onLeftPress: () => {
             navigate(-1);
           },

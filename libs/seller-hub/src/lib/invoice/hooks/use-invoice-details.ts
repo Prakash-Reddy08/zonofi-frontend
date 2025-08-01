@@ -1,10 +1,15 @@
 import {
+  dispatch,
+  ErrorVariants,
   getSellerWorkspaceId,
+  showToast,
   useAppSelector,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/zono-money-store';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { handleDownload } from '../../helper';
+import moment from 'moment';
 
 export const useInvoiceDetails = () => {
   const params = useParams();
@@ -34,19 +39,47 @@ export const useInvoiceDetails = () => {
   }, [invoiceId, workspaceId]);
 
   useEffect(() => {
-    if (fetchInvoiceApiResponse?.data) {
-      const docUrl = fetchInvoiceApiResponse?.data?.docs?.[0];
+    if (fetchInvoiceApiResponse?.data && fetchInvoiceApiResponse?.data?.docs) {
+      const docUrl =
+        fetchInvoiceApiResponse?.data?.docs?.length > 1
+          ? fetchInvoiceApiResponse?.data?.docs?.find((url) =>
+              url?.includes('official')
+            )
+          : fetchInvoiceApiResponse?.data?.docs?.[0];
+
       if (docUrl) {
         createBlob(docUrl);
       }
     }
   }, [fetchInvoiceApiResponse]);
 
+  const handleInvoiceDownload = () => {
+    if (!invoiceDocBlob) return;
+
+    handleDownload(
+      invoiceDocBlob,
+      `invoice-${fetchInvoiceApiResponse?.data?.id}-${moment(Date.now()).format(
+        'DD-MM-YYYY'
+      )}.pdf`,
+      [
+        () =>
+          dispatch(
+            showToast({
+              message: `Downloaded successfully`,
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          ),
+      ]
+    );
+  };
+
   return {
     invoiceDetailsRes: fetchInvoiceApiResponse,
     invoiceDetails: fetchInvoiceApiResponse?.data,
     invoiceDetailsLoading: fetchInvoiceApiResponse?.isLoading,
     invoiceDetailsError: fetchInvoiceApiResponse?.error,
-    invoiceDocBlob,
+    handleInvoiceDownload,
   };
 };
