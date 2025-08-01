@@ -81,6 +81,12 @@ export const useCampaignTypeSelection = () => {
     });
   };
 
+  React.useEffect(() => {
+    if (!campaignData?.selectedCampaignId) {
+      navigate(ALL_ROUTES.JTBD_CREATE_CAMPAIGN.path);
+    }
+  }, [campaignData]);
+
   useEffect(() => {
     if (!campaignData?.isSubscribed) {
       setIsOpen(true);
