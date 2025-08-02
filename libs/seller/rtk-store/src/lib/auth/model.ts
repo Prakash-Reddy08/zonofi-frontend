@@ -408,6 +408,7 @@ export interface MappedWorskpaceForSupportResponse {
   mobile: string;
   role: string;
   profilePic?: string;
+  workspaceAccessCount?: string;
   workspaceRoles: WorkspaceRoleEntry[];
   statusCode?: number;
   responseStatus?: string;
