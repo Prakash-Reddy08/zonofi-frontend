@@ -207,6 +207,12 @@
               box-sizing: border-box;
               background: #262626;
               border-radius: 50%;
+
+              svg {
+                path {
+                  fill: white;
+                }
+              }
             }
 
             &-info {
@@ -225,6 +231,31 @@
                 line-height: 16px;
                 color: #1f1f1f;
               }
+            }
+          }
+
+          &-right {
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+            align-items: center;
+
+            &-add-icon {
+              display: flex;
+              flex-direction: row;
+              gap: 8px;
+              align-items: center;
+              cursor: pointer;
+            }
+
+            &-add-new {
+              font-size: 14px;
+              line-height: 20px;
+              color: #32a7e8;
+            }
+
+            &-delete-icon {
+              cursor: pointer;
             }
           }
         }
@@ -638,6 +669,7 @@
     box-shadow: 0px 1px 4px 0px #00000029;
     border-radius: 8px;
     background: #ffffff;
+    z-index: 999;
   }
 
   &-item {
@@ -649,6 +681,12 @@
     align-items: flex-start;
     color: #000000;
     cursor: pointer;
+
+    svg {
+      path {
+        fill: #000000;
+      }
+    }
 
     &-text {
       white-space: nowrap;

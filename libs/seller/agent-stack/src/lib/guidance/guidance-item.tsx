@@ -12,12 +12,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { PromptItem } from './prompt-item';
 import { camelCase, startCase } from 'lodash';
-import { CustomSvg } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 interface GuidanceItemProps extends GuidanceContent {
   assistantId: GuidanceAssistantId;
   setExpanded: (id: AgentGuidanceTaskEnum, isAddNew?: boolean) => void;
   updatePrompt: (
+    assistantId: GuidanceAssistantId,
     key: AgentGuidanceTaskEnum,
     promptId: number,
     promptKey: keyof AgentPrompt,
@@ -93,7 +94,39 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
             )}
           </div>
         </div>
-        {expanded ? <ExpandLess /> : <ExpandMore />}
+        <div className="guidance-container-item-header-right">
+          {expanded && (
+            <>
+              <div
+                className="guidance-container-item-header-right-add-icon primary-font-semibold seller-font-size-medium"
+                onClick={() => {
+                  addNewPrompt(assistantId, id, {
+                    name: '',
+                    prompt: '',
+                    enabled: false,
+                  });
+                }}
+              >
+                <SHARED_SVGS.AddCircleUnfilled
+                  color="#32A7E8"
+                  width={15}
+                  height={15}
+                />
+                <span className="primary-font-semibold guidance-container-item-header-right-add-new">
+                  Add New
+                </span>
+              </div>
+              <SHARED_SVGS.DeleteIcon
+                width={20}
+                height={20}
+                color="#DD360C"
+                className="guidance-container-item-header-right-delete-icon"
+                onClick={() => {}}
+              />
+            </>
+          )}
+          {expanded ? <ExpandLess /> : <ExpandMore />}
+        </div>
       </div>
       {expanded &&
         promptsData.map((prompt, idx) => (
@@ -101,7 +134,7 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
             key={idx}
             {...prompt}
             updatePrompt={(promptKey, value) =>
-              updatePrompt(id, idx, promptKey, value)
+              updatePrompt(assistantId, id, idx, promptKey, value)
             }
             addNewPrompt={(prompt) => addNewPrompt(assistantId, id, prompt)}
             deletePrompt={() => onDeletePrompt(idx, prompt.isNew)}

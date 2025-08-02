@@ -14,9 +14,10 @@ import {
   AgentGuidanceAssistantIdEnum,
   AgentGuidanceTaskEnum,
   GuidanceAssistantId,
+  GuidanceKey,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { useState } from 'react';
+import React, { useState } from 'react';
 
 type GetAgentSettingsPayload = Omit<
   AgentSettingsGetRequest,
@@ -48,10 +49,17 @@ interface TaskContent {
   description: string;
 }
 
-export const agentTaskToIconMap: Record<AgentGuidanceTaskEnum, any> = {
+export const agentTaskToIconMap: Record<
+  AgentGuidanceTaskEnum,
+  React.FunctionComponent<
+    React.SVGProps<SVGSVGElement> & {
+      title?: string;
+    }
+  >
+> = {
   [AgentGuidanceTaskEnum.ORDER]: SHARED_SVGS.OrderAgent,
   [AgentGuidanceTaskEnum.CATALOG]: SHARED_SVGS.Product,
-  [AgentGuidanceTaskEnum.ACCOUNT]: SHARED_SVGS.Payment,
+  [AgentGuidanceTaskEnum.ACCOUNT]: SHARED_SVGS.PaymentAgent,
   [AgentGuidanceTaskEnum.LEDGER_INVOICE_OUTSTANDING]: SHARED_SVGS.Ledger,
   [AgentGuidanceTaskEnum.IDENTIFY_QUANTITY]: SHARED_SVGS.Search,
   [AgentGuidanceTaskEnum.PARSE_PRODUCTS]: SHARED_SVGS.Parse,
@@ -164,8 +172,13 @@ export const useAgentSettings = () => {
     });
   };
 
-  const updateAgentSettings = (payload: UpdateAgentSettingsPayload) => {
-    updateSettings({ sellerWorkspaceId: workspaceId, ...payload });
+  const updateAgentSettings = (
+    payload: Omit<AgentGuidanceUpdateRequest, 'params'>
+  ) => {
+    updateAgentGuidanceApi({
+      params: { sellerWorkspaceId: workspaceId },
+      ...payload,
+    });
     setIsUpdate(true);
   };
 
@@ -234,11 +247,24 @@ export const useAgentSettings = () => {
     });
   };
 
-  const updateGuidance = (key: AgentGuidanceTaskEnum, data: AgentPrompt[]) => {
-    updateAgentSettings({ guidance: { [key]: data } });
+  const updateGuidance = (
+    id: GuidanceAssistantId,
+    key: AgentGuidanceTaskEnum,
+    data: AgentPrompt[]
+  ) => {
+    updateAgentSettings({
+      body: {
+        assistantId: id,
+        guidance: { [key as GuidanceKey]: data } as Record<
+          GuidanceKey,
+          AgentPrompt[]
+        >,
+      },
+    });
   };
 
   const onUpdatePrompt = (
+    assistantId: GuidanceAssistantId,
     guidance: AgentGuidance,
     key: AgentGuidanceTaskEnum,
     promptId: number,
@@ -268,12 +294,13 @@ export const useAgentSettings = () => {
             idx === promptId ? currentPrompt : prompt
           )
           .filter((prompt): prompt is AgentPrompt => prompt !== undefined);
-        updatedPrompts && updateGuidance(key, updatedPrompts);
+        updatedPrompts && updateGuidance(assistantId, key, updatedPrompts);
       }
     }
   };
 
   const onAddPrompt = (
+    assistantId: GuidanceAssistantId,
     guidance: GuidanceContent[],
     key: AgentGuidanceTaskEnum,
     prompt: AgentPrompt
@@ -282,11 +309,12 @@ export const useAgentSettings = () => {
     if (currentGuidance) {
       const prompts = [...currentGuidance.prompts];
       prompts.push(prompt);
-      updateGuidance(key, prompts);
+      updateGuidance(assistantId, key, prompts);
     }
   };
 
   const onDeletePrompt = (
+    assistantId: GuidanceAssistantId,
     guidance: GuidanceContent[],
     key: AgentGuidanceTaskEnum,
     promptId: number
@@ -296,7 +324,7 @@ export const useAgentSettings = () => {
       const prompts = currentGuidance.prompts.filter(
         (_, idx) => idx !== promptId
       );
-      updateGuidance(key, prompts);
+      updateGuidance(assistantId, key, prompts);
     }
   };
 
