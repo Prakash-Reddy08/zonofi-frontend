@@ -141,7 +141,6 @@ export const useInvoiceList = () => {
         );
         setSelectInvoice(false);
         setShowSendInvoiceSuccessModal(true);
-        console.log('All invoices sent successfully:', results);
       } catch (error) {
         console.error('Failed to send some invoices:', error);
       }
@@ -166,7 +165,6 @@ export const useInvoiceList = () => {
 
   const searchResult = useMemo(() => {
     if (!searchParameter?.parameterId) {
-      console.log('returning empty array : ', searchParameter);
       return [];
     }
 
@@ -265,15 +263,6 @@ export const useInvoiceList = () => {
       setShowSearchWindow(true);
     }
   }, [searchResult, searchKey]);
-
-  useEffect(() => {
-    if (
-      invoicesApiResponse?.isLoading ||
-      invoicesApiResponse?.isUninitialized
-    ) {
-      console.log('isloading : ', invoicesApiResponse?.isFetching);
-    }
-  }, [invoicesApiResponse]);
 
   return {
     invoiceData,

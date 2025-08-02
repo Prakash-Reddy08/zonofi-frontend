@@ -459,6 +459,7 @@ import BookEnquiries from './svgs/book-enquiries-view.svg';
 import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
+import WelcomeSplashLottie from './lotties/Welcome.json';
 import NoTemplates from './svgs/no-templates.svg';
 import ThankYou from './pngs/thank-you.png';
 import HourGlass from './svgs/hour-glass.svg';
@@ -669,10 +670,15 @@ import CampaignGraphHide from './svgs/MoreActionIcon.svg';
 import LegalDocuments from './svgs/legal-documents.svg';
 import WebsiteEmail from './svgs/website-email.svg';
 import WabaSetupIcon from './pngs/waba-setup-icon.png';
+import ZonoMoneySimulatorHeader from './pngs/zono-money-header.png';
+import ZonoMoneySimulatorFooter from './pngs/zono-money-footer.png';
+import WabaSetupNudgeIcon from './pngs/waba-setup-nudge.png';
+
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
 // import FacebookBusinessManagerAccount from './svgs/facebook-business-manager-account.svg';
-
+import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
+import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -680,6 +686,7 @@ export const SHARED_LOTTIES = {
   TopUpFailureLottie,
   TopUpSuccessLottie,
   LoadingLottie,
+  WelcomeSplashLottie,
 };
 
 export const SHARED_GIFS = {
@@ -819,6 +826,9 @@ export const SHARED_PNGS = {
   FreeImg,
   LegalDocuments,
   WabaSetupIcon,
+  ZonoMoneySimulatorHeader,
+  ZonoMoneySimulatorFooter,
+  WabaSetupNudgeIcon,
 };
 
 export const SHARED_SVGS = {
@@ -1346,6 +1356,8 @@ export const SHARED_SVGS = {
   CampaignGraphView,
   CampaignGraphHide,
   WebsiteEmail,
+  WhatsAppIconOutlined,
+  WhatsAppDisabledIconOutlined,
 };
 
 export * from './svgs/sidebar-icons';

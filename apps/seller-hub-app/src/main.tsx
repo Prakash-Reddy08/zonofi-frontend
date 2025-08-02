@@ -6,21 +6,21 @@ const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
 );
 
-// if ('serviceWorker' in navigator) {
-//   window.addEventListener('load', () => {
-//     navigator.serviceWorker
-//       .register('/seller/seller-hub-service-worker.js', {
-//         type: 'module',
-//         scope: '/seller/',
-//       })
-//       .then((registration) => {
-//         console.log('[PWA] SW registered:', registration);
-//       })
-//       .catch((error) => {
-//         console.error('[PWA] SW registration failed:', error);
-//       });
-//   });
-// }
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('/seller/custom-sw.js', {
+        type: 'module',
+        scope: '/seller/',
+      })
+      .then((registration) => {
+        console.log('[PWA] SW registered:', registration);
+      })
+      .catch((error) => {
+        console.error('[PWA] SW registration failed:', error);
+      });
+  });
+}
 
 root.render(
   // <StrictMode>

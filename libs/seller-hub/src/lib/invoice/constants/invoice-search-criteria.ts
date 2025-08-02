@@ -6,17 +6,13 @@ export const searchCriterias: SearchCriteriaItems[] = [
     name: 'Customer',
     placeholder: 'Search by customer name',
     searchResults: [],
-    onSearch: () => {
-      console.log('Search by customerId');
-    },
+    onSearch: () => {},
   },
   {
     id: 'searchKey',
     name: 'Invoice',
     placeholder: 'Search by invoice number',
     searchResults: [],
-    onSearch: () => {
-      console.log('Search by invoice number selected');
-    },
+    onSearch: () => {},
   },
 ];

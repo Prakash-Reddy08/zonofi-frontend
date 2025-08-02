@@ -141,7 +141,7 @@ export const usePaymentModal = () => {
       planSuggestedFor = 'small-business';
     } else if (ordersPerQuarter >= 6_000 && ordersPerQuarter < 10_000) {
       planSuggestedFor = 'mid-size';
-    } else {
+    } else if (ordersPerQuarter >= 10_000) {
       planSuggestedFor = 'corporate';
     }
     setPlans((prev) => {
@@ -150,6 +150,12 @@ export const usePaymentModal = () => {
       });
     });
   };
+
+  React.useEffect(() => {
+    // if (plans.length > 0) {
+    handleSuggestPlan(0);
+    // }
+  }, []);
 
   useEffect(() => {
     plansAPI({
@@ -231,11 +237,11 @@ export const usePaymentModal = () => {
     }
   }, [subscribeAPIResponse]);
 
-  React.useEffect(() => {
-    if (plans.length > 0) {
-      handleSuggestPlan(0);
-    }
-  }, [activeCustomers, plans]);
+  // React.useEffect(() => {
+  //   if (plans.length > 0) {
+  //     handleSuggestPlan(0);
+  //   }
+  // }, [activeCustomers, plans]);
 
   return {
     currentScreen,

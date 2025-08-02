@@ -2,8 +2,7 @@ import React from 'react';
 import './payment-media-card.scss';
 import { isEmpty } from 'lodash';
 import { View } from '../../common';
-import { PaymentHeaderCard } from '../payment-header';
-import { MediaItemView } from '../../components';
+import { HeaderCard, MediaItemView } from '../../components';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 interface PaymentMediaCardProps {
@@ -19,7 +18,7 @@ export const PaymentMediaCard: React.FC<PaymentMediaCardProps> = ({
 
   return (
     <View>
-      <PaymentHeaderCard
+      <HeaderCard
         title={'UPLOAD PAYMENT RECEIPT'}
         subtitle={
           'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'

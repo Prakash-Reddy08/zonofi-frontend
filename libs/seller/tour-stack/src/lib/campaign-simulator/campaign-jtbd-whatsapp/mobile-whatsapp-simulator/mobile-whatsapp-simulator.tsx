@@ -1,10 +1,13 @@
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './mobile-whatsapp-simulator.scss';
-import { ZoInputTextArea } from '@zonofi/zo-components';
 import { WhatsappChatSimulator } from '../whatspp-chat-simulator/whatsapp-chat-simulator';
 import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
-import { CustomSwipeableDrawer, WhatsappChatMenu } from './components';
+import {
+  CustomInputTextArea,
+  CustomSwipeableDrawer,
+  WhatsappChatMenu,
+} from './components';
 
 interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator: (url: string) => void;
@@ -64,26 +67,11 @@ export const MobileWhatsappSimulator: React.FC<
                 className="profile-bar-left-data-icon"
               />
               <div className="profile-bar-left-data-details">
-                <span className="details-heading tertiary-font-semibold">
+                <span className="details-heading tertiary-font-medium">
                   {firmName}
-                </span>
-                <span className="details-description">
-                  tap here for contact info
                 </span>
               </div>
             </div>
-          </div>
-          <div className="profile-bar-right">
-            <img
-              src={SHARED_SVGS.VideoCallIcon}
-              alt=""
-              className="profile-bar-right-icon"
-            />
-            <img
-              src={SHARED_SVGS.AudioCallIcon}
-              alt=""
-              className="profile-bar-right-icon"
-            />
           </div>
         </div>
       </div>
@@ -106,17 +94,24 @@ export const MobileWhatsappSimulator: React.FC<
         <div className="chat-bar">
           <img src={SHARED_SVGS.AddMediaIcon} alt="" className="chat-bar-add" />
           <div className="chat-bar-input">
-            <ZoInputTextArea
+            <CustomInputTextArea
               value={msgText}
               onChange={(e) => {
                 setMsgText(e.target.value);
               }}
               minRows={1}
               maxRows={4}
+              adornmentPosition="bottom"
               inputTextAreaStyle={{
                 fontSize: '14px',
                 borderRadius: chatInputBorderRadius,
+                resize: 'none',
+                overflow: 'hidden',
+                outline: 'none',
               }}
+              endAdornment={
+                <img src={SHARED_SVGS.StickersBlueIcon} alt="" className="" />
+              }
               inputFieldProps={{
                 onKeyDown: handleKeyDown,
               }}

@@ -36,7 +36,7 @@ registerRoute(
     }
     return matches;
   },
-  new CacheFirst({
+  new StaleWhileRevalidate({
     cacheName: 'invoice-api-cache',
     plugins: [
       new CacheableResponsePlugin({

@@ -41,6 +41,7 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
       ALL_ROUTES.AI_AGENT_GUIDANCE.path,
       ALL_ROUTES.AI_AGENT_AUDIENCE.path,
       ALL_ROUTES.AI_AGENT_SETTINGS.path,
+      ALL_ROUTES.BOTLIBRARY.path,
       ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
     ],
     key: SellerPrimarySidebarKeys.Sales,

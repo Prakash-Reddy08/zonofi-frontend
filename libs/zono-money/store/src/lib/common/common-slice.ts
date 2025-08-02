@@ -1,5 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { store } from '../root/ReduxStore.store';
+import { ProductCardVariant } from '../product/product-model';
 
 export const COMMON_FEATURE_KEY = 'commonData';
 
@@ -8,6 +9,16 @@ export interface CommonDataState {
   selectedItemIds: string[];
   selectedItemsMap: Record<any, any>;
   isSimulation: boolean;
+  extraDetails: {
+    customerName: string;
+    customerId: string;
+    orderRefCode?: string;
+    variantType?: ProductCardVariant;
+    productVariantId?: number;
+    poFileId?: string;
+    poFileLineId?: string;
+    orderLineId?: number;
+  };
 }
 
 export const initialCommonDataState: CommonDataState = {
@@ -15,6 +26,12 @@ export const initialCommonDataState: CommonDataState = {
   selectedItemIds: [],
   selectedItemsMap: {},
   isSimulation: false,
+  extraDetails: {
+    customerName: '',
+    orderRefCode: '',
+    customerId: '',
+    variantType: ProductCardVariant.ORDER_ADD,
+  },
 };
 
 export const commonDataSlice = createSlice({
@@ -74,6 +91,15 @@ export const commonDataSlice = createSlice({
     updateisSimulation: (state, action: PayloadAction<boolean>) => {
       state.isSimulation = action.payload;
     },
+    updateExtraDetails: (
+      state,
+      action: PayloadAction<CommonDataState['extraDetails']>
+    ) => {
+      state.extraDetails = action.payload;
+    },
+    clearExtraDetails: (state) => {
+      state.extraDetails = initialCommonDataState.extraDetails;
+    },
   },
 });
 
@@ -87,6 +113,8 @@ export const {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   updateisSimulation,
+  updateExtraDetails,
+  clearExtraDetails,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
@@ -111,4 +139,9 @@ export const getSelectedItems = createSelector(
 export const getIsSimulation = createSelector(
   getCommonDataSliceState,
   (state) => state.isSimulation
+);
+
+export const getExtraDetails = createSelector(
+  getCommonDataSliceState,
+  (state) => state.extraDetails
 );

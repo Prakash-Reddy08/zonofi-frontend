@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import { FieldState } from '@zonofi/zono-money-store';
 import { initialPaymentModeData } from '../constant';
 import { PaymentFieldKeys } from '../../constants';
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 interface PaymentInputFieldProps {
   field: FieldState;
@@ -24,8 +25,7 @@ const commonSx = {
 
   '& label.MuiInputLabel-root': {
     fontSize: '14px',
-    fontWeight: 600,
-    fontFamily: 'Segoe-UI-VF, Segoe UI, sans-serif !important',
+    fontFamily: 'Segoe-UI-VF',
     color: '#8C8C8C',
   },
 
@@ -48,8 +48,7 @@ const commonSx = {
   '& .MuiOutlinedInput-input': {
     height: '100%',
     fontSize: '16px',
-    fontWeight: 600,
-    fontFamily: 'Segoe-UI-VF, Segoe UI, sans-serif !important',
+    fontFamily: 'Segoe-UI-VF',
     color: '#000000',
     display: 'flex',
     alignItems: 'center',
@@ -77,6 +76,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
           margin="normal"
           variant="outlined"
           sx={commonSx}
+          InputLabelProps={{
+            shrink: Boolean(value && value.trim() !== ''),
+          }}
         >
           {initialPaymentModeData.map((opt) => (
             <MenuItem key={opt.value} value={opt.value}>
@@ -104,6 +106,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
                 margin: 'normal',
                 variant: 'outlined',
                 sx: commonSx,
+                InputLabelProps: {
+                  shrink: Boolean(value && value.trim() !== ''),
+                },
               },
             }}
           />
@@ -128,6 +133,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
                 margin: 'normal',
                 variant: 'outlined',
                 sx: commonSx,
+                InputLabelProps: {
+                  shrink: Boolean(value && value.trim() !== ''),
+                },
               },
             }}
           />
@@ -139,18 +147,29 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
         <TextField
           key={`${field.key}-${index}`}
           label={label}
-          value={value ?? ''}
-          onChange={(e) => onChange(field.key, e.target.value)}
+          value={
+            field.key === PaymentFieldKeys.AMOUNT_PAID
+              ? value
+                ? getFormattedAmount(Number(value.toString().replace(/,/g, '')))
+                : ''
+              : value ?? ''
+          }
+          onChange={(e) => {
+            let input = e.target.value;
+            if (field.key === PaymentFieldKeys.AMOUNT_PAID) {
+              const rawValue = input.replace(/,/g, '').replace(/[^\d.]/g, '');
+              onChange(field.key, rawValue);
+            } else {
+              onChange(field.key, input);
+            }
+          }}
           fullWidth
           margin="normal"
           variant="outlined"
-          InputProps={{
-            startAdornment:
-              field.key === PaymentFieldKeys.AMOUNT_PAID ? (
-                <span style={{ marginRight: 2 }}>{field.prefix}</span>
-              ) : undefined,
-          }}
           sx={commonSx}
+          InputLabelProps={{
+            shrink: Boolean(value && value.trim() !== ''),
+          }}
         />
       );
   }

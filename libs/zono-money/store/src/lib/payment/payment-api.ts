@@ -19,6 +19,8 @@ import {
   PaymentModeEnum,
   CreatePaymentTransactionRequest,
   CreatePaymentTransactionResponse,
+  GetAccountsReponse,
+  GetAccountsRequest,
 } from './payment-model';
 
 export const paymentApi = zonoApi.injectEndpoints({
@@ -128,6 +130,18 @@ export const paymentApi = zonoApi.injectEndpoints({
         };
       },
     }),
+
+    getAccounts: builder.mutation<GetAccountsReponse, GetAccountsRequest>({
+      query(args) {
+        const { sellerWorkspaceId, workspaceId } = args?.params;
+        return {
+          url: `hub/orgs/api/accounts/${sellerWorkspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: { workspaceId },
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -137,4 +151,5 @@ export const {
   useLazyGetPaymentDetailsByIdQuery,
   useConfirmPaymentTransactionMutation,
   useCreatePaymentTransactionMutation,
+  useGetAccountsMutation,
 } = paymentApi;

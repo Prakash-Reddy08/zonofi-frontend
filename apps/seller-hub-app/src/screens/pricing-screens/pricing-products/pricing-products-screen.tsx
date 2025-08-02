@@ -16,7 +16,7 @@ import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg'
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import {
   FilterRoute,
-  getOrderDetails,
+  getExtraDetails,
   ProductCardVariant,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -24,7 +24,7 @@ import {
 export const PricingProductScreen: React.FC = () => {
   const navigate = useNavigate();
 
-  const { customerId, customerName } = useAppSelector(getOrderDetails);
+  const { customerId, customerName } = useAppSelector(getExtraDetails);
 
   const {
     productsData,

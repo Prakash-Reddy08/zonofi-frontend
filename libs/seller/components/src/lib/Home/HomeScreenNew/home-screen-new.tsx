@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './home-screen-new.scss';
 import { ChartSkeleton, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { LinearProgress } from '@mui/material';
 import { ChecklistCards } from './components/checklist-cards';
 import { useHomeScreenNew } from './hooks/use-home-screen-new';
+import { WelcomeSplashScreenModal } from '../welcome-splash-screen/welcome-spash-screen';
 
 export interface HomeScreenNewProps {
   newSellerName: string;
@@ -15,6 +16,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   isLoading,
 }) => {
   const { calculateCompletionPercentage } = useHomeScreenNew();
+  const [openWelcomeSplash, setOpenWelcomeSplash] = useState(true);
 
   // const [showPopup, setShowPopup] = useState(() => {
   //   const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
@@ -114,6 +116,17 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           </div>
         </div>
       </div>
+      <WelcomeSplashScreenModal
+        open={openWelcomeSplash}
+        onClose={() => {
+          setOpenWelcomeSplash(false);
+        }}
+        secondaryButton={{
+          onPress: () => {
+            setOpenWelcomeSplash(false);
+          },
+        }}
+      />
     </div>
   );
 };

@@ -1,9 +1,10 @@
 import {
   dispatch,
   ErrorVariants,
+  FieldState,
   getSellerWorkspaceId,
-  PaymentDetailsMap,
   showToast,
+  updateEditPaymentDetails,
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/zono-money-store';
@@ -16,24 +17,27 @@ import dayjs from 'dayjs';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 interface UseParseImageFileProps {
-  setParseImage: Dispatch<SetStateAction<boolean>>;
-  selectedMedia?: FileUploadOutput;
   setPaymentState: Dispatch<
     SetStateAction<{
       paymentMode: PaymentModeType | null;
       paymentType: string;
     }>
   >;
-  setPaymentDetails: React.Dispatch<React.SetStateAction<PaymentDetailsMap>>;
-  setParseId: Dispatch<SetStateAction<number | undefined>>;
+  setImageParseState: Dispatch<
+    SetStateAction<{
+      shouldParseImage: boolean;
+      imageIdToParse?: number;
+    }>
+  >;
+  selectedMedia?: FileUploadOutput;
+  uploadedMedia?: FileUploadOutput[];
 }
 
 export const useParseImageFile = ({
-  setParseImage,
   selectedMedia,
   setPaymentState,
-  setPaymentDetails,
-  setParseId,
+  setImageParseState,
+  uploadedMedia,
 }: UseParseImageFileProps) => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [publishToBot, publishToBotRes] = usePublishToBotMutation();
@@ -59,12 +63,15 @@ export const useParseImageFile = ({
 
   useEffect(() => {
     if (publishToBotRes.isSuccess && publishToBotRes.data) {
-      if (publishToBotRes.data?.paymentMode) {
-        const { data } = publishToBotRes;
+      const { data } = publishToBotRes;
+
+      if (data?.paymentMode) {
         const modeKey = Object.keys(PaymentModeType).find(
           (key) => key === data.paymentMode.toUpperCase()
         ) as keyof typeof PaymentModeType;
+
         const mode = PaymentModeType[modeKey];
+
         setPaymentState((prev) => ({
           ...prev,
           paymentMode: mode as PaymentModeType,
@@ -86,14 +93,13 @@ export const useParseImageFile = ({
               break;
 
             case PaymentFieldKeys.PAYMENT_REFERENCE_CODE:
-              extractedData[field.key] = data?.[field.key]
-                ? data[field.key]
-                : String(Date.now());
+              extractedData[field.key] = value ? value : String(Date.now());
               break;
+
             case PaymentFieldKeys.AMOUNT_PAID:
-              if (value) {
-                extractedData[field.key] = String(value).replace(/^₹\s?/, '');
-              }
+              extractedData[field.key] = value
+                ? String(value).replace(/^₹\s?/, '')
+                : '';
               break;
 
             case PaymentFieldKeys.PAYMENT_DATE:
@@ -122,14 +128,29 @@ export const useParseImageFile = ({
                 extractedData[field.key] = '';
               }
               break;
+
             default:
               extractedData[field.key] = value ?? '';
           }
         });
 
-        setPaymentDetails(extractedData);
-        setParseId(selectedMedia?.lastModified as number);
-        setParseImage(false);
+        const fieldStateArray: FieldState[] = allFields.map((field) => ({
+          ...field,
+          value: extractedData[field.key] ?? '',
+        }));
+
+        dispatch(
+          updateEditPaymentDetails({
+            paymentDetails: fieldStateArray,
+            paymentMedia: uploadedMedia ? uploadedMedia : [],
+            paymentInvoice: [],
+          })
+        );
+
+        setImageParseState({
+          shouldParseImage: false,
+          imageIdToParse: selectedMedia?.lastModified,
+        });
       } else {
         dispatch(
           showToast({
@@ -139,7 +160,10 @@ export const useParseImageFile = ({
             responseStatus: 'Error',
           })
         );
-        setParseImage(false);
+        setImageParseState((prev) => ({
+          ...prev,
+          shouldParseImage: false,
+        }));
       }
     } else if (publishToBotRes.isError) {
       dispatch(
@@ -150,7 +174,10 @@ export const useParseImageFile = ({
           responseStatus: 'Error',
         })
       );
-      setParseImage(false);
+      setImageParseState((prev) => ({
+        ...prev,
+        shouldParseImage: false,
+      }));
     }
   }, [publishToBotRes]);
 

@@ -15,13 +15,18 @@ import {
   useAppSelector,
   getCampaignData,
   getWorkspace,
+  dispatch,
+  updateIsWabaSetupDrawerOpen,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useCampaignTypeSelection } from './hooks/use-campaign-type-selection-screen';
 import { CampaignProgressBar } from './campaign-progress-bar';
+import WabaSetupNudgeModal from './waba-setup-nudge-modal';
 
 export const CampaignTypeSelectionScreen: React.FC = () => {
   const {
+    isTourActive,
     campaignData,
     open,
     setIsOpen,
@@ -39,6 +44,8 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
     lottieIndex,
     setSelectedCampaignAction,
     selectedCampaignAction,
+    openWabaSetupNudgeModal,
+    setOpenWabaSetupNudgeModal,
   } = useCampaignTypeSelection();
 
   const getStage = (index: number) => {
@@ -223,6 +230,9 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                   <ZoButton
                     label={'Publish on WhatsApp'}
                     onClick={() => {
+                      if (isTourActive) {
+                        dispatch(updateActiveTourTooltipIndex(11));
+                      }
                       onClickPublish(
                         true,
                         campaignData?.selectedCampaignId,
@@ -290,6 +300,26 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
           assignedCustomerIds={[]}
         />
       )}
+
+      {
+        <WabaSetupNudgeModal
+          open={openWabaSetupNudgeModal}
+          onClose={() => {
+            setOpenWabaSetupNudgeModal(false);
+          }}
+          primaryButton={{
+            onPress: () => {
+              dispatch(updateIsWabaSetupDrawerOpen(true));
+              setOpenWabaSetupNudgeModal(false);
+            },
+          }}
+          secondaryButton={{
+            onPress: () => {
+              setOpenWabaSetupNudgeModal(false);
+            },
+          }}
+        />
+      }
 
       {successModal && (
         <div className="lotties-module-container">

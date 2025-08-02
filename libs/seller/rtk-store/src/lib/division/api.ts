@@ -18,9 +18,8 @@ import {
   createListFiltersData,
   updateMobileFiltersByScreen,
 } from '../filter';
-import { getQueryParams } from '../helpers';
 import { updateDivisionData } from './slice';
-import { isWeb } from '@zonofi/common';
+import { getQueryParams, isWeb } from '@zonofi/common';
 
 export const divisionApi = Api.injectEndpoints({
   endpoints: (builder) => ({

@@ -9,11 +9,11 @@ import {
   PaymentCustomerInfo,
   PaymentMediaCard,
   PaymentDetailsCard,
-  PaymentModalGroup,
   SELLER_WEBAPP_ROUTES,
   PaymentInvoiceCard,
   Text,
   TouchableOpacity,
+  PaymentDetailsModalGroup,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -26,6 +26,7 @@ import {
 } from '@zonofi/zono-money-store';
 import Popup from 'reactjs-popup';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -66,7 +67,7 @@ export const PaymentDetailsScreen: React.FC = () => {
             inviteId: response?.inviteId,
           })
         );
-        navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS}/${paymentId}`);
+        navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENT}/${paymentId}`);
       },
     },
   ];
@@ -159,7 +160,7 @@ export const PaymentDetailsScreen: React.FC = () => {
             text="Accept"
             buttonStyle="accept-button-view"
             onPress={onAcceptPress}
-            endIcon={SVGS.ArrowRightWhite}
+            endIcon={<ArrowRight color="#ffffff" />}
             spinnerStyle="accept-button-view-spinner"
             spinnerColor="white"
             spinnerSize={20}
@@ -168,7 +169,7 @@ export const PaymentDetailsScreen: React.FC = () => {
         </View>
       )}
 
-      <PaymentModalGroup
+      <PaymentDetailsModalGroup
         successState={successState}
         threeDotState={showThreeDotModal}
         selectedMedia={selectedMedia as FileUploadOutput}

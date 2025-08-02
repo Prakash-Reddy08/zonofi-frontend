@@ -11,15 +11,18 @@ import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import { USERS_LIST } from '@zonofi/shared';
+import { ZoAvatar } from '@zonofi/zo-components';
 
 interface NewSupportUserList {
   userList: MappedWorskpaceForSupportResponse[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
+  onClickEvent: (id: string, text: string) => void;
 }
 
 export const NewSupportUserList: React.FC<NewSupportUserList> = ({
   userList,
   columnConfig,
+  onClickEvent,
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigation = useNavigate();
@@ -42,7 +45,10 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
   const actionMenuList = [
     {
       text: 'Edit User',
-      onClick: () => {},
+      onClick: (id: string) => {
+        console.log('edit user1');
+        onClickEvent(id, 'Edit');
+      },
     },
     {
       text: 'Suspend User',
@@ -56,7 +62,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
 
   const onNavigate = (user: MappedWorskpaceForSupportResponse) => {
     dispatch(updateSelectedSupportUser(user));
-    navigation(USERS_LIST.MANAGE_ACCESS, {
+    navigation(USERS_LIST.MANAGE_ACCESS.replace(':userId', user.id), {
       state: {
         headerText: user.firstName,
       },
@@ -65,19 +71,35 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
 
   const getRowCellDataMap = (userList: MappedWorskpaceForSupportResponse[]) => {
     return userList.map((user: MappedWorskpaceForSupportResponse) => ({
-      user: {
-        companyName: user?.firstName ?? '',
-        profilePic: user?.profilePic ?? '',
-        textStyle: { color: theme.text.primary },
-      },
+      user: (
+        <div
+          className="principal-user-list-container"
+          onClick={() => onClickEvent(user?.id, 'Details')}
+        >
+          <ZoAvatar title={user?.firstName} />
+          <span className="primary-font-regular PriTitle">
+            {user?.firstName}
+          </span>
+        </div>
+      ),
       mobile: user?.mobile ? `+91 ${user.mobile.slice(3)}` : '-',
       email: user?.email ?? '-',
-      access: user?.workspaceRoles?.length,
+
+      access: (
+        <div
+          onClick={() => {
+            onClickEvent(user?.id, 'Edit');
+          }}
+        >
+          {user?.workspaceAccessCount}
+        </div>
+      ),
       manage: {
         title: 'Manage',
         isHyperLink: true,
         navigate: () => onNavigate(user),
       },
+
       action: (
         <div
           style={{
@@ -107,7 +129,9 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
                 <div
                   className="tooltip-row"
                   style={supportListStyle.actionMenuText}
-                  onClick={menuItem.onClick}
+                  onClick={() => {
+                    menuItem.onClick(user?.id);
+                  }}
                 >
                   {menuItem.text}
                 </div>

@@ -1,0 +1,14 @@
+.principal-user-list-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  .PriTitle {
+    cursor: pointer;
+
+    &:hover {
+      color: #32a7e8;
+      text-decoration: underline;
+    }
+  }
+}
