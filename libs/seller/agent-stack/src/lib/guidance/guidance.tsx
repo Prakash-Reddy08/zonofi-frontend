@@ -24,12 +24,14 @@ export const Guidance: React.FC = () => {
   const {
     getAgentGuidanceSettings,
     getAgentGuidanceSettingsResponse,
+    updateAgentGuidanceResponse,
     settingsResponse,
     expandedSelectedGuidance,
     updateAgentGuidance,
     onUpdatePrompt,
     onAddPrompt,
     onDeletePrompt,
+    onDeleteGuidance,
   } = useAgentSettings();
 
   const [agentGuidance, setAgentGuidance] = useState<AgentGuidance>([]);
@@ -111,6 +113,12 @@ export const Guidance: React.FC = () => {
     }
   }, [getAgentGuidanceSettingsResponse]);
 
+  useEffect(() => {
+    if (updateAgentGuidanceResponse?.isSuccess) {
+      getAgentGuidanceSettings({});
+    }
+  }, [updateAgentGuidanceResponse]);
+
   const setExpanded = (id: AgentGuidanceTaskEnum, isAddNew?: boolean) => {
     const updated = expandedSelectedGuidance(agentGuidance, id, isAddNew);
     setAgentGuidance(updated);
@@ -154,6 +162,13 @@ export const Guidance: React.FC = () => {
       key,
       promptId
     );
+  };
+
+  const deleteGuidance = (
+    assistantId: GuidanceAssistantId,
+    key: AgentGuidanceTaskEnum
+  ) => {
+    onDeleteGuidance(assistantId, key, agentGuidance);
   };
 
   const onAddNewGuidance = (
@@ -326,6 +341,7 @@ export const Guidance: React.FC = () => {
                           updatePrompt={updatePrompt}
                           addNewPrompt={addNewPrompt}
                           deletePrompt={deletePrompt}
+                          deleteGuidance={deleteGuidance}
                         />
                       ))}
                     </div>

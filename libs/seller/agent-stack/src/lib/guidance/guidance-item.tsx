@@ -34,6 +34,10 @@ interface GuidanceItemProps extends GuidanceContent {
     key: AgentGuidanceTaskEnum,
     promptId: number
   ) => void;
+  deleteGuidance: (
+    assistantId: GuidanceAssistantId,
+    key: AgentGuidanceTaskEnum
+  ) => void;
 }
 
 type GuidancePromptData = AgentPrompt & { isNew: boolean };
@@ -48,6 +52,7 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
   updatePrompt,
   addNewPrompt,
   deletePrompt,
+  deleteGuidance,
 }) => {
   const [promptsData, setPromptsData] = useState<GuidancePromptData[]>([]);
 
@@ -99,7 +104,9 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
             <>
               <div
                 className="guidance-container-item-header-right-add-icon primary-font-semibold seller-font-size-medium"
-                onClick={() => {
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
                   addNewPrompt(assistantId, id, {
                     name: '',
                     prompt: '',
@@ -121,7 +128,11 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
                 height={20}
                 color="#DD360C"
                 className="guidance-container-item-header-right-delete-icon"
-                onClick={() => {}}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  deleteGuidance(assistantId, id);
+                }}
               />
             </>
           )}

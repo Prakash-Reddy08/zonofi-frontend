@@ -299,6 +299,31 @@ export const useAgentSettings = () => {
     }
   };
 
+  const onDeleteGuidance = (
+    assistantId: GuidanceAssistantId,
+    key: AgentGuidanceTaskEnum,
+    agentGuidance: AgentGuidance
+  ) => {
+    const updatedAgentGuidancePayload = agentGuidance
+      .find((item) => Object.keys(item).includes(assistantId))
+      ?.[assistantId].filter((item) => item.id !== key);
+    console.log('updatedAgentGUidancePayload : ', updatedAgentGuidancePayload);
+    let updatedGuidanceContent: any = {};
+    updatedAgentGuidancePayload?.forEach(
+      (gItem) => (updatedGuidanceContent[gItem.id] = gItem?.prompts)
+    );
+    const updateAgentGuidanceApiPayload = {
+      body: {
+        assistantId,
+        guidance: updatedGuidanceContent as Record<
+          AgentGuidanceTaskEnum,
+          AgentPrompt[]
+        >,
+      },
+    };
+    updateAgentGuidance(updateAgentGuidanceApiPayload);
+  };
+
   const onAddPrompt = (
     assistantId: GuidanceAssistantId,
     guidance: GuidanceContent[],
@@ -342,5 +367,6 @@ export const useAgentSettings = () => {
     onUpdatePrompt,
     onAddPrompt,
     onDeletePrompt,
+    onDeleteGuidance,
   };
 };
