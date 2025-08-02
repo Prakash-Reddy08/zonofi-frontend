@@ -962,6 +962,8 @@ export interface CampaignDataProps {
   customersIds?: string[];
   draftCustomerIds?: string[];
   draftProductIds?: number[];
+  draftTeamMemberIds?: string[];
+  teamMemberIds?: string[];
   uri?: string;
   imageUri?: string;
   scheduleId?: string;
@@ -981,6 +983,7 @@ export interface CampaignDataProps {
   endDate?: any;
   startTime?: any;
   endTime?: any;
+  selectedTab?: number;
   totalCustomers?: number;
   totalProducts?: number;
   buttons?: string[];
@@ -990,8 +993,10 @@ export interface CampaignDataProps {
     headerText: string;
     dataUrl: any;
   };
+  audienceType?: 'static' | 'dynamic' | 'ctwa';
   footerText?: string;
   isfooterIncludes?: boolean;
+  teamMemberEnable?: boolean;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];
@@ -1001,6 +1006,9 @@ export interface CampaignDataProps {
   dateError: string;
   campaignFrequencyEnable?: boolean;
   isSubscribed?: boolean;
+  dynamicSegmentIds?: string[];
+  customerSegmentIds?: string[];
+  routeIds?: string[];
   campaignFrequency?: {
     startDate: any;
     startTime: any;

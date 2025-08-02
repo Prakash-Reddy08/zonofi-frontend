@@ -63,14 +63,13 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    flex: 0.5;
+    scrollbar-width: none;
   }
 
   display: flex;
   flex-direction: column;
   gap: 8px;
   overflow-y: scroll;
-  padding-bottom: 60px;
   &-card {
     flex-direction: column;
     padding: 16px;
@@ -153,7 +152,6 @@
 }
 
 .campaign-mobile-preview {
-  flex: 0.5;
   display: flex;
   justify-content: center;
 
