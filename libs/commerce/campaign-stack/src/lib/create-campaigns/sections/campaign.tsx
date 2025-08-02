@@ -96,7 +96,7 @@ export const Campaign: React.FC<CampaignProps> = ({
               ? 'Choose your audiences by customer segments'
               : 'Choose your audiences by routes'
             : 'Click to WhatsApp Ads (CTWA) audience'
-          : currentStep === 'Preview'
+          : currentStep === 'Settings'
           ? 'Preview and publish campaign'
           : ''}
       </div>
