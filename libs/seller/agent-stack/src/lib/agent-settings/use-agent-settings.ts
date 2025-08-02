@@ -172,13 +172,8 @@ export const useAgentSettings = () => {
     });
   };
 
-  const updateAgentSettings = (
-    payload: Omit<AgentGuidanceUpdateRequest, 'params'>
-  ) => {
-    updateAgentGuidanceApi({
-      params: { sellerWorkspaceId: workspaceId },
-      ...payload,
-    });
+  const updateAgentSettings = (payload: UpdateAgentSettingsPayload) => {
+    updateSettings({ sellerWorkspaceId: workspaceId, ...payload });
     setIsUpdate(true);
   };
 
