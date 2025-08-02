@@ -47,6 +47,8 @@ interface CampaignProps {
   addCustomerSuccess: () => void;
   setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openProductsDrawer: boolean;
+  setOpenTeamMemberDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openTeamMemberDrawer: boolean;
   getCampaignFrequencyText: () => string;
 }
 
@@ -74,6 +76,8 @@ export const Campaign: React.FC<CampaignProps> = ({
   openProductsDrawer,
   addProductSuccess,
   getCampaignFrequencyText,
+  setOpenTeamMemberDrawer,
+  openTeamMemberDrawer,
 }) => {
   return (
     <div className="create-campaign-campaign-page">
@@ -128,6 +132,8 @@ export const Campaign: React.FC<CampaignProps> = ({
               campaignData={campaignData}
               onChange={onChange}
               getCampaignFrequencyText={getCampaignFrequencyText}
+              setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
+              openTeamMemberDrawer={openTeamMemberDrawer}
             />
           )}
 
@@ -186,8 +192,12 @@ export const Campaign: React.FC<CampaignProps> = ({
             )}
 
           {campaignData?.audienceType === 'dynamic' &&
-            (campaignData?.selectedTab === 1 ||
-              campaignData?.selectedTab === 2) && (
+            campaignData?.selectedTab === 1 && (
+              <GroupsScreen campaignData={campaignData} onChange={onChange} />
+            )}
+
+          {campaignData?.audienceType === 'dynamic' &&
+            campaignData?.selectedTab === 2 && (
               <GroupsScreen campaignData={campaignData} onChange={onChange} />
             )}
 

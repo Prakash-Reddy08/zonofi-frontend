@@ -150,6 +150,8 @@ export interface TeamMembersResponse {
   page: number;
   pageSize: number;
   totalRecords: number;
+  startRecord: number;
+  endRecord: number;
   totalPages: number;
 }
 

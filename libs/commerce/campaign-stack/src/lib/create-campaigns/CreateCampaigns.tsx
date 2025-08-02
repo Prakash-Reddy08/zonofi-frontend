@@ -91,6 +91,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     openProductsDrawer,
     setOpenProductsDrawer,
     openProductUploadDrawer,
+    openTeamMemberDrawer,
+    setOpenTeamMemberDrawer,
     setOpenProductUploadDrawer,
     templateData,
     showTemplateSelectWarning,
@@ -214,6 +216,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                 openCustomersDrawer={openCustomersDrawer}
                 openProductsDrawer={openProductsDrawer}
                 setOpenProductsDrawer={setOpenProductsDrawer}
+                openTeamMemberDrawer={openTeamMemberDrawer}
+                setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
                 openProductUploadDrawer={openProductUploadDrawer}
                 setOpenProductUploadDrawer={setOpenProductUploadDrawer}
                 addProductSuccess={() => {

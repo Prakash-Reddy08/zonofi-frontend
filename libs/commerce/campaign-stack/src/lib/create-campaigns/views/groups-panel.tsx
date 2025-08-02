@@ -52,9 +52,7 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
   const seeded = useRef(false);
   const hasUpdatedRef = useRef(false);
 
-  const [expanded, setExpanded] = useState<Set<string>>(
-    new Set(foldersData?.data?.[0]?.id)
-  );
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!seeded.current && roots.length) {
@@ -66,7 +64,7 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
       setExpanded(toExpand);
       seeded.current = true;
     }
-  }, [roots]);
+  }, [roots, campaignData?.selectedTab]);
 
   const toggle = (id: string) =>
     setExpanded((prev) => {
@@ -153,8 +151,8 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                         : SHARED_SVGS.CheckBoxDefault
                     }
                     style={{
-                      width: 20,
-                      height: 20,
+                      width: 18,
+                      height: 18,
                       ...globalStyles.mR12,
                       cursor: 'pointer',
                     }}

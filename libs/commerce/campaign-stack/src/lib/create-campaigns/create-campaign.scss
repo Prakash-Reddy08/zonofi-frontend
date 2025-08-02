@@ -6,7 +6,7 @@
   &-main-conatiner {
     display: flex;
     flex-direction: column;
-    width: 80%;
+    width: 90%;
     align-self: center;
     flex: 1;
     overflow: hidden;
@@ -247,7 +247,6 @@
   border-radius: 8px;
   margin-right: 20px;
   border: 1px solid #d9d9d9;
-  min-width: 68%;
   overflow: hidden;
 }
 
@@ -822,4 +821,44 @@
 
 .campaign-template-empty-state-description {
   max-width: 360px;
+}
+
+
+
+.sales-team-container-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &-right {
+    display: flex;
+    flex-direction: column;
+
+    &-name {
+      color: #262626;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    &-below {
+      display: flex;
+      flex-direction: row;
+      color: #8c8c8c;
+      gap: 2px;
+      font-size: 12px;
+      line-height: 16px;
+    }
+  }
+}
+
+.sales-team-role {
+  display: flex;
+  padding: 2px 4px;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  border-radius: 4px;
+  color: #262626;
+  font-size: 10px;
+  line-height: 14px;
 }

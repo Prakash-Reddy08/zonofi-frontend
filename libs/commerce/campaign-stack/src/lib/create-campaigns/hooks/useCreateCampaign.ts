@@ -104,6 +104,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [openCustomersDrawer, setOpenCustomersDrawer] =
     useState<boolean>(false);
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
+  const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
 
@@ -1005,6 +1006,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setOpenProductsDrawer,
     openProductUploadDrawer,
     setOpenProductUploadDrawer,
+    openTeamMemberDrawer,
+    setOpenTeamMemberDrawer,
     showTemplateSelectWarning,
     setShowTemplateSelectWarning,
     templateData,

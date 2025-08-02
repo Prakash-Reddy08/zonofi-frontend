@@ -962,6 +962,8 @@ export interface CampaignDataProps {
   customersIds?: string[];
   draftCustomerIds?: string[];
   draftProductIds?: number[];
+  draftTeamMemberIds?: string[];
+  teamMemberIds?: string[];
   uri?: string;
   imageUri?: string;
   scheduleId?: string;
@@ -994,6 +996,7 @@ export interface CampaignDataProps {
   audienceType?: 'static' | 'dynamic' | 'ctwa';
   footerText?: string;
   isfooterIncludes?: boolean;
+  teamMemberEnable?: boolean;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];

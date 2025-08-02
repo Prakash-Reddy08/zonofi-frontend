@@ -6,10 +6,11 @@ import { PNGS } from '@zonofi/commerce-design-system';
 interface CreateCampaignEmptyCustomersProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   selectAndSearchCustomersClick: React.Dispatch<React.SetStateAction<boolean>>;
+  type: 'Customer' | 'Team Member';
 }
 export const CreateCampaignEmptyCustomers: React.FC<
   CreateCampaignEmptyCustomersProps
-> = ({ setOpenCustomerUploadDrawer, selectAndSearchCustomersClick }) => {
+> = ({ setOpenCustomerUploadDrawer, selectAndSearchCustomersClick, type }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -26,9 +27,11 @@ export const CreateCampaignEmptyCustomers: React.FC<
       }}
     >
       <img
-        src={PNGS.SelectCustomersImage}
+        src={
+          type === 'Customer' ? PNGS.SelectCustomersImage : PNGS.AddMemberImage
+        }
         style={{ height: 100, width: 100 }}
-        alt="Select Customers"
+        alt="Select"
       />
       <div
         style={{
@@ -46,7 +49,7 @@ export const CreateCampaignEmptyCustomers: React.FC<
             fontWeight: theme.fontConfig.semiBold.fontWeight,
           }}
         >
-          Choose Customers for campaign
+          {`Choose ${type}s for campaign`}
         </Text>
         <Text
           style={{
@@ -56,13 +59,13 @@ export const CreateCampaignEmptyCustomers: React.FC<
             fontWeight: theme.fontConfig.regular.fontWeight,
           }}
         >
-          Select Customers and add to the campaign
+          {`Search ${type}s and add to the campaign`}
         </Text>
       </div>
       <CreateCampaignDropdown
         setOpenUploadDrawer={setOpenCustomerUploadDrawer}
         selectAndSearchClick={selectAndSearchCustomersClick}
-        type={'Customer'}
+        type={type}
       />
     </div>
   );
