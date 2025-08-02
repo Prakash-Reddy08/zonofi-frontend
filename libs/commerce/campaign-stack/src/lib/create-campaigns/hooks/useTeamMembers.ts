@@ -248,7 +248,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
       if (!campaignData?.teamMemberIds?.length) {
         return SHARED_SVGS.CheckBoxDefault;
       }
-      const currentPageSelectedCount = selectedTeamMembers.length;
+      const currentPageSelectedCount = teamMembers.length;
 
       if (currentPageSelectedCount === 0) {
         return SHARED_SVGS.CheckBoxDefault;
@@ -261,14 +261,12 @@ export const useTeamMembers = (props: TeamMembersProps) => {
       return SHARED_SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
-      const currentPageIds = selectedTeamMembers?.map((x) => x?.id);
+      const ids = teamMembers?.map((x) => x?.id);
 
-      if (
-        currentPageIds?.every((id) => campaignData?.teamMemberIds?.includes(id))
-      ) {
+      if (ids?.every((id) => campaignData?.teamMemberIds?.includes(id))) {
         onChange('teamMemberIds', []);
       } else {
-        onChange('teamMemberIds', campaignData?.teamMemberIds);
+        onChange('teamMemberIds', ids);
       }
     },
   };
