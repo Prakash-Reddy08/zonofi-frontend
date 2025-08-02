@@ -6,6 +6,7 @@ import {
   DropDownOptions,
   Modal,
   ModalType,
+  SHARED_SVGS,
   SelectDropDown,
   ThemeContext,
   WarningModal,
@@ -42,7 +43,11 @@ const initialRoleList = [
 
 interface Props {
   accessList: CustomerWorkspace[];
-  columnConfig: Record<ColumnKey, ColumnConfig>;
+  columnConfig: any;
+  handleSelect: (id: string) => void;
+  selectedIds: string[];
+  isOpenModal: boolean;
+  setIsOpenModal: (isOpenModal: boolean) => void;
 }
 
 enum ActionType {
@@ -63,6 +68,10 @@ interface AccessDetails {
 export const SupportUserManageAccessList: React.FC<Props> = ({
   accessList,
   columnConfig,
+  handleSelect,
+  selectedIds,
+  isOpenModal,
+  setIsOpenModal,
 }) => {
   const initialAccessDetails = {
     customerName: '',
@@ -81,7 +90,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   };
 
   const { theme } = useContext(ThemeContext);
-  const [isOpenModal, setIsOpenModal] = React.useState(false);
+
   const selectedSupportUser: MappedWorskpaceForSupportResponse = useAppSelector(
     getSelectedSupportUser
   );
@@ -132,14 +141,30 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   }, [CFAResponse]);
 
   const onUpdateUser = () => {
-    const newWorkspaceRole = {
-      workspaceId: selectedWorkspace?.id,
-      roles: [accessDetails.role],
-      userType: accessDetails.role === 'cfa' ? 'CFA' : 'Member',
-      cfaId: accessDetails.cfaLocationId,
-      startDate: new Date().toISOString(),
-      endDate: accessDetails?.expiryDate,
-    };
+    let workspaceRoleDetails = [];
+    if (selectedIds) {
+      workspaceRoleDetails = selectedIds?.map((each) => {
+        return {
+          workspaceId: each,
+          roles: [accessDetails.role],
+          userType: accessDetails.role === 'cfa' ? 'CFA' : 'Member',
+          cfaId: accessDetails.cfaLocationId,
+          startDate: new Date().toISOString(),
+          endDate: accessDetails?.expiryDate,
+        };
+      });
+    } else {
+      workspaceRoleDetails = [
+        {
+          workspaceId: selectedWorkspace?.id,
+          roles: [accessDetails.role],
+          userType: accessDetails.role === 'cfa' ? 'CFA' : 'Member',
+          cfaId: accessDetails.cfaLocationId,
+          startDate: new Date().toISOString(),
+          endDate: accessDetails?.expiryDate,
+        },
+      ];
+    }
 
     // if (accessDetails.actionType === ActionType.ADD_ACCESS) {
     //   existingWorkspacesRole.push(newWorkspaceRole);
@@ -158,7 +183,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       mobile: selectedSupportUser?.mobile,
       role: 'support',
       email: selectedSupportUser?.email,
-      workspaceRoles: [newWorkspaceRole],
+      workspaceRoles: workspaceRoleDetails,
     };
 
     createUser(body);
@@ -193,8 +218,8 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
     setIsOpenModal(true);
   };
 
-  const inputList = React.useMemo(
-    () => [
+  const inputList = React.useMemo(() => {
+    return [
       {
         title: 'Customer Name*',
         optionList: [],
@@ -242,9 +267,8 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
           setAccessDetails((prev) => ({ ...prev, cfaLocationId }));
         },
       },
-    ],
-    [selectedWorkspace, accessDetails, cfaLocationList]
-  );
+    ];
+  }, [selectedWorkspace, accessDetails, cfaLocationList]);
 
   const inputFieldForm = () => {
     const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
@@ -405,7 +429,22 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
         (item) => item.workspace.id === accessItem.id
       );
+      const isChecked = selectedIds.includes(accessItem?.id);
       return {
+        checkBox: (
+          <div onClick={() => handleSelect(accessItem?.id)}>
+            <img
+              src={
+                isChecked
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              alt=""
+              style={{ height: 15, width: 15 }}
+            />
+          </div>
+        ),
+
         access: {
           companyName: accessItem?.spaceName,
           textStyle: { color: theme.text.primary },
@@ -447,8 +486,6 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       };
     });
   };
-
-  const columns = useReactTableCell(columnConfig);
 
   React.useEffect(() => {
     if (
@@ -550,7 +587,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   return (
     <>
       <AllInclusiveTable
-        columns={columns}
+        columns={columnConfig}
         data={getRowCellDataMap(accessList ?? []) ?? []}
         tableContainerStyles={{
           zIndex: -1,
