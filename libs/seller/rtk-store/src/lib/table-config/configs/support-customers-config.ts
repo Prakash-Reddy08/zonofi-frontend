@@ -8,8 +8,7 @@ export const supportCustomers: Record<SupportCustomersColumnKey, ColumnConfig> =
     select: { name: '', field: 'textWithImage' },
     accountStatus: { name: 'Account Status' },
     action: {
-      name: 'Actions',
-      isComponent: true,
-      alignment: 'flex-end',
+      name: '',
+      field: 'component',
     },
   };
