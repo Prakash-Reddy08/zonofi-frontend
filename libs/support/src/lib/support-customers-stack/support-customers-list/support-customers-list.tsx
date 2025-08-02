@@ -38,7 +38,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
   onSelectCustomer,
 }) => {
   const mappedWorspaceData = useAppSelector(getMappingDataForSupportUser);
-  console.log(mappedWorspaceData, 'return the mappedworkspsdf');
+
   const {
     inputList,
     isOpenModal,
@@ -116,6 +116,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
   };
 
   const inputFieldForm = () => {
+    console.log(accessDetails, 'return the accessDetails');
     const foundWorkSpaceRoleEntry = mappedWorspaceData?.workspaceRoles?.find(
       (item) => item.workspace.id === selectedWorkspace?.id
     );
@@ -169,9 +170,9 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
             <DatePicker
               label={'Expiry Date*'}
               value={
-                isEmpty(foundWorkSpaceRoleEntry?.endDate)
+                isEmpty(accessDetails.expiryDate)
                   ? null
-                  : dayjs(foundWorkSpaceRoleEntry?.endDate)
+                  : dayjs(accessDetails?.expiryDate)
               }
               minDate={dayjs(new Date())}
               onChange={(expiryDate) =>

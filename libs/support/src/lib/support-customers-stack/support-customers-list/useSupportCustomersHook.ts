@@ -2,6 +2,7 @@ import {
   CustomerWorkspace,
   MappedWorskpaceForSupportResponse,
   useAddSupportUserMutation,
+  useGetMappedWorkspacesForSupportUserMutation,
   useLazyGetAllCfaLocationsQuery,
   WorkspaceRoleEntry,
 } from '@zonofi/seller-rtk-store';
@@ -62,6 +63,8 @@ export const useSupportCustomersHook = ({
       }) ?? []
     );
   }, [CFAResponse]);
+  const [getMappedWorkspacesForSupportUser] =
+    useGetMappedWorkspacesForSupportUserMutation();
 
   const onUpdateUser = () => {
     // let workspaceRoleDetails = [];
@@ -196,6 +199,7 @@ export const useSupportCustomersHook = ({
       cfaLocationId: foundWorkSpaceRoleEntry?.cfaId ?? '',
       expiryDate: foundWorkSpaceRoleEntry?.endDate ?? '',
     });
+
     setSelectedWorkspace(customerWorkspace);
     setIsOpenModal(true);
   };
@@ -211,6 +215,14 @@ export const useSupportCustomersHook = ({
       });
     }
   }, [selectedWorkspace]);
+
+  React.useEffect(() => {
+    if (selectedWorkspace?.id) {
+      getMappedWorkspacesForSupportUser({
+        supportUserId: selectedWorkspace?.id,
+      });
+    }
+  }, [createUserResponse]);
   const isUserActionDisable = React.useMemo(() => {
     return (
       !accessDetails?.customerName ||

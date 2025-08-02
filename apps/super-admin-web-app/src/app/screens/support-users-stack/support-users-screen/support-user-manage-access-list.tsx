@@ -217,6 +217,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       expiryDate: foundWorkSpaceRoleEntry?.endDate,
     });
     setSelectedWorkspace(customerWorkspace);
+
     setIsOpenModal(true);
   };
 
