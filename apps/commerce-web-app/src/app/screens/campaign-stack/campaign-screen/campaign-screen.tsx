@@ -354,10 +354,7 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   return (
     <>
-      <div
-        className="campaign-screen"
-        style={{ overflow: openCreateCampaign ? 'unset' : 'scroll' }}
-      >
+      <div className="campaign-screen">
         {!openCreateCampaign ? (
           <div className="campaign-screen-container tour-campaign-screen">
             {viewCampaignGraph && (

@@ -1,10 +1,13 @@
 .campaign-audience-type {
-  width: 30%;
+
   min-width: 328px;
+  max-width: 328px;
+  width: 328px;
   border-radius: 8px;
   box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.16);
   background-color: #fff;
-  height: 'auto';
+  height: max-content;
+  padding: 16px;
   &-radio-btn {
     display: flex;
     flex-direction: column;
@@ -13,6 +16,6 @@
     padding: 12px;
     border-radius: 8px;
     border: 1.5px solid #32a7e8;
-    width: 100%;
+    cursor: pointer;
   }
 }

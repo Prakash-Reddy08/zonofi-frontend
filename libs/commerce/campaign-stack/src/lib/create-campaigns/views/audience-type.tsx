@@ -18,6 +18,7 @@ export const AudienceType: React.FC<AudienceTypeProps> = ({
     {
       icon: SHARED_SVGS.Standard,
       heading: 'Standard',
+      value: 'static',
       content:
         'Select customers manually from your list to create a custom campaign.',
       checked: campaignData.audienceType === 'static',
@@ -28,6 +29,7 @@ export const AudienceType: React.FC<AudienceTypeProps> = ({
     {
       icon: SHARED_SVGS.Bysegments,
       heading: 'By Segments',
+      value: 'dynamic',
       content:
         'Choose a segment — Our ZoAI will automatically identify customers based on the selection.',
       checked: campaignData.audienceType === 'dynamic',
@@ -38,6 +40,7 @@ export const AudienceType: React.FC<AudienceTypeProps> = ({
     {
       icon: SHARED_SVGS.OnClickIcon,
       heading: 'Click to WhatsApp Ads (CTWA)',
+      value: 'ctwa',
       content:
         'Integrate with your Facebook ads. Use this data to track and optimize ad performance seamlessly.',
       checked: campaignData.audienceType === 'ctwa',
@@ -54,82 +57,43 @@ export const AudienceType: React.FC<AudienceTypeProps> = ({
         fontSize="14px"
         fontColor="#8C8C8C"
       />
-      <div
-        className="campaign-audience-type-radio-btn"
-        style={
-          campaignData.audienceType !== 'static'
-            ? { borderColor: '#D9D9D9' }
-            : { backgroundColor: '#ebf6fd' }
-        }
-      >
-        <div
-          style={{
-            ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
-          }}
-        >
-          <img src={SHARED_SVGS.Standard} alt="" style={{ width: '100%' }} />
-          <Radio
-            checked={campaignData.audienceType === 'static'}
-            size="small"
-            value={'static'}
-            onChange={() => onChange('audienceType', 'static')}
-            style={{
-              padding: '0px',
-              color: `${
-                campaignData.audienceType !== 'static' ? '#758195' : '#32A7E8'
-              }`,
-            }}
-          />
-        </div>
-        <GetString text="Standard" fontColor="14px" fontStyle="semibold" />
-        <GetString
-          text="Select customers manually from your list to create a custom campaign."
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
-      </div>
 
-      <div
-        className="campaign-audience-type-radio-btn"
-        style={
-          campaignData.audienceType !== 'static'
-            ? { borderColor: '#D9D9D9' }
-            : { backgroundColor: '#ebf6fd' }
-        }
-      >
+      {audienceTypes?.map((item) => (
         <div
-          style={{
-            ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
-          }}
+          className="campaign-audience-type-radio-btn"
+          style={
+            !item?.checked
+              ? { borderColor: '#D9D9D9' }
+              : { backgroundColor: '#ebf6fd' }
+          }
+          onClick={() => item?.onclick()}
         >
           <div
-            style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
-          >
-            <img src={SHARED_SVGS.Standard} alt="" style={{ width: '100%' }} />
-            <GetString text="Standard" fontColor="14px" fontStyle="semibold" />
-          </div>
-          <Radio
-            checked={campaignData.audienceType === 'static'}
-            size="small"
-            value={'static'}
-            onChange={() => onChange('audienceType', 'static')}
             style={{
-              padding: '0px',
-              color: `${
-                campaignData.audienceType !== 'static' ? '#758195' : '#32A7E8'
-              }`,
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenterJcSpaceBetn,
             }}
+          >
+            <img src={item?.icon} alt="" />
+            <Radio
+              checked={item?.checked}
+              size="small"
+              value={item?.value}
+              // onChange={() => item?.onclick()}
+              style={{
+                padding: '0px',
+                color: `${!item?.checked ? '#758195' : '#32A7E8'}`,
+              }}
+            />
+          </div>
+          <GetString
+            text={item?.heading}
+            fontColor="14px"
+            fontStyle="semibold"
           />
+          <GetString text={item?.content} fontSize="12px" fontColor="#8C8C8C" />
         </div>
-
-        <GetString
-          text="Select customers manually from your list to create a custom campaign."
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
-      </div>
+      ))}
     </div>
   );
 };

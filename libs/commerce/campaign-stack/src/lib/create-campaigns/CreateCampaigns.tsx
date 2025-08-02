@@ -191,13 +191,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             <div
               className="create-campaign-main-conatiner"
               style={{
-                ...(currentStep === 'Products' || currentStep === 'customers'
-                  ? { marginLeft: '-40px' }
-                  : {
-                      ...(currentStep === 'Preview'
-                        ? { marginLeft: '-26px' }
-                        : {}),
-                    }),
+                ...(currentStep === 'Details' ? { width: '70%' } : {}),
               }}
             >
               <Campaign

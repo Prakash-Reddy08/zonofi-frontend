@@ -29,7 +29,7 @@ import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
 import { useTemplates } from './useTemplates';
 
-const steps = ['Template', 'Details', 'Products', 'Audience', 'Preview'];
+const steps = ['Template', 'Details', 'Products', 'Audience', 'Settings'];
 interface CreateCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
@@ -638,7 +638,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
-      currentStep === 'Preview' ||
+      currentStep === 'Settings' ||
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
       if (campaignData?.scheduleEnable) {
@@ -862,7 +862,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           })
         );
       }
-      if (currentStep === 'Preview') {
+      if (currentStep === 'Settings') {
         previewCompletedFn();
       }
     } else if (createCampaignResponse.isError) {

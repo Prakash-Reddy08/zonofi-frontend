@@ -143,20 +143,21 @@
   border-radius: 12px;
   align-self: center;
   margin-top: 12px;
-}
-.lf-player-container div {
-  width: 100%;
-  height: 258px; 
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: transparent;
-  overflow: hidden;
-  position: relative;
+  .lf-player-container div {
+    width: 100%;
+    height: 258px; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    overflow: hidden;
+    position: relative;
+  }
+  .lf-player-container div svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
 }
 
-.lf-player-container div svg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
+

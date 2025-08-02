@@ -57,8 +57,10 @@ export const useFooter = (props: FooterProps) => {
       case 'Products':
         return !isEmpty(productsIds);
       case 'Audience':
-        return !isEmpty(customersIds);
-      case 'Preview':
+        return campaignData?.audienceType === 'static'
+          ? !isEmpty(customersIds)
+          : true;
+      case 'Settings':
         return (
           (!campaignData?.scheduleEnable ||
             (!_.isEmpty(campaignData?.startDate) &&

@@ -981,6 +981,7 @@ export interface CampaignDataProps {
   endDate?: any;
   startTime?: any;
   endTime?: any;
+  selectedTab?: number;
   totalCustomers?: number;
   totalProducts?: number;
   buttons?: string[];
@@ -1002,6 +1003,9 @@ export interface CampaignDataProps {
   dateError: string;
   campaignFrequencyEnable?: boolean;
   isSubscribed?: boolean;
+  dynamicSegmentIds?: string[];
+  customerSegmentIds?: string[];
+  routeIds?: string[];
   campaignFrequency?: {
     startDate: any;
     startTime: any;

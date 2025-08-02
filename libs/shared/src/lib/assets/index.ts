@@ -656,6 +656,7 @@ import PaymentImg from './pngs/payment.png';
 import RupeeImg from './pngs/rupee-coin.png';
 import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
+import { ReactComponent as SegmentsTabIcon } from './svgs/segments-icon.svg';
 
 import Bysegments from './svgs/by-segments.svg';
 import Standard from './svgs/standard-icon.svg';
@@ -918,6 +919,7 @@ export const SHARED_SVGS = {
   ConnectError,
   ConnectLoading,
   dynamicSegment,
+  SegmentsTabIcon,
   // DownloadOutlineIcon,
   ArrowPointer,
   KebabMenu: KebabMenu,
