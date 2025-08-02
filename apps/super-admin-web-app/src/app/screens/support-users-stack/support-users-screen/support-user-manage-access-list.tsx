@@ -144,7 +144,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
 
   const onUpdateUser = () => {
     let workspaceRoleDetails = [];
-    if (selectedIds) {
+    if (selectedIds?.length > 0) {
       workspaceRoleDetails = selectedIds?.map((each) => {
         return {
           workspaceId: each,
