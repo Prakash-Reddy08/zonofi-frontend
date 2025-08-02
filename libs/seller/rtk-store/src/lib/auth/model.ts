@@ -375,6 +375,7 @@ interface Workspace {
   defaultCurrencyCode: string;
   isoLanguageCode: string | null;
   isoCountryCode: string;
+  businessDetails?: any;
 }
 
 interface WorkspaceRole {

@@ -1,4 +1,4 @@
-import { AllInclusiveTable, colors } from '@zonofi/shared';
+import { AllInclusiveTable, colors, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import {
@@ -7,6 +7,7 @@ import {
   useAppSelector,
   WorkspaceRoleEntry,
 } from '@zonofi/seller-rtk-store';
+import { KebabMenu } from '@zonofi/zo-components';
 
 interface CustomerListProps {
   columns: any;
@@ -18,6 +19,11 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
   onSelectCustomer,
 }) => {
   const mappedWorspaceData = useAppSelector(getMappingDataForSupportUser);
+  console.log(mappedWorspaceData, 'return the mappedWorkspacedData');
+  const statusMap = {
+    IMP: 'Implementation',
+    LIV: 'Live',
+  };
 
   const getRowCellDataMap = (
     mappedWorspaceData: MappedWorskpaceForSupportResponse
@@ -30,6 +36,11 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
         },
         customerCode: workspaceRole.workspace.code,
         role: workspaceRole.workspaceRole.title,
+        accountStatus: workspaceRole?.workspace?.businessDetails?.accountStatus
+          ? statusMap[
+              workspaceRole?.workspace?.businessDetails?.accountStatus
+            ] || 'Hold'
+          : '',
         select: {
           title: 'Select',
           image: (
@@ -45,6 +56,28 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
             onSelectCustomer(workspaceRole);
           },
         },
+        action: (
+          <KebabMenu
+            options={[
+              {
+                icon: SHARED_SVGS.EditIcon,
+                text: 'Edit',
+                onClick: () => {
+                  // navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
+                },
+                fontColor: 'black',
+              },
+            ]}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'right',
+            }}
+          />
+        ),
       };
     });
   };
