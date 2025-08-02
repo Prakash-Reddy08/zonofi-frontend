@@ -62,7 +62,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
 
   const onNavigate = (user: MappedWorskpaceForSupportResponse) => {
     dispatch(updateSelectedSupportUser(user));
-    navigation(USERS_LIST.MANAGE_ACCESS, {
+    navigation(USERS_LIST.MANAGE_ACCESS.replace(':userId', user.id), {
       state: {
         headerText: user.firstName,
       },
