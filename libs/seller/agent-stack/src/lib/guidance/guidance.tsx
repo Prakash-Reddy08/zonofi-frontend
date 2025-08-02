@@ -139,14 +139,7 @@ export const Guidance: React.FC = () => {
     key: AgentGuidanceTaskEnum,
     prompt: AgentPrompt
   ) => {
-    onAddPrompt(
-      assistantId,
-      agentGuidance?.find((item) => Object.keys(item).includes(assistantId))?.[
-        assistantId
-      ] || [],
-      key,
-      prompt
-    );
+    onAddPrompt(assistantId, agentGuidance, key, prompt);
   };
 
   const deletePrompt = (
@@ -154,14 +147,7 @@ export const Guidance: React.FC = () => {
     key: AgentGuidanceTaskEnum,
     promptId: number
   ) => {
-    onDeletePrompt(
-      assistantId,
-      agentGuidance?.find((item) => Object.keys(item).includes(assistantId))?.[
-        assistantId
-      ] || [],
-      key,
-      promptId
-    );
+    onDeletePrompt(assistantId, agentGuidance, key, promptId);
   };
 
   const deleteGuidance = (
@@ -209,18 +195,6 @@ export const Guidance: React.FC = () => {
           guidance: guidanceBody,
         },
       });
-      setNewGuidance((prev) =>
-        prev?.map((x) => {
-          const keyToRemoveFrom = x[assistantId];
-          if (Object.keys(x).includes(assistantId)) {
-            return {
-              [assistantId]: keyToRemoveFrom?.filter((y) => y !== key),
-            } as GuidanceEntries;
-          } else {
-            return x as GuidanceEntries;
-          }
-        })
-      );
       setIsPopupOpen(undefined);
     }
   };

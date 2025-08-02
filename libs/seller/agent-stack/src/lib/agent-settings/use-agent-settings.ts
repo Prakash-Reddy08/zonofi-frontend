@@ -250,15 +250,26 @@ export const useAgentSettings = () => {
   const updateGuidance = (
     id: GuidanceAssistantId,
     key: AgentGuidanceTaskEnum,
-    data: AgentPrompt[]
+    data: AgentPrompt[],
+    agentGuidance: AgentGuidance
   ) => {
-    updateAgentSettings({
+    const currentGuidance = agentGuidance?.find((item) =>
+      Object.keys(item).includes(id)
+    )?.[id];
+    let updatedPromptGuidance: any = {};
+    if (currentGuidance) {
+      currentGuidance?.forEach((guidance) => {
+        if (guidance?.id === key) {
+          updatedPromptGuidance[guidance?.id] = data;
+        } else {
+          updatedPromptGuidance[guidance?.id] = guidance?.prompts;
+        }
+      });
+    }
+    updateAgentGuidance({
       body: {
         assistantId: id,
-        guidance: { [key as GuidanceKey]: data } as Record<
-          GuidanceKey,
-          AgentPrompt[]
-        >,
+        guidance: updatedPromptGuidance as Record<GuidanceKey, AgentPrompt[]>,
       },
     });
   };
@@ -294,7 +305,8 @@ export const useAgentSettings = () => {
             idx === promptId ? currentPrompt : prompt
           )
           .filter((prompt): prompt is AgentPrompt => prompt !== undefined);
-        updatedPrompts && updateGuidance(assistantId, key, updatedPrompts);
+        updatedPrompts &&
+          updateGuidance(assistantId, key, updatedPrompts, guidance);
       }
     }
   };
@@ -326,30 +338,34 @@ export const useAgentSettings = () => {
 
   const onAddPrompt = (
     assistantId: GuidanceAssistantId,
-    guidance: GuidanceContent[],
+    guidance: AgentGuidance,
     key: AgentGuidanceTaskEnum,
     prompt: AgentPrompt
   ) => {
-    const currentGuidance = guidance.find(({ id }) => id === key);
+    const currentGuidance = guidance
+      .find((gItem) => Object.keys(gItem).includes(assistantId))
+      ?.[assistantId]?.find((item) => item.id === key);
     if (currentGuidance) {
       const prompts = [...currentGuidance.prompts];
       prompts.push(prompt);
-      updateGuidance(assistantId, key, prompts);
+      updateGuidance(assistantId, key, prompts, guidance);
     }
   };
 
   const onDeletePrompt = (
     assistantId: GuidanceAssistantId,
-    guidance: GuidanceContent[],
+    guidance: AgentGuidance,
     key: AgentGuidanceTaskEnum,
     promptId: number
   ) => {
-    const currentGuidance = guidance.find(({ id }) => id === key);
+    const currentGuidance = guidance
+      .find((gItem) => Object.keys(gItem).includes(assistantId))
+      ?.[assistantId]?.find((item) => item.id === key);
     if (currentGuidance) {
       const prompts = currentGuidance.prompts.filter(
         (_, idx) => idx !== promptId
       );
-      updateGuidance(assistantId, key, prompts);
+      updateGuidance(assistantId, key, prompts, guidance);
     }
   };
 
