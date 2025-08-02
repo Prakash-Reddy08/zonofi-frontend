@@ -78,6 +78,7 @@ export interface TemMemberListState {
 interface TeamMembersProps {
   onChange: (key: string, val: any) => void;
   campaignData: CampaignDataProps;
+  teamMembers: TemMemberListState[];
 }
 
 export const useTeamMembers = (props: TeamMembersProps) => {
@@ -87,7 +88,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
       drawer: 'New',
     });
   const pagination = useAppSelector(getPaginationKey);
-  const { onChange, campaignData } = props;
+  const { onChange, campaignData, teamMembers } = props;
   const [pageNo, setPageNo] = useState<number>(1);
   const searchText = useAppSelector(getSearchKey);
   const [startRecord, setStartRecord] = useState(0);
@@ -97,8 +98,6 @@ export const useTeamMembers = (props: TeamMembersProps) => {
   const [teamMemberList, setTeamMemberList] = useState<TemMemberListState[]>(
     []
   );
-
-  const [teamMembers, setTeamMembers] = useState<TemMemberListState[]>([]);
 
   const [addSalesTeamDetails, setAddSalesTeamDetails] =
     useState<SalesTeamDetailsList>({
@@ -316,8 +315,6 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     draftColumns,
     selectedTeamMembers,
     setSelectedTeamMembers,
-    teamMembers,
-    setTeamMembers,
     onSearchSelectEnter,
     handleSearchSelectCancelSearch,
   };

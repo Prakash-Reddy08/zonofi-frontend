@@ -12,7 +12,12 @@ import {
 
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 
-import { RoleStyles, TeamRole, useTeamMembers } from '../hooks/useTeamMembers';
+import {
+  RoleStyles,
+  TeamRole,
+  TemMemberListState,
+  useTeamMembers,
+} from '../hooks/useTeamMembers';
 import '../create-campaign.scss';
 
 import {
@@ -29,6 +34,8 @@ interface TeamMembersProps {
   onChange: (key: string, val: any) => void;
   setOpenTeamMemberDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openTeamMemberDrawer: boolean;
+  setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
+  teamMembers: TemMemberListState[];
 }
 
 export const TeamMembers: React.FC<TeamMembersProps> = ({
@@ -36,6 +43,8 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
   onChange,
   setOpenTeamMemberDrawer,
   openTeamMemberDrawer,
+  teamMembers,
+  setTeamMembers,
 }) => {
   const {
     columns,
@@ -53,14 +62,13 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
     draftColumns,
     selectedTeamMembers,
     setSelectedTeamMembers,
-    teamMembers,
-    setTeamMembers,
     onSearchSelectEnter,
     teamMemberList,
     handleSearchSelectCancelSearch,
   } = useTeamMembers({
     campaignData,
     onChange,
+    teamMembers,
   });
 
   const { teamMemberIds } = campaignData;
@@ -165,29 +173,32 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
         overflow: 'hidden',
       }}
     >
-      <CustomHeader
-        left={['heading']}
-        right={['search', 'filter', 'break', 'other']}
-        filter={{}}
-        heading={{
-          text: `${teamMembers?.length} Team Member Selected`,
-          fontSize: 14,
-        }}
-        search={{
-          placeholderText: 'Search by Team Member, Mobile Number',
-          searchActiveScreen: 'campaignScreen',
-        }}
-        refreshOnClickEvent={fetchTeamMembersApi}
-        extraJSXElements={[
-          <div style={{ ...globalStyles.mR16 }}>
-            <CreateCampaignDropdown
-              selectAndSearchClick={setOpenTeamMemberDrawer}
-              type={'Team Member'}
-              setOpenUploadDrawer={() => {}}
-            />
-          </div>,
-        ]}
-      />
+      <div style={{ ...globalStyles.pL16 }}>
+        <CustomHeader
+          left={['heading']}
+          right={['search', 'filter', 'break', 'other']}
+          filter={{}}
+          heading={{
+            text: `${teamMembers?.length} Team Member Selected`,
+            fontSize: 14,
+          }}
+          search={{
+            placeholderText: 'Search by Team Member, Mobile Number',
+            searchActiveScreen: 'campaignScreen',
+          }}
+          refreshOnClickEvent={fetchTeamMembersApi}
+          extraJSXElements={[
+            <div style={{ ...globalStyles.mR16 }}>
+              <CreateCampaignDropdown
+                selectAndSearchClick={setOpenTeamMemberDrawer}
+                type={'Team Member'}
+                setOpenUploadDrawer={() => {}}
+              />
+            </div>,
+          ]}
+        />
+      </div>
+
       {teamMembers?.length === 0 ? (
         <CreateCampaignEmptyCustomers
           setOpenCustomerUploadDrawer={() => {}}

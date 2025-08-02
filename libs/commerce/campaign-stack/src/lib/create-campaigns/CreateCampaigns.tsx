@@ -110,6 +110,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     getCampaignFrequencyText,
     actionToastData,
     isSendCampaignLoading,
+    teamMembers,
+    setTeamMembers,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -220,6 +222,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                 setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
                 openProductUploadDrawer={openProductUploadDrawer}
                 setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+                teamMembers={teamMembers}
+                setTeamMembers={setTeamMembers}
                 addProductSuccess={() => {
                   setRecentAddedProductIds &&
                     setRecentAddedProductIds(campaignData?.productsIds ?? []);

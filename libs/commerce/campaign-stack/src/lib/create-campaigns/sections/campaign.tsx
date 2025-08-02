@@ -19,6 +19,7 @@ import { GroupsScreen } from '../views/groups';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
 import { SHARED_SVGS, Tooltip, globalStyles } from '@zonofi/shared';
 import Switch from 'react-js-switch';
+import { TemMemberListState } from '../hooks/useTeamMembers';
 
 interface CampaignProps {
   currentStep: string;
@@ -50,6 +51,8 @@ interface CampaignProps {
   setOpenTeamMemberDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openTeamMemberDrawer: boolean;
   getCampaignFrequencyText: () => string;
+  setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
+  teamMembers: TemMemberListState[];
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -78,6 +81,8 @@ export const Campaign: React.FC<CampaignProps> = ({
   getCampaignFrequencyText,
   setOpenTeamMemberDrawer,
   openTeamMemberDrawer,
+  setTeamMembers,
+  teamMembers,
 }) => {
   return (
     <div className="create-campaign-campaign-page">
@@ -134,6 +139,8 @@ export const Campaign: React.FC<CampaignProps> = ({
               getCampaignFrequencyText={getCampaignFrequencyText}
               setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
               openTeamMemberDrawer={openTeamMemberDrawer}
+              teamMembers={teamMembers}
+              setTeamMembers={setTeamMembers}
             />
           )}
 

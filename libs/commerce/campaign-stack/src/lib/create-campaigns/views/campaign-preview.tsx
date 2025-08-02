@@ -28,6 +28,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Radio, Tooltip } from '@mui/material';
 import { TeamMembers } from './team-members';
+import { TemMemberListState } from '../hooks/useTeamMembers';
 
 interface CampaignPreviewProps {
   campaignData: CampaignDataProps;
@@ -35,6 +36,8 @@ interface CampaignPreviewProps {
   getCampaignFrequencyText: () => string;
   setOpenTeamMemberDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openTeamMemberDrawer: boolean;
+  setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
+  teamMembers: TemMemberListState[];
 }
 export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
   campaignData,
@@ -42,6 +45,8 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
   getCampaignFrequencyText,
   setOpenTeamMemberDrawer,
   openTeamMemberDrawer,
+  setTeamMembers,
+  teamMembers,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspace = useAppSelector(getWorkspace);
@@ -729,6 +734,8 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
               onChange={onChange}
               setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
               openTeamMemberDrawer={openTeamMemberDrawer}
+              teamMembers={teamMembers}
+              setTeamMembers={setTeamMembers}
             />
           )}
         </div>
