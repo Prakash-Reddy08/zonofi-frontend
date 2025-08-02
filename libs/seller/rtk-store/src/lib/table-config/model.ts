@@ -1391,7 +1391,6 @@ export type SupportCustomersColumnKey =
   | 'role';
 
 export type SupportUserManageAccessColumnKey =
-  | 'checkBox'
   | 'access'
   | 'role'
   | 'expiryDate'

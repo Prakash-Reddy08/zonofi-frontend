@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
+  Avatar,
   Button,
   DropDownOptions,
   Modal,
@@ -34,6 +35,7 @@ import {
 import moment from 'moment';
 import { useLocation, useParams } from 'react-router-dom';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
+import { GetString } from '@zonofi/zo-components';
 
 const initialRoleList = [
   { id: 'cfa', mainText: 'CFA' },
@@ -431,8 +433,34 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       );
       const isChecked = selectedIds.includes(accessItem?.id);
       return {
-        checkBox: (
-          <div onClick={() => handleSelect(accessItem?.id)}>
+        // checkBox: (
+        //   <div onClick={() => handleSelect(accessItem?.id)}>
+        //     <img
+        //       src={
+        //         isChecked
+        //           ? SHARED_SVGS.CheckBoxBlueSVG
+        //           : SHARED_SVGS.CheckBoxDefault
+        //       }
+        //       alt=""
+        //       style={{ height: 15, width: 15 }}
+        //     />
+        //   </div>
+        // ),
+        access: {
+          title: (
+            <div className="campaign-customer-list-avatar-name">
+              <Avatar size={32} title={accessItem?.spaceName} cfa={true} />
+              <div
+                style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+              >
+                <GetString
+                  text={accessItem?.spaceName || 'NA'}
+                  fontColor="#000"
+                />
+              </div>
+            </div>
+          ),
+          image: (
             <img
               src={
                 isChecked
@@ -440,15 +468,21 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
                   : SHARED_SVGS.CheckBoxDefault
               }
               alt=""
-              style={{ height: 15, width: 15 }}
+              width={'15px'}
+              height={'15px'}
+              style={{
+                paddingRight: '12px',
+                cursor: selectedIds?.includes(accessItem.id)
+                  ? 'default'
+                  : 'pointer',
+              }}
+              onClick={() => {
+                handleSelect(accessItem?.id);
+              }}
             />
-          </div>
-        ),
-
-        access: {
-          companyName: accessItem?.spaceName,
-          textStyle: { color: theme.text.primary },
+          ),
         },
+
         role: {
           title:
             foundWorkSpaceRoleEntry?.workspaceRole?.title ?? '+ Add Access',

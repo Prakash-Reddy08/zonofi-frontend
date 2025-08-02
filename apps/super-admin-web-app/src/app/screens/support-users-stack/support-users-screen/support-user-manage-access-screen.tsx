@@ -66,6 +66,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
       pageNo,
       pageSize,
     });
+    setSelectedIds([]);
   }, [pageNo, pageSize]);
 
   React.useEffect(() => {
@@ -73,6 +74,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
       setShowSearchCard(true);
       getCustomer('search');
     }
+    setSelectedIds([]);
   }, [searchTerm]);
 
   const customHeading = () => {

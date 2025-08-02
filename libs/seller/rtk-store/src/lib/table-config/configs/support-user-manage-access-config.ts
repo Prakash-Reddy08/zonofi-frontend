@@ -4,14 +4,10 @@ export const supportUserManageAccessConfig: Record<
   SupportUserManageAccessColumnKey,
   ColumnConfig
 > = {
-  checkBox: {
-    name: '',
-    field: 'checkbox',
-    isCheckboxField: true,
-  },
   access: {
     name: 'Access',
-    field: 'avatarName',
+    isCheckboxField: true,
+    field: 'checkboxNavigate',
   },
   role: {
     name: 'Role',
