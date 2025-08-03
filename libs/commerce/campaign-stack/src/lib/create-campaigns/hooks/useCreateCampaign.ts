@@ -788,6 +788,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
 
+    if (campaignData?.teamMemberEnable) {
+      campaignData?.teamMemberIds?.map((id) => {
+        formData.append('teamMemberIds[]', id);
+      });
+    }
+
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       !_.isEmpty(campaignData?.selectedCampaignId) ||
