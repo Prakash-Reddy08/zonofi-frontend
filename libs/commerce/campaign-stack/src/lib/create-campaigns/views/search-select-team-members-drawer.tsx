@@ -222,7 +222,7 @@ export const SearchSelectTeamMembersDrawer: React.FC<
             }}
             search={{
               placeholderText: 'Search by Name, Mobile Number',
-              searchActiveScreen: 'campaignScreen',
+              searchActiveScreen: 'addTeamMemberToCampaignScreen',
               handleKeyEnter: onSearchSelectEnter,
               onCancelSearch: handleSearchSelectCancelSearch,
             }}

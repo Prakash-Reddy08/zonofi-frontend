@@ -96,6 +96,9 @@ export const useTeamMembers = (props: TeamMembersProps) => {
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
   const [pageSize, setPageSize] = useState(pagination);
+  const [filteredTeamMember, setFilterdTeamMember] = useState<
+    TemMemberListState[]
+  >([]);
 
   const [teamMemberList, setTeamMemberList] = useState<TemMemberListState[]>(
     []
@@ -152,6 +155,22 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     fetchTeamMembersApi();
   }, [pageNo, pageSize]);
 
+  const onActiveTeamMemberSearch = () => {
+    if (searchText) {
+      const filteredTeamMembers = teamMembers?.filter((x) =>
+        x?.name
+          ?.toLowerCase()
+          ?.replace(' ', '')
+          ?.includes(searchText?.toLowerCase()?.replace(' ', ''))
+      );
+      setFilterdTeamMember(filteredTeamMembers);
+    }
+  };
+
+  const handleActiveSearchSelectCancelSearch = () => {
+    setFilterdTeamMember([]);
+  };
+
   useEffect(() => {
     if (fetchTeamMembersResponse?.isSuccess) {
       const updateTeamMemberList = fetchTeamMembersResponse?.data?.data?.map(
@@ -175,9 +194,8 @@ export const useTeamMembers = (props: TeamMembersProps) => {
         }
       );
       setTeamMemberList(updateTeamMemberList);
-      const teamMemberIds = fetchTeamMembersResponse?.data?.data?.map(
-        (eachTeamMeber) => eachTeamMeber?.id
-      );
+      setStartRecord(fetchTeamMembersResponse?.data?.startRecord);
+      setEndRecord(fetchTeamMembersResponse?.data?.endRecord);
     }
   }, [fetchTeamMembersResponse]);
 
@@ -292,6 +310,11 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     draftCheckboxData
   );
 
+  const finalData =
+    searchText && searchText?.length > 0 && filteredTeamMember?.length > 0
+      ? filteredTeamMember
+      : teamMembers;
+
   return {
     columns,
     openMemberDrawer,
@@ -319,5 +342,9 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     setSelectedTeamMembers,
     onSearchSelectEnter,
     handleSearchSelectCancelSearch,
+    handleActiveSearchSelectCancelSearch,
+    onActiveTeamMemberSearch,
+    finalData,
+    searchText,
   };
 };

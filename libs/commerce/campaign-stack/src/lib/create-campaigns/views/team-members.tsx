@@ -2,6 +2,7 @@ import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  EmptyViewNew,
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
@@ -65,6 +66,10 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
     onSearchSelectEnter,
     teamMemberList,
     handleSearchSelectCancelSearch,
+    finalData,
+    searchText,
+    handleActiveSearchSelectCancelSearch,
+    onActiveTeamMemberSearch,
   } = useTeamMembers({
     campaignData,
     onChange,
@@ -74,7 +79,7 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
   const { teamMemberIds } = campaignData;
 
   const getColumnData = () => {
-    return teamMembers?.map((item: any, index) => {
+    return finalData?.map((item: any, index) => {
       const roleTitleRaw = item?.roletitle ?? '-';
 
       const isValidRole = (Object.values(TeamRole) as string[]).includes(
@@ -179,12 +184,14 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
           right={['search', 'filter', 'break', 'other']}
           filter={{}}
           heading={{
-            text: `${teamMembers?.length} Team Member Selected`,
+            text: `${campaignData?.teamMemberIds?.length} Team Member Selected`,
             fontSize: 14,
           }}
           search={{
             placeholderText: 'Search by Team Member, Mobile Number',
-            searchActiveScreen: 'campaignScreen',
+            searchActiveScreen: 'CreateCampaignScreen',
+            handleKeyEnter: onActiveTeamMemberSearch,
+            onCancelSearch: handleActiveSearchSelectCancelSearch,
           }}
           refreshOnClickEvent={fetchTeamMembersApi}
           extraJSXElements={[
@@ -204,6 +211,17 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
           setOpenCustomerUploadDrawer={() => {}}
           selectAndSearchCustomersClick={setOpenTeamMemberDrawer}
           type={'Team Member'}
+        />
+      ) : searchText && searchText?.length > 0 && finalData?.length === 0 ? (
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoSearchResultsImage}
+          heading={'No Search Results Found'}
+          text={
+            'We couldn’t find any team members matching your search. Try a different keyword.'
+          }
+          textContainerStyles={{
+            width: '380px',
+          }}
         />
       ) : (
         <AllInclusiveTable
