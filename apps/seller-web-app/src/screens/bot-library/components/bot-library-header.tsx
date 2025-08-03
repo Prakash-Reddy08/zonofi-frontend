@@ -10,7 +10,7 @@ export const BotLibraryHeader = ({
   return (
     <div className="bot-library-header-container">
       <div className="bot-library-header-container-left">
-        <img src={SHARED_SVGS?.closeBlackIcon} alt="closeblackIcon" />
+        <img src={SHARED_SVGS?.CloseIconNew} alt="closeblackIcon" />
         <span className="primary-font-semibold">Bot Library</span>
       </div>
 
@@ -28,7 +28,8 @@ export const BotLibraryHeader = ({
           }
         }
         startAdornment={
-          <img src={SHARED_SVGS.SearchIcon} width={20} height={20} />
+          <SHARED_SVGS.Search width={20} height={20} />
+          // <img src={SHARED_SVGS.SearchIcon} width={20} height={20} />
         }
         customZoInputContainerStyle={{
           display: 'flex',
@@ -41,7 +42,7 @@ export const BotLibraryHeader = ({
         }}
         // showIcon={description !== '' || description !== undefined}
 
-        placeholder="Enter"
+        placeholder="Search"
       />
     </div>
   );

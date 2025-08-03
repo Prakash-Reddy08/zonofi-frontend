@@ -251,6 +251,7 @@ import { ReactComponent as KebabMenuComp } from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
 import { ReactComponent as ShareIconComp } from './svgs/share.svg';
 import CloneIcon from './svgs/clone.svg';
+import CloneWhiteIcon from './svgs/copy-new.svg';
 import Copy from './svgs/copy-icon.svg';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
 import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
@@ -620,6 +621,7 @@ import BlueTriangleFill from './svgs/blue-triangle-fill.svg';
 import DeleteFilesImage from './pngs/delete-files-image.png';
 import ChatIcon from './svgs/chat-icon.svg';
 import BotIcon from './svgs/bot-icon.svg';
+import BotLibrary from './svgs/bot-library.svg';
 import PieIcon from './svgs/pie-icon.svg';
 import PreviewFlowImage from './pngs/preview-flow-image.png';
 import AddCircleWhite from './svgs/add-circle-white.svg';
@@ -923,6 +925,7 @@ export const SHARED_SVGS = {
   WalletComp,
   ArrowRightWhite,
   CloneIcon: CloneIcon,
+  CloneWhiteIcon: CloneWhiteIcon,
   ErrorIconRed: ErrorIconRed,
   Copy: Copy,
   DownloadHistoryIcon,
@@ -1350,6 +1353,7 @@ export const SHARED_SVGS = {
   BlueTriangleFill,
   ChatIcon,
   BotIcon,
+  BotLibrary,
   PieIcon,
   AddCircleWhite,
   FacebookWhiteIcon,
