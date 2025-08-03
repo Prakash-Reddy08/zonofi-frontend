@@ -66,7 +66,6 @@ export const SupportUserManageAccessScreen: React.FC = () => {
       pageNo,
       pageSize,
     });
-    setSelectedIds([]);
   }, [pageNo, pageSize]);
 
   React.useEffect(() => {
@@ -176,6 +175,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
           accessList={customersResponse.data?.workspaces ?? []}
           handleSelect={handleSelect}
           selectedIds={selectedIds}
+          setSelectedIds={setSelectedIds}
           setIsOpenModal={setIsOpenModal}
           isOpenModal={isOpenModal}
         />
