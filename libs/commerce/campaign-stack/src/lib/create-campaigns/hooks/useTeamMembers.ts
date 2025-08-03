@@ -9,6 +9,7 @@ import {
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
   getPaginationKey,
+  UserType,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -73,6 +74,7 @@ export interface TemMemberListState {
   isActive: boolean;
   beatPlansCount: number;
   lastUpdateDate: string;
+  userType: UserType;
 }
 
 interface TeamMembersProps {
@@ -135,7 +137,6 @@ export const useTeamMembers = (props: TeamMembersProps) => {
       includeTeamCustomersMapping: true,
       includePendingInvites: true,
       includeBeatPlanCount: true,
-      userType: ['Sales'],
       includeInactive: true,
     });
   };
@@ -168,6 +169,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
             beatPlanning: Number(each?.beatPlanning) ?? 0,
             isActive: each?.isActive ?? false,
             beatPlansCount: Number(each?.beatPlansCount) ?? 0,
+            userType: each?.userType,
             lastUpdateDate: each?.updatedDate,
           };
         }
