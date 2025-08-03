@@ -5,7 +5,7 @@ import {
   TaskItemData,
   useAgentSettings,
 } from '../agent-settings/use-agent-settings';
-import { AgentTasksEnum } from '@zonofi/seller-rtk-store';
+import { AgentGuidanceTaskEnum } from '@zonofi/seller-rtk-store';
 import Skeleton from '@mui/material/Skeleton';
 import { SHARED_PNGS } from '@zonofi/shared';
 
@@ -30,7 +30,7 @@ export const AgentTasks: React.FC = () => {
     }
   }, [settingsResponse]);
 
-  const toogleSetting = (id: AgentTasksEnum) => {
+  const toogleSetting = (id: AgentGuidanceTaskEnum) => {
     const updatedTasks = tasks.map((item) => ({
       ...item,
       enabled: item.id === id ? !item.enabled : item.enabled,
