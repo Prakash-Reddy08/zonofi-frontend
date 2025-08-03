@@ -135,13 +135,13 @@ export const usePaymentModal = () => {
 
   const handleSuggestPlan = (ordersPerQuarter: number) => {
     let planSuggestedFor = 'entrepreneur';
-    if (ordersPerQuarter < 2_000) {
+    if (ordersPerQuarter < 500) {
       planSuggestedFor = 'entrepreneur';
-    } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 6_000) {
+    } else if (ordersPerQuarter >= 500 && ordersPerQuarter < 2_000) {
       planSuggestedFor = 'small-business';
-    } else if (ordersPerQuarter >= 6_000 && ordersPerQuarter < 10_000) {
+    } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 4_000) {
       planSuggestedFor = 'mid-size';
-    } else if (ordersPerQuarter >= 10_000) {
+    } else if (ordersPerQuarter >= 4_000) {
       planSuggestedFor = 'corporate';
     }
     setPlans((prev) => {
