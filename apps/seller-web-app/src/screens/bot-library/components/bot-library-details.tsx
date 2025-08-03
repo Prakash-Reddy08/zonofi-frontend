@@ -20,19 +20,19 @@ export const BotLibraryDetails: React.FC<any> = ({
                 />
               </div>
               {/* <img src={} /> */}
-              <div className="bot-library-details-each-top-clone">
+              <div
+                className="bot-library-details-each-top-clone"
+                onClick={() => {
+                  setshowPaymentBotModal(true);
+                }}
+              >
                 <img
                   src={SHARED_SVGS?.CloneWhiteIcon}
                   width={20}
                   height={20}
                   alt="cloneIcon"
                 />
-                <span
-                  className="bot-library-details-each-top-clone-text primary-font-regular"
-                  onClick={() => {
-                    setshowPaymentBotModal(true);
-                  }}
-                >
+                <span className="bot-library-details-each-top-clone-text primary-font-regular">
                   Clone
                 </span>
               </div>
