@@ -18,7 +18,13 @@ import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MenuItem } from '../../../common/interface';
 
-export const useMobileWhatsappSimulator = () => {
+interface useMobileWhatsappSimulatorProps {
+  setContentIndex: (val: number) => void;
+}
+
+export const useMobileWhatsappSimulator = ({
+  setContentIndex,
+}: useMobileWhatsappSimulatorProps) => {
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [channelId, setChannelId] = useState<string>('');
@@ -234,6 +240,14 @@ export const useMobileWhatsappSimulator = () => {
   }, [groupedMessages]);
 
   useEffect(() => {
+    if (messages) {
+      if (
+        messages[messages?.length - 1]?.message?.template?.action?.parameters
+          ?.display_text === 'Order Now'
+      ) {
+        setContentIndex(2);
+      }
+    }
     console.log('test: messages: ', messages);
   }, [messages]);
 
