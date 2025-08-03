@@ -48,6 +48,7 @@ interface Props {
   columnConfig: any;
   handleSelect: (id: string) => void;
   selectedIds: string[];
+  setSelectedIds: (selectedIds: string[]) => void;
   isOpenModal: boolean;
   setIsOpenModal: (isOpenModal: boolean) => void;
 }
@@ -74,6 +75,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   selectedIds,
   isOpenModal,
   setIsOpenModal,
+  setSelectedIds,
 }) => {
   const initialAccessDetails = {
     customerName: '',
@@ -516,7 +518,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         expiryDate: foundWorkSpaceRoleEntry?.endDate
           ? moment(foundWorkSpaceRoleEntry?.endDate).format('DD/MM/YYYY')
           : '',
-        accountStatus: '-',
+        accountStatus: accessItem?.accountStatus ?? '-',
         action: <ActionComponent customerWorkspace={accessItem} />,
       };
     });
@@ -609,6 +611,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         type: ToastType.ERROR,
       });
     }
+    // setSelectedIds([]);
   }, [createUserResponse]);
 
   React.useEffect(() => {
