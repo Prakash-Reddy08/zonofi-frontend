@@ -28,7 +28,6 @@ export const useMobileWhatsappSimulator = () => {
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [msgId, setMsgId] = useState<string>('');
-  const [foundCampaign, setFoundCampaign] = useState<boolean>(false);
   const messages = useAppSelector(
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
@@ -228,19 +227,6 @@ export const useMobileWhatsappSimulator = () => {
       getCampaignCustomers(createTrialCampaignRes?.data?.id);
     }
   }, [createTrialCampaignRes]);
-
-  useEffect(() => {
-    if (foundCampaign) return;
-
-    const hasCampaign = groupedMessages.some(
-      (item) => typeof item !== 'string' && item?.message?.data?.campaign
-    );
-
-    if (!hasCampaign) {
-      createTrialCampaign();
-      setFoundCampaign(true);
-    }
-  }, [foundCampaign, groupedMessages]);
 
   useEffect(() => {
     scrollToBottom();
