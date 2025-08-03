@@ -1,5 +1,6 @@
-import { SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { ZoInputText } from '@zonofi/zo-components';
+import { useNavigate } from 'react-router-dom';
 import React from 'react';
 
 export const BotLibraryHeader = ({
@@ -7,10 +8,19 @@ export const BotLibraryHeader = ({
 }: {
   searchKey?: string;
 }) => {
+  const navigate = useNavigate();
   return (
     <div className="bot-library-header-container">
       <div className="bot-library-header-container-left">
-        <img src={SHARED_SVGS?.CloseIconNew} alt="closeblackIcon" />
+        <img
+          src={SHARED_SVGS?.CloseIconNew}
+          alt="closeblackIcon"
+          className="bot-library-header-container-left-close"
+          onClick={() => {
+            console.log('closeIconNew');
+            navigate(ALL_ROUTES.AI_AGENT_WORKFLOWS.path);
+          }}
+        />
         <span className="primary-font-semibold">Bot Library</span>
       </div>
 

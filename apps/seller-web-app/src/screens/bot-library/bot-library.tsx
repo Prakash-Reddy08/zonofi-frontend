@@ -5,6 +5,7 @@ import { useBotLibraryHook } from './hooks/useBotLibraryHook';
 import { BotLibraryDetails } from './components/bot-library-details';
 import { Box, Modal } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const BotLibrary = () => {
   const {
@@ -47,7 +48,12 @@ export const BotLibrary = () => {
                   Payment Reminder Bot
                 </span>
               </div>
-              <img src={SHARED_SVGS?.CloseIconNew} alt="closeIconNew" />
+              <img
+                src={SHARED_SVGS?.CloseIconNew}
+                alt="closeIconNew"
+                onClick={() => setshowPaymentBotModal(false)}
+                className="bot-library-modal-header-container-close"
+              />
             </div>
             <div className="bot-library-modal-requisites">
               <div className="bot-library-modal-requisites-container">
@@ -71,9 +77,34 @@ export const BotLibrary = () => {
                 </div>
               </div>
             </div>
-            <div>
-              <button>Cancel</button>
-              <button>Clone Bot</button>
+            <div className="bot-library-modal-button-container">
+              <ZoButton
+                onClick={() => {
+                  // setOpenCreateCampaign(true);
+                }}
+                label={'Cancel'}
+                style={{
+                  width: '100px',
+                  color: '#32A7E8',
+                  fontSize: '14px',
+                  borderRadius: 4,
+                  border: '1px solid #32A7E8',
+
+                  backgroundColor: 'transparent',
+                }}
+              />
+              <ZoButton
+                onClick={() => {
+                  // setOpenCreateCampaign(true);
+                }}
+                label={'Clone Bot'}
+                style={{
+                  width: '100px',
+                  color: '#fff',
+                  fontSize: '14px',
+                }}
+              />
+              {/* <button>Clone Bot</button> */}
             </div>
           </div>
         </Box>

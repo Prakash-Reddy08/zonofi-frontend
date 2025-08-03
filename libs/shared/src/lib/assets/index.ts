@@ -664,6 +664,7 @@ import { ReactComponent as SegmentsTabIcon } from './svgs/segments-icon.svg';
 import Bysegments from './svgs/by-segments.svg';
 import Standard from './svgs/standard-icon.svg';
 import OnClickIcon from './svgs/on-click.svg';
+import BotMoreIcon from './svgs/bot-more-action.svg';
 
 import SendBlueIcon from './svgs/send-blue-icon.svg';
 import CampaignFacebook from './svgs/campaignFacebook.svg';
@@ -852,6 +853,7 @@ export const SHARED_SVGS = {
   Bysegments,
   Standard,
   OnClickIcon,
+  BotMoreIcon,
   BookOrderView,
   BookEnquiries,
   BulbIcon,
