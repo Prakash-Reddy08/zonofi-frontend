@@ -16,7 +16,6 @@ export interface Plan {
   priceUSD: number;
   icon: string;
   suggested?: boolean;
-  discount?: string;
   planCode?: string;
 }
 
@@ -69,7 +68,6 @@ const PLANS: Plan[] = [
     priceINR: 0,
     priceUSD: 0,
     icon: SHARED_PNGS.WareHouse,
-    discount: '15% Discount on annual payment',
   },
 ];
 export const usePaymentModal = () => {

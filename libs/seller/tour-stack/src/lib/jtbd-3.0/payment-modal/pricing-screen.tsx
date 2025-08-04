@@ -147,11 +147,6 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                     Active
                   </div>
                 )}
-                {plan.discount && (
-                  <div className="discount-badge primary-font-regular">
-                    {plan.discount}
-                  </div>
-                )}
                 <img className="plan-icon" src={plan.icon} alt="" />
                 <div className="plan-details">
                   <h4 className="primary-font-semibold">{plan.name}</h4>
