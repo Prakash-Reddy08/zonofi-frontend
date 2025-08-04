@@ -9,6 +9,7 @@ import { AppListCodes, AppTabList, MasterEnum } from '@zonofi/seller-rtk-store';
 import { ZotokApisInstallView } from '../zotokapis-install-view/zotokapis-install-view';
 import { UploadWithZosyncDownload } from './upload-with-zosync-download';
 import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-drawer';
+import { InvoicePdfViewer } from '../invoice-pdf-parser/invoice-pdf-viewer';
 
 interface MetadataItemProps {
   label: string;
@@ -185,46 +186,47 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           />
         )}
         {installed && [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id) && (
-          <UploadWithZosyncDownload
-            onFileUpload={onFileUpload}
-            onZoSyncDownload={onDownloadZosync}
-            header={'Choose how you want to sync your data.'}
-            zoSyncVersion={integration?.version}
-            uploadConfig={{
-              acceptedFileTypes: [
-                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                'application/vnd.ms-excel',
-                'text/csv',
-              ],
-              title: 'New Data Sync',
-              description: 'Bulk upload the custom master files',
-              hint: 'Upload CSV, XLS or XLXS file to process it.',
-              showDropdown: true,
-              dropdownOptions: [
-                {
-                  value: MasterEnum.CUSTOMER_MASTER,
-                  label: 'Customer Master',
-                },
-                {
-                  value: MasterEnum.PRODUCT_MASTER,
-                  label: 'Product Master',
-                },
-                {
-                  value: MasterEnum.LEDGER_DETAILS,
-                  label: 'Ledger',
-                },
-                {
-                  value: MasterEnum.ORDER_INBOUND,
-                  label: 'Order',
-                },
-                {
-                  value: MasterEnum.INVOICE_INBOUND,
-                  label: 'Invoice',
-                },
-              ],
-            }}
-            isUploadLoading={erpFileUploadAPIResponse?.isLoading}
-          />
+          //   <UploadWithZosyncDownload
+          //     onFileUpload={onFileUpload}
+          //     onZoSyncDownload={onDownloadZosync}
+          //     header={'Choose how you want to sync your data.'}
+          //     zoSyncVersion={integration?.version}
+          //     uploadConfig={{
+          //       acceptedFileTypes: [
+          //         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          //         'application/vnd.ms-excel',
+          //         'text/csv',
+          //       ],
+          //       title: 'New Data Sync',
+          //       description: 'Bulk upload the custom master files',
+          //       hint: 'Upload CSV, XLS or XLXS file to process it.',
+          //       showDropdown: true,
+          //       dropdownOptions: [
+          //         {
+          //           value: MasterEnum.CUSTOMER_MASTER,
+          //           label: 'Customer Master',
+          //         },
+          //         {
+          //           value: MasterEnum.PRODUCT_MASTER,
+          //           label: 'Product Master',
+          //         },
+          //         {
+          //           value: MasterEnum.LEDGER_DETAILS,
+          //           label: 'Ledger',
+          //         },
+          //         {
+          //           value: MasterEnum.ORDER_INBOUND,
+          //           label: 'Order',
+          //         },
+          //         {
+          //           value: MasterEnum.INVOICE_INBOUND,
+          //           label: 'Invoice',
+          //         },
+          //       ],
+          //     }}
+          //     isUploadLoading={erpFileUploadAPIResponse?.isLoading}
+          //   />
+          <InvoicePdfViewer />
         )}
         {installed && AppListCodes.ZOTOKAPIS === id && (
           <ZotokApisInstallView
