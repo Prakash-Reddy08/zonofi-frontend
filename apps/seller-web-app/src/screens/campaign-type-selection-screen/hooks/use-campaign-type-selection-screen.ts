@@ -28,6 +28,9 @@ import {
   CampaignMessage,
   dispatch,
   updateCampaignData,
+  useLazyGetCampaignCustomersQuery,
+  useLazySearchCustomerQuery,
+  updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 
@@ -211,6 +214,10 @@ export const useCampaignTypeSelection = () => {
   // API hooks
   const [publishCampaign] = usePublishCampaignMutation();
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
+  const [getCampaignCustomersReq, getCampaignCustomersRes] =
+    useLazyGetCampaignCustomersQuery();
+  const [getCustomerDetailsReq, getCustomerDetailsRes] =
+    useLazySearchCustomerQuery();
 
   // Navigation
   const navigate = useNavigate();
@@ -293,6 +300,13 @@ export const useCampaignTypeSelection = () => {
         ...(sendAll ? { sendAll: true } : {}),
       },
     });
+    getCampaignCustomersReq({
+      id: campaignId,
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 20,
+    });
   };
 
   /**
@@ -360,6 +374,28 @@ export const useCampaignTypeSelection = () => {
       setIsOpen(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (getCampaignCustomersRes?.isSuccess && getCampaignCustomersRes?.data) {
+      const data = getCampaignCustomersRes?.data?.data;
+      const customerId = data?.customers?.[0]?.inviteId ?? '';
+
+      getCustomerDetailsReq({
+        workspaceId: workspace?.id,
+        inviteId: customerId,
+        includeCFA: false,
+        includeInactive: false,
+      });
+    }
+  }, [getCampaignCustomersRes]);
+
+  useEffect(() => {
+    if (getCustomerDetailsRes?.isSuccess) {
+      dispatch(
+        updateCurrentChannel(getCustomerDetailsRes?.data?.inviteId ?? '')
+      );
+    }
+  }, [getCustomerDetailsRes]);
 
   // Return all values and functions needed by the component
   return {

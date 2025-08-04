@@ -18,7 +18,13 @@ import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MenuItem } from '../../../common/interface';
 
-export const useMobileWhatsappSimulator = () => {
+interface useMobileWhatsappSimulatorProps {
+  setContentIndex: (val: number) => void;
+}
+
+export const useMobileWhatsappSimulator = ({
+  setContentIndex,
+}: useMobileWhatsappSimulatorProps) => {
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [channelId, setChannelId] = useState<string>('');
@@ -28,7 +34,6 @@ export const useMobileWhatsappSimulator = () => {
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [msgId, setMsgId] = useState<string>('');
-  const [foundCampaign, setFoundCampaign] = useState<boolean>(false);
   const messages = useAppSelector(
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
@@ -230,24 +235,19 @@ export const useMobileWhatsappSimulator = () => {
   }, [createTrialCampaignRes]);
 
   useEffect(() => {
-    if (foundCampaign) return;
-
-    const hasCampaign = groupedMessages.some(
-      (item) => typeof item !== 'string' && item?.message?.data?.campaign
-    );
-
-    if (!hasCampaign) {
-      createTrialCampaign();
-      setFoundCampaign(true);
-    }
-  }, [foundCampaign, groupedMessages]);
-
-  useEffect(() => {
     scrollToBottom();
     console.log('test: groupedMessages: ', groupedMessages);
   }, [groupedMessages]);
 
   useEffect(() => {
+    if (messages) {
+      if (
+        messages[messages?.length - 1]?.message?.template?.action?.parameters
+          ?.display_text === 'Order Now'
+      ) {
+        setContentIndex(2);
+      }
+    }
     console.log('test: messages: ', messages);
   }, [messages]);
 

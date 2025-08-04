@@ -148,6 +148,10 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       }
                       publishQuickReply(msgId, text);
                       isDisabled = true;
+                    } else if (type === TemplateButtonTypeEnum.URL) {
+                      if (text === 'Order Now' && isTourActive) {
+                        dispatch(updateActiveTourTooltipIndex(13));
+                      }
                     } else if (
                       type === TemplateButtonTypeEnum.INTERACTIVE &&
                       menuItems
