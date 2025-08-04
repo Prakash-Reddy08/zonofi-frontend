@@ -27,6 +27,8 @@ import { AddPrincipalUserModal } from '../../add-principal-user-modal';
 interface CustomerListProps {
   columns: any;
   onSelectCustomer: (data: WorkspaceRoleEntry) => void;
+  fetchSupportUserResponse: any;
+  handleFetchSupporUser: () => void;
 }
 enum ActionType {
   EDIT_ACCESS = 'edit',
@@ -37,28 +39,23 @@ enum ActionType {
 export const SupportCustomersList: React.FC<CustomerListProps> = ({
   columns,
   onSelectCustomer,
+  fetchSupportUserResponse,
+  handleFetchSupporUser,
 }) => {
   const mappedWorspaceData = useAppSelector(getMappingDataForSupportUser);
 
-  const {
-    isOpenModal,
-    setIsOpenModal,
-    selectedWorkspace,
-    onEditHandler,
-    fetchSupportUserApI,
-  } = useSupportCustomersHook({
-    mappedWorspaceData,
-  });
+  const { isOpenModal, setIsOpenModal, selectedWorkspace, onEditHandler } =
+    useSupportCustomersHook({
+      mappedWorspaceData,
+    });
   const { theme } = useContext(ThemeContext);
   const statusMap = {
     IMP: 'Implementation',
     LIV: 'Live',
   };
 
-  const getRowCellDataMap = (
-    mappedWorspaceData: MappedWorskpaceForSupportResponse
-  ) => {
-    return mappedWorspaceData.workspaceRoles.map((workspaceRole, index) => {
+  const getRowCellDataMap = (mappedWorspaceData: WorkspaceRoleEntry[]) => {
+    return mappedWorspaceData?.map((workspaceRole, index) => {
       return {
         customerName: {
           companyName: workspaceRole.workspace.spaceName,
@@ -116,7 +113,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
     <>
       <AllInclusiveTable
         columns={columns}
-        data={getRowCellDataMap(mappedWorspaceData)}
+        data={getRowCellDataMap(fetchSupportUserResponse?.data?.data ?? [])}
       />
       {isOpenModal && (
         <AddPrincipalUserModal
@@ -133,7 +130,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
           }
           onClose={() => {
             setIsOpenModal(false);
-            fetchSupportUserApI();
+            handleFetchSupporUser();
           }}
           principalUserId={selectedWorkspace}
         />
