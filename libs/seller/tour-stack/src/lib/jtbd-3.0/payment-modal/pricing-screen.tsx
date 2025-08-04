@@ -117,7 +117,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               <div className="pricing-screen-slider">
                 <Slider
                   divisions={6}
-                  maxValue={12000}
+                  maxValue={6000}
                   disableFloat={true}
                   sliderClassName="slider-pricing-screen"
                   sliderMarkingsClassName="slider-markings-pricing-screen"
