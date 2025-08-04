@@ -51,9 +51,10 @@ export const useMessageBots = () => {
       includeAdditionalSettings: true,
       includeAnalytics: true,
       take: pageSize,
+      isPlatForm: selectedTab === 0 ? true : false,
       skip: (pageNo - 1) * pageSize,
     });
-  }, [pageNo, pageSize]);
+  }, [pageNo, pageSize, selectedTab]);
 
   console.log('listBotsAPIResponse: ', listBotsAPIResponse);
   const deleteMessageBot = (id: string) => {
