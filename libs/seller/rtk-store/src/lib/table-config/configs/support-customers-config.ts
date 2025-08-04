@@ -5,8 +5,9 @@ export const supportCustomers: Record<SupportCustomersColumnKey, ColumnConfig> =
     customerName: { name: 'Customer Name', field: 'avatarName' },
     customerCode: { name: 'Customer Code' },
     role: { name: 'Role' },
-    select: { name: '', field: 'textWithImage' },
     accountStatus: { name: 'Account Status' },
+    select: { name: '', field: 'textWithImage' },
+
     action: {
       name: '',
       field: 'component',
