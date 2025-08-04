@@ -341,7 +341,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             })}
           </div>
         ) : null}
-
+        {/* 
         <div className="campaign-jtbd-form-card">
           <div>
             <GetString
@@ -458,9 +458,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
-        <div className="campaign-jtbd-form-card">
+        {/* <div className="campaign-jtbd-form-card">
           <div className="campaign-jtbd-form-card-content">
             <div
               style={{
@@ -561,7 +561,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
           )}
-        </div>
+        </div> */}
       </div>
     </div>
   );
