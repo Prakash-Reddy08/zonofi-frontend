@@ -8,7 +8,6 @@ import CodeIcon from './code-icon.svg';
 import Envelope from './envelope.svg';
 import FirmIcon from './firm-icon.svg';
 import Location from './location.svg';
-import PhoneIcon from './phone-icon.svg';
 import UserIcon from './user-icon.svg';
 import OrderWhatsAppSource from './whatsapp-source.svg';
 import TagIcon from './tag-icon.svg';
@@ -139,7 +138,6 @@ export const SVGS = {
   Envelope,
   FirmIcon,
   Location,
-  PhoneIcon,
   UserIcon,
   CalenderIcon,
   CalenderIconBlack,

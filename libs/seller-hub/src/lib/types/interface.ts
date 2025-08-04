@@ -44,6 +44,7 @@ export interface ModalContentItemData {
   title: string;
   description?: string;
   onPress: () => void;
+  isSelected?: boolean;
 }
 
 export type ConvervationModalVariant =

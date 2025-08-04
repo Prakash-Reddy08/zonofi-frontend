@@ -50,7 +50,11 @@ export const CustomerDetailsScreen: React.FC = () => {
           {customerInfo.map((customer, index) => (
             <View key={customer.id}>
               <View className="customer-info-container-view">
-                <img src={customer.icon} alt={customer.title} />
+                {typeof customer.icon === 'string' ? (
+                  <img src={customer.icon} alt={customer.title} />
+                ) : (
+                  customer.icon
+                )}
                 <View className="customer-info-card">
                   <Text className="customer-info-card-title font-medium">
                     {customer.title}
