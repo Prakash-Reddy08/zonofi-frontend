@@ -60,10 +60,7 @@ export const usePaginatedList = <T>({
   };
 
   useEffect(() => {
-    fetchedPagesRef.current.clear();
-    hasMoreDataRef.current = true;
-    paginationLock.current = false;
-    setPageNo(1);
+    resetAll();
     fetchDataApiCall({ pageNo: 1, pageSize });
   }, dependencies);
 
@@ -98,7 +95,6 @@ export const usePaginatedList = <T>({
   }, [apiResponseData, isLoading, isError, pageNo]);
 
   const resetAll = () => {
-    setData([]);
     setPageNo(1);
     setIsPageLoading(false);
     fetchedPagesRef.current.clear();
