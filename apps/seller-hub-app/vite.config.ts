@@ -44,14 +44,14 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   devOptions: {
     enabled: false,
   },
-  strategies: 'injectManifest',
+  // strategies: 'injectManifest',
   workbox: {
     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 5 MB
-    globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-    globIgnores: ['**/node_modules/**/*'],
-    cleanupOutdatedCaches: true,
-    skipWaiting: true,
-    clientsClaim: true,
+    // globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+    // globIgnores: ['**/node_modules/**/*'],
+    // cleanupOutdatedCaches: true,
+    // skipWaiting: true,
+    // clientsClaim: true,
   },
 };
 
@@ -76,17 +76,17 @@ export default defineConfig({
     nxViteTsPaths(),
     VitePWA({
       ...manifestForPlugIn,
-      srcDir: '.',
-      // filename: 'custom-sw.js',
-      injectManifest: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-      },
-      injectRegister: false,
-      devOptions: {
-        enabled: false,
-        type: 'module',
-      },
+      // srcDir: '.',
+      // // filename: 'custom-sw.js',
+      // injectManifest: {
+      //   globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+      //   maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+      // },
+      // injectRegister: false,
+      // devOptions: {
+      //   enabled: false,
+      //   type: 'module',
+      // },
     }),
   ],
   resolve: {
