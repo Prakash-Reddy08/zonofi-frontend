@@ -36,7 +36,7 @@ export const WelcomeSplashScreenModal: React.FC<
       customModalCloseButtonStyle={{ display: 'none' }}
       customModalStyle={{
         width: '50%',
-        padding: '4%',
+        padding: '32px',
       }}
       modalContent={
         <div
@@ -73,7 +73,7 @@ export const WelcomeSplashScreenModal: React.FC<
 
           {isWelcomeSplashCompleted && (
             <img
-              src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/welcome-spash.gif"
+              src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/welcome-splash-2.gif"
               style={{ width: '100%', height: '80%' }}
               alt="Welcome Splash"
             />
@@ -119,7 +119,7 @@ export const WelcomeSplashScreenModal: React.FC<
                   ...globalStyles.flexColAlCenterJcCenter,
                 }}
               >
-                <div
+                {/* <div
                   style={{
                     fontSize: 20,
                     color: '#DD360C',
@@ -138,7 +138,7 @@ export const WelcomeSplashScreenModal: React.FC<
                   className="primary-font-regular"
                 >
                   Add and manage your customers here
-                </div>
+                </div> */}
               </div>
 
               <div
