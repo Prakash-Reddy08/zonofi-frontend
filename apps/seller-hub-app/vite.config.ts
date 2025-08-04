@@ -74,20 +74,21 @@ export default defineConfig({
       include: ['**/svg-kit/src/icons/**/*.svg'],
     }),
     nxViteTsPaths(),
-    VitePWA({
-      ...manifestForPlugIn,
-      srcDir: '.',
-      // filename: 'custom-sw.js',
-      injectManifest: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-      },
-      injectRegister: false,
-      devOptions: {
-        enabled: false,
-        type: 'module',
-      },
-    }),
+    VitePWA(manifestForPlugIn),
+    // VitePWA({
+    //   ...manifestForPlugIn,
+    //   srcDir: '.',
+    //   filename: 'custom-sw.js',
+    //   injectManifest: {
+    //     globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+    //     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+    //   },
+    //   injectRegister: false,
+    //   devOptions: {
+    //     enabled: false,
+    //     type: 'module',
+    //   },
+    // }),
   ],
   resolve: {
     alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
