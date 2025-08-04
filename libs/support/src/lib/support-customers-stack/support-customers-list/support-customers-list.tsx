@@ -22,6 +22,7 @@ import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs/AdapterDayjs';
 import { isEmpty } from 'lodash';
 import dayjs from 'dayjs';
+import { AddPrincipalUserModal } from '../../add-principal-user-modal';
 
 interface CustomerListProps {
   columns: any;
@@ -242,7 +243,26 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
         columns={columns}
         data={getRowCellDataMap(mappedWorspaceData)}
       />
-      <Modal
+      {isOpenModal && (
+        <AddPrincipalUserModal
+          isOpen={
+            isOpenModal
+              ? {
+                  isOpen: true,
+                  text: 'Edit',
+                }
+              : {
+                  isOpen: false,
+                  text: 'New',
+                }
+          }
+          onClose={() => {
+            setIsOpenModal(false);
+          }}
+          principalUserId={selectedWorkspace?.id}
+        />
+      )}
+      {/* <Modal
         open={isOpenModal}
         onClickClose={() => {
           setIsOpenModal(false);
@@ -250,7 +270,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
         type={ModalType.MUI}
         modalContent={inputFieldForm()}
         customModalStyle={{ paddingVertical: 10 }}
-      />
+      /> */}
     </>
   );
 };
