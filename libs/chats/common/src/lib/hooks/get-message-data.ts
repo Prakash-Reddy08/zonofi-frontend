@@ -17,6 +17,7 @@ import {
 import {
   ActionData,
   ChatActionType,
+  GenerateLinkParams,
   MessageActionType,
   MessageActionValue,
   MessageEnvelope,
@@ -388,7 +389,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     ); // Ensure we never return "0"
   }
 
-  const generateFileUrlPayload = (mimeType: 'image' | 'document') => {
+  const generateFileUrlPayload = (
+    mimeType: 'image' | 'document'
+  ): GenerateLinkParams => {
     if (msgType === MessageType.MEDIA && media?.[0]?.provider === 'redington') {
       return {
         id: media?.[0]?._id,

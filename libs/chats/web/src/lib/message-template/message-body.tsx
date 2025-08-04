@@ -1,10 +1,6 @@
 import React from 'react';
-import {
-  chatStyles,
-  extractLinks,
-  MessageBodyProps,
-} from '@zonofi/chats-common';
-import { theme } from '@zonofi/common';
+import { chatStyles, MessageBodyProps } from '@zonofi/chats-common';
+import { extractLinks, theme } from '@zonofi/common';
 import DOMPurify from 'dompurify';
 import Parser from 'html-react-parser';
 
