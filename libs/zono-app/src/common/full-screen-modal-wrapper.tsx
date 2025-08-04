@@ -4,9 +4,16 @@ import React, {
   useState,
   ReactNode,
 } from 'react';
-import { Modal, View, TouchableWithoutFeedback, Keyboard } from 'react-native';
+import {
+  Modal,
+  View,
+  TouchableWithoutFeedback,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, globalStyles } from '../styles'; // adapt as per your app
+import { colors, globalStyles } from '../styles';
 
 export interface FullScreenModalWrapperHandle {
   present: () => void;
@@ -38,19 +45,21 @@ export const FullScreenModalWrapper = forwardRef<
       statusBarTranslucent
       onRequestClose={() => setVisible(false)}
     >
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={[
             globalStyles.flex1,
             {
-              paddingTop: insets.top,
               backgroundColor:
                 backgroundColor || colors['lightTheme'].background,
+              paddingTop: insets.top,
+              paddingBottom: insets.bottom,
             },
           ]}
         >
-          {children}
-        </View>
+          <View style={globalStyles.flex1}>{children}</View>
+        </KeyboardAvoidingView>
       </TouchableWithoutFeedback>
     </Modal>
   );

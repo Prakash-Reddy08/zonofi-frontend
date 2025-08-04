@@ -14,7 +14,7 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import _, { debounce } from 'lodash';
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Strings } from '../constants';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
@@ -79,9 +79,14 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   onShowFilterPress = () => {},
 }) => {
   const textInputRef = React.useRef<RNTextInput>(null);
-  React.useEffect(() => {
+
+  useEffect(() => {
     if (autoFocus) {
-      textInputRef?.current?.focus();
+      const timeout = setTimeout(() => {
+        textInputRef?.current?.focus();
+      }, 300);
+
+      return () => clearTimeout(timeout);
     }
   }, []);
 
@@ -92,7 +97,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         dispatch(updateSearchKey(''));
         dispatch(updateImageSearchKey({ path: '', type: '' }));
       };
-    }, [])
+    }, []),
   );
 
   const onChangeTextHandler = debounce((text) => {
@@ -104,7 +109,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
   const onClearImageSearch = React.useCallback(
     () => dispatch(updateImageSearchKey({ path: '', type: '' })),
-    []
+    [],
   );
 
   return (

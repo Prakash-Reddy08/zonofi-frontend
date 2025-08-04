@@ -11,6 +11,7 @@ import {
   useNotificationServices,
   ErrorBoundary,
   FallbackWithoutNavigation,
+  useInAppUpdates,
 } from '@zonofi/zono-app';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -23,6 +24,12 @@ const theme = {
 };
 
 const App = () => {
+  useInAppUpdates({
+    enableAutoCheck: true,
+    checkOnMount: true,
+    checkOnForeground: true,
+  });
+
   const {
     foregroundEventListener,
     onNotificationListener,
@@ -42,10 +49,6 @@ const App = () => {
       unsubscribeForegroundEventListener();
       unsubscribeNotificationListener();
     };
-  }, []);
-
-  React.useEffect(() => {
-    checkForUpdate();
   }, []);
 
   return (
