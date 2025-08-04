@@ -24,12 +24,6 @@ export const SendInvoiceSuccessDrawer: React.FC<
   const { seller, waConfig } = inviteDetails;
 
   const handleGoToWhatsAppClick = () => {
-    console.log(
-      'whatsAppPhoneNo, WorkspaceId',
-      inviteDetails,
-      waConfig?.whatsappPhoneNo,
-      seller?.workspaceId
-    );
     navigate(SELLER_WEBAPP_ROUTES.INVOICES_LIST);
     onClickBackToWhatsapp({
       whatsappPhoneNo: waConfig?.whatsappPhoneNo,

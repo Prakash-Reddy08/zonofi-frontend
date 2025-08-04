@@ -1,25 +1,22 @@
 import {
   CustomPopUp,
   CustomSvg,
-  ThemeContext,
   colors,
-  Environment,
   SHARED_SVGS,
+  globalStyles,
 } from '@zonofi/shared';
-import React, { useState, useContext } from 'react';
+import React, { useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 interface CreateCampaignDropdownProps {
   setOpenUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   selectAndSearchClick: React.Dispatch<React.SetStateAction<boolean>>;
-  type: 'Customer' | 'Product';
+  type: 'Customer' | 'Product' | 'Team Member';
 }
 export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
   setOpenUploadDrawer,
   selectAndSearchClick,
   type,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
   return (
@@ -29,24 +26,30 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
           style={{
             maxWidth: 90,
             maxHeight: 32,
-            borderWidth: 1,
             borderRadius: 4,
-            borderColor: '#32A7E8',
-            display: 'flex',
-            flexDirection: 'row',
-            marginLeft: 6,
+            border: '1px solid #32A7E8',
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+            padding: '6px 12px',
+            margin: '0px, 4px',
             cursor: 'pointer',
           }}
         >
+          <img
+            alt="add-circle"
+            src={SHARED_SVGS.AddCircle}
+            width="20px"
+            height="20px"
+            style={{ marginTop: '2px' }}
+          />
           <div
             style={{
               color: '#32A7E8',
               fontSize: 14,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              fontWeight: theme.fontConfig.semiBold.fontWeight,
             }}
+            className="primary-font-bold"
           >
-            Select&nbsp;&nbsp;
+            &nbsp;&nbsp;Select&nbsp;&nbsp;
           </div>
           {isOpen ? (
             <img src={SVGS.DropdownUpArrow} />
@@ -64,7 +67,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
       content={
         <div
           style={{
-            backgroundColor: theme.dropDown.background,
+            backgroundColor: '#fff',
             borderWidth: 1,
             borderColor: colors.chineseWhite.primary,
             borderRadius: 6,
@@ -84,15 +87,14 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
               svg={SVGS.SearchLarge}
               height={16}
               width={16}
-              colors={{ fill: theme.text.primary }}
+              colors={{ fill: '#000' }}
             />
             <div
               style={{
                 paddingLeft: 8,
                 fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
+              className="primary-font-regular"
             >
               Search and Add {type}s
             </div>
@@ -113,15 +115,14 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
                 svg={}
                 height={16}
                 width={16}
-                colors={{ fill: theme.text.primary }}
+                colors={{ fill: '#000 }}
               /> */}
               <div
                 style={{
                   paddingLeft: 8,
                   fontSize: 16,
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
+                className="primary-font-regular"
               >
                 Upload from File
               </div>

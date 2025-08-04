@@ -40,7 +40,7 @@ export const TourController: React.FC = () => {
         disableScrolling
         debug
         spotlightClicks={false}
-        disableOverlayClose={true}
+        disableOverlayClose={false}
         steps={steps}
         callback={(data) => {
           const { action, index, type, status, step } = data;

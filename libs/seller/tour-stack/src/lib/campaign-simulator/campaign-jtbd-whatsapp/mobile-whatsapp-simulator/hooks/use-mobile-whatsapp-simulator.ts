@@ -9,6 +9,7 @@ import {
   getChannelMessages,
   getWorkspace,
   useAppSelector,
+  useCreateTrialCampaignMutation,
   useGetAllCampaignsMutation,
   useLazyGetCampaignCustomersQuery,
   useLazySearchCustomerQuery,
@@ -17,7 +18,13 @@ import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MenuItem } from '../../../common/interface';
 
-export const useMobileWhatsappSimulator = () => {
+interface useMobileWhatsappSimulatorProps {
+  setContentIndex: (val: number) => void;
+}
+
+export const useMobileWhatsappSimulator = ({
+  setContentIndex,
+}: useMobileWhatsappSimulatorProps) => {
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [channelId, setChannelId] = useState<string>('');
@@ -37,6 +44,8 @@ export const useMobileWhatsappSimulator = () => {
     useLazyGetCampaignCustomersQuery();
   const [getCustomerDetailsReq, getCustomerDetailsRes] =
     useLazySearchCustomerQuery();
+  const [createTrialCampaignReq, createTrialCampaignRes] =
+    useCreateTrialCampaignMutation();
   const { publishWhatsappMessage } = usePublishMessage();
 
   const { channelDetails, getChannelDetailsByCustomer } = useGetChannelDetails(
@@ -52,6 +61,24 @@ export const useMobileWhatsappSimulator = () => {
     () => (textLines ? '12px' : '50px'),
     [textLines]
   );
+
+  const createTrialCampaign = () => {
+    createTrialCampaignReq({
+      params: {
+        sellerWorkspaceId: workspace?.id,
+      },
+    });
+  };
+
+  const getCampaignCustomers = (id: string) => {
+    getCampaignCustomersReq({
+      id: id,
+      workspaceId: workspace?.id,
+      sellerWorkspaceId: workspace?.id,
+      pageNo: 1,
+      pageSize: 20,
+    });
+  };
 
   const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
     const gMsgs = groupMessagesByDay(messages);
@@ -157,16 +184,14 @@ export const useMobileWhatsappSimulator = () => {
   useEffect(() => {
     if (getCampaignsListRes?.isSuccess && getCampaignsListRes?.data) {
       const data = getCampaignsListRes?.data?.data || [];
-      const trailCampaign = data?.find(
+      const trialCampaign = data?.find(
         (item) => item?.name === 'Trial Campaign'
       );
-      getCampaignCustomersReq({
-        id: trailCampaign?.id ?? '',
-        workspaceId: workspace?.id,
-        sellerWorkspaceId: workspace?.id,
-        pageNo: 1,
-        pageSize: 20,
-      });
+      if (trialCampaign) {
+        getCampaignCustomers(trialCampaign?.id ?? '');
+      } else {
+        createTrialCampaign();
+      }
     }
   }, [getCampaignsListRes]);
 
@@ -201,8 +226,30 @@ export const useMobileWhatsappSimulator = () => {
   }, [channelDetails]);
 
   useEffect(() => {
+    if (
+      createTrialCampaignRes?.isSuccess &&
+      createTrialCampaignRes?.data?.statusCode === 201
+    ) {
+      getCampaignCustomers(createTrialCampaignRes?.data?.id);
+    }
+  }, [createTrialCampaignRes]);
+
+  useEffect(() => {
     scrollToBottom();
+    console.log('test: groupedMessages: ', groupedMessages);
   }, [groupedMessages]);
+
+  useEffect(() => {
+    if (messages) {
+      if (
+        messages[messages?.length - 1]?.message?.template?.action?.parameters
+          ?.display_text === 'Order Now'
+      ) {
+        setContentIndex(2);
+      }
+    }
+    console.log('test: messages: ', messages);
+  }, [messages]);
 
   return {
     chatContainerRef,

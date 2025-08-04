@@ -251,6 +251,7 @@ import { ReactComponent as KebabMenuComp } from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
 import { ReactComponent as ShareIconComp } from './svgs/share.svg';
 import CloneIcon from './svgs/clone.svg';
+import CloneWhiteIcon from './svgs/copy-new.svg';
 import Copy from './svgs/copy-icon.svg';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
 import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
@@ -620,6 +621,7 @@ import BlueTriangleFill from './svgs/blue-triangle-fill.svg';
 import DeleteFilesImage from './pngs/delete-files-image.png';
 import ChatIcon from './svgs/chat-icon.svg';
 import BotIcon from './svgs/bot-icon.svg';
+import BotLibrary from './svgs/bot-library.svg';
 import PieIcon from './svgs/pie-icon.svg';
 import PreviewFlowImage from './pngs/preview-flow-image.png';
 import AddCircleWhite from './svgs/add-circle-white.svg';
@@ -657,6 +659,13 @@ import PaymentImg from './pngs/payment.png';
 import RupeeImg from './pngs/rupee-coin.png';
 import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
+import { ReactComponent as SegmentsTabIcon } from './svgs/segments-icon.svg';
+
+import Bysegments from './svgs/by-segments.svg';
+import Standard from './svgs/standard-icon.svg';
+import OnClickIcon from './svgs/on-click.svg';
+import BotMoreIcon from './svgs/bot-more-action.svg';
+
 import SendBlueIcon from './svgs/send-blue-icon.svg';
 import CampaignFacebook from './svgs/campaignFacebook.svg';
 import CampaignGraphView from './svgs/MoreActions.svg';
@@ -673,6 +682,16 @@ import WabaSetupNudgeIcon from './pngs/waba-setup-nudge.png';
 // import FacebookBusinessManagerAccount from './svgs/facebook-business-manager-account.svg';
 import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
 import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
+
+import { ReactComponent as Chat } from './svgs/Chat.svg';
+import { ReactComponent as Esacalate } from './svgs/Escalate.svg';
+import { ReactComponent as Ledger } from './svgs/Ledger.svg';
+import { ReactComponent as Order_ } from './svgs/Order.svg';
+import { ReactComponent as Parse } from './svgs/Parse.svg';
+import { ReactComponent as Payment_ } from './svgs/Payment.svg';
+import { ReactComponent as Product } from './svgs/Product.svg';
+import { ReactComponent as Search } from './svgs/search.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -831,6 +850,10 @@ export const SHARED_SVGS = {
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
   DragHandle: DragHandleComp,
+  Bysegments,
+  Standard,
+  OnClickIcon,
+  BotMoreIcon,
   BookOrderView,
   BookEnquiries,
   BulbIcon,
@@ -904,6 +927,7 @@ export const SHARED_SVGS = {
   WalletComp,
   ArrowRightWhite,
   CloneIcon: CloneIcon,
+  CloneWhiteIcon: CloneWhiteIcon,
   ErrorIconRed: ErrorIconRed,
   Copy: Copy,
   DownloadHistoryIcon,
@@ -920,6 +944,7 @@ export const SHARED_SVGS = {
   ConnectError,
   ConnectLoading,
   dynamicSegment,
+  SegmentsTabIcon,
   // DownloadOutlineIcon,
   ArrowPointer,
   KebabMenu: KebabMenu,
@@ -1330,6 +1355,7 @@ export const SHARED_SVGS = {
   BlueTriangleFill,
   ChatIcon,
   BotIcon,
+  BotLibrary,
   PieIcon,
   AddCircleWhite,
   FacebookWhiteIcon,
@@ -1348,6 +1374,14 @@ export const SHARED_SVGS = {
   WebsiteEmail,
   WhatsAppIconOutlined,
   WhatsAppDisabledIconOutlined,
+  Chat,
+  Esacalate,
+  Ledger,
+  OrderAgent: Order_,
+  Parse,
+  PaymentAgent: Payment_,
+  Product,
+  Search,
 };
 
 export * from './svgs/sidebar-icons';

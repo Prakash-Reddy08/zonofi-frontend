@@ -1,7 +1,6 @@
 import React from 'react';
 import './view-selected-invoice-screen.scss';
-import { BaseLayout } from '../../../layout';
-import { ReactComponent as BackArrow } from '@zonofi/svg-icons/arrow_left.svg';
+import { ScreenWrapper } from '../../../layout';
 import {
   BottomModal,
   SELLER_WEBAPP_ROUTES,
@@ -16,7 +15,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
 
-export const ViewSelectedInvoicesScreen = () => {
+export const ViewSelectedInvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const {
     handleSendBulkInvoice,
@@ -26,20 +25,18 @@ export const ViewSelectedInvoicesScreen = () => {
 
   return (
     <>
-      <BaseLayout
+      <ScreenWrapper
         headerProps={{
           title: 'Selected Invoices',
-          leftIcon: <BackArrow color="#ffffff" />,
           onLeftPress: () => {
             dispatch(clearSelectedItemsMap());
             dispatch(clearSelectedItemIds());
             navigate(-1);
           },
         }}
-        screenProps={{}}
       >
         <ViewSelectedInvoices onSendInvoices={handleSendBulkInvoice} />
-      </BaseLayout>
+      </ScreenWrapper>
       {showSendInvoiceSuccessModal && (
         <BottomModal
           children={<SendInvoiceSuccessDrawer />}

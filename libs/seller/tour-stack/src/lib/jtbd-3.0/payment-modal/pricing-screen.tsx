@@ -17,6 +17,8 @@ type PricingScreenProps = {
   handleSuggestPlan: (ordersPerQuarter: number) => void;
   isLoading: boolean;
   selectedPlan: Plan | null;
+  isPaymentScreen?: boolean;
+  currentPlan?: string | null;
 };
 
 export const PricingScreen: React.FC<PricingScreenProps> = ({
@@ -32,6 +34,8 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   handleSuggestPlan,
   isLoading,
   selectedPlan,
+  isPaymentScreen,
+  currentPlan,
 }) => {
   const formatLabel = (value: number): string => {
     if (value > 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`;
@@ -52,18 +56,6 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
         position: 'relative',
       }}
     >
-      <div className="pricing-modal-header">
-        <h2 className="primary-font-bold">
-          Simple pricing. Single product. Unlimited users
-        </h2>
-        <img
-          src={SHARED_SVGS.CloseCrossIcon}
-          width={16}
-          onClick={() => setIsOpen(false)}
-          alt=""
-          className="close-btn"
-        />
-      </div>
       <div
         className="plan-content"
         style={{
@@ -72,6 +64,20 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
           paddingBottom: '120px', // Add padding to ensure content isn't hidden behind the fixed footer
         }}
       >
+        <div className="pricing-modal-header">
+          <h2 className="primary-font-bold">
+            Simple pricing. Single product. Unlimited users
+          </h2>
+          {!isPaymentScreen && (
+            <img
+              src={SHARED_SVGS.CloseCrossIcon}
+              width={16}
+              onClick={() => setIsOpen(false)}
+              alt=""
+              className="close-btn"
+            />
+          )}
+        </div>
         <div className="plan-content-top">
           <div className="plan-selector">
             <h3 className="primary-font-semibold">Choose your Plan</h3>
@@ -97,45 +103,57 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               }
             />
           </div>
-          <div className="customer-slider">
-            <div className="custom-slider-top">
-              <h4 className="primary-font-semibold">
-                No.of active customers per month
-              </h4>
-              <p className="primary-font-regular">
-                Active Customer = Any inbound or outbound communication on ZöTok
-                in a month - excluding Marketing Campaigns.
-              </p>
+          {!isPaymentScreen && (
+            <div className="customer-slider">
+              <div className="custom-slider-top">
+                <h4 className="primary-font-semibold">
+                  No.of active customers per month
+                </h4>
+                <p className="primary-font-regular">
+                  Active Customer = Any inbound or outbound communication on
+                  ZöTok in a month - excluding Marketing Campaigns.
+                </p>
+              </div>
+              <div className="pricing-screen-slider">
+                <Slider
+                  divisions={6}
+                  maxValue={12000}
+                  disableFloat={true}
+                  sliderClassName="slider-pricing-screen"
+                  sliderMarkingsClassName="slider-markings-pricing-screen"
+                  sliderMarkingsTextClassName="slider-markings-text-pricing-screen primary-font-regular"
+                  sliderValueDisplayClassName="slider-value-display-pricing-screen primary-font-semibold"
+                  formatLabel={formatLabel}
+                  setOrdersPerQuarter={setOrdersPerQuarter}
+                  defaultValue={0}
+                  onUpdatePlan={() => {
+                    handleSuggestPlan(ordersPerQuarter);
+                  }}
+                  sliderMarkingFill="slider-markings-fill-pricing-screen"
+                  sliderPinClassName="slider-pin-pricing-screen"
+                />
+              </div>
             </div>
-            <div className="pricing-screen-slider">
-              <Slider
-                divisions={6}
-                maxValue={12000}
-                disableFloat={true}
-                sliderClassName="slider-pricing-screen"
-                sliderMarkingsClassName="slider-markings-pricing-screen"
-                sliderMarkingsTextClassName="slider-markings-text-pricing-screen primary-font-regular"
-                sliderValueDisplayClassName="slider-value-display-pricing-screen primary-font-semibold"
-                formatLabel={formatLabel}
-                setOrdersPerQuarter={setOrdersPerQuarter}
-                defaultValue={0}
-                onUpdatePlan={() => {
-                  handleSuggestPlan(ordersPerQuarter);
-                }}
-                sliderMarkingFill="slider-markings-fill-pricing-screen"
-                sliderPinClassName="slider-pin-pricing-screen"
-              />
-            </div>
-          </div>
+          )}
           <div className="plans-grid">
             {plans.map((plan) => (
               <div
                 key={plan.id}
-                className={`plan-card ${plan.suggested ? 'suggested' : ''}`}
+                className={`plan-card ${
+                  (plan.suggested && !isPaymentScreen) ||
+                  (isPaymentScreen && plan.name === currentPlan)
+                    ? 'suggested'
+                    : ''
+                }`}
               >
-                {plan.suggested && (
+                {plan.suggested && !isPaymentScreen && (
                   <div className="suggested-badge primary-font-regular">
                     Suggested
+                  </div>
+                )}
+                {isPaymentScreen && plan.name === currentPlan && (
+                  <div className="suggested-badge primary-font-regular">
+                    Active
                   </div>
                 )}
                 {plan.discount && (
@@ -168,19 +186,21 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                       <p>Implementation support</p>
                     </div>
                   ) : null}
-                  <ZoButton
-                    label={
-                      plan.id === 'corporate'
-                        ? 'Contact Us'
-                        : 'Choose This Plan'
-                    }
-                    onClick={() => handlePlanSelect(plan)}
-                    variant="primary"
-                    className={`plan-btn ${
-                      plan.suggested ? 'btn-suggested' : ''
-                    }`}
-                    isLoading={isLoading && selectedPlan?.id === plan.id}
-                  />
+                  {isPaymentScreen && plan.name === currentPlan ? null : (
+                    <ZoButton
+                      label={
+                        plan.id === 'corporate'
+                          ? 'Contact Us'
+                          : 'Choose This Plan'
+                      }
+                      onClick={() => handlePlanSelect(plan)}
+                      variant="primary"
+                      className={`plan-btn ${
+                        plan.suggested ? 'btn-suggested' : ''
+                      }`}
+                      isLoading={isLoading && selectedPlan?.id === plan.id}
+                    />
+                  )}
                 </div>
               </div>
             ))}
@@ -255,33 +275,35 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
       </div>
 
       {/* Fixed trial section that acts as a footer */}
-      <div
-        className="trial-section"
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          padding: '15px',
-          zIndex: 10,
-        }}
-      >
-        <div className="trial-content">
-          <p className="primary-font-semibold">
-            Still unsure? Send a test campaign and see exactly how customers
-            place orders in the simulator — you'll even receive the order
-            yourself. Click "Try Now" to experience it firsthand.
-          </p>
-          <ZoButton
-            className="try-now-btn"
-            onClick={() => {
-              setIsOpen(false);
-              navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
-            }}
-            label={'Try Now'}
-          />
+      {!isPaymentScreen && (
+        <div
+          className="trial-section"
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            padding: '4px 8px',
+            zIndex: 10,
+          }}
+        >
+          <div className="trial-content">
+            <p className="primary-font-semibold">
+              Still unsure? Send a test campaign and see exactly how customers
+              place orders in the simulator — you'll even receive the order
+              yourself. Click "Try Now" to experience it firsthand.
+            </p>
+            <ZoButton
+              className="try-now-btn"
+              onClick={() => {
+                setIsOpen(false);
+                navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
+              }}
+              label={'Try Now'}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

@@ -292,7 +292,6 @@ export const useSignUpNow = ({
         if (baseUrl.endsWith('/')) {
           baseUrl = baseUrl.slice(0, -1);
         }
-        console.log('baseUrl: ', baseUrl);
         // window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
         dispatch(authenticate());
       }
@@ -379,7 +378,6 @@ export const useSignUpNow = ({
         }
       }
     } else if (resendOTPResponse.isError) {
-      console.log('resendOTPResponse: ', resendOTPResponse);
       //@ts-ignore
       if (resendOTPResponse?.error?.status === 404) {
         // Only allow email on login screen

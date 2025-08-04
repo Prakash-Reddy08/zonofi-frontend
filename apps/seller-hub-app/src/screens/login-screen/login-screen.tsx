@@ -27,9 +27,7 @@ const LoginSignupScreen: React.FC = () => {
           isWorkspaceApiLoading={false}
           onUpdateValue={onUpdateValue}
           sellerDetails={sellerDetails}
-          onOtpVerified={() => {
-            console.log('i am rendering otp verified');
-          }}
+          onOtpVerified={() => {}}
         />
       )}
     </div>

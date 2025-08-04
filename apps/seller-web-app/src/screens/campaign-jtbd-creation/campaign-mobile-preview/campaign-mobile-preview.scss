@@ -1,9 +1,7 @@
 .campaign-mobile-preview {
-    flex: 0.5;
     display: flex;
     justify-content: flex-start !important;
     flex-direction: column;
-    overflow: scroll;
     
     &-msg-template {
       display: flex;

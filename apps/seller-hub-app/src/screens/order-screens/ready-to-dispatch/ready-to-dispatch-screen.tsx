@@ -52,16 +52,6 @@ export const ReadyToDispatchScreen: React.FC = () => {
     showUploadInvoiceDrawer,
     setShowUploadInvoiceDrawer,
   } = useReadyToDispatch(orderId, orderNumber, customerFirmName);
-  console.log(
-    'orderNumber',
-    orderNumber,
-    'customerFirmName',
-    customerFirmName,
-    'refOrderNo',
-    refOrderNo,
-    'customerId',
-    customerId
-  );
 
   useEffect(() => {
     const payload = {

@@ -203,7 +203,9 @@ export const useCampaignJtbdCreation = () => {
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
-  const [selectedTrialImage, setSelectedTrialImage] = useState('');
+  const [selectedTrialImage, setSelectedTrialImage] = useState(
+    trialImages[0].uri
+  );
   const [openUploadModal, setOpenUploadModal] = useState(false);
   const [fileUploaded, setFileUploaded] = useState(false);
   const [campaignData, setCampaignData] =

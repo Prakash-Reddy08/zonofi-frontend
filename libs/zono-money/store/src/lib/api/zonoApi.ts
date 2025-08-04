@@ -24,8 +24,6 @@ const baseQuery = fetchBaseQuery({
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
 
-    console.log('accessToken', accessToken);
-
     if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }

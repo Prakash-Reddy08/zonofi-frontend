@@ -13,6 +13,9 @@ export const useMessageBots = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
   const token = useAppSelector(getToken);
+  const tabs = ['Default', 'Created by you'];
+
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
@@ -78,6 +81,9 @@ export const useMessageBots = () => {
     endRecord,
     listBotsAPIResponse,
     onCreateNewBot,
+    tabs,
     deleteMessageBot,
+    selectedTab,
+    setSelectedTab,
   };
 };
