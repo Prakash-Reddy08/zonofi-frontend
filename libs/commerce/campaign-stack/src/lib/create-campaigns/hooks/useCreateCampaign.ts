@@ -636,12 +636,16 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           formData.append('dynamicSegmentIds[]', id);
         });
         campaignData?.customerSegmentIds?.map((id) => {
-          //@ts-ignore
-          formData.append('customerGroups[]', { id, type: 'segments' });
+          formData.append(
+            'customerGroups[]',
+            JSON.stringify({ id, type: 'segments' })
+          );
         });
         campaignData?.routeIds?.map((id) => {
-          //@ts-ignore
-          formData.append('customerGroups[]', { id, type: 'routes' });
+          formData.append(
+            'customerGroups[]',
+            JSON.stringify({ id, type: 'routes' })
+          );
         });
       } else if (campaignData?.audienceType === 'static') {
         const newCustomerIds = campaignData.customersIds?.filter(
