@@ -77,14 +77,14 @@ export default defineConfig({
     VitePWA({
       ...manifestForPlugIn,
       srcDir: '.',
-      filename: 'custom-sw.js',
+      // filename: 'custom-sw.js',
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
       },
       injectRegister: false,
       devOptions: {
-        enabled: true,
+        enabled: false,
         type: 'module',
       },
     }),
