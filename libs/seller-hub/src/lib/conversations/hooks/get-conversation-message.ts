@@ -2,7 +2,7 @@ import { displayDateTime } from '@zonofi/common/functions/datetime-operations';
 import { getInteractiveTemplateWithButtons } from '@zonofi/common/functions/message-template-functions/get-interactive-template';
 import { getUnknownTemplate } from '@zonofi/common/functions/message-template-functions/get-unknown-template';
 import {
-  MessageEnvelope,
+  MessagePayload,
   MsgTemplate,
   TemplateButtons,
 } from '@zonofi/common/schema/message/inferface';
@@ -10,15 +10,13 @@ import { interactiveSchema } from '@zonofi/common/schema/message/interactive-tem
 import { textSchema } from '@zonofi/common/schema/message/message-schema';
 import { MessageType } from '@zonofi/zono-money-store';
 
-export const useGetConversationMessage = (envelope: MessageEnvelope) => {
-  const {
-    channel,
-    message,
-    uuid = '',
-    publisher = '',
-    actions,
-    timetoken = 0,
-  } = envelope || {};
+export const useGetConversationMessage = ({
+  message,
+  timetoken,
+}: {
+  message: MessagePayload;
+  timetoken: string;
+}) => {
   const {
     _id: msgId,
     rFor,
@@ -60,7 +58,7 @@ export const useGetConversationMessage = (envelope: MessageEnvelope) => {
   const text = textSchema.safeParse(msgText).success ? msgText : '';
 
   let template: { template: MsgTemplate; buttons: TemplateButtons[] } = {
-    template: getUnknownTemplate(''),
+    template: getUnknownTemplate(text ?? ''),
     buttons: [],
   };
 
