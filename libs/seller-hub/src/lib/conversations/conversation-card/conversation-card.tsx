@@ -4,6 +4,8 @@ import './conversation-card.scss';
 import {
   ConversationData,
   ConversationStatusGroup,
+  dispatch,
+  updateCurrentConversation,
 } from '@zonofi/zono-money-store';
 import { formatRelativeTime } from '@zonofi/common/functions/datetime-operations';
 import { SVGS } from '../../assets';
@@ -28,16 +30,19 @@ const StatusClassMap: Record<string, string> = {
 };
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
-  customerName = '',
-  lastMessage,
-  status,
-  lastMessageAt,
   onAssignTeamMember,
   onMoreAction,
-  metadata: { assignedTo = [] },
   findStatusCategory,
-  conversationId,
+  ...item
 }) => {
+  const {
+    customerName = '',
+    lastMessage,
+    status,
+    lastMessageAt,
+    metadata: { assignedTo = [] },
+    conversationId,
+  } = item;
   const navigate = useNavigate();
 
   const options: OptionButtonsProps[] = [
@@ -69,11 +74,12 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     >
       <div
         className="conversation-card"
-        onClick={() =>
+        onClick={() => {
+          dispatch(updateCurrentConversation(item));
           navigate(
             `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
-          )
-        }
+          );
+        }}
       >
         <div className="conversation-metadata font-semibold">
           <div className="conversation-status">

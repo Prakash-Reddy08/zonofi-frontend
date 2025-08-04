@@ -1,3 +1,4 @@
+import { MessagePayload } from '@zonofi/common/schema/message/inferface';
 export interface ConversationListRequest {
   sellerWorkspaceId: string;
   limit: number;
@@ -82,4 +83,34 @@ export enum ConversationStatusGroup {
 interface Status {
   status: string;
   category: ConversationStatusGroup;
+}
+
+export interface ConversationMessagesRequest {
+  conversationId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface ConversationMessagesResponse {
+  success: boolean;
+  data: ConversationMessage[];
+  message: string;
+}
+
+export interface ConversationMessage {
+  entityType: string;
+  stats: Record<string, { datetime: string; description?: string }>;
+  workspace_entityType_entityId: string;
+  created_at: string;
+  attemptId: string;
+  entityId: string;
+  message: MessagePayload;
+  conversationId: string;
+  workspaceId: string;
+  sid: string;
+  entityType_entityId: string;
+  update_at: string;
+  channelId: string;
+  timetoken: string;
+  workspace_entityType: string;
+  customerId: string;
 }

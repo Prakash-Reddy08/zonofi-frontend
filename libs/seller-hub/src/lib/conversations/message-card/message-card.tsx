@@ -1,20 +1,23 @@
 import React from 'react';
 import { Avatar } from '../../components';
 import './message-card.scss';
-import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
+import { MessagePayload } from '@zonofi/common/schema/message/inferface';
 import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
 import { useGetConversationMessage } from '../hooks/get-conversation-message';
-import { ConversationData } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
 import { TemplateComponents } from './template-component-ui';
 
-type MessageCardProps = ConversationData & {
-  envelope: MessageEnvelope;
+type MessageCardProps = {
+  message: MessagePayload;
+  timetoken: string;
 };
 
-export const MessageCard: React.FC<MessageCardProps> = ({ envelope }) => {
+export const MessageCard: React.FC<MessageCardProps> = ({
+  message,
+  timetoken,
+}) => {
   const { userId, userName, msgTime, isWhatsapp, template } =
-    useGetConversationMessage(envelope);
+    useGetConversationMessage({ message, timetoken });
   const renderedComponents = useRenderTemplateUi(
     template,
     null,
