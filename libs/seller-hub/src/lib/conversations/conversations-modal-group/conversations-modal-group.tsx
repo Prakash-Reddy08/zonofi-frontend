@@ -19,7 +19,6 @@ export const ConversationsModalGroup: React.FC<
   ConversationsModalGroupProps
 > = ({ modalState, onCloseModal, updateConversations, onActionPress }) => {
   const { conversation, open, variant } = modalState;
-  console.log({ modalState });
 
   return (
     <React.Fragment>
