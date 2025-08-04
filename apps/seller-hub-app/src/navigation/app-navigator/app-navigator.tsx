@@ -40,6 +40,7 @@ import {
   ViewSelectedInvoicesScreen,
   ConversationListScreen,
   CollectPaymentsScreen,
+  ConversationMessagesScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -382,6 +383,10 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}
             element={<ConversationListScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CONVERSATION_MESSAGES}
+            element={<ConversationMessagesScreen />}
           />
         </>
       )}

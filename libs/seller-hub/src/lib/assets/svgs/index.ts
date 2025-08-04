@@ -92,6 +92,7 @@ import ClosedConversation from './closed-conversation.svg';
 import ChangeStatus from './change-status.svg';
 import UpiIcon from './upi-icon.svg';
 import BankIcon from './bank-icon.svg';
+import Whatsapp from './whatsapp.svg';
 
 export const SVGS = {
   UpiIcon,
@@ -188,4 +189,5 @@ export const SVGS = {
   InProgressConversation,
   ClosedConversation,
   ChangeStatus,
+  Whatsapp,
 };
