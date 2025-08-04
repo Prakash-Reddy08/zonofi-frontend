@@ -68,7 +68,11 @@ export const useCampaignDetail = ({
       tabIcon: SHARED_SVGS.GraphIcon,
     },
     {
-      tabName: 'Customers',
+      tabName: 'Customers Stats',
+      tabIcon: SHARED_SVGS.dynamicSegment,
+    },
+    {
+      tabName: 'Audience',
       tabIcon: SHARED_SVGS.CustomersIcon,
     },
     {
