@@ -267,7 +267,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (data_?.source && !_.isEmpty(data_?.source)) {
         setFileUploaded(true);
       }
-      const campaign = JSON.parse(data_?.template) as WhatsappTemplateData;
+      const campaign = data_?.template;
       const campaignBody = campaign?.components?.find(
         (x) => x?.type === 'BODY'
       );
