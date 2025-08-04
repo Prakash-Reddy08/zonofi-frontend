@@ -3,18 +3,24 @@ import {
   ConversationStatusGroup,
   getConversationStatusMap,
   getSellerWorkspaceId,
+  getUserData,
   useAppSelector,
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
 } from '@zonofi/zono-money-store';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useTokenizedPaginatedList } from '../../hooks';
+import {
+  useCustomDateRange,
+  useTokenizedPaginatedList,
+  useUrlDateRange,
+} from '../../hooks';
 import {
   ChipDataItem,
   ChipFilterSection,
   ConversationModalState,
   ConvervationModalVariant,
 } from '../../types';
+import moment from 'moment';
 
 const CONVERSATION_FILTERS: ChipDataItem[] = [
   { id: '', value: 'All', selected: true },
@@ -54,25 +60,38 @@ export const useGetConversationList = () => {
   const workspaceId = useAppSelector(getSellerWorkspaceId);
   const statusMap = useAppSelector(getConversationStatusMap);
   const [appliedStatus, setAppliedStatus] = useState<string>('');
+  const teamMemberId = useAppSelector(getUserData).inviteId;
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+  const { applyNewDateRange } = useCustomDateRange();
 
   const [conversations, setConversations] = useState<ConversationData[]>([]);
-
   const [modalState, setModalState] =
     useState<ConversationModalState>(modalInitialState);
+  const [filterPage, setFilterPage] = useState<string>();
+  const [showFilter, setShowFilter] = useState(false);
 
-  const getConversations = ({
-    pageSize,
-    nextToken,
-  }: {
-    nextToken?: string;
-    pageSize: number;
-  }) => {
-    fetchConversations({
-      sellerWorkspaceId: workspaceId,
-      limit: pageSize,
-      lastMessageAt: nextToken,
-    });
-  };
+  const getConversations = useCallback(
+    ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
+      fetchConversations({
+        sellerWorkspaceId: workspaceId,
+        limit: pageSize,
+        lastMessageAt: nextToken,
+        startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
+          .startOf('day')
+          .toISOString(),
+        endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
+          .add(1, 'days')
+          .startOf('day')
+          .toISOString(),
+        ...(appliedStatus === ''
+          ? ''
+          : appliedStatus === 'assigned'
+          ? { assigneeId: teamMemberId }
+          : { category: appliedStatus }),
+      });
+    },
+    [appliedDateRange, appliedStatus]
+  );
 
   useEffect(() => {
     setConversations(conversationsResponse.data?.data ?? []);
@@ -120,7 +139,11 @@ export const useGetConversationList = () => {
     apiResponseData: conversations,
     isLoading: conversationsResponse.isLoading,
     uniqueKey: 'conversationId',
-    dependencies: [],
+    dependencies: [
+      appliedStatus,
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
+    ],
     isError: conversationsResponse.isError,
     nextToken: conversationsResponse.data?.pagination?.nextCursor
       ? conversationsResponse.data?.pagination?.nextCursor?.lastMessageAt
@@ -163,5 +186,11 @@ export const useGetConversationList = () => {
     findStatusCategory,
     onActionPress,
     chips: chipFilters,
+    appliedDateRange,
+    applyNewDateRange,
+    filterPage,
+    setFilterPage,
+    showFilter,
+    setShowFilter,
   };
 };
