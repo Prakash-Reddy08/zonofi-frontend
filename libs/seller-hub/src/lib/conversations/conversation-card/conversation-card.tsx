@@ -12,6 +12,8 @@ import { OptionButtonsProps, SwipeOptionButtons } from './swipe-option-buttons';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { titleTruncate } from '@zonofi/common/functions/title-truncate';
+import { useNavigate } from 'react-router-dom';
+import { SELLER_WEBAPP_ROUTES } from '../../constants';
 
 interface ConversationCardProps extends ConversationData {
   onAssignTeamMember: () => void;
@@ -34,7 +36,10 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   onMoreAction,
   metadata: { assignedTo = [] },
   findStatusCategory,
+  conversationId,
 }) => {
+  const navigate = useNavigate();
+
   const options: OptionButtonsProps[] = [
     {
       background: '#FFFFFF',
@@ -62,7 +67,14 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
         buttonWidth: 180,
       }}
     >
-      <div className="conversation-card">
+      <div
+        className="conversation-card"
+        onClick={() =>
+          navigate(
+            `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
+          )
+        }
+      >
         <div className="conversation-metadata font-semibold">
           <div className="conversation-status">
             {/* <div className="ticket-details"></div> */}

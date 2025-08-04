@@ -2,6 +2,10 @@ export interface ConversationListRequest {
   sellerWorkspaceId: string;
   limit: number;
   lastMessageAt?: string;
+  assigneeId?: string;
+  category?: string;
+  startDate?: string; // Start date for filtering (ISO string)
+  endDate?: string; // End date for filtering (ISO string)
 }
 
 export interface ConversationListResponse {

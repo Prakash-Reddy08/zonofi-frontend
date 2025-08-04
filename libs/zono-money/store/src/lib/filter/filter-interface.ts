@@ -9,6 +9,7 @@ export enum FilterRoute {
   Pricing = 'Pricing',
   Payment = 'Payment',
   Invoice = 'Invoice',
+  Conversation = 'Conversation',
 }
 
 export enum SortOptionKey {

@@ -12,22 +12,19 @@ import {
   useGetPaymentFilterMutation,
   useLazyGetPaymentListQuery,
 } from '@zonofi/zono-money-store';
-import {
-  getTextFromRange,
-  PaymentStatusEnum,
-  SELLER_WEBAPP_ROUTES,
-  usePaginatedList,
-  useUrlDateRange,
-} from '@zonofi/seller-hub';
+
 import moment from 'moment';
 import { camelCase, debounce, isEmpty, startCase } from 'lodash';
 import { shallowEqual } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import { usePaginatedList, useUrlDateRange } from '../../../hooks';
+import { PaymentStatusEnum, SELLER_WEBAPP_ROUTES } from '../../../constants';
+import { getTextFromRange } from '../../../helper';
 
 export const usePaymentList = () => {
   const navigate = useNavigate();
 
-  const [filterIndex, setFilterIndex] = useState(0);
+  const [filterPage, setFilterPage] = useState<string>();
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
@@ -176,10 +173,10 @@ export const usePaymentList = () => {
 
   return {
     // UI State
-    filterIndex,
     showFilter,
     showSearch,
-    setFilterIndex,
+    filterPage,
+    setFilterPage,
     setShowFilter,
     setShowSearch,
 

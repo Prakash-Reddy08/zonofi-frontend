@@ -15,15 +15,15 @@ export function isValidDateRangeObject(
   );
 }
 
-export function isToday(startDate: string, endDate: string): boolean {
-  const start = moment(startDate).startOf('day');
-  const end = moment(endDate).startOf('day');
+export function isToday(startDate: Date, endDate: Date): boolean {
+  const start = moment(startDate.toISOString()).startOf('day');
+  const end = moment(endDate.toISOString()).startOf('day');
   const today = moment().startOf('day');
 
   return start.isSame(today) && end.isSame(today);
 }
 
-export function isThisWeek(startDate: string, endDate: string): boolean {
+export function isThisWeek(startDate: Date, endDate: Date): boolean {
   const start = moment(startDate).startOf('day');
   const end = moment(endDate).startOf('day');
   const weekStart = moment().startOf('week'); // or 'isoWeek' if your week starts on Monday
@@ -32,7 +32,7 @@ export function isThisWeek(startDate: string, endDate: string): boolean {
   return start.isSame(weekStart, 'day') && end.isSame(weekEnd, 'day');
 }
 
-export function isYesterday(startDate: string, endDate: string): boolean {
+export function isYesterday(startDate: Date, endDate: Date): boolean {
   const start = moment(startDate).startOf('day');
   const end = moment(endDate).startOf('day');
   const yesterday = moment().subtract(1, 'day').startOf('day');

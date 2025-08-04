@@ -119,3 +119,10 @@ export enum MediaType {
   STICKER = 'sticker',
   VIDEO = 'video',
 }
+
+export enum TemplateButtonTypeEnum {
+  SYSTEM = 'system',
+  URL = 'url',
+  QUICK_REPLY = 'quick_reply',
+  INTERACTIVE = 'interactive',
+}

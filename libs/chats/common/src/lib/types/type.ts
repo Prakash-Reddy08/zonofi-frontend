@@ -1,5 +1,3 @@
-import { BannerProps } from './interface';
-
 export type ThreadInfo =
   | undefined
   | { threadId: string; timetoken: string; latestMessageTimeToken: string };
@@ -33,12 +31,3 @@ export type TemplateButtonKeys =
   | 'review_invoice'
   | 'view_dispatch'
   | 'view_survey_response';
-
-export type BannerTypeKeys =
-  | 'impression'
-  | 'engaged'
-  | 'order_draft'
-  | 'order_submitted'
-  | 'order_approved';
-
-export type BannerData = Record<BannerTypeKeys, BannerProps>;

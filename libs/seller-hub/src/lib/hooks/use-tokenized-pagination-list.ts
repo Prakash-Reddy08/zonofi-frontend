@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { uniqBy } from 'lodash';
 
 interface UseTokenizedPaginatedListProps<T> {
   fetchDataApiCall: (params: { nextToken?: string; pageSize: number }) => void;
   apiResponseData: T[];
-  nextToken?: string | null;
+  nextToken?: string;
   isLoading: boolean;
   isError?: boolean;
   uniqueKey: keyof T;
@@ -17,7 +16,7 @@ const DEFAULT_PAGE_SIZE = 20;
 export const useTokenizedPaginatedList = <T>({
   fetchDataApiCall,
   apiResponseData = [],
-  nextToken = null,
+  nextToken = undefined,
   isLoading = false,
   isError = false,
   uniqueKey,
@@ -25,7 +24,7 @@ export const useTokenizedPaginatedList = <T>({
   pageSize = DEFAULT_PAGE_SIZE,
 }: UseTokenizedPaginatedListProps<T>) => {
   const [data, setData] = useState<T[]>([]);
-  const [currentToken, setCurrentToken] = useState<string | null>(null);
+  const [currentToken, setCurrentToken] = useState<string>();
   const [isPageLoading, setIsPageLoading] = useState(false);
 
   const lastItemRef = useRef<HTMLDivElement | null>(null);
@@ -66,13 +65,9 @@ export const useTokenizedPaginatedList = <T>({
 
   // Reset and fetch initial data when dependencies change
   useEffect(() => {
-    fetchedTokensRef.current.clear();
-    hasMoreDataRef.current = true;
-    paginationLock.current = false;
-    isInitialLoad.current = true;
-    setCurrentToken(null);
+    resetAll();
     fetchDataApiCall({ pageSize });
-  }, dependencies);
+  }, [...dependencies]);
 
   // Fetch data when token changes (for subsequent pages)
   useEffect(() => {
@@ -117,9 +112,10 @@ export const useTokenizedPaginatedList = <T>({
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
       setData((prevData) => {
-        const merged = isInitialLoad.current
-          ? apiResponseData
-          : [...prevData, ...apiResponseData];
+        const merged =
+          currentToken === undefined
+            ? apiResponseData
+            : [...prevData, ...apiResponseData];
         const map = new Map<string, T>();
         for (const item of merged) {
           map.set(String(item[uniqueKey]), item);
@@ -155,7 +151,7 @@ export const useTokenizedPaginatedList = <T>({
 
   const resetAll = () => {
     setData([]);
-    setCurrentToken(null);
+    setCurrentToken(undefined);
     setIsPageLoading(false);
     fetchedTokensRef.current.clear();
     hasMoreDataRef.current = true;
