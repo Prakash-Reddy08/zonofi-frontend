@@ -83,7 +83,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
   useEffect(() => {
     if (data?.data) {
       const data_ = data.data;
-      const campaign = JSON.parse(data_?.template) as WhatsappTemplateData;
+      const campaign = data_?.template;
       const campaignBody = campaign?.components?.find(
         (x) => x?.type === 'BODY'
       );

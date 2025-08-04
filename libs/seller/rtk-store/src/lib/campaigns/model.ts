@@ -428,6 +428,83 @@ interface FunnelCount {
   percentage: number;
 }
 
+const bjfnbd = {
+  campaignName: 'Ganesh Chavithi offers',
+  description: null,
+  type: 'ORDER',
+  schedule: null,
+  status: 'Not Published',
+  customerCount: 0,
+  productCount: 3,
+  createdDate: '2025-08-04T10:59:09.000Z',
+  updatedDate: '2025-08-04T10:59:20.000Z',
+  publishedDate: '',
+  campaignFunnel: {},
+  returnOnInvestments: {
+    campaignBudget: 0,
+    totalReturn: 0,
+  },
+  startDate: '',
+  endDate: '',
+  adId: null,
+  postId: null,
+  isCTWAEnabled: false,
+  timeZone: 'Asia/Kolkata',
+  template: {
+    id: '757006936911996',
+    name: 'send_campaign_template',
+    status: 'APPROVED',
+    category: 'MARKETING',
+    language: 'en',
+    components: [
+      {
+        type: 'HEADER',
+        format: 'IMAGE',
+        example: {
+          header_handle: [
+            'https://scontent.whatsapp.net/v/t61.29466-34/490584431_757006943578662_4938603442881829162_n.png?ccb=1-7&_nc_sid=8b1bef&_nc_ohc=NgLGteGqpA4Q7kNvwHgPw3W&_nc_oc=AdlttCifAmNrR7HlfugR62Zs4zhj_WG3Y9lTFD2i4_ykFBI6s8wawGd7pxwWchiSV4o&_nc_zt=3&_nc_ht=scontent.whatsapp.net&edm=AH51TzQEAAAA&_nc_gid=Wm09YS-8F9nOXssdTmi4-A&oh=01_Q5Aa2AEcAMvcN4FOcsmmCFiaWubwH6708DyWobmJ8xMZn_HIzA&oe=68B80BE7',
+          ],
+        },
+      },
+      {
+        text: '*{{1}}*\n\nAmazing Offer on *{{2}}*\n\n🔥 *Hurry up !!! Get your exclusive quote today.*\n\nTeam\n*{{3}}*',
+        type: 'BODY',
+        example: {
+          body_text: [
+            [
+              '{{customer_contact_name}}',
+              'Ganesh Chathurdhi',
+              '{{seller_firm_name}}',
+            ],
+          ],
+        },
+      },
+      {
+        type: 'BUTTONS',
+        buttons: [
+          {
+            text: 'Know More',
+            type: 'QUICK_REPLY',
+          },
+          {
+            text: 'Maybe Later',
+            type: 'QUICK_REPLY',
+          },
+        ],
+      },
+    ],
+    isCustomized: false,
+    quality_score: {
+      date: 1752056389,
+      score: 'UNKNOWN',
+    },
+    rejected_reason: 'NONE',
+  },
+  dynamicSegments: [],
+  customerGroups: [],
+  teamMemberIds: [],
+};
+
 export interface CampaignDetails {
   campaignName: string;
   status: PublishStatus;
@@ -440,7 +517,7 @@ export interface CampaignDetails {
   description: string;
   type: string;
   productView: string;
-  template: string;
+  template: WhatsappTemplateData;
   source: string;
   schedule: {
     startDate: string;
