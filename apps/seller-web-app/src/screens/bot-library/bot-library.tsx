@@ -13,6 +13,8 @@ export const BotLibrary = () => {
     showPaymentBotModal,
     setshowPaymentBotModal,
     preRequisitesList,
+    cloneBotAPI,
+    setSelectedTemplate,
   } = useBotLibraryHook();
 
   return (
@@ -20,7 +22,10 @@ export const BotLibrary = () => {
       <BotLibraryHeader />
       <BotLibraryDetails
         dummyBotLibraryList={botLibraryList}
-        setshowPaymentBotModal={setshowPaymentBotModal}
+        botLibraryModalAction={(id: string) => {
+          setshowPaymentBotModal(true);
+          setSelectedTemplate(id);
+        }}
       />
       <Modal
         open={showPaymentBotModal}
@@ -95,6 +100,7 @@ export const BotLibrary = () => {
               />
               <ZoButton
                 onClick={() => {
+                  cloneBotAPI();
                   // setOpenCreateCampaign(true);
                 }}
                 label={'Clone Bot'}
