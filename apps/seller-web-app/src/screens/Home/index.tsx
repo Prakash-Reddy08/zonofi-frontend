@@ -65,6 +65,9 @@ export const HomeLayout: React.FC = () => {
   addMessageListener(globalThis.sellerFirebaseMessaging);
 
   const allStepsCompleted = useMemo(() => {
+    if (!dataFromFirebase || dataFromFirebase.length < 1) {
+      return true;
+    }
     console.log('dataFromFirebase: ', dataFromFirebase);
     const temp = [...dataFromFirebase];
     if (temp && temp?.length !== 0) {
