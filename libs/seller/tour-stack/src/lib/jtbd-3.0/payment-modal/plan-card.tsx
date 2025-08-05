@@ -18,11 +18,6 @@ export const PlanCard: React.FC<PlanCardProps> = ({
           Suggested
         </div>
       )}
-      {plan.discount && (
-        <div className="payment-discount-badge primary-font-regular">
-          {plan.discount}
-        </div>
-      )}
       <img className="payment-plan-icon" src={plan.icon} alt="" />
       <div className="payment-plan-details">
         <h4 className="primary-font-semibold">{plan.name}</h4>

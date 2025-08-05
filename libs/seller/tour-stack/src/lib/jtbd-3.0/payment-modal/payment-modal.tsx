@@ -64,6 +64,15 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           }}
           className="pricing-modal"
         >
+          {!isPaymentScreen && (
+            <img
+              src={SHARED_SVGS.CloseCrossIcon}
+              width={16}
+              onClick={() => setIsOpen(false)}
+              alt=""
+              className="close-btn"
+            />
+          )}
           {currentScreen === 'planSelection' ? (
             <>
               {!isPaymentScreen && (
