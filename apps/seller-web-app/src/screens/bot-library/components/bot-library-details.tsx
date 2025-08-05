@@ -14,7 +14,7 @@ export const BotLibraryDetails: React.FC<any> = ({
             <div className="bot-library-details-each-top">
               <div className="bot-library-details-each-top-background">
                 <img
-                  src={SHARED_SVGS?.BotLibrary}
+                  src={each?.icon ? each?.icon : SHARED_SVGS?.BotLibrary}
                   alt="bot-library"
                   width={24}
                   height={24}
@@ -41,9 +41,14 @@ export const BotLibraryDetails: React.FC<any> = ({
             <span className="bot-library-details-each-heading primary-font-regular">
               {each?.header}
             </span>
-            <span className="bot-library-details-each-tag primary-font-regular">
-              {each?.tag}
-            </span>
+            {each?.tag?.map((each) => {
+              return (
+                <span className="bot-library-details-each-tag primary-font-regular">
+                  {each}
+                </span>
+              );
+            })}
+
             <span className="bot-library-details-each-description primary-font-regular">
               {each?.description}
             </span>
