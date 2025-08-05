@@ -167,7 +167,8 @@ export default class App {
               try {
                 console.log('Logs menu item clicked!');
                 const userDataPath = ElectronApp.getPath('userData');
-                const logManager = initLogManager(userDataPath);
+
+                const logManager = initLogManager(userDataPath, 15);
                 const logsFolderPath = logManager.getLogsFolder();
 
                 console.log('Opening logs folder:', logsFolderPath);
@@ -202,7 +203,7 @@ export default class App {
     const menu = Menu.buildFromTemplate(menuTemplate);
 
     // Set the menu for the application
-    Menu.setApplicationMenu(menu);
+    // Menu.setApplicationMenu(menu);
     App.mainWindow.setMenu(menu);
 
     // Debug: Log menu creation
@@ -260,7 +261,14 @@ export default class App {
 
     // Initialize simple log manager
     const logUserDataPath = app.getPath('userData');
-    const logManager = initLogManager(logUserDataPath);
+
+    const savedPreferences = loadPreferences();
+    const logRotationDays = parseInt(
+      savedPreferences?.settings?.logRotation || '15',
+      10
+    );
+
+    const logManager = initLogManager(logUserDataPath, logRotationDays);
 
     // Override console.log to use simple log rotation
     const originalConsoleLog = console.log;
@@ -1835,6 +1843,14 @@ export default class App {
     ipcMain.handle('getPreferences', () => loadPreferences());
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
+
+      if (preferences?.settings?.logRotation) {
+        const logRotationDays = parseInt(preferences.settings.logRotation, 10);
+        if (logManager) {
+          logManager.updateLogRotationDays(logRotationDays);
+        }
+      }
+
       return true;
     });
 
@@ -1847,6 +1863,30 @@ export default class App {
       initializeTallySalesOrderSync();
       initializeCustomSalesOrderSync();
       return true;
+    });
+
+    ipcMain.handle('getLogManager', () => {
+      if (logManager) {
+        return {
+          getCurrentLogFilePath: logManager.getCurrentLogFilePath(),
+          getLogsFolder: logManager.getLogsFolder(),
+          getLogFileInfo: logManager.getLogFileInfo(),
+        };
+      }
+      return null;
+    });
+
+    ipcMain.handle('readLogFile', async (event, filePath) => {
+      try {
+        const fs = require('fs');
+        if (fs.existsSync(filePath)) {
+          return fs.readFileSync(filePath, 'utf8');
+        }
+        return null;
+      } catch (error) {
+        console.error('Error reading log file:', error);
+        return null;
+      }
     });
 
     ipcMain.handle('setAlterId1', (event, { workspaceId, companyNamePrev }) => {
