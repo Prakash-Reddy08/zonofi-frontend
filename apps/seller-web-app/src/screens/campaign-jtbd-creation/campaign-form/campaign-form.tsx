@@ -296,6 +296,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   ...globalStyles.flexRowAlCenter,
                   gap: 16,
                   ...globalStyles.mT12,
+                  width: 'fit-content',
                 }}
                 className="image-selection-container"
               >
