@@ -10,6 +10,7 @@ import {
 import { Player } from '@lottiefiles/react-lottie-player';
 import _ from 'lodash';
 import './welcome-splash-screen.scss';
+import { getHomeTourModal, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface WelcomeSplashScreenModalProps {
   open: boolean;
@@ -27,11 +28,13 @@ export const WelcomeSplashScreenModal: React.FC<
 > = ({ open, onClose, primaryButton, secondaryButton }) => {
   const [isWelcomeSplashCompleted, setIsWelcomeSplashCompleted] =
     useState(true);
+  const tourDataFromFirebase = useAppSelector(getHomeTourModal);
+
   const gradientColor = `linear-gradient(90deg, #32A7E8, #8C3CFF)`;
 
   return (
     <Modal
-      open={open}
+      open={open && tourDataFromFirebase}
       onClickClose={onClose}
       customModalCloseButtonStyle={{ display: 'none' }}
       //@ts-ignore
