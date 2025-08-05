@@ -31,8 +31,14 @@ import {
   useLazyGetCampaignCustomersQuery,
   useLazySearchCustomerQuery,
   updateCurrentChannel,
+  getTourDataFromFirbase,
+  getActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 /**
  * Processes campaign templates and returns filtered template data
@@ -396,6 +402,22 @@ export const useCampaignTypeSelection = () => {
       );
     }
   }, [getCustomerDetailsRes]);
+
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+
+  React.useEffect(() => {
+    if (successModal) {
+      if (isTourActive) {
+        const checklistItemId = tourDataFromFirebase?.find(
+          (tour) => tour.order === activeChecklistItemIndex
+        )?.id;
+        checklistItemId && updateTourProgress(checklistItemId);
+      } else {
+        updateTourItemsThroughNormalFlow(isTourActive, tourDataFromFirebase, 8);
+      }
+    }
+  }, [successModal]);
 
   // Return all values and functions needed by the component
   return {
