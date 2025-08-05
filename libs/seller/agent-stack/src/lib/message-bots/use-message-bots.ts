@@ -51,7 +51,8 @@ export const useMessageBots = () => {
       includeAdditionalSettings: true,
       includeAnalytics: true,
       take: pageSize,
-      isPlatForm: selectedTab === 0 ? true : false,
+      ...(selectedTab === 0 && { isPlatForm: true }),
+
       skip: (pageNo - 1) * pageSize,
     });
   }, [pageNo, pageSize, selectedTab]);
