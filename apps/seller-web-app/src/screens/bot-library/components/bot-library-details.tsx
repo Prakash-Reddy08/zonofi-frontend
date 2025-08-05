@@ -4,6 +4,7 @@ import React from 'react';
 export const BotLibraryDetails: React.FC<any> = ({
   dummyBotLibraryList,
   setshowPaymentBotModal,
+  botLibraryModalAction,
 }) => {
   return (
     <div className="bot-library-details">
@@ -23,7 +24,7 @@ export const BotLibraryDetails: React.FC<any> = ({
               <div
                 className="bot-library-details-each-top-clone"
                 onClick={() => {
-                  setshowPaymentBotModal(true);
+                  botLibraryModalAction(each?.id);
                 }}
               >
                 <img
