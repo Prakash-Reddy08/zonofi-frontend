@@ -3,7 +3,6 @@ import { Worker, Viewer, SpecialZoomLevel } from '@react-pdf-viewer/core';
 import '@react-pdf-viewer/core/lib/styles/index.css';
 import '@react-pdf-viewer/highlight/lib/styles/index.css';
 import '@react-pdf-viewer/default-layout/lib/styles/index.css';
-import '@react-pdf-viewer/zoom/lib/styles/index.css';
 import './invoice-pdf-viewer.scss';
 import CustomSelect from './components/custom-select';
 import { useInvoicePDFViewer } from './hooks/use-invoice-pdf-viewer';
@@ -24,6 +23,7 @@ export const InvoicePdfViewer: React.FC = () => {
             fileUrl={pdfUrl}
             plugins={[highlightPluginInstance, defaultLayoutPluginInstance]}
             defaultScale={SpecialZoomLevel.PageWidth}
+            renderLoader={() => <div>Loading...</div>}
           />
         </Worker>
       </div>
