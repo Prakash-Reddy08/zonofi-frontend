@@ -65,6 +65,22 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
     );
   }, [prompts]);
 
+  const addEmptyPrompt = () => {
+    const promptName =
+      promptsData.length === 0
+        ? '1'
+        : Number(promptsData.slice(-1)[0].name.split(' ')[1] || '0') + 1;
+    const prompt: GuidancePromptData = {
+      isNew: true,
+      enabled: true,
+      name: `Prompt ${promptName}`,
+      prompt: '',
+    };
+    const temp = [...promptsData, prompt];
+    setPromptsData(temp);
+    setExpanded(id, true);
+  };
+
   const onDeletePrompt = (promptId: number, isNew: boolean) => {
     if (!isNew) deletePrompt(assistantId, id, promptId);
     const temp = promptsData.filter((_, id) => id !== promptId);
@@ -107,11 +123,7 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  addNewPrompt(assistantId, id, {
-                    name: '',
-                    prompt: '',
-                    enabled: false,
-                  });
+                  addEmptyPrompt();
                 }}
               >
                 <SHARED_SVGS.AddCircleUnfilled
