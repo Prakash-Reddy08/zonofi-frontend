@@ -365,6 +365,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       ) {
         dateError = 'Start Date cannot be later than End Date';
       }
+      const productView = campaign?.isCustomized
+        ? 'CUSTOM'
+        : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
+          campaign?.name?.includes('carousel')
+        ? 'GALLERY'
+        : 'LIST';
 
       setCampaignData({
         ...campaignData,
@@ -372,7 +378,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaignDescription: campaignDescription ?? '',
         messages,
         campaignType: data_.type,
-        productView: data_.productView,
+        productView: productView,
         templateDescription: campaignBody?.text ?? '',
         productsIds: [],
         customersIds: [],

@@ -139,12 +139,13 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
     return (
       <CustomSvg
         svg={SHARED_SVGS.DownloadComponent}
-        height={16}
-        width={16}
+        height={20}
+        width={20}
         colors={{
           fill: '#000',
         }}
         style={{
+          ...globalStyles.m12,
           cursor: 'pointer',
         }}
         onClick={() => {}}

@@ -209,7 +209,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
         headerDetails,
         buttons,
         footerText,
-        imageUri: imgUrl,
+        imageUri: data_.source,
         status: data_?.status,
         fileError: false,
         publishNow: false,

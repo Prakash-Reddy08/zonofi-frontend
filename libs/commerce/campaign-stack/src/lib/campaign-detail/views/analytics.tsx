@@ -213,7 +213,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({
         templateDescription: campaignBody?.text ?? '',
         productsIds: [],
         customersIds: [],
-        imageUri: imgUrl,
+        imageUri: data_?.source,
         status: data_?.status,
         headerDetails,
         fileError: false,
