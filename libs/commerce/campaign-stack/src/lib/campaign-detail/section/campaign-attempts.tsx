@@ -262,13 +262,22 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             <CustomerKebabMenu options={optionsAction} CamId="" item={item} />
           </div>
         ),
+        style: {
+          ...(item?.isFooter
+            ? {
+                backgroundColor: '#fff',
+                boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
+                zIndex: 9999999999999999999,
+              }
+            : {}),
+        },
       });
       for (let i = 1; i < item?.stats?.length; i++) {
         newIndex++;
         columnData.push({
           sNo: null,
           customerCode: null,
-          customerName: null,
+          customerName: item?.customerName ? item?.customerName : null,
           sentDate: item?.stats?.[i]?.MESSAGE_SENT?.dateTime
             ? moment(item?.stats?.[i]?.MESSAGE_SENT?.dateTime).format(
                 'DD/MM/YYYY'
@@ -441,13 +450,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           />
         </div>
       ) : (
-        <div
-          style={{
-            ...(customerIds && customerIds?.length > 0
-              ? { ...globalStyles.mB40 }
-              : {}),
-          }}
-        >
+        <div>
           <AllInclusiveTable
             columns={columns}
             data={columnData}
@@ -461,6 +464,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               borderBottom: '1px solid #F0F0F0',
               backgroundColor: '#FCFCFC',
             }}
+            isLastColumnFixed={true}
             tableContainerStyles={{ overflow: 'inherit' }}
             wrapperClassName={'fixLastRow tour-campaign-customer-list'}
           />
