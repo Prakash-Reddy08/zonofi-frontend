@@ -593,7 +593,7 @@ export interface CampaignCustomer {
   customerCode: string;
   totalReturn: number;
   metric?: MetricData;
-  customerChannels: CustomerSegment[];
+  customerChannels?: CustomerSegment[];
 }
 export interface CampaignCustomersData {
   customers: CampaignCustomer[];
@@ -1137,4 +1137,53 @@ export interface CampaignAudienceRequest {
   pageNo: number;
   pageSize: number;
   searchKey?: string;
+}
+
+export interface CampaignAttemptCustomer {
+  stats?: MetricData;
+  firstName: any;
+  firmName?: string;
+  phoneNumber?: string;
+  customerCode: string;
+  lastName?: string;
+  id?: string;
+
+  sNo?: string;
+  customerName?: JSX.Element;
+  sent?: JSX.Element;
+  impressions?: JSX.Element;
+  engaged?: JSX.Element;
+  ordered?: JSX.Element;
+  isFooter?: boolean;
+}
+
+export interface CampaignAttemptsResponse {
+  statusCode: number;
+  message: string;
+  data: {
+    attempts: {
+      id: string;
+      customers: CampaignAttemptCustomer[];
+      metrics: {
+        'Total Impressions': number;
+        'Total Sent': number;
+        'Total Engaged': number;
+        'Total Ordered': number;
+      };
+      endRecord: number;
+      startRecord: number;
+      totalPages: number;
+    };
+    attemptsSummary: {
+      id: string;
+      attemptDate: string;
+    }[];
+  };
+}
+
+export interface CampaignAttemptsRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  campaignId: string;
+  attemptId?: string;
 }

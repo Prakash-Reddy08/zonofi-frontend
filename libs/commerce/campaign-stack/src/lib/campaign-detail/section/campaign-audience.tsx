@@ -168,7 +168,12 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
             'pagination',
           ]}
           customHeight={60}
-          heading={{ text: 'Customers', fontSize: 16 }}
+          heading={{
+            text: `${data?.length} ${
+              data?.length === 1 ? 'Segment' : 'Segments'
+            }`,
+            fontSize: 16,
+          }}
           pagination={{
             startRecord: startRecord,
             endRecord: endRecord,
