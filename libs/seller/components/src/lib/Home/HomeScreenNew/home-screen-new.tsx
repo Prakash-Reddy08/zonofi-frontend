@@ -17,6 +17,7 @@ import {
   updateActiveTourTooltipIndex,
   updateIsTourActive,
   updateActiveChecklistItemIndex,
+  updateTourHomePageModal,
 } from '@zonofi/seller-rtk-store';
 
 export interface HomeScreenNewProps {
@@ -134,6 +135,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         open={openWelcomeSplash}
         onClose={() => {
           setOpenWelcomeSplash(false);
+          dispatch(updateTourHomePageModal(false));
         }}
         secondaryButton={{
           onPress: () => {
