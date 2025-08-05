@@ -40,15 +40,17 @@ export const useInvoiceDetails = () => {
 
   useEffect(() => {
     if (fetchInvoiceApiResponse?.data && fetchInvoiceApiResponse?.data?.docs) {
-      const docUrl =
-        fetchInvoiceApiResponse?.data?.docs?.length > 1
-          ? fetchInvoiceApiResponse?.data?.docs?.find((url) =>
-              url?.includes('official')
-            )
-          : fetchInvoiceApiResponse?.data?.docs?.[0];
+      const { docs } = fetchInvoiceApiResponse?.data;
 
-      if (docUrl) {
-        createBlob(docUrl);
+      if (docs && Array.isArray(docs) && docs.length > 0) {
+        const selectedDoc =
+          docs.length > 1
+            ? docs.find((doc) => doc?.subtype === 'official')
+            : docs[0];
+
+        if (selectedDoc?.url) {
+          createBlob(selectedDoc.url);
+        }
       }
     }
   }, [fetchInvoiceApiResponse]);
