@@ -1,6 +1,6 @@
 import { AgentPrompt, GuidancePrompt } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton, ZoInputTextArea } from '@zonofi/zo-components';
+import { ZoButton, ZoInputTextArea, ZoSwitch } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
 import React, { useState } from 'react';
 
@@ -41,18 +41,14 @@ export const PromptItem: React.FC<PromptItemProps> = ({
               )}
             </div>
             {isEdit && (
-              <ZoButton
+              <ZoSwitch
+                checked={enabled}
                 onClick={() => {
                   updatePrompt('enabled', !enabled);
                   if (!isNew) {
                     setIsEdit(false);
                   }
                 }}
-                label={enabled ? 'Disable' : 'Enable'}
-                size="extraSmall"
-                className={`guidance-container-item-prompt-actions-item-button ${
-                  enabled ? 'disable' : 'enable'
-                } primary-font-semibold seller-font-size-regular`}
               />
             )}
           </div>
@@ -101,13 +97,6 @@ export const PromptItem: React.FC<PromptItemProps> = ({
       </div>
       {isEdit && (
         <div className="guidance-container-item-prompt-footer">
-          {/* <ZoButton
-          onClick={() => {}}
-          label={'Audience'}
-          startIcon={<img src={SHARED_SVGS.Plus} alt="" />}
-          className="guidance-prompt-audiance primary-font-semibold seller-font-size-regular"
-          size="small"
-        /> */}
           <div className="guidance-container-item-prompt-actions">
             <ZoButton
               onClick={() => {
