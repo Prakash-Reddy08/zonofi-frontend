@@ -21,7 +21,7 @@ export const useBotLibraryHook = () => {
       sellerWorkspaceId: workspaceId,
       includeAdditionalSettings: true,
       includeAnalytics: true,
-      workspaceId: 'platform',
+      isPlatForm: true,
       isTemplate: true,
       // take: pageSize,
       // isPlatForm: selectedTab === 0 ? true : false,

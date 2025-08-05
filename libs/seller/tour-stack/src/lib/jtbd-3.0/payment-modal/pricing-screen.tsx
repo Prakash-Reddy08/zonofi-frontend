@@ -89,8 +89,8 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               value={currency}
               onSelectValue={(value) => setCurrency(value as 'INR' | 'USD')}
               options={[
-                { value: 'INR', label: 'INR' },
-                { value: 'USD', label: 'USD' },
+                { value: 'INR', label: ' ₹ INR' },
+                { value: 'USD', label: '$ USD' },
               ]}
               placeholder="Select Currency"
               customInputStyle={{
@@ -102,7 +102,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               }}
               startAdornment={
                 <div className="primary-font-regular seller-font-regular">
-                  ₹
+                  {currency === 'INR' ? ' ₹' : '$'}
                 </div>
               }
             />
