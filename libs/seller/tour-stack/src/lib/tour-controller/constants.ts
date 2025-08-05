@@ -99,4 +99,5 @@ export const arrowDirectionMap: Record<string, CSSProperties> = {
   'top-end': { right: '12px', top: '-5px' },
   'bottom-start': { left: '12px', bottom: '-5px' },
   'bottom-end': { right: '12px', bottom: '-5px' },
+  'bottom-center': { left: '45%', bottom: '-5px' },
 };

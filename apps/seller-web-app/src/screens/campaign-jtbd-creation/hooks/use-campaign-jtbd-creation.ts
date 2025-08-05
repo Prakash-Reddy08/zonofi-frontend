@@ -21,6 +21,7 @@ import {
   getIsTourActive,
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -293,6 +294,7 @@ export const useCampaignJtbdCreation = () => {
   // useEffects
   useEffect(() => {
     getCreditAndBillilngAPICall();
+    dispatch(updateActiveTourTooltipIndex(13));
   }, []);
 
   React.useEffect(() => {
