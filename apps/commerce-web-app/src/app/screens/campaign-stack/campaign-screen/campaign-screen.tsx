@@ -104,6 +104,8 @@ export const CampaignScreen: React.FC<{}> = () => {
       const format = item?.template?.components?.find(
         (x) => x?.type === 'HEADER'
       )?.format;
+
+      console.log(item?.createdDate, 'return the createDate');
       return {
         name: (
           <div
@@ -236,9 +238,10 @@ export const CampaignScreen: React.FC<{}> = () => {
                 <GetString
                   text={` Created on ${
                     item?.createdDate && !_.isEmpty(item?.createdDate)
-                      ? moment(item?.createdDate, 'DD-MM-YYYY HH:mm:ss').format(
-                          'DD MMM, hh:mm A'
-                        )
+                      ? moment
+                          .utc(item?.createdDate)
+                          .local()
+                          .format('DD MMM, hh:mm A')
                       : '-'
                   } `}
                   fontSize="12px"

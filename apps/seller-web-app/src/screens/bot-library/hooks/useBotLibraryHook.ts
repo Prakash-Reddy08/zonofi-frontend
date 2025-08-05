@@ -24,7 +24,7 @@ export const useBotLibraryHook = () => {
       workspaceId: 'platform',
       isTemplate: true,
       // take: pageSize,
-      // isPlatForm: selectedTab === 0 ? true : f alse,
+      // isPlatForm: selectedTab === 0 ? true : false,
       // skip: (pageNo - 1) * pageSize,
     });
   }, []);
