@@ -2,10 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { SHARED_PNGS, TostMsg } from '@zonofi/shared';
 import {
   ToastType,
+  getChosenPlanInMyAccount,
   getWorkspaceId,
   useAppSelector,
   useLazyGetBusinessPlanDetailsQuery,
   useSubscribeMutation,
+  dispatch,
+  updateChosenPlanInMyAccount,
 } from '@zonofi/seller-rtk-store';
 export interface Plan {
   id: string;
@@ -91,6 +94,7 @@ export const usePaymentModal = () => {
   const [plansAPI, plansAPIResponse] = useLazyGetBusinessPlanDetailsQuery();
   const [subscribeAPI, subscribeAPIResponse] = useSubscribeMutation();
   const [plans, setPlans] = useState<Plan[]>(PLANS);
+  const chosenPlanInMyAccount = useAppSelector(getChosenPlanInMyAccount);
 
   const features: Feature[] = [
     {
@@ -112,12 +116,13 @@ export const usePaymentModal = () => {
   ];
 
   const handlePlanSelect = (plan: Plan) => {
-    if (!plan?.planCode) return;
+    if (!plan?.planCode && !plan?.id) return;
     setSelectedPlan(plan);
+    console.log(plan, 'plan ===================>');
     subscribeAPI({
       body: {
         plan: {
-          plan_code: plan?.planCode,
+          plan_code: plan?.planCode || plan?.id || '',
         },
         workspaceId,
       },
@@ -157,12 +162,41 @@ export const usePaymentModal = () => {
     // }
   }, []);
 
+  React.useEffect(() => {
+    if (chosenPlanInMyAccount) setCurrentScreen('purchasePlan');
+    if (chosenPlanInMyAccount && plansAPIResponse?.isSuccess) {
+      console.log('chosenPlanInMyAccount: ', chosenPlanInMyAccount);
+      handlePlanSelectForMyAccount(chosenPlanInMyAccount);
+    }
+  }, [chosenPlanInMyAccount, plansAPIResponse]);
+
+  const handlePlanSelectForMyAccount = (plan: Plan) => {
+    setSelectedPlan(plan);
+    const planCode = plansAPIResponse?.data?.plans?.find(
+      (x) => x?.name.trim() === plan?.name
+    )?.plan_code;
+    subscribeAPI({
+      body: {
+        plan: {
+          plan_code: planCode || '',
+        },
+        workspaceId,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
   useEffect(() => {
     plansAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
     });
+    return () => {
+      dispatch(updateChosenPlanInMyAccount(null));
+    };
   }, []);
 
   useEffect(() => {
