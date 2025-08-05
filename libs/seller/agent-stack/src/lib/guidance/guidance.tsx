@@ -148,30 +148,13 @@ export const Guidance: React.FC = () => {
       prompts: [],
       title: AGENT_TASK_DISPLAY[key],
     };
-    if (agentGuidance) {
-      const tempGuidance = { ...agentGuidance };
-      tempGuidance[assistantId] = [...agentGuidance[assistantId], newGuidance];
-      setAgentGuidance(tempGuidance);
-      const guidanceUpdatePayload = tempGuidance[assistantId];
-      if (guidanceUpdatePayload) {
-        let guidanceBody: any = {};
-        guidanceUpdatePayload.forEach((item) => {
-          guidanceBody = {
-            ...guidanceBody,
-            [item.id]: item.prompts,
-          } as Record<GuidanceKey, AgentPrompt[]>;
-        });
-        updateAgentGuidance({
-          body: {
-            assistantId,
-            guidance: guidanceBody,
-          },
-        });
-      }
-    }
+    const updatedAgentGuidance = {
+      ...(agentGuidance ?? {}),
+      [assistantId]: [...(agentGuidance?.[assistantId] ?? []), newGuidance],
+    };
+    setAgentGuidance(updatedAgentGuidance as AgentGuidance);
   };
 
-  console.log('guidance ================>', { agentGuidance, newGuidance });
   return (
     <div className="agent-section-view">
       <div className="container left-panel guidance">
