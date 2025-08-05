@@ -17,6 +17,7 @@ import {
   dispatch,
   updateCampaignData,
   updateIsPaymentModalOpen,
+  useCreateTrialCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -222,6 +223,8 @@ export const useCampaignJtbdCreation = () => {
   });
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
+  const [createTrialCampaignReq, createTrialCampaignRes] =
+    useCreateTrialCampaignMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
 
@@ -266,6 +269,14 @@ export const useCampaignJtbdCreation = () => {
   const getCreditAndBillilngAPICall = () => {
     getCreditAndBillilngAPI({
       sellerWorkspaceId: workspace.id,
+    });
+  };
+
+  const createTrialCampaign = () => {
+    createTrialCampaignReq({
+      params: {
+        sellerWorkspaceId: workspace?.id,
+      },
     });
   };
 
@@ -336,19 +347,22 @@ export const useCampaignJtbdCreation = () => {
 
   useEffect(() => {
     if (campaignListResponse?.data && campaignListResponse?.isSuccess) {
-      const data_ =
-        campaignListResponse?.data?.data?.find((x) =>
-          x?.name?.includes('Trial')
-        ) ?? campaignListResponse?.data?.data?.[0];
-      const data = getCampaignTemplateResponse(
-        [data_.template],
-        SelectedTemplate.ALL,
-        'en',
-        ''
+      const data_ = campaignListResponse?.data?.data?.find((x) =>
+        x?.name?.includes('Trial')
       );
-      onChange('messages', data?.[0]?.messages);
-      onChange('selectedCampaignId', data_.id);
-      setSelectedTemplate(data?.[0]);
+      if (data_) {
+        const data = getCampaignTemplateResponse(
+          [data_.template],
+          SelectedTemplate.ALL,
+          'en',
+          ''
+        );
+        onChange('messages', data?.[0]?.messages);
+        onChange('selectedCampaignId', data_.id);
+        setSelectedTemplate(data?.[0]);
+      } else {
+        createTrialCampaign();
+      }
     }
   }, [campaignListResponse]);
 
@@ -432,6 +446,22 @@ export const useCampaignJtbdCreation = () => {
       setFileUploaded(false);
     }
   }, [selectedTrialImage]);
+
+  useEffect(() => {
+    if (
+      createTrialCampaignRes?.isSuccess &&
+      createTrialCampaignRes?.data?.statusCode === 201
+    ) {
+      getCampaignList({
+        sellerWorkspaceId: workspace.id,
+        workspaceId: workspace.id,
+        body: {
+          imagePreview: ['LIST'],
+        },
+        params: {},
+      });
+    }
+  }, [createTrialCampaignRes]);
 
   const UploadFileToS3 = (campaignId: string) => {
     let presignedUrl: string = '';
