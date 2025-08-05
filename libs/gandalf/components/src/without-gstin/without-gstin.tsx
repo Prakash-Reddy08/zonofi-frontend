@@ -11,6 +11,8 @@ import { SellerDetails } from '@zonofi/zo-types';
 import { useLazyGetAllStatesQuery } from '@zonofi/seller-rtk-store/cfa/api';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
 import { isEmpty } from 'lodash';
+import { JTBDEventType } from '@zonofi/seller-rtk-store';
+import { useEventTracking } from '@zonofi/gandalf-utilities';
 
 interface WithoutGstinProps {
   goBack: () => void;
@@ -26,6 +28,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
   onUpdateValue,
 }) => {
   const [states, setStates] = useState<{ label: string; value: string }[]>([]);
+  const { trackEvent } = useEventTracking();
   const [getStatesReq, getStatesRes] = useLazyGetAllStatesQuery();
   const [errors, setErrors] = useState<{
     companyName?: string;
@@ -299,6 +302,9 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
             // onClick={() => console.log('Continue with company details')}
             onClick={() => {
               if (validateFields()) {
+                trackEvent(JTBDEventType.SIGNUP_COMPANY_DETAILS_PROVIDED, {
+                  ...sellerDetails,
+                });
                 setShowContactDetails();
               }
             }}
