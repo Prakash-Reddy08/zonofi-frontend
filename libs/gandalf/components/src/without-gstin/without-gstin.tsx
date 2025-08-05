@@ -302,7 +302,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
             // onClick={() => console.log('Continue with company details')}
             onClick={() => {
               if (validateFields()) {
-                trackEvent(JTBDEventType.SIGNUP_COMPANY_DETAILS_PROVIDED, {
+                trackEvent(JTBDEventType.SIGNUP_COMPANY_DETAILS_NO_GSTIN, {
                   ...sellerDetails,
                 });
                 setShowContactDetails();

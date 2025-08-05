@@ -543,6 +543,7 @@ export enum JTBDEventType {
   SIGNUP_GSTIN_NOT_PROVIDED = 'signup-gstin-not-provided',
   SIGNUP_FIRM_DETAILS_PROVIDED = 'signup-firm-details-provided',
   SIGNUP_COMPANY_DETAILS_PROVIDED = 'signup-company-details-provided',
+  SIGNUP_COMPANY_DETAILS_NO_GSTIN = 'signup-company-details-no-gstin',
   SIGNUP_CONTACT_DETAILS_PROVIDED = 'signup-contact-details-provided',
   SIGNUP_BUSINESS_CATEGORY_SELECTED = 'signup-business-category-selected',
   SIGNUP_INDUSTRY_SELECTED = 'signup-industry-selected',
