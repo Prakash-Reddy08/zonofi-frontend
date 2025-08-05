@@ -1,19 +1,76 @@
 import React, { useContext, useMemo } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../Assets';
 import { Tooltip } from '@mui/material';
 import {
   BillingAndPlanDetailsResponse,
   getAccountBalance,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
+  useLazyGetBusinessPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import PlanSelection from './PlanSelection';
+import { ZoButton } from '@zonofi/zo-components';
+
+interface Plan {
+  id: string;
+  name: string;
+  description: string;
+  customers: string;
+  priceINR: number;
+  priceUSD: number;
+  icon: string;
+  suggested?: boolean;
+  discount?: string;
+  planCode?: string;
+}
+
+const plans: Plan[] = [
+  {
+    id: 'entrepreneur',
+    name: 'Entrepreneur',
+    description: '0 - 500 Active Customers',
+    customers: '0-500',
+    priceINR: 5000,
+    priceUSD: 60,
+    icon: SHARED_PNGS.BusinessmanSolvingCustomrDoubts,
+  },
+  {
+    id: 'small-business',
+    name: 'Small Business',
+    description: '<2000 Active customers',
+    customers: '<2000',
+    priceINR: 15000,
+    priceUSD: 180,
+    icon: SHARED_PNGS.StreetCoffeeStall,
+    suggested: true,
+  },
+  {
+    id: 'mid-size-business',
+    name: 'Mid Size Business',
+    description: '<4000 Active customers',
+    customers: '<4000',
+    priceINR: 25000,
+    priceUSD: 300,
+    icon: SHARED_PNGS.Shop,
+  },
+  {
+    id: 'corporate',
+    name: 'Corporate',
+    description: 'Large active customers base',
+    customers: 'Large base',
+    priceINR: 0,
+    priceUSD: 0,
+    icon: SHARED_PNGS.WareHouse,
+    discount: '15% Discount on annual payment',
+  },
+];
 
 interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
@@ -67,6 +124,29 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
       { amount: totalAmount, color: '#D9D9D9' },
     ];
   }, [messageConsumption, orderConsumption]);
+  const [plansAPI, plansAPIResponse] = useLazyGetBusinessPlanDetailsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  React.useEffect(() => {
+    plansAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
+
+  const subscribedPlanId =
+    getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails?.planId;
+  const subscribedPlan = plansAPIResponse.data?.plans.find(
+    (plan) => plan.plan_code === subscribedPlanId
+  );
+  const subscribedPlanName = subscribedPlan?.name;
+  const subscribedPlanIdd = subscribedPlan?.name
+    .trim()
+    .toLowerCase()
+    .replace(/ /g, '-');
+  const subscribedPlanIcon = plans.find(
+    (plan) => plan.id === subscribedPlanIdd
+  )?.icon;
 
   return (
     <div
@@ -81,25 +161,138 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             </span>
             <div className="content">
               <h3 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
-                Select a Plan
+                {subscribedPlan ? `My Plan` : 'Select a Plan'}
               </h3>
             </div>
           </div>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: '10px',
+            }}
+            className="right"
+          >
+            <ZoButton
+              style={{
+                border: 'none',
+                backgroundColor: 'transparent',
+                color: '#32A7E8',
+                textAlign: 'right',
+                width: 'auto',
+              }}
+              onClick={() => {
+                setSelectedTab(1);
+              }}
+              label={'Manage Plan'}
+              endIcon={<SHARED_SVGS.RightArrowComp />}
+              variant="secondary"
+            />
+          </div>
         </div>
-        <div
-          style={{
-            color: '#262626',
-            fontFamily: 'Segoe-UI-VF',
-            fontSize: 16,
-            lineHeight: '22px',
-            fontWeight: 400,
-            fontVariantNumeric: 'lining-nums proportional-nums',
-            margin: '20px 20px 22px 20px',
-          }}
-        >
-          Choose a plan from below to activate your account.
-        </div>
-        <PlanSelection />
+        {subscribedPlan && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div>
+              <img src={subscribedPlanIcon} alt="subscribedPlanIcon" />
+            </div>
+            <div>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <h4
+                  style={{
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    margin: 0,
+                  }}
+                >
+                  {planAndSubscriptionDetails?.subscription?.subscriptionName ||
+                    ''}
+                </h4>
+
+                <span
+                  style={{
+                    color: '#8C8C8C',
+                    fontVariantNumeric: 'lining-nums proportional-nums',
+                    fontFamily: 'Segoe-UI-VF',
+                    fontSize: 14,
+                    lineHeight: '20px',
+                    fontWeight: 400,
+                  }}
+                >
+                  {getFormattedAmount(
+                    Number(planAndSubscriptionDetails?.subscription?.amount)
+                  )}{' '}
+                  /Month • Valid till{' '}
+                  {moment(
+                    planAndSubscriptionDetails?.subscription?.currentTermEndsAt
+                  ).format('DD MMM YYYY')}
+                </span>
+                <span
+                  style={{
+                    color: '#8C8C8C',
+                    fontVariantNumeric: 'lining-nums proportional-nums',
+                    fontFamily: 'Segoe-UI-VF',
+                    fontSize: 14,
+                    lineHeight: '20px',
+                    fontWeight: 400,
+                  }}
+                >
+                  Remaining
+                  {moment(
+                    planAndSubscriptionDetails?.subscription?.currentTermEndsAt
+                  ).diff(moment(), 'days')}
+                  days
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+        {subscribedPlan && (
+          <div className="planIncludes_sec">
+            <span className="content">Plan Includes</span>
+            <ul>
+              {(planAndSubscriptionDetails?.subscription?.description ?? '-')
+                .split('\n')
+                .map((line, index) => (
+                  <li
+                    key={index}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '8px',
+                    }}
+                  >
+                    <img
+                      width={20}
+                      height={20}
+                      src={SVGS.CheckIcon}
+                      alt="Check icon"
+                    />
+                    <span>{line}</span>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        )}
+        {!subscribedPlan && (
+          <div
+            style={{
+              color: '#262626',
+              fontFamily: 'Segoe-UI-VF',
+              fontSize: 16,
+              lineHeight: '22px',
+              fontWeight: 400,
+              fontVariantNumeric: 'lining-nums proportional-nums',
+              margin: '20px 20px 22px 20px',
+            }}
+          >
+            Choose a plan from below to activate your account.
+          </div>
+        )}
+        {!subscribedPlan && (
+          <PlanSelection
+            getCreditAndBillilngAPIResponse={getCreditAndBillilngAPIResponse}
+          />
+        )}
         {/* <div className="planName_sec">
           <div className="left_sec">
             <span className="planName">Plan Name</span>

@@ -2,13 +2,22 @@ import { SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton, ZoSelect } from '@zonofi/zo-components';
 import {
   dispatch,
+  getWorkspaceId,
   updateChosenPlanInMyAccount,
   updateIsPaymentModalOpen,
+  useAppSelector,
+  useLazyGetBillingAndPlanDetailsQuery,
+  useLazyGetBusinessPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import * as React from 'react';
 import './PlanSelection.scss';
+import { PlanAndSubscriptionDetails } from '../../../../rtk-store/src/lib/workspace/model';
 
-interface IPlanSelectionProps {}
+interface IPlanSelectionProps {
+  getCreditAndBillilngAPIResponse: ReturnType<
+    typeof useLazyGetBillingAndPlanDetailsQuery
+  >[1];
+}
 
 interface Plan {
   id: string;
@@ -95,7 +104,9 @@ const formatPrice = (priceINR: number, priceUSD: number) => {
   return `${symbol}${price.toLocaleString()}`;
 };
 
-const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = (props) => {
+const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
+  getCreditAndBillilngAPIResponse,
+}) => {
   return (
     <div
       className="plan-content"
