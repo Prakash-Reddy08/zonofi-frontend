@@ -1,9 +1,11 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  CustomerKebabMenu,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   globalStyles,
@@ -11,6 +13,7 @@ import {
 import { GetString } from '@zonofi/zo-components';
 import { useAudienceList } from '../hooks/useAudience';
 import React from 'react';
+import moment from 'moment';
 
 interface CampaignAudienceProps {}
 
@@ -31,7 +34,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
     setSelectedIds,
     currentPageIds,
     setPageNo,
-    columnData,
+    data,
     isEmpty,
     columns,
   } = useAudienceList();
@@ -75,6 +78,61 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
+  };
+
+  const getTableData = () => {
+    return data?.map((item, index) => ({
+      sNo: {
+        title: (index + (startRecord || 1))?.toString(),
+        image: (
+          <div
+            onClick={() => {
+              if (selectedIds?.includes(item?.dynamicSegmentId)) {
+                setSelectedIds(
+                  selectedIds?.filter((x) => x !== item?.dynamicSegmentId)
+                );
+              } else {
+                setSelectedIds([...selectedIds, item?.dynamicSegmentId]);
+              }
+            }}
+            style={{
+              paddingRight: 20,
+              paddingLeft: 5,
+              cursor: 'pointer',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <img
+              src={
+                selectedIds?.includes(item?.dynamicSegmentId)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              style={{
+                height: 15,
+                width: 15,
+              }}
+              alt=""
+            />
+          </div>
+        ),
+        isHyperLink: false,
+        navigate: () => {},
+        textOverflowLimit: 20,
+        containerStyle: { marginVertical: 12 },
+      },
+      addedDate: item?.createdAt
+        ? moment(item?.createdAt).format('DD/MM/YYYY')
+        : '-',
+      segmentName: item?.name,
+      actions: (
+        <div>
+          <CustomerKebabMenu options={[]} CamId="" item={item} />
+        </div>
+      ),
+    }));
   };
 
   const renderDownlodAction = () => {
@@ -169,7 +227,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
         >
           <AllInclusiveTable
             columns={columns}
-            data={columnData || []}
+            data={getTableData() || []}
             overrideCellWidth={true}
             cellStyles={{
               verticalAlign: 'top',

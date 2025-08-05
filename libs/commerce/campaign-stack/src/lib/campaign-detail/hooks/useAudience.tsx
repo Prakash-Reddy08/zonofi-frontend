@@ -9,24 +9,19 @@ import {
   getWorkspace,
   useAppSelector,
   useLazyGetCampaignAudienceQuery,
-  CampaignCustomer,
   dispatch,
   updateSearchKey,
   getSearchActiveScreen,
   ListInputItemOptions,
   getAppliedFilters,
   getSelectedFilterIds,
-  CampaignDetails,
-  MetricData,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
-import _, { isEmpty } from 'lodash';
-import moment from 'moment';
+import _ from 'lodash';
 import { audienceList } from '../configs/audience';
-import { CustomerKebabMenu } from '@zonofi/seller-design-system';
 
 export const useAudienceList = () => {
   const workspace = useAppSelector(getWorkspace);
@@ -156,78 +151,11 @@ export const useAudienceList = () => {
     checkboxData
   );
 
-  const getTableData = (
-    data: {
-      id: number;
-      createdAt: string;
-      dynamicSegmentId: string;
-      name: string;
-    }[]
-  ) => {
-    return data?.map((item, index) => ({
-      sNo: {
-        title: (
-          index + (campaignAudienceResponse?.data?.data?.startRecord || 1)
-        )?.toString(),
-        image: (
-          <div
-            onClick={() => {
-              if (selectedIds?.includes(item?.dynamicSegmentId)) {
-                setSelectedIds(
-                  selectedIds?.filter((x) => x !== item?.dynamicSegmentId)
-                );
-              } else {
-                setSelectedIds([...selectedIds, item?.dynamicSegmentId]);
-              }
-            }}
-            style={{
-              paddingRight: 20,
-              paddingLeft: 5,
-              cursor: 'pointer',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
-            <img
-              src={
-                selectedIds?.includes(item?.dynamicSegmentId)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.CheckBoxDefault
-              }
-              style={{
-                height: 15,
-                width: 15,
-              }}
-              alt=""
-            />
-          </div>
-        ),
-        isHyperLink: false,
-        navigate: () => {},
-        textOverflowLimit: 20,
-        containerStyle: { marginVertical: 12 },
-      },
-      addedDate: item?.createdAt
-        ? moment(item?.createdAt).format('DD/MM/YYYY')
-        : '-',
-      segmentName: item?.name,
-      actions: (
-        <div>
-          <CustomerKebabMenu options={[]} CamId="" item={item} />
-        </div>
-      ),
-    }));
-  };
-
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
   ]);
 
   const handleKeyEnter = () => {};
-  const columnData = getTableData(
-    campaignAudienceResponse?.data?.data?.data ?? []
-  );
 
   return {
     columns,
@@ -246,7 +174,7 @@ export const useAudienceList = () => {
     onCancelSearch: () => {
       dispatch(updateSearchKey(''));
     },
-    columnData,
+    data: campaignAudienceResponse?.data?.data?.data ?? [],
     handleKeyEnter,
     getAudienceList,
     selectedIds,
