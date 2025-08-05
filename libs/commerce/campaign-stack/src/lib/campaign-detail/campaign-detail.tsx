@@ -18,9 +18,9 @@ import {
   getActiveTourTooltipIndex,
   getIsTourActive,
 } from '@zonofi/seller-rtk-store';
-import { CampaignCustomers } from './section/campaign-customers';
+import { CampaignAttempts } from './section/campaign-attempts';
 import { CampaignProducts } from './section/campaign-products';
-import { useCustomersList } from './hooks/useCustomersList';
+import { useAttempts } from './hooks/useAttempts';
 import { useProductsList } from './hooks/useProductsList';
 import { CampaignLatestInfoToast } from './views/campaign-latest-info-toast';
 import {
@@ -90,12 +90,9 @@ export const CampaignDetail = () => {
   } = useCampaignDetail({
     removalSuccess,
   });
-  const { customersData } = useCustomersList({
+  const { customersData } = useAttempts({
     setWarningModal,
     campaginDetails: campaginDetails?.data,
-    openCampaignDrawer,
-    selectedStatusFilter,
-    setSelectedStatusFilter,
   });
   const { productsdata } = useProductsList({
     setWarningModal,
@@ -124,7 +121,7 @@ export const CampaignDetail = () => {
     setIsRefreshing(true);
 
     // Call all refresh functions
-    customersData?.getCustomerList();
+    customersData?.getAttemptsList();
     productsdata?.getProductList();
     getCampaignDetails();
 
@@ -252,18 +249,7 @@ export const CampaignDetail = () => {
                           }}
                         />
                         <div className="campaign-tab-name primary-font-regular">
-                          {tab.tabName}{' '}
-                          {index !== 0 && (
-                            <span>
-                              (
-                              {tab?.tabName === 'Customers Stats'
-                                ? campaginDetails?.data?.customerCount?.toString() ??
-                                  '-'
-                                : campaginDetails?.data?.productCount?.toString() ??
-                                  '-'}
-                              )
-                            </span>
-                          )}
+                          {tab.tabName}
                         </div>
                         {isTourActive &&
                           ((activeTourTooltipIndex === 3 && index === 1) ||
@@ -286,17 +272,15 @@ export const CampaignDetail = () => {
                 )}
                 {selectedTab === 'Audience' && <CampaignAudience />}
                 {selectedTab === 'Customers Stats' && (
-                  <CampaignCustomers
-                    selectedTab={selectedTab}
-                    setSelectedTab={setSelectedTab}
-                    tabs={tabs}
-                    {...customersData}
+                  <CampaignAttempts
                     onAddCustomers={() => {
                       setActionType(CampaignActionType.CUSTOMER_EDIT);
                       setOpenCampaignDrawer(true);
                     }}
-                    isRefreshing={isRefreshing}
+                    setWarningModal={setWarningModal}
+                    campaginDetails={campaginDetails?.data}
                     openCampaignDrawer={openCampaignDrawer}
+                    {...customersData}
                   />
                 )}
 
@@ -489,13 +473,13 @@ export const CampaignDetail = () => {
         <CreateCampaign
           onClose={() => {
             productsdata?.getProductList();
-            customersData?.getCustomerList();
+            customersData?.getAttemptsList();
             setOpenCampaignDrawer(false);
             setTimeout(() => {
               getCampaignDetails();
             }, 1200);
           }}
-          customerRefresh={() => customersData?.getCustomerList()}
+          customerRefresh={() => customersData?.getAttemptsList()}
           productRefresh={() => productsdata?.getProductList()}
           actionType={actionType}
           setRecentAddedCustomerIds={setRecentAddedCustomerIds}
