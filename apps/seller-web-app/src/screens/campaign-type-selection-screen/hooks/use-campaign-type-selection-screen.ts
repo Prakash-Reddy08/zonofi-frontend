@@ -358,14 +358,15 @@ export const useCampaignTypeSelection = () => {
    */
   React.useEffect(() => {
     if (!campaignData?.selectedCampaignId) {
-      getCampaignList({
-        sellerWorkspaceId: workspace.id,
-        workspaceId: workspace.id,
-        body: {
-          imagePreview: ['LIST'],
-        },
-        params: {},
-      });
+      navigate(ALL_ROUTES.JTBD_CREATE_CAMPAIGN.path);
+      // getCampaignList({
+      //   sellerWorkspaceId: workspace.id,
+      //   workspaceId: workspace.id,
+      //   body: {
+      //     imagePreview: ['LIST'],
+      //   },
+      //   params: {},
+      // });
     }
   }, [campaignData]);
 
