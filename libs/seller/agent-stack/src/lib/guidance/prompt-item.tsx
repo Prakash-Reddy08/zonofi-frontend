@@ -41,15 +41,21 @@ export const PromptItem: React.FC<PromptItemProps> = ({
               )}
             </div>
             {isEdit && (
-              <ZoSwitch
-                checked={enabled}
-                onClick={() => {
-                  updatePrompt('enabled', !enabled);
-                  if (!isNew) {
-                    setIsEdit(false);
-                  }
-                }}
-              />
+              <div className="guidance-container-item-prompt-status-switch">
+                <span className="guidance-container-item-prompt-status primary-font-regular">
+                  {enabled ? 'Enabled' : 'Not Enabled'}
+                </span>
+                <ZoSwitch
+                  checked={enabled}
+                  onClick={() => {
+                    updatePrompt('enabled', !enabled);
+                    if (!isNew) {
+                      setIsEdit(false);
+                    }
+                  }}
+                  color="#2ABB7F"
+                />
+              </div>
             )}
           </div>
           {isEdit ? (
@@ -58,10 +64,7 @@ export const PromptItem: React.FC<PromptItemProps> = ({
               placeholder={`Write your guidance here focusing on the topic for each piece, you can test your guidance without saving or enabling it`}
               maxRows={4}
               onChange={(e) => setDescription(e.target.value)}
-              inputFieldProps={{
-                value: description,
-                maxLength: 250,
-              }}
+              inputFieldProps={{ value: description }}
               inputTextAreaStyle={{
                 height: 'auto',
                 minHeight: '60px',
@@ -97,7 +100,22 @@ export const PromptItem: React.FC<PromptItemProps> = ({
       </div>
       {isEdit && (
         <div className="guidance-container-item-prompt-footer">
+          <div />
           <div className="guidance-container-item-prompt-actions">
+            <ZoButton
+              onClick={() => deletePrompt()}
+              label={'Delete'}
+              className="primary-font-semibold seller-font-size-regular"
+              size="small"
+              variant="secondaryDanger"
+              startIcon={
+                <SHARED_SVGS.DeleteIcon
+                  height={22}
+                  width={22}
+                  color="#DD360C"
+                />
+              }
+            />
             <ZoButton
               onClick={() => {
                 if (isNew) {

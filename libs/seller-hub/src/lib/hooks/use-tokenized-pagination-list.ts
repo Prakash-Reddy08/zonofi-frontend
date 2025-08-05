@@ -150,7 +150,6 @@ export const useTokenizedPaginatedList = <T>({
   }, [apiResponseData, isLoading, isError, nextToken]);
 
   const resetAll = () => {
-    setData([]);
     setCurrentToken(undefined);
     setIsPageLoading(false);
     fetchedTokensRef.current.clear();
