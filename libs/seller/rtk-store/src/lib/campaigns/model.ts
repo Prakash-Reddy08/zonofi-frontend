@@ -1110,3 +1110,31 @@ export interface CreateTrialCampaignResponse {
   message: string;
   statusCode: number;
 }
+
+export interface CampaignAudienceResponse {
+  statusCode: number;
+  message: string;
+  data: {
+    data: {
+      id: number;
+      createdAt: string;
+      dynamicSegmentId: string;
+      name: string;
+    }[];
+    total: number;
+    pageNo: string;
+    pageSize: string;
+    totalPages: number;
+    startRecord: number;
+    endRecord: number;
+  };
+}
+
+export interface CampaignAudienceRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  id: string;
+  pageNo: number;
+  pageSize: number;
+  searchKey?: string;
+}
