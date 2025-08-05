@@ -19,27 +19,6 @@ import { isArray, isEmpty } from 'lodash';
 import { TemplateKeys } from '../types';
 import moment from 'moment';
 
-export const getTextTemplate = (text: string): MsgTemplate => {
-  return {
-    text: {
-      params: [],
-      components: [{ type: 'BODY', text: text }],
-    },
-  };
-};
-
-export const getUnknownTemplate = (text: string): MsgTemplate => {
-  if (!isEmpty(text)) return getTextTemplate(text);
-  return {
-    unknown: {
-      params: [],
-      components: [
-        { type: 'BODY', text: 'Content for this message is unavailable' },
-      ],
-    },
-  };
-};
-
 export const getNoIntentTemplate = (
   url: string,
   type: 'document' | 'image',
@@ -557,31 +536,4 @@ export const getTemplateKey = (
       if (templateName?.includes('order')) return 'new_order_created';
       return undefined;
   }
-};
-
-export const getInteractiveTemplate = (
-  template: WhatsAppInteractive
-): MsgTemplate => {
-  const { body, header, footer } = template || {};
-  const { text = '' } = body || {};
-  const { text: footerText = '' } = footer || {};
-  const textComponent = { type: 'BODY', text: `${text}\n\n${footerText}` };
-  const headerComponent = {
-    type: 'HEADER',
-    format: 'IMAGE',
-  } as TemplateComponent;
-  const components: TemplateComponents = [];
-  const params: TemplateParams = [];
-  if (header) components.push(headerComponent);
-  params.push({
-    type: 'header',
-    parameters: [header as TemplateParameters],
-  });
-  if (textComponent) components.push(textComponent);
-  return {
-    interative: {
-      params: params,
-      components: components,
-    },
-  };
 };

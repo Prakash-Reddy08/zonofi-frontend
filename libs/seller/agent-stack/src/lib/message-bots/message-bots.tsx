@@ -4,7 +4,9 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { MessageBotsList } from '../message-bots-list/message-bots-list';
 import { useMessageBots } from './use-message-bots';
 import { Button } from '@mui/material';
+
 import {
+  ALL_ROUTES,
   EmptyViewNew,
   SHARED_PNGS,
   SHARED_SVGS,
@@ -14,6 +16,7 @@ import {
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { ZoButton } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
+import { useNavigate } from 'react-router-dom';
 
 export const MessageBots: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -26,7 +29,12 @@ export const MessageBots: React.FC = () => {
     listBotsAPIResponse,
     onCreateNewBot,
     deleteMessageBot,
+    tabs,
+    selectedTab,
+    setSelectedTab,
   } = useMessageBots();
+
+  const navigate = useNavigate();
 
   const createNewBotButton = () => {
     return (
@@ -64,10 +72,15 @@ export const MessageBots: React.FC = () => {
     <div className="message-bots">
       <div className="message-bots-header">
         <CustomHeader
-          left={['heading']}
+          left={['tabs']}
           right={['search', 'break', 'other', 'break', 'pagination']}
           heading={{
             text: 'Message Bots',
+          }}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
           }}
           pagination={{
             startRecord: listBotsAPIResponse?.data?.meta?.skip + 1 ?? 0,
@@ -81,7 +94,22 @@ export const MessageBots: React.FC = () => {
             pageSize: pageSize,
             setPageSize: setPageSize,
           }}
-          extraJSXElements={[createNewBotButton()]}
+          extraJSXElements={[
+            <div
+              className="bot-more-action"
+              onClick={() => {
+                navigate(ALL_ROUTES.BOTLIBRARY?.path);
+              }}
+            >
+              <img
+                src={SHARED_SVGS?.BotMoreIcon}
+                alt="botIcon"
+                width={40}
+                height={40}
+              />
+            </div>,
+            createNewBotButton(),
+          ]}
         />
       </div>
       {listBotsAPIResponse?.isUninitialized ||

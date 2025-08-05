@@ -39,6 +39,7 @@ import {
   MultiToast,
 } from '@zonofi/seller-design-system';
 import { Analytics } from './views/analytics';
+import { CampaignAudience } from './section/campaign-audience';
 
 interface Customer {
   id: string;
@@ -220,7 +221,7 @@ export const CampaignDetail = () => {
                           tab.tabName === selectedTab ? 'selected' : ' '
                         } 
                         ${
-                          tab.tabName === 'Customers'
+                          tab.tabName === 'Customers Stats'
                             ? ' tour-campaign-customer-tab '
                             : ''
                         }
@@ -247,10 +248,7 @@ export const CampaignDetail = () => {
                           height={16}
                           width={16}
                           colors={{
-                            fill:
-                              tab?.tabName === selectedTab
-                                ? '#32A7E8'
-                                : '#000000',
+                            fill: '#000000',
                           }}
                         />
                         <div className="campaign-tab-name primary-font-regular">
@@ -258,7 +256,7 @@ export const CampaignDetail = () => {
                           {index !== 0 && (
                             <span>
                               (
-                              {tab?.tabName === 'Customers'
+                              {tab?.tabName === 'Customers Stats'
                                 ? campaginDetails?.data?.customerCount?.toString() ??
                                   '-'
                                 : campaginDetails?.data?.productCount?.toString() ??
@@ -286,7 +284,8 @@ export const CampaignDetail = () => {
                     productsData={productsdata?.productList}
                   />
                 )}
-                {selectedTab === 'Customers' && (
+                {selectedTab === 'Audience' && <CampaignAudience />}
+                {selectedTab === 'Customers Stats' && (
                   <CampaignCustomers
                     selectedTab={selectedTab}
                     setSelectedTab={setSelectedTab}
@@ -317,7 +316,7 @@ export const CampaignDetail = () => {
               </div>
             </div>
           </div>
-          {((selectedTab === 'Customers' &&
+          {((selectedTab === 'Customers Stats' &&
             customersData?.selectedIds?.length > 0) ||
             (selectedTab === 'Products' &&
               productsdata?.selectedIds?.length > 0)) && (
@@ -333,7 +332,7 @@ export const CampaignDetail = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <GetString
                     text={
-                      selectedTab === 'Customers'
+                      selectedTab === 'Customers Stats'
                         ? `${customersData?.selectedIds?.length} Customers Selected`
                         : `${productsdata?.selectedIds?.length} Products Selected`
                     }
@@ -344,7 +343,7 @@ export const CampaignDetail = () => {
                   />
                   <div
                     onClick={() => {
-                      selectedTab === 'Customers'
+                      selectedTab === 'Customers Stats'
                         ? customersData?.setSelectedIds([])
                         : productsdata?.setSelectedIds([]);
                     }}
@@ -364,7 +363,7 @@ export const CampaignDetail = () => {
               }
               right={
                 <div className="custom-footer-container">
-                  {selectedTab === 'Customers' && (
+                  {selectedTab === 'Customers Stats' && (
                     <button
                       onClick={handleCustomersObj}
                       className="custom-footer-assign-button"
@@ -382,7 +381,7 @@ export const CampaignDetail = () => {
                   <DualButton
                     primary={{
                       text: `${
-                        selectedTab === 'Customers'
+                        selectedTab === 'Customers Stats'
                           ? customersData?.selectedIds?.length ===
                             customersData?.customerIds?.length
                             ? 'Remove All'
@@ -397,7 +396,7 @@ export const CampaignDetail = () => {
                         setWarningModal({
                           open: true,
                           heading: `${
-                            selectedTab === 'Customers'
+                            selectedTab === 'Customers Stats'
                               ? customersData?.selectedIds?.length ===
                                 customersData?.customerIds?.length
                                 ? `“All” Delete ${selectedTab}`
@@ -408,7 +407,7 @@ export const CampaignDetail = () => {
                               : `Delete ${selectedTab}`
                           }`,
                           description: `${
-                            selectedTab === 'Customers'
+                            selectedTab === 'Customers Stats'
                               ? customersData?.selectedIds?.every((x) =>
                                   customersData?.customerIds?.includes(x)
                                 )
@@ -423,7 +422,7 @@ export const CampaignDetail = () => {
                               : `${productsdata?.selectedIds?.length}`
                           }  ${selectedTab} will be removed from the campaign`,
                           onClick: () => {
-                            if (selectedTab === 'Customers') {
+                            if (selectedTab === 'Customers Stats') {
                               customersData?.removeCustomer(
                                 customersData?.selectedIds
                               );
@@ -454,7 +453,7 @@ export const CampaignDetail = () => {
                       ),
                     }}
                     secondary={
-                      selectedTab === 'Customers' &&
+                      selectedTab === 'Customers Stats' &&
                       campaginDetails?.data?.status !==
                         PublishStatus.NOT_PUBLISHED
                         ? {

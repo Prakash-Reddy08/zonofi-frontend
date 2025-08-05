@@ -1,0 +1,40 @@
+.message-card {
+  display: flex;
+  flex-direction: row;
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 16px 12px;
+  gap: 12px;
+  font-size: 14px;
+
+  .msg-contents {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    &-header {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+
+      &-name {
+        color: #172b4d;
+      }
+
+      &-time {
+        color: #8c8c8c;
+        font-size: 12px;
+      }
+    }
+
+    &-node {
+      &-body {
+        color: #595959;
+        font-size: 14px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+      }
+    }
+  }
+}

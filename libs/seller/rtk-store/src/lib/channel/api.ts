@@ -696,6 +696,16 @@ export const communicationApi = Api.injectEndpoints({
       },
     }),
 
+    cloneMessageBots: builder.query<ListMessageBotsResponse, any>({
+      query(args) {
+        return {
+          url: `hub/bot/api/v1/clone/${args?.templateId}`,
+          method: 'POST',
+          body: args?.params,
+        };
+      },
+    }),
+
     deleteMessageBot: builder.mutation<any, DeleteMessageBotRequest>({
       query(arg) {
         return {
@@ -797,6 +807,7 @@ export const {
   useLazyGetChannelByFolderQuery,
   useGetCampaignCustomTemplatesMutation,
   useLazyListMessageBotsQuery,
+  useLazyCloneMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
   useDeleteMessageBotMutation,
   useLazyGetDynamicSegmentsQuery,

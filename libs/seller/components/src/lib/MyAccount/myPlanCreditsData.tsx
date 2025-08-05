@@ -7,13 +7,13 @@ import { Tooltip } from '@mui/material';
 import {
   BillingAndPlanDetailsResponse,
   getAccountBalance,
-  getWorkspaces,
   useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import PlanSelection from './PlanSelection';
 
 interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
@@ -22,6 +22,7 @@ interface MyPlanCreditsDataProps {
   openTopupModal: () => void;
   setSelectedTab: (val: number) => void;
 }
+
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   getCreditAndBillilngAPIResponse,
   openTopupModal,
@@ -67,16 +68,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
     ];
   }, [messageConsumption, orderConsumption]);
 
-  console.log(
-    'plan47',
-    getCreditAndBillilngAPIResponse.data,
-    planAndSubscriptionDetails,
-    accountBalance,
-    messageConsumption,
-    orderConsumption,
-    consumptionAmountsList
-  );
-
   return (
     <div
       className="myPlanAndCredits"
@@ -90,28 +81,26 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             </span>
             <div className="content">
               <h3 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
-                My Plan
+                Select a Plan
               </h3>
-              <span>
-                Valid till{' '}
-                {planAndSubscriptionDetails?.subscription?.currentTermEndsAt
-                  ? moment(
-                      planAndSubscriptionDetails?.subscription
-                        ?.currentTermEndsAt || ''
-                    ).format('DD MMM YYYY')
-                  : '-'}
-              </span>
             </div>
           </div>
-          {/* <Button
-            className="managePlan"
-            style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
-            variant="text"
-          >
-            Manage Plan <img width={20} height={20} src={SVGS.RightArrowIcon} />
-          </Button> */}
         </div>
-        <div className="planName_sec">
+        <div
+          style={{
+            color: '#262626',
+            fontFamily: 'Segoe-UI-VF',
+            fontSize: 16,
+            lineHeight: '22px',
+            fontWeight: 400,
+            fontVariantNumeric: 'lining-nums proportional-nums',
+            margin: '20px 20px 22px 20px',
+          }}
+        >
+          Choose a plan from below to activate your account.
+        </div>
+        <PlanSelection />
+        {/* <div className="planName_sec">
           <div className="left_sec">
             <span className="planName">Plan Name</span>
             <div className="head">
@@ -139,12 +128,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </span>
             </span>
           </div>
-          {/* <div className="right_sec">
-            <span className="paymentMethod">Payment Method</span>
-            <span className="cardDetails">
-              <img width={20} height={20} src={SVGS.VisaIcon} /> **** 4933
-            </span>
-          </div> */}
         </div>
         <div className="planIncludes_sec">
           <span className="content">Plan Includes</span>
@@ -170,7 +153,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 </li>
               ))}
           </ul>
-        </div>
+        </div> */}
       </div>
       <div className="credit_sec">
         <div className="topSec">
@@ -193,15 +176,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </span>
             </div>
           </div>
-          {/* <Button
-            className="managePlan"
-            style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
-            variant="text"
-            onClick={() => setSelectedTab(1)}
-          >
-            View Transactions{' '}
-            <img width={20} height={20} src={SVGS.RightArrowIcon} />
-          </Button> */}
         </div>
         <div className="topUp_sec">
           <span className="MessagesCredits">
@@ -260,14 +234,13 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </span>
             </div>
             <div className="linearProgress-container-bar">
-              {consumptionAmountsList.slice(0, -1).map((value, index, arr) => {
+              {consumptionAmountsList.slice(0, -1).map((value, index) => {
                 const percentage =
                   (Math.abs(Number(value?.amount)) /
                     (Number(accountBalance || 0) +
                       Number(messageConsumption?.total_charge) +
                       -1 * Number(orderConsumption?.amountSpent))) *
                   100;
-                console.log(percentage, 'return the percentage');
                 return (
                   <div
                     key={index}
@@ -314,25 +287,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                       (x) => x?.name === 'Maketing Messages'
                     )?.price ?? '₹0.88'
                   }/message`}`}
-                  arrow
-                >
-                  <img width={20} height={20} src={SVGS.InfoIcon} />
-                </Tooltip>
-              </span>
-            </span>
-            <span className="orderDetails">
-              <span className="order">
-                <span className="dots">•</span>Orders:{' '}
-                {getFormattedAmount(
-                  Number(planAndSubscriptionDetails?.perOrderPrice || '20')
-                )}
-                /order
-                <Tooltip
-                  title={`Orders: ${getFormattedAmount(
-                    -1 * Number(orderConsumption?.amountSpent)
-                  )} •  ${`${getFormattedAmount(
-                    Number(planAndSubscriptionDetails?.perOrderPrice || '20')
-                  )}/order`}`}
                   arrow
                 >
                   <img width={20} height={20} src={SVGS.InfoIcon} />

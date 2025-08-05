@@ -16,14 +16,8 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   setDateRange,
   handleCustomRange,
 }) => {
-  const todayRange = isToday(
-    dateRange.startDate.toString(),
-    dateRange.endDate.toString()
-  );
-  const yesterdayRange = isYesterday(
-    dateRange.startDate.toString(),
-    dateRange.endDate.toString()
-  );
+  const todayRange = isToday(dateRange.startDate, dateRange.endDate);
+  const yesterdayRange = isYesterday(dateRange.startDate, dateRange.endDate);
   const items = [
     {
       id: 'today',

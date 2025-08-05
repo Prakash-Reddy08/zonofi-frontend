@@ -26,7 +26,7 @@ export const WelcomeSplashScreenModal: React.FC<
   WelcomeSplashScreenModalProps
 > = ({ open, onClose, primaryButton, secondaryButton }) => {
   const [isWelcomeSplashCompleted, setIsWelcomeSplashCompleted] =
-    useState(false);
+    useState(true);
   const gradientColor = `linear-gradient(90deg, #32A7E8, #8C3CFF)`;
 
   return (
@@ -34,9 +34,10 @@ export const WelcomeSplashScreenModal: React.FC<
       open={open}
       onClickClose={onClose}
       customModalCloseButtonStyle={{ display: 'none' }}
+      //@ts-ignore
       customModalStyle={{
         width: '50%',
-        padding: '4%',
+        padding: 32,
       }}
       modalContent={
         <div
@@ -73,7 +74,7 @@ export const WelcomeSplashScreenModal: React.FC<
 
           {isWelcomeSplashCompleted && (
             <img
-              src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/welcome-spash.gif"
+              src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/welcome-splash-2.gif"
               style={{ width: '100%', height: '80%' }}
               alt="Welcome Splash"
             />
@@ -119,7 +120,7 @@ export const WelcomeSplashScreenModal: React.FC<
                   ...globalStyles.flexColAlCenterJcCenter,
                 }}
               >
-                <div
+                {/* <div
                   style={{
                     fontSize: 20,
                     color: '#DD360C',
@@ -138,7 +139,7 @@ export const WelcomeSplashScreenModal: React.FC<
                   className="primary-font-regular"
                 >
                   Add and manage your customers here
-                </div>
+                </div> */}
               </div>
 
               <div

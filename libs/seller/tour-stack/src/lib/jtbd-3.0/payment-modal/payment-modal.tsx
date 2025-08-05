@@ -55,8 +55,24 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
   return (
     <>
-      <div className={`${isPaymentScreen ? '' : 'payment-modal-overlay'}`}>
-        <div style={{ display: 'flex', flex: 1 }} className="pricing-modal">
+      <div className={isPaymentScreen ? '' : 'pricing-modal-overlay'}>
+        <div
+          style={{
+            display: 'flex',
+            flex: 1,
+            width: isPaymentScreen ? '100%' : '80%',
+          }}
+          className="pricing-modal"
+        >
+          {!isPaymentScreen && (
+            <img
+              src={SHARED_SVGS.CloseCrossIcon}
+              width={16}
+              onClick={() => setIsOpen(false)}
+              alt=""
+              className="close-btn"
+            />
+          )}
           {currentScreen === 'planSelection' ? (
             <>
               {!isPaymentScreen && (

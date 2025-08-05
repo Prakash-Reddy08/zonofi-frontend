@@ -1,4 +1,15 @@
 .assign-modal {
+  height: 90dvh;
+
+  &-search {
+    &-container {
+      display: flex;
+    }
+    &-bar {
+      border-radius: 8px !important;
+    }
+  }
+
   &-section {
     display: flex;
     flex-direction: column;
