@@ -45,6 +45,19 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   };
   const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(0);
 
+  let showCustomerSlider = false;
+  console.log('isPaymentScreen: ', isPaymentScreen);
+  console.log('currentPlan: ', currentPlan);
+  if (isPaymentScreen) {
+    if (currentPlan) {
+      showCustomerSlider = false;
+    } else {
+      showCustomerSlider = true;
+    }
+  } else {
+    showCustomerSlider = true;
+  }
+
   const navigate = useNavigate();
   return (
     <div
@@ -103,7 +116,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               }
             />
           </div>
-          {!isPaymentScreen && (
+          {showCustomerSlider && (
             <div className="customer-slider">
               <div className="custom-slider-top">
                 <h4 className="primary-font-semibold">

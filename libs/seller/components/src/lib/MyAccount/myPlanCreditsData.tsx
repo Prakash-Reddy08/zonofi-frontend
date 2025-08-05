@@ -320,7 +320,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 </Tooltip>
               </span>
             </span>
-            <span className="orderDetails">
+            {/* <span className="orderDetails">
               <span className="order">
                 <span className="dots">•</span>Orders:{' '}
                 {getFormattedAmount(
@@ -338,7 +338,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                   <img width={20} height={20} src={SVGS.InfoIcon} />
                 </Tooltip>
               </span>
-            </span>
+            </span> */}
             <span className="serviceDetails">
               <span className="service">
                 <span className="dots">•</span>Service: No Charge/message{' '}
