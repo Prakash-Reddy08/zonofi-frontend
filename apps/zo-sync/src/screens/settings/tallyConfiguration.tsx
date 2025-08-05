@@ -1063,6 +1063,21 @@ const TallyConfiguration: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      <div className="tallySettingTopSectioon">
+        <h3 className="head">Logs</h3>
+        <div className="form-group rotate arrow" style={{ width: '360px' }}>
+          <label htmlFor="logRotation">Log Rotation Policy:</label>
+          <select
+            id="logRotation"
+            value={config?.logRotation}
+            onChange={(e) => onChangeVal('logRotation', e.target.value)}
+          >
+            <option value="7">7 days</option>
+            <option value="15">15 days</option>
+            <option value="30">30 days</option>
+          </select>
+        </div>
+      </div>
       <div className="savebutton">
         <button className="save-btn" disabled={!isChanged}>
           Save Changes

@@ -177,8 +177,68 @@ export const useUploadFiles = () => {
     }
   };
 
+  const uploadLogFiles = async () => {
+    try {
+      // @ts-ignore
+      const logManagerInfo = await window.electron?.getLogManager();
+      if (!logManagerInfo) {
+        console.warn('Log manager not available');
+        return;
+      }
+
+      const currentLogFile = logManagerInfo.getCurrentLogFilePath;
+
+      // @ts-ignore
+      const logContent = await window.electron?.readLogFile(currentLogFile);
+      if (!logContent) {
+        console.warn('No log content to upload');
+        return;
+      }
+
+      const fileName = logManagerInfo.getLogFileInfo.currentFile;
+
+      // Get presigned URL for log upload
+      const uploadResponse = await uploadDocument({
+        params: {
+          workspaceId: workspaceId,
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          files: [
+            {
+              contentType: 'text/plain',
+              fileName: fileName,
+            },
+          ],
+        },
+      })?.unwrap();
+
+      if (!uploadResponse?.presignedUrls?.[0]?.presignedUrl) {
+        console.error('Failed to get presigned URL for log upload');
+        return;
+      }
+
+      const presignedUrl = uploadResponse.presignedUrls[0].presignedUrl;
+
+      // Convert log content to base64 using browser-compatible method
+      const base64Content = btoa(unescape(encodeURIComponent(logContent)));
+      const logFileUri = `data:text/plain;base64,${base64Content}`;
+
+      // Upload to S3
+      await UploadToS3(presignedUrl, {
+        uri: logFileUri,
+        type: 'text/plain',
+      });
+
+      console.log(`Log file uploaded successfully`);
+    } catch (error) {
+      console.error('Error uploading log file:', error);
+    }
+  };
+
   return {
     fetchAndUploadLocalFiles,
+    uploadLogFiles,
     isSyncing,
   };
 };
