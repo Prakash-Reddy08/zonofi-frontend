@@ -1,11 +1,8 @@
-import React from 'react';
-import './view-selected-invoice-screen.scss';
+import React, { useState } from 'react';
 import { ScreenWrapper } from '../../../layout';
 import {
-  BottomModal,
   SELLER_WEBAPP_ROUTES,
-  SendInvoiceSuccessDrawer,
-  useInvoiceList,
+  SendOptionsModal,
   ViewSelectedInvoices,
 } from '@zonofi/seller-hub';
 import {
@@ -17,12 +14,22 @@ import { useNavigate } from 'react-router-dom';
 
 export const ViewSelectedInvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
-  const {
-    handleSendBulkInvoice,
-    showSendInvoiceSuccessModal,
-    setShowSendInvoiceSuccessModal,
-    sendInvoiceLoading,
-  } = useInvoiceList();
+
+  const [selectedOption, setSelectedOption] = useState('');
+  const [showOptionModal, setShowOptionModal] = useState(false);
+  const onContinuePress = () => {
+    setShowOptionModal(true);
+  };
+
+  const onInvoicePress = () => {
+    setSelectedOption('invoice');
+    navigate(SELLER_WEBAPP_ROUTES.SEND_INVOICES);
+  };
+
+  const onPaymentRequest = () => {
+    setSelectedOption('payment');
+    navigate(SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST);
+  };
 
   return (
     <>
@@ -37,24 +44,17 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
         }}
       >
         <ViewSelectedInvoices
-          onSendInvoices={handleSendBulkInvoice}
-          showLoading={sendInvoiceLoading}
+          onButtonPress={onContinuePress}
+          bottonText={'Continue'}
         />
       </ScreenWrapper>
-      {showSendInvoiceSuccessModal && (
-        <BottomModal
-          children={<SendInvoiceSuccessDrawer />}
-          isVisible={showSendInvoiceSuccessModal}
-          onLeftAction={() => {
-            setShowSendInvoiceSuccessModal(false);
-            dispatch(clearSelectedItemsMap());
-            dispatch(clearSelectedItemIds());
-            navigate(SELLER_WEBAPP_ROUTES.INVOICES_LIST);
-          }}
-          showHeader={false}
-          showDivider={false}
-        />
-      )}
+      <SendOptionsModal
+        open={showOptionModal}
+        onClose={() => setShowOptionModal(false)}
+        optionType={selectedOption}
+        onRequestPress={onPaymentRequest}
+        onInvoicPress={onInvoicePress}
+      />
     </>
   );
 };

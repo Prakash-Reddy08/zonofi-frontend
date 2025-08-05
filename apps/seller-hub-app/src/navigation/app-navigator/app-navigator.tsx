@@ -41,6 +41,8 @@ import {
   ConversationListScreen,
   CollectPaymentsScreen,
   ConversationMessagesScreen,
+  SendInvoicesScreen,
+  SendPaymentRequestScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -356,6 +358,14 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES}
             element={<ViewSelectedInvoicesScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.SEND_INVOICES}
+            element={<SendInvoicesScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST}
+            element={<SendPaymentRequestScreen />}
           />
 
           {/* Payment Routes */}
