@@ -12,11 +12,15 @@ import { PaymentMethodsCard } from './payment-methods-card';
 import { usePaymentMethods } from '../hooks';
 import { upperCase } from 'lodash';
 interface PaymentMethodsListProps {
-  onSendPaymentRequest: () => void;
+  onSendPaymentRequest: (
+    selectedMethods: Record<string, string | null>
+  ) => void;
+  showLoading?: boolean;
 }
 
 export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
   onSendPaymentRequest,
+  showLoading,
 }) => {
   const {
     paymentMethodData,
@@ -52,6 +56,7 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
         ) : (
           paymentMethodData.map((item, index) => (
             <PaymentMethodsCard
+              key={`${item.id}-${index}`}
               item={item}
               isLast={index === paymentMethodData.length - 1}
               onPress={onPaymentAccountPress}
@@ -61,11 +66,11 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
         )}
       </View>
       {Object.keys(selectedMethods).length > 0 && (
-        <View className="view-payment-payment-footer">
+        <View className="view-payment-request-footer">
           <CommonButton
             text={'Send Payment Request'}
-            onPress={onSendPaymentRequest}
-            loading={false}
+            onPress={() => onSendPaymentRequest(selectedMethods)}
+            loading={showLoading}
             spinnerColor={'white'}
           />
         </View>
