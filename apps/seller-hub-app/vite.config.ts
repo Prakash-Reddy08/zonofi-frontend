@@ -15,7 +15,7 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   ],
   manifest: {
     name: process.env['NX_SELLER_HUB_SHORTCUT'],
-    short_name: 'Zotok Seller Hub',
+    short_name: process.env['NX_SELLER_HUB_SHORTCUT'],
     description: 'Seller Hub PWA App',
     icons: [
       {
@@ -42,16 +42,14 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     orientation: 'portrait',
   },
   devOptions: {
-    enabled: false,
+    enabled: true,
   },
   // strategies: 'injectManifest',
   workbox: {
     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 5 MB
-    // globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-    // globIgnores: ['**/node_modules/**/*'],
-    // cleanupOutdatedCaches: true,
-    // skipWaiting: true,
-    // clientsClaim: true,
+    cleanupOutdatedCaches: true,
+    clientsClaim: true,
+    skipWaiting: true,
   },
 };
 
