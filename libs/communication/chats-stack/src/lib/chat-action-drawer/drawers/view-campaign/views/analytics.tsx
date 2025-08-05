@@ -186,20 +186,30 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
       ) {
         dateError = 'Start Date cannot be later than End Date';
       }
+      const productView = campaign?.isCustomized
+        ? 'CUSTOM'
+        : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
+          campaign?.name?.includes('carousel')
+        ? 'GALLERY'
+        : 'LIST';
+
+      const imgUrl =
+        campaign?.components?.find((y) => y?.type === 'HEADER')?.example
+          ?.header_handle?.[0] ?? '';
 
       setCampaignData({
         campaignName: data_?.campaignName ?? '',
         campaignDescription: campaignDescription ?? '',
         messages,
         campaignType: data_.type,
-        productView: data_.productView,
+        productView: productView,
         templateDescription: campaignBody?.text ?? '',
         productsIds: [],
         customersIds: [],
         headerDetails,
         buttons,
         footerText,
-        imageUri: data_?.source,
+        imageUri: imgUrl,
         status: data_?.status,
         fileError: false,
         publishNow: false,

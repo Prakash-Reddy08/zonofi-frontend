@@ -9,7 +9,7 @@ import { ZoButton } from '@zonofi/zo-components';
 
 export const BotLibrary = () => {
   const {
-    dummyBotLibraryList,
+    botLibraryList,
     showPaymentBotModal,
     setshowPaymentBotModal,
     preRequisitesList,
@@ -19,7 +19,7 @@ export const BotLibrary = () => {
     <div className="bot-library-container">
       <BotLibraryHeader />
       <BotLibraryDetails
-        dummyBotLibraryList={dummyBotLibraryList}
+        dummyBotLibraryList={botLibraryList}
         setshowPaymentBotModal={setshowPaymentBotModal}
       />
       <Modal

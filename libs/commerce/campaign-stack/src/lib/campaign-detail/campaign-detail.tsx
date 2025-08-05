@@ -39,6 +39,7 @@ import {
   MultiToast,
 } from '@zonofi/seller-design-system';
 import { Analytics } from './views/analytics';
+import { CampaignAudience } from './section/campaign-audience';
 
 interface Customer {
   id: string;
@@ -283,7 +284,7 @@ export const CampaignDetail = () => {
                     productsData={productsdata?.productList}
                   />
                 )}
-                {selectedTab === 'Audience' && <div>Audience.</div>}
+                {selectedTab === 'Audience' && <CampaignAudience />}
                 {selectedTab === 'Customers Stats' && (
                   <CampaignCustomers
                     selectedTab={selectedTab}

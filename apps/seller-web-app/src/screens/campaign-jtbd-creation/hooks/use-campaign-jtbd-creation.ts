@@ -18,6 +18,9 @@ import {
   updateCampaignData,
   updateIsPaymentModalOpen,
   useCreateTrialCampaignMutation,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -34,6 +37,10 @@ import {
   uploadVideoToS3,
 } from '@zonofi/common';
 import dayjs from 'dayjs';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 export interface fileData {
   uri: string;
@@ -628,11 +635,23 @@ export const useCampaignJtbdCreation = () => {
 
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
   const isPlanActive = useAppSelector(getWorkspace)?.isActivePlan;
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const trialCampaignAction = () => {
     const imageUri = !_.isEmpty(fileData?.uri)
       ? fileData?.uri
       : selectedTrialImage;
+
+    if (isTourActive) {
+      const checklistItemId = tourDataFromFirebase?.find(
+        (tour) => tour.order === activeChecklistItemIndex
+      )?.id;
+      checklistItemId && updateTourProgress(checklistItemId);
+    } else {
+      updateTourItemsThroughNormalFlow(isTourActive, tourDataFromFirebase, 7);
+    }
 
     if (isPlanActive) {
       dispatch(
