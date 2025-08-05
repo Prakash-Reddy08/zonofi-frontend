@@ -30,6 +30,8 @@ export const SELLER_WEBAPP_ROUTES = {
   CONVERSATION_LIST: '/conversations',
   CONVERSATION_MESSAGES: '/conversations/:conversationId',
   LOADING_SCREEN: '/loading',
+  SEND_INVOICES: '/invoices/send',
+  SEND_PAYMENT_REQUEST: '/invoices/payment-request',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {
