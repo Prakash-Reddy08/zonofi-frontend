@@ -18,6 +18,7 @@ export interface ConversationListResponse {
 }
 
 export interface ConversationData {
+  customerPhone?: string;
   customerName?: string;
   metadata: ConversationMetadata;
   lastMessageAt: string;
@@ -105,7 +106,8 @@ export interface ConversationMessage {
   created_at: string;
   attemptId: string;
   entityId: string;
-  message: MessagePayload;
+  pubnubMessage: MessagePayload;
+  message: any;
   conversationId: string;
   workspaceId: string;
   sid: string;

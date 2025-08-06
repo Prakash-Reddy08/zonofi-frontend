@@ -9,47 +9,12 @@ import {
   MsgTemplate,
   OrderMessage,
   PaymentMessage,
-  TemplateComponent,
   TemplateComponents,
-  TemplateParameters,
+  TemplateKeys,
   TemplateParams,
-  WhatsAppInteractive,
 } from '@zonofi/common';
-import { isArray, isEmpty } from 'lodash';
-import { TemplateKeys } from '../types';
+import { isArray } from 'lodash';
 import moment from 'moment';
-
-export const getNoIntentTemplate = (
-  url: string,
-  type: 'document' | 'image',
-  text: string,
-  filename?: string
-): MsgTemplate => {
-  return {
-    media: {
-      params: [
-        {
-          type: 'header',
-          parameters: [
-            { type: type, [type]: { link: url, filename: filename } },
-          ],
-        },
-      ],
-      components: [
-        {
-          type: 'HEADER',
-          format:
-            type === 'image'
-              ? 'IMAGE'
-              : type === 'document'
-              ? 'DOCUMENT'
-              : undefined,
-        },
-        { type: 'BODY', text: text },
-      ],
-    },
-  };
-};
 
 export const getMediaTemplateFromObject = (
   media: Media[],
