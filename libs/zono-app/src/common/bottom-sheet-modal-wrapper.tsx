@@ -63,6 +63,9 @@ export const BottomSheetModalWrapper = forwardRef(
             bottomSheetModalProps?.onChange(index, position, type);
           setBottomSheetIndex(index);
         }}
+        enableDynamicSizing={
+          bottomSheetModalProps?.enableDynamicSizing ?? false
+        }
       >
         {children}
       </BottomSheetModal>
