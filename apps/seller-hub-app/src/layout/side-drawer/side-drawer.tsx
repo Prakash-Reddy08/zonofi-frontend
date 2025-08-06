@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
@@ -7,9 +7,17 @@ import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
 import './side-drawer.scss';
 import {
   dispatch,
+  getRefreshToken,
+  getToken,
   getWorkspace,
+  getWorkspaces,
   logOut,
+  updateUserPermissions,
+  updateWorkspace,
   useAppSelector,
+  useLazyGetUserPermissionsQuery,
+  useRegenerateTokenMutation,
+  Workspace,
 } from '@zonofi/zono-money-store';
 import {
   Avatar,
@@ -33,6 +41,7 @@ import CustomersIcon from '../../assets/svgs/customers.svg';
 import Logout from '../../assets/svgs/logout.svg';
 import moment from 'moment';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
+import { isEmpty } from 'lodash';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -40,13 +49,26 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const workspace = useAppSelector(getWorkspace);
+  const currentWorkspace = useAppSelector(getWorkspace);
+  const workspacesList = useAppSelector(getWorkspaces);
+  const token = useAppSelector(getToken) || '';
+  const refreshToken = useAppSelector(getRefreshToken) || '';
+
+  const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
+  const [regenerateToken] = useRegenerateTokenMutation();
+
   const [items, setItems] = useState(DRAWER_ITEMS);
   const [switchWorkspace, setwitchWorkspace] = useState(false);
 
   const currentPath = location.pathname;
   const currentPathWithParams = `${location.pathname}${location.search}`;
   const { canInstall, handleInstall } = useInstaller();
+
+  const filteredWorkspaces = useMemo(() => {
+    return workspacesList?.filter(
+      (workspace) => workspace.id !== currentWorkspace?.id
+    );
+  }, [currentWorkspace]);
 
   useEffect(() => {
     if (open) {
@@ -61,6 +83,53 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       );
     }
   }, [currentPath, open]);
+
+  const onWorkspaceSelect = (workspace: Workspace) => {
+    regenerateToken({
+      token,
+      refreshToken,
+      workspaceId: workspace.id,
+    })
+      .unwrap()
+      .then(() => {
+        dispatch(updateWorkspace(workspace));
+        getUserPermissionsReq()
+          ?.unwrap()
+          ?.then((response) => {
+            if (!isEmpty(response)) {
+              dispatch(updateUserPermissions(response || []));
+            }
+          });
+        setwitchWorkspace(false);
+        onClose?.();
+      });
+  };
+
+  const CurrentWorkspaceCard = ({
+    workspace,
+  }: {
+    workspace: Workspace | null;
+  }) => {
+    if (!workspace) return <></>;
+    return (
+      <div className="side-drawer-header--left">
+        <Avatar
+          profileUrl={workspace.profilePic}
+          id={workspace.id}
+          title={workspace.spaceName}
+          size={40}
+        />
+        <View>
+          <span className="side-drawer-header--text font-semibold">
+            {workspace.spaceName}
+          </span>
+          <span className="side-drawer-header--subtext font-regular">
+            {workspace.code}
+          </span>
+        </View>
+      </div>
+    );
+  };
 
   return (
     <Drawer
@@ -98,23 +167,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
             {'Selected Workspace'}
           </span>
           <div className="side-drawer-header">
-            <div className="side-drawer-header--left">
-              <Avatar
-                profileUrl={workspace?.profilePic}
-                id={workspace?.id}
-                title={workspace?.spaceName}
-                size={40}
-              />
-              <View>
-                <span className="side-drawer-header--text font-semibold">
-                  {workspace?.spaceName}
-                </span>
-                <span className="side-drawer-header--subtext font-regular">
-                  {workspace?.code}
-                </span>
-              </View>
-            </div>
-
+            <CurrentWorkspaceCard workspace={currentWorkspace} />
             <img
               src={SVGS.Checked}
               width={20}
@@ -128,27 +181,29 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           <span className="side-drawer-header--subtext-v2 font-regular">
             {'Other Workspaces'}
           </span>
+
+          {filteredWorkspaces?.length > 0 &&
+            filteredWorkspaces.map((item, index) => (
+              <div
+                key={index}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background = 'transparent')
+                }
+                onClick={() => onWorkspaceSelect(item)}
+              >
+                <CurrentWorkspaceCard workspace={item} />
+              </div>
+            ))}
         </div>
       ) : (
         <>
           <div className="side-drawer-root">
             <div className="side-drawer-header">
-              <div className="side-drawer-header--left">
-                <Avatar
-                  profileUrl={workspace?.profilePic}
-                  id={workspace?.id}
-                  title={workspace?.spaceName}
-                  size={40}
-                />
-                <View>
-                  <span className="side-drawer-header--text font-semibold">
-                    {workspace?.spaceName}
-                  </span>
-                  <span className="side-drawer-header--subtext font-regular">
-                    {workspace?.code}
-                  </span>
-                </View>
-              </div>
+              <CurrentWorkspaceCard workspace={currentWorkspace} />
+
               <IconButton onClick={onClose} sx={{ color: '#fff' }}>
                 <CloseIcon />
               </IconButton>
@@ -197,12 +252,12 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
                         <img src={icon} alt={label} />
                         <span>{label}</span>
                       </div>
-                      {children.length > 0 &&
-                        (isExpanded ? (
-                          <KeyboardArrowUpIcon fontSize="small" />
-                        ) : (
-                          <KeyboardArrowDownIcon fontSize="small" />
-                        ))}
+                      {children.length > 0 && (
+                        <img
+                          src={isExpanded ? SVGS.ArrowUp : SVGS.ArrowDown}
+                          className="side-drawer-header--check"
+                        />
+                      )}
                     </div>
 
                     {isExpanded && (
