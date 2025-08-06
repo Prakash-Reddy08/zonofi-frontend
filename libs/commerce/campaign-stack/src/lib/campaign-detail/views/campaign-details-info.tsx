@@ -176,7 +176,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
 
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Published Date"
+          text="Recent Publish date"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"
