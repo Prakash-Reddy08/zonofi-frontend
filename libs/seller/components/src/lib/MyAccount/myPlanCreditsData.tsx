@@ -207,7 +207,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 {`Remaining   `}
                 {moment(
                   planAndSubscriptionDetails?.subscription?.currentTermEndsAt
-                ).diff(moment())}{' '}
+                ).diff(moment(), 'days')}
                 {`  days`}
               </span>
             </div>
