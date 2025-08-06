@@ -93,8 +93,10 @@ import ChangeStatus from './change-status.svg';
 import UpiIcon from './upi-icon.svg';
 import BankIcon from './bank-icon.svg';
 import Whatsapp from './whatsapp.svg';
+import Synchronize from './synchronize.svg';
 
 export const SVGS = {
+  Synchronize,
   UpiIcon,
   BankIcon,
   PencilIcon,

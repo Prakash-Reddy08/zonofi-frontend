@@ -15,7 +15,10 @@ import {
   Avatar,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
+  SVGS,
+  TouchableOpacity,
   useInstaller,
+  View,
 } from '@zonofi/seller-hub';
 import { useLocation, useNavigate } from 'react-router-dom';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
@@ -29,6 +32,7 @@ import PaymentIcon from '../../assets/svgs/payment.svg';
 import CustomersIcon from '../../assets/svgs/customers.svg';
 import Logout from '../../assets/svgs/logout.svg';
 import moment from 'moment';
+import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -38,6 +42,8 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const location = useLocation();
   const workspace = useAppSelector(getWorkspace);
   const [items, setItems] = useState(DRAWER_ITEMS);
+  const [switchWorkspace, setwitchWorkspace] = useState(false);
+
   const currentPath = location.pathname;
   const currentPathWithParams = `${location.pathname}${location.search}`;
   const { canInstall, handleInstall } = useInstaller();
@@ -75,132 +81,212 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
         },
       }}
     >
-      <div className="side-drawer-root">
-        <div className="side-drawer-header">
-          <div className="side-drawer-header--left">
-            <Avatar
-              profileUrl={workspace?.profilePic}
-              id={workspace?.id}
-              title={workspace?.spaceName}
-              size={34}
-            />
-            <span className="font-semibold">{workspace?.spaceName}</span>
+      {switchWorkspace ? (
+        <div className="side-drawer-root">
+          <div className="side-drawer-root--workspace-header">
+            <TouchableOpacity onPress={() => setwitchWorkspace(false)}>
+              <ArrowLeft color="#ffffff" width={20} height={20} />
+            </TouchableOpacity>
+            <span className="side-drawer-header--text font-semibold">
+              {'Workspaces'}
+            </span>
           </div>
-          <IconButton onClick={onClose} sx={{ color: '#fff' }}>
-            <CloseIcon />
-          </IconButton>
-        </div>
-        <div className="side-drawer-divider" />
-        <div className="side-drawer-list">
-          {items.map(({ icon, label, route, children = [], isExpanded }) => (
-            <Fragment key={label}>
-              <div
-                className="side-drawer-list-item font-semibold"
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = 'transparent')
-                }
-                onClick={() => {
-                  if (route) {
-                    navigate(route);
-                    onClose?.();
-                  } else {
-                    setItems((prev) =>
-                      prev.map((x) => {
-                        if (label === x.label) {
-                          return { ...x, isExpanded: !x.isExpanded };
-                        }
-                        return x;
-                      })
-                    );
-                  }
-                }}
-              >
-                <div className="side-drawer-list-item-label">
-                  <img src={icon} alt={label} />
-                  <span>{label}</span>
-                </div>
-                {children.length > 0 &&
-                  (isExpanded ? (
-                    <KeyboardArrowUpIcon fontSize="small" />
-                  ) : (
-                    <KeyboardArrowDownIcon fontSize="small" />
-                  ))}
-              </div>
 
-              {isExpanded && (
-                <div className="side-drawer-list-child">
-                  {children.map(({ label, route: childRoute, fullMatch }) => (
+          <div className="side-drawer-divider" />
+
+          <span className="side-drawer-header--subtext-v2 font-regular">
+            {'Selected Workspace'}
+          </span>
+          <div className="side-drawer-header">
+            <div className="side-drawer-header--left">
+              <Avatar
+                profileUrl={workspace?.profilePic}
+                id={workspace?.id}
+                title={workspace?.spaceName}
+                size={40}
+              />
+              <View>
+                <span className="side-drawer-header--text font-semibold">
+                  {workspace?.spaceName}
+                </span>
+                <span className="side-drawer-header--subtext font-regular">
+                  {workspace?.code}
+                </span>
+              </View>
+            </div>
+
+            <img
+              src={SVGS.Checked}
+              width={20}
+              height={20}
+              className="side-drawer-header--check"
+            />
+          </div>
+
+          <div className="side-drawer-divider" />
+
+          <span className="side-drawer-header--subtext-v2 font-regular">
+            {'Other Workspaces'}
+          </span>
+        </div>
+      ) : (
+        <>
+          <div className="side-drawer-root">
+            <div className="side-drawer-header">
+              <div className="side-drawer-header--left">
+                <Avatar
+                  profileUrl={workspace?.profilePic}
+                  id={workspace?.id}
+                  title={workspace?.spaceName}
+                  size={40}
+                />
+                <View>
+                  <span className="side-drawer-header--text font-semibold">
+                    {workspace?.spaceName}
+                  </span>
+                  <span className="side-drawer-header--subtext font-regular">
+                    {workspace?.code}
+                  </span>
+                </View>
+              </div>
+              <IconButton onClick={onClose} sx={{ color: '#fff' }}>
+                <CloseIcon />
+              </IconButton>
+            </div>
+            <TouchableOpacity
+              className="side-drawer-workspaces"
+              onPress={() => setwitchWorkspace(true)}
+            >
+              <img src={SVGS.Synchronize} />
+              <span className="side-drawer-workspaces--text font-semibold">
+                {'Switch Workspace'}
+              </span>
+            </TouchableOpacity>
+
+            <div className="side-drawer-divider" />
+            <div className="side-drawer-list">
+              {items.map(
+                ({ icon, label, route, children = [], isExpanded }) => (
+                  <Fragment key={label}>
                     <div
-                      key={label}
-                      className="side-drawer-list-child-item font-regular"
-                      style={
-                        !fullMatch
-                          ? childRoute === currentPath
-                            ? { borderLeftColor: 'white' }
-                            : {}
-                          : childRoute === currentPathWithParams
-                          ? { borderLeftColor: 'white' }
-                          : {}
+                      className="side-drawer-list-item font-semibold"
+                      onMouseEnter={(e) =>
+                        (e.currentTarget.style.background =
+                          'rgba(255,255,255,0.1)')
+                      }
+                      onMouseLeave={(e) =>
+                        (e.currentTarget.style.background = 'transparent')
                       }
                       onClick={() => {
-                        if (childRoute) {
-                          navigate(childRoute);
+                        if (route) {
+                          navigate(route);
                           onClose?.();
+                        } else {
+                          setItems((prev) =>
+                            prev.map((x) => {
+                              if (label === x.label) {
+                                return { ...x, isExpanded: !x.isExpanded };
+                              }
+                              return x;
+                            })
+                          );
                         }
                       }}
                     >
-                      {label}
+                      <div className="side-drawer-list-item-label">
+                        <img src={icon} alt={label} />
+                        <span>{label}</span>
+                      </div>
+                      {children.length > 0 &&
+                        (isExpanded ? (
+                          <KeyboardArrowUpIcon fontSize="small" />
+                        ) : (
+                          <KeyboardArrowDownIcon fontSize="small" />
+                        ))}
                     </div>
-                  ))}
+
+                    {isExpanded && (
+                      <div className="side-drawer-list-child">
+                        {children.map(
+                          ({ label, route: childRoute, fullMatch }) => (
+                            <div
+                              key={label}
+                              className="side-drawer-list-child-item font-regular"
+                              style={
+                                !fullMatch
+                                  ? childRoute === currentPath
+                                    ? { borderLeftColor: 'white' }
+                                    : {}
+                                  : childRoute === currentPathWithParams
+                                  ? { borderLeftColor: 'white' }
+                                  : {}
+                              }
+                              onClick={() => {
+                                if (childRoute) {
+                                  navigate(childRoute);
+                                  onClose?.();
+                                }
+                              }}
+                            >
+                              {label}
+                            </div>
+                          )
+                        )}
+                      </div>
+                    )}
+                  </Fragment>
+                )
+              )}
+            </div>
+          </div>
+          <div className="side-drawer-footer font-regular">
+            <div className="side-drawer-list">
+              {canInstall && (
+                <div
+                  className="install-btn font-semibold"
+                  onClick={handleInstall}
+                >
+                  <GetAppIcon height={20} width={20} />
+                  {'Install as App'}
                 </div>
               )}
-            </Fragment>
-          ))}
-        </div>
-      </div>
-      <div className="side-drawer-footer font-regular">
-        <div className="side-drawer-list">
-          {canInstall && (
-            <div className="install-btn font-semibold" onClick={handleInstall}>
-              <GetAppIcon height={20} width={20} />
-              Install as App
             </div>
-          )}
-        </div>
-        <div
-          className="logout-btn font-semibold"
-          onClick={() => {
-            dispatch(logOut());
-          }}
-        >
-          <img src={Logout} alt="logout icon" height={20} width={20} />
-          Logout
-        </div>
-        <div className="side-drawer-divider" />
-        <div className="contact-container">
-          <div className="side-drawer-contact-label">Contact Us</div>
-          <div className="contact-row">
-            <PhoneIcon height={16} width={16} />
-            <a href="tel:+917893051518" className="side-drawer-contact-link">
-              +91 - 7893051518
-            </a>
-            |
-            <EmailIcon height={16} width={16} />
-            <a
-              href="mailto:support@zotok.ai"
-              className="side-drawer-contact-link"
+            <div
+              className="logout-btn font-semibold"
+              onClick={() => {
+                dispatch(logOut());
+              }}
             >
-              support@zotok.ai
-            </a>
+              <img src={Logout} alt="logout icon" height={20} width={20} />
+              {'Logout'}
+            </div>
+            <div className="side-drawer-divider" />
+            <div className="contact-container">
+              <div className="side-drawer-contact-label">Contact Us</div>
+              <div className="contact-row">
+                <PhoneIcon height={16} width={16} />
+                <a
+                  href="tel:+917893051518"
+                  className="side-drawer-contact-link"
+                >
+                  {'+91 - 7893051518'}
+                </a>
+                |
+                <EmailIcon height={16} width={16} />
+                <a
+                  href="mailto:support@zotok.ai"
+                  className="side-drawer-contact-link"
+                >
+                  {'support@zotok.ai'}
+                </a>
+              </div>
+              <div className="side-drawer-powered">
+                Powered by <span>ZoTok</span>
+              </div>
+            </div>
           </div>
-          <div className="side-drawer-powered">
-            Powered by <span>ZoTok</span>
-          </div>
-        </div>
-      </div>
+        </>
+      )}
     </Drawer>
   );
 };
