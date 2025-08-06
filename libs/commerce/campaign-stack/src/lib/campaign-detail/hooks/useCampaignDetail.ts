@@ -15,11 +15,13 @@ import {
   updateShowChecklistCompletionModal,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  useDeleteCampaignMutation,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export const useCampaignDetail = ({
   removalSuccess,
@@ -41,6 +43,7 @@ export const useCampaignDetail = ({
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.CREATE_CAMPAIGN
   );
+  const [deleteCampaign, deleteCampaignResponse] = useDeleteCampaignMutation();
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [isScheduled, setIsScheduled] = useState(false);
   const [selectedTab, setSelectedTab] = useState('Analytics');
@@ -51,6 +54,7 @@ export const useCampaignDetail = ({
   const [recentAddedProductIds, setRecentAddedProductIds] = useState<string[]>(
     []
   );
+  const navigate = useNavigate();
   const [successModal, setSuccessModal] = useState(false);
   const [selectedVarient, setSelectedVarient] = useState('');
   const [warningModal, setWarningModal] = useState({
@@ -90,6 +94,19 @@ export const useCampaignDetail = ({
       })
     );
   };
+
+  const deleteCampaignItem = () => {
+    deleteCampaign({
+      workspaceId: workspaceId,
+      campaignId: params?.get('id'),
+    });
+  };
+
+  useEffect(() => {
+    if (deleteCampaignResponse?.isSuccess) {
+      navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
+    }
+  }, [deleteCampaignResponse]);
 
   const getCampaignDetails = () => {
     getCampaign({
@@ -182,5 +199,6 @@ export const useCampaignDetail = ({
     setIsScheduled,
     selectedStatusFilter,
     setSelectedStatusFilter,
+    deleteCampaignItem,
   };
 };

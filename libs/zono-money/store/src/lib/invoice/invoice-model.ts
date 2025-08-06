@@ -24,7 +24,13 @@ export interface Invoice {
   narration?: string;
   workspaceId: string;
   inviteId: string;
-  docs?: string[];
+  docs?: {
+    doctype: string;
+    filename: string;
+    mimetype: string;
+    subtype: string;
+    url: string;
+  }[];
   info?: string;
   url?: string;
   linkedWorkspacesId: string;

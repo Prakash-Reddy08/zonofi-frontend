@@ -65,6 +65,7 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
 
   const renderLegend = (props: any) => {
     const { payload } = props;
+    console.log('payload', payload);
     return (
       <div
         style={{
@@ -95,7 +96,7 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
                 fontFamily: 'Segoe-UI-VF',
               }}
             >
-              {entry.value}
+              {`${entry.value} (${entry?.payload?.value})`}
             </span>
           </div>
         ))}

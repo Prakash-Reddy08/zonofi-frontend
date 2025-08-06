@@ -9,7 +9,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { formatRelativeTime } from '@zonofi/common/functions/datetime-operations';
 import { SVGS } from '../../assets';
-import { startCase } from 'lodash';
+import { camelCase, startCase } from 'lodash';
 import { OptionButtonsProps, SwipeOptionButtons } from './swipe-option-buttons';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
@@ -40,8 +40,9 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     lastMessage,
     status,
     lastMessageAt,
-    metadata: { assignedTo = [] },
+    metadata: { assignedTo = [], tags = [] },
     conversationId,
+    summary,
   } = item;
   const navigate = useNavigate();
 
@@ -110,11 +111,19 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
               <KeyboardArrowDownIcon fontSize="small" />
             </div> */}
           </div>
-          <div className="conversation-customer-last-message font-regular">
-            {lastMessage}
+          <div className="conversation-customer-last-message font-regular conversation-last-message-clamp">
+            {summary ?? lastMessage}
           </div>
         </div>
-        <div></div>
+        {tags.length > 0 && (
+          <div className="conversation-tags">
+            {tags.map((x) => (
+              <div className="conversation-tags-each font-semibold">
+                {startCase(camelCase(x))}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </SwipeableCard>
   );

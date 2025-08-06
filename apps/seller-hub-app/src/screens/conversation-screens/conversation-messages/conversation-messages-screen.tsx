@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import {
   MessageList,
+  onClickBackToWhatsapp,
   SVGS,
   useGetConversationMessageList,
 } from '@zonofi/seller-hub';
@@ -28,16 +29,26 @@ export const ConversationMessagesScreen: React.FC = () => {
   }, [conversationId, currentConversation]);
 
   const { messages } = useGetConversationMessageList({ conversationId });
+  const phoneNumber = currentConversation?.customerPhone?.slice(1);
 
   return (
     <ScreenWrapper
       headerProps={{
         title: currentConversation?.customerName ?? '-',
         onLeftPress: () => navigate(-1),
-        rightIcons: [
-          { icon: <PhoneIcon color="#FFFFFF" />, onPress: () => {} },
-          { icon: SVGS.Whatsapp, onPress: () => {} },
-        ],
+        rightIcons: phoneNumber
+          ? [
+              {
+                icon: <PhoneIcon color="#FFFFFF" />,
+                onPress: () => (window.location.href = `tel:${phoneNumber}`),
+              },
+              {
+                icon: SVGS.Whatsapp,
+                onPress: () =>
+                  onClickBackToWhatsapp({ whatsappPhoneNo: phoneNumber }),
+              },
+            ]
+          : [],
       }}
     >
       <MessageList data={messages} />

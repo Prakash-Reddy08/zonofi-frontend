@@ -211,6 +211,8 @@ import UserIcon from './svgs/user-icon.svg';
 import UserBlackIcon from './svgs/user-black.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
+import LeftArrowNew from './svgs/left_arrow_new.svg';
+import RightArrowNew from './svgs/right_arrow_new.svg';
 import MinusIcon from './svgs/minus-icon.svg';
 import IconPlus from './svgs/plus-icon.svg';
 import ReturnIcon from './svgs/return.svg';
@@ -660,6 +662,17 @@ import RupeeImg from './pngs/rupee-coin.png';
 import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
 import { ReactComponent as SegmentsTabIcon } from './svgs/segments-icon.svg';
+import AiDrivenRepliesIcon from './svgs/AiDrivenReplies_Icon.svg';
+import AutoSendInvoicesIcon from './svgs/AutoSendInvoices_Icon.svg';
+import AutoSendLedgersIcon from './svgs/AutoSendLedgers_Icon.svg';
+import AutoPaymentsIcon from './svgs/AutoPayments_Icon.svg';
+import BoostSalesReachIcon from './svgs/BoostSalesReach_Icon.svg';
+import ManageEnquiriesicon from './svgs/manageEnquiries_icon.svg';
+import CTWAAdsIcon from './svgs/CTWAAds_Icon.svg';
+import PromoteOffersIcon from './svgs/PromoteOffers_Icon.svg';
+import EnhanceLoyaltyIcon from './svgs/EnhanceLoyalty_Icon.svg';
+import AnalyzeGrowthIcon from './svgs/AnalyzeGrowth_Icon.svg';
+import WhatsAppOrderingIcon from './svgs/WhatsAppOrdering_Icon.svg';
 
 import Bysegments from './svgs/by-segments.svg';
 import Standard from './svgs/standard-icon.svg';
@@ -1150,6 +1163,8 @@ export const SHARED_SVGS = {
   ArrowRight,
   ArrowLeft,
   LeftArrow,
+  LeftArrowNew,
+  RightArrowNew,
   ArrowUp,
   BlueArrowDown,
   ArrowDown,
@@ -1412,6 +1427,17 @@ export const SHARED_SVGS = {
   SpecificOffersIcon,
   CatalogExperienceIcon,
   OrderFormatIcon,
+  AiDrivenRepliesIcon,
+  AutoSendInvoicesIcon,
+  AutoSendLedgersIcon,
+  AutoPaymentsIcon,
+  BoostSalesReachIcon,
+  ManageEnquiriesicon,
+  CTWAAdsIcon,
+  PromoteOffersIcon,
+  EnhanceLoyaltyIcon,
+  AnalyzeGrowthIcon,
+  WhatsAppOrderingIcon,
 };
 
 export * from './svgs/sidebar-icons';

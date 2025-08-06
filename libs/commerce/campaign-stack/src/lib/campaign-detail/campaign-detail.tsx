@@ -28,6 +28,7 @@ import {
   CustomBeacon,
   CustomFooter,
   CustomSvg,
+  SHARED_PNGS,
   SHARED_SVGS,
   SuccessModal,
   WarningModal,
@@ -40,6 +41,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { Analytics } from './views/analytics';
 import { CampaignAudience } from './section/campaign-audience';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface Customer {
   id: string;
@@ -87,6 +89,7 @@ export const CampaignDetail = () => {
     setIsScheduled,
     selectedStatusFilter,
     setSelectedStatusFilter,
+    deleteCampaignItem,
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -141,6 +144,9 @@ export const CampaignDetail = () => {
     customersData?.setSegmentType(false);
     setSegmentDrawerType(null);
   }
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
 
   const selectedCustomers =
     selectedCustomersId.length > 0
@@ -169,6 +175,23 @@ export const CampaignDetail = () => {
               onClickPublish(true);
             }}
             onRefresh={handleRefresh}
+            isAllowDelete={!isRefreshing && isUserPermittedToEditCampaign}
+            onDelete={() => {
+              setWarningModal({
+                open: true,
+                heading: `Delete Campaign`,
+                description: `Are you sure want to delete ${
+                  campaginDetails?.data?.campaignName ?? 'this'
+                } Campaign`,
+                onClick: () => {
+                  deleteCampaignItem();
+                },
+              });
+            }}
+            onEdit={() => {
+              setActionType(CampaignActionType.CAMPAIGN_EDIT);
+              setOpenCampaignDrawer(true);
+            }}
           />
           {recentAddedCustomerIds?.length > 0 && (
             <CampaignLatestInfoToast
@@ -201,10 +224,6 @@ export const CampaignDetail = () => {
 
           <CampaignInformation
             campaginDetails={campaginDetails}
-            onCampaignEdit={() => {
-              setActionType(CampaignActionType.CAMPAIGN_EDIT);
-              setOpenCampaignDrawer(true);
-            }}
             isRefreshing={isRefreshing}
           />
           <div className="campaign-detail-content">
@@ -495,15 +514,16 @@ export const CampaignDetail = () => {
         onClose={() => setWarningModal({ ...warningModal, open: false })}
         heading={warningModal?.heading}
         content={warningModal?.description}
+        warningIcon={SHARED_PNGS.DeleteFolder}
         primaryButton={{
-          text: 'Yes',
+          text: 'Delete',
           onPress: () => {
             warningModal?.onClick && warningModal?.onClick();
             setWarningModal({ ...warningModal, open: false });
           },
         }}
         cancelButton={{
-          text: 'No',
+          text: 'Cancel',
           onPress: () => setWarningModal({ ...warningModal, open: false }),
         }}
       />

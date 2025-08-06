@@ -108,52 +108,50 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
   getCreditAndBillilngAPIResponse,
 }) => {
   return (
-    <div
-      className="plan-content"
-      style={{
-        flex: 1,
-        overflowY: 'auto',
-        // paddingBottom: '120px', // Add padding to ensure content isn't hidden behind the fixed footer
-      }}
-    >
+    <div className="plan-content">
       <div className="plan-content-top-in-my-account">
         <div className="pricing-modal-header">
-          <h2 className="primary-font-bold">
+          <h2 className="pricing-header-text">
             Simple pricing. Single product. Unlimited users
           </h2>
         </div>
         {/* <div className="plans-grid"> */}
-        {plans.map((plan) => (
+        {plans.map((plan, index) => (
           <div
             key={plan.id}
             className={`plan-card-in-my-account ${
-              plan.name === 'entrepreneur' ? 'suggested' : ''
+              index === 0 ? 'suggested' : ''
             }`}
           >
-            {plan.name === 'entrepreneur' && (
+            {index === 0 && (
               <div className="suggested-badge primary-font-regular">
                 Suggested
               </div>
             )}
 
-            {plan.discount && (
+            {/* {plan.discount && (
               <div className="discount-badge primary-font-regular">
                 {plan.discount}
               </div>
-            )}
-            <img className="plan-icon-in-my-account" src={plan.icon} alt="" />
-            <div className="plan-details">
-              <h4 className="primary-font-semibold">{plan.name}</h4>
-              <p className="primary-font-regular">{plan.description}</p>
-              <div className="plan-price">
-                {plan.id === 'corporate' ? (
-                  <div className="primary-font-bold">Set Up + Monthly Fee</div>
-                ) : (
-                  <div className="primary-font-bold">
-                    {formatPrice(plan.priceINR, plan.priceUSD)}
-                    <span className="primary-font-regular">/month</span>
-                  </div>
-                )}
+            )} */}
+            <div className="plan-items-layout">
+              <img className="plan-icon-in-my-account" src={plan.icon} alt="" />
+
+              <div className="plan-details">
+                <h4 className="primary-font-semibold">{plan.name}</h4>
+                <p className="primary-font-regular">{plan.description}</p>
+                <div className="plan-price">
+                  {plan.id === 'corporate' ? (
+                    <div className="setup-fee-text">Set Up + Monthly Fee</div>
+                  ) : (
+                    <div className="price-text">
+                      {formatPrice(plan.priceINR, plan.priceUSD)}
+                      <span className="price-per-month primary-font-regular">
+                        /month
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
             <div className="plan-card-bottom">
@@ -187,9 +185,7 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
                     );
                   }}
                   variant="primary"
-                  className={`plan-btn ${
-                    plan.suggested ? 'btn-suggested' : ''
-                  }`}
+                  className={`plan-btn ${index === 0 ? 'btn-suggested' : ''}`}
                   // isLoading={isLoading && selectedPlan?.id === plan.id}
                 />
               )}
@@ -206,10 +202,13 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               src={SHARED_PNGS.RupeeImg}
             />
             <div>
-              <span className="primary-font-regular">
+              <span className="info-text-bold">
                 *Additional usage billed ₹10/ active customer/month.{' '}
               </span>
-              <a href="#" className="primary-font-regular">
+              <a
+                href="https://www.zotok.ai/fairusagepolicy"
+                className="primary-font-regular"
+              >
                 Fair usage policy apply
               </a>
             </div>
@@ -222,9 +221,11 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               alt=""
               src={SHARED_PNGS.FreeImg}
             />
-            <div className="primary-font-regular">
-              <strong>WABA set up charges - zero.</strong> Facebook / Meta
-              charges on Actuals.
+            <div className="info-text">
+              <span className="info-text-bold">
+                WABA set up charges - zero.
+              </span>{' '}
+              Facebook / Meta charges on Actuals.
             </div>
           </div>
 
@@ -235,9 +236,11 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               alt=""
               src={SHARED_PNGS.CalendarImg}
             />
-            <div className="primary-font-regular">
+            <div className="info-text">
               Monthly billing starts 15 day after payment.{' '}
-              <strong>No questions asked refund within this period.</strong>
+              <strong className="info-text-bold">
+                No questions asked refund within this period.
+              </strong>
             </div>
           </div>
         </div>

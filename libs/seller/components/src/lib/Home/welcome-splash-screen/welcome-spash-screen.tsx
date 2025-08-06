@@ -75,7 +75,7 @@ export const WelcomeSplashScreenModal: React.FC<
 
           {isWelcomeSplashCompleted && (
             <img
-              src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/welcome-splash-2.gif"
+              src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/campaign-steps.gif"
               style={{ width: '100%', height: '80%' }}
               alt="Welcome Splash"
             />

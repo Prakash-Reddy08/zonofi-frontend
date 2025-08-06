@@ -385,7 +385,7 @@ export const useAgentSettings = () => {
         id: key as AgentGuidanceTaskEnum,
         title: AGENT_TASK_DISPLAY[key as AgentGuidanceTaskEnum] || key,
         prompts,
-        expanded: olderState.find((x) => x.expanded)?.expanded ?? false,
+        expanded: olderState.find((x) => x.id === key)?.expanded ?? false,
       }))
       .filter(({ prompts }) => prompts.length > 0);
     if (assistantId?.length === 0 && response.id === 'common-guidance') {
