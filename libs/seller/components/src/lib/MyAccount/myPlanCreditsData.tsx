@@ -361,7 +361,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 >
                   Credits
                 </h3>
-                <span>
+                {/* <span>
                   Plan credits valid till{' '}
                   {planAndSubscriptionDetails?.subscription?.currentTermEndsAt
                     ? moment(
@@ -369,7 +369,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                           ?.currentTermEndsAt || ''
                       ).format('DD MMM YYYY')
                     : '-'}
-                </span>
+                </span> */}
               </div>
             </div>
           </div>

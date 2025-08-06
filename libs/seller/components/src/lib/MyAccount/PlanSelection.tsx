@@ -108,26 +108,10 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
   getCreditAndBillilngAPIResponse,
 }) => {
   return (
-    <div
-      className="plan-content"
-      style={{
-        flex: 1,
-        overflowY: 'auto',
-        // paddingBottom: '120px', // Add padding to ensure content isn't hidden behind the fixed footer
-      }}
-    >
+    <div className="plan-content">
       <div className="plan-content-top-in-my-account">
         <div className="pricing-modal-header">
-          <h2
-            style={{
-              color: '#000',
-              fontVariantNumeric: 'lining-nums proportional-nums',
-              fontFamily: 'Segoe-UI-VF',
-              fontSize: 16,
-              lineHeight: '22px',
-              fontWeight: 700,
-            }}
-          >
+          <h2 className="pricing-header-text">
             Simple pricing. Single product. Unlimited users
           </h2>
         </div>
@@ -150,13 +134,7 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
                 {plan.discount}
               </div>
             )} */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start`',
-                gap: '20px',
-              }}
-            >
+            <div className="plan-items-layout">
               <img className="plan-icon-in-my-account" src={plan.icon} alt="" />
 
               <div className="plan-details">
@@ -164,41 +142,11 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
                 <p className="primary-font-regular">{plan.description}</p>
                 <div className="plan-price">
                   {plan.id === 'corporate' ? (
-                    <div
-                      style={{
-                        color: '#262626',
-                        fontVariantNumeric: 'lining-nums proportional-nums',
-                        fontFamily: 'Segoe-UI-VF',
-                        fontSize: 14,
-                        fontWeight: 700,
-                        lineHeight: '20px',
-                      }}
-                    >
-                      Set Up + Monthly Fee
-                    </div>
+                    <div className="setup-fee-text">Set Up + Monthly Fee</div>
                   ) : (
-                    <div
-                      style={{
-                        color: '#262626',
-                        fontVariantNumeric: 'lining-nums proportional-nums',
-                        fontFamily: 'Segoe-UI-VF',
-                        fontSize: 14,
-                        fontWeight: 700,
-                        lineHeight: '20px',
-                      }}
-                    >
+                    <div className="price-text">
                       {formatPrice(plan.priceINR, plan.priceUSD)}
-                      <span
-                        style={{
-                          color: '#8C8C8C',
-                          fontVariantNumeric: 'lining-nums proportional-nums',
-                          fontFamily: 'Segoe-UI-VF',
-                          fontSize: 10,
-                          fontWeight: 400,
-                          lineHeight: '14px',
-                        }}
-                        className="primary-font-regular"
-                      >
+                      <span className="price-per-month primary-font-regular">
                         /month
                       </span>
                     </div>
@@ -254,16 +202,7 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               src={SHARED_PNGS.RupeeImg}
             />
             <div>
-              <span
-                style={{
-                  color: '#595959',
-                  fontVariantNumeric: 'lining-nums proportional-nums',
-                  fontFamily: 'Segoe-UI-VF',
-                  fontSize: 14,
-                  fontWeight: 600,
-                  lineHeight: '20px',
-                }}
-              >
+              <span className="info-text-bold">
                 *Additional usage billed ₹10/ active customer/month.{' '}
               </span>
               <a href="#" className="primary-font-regular">
@@ -279,26 +218,8 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               alt=""
               src={SHARED_PNGS.FreeImg}
             />
-            <div
-              style={{
-                color: '#595959',
-                fontVariantNumeric: 'lining-nums proportional-nums',
-                fontFamily: 'Segoe-UI-VF',
-                fontSize: 14,
-                fontWeight: 400,
-                lineHeight: '20px',
-              }}
-            >
-              <span
-                style={{
-                  color: '#595959',
-                  fontVariantNumeric: 'lining-nums proportional-nums',
-                  fontFamily: 'Segoe-UI-VF',
-                  fontSize: 14,
-                  fontWeight: 600,
-                  lineHeight: '20px',
-                }}
-              >
+            <div className="info-text">
+              <span className="info-text-bold">
                 WABA set up charges - zero.
               </span>{' '}
               Facebook / Meta charges on Actuals.
@@ -312,27 +233,9 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               alt=""
               src={SHARED_PNGS.CalendarImg}
             />
-            <div
-              style={{
-                color: '#595959',
-                fontVariantNumeric: 'lining-nums proportional-nums',
-                fontFamily: 'Segoe-UI-VF',
-                fontSize: 14,
-                fontWeight: 400,
-                lineHeight: '20px',
-              }}
-            >
+            <div className="info-text">
               Monthly billing starts 15 day after payment.{' '}
-              <strong
-                style={{
-                  color: '#595959',
-                  fontVariantNumeric: 'lining-nums proportional-nums',
-                  fontFamily: 'Segoe-UI-VF',
-                  fontSize: 14,
-                  fontWeight: 600,
-                  lineHeight: '20px',
-                }}
-              >
+              <strong className="info-text-bold">
                 No questions asked refund within this period.
               </strong>
             </div>
