@@ -152,7 +152,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                       : ''
                   }`}
               >
-                {plan.suggested && (
+                {plan.suggested && !currentPlan && (
                   <div className="suggested-badge primary-font-regular">
                     Suggested
                   </div>
