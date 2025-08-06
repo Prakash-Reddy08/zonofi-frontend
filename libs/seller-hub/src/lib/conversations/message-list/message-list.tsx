@@ -10,8 +10,8 @@ interface MessageListProps {
 export const MessageList: React.FC<MessageListProps> = ({ data }) => {
   return (
     <div className="conversation-msg-list">
-      {data.map(({ message, timetoken }) => (
-        <MessageCard message={message} timetoken={timetoken} />
+      {data.map(({ pubnubMessage, timetoken, message }) => (
+        <MessageCard message={pubnubMessage} timetoken={timetoken} />
       ))}
     </div>
   );

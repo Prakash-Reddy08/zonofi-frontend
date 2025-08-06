@@ -24,6 +24,7 @@ import {
   MessageType,
   OrderMessage,
   PaymentMessage,
+  TemplateKeys,
   displayDateTime,
   hash,
   theme,
@@ -48,7 +49,7 @@ import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useMemo, useRef } from 'react';
-import { TemplateKeys, ThreadInfo } from '../types';
+import { ThreadInfo } from '../types';
 
 interface TextActionButtons {
   text: string;

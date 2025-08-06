@@ -37,10 +37,13 @@ import {
   getInteractiveTemplateWithButtons,
   getUnknownTemplate,
   getTextTemplate,
-  replacePlaceholders,
+  TemplateKeys,
+  getNoIntentTemplate,
+  getValidTemplate,
+  getButtonsFromTemplate,
 } from '@zonofi/common';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
-import { TemplateButtonKeys, TemplateKeys } from '../types';
+import { TemplateButtonKeys } from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 import {
   getCampaignParams,
@@ -49,11 +52,9 @@ import {
   getListTemplateParams,
   getMediaTemplateFromObject,
   getMessageActionsData,
-  getNoIntentTemplate,
   getOrderTemplateParams,
   getPaymentTemplateParams,
   getTemplateKey,
-  getValidTemplate,
 } from '../functions';
 
 interface ButtonPayload {
@@ -192,38 +193,6 @@ const updateTemplateTypeButtonsMap = (
 ): Record<TemplateKeys, TemplateButtonKeys[]> => {
   map[type] = value;
   return map;
-};
-
-const getButtonsFromTemplate = (
-  msgTemplate: MsgTemplate
-): TemplateButtons[] => {
-  const template = Object.values(msgTemplate)?.[0] || {};
-  const { components = [], params = [] } = template || {};
-  const btnComponents =
-    components.find((x) => x.type.toLowerCase() === 'buttons')?.buttons || [];
-  const btnParams = params.filter((x) => x.type.toLowerCase() === 'button');
-  const buttons: TemplateButtons[] = btnComponents.map(
-    ({ text, url }, index) => {
-      const btnParameters = btnParams?.[index];
-      const btnType =
-        btnParameters?.sub_type === 'URL'
-          ? TemplateButtonTypeEnum.URL
-          : TemplateButtonTypeEnum.QUICK_REPLY;
-      const navigateTo = url
-        ? replacePlaceholders(url, [btnParameters?.parameters?.[0]?.text || ''])
-        : undefined;
-      return {
-        text: text,
-        type: btnType,
-        condition: true,
-        permissions: [],
-        onPress: () => {},
-        disabled: btnType === TemplateButtonTypeEnum.QUICK_REPLY,
-        navigateTo,
-      } as TemplateButtons;
-    }
-  );
-  return buttons;
 };
 
 export const useGetTemplateFromData = (
