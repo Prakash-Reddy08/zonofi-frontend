@@ -300,6 +300,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                     onClick={() => {
                       setSelectedCampaignAction('CTWA');
                       setSuccessModal(true);
+                      dispatch(updateActiveTourTooltipIndex(14));
                     }}
                     className="card-button ctwa-btn"
                     startIcon={

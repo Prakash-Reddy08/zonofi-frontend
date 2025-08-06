@@ -3,7 +3,6 @@ import {
   ConversationStatusGroup,
   getConversationStatusMap,
   getSellerWorkspaceId,
-  getUserData,
   useAppSelector,
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
@@ -60,7 +59,6 @@ export const useGetConversationList = () => {
   const workspaceId = useAppSelector(getSellerWorkspaceId);
   const statusMap = useAppSelector(getConversationStatusMap);
   const [appliedStatus, setAppliedStatus] = useState<string>('');
-  const teamMemberId = useAppSelector(getUserData).inviteId;
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
@@ -86,7 +84,7 @@ export const useGetConversationList = () => {
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
-          ? { assigneeId: teamMemberId }
+          ? { assignedToMe: true }
           : { category: appliedStatus }),
       });
     },

@@ -4,9 +4,11 @@ import { SimulatorMobileLayout } from '../../../campaign-simulator';
 import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import {
   CampaignMessage,
+  dispatch,
   getCampaignData,
   getUser,
   getWorkspace,
+  updateActiveTourTooltipIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
@@ -34,6 +36,7 @@ export const processText = (
 
   const processedText = campaignData?.templateDescription
     ?.split('\n\n')
+    ?.slice(1, 3)
     .map((segment, index) => {
       const replacedSegment = segment
         .replace(/\*?\{\{(\d)\}\}\*?/g, (_, number) => {
@@ -108,8 +111,6 @@ export const FaceBookCampaignMobilePreview: React.FC<
           <div className="facebook-campaign-mobile-preview-content">
             <div className="text-section">
               <p>
-                <strong>{campaignData?.campaignName}</strong>
-                <br />
                 {processText(
                   {
                     messages: campaignData?.messages,
@@ -142,6 +143,7 @@ export const FaceBookCampaignMobilePreview: React.FC<
               <button
                 className="cta-button"
                 onClick={() => {
+                  dispatch(updateActiveTourTooltipIndex(11));
                   navigate(ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path);
                 }}
               >

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SHARED_PNGS, TostMsg } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS, TostMsg } from '@zonofi/shared';
 import {
   ToastType,
   getChosenPlanInMyAccount,
@@ -95,21 +95,65 @@ export const usePaymentModal = () => {
   const chosenPlanInMyAccount = useAppSelector(getChosenPlanInMyAccount);
 
   const features: Feature[] = [
+    // {
+    //   icon: SHARED_PNGS.CampaignImg,
+    //   title: 'Campaigns',
+    // },
+    // {
+    //   icon: SHARED_PNGS.BotImg,
+    //   title: 'Gen AI Bot Replies',
+    // },
+    // {
+    //   icon: SHARED_PNGS.InvoiceImg,
+    //   title: 'Invoices',
+    // },
+    // {
+    //   icon: SHARED_PNGS.PaymentImg,
+    //   title: 'Payments',
+    // },
     {
-      icon: SHARED_PNGS.CampaignImg,
-      title: 'Campaigns',
+      icon: SHARED_SVGS.AiDrivenRepliesIcon,
+      title: 'AI-driven replies',
     },
     {
-      icon: SHARED_PNGS.BotImg,
-      title: 'Gen AI Bot Replies',
+      icon: SHARED_SVGS.AutoSendInvoicesIcon,
+      title: 'Auto-send invoices',
     },
     {
-      icon: SHARED_PNGS.InvoiceImg,
-      title: 'Invoices',
+      icon: SHARED_SVGS.AutoSendLedgersIcon,
+      title: 'Auto-send ledgers',
     },
     {
-      icon: SHARED_PNGS.PaymentImg,
-      title: 'Payments',
+      icon: SHARED_SVGS.AutoPaymentsIcon,
+      title: 'Auto Payment reminders',
+    },
+    {
+      icon: SHARED_SVGS.BoostSalesReachIcon,
+      title: 'Boost sales Reach',
+    },
+    {
+      icon: SHARED_SVGS.ManageEnquiriesicon,
+      title: 'Manage enquiries',
+    },
+    {
+      icon: SHARED_SVGS.CTWAAdsIcon,
+      title: 'CTWA Ads',
+    },
+    {
+      icon: SHARED_SVGS.PromoteOffersIcon,
+      title: 'Promote offers',
+    },
+    {
+      icon: SHARED_SVGS.EnhanceLoyaltyIcon,
+      title: 'Enhance loyalty',
+    },
+    {
+      icon: SHARED_SVGS.AnalyzeGrowthIcon,
+      title: 'Analyze growth',
+    },
+    {
+      icon: SHARED_SVGS.WhatsAppOrderingIcon,
+      title: 'WhatsApp ordering',
     },
   ];
 
