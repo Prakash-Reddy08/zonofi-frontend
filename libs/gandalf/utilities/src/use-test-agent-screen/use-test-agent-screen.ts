@@ -7,7 +7,6 @@ import {
 } from '../navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { TrackEventType, finService } from '@zonofi/seller-rtk-store';
-import { AGENT_SETUP_ROUTE } from '../navigation/routes';
 
 export const useTestAgentScreen = () => {
   const navigate = useNavigate();
