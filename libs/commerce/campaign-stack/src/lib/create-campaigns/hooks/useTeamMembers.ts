@@ -262,9 +262,11 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     },
   };
 
+  const teamMemberIds = campaignData?.teamMembers?.map((x) => x?.id) ?? [];
+
   const checkboxData = {
     checkboxIcon: (() => {
-      if (!campaignData?.teamMemberIds?.length) {
+      if (!teamMemberIds?.length) {
         return SHARED_SVGS.CheckBoxDefault;
       }
       const currentPageSelectedCount = teamMembers.length;
@@ -272,20 +274,19 @@ export const useTeamMembers = (props: TeamMembersProps) => {
       if (currentPageSelectedCount === 0) {
         return SHARED_SVGS.CheckBoxDefault;
       }
-      if (
-        currentPageSelectedCount === (campaignData?.teamMemberIds?.length ?? 0)
-      ) {
+      if (currentPageSelectedCount === (teamMemberIds?.length ?? 0)) {
         return SHARED_SVGS.CheckBoxZonoBlue;
       }
       return SHARED_SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
       const ids = teamMembers?.map((x) => x?.id);
+      const members = teamMembers?.map((x) => ({ name: x?.name, id: x?.id }));
 
-      if (ids?.every((id) => campaignData?.teamMemberIds?.includes(id))) {
-        onChange('teamMemberIds', []);
+      if (ids?.every((id) => teamMemberIds?.includes(id))) {
+        onChange('teamMembers', []);
       } else {
-        onChange('teamMemberIds', ids);
+        onChange('teamMembers', members);
       }
     },
   };

@@ -2,6 +2,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   CustomerKebabMenu,
+  CampaignDetails,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -15,9 +16,13 @@ import { useAudienceList } from '../hooks/useAudience';
 import React from 'react';
 import moment from 'moment';
 
-interface CampaignAudienceProps {}
+interface CampaignAudienceProps {
+  campaignDetails?: CampaignDetails;
+}
 
-export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
+export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
+  campaignDetails,
+}) => {
   const {
     pageNo,
     pageSize,
@@ -37,7 +42,8 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
     data,
     isEmpty,
     columns,
-  } = useAudienceList();
+    audienceType,
+  } = useAudienceList({ campaignDetails });
 
   const renderAddSegmentButton = () => {
     return (
@@ -69,7 +75,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
           }}
           className="primary-font-bold"
         >
-          &nbsp;&nbsp;Add Segments&nbsp;&nbsp;
+          &nbsp;&nbsp;Add {audienceType}&nbsp;&nbsp;
         </div>
       </div>
     );
@@ -81,58 +87,63 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
   };
 
   const getTableData = () => {
-    return data?.map((item, index) => ({
-      sNo: {
-        title: (index + (startRecord || 1))?.toString(),
-        image: (
-          <div
-            onClick={() => {
-              if (selectedIds?.includes(item?.dynamicSegmentId)) {
-                setSelectedIds(
-                  selectedIds?.filter((x) => x !== item?.dynamicSegmentId)
-                );
-              } else {
-                setSelectedIds([...selectedIds, item?.dynamicSegmentId]);
-              }
-            }}
-            style={{
-              paddingRight: 20,
-              paddingLeft: 5,
-              cursor: 'pointer',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
-            <img
-              src={
-                selectedIds?.includes(item?.dynamicSegmentId)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.CheckBoxDefault
-              }
-              style={{
-                height: 15,
-                width: 15,
+    return data?.map((item, index) => {
+      const id =
+        item?.dynamicSegmentId ??
+        item?.customerGroupId ??
+        item?.customerId ??
+        '';
+      return {
+        sNo: {
+          title: (index + (startRecord || 1))?.toString(),
+          image: (
+            <div
+              onClick={() => {
+                if (selectedIds?.includes(id)) {
+                  setSelectedIds(selectedIds?.filter((x) => x !== id));
+                } else {
+                  setSelectedIds([...selectedIds, id]);
+                }
               }}
-              alt=""
-            />
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <img
+                src={
+                  selectedIds?.includes(id)
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.CheckBoxDefault
+                }
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+                alt=""
+              />
+            </div>
+          ),
+          isHyperLink: false,
+          navigate: () => {},
+          textOverflowLimit: 20,
+          containerStyle: { marginVertical: 12 },
+        },
+        addedDate: item?.createdAt
+          ? moment(item?.createdAt).format('DD/MM/YYYY')
+          : '-',
+        name: item?.name,
+        actions: (
+          <div>
+            <CustomerKebabMenu options={[]} CamId="" item={item} />
           </div>
         ),
-        isHyperLink: false,
-        navigate: () => {},
-        textOverflowLimit: 20,
-        containerStyle: { marginVertical: 12 },
-      },
-      addedDate: item?.createdAt
-        ? moment(item?.createdAt).format('DD/MM/YYYY')
-        : '-',
-      segmentName: item?.name,
-      actions: (
-        <div>
-          <CustomerKebabMenu options={[]} CamId="" item={item} />
-        </div>
-      ),
-    }));
+      };
+    });
   };
 
   const renderDownlodAction = () => {
@@ -170,7 +181,9 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
           customHeight={60}
           heading={{
             text: `${data?.length} ${
-              data?.length === 1 ? 'Segment' : 'Segments'
+              data?.length === 1
+                ? audienceType?.split(' ')?.slice(0, -1)?.join(' ')
+                : audienceType
             }`,
             fontSize: 16,
           }}

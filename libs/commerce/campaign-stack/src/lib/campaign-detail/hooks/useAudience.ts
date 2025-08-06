@@ -15,15 +15,24 @@ import {
   ListInputItemOptions,
   getAppliedFilters,
   getSelectedFilterIds,
+  CampaignDetails,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import _ from 'lodash';
-import { audienceList } from '../configs/audience';
-
-export const useAudienceList = () => {
+import {
+  routeList,
+  dynamicSegmentsList,
+  segmentsList,
+  customersList,
+} from '../configs';
+interface AudienceListProps {
+  campaignDetails?: CampaignDetails;
+}
+export const useAudienceList = (props: AudienceListProps) => {
+  const { campaignDetails } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -120,7 +129,11 @@ export const useAudienceList = () => {
 
   const currentPageIds =
     campaignAudienceResponse?.data?.data?.data?.map(
-      (item) => item?.dynamicSegmentId
+      (item) =>
+        item?.dynamicSegmentId ??
+        item?.customerGroupId ??
+        item?.customerId ??
+        ''
     ) || [];
 
   const checkboxData = {
@@ -141,8 +154,37 @@ export const useAudienceList = () => {
     },
   };
 
+  const audienceType: 'Customers' | 'Segments' | 'Dynamic Segments' | 'Routes' =
+    campaignDetails?.audienceType === 'static'
+      ? 'Customers'
+      : !_.isUndefined(
+          campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
+        )
+      ? 'Dynamic Segments'
+      : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
+        'SEGMENT'
+      ? 'Segments'
+      : 'Routes';
+
+  const getConfig = () => {
+    switch (audienceType) {
+      case 'Customers':
+        return customersList;
+      case 'Dynamic Segments':
+        return dynamicSegmentsList;
+      case 'Segments':
+        return segmentsList;
+      case 'Routes':
+        return routeList;
+      default:
+        return customersList;
+    }
+  };
+
+  const audienceConfig = getConfig();
+
   const columns = useReactTableCell(
-    audienceList,
+    audienceConfig,
     () => {},
     '',
     () => {},
@@ -180,5 +222,6 @@ export const useAudienceList = () => {
     selectedIds,
     setSelectedIds,
     currentPageIds,
+    audienceType,
   };
 };

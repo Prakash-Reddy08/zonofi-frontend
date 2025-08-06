@@ -505,13 +505,6 @@ const bjfnbd = {
   teamMemberIds: [],
 };
 
-const bjbfd = [
-  {
-    customerGroupId: '2d05400a-e382-4541-95de-a1510b440d9b',
-    customerGroupType: 'routes',
-    customerGroupName: 'Anna Nagar',
-  },
-];
 export interface CampaignDetails {
   campaignName: string;
   status: PublishStatus;
@@ -1054,7 +1047,7 @@ export interface CampaignDataProps {
   draftCustomerIds?: string[];
   draftProductIds?: number[];
   draftTeamMemberIds?: string[];
-  teamMemberIds?: string[];
+  teamMembers?: { name: string; id: string }[];
   uri?: string;
   imageUri?: string;
   scheduleId?: string;
@@ -1132,7 +1125,10 @@ export interface CampaignAudienceResponse {
     data: {
       id: number;
       createdAt: string;
-      dynamicSegmentId: string;
+      dynamicSegmentId?: string;
+      customerGroupId?: string;
+      customerGroupType?: 'SEGMENT' | 'ROUTE';
+      customerId?: string;
       name: string;
     }[];
     total: number;
