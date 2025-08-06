@@ -1,7 +1,7 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 
-export const customersList: Record<any, ColumnConfig> = {
+export const attemptsList: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.No',
     isCheckboxField: true,
@@ -13,9 +13,6 @@ export const customersList: Record<any, ColumnConfig> = {
   customerName: {
     name: 'Customer Name',
     field: 'avatarNameStatus',
-  },
-  sentDate: {
-    name: 'Sent Date',
   },
   sent: {
     name: 'Sent',

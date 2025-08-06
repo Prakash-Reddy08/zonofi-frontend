@@ -17,6 +17,9 @@ import {
   updateActiveTourTooltipIndex,
   updateIsTourActive,
   updateActiveChecklistItemIndex,
+  updateTourHomePageModal,
+  getHomeTourModal,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 export interface HomeScreenNewProps {
@@ -29,7 +32,8 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   isLoading,
 }) => {
   const { calculateCompletionPercentage } = useHomeScreenNew();
-  const [openWelcomeSplash, setOpenWelcomeSplash] = useState(true);
+  const InitialModalState = useAppSelector(getHomeTourModal);
+  const [openWelcomeSplash, setOpenWelcomeSplash] = useState(InitialModalState);
 
   // const [showPopup, setShowPopup] = useState(() => {
   //   const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
@@ -134,6 +138,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         open={openWelcomeSplash}
         onClose={() => {
           setOpenWelcomeSplash(false);
+          dispatch(updateTourHomePageModal(false));
         }}
         secondaryButton={{
           onPress: () => {

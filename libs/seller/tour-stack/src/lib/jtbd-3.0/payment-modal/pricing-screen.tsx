@@ -143,19 +143,19 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
             {plans.map((plan) => (
               <div
                 key={plan.id}
-                className={`plan-card ${
-                  (plan.suggested && !isPaymentScreen) ||
-                  (isPaymentScreen && plan.name === currentPlan)
-                    ? 'suggested'
-                    : ''
-                }`}
+                className={`plan-card 
+                  ${
+                    plan.suggested || plan.name === currentPlan
+                      ? 'suggested'
+                      : ''
+                  }`}
               >
-                {plan.suggested && !isPaymentScreen && (
+                {plan.suggested && (
                   <div className="suggested-badge primary-font-regular">
                     Suggested
                   </div>
                 )}
-                {isPaymentScreen && plan.name === currentPlan && (
+                {plan.name === currentPlan && (
                   <div className="suggested-badge primary-font-regular">
                     Active
                   </div>
@@ -216,7 +216,10 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                 <span className="primary-font-regular">
                   *Additional usage billed ₹10/ active customer/month.{' '}
                 </span>
-                <a href="#" className="primary-font-regular">
+                <a
+                  href="https://www.zotok.ai/fairusagepolicy"
+                  className="primary-font-regular"
+                >
                   Fair usage policy apply
                 </a>
               </div>
