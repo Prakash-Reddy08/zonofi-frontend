@@ -21,6 +21,7 @@ import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export const useCampaignDetail = ({
   removalSuccess,
@@ -103,7 +104,7 @@ export const useCampaignDetail = ({
 
   useEffect(() => {
     if (deleteCampaignResponse?.isSuccess) {
-      navigate(ALL_ROUTES.CAMPAIGNS_BASE_ROUTE);
+      navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
     }
   }, [deleteCampaignResponse]);
 
