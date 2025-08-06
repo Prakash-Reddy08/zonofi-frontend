@@ -2,7 +2,6 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   CustomerKebabMenu,
-  CampaignDetails,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -11,6 +10,7 @@ import {
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
+import { CampaignDetails } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import { useAudienceList } from '../hooks/useAudience';
 import React from 'react';

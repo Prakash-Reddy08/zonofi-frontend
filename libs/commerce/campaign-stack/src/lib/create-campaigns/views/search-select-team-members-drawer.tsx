@@ -71,7 +71,7 @@ export const SearchSelectTeamMembersDrawer: React.FC<
   setSelectedTeamMembers,
   selectedTeamMembers,
 }) => {
-  const { draftTeamMemberIds, teamMemberIds } = campaignData;
+  const { draftTeamMemberIds, teamMembers } = campaignData;
 
   const getColumnData = () => {
     return teamMemberList?.map((item: any, index) => {
@@ -265,7 +265,7 @@ export const SearchSelectTeamMembersDrawer: React.FC<
         }}
         searchAddTeamMembers={searchAddTeamMembers}
         isMappingLoading={false}
-        assignedTeamMemberIds={teamMemberIds ?? []}
+        assignedTeamMemberIds={teamMembers?.map((x) => x?.id) ?? []}
       />
     </DrawerWrapperNew>
   );
