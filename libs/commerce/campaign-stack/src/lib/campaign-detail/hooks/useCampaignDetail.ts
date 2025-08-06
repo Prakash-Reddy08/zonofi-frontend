@@ -102,7 +102,7 @@ export const useCampaignDetail = ({
   };
 
   useEffect(() => {
-    if (deleteCampaignResponse?.data && deleteCampaignResponse?.isSuccess) {
+    if (deleteCampaignResponse?.isSuccess) {
       navigate(ALL_ROUTES.CAMPAIGNS_BASE_ROUTE);
     }
   }, [deleteCampaignResponse]);

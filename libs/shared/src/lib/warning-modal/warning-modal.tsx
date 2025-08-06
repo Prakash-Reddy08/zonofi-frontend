@@ -105,8 +105,12 @@ export const WarningModal: React.FC<WarningModalProps> = ({
           >
             <div
               style={{
-                width: primaryButton ? '48%' : '100%',
+                width: primaryButton ? 'auto' : '100%',
                 border: `1px solid ${theme.secondary}`,
+                ...(primaryButton
+                  ? { ...globalStyles.pL16, ...globalStyles.pR16 }
+                  : {}),
+
                 ...globalStyles.pT12,
                 ...globalStyles.pB12,
                 ...globalStyles.borderRd6,
@@ -126,7 +130,8 @@ export const WarningModal: React.FC<WarningModalProps> = ({
             {primaryButton && (
               <div
                 style={{
-                  width: '48%',
+                  ...globalStyles.pL16,
+                  ...globalStyles.pR16,
                   ...globalStyles.pT12,
                   ...globalStyles.pB12,
                   ...globalStyles.borderRd6,

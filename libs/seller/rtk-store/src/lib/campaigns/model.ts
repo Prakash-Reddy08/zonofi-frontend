@@ -505,6 +505,13 @@ const bjfnbd = {
   teamMemberIds: [],
 };
 
+const bjbfd = [
+  {
+    customerGroupId: '2d05400a-e382-4541-95de-a1510b440d9b',
+    customerGroupType: 'routes',
+    customerGroupName: 'Anna Nagar',
+  },
+];
 export interface CampaignDetails {
   campaignName: string;
   status: PublishStatus;
@@ -519,7 +526,7 @@ export interface CampaignDetails {
   productView: string;
   template: WhatsappTemplateData;
   source: string;
-  audienceType: string;
+  audienceType: 'static' | 'dynamic';
   schedule: {
     startDate: string;
     endDate: string;
@@ -534,6 +541,12 @@ export interface CampaignDetails {
   isCTWAEnabled: boolean;
   productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
+  dynamicSegments: any[];
+  customerGroups: {
+    customerGroupId: string;
+    customerGroupType: string;
+    customerGroupName: string;
+  }[];
   returnOnInvestments: ReturnOnInvestmentsDetails;
   adId: string;
   postId: string;
