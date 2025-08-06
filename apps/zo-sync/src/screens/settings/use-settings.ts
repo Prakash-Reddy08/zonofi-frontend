@@ -43,6 +43,7 @@ export const useSettings = () => {
     port: '9000',
     syncType: '',
     frequency: process.env.NX_APP_ENV === 'PROD' ? '1' : '5',
+    logRotation: 15,
     folderPath: '',
     salesFolderPath: '',
     invoicedFolderPath: '',
@@ -54,7 +55,7 @@ export const useSettings = () => {
     voucherStartDate: '',
     voucherCustomerStartDate: '',
     salesOrderDate: '',
-    batchSize: '5000',
+    batchSize: 2000,
     isProductMaster: false,
     isVoucherProductMaster: false,
     isCustomerMaster: false,
@@ -179,7 +180,8 @@ export const useSettings = () => {
           frequency:
             pref?.settings?.frequency ??
             (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
-          batchSize: pref?.settings?.batchSize || '5000',
+          logRotation: pref?.settings?.logRotation || 15,
+          batchSize: pref?.settings?.batchSize || 2000,
           isProductMaster: pref?.settings?.isProductMaster,
           isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
           isCustomerMaster: pref?.settings?.isCustomerMaster,
@@ -340,6 +342,7 @@ export const useSettings = () => {
             folderPath: config?.folderPath,
             syncType: config?.syncType,
             frequency: config?.frequency,
+            logRotation: config?.logRotation,
             batchSize: config?.batchSize,
             isProductMaster: config?.isProductMaster,
             isVoucherProductMaster: config?.isVoucherProductMaster,
@@ -581,8 +584,9 @@ export const useSettings = () => {
       frequency:
         getSettingsConfig?.frequency ??
         (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
+      logRotation: getSettingsConfig?.logRotation || 15,
       folderPath: getSettingsConfig?.folderPath,
-      batchSize: getSettingsConfig?.batchSize?.toString() || '5000',
+      batchSize: getSettingsConfig?.batchSize || 2000,
       isProductMaster: getSettingsConfig?.isProductMaster,
       isVoucherProductMaster: getSettingsConfig?.isVoucherProductMaster,
       isCustomerMaster: getSettingsConfig?.isCustomerMaster,
