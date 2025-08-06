@@ -27,6 +27,7 @@ export interface UserAuthState {
   catologueView: CatalogueView;
   screenOrientation: ScreenOrientationType;
   workspace: Workspace | null;
+  workspaces: Workspace[];
   isAuthenticated: boolean;
   otp: string;
   emailOtp: string;
@@ -71,6 +72,7 @@ export const initialUserAuthState: UserAuthState = {
   workspace: null,
   isAuthenticated: false,
   userRoles: [],
+  workspaces: [],
 };
 
 export const userAuthSlice = createSlice({
@@ -101,6 +103,9 @@ export const userAuthSlice = createSlice({
     },
     updateWorkspace(state, action: PayloadAction<Workspace>) {
       state.workspace = action.payload;
+    },
+    updateWorkspaces(state, action: PayloadAction<Workspace[]>) {
+      state.workspaces = action.payload;
     },
     authenticate(state) {
       state.isAuthenticated = true;
@@ -156,6 +161,8 @@ export const userAuthSlice = createSlice({
       state.token = initialUserAuthState.token;
       state.refreshToken = initialUserAuthState.refreshToken;
       state.userData = initialUserAuthState.userData;
+      state.workspace = initialUserAuthState.workspace;
+      state.workspaces = initialUserAuthState.workspaces;
     },
   },
   extraReducers: (builder) => {
@@ -227,6 +234,7 @@ export const {
   updateUserPermissions,
   onResendOTPSuccess,
   logOut,
+  updateWorkspaces,
 } = userAuthSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -260,6 +268,11 @@ export const getScreenOrientation = createSelector(
 export const getWorkspace = createSelector(
   getUserAuthState,
   (state) => state.workspace
+);
+
+export const getWorkspaces = createSelector(
+  getUserAuthState,
+  (state) => state.workspaces
 );
 
 export const getSellerWorkspaceId = createSelector(
