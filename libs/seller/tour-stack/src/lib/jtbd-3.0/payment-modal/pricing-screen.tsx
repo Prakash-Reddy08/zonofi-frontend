@@ -271,16 +271,17 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
         <div
           className="trial-section"
           style={{
-            position: 'absolute',
+            position: 'relative',
             bottom: 0,
             left: 0,
             right: 0,
-            padding: '4px 8px',
+            padding: '16px 24px',
             zIndex: 10,
+            borderRadius: 12,
           }}
         >
           <div className="trial-content">
-            <p className="primary-font-semibold">
+            <p className="primary-font-semibold" style={{ margin: 0 }}>
               Still unsure? Send a test campaign and see exactly how customers
               place orders in the simulator — you'll even receive the order
               yourself. Click "Try Now" to experience it firsthand.
