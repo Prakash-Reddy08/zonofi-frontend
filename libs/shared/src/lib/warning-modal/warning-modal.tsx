@@ -96,7 +96,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
           <div
             style={{
               ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenterJcSpaceBetn,
+              ...globalStyles.flexRowAlCenterJcCenter,
               ...globalStyles.flex1,
               ...globalStyles.width100,
               ...globalStyles.mT24,
@@ -114,6 +114,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                 ...globalStyles.pT12,
                 ...globalStyles.pB12,
                 ...globalStyles.borderRd6,
+                ...(primaryButton ? { ...globalStyles.mR16 } : {}),
               }}
               onClick={cancelButton.onPress}
             >
