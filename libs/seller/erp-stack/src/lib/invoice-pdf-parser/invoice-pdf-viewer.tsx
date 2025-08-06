@@ -2,7 +2,9 @@ import React from 'react';
 import { Worker, Viewer, SpecialZoomLevel } from '@react-pdf-viewer/core';
 import '@react-pdf-viewer/core/lib/styles/index.css';
 import '@react-pdf-viewer/highlight/lib/styles/index.css';
-import '@react-pdf-viewer/default-layout/lib/styles/index.css';
+import '@react-pdf-viewer/zoom/lib/styles/index.css';
+import '@react-pdf-viewer/page-navigation/lib/styles/index.css';
+
 import './invoice-pdf-viewer.scss';
 import CustomSelect from './components/custom-select';
 import { useInvoicePDFViewer } from './hooks/use-invoice-pdf-viewer';
@@ -18,9 +20,37 @@ export const InvoicePdfViewer: React.FC = () => {
     updateOptionsAndGetCoordinates,
     handleEditClick,
     openInvoicePdfUpload,
+    zoomPluginInstance,
+    pageNavigationPluginInstance,
   } = useInvoicePDFViewer();
+
+  const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
+  const { GoToPreviousPage, GoToNextPage, CurrentPageLabel, NumberOfPages } =
+    pageNavigationPluginInstance;
+
   return (
     <div className="invoice-pdf-viewer">
+      <div className="invoice-pdf-viewer-heading">
+        <div className="invoice-pdf-viewer-heading-left">
+          <img src={SHARED_SVGS.LeftArrowIcon} alt="" />
+          <div className="invoice-pdf-viewer-heading-left-text">
+            <div className="invoice-pdf-viewer-heading-left-text-primary primary-font-semibold">
+              Intelligent Invoice Processing
+            </div>
+            <div className="invoice-pdf-viewer-heading-left-text-secondary primary-font-regular">
+              <img src={SHARED_SVGS.ZotokAppsLogo} alt="" width={16} />
+              ZoSync
+            </div>
+          </div>
+        </div>
+        <div className="invoice-pdf-viewer-heading-right">
+          <ZoButton
+            onClick={() => {}}
+            label={'Save'}
+            style={{ maxWidth: '181px' }}
+          />
+        </div>
+      </div>
       {getInvoiceTemplateAPIResponse?.isFetching ? (
         <div
           style={{
@@ -34,13 +64,13 @@ export const InvoicePdfViewer: React.FC = () => {
           Loading
         </div>
       ) : (
-        <>
+        <div className="invoice-pdf-viewer-content-wrapper">
           <div className="invoice-pdf-viewer-content">
             <div className="invoice-pdf-viewer-content-header">
               <div className="invoice-pdf-viewer-content-header-left">
                 <img src={SHARED_SVGS.PdfIcon} alt="" width={40} />
                 <span className="invoice-pdf-viewer-content-header-left-text">
-                  <div className="invoice-pdf-viewer-content-header-left-text-primary  primary-font-semibold">
+                  <div className="invoice-pdf-viewer-content-header-left-text-primary primary-font-semibold">
                     Invoice Sample
                   </div>
                   <div className="invoice-pdf-viewer-content-header-left-text-secondary primary-font-regular">
@@ -66,7 +96,11 @@ export const InvoicePdfViewer: React.FC = () => {
               <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
                 <Viewer
                   fileUrl={pdfUrl}
-                  plugins={[highlightPluginInstance]}
+                  plugins={[
+                    highlightPluginInstance,
+                    zoomPluginInstance,
+                    pageNavigationPluginInstance,
+                  ]}
                   defaultScale={SpecialZoomLevel.PageWidth}
                   renderLoader={() => <div>Loading...</div>}
                 />
@@ -74,19 +108,65 @@ export const InvoicePdfViewer: React.FC = () => {
             </div>
             <div className="invoice-pdf-viewer-content-footer">
               <div className="invoice-pdf-viewer-content-footer-left primary-font-regular">
-                <img src={SHARED_SVGS.ZoomOut} alt="" />
-                100%
-                <img src={SHARED_SVGS.ZoomIn} alt="" />
+                <ZoomOut>
+                  {(props) => (
+                    <img
+                      src={SHARED_SVGS.ZoomOut}
+                      alt="Zoom Out"
+                      style={{ cursor: 'pointer', marginRight: 8 }}
+                      onClick={props.onClick}
+                    />
+                  )}
+                </ZoomOut>
+
+                <CurrentScale>
+                  {(props) => <span>{Math.round(props.scale * 100)}%</span>}
+                </CurrentScale>
+
+                <ZoomIn>
+                  {(props) => (
+                    <img
+                      src={SHARED_SVGS.ZoomIn}
+                      alt="Zoom In"
+                      style={{ cursor: 'pointer', marginLeft: 8 }}
+                      onClick={props.onClick}
+                    />
+                  )}
+                </ZoomIn>
               </div>
               <div className="invoice-pdf-viewer-content-footer-right primary-font-regular">
-                page 1 of 2
-                <img
-                  src={SHARED_SVGS.ArrowDownWhite}
-                  alt=""
-                  style={{ transform: 'rotate(180deg)' }}
-                  width={20}
-                />
-                <img width={20} src={SHARED_SVGS.ArrowDownWhite} alt="" />
+                Page <CurrentPageLabel /> of <NumberOfPages />
+                <GoToPreviousPage>
+                  {(props) => (
+                    <img
+                      src={SHARED_SVGS.ArrowDownWhite}
+                      alt="Previous Page"
+                      style={{
+                        transform: 'rotate(180deg)',
+                        cursor: props.isDisabled ? 'not-allowed' : 'pointer',
+                        opacity: props.isDisabled ? 0.5 : 1,
+                        marginLeft: 10,
+                      }}
+                      width={20}
+                      onClick={props.onClick}
+                    />
+                  )}
+                </GoToPreviousPage>
+                <GoToNextPage>
+                  {(props) => (
+                    <img
+                      src={SHARED_SVGS.ArrowDownWhite}
+                      alt="Next Page"
+                      style={{
+                        cursor: props.isDisabled ? 'not-allowed' : 'pointer',
+                        opacity: props.isDisabled ? 0.5 : 1,
+                        marginLeft: 8,
+                      }}
+                      width={20}
+                      onClick={props.onClick}
+                    />
+                  )}
+                </GoToNextPage>
               </div>
             </div>
           </div>
@@ -111,7 +191,7 @@ export const InvoicePdfViewer: React.FC = () => {
               />
             ))}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

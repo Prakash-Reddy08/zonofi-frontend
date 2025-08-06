@@ -15,6 +15,8 @@ import {
   useUploadInvoicePdfTemplateMutation,
 } from '@zonofi/seller-rtk-store';
 import { getDocumentAsync } from '@zonofi/shared';
+import { zoomPlugin } from '@react-pdf-viewer/zoom';
+import { pageNavigationPlugin } from '@react-pdf-viewer/page-navigation';
 
 export interface InvoiceDetailsOptions {
   label: string;
@@ -70,6 +72,8 @@ export const useInvoicePDFViewer = () => {
   );
   const [uploadInvoiceApi, uploadInvoiceApiResponse] =
     useUploadInvoicePdfTemplateMutation();
+  const zoomPluginInstance = zoomPlugin();
+  const pageNavigationPluginInstance = pageNavigationPlugin();
   const extractTextAndHighlight = async () => {
     const newHighlights: ExtendedHighlightArea[] = [];
     newHighlights.push({
@@ -288,5 +292,7 @@ export const useInvoicePDFViewer = () => {
     handleEditClick,
     editModeCategories,
     openInvoicePdfUpload,
+    zoomPluginInstance,
+    pageNavigationPluginInstance,
   };
 };

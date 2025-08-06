@@ -1,8 +1,35 @@
 .invoice-pdf-viewer {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   flex: 1;
-  gap: 12px;
+  &-heading {
+    display: flex;
+    align-items: center;
+    padding-block: 8px;
+    background-color: transparent;
+    justify-content: space-between;
+    &-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      &-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        &-secondary {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+      }
+    }
+  }
+  &-content-wrapper {
+    display: flex;
+    flex: 1;
+    gap: 12px;
+    overflow: hidden;
+  }
   &-content {
     display: flex;
     flex-direction: column;
@@ -28,6 +55,14 @@
     &-body {
       flex: 1;
       overflow: hidden;
+      background-color: rgba(245, 245, 245, 1);
+      .rpv-core__viewer {
+        background-color: rgba(245, 245, 245, 1) !important;
+      }
+
+      .rpv-core__inner-page {
+        background-color: transparent !important;
+      }
     }
     &-footer {
       background: rgba(19, 44, 69, 1);
@@ -76,9 +111,7 @@
       font-size: 14px;
     }
     .pdf-right-horizontal-line {
-      height: 1px;
-      background-color: #d9d9d9;
-      align-self: stretch;
+      border-top: 1px solid #d9d9d9;
     }
   }
 }
