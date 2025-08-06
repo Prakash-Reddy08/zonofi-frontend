@@ -807,8 +807,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (campaignData?.teamMemberEnable) {
-      campaignData?.teamMemberIds?.map((id) => {
-        formData.append('teamMemberIds[]', id);
+      campaignData?.teamMembers?.map((item) => {
+        formData.append(
+          'teamMember[]',
+          JSON.stringify({ id: item?.id, name: item?.name })
+        );
       });
     }
 

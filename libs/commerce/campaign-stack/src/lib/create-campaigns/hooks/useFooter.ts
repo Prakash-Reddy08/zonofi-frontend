@@ -76,7 +76,7 @@ export const useFooter = (props: FooterProps) => {
               !_.isEmpty(campaignData?.campaignFrequency?.repeatType) &&
               !_.isEmpty(campaignData?.campaignFrequency?.endDate))) &&
           (!campaignData?.teamMemberEnable ||
-            !_.isEmpty(campaignData?.teamMemberIds))
+            !_.isEmpty(campaignData?.teamMembers))
         );
       default:
         return true;
