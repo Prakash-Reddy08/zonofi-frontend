@@ -10,39 +10,65 @@ interface Feature {
 
 // Mock SHARED_PNGS - replace with your actual imports
 
-interface FeaturesCarouselProps {
+interface FeatureCarouselProps {
   features: Feature[];
 }
 
-const FeaturesCarousel: React.FC<FeaturesCarouselProps> = ({ features }) => {
+const FeaturesCarousel: React.FC<FeatureCarouselProps> = ({ features }) => {
   const [currentStartIndex, setCurrentStartIndex] = React.useState(0);
-  const featuresPerSlide = 3;
+  const [isAutoScrolling, setIsAutoScrolling] = React.useState(true);
+  const [isTransitioning, setIsTransitioning] = React.useState(false);
+  const autoScrollInterval = 3000; // 3 seconds
 
   const nextSlide = () => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
     setCurrentStartIndex((prev) => (prev + 1) % features.length);
+    setTimeout(() => setIsTransitioning(false), 300);
   };
 
   const prevSlide = () => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
     setCurrentStartIndex(
       (prev) => (prev - 1 + features.length) % features.length
     );
+    setTimeout(() => setIsTransitioning(false), 300);
   };
 
   const goToSlide = (index: number) => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
     setCurrentStartIndex(index);
+    setTimeout(() => setIsTransitioning(false), 300);
   };
 
-  // Get current 3 features to display with wrapping
-  const getCurrentFeatures = () => {
-    const result = [];
-    for (let i = 0; i < featuresPerSlide; i++) {
-      const featureIndex = (currentStartIndex + i) % features.length;
-      result.push({
-        ...features[featureIndex],
-        originalIndex: featureIndex,
-      });
-    }
-    return result;
+  const handleManualNavigation = (action: () => void) => {
+    setIsAutoScrolling(false);
+    action();
+    // Resume auto-scroll after 5 seconds of inactivity
+    setTimeout(() => setIsAutoScrolling(true), 5000);
+  };
+
+  // Auto-scroll effect
+  // Auto-scroll effect
+  React.useEffect(() => {
+    if (!isAutoScrolling || isTransitioning) return undefined;
+
+    const intervalId = setInterval(() => {
+      setCurrentStartIndex((prev) => (prev + 1) % features.length);
+    }, autoScrollInterval);
+
+    return () => clearInterval(intervalId);
+  }, [isAutoScrolling, isTransitioning, autoScrollInterval]);
+
+  // Pause auto-scroll on hover
+  const handleMouseEnter = () => {
+    setIsAutoScrolling(false);
+  };
+
+  const handleMouseLeave = () => {
+    setIsAutoScrolling(true);
   };
 
   return (
@@ -57,53 +83,70 @@ const FeaturesCarousel: React.FC<FeaturesCarouselProps> = ({ features }) => {
       <div className="features-section">
         <h3 className="primary-font-bold">What you get!</h3>
 
-        <div style={{ position: 'relative' }}>
+        <div
+          style={{ position: 'relative', margin: '0 60px' }}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+        >
           {/* Main carousel container */}
           <div style={{ overflow: 'hidden', borderRadius: '8px' }}>
-            <div className="features-grid">
-              {getCurrentFeatures().map((feature, index) => (
-                <div
-                  key={`${feature.originalIndex}-${currentStartIndex}`}
-                  className="feature-item"
-                  style={{
-                    opacity: 1,
-                    transform: 'translateX(0)',
-                    transition: 'all 0.3s ease-in-out',
-                  }}
-                >
-                  <img
-                    className="feature-icon"
-                    width={32}
-                    src={feature.icon}
-                    alt=""
-                  />
+            <div
+              className="features-grid"
+              style={{
+                transform: `translateX(-${currentStartIndex * (100 / 3)}%)`,
+                transition:
+                  'transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+                width: `${features.length * (100 / 3)}%`,
+                display: 'flex',
+                gap: '16px',
+              }}
+            >
+              {/* Create extended array for smooth infinite scroll */}
+              {[...features, ...features, ...features].map((feature, index) => {
+                const originalIndex = index % features.length;
+                return (
                   <div
+                    key={`${originalIndex}-${index}`}
+                    className="feature-item"
                     style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '4px',
+                      width: '16%',
+                      flexShrink: 0,
                     }}
                   >
-                    <span className="primary-font-semibold">
-                      {feature.title}
-                    </span>
-                    {feature.description && (
-                      <span className="primary-font-regular">
-                        {feature.description}
+                    <img
+                      className="feature-icon"
+                      width={32}
+                      src={feature.icon}
+                      alt=""
+                    />
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '4px',
+                      }}
+                    >
+                      <span className="primary-font-semibold">
+                        {feature.title}
                       </span>
-                    )}
+                      {feature.description && (
+                        <span className="primary-font-regular">
+                          {feature.description}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
           {/* Navigation arrows */}
           <button
-            onClick={prevSlide}
+            onClick={() => handleManualNavigation(prevSlide)}
             style={{
               position: 'absolute',
-              left: '-30px',
+              left: '-60px',
               top: '50%',
               transform: 'translateY(-50%)',
               padding: '12px',
@@ -117,24 +160,28 @@ const FeaturesCarousel: React.FC<FeaturesCarouselProps> = ({ features }) => {
               justifyContent: 'center',
               zIndex: 10,
               transition: 'all 0.2s ease',
+              opacity: isTransitioning ? 0.5 : 1,
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-50%) scale(1.1)';
-              e.currentTarget.style.backgroundColor = '#f8f9fa';
+              if (!isTransitioning) {
+                e.currentTarget.style.transform = 'translateY(-50%) scale(1.1)';
+                e.currentTarget.style.backgroundColor = '#f8f9fa';
+              }
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = 'translateY(-50%) scale(1)';
               e.currentTarget.style.backgroundColor = 'white';
             }}
+            disabled={isTransitioning}
           >
             <ChevronLeft size={24} color="#374151" />
           </button>
 
           <button
-            onClick={nextSlide}
+            onClick={() => handleManualNavigation(nextSlide)}
             style={{
               position: 'absolute',
-              right: '-30px',
+              right: '-60px',
               top: '50%',
               transform: 'translateY(-50%)',
               padding: '12px',
@@ -148,15 +195,19 @@ const FeaturesCarousel: React.FC<FeaturesCarouselProps> = ({ features }) => {
               justifyContent: 'center',
               zIndex: 10,
               transition: 'all 0.2s ease',
+              opacity: isTransitioning ? 0.5 : 1,
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-50%) scale(1.1)';
-              e.currentTarget.style.backgroundColor = '#f8f9fa';
+              if (!isTransitioning) {
+                e.currentTarget.style.transform = 'translateY(-50%) scale(1.1)';
+                e.currentTarget.style.backgroundColor = '#f8f9fa';
+              }
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = 'translateY(-50%) scale(1)';
               e.currentTarget.style.backgroundColor = 'white';
             }}
+            disabled={isTransitioning}
           >
             <ChevronRight size={24} color="#374151" />
           </button>
@@ -174,7 +225,7 @@ const FeaturesCarousel: React.FC<FeaturesCarouselProps> = ({ features }) => {
           {features.map((_, index) => (
             <button
               key={index}
-              onClick={() => goToSlide(index)}
+              onClick={() => handleManualNavigation(() => goToSlide(index))}
               style={{
                 width: '12px',
                 height: '12px',
@@ -183,14 +234,56 @@ const FeaturesCarousel: React.FC<FeaturesCarouselProps> = ({ features }) => {
                 backgroundColor:
                   index === currentStartIndex ? '#3b82f6' : '#d1d5db',
                 cursor: 'pointer',
-                transition: 'all 0.2s',
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                 transform:
-                  index === currentStartIndex ? 'scale(1.1)' : 'scale(1)',
+                  index === currentStartIndex ? 'scale(1.2)' : 'scale(1)',
+                opacity: isTransitioning ? 0.5 : 1,
               }}
+              disabled={isTransitioning}
             />
           ))}
         </div>
+
+        {/* Auto-scroll indicator */}
+        <div
+          style={{
+            textAlign: 'center',
+            marginTop: '16px',
+            fontSize: '12px',
+            color: '#9ca3af',
+          }}
+        >
+          {isAutoScrolling ? (
+            <>
+              <span style={{ display: 'inline-block', marginRight: '8px' }}>
+                ●
+              </span>
+              Auto-scrolling every 3s • Hover to pause
+            </>
+          ) : (
+            <>
+              <span style={{ display: 'inline-block', marginRight: '8px' }}>
+                ⏸
+              </span>
+              Auto-scroll paused • Will resume in 5s
+            </>
+          )}
+        </div>
+
+        {/* Current position info */}
+        <div
+          style={{
+            textAlign: 'center',
+            marginTop: '8px',
+            fontSize: '14px',
+            color: '#6b7280',
+          }}
+        >
+          Starting from feature {currentStartIndex + 1} of {features.length}
+        </div>
       </div>
+
+      {/* Add the CSS styles */}
     </div>
   );
 };

@@ -402,40 +402,42 @@
   // .features-grid {
   //   grid-template-columns: 1fr;
   // }
+  .features-section {
+    margin-block: 20px;
+  }
 
-  // .features-section {
-  //   margin-block: 20px;
-  // }
-
-  // .features-section h3 {
-  //   font-size: 20px;
-  //   color: #1f2937;
-  //   margin: 0 0 20px 0;
-  //   text-align: center;
-  // }
+  .features-section h3 {
+    font-size: 20px;
+    color: #1f2937;
+    margin: 0 0 20px 0;
+    text-align: center;
+  }
 
   .features-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    display: flex;
     gap: 16px;
     padding: 0 10px;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
   .feature-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 16px;
+    gap: 20px;
+    padding: 20px;
     background: #f5f5f5;
     border-radius: 8px;
+    flex: 0 0 calc(33.333% - 11px);
+    box-sizing: border-box;
   }
 
   .feature-icon {
     font-size: 24px;
     background: #fff;
     border-radius: 50%;
-    padding: 8px;
+    padding: 12px;
     flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 
   .feature-item span {
@@ -454,6 +456,7 @@
       grid-template-columns: 1fr;
     }
   }
+
 
   .plan-card.suggested {
     transform: none;
