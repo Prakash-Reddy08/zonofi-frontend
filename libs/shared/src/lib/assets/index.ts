@@ -689,6 +689,20 @@ import WabaSetupIcon from './pngs/waba-setup-icon.png';
 import ZonoMoneySimulatorHeader from './pngs/zono-money-header.png';
 import ZonoMoneySimulatorFooter from './pngs/zono-money-footer.png';
 import WabaSetupNudgeIcon from './pngs/waba-setup-nudge.png';
+import AiIcon from './svgs/ai-icon.svg';
+import FunnelIcon from './svgs/funnel-icon.svg';
+import LoyalCustomersIcon from './svgs/loyal-customers-icon.svg';
+import InfrequentCustomersIcon from './svgs/infrequent-customers-icon.svg';
+import DormantCustomersIcon from './svgs/dormant-customers-icon.svg';
+import PotentialCustomersIcon from './svgs/potential-customers-icon.svg';
+import NudgeCustomersIcon from './svgs/nudge-customers-icon.svg';
+import MeaningfulConversationsIcon from './svgs/meaningful-conversations-icon.svg';
+import TargetCampaignsIcon from './svgs/target-campaigns-icon.svg';
+import PersonalizeCatalogueIcon from './svgs/personalize-catalogue-icon.svg';
+import ExploreCatalogueIcon from './svgs/explore-catalogue-icon.svg';
+import SpecificOffersIcon from './svgs/specific-offers-icon.svg';
+import CatalogExperienceIcon from './svgs/catalog-experience-icon.svg';
+import OrderFormatIcon from './svgs/order-format-icon.svg';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
@@ -1399,6 +1413,20 @@ export const SHARED_SVGS = {
   Product,
   Search,
   KnowledgeAgent,
+  AiIcon,
+  FunnelIcon,
+  LoyalCustomersIcon,
+  InfrequentCustomersIcon,
+  DormantCustomersIcon,
+  PotentialCustomersIcon,
+  NudgeCustomersIcon,
+  MeaningfulConversationsIcon,
+  TargetCampaignsIcon,
+  PersonalizeCatalogueIcon,
+  ExploreCatalogueIcon,
+  SpecificOffersIcon,
+  CatalogExperienceIcon,
+  OrderFormatIcon,
   AiDrivenRepliesIcon,
   AutoSendInvoicesIcon,
   AutoSendLedgersIcon,
