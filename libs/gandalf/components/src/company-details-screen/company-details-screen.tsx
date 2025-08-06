@@ -383,18 +383,6 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                     ? '#454545'
                     : '#FFFFFF'
                 }
-                colors={{
-                  stroke:
-                    isEmpty(sellerDetails?.companyName) ||
-                    isEmpty(sellerDetails?.contactName)
-                      ? '#454545'
-                      : '#FFFFFF',
-                  fill:
-                    isEmpty(sellerDetails?.companyName) ||
-                    isEmpty(sellerDetails?.contactName)
-                      ? '#454545'
-                      : '#FFFFFF',
-                }}
                 className="GstinIcon"
               />
             }
