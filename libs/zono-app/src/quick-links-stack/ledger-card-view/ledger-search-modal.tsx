@@ -1,6 +1,9 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { AnimatedSearchBar, BottomSheetModalWrapper } from '../../common';
+import {
+  AnimatedSearchBar,
+  FullScreenModalWrapper,
+  FullScreenModalWrapperHandle,
+} from '../../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import {
@@ -14,19 +17,9 @@ import { LedgerSearchView } from './ledger-search-view';
 interface LedgerSearchModalProps {}
 
 export const LedgerSearchModal = forwardRef(
-  (props: LedgerSearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = React.useMemo(() => ['93%'], []);
-    const activeOffsetY = [-250, 250];
-
+  (props: LedgerSearchModalProps, ref: Ref<FullScreenModalWrapperHandle>) => {
     return (
-      <BottomSheetModalWrapper
-        ref={ref}
-        index={0}
-        snapPoints={snapPoints}
-        enablePanDownToClose={false}
-        handleComponent={null}
-        activeOffsetY={activeOffsetY}
-      >
+      <FullScreenModalWrapper ref={ref}>
         <View
           style={[
             { backgroundColor: colors['lightTheme'].white },
@@ -43,7 +36,7 @@ export const LedgerSearchModal = forwardRef(
           />
         </View>
         <LedgerSearchView />
-      </BottomSheetModalWrapper>
+      </FullScreenModalWrapper>
     );
-  }
+  },
 );

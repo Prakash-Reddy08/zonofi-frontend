@@ -80,15 +80,15 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 }) => {
   const textInputRef = React.useRef<RNTextInput>(null);
 
-  useEffect(() => {
-    if (autoFocus) {
-      const timeout = setTimeout(() => {
-        textInputRef?.current?.focus();
-      }, 300);
+  // useEffect(() => {
+  //   if (autoFocus) {
+  //     const timeout = setTimeout(() => {
+  //       textInputRef?.current?.focus();
+  //     }, 300);
 
-      return () => clearTimeout(timeout);
-    }
-  }, []);
+  //     return () => clearTimeout(timeout);
+  //   }
+  // }, []);
 
   useFocusEffect(
     useCallback(() => {

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../styles';
+import { isIos } from '@zonofi/common';
 
 export interface FullScreenModalWrapperHandle {
   present: () => void;
@@ -47,7 +48,7 @@ export const FullScreenModalWrapper = forwardRef<
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          behavior={isIos() ? 'padding' : 'height'}
           style={[
             globalStyles.flex1,
             {

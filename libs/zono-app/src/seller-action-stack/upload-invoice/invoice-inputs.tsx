@@ -55,7 +55,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
 
   const onUpdateOrderNumber = (orderId: number) => {
     const foundOrderNumber = orderList.find(
-      (order) => order.orderId === orderId
+      (order) => order.orderId === orderId,
     );
     if (foundOrderNumber) {
       onUpdateInvoiceDetails('orderNumbers', foundOrderNumber);
@@ -128,6 +128,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
 
   return (
     <View
+      key="invoice-inputs"
       style={[
         globalStyles.gap24,
         isLoading && globalStyles.gap12,
@@ -158,6 +159,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                         inputProps.key as keyof UploadInvoiceInputs
                       ] as string
                     }
+                    key={inputProps?.key}
                     onChangeText={(text) => {
                       const changedText =
                         inputProps?.key === 'invoiceAmount'

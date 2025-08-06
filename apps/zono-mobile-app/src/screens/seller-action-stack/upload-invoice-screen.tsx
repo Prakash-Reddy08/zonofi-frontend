@@ -92,7 +92,7 @@ export const UploadInvoiceScreen: React.FC<
     onCloseUploadInvoiceModal();
     const fileData = await ReactNativeBlobUtil.fs.readFile(
       media?.path,
-      Encoding.BASE_64
+      Encoding.BASE_64,
     );
     onUpdateUploadedFiles({
       type: media?.mime,
@@ -125,7 +125,7 @@ export const UploadInvoiceScreen: React.FC<
           message: Strings.SOMETHING_WENT_WRONG,
           canDisplay: true,
           responseStatus: '',
-        })
+        }),
       );
 
       console.error(err);
@@ -152,14 +152,14 @@ export const UploadInvoiceScreen: React.FC<
       isEmpty(invoiceDetails.invoiceAmount) ||
       !Boolean(invoiceDetails.invoiceDate) ||
       isEmpty(uploadedFiles),
-    [uploadedFiles, invoiceDetails]
+    [uploadedFiles, invoiceDetails],
   );
   const customerId = React.useMemo(
     () =>
       route.params?.customerId ||
       selectedPrincipal?.inviteId ||
       currentChannel?.customerId,
-    [route.params, selectedPrincipal, currentChannel]
+    [route.params, selectedPrincipal, currentChannel],
   );
   const onUploadError = () => {
     setIsFileParsing(false);
@@ -172,16 +172,11 @@ export const UploadInvoiceScreen: React.FC<
       },
       body: {
         workspaceId: workspaceId,
-        customerId: '',
+        customerId: customerId ?? '',
         pageNo: 1,
         pageSize: 20,
         searchKeyword: '',
-        includeSummary: false,
-        includeInvoice: false,
-        includeCustomer: false,
-        includeStatus: false,
-        includeCFA: false,
-        includeDivision: false,
+        includeInvoice: true,
         skip: 1,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
@@ -216,7 +211,7 @@ export const UploadInvoiceScreen: React.FC<
           message: Strings.FILE_SIZE_EXCEEDED_ERROR,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
       return;
     }
@@ -224,7 +219,7 @@ export const UploadInvoiceScreen: React.FC<
     if (
       !newFile?.type?.startsWith('image') &&
       !Object.values(DocumentMimeTypes).includes(
-        newFile?.type as DocumentMimeTypes
+        newFile?.type as DocumentMimeTypes,
       )
     ) {
       dispatch(
@@ -233,7 +228,7 @@ export const UploadInvoiceScreen: React.FC<
           message: Strings.INVALID_FILE_FORMAT_ERROR,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
       return;
     }
@@ -242,7 +237,7 @@ export const UploadInvoiceScreen: React.FC<
 
   const onRemoveUploadFile = (fileIndex: number) => {
     const filteredFiles = uploadedFiles?.filter(
-      (_, index) => index !== fileIndex
+      (_, index) => index !== fileIndex,
     );
     setUploadedFiles(filteredFiles);
   };
@@ -324,7 +319,7 @@ export const UploadInvoiceScreen: React.FC<
           message: Strings.FAILED_TO_UPLOAD,
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
-        })
+        }),
       );
     }
   };
@@ -345,7 +340,7 @@ export const UploadInvoiceScreen: React.FC<
   React.useEffect(() => {
     if (fetchOrdersResponse?.isSuccess) {
       const orders = fetchOrdersResponse?.data?.order?.filter(
-        (order) => order?.id !== Number(route.params?.orderId)
+        (order) => order?.id !== Number(route.params?.orderId),
       );
 
       setOrderlistOptions([
@@ -387,7 +382,7 @@ export const UploadInvoiceScreen: React.FC<
         file,
         activity,
         uploadSuccess,
-        onUploadError
+        onUploadError,
       );
     }
   }, [uploadedFiles]);
@@ -404,7 +399,7 @@ export const UploadInvoiceScreen: React.FC<
           message: Strings.FAILED_TO_CREATE_INVOICE,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   }, [createInvoiceResponse]);
@@ -418,7 +413,7 @@ export const UploadInvoiceScreen: React.FC<
           message: Strings.INVOICE_CREATED_SUCCESS,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
-        })
+        }),
       );
 
       setUploadedFiles([]);
@@ -435,7 +430,7 @@ export const UploadInvoiceScreen: React.FC<
           message: 'Failed to create an invoice',
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   }, [createInvoiceResponse2]);
@@ -490,7 +485,7 @@ export const UploadInvoiceScreen: React.FC<
         message: `${channelName ?? 'customer'} is Locked`,
         responseStatus: 'Warning',
         type: ErrorVariants.WARNING,
-      })
+      }),
     );
   };
 
@@ -568,7 +563,7 @@ export const UploadInvoiceScreen: React.FC<
         ),
       },
     ],
-    [invoiceDetails, uploadedFiles, orderlistOptions, isFileParsing]
+    [invoiceDetails, uploadedFiles, orderlistOptions, isFileParsing],
   );
 
   const onGoBack = () => {
