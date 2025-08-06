@@ -41,7 +41,7 @@ const FeaturesCarousel: React.FC<FeaturesCarouselProps> = ({ features }) => {
               <span className="icon">
                 <img src={item.icon} alt={item.title} width={32} />
               </span>
-              {item.title}
+              <span className="primary-font-regular"> {item.title} </span>
             </li>
           </ul>
         ))}
