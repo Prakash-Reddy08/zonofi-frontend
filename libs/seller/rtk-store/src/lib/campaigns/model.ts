@@ -1141,16 +1141,19 @@ export interface CampaignAudienceRequest {
 
 export interface CampaignAttemptCustomer {
   stats?: MetricData;
-  firstName: any;
+  firstName?: string;
   firmName?: string;
+  customerName?: string;
   phoneNumber?: string;
+  mobileNo?: string;
   customerCode: string;
   lastName?: string;
-  id?: string;
+  id: string;
 
   sNo?: string;
-  customerName?: JSX.Element;
+
   sent?: JSX.Element;
+  name: JSX.Element;
   impressions?: JSX.Element;
   engaged?: JSX.Element;
   ordered?: JSX.Element;
@@ -1172,6 +1175,7 @@ export interface CampaignAttemptsResponse {
       };
       endRecord: number;
       startRecord: number;
+      totalItems: number;
       totalPages: number;
     };
     attemptsSummary: {
