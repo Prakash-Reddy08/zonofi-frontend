@@ -3,6 +3,7 @@ import { Feature, Plan } from './hooks/use-payment-modal';
 import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton, ZoSelect, Slider } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
+import FeaturesCarousel from './hooks/payment-modal-carousel';
 
 type PricingScreenProps = {
   setIsOpen: (open: boolean) => void;
@@ -252,8 +253,9 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
             </div>
           </div>
         </div>
+        <FeaturesCarousel features={features} />
 
-        <div className="features-section">
+        {/* <div className="features-section">
           <h3 className="primary-font-bold">What you get!</h3>
           <div className="features-grid">
             {features.map((feature, index) => (
@@ -273,7 +275,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               </div>
             ))}
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* Fixed trial section that acts as a footer */}
