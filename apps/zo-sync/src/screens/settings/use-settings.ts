@@ -43,6 +43,7 @@ export const useSettings = () => {
     port: '9000',
     syncType: '',
     frequency: process.env.NX_APP_ENV === 'PROD' ? '1' : '5',
+    logRotation: 15,
     folderPath: '',
     salesFolderPath: '',
     invoicedFolderPath: '',
@@ -54,7 +55,7 @@ export const useSettings = () => {
     voucherStartDate: '',
     voucherCustomerStartDate: '',
     salesOrderDate: '',
-    batchSize: '5000',
+    batchSize: 2000,
     isProductMaster: false,
     isVoucherProductMaster: false,
     isCustomerMaster: false,
@@ -85,28 +86,28 @@ export const useSettings = () => {
   });
   const [isChanged, setChanged] = useState(false);
   const [startDate, setStartDate] = useState<Date | null>(
-    config?.salesOrderDate ? new Date(config.salesOrderDate) : null
+    config?.salesOrderDate ? new Date(config.salesOrderDate) : null,
   );
   const [voucherStartDate, setVoucherStartDate] = useState<Date | null>(
-    config?.voucherStartDate ? new Date(config.voucherStartDate) : null
+    config?.voucherStartDate ? new Date(config.voucherStartDate) : null,
   );
   const [productStartDate, setProductStartDate] = useState<Date | null>(
-    config?.productStartDate ? new Date(config.productStartDate) : null
+    config?.productStartDate ? new Date(config.productStartDate) : null,
   );
   const [voucherProductStartDate, setVoucherProductStartDate] =
     useState<Date | null>(
       config?.voucherProductStartDate
         ? new Date(config.voucherProductStartDate)
-        : null
+        : null,
     );
   const [customerStartDate, setCustomerStartDate] = useState<Date | null>(
-    config?.customerStartDate ? new Date(config.customerStartDate) : null
+    config?.customerStartDate ? new Date(config.customerStartDate) : null,
   );
   const [voucherCustomerStartDate, setVoucherCustomerStartDate] =
     useState<Date | null>(
       config?.voucherCustomerStartDate
         ? new Date(config.voucherCustomerStartDate)
-        : null
+        : null,
     );
 
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
@@ -129,38 +130,38 @@ export const useSettings = () => {
         Number(
           pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
             pref?.settings?.companyNamePrev
-          ]
-        ) || null
+          ],
+        ) || null,
       );
 
       setVoucherProductHideAlterId(
         Number(
           pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref]?.[
             pref?.settings?.companyNamePrev
-          ]
-        ) || null
+          ],
+        ) || null,
       );
 
       setCustomerHideAlterId(
         Number(
           pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
             pref?.settings?.companyNamePrev
-          ]
-        ) || null
+          ],
+        ) || null,
       );
       setVoucherCustomerHideAlterId(
         Number(
           pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
             pref?.settings?.companyNamePrev
-          ]
-        ) || null
+          ],
+        ) || null,
       );
       setVouchersAlterId(
         Number(
           pref?.VOUCHERS_ALTERID?.[workspaceIdPref]?.[
             pref?.settings?.companyNamePrev
-          ]
-        ) || null
+          ],
+        ) || null,
       );
 
       dispatch(
@@ -179,7 +180,8 @@ export const useSettings = () => {
           frequency:
             pref?.settings?.frequency ??
             (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
-          batchSize: pref?.settings?.batchSize || '5000',
+          logRotation: pref?.settings?.logRotation || 15,
+          batchSize: pref?.settings?.batchSize || 2000,
           isProductMaster: pref?.settings?.isProductMaster,
           isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
           isCustomerMaster: pref?.settings?.isCustomerMaster,
@@ -223,7 +225,7 @@ export const useSettings = () => {
             pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
               pref?.settings?.companyNamePrev
             ],
-        })
+        }),
       );
     });
   };
@@ -340,6 +342,7 @@ export const useSettings = () => {
             folderPath: config?.folderPath,
             syncType: config?.syncType,
             frequency: config?.frequency,
+            logRotation: config?.logRotation,
             batchSize: config?.batchSize,
             isProductMaster: config?.isProductMaster,
             isVoucherProductMaster: config?.isVoucherProductMaster,
@@ -464,7 +467,7 @@ export const useSettings = () => {
         if (response?.success) {
           onChangeVal(
             'invoicedFolderPathCustom',
-            response?.invoicedFolderPathCustom
+            response?.invoicedFolderPathCustom,
           );
         } else {
           console.log('Folder selection was canceled.');
@@ -501,8 +504,8 @@ export const useSettings = () => {
             master,
             workspaceId,
           },
-        }).unwrap()
-      )
+        }).unwrap(),
+      ),
     )
       .then((responses) => {
         responses.forEach((response, index) => {
@@ -532,7 +535,7 @@ export const useSettings = () => {
 
         // Check if all masters are mapped
         const allMapped = responses.every(
-          (response) => response?.isMapped === true
+          (response) => response?.isMapped === true,
         );
         setIsAllMapped(allMapped);
       })
@@ -581,8 +584,9 @@ export const useSettings = () => {
       frequency:
         getSettingsConfig?.frequency ??
         (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
+      logRotation: getSettingsConfig?.logRotation || 15,
       folderPath: getSettingsConfig?.folderPath,
-      batchSize: getSettingsConfig?.batchSize?.toString() || '5000',
+      batchSize: getSettingsConfig?.batchSize || 2000,
       isProductMaster: getSettingsConfig?.isProductMaster,
       isVoucherProductMaster: getSettingsConfig?.isVoucherProductMaster,
       isCustomerMaster: getSettingsConfig?.isCustomerMaster,
@@ -637,8 +641,8 @@ export const useSettings = () => {
                 master,
                 workspaceId,
               },
-            }).unwrap()
-          )
+            }).unwrap(),
+          ),
         );
 
         responses.forEach((response, index) => {
@@ -673,7 +677,7 @@ export const useSettings = () => {
         });
 
         const mappedMaster = responses.some(
-          (response) => response?.isMapped === true
+          (response) => response?.isMapped === true,
         );
         setIsAllMapped(mappedMaster);
         // handleCheckConfiguration();
@@ -739,7 +743,7 @@ export const useSettings = () => {
   useEffect(() => {
     if (config?.voucherProductStartDate) {
       setVoucherProductStartDate(
-        moment(config.voucherProductStartDate).toDate()
+        moment(config.voucherProductStartDate).toDate(),
       );
     }
   }, [config?.voucherProductStartDate]);
@@ -753,7 +757,7 @@ export const useSettings = () => {
   useEffect(() => {
     if (config?.voucherCustomerStartDate) {
       setVoucherCustomerStartDate(
-        moment(config.voucherCustomerStartDate).toDate()
+        moment(config.voucherCustomerStartDate).toDate(),
       );
     }
   }, [config?.voucherCustomerStartDate]);

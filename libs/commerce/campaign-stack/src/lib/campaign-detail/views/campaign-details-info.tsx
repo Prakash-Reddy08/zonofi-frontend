@@ -28,13 +28,11 @@ interface CampaignInformationProps {
     isLoading: boolean;
     data?: CampaignDetails;
   };
-  onCampaignEdit: () => void;
   isRefreshing: boolean;
 }
 
 export const CampaignInformation: React.FC<CampaignInformationProps> = ({
   campaginDetails,
-  onCampaignEdit,
   isRefreshing,
 }) => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
@@ -48,7 +46,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
     <div className="campaign-detail-info">
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Ad ID"
+          text="Audience Type"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"
@@ -56,27 +54,10 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         {isRefreshing ? (
           <Skeleton width={150} />
         ) : (
-          <GetString text={campaginDetails?.data?.adId ?? '-'} />
-          // <TexWithTruncate
-          //   title={campaginDetails?.data?.campaignName ?? '-'}
-          //   truncateValue={20}
-          // />
+          <GetString text={campaginDetails?.data?.audienceType ?? '-'} />
         )}
       </div>
-      <div className="campaign-detail-info-desc">
-        <GetString
-          text="Post ID"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
-        {isRefreshing ? (
-          <Skeleton width={150} />
-        ) : (
-          <GetString text={campaginDetails?.data?.postId ?? '-'} />
-        )}
-      </div>
-      <div className="campaign-detail-info-desc">
+      {/* <div className="campaign-detail-info-desc">
         <GetString
           text="Type"
           fontStyle="semibold"
@@ -96,7 +77,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             }
           />
         )}
-      </div>
+      </div> */}
 
       {/* <div className="campaign-detail-info-desc">
         <GetString
@@ -143,7 +124,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             text={
               campaginDetails?.data?.publishedDate
                 ? moment(campaginDetails?.data?.publishedDate).format(
-                    'Do MMM, YYYY'
+                    'Do MMM, YYYY',
                   )
                 : '-'
             }
@@ -164,7 +145,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             text={
               campaginDetails?.data?.updatedDate
                 ? moment(campaginDetails?.data?.updatedDate).format(
-                    'Do MMM, YYYY'
+                    'Do MMM, YYYY',
                   )
                 : '-'
             }
@@ -184,43 +165,16 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           <GetString
             text={`${moment(
               campaginDetails?.data?.startDate,
-              'DD-MM-YYYY HH:mm:ss'
+              'DD-MM-YYYY HH:mm:ss',
             ).format('DD MMM, hh:mm A')} - ${moment(
               campaginDetails?.data?.endDate,
-              'DD-MM-YYYY HH:mm:ss'
+              'DD-MM-YYYY HH:mm:ss',
             ).format('DD MMM, hh:mm A')}`}
           />
         ) : (
           <GetString text="-" />
         )}
       </div>
-      {!isRefreshing && isUserPermittedToEditCampaign && (
-        <div
-          className="campaign-detail-info-edit tour-campaign-edit-button"
-          onClick={() => {
-            onCampaignEdit();
-            finService.trackEvent('campaign-view-edit', {
-              user_id: userData?.id,
-              email: userData?.email,
-              name: userData?.firstName + ' ' + userData?.lastName,
-              sellerWorkspaceId: workspaceId,
-            });
-            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-          }}
-        >
-          <SHARED_SVGS.EditIcon color={'#32A7E8'} />
-          <GetString
-            text="Edit"
-            fontStyle="semibold"
-            fontSize="14px"
-            fontColor="#32A7E8"
-            style={globalStyles.mL2}
-          />
-          {isTourActive && activeTourTooltipIndex === 7 && (
-            <CustomBeacon style={{ top: '50%', left: '-10%' }} />
-          )}
-        </div>
-      )}
     </div>
   );
 };

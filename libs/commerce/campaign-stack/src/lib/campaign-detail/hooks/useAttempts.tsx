@@ -168,7 +168,7 @@ export const useAttempts = (props: AttemptsProps) => {
     ) {
       downloadXLSX(
         downloadCampaignCustomeResponse?.data,
-        `${campaginDetails?.campaignName ?? ''}`
+        `${campaginDetails?.campaignName ?? ''}`,
       );
     }
   }, [downloadCampaignCustomeResponse]);
@@ -196,7 +196,7 @@ export const useAttempts = (props: AttemptsProps) => {
           title: actionToastContentData.title,
           description: actionToastContentData.description,
           type: MultiToastType.SUCCESS,
-        })
+        }),
       );
       getAttemptsList();
     }
@@ -231,24 +231,8 @@ export const useAttempts = (props: AttemptsProps) => {
 
   const selectedData =
     campaignAttemptResponse?.data?.data?.attempts?.customers?.map(
-      (x) => x?.id
+      (x) => x?.id,
     ) ?? [];
-
-  const checkboxData = {
-    checkboxIcon:
-      selectedIds?.length > 0
-        ? selectedData?.every((x) => selectedIds?.includes(x))
-          ? SHARED_SVGS.CheckBoxBlueSVG
-          : SHARED_SVGS.Neutral
-        : SHARED_SVGS.CheckBoxDefault,
-    handleCheckboxClick: () => {
-      if (selectedData?.every((x) => selectedIds?.includes(x))) {
-        setSelectedIds(selectedIds?.filter((x) => !selectedData?.includes(x)));
-      } else {
-        selectedData && setSelectedIds([...selectedIds, ...selectedData]);
-      }
-    },
-  };
 
   useEffect(() => {
     if (campaignAttemptResponse?.isSuccess) {
@@ -275,7 +259,6 @@ export const useAttempts = (props: AttemptsProps) => {
     () => {},
     '',
     () => {},
-    checkboxData
   );
 
   const handleKeyEnter = () => {};
@@ -288,47 +271,48 @@ export const useAttempts = (props: AttemptsProps) => {
   const footerData: CampaignAttemptCustomer = {
     isFooter: true,
     sNo: '',
+    id: '',
     customerCode: '',
     firstName: '',
-    customerName: renderFooterContentItem(
+    name: renderFooterContentItem(
       {
         title: 'Total Count',
-        value: campaignAttemptResponse?.data?.data?.attempts?.totalPages,
+        value: campaignAttemptResponse?.data?.data?.attempts?.totalItems,
       },
       '',
       true,
       -60,
-      true
+      true,
     ),
     sent: renderFooterContentItem(
       {
         title: 'Total Sent',
-        value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Sent']}/${campaignAttemptResponse?.data?.data?.attempts?.totalPages}`,
+        value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Sent']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
       },
       '',
       true,
       -60,
-      true
+      true,
     ),
     impressions: renderFooterContentItem(
       {
         title: 'Total Impressions',
-        value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Impressions']}/${campaignAttemptResponse?.data?.data?.attempts?.totalPages}`,
+        value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Impressions']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
       },
       '',
       true,
       -60,
-      true
+      true,
     ),
     engaged: renderFooterContentItem(
       {
         title: 'Total Engaged',
-        value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Engaged']}/${campaignAttemptResponse?.data?.data?.attempts?.totalPages}`,
+        value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Engaged']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
       },
       '',
       true,
       -60,
-      true
+      true,
     ),
     ordered: renderFooterContentItem(
       {
@@ -338,7 +322,7 @@ export const useAttempts = (props: AttemptsProps) => {
       '',
       true,
       -60,
-      true
+      true,
     ),
   };
 

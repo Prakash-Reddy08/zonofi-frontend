@@ -125,7 +125,7 @@ export interface HubInputTextProps {
    */
   onKeyDown?: (
     e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
-    value: string
+    value: string,
   ) => any;
   /**
    * Should Input be focused
@@ -135,7 +135,7 @@ export interface HubInputTextProps {
    *
    */
   onFocus?: (
-    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>,
   ) => any;
   /**
    * Color for input border
@@ -194,7 +194,7 @@ export const ZoHubInputText: React.FC<HubInputTextProps> = ({
   }
 
   const [val, setVal] = useState<string | number | null>(
-    inputType === 'number' && value ? Number(value) : value || ''
+    inputType === 'number' && value ? Number(value) : value || '',
   );
   const [isFocused, setIsFocused] = useState(false);
 
@@ -264,8 +264,8 @@ export const ZoHubInputText: React.FC<HubInputTextProps> = ({
               error
                 ? 'input_text__error'
                 : isFocused
-                ? 'input_text__focused'
-                : ''
+                  ? 'input_text__focused'
+                  : ''
             }`}
             style={{
               ...customZoInputContainerTitle,
@@ -335,11 +335,10 @@ export const ZoHubInputText: React.FC<HubInputTextProps> = ({
             paddingRight: 12,
             fontSize: 16,
             fontFamily: 'Segoe-UI-VF',
+            gap: 4,
           },
           startAdornment: startAdornment && (
-            <span className="custom-adornment-class-invoice">
-              {startAdornment}
-            </span>
+            <span className="input_text__adornment">{startAdornment}</span>
           ),
           endAdornment: endAdornment && endAdornment,
         }}

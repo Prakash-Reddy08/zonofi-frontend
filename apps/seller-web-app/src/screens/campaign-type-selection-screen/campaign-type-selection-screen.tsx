@@ -246,7 +246,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                         onClickPublish(
                           true,
                           campaignData?.selectedCampaignId,
-                          []
+                          [],
                         );
                         setSelectedCampaignAction('whatsApp');
                         setSuccessModal(true);
@@ -300,6 +300,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                     onClick={() => {
                       setSelectedCampaignAction('CTWA');
                       setSuccessModal(true);
+                      dispatch(updateActiveTourTooltipIndex(14));
                     }}
                     className="card-button ctwa-btn"
                     startIcon={
@@ -339,7 +340,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
             onClickPublish(
               true,
               campaignData?.selectedCampaignId,
-              campaignData?.customersIds
+              campaignData?.customersIds,
             );
             setSelectedCampaignAction('whatsApp');
             setSuccessModal(bool);

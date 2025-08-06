@@ -27,6 +27,7 @@ export interface UserAuthState {
   catologueView: CatalogueView;
   screenOrientation: ScreenOrientationType;
   workspace: Workspace | null;
+  workspaces: Workspace[];
   isAuthenticated: boolean;
   otp: string;
   emailOtp: string;
@@ -71,6 +72,7 @@ export const initialUserAuthState: UserAuthState = {
   workspace: null,
   isAuthenticated: false,
   userRoles: [],
+  workspaces: [],
 };
 
 export const userAuthSlice = createSlice({
@@ -86,7 +88,7 @@ export const userAuthSlice = createSlice({
     },
     updateCatalogPreference(
       state,
-      action: PayloadAction<CatalogueView | undefined>
+      action: PayloadAction<CatalogueView | undefined>,
     ) {
       state.catalogPreference = action.payload;
     },
@@ -95,12 +97,15 @@ export const userAuthSlice = createSlice({
     },
     updateScreenOrientation(
       state,
-      action: PayloadAction<ScreenOrientationType>
+      action: PayloadAction<ScreenOrientationType>,
     ) {
       state.screenOrientation = action.payload;
     },
     updateWorkspace(state, action: PayloadAction<Workspace>) {
       state.workspace = action.payload;
+    },
+    updateWorkspaces(state, action: PayloadAction<Workspace[]>) {
+      state.workspaces = action.payload;
     },
     authenticate(state) {
       state.isAuthenticated = true;
@@ -136,10 +141,10 @@ export const userAuthSlice = createSlice({
     },
     updateUserPermissions(
       state,
-      action: PayloadAction<UserPermissionsResponse[]>
+      action: PayloadAction<UserPermissionsResponse[]>,
     ) {
       state.userPermissions = action?.payload?.flatMap((item) =>
-        item?.permissions?.map((permission) => permission.slug)
+        item?.permissions?.map((permission) => permission.slug),
       );
     },
     updateUserRoles(state, action: PayloadAction<string[]>) {
@@ -156,6 +161,8 @@ export const userAuthSlice = createSlice({
       state.token = initialUserAuthState.token;
       state.refreshToken = initialUserAuthState.refreshToken;
       state.userData = initialUserAuthState.userData;
+      state.workspace = initialUserAuthState.workspace;
+      state.workspaces = initialUserAuthState.workspaces;
     },
   },
   extraReducers: (builder) => {
@@ -168,42 +175,42 @@ export const userAuthSlice = createSlice({
             type: 'userAuth/updateCatalogPreference',
           });
         }
-      }
+      },
     );
     builder.addMatcher(
       userApi.endpoints.sendOTP.matchFulfilled,
       (state, action) => {
         userAuthSlice.caseReducers.onSendOTPSuccess(state, action);
-      }
+      },
     );
     builder.addMatcher(
       userApi.endpoints.resendOTP.matchFulfilled,
       (state, action) => {
         userAuthSlice.caseReducers.onResendOTPSuccess(state, action);
-      }
+      },
     );
     builder.addMatcher(
       userApi.endpoints.verifyOTP.matchFulfilled,
       (state, action) => {
         userAuthSlice.caseReducers.onAuthSuccess(state, action);
-      }
+      },
     );
     builder.addMatcher(
       userApi.endpoints.regenerateToken.matchFulfilled,
       (state, action) =>
-        userAuthSlice.caseReducers.onRefreshToken(state, action)
+        userAuthSlice.caseReducers.onRefreshToken(state, action),
     );
     builder.addMatcher(
       userApi.endpoints.getUserPermissions.matchFulfilled,
       (state, action) => {
         userAuthSlice.caseReducers.updateUserPermissions(state, action);
-      }
+      },
     );
     builder.addMatcher(
       userApi.endpoints.getUser.matchFulfilled,
       (state, action) => {
         userAuthSlice.caseReducers.updateUser(state, action);
-      }
+      },
     );
   },
 });
@@ -227,6 +234,7 @@ export const {
   updateUserPermissions,
   onResendOTPSuccess,
   logOut,
+  updateWorkspaces,
 } = userAuthSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -234,67 +242,72 @@ export const getUserAuthState = (rootState: RootState): UserAuthState =>
 
 export const getToken = createSelector(
   getUserAuthState,
-  (state) => state.token
+  (state) => state.token,
 );
 
 export const getRefreshToken = createSelector(
   getUserAuthState,
-  (state) => state.refreshToken
+  (state) => state.refreshToken,
 );
 
 export const getCatalogPreference = createSelector(
   getUserAuthState,
-  (state) => state.catalogPreference
+  (state) => state.catalogPreference,
 );
 
 export const getCatalogConfig = createSelector(
   getUserAuthState,
-  (state) => state.catologueView
+  (state) => state.catologueView,
 );
 
 export const getScreenOrientation = createSelector(
   getUserAuthState,
-  (state) => state.screenOrientation
+  (state) => state.screenOrientation,
 );
 
 export const getWorkspace = createSelector(
   getUserAuthState,
-  (state) => state.workspace
+  (state) => state.workspace,
+);
+
+export const getWorkspaces = createSelector(
+  getUserAuthState,
+  (state) => state.workspaces,
 );
 
 export const getSellerWorkspaceId = createSelector(
   getUserAuthState,
-  (state) => state?.workspace?.id || ''
+  (state) => state?.workspace?.id || '',
 );
 
 export const getIsAuthenticated = createSelector(
   getUserAuthState,
-  (state) => state.isAuthenticated
+  (state) => state.isAuthenticated,
 );
 
 export const getUserData = createSelector(
   getUserAuthState,
-  (state) => state.userData
+  (state) => state.userData,
 );
 
 export const getUserAuthId = createSelector(
   getUserAuthState,
-  (state) => state.userData?.id
+  (state) => state.userData?.id,
 );
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
 
 export const getEmailOtp = createSelector(
   getUserAuthState,
-  (state) => state.emailOtp
+  (state) => state.emailOtp,
 );
 
 export const getLogInTracked = createSelector(
   getUserAuthState,
-  (state) => state.loginTracked
+  (state) => state.loginTracked,
 );
 
 export const getUserAuthPermissions = createSelector(
   getUserAuthState,
-  (state) => state.userPermissions
+  (state) => state.userPermissions,
 );

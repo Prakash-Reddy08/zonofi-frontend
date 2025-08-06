@@ -40,6 +40,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { Analytics } from './views/analytics';
 import { CampaignAudience } from './section/campaign-audience';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface Customer {
   id: string;
@@ -53,7 +54,7 @@ export const CampaignDetail = () => {
   const [removalSuccess, setRemovalSuccess] = useState(false);
 
   const [selectedCustomersId, setSelectedCustomersId] = useState<Customer[]>(
-    []
+    [],
   );
 
   const {
@@ -87,6 +88,7 @@ export const CampaignDetail = () => {
     setIsScheduled,
     selectedStatusFilter,
     setSelectedStatusFilter,
+    deleteCampaignItem,
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -141,6 +143,9 @@ export const CampaignDetail = () => {
     customersData?.setSegmentType(false);
     setSegmentDrawerType(null);
   }
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
 
   const selectedCustomers =
     selectedCustomersId.length > 0
@@ -169,6 +174,14 @@ export const CampaignDetail = () => {
               onClickPublish(true);
             }}
             onRefresh={handleRefresh}
+            isAllowDelete={!isRefreshing && isUserPermittedToEditCampaign}
+            onDelete={() => {
+              deleteCampaignItem();
+            }}
+            onEdit={() => {
+              setActionType(CampaignActionType.CAMPAIGN_EDIT);
+              setOpenCampaignDrawer(true);
+            }}
           />
           {recentAddedCustomerIds?.length > 0 && (
             <CampaignLatestInfoToast
@@ -201,10 +214,6 @@ export const CampaignDetail = () => {
 
           <CampaignInformation
             campaginDetails={campaginDetails}
-            onCampaignEdit={() => {
-              setActionType(CampaignActionType.CAMPAIGN_EDIT);
-              setOpenCampaignDrawer(true);
-            }}
             isRefreshing={isRefreshing}
           />
           <div className="campaign-detail-content">
@@ -235,8 +244,8 @@ export const CampaignDetail = () => {
                             [3, 5].includes(activeTourTooltipIndex) &&
                             dispatch(
                               updateActiveTourTooltipIndex(
-                                activeTourTooltipIndex + 1
-                              )
+                                activeTourTooltipIndex + 1,
+                              ),
                             );
                         }}
                       >
@@ -371,9 +380,9 @@ export const CampaignDetail = () => {
                             ? 'Remove All'
                             : 'Remove'
                           : productsdata?.selectedIds?.length ===
-                            productsdata?.productIds?.length
-                          ? ' Remove All'
-                          : ' Remove'
+                              productsdata?.productIds?.length
+                            ? ' Remove All'
+                            : ' Remove'
                       }`,
                       styles: { fontWeight: '600' },
                       onClick: () => {
@@ -386,34 +395,34 @@ export const CampaignDetail = () => {
                                 ? `“All” Delete ${selectedTab}`
                                 : `Delete ${selectedTab}`
                               : productsdata?.selectedIds?.length ===
-                                productsdata?.productIds?.length
-                              ? `“All” Delete ${selectedTab}`
-                              : `Delete ${selectedTab}`
+                                  productsdata?.productIds?.length
+                                ? `“All” Delete ${selectedTab}`
+                                : `Delete ${selectedTab}`
                           }`,
                           description: `${
                             selectedTab === 'Customers Stats'
                               ? customersData?.selectedIds?.every((x) =>
-                                  customersData?.customerIds?.includes(x)
+                                  customersData?.customerIds?.includes(x),
                                 )
                                 ? `${customersData?.selectedIds?.length}`
                                 : `${customersData?.selectedIds?.length}`
                               : productsdata?.selectedIds?.every((x) =>
-                                  productsdata?.productIds?.includes(
-                                    x?.toString()
+                                    productsdata?.productIds?.includes(
+                                      x?.toString(),
+                                    ),
                                   )
-                                )
-                              ? `${productsdata?.selectedIds?.length}`
-                              : `${productsdata?.selectedIds?.length}`
+                                ? `${productsdata?.selectedIds?.length}`
+                                : `${productsdata?.selectedIds?.length}`
                           }  ${selectedTab} will be removed from the campaign`,
                           onClick: () => {
                             if (selectedTab === 'Customers Stats') {
                               customersData?.removeCustomer(
-                                customersData?.selectedIds
+                                customersData?.selectedIds,
                               );
                               customersData?.setSelectedIds([]);
                             } else {
                               productsdata?.removeProduct(
-                                productsdata?.selectedIds
+                                productsdata?.selectedIds,
                               );
                               productsdata?.setSelectedIds([]);
                             }

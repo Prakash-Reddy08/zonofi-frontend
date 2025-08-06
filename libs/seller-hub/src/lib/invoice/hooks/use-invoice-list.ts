@@ -54,7 +54,7 @@ export const useInvoiceList = () => {
   const [showSearch, setShowSearch] = useState<boolean>(false);
   const [showSearchWindow, setShowSearchWindow] = useState<boolean>(false);
   const [selectedCriteria, setSelectedCriteria] = useState(
-    searchCriterias?.[0]?.id
+    searchCriterias?.[0]?.id,
   );
   const [searchParameter, setSearchParameter] = useState<OrderSearchParameter>({
     parameterId: '',
@@ -134,10 +134,10 @@ export const useInvoiceList = () => {
             };
             const params = { sellerWorkspaceId };
             return { body, params };
-          }
+          },
         );
         const results = await Promise.all(
-          payload.map((request) => sendInvoiceApi(request))
+          payload.map((request) => sendInvoiceApi(request)),
         );
         setSelectInvoice(false);
         setShowSendInvoiceSuccessModal(true);
@@ -153,7 +153,7 @@ export const useInvoiceList = () => {
   const updateSearchParameter = (
     parameterId: string,
     value: string,
-    updateSearchValue?: string | string[]
+    updateSearchValue?: string | string[],
   ) => {
     setSearchParameter({ parameterId, value, updateSearchValue });
     dispatch(updateSearchKey(value));
@@ -184,12 +184,12 @@ export const useInvoiceList = () => {
 
   const isCustomerSearchApiLoading = useMemo(
     () => customerSearchApiResponse?.isLoading,
-    [customerSearchApiResponse]
+    [customerSearchApiResponse],
   );
 
   const isInvoicesApiLoading = useMemo(
     () => invoicesApiResponse?.isLoading,
-    [invoicesApiResponse]
+    [invoicesApiResponse],
   );
 
   const isInvoiceSearchApiLoading = useMemo(() => {
@@ -204,10 +204,10 @@ export const useInvoiceList = () => {
         pageNo,
         pageSize,
         startDate: `${moment(appliedDateRange?.startDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
+          'YYYY-MM-DD',
         )} 23:59:59`,
         endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
+          'YYYY-MM-DD',
         )} 23:59:59`,
         sortBy: 'invoiceDate',
         sortDirection: SortDirection.DESCENDING,
@@ -220,7 +220,7 @@ export const useInvoiceList = () => {
           }),
       });
     },
-    [appliedDateRange, appliedStatus]
+    [appliedDateRange, appliedStatus],
   );
 
   const {
@@ -304,5 +304,6 @@ export const useInvoiceList = () => {
     setShowSendInvoiceSuccessModal,
     setAppliedStatus,
     handleSelectAll,
+    sendInvoiceLoading: sendInvoiceApiResponse.isLoading,
   };
 };

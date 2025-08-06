@@ -4,6 +4,10 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import './campaign-jtbd-facebook-simulator-screen.scss';
 import { useNavigate } from 'react-router-dom';
 import { FaceBookCampaignMobilePreview } from '@zonofi/seller-tour-stack';
+import {
+  dispatch,
+  updateActiveTourTooltipIndex,
+} from '@zonofi/seller-rtk-store';
 
 export const CampaignJTBDFacebookSimulatorScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -15,6 +19,7 @@ export const CampaignJTBDFacebookSimulatorScreen: React.FC = () => {
           src={SHARED_SVGS.LeftArrowBlack}
           alt=""
           onClick={() => {
+            dispatch(updateActiveTourTooltipIndex(12));
             navigate(-1);
           }}
         />

@@ -45,10 +45,10 @@ import {
 export const useSyncData = () => {
   // State management
   const [checkCompanyGUID, setActiveCompanyGUID] = useState<string | null>(
-    null
+    null,
   );
   const [checkCompanyName, setActiveCompanyName] = useState<string | null>(
-    null
+    null,
   );
   const [showSyncConfirmation, setShowSyncConfirmation] =
     useState<SyncConfirmation>({
@@ -61,8 +61,11 @@ export const useSyncData = () => {
   const [isSyncing, setIsSyncing] = useState(false);
 
   // Hooks and selectors
-  const { fetchAndUploadLocalFiles, isSyncing: isUploadSyncing } =
-    useUploadFiles();
+  const {
+    fetchAndUploadLocalFiles,
+    uploadLogFiles,
+    isSyncing: isUploadSyncing,
+  } = useUploadFiles();
   const { fetchCompaniesData } = useCompanies();
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [erpFileUploadAPI] = useErpFileUploadMutation();
@@ -80,7 +83,7 @@ export const useSyncData = () => {
     isManual?: boolean,
     skipCompanyCheck?: boolean,
     selectedCompany?: Company,
-    fromButton?: boolean
+    fromButton?: boolean,
   ): Promise<void> => {
     console.log(`SyncData called at ${getCurrentTimestamp()} IST`);
     setIsSyncing(true);
@@ -106,9 +109,8 @@ export const useSyncData = () => {
         return;
       }
 
-      const finalSelectedCompany = await handleCompanySelection(
-        selectedCompany
-      );
+      const finalSelectedCompany =
+        await handleCompanySelection(selectedCompany);
 
       // Check if the selected company is disconnected
       const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
@@ -117,7 +119,7 @@ export const useSyncData = () => {
         disconnectedCompanies.some(
           (company) =>
             company.guid === finalSelectedCompany.guid &&
-            company.name === finalSelectedCompany.name
+            company.name === finalSelectedCompany.name,
         );
 
       if (isDisconnectedCompany) {
@@ -145,7 +147,7 @@ export const useSyncData = () => {
         isDifferentCompany,
         setActiveCompanyGUID,
         setActiveCompanyName,
-        setShowSyncConfirmation
+        setShowSyncConfirmation,
       );
 
       if (shouldStop) return;
@@ -162,7 +164,7 @@ export const useSyncData = () => {
         erpFileUploadAPI,
         erpSystemCode,
         companyCode,
-        sellerWorkspaceId
+        sellerWorkspaceId,
       );
       await handleVouchersWithProductsCustomers(
         pref,
@@ -171,7 +173,7 @@ export const useSyncData = () => {
         erpFileUploadAPI,
         erpSystemCode,
         companyCode,
-        sellerWorkspaceId
+        sellerWorkspaceId,
       );
       await handleVouchers(
         pref,
@@ -180,12 +182,16 @@ export const useSyncData = () => {
         erpFileUploadAPI,
         erpSystemCode,
         companyCode,
-        sellerWorkspaceId
+        sellerWorkspaceId,
       );
       await handleManualSyncCompletion(isManual);
       handleNavigationAfterSync(erpSystemCode, config, navigate, isManual);
+      // Upload log files
+      await uploadLogFiles();
     } catch (error) {
       console.error('Error in API calls or combining XML data:', error);
+      // Upload log files
+      await uploadLogFiles();
     } finally {
       setIsSyncing(false);
     }
@@ -196,7 +202,7 @@ export const useSyncData = () => {
     isManual?: boolean,
     skipCompanyCheck?: boolean,
     selectedCompany?: Company,
-    fromButton?: boolean
+    fromButton?: boolean,
   ): Promise<void> => {
     console.log(`SyncOrder called at ${getCurrentTimestamp()} IST sync_Order`);
 
@@ -224,9 +230,8 @@ export const useSyncData = () => {
 
       validateSalesOrderSettings(configOrder);
 
-      const finalSelectedCompany = await handleCompanySelection(
-        selectedCompany
-      );
+      const finalSelectedCompany =
+        await handleCompanySelection(selectedCompany);
 
       // Check if the selected company is disconnected
       const disconnectedCompanies =
@@ -236,7 +241,7 @@ export const useSyncData = () => {
         disconnectedCompanies.some(
           (company) =>
             company.guid === finalSelectedCompany.guid &&
-            company.name === finalSelectedCompany.name
+            company.name === finalSelectedCompany.name,
         );
 
       if (isDisconnectedCompany) {
@@ -272,7 +277,7 @@ export const useSyncData = () => {
         isDifferentCompany,
         setActiveCompanyGUID,
         setActiveCompanyName,
-        setShowSyncConfirmation
+        setShowSyncConfirmation,
       );
 
       if (shouldStop) return;
@@ -289,7 +294,7 @@ export const useSyncData = () => {
 
       const hostname = buildHostname(
         configOrder?.settings?.ipAddress,
-        configOrder?.settings?.port
+        configOrder?.settings?.port,
       );
 
       // Fetch sales orders
@@ -302,7 +307,7 @@ export const useSyncData = () => {
         prefs,
         epochTime,
         salesOrderApi,
-        sellerWorkspaceId
+        sellerWorkspaceId,
       );
       console.log('after sales order call');
 
@@ -312,13 +317,13 @@ export const useSyncData = () => {
         ordersArray,
         finalSelectedCompany,
         hostname,
-        isManual
+        isManual,
       );
       await processOrders(
         updatedJson,
         finalSelectedCompany,
         hostname,
-        isManual
+        isManual,
       );
 
       console.log('updated json', updatedJson);
@@ -328,8 +333,16 @@ export const useSyncData = () => {
         await updatePreviousCompanyPreferences(finalSelectedCompany);
       }
 
+      // Upload log files
+      await uploadLogFiles();
+
       setOrderLoading(false);
     } catch (error) {
+      console.error('Error in SyncOrder:', error);
+
+      // Upload log files
+      await uploadLogFiles();
+
       setOrderLoading(false);
     }
   };
@@ -338,7 +351,7 @@ export const useSyncData = () => {
   const confirmCompany = async (
     activeCompanyGUID: string,
     checkCompanyName: string,
-    selectedCompany: Company
+    selectedCompany: Company,
   ): Promise<void> => {
     if (!activeCompanyGUID) {
       console.error('Active Company GUID is missing!');

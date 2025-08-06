@@ -167,7 +167,8 @@ export default class App {
               try {
                 console.log('Logs menu item clicked!');
                 const userDataPath = ElectronApp.getPath('userData');
-                const logManager = initLogManager(userDataPath);
+
+                const logManager = initLogManager(userDataPath, 15);
                 const logsFolderPath = logManager.getLogsFolder();
 
                 console.log('Opening logs folder:', logsFolderPath);
@@ -242,7 +243,7 @@ export default class App {
           pathname: join(__dirname, '..', rendererAppName, 'index.html'),
           protocol: 'file:',
           slashes: true,
-        })
+        }),
       );
     }
 
@@ -260,7 +261,11 @@ export default class App {
 
     // Initialize simple log manager
     const logUserDataPath = app.getPath('userData');
-    const logManager = initLogManager(logUserDataPath);
+
+    const savedPreferences = loadPreferences();
+    const logRotationDays = savedPreferences?.settings?.logRotation || 15;
+
+    const logManager = initLogManager(logUserDataPath, logRotationDays);
 
     // Override console.log to use simple log rotation
     const originalConsoleLog = console.log;
@@ -307,7 +312,7 @@ export default class App {
           savedPreferences?.settings?.frequency > 0
         ) {
           console.log(
-            'Found automatic sync configuration, initializing cron jobs...'
+            'Found automatic sync configuration, initializing cron jobs...',
           );
 
           const selectedErpType = savedPreferences?.userData?.selectedErpType;
@@ -326,7 +331,7 @@ export default class App {
           console.log('Cron jobs initialized successfully on startup');
         } else {
           console.log(
-            'No automatic sync configuration found or frequency is 0, skipping cron job initialization'
+            'No automatic sync configuration found or frequency is 0, skipping cron job initialization',
           );
         }
       } catch (error) {
@@ -376,11 +381,11 @@ export default class App {
               console.log('Vouchers found:', vouchers.length);
               console.log(
                 'VoucherStartDate from preferences:',
-                voucherStartDate
+                voucherStartDate,
               );
 
               const allAlterIds = vouchers.map((voucher) =>
-                parseInt(voucher?.ALTERID?.[0]?._, 10)
+                parseInt(voucher?.ALTERID?.[0]?._, 10),
               );
               console.log('All ALTERID values:', allAlterIds);
 
@@ -390,7 +395,7 @@ export default class App {
               });
               console.log(
                 'Vouchers with exact voucherStartDate:',
-                filteredVouchers.length
+                filteredVouchers.length,
               );
 
               if (!filteredVouchers.length) {
@@ -403,7 +408,7 @@ export default class App {
                 console.log('Looking for date >=', voucherStartDate);
 
                 const closestDate = allDates.find(
-                  (date) => date >= voucherStartDate
+                  (date) => date >= voucherStartDate,
                 );
 
                 if (closestDate) {
@@ -420,11 +425,11 @@ export default class App {
 
               if (filteredVouchers.length) {
                 const filteredAlterIds = filteredVouchers.map((voucher) =>
-                  parseInt(voucher?.ALTERID?.[0]?._, 10)
+                  parseInt(voucher?.ALTERID?.[0]?._, 10),
                 );
                 console.log(
                   'Filtered Voucher ALTERID Values:',
-                  filteredAlterIds
+                  filteredAlterIds,
                 );
 
                 minAlterId = Math.min(...filteredAlterIds);
@@ -434,7 +439,7 @@ export default class App {
               } else {
                 console.log(
                   'No vouchers found for any date >= voucherStartDate:',
-                  voucherStartDate
+                  voucherStartDate,
                 );
                 // Both minAlterId and maxAlterId remain 0 when no data found
                 console.log('Setting both minAlterId and maxAlterId to 0');
@@ -447,7 +452,7 @@ export default class App {
           console.error('Error fetching vouchers data from Tally:', error);
           return error;
         }
-      }
+      },
     );
 
     ipcMain.handle(
@@ -507,7 +512,7 @@ export default class App {
           console.error('Error fetching vouchers data from Tally:', error);
           return error;
         }
-      }
+      },
     );
 
     ipcMain.handle(
@@ -588,7 +593,7 @@ export default class App {
           console.error('Error fetching vouchers data from Tally:', error);
           return error;
         }
-      }
+      },
     );
 
     ipcMain.handle(
@@ -614,14 +619,14 @@ export default class App {
           console.error('Error fetching trail balance data from Tally:', error);
           return error;
         }
-      }
+      },
     );
 
     const getLatestAlterIdAndUpdateCustomer = (
       type: string,
       data: any,
       workspaceId: string,
-      companyNamePrev?: string
+      companyNamePrev?: string,
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -682,7 +687,7 @@ export default class App {
       type: string,
       data: any,
       workspaceId: string,
-      companyNamePrev?: string
+      companyNamePrev?: string,
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -743,7 +748,7 @@ export default class App {
       type: string,
       data: any,
       workspaceId: string,
-      companyNamePrev?: string
+      companyNamePrev?: string,
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -821,7 +826,7 @@ export default class App {
               'LEDGER',
               response?.data,
               workspaceId,
-              savedPreferences?.settings?.companyNamePrev
+              savedPreferences?.settings?.companyNamePrev,
             );
             return response?.data;
           }
@@ -831,7 +836,7 @@ export default class App {
           console.error('Error fetching ledger data from Tally:', error);
           return error;
         }
-      }
+      },
     );
 
     ipcMain.handle(
@@ -854,7 +859,7 @@ export default class App {
               'STOCKITEM',
               response?.data,
               workspaceId,
-              savedPreferences?.settings?.companyNamePrev
+              savedPreferences?.settings?.companyNamePrev,
             );
             return response?.data;
           }
@@ -864,7 +869,7 @@ export default class App {
           console.error('Error fetching stockitem data from Tally:', error);
           return error;
         }
-      }
+      },
     );
 
     ipcMain.handle(
@@ -880,21 +885,21 @@ export default class App {
             'STOCKITEM',
             response?.data,
             workspaceId,
-            savedPreferences?.settings?.companyNamePrev
+            savedPreferences?.settings?.companyNamePrev,
           );
           return response.data;
         } catch (error) {
           console.error('Error in getVoucherStockItems:', error);
           throw error;
         }
-      }
+      },
     );
 
     const getLatestAlterIdAndUpdateVoucherCustomers = (
       type: string,
       data: any,
       workspaceId: string,
-      companyNamePrev?: string
+      companyNamePrev?: string,
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -972,7 +977,7 @@ export default class App {
               'LEDGER',
               response?.data,
               workspaceId,
-              savedPreferences?.settings?.companyNamePrev
+              savedPreferences?.settings?.companyNamePrev,
             );
             return response?.data;
           }
@@ -981,11 +986,11 @@ export default class App {
         } catch (error) {
           console.error(
             'Error fetching voucher customer data from Tally:',
-            error
+            error,
           );
           return error;
         }
-      }
+      },
     );
 
     ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
@@ -1034,11 +1039,11 @@ export default class App {
         } catch (error) {
           console.error(
             'Error fetching Active Companies data from Tally:',
-            error
+            error,
           );
           return error;
         }
-      }
+      },
     );
 
     ipcMain.handle('getInvoices', async (event, { hostname, xmlReqData }) => {
@@ -1061,7 +1066,7 @@ export default class App {
       } catch (error) {
         console.error(
           'Error fetching Active Companies data from Tally:',
-          error
+          error,
         );
         return error;
       }
@@ -1090,11 +1095,11 @@ export default class App {
         } catch (error) {
           console.error(
             'Error fetching Active Companies data from Tally:',
-            error
+            error,
           );
           return error;
         }
-      }
+      },
     );
 
     ipcMain.handle(
@@ -1119,11 +1124,11 @@ export default class App {
         } catch (error) {
           console.error(
             'Error fetching Active Companies data from Tally:',
-            error
+            error,
           );
           return error;
         }
-      }
+      },
     );
 
     ipcMain.handle(
@@ -1148,11 +1153,11 @@ export default class App {
         } catch (error) {
           console.error(
             'Error fetching Active Companies data from Tally:',
-            error
+            error,
           );
           return error;
         }
-      }
+      },
     );
 
     // Handler for folder selection
@@ -1281,7 +1286,7 @@ export default class App {
                 console.error('Error processing file:', file, error);
                 return null;
               }
-            })
+            }),
           );
 
           return {
@@ -1310,14 +1315,14 @@ export default class App {
 
         const substituteCompanyName = companyNamePrev.replace(
           /[\/\\:*?"<>|]/g,
-          '-'
+          '-',
         );
         const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
 
         let finalFolderPath = folderPath;
         const companyNameFolderPath = path.join(
           folderPath,
-          substituteCompanyName
+          substituteCompanyName,
         );
         const companyGuidFolderPath = path.join(folderPath, companyGuidPrev);
 
@@ -1431,8 +1436,8 @@ export default class App {
                 ext === '.csv'
                   ? 'text/csv'
                   : ext === '.xls' || ext === '.xlsx'
-                  ? 'application/vnd.ms-excel'
-                  : 'unknown';
+                    ? 'application/vnd.ms-excel'
+                    : 'unknown';
 
               return {
                 fileName: file,
@@ -1443,7 +1448,7 @@ export default class App {
               console.error('Error creating blob:', error);
               return null;
             }
-          })
+          }),
         );
 
         return {
@@ -1476,7 +1481,7 @@ export default class App {
         };
 
         let files = readdirSync(folderPath).filter((file) =>
-          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
+          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext)),
         );
 
         if (files.length === 0) {
@@ -1527,13 +1532,13 @@ export default class App {
           const timestamp =
             `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
               2,
-              '0'
+              '0',
             )}-${String(now.getDate()).padStart(2, '0')}` +
             `_${String(now.getHours()).padStart(2, '0')}-${String(
-              now.getMinutes()
+              now.getMinutes(),
             ).padStart(2, '0')}-${String(now.getSeconds()).padStart(
               2,
-              '0'
+              '0',
             )}-${String(now.getMilliseconds()).padStart(3, '0')}`;
 
           const ext = path.extname(file);
@@ -1541,7 +1546,7 @@ export default class App {
 
           baseName = baseName.replace(
             /_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{3}$/,
-            ''
+            '',
           );
           console.log('baseName', baseName);
 
@@ -1589,13 +1594,13 @@ export default class App {
 
           const substituteCompanyName = companyNamePrev.replace(
             /[\/\\:*?"<>|]/g,
-            '-'
+            '-',
           );
           const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
 
           const companyNameFolderPath = path.join(
             folderPath,
-            substituteCompanyName
+            substituteCompanyName,
           );
           const companyGuidFolderPath = path.join(folderPath, companyGuidPrev);
 
@@ -1622,8 +1627,8 @@ export default class App {
 
         const files = readdirSync(finalFolderPath).filter((file) =>
           ['pdf', 'jpg', 'jpeg', 'png'].some((ext) =>
-            file.toLowerCase().endsWith(ext)
-          )
+            file.toLowerCase().endsWith(ext),
+          ),
         );
 
         if (files.length === 0) {
@@ -1675,153 +1680,10 @@ export default class App {
     function loadPreferences() {
       try {
         const preferences = JSON.parse(readFileSync(preferencesFile, 'utf8'));
-
-        const migratedPreferences = checkAndMigrateAlterIds(preferences);
-
-        if (migratedPreferences !== preferences) {
-          savePreferences(migratedPreferences);
-        }
-
-        return migratedPreferences;
+        return preferences;
       } catch (error) {
         return {};
       }
-    }
-
-    function checkAndMigrateAlterIds(preferences) {
-      if (!preferences) return preferences;
-
-      const workspaceId = preferences?.userData?.workspaceId;
-      const lastSyncedCompanyName = preferences?.settings?.companyNamePrev;
-
-      console.log('Running alter ID migration check on app startup...');
-      console.log(`Migration check - workspaceId: ${workspaceId}`);
-      console.log(
-        `Migration check - lastSyncedCompanyName: ${lastSyncedCompanyName}`
-      );
-
-      if (!workspaceId || !lastSyncedCompanyName) {
-        console.log(
-          'No workspace ID or last synced company name found, skipping alter ID migration'
-        );
-        return preferences;
-      }
-
-      const alterIdKeys = [
-        'TEMP_PRODUCT_ALTERID',
-        'PRODUCT_ALTERID',
-        'TEMP_CUSTOMER_ALTERID',
-        'CUSTOMER_ALTERID',
-        'TEMP_VOUCHERS_ALTERID',
-        'VOUCHERS_ALTERID',
-        'TEMP_VOUCHERS_PRODUCTS_ALTERID',
-        'VOUCHERS_PRODUCTS_ALTERID',
-        'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
-        'VOUCHERS_CUSTOMERS_ALTERID',
-      ];
-
-      let hasChanges = false;
-      const migratedPreferences = { ...preferences };
-
-      alterIdKeys.forEach((key) => {
-        const alterIdData = preferences[key];
-
-        if (alterIdData && typeof alterIdData === 'object') {
-          if (alterIdData[workspaceId]) {
-            // If value after workspaceId is a string or number, it's old format
-            if (
-              typeof alterIdData[workspaceId] === 'string' ||
-              typeof alterIdData[workspaceId] === 'number'
-            ) {
-              console.log(`Migrating ${key} from old format to new format`);
-              console.log(`Old format:`, alterIdData);
-
-              const alterIdValue = alterIdData[workspaceId];
-
-              migratedPreferences[key] = {
-                [workspaceId]: {
-                  [lastSyncedCompanyName]: alterIdValue,
-                },
-              };
-
-              console.log(`New format:`, migratedPreferences[key]);
-              hasChanges = true;
-            }
-            // If value after workspaceId is an object, it's already in new format
-          } else {
-            // Check if there are any other workspaceIds in the alter ID data
-            const existingWorkspaceIds = Object.keys(alterIdData);
-            if (existingWorkspaceIds.length > 0) {
-              // Check if any of the existing workspaceIds have old format data
-              let needsMigration = false;
-              const oldFormatData = {};
-
-              existingWorkspaceIds.forEach((existingWorkspaceId) => {
-                const value = alterIdData[existingWorkspaceId];
-                if (typeof value === 'string' || typeof value === 'number') {
-                  // This is old format data that needs migration
-                  oldFormatData[existingWorkspaceId] = value;
-                  needsMigration = true;
-                }
-              });
-
-              if (needsMigration) {
-                console.log(
-                  `Migrating ${key} from old format to new format using current workspaceId`
-                );
-                console.log(`Old format data:`, oldFormatData);
-
-                // Convert old format data to new format using CURRENT workspaceId
-                const newFormatData = {};
-
-                // Use current workspaceId as the first layer
-                newFormatData[workspaceId] = {};
-
-                // Convert all old format values to new format under current workspaceId
-                Object.keys(oldFormatData).forEach((existingWorkspaceId) => {
-                  newFormatData[workspaceId][lastSyncedCompanyName] =
-                    oldFormatData[existingWorkspaceId];
-                });
-
-                // Preserve any existing new format data for the current workspaceId
-                if (
-                  alterIdData[workspaceId] &&
-                  typeof alterIdData[workspaceId] === 'object'
-                ) {
-                  newFormatData[workspaceId] = {
-                    ...newFormatData[workspaceId],
-                    ...alterIdData[workspaceId],
-                  };
-                }
-
-                migratedPreferences[key] = newFormatData;
-                console.log(`New format:`, migratedPreferences[key]);
-                hasChanges = true;
-              } else {
-                console.log(
-                  `${key} does not have workspaceId ${workspaceId}, but all data is already in new format`
-                );
-              }
-            } else {
-              console.log(`${key} is empty object, skipping migration`);
-            }
-          }
-        } else {
-          console.log(
-            `${key} is not an object or is null/undefined, skipping migration`
-          );
-        }
-      });
-
-      if (hasChanges) {
-        console.log('Alter ID migration completed successfully');
-      } else {
-        console.log(
-          'No migration needed - all alter IDs are already in correct format'
-        );
-      }
-
-      return migratedPreferences;
     }
 
     // Save preferences
@@ -1835,6 +1697,13 @@ export default class App {
     ipcMain.handle('getPreferences', () => loadPreferences());
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
+
+      if (preferences?.settings?.logRotation) {
+        if (logManager) {
+          logManager.updateLogRotationDays(preferences.settings.logRotation);
+        }
+      }
+
       return true;
     });
 
@@ -1847,6 +1716,30 @@ export default class App {
       initializeTallySalesOrderSync();
       initializeCustomSalesOrderSync();
       return true;
+    });
+
+    ipcMain.handle('getLogManager', () => {
+      return logManager
+        ? {
+            ...logManager.getLogFileInfo(),
+            getCurrentLogFilePath: logManager.getCurrentLogFilePath(),
+            getLogsFolder: logManager.getLogsFolder(),
+          }
+        : null;
+    });
+
+    ipcMain.handle('readLogFile', async () => {
+      try {
+        const fs = require('fs');
+        const currentLogPath = logManager?.getCurrentLogFilePath();
+        if (currentLogPath && fs.existsSync(currentLogPath)) {
+          return fs.readFileSync(currentLogPath, 'utf8');
+        }
+        return null;
+      } catch (error) {
+        console.error('Error reading log file:', error);
+        return null;
+      }
     });
 
     ipcMain.handle('setAlterId1', (event, { workspaceId, companyNamePrev }) => {
@@ -1862,7 +1755,7 @@ export default class App {
       console.log('Previous sync company:', companyNamePrev);
       console.log(
         'TEMP_PRODUCT_ALTERID:',
-        savedPreferences?.TEMP_PRODUCT_ALTERID
+        savedPreferences?.TEMP_PRODUCT_ALTERID,
       );
 
       if (savedPreferences?.TEMP_PRODUCT_ALTERID?.[workspaceId]) {
@@ -1889,7 +1782,7 @@ export default class App {
         } else {
           console.log(
             'No company-specific alter ID found for:',
-            companyNamePrev
+            companyNamePrev,
           );
         }
       } else {
@@ -1911,7 +1804,7 @@ export default class App {
       console.log('Previous company name:', companyNamePrev);
       console.log(
         'TEMP_VOUCHERS_ALTERID:',
-        savedPreferences?.TEMP_VOUCHERS_ALTERID
+        savedPreferences?.TEMP_VOUCHERS_ALTERID,
       );
 
       if (savedPreferences?.TEMP_VOUCHERS_ALTERID?.[workspaceId]) {
@@ -1938,7 +1831,7 @@ export default class App {
         } else {
           console.log(
             'No company-specific alter ID found for:',
-            companyNamePrev
+            companyNamePrev,
           );
         }
       } else {
@@ -1961,7 +1854,7 @@ export default class App {
       console.log('Previous company name:', companyNamePrev);
       console.log(
         'TEMP_CUSTOMER_ALTERID:',
-        savedPreferences?.TEMP_CUSTOMER_ALTERID
+        savedPreferences?.TEMP_CUSTOMER_ALTERID,
       );
 
       if (savedPreferences?.TEMP_CUSTOMER_ALTERID?.[workspaceId]) {
@@ -1988,7 +1881,7 @@ export default class App {
         } else {
           console.log(
             'No company-specific alter ID found for:',
-            companyNamePrev
+            companyNamePrev,
           );
         }
       } else {
@@ -2009,7 +1902,7 @@ export default class App {
       console.log('Previous sync company:', companyNamePrev);
       console.log(
         'TEMP_VOUCHERS_PRODUCTS_ALTERID:',
-        savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID
+        savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID,
       );
 
       if (savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]) {
@@ -2039,7 +1932,7 @@ export default class App {
         } else {
           console.log(
             'No company-specific alter ID found for:',
-            companyNamePrev
+            companyNamePrev,
           );
         }
       } else {
@@ -2060,7 +1953,7 @@ export default class App {
       console.log('Previous sync company:', companyNamePrev);
       console.log(
         'TEMP_VOUCHERS_CUSTOMERS_ALTERID:',
-        savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID
+        savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
       );
 
       if (savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]) {
@@ -2091,7 +1984,7 @@ export default class App {
         } else {
           console.log(
             'No company-specific alter ID found for:',
-            companyNamePrev
+            companyNamePrev,
           );
         }
       } else {
@@ -2177,7 +2070,7 @@ export default class App {
           'Updated cron job:',
           currentCronJob,
           '| Is Running:',
-          isCronRunning
+          isCronRunning,
         );
       } catch (error) {
         console.error('Error in initializeSyncJob:', error);
@@ -2186,13 +2079,13 @@ export default class App {
 
     function initializeCronJobs(
       frequencyInMinutes: number,
-      frequencyInHours: number
+      frequencyInHours: number,
     ) {
       try {
         const cronExpression = `0 */${frequencyInHours} * * *`;
 
         console.log(
-          `Initializing cron job with frequency: ${frequencyInHours} hr for Tally`
+          `Initializing cron job with frequency: ${frequencyInHours} hr for Tally`,
         );
 
         if (currentCronJob) {
@@ -2210,10 +2103,10 @@ export default class App {
             });
 
             console.log(
-              `Cron job executed at (IST): ${nowIST} | Execution count: ${executionCount}`
+              `Cron job executed at (IST): ${nowIST} | Execution count: ${executionCount}`,
             );
             console.log(
-              `Cron job triggered every ${frequencyInHours} hr for Tally`
+              `Cron job triggered every ${frequencyInHours} hr for Tally`,
             );
 
             isCronRunning = true;
@@ -2225,7 +2118,7 @@ export default class App {
         });
 
         console.log(
-          `Scheduled new cron job with cron expression: ${cronExpression}  at ${getCurrentISTTime()}`
+          `Scheduled new cron job with cron expression: ${cronExpression}  at ${getCurrentISTTime()}`,
         );
         currentCronJob.start();
         isCronRunning = true;
@@ -2281,14 +2174,14 @@ export default class App {
     }
     function setupTallySalesOrderCronJob(
       frequencyInMinutes: number,
-      frequencyInHours: number
+      frequencyInHours: number,
     ) {
       try {
         const cronExpression = `0 */${frequencyInHours} * * *`;
 
         if (currentCronJobTallySalesOrder) {
           console.log(
-            'Stopping existing cron job before scheduling a new one for Tally Sales Order'
+            'Stopping existing cron job before scheduling a new one for Tally Sales Order',
           );
           currentCronJobTallySalesOrder.stop();
           currentCronJobTallySalesOrder = null;
@@ -2298,21 +2191,21 @@ export default class App {
           cronExpression,
           () => {
             console.log(
-              `Cron job executed at: ${getCurrentISTTime()} | Every ${frequencyInHours} hr for Tally Sales Order`
+              `Cron job executed at: ${getCurrentISTTime()} | Every ${frequencyInHours} hr for Tally Sales Order`,
             );
             triggerTallySalesOrderSync();
           },
           null,
-          true
+          true,
         );
 
         console.log(
-          `Scheduled new cron job with cron expression: ${cronExpression} for Tally Sales Order`
+          `Scheduled new cron job with cron expression: ${cronExpression} for Tally Sales Order`,
         );
       } catch (error) {
         console.error(
           'Error while setting up cron job for Tally Sales Order:',
-          error
+          error,
         );
       }
     }
@@ -2353,13 +2246,13 @@ export default class App {
 
     function setupCustomSalesOrderCronJob(
       frequencyInMinutes: number,
-      frequencyInHours: number
+      frequencyInHours: number,
     ) {
       const cronExpression = `0 */${frequencyInHours} * * *`;
 
       if (currentCronJobCustomSalesOrder) {
         console.log(
-          'Stopping existing cron job before scheduling a new one for Custom Sales Order'
+          'Stopping existing cron job before scheduling a new one for Custom Sales Order',
         );
         currentCronJobCustomSalesOrder.stop();
         currentCronJobCustomSalesOrder = null;
@@ -2369,16 +2262,16 @@ export default class App {
         cronExpression,
         () => {
           console.log(
-            `Cron job triggered every ${frequencyInHours} hr for Custom Sales Order`
+            `Cron job triggered every ${frequencyInHours} hr for Custom Sales Order`,
           );
           triggerCustomSalesOrderSync();
         },
         null,
-        true
+        true,
       );
 
       console.log(
-        `Scheduled new cron job with cron expression: ${cronExpression} for Custom Sales Order`
+        `Scheduled new cron job with cron expression: ${cronExpression} for Custom Sales Order`,
       );
     }
 
@@ -2417,7 +2310,7 @@ export default class App {
 
       if (currentCronJobSyncNow) {
         console.log(
-          'Stopping existing cron job before scheduling a new one for Custom'
+          'Stopping existing cron job before scheduling a new one for Custom',
         );
         currentCronJobSyncNow.stop();
         currentCronJobSyncNow = null;
@@ -2427,16 +2320,16 @@ export default class App {
         cronExpression,
         () => {
           console.log(
-            `Cron job triggered every ${frequencyInHours} hr for Custom`
+            `Cron job triggered every ${frequencyInHours} hr for Custom`,
           );
           notifyRendererToSyncNow();
         },
         null,
-        true
+        true,
       );
 
       console.log(
-        `Scheduled new cron job with cron expression: ${cronExpression} for Custom`
+        `Scheduled new cron job with cron expression: ${cronExpression} for Custom`,
       );
     }
 
@@ -2470,7 +2363,7 @@ export default class App {
             ? new Date(
                 savedPreferencesconfig?.settings?.latestAuditLogDate > 1e12
                   ? savedPreferencesconfig?.settings?.latestAuditLogDate
-                  : savedPreferencesconfig?.settings?.latestAuditLogDate * 1000
+                  : savedPreferencesconfig?.settings?.latestAuditLogDate * 1000,
               )
                 .toISOString()
                 .replace('T', '_')
@@ -2481,7 +2374,7 @@ export default class App {
           const userDataPath = app.getPath('userData');
           const salesOrderFolderPath = path.join(
             userDataPath,
-            `salesOrderHistory${syncType}`
+            `salesOrderHistory${syncType}`,
           );
 
           if (!fs.existsSync(salesOrderFolderPath)) {
@@ -2493,12 +2386,12 @@ export default class App {
           fs.writeFileSync(
             jsonFilePath,
             JSON.stringify(orders, null, 2),
-            'utf8'
+            'utf8',
           );
 
           const metaDataFilePath = path.join(
             salesOrderFolderPath,
-            'metaData.json'
+            'metaData.json',
           );
 
           let metaData: { timestamp: string }[] = [];
@@ -2516,7 +2409,7 @@ export default class App {
           fs.writeFileSync(
             metaDataFilePath,
             JSON.stringify(metaData, null, 2),
-            'utf8'
+            'utf8',
           );
 
           console.log(`Sales order JSON file saved at: ${jsonFilePath}`);
@@ -2527,7 +2420,7 @@ export default class App {
           console.error('Error saving files:', error);
           return { success: false, error: error.message };
         }
-      }
+      },
     );
 
     ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
@@ -2546,7 +2439,7 @@ export default class App {
       try {
         const salesOrderFolderPath = path.join(
           selectedFolderPath,
-          'Sales Order'
+          'Sales Order',
         );
 
         if (!fs.existsSync(salesOrderFolderPath)) {
@@ -2586,7 +2479,7 @@ export default class App {
         const metaDataPath = path.join(
           userDataPath,
           `salesOrderHistory${erpSystemCode}`,
-          'metaData.json'
+          'metaData.json',
         );
 
         if (!fs.existsSync(metaDataPath)) return [];
@@ -2607,7 +2500,7 @@ export default class App {
           'Fetching sales data for:',
           erpSystemCode,
           'Timestamp:',
-          timestamp
+          timestamp,
         );
 
         if (!erpSystemCode || !timestamp) return [];
@@ -2616,7 +2509,7 @@ export default class App {
         const filePath = path.join(
           userDataPath,
           `salesOrderHistory${erpSystemCode}`,
-          `${timestamp}.json`
+          `${timestamp}.json`,
         );
 
         console.log('filePath', filePath);
@@ -2647,7 +2540,7 @@ export default class App {
           const userDataPath = app.getPath('userData');
           const savePath = path.join(
             userDataPath,
-            `upload_status_${timestamp}.xlsx`
+            `upload_status_${timestamp}.xlsx`,
           );
           console.log('savePath', savePath);
 
@@ -2669,7 +2562,7 @@ export default class App {
           XLSX.utils.book_append_sheet(
             newWorkbook,
             newWorksheet,
-            'Upload Status'
+            'Upload Status',
           );
 
           XLSX.writeFile(newWorkbook, savePath);
@@ -2679,7 +2572,7 @@ export default class App {
           console.error('Error generating Excel file:', error);
           return { success: false, error: error.message };
         }
-      }
+      },
     );
 
     function migrateAlterIdsFromGuidToName(preferences) {

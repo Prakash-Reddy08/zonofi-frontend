@@ -18,7 +18,7 @@ import { useCompanies } from '../companies/useCompanies';
 export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const { fetchAndUploadLocalFiles } = useUploadFiles();
+  const { fetchAndUploadLocalFiles, uploadLogFiles } = useUploadFiles();
   const { fetchCompaniesData } = useCompanies();
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
@@ -72,8 +72,8 @@ export const useSyncNowCustom = () => {
               master,
               workspaceId,
             },
-          }).unwrap()
-        )
+          }).unwrap(),
+        ),
       );
 
       const notMappedMasters: string[] = [];
@@ -114,7 +114,7 @@ export const useSyncNowCustom = () => {
       });
 
       const allMapped = responses.every(
-        (response) => response?.isMapped === true
+        (response) => response?.isMapped === true,
       );
       setIsAllMapped(allMapped);
       setIsLoading(false);
@@ -136,7 +136,7 @@ export const useSyncNowCustom = () => {
           const useConfigData = await window.electron?.getPreferences();
           console.log(
             'erpFileUploadAPIResponse: ',
-            erpFileUploadAPIResponse?.data
+            erpFileUploadAPIResponse?.data,
           );
 
           //@ts-ignore
@@ -180,7 +180,7 @@ export const useSyncNowCustom = () => {
       !configData?.settings?.isSyncDivisions
     ) {
       toast.warn(
-        'Please select atleast one master for importing the file from configurations'
+        'Please select atleast one master for importing the file from configurations',
       );
       return;
     }
@@ -200,7 +200,7 @@ export const useSyncNowCustom = () => {
       ];
 
       const mappedMasters = allMasters.filter(
-        (master) => !notMappedMasters.includes(master)
+        (master) => !notMappedMasters.includes(master),
       );
 
       console.log('Mapped Masters:', mappedMasters);
@@ -261,7 +261,7 @@ export const useSyncNowCustom = () => {
                 .join(', ');
 
               toast.warn(
-                `Mapping not found for: ${formattedMissingMasters}. Please map them.`
+                `Mapping not found for: ${formattedMissingMasters}. Please map them.`,
               );
             }
 
@@ -274,7 +274,7 @@ export const useSyncNowCustom = () => {
               response?.files?.forEach((file) => {
                 const blobFile = base64ToBlob(
                   file?.base64Content,
-                  file?.fileType
+                  file?.fileType,
                 );
                 console.log('blobFile: ', blobFile);
                 formData.append('files', blobFile, `${file?.fileName}`);
@@ -295,19 +295,28 @@ export const useSyncNowCustom = () => {
                 workspaceId: sellerWorkspaceIdUserData || workspaceId,
                 body: formData,
               });
+              uploadLogFiles();
             } else {
               toast.warn(`Sync failed! No files found in the selected folder`);
+              uploadLogFiles();
+
               setIsSyncing(false);
             }
-          }
+          },
         )
         .catch((error) => {
           console.error('Error fetching companies:', error);
+          // Upload log files
+          uploadLogFiles();
+
           setIsSyncing(false);
         });
       //   fetchData();
     } catch (error) {
       console.error('Error checking configuration:', error);
+      // Upload log files
+      await uploadLogFiles();
+
       setIsSyncing(false);
     }
   };
@@ -322,7 +331,7 @@ export const useSyncNowCustom = () => {
       if (!configDataOrder?.settings?.isSalesOrder) {
         toast.warning(
           'Please select a sales order to export data on the settings!',
-          { position: 'top-right' }
+          { position: 'top-right' },
         );
         return;
       }
@@ -342,7 +351,7 @@ export const useSyncNowCustom = () => {
 
       const auditTimestamps = response
         .map(
-          (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
+          (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0,
         )
         .filter((timestamp) => timestamp > 0);
       if (auditTimestamps.length > 0) {
@@ -394,15 +403,14 @@ export const useSyncNowCustom = () => {
               OrderedAMT: line?.proratedLinePriceWithTax || '',
               OrderSavings: order?.discount || '',
               NetOrderValue: order?.subTotalWithTax || '',
-            })) || []
+            })) || [],
         );
 
         console.log('Formatted Data for Excel:', formattedData);
 
         // @ts-ignore
-        const { success, filePath } = await window.electron.saveSalesOrdersCSV(
-          formattedData
-        );
+        const { success, filePath } =
+          await window.electron.saveSalesOrdersCSV(formattedData);
 
         const updatedResponse = response.map((order: any) => ({
           ...order,
@@ -419,15 +427,29 @@ export const useSyncNowCustom = () => {
 
         if (success) {
           toast.success(`Excel file successfully saved at: ${filePath}`);
+
+          // Upload log files
+          await uploadLogFiles();
         } else {
           toast.error('Failed to save Excel file');
+
+          // Upload log files
+          await uploadLogFiles();
+
           return;
         }
       } else {
         toast.error('No valid orders found in the response.');
+
+        // Upload log files
+        await uploadLogFiles();
       }
     } catch (error) {
       console.error('Error in SyncOrderCustom:', error);
+
+      // Upload log files
+      await uploadLogFiles();
+
       setIsOrder(false);
     }
   };

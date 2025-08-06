@@ -1,5 +1,5 @@
 import { SHARED_SVGS } from '@zonofi/shared';
-import { finService } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, finService } from '@zonofi/seller-rtk-store';
 import { useState } from 'react';
 import {
   PublishStatus,
@@ -15,10 +15,13 @@ interface HeaderProps {
   onPublish: () => void;
   isPublished: boolean;
   customerCount?: number;
+  onEdit: () => void;
+  onDelete: () => void;
+  isAllowDelete: boolean;
 }
 
 export const useHeader = (props: HeaderProps) => {
-  const { onPublish, isPublished, customerCount } = props;
+  const { onPublish, isPublished, onEdit, onDelete, isAllowDelete } = props;
   const [openAction, setOpenAction] = useState(false);
   const [params] = useSearchParams();
   const getColor = (status: PublishStatus) => {
@@ -42,7 +45,7 @@ export const useHeader = (props: HeaderProps) => {
   const shareUrl = (campaignId: string) => {
     const baseUrl = getBaseUrl();
     const shareUrl = encodeURIComponent(
-      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa`
+      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa`,
     );
     if (navigator.share) {
       navigator
@@ -58,7 +61,7 @@ export const useHeader = (props: HeaderProps) => {
       window.open(
         facebookShareUrl,
         '_blank',
-        'width=600,height=400,noopener=yes,noreferrer=yes'
+        'width=600,height=400,noopener=yes,noreferrer=yes',
       );
     }
   };
@@ -69,25 +72,26 @@ export const useHeader = (props: HeaderProps) => {
 
   const actionButtonOptions = {
     options: [
-      ...(isUserPermittedToPublishCampaign && customerCount && customerCount > 0
-        ? [
-            {
-              text: isPublished ? 'Resend' : 'Publish',
-              onClick: () => {
-                finService.trackEvent('campaign-publish', {
-                  user_id: userData?.id,
-                  email: userData?.email,
-                  name: userData?.firstName + ' ' + userData?.lastName,
-                  sellerWorkspaceId: workspaceId,
-                });
-                onPublish();
-              },
-              icon: isPublished
-                ? SHARED_SVGS.ResendIcon
-                : SHARED_SVGS.RightBlack,
-            },
-          ]
-        : []),
+      {
+        text: 'Modify',
+        onClick: () => {
+          onEdit();
+        },
+        icon: SHARED_SVGS.EditIcon,
+      },
+      {
+        text: isPublished ? 'Resend' : 'Publish',
+        onClick: () => {
+          finService.trackEvent('campaign-publish', {
+            user_id: userData?.id,
+            email: userData?.email,
+            name: userData?.firstName + ' ' + userData?.lastName,
+            sellerWorkspaceId: workspaceId,
+          });
+          onPublish();
+        },
+        icon: isPublished ? SHARED_SVGS.ResendIcon : SHARED_SVGS.RightBlack,
+      },
       {
         text: 'Share',
         onClick: () => {
@@ -95,6 +99,17 @@ export const useHeader = (props: HeaderProps) => {
         },
         icon: SHARED_SVGS.ShareIcon,
       },
+      ...(isAllowDelete
+        ? [
+            {
+              text: 'Delete',
+              onClick: () => {
+                onDelete();
+              },
+              icon: SHARED_SVGS.TrashIcon,
+            },
+          ]
+        : []),
     ],
   };
 

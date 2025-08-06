@@ -13,11 +13,11 @@ export const TourTooltipData = (
   currentTourStepIndex: number,
   currentChecklistItemIndex: number,
   tourDataFromFirebase: FirebaseTourProgress[],
-  navigate?: any
+  navigate?: any,
 ): Step[][] => {
   console.log(
     'tooltip data called, currentActiveItemIndex',
-    currentChecklistItemIndex
+    currentChecklistItemIndex,
   );
 
   return [
@@ -69,14 +69,14 @@ export const TourTooltipData = (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             console.log(
               'currentChecklistItemIndex from tourdata for customers: ',
-              currentChecklistItemIndex
+              currentChecklistItemIndex,
             );
             const checklistItemId = tourDataFromFirebase?.find(
-              (tour) => tour.order === currentChecklistItemIndex
+              (tour) => tour.order === currentChecklistItemIndex,
             )?.id;
 
             console.log('checklistItemId: ', checklistItemId);
@@ -85,7 +85,7 @@ export const TourTooltipData = (
               updateTourProgress(checklistItemId || '');
             console.log(
               'currentChecklistItemIndex from tourdata for customers after: ',
-              currentChecklistItemIndex
+              currentChecklistItemIndex,
             );
             primaryProps.onClick(e);
           },
@@ -167,7 +167,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             primaryProps.onClick(e);
           },
@@ -175,7 +175,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: { onClick: (arg0: any) => void },
-            skipProps: any
+            skipProps: any,
           ) => {
             backProps.onClick(e);
           },
@@ -219,7 +219,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
           },
@@ -229,7 +229,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: { onClick: (arg0: any) => void },
-            skipProps: any
+            skipProps: any,
           ) => {
             backProps.onClick(e);
           },
@@ -275,7 +275,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: { onClick: (arg0: any) => void },
-            skipProps: any
+            skipProps: any,
           ) => {
             dispatch(updateActiveTourTooltipIndex(1));
           },
@@ -283,7 +283,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             primaryProps.onClick(e);
           },
@@ -386,7 +386,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             dispatch(updateActiveTourTooltipIndex(6));
           },
@@ -394,11 +394,11 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 3));
             const checklistItemId = tourDataFromFirebase?.find(
-              (tour) => tour.order === currentChecklistItemIndex
+              (tour) => tour.order === currentChecklistItemIndex,
             )?.id;
             checklistItemId && updateTourProgress(checklistItemId || '');
             dispatch(updateShowChecklistCompletionModal(1));
@@ -447,7 +447,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             primaryProps.onClick(e);
           },
@@ -519,14 +519,14 @@ export const TourTooltipData = (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             console.log(
               'currentChecklistItemIndex from tourdata for products: ',
-              currentChecklistItemIndex
+              currentChecklistItemIndex,
             );
             const checklistItemId = tourDataFromFirebase?.find(
-              (tour) => tour.order === currentChecklistItemIndex
+              (tour) => tour.order === currentChecklistItemIndex,
             )?.id;
             currentChecklistItemIndex === 4 &&
               checklistItemId &&
@@ -613,7 +613,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: { onClick: (arg0: any) => void },
-            skipProps: any
+            skipProps: any,
           ) => {
             backProps.onClick(e);
           },
@@ -621,7 +621,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
             closeProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             primaryProps.onClick(e);
           },
@@ -667,7 +667,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: { onClick: (arg0: any) => void },
-            skipProps: any
+            skipProps: any,
           ) => {
             backProps.onClick(e);
           },
@@ -675,7 +675,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
           },
@@ -720,7 +720,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
           },
@@ -728,7 +728,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: { onClick: (arg0: any) => void },
-            skipProps: any
+            skipProps: any,
           ) => {
             dispatch(updateActiveTourTooltipIndex(1));
           },
@@ -856,11 +856,11 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
             const checklistItemId = tourDataFromFirebase?.find(
-              (tour) => tour.order === currentChecklistItemIndex
+              (tour) => tour.order === currentChecklistItemIndex,
             )?.id;
             checklistItemId && updateTourProgress(checklistItemId || '');
             dispatch(updateShowChecklistCompletionModal(2));
@@ -869,7 +869,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: { onClick: (arg0: any) => void },
-            skipProps: any
+            skipProps: any,
           ) => {
             backProps.onClick(e);
           },
@@ -920,7 +920,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             primaryProps.onClick(e);
           },
@@ -1108,11 +1108,11 @@ export const TourTooltipData = (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             primaryProps.onClick(e);
             const checklistItemId = tourDataFromFirebase?.find(
-              (tour) => tour.order === currentChecklistItemIndex
+              (tour) => tour.order === currentChecklistItemIndex,
             )?.id;
             currentChecklistItemIndex === 7 &&
               checklistItemId &&
@@ -1215,7 +1215,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             primaryProps.onClick(e);
           },
@@ -1224,7 +1224,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: { onClick: (arg0: any) => void },
-            skipProps: any
+            skipProps: any,
           ) => {
             navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
             dispatch(updateActiveTourTooltipIndex(1));
@@ -1304,7 +1304,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             primaryProps.onClick(e);
           },
@@ -1313,7 +1313,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: { onClick: (arg0: any) => void },
-            skipProps: any
+            skipProps: any,
           ) => {
             navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
             dispatch(updateActiveTourTooltipIndex(1));
@@ -1397,7 +1397,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: { onClick: (arg0: any) => void },
             backProps: any,
-            skipProps: any
+            skipProps: any,
           ) => {
             primaryProps.onClick(e);
           },
@@ -1406,7 +1406,7 @@ export const TourTooltipData = (
             e: any,
             primaryProps: any,
             backProps: { onClick: (arg0: any) => void },
-            skipProps: any
+            skipProps: any,
           ) => {
             navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
             dispatch(updateActiveTourTooltipIndex(1));
@@ -1567,6 +1567,7 @@ export const TourTooltipData = (
       {
         target: '.campaign-jtbd-form-card .image-selection-container',
         disableBeacon: true,
+        disableOverlay: true,
         offset: 0,
         floaterProps: {
           hideArrow: true,
@@ -1587,6 +1588,34 @@ export const TourTooltipData = (
         data: {
           tooltip: true,
           arrowDirection: 'bottom-center',
+          goBack: false,
+        },
+      },
+      {
+        target:
+          '.facebook-campaign-mobile-preview-content .link-box .cta-button',
+        disableBeacon: true,
+        disableOverlay: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              CTWA Ad
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click on “WhatsApp” button to test the CTWA flow.
+            </span>
+          </div>
+        ),
+        placement: 'left',
+        spotlightClicks: true,
+        data: {
+          tooltip: true,
+          arrowDirection: 'right-center',
           goBack: false,
         },
       },

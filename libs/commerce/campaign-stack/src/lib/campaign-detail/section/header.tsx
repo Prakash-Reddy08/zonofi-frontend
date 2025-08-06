@@ -29,12 +29,18 @@ interface CampaignDetailsHeaderProps {
   };
   onPublish: () => void;
   onRefresh: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  isAllowDelete: boolean;
 }
 
 export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   campaginDetails,
   onPublish,
   onRefresh,
+  onEdit,
+  onDelete,
+  isAllowDelete,
 }) => {
   const navigate = useNavigate();
 
@@ -50,6 +56,9 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
       isPublished: campaginDetails?.data?.status
         ? campaginDetails?.data?.status === PublishStatus?.PUBLISHED
         : false,
+      onEdit,
+      onDelete,
+      isAllowDelete,
     });
 
   return (
@@ -92,7 +101,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
             text={`Created on ${
               campaginDetails?.data?.createdDate
                 ? moment(campaginDetails?.data?.createdDate).format(
-                    'Do MMM, YYYY'
+                    'Do MMM, YYYY',
                   )
                 : '-'
             }`}
@@ -164,10 +173,10 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                   if (isTourActive) {
                     if (index === 0 && activeTourStepIndex === 10) {
                       dispatch(
-                        updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                        updateActiveTourTooltipIndex(activeTourStepIndex + 1),
                       );
                       const checklistItemId = tourDataFromFirebase?.find(
-                        (item) => item?.order === activeChecklistItemIndex
+                        (item) => item?.order === activeChecklistItemIndex,
                       )?.id;
                       checklistItemId && updateTourProgress(checklistItemId);
                       dispatch(updateShowChecklistCompletionModal(3));
@@ -177,10 +186,11 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                       updateTourItemsThroughNormalFlow(
                         false,
                         tourDataFromFirebase,
-                        9
+                        9,
                       );
                   }
                 }}
+                fontColor={option.text === 'Delete' ? '#DD360C' : '#262626'}
                 className={`campaign-analytics-card-header-action-btn-option ${
                   index === 0 ? 'tour-campaign-publish-button' : ''
                 }`}

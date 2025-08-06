@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
+import { getSellerWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
 
 interface UseTokenizedPaginatedListProps<T> {
   fetchDataApiCall: (params: { nextToken?: string; pageSize: number }) => void;
@@ -26,6 +27,7 @@ export const useTokenizedPaginatedList = <T>({
   const [data, setData] = useState<T[]>([]);
   const [currentToken, setCurrentToken] = useState<string>();
   const [isPageLoading, setIsPageLoading] = useState(false);
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
   const lastItemRef = useRef<HTMLDivElement | null>(null);
   const fetchedTokensRef = useRef<Set<string>>(new Set());
@@ -33,6 +35,11 @@ export const useTokenizedPaginatedList = <T>({
   const hasMoreDataRef = useRef(true);
   const paginationLock = useRef(false);
   const isInitialLoad = useRef(true);
+
+  const combinedDeps = useMemo(
+    () => [sellerWorkspaceId, ...dependencies],
+    [sellerWorkspaceId, ...dependencies],
+  );
 
   const onScroll = () => {
     if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
@@ -67,7 +74,7 @@ export const useTokenizedPaginatedList = <T>({
   useEffect(() => {
     resetAll();
     fetchDataApiCall({ pageSize });
-  }, [...dependencies]);
+  }, [...combinedDeps]);
 
   // Fetch data when token changes (for subsequent pages)
   useEffect(() => {
@@ -81,7 +88,7 @@ export const useTokenizedPaginatedList = <T>({
     ) {
       fetchDataApiCall({ nextToken: currentToken, pageSize });
     }
-  }, [currentToken, ...dependencies]);
+  }, [currentToken, ...combinedDeps]);
 
   // Check if more data should be loaded automatically (when content doesn't fill viewport)
   const checkAndLoadMoreData = () => {

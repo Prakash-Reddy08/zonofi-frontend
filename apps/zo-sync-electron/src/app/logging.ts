@@ -2,13 +2,16 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 export class SimpleLogManager {
-  private static readonly MAX_FILES = 10; // Maximum number of log files to keep
   private logsFolder: string;
   private currentLogFile: string;
-  private lastWeek: string = '';
+  private lastDay: string = '';
+  private logRotationDays: number = 15;
 
-  constructor(userDataPath: string) {
+  constructor(userDataPath: string, logRotationDays?: number) {
     this.logsFolder = path.join(userDataPath, 'Logs');
+    if (logRotationDays) {
+      this.logRotationDays = logRotationDays;
+    }
     this.ensureLogsFolder();
     this.currentLogFile = this.getCurrentLogFile();
   }
@@ -19,33 +22,25 @@ export class SimpleLogManager {
     }
   }
 
-  private getCurrentWeek(): string {
+  private getCurrentDay(): string {
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
 
-    // Get the week number of the year
-    const startOfYear = new Date(now.getFullYear(), 0, 1);
-    const days = Math.floor(
-      (now.getTime() - startOfYear.getTime()) / (24 * 60 * 60 * 1000)
-    );
-    const weekNumber = Math.ceil((days + startOfYear.getDay() + 1) / 7);
-    const week = String(weekNumber).padStart(2, '0');
-
-    return `${year}-${month}-${day}-W${week}`;
+    return `${year}-${month}-${day}`;
   }
 
   private getCurrentLogFile(): string {
-    const currentWeek = this.getCurrentWeek();
+    const currentDay = this.getCurrentDay();
 
-    // If week has changed, create new log file
-    if (this.lastWeek !== currentWeek) {
-      this.lastWeek = currentWeek;
+    // If day has changed, create new log file
+    if (this.lastDay !== currentDay) {
+      this.lastDay = currentDay;
       this.cleanupOldLogs();
     }
 
-    const fileName = `app-log-${currentWeek}.log`;
+    const fileName = `zosync_${currentDay}.log`;
     return path.join(this.logsFolder, fileName);
   }
 
@@ -53,22 +48,26 @@ export class SimpleLogManager {
     try {
       const files = fs
         .readdirSync(this.logsFolder)
-        .filter((file) => file.match(/app-log-\d{4}-\d{2}-\d{2}-W\d{2}\.log$/))
-        .sort()
-        .reverse(); // Sort by newest first
+        .filter((file) => file.match(/zosync_\d{4}-\d{2}-\d{2}\.log$/))
+        .sort(); // Sort by oldest first
 
-      // Keep only the latest MAX_FILES
-      if (files.length >= SimpleLogManager.MAX_FILES) {
-        const filesToDelete = files.slice(SimpleLogManager.MAX_FILES);
+      // If we have reached the maximum number of log files, reuse the oldest one
+      if (files.length >= this.logRotationDays) {
+        const oldestFile = files[0]; // Get the oldest file
+        const oldestFilePath = path.join(this.logsFolder, oldestFile);
+        const newFilePath = path.join(
+          this.logsFolder,
+          `zosync_${this.lastDay}.log`,
+        );
 
-        for (const file of filesToDelete) {
-          const filePath = path.join(this.logsFolder, file);
-          try {
-            fs.unlinkSync(filePath);
-            console.log(`Removed old log: ${file}`);
-          } catch (error) {
-            console.error(`Error removing old log ${file}:`, error);
-          }
+        try {
+          // Remove the oldest file and create a new one with current date
+          fs.unlinkSync(oldestFilePath);
+          console.log(
+            `Reused old log file: ${oldestFile} -> zosync_${this.lastDay}.log`,
+          );
+        } catch (error) {
+          console.error(`Error reusing old log file ${oldestFile}:`, error);
         }
       }
     } catch (error) {
@@ -83,7 +82,7 @@ export class SimpleLogManager {
       this.currentLogFile = newLogFile;
 
       // Add header to new log file
-      const header = `=== Log File Started: ${this.lastWeek} ===\n`;
+      const header = `=== Log File Started: ${this.lastDay} ===\n`;
       try {
         fs.writeFileSync(this.currentLogFile, header);
       } catch (error) {
@@ -109,27 +108,38 @@ export class SimpleLogManager {
   public getLogFileInfo(): {
     currentFile: string;
     totalFiles: number;
-    currentWeek: string;
+    currentDay: string;
+    logRotationDays: number;
   } {
     const files = fs
       .readdirSync(this.logsFolder)
-      .filter((file) =>
-        file.match(/app-log-\d{4}-\d{2}-\d{2}-W\d{2}\.log$/)
-      ).length;
+      .filter((file) => file.match(/zosync_\d{4}-\d{2}-\d{2}\.log$/)).length;
 
     return {
       currentFile: path.basename(this.currentLogFile),
       totalFiles: files,
-      currentWeek: this.lastWeek,
+      currentDay: this.lastDay,
+      logRotationDays: this.logRotationDays,
     };
+  }
+
+  public updateLogRotationDays(days: number): void {
+    this.logRotationDays = days;
+    console.log(`Log rotation updated to ${days} days`);
   }
 }
 
 let logManager: SimpleLogManager | null = null;
 
-export function initLogManager(userDataPath: string): SimpleLogManager {
+export function initLogManager(
+  userDataPath: string,
+  logRotationDays?: number,
+): SimpleLogManager {
   if (!logManager) {
-    logManager = new SimpleLogManager(userDataPath);
+    logManager = new SimpleLogManager(userDataPath, logRotationDays);
+  } else if (logRotationDays !== undefined) {
+    // Update existing log manager with new rotation days
+    logManager.updateLogRotationDays(logRotationDays);
   }
   return logManager;
 }

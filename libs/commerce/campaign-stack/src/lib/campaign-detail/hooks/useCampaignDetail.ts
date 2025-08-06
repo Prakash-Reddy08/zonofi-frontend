@@ -15,11 +15,12 @@ import {
   updateShowChecklistCompletionModal,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  useDeleteCampaignMutation,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const useCampaignDetail = ({
   removalSuccess,
@@ -31,7 +32,7 @@ export const useCampaignDetail = ({
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(false);
   const { startDate, endDate } = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL),
   );
   const isTourActive = useAppSelector(getIsTourActive);
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
@@ -39,8 +40,9 @@ export const useCampaignDetail = ({
     useLazyGetCampaignDetailsQuery();
   const [openCampaignDrawer, setOpenCampaignDrawer] = useState<boolean>(false);
   const [actionType, setActionType] = useState<CampaignActionType>(
-    CampaignActionType.CREATE_CAMPAIGN
+    CampaignActionType.CREATE_CAMPAIGN,
   );
+  const [deleteCampaign, deleteCampaignResponse] = useDeleteCampaignMutation();
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [isScheduled, setIsScheduled] = useState(false);
   const [selectedTab, setSelectedTab] = useState('Analytics');
@@ -49,8 +51,9 @@ export const useCampaignDetail = ({
     string[]
   >([]);
   const [recentAddedProductIds, setRecentAddedProductIds] = useState<string[]>(
-    []
+    [],
   );
+  const navigate = useNavigate();
   const [successModal, setSuccessModal] = useState(false);
   const [selectedVarient, setSelectedVarient] = useState('');
   const [warningModal, setWarningModal] = useState({
@@ -87,9 +90,22 @@ export const useCampaignDetail = ({
         startDate: val?.startDate,
         endDate: val?.endDate,
         screen: EpochScreenType.CAMPAIGN_DETAIL,
-      })
+      }),
     );
   };
+
+  const deleteCampaignItem = () => {
+    deleteCampaign({
+      workspaceId: workspaceId,
+      campaignId: params?.get('id'),
+    });
+  };
+
+  useEffect(() => {
+    if (deleteCampaignResponse?.data && deleteCampaignResponse?.isSuccess) {
+      navigate(ALL_ROUTES.CAMPAIGNS_BASE_ROUTE);
+    }
+  }, [deleteCampaignResponse]);
 
   const getCampaignDetails = () => {
     getCampaign({
@@ -123,7 +139,7 @@ export const useCampaignDetail = ({
       updateCalendarInputItem({
         value: '',
         key: '',
-      })
+      }),
     );
   }, []);
 
@@ -132,7 +148,7 @@ export const useCampaignDetail = ({
   const onClickPublish = async (
     sendAll: boolean,
     customerIds?: string[],
-    varient?: string
+    varient?: string,
   ) => {
     publishCampaign({
       workspaceId,
@@ -182,5 +198,6 @@ export const useCampaignDetail = ({
     setIsScheduled,
     selectedStatusFilter,
     setSelectedStatusFilter,
+    deleteCampaignItem,
   };
 };

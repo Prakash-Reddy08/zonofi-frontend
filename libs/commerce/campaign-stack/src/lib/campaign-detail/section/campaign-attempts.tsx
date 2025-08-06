@@ -67,7 +67,7 @@ interface CampaignAttemptsProps {
   isDownloadLoading: boolean;
   getChannelDetailsByCustomer: (
     customerId: string,
-    channelType: string
+    channelType: string,
   ) => void;
   optionsAction: {
     text: string;
@@ -146,57 +146,18 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
       columnData.push({
         sNo: !_.isUndefined(item?.sNo)
           ? item?.sNo
-          : {
-              title: (index + (startRecord || 1))?.toString(),
-              image: (
-                <div
-                  onClick={() => {
-                    if (selectedIds?.includes(item?.id)) {
-                      setSelectedIds(
-                        selectedIds?.filter((x) => x !== item?.id)
-                      );
-                    } else {
-                      setSelectedIds([...selectedIds, item?.id]);
-                    }
-                  }}
-                  style={{
-                    paddingRight: 20,
-                    paddingLeft: 5,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
-                >
-                  <img
-                    src={
-                      selectedIds?.includes(item?.id)
-                        ? SHARED_SVGS.CheckBoxBlueSVG
-                        : SHARED_SVGS.CheckBoxDefault
-                    }
-                    style={{
-                      height: 15,
-                      width: 15,
-                    }}
-                    alt=""
-                  />
-                </div>
-              ),
-              isHyperLink: false,
-              navigate: () => {},
-              textOverflowLimit: 20,
-              containerStyle: { marginVertical: 12 },
-            },
+          : index + (startRecord || 1)?.toString(),
         customerCode: item?.customerCode ?? '-',
-        customerName: item?.customerName
-          ? item?.customerName
+        customerName: item?.name
+          ? item?.name
           : {
-              companyName: item?.firmName ?? '-',
+              companyName: item?.firmName
+                ? item?.firmName
+                : item?.customerName || '-',
               name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
               profilePic: '',
               status: '',
               isHyperLinkWithNoUnderline: false,
-
               onClick: () => {
                 // navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path)
                 getChannelDetailsByCustomer(item?.id, 'C');
@@ -243,25 +204,18 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         impressions: item?.impressions
           ? item?.impressions
           : item?.stats?.[0]?.MESSAGE_SEEN
-          ? renderTickIcon()
-          : '-',
+            ? renderTickIcon()
+            : '-',
         engaged: item?.engaged
           ? item?.engaged
           : item?.stats?.[0]?.engaged
-          ? renderTickIcon()
-          : '-',
+            ? renderTickIcon()
+            : '-',
         ordered: item?.ordered
           ? item?.ordered
           : item?.stats?.[0]?.ordered
-          ? renderTickIcon()
-          : '-',
-        actions: item?.ordered ? (
-          <div />
-        ) : (
-          <div>
-            <CustomerKebabMenu options={optionsAction} CamId="" item={item} />
-          </div>
-        ),
+            ? renderTickIcon()
+            : '-',
         style: {
           ...(item?.isFooter
             ? {
@@ -277,16 +231,16 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         columnData.push({
           sNo: null,
           customerCode: null,
-          customerName: item?.customerName ? item?.customerName : null,
+          customerName: item?.name ? item?.name : null,
           sentDate: item?.stats?.[i]?.MESSAGE_SENT?.dateTime
             ? moment(item?.stats?.[i]?.MESSAGE_SENT?.dateTime).format(
-                'DD/MM/YYYY'
+                'DD/MM/YYYY',
               )
             : item?.stats?.[i]?.ERROR?.dateTime
-            ? moment(item?.stats?.[i]?.ERROR?.dateTime).format('DD/MM/YYYY')
-            : item?.stats?.[i]?.error?.dateTime
-            ? moment(item?.stats?.[i]?.error?.dateTime).format('DD/MM/YYYY')
-            : '-',
+              ? moment(item?.stats?.[i]?.ERROR?.dateTime).format('DD/MM/YYYY')
+              : item?.stats?.[i]?.error?.dateTime
+                ? moment(item?.stats?.[i]?.error?.dateTime).format('DD/MM/YYYY')
+                : '-',
           sent:
             item?.stats?.[i]?.MESSAGE_SENT ||
             item?.stats?.[i]?.MESSAGE_DELIVERED ? (
@@ -327,7 +281,6 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           impressions: item?.stats?.[i]?.MESSAGE_SEEN ? renderTickIcon() : '-',
           engaged: item?.stats?.[i]?.engaged ? renderTickIcon() : '-',
           ordered: item?.stats?.[i]?.ordered ? renderTickIcon() : '-',
-          actions: null,
           style: {
             ...(item?.isFooter
               ? {
@@ -350,31 +303,19 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
 
   const renderDownlodAction = () => {
     return (
-      <button
-        className="download-button"
-        onClick={() => {
-          downloadCampaignCustomer();
+      <CustomSvg
+        svg={SHARED_SVGS.DownloadComponent}
+        height={20}
+        width={20}
+        colors={{
+          fill: '#000',
         }}
         style={{
-          ...globalStyles.mR10,
-          ...globalStyles.mL2,
+          ...globalStyles.m12,
+          cursor: 'pointer',
         }}
-      >
-        <CustomSvg
-          svg={SHARED_SVGS.DownloadComponent}
-          height={16}
-          width={16}
-          colors={{
-            fill: '#fff',
-          }}
-        />
-        <GetString
-          text={isDownloadLoading ? 'Please Wait...' : 'Download'}
-          fontStyle={'semibold'}
-          fontColor={'#FFFFFF'}
-          fontSize="14px"
-        />
-      </button>
+        onClick={() => {}}
+      />
     );
   };
 
@@ -389,8 +330,6 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           right={[
             'search',
             'filter',
-            //@ts-ignore
-            ...(isUserPermittedToEditCampaign ? ['add'] : []),
             //@ts-ignore
             'action',
             //@ts-ignore
@@ -409,6 +348,10 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             lastPage: Math.ceil(totalRecords / pageSize),
             pageSize: pageSize,
             setPageSize: onSelectPage,
+          }}
+          filter={{
+            stringInputItemOptions: [],
+            listInputItemOptions: [],
           }}
           onAddAction={onAddCustomers}
           iconSize={25}

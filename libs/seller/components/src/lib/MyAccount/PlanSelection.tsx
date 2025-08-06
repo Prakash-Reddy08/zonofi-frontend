@@ -181,7 +181,7 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
                         suggested: plan.suggested,
                         discount: plan.discount,
                         // planCode: plan.id,
-                      })
+                      }),
                     );
                   }}
                   variant="primary"
@@ -205,7 +205,10 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               <span className="info-text-bold">
                 *Additional usage billed ₹10/ active customer/month.{' '}
               </span>
-              <a href="#" className="primary-font-regular">
+              <a
+                href="https://www.zotok.ai/fairusagepolicy"
+                className="primary-font-regular"
+              >
                 Fair usage policy apply
               </a>
             </div>

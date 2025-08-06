@@ -107,14 +107,14 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   const consumptionAmountsList = useMemo(() => {
     const totalAmount = Number(messageConsumption?.total_charge);
     const utilityAmount = Number(
-      messageConsumption?.total_utility_conversation_charge
+      messageConsumption?.total_utility_conversation_charge,
     );
     const serviceAmount = Number(
-      messageConsumption?.total_service_conversation_charge
+      messageConsumption?.total_service_conversation_charge,
     );
     const orderAmount = -1 * Number(orderConsumption?.amountSpent);
     const marketingAmount = Number(
-      messageConsumption?.total_marketing_conversation_charge
+      messageConsumption?.total_marketing_conversation_charge,
     );
     return [
       { amount: utilityAmount, color: '#8C3CFF' },
@@ -137,15 +137,14 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   const subscribedPlanId =
     getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails?.planId;
   const subscribedPlan = plansAPIResponse.data?.plans.find(
-    (plan) => plan.plan_code === subscribedPlanId
+    (plan) => plan.plan_code === subscribedPlanId,
   );
-  const subscribedPlanName = subscribedPlan?.name;
   const subscribedPlanIdd = subscribedPlan?.name
-    .trim()
-    .toLowerCase()
-    .replace(/ /g, '-');
+    ?.trim()
+    ?.toLowerCase()
+    ?.replace(/ /g, '-');
   const subscribedPlanIcon = plans.find(
-    (plan) => plan.id === subscribedPlanIdd
+    (plan) => plan.id === subscribedPlanIdd,
   )?.icon;
 
   return (
@@ -165,23 +164,9 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </h3>
             </div>
           </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-              gap: '10px',
-            }}
-            className="right"
-          >
+          <div className="right">
             {/* <ZoButton
-              style={{
-                border: 'none',
-                backgroundColor: 'transparent',
-                color: '#32A7E8',
-                textAlign: 'right',
-                width: 'auto',
-              }}
+              className="transparent-button"
               onClick={() => {
                 setSelectedTab(1);
               }}
@@ -192,57 +177,39 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           </div>
         </div>
         {subscribedPlan && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div className="subscribed-plan-container">
             <div>
-              <img src={subscribedPlanIcon} alt="subscribedPlanIcon" />
+              <img
+                src={subscribedPlanIcon}
+                width={100}
+                alt="subscribedPlanIcon"
+              />
             </div>
-            <div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <h4
-                  style={{
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    margin: 0,
-                  }}
-                >
-                  {planAndSubscriptionDetails?.subscription?.subscriptionName ||
-                    ''}
-                </h4>
+            <div className="plan-details-column">
+              <h4
+                className="plan-title"
+                style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
+              >
+                {planAndSubscriptionDetails?.subscription?.subscriptionName ||
+                  ''}
+              </h4>
 
-                <span
-                  style={{
-                    color: '#8C8C8C',
-                    fontVariantNumeric: 'lining-nums proportional-nums',
-                    fontFamily: 'Segoe-UI-VF',
-                    fontSize: 14,
-                    lineHeight: '20px',
-                    fontWeight: 400,
-                  }}
-                >
-                  {getFormattedAmount(
-                    Number(planAndSubscriptionDetails?.subscription?.amount)
-                  )}{' '}
-                  /Month • Valid till{' '}
-                  {moment(
-                    planAndSubscriptionDetails?.subscription?.currentTermEndsAt
-                  ).format('DD MMM YYYY')}
-                </span>
-                <span
-                  style={{
-                    color: '#8C8C8C',
-                    fontVariantNumeric: 'lining-nums proportional-nums',
-                    fontFamily: 'Segoe-UI-VF',
-                    fontSize: 14,
-                    lineHeight: '20px',
-                    fontWeight: 400,
-                  }}
-                >
-                  Remaining
-                  {moment(
-                    planAndSubscriptionDetails?.subscription?.currentTermEndsAt
-                  ).diff(moment(), 'days')}
-                  days
-                </span>
-              </div>
+              <span className="plan-description">
+                {getFormattedAmount(
+                  Number(planAndSubscriptionDetails?.subscription?.amount),
+                )}{' '}
+                /Month • Valid till{' '}
+                {moment(
+                  planAndSubscriptionDetails?.subscription?.currentTermEndsAt,
+                ).format('DD MMM YYYY')}
+              </span>
+              <span className="plan-description">
+                {`Remaining   `}
+                {moment(
+                  planAndSubscriptionDetails?.subscription?.currentTermEndsAt,
+                ).diff(moment())}{' '}
+                {`  days`}
+              </span>
             </div>
           </div>
         )}
@@ -253,14 +220,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               {(planAndSubscriptionDetails?.subscription?.description ?? '-')
                 .split('\n')
                 .map((line, index) => (
-                  <li
-                    key={index}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: '8px',
-                    }}
-                  >
+                  <li key={index} className="plan-list-item">
                     <img
                       width={20}
                       height={20}
@@ -274,17 +234,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           </div>
         )}
         {!subscribedPlan && (
-          <div
-            style={{
-              color: '#262626',
-              fontFamily: 'Segoe-UI-VF',
-              fontSize: 16,
-              lineHeight: '22px',
-              fontWeight: 400,
-              fontVariantNumeric: 'lining-nums proportional-nums',
-              margin: '20px 20px 22px 20px',
-            }}
-          >
+          <div className="select-plan-text">
             Choose a plan from below to activate your account.
           </div>
         )}
@@ -372,6 +322,17 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 </span> */}
               </div>
             </div>
+            <div className="right">
+              <ZoButton
+                className="transparent-button"
+                onClick={() => {
+                  setSelectedTab(2);
+                }}
+                label={'View Transactions'}
+                endIcon={<SHARED_SVGS.RightArrowComp />}
+                variant="secondary"
+              />
+            </div>
           </div>
           <div className="topUp_sec">
             <span className="MessagesCredits">
@@ -419,13 +380,13 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                   Used{' '}
                   {getFormattedAmount(
                     Number(messageConsumption?.total_charge) +
-                      Math.abs(Number(orderConsumption?.amountSpent))
+                      Math.abs(Number(orderConsumption?.amountSpent)),
                   )}
                   /
                   {getFormattedAmount(
                     Number(
-                      accountBalance + Number(messageConsumption?.total_charge)
-                    )
+                      accountBalance + Number(messageConsumption?.total_charge),
+                    ),
                   )}
                 </span>
               </div>
@@ -458,11 +419,11 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                   <Tooltip
                     title={`Utility: ${getFormattedAmount(
                       Number(
-                        messageConsumption?.total_utility_conversation_charge
-                      )
+                        messageConsumption?.total_utility_conversation_charge,
+                      ),
                     )} •  ${`${
                       planAndSubscriptionDetails?.addons?.find(
-                        (x) => x?.name === 'Utility Messages '
+                        (x) => x?.name === 'Utility Messages ',
                       )?.price ?? '₹0.12'
                     }/message`}`}
                     arrow
@@ -476,12 +437,30 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                   <Tooltip
                     title={`Marketing: ${getFormattedAmount(
                       Number(
-                        messageConsumption?.total_marketing_conversation_charge
-                      )
+                        messageConsumption?.total_marketing_conversation_charge,
+                      ),
                     )} •  ${`${
                       planAndSubscriptionDetails?.addons?.find(
-                        (x) => x?.name === 'Maketing Messages'
+                        (x) => x?.name === 'Maketing Messages',
                       )?.price ?? '₹0.88'
+                    }/message`}`}
+                    arrow
+                  >
+                    <img width={20} height={20} src={SVGS.InfoIcon} />
+                  </Tooltip>
+                </span>
+                •
+                <span className="service">
+                  <span className="dots">•</span>Service: No Charge/message{' '}
+                  <Tooltip
+                    title={`Service: ${getFormattedAmount(
+                      Number(
+                        messageConsumption?.total_marketing_conversation_charge,
+                      ),
+                    )} •  ${`${
+                      planAndSubscriptionDetails?.addons?.find(
+                        (x) => x?.name === 'Maketing Messages',
+                      )?.price ?? '₹4'
                     }/message`}`}
                     arrow
                   >
@@ -490,7 +469,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 </span>
               </span>
               <span className="serviceDetails">
-                <span className="service">
+                {/* <span className="service">
                   <span className="dots">•</span>Service: No Charge/message{' '}
                   <Tooltip
                     title={`Service: ${getFormattedAmount(
@@ -506,7 +485,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                   >
                     <img width={20} height={20} src={SVGS.InfoIcon} />
                   </Tooltip>
-                </span>
+                </span> */}
               </span>
             </div>
           </div>
