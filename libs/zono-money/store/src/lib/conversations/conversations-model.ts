@@ -7,6 +7,7 @@ export interface ConversationListRequest {
   category?: string;
   startDate?: string; // Start date for filtering (ISO string)
   endDate?: string; // End date for filtering (ISO string)
+  assignedToMe?: boolean;
 }
 
 export interface ConversationListResponse {
