@@ -1,9 +1,6 @@
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Drawer from '@mui/material/Drawer';
-import IconButton from '@mui/material/IconButton';
-import CloseIcon from '@mui/icons-material/Close';
-import GetAppIcon from '@mui/icons-material/GetApp';
 
 import {
   dispatch,
@@ -20,18 +17,13 @@ import {
   Workspace,
 } from '@zonofi/zono-money-store';
 
-import { SVGS, TouchableOpacity, useInstaller } from '@zonofi/seller-hub';
-
-import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
-import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
-
-import Logout from '../../assets/svgs/logout.svg';
+import { useInstaller } from '@zonofi/seller-hub';
 
 import './side-drawer.scss';
 import { isEmpty } from 'lodash';
-import { CurrentWorkspaceCard } from './current-workspace';
 import { DRAWER_ITEMS } from './drawer-items';
-import { WorkspaceSwitcherView } from './workspace-switcher';
+import { WorkspaceSwitcher } from './workspace-switcher';
+import { DrawerView } from './drawer-view';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -113,7 +105,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       }}
     >
       {switchWorkspace ? (
-        <WorkspaceSwitcherView
+        <WorkspaceSwitcher
           workspace={currentWorkspace as Workspace}
           workspacesList={filteredWorkspaces}
           workspaceId={loadingWorkspaceId}
@@ -121,154 +113,30 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           onWorkspacePress={(workspace) => onWorkspaceSelect(workspace)}
         />
       ) : (
-        <>
-          <div className="side-drawer-root">
-            <div className="side-drawer-header">
-              <CurrentWorkspaceCard workspace={currentWorkspace} />
-              <IconButton onClick={onClose} sx={{ color: '#fff' }}>
-                <CloseIcon />
-              </IconButton>
-            </div>
-
-            {filteredWorkspaces?.length > 0 && (
-              <TouchableOpacity
-                className="side-drawer-workspaces"
-                onPress={() => setSwitchWorkspace(true)}
-              >
-                <img src={SVGS.Synchronize} />
-                <span className="side-drawer-workspaces--text font-semibold">
-                  Switch Workspace
-                </span>
-              </TouchableOpacity>
-            )}
-
-            <div className="side-drawer-divider" />
-
-            <div className="side-drawer-list">
-              {items.map(
-                ({ icon, label, route, children = [], isExpanded }) => (
-                  <Fragment key={label}>
-                    <div
-                      className="side-drawer-list-item font-semibold"
-                      onMouseEnter={(e) =>
-                        (e.currentTarget.style.background =
-                          'rgba(255,255,255,0.1)')
-                      }
-                      onMouseLeave={(e) =>
-                        (e.currentTarget.style.background = 'transparent')
-                      }
-                      onClick={() => {
-                        if (route) {
-                          navigate(route);
-                          onClose?.();
-                        } else {
-                          setItems((prev) =>
-                            prev.map((x) =>
-                              x.label === label
-                                ? { ...x, isExpanded: !x.isExpanded }
-                                : x
-                            )
-                          );
-                        }
-                      }}
-                    >
-                      <div className="side-drawer-list-item-label">
-                        <img src={icon} alt={label} />
-                        <span>{label}</span>
-                      </div>
-                      {children.length > 0 && (
-                        <img
-                          src={isExpanded ? SVGS.ArrowUp : SVGS.ArrowDown}
-                          className="side-drawer-header--check"
-                        />
-                      )}
-                    </div>
-
-                    {isExpanded && (
-                      <div className="side-drawer-list-child">
-                        {children.map(
-                          ({
-                            label: childLabel,
-                            route: childRoute,
-                            fullMatch,
-                          }) => {
-                            const isActive = fullMatch
-                              ? childRoute === currentPathWithParams
-                              : childRoute === currentPath;
-                            return (
-                              <div
-                                key={childLabel}
-                                className="side-drawer-list-child-item font-regular"
-                                style={
-                                  isActive ? { borderLeftColor: 'white' } : {}
-                                }
-                                onClick={() => {
-                                  if (childRoute) {
-                                    navigate(childRoute);
-                                    onClose?.();
-                                  }
-                                }}
-                              >
-                                {childLabel}
-                              </div>
-                            );
-                          }
-                        )}
-                      </div>
-                    )}
-                  </Fragment>
+        <DrawerView
+          drawerItems={items}
+          path={currentPath}
+          pathWithParams={currentPathWithParams}
+          workspace={currentWorkspace as Workspace}
+          workspacesList={filteredWorkspaces}
+          onDrawerItemPress={(route, label) => {
+            if (route) {
+              navigate(route);
+              onClose?.();
+            } else {
+              setItems((prev) =>
+                prev.map((x) =>
+                  x.label === label ? { ...x, isExpanded: !x.isExpanded } : x
                 )
-              )}
-            </div>
-          </div>
-
-          <div className="side-drawer-footer font-regular">
-            <div className="side-drawer-list">
-              {canInstall && (
-                <div
-                  className="install-btn font-semibold"
-                  onClick={handleInstall}
-                >
-                  <GetAppIcon height={20} width={20} />
-                  Install as App
-                </div>
-              )}
-            </div>
-
-            <div
-              className="logout-btn font-semibold"
-              onClick={() => dispatch(logOut())}
-            >
-              <img src={Logout} alt="logout icon" height={20} width={20} />
-              Logout
-            </div>
-
-            <div className="side-drawer-divider" />
-            <div className="contact-container">
-              <div className="side-drawer-contact-label">Contact Us</div>
-              <div className="contact-row">
-                <PhoneIcon height={16} width={16} />
-                <a
-                  href="tel:+917893051518"
-                  className="side-drawer-contact-link"
-                >
-                  +91 - 7893051518
-                </a>
-                |
-                <EmailIcon height={16} width={16} />
-                <a
-                  href="mailto:support@zotok.ai"
-                  className="side-drawer-contact-link"
-                >
-                  support@zotok.ai
-                </a>
-              </div>
-              <div className="side-drawer-powered">
-                Powered by <span>ZoTok</span>
-              </div>
-            </div>
-          </div>
-        </>
+              );
+            }
+          }}
+          onCrossPress={onClose}
+          canInstall={canInstall}
+          handleInstall={handleInstall}
+          onSwitchWorkspace={() => setSwitchWorkspace(true)}
+          onLogOutPress={() => dispatch(logOut())}
+        />
       )}
     </Drawer>
   );

@@ -5,7 +5,7 @@ import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 import { CurrentWorkspaceCard } from './current-workspace';
 import { Workspace } from '@zonofi/zono-money-store';
 
-interface Props {
+interface WorkspaceSwitcherProps {
   workspace: Workspace;
   workspacesList: Workspace[];
   workspaceId: string;
@@ -13,7 +13,7 @@ interface Props {
   onWorkspacePress: (workspace: Workspace) => void;
 }
 
-export const WorkspaceSwitcherView: React.FC<Props> = ({
+export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
   workspace,
   workspacesList,
   workspaceId,
