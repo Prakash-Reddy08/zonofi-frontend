@@ -118,42 +118,92 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
     >
       <div className="plan-content-top-in-my-account">
         <div className="pricing-modal-header">
-          <h2 className="primary-font-bold">
+          <h2
+            style={{
+              color: '#000',
+              fontVariantNumeric: 'lining-nums proportional-nums',
+              fontFamily: 'Segoe-UI-VF',
+              fontSize: 16,
+              lineHeight: '22px',
+              fontWeight: 700,
+            }}
+          >
             Simple pricing. Single product. Unlimited users
           </h2>
         </div>
         {/* <div className="plans-grid"> */}
-        {plans.map((plan) => (
+        {plans.map((plan, index) => (
           <div
             key={plan.id}
             className={`plan-card-in-my-account ${
-              plan.name === 'entrepreneur' ? 'suggested' : ''
+              index === 0 ? 'suggested' : ''
             }`}
           >
-            {plan.name === 'entrepreneur' && (
+            {index === 0 && (
               <div className="suggested-badge primary-font-regular">
                 Suggested
               </div>
             )}
 
-            {plan.discount && (
+            {/* {plan.discount && (
               <div className="discount-badge primary-font-regular">
                 {plan.discount}
               </div>
-            )}
-            <img className="plan-icon-in-my-account" src={plan.icon} alt="" />
-            <div className="plan-details">
-              <h4 className="primary-font-semibold">{plan.name}</h4>
-              <p className="primary-font-regular">{plan.description}</p>
-              <div className="plan-price">
-                {plan.id === 'corporate' ? (
-                  <div className="primary-font-bold">Set Up + Monthly Fee</div>
-                ) : (
-                  <div className="primary-font-bold">
-                    {formatPrice(plan.priceINR, plan.priceUSD)}
-                    <span className="primary-font-regular">/month</span>
-                  </div>
-                )}
+            )} */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start`',
+                gap: '20px',
+              }}
+            >
+              <img className="plan-icon-in-my-account" src={plan.icon} alt="" />
+
+              <div className="plan-details">
+                <h4 className="primary-font-semibold">{plan.name}</h4>
+                <p className="primary-font-regular">{plan.description}</p>
+                <div className="plan-price">
+                  {plan.id === 'corporate' ? (
+                    <div
+                      style={{
+                        color: '#262626',
+                        fontVariantNumeric: 'lining-nums proportional-nums',
+                        fontFamily: 'Segoe-UI-VF',
+                        fontSize: 14,
+                        fontWeight: 700,
+                        lineHeight: '20px',
+                      }}
+                    >
+                      Set Up + Monthly Fee
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        color: '#262626',
+                        fontVariantNumeric: 'lining-nums proportional-nums',
+                        fontFamily: 'Segoe-UI-VF',
+                        fontSize: 14,
+                        fontWeight: 700,
+                        lineHeight: '20px',
+                      }}
+                    >
+                      {formatPrice(plan.priceINR, plan.priceUSD)}
+                      <span
+                        style={{
+                          color: '#8C8C8C',
+                          fontVariantNumeric: 'lining-nums proportional-nums',
+                          fontFamily: 'Segoe-UI-VF',
+                          fontSize: 10,
+                          fontWeight: 400,
+                          lineHeight: '14px',
+                        }}
+                        className="primary-font-regular"
+                      >
+                        /month
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
             <div className="plan-card-bottom">
@@ -187,9 +237,7 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
                     );
                   }}
                   variant="primary"
-                  className={`plan-btn ${
-                    plan.suggested ? 'btn-suggested' : ''
-                  }`}
+                  className={`plan-btn ${index === 0 ? 'btn-suggested' : ''}`}
                   // isLoading={isLoading && selectedPlan?.id === plan.id}
                 />
               )}
@@ -206,7 +254,16 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               src={SHARED_PNGS.RupeeImg}
             />
             <div>
-              <span className="primary-font-regular">
+              <span
+                style={{
+                  color: '#595959',
+                  fontVariantNumeric: 'lining-nums proportional-nums',
+                  fontFamily: 'Segoe-UI-VF',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  lineHeight: '20px',
+                }}
+              >
                 *Additional usage billed ₹10/ active customer/month.{' '}
               </span>
               <a href="#" className="primary-font-regular">
@@ -222,9 +279,29 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               alt=""
               src={SHARED_PNGS.FreeImg}
             />
-            <div className="primary-font-regular">
-              <strong>WABA set up charges - zero.</strong> Facebook / Meta
-              charges on Actuals.
+            <div
+              style={{
+                color: '#595959',
+                fontVariantNumeric: 'lining-nums proportional-nums',
+                fontFamily: 'Segoe-UI-VF',
+                fontSize: 14,
+                fontWeight: 400,
+                lineHeight: '20px',
+              }}
+            >
+              <span
+                style={{
+                  color: '#595959',
+                  fontVariantNumeric: 'lining-nums proportional-nums',
+                  fontFamily: 'Segoe-UI-VF',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  lineHeight: '20px',
+                }}
+              >
+                WABA set up charges - zero.
+              </span>{' '}
+              Facebook / Meta charges on Actuals.
             </div>
           </div>
 
@@ -235,9 +312,29 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
               alt=""
               src={SHARED_PNGS.CalendarImg}
             />
-            <div className="primary-font-regular">
+            <div
+              style={{
+                color: '#595959',
+                fontVariantNumeric: 'lining-nums proportional-nums',
+                fontFamily: 'Segoe-UI-VF',
+                fontSize: 14,
+                fontWeight: 400,
+                lineHeight: '20px',
+              }}
+            >
               Monthly billing starts 15 day after payment.{' '}
-              <strong>No questions asked refund within this period.</strong>
+              <strong
+                style={{
+                  color: '#595959',
+                  fontVariantNumeric: 'lining-nums proportional-nums',
+                  fontFamily: 'Segoe-UI-VF',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  lineHeight: '20px',
+                }}
+              >
+                No questions asked refund within this period.
+              </strong>
             </div>
           </div>
         </div>
