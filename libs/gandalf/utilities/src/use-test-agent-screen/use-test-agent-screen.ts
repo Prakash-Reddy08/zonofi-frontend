@@ -7,6 +7,7 @@ import {
 } from '../navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { TrackEventType, finService } from '@zonofi/seller-rtk-store';
+import { AGENT_SETUP_ROUTE } from '../navigation/routes';
 
 export const useTestAgentScreen = () => {
   const navigate = useNavigate();
@@ -44,7 +45,7 @@ export const useTestAgentScreen = () => {
 
   const deployAgentClick = async () => {
     await updateAgentFlowProgress(2);
-    navigate(WABA_SETUP_ROUTES.DEPLOY_AGENT_BOT_ADVANTAGES.path);
+    navigate(AGENT_SETUP_ROUTE.path);
   };
 
   const navigateToHome = () => {
