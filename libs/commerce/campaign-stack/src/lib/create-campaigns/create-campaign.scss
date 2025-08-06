@@ -235,7 +235,6 @@
   }
 }
 
-
 .campaign-dynamic-segments-screen,
 .campaign-groups-module-screen,
 .campaign-ctwa-view {
@@ -250,7 +249,6 @@
   overflow: hidden;
 }
 
-
 .campaign-dynamic-segments-table-view {
   display: flex;
   flex: 1;
@@ -264,8 +262,6 @@
   flex: 1;
   display: flex;
 }
-
-
 
 .campaign-template {
   display: flex;
@@ -629,6 +625,7 @@
   display: flex;
   justify-content: flex-start !important;
   flex-direction: column;
+
   &-msg-template {
     display: flex;
     flex-direction: column;
@@ -823,8 +820,6 @@
 .campaign-template-empty-state-description {
   max-width: 360px;
 }
-
-
 
 .sales-team-container-list {
   display: flex;

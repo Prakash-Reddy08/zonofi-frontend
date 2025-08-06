@@ -4,6 +4,7 @@ import {
   useAddSupportUserMutation,
   useGetMappedWorkspacesForSupportUserMutation,
   useLazyGetAllCfaLocationsQuery,
+  useLazyGetSupportUserWorkSpaceRoleQuery,
   WorkspaceRoleEntry,
 } from '@zonofi/seller-rtk-store';
 import { DropDownOptions } from '@zonofi/shared';
@@ -48,16 +49,8 @@ export const useSupportCustomersHook = ({
       (item) => item?.id === customerWorkspace?.id
     );
 
-    setSelectedWorkspace(foundWorkSpaceRoleEntry?.id);
+    setSelectedWorkspace(foundWorkSpaceRoleEntry?.workspace?.id);
     setIsOpenModal(true);
-  };
-
-  const fetchSupportUserApI = () => {
-    if (mappedWorspaceData?.id) {
-      getMappedWorkspacesForSupportUser({
-        supportUserId: mappedWorspaceData?.id,
-      });
-    }
   };
 
   return {
@@ -65,6 +58,5 @@ export const useSupportCustomersHook = ({
     setIsOpenModal,
     selectedWorkspace,
     onEditHandler,
-    fetchSupportUserApI,
   };
 };

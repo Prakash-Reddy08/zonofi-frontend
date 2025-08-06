@@ -514,6 +514,7 @@ export enum TrackEventType {
   SIGNUP_TESTED_KNOWLEDGE = 'signup-tested-knowledge',
   SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED = 'signup-waba-embedded-signup-started',
   SIGNUP_WABA_SETUP_COMPLETE = 'signup-waba-setup-complete',
+  SIGNUP_DEPLOYMENT_STARTED = 'signup-deployment-started',
   TOPUP_VIEW = 'topup-view',
   TOPUP_INITIATED = 'topup-intiated',
   TOPUP_SUCCESS = 'topup-success',
@@ -545,6 +546,7 @@ export enum JTBDEventType {
   SIGNUP_GSTIN_NOT_PROVIDED = 'signup-gstin-not-provided',
   SIGNUP_FIRM_DETAILS_PROVIDED = 'signup-firm-details-provided',
   SIGNUP_COMPANY_DETAILS_PROVIDED = 'signup-company-details-provided',
+  SIGNUP_COMPANY_DETAILS_NO_GSTIN = 'signup-company-details-no-gstin',
   SIGNUP_CONTACT_DETAILS_PROVIDED = 'signup-contact-details-provided',
   SIGNUP_BUSINESS_CATEGORY_SELECTED = 'signup-business-category-selected',
   SIGNUP_INDUSTRY_SELECTED = 'signup-industry-selected',
@@ -556,6 +558,7 @@ export enum JTBDEventType {
   LOGIN_VERIFY_OTP = 'login-verify-otp',
   SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED = 'signup-waba-embedded-signup-started ',
   SIGNUP_WABA_SETUP_COMPLETE = 'signup-waba-setup-complete ',
+  SIGNUP_DEPLOYMENT_STARTED = 'signup-deployment-started',
 }
 
 export interface TrackEventRequest {

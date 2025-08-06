@@ -12,7 +12,7 @@
     border: 1px solid #d9d9d9;
 
     &::before {
-      content: "";
+      content: '';
       background: #ceabff;
       height: 8px;
       display: block;
@@ -24,7 +24,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 22px;
+      padding-bottom: 20px;
       border-bottom: 1px solid #d9d9d9d9;
       margin: 20px 20px 22px 20px;
 
@@ -60,6 +60,13 @@
         }
       }
 
+      .right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
       .managePlan {
         font-size: 14px;
         text-transform: capitalize;
@@ -70,6 +77,50 @@
         line-height: 20px;
         color: #32a7e8;
       }
+    }
+
+    .subscribed-plan-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(217, 217, 217, 0.85);
+      margin: 0px 20px 22px 20px;
+      padding-bottom: 20px;
+    }
+
+    .plan-details-column {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plan-title {
+      font-family: inherit;
+      margin: 0;
+    }
+
+    .plan-description {
+      color: #8c8c8c;
+      font-variant-numeric: lining-nums proportional-nums;
+      font-family: 'Segoe-UI-VF';
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+    }
+
+    .select-plan-text {
+      color: #262626;
+      font-family: 'Segoe-UI-VF';
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 400;
+      font-variant-numeric: lining-nums proportional-nums;
+      margin: 20px 20px 22px 20px;
+    }
+
+    .plan-list-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
     }
 
     .planName_sec {
@@ -147,9 +198,12 @@
       .content {
         font-size: 14px;
         line-height: 20px;
-        color: #8c8c8c;
         padding: 0 0 8px;
         display: block;
+        color: '#262626';
+        font-family: 'Segoe-UI-VF';
+        font-weight: 600;
+        line-height: '20px';
       }
 
       ul {
@@ -179,7 +233,7 @@
     border: 1px solid #d9d9d9;
 
     &::before {
-      content: "";
+      content: '';
       background: #a3e2c8;
       height: 8px;
       display: block;
@@ -191,7 +245,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 22px;
+      padding-bottom: 20px;
       border-bottom: 1px solid #d9d9d9d9;
       margin: 20px 20px 22px;
 
@@ -227,6 +281,13 @@
         }
       }
 
+      .right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
       .managePlan {
         font-size: 14px;
         text-transform: capitalize;
@@ -237,6 +298,14 @@
         line-height: 20px;
         color: #32a7e8;
       }
+    }
+
+    .transparent-button {
+      border: none;
+      background-color: transparent;
+      color: #32a7e8;
+      text-align: right;
+      width: auto;
     }
 
     .topUp_sec {
@@ -367,6 +436,10 @@
         }
       }
 
+      .rupee-segment {
+        height: 100%;
+      }
+
       .consumption-details-container {
         display: flex;
         flex-direction: column;
@@ -421,24 +494,24 @@
           }
         }
 
-        .serviceDetails {
+        // .serviceDetails {
+        //   display: flex;
+        //   align-items: center;
+        //   gap: 12px;
+        //   font-size: 12px;
+        //   line-height: 16px;
+        //   color: #595959;
+
+        .service {
           display: flex;
-          align-items: center;
-          gap: 12px;
-          font-size: 12px;
-          line-height: 16px;
-          color: #595959;
+          gap: 4px;
 
-          .service {
-            display: flex;
-            gap: 4px;
-
-            .dots {
-              color: #0058d9;
-              font-size: 28px;
-            }
+          .dots {
+            color: #0058d9;
+            font-size: 28px;
           }
         }
+        // }
       }
     }
   }

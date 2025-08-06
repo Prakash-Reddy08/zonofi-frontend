@@ -691,6 +691,7 @@ import { ReactComponent as Parse } from './svgs/Parse.svg';
 import { ReactComponent as Payment_ } from './svgs/Payment.svg';
 import { ReactComponent as Product } from './svgs/Product.svg';
 import { ReactComponent as Search } from './svgs/search.svg';
+import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1382,6 +1383,7 @@ export const SHARED_SVGS = {
   PaymentAgent: Payment_,
   Product,
   Search,
+  KnowledgeAgent,
 };
 
 export * from './svgs/sidebar-icons';

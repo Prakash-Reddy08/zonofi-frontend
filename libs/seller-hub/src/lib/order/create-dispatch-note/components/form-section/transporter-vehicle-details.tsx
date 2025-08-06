@@ -5,6 +5,7 @@ import { DispatchNoteState } from '@zonofi/zono-money-store';
 import { switcherStyles } from '../../../../constants';
 import { View } from '../../../../common';
 import { getImageIcon } from '../getImageIcon';
+import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 
 interface TransporterVehicleDetailsProps {
   dispatchNoteData: DispatchNoteState;
@@ -196,7 +197,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
                 ? 'Please enter valid phone number'
                 : ''
             }
-            startAdornment={getImageIcon(SVGS.PhoneIcon, '0px')}
+            startAdornment={<PhoneIcon color="#000" />}
             inputFieldProps={{
               style: styleInputContainer,
               value: dispatchNoteData.driverPhoneNumber,

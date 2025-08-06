@@ -12,7 +12,7 @@
     flex: 1;
     background-color: #ffffff;
     padding-top: 12px;
-    overflow-y: scroll;
+    overflow-y: scroll !important;
     .facebook-campaign-mobile-preview-header {
       display: flex;
       justify-content: space-between;
@@ -33,7 +33,6 @@
 
         .profile-details {
           .profile-name {
-            font-weight: bold;
             font-size: 14px;
             color: #395996;
           }
@@ -57,7 +56,6 @@
       flex-direction: column;
       .text-section {
         font-size: 14px;
-        margin-bottom: 12px;
         padding-inline: 12px;
         p {
           margin: 0 0 6px 0;
@@ -92,7 +90,6 @@
 
           .link-headline {
             font-size: 12px;
-            font-weight: bold;
             color: #050505;
             white-space: nowrap;
             overflow: hidden;

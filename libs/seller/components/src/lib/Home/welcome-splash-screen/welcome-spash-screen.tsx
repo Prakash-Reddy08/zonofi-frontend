@@ -27,6 +27,7 @@ export const WelcomeSplashScreenModal: React.FC<
 > = ({ open, onClose, primaryButton, secondaryButton }) => {
   const [isWelcomeSplashCompleted, setIsWelcomeSplashCompleted] =
     useState(true);
+
   const gradientColor = `linear-gradient(90deg, #32A7E8, #8C3CFF)`;
 
   return (
@@ -34,6 +35,7 @@ export const WelcomeSplashScreenModal: React.FC<
       open={open}
       onClickClose={onClose}
       customModalCloseButtonStyle={{ display: 'none' }}
+      //@ts-ignore
       customModalStyle={{
         width: '50%',
         padding: 32,

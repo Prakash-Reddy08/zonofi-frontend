@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Feature, Plan } from './hooks/use-payment-modal';
-import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton, ZoSelect, Slider } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
+import FeaturesCarousel from './hooks/payment-modal-carousel';
 
 type PricingScreenProps = {
   setIsOpen: (open: boolean) => void;
@@ -45,6 +46,19 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   };
   const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(0);
 
+  let showCustomerSlider = false;
+  console.log('isPaymentScreen: ', isPaymentScreen);
+  console.log('currentPlan: ', currentPlan);
+  if (isPaymentScreen) {
+    if (currentPlan) {
+      showCustomerSlider = false;
+    } else {
+      showCustomerSlider = true;
+    }
+  } else {
+    showCustomerSlider = true;
+  }
+
   const navigate = useNavigate();
   return (
     <div
@@ -68,25 +82,16 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
           <h2 className="primary-font-bold">
             Simple pricing. Single product. Unlimited users
           </h2>
-          {!isPaymentScreen && (
-            <img
-              src={SHARED_SVGS.CloseCrossIcon}
-              width={16}
-              onClick={() => setIsOpen(false)}
-              alt=""
-              className="close-btn"
-            />
-          )}
         </div>
         <div className="plan-content-top">
           <div className="plan-selector">
-            <h3 className="primary-font-semibold">Choose your Plan</h3>
+            <h3 className="primary-font-semibold">Choose Your Plan</h3>
             <ZoSelect
               value={currency}
               onSelectValue={(value) => setCurrency(value as 'INR' | 'USD')}
               options={[
-                { value: 'INR', label: 'INR' },
-                { value: 'USD', label: 'USD' },
+                { value: 'INR', label: ' ₹ INR' },
+                { value: 'USD', label: '$ USD' },
               ]}
               placeholder="Select Currency"
               customInputStyle={{
@@ -98,12 +103,12 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               }}
               startAdornment={
                 <div className="primary-font-regular seller-font-regular">
-                  ₹
+                  {currency === 'INR' ? ' ₹' : '$'}
                 </div>
               }
             />
           </div>
-          {!isPaymentScreen && (
+          {showCustomerSlider && (
             <div className="customer-slider">
               <div className="custom-slider-top">
                 <h4 className="primary-font-semibold">
@@ -117,7 +122,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               <div className="pricing-screen-slider">
                 <Slider
                   divisions={6}
-                  maxValue={12000}
+                  maxValue={6000}
                   disableFloat={true}
                   sliderClassName="slider-pricing-screen"
                   sliderMarkingsClassName="slider-markings-pricing-screen"
@@ -139,26 +144,21 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
             {plans.map((plan) => (
               <div
                 key={plan.id}
-                className={`plan-card ${
-                  (plan.suggested && !isPaymentScreen) ||
-                  (isPaymentScreen && plan.name === currentPlan)
-                    ? 'suggested'
-                    : ''
-                }`}
+                className={`plan-card 
+                  ${
+                    plan.suggested || plan.name === currentPlan
+                      ? 'suggested'
+                      : ''
+                  }`}
               >
-                {plan.suggested && !isPaymentScreen && (
+                {plan.suggested && (
                   <div className="suggested-badge primary-font-regular">
                     Suggested
                   </div>
                 )}
-                {isPaymentScreen && plan.name === currentPlan && (
+                {plan.name === currentPlan && (
                   <div className="suggested-badge primary-font-regular">
                     Active
-                  </div>
-                )}
-                {plan.discount && (
-                  <div className="discount-badge primary-font-regular">
-                    {plan.discount}
                   </div>
                 )}
                 <img className="plan-icon" src={plan.icon} alt="" />
@@ -217,7 +217,10 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                 <span className="primary-font-regular">
                   *Additional usage billed ₹10/ active customer/month.{' '}
                 </span>
-                <a href="#" className="primary-font-regular">
+                <a
+                  href="https://www.zotok.ai/fairusagepolicy"
+                  className="primary-font-regular"
+                >
                   Fair usage policy apply
                 </a>
               </div>
@@ -250,8 +253,9 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
             </div>
           </div>
         </div>
+        <FeaturesCarousel features={features} />
 
-        <div className="features-section">
+        {/* <div className="features-section">
           <h3 className="primary-font-bold">What you get!</h3>
           <div className="features-grid">
             {features.map((feature, index) => (
@@ -271,7 +275,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               </div>
             ))}
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* Fixed trial section that acts as a footer */}

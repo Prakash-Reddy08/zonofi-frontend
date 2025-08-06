@@ -157,7 +157,7 @@ export function formatRelativeTime(date: Date): string {
     date.getMonth() === yesterday.getMonth() &&
     date.getFullYear() === yesterday.getFullYear()
   ) {
-    return 'yesterday';
+    return 'Yesterday';
   }
 
   return date.toLocaleDateString('en-US', {

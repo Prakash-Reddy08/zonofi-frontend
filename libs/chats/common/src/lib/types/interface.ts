@@ -28,18 +28,6 @@ export interface ChannelMetaData {
   lastVisitedTimeToken: string;
 }
 
-enum ThreadType {
-  Customerthread = 'customerthread',
-  Groupthread = 'groupthread',
-  Issuethread = 'issuethread',
-}
-
-export interface BannerProps {
-  displayText: string;
-  icon: string;
-  color: string;
-}
-
 export const messageTagTypes = [
   'business',
   'personal',
