@@ -154,3 +154,10 @@
   );
   margin: 16px 0;
 }
+
+.side-drawer-loader {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+}

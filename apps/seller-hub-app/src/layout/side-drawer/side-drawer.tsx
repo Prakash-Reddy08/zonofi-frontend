@@ -40,6 +40,7 @@ import Logout from '../../assets/svgs/logout.svg';
 import moment from 'moment';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 import { isEmpty } from 'lodash';
+import { CircularProgress } from '@mui/material';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -186,21 +187,35 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           </span>
 
           {filteredWorkspaces?.length > 0 &&
-            filteredWorkspaces.map((item, index) => (
-              <div
-                key={index}
-                className="side-drawer-list-item"
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = 'transparent')
-                }
-                onClick={() => onWorkspaceSelect(item)}
-              >
-                <CurrentWorkspaceCard workspace={item} />
-              </div>
-            ))}
+            filteredWorkspaces.map((item, index) => {
+              const isLoading = loadingWorkspaceId === item.id;
+
+              return (
+                <div
+                  key={index}
+                  className="side-drawer-list-item"
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.background = 'transparent')
+                  }
+                  onClick={() => {
+                    if (!isLoading) {
+                      onWorkspaceSelect(item);
+                    }
+                  }}
+                  style={{ position: 'relative', opacity: isLoading ? 0.6 : 1 }}
+                >
+                  <CurrentWorkspaceCard workspace={item} />
+                  {isLoading && (
+                    <div className="side-drawer-loader">
+                      <CircularProgress size={20} color="inherit" />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
         </div>
       ) : (
         <>
