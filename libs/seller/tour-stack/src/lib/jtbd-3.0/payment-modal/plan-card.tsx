@@ -27,8 +27,11 @@ export const PlanCard: React.FC<PlanCardProps> = ({
             <div className="primary-font-bold">Set Up + Monthly Fee</div>
           ) : (
             <div className="primary-font-bold">
-              {price}
-              <span className="primary-font-regular">/month</span>
+              <span className="payment-plan-price-value"></span>
+              {price}{' '}
+              <span className="primary-font-regular payment-plan-price-month">
+                /month
+              </span>
             </div>
           )}
         </div>

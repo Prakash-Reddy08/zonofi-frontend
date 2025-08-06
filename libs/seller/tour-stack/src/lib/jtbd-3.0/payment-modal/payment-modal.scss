@@ -48,7 +48,7 @@
 }
 
 .pricing-modal-content {
-  padding: 24px;
+  padding: 20px 40px 40px 40px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -59,7 +59,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 32px;
+  margin-bottom: 20px;
 
   h2 {
     font-size: 24px;
@@ -117,7 +117,9 @@
 
     p {
       font-size: 14px;
-      color: #595959;
+      color: #8c8c8c;
+      line-height: 20px;
+
       margin: 0;
     }
   }
@@ -140,7 +142,7 @@
   display: flex;
   padding: 20px;
   padding-top: 30px;
-  gap: 40px;
+ 
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
@@ -236,6 +238,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    margin-bottom: 24px;
   }
 
   .plan-price {
@@ -243,6 +246,15 @@
     flex-direction: column;
     justify-content: center;
     margin-top: 4px;
+    &-value{
+      font-size: 18px;
+      line-height: 28px;
+      color: #262626;
+    }
+    &-month{
+      color: #8C8C8C;
+      font-size: 12px;
+    }
     p {
       font-size: 12px;
       margin: 0;
@@ -270,6 +282,7 @@
 // Additional info styles
 .additional-info {
   display: flex;
+  margin-top: 20px;
 
   .info-item {
     display: flex;
@@ -384,7 +397,6 @@
     opacity: 1;
     border-radius: 16px;
     padding: 24px;
-    gap: 24px;
     background: linear-gradient(213.04deg, #ceeaf9 12.4%, #ffffff 61.95%);
   }
 }
@@ -471,7 +483,7 @@
   flex-direction: column;
   width: 100%;
   position: relative;
-  height: 44px;
+  height: 70px;
   .slider-pricing-screen {
     width: 77% !important;
     height: 10px !important;
@@ -502,12 +514,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 4px;
+    padding: 6px;
     border-radius: 4px;
     font-size: 14px;
     line-height: 20px;
     background-color: #132c45 !important;
     color: #fff !important;
+    gap: 4px;
   }
   .slider-pin-pricing-screen {
     width: 10px !important;
