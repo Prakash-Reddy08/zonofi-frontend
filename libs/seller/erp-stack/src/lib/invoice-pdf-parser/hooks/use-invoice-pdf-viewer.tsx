@@ -7,11 +7,14 @@ import {
 import { defaultLayoutPlugin } from '@react-pdf-viewer/default-layout';
 import { option } from '@zonofi/zo-components';
 import {
+  getWorkspace,
   getWorkspaceId,
   useAppSelector,
   useGetPdfCoordinatesMutation,
   useLazyGetInvoicePdfTemplateQuery,
+  useUploadInvoicePdfTemplateMutation,
 } from '@zonofi/seller-rtk-store';
+import { getDocumentAsync } from '@zonofi/shared';
 
 export interface InvoiceDetailsOptions {
   label: string;
@@ -22,7 +25,6 @@ export interface InvoiceDetailsOptions {
   required: boolean;
 }
 
-// Extended interface for highlights with additional properties
 export interface ExtendedHighlightArea extends HighlightArea {
   id: string;
   color: string;
@@ -44,8 +46,10 @@ const detailsSectionToHighlightColorMap: Record<string, string> = {
   'Invoice Date': '#EA806680',
   'Due Date': '#7EC8F1',
 };
+
 export const useInvoicePDFViewer = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceCode = useAppSelector(getWorkspace)?.code;
   const [getInvoiceTemplateAPI, getInvoiceTemplateAPIResponse] =
     useLazyGetInvoicePdfTemplateQuery();
   const [getCoordinatesAPI, getCoordinatesAPIResponse] =
@@ -61,8 +65,24 @@ export const useInvoicePDFViewer = () => {
     Record<string, ExtendedHighlightArea>
   >({});
 
+  const [editModeCategories, setEditModeCategories] = useState<Set<string>>(
+    new Set()
+  );
+  const [uploadInvoiceApi, uploadInvoiceApiResponse] =
+    useUploadInvoicePdfTemplateMutation();
   const extractTextAndHighlight = async () => {
     const newHighlights: ExtendedHighlightArea[] = [];
+    newHighlights.push({
+      id: `highlight-123`,
+      pageIndex: 0,
+      left: 50.89,
+      top: 9.02,
+      width: 0.49,
+      height: 1.34,
+      color: '#b91919',
+      category: getCoordinatesAPIResponse?.originalArgs?.category || '',
+      text: 'asdfs',
+    });
     getCoordinatesAPIResponse?.data?.matches?.forEach((data) => {
       newHighlights.push({
         id: `highlight-${data?.page}-${newHighlights.length}`,
@@ -101,6 +121,60 @@ export const useInvoicePDFViewer = () => {
         return option;
       });
     });
+
+    setEditModeCategories((prev) => {
+      const newSet = new Set(prev);
+      newSet.delete(category);
+      return newSet;
+    });
+  };
+
+  const handleEditClick = (category: string) => {
+    setEditModeCategories((prev) => {
+      const newSet = new Set(prev);
+      newSet.add(category);
+      return newSet;
+    });
+  };
+
+  const shouldShowHighlight = (area: ExtendedHighlightArea) => {
+    const { category } = area;
+    const isInEditMode = editModeCategories.has(category);
+    const selectedForCategory = selectedHighlightData[category];
+
+    if (!selectedForCategory) {
+      return true;
+    }
+
+    if (isInEditMode) {
+      return true;
+    }
+
+    return selectedForCategory.id === area.id;
+  };
+  const openInvoicePdfUpload = () => {
+    getDocumentAsync({
+      type: 'application/pdf',
+      multiple: false,
+    })
+      .then(handleFileResult)
+      .catch(console.log);
+  };
+  const handleFileResult = (result: any) => {
+    const file = result?.output?.[0]?.file;
+
+    if (!file) return;
+    const formData = new FormData();
+
+    formData.append('file', file);
+
+    uploadInvoiceApi({
+      params: {
+        companyCode: workspaceCode,
+      },
+      sellerWorkspaceId: workspaceId,
+      body: formData,
+    });
   };
 
   const highlightPluginInstance = highlightPlugin({
@@ -109,6 +183,7 @@ export const useInvoicePDFViewer = () => {
       <>
         {highlightAreas
           .filter((area) => area.pageIndex === props.pageIndex)
+          .filter(shouldShowHighlight)
           .map((area) => (
             <div
               key={area.id}
@@ -140,6 +215,7 @@ export const useInvoicePDFViewer = () => {
   const getHighlightsByCategory = (category: string) => {
     return highlightAreas.filter((area) => area.category === category);
   };
+
   const updateOptionsAndGetCoordinates = (value: string, index: number) => {
     const updatedOptions = [...invoiceDetailsOptions];
     updatedOptions[index].selectedOption = value;
@@ -152,11 +228,19 @@ export const useInvoicePDFViewer = () => {
       category: updatedOptions[index].label,
     });
   };
+
   useEffect(() => {
     getInvoiceTemplateAPI({
       sellerWorkspaceId: workspaceId,
     });
   }, []);
+  useEffect(() => {
+    if (uploadInvoiceApiResponse?.isSuccess) {
+      getInvoiceTemplateAPI({
+        sellerWorkspaceId: workspaceId,
+      });
+    }
+  }, [uploadInvoiceApiResponse]);
 
   useEffect(() => {
     if (
@@ -180,6 +264,7 @@ export const useInvoicePDFViewer = () => {
       );
     }
   }, [getInvoiceTemplateAPIResponse]);
+
   useEffect(() => {
     if (
       !getCoordinatesAPIResponse?.isLoading &&
@@ -188,6 +273,7 @@ export const useInvoicePDFViewer = () => {
       extractTextAndHighlight();
     }
   }, [getCoordinatesAPIResponse]);
+
   return {
     pdfUrl,
     defaultLayoutPluginInstance,
@@ -199,5 +285,8 @@ export const useInvoicePDFViewer = () => {
     getHighlightsByCategory,
     getInvoiceTemplateAPIResponse,
     updateOptionsAndGetCoordinates,
+    handleEditClick,
+    editModeCategories,
+    openInvoicePdfUpload,
   };
 };

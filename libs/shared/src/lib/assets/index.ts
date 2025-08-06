@@ -676,7 +676,8 @@ import WabaSetupIcon from './pngs/waba-setup-icon.png';
 import ZonoMoneySimulatorHeader from './pngs/zono-money-header.png';
 import ZonoMoneySimulatorFooter from './pngs/zono-money-footer.png';
 import WabaSetupNudgeIcon from './pngs/waba-setup-nudge.png';
-
+import ZoomIn from './svgs/zoom-in.svg';
+import ZoomOut from './svgs/zoom-out.svg';
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
 // import FacebookBusinessManagerAccount from './svgs/facebook-business-manager-account.svg';
@@ -1385,6 +1386,8 @@ export const SHARED_SVGS = {
   Search,
   InvoicePDF,
   EditIconBlack,
+  ZoomIn,
+  ZoomOut,
 };
 
 export * from './svgs/sidebar-icons';

@@ -17,6 +17,7 @@ interface CustomSelectProps {
   onSelectValue: (value: string) => void;
   color: string;
   extractedValue?: string;
+  onEditClick?: () => void;
 }
 
 const CustomSelect: React.FC<CustomSelectProps> = ({
@@ -28,6 +29,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   onSelectValue,
   color,
   extractedValue,
+  onEditClick,
 }) => {
   return (
     <div className="custom-select-container">
@@ -47,7 +49,9 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
         {extractedValue || 'Extracted Value'}
         {extractedValue && (
           <ZoButton
-            onClick={() => {}}
+            onClick={() => {
+              onEditClick?.();
+            }}
             startIcon={
               <img src={SHARED_SVGS.EditIconBlack} width={16} alt="" />
             }
