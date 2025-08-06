@@ -90,6 +90,8 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
     };
   }, [validate]);
 
+  console.log('sellerDetails ====================>', sellerDetails);
+
   return (
     <SignUpContainer customClass="custom">
       <div className="contact-details-screen">
