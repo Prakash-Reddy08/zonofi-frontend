@@ -186,6 +186,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
             filteredWorkspaces.map((item, index) => (
               <div
                 key={index}
+                className="side-drawer-list-item"
                 onMouseEnter={(e) =>
                   (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
                 }
@@ -208,15 +209,17 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
                 <CloseIcon />
               </IconButton>
             </div>
-            <TouchableOpacity
-              className="side-drawer-workspaces"
-              onPress={() => setwitchWorkspace(true)}
-            >
-              <img src={SVGS.Synchronize} />
-              <span className="side-drawer-workspaces--text font-semibold">
-                {'Switch Workspace'}
-              </span>
-            </TouchableOpacity>
+            {filteredWorkspaces?.length > 0 && (
+              <TouchableOpacity
+                className="side-drawer-workspaces"
+                onPress={() => setwitchWorkspace(true)}
+              >
+                <img src={SVGS.Synchronize} />
+                <span className="side-drawer-workspaces--text font-semibold">
+                  {'Switch Workspace'}
+                </span>
+              </TouchableOpacity>
+            )}
 
             <div className="side-drawer-divider" />
             <div className="side-drawer-list">
