@@ -304,5 +304,6 @@ export const useInvoiceList = () => {
     setShowSendInvoiceSuccessModal,
     setAppliedStatus,
     handleSelectAll,
+    sendInvoiceLoading: sendInvoiceApiResponse.isLoading,
   };
 };
