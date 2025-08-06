@@ -85,7 +85,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     }
   };
 
-  const renderUploadBæutton = () => {
+  const renderUploadButton = () => {
     const message =
       campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
       campaignData?.productView === 'LIST'
