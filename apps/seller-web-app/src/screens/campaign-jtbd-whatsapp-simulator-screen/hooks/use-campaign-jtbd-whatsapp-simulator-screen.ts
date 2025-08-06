@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { SimulatorScreenEnum } from './interface';
 
 export const useCampaignJTBDWhatsappSimulator = () => {
-  const [index, setIndex] = useState<number>(0);
+  const [contentIndex, setContentIndex] = useState<number>(0);
   const [zonoMoneyUrl, setZonoMoneyUrl] = useState<string>('');
   const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
     SimulatorScreenEnum.WHATSAPP
@@ -47,21 +47,15 @@ export const useCampaignJTBDWhatsappSimulator = () => {
     const separator = url.includes('?') ? '&' : '?';
     setZonoMoneyUrl(`${url}${separator}isSimulation=true`);
     setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
+    setContentIndex(3);
   };
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setIndex((prevIndex) => (prevIndex + 1) % leftBodyContent.length);
-    }, 15000);
-
-    return () => clearInterval(timer);
-  }, [leftBodyContent.length]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.data?.type === 'BACK_TO_WHATSAPP_CLICKED') {
         if (event.data?.payload?.goBackToWhatsapp) {
           setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
+          setContentIndex(4);
         }
       }
     };
@@ -72,9 +66,10 @@ export const useCampaignJTBDWhatsappSimulator = () => {
 
   return {
     changeToZonoMoneySimulator,
-    index,
+    contentIndex,
     leftBodyContent,
     simulatorScreen,
+    setContentIndex,
     setSimulatorScreen,
     setZonoMoneyUrl,
     zonoMoneyUrl,

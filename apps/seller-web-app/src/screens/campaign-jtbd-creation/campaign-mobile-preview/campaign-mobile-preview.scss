@@ -1,16 +1,13 @@
 .campaign-mobile-preview {
-    flex: 0.5;
     display: flex;
     justify-content: flex-start !important;
     flex-direction: column;
-    overflow: scroll;
     
     &-msg-template {
       display: flex;
       flex-direction: column;
       gap: 8px;
       width: 92%;
-      margin-left: 10px;
       overflow-wrap: anywhere;
       height: max-content;
       background-color: #ffffff;

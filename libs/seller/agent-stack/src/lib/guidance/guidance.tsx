@@ -1,93 +1,158 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   GuidanceContent,
-  TASK_DISPLAY,
+  AGENT_TASK_DISPLAY,
   useAgentSettings,
+  AgentGuidance,
+  assistantIdToTaskIdMap,
+  AgentGuidanceKeyEnum,
+  GuidanceEntries,
+  agentTaskToIconMap,
 } from '../agent-settings/use-agent-settings';
 import {
-  AgentGuidanceEnum,
-  GuidanceAudience,
-  GuidancePrompt,
+  AgentGuidanceTaskEnum,
+  AgentPrompt,
+  GuidanceAssistantId,
+  GuidanceKey,
 } from '@zonofi/seller-rtk-store';
 import { GuidanceItem } from './guidance-item';
-import Popup from 'reactjs-popup';
-import { SHARED_SVGS } from '@zonofi/shared';
-import { PopupActions } from 'reactjs-popup/dist/types';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { ChatPreview } from '../chat-preview/chat-preview';
 import Skeleton from '@mui/material/Skeleton';
+import Popup from 'reactjs-popup';
+import { PopupActions } from 'reactjs-popup/dist/types';
 
 export const Guidance: React.FC = () => {
   const {
-    getAgentSettings,
+    getAgentGuidanceSettings,
+    getAgentGuidanceSettingsResponse,
+    updateAgentGuidanceResponse,
     settingsResponse,
-    updateGuidanceData,
     expandedSelectedGuidance,
+    updateAgentGuidance,
     onUpdatePrompt,
     onAddPrompt,
     onDeletePrompt,
+    onDeleteGuidance,
+    manipulateAgentGuidanceResponse,
   } = useAgentSettings();
 
-  const [guidance, setGuidance] = useState<GuidanceContent[]>([]);
-  const [newGuidance, setNewGuidance] = useState<AgentGuidanceEnum[]>([]);
+  const [agentGuidance, setAgentGuidance] = useState<AgentGuidance>();
+  const [newGuidance, setNewGuidance] = useState<GuidanceEntries>();
+
   const popupRef = useRef<PopupActions>(null);
 
   useEffect(() => {
-    getAgentSettings({ includeGuidance: true });
+    getAgentGuidanceSettings({});
   }, []);
 
   useEffect(() => {
-    if (settingsResponse?.isSuccess && settingsResponse?.data) {
-      const expandedItems = guidance
-        .filter(({ expanded }) => expanded)
-        .map(({ id }) => id);
-      const guidanceResponse = settingsResponse?.data?.guidance || {};
-      const updatedGuidance = updateGuidanceData(
-        guidanceResponse,
-        expandedItems
+    if (
+      getAgentGuidanceSettingsResponse &&
+      getAgentGuidanceSettingsResponse.isSuccess
+    ) {
+      const guidanceResponse = getAgentGuidanceSettingsResponse?.data || [];
+      const guidanceItems: AgentGuidance = guidanceResponse.reduce(
+        (acc, guidance) => {
+          const data = manipulateAgentGuidanceResponse({
+            currentState: agentGuidance as AgentGuidance,
+            assistantId: guidance.assistantId,
+            response: guidance,
+          });
+          return { ...acc, ...data };
+        },
+        {} as AgentGuidance
       );
-      const newGuidanceList = Object.values(AgentGuidanceEnum).filter(
-        (x) => !Object.keys(guidanceResponse).includes(x)
-      );
-      setGuidance(updatedGuidance);
-      setNewGuidance(newGuidanceList);
-    } else if (settingsResponse.isError) {
-      const newGuidanceList = Object.values(AgentGuidanceEnum);
-      setNewGuidance(newGuidanceList);
+      setAgentGuidance(guidanceItems);
+      const guidanceEntries = Object.fromEntries(
+        Object.entries(assistantIdToTaskIdMap).map(([key, val]) => {
+          const assistantId = key as GuidanceAssistantId;
+          const existingGuidances =
+            guidanceItems?.[assistantId]?.map(({ id }) => id) ?? [];
+          const newGuidances = val.filter(
+            (x) => !existingGuidances.includes(x)
+          );
+          return [key, newGuidances];
+        })
+      ) as GuidanceEntries;
+      console.log('expanded items guidanceEntires : ', guidanceEntries);
+      setNewGuidance(guidanceEntries);
+    } else {
+      setNewGuidance(assistantIdToTaskIdMap);
     }
-  }, [settingsResponse]);
+  }, [getAgentGuidanceSettingsResponse]);
 
-  const setExpanded = (id: AgentGuidanceEnum, isAddNew?: boolean) => {
-    const updated = expandedSelectedGuidance(guidance, id, isAddNew);
-    setGuidance(updated);
+  useEffect(() => {
+    if (updateAgentGuidanceResponse?.isSuccess || settingsResponse.isSuccess) {
+      getAgentGuidanceSettings({});
+    }
+  }, [updateAgentGuidanceResponse, settingsResponse]);
+
+  const setExpanded = (id: AgentGuidanceTaskEnum, isAddNew?: boolean) => {
+    const updated = expandedSelectedGuidance(
+      agentGuidance as AgentGuidance,
+      id,
+      isAddNew
+    );
+    setAgentGuidance(updated);
   };
 
   const updatePrompt = (
-    key: AgentGuidanceEnum,
+    assistantId: GuidanceAssistantId,
+    key: AgentGuidanceTaskEnum,
     promptId: number,
-    promptKey: keyof GuidancePrompt,
-    value: string | boolean | GuidanceAudience
+    promptKey: keyof AgentPrompt,
+    value: string | boolean
   ) => {
-    onUpdatePrompt(guidance, key, promptId, promptKey, value);
+    onUpdatePrompt(
+      assistantId,
+      agentGuidance as AgentGuidance,
+      key,
+      promptId,
+      promptKey,
+      value
+    );
   };
 
-  const addNewPrompt = (key: AgentGuidanceEnum, prompt: GuidancePrompt) => {
-    onAddPrompt(guidance, key, prompt);
+  const addNewPrompt = (
+    assistantId: GuidanceAssistantId,
+    key: AgentGuidanceTaskEnum,
+    prompt: AgentPrompt
+  ) => {
+    onAddPrompt(assistantId, agentGuidance as AgentGuidance, key, prompt);
   };
 
-  const deletePrompt = (key: AgentGuidanceEnum, promptId: number) => {
-    onDeletePrompt(guidance, key, promptId);
+  const deletePrompt = (
+    assistantId: GuidanceAssistantId,
+    key: AgentGuidanceTaskEnum,
+    promptId: number
+  ) => {
+    onDeletePrompt(assistantId, agentGuidance as AgentGuidance, key, promptId);
   };
 
-  const onAddNewGuidance = (key: AgentGuidanceEnum) => {
+  const deleteGuidance = (
+    assistantId: GuidanceAssistantId,
+    key: AgentGuidanceTaskEnum
+  ) => {
+    onDeleteGuidance(assistantId, key, agentGuidance as AgentGuidance);
+  };
+
+  const onAddNewGuidance = (
+    assistantId: GuidanceAssistantId,
+    key: AgentGuidanceTaskEnum
+  ) => {
+    console.log('adding new guidnace for : ', { assistantId, key });
     const newGuidance: GuidanceContent = {
       expanded: true,
       id: key,
       prompts: [],
-      title: TASK_DISPLAY[key],
+      title: AGENT_TASK_DISPLAY[key],
     };
-    const temp = [...guidance, newGuidance];
-    setGuidance(temp);
-    setNewGuidance((prev) => prev.filter((x) => x !== key));
+    const updatedAgentGuidance = {
+      ...(agentGuidance ?? {}),
+      [assistantId]: [...(agentGuidance?.[assistantId] ?? []), newGuidance],
+    };
+    setAgentGuidance(updatedAgentGuidance as AgentGuidance);
   };
 
   return (
@@ -104,47 +169,73 @@ export const Guidance: React.FC = () => {
                 style={{ borderRadius: 8 }}
               />
             ))
-          : guidance.map((item, index) => (
-              <GuidanceItem
-                {...item}
-                key={index}
-                setExpanded={setExpanded}
-                updatePrompt={updatePrompt}
-                addNewPrompt={addNewPrompt}
-                deletePrompt={deletePrompt}
-              />
-            ))}
-        {newGuidance.length !== 0 && (
-          <Popup
-            ref={popupRef}
-            on={'click'}
-            trigger={
-              <div className="add-guidance-btn primary-font-semibold seller-font-size-medium">
-                <img src={SHARED_SVGS.IconPlus} alt="" />
-                <span>Add Guidance for</span>
-                <img src={SHARED_SVGS.ArrowDownWhite} alt="" />
-              </div>
-            }
-            position={['bottom center', 'top center']}
-            arrow={false}
-            onOpen={() => popupRef.current?.open()}
-            onClose={() => popupRef.current?.close()}
-          >
-            <div className="add-guidance-list">
-              {newGuidance.map((item) => (
-                <div
-                  className="add-guidance-item primary-font-regular seller-font-size-regular"
-                  onClick={() => {
-                    onAddNewGuidance(item);
-                    popupRef.current?.close();
-                  }}
-                >
-                  {TASK_DISPLAY[item]}
+          : Object.entries(agentGuidance ?? {}).map(([key, val], idx) => {
+              const assistantId = key as GuidanceAssistantId;
+              return (
+                <div className="guidance-container" key={`${key}-${idx}`}>
+                  <div className="guidance-container-title">
+                    <span className="guidance-container-title-left primary-font-semibold">
+                      {AgentGuidanceKeyEnum[assistantId]}
+                    </span>
+                    {newGuidance?.[assistantId]?.length !== 0 && (
+                      <Popup
+                        ref={popupRef}
+                        on={'click'}
+                        trigger={
+                          <div className="add-guidance-btn primary-font-semibold seller-font-size-medium">
+                            <img src={SHARED_SVGS.AddCircleWhite} alt="" />
+                            <span className="primpary-font-semibold add-guidance-btn-text">
+                              Add Guidance for
+                            </span>
+                            <img src={SHARED_SVGS.ArrowDownWhite} alt="" />
+                          </div>
+                        }
+                        position={['bottom left']}
+                        arrow={false}
+                        onOpen={() => popupRef.current?.open()}
+                        onClose={() => popupRef.current?.close()}
+                      >
+                        <div className="add-guidance-list">
+                          {newGuidance?.[assistantId]?.map((item, idx) => {
+                            const icon = agentTaskToIconMap[item];
+                            return (
+                              <div
+                                className="add-guidance-item primary-font-regular seller-font-size-regular"
+                                key={idx}
+                                onClick={() => {
+                                  onAddNewGuidance(assistantId, item);
+                                  popupRef.current?.close();
+                                }}
+                              >
+                                <CustomSvg
+                                  svg={icon}
+                                  colors={{ fill: 'black' }}
+                                />
+                                <span className="add-guidance-item-text">
+                                  {AGENT_TASK_DISPLAY[item]}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </Popup>
+                    )}
+                  </div>
+                  {val?.map((item, index) => (
+                    <GuidanceItem
+                      {...item}
+                      key={index}
+                      assistantId={assistantId}
+                      setExpanded={setExpanded}
+                      updatePrompt={updatePrompt}
+                      addNewPrompt={addNewPrompt}
+                      deletePrompt={deletePrompt}
+                      deleteGuidance={deleteGuidance}
+                    />
+                  ))}
                 </div>
-              ))}
-            </div>
-          </Popup>
-        )}
+              );
+            })}
       </div>
       <ChatPreview />
     </div>

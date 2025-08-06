@@ -11,8 +11,22 @@ import {
 } from './model';
 import { RootState } from '../root';
 import { CreateUserResponse } from '../onboarding';
+import exp from 'constants';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
+
+interface Plan {
+  id: string;
+  name: string;
+  description: string;
+  customers: string;
+  priceINR: number;
+  priceUSD: number;
+  icon: string;
+  suggested?: boolean;
+  discount?: string;
+  planCode?: string;
+}
 
 export interface UserAuthState {
   userData: User;
@@ -38,6 +52,7 @@ export interface UserAuthState {
   isWabaSetupDrawerOpen: boolean;
   bookSlotDrawerOpen: boolean;
   isEmbeddedSignupScreenOpen: boolean;
+  chosenPlanInMyAccount: Plan | null;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -108,6 +123,7 @@ export const initialUserAuthState: UserAuthState = {
       workspaceId: '',
     },
   },
+  chosenPlanInMyAccount: null,
 };
 
 export const userSlice = createSlice({
@@ -275,6 +291,9 @@ export const userSlice = createSlice({
     updateUserInviteId(state, action: PayloadAction<string>) {
       state.userData.inviteId = action.payload;
     },
+    updateChosenPlanInMyAccount(state, action: PayloadAction<Plan | null>) {
+      state.chosenPlanInMyAccount = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -348,6 +367,7 @@ export const {
   updateUserProfile,
   updateUserInviteId,
   updateIsPaymentModalOpen,
+  updateChosenPlanInMyAccount,
   updateIsWabaSetupDrawerOpen,
   updateBookSlotDrawerOpen,
   updateIsEmbeddedSignupScreenOpen,
@@ -469,4 +489,9 @@ export const getBookSlotDrawerOpen = createSelector(
 export const getIsEmbeddedSignupScreenOpen = createSelector(
   getUserAuthState,
   (state) => state.isEmbeddedSignupScreenOpen
+);
+
+export const getChosenPlanInMyAccount = createSelector(
+  getUserAuthState,
+  (state) => state.chosenPlanInMyAccount
 );

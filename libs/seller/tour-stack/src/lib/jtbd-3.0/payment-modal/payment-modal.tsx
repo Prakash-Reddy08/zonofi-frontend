@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './payment-modal.scss';
 import { PurchasePlan } from './purchase-plan';
 import { PricingScreen } from './pricing-screen';
@@ -7,14 +7,19 @@ import { PaymentSuccess } from './payment-success';
 import { PaymentFailed } from './payment-failed';
 import { usePaymentModal } from './hooks/use-payment-modal';
 import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
+import { Plan } from '@zonofi/seller-rtk-store';
 
 interface PaymentModalProps {
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
   onSetupWaba: () => void;
+  isPaymentScreen?: boolean;
+  currentPlan?: string | null;
 }
 export const PaymentModal: React.FC<PaymentModalProps> = ({
   setIsOpen,
   onSetupWaba,
+  isPaymentScreen,
+  currentPlan,
 }) => {
   const {
     currentScreen,
@@ -33,16 +38,49 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     setToastMsg,
     toastMsg,
   } = usePaymentModal();
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [setIsOpen]);
+
   return (
     <>
-      <div className="pricing-modal-overlay">
-        <div className="pricing-modal">
+      <div className={isPaymentScreen ? '' : 'pricing-modal-overlay'}>
+        <div
+          style={{
+            display: 'flex',
+            flex: 1,
+            width: isPaymentScreen ? '100%' : '80%',
+          }}
+          className="pricing-modal"
+        >
+          {!isPaymentScreen && (
+            <img
+              src={SHARED_SVGS.CloseCrossIcon}
+              width={16}
+              onClick={() => setIsOpen(false)}
+              alt=""
+              className="close-btn"
+            />
+          )}
           {currentScreen === 'planSelection' ? (
             <>
-              <div className="subscription-status primary-font-regular">
-                <img src={SHARED_SVGS.OutlineWarningIcon} width={24} alt="" />{' '}
-                You don't have a active plan to publish campaign
-              </div>
+              {!isPaymentScreen && (
+                <div className="subscription-status primary-font-regular">
+                  <img src={SHARED_SVGS.OutlineWarningIcon} width={24} alt="" />{' '}
+                  You don't have a active plan to publish campaign
+                </div>
+              )}
               <PricingScreen
                 plans={plans}
                 features={features}
@@ -56,6 +94,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 handleSuggestPlan={handleSuggestPlan}
                 isLoading={subscribeAPIResponse?.isLoading}
                 selectedPlan={selectedPlan}
+                isPaymentScreen={isPaymentScreen}
+                currentPlan={currentPlan}
               />
             </>
           ) : currentScreen === 'purchasePlan' ? (

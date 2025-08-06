@@ -4,6 +4,65 @@ export interface AgentSettingsGetRequest {
   includeGuidance?: boolean;
 }
 
+export interface AgentGuidanceGetRequest {
+  sellerWorkspaceId: string;
+  assistantId?: string;
+}
+
+export interface AgentPrompt {
+  name: string;
+  prompt: string;
+  enabled: boolean;
+}
+
+export type GuidanceAssistantId =
+  | 'order'
+  | 'service_agent'
+  | 'communication_style'
+  | 'handover_escalation';
+
+export type GuidanceKey =
+  | 'order'
+  | 'product_mapping'
+  | 'quantity_resolution'
+  | 'account'
+  | 'catalog'
+  | 'ledger_invoice_outstanding'
+  | 'communication_style'
+  | 'handover_escalation';
+
+export enum AgentGuidanceAssistantIdEnum {
+  ORDER = 'order',
+  SERVICE_AGENT = 'service_agent',
+}
+export interface AgentGuidanceGetResponse {
+  id: string;
+  workspaceId: string;
+  assistantId: GuidanceAssistantId;
+  guidance: Record<GuidanceKey, AgentPrompt[]>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AgentGuidanceUpdateResponse {
+  id: string;
+  workspaceId: string;
+  assistantId: GuidanceAssistantId;
+  guidance: Record<GuidanceKey, AgentPrompt[]>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AgentGuidanceUpdateRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    assistantId: GuidanceAssistantId;
+    guidance: Record<GuidanceKey, AgentPrompt[]>;
+  };
+}
+
 export interface AgentSettingsUpdateRequest extends Partial<AgentSettings> {
   sellerWorkspaceId: string;
 }
@@ -21,31 +80,25 @@ export interface AgentSettings {
   guidance: AgentGuidance;
 }
 
-export enum AgentTasksEnum {
+export enum AgentGuidanceTaskEnum {
   ORDER = 'order',
   CATALOG = 'catalog',
   ACCOUNT = 'account',
   KNOWLEDGE = 'knowledge',
   LEDGER_INVOICE_OUTSTANDING = 'ledger_invoice_outstanding',
-}
-
-export enum AgentGuidanceEnum {
+  PARSE_PRODUCTS = 'product_mapping',
+  IDENTIFY_QUANTITY = 'quantity_resolution',
   COMMUNICATION_STYLE = 'communication_style',
   HANDOVER_ESCALATION = 'handover_escalation',
-  ORDER = 'order',
-  CATALOG = 'catalog',
-  ACCOUNT = 'account',
-  KNOWLEDGE = 'knowledge',
-  LEDGER_INVOICE_OUTSTANDING = 'ledger_invoice_outstanding',
 }
 
 export interface AgentTasks {
-  id: AgentTasksEnum;
+  id: AgentGuidanceTaskEnum;
   enabled: boolean;
 }
 
 export type AgentGuidance = Partial<
-  Record<AgentGuidanceEnum, GuidancePrompt[]>
+  Record<AgentGuidanceTaskEnum, AgentPrompt[]>
 >;
 
 export interface GuidancePrompt {

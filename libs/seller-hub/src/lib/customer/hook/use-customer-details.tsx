@@ -6,6 +6,7 @@ import {
   useLazyGetCustomerDetailsQuery,
 } from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
+import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 
 export const useCustomerDetails = () => {
   const { customerId } = useParams();
@@ -68,7 +69,7 @@ export const useCustomerDetails = () => {
       },
       {
         id: 5,
-        icon: SVGS.PhoneIcon,
+        icon: <PhoneIcon color="#000" />,
         title: 'Phone Number',
         value: formattedPhone,
       },

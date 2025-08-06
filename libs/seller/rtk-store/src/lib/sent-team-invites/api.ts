@@ -128,7 +128,7 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
     getSupportUser: builder.query<any, any>({
       query(args) {
         return {
-          url: `/admin/support-user/workspace/details/${args?.supportUserId}`,
+          url: `/admin/user/${args?.supportUserId}`,
           method: 'GET',
         };
       },
@@ -136,7 +136,7 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
     updateSupportUser: builder.mutation<any, any>({
       query(params) {
         return {
-          url: `/admin/support-user/workspace/details/update`,
+          url: `/admin/user/edit`,
           method: 'POST',
           body: params,
         };

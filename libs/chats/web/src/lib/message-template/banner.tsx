@@ -1,9 +1,5 @@
-import {
-  BannerTypeKeys,
-  ChatSVGS,
-  MESSAGE_BANNER_DATA,
-} from '@zonofi/chats-common';
-import { displayDateTime } from '@zonofi/common';
+import { ChatSVGS, MESSAGE_BANNER_DATA } from '@zonofi/chats-common';
+import { BannerTypeKeys, displayDateTime } from '@zonofi/common';
 import React from 'react';
 
 interface BannerProps {

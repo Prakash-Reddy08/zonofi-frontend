@@ -28,53 +28,54 @@ export const SupportUsers: React.FC = () => {
   >([]);
   const [openSupportUserModal, setOpenSupportUserModal] = React.useState<{
     isOpen: boolean;
-    text: 'New' | 'Edit';
+    text: 'New' | 'Edit' | 'Details';
   }>({
     isOpen: false,
     text: 'New',
   });
+  console.log(openSupportUserModal, 'return theOpenSuppor');
 
   const [supportUserId, setSupportUserId] = React.useState('');
+
+  const [pageNo, setPageNo] = React.useState(1);
   const [open, setOpen] = React.useState(false);
+  const [pageSize, setPageSize] = React.useState(20);
 
   const getSupportList = () => {
     fetchsupportList();
   };
 
+  const fetchSupportListFn = () => {
+    fetchsupportList({
+      params: {
+        pageNumber: searchTerm ? 1 : pageNo,
+        pageSize: searchTerm ? 20 : pageSize,
+        searchKey: searchTerm,
+      },
+    });
+  };
+
+  React.useEffect(() => {
+    fetchSupportListFn();
+  }, [pageNo, pageSize, searchTerm]);
+
   const filterSupportListData = () => {
-    return Object.values(supportListResponse.data ?? {})?.filter(
-      (user) => user.role === 'support'
+    return Object.values(supportListResponse.data?.supportUsers ?? {})?.filter(
+      (user: { role?: string }) => user?.role === 'support'
     );
   };
 
   React.useEffect(() => {
-    fetchsupportList();
+    fetchSupportListFn();
   }, []);
 
   React.useEffect(() => {
     if (supportListResponse.isSuccess) {
-      setSupportUserList(filterSupportListData());
+      setSupportUserList(
+        filterSupportListData() as MappedWorskpaceForSupportResponse[]
+      );
     }
   }, [supportListResponse]);
-
-  React.useEffect(() => {
-    if (searchTerm && searchTerm?.length > 1 && supportUserList.length > 0) {
-      setSupportUserList(
-        supportUserList.filter(
-          (item) =>
-            item?.firstName
-              ?.toLowerCase()
-              ?.includes(searchTerm.toLocaleLowerCase()) ||
-            item?.mobile
-              ?.toLowerCase()
-              ?.includes(searchTerm.toLocaleLowerCase()) ||
-            item?.email?.toLowerCase()?.includes(searchTerm.toLocaleLowerCase())
-        )
-      );
-    } else if (searchTerm?.length === 0) {
-      setSupportUserList(filterSupportListData());
-    }
-  }, [searchTerm]);
 
   return (
     <ListingPageBaseLayout
@@ -89,6 +90,18 @@ export const SupportUsers: React.FC = () => {
           left={['heading']}
           right={['search', 'break', 'pagination', 'other']}
           filter={{}}
+          pagination={{
+            startRecord: supportListResponse?.data?.startRecord || 0,
+            endRecord: supportListResponse?.data?.endRecord || 0,
+            totalRecords: supportListResponse?.data?.totalRecord || 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              (supportListResponse?.data?.totalRecord || 0) / pageSize
+            ),
+            setPageSize: setPageSize,
+            pageSize: pageSize,
+          }}
           search={{
             handleKeyEnter: () => {},
             renderSearchCard: () => null,
@@ -139,9 +152,10 @@ export const SupportUsers: React.FC = () => {
         }}
         supportUserId={supportUserId}
         editHandle={() => {
+          setSupportUserId(supportUserId);
           setOpenSupportUserModal({
-            isOpen: true,
-            text: 'Edit',
+            isOpen: false,
+            text: 'Details',
           });
         }}
       />

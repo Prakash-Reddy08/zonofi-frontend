@@ -1,4 +1,6 @@
 import {
+  BannerTypeKeys,
+  GenerateLinkParams,
   MessageAction,
   messageTemplateSchema,
   MessageType,
@@ -9,13 +11,11 @@ import {
   transformSchemaV3toV1,
 } from '@zonofi/common';
 import {
-  BannerTypeKeys,
   OrderSubTag,
   PaymentSubTag,
   SupportSubTag,
   TemplateKeys,
 } from '../types';
-import { DocumentRequest } from '@zonofi/seller-rtk-store';
 
 export const getValidTemplate = (
   template: MsgTemplate,
@@ -41,7 +41,7 @@ export const generateMediaParams = (
   type: MessageType,
   data: any,
   mimeType: 'image' | 'document'
-): Omit<DocumentRequest, 'workspaceId'> | undefined => {
+): GenerateLinkParams => {
   if (type === MessageType.INVOICE) {
     return {
       documentType: 'invoice',

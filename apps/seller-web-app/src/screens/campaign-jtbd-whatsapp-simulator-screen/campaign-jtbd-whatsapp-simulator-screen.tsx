@@ -15,8 +15,9 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
   const navigate = useNavigate();
   const {
     changeToZonoMoneySimulator,
-    index,
+    contentIndex,
     leftBodyContent,
+    setContentIndex,
     simulatorScreen,
     zonoMoneyUrl,
   } = useCampaignJTBDWhatsappSimulator();
@@ -27,6 +28,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
         return (
           <MobileWhatsappSimulator
             changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+            setContentIndex={setContentIndex}
           />
         );
       case SimulatorScreenEnum.ZONOMONEY:
@@ -35,6 +37,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
         return (
           <MobileWhatsappSimulator
             changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+            setContentIndex={setContentIndex}
           />
         );
     }
@@ -51,8 +54,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           }}
         />
       }
-      leftBodyHeading={leftBodyContent[index].heading}
-      leftBodyDescription={leftBodyContent[index].description}
+      leftBodyHeading={leftBodyContent[contentIndex].heading}
+      leftBodyDescription={leftBodyContent[contentIndex].description}
       rightHeading={'Buyer Journey on WhatsApp'}
       rightBody={
         <SimulatorMobileLayout>{renderSimulator()}</SimulatorMobileLayout>

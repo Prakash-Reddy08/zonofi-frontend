@@ -16,6 +16,7 @@ import {
   updateCurrentTooltipIndex,
   useAppSelector,
 } from '@zonofi/zono-money-store';
+import { sendWAEventToParent } from '@zonofi/zono-money-helpers';
 
 export const CatalogScreen: React.FC = () => {
   const location = useLocation();
@@ -107,6 +108,13 @@ export const CatalogScreen: React.FC = () => {
           image={SVGS.EmptySearch}
           message="Oops! No products found."
           description=""
+          {...(isSimulation
+            ? {
+                buttonName: 'Back to Whatsapp Simulator',
+                onButtonClick: () =>
+                  sendWAEventToParent({ noProductsFound: true }),
+              }
+            : {})}
         />
       ) : productsList?.length > 0 ? (
         <>

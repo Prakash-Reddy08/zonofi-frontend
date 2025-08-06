@@ -3,7 +3,7 @@ import {
   CustomHeader,
   EmptyView,
 } from '@zonofi/seller-design-system';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   AllInclusiveTable,
   Avatar,
@@ -165,10 +165,13 @@ export const SearchSelectCustomersDrawer: React.FC<
       />
     </div>
   );
+  const trialCustomersIds = customerTrialData?.map((x) => x?.id);
 
   const listData = showTrialCustomers
-    ? (customerTrialData as CustomerData[])
-    : customersListResponse?.data?.customers;
+    ? customerTrialData
+    : customersListResponse?.data?.customers?.filter(
+        (x) => !trialCustomersIds?.includes(x?.id)
+      );
 
   return (
     <DrawerWrapperNew
@@ -259,6 +262,7 @@ export const SearchSelectCustomersDrawer: React.FC<
           ) : (
             <AllInclusiveTable
               columns={columns}
+              //@ts-ignore
               data={getCustomerData(listData ?? [])}
               wrapperClassName={'fixActionColumn custom-table'}
               overrideCellWidth={true}

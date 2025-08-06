@@ -2,12 +2,14 @@ import { useLazyGetSupportUserQuery } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 // import { PrincipalUserDetailsState } from './principal-user-drawer-interface';
 export const useSupportUserDrawerHook = ({ supportUserId }) => {
+  console.log(supportUserId, 'hoookss');
   const [supportUserList, setSupportUserList] = useState([]);
   const [fetchSupportUser, fetchSupportUserResponse] =
     useLazyGetSupportUserQuery();
 
   useEffect(() => {
     if (supportUserId) {
+      console.log('return the workspace222');
       fetchSupportUser({
         supportUserId: supportUserId,
       });
@@ -16,62 +18,23 @@ export const useSupportUserDrawerHook = ({ supportUserId }) => {
 
   useEffect(() => {
     if (fetchSupportUserResponse.isSuccess) {
-      const workspace = fetchSupportUserResponse?.data?.workspace;
+      const workspace = fetchSupportUserResponse?.data;
+      console.log(workspace, 'return the workspace');
       const supportUserDetails = [
         {
-          title: 'Company Details',
+          title: 'Support Details',
           titleObj: [
             {
-              name: 'Company Name',
-              value: workspace?.businessDetails?.companyName || 'N/A',
+              name: 'First Name',
+              value: workspace?.firstName,
             },
             {
-              name: 'GST',
-              value: workspace?.businessDetails?.gstin || 'N/A',
+              name: 'Mobile',
+              value: workspace?.mobile || 'N/A',
             },
             {
-              name: 'Trade Name',
-              value: workspace?.spaceName || 'N/A',
-            },
-            {
-              name: 'Account Status',
-              value: workspace?.businessDetails?.accountStatus || 'N/A',
-            },
-
-            {
-              name: 'Address',
-              value:
-                workspace?.businessDetails?.physicalAddress?.address1 || 'N/A',
-            },
-          ],
-        },
-        {
-          title: 'Contact Details',
-          titleObj: [
-            {
-              name: 'Contact Name',
-              value: workspace?.user?.firstName || 'N/A',
-            },
-            {
-              name: 'Mobile Number',
-              value: workspace?.user?.mobile || 'N/A',
-            },
-            {
-              name: 'Email',
-              value: workspace?.user?.email || 'N/A',
-            },
-          ],
-        },
-        {
-          title: 'Other Details',
-          titleObj: [
-            {
-              name: 'Business Category',
-              value: workspace?.businessCategory || 'N/A',
-            },
-            {
-              name: 'Industry',
-              value: workspace?.industry || 'N/A',
+              name: 'email',
+              value: workspace?.email || 'N/A',
             },
           ],
         },
@@ -83,60 +46,19 @@ export const useSupportUserDrawerHook = ({ supportUserId }) => {
   useEffect(() => {
     const dummyPrincipalUserDetails = [
       {
-        title: 'Company Details',
+        title: 'Support Details',
         titleObj: [
           {
-            name: 'Company Name',
-            value: '-',
+            name: 'First Name',
+            value: 'N/A',
           },
           {
-            name: 'Trade Name',
-            value: '-',
-          },
-
-          {
-            name: 'GST',
-            value: '-',
+            name: 'Mobile',
+            value: 'N/A',
           },
           {
-            name: 'Address',
-            value: '-',
-          },
-        ],
-      },
-      {
-        title: 'Contact Details',
-        titleObj: [
-          {
-            name: 'Contact Name',
-            value: '-',
-          },
-          {
-            name: 'Mobile Number',
-            value: '-',
-          },
-
-          {
-            name: 'Email',
-            value: '-',
-          },
-        ],
-      },
-      {
-        title: 'Other Details',
-        titleObj: [
-          {
-            name: 'Business Category',
-            value: '-',
-          },
-          {
-            name: 'Mobile Number',
-            value: '-',
-          },
-
-          {
-            name: 'Email',
-            value: '-',
+            name: 'email',
+            value: 'N/A',
           },
         ],
       },

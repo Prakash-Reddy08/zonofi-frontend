@@ -87,6 +87,15 @@ export const userApi = Api.injectEndpoints({
       //     });
       // },
     }),
+    getSupportUserWorkSpaceRole: build.query<any, any>({
+      query(args) {
+        return {
+          url: `admin/user/workspace-roles`,
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
       query: (VerifyOTPRequest) => {
         dispatch(updateOtpValue(VerifyOTPRequest));
@@ -336,5 +345,6 @@ export const {
   useGetMappedWorkspacesForSupportUserMutation,
   useLazyGetWorkspaceAuthDetailsQuery,
   useLazyGenerateWorkspaceAuthQuery,
+  useLazyGetSupportUserWorkSpaceRoleQuery,
   useTrackEventMutation,
 } = userApi;

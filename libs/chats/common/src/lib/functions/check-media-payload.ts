@@ -1,8 +1,8 @@
+import { GenerateLinkParams } from '@zonofi/common';
 import {
   DocumentRequest,
   RedingtonMediaRequest,
 } from '@zonofi/seller-rtk-store';
-import { GenerateLinkParams } from '../components/interface';
 
 export const isDocumentRequest = (
   params: GenerateLinkParams

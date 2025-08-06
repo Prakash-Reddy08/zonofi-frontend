@@ -12,7 +12,7 @@
     border: 1px solid #d9d9d9;
 
     &::before {
-      content: "";
+      content: '';
       background: #ceabff;
       height: 8px;
       display: block;
@@ -24,7 +24,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 22px;
+      padding-bottom: 20px;
       border-bottom: 1px solid #d9d9d9d9;
       margin: 20px 20px 22px 20px;
 
@@ -179,7 +179,7 @@
     border: 1px solid #d9d9d9;
 
     &::before {
-      content: "";
+      content: '';
       background: #a3e2c8;
       height: 8px;
       display: block;
@@ -191,7 +191,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 22px;
+      padding-bottom: 20px;
       border-bottom: 1px solid #d9d9d9d9;
       margin: 20px 20px 22px;
 

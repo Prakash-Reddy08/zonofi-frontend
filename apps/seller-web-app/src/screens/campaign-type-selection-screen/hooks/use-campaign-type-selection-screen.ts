@@ -28,8 +28,17 @@ import {
   CampaignMessage,
   dispatch,
   updateCampaignData,
+  useLazyGetCampaignCustomersQuery,
+  useLazySearchCustomerQuery,
+  updateCurrentChannel,
+  getTourDataFromFirbase,
+  getActiveChecklistItemIndex,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 /**
  * Processes campaign templates and returns filtered template data
@@ -211,6 +220,10 @@ export const useCampaignTypeSelection = () => {
   // API hooks
   const [publishCampaign] = usePublishCampaignMutation();
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
+  const [getCampaignCustomersReq, getCampaignCustomersRes] =
+    useLazyGetCampaignCustomersQuery();
+  const [getCustomerDetailsReq, getCustomerDetailsRes] =
+    useLazySearchCustomerQuery();
 
   // Navigation
   const navigate = useNavigate();
@@ -293,6 +306,13 @@ export const useCampaignTypeSelection = () => {
         ...(sendAll ? { sendAll: true } : {}),
       },
     });
+    getCampaignCustomersReq({
+      id: campaignId,
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 20,
+    });
   };
 
   /**
@@ -338,14 +358,15 @@ export const useCampaignTypeSelection = () => {
    */
   React.useEffect(() => {
     if (!campaignData?.selectedCampaignId) {
-      getCampaignList({
-        sellerWorkspaceId: workspace.id,
-        workspaceId: workspace.id,
-        body: {
-          imagePreview: ['LIST'],
-        },
-        params: {},
-      });
+      navigate(ALL_ROUTES.JTBD_CREATE_CAMPAIGN.path);
+      // getCampaignList({
+      //   sellerWorkspaceId: workspace.id,
+      //   workspaceId: workspace.id,
+      //   body: {
+      //     imagePreview: ['LIST'],
+      //   },
+      //   params: {},
+      // });
     }
   }, [campaignData]);
 
@@ -360,6 +381,44 @@ export const useCampaignTypeSelection = () => {
       setIsOpen(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (getCampaignCustomersRes?.isSuccess && getCampaignCustomersRes?.data) {
+      const data = getCampaignCustomersRes?.data?.data;
+      const customerId = data?.customers?.[0]?.inviteId ?? '';
+
+      getCustomerDetailsReq({
+        workspaceId: workspace?.id,
+        inviteId: customerId,
+        includeCFA: false,
+        includeInactive: false,
+      });
+    }
+  }, [getCampaignCustomersRes]);
+
+  useEffect(() => {
+    if (getCustomerDetailsRes?.isSuccess) {
+      dispatch(
+        updateCurrentChannel(getCustomerDetailsRes?.data?.inviteId ?? '')
+      );
+    }
+  }, [getCustomerDetailsRes]);
+
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+
+  React.useEffect(() => {
+    if (successModal) {
+      if (isTourActive) {
+        const checklistItemId = tourDataFromFirebase?.find(
+          (tour) => tour.order === activeChecklistItemIndex
+        )?.id;
+        checklistItemId && updateTourProgress(checklistItemId);
+      } else {
+        updateTourItemsThroughNormalFlow(isTourActive, tourDataFromFirebase, 8);
+      }
+    }
+  }, [successModal]);
 
   // Return all values and functions needed by the component
   return {

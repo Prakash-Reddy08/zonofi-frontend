@@ -2,6 +2,8 @@ import { zonoApi } from '../api';
 import {
   ConversationListRequest,
   ConversationListResponse,
+  ConversationMessagesRequest,
+  ConversationMessagesResponse,
   ConversationStatusGroup,
   ConversationStatusResponse,
   UpdateConversationAssigneeRequest,
@@ -80,6 +82,16 @@ export const conversationApi = zonoApi.injectEndpoints({
           );
       },
     }),
+    getConversationMessage: build.query<
+      ConversationMessagesResponse,
+      ConversationMessagesRequest
+    >({
+      query: ({ conversationId, sellerWorkspaceId }) => ({
+        url: `hub/communication-v2/api/conversations/detail/${conversationId}`,
+        method: 'GET',
+        params: { sellerWorkspaceId },
+      }),
+    }),
   }),
 });
 
@@ -88,4 +100,5 @@ export const {
   useUpdateAssigneeMutation,
   useUpdateStatusMutation,
   useLazyGetConversationStatusesQuery,
+  useLazyGetConversationMessageQuery,
 } = conversationApi;

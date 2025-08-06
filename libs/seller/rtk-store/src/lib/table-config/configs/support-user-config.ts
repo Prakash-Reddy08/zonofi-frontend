@@ -13,6 +13,7 @@ export const supportUserConfig: Record<SupportUserColumnKey, ColumnConfig> = {
   access: {
     name: 'Access',
   },
+
   manage: {
     name: '',
     field: 'NavigateLink',

@@ -1,13 +1,12 @@
 import React from 'react';
-import {
-  BannerTypeKeys,
-  chatStyles,
-  FileParams,
-  MessageVariant,
-  TemplateComponentsProps,
-} from '@zonofi/chats-common';
+import { chatStyles, MessageVariant } from '@zonofi/chats-common';
 import { ImageView } from './image-view';
-import { theme } from '@zonofi/common';
+import {
+  theme,
+  BannerTypeKeys,
+  FileParams,
+  TemplateComponentsProps,
+} from '@zonofi/common';
 import { VideoView } from './video-view';
 import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
