@@ -4,7 +4,6 @@ import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import GetAppIcon from '@mui/icons-material/GetApp';
-import { CircularProgress } from '@mui/material';
 
 import {
   dispatch,
@@ -25,7 +24,6 @@ import { SVGS, TouchableOpacity, useInstaller } from '@zonofi/seller-hub';
 
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
-import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 
 import Logout from '../../assets/svgs/logout.svg';
 
@@ -33,6 +31,7 @@ import './side-drawer.scss';
 import { isEmpty } from 'lodash';
 import { CurrentWorkspaceCard } from './current-workspace';
 import { DRAWER_ITEMS } from './drawer-items';
+import { WorkspaceSwitcherView } from './workspace-switcher';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -114,59 +113,13 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       }}
     >
       {switchWorkspace ? (
-        <div className="side-drawer-root">
-          <div className="side-drawer-root--workspace-header">
-            <TouchableOpacity onPress={() => setSwitchWorkspace(false)}>
-              <ArrowLeft color="#ffffff" width={20} height={20} />
-            </TouchableOpacity>
-            <span className="side-drawer-header--text font-semibold">
-              Workspaces
-            </span>
-          </div>
-
-          <div className="side-drawer-divider" />
-          <span className="side-drawer-header--subtext-v2 font-regular">
-            Selected Workspace
-          </span>
-          <div className="side-drawer-header">
-            <CurrentWorkspaceCard workspace={currentWorkspace} />
-            <img
-              src={SVGS.Checked}
-              width={20}
-              height={20}
-              className="side-drawer-header--check"
-            />
-          </div>
-
-          <div className="side-drawer-divider" />
-          <span className="side-drawer-header--subtext-v2 font-regular">
-            Other Workspaces
-          </span>
-          {filteredWorkspaces?.map((workspace) => {
-            const isLoading = loadingWorkspaceId === workspace.id;
-            return (
-              <div
-                key={workspace.id}
-                className="side-drawer-list-item"
-                style={{ position: 'relative', opacity: isLoading ? 0.6 : 1 }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = 'transparent')
-                }
-                onClick={() => !isLoading && onWorkspaceSelect(workspace)}
-              >
-                <CurrentWorkspaceCard workspace={workspace} />
-                {isLoading && (
-                  <div className="side-drawer-loader">
-                    <CircularProgress size={20} color="inherit" />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <WorkspaceSwitcherView
+          workspace={currentWorkspace as Workspace}
+          workspacesList={filteredWorkspaces}
+          workspaceId={loadingWorkspaceId}
+          onBackPress={() => setSwitchWorkspace(false)}
+          onWorkspacePress={(workspace) => onWorkspaceSelect(workspace)}
+        />
       ) : (
         <>
           <div className="side-drawer-root">
