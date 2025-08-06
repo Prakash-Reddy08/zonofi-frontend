@@ -939,7 +939,7 @@ export interface UploadWorkspaceDocumentRequest {
   };
   body: {
     files: UploadWorkspaceDocumentRequestBody[];
-    entity: string;
+    entity?: string;
   };
 }
 export interface PresignedUrl {
