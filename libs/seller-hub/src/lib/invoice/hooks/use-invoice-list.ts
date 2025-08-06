@@ -112,9 +112,9 @@ export const useInvoiceList = () => {
                 docNumber: invoice?.docNumber,
                 dueDate: invoice?.dueDate,
                 invoiceAmount: Number(invoice?.invoiceAmount),
-                docs: Array.isArray(invoice.docs)
-                  ? invoice.docs || []
-                  : [invoice.docs || ''],
+                docs:
+                  invoice.docs?.map((doc: any) => doc.url).filter(Boolean) ||
+                  [],
                 invoiceDate: invoice.invoiceDate,
               },
             ];
