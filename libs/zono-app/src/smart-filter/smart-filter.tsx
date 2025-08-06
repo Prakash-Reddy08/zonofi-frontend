@@ -25,7 +25,7 @@ export const SmartFilter = forwardRef(
       customAppliedFilter,
       ...initializeFilterInput
     }: SmartFilterProps,
-    ref: Ref<SmartFilterRef>
+    ref: Ref<SmartFilterRef>,
   ) => {
     const snapPoints = React.useMemo(() => ['50%', '90%'], []);
     const modalRef = useRef<BottomSheetModal>(null);
@@ -40,7 +40,7 @@ export const SmartFilter = forwardRef(
     useFocusEffect(
       useCallback(() => {
         initializeFilters(initializeFilterInput);
-      }, [screen])
+      }, [screen]),
     );
 
     useImperativeHandle(ref, () => ({
@@ -59,6 +59,7 @@ export const SmartFilter = forwardRef(
         handleIndicatorStyle={[globalStyles.bottomSheetIndicator]}
         onBackdropPress={handleCloseModalPress}
         activeOffsetY={[-100, 100]}
+        enableDynamicSizing={false}
       >
         <FilterContainer
           screen={screen}
@@ -69,5 +70,5 @@ export const SmartFilter = forwardRef(
         />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

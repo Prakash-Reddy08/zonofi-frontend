@@ -33,7 +33,6 @@ export const WorkspacesListModal = forwardRef(
     const { onBackdropPress } = props;
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
     const snapPoints = useMemo(() => [isIos() ? '65%' : '60%'], []);
 
     const workspacesList = useAppSelector(getWorkspaces);
@@ -46,7 +45,7 @@ export const WorkspacesListModal = forwardRef(
 
     const filteredWorkspaces = useMemo(() => {
       return workspacesList?.filter(
-        (workspace) => workspace.id !== currentWorkspace?.id
+        (workspace) => workspace.id !== currentWorkspace?.id,
       );
     }, [currentWorkspace]);
 
@@ -74,7 +73,7 @@ export const WorkspacesListModal = forwardRef(
           backgroundColor: colors['lightTheme'].white,
         }}
         topInset={statusBarHeight}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-300, 300]}
         hasBlur={true}
         enablePanDownToClose={false}
         onBackdropPress={onBackdropPress}
@@ -127,5 +126,5 @@ export const WorkspacesListModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

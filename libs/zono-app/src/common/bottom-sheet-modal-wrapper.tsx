@@ -22,7 +22,7 @@ export const BottomSheetModalWrapper = forwardRef(
 
     const blurBackdrop = React.useCallback(
       () => hasBlur && <BlurBackground onPress={onBackdropPress} />,
-      [hasBlur]
+      [hasBlur],
     );
 
     const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
@@ -45,7 +45,7 @@ export const BottomSheetModalWrapper = forwardRef(
 
       const backHandler = BackHandler.addEventListener(
         'hardwareBackPress',
-        backAction
+        backAction,
       );
 
       return () => backHandler.remove();
@@ -54,19 +54,18 @@ export const BottomSheetModalWrapper = forwardRef(
     return (
       <BottomSheetModal
         ref={ref}
-        enableDynamicSizing={true}
         android_keyboardInputMode={'adjustResize'}
         enableDismissOnClose
         {...bottomSheetModalProps}
         backdropComponent={blurBackdrop}
-        onChange={(index) => {
+        onChange={(index, position, type) => {
           bottomSheetModalProps?.onChange &&
-            bottomSheetModalProps?.onChange(index);
+            bottomSheetModalProps?.onChange(index, position, type);
           setBottomSheetIndex(index);
         }}
       >
         {children}
       </BottomSheetModal>
     );
-  }
+  },
 );

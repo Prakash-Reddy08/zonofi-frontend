@@ -70,7 +70,6 @@ export const ModalWrapper = forwardRef(
     const { width } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
     const bottomViewHeight = 80;
     const snapPoints = React.useMemo(() => ['95%'], []);
 
@@ -128,7 +127,7 @@ export const ModalWrapper = forwardRef(
         snapPoints={snapPoints}
         onBackdropPress={onBackdropPress}
         topInset={statusBarHeight}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-300, 300]}
         hasBlur={true}
         enablePanDownToClose={false}
         onBackAction={onBackAction}
@@ -224,5 +223,5 @@ export const ModalWrapper = forwardRef(
         {!!selectedThreads.length && <BottomSelectedMessage />}
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

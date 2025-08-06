@@ -33,7 +33,6 @@ export const CfaSelectionModal = React.forwardRef<
 >((props, ref) => {
   const insets = useSafeAreaInsets();
   const statusBarHeight = insets.top;
-  const activeOffsetY = [-300, 300];
   const snapPoints = React.useMemo(() => ['90%'], []);
   const searchKey = useAppSelector(getSearchKey);
   const { cfaWithMOQ, selectedCfaWithMOQ, setSelectedCfaWithMOQ } =
@@ -47,7 +46,7 @@ export const CfaSelectionModal = React.forwardRef<
     (item: CFAWithMOQ) => {
       setSelectedCfaWithMOQ((prev) => {
         const selectedCfa = prev?.find(
-          (prevItem) => prevItem?.cfaId === item.cfaId
+          (prevItem) => prevItem?.cfaId === item.cfaId,
         );
         if (selectedCfa) {
           if (!item?.isDefault)
@@ -58,7 +57,7 @@ export const CfaSelectionModal = React.forwardRef<
         }
       });
     },
-    [setSelectedCfaWithMOQ]
+    [setSelectedCfaWithMOQ],
   );
 
   const onUpdateMOQ = React.useCallback(
@@ -72,16 +71,16 @@ export const CfaSelectionModal = React.forwardRef<
             };
           }
           return item;
-        })
+        }),
       );
     },
-    [setSelectedCfaWithMOQ]
+    [setSelectedCfaWithMOQ],
   );
 
   React.useEffect(() => {
     if (searchKey) {
       const searchDataTemp = cfaWithMOQ.filter((cfa) =>
-        cfa?.name?.toLowerCase().includes(searchKey?.toLowerCase())
+        cfa?.name?.toLowerCase().includes(searchKey?.toLowerCase()),
       );
       setSearchData(searchDataTemp);
     } else {
@@ -94,7 +93,7 @@ export const CfaSelectionModal = React.forwardRef<
       ref={ref}
       snapPoints={snapPoints}
       topInset={statusBarHeight}
-      activeOffsetY={activeOffsetY}
+      activeOffsetY={[-300, 300]}
       hasBlur={true}
       enablePanDownToClose={false}
       onBackAction={() => {}}
@@ -143,7 +142,7 @@ export const CfaSelectionModal = React.forwardRef<
             data={searchData}
             renderItem={({ item, index }) => {
               const foundItem = selectedCfaWithMOQ.find(
-                (cfa) => cfa?.cfaId === item?.cfaId
+                (cfa) => cfa?.cfaId === item?.cfaId,
               );
               return (
                 <AssignCfaItem
@@ -194,7 +193,7 @@ export const CfaSelectionModal = React.forwardRef<
             onPress={onClose}
             text={Strings.NEXT}
             gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient
+              colors['lightTheme'].secondaryGradient,
             )}
             disabled={selectedCfaWithMOQ?.length === 0}
           />
