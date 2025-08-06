@@ -28,6 +28,7 @@ import {
   CustomBeacon,
   CustomFooter,
   CustomSvg,
+  SHARED_PNGS,
   SHARED_SVGS,
   SuccessModal,
   WarningModal,
@@ -176,7 +177,16 @@ export const CampaignDetail = () => {
             onRefresh={handleRefresh}
             isAllowDelete={!isRefreshing && isUserPermittedToEditCampaign}
             onDelete={() => {
-              deleteCampaignItem();
+              setWarningModal({
+                open: true,
+                heading: `Delete Campaign`,
+                description: `Are you sure want to delete ${
+                  campaginDetails?.data?.campaignName ?? 'this'
+                } Campaign`,
+                onClick: () => {
+                  deleteCampaignItem();
+                },
+              });
             }}
             onEdit={() => {
               setActionType(CampaignActionType.CAMPAIGN_EDIT);
@@ -504,15 +514,16 @@ export const CampaignDetail = () => {
         onClose={() => setWarningModal({ ...warningModal, open: false })}
         heading={warningModal?.heading}
         content={warningModal?.description}
+        warningIcon={SHARED_PNGS.DeleteFolder}
         primaryButton={{
-          text: 'Yes',
+          text: 'Delete',
           onPress: () => {
             warningModal?.onClick && warningModal?.onClick();
             setWarningModal({ ...warningModal, open: false });
           },
         }}
         cancelButton={{
-          text: 'No',
+          text: 'Cancel',
           onPress: () => setWarningModal({ ...warningModal, open: false }),
         }}
       />

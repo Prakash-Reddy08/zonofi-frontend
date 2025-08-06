@@ -54,9 +54,73 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         {isRefreshing ? (
           <Skeleton width={150} />
         ) : (
-          <GetString text={campaginDetails?.data?.audienceType ?? '-'} />
+          <GetString
+            text={
+              campaginDetails?.data?.isCTWAEnabled
+                ? 'CTWA'
+                : campaginDetails?.data?.audienceType === 'static'
+                ? 'Standard'
+                : campaginDetails?.data?.audienceType === 'dynamic'
+                ? 'Segments'
+                : ''
+            }
+          />
         )}
       </div>
+      {campaginDetails?.data?.isCTWAEnabled && (
+        <>
+          <div className="campaign-detail-info-desc">
+            <GetString
+              text="Ad ID"
+              fontStyle="semibold"
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+            {isRefreshing ? (
+              <Skeleton width={150} />
+            ) : (
+              <GetString text={campaginDetails?.data?.adId ?? '-'} />
+            )}
+          </div>
+          <div className="campaign-detail-info-desc">
+            <GetString
+              text="Post ID"
+              fontStyle="semibold"
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+            {isRefreshing ? (
+              <Skeleton width={150} />
+            ) : (
+              <GetString text={campaginDetails?.data?.postId ?? '-'} />
+            )}
+          </div>
+        </>
+      )}
+
+      <>
+        <div className="campaign-detail-info-desc">
+          <GetString
+            text="Assign To"
+            fontStyle="semibold"
+            fontSize="12px"
+            fontColor="#8C8C8C"
+          />
+          {isRefreshing ? (
+            <Skeleton width={150} />
+          ) : (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString text={'-'} />
+            </div>
+          )}
+        </div>
+      </>
+
       {/* <div className="campaign-detail-info-desc">
         <GetString
           text="Type"
