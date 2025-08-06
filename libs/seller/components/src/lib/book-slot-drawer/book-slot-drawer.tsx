@@ -36,7 +36,7 @@ export const BookSlotDrawer: React.FC<{
       </div>
       <div className="book-slot-drawer-body">
         <InlineWidget
-          url="https://calendly.com/shahbaz-ali-zonoapp"
+          url="https://calendly.com/zotok-marketing/30min"
           className="book-slot-drawer-body-calendly-widget"
         />
       </div>
