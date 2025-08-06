@@ -1,0 +1,89 @@
+.getSlider {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0;
+  width: 100%;
+}
+
+.getSlider h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #262626;
+  padding: 0 0 8px;
+  margin: 0;
+}
+
+.getSlider .slick-list .slick-slide .slide-item {
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.getSlider .slick-list .slick-slide .slide-item li {
+  background-color: #f5f5f5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 4px;
+}
+
+.getSlider .slick-list .slick-slide .slide-item li .icon {
+  width: 32px;
+  background-color: #fff;
+  padding: 6px;
+  border-radius: 50px;
+}
+
+.getSlider .slick-slider .slick-arrow.slick-prev,
+.getSlider .slick-slider .slick-arrow.slick-prev:hover {
+  left: -24px;
+  z-index: 9;
+  background: #fff;
+  border-radius: 50px;
+  box-shadow: 1px 1px 8px #ccc;
+  width: 40px;
+  height: 40px;
+  opacity: 1;
+  box-shadow: none;
+}
+
+.getSlider .slick-slider .slick-arrow.slick-next,
+.getSlider .slick-slider .slick-arrow.slick-next:hover {
+  right: -24px;
+  z-index: 9;
+  background: #fff;
+  border-radius: 50px;
+  box-shadow: 1px 1px 8px #ccc;
+  width: 40px;
+  height: 40px;
+  opacity: 1;
+  box-shadow: none;
+}
+
+.getSlider .slick-slider .slick-arrow.slick-next::before,
+.getSlider .slick-slider .slick-arrow.slick-prev::before {
+  border-radius: 50px;
+  border: 1px solid #ddd;
+  opacity: 1;
+  box-shadow: 1px 4px 8px #ccc;
+  font-size: 40px;
+  color: inherit;
+  width: 40px;
+  height: 40px;
+  background-color: #fff;
+}
+
+.getSlider .slick-slider .slick-arrow.slick-next.slick-disabled::before,
+.getSlider .slick-slider .slick-arrow.slick-prev.slick-disabled::before {
+  opacity: .25;
+}
+
+.getSlider .slick-prev::before {
+  background: url(../../../../../../../shared/src/lib/assets/svgs/left_arrow_new.svg) no-repeat 50% 50%;
+}
+
+.getSlider .slick-next::before {
+  background: url(../../../../../../../shared/src/lib/assets/svgs/right_arrow_new.svg) no-repeat 50% 50%;
+}
