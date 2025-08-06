@@ -156,6 +156,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     ? isEmpty(loginVal)
                     : isEmpty(loginVal) && loginVal?.length !== 10
                 }
+                spinnerColor="white"
               />
             </>
           )}
