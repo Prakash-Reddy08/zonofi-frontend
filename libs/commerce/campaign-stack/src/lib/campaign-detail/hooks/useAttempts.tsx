@@ -32,13 +32,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ALL_ROUTES,
   SHARED_SVGS,
-  globalStyles,
   renderFooterContentItem,
 } from '@zonofi/shared';
 import React from 'react';
 import _ from 'lodash';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
+import moment from 'moment';
 
 interface AttemptsProps {
   setWarningModal: React.Dispatch<
@@ -73,13 +73,13 @@ export const useAttempts = (props: AttemptsProps) => {
       data?.id && getChannelDetails(data?.id);
     },
   });
+  const [attemptId, setAttemptId] = useState('');
 
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [fetchCampaignAttempt, campaignAttemptResponse] =
     useLazyGetCampaignAttemptsQuery();
   const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
@@ -92,49 +92,15 @@ export const useAttempts = (props: AttemptsProps) => {
   const [filterTab, setFilterTab] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const [segmentType, setSegmentType] = useState(false);
   const [activeItem, setActiveItem] = useState([{ id: '' }]);
-  const [apiCalled, setApiCalled] = useState(false);
 
-  const optionsAction = [
-    // {
-    //   text: 'Regularize Customer',
-    //   icon: SHARED_SVGS?.ShareIcon,
-    //   onClick: () => {},
-    // },
-    // {
-    //   text: 'Resend Campaign',
-    //   icon: SHARED_SVGS?.ResendIcon,
-    //   onClick: () => {},
-    // },
-    {
-      text: 'Assign Segment/Routes',
-      icon: SHARED_SVGS?.PlusIconBlack,
-      onClick: (item) => {
-        setSegmentType(true);
-        setActiveItem([{ id: item?.inviteId }]);
-      },
-    },
-    {
-      text: 'Remove Customer',
-      icon: SHARED_SVGS?.Minus,
-      onClick: (item) => {
-        setWarningModal({
-          open: true,
-          heading: `Delete Customer`,
-          description: `${item?.firmName} will be removed from the campaign`,
-          onClick: () => {
-            removeCustomer([item?.inviteId]);
-          },
-        });
-      },
-    },
-  ];
-  const getAttemptsList = (attemptId?: string, searchKey?: string) => {
+  const getAttemptsList = (searchKey?: string) => {
     fetchCampaignAttempt({
       campaignId: campaignId,
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
+      pageNo,
+      pageSize,
       ...(attemptId ? { attemptId } : {}),
     });
   };
@@ -154,6 +120,7 @@ export const useAttempts = (props: AttemptsProps) => {
   }, [
     pageNo,
     pageSize,
+    attemptId,
     !_.isUndefined(appliedFilters) ? appliedFilters : null,
   ]);
 
@@ -172,17 +139,6 @@ export const useAttempts = (props: AttemptsProps) => {
       );
     }
   }, [downloadCampaignCustomeResponse]);
-
-  // useEffect(() => {
-  //   if (activeSearchScreen === 'campaignCustomers') {
-  //     getAttemptsList(searchKey);
-  //   } else if (
-  //     activeSearchScreen === 'campaignCustomers' ||
-  //     searchKey?.length === 0
-  //   ) {
-  //     getAttemptsList();
-  //   }
-  // }, [searchKey]);
 
   useEffect(() => {
     if (removeCustomerFromCampaignResponse?.isSuccess) {
@@ -228,17 +184,6 @@ export const useAttempts = (props: AttemptsProps) => {
       },
     });
   };
-
-  const selectedData =
-    campaignAttemptResponse?.data?.data?.attempts?.customers?.map(
-      (x) => x?.id
-    ) ?? [];
-
-  useEffect(() => {
-    if (campaignAttemptResponse?.isSuccess) {
-      setApiCalled(true);
-    }
-  }, [campaignAttemptResponse]);
 
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
@@ -334,7 +279,12 @@ export const useAttempts = (props: AttemptsProps) => {
           footerData,
         ]
       : [];
-
+  const dates = campaignAttemptResponse?.data?.data?.attemptsSummary
+    ? campaignAttemptResponse?.data?.data?.attemptsSummary?.map((x) => ({
+        id: x?.id,
+        attemptDate: moment(x?.attemptDate).format('DD/MM/YYYY HH:mm:ss'),
+      }))
+    : [];
   const data_ = {
     columns,
     pageNo,
@@ -345,31 +295,29 @@ export const useAttempts = (props: AttemptsProps) => {
       campaignAttemptResponse?.data?.data?.attempts?.startRecord ?? 1,
     endRecord: campaignAttemptResponse?.data?.data?.attempts?.endRecord ?? 20,
     totalRecords:
-      campaignAttemptResponse?.data?.data?.attempts?.totalPages ?? 0,
+      campaignAttemptResponse?.data?.data?.attempts?.totalItems ?? 0,
     isLoading: campaignAttemptResponse?.isLoading,
     isError: campaignAttemptResponse?.isError,
+    dates: dates,
     customers,
     onCancelSearch: () => {
       dispatch(updateSearchKey(''));
     },
     handleKeyEnter,
     getAttemptsList,
-    selectedIds,
-    setSelectedIds,
     customerIds: customers?.map((x) => x?.id) ?? [],
     removeCustomer,
     isSuccess: removeCustomerFromCampaignResponse?.isSuccess,
-    segmentType,
-    setSegmentType,
     activeItem,
     downloadCampaignCustomer,
     isDownloadLoading: downloadCampaignCustomeResponse?.isLoading,
     getChannelDetailsByCustomer,
-    optionsAction,
     onSelectPage,
+    attemptId,
+    setAttemptId,
   };
 
   return {
-    customersData: data_,
+    attemptsData: data_,
   };
 };

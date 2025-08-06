@@ -1204,4 +1204,6 @@ export interface CampaignAttemptsRequest {
   sellerWorkspaceId: string;
   campaignId: string;
   attemptId?: string;
+  pageNo: number;
+  pageSize: number;
 }
