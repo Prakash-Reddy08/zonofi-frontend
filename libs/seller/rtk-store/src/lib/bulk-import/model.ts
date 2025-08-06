@@ -1144,3 +1144,49 @@ export enum MasterEnum {
   'BEATPLAN_MASTER' = 'BEATPLAN_MASTER',
   'TRIALBALANCE_MASTER' = 'TRIALBALANCE_MASTER',
 }
+
+export interface UploadInvoicePdfTemplateRequest {
+  sellerWorkspaceId: string;
+  body: FormData;
+  params: {
+    companyCode: string;
+  };
+}
+
+export interface GetInvoicePdfTemplateResponse {
+  workspaceId: string;
+  mappings: Record<any, any>;
+  updatedAt: string;
+  fileUrl: string;
+  pdfParsingFields: {
+    'Customer Name': Array<string>;
+    'Invoice Date': Array<string>;
+    'Due Date': Array<string>;
+    'Invoice Amount': Array<string>;
+    'Invoice Number': Array<string>;
+  };
+}
+export interface GetInvoicePdfTemplateRequest {
+  sellerWorkspaceId: string;
+}
+export interface GetPdfCoordinatesRequest {
+  sellerWorkspaceId: string;
+  body: {
+    regex: string;
+  };
+  category?: string;
+}
+export interface GetPdfCoordinatesResponse {
+  matches: {
+    value: string;
+    regexUsed: string;
+    coordinates: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
+    line: string;
+    page: number;
+  }[];
+}

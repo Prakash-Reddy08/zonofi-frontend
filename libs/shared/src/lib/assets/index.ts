@@ -682,7 +682,8 @@ import WabaSetupNudgeIcon from './pngs/waba-setup-nudge.png';
 // import FacebookBusinessManagerAccount from './svgs/facebook-business-manager-account.svg';
 import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
 import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
-
+import InvoicePDF from './svgs/invoice-pdf.svg';
+import EditIconBlack from './svgs/edit-icon.svg';
 import { ReactComponent as Chat } from './svgs/Chat.svg';
 import { ReactComponent as Esacalate } from './svgs/Escalate.svg';
 import { ReactComponent as Ledger } from './svgs/Ledger.svg';
@@ -1382,6 +1383,8 @@ export const SHARED_SVGS = {
   PaymentAgent: Payment_,
   Product,
   Search,
+  InvoicePDF,
+  EditIconBlack,
 };
 
 export * from './svgs/sidebar-icons';

@@ -34,6 +34,11 @@ import {
   GenerateCredentialResponse,
   ChangeApiKeyStatusResponse,
   DeleteApiKeyResponse,
+  UploadInvoicePdfTemplateRequest,
+  GetInvoicePdfTemplateResponse,
+  GetInvoicePdfTemplateRequest,
+  GetPdfCoordinatesRequest,
+  GetPdfCoordinatesResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -401,6 +406,42 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    uploadInvoicePdfTemplate: builder.mutation<
+      any,
+      UploadInvoicePdfTemplateRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params,
+        };
+      },
+    }),
+    getInvoicePdfTemplate: builder.query<
+      GetInvoicePdfTemplateResponse,
+      GetInvoicePdfTemplateRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    getPdfCoordinates: builder.mutation<
+      GetPdfCoordinatesResponse,
+      GetPdfCoordinatesRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/api/pdf-templates/${arg?.sellerWorkspaceId}/regex/coordinates`,
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -425,4 +466,7 @@ export const {
   useChangeApiKeyStatusMutation,
   useDeleteApiKeyMutation,
   useUpdateProcessingStatusMutation,
+  useUploadInvoicePdfTemplateMutation,
+  useLazyGetInvoicePdfTemplateQuery,
+  useGetPdfCoordinatesMutation,
 } = bulkImportApi;

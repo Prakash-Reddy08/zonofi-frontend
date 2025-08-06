@@ -1,6 +1,7 @@
 import React from 'react';
-import { ZoSelect } from '@zonofi/zo-components';
+import { ZoButton, ZoSelect } from '@zonofi/zo-components';
 import './custom-select.scss';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface Option {
   label: string;
@@ -15,6 +16,7 @@ interface CustomSelectProps {
   placeholder?: string;
   onSelectValue: (value: string) => void;
   color: string;
+  extractedValue?: string;
 }
 
 const CustomSelect: React.FC<CustomSelectProps> = ({
@@ -25,6 +27,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   placeholder = 'Select',
   onSelectValue,
   color,
+  extractedValue,
 }) => {
   return (
     <div className="custom-select-container">
@@ -41,7 +44,23 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
         onSelectValue={(val: string) => onSelectValue(val)}
       />
       <div className="custom-select-extracted primary-font-regular">
-        Extracted Value
+        {extractedValue || 'Extracted Value'}
+        {extractedValue && (
+          <ZoButton
+            onClick={() => {}}
+            startIcon={
+              <img src={SHARED_SVGS.EditIconBlack} width={16} alt="" />
+            }
+            variant={'secondary'}
+            label={''}
+            style={{
+              border: 'none',
+              width: 'max-content',
+              height: 'max-content',
+              padding: '4px',
+            }}
+          />
+        )}
       </div>
     </div>
   );

@@ -29,10 +29,7 @@
 
 .custom-select-extracted {
   margin-top: 20px;
-}
-
-.horizontal-line {
-  height: 1px;
-  background-color: #d9d9d9;
-  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
