@@ -192,9 +192,23 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           </div>
         </div>
         {subscribedPlan && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              borderBottom: '1px solid rgba(217, 217, 217, 0.8509803922)',
+              margin: '0px 20px 22px 20px',
+              paddingBottom: '20px',
+              // marginBottom: '22px',
+            }}
+          >
             <div>
-              <img src={subscribedPlanIcon} alt="subscribedPlanIcon" />
+              <img
+                src={subscribedPlanIcon}
+                width={100}
+                alt="subscribedPlanIcon"
+              />
             </div>
             <div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -236,11 +250,11 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                     fontWeight: 400,
                   }}
                 >
-                  Remaining
+                  {`Remaining   `}
                   {moment(
                     planAndSubscriptionDetails?.subscription?.currentTermEndsAt
-                  ).diff(moment(), 'days')}
-                  days
+                  ).diff(moment())}{' '}
+                  {`  days`}
                 </span>
               </div>
             </div>
@@ -372,6 +386,31 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 </span> */}
               </div>
             </div>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: '10px',
+              }}
+              className="right"
+            >
+              <ZoButton
+                style={{
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: '#32A7E8',
+                  textAlign: 'right',
+                  width: 'auto',
+                }}
+                onClick={() => {
+                  setSelectedTab(2);
+                }}
+                label={'View Transactions'}
+                endIcon={<SHARED_SVGS.RightArrowComp />}
+                variant="secondary"
+              />
+            </div>
           </div>
           <div className="topUp_sec">
             <span className="MessagesCredits">
@@ -488,8 +527,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                     <img width={20} height={20} src={SVGS.InfoIcon} />
                   </Tooltip>
                 </span>
-              </span>
-              <span className="serviceDetails">
+                •
                 <span className="service">
                   <span className="dots">•</span>Service: No Charge/message{' '}
                   <Tooltip
@@ -507,6 +545,25 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                     <img width={20} height={20} src={SVGS.InfoIcon} />
                   </Tooltip>
                 </span>
+              </span>
+              <span className="serviceDetails">
+                {/* <span className="service">
+                  <span className="dots">•</span>Service: No Charge/message{' '}
+                  <Tooltip
+                    title={`Service: ${getFormattedAmount(
+                      Number(
+                        messageConsumption?.total_marketing_conversation_charge
+                      )
+                    )} •  ${`${
+                      planAndSubscriptionDetails?.addons?.find(
+                        (x) => x?.name === 'Maketing Messages'
+                      )?.price ?? '₹4'
+                    }/message`}`}
+                    arrow
+                  >
+                    <img width={20} height={20} src={SVGS.InfoIcon} />
+                  </Tooltip>
+                </span> */}
               </span>
             </div>
           </div>

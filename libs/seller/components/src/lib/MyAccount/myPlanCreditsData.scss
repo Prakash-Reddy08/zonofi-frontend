@@ -147,9 +147,12 @@
       .content {
         font-size: 14px;
         line-height: 20px;
-        color: #8c8c8c;
         padding: 0 0 8px;
         display: block;
+        color: '#262626';
+        font-family: 'Segoe-UI-VF';
+        font-weight: 600;
+        line-height: '20px';
       }
 
       ul {
@@ -421,24 +424,24 @@
           }
         }
 
-        .serviceDetails {
+        // .serviceDetails {
+        //   display: flex;
+        //   align-items: center;
+        //   gap: 12px;
+        //   font-size: 12px;
+        //   line-height: 16px;
+        //   color: #595959;
+
+        .service {
           display: flex;
-          align-items: center;
-          gap: 12px;
-          font-size: 12px;
-          line-height: 16px;
-          color: #595959;
+          gap: 4px;
 
-          .service {
-            display: flex;
-            gap: 4px;
-
-            .dots {
-              color: #0058d9;
-              font-size: 28px;
-            }
+          .dots {
+            color: #0058d9;
+            font-size: 28px;
           }
         }
+        // }
       }
     }
   }
