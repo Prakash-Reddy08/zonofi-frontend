@@ -49,6 +49,10 @@ import {
   CampaignReportRequest,
   CreateTrialCampaignResponse,
   CreateTrialCampaignRequest,
+  CampaignAudienceResponse,
+  CampaignAudienceRequest,
+  CampaignAttemptsResponse,
+  CampaignAttemptsRequest,
 } from './model';
 import { isWeb } from '@zonofi/common';
 
@@ -428,6 +432,31 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
+    //
+    getCampaignAudience: builder.query<
+      CampaignAudienceResponse,
+      CampaignAudienceRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/commerce-v2/campaigns/audience/${args.workspaceId}`,
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
+    getCampaignAttempts: builder.query<
+      CampaignAttemptsResponse,
+      CampaignAttemptsRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/commerce-v2/campaigns/attempt/${args.workspaceId}`,
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
   }),
 });
 
@@ -451,4 +480,6 @@ export const {
   useGetCampaignReportMutation,
   useDeleteCampaignMutation,
   useCreateTrialCampaignMutation,
+  useLazyGetCampaignAudienceQuery,
+  useLazyGetCampaignAttemptsQuery,
 } = campaginsApi;

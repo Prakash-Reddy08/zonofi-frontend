@@ -1,6 +1,10 @@
 import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AGENT_SETUP_ROUTE, TEST_AGENT_ROUTES } from '../navigation';
+import {
+  AGENT_SETUP_ROUTE,
+  TEST_AGENT_ROUTES,
+  WABA_SETUP_ROUTES,
+} from '../navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { TrackEventType, finService } from '@zonofi/seller-rtk-store';
 
@@ -40,7 +44,7 @@ export const useTestAgentScreen = () => {
 
   const deployAgentClick = async () => {
     await updateAgentFlowProgress(2);
-    navigate(AGENT_SETUP_ROUTE.path);
+    navigate(WABA_SETUP_ROUTES.DEPLOY_AGENT_BOT_ADVANTAGES.path);
   };
 
   const navigateToHome = () => {

@@ -40,7 +40,9 @@ export const UnauthorizedScreen: React.FC = () => {
                 whatsappPhoneNo: waConfig?.whatsappPhoneNo,
                 workspaceId: seller?.workspaceId,
                 isSimulation: isSimulation,
-                sendEventToParent: sendWAEventToParent,
+                sendEventToParent: () => {
+                  sendWAEventToParent({ unAuthorizedAccess: true });
+                },
               })
             }
             className="error-content-body-button font-primary-regular"

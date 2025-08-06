@@ -52,7 +52,9 @@ export const OrderSuccessfull: React.FC = () => {
               whatsappPhoneNo: waConfig?.whatsappPhoneNo,
               workspaceId: seller?.workspaceId,
               isSimulation: isSimulation,
-              sendEventToParent: sendWAEventToParent,
+              sendEventToParent: () => {
+                sendWAEventToParent({ orderSuccessful: true });
+              },
             })
           }
         >

@@ -271,15 +271,15 @@
           border-bottom: 1px solid #d9d9d9;
           width: 100%;
           gap: 8px;
+          padding: 12px 16px;
+          box-sizing: border-box;
 
           &-item {
             display: flex;
             flex-direction: row;
-            align-items: center;
+            align-items: flex-start;
             width: 100%;
             justify-content: space-between;
-            padding: 12px 16px;
-            box-sizing: border-box;
           }
 
           &-content {
@@ -299,6 +299,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            justify-content: flex-end;
 
             &-item {
               padding: 6px;
@@ -366,6 +367,13 @@
             border-radius: 4px;
             font-size: 12px;
             line-height: 16px;
+            color: #595959;
+
+            &-switch {
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+            }
 
             &.enabled {
               background: #ccefe0;

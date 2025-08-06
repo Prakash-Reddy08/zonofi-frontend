@@ -15,14 +15,21 @@ export interface AgentPrompt {
   enabled: boolean;
 }
 
-export type GuidanceAssistantId = 'order' | 'service_agent';
+export type GuidanceAssistantId =
+  | 'order'
+  | 'service_agent'
+  | 'communication_style'
+  | 'handover_escalation';
+
 export type GuidanceKey =
   | 'order'
   | 'product_mapping'
   | 'quantity_resolution'
   | 'account'
   | 'catalog'
-  | 'ledger_invoice_outstanding';
+  | 'ledger_invoice_outstanding'
+  | 'communication_style'
+  | 'handover_escalation';
 
 export enum AgentGuidanceAssistantIdEnum {
   ORDER = 'order',
@@ -77,9 +84,12 @@ export enum AgentGuidanceTaskEnum {
   ORDER = 'order',
   CATALOG = 'catalog',
   ACCOUNT = 'account',
+  KNOWLEDGE = 'knowledge',
   LEDGER_INVOICE_OUTSTANDING = 'ledger_invoice_outstanding',
   PARSE_PRODUCTS = 'product_mapping',
   IDENTIFY_QUANTITY = 'quantity_resolution',
+  COMMUNICATION_STYLE = 'communication_style',
+  HANDOVER_ESCALATION = 'handover_escalation',
 }
 
 export interface AgentTasks {
