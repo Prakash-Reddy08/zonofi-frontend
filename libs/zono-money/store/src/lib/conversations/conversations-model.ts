@@ -28,11 +28,12 @@ export interface ConversationData {
   conversationId: string;
   workspaceId: string;
   customerId: string;
+  summary?: string;
 }
 
 interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
-  tags: unknown[];
+  tags: string[];
 }
 
 interface ConversationPagination {
