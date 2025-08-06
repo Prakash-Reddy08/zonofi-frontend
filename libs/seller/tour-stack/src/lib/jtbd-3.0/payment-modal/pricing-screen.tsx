@@ -79,12 +79,13 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
         }}
       >
         <div className="pricing-modal-header">
-          <h2 className="primary-font-bold">
-            Simple pricing. Single product. Unlimited users
-          </h2>
+          <h2 className="primary-font-bold">Choose your Plan</h2>
         </div>
         <div className="plan-content-top">
-          <div className="plan-selector">
+          <div className="plan-selector-container primary-font-bold">
+            Simple pricing. Single product. Unlimited users
+          </div>
+          {/* <div className="plan-selector">
             <h3 className="primary-font-semibold">Choose Your Plan</h3>
             <ZoSelect
               value={currency}
@@ -107,14 +108,14 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                 </div>
               }
             />
-          </div>
+          </div> */}
           {showCustomerSlider && (
             <div className="customer-slider">
               <div className="custom-slider-top">
                 <h4 className="primary-font-semibold">
                   No.of active customers per month
                 </h4>
-                <p className="primary-font-regular">
+                <p className="primary-font-semibold">
                   Active Customer = Any inbound or outbound communication on
                   ZöTok in a month - excluding Marketing Campaigns.
                 </p>
@@ -164,7 +165,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                 <img className="plan-icon" src={plan.icon} alt="" />
                 <div className="plan-details">
                   <h4 className="primary-font-semibold">{plan.name}</h4>
-                  <p className="primary-font-regular">{plan.description}</p>
+                  <p className="primary-font-semibold">{plan.description}</p>
                   <div className="plan-price">
                     {plan.id === 'corporate' ? (
                       <div className="primary-font-bold">
@@ -172,8 +173,13 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                       </div>
                     ) : (
                       <div className="primary-font-bold">
-                        {formatPrice(plan.priceINR, plan.priceUSD)}
-                        <span className="primary-font-regular">/month</span>
+                        <span className="plan-price-value">
+                          {formatPrice(plan.priceINR, plan.priceUSD)}
+                        </span>
+
+                        <span className="primary-font-regular plan-price-month">
+                          /month
+                        </span>
                       </div>
                     )}
                   </div>
@@ -261,8 +267,6 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
           </div>
         </div>
       </div>
-
-      {/* Fixed trial section that acts as a footer */}
       {!isPaymentScreen && (
         <div
           className="trial-section"
@@ -292,6 +296,8 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
           </div>
         </div>
       )}
+
+      {/* Fixed trial section that acts as a footer */}
     </div>
   );
 };

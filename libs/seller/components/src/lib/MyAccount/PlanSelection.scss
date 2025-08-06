@@ -32,7 +32,7 @@
 }
 
 .pricing-modal-content {
-  padding: 24px;
+  padding: 20px 40px 40px 40px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -434,9 +434,18 @@
     border-radius: 16px;
     padding: 24px;
     margin: 0px 20px;
-    gap: 24px;
     background: linear-gradient(213.04deg, #ceeaf9 12.4%, #ffffff 61.95%);
   }
+}
+.plan-selector-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #262626;
+  line-height: 28px;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 700;
 }
 // Responsive design
 @media (max-width: 768px) {
@@ -469,7 +478,7 @@
   flex-direction: column;
   width: 100%;
   position: relative;
-  height: 44px;
+  height: 68px;
   .slider-pricing-screen {
     width: 77% !important;
     height: 10px !important;
