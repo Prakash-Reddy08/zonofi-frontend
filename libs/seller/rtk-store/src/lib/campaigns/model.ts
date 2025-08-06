@@ -519,6 +519,7 @@ export interface CampaignDetails {
   productView: string;
   template: WhatsappTemplateData;
   source: string;
+  audienceType: string;
   schedule: {
     startDate: string;
     endDate: string;

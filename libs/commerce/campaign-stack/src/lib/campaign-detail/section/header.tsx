@@ -29,12 +29,18 @@ interface CampaignDetailsHeaderProps {
   };
   onPublish: () => void;
   onRefresh: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  isAllowDelete: boolean;
 }
 
 export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   campaginDetails,
   onPublish,
   onRefresh,
+  onEdit,
+  onDelete,
+  isAllowDelete,
 }) => {
   const navigate = useNavigate();
 
@@ -50,6 +56,9 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
       isPublished: campaginDetails?.data?.status
         ? campaginDetails?.data?.status === PublishStatus?.PUBLISHED
         : false,
+      onEdit,
+      onDelete,
+      isAllowDelete,
     });
 
   return (
@@ -181,6 +190,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                       );
                   }
                 }}
+                fontColor={option.text === 'Delete' ? '#DD360C' : '#262626'}
                 className={`campaign-analytics-card-header-action-btn-option ${
                   index === 0 ? 'tour-campaign-publish-button' : ''
                 }`}
