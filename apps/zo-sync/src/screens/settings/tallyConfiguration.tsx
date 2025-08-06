@@ -933,14 +933,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   placeholder="Enter batch size"
                   value={config?.batchSize || ''}
                   onChange={(e) => {
-                    const numericValue = Math.min(
-                      parseInt(e.target.value) || 0,
-                      5000
-                    );
+                    const inputValue = parseInt(e.target.value) || 0;
+                    const numericValue = Math.min(inputValue, 2000);
                     setBatchSizeError(
-                      numericValue > 5000
-                        ? 'Batch size cannot exceed 5000.'
-                        : ''
+                      inputValue > 2000 ? 'Batch size cannot exceed 2500.' : ''
                     );
                     onChangeVal('batchSize', numericValue);
                   }}

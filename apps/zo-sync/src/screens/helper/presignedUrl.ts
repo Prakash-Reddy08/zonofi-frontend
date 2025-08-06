@@ -195,7 +195,7 @@ export const useUploadFiles = () => {
         return;
       }
 
-      const fileName = logManagerInfo.getLogFileInfo.currentFile;
+      const fileName = logManagerInfo.currentFile;
 
       // Get presigned URL for log upload
       const uploadResponse = await uploadDocument({

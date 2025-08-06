@@ -35,7 +35,7 @@ export interface UserAuthState {
     invoicedFolderPathCustom: string | undefined;
     syncType: string | undefined;
     frequency: string | undefined;
-    logRotation: string | undefined;
+    logRotation: number | undefined;
     selectedErpType: string | undefined;
     mappingCompleted: boolean;
     batchSize: number | undefined;
@@ -107,10 +107,10 @@ export const initialUserAuthState: UserAuthState = {
     invoicedFolderPathCustom: undefined,
     syncType: 'Manual Sync',
     frequency: undefined,
-    logRotation: '15',
+    logRotation: 15,
     selectedErpType: undefined,
     mappingCompleted: false,
-    batchSize: 5000,
+    batchSize: 2000,
     isSyncMaster: true,
     isProductMaster: false,
     isVoucherProductMaster: false,
