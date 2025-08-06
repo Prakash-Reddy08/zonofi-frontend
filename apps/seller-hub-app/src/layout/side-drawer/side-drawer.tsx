@@ -29,8 +29,6 @@ import {
   View,
 } from '@zonofi/seller-hub';
 import { useLocation, useNavigate } from 'react-router-dom';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import GetAppIcon from '@mui/icons-material/GetApp';
 import ConversationsIcon from '../../assets/svgs/conversations.svg';
 import OrdersIcon from '../../assets/svgs/order.svg';
@@ -59,6 +57,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
 
   const [items, setItems] = useState(DRAWER_ITEMS);
   const [switchWorkspace, setwitchWorkspace] = useState(false);
+  const [loadingWorkspaceId, setLoadingWorkspaceId] = useState<string>('');
 
   const currentPath = location.pathname;
   const currentPathWithParams = `${location.pathname}${location.search}`;
@@ -85,6 +84,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   }, [currentPath, open]);
 
   const onWorkspaceSelect = (workspace: Workspace) => {
+    setLoadingWorkspaceId(workspace.id);
     regenerateToken({
       token,
       refreshToken,
@@ -100,8 +100,11 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
               dispatch(updateUserPermissions(response || []));
             }
           });
-        setwitchWorkspace(false);
         onClose?.();
+      })
+      .finally(() => {
+        setLoadingWorkspaceId('');
+        setwitchWorkspace(false);
       });
   };
 
