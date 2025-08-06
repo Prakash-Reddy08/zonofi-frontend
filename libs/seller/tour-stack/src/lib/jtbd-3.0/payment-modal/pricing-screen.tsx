@@ -253,29 +253,13 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
             </div>
           </div>
         </div>
-        <FeaturesCarousel features={features} />
 
-        {/* <div className="features-section">
+        <div className="features-section">
           <h3 className="primary-font-bold">What you get!</h3>
           <div className="features-grid">
-            {features.map((feature, index) => (
-              <div key={index} className="feature-item">
-                <img
-                  className="feature-icon"
-                  width={32}
-                  src={feature.icon}
-                  alt=""
-                />
-                <span className="primary-font-semibold">{feature.title}</span>
-                {feature.description && (
-                  <span className="primary-font-regular">
-                    {feature.description}
-                  </span>
-                )}
-              </div>
-            ))}
+            <FeaturesCarousel features={features} />
           </div>
-        </div> */}
+        </div>
       </div>
 
       {/* Fixed trial section that acts as a footer */}
