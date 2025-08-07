@@ -87,11 +87,10 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
               </div>
               <div className="campaign-type-selection-screen-header-line2">
                 <span className="line2-text primary-font-bold">
-                  Let us still publish the test campaign and review the customer
-                  experience here{' '}
-                  <span role="img" aria-label="rocket">
+                  You can still publish a test campaign and see how it works.
+                  {/* <span role="img" aria-label="rocket">
                     🚀
-                  </span>
+                  </span> */}
                 </span>
               </div>
             </div>
@@ -142,9 +141,10 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                     WhatsApp
                   </span>
                   <span className="card-text-description primary-font-regular">
-                    Upsell/ Increase Basket Size to existing customers •
-                    Reactivate dormant customers • Engage with inactive/ new
-                    customers.
+                    • Upsell/ Increase Basket Size to existing customers
+                    <br />
+                    • Reactivate dormant customers <br />• Engage with inactive/
+                    new customers.
                   </span>
                 </div>
                 {campaignData?.isSubscribed ? (
@@ -263,7 +263,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                       }}
                       className="card-button whatsapp-btn"
                       startIcon={
-                        <img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />
+                        <img src={SHARED_SVGS.WhatsappWhiteIcon} alt="" />
                       }
                     />
                     <span
@@ -275,6 +275,9 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                         fontFamily: 'Segoe-UI-VF',
                         textAlign: 'center',
                         fontVariantNumeric: 'lining-nums proportional-nums',
+                        display: 'block',
+                        padding: '8px 12px',
+                        margin: '0 auto',
                       }}
                     >
                       Conversation/ engagement Messaging • Known customer list.
@@ -294,9 +297,11 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                     Click to WhatsApp (CTWA) on Facebook/ Insta
                   </span>
                   <span className="card-text-description primary-font-regular">
-                    Upsell/ Increase Basket Size to existing customers •
-                    Reactivate dormant customers • Engage with inactive/ new
-                    customers.
+                    • Get new 'look alike' customers with sharp filters
+                    <br />
+                    • Direct them to WhatsApp to answer business queries
+                    <br />• Drive conversations, engagement and enquiries/
+                    orders.
                   </span>
                 </div>
                 <span
@@ -328,6 +333,9 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                       fontFamily: 'Segoe-UI-VF',
                       textAlign: 'center',
                       fontVariantNumeric: 'lining-nums proportional-nums',
+                      display: 'block',
+                      padding: '8px 12px',
+                      margin: '0 auto',
                     }}
                   >
                     Upper Funnel Messaging • Heuristic Targeting • <br /> ~₹0.1

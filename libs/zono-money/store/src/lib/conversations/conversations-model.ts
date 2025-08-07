@@ -118,3 +118,13 @@ export interface ConversationMessage {
   workspace_entityType: string;
   customerId: string;
 }
+
+export interface MessageMediaRequest {
+  fileName: string;
+  type: string;
+  method: 'GET' | 'PUT';
+  channelId?: string;
+  messageId?: string;
+  contentType: string;
+  userId?: string;
+}

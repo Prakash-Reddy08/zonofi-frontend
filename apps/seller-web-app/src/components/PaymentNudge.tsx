@@ -57,8 +57,12 @@ export const PaymentNudge: React.FC = () => {
   return !isActivePlan ? (
     <div className="payment-nudge">
       <div className="payment-nudge-container">
-        <Z_SVGS.WarningBlack width={20} height={20} />
-        <span className="payment-nudge-container-text primary-font-semibold">
+        <Z_SVGS.WarningBlack
+          width={20}
+          height={20}
+          style={{ marginBottom: '2px' }}
+        />
+        <span className="payment-nudge-container-text primary-font-regular">
           Select a plan to setup your WhatsApp Business Account (WABA) on ZöTok!
         </span>
         <Button
@@ -67,6 +71,8 @@ export const PaymentNudge: React.FC = () => {
           autoCapitalize="none"
           sx={{
             textTransform: 'none !important',
+            color: '#32A7E8',
+            fontSize: '14px',
           }}
           onClick={() => {
             dispatch(updateIsPaymentModalOpen(true));

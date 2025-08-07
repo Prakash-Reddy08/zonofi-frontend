@@ -103,11 +103,13 @@
 
         .card-text {
           @include flexGap(column, 0px);
+          width: 100%;
 
           &-heading {
             font-size: 16px;
             line-height: 22px;
             color: #262626;
+            padding-bottom: 8px;
           }
 
           &-description {
@@ -121,21 +123,24 @@
           width: 100%;
 
           &.whatsapp-btn {
-            background-color: #25d366;
-            color: #262626;
+            background-color: #09B56E;
+            color: #fff;
             font-size: 14px;
+            font-weight: 600;
           }
 
           &.ctwa-btn {
             background-color: #1877f2;
             color: #ffffff;
             font-size: 14px;
+            font-weight: 600;
           }
         }
       }
     }
   }
 }
+
 .lotties-module-container {
   margin: 50px 62px;
   position: absolute;
@@ -160,6 +165,7 @@
   border-radius: 12px;
   align-self: center;
   margin-top: 12px;
+
   .lf-player-container div {
     width: 100%;
     height: 258px;
@@ -170,6 +176,7 @@
     overflow: hidden;
     position: relative;
   }
+
   .lf-player-container div svg {
     width: 100%;
     height: 100%;

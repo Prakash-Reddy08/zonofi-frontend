@@ -636,6 +636,7 @@ import PublishOnWhatsapp from './pngs/publish-on-whatsapp.png';
 import PublishOnCtwa from './pngs/publish-on-ctwa.png';
 import FacebookWhiteIcon from './svgs/facebook-icon.svg';
 import WhatsappBlackIcon from './svgs/whatsapp-black.svg';
+import WhatsappWhiteIcon from './svgs/Whatsapp_whiteFill.svg';
 import LeftArrowBlack from './svgs/left-arrow-black.svg';
 import WhatsappPhone from './pngs/whatsapp-phone.png';
 import FacebookPhone from './pngs/facebook-phone.png';
@@ -1394,6 +1395,7 @@ export const SHARED_SVGS = {
   AddCircleWhite,
   FacebookWhiteIcon,
   WhatsappBlackIcon,
+  WhatsappWhiteIcon,
   LeftArrowBlack,
   VideoCallIcon,
   AudioCallIcon,
