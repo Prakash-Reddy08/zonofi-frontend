@@ -1,5 +1,9 @@
 import {
+  dispatch,
+  getActionToastData,
   getWorkspaceId,
+  MultiToastType,
+  updateActionToastData,
   useAppSelector,
   useLazyCloneMessageBotsQuery,
   useLazyListMessageBotsQuery,
@@ -19,6 +23,8 @@ export const useBotLibraryHook = () => {
     templateName: '',
   });
 
+  const actionToastData = useAppSelector(getActionToastData);
+
   useEffect(() => {
     listBotsAPI({
       sellerWorkspaceId: workspaceId,
@@ -35,6 +41,14 @@ export const useBotLibraryHook = () => {
   useEffect(() => {
     if (cloneMessageBotResponse?.isSuccess) {
       setshowPaymentBotModal(false);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${selectedTemplate?.templateName} Bot Clone`,
+          description: 'Bot Clone has been successfully created',
+          type: MultiToastType.SUCCESS,
+        })
+      );
     }
   }, [cloneMessageBotResponse]);
 
@@ -67,10 +81,9 @@ export const useBotLibraryHook = () => {
   }, [listBotsAPIResponse]);
 
   const preRequisitesList = [
-    'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-    'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-    'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-    'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
+    'Edit and customize the workflow using our drag-and-drop builder',
+    'Modify triggers, conditions, and actions to match your needs',
+    'Test and deploy your personalized automation',
   ];
   return {
     botLibraryList,
@@ -78,6 +91,8 @@ export const useBotLibraryHook = () => {
     setshowPaymentBotModal,
     preRequisitesList,
     cloneBotAPI,
+    selectedTemplate,
     setSelectedTemplate,
+    actionToastData,
   };
 };
