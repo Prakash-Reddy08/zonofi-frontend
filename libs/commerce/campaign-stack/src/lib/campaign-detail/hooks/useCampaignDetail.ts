@@ -23,6 +23,14 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
+export interface PublishCampaignPayload {
+  sendAll: boolean;
+  customerIds?: string[];
+  varient?: string;
+  customerGroupIds?: string[];
+  segmentIds?: string[];
+}
+
 export const useCampaignDetail = ({
   removalSuccess,
 }: {
@@ -67,6 +75,11 @@ export const useCampaignDetail = ({
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
 
+  const campaignDetails = {
+    isLoading: getCampaignDetailsResponse?.isLoading,
+    data: getCampaignDetailsResponse?.data?.data,
+  };
+
   const tabs = [
     {
       tabName: 'Analytics',
@@ -76,10 +89,14 @@ export const useCampaignDetail = ({
       tabName: 'Customers Stats',
       tabIcon: SHARED_SVGS.dynamicSegment,
     },
-    {
-      tabName: 'Audience',
-      tabIcon: SHARED_SVGS.CustomersIcon,
-    },
+    ...(campaignDetails?.data?.isCTWAEnabled
+      ? []
+      : [
+          {
+            tabName: 'Audience',
+            tabIcon: SHARED_SVGS.CustomersIcon,
+          },
+        ]),
     {
       tabName: 'Products',
       tabIcon: SHARED_SVGS.ProductIcon,
@@ -147,26 +164,23 @@ export const useCampaignDetail = ({
 
   const campaignId = params?.get('id') || '';
 
-  const onClickPublish = async (
-    sendAll: boolean,
-    customerIds?: string[],
-    varient?: string
-  ) => {
+  const onClickPublish = (data: PublishCampaignPayload) => {
+    const { sendAll, customerIds, varient, customerGroupIds, segmentIds } =
+      data;
     publishCampaign({
       workspaceId,
       sellerWorkspaceId: workspaceId,
       body: {
         campaignId,
         ...(customerIds && !_.isEmpty(customerIds) ? { customerIds } : {}),
+        ...(customerGroupIds && !_.isEmpty(customerGroupIds)
+          ? { customerGroupIds }
+          : {}),
+        ...(segmentIds && !_.isEmpty(segmentIds) ? { segmentIds } : {}),
         ...(sendAll ? { sendAll: true } : {}),
       },
     });
     varient && setSelectedVarient(varient);
-  };
-
-  const campaignDetails = {
-    isLoading: getCampaignDetailsResponse?.isLoading,
-    data: getCampaignDetailsResponse?.data?.data,
   };
 
   return {
