@@ -15,7 +15,7 @@ export const useMessageBots = () => {
   const pagination = useAppSelector(getPaginationKey);
   const searchText = useAppSelector(getSearchKey);
   const token = useAppSelector(getToken);
-  const tabs = ['Default', 'Custom Flow'];
+  const tabs = ['Default', 'Custom Flows'];
 
   const [selectedTab, setSelectedTab] = useState(0);
 
