@@ -82,6 +82,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
     PAID_FOR_PLATFORM: 'Paid For Platform',
     SPENT_ON_DAU: 'Spent on Daily Active Users',
     SPENT_ON_DAU_RECON: 'Spent on Daily Active Users Recon',
+    SPEND_ON_SUBSCRIPTION: 'Spent on Subscription',
   };
 
   const renderTableHeader = () => {
