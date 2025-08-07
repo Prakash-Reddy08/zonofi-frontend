@@ -141,22 +141,25 @@ export const AppNavigator: React.FC = () => {
         if (!workspace || isEmpty(workspace)) {
           const workspaces = await fetchWorkspaces().unwrap();
           if (workspaces && !isEmpty(workspaces)) {
-            dispatch(updateWorkspace(workspaces?.[0]));
+            const currentWorkspace =
+              workspaces.find((x) => x.id === sellerWorkspaceId) ??
+              workspaces[0];
+            dispatch(updateWorkspace(currentWorkspace));
             dispatch(authenticate());
+            getConfigAPI({
+              workspaceId: currentWorkspace.id,
+              module: ConfigModule.CATALOGUE,
+              rollback: false,
+            })
+              .unwrap()
+              .then((response) => {
+                dispatch(
+                  updateCatalogConfig(
+                    response?.config.catalogueView ?? CatalogueView.ListView
+                  )
+                );
+              });
           }
-          getConfigAPI({
-            workspaceId: String(sellerWorkspaceId || workspaces?.[0]?.id),
-            module: ConfigModule.CATALOGUE,
-            rollback: false,
-          })
-            .unwrap()
-            .then((response) => {
-              dispatch(
-                updateCatalogConfig(
-                  response?.config.catalogueView ?? CatalogueView.ListView
-                )
-              );
-            });
         }
       })();
       if (isEmpty(userPermissions)) {
