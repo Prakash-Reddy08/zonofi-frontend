@@ -1911,7 +1911,10 @@ export const useProductsList = ({
 
   const getCheckBoxIcon = () => {
     if (selectedIds?.length > 0) {
-      if (selectedIds?.length === data?.length) {
+      if (
+        selectedIds?.length === data?.length ||
+        selectedIds?.length === productsResponse?.length
+      ) {
         return SVGS.Checked;
       } else if (
         categoryEdit &&
