@@ -48,6 +48,7 @@ export const InviteLoadingScreen: React.FC = () => {
     ...searchParams.getAll('docNumber'),
   ];
   const isMember = searchParams.get('isMember') === 'true';
+  console.log('test: zonoMoney isSimulation: ', isSimulation);
 
   const [error, setError] = useState({
     show: false,
