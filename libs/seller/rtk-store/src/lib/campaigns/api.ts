@@ -452,11 +452,102 @@ export const campaginsApi = Api.injectEndpoints({
       CampaignAttemptsRequest
     >({
       query: (args) => {
+        const {
+          campaignStatusList,
+          dynamicSegmentsList,
+          routesList,
+          segmentsList,
+          ...otherParams
+        } = args;
         return {
           url: `/hub/commerce-v2/campaigns/attempt/${args.workspaceId}`,
           method: 'GET',
-          params: args,
+          params: {
+            ...otherParams,
+            ...(!_.isEmpty(campaignStatusList)
+              ? { 'campaignStatus[]': campaignStatusList }
+              : {}),
+            ...(!_.isEmpty(dynamicSegmentsList)
+              ? { 'dynamicSegmentIds[]': dynamicSegmentsList }
+              : {}),
+            ...(!_.isEmpty(routesList) ? { 'routeIds[]': routesList } : {}),
+            ...(!_.isEmpty(segmentsList)
+              ? { 'segmentIds[]': segmentsList }
+              : {}),
+          },
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const { data } = response;
+          const campaignStatusArray =
+            data?.data?.filters?.campaignStatus.map((status) => ({
+              id: status.key,
+              name: status.formattedKey,
+              selected: false,
+            })) ?? [];
+
+          const dynamicSegmentsArray = data?.data?.filters?.dynamicSegments.map(
+            (dynamic) => ({
+              id: dynamic.id,
+              name: dynamic.name,
+              selected: false,
+            })
+          );
+
+          const routesArray = data?.data?.filters?.routes?.map((route) => ({
+            id: route?.id,
+            name: route?.name,
+            selected: false,
+          }));
+
+          const segmentsArray = data?.data?.filters?.segments?.map(
+            (segment) => ({
+              id: segment?.id,
+              name: segment?.name,
+              selected: false,
+            })
+          );
+
+          const campaignStatusList = mapDataToInputItems(
+            campaignStatusArray,
+            'id',
+            'name',
+            'false'
+          )?.filter((x: any) => x.value);
+
+          const dynamicSegmentsList = mapDataToInputItems(
+            dynamicSegmentsArray,
+            'id',
+            'name',
+            'false'
+          )?.filter((x: any) => x?.value);
+
+          const routesList = mapDataToInputItems(
+            routesArray,
+            'id',
+            'name',
+            'false'
+          )?.filter((x: any) => x?.value);
+          const segmentsList = mapDataToInputItems(
+            segmentsArray,
+            'id',
+            'name',
+            'false'
+          )?.filter((x: any) => x?.value);
+
+          dispatch(
+            updateSiftByScreen({
+              screen: SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+              filters: {
+                campaignStatusList,
+                dynamicSegmentsList,
+                routesList,
+                segmentsList,
+              },
+            })
+          );
+        });
       },
     }),
     deleteCampaignAudience: builder.mutation<

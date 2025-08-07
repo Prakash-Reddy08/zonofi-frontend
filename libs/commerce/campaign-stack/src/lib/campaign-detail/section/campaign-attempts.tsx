@@ -1,7 +1,6 @@
 import {
-  AppliedSmartFilterView,
+  AppliedSiftFilterView,
   CustomHeader,
-  CustomerKebabMenu,
 } from '@zonofi/seller-design-system';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
 import React from 'react';
@@ -14,7 +13,11 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { CampaignAttemptCustomer, MetricData } from '@zonofi/seller-rtk-store';
+import {
+  CampaignAttemptCustomer,
+  MetricData,
+  SiftScreenEnum,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 interface ModifiedCustomers extends Omit<CampaignAttemptCustomer, 'stats'> {
   stats: MetricData[];
@@ -374,6 +377,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             stringInputItemOptions: [],
             listInputItemOptions: [],
           }}
+          SiftScreenType={SiftScreenEnum.CAMPAIGN_ATTEMPTS}
           iconSize={25}
           extraJSXElements={[renderDatesDropDown()]}
           search={{
@@ -388,7 +392,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         />
       </div>
 
-      {!openCampaignDrawer && <AppliedSmartFilterView />}
+      <AppliedSiftFilterView />
       {isLoading ? (
         <div style={{ width: '100%', display: 'flex' }}>
           <TableSkeleton columnCount={7} />
