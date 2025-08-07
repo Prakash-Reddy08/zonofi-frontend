@@ -1570,11 +1570,6 @@ export const TourTooltipData = (
         offset: 0,
         floaterProps: {
           hideArrow: true,
-          styles: {
-            floaterOpening: {
-              zIndex: 999,
-            },
-          },
         },
         spotlightPadding: 5,
         content: (

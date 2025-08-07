@@ -18,6 +18,7 @@ import {
   dispatch,
   updateIsWabaSetupDrawerOpen,
   updateActiveTourTooltipIndex,
+  updateIsPaymentModalOpen,
 } from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useCampaignTypeSelection } from './hooks/use-campaign-type-selection-screen';
@@ -75,7 +76,12 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 <span className="line1-text primary-font-bold">
                   Seems no plan is active.{' '}
                 </span>
-                <span className="line1-text-btn primary-font-semibold">
+                <span
+                  className="line1-text-btn primary-font-semibold"
+                  onClick={() => {
+                    dispatch(updateIsPaymentModalOpen(true));
+                  }}
+                >
                   Select your plan
                 </span>
               </div>
@@ -115,13 +121,15 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
             // </div>
           )}
           <div className="campaign-type-selection-screen-body">
-            <span className="campaign-type-selection-screen-body-header primary-font-bold">
-              How would you want to publish the campaign?
-            </span>
-            <span className="campaign-type-selection-screen-body-header primary-font-regular">
-              Campaign • GenAI Conversations • Contextual Engagement • Enquiry /
-              Orders{' '}
-            </span>
+            <div className="campaign-type-selection-screen-body-text">
+              <span className="campaign-type-selection-screen-body-text-heading primary-font-bold">
+                How would you want to publish the campaign?
+              </span>
+              <span className="campaign-type-selection-screen-body-text-subheading primary-font-regular">
+                Campaign • GenAI Conversations • Contextual Engagement • Enquiry
+                / Orders{' '}
+              </span>
+            </div>
             <div className="campaign-type-selection-screen-body-cards">
               <div className="campaign-type-selection-screen-body-cards-card">
                 <img
@@ -233,7 +241,9 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 ) : (
                   <span
                     style={{
-                      ...globalStyles.flexColumnAlFlexStart,
+                      display: 'flex',
+                      width: '100%',
+                      ...globalStyles.flexColumnAlCenter,
                       gap: 4,
                     }}
                   >
@@ -268,7 +278,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                       }}
                     >
                       Conversation/ engagement Messaging • Known customer list.
-                      • ~₹0.90 / delivered message
+                      <br />• ~₹0.90 / delivered message
                     </span>
                   </span>
                 )}
@@ -291,7 +301,9 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 </div>
                 <span
                   style={{
-                    ...globalStyles.flexColumnAlFlexStart,
+                    display: 'flex',
+                    width: '100%',
+                    ...globalStyles.flexColumnAlCenter,
                     gap: 4,
                   }}
                 >
@@ -318,8 +330,8 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                       fontVariantNumeric: 'lining-nums proportional-nums',
                     }}
                   >
-                    Upper Funnel Messaging • Heuristic Targeting • ~₹0.1 - ₹0.3/
-                    impression
+                    Upper Funnel Messaging • Heuristic Targeting • <br /> ~₹0.1
+                    - ₹0.3/ impression
                   </span>
                 </span>
               </div>
