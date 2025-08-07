@@ -15,5 +15,6 @@ export const dynamicSegmentsList: Record<any, ColumnConfig> = {
   actions: {
     name: 'Actions',
     isComponent: true,
+    alignment: 'flex-end',
   },
 };
