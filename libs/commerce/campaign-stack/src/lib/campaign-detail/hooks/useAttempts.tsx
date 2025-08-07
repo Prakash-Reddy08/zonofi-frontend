@@ -26,6 +26,8 @@ import {
   CampaignDetails,
   CampaignAttemptCustomer,
   getCustomerThreads,
+  SiftScreenEnum,
+  getAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -94,13 +96,26 @@ export const useAttempts = (props: AttemptsProps) => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [activeItem, setActiveItem] = useState([{ id: '' }]);
 
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_ATTEMPTS)
+  );
+
   const getAttemptsList = (searchKey?: string) => {
+    const campaignStatusList = appliedSiftFilters?.campaignStatusList ?? [];
+    const dynamicSegmentsList = appliedSiftFilters?.dynamicSegmentsList ?? [];
+    const routesList = appliedSiftFilters?.routesList ?? [];
+    const segmentsList = appliedSiftFilters?.segmentsList ?? [];
+
     fetchCampaignAttempt({
       campaignId: campaignId,
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
       pageNo,
       pageSize,
+      campaignStatusList,
+      dynamicSegmentsList,
+      routesList,
+      segmentsList,
       ...(attemptId ? { attemptId } : {}),
     });
   };
@@ -121,12 +136,12 @@ export const useAttempts = (props: AttemptsProps) => {
     pageNo,
     pageSize,
     attemptId,
-    !_.isUndefined(appliedFilters) ? appliedFilters : null,
+    !_.isUndefined(appliedSiftFilters) ? appliedSiftFilters : null,
   ]);
 
   useEffect(() => {
     setPageNo(1);
-  }, [appliedFilters]);
+  }, [appliedSiftFilters]);
 
   useEffect(() => {
     if (

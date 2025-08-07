@@ -1174,6 +1174,31 @@ export interface CampaignAttemptCustomer {
   isFooter?: boolean;
 }
 
+const nklfedn = {
+  dynamicSegments: [
+    {
+      id: 'e6110980-2e86-43e6-b634-0f18e1aa2830',
+      name: 'Dormant customers',
+    },
+  ],
+  routes: [],
+  segments: [],
+  campaignStatus: [
+    {
+      key: 'MESSAGE_SENT',
+      formattedKey: 'SENT',
+    },
+    {
+      key: 'MESSAGE_SEEN',
+      formattedKey: 'IMPRESSIONS',
+    },
+    {
+      key: 'engaged',
+      formattedKey: 'ENGAGED',
+    },
+  ],
+};
+
 export interface CampaignAttemptsResponse {
   statusCode: number;
   message: string;
@@ -1196,6 +1221,24 @@ export interface CampaignAttemptsResponse {
       id: string;
       attemptDate: string;
     }[];
+    filters: {
+      dynamicSegments: {
+        id: string;
+        name: string;
+      }[];
+      routes: {
+        id: string;
+        name: string;
+      }[];
+      segments: {
+        id: string;
+        name: string;
+      }[];
+      campaignStatus: {
+        key: string;
+        formattedKey: string;
+      }[];
+    };
   };
 }
 
@@ -1206,6 +1249,10 @@ export interface CampaignAttemptsRequest {
   attemptId?: string;
   pageNo: number;
   pageSize: number;
+  campaignStatusList?: string[];
+  dynamicSegmentsList?: string[];
+  routesList?: string[];
+  segmentsList?: string[];
 }
 
 export interface DeleteCampaignAudienceResponse {}
