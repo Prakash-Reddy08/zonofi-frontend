@@ -114,7 +114,9 @@ export const useErpColumnMapping = () => {
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return getErpColumnMappingResponse?.data?.masterColumnNames?.length;
+      return Object.keys(
+        getErpColumnMappingResponse?.data?.masterColumnNames || {}
+      )?.length;
     }
     return 0;
   }, [getErpColumnMappingResponse]);
@@ -147,7 +149,9 @@ export const useErpColumnMapping = () => {
     const columnMapping = {};
     listData?.forEach((i) => {
       if (i?.selectedFileColumn?.value) {
-        columnMapping[i?.masterColumn] = i?.selectedFileColumn?.value;
+        columnMapping[
+          getErpColumnMappingResponse?.data?.masterColumnNames[i?.masterColumn]
+        ] = i?.selectedFileColumn?.value;
       }
     });
 
@@ -201,20 +205,20 @@ export const useErpColumnMapping = () => {
         const requiredColumns =
           getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryColumns;
         setListData(() => {
-          return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
-            (i, index) => {
-              return {
-                id: index,
-                masterColumn: i,
-                masterColumnLabel: startCase(camelCase(i)),
-                selectedFileColumn: null,
-                // type: 'Type: Value - 13 Char',
-                type: '',
-                required: requiredColumns?.includes(i),
-                error: false,
-              };
-            }
-          );
+          return Object.entries(
+            getErpColumnMappingResponse?.data?.masterColumnNames || {}
+          )?.map(([i, value], index) => {
+            return {
+              id: index,
+              masterColumn: i,
+              masterColumnLabel: i,
+              selectedFileColumn: null,
+              // type: 'Type: Value - 13 Char',
+              type: '',
+              required: requiredColumns?.includes(value),
+              error: false,
+            };
+          });
         });
       }
     }

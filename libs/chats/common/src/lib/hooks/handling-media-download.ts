@@ -5,7 +5,7 @@ import {
   useLazyGetMediaFromRedingtonQuery,
 } from '@zonofi/seller-rtk-store';
 import { isDocumentRequest, isRedingtonMedia } from '../functions';
-import { GenerateLinkParams } from '../components';
+import { GenerateLinkParams } from '@zonofi/common';
 
 type FileAction = 'open' | 'download';
 

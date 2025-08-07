@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { uniqBy } from 'lodash';
+import { getSellerWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
 
 interface UsePaginatedListProps<T> {
   fetchDataApiCall: (params: { pageNo: number; pageSize: number }) => void;
   apiResponseData: T[];
   isLoading: boolean;
   isError?: boolean;
-  uniqueKey: string;
+  uniqueKey: keyof T;
   dependencies?: any[];
   pageSize?: number;
 }
@@ -18,18 +19,25 @@ export const usePaginatedList = <T>({
   apiResponseData = [],
   isLoading = false,
   isError = false,
-  uniqueKey = '',
+  uniqueKey,
   dependencies = [],
   pageSize = DEFAULT_PAGE_SIZE,
 }: UsePaginatedListProps<T>) => {
   const [data, setData] = useState<T[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const [isPageLoading, setIsPageLoading] = useState(false);
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
   const lastItemRef = useRef<HTMLDivElement | null>(null);
   const fetchedPagesRef = useRef<Set<number>>(new Set());
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   const hasMoreDataRef = useRef(true);
+  const paginationLock = useRef(false);
+
+  const combinedDeps = useMemo(
+    () => [sellerWorkspaceId, ...dependencies],
+    [sellerWorkspaceId, ...dependencies]
+  );
 
   const onScroll = () => {
     if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
@@ -42,35 +50,37 @@ export const usePaginatedList = <T>({
         node &&
         !isLoading &&
         !isPageLoading &&
+        !justReset &&
+        !paginationLock.current &&
         hasMoreDataRef.current &&
-        !justReset
+        !fetchedPagesRef.current.has(pageNo + 1)
       ) {
         const rect = node.getBoundingClientRect();
         const reachedBottom = rect.bottom - 50 <= window.innerHeight;
         if (reachedBottom) {
+          paginationLock.current = true;
           setIsPageLoading(true);
           setPageNo((prev) => prev + 1);
         }
       }
-    }, 100);
+    }, 200);
   };
 
   useEffect(() => {
-    fetchedPagesRef.current.clear();
-    hasMoreDataRef.current = true;
-    setPageNo(1);
+    resetAll();
     fetchDataApiCall({ pageNo: 1, pageSize });
-  }, dependencies);
+  }, [...combinedDeps]);
 
   useEffect(() => {
     if (
       !fetchedPagesRef.current.has(pageNo) &&
       hasMoreDataRef.current &&
-      !isError
+      !isError &&
+      !isLoading
     ) {
       fetchDataApiCall({ pageNo, pageSize });
     }
-  }, [pageNo, ...dependencies]);
+  }, [pageNo, ...combinedDeps]);
 
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
@@ -81,23 +91,22 @@ export const usePaginatedList = <T>({
       });
 
       fetchedPagesRef.current.add(pageNo);
-
-      if (apiResponseData.length < pageSize) {
-        hasMoreDataRef.current = false;
-      } else {
-        hasMoreDataRef.current = true;
-      }
+      hasMoreDataRef.current = apiResponseData.length >= pageSize;
 
       setIsPageLoading(false);
+      paginationLock.current = false;
     } else if (isError) {
       setIsPageLoading(false);
+      paginationLock.current = false;
     }
   }, [apiResponseData, isLoading, isError, pageNo]);
 
   const resetAll = () => {
     setPageNo(1);
+    setIsPageLoading(false);
     fetchedPagesRef.current.clear();
     hasMoreDataRef.current = true;
+    paginationLock.current = false;
   };
 
   return {

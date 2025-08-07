@@ -46,6 +46,7 @@ export const Toast = ({
       case ToastType.SUCCESS:
         return '#6BBE4D';
       case ToastType.ERROR:
+        return '#FF0000';
       default:
         return '#6BBE4D';
     }

@@ -1,0 +1,41 @@
+.action-list-container {
+  flex: 1;
+  padding: 20px;
+  width: 95vw;
+  border-radius: 12px;
+  overflow: hidden;
+
+  &.show-image {
+    align-items: center;
+  }
+}
+
+.action-list-inner {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.action-list-item {
+  flex-direction: row;
+  padding: 16px 12px;
+  background-color: var(--white);
+  gap: 10px;
+  align-items: center;
+
+  &--text {
+    font-size: 16px;
+
+    &.text-black {
+      color: #000000;
+    }
+
+    &.text-red {
+      color: #dd360c;
+    }
+  }
+}
+
+.action-list--image {
+  width: 70vw;
+  height: 70vh;
+}

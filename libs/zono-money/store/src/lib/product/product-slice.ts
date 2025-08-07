@@ -1,6 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
-  ProductCardVariant,
   ProductRootState,
   ProductVariant,
   SelectedTemplateType,
@@ -9,16 +8,6 @@ import {
 export const PRODUCT_FEATURE_KEY = 'productData';
 
 export interface ProductState {
-  orderDetails: {
-    customerName: string;
-    orderRefCode: string;
-    customerId: string;
-    variantType: ProductCardVariant;
-    productVariantId?: number;
-    poFileId?: string;
-    poFileLineId?: string;
-    orderLineId?: number;
-  };
   selectedProducts: ProductVariant[];
   selectedProductsIds: number[];
   selectedTemplate: SelectedTemplateType;
@@ -31,12 +20,6 @@ export interface ProductState {
 }
 
 export const initialProductState: ProductState = {
-  orderDetails: {
-    customerName: '',
-    orderRefCode: '',
-    customerId: '',
-    variantType: ProductCardVariant.ORDER_ADD,
-  },
   selectedProducts: [],
   selectedProductsIds: [],
   selectedTemplate: SelectedTemplateType.PARENT_PRODUCT_CATALOGUE,
@@ -47,12 +30,6 @@ export const productSlice = createSlice({
   name: PRODUCT_FEATURE_KEY,
   initialState: initialProductState,
   reducers: {
-    updateOrderDetails: (
-      state,
-      action: PayloadAction<ProductState['orderDetails']>
-    ) => {
-      state.orderDetails = action.payload;
-    },
     updateSelectedProductIds: (
       state,
       action: PayloadAction<ProductVariant['id']>
@@ -146,7 +123,6 @@ export const productSlice = createSlice({
 export const productReducer = productSlice.reducer;
 
 export const {
-  updateOrderDetails,
   updateProductLineItems,
   updateSelectedProductIds,
   removeSelectedProductIds,
@@ -159,11 +135,6 @@ export const getproductsSliceState = (
   rootState: ProductRootState
 ): ProductState => rootState[PRODUCT_FEATURE_KEY];
 
-export const getOrderDetails = createSelector(
-  getproductsSliceState,
-  (state) => state.orderDetails
-);
-
 export const getProductLineItems = createSelector(
   getproductsSliceState,
   (state) => state.productLineItems
@@ -173,6 +144,7 @@ export const getSelectedProducts = createSelector(
   getproductsSliceState,
   (state) => state.selectedProducts
 );
+
 export const getSelectedTemplate = createSelector(
   getproductsSliceState,
   (state) => state.selectedTemplate

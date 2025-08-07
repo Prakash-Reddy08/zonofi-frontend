@@ -1,0 +1,27 @@
+.invoice-issue-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  box-sizing: border-box;
+  border-radius: 4px;
+
+  &.issue-open-bg {
+    background-color: #eaf8f2;
+  }
+  &.issue-closed-bg {
+    background-color: #fcebe7;
+  }
+
+  &-text {
+    font-size: 10px;
+    line-height: 14px;
+
+    &.issue-open-text {
+      color: #2abb7f;
+    }
+    &.issue-closed-text {
+      color: #000000;
+    }
+  }
+}

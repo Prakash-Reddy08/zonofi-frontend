@@ -24,11 +24,14 @@ export const EditPriceFields: React.FC<EditPriceFieldsProps> = ({
   const [price, setPrice] = useState(initialPrice);
 
   const update = () => {
-    onUpdatePrice?.({
-      pvId: product.id,
-      productId: product.parentProductId ?? 0,
-      price: Number(price) * 100,
-    });
+    if (Number(price) !== product?.price / 100) {
+      onUpdatePrice?.({
+        pvId: product.id,
+        productId: product.parentProductId ?? 0,
+        price: Number(price) * 100,
+        ptr: Number(product.PTR) * 100,
+      });
+    }
   };
 
   return (

@@ -1,21 +1,23 @@
 import React from 'react';
 import './customer-card.scss';
-import {
-  ActiveCustomer,
-  getSelectedItemIds,
-  useAppSelector,
-} from '@zonofi/zono-money-store';
+import { getSelectedItemIds, useAppSelector } from '@zonofi/zono-money-store';
 import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
 import { Avatar, Divider } from '../../components';
-import { DividerColorVariant } from '../../constants';
+import { DividerColorVariant, SelectionModeType } from '../../constants';
+import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
 
 interface CustomerCardProps {
-  customer: ActiveCustomer;
-  onCustomerSelect?: (customer: ActiveCustomer) => void;
-  onCheckboxToggle?: (customer: ActiveCustomer) => void;
+  customer: any;
+  onCustomerSelect?: (customer: any) => void;
+  onCheckboxToggle?: (customer: any) => void;
   isFirst?: boolean;
   isLast?: boolean;
+  selectionMode?: SelectionModeType;
+  selectedItem?: boolean;
+  titleKey?: string;
+  fallbackKeys?: string[];
+  showCountryCode?: boolean;
 }
 
 export const CustomerCard: React.FC<CustomerCardProps> = ({
@@ -24,9 +26,26 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   onCheckboxToggle,
   isFirst = false,
   isLast = false,
+  selectionMode = 'multiple',
+  selectedItem = false,
+  titleKey = '',
+  fallbackKeys = [''],
+  showCountryCode = false,
 }) => {
+  const getDisplayTitle = (data: any): string => {
+    if (data[titleKey]) return data[titleKey];
+    for (const key of fallbackKeys) {
+      if (data[key]) return data[key];
+    }
+
+    return 'N/A';
+  };
+
   const excludedCustomerIds = useAppSelector(getSelectedItemIds);
-  const isSelected = excludedCustomerIds?.includes(customer.inviteId);
+  const isSelected =
+    selectionMode === 'multiple'
+      ? excludedCustomerIds?.includes(customer.inviteId)
+      : selectedItem;
 
   return (
     <View
@@ -43,16 +62,28 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           className="customer-selection"
           onPress={() => onCheckboxToggle?.(customer)}
         >
-          <img
-            src={isSelected ? SVGS.CircleSelected : SVGS.CircleUnselected}
-            width={28}
-            height={28}
-            alt="checkbox"
-          />
+          {selectionMode === 'multiple' && (
+            <img
+              src={isSelected ? SVGS.CircleSelected : SVGS.CircleUnselected}
+              width={28}
+              height={28}
+              alt="checkbox"
+            />
+          )}
+
+          {selectionMode === 'single' && (
+            <img
+              src={isSelected ? SVGS.SelectedRadio : SVGS.CircleUnselected}
+              width={28}
+              height={28}
+              alt="radiobutton"
+            />
+          )}
+
           <Avatar
             profileUrl=""
             id={customer?.inviteId}
-            title={customer?.customerName ?? 'N/A'}
+            title={getDisplayTitle(customer)}
             size={36}
             style={{ marginLeft: '12px', marginRight: '12px' }}
           />
@@ -65,16 +96,19 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           <View>
             <View className="customer-details-card">
               <Text className="customer-details-name font-medium">
-                {customer?.customerName ?? 'N/A'}
+                {getDisplayTitle(customer)}
               </Text>
               {/* <img src={SVGS.ExcludeIcon} style={{ marginLeft: '4px' }} /> */}
             </View>
 
             <Text className="customer-details-phone font-regular">
-              {customer?.phone?.slice(3)}
+              {showCountryCode && customer?.phone && `+91 `}
+              {customer?.phone?.startsWith('091')
+                ? customer?.phone?.slice(3)
+                : customer?.phone}
             </Text>
           </View>
-          <img src={SVGS.ArrowLeft} width={20} height={20} alt="arrow" />
+          <ArrowLeft color="#ffffff" width={20} height={20} />
         </TouchableOpacity>
       </View>
 

@@ -37,7 +37,10 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeaderProps> = ({
         )}
 
         <div
-          style={{ marginLeft: isBackShow ? 0 : 16 }}
+          style={{
+            marginLeft: isBackShow ? 0 : 16,
+            ...theme.fontConfig.regular,
+          }}
           className="pn-header__left__text comms-font-size-regular"
         >
           {headerText}

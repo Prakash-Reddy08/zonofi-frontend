@@ -6,10 +6,7 @@ export const campaignConfig: Record<any, ColumnConfig> = {
     field: 'component',
   },
   type: {
-    name: 'Type',
-  },
-  view: {
-    name: 'View',
+    name: 'Audience Type',
   },
   target: {
     name: 'Target',
@@ -31,11 +28,10 @@ export const campaignConfig: Record<any, ColumnConfig> = {
     name: 'Ordered',
     alignment: 'flex-end',
   },
-  roi: {
-    name: 'ROI',
-  },
+
   status: {
     name: 'Status',
+    alignment: 'flex-end',
   },
   actions: {
     name: 'Actions',

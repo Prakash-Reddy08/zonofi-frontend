@@ -2,7 +2,6 @@ import {
   getCustomerInvite,
   useLazyValidateKycGstQuery,
 } from '@zonofi/zono-money-store';
-import { ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 
@@ -34,7 +33,6 @@ export const useGst = () => {
     AadharNo: '',
     PanNo: '',
   });
-  const { theme } = useContext(ThemeContext);
   const [pageNumber, setPageNumber] = useState(0);
 
   const handleInputFiled = (text, value) => {

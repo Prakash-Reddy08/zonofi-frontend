@@ -399,6 +399,11 @@ export interface InvoiceList {
   summary: {
     invoiceStatus: string[];
   };
+  aggregation: {
+    totalInvoiceAmount: number;
+    totalPaidAmount: number;
+    dueAmount: number;
+  };
 }
 
 export interface InvPayment {

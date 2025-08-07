@@ -1,5 +1,5 @@
-import { TemplateComponents } from '@zonofi/common';
-import { TemplateButtonKeys, TemplateKeys } from '../types';
+import { TemplateComponents, TemplateKeys } from '@zonofi/common';
+import { TemplateButtonKeys } from '../types';
 
 export const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
   payment_received: [
@@ -111,6 +111,7 @@ export const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
     },
   ],
   media: [],
+  'survey-form': [],
   unknown: [{ type: 'BODY', text: 'This message cannot be displayed' }],
 };
 
@@ -118,6 +119,7 @@ export const TemplateTypeButtonsMap: Record<
   TemplateKeys,
   TemplateButtonKeys[]
 > = {
+  'survey-form': ['view_survey_response'],
   invoice: ['view_order', 'view_invoice', 'download_invoice'],
   order_confirmed_seller: ['upload_invoice', 'view_order'],
   order_submitted: ['view_order'],

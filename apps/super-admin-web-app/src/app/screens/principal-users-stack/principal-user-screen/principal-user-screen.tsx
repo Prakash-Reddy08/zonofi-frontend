@@ -24,6 +24,7 @@ import { PrincipalUserList } from './principal-user-list';
 import { AddPrincipalUserAction } from './add-principal-user-action';
 import { isEmpty } from 'lodash';
 import { AddPrincipalUserModal } from '@zonofi/super-admin-components';
+import { PrincipalUserDrawer } from './principal-user-drawer/principal-user-drawer';
 // import './style.css';
 
 export const PrincipalUserScreen: React.FC = () => {
@@ -37,18 +38,27 @@ export const PrincipalUserScreen: React.FC = () => {
   >([]);
   principalsRes;
 
+  const [open, setOpen] = React.useState<boolean>(false);
+
   const [pageNo, setPageNo] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
   const [sortDirection, setSortDirection] = React.useState('ASC');
   const searchKey = useAppSelector(getSearchKey);
   const [sortBy, setSortBy] = React.useState('spaceName');
   const [showSearchCard, setShowSearchCard] = React.useState(true);
-  const [openAddPrincipalModal, setOpenAddPrincipalModal] =
-    React.useState(false);
-  console.log(principalsRes, 'return the principalsREsponse');
+  const [openAddPrincipalModal, setOpenAddPrincipalModal] = React.useState<{
+    isOpen: boolean;
+    text: 'New' | 'Edit';
+  }>({
+    isOpen: false,
+    text: 'New',
+  });
+
+  const [principalUserId, setPrincipalUserId] = React.useState<string>('');
+  console.log(principalUserId, 'return the PrinicpalId');
   const payloadParams = {
-    pageNo,
-    pageSize,
+    pageNo: searchKey ? 1 : pageNo,
+    pageSize: searchKey ? 20 : pageSize,
     sortBy,
     sortDirection,
     isSeller: true,
@@ -108,7 +118,7 @@ export const PrincipalUserScreen: React.FC = () => {
         <CustomHeader
           heading={{ text: 'Principal User' }}
           left={['heading']}
-          right={['search', 'pagination', 'break', 'other']}
+          right={['search', 'filter', 'pagination', 'break', 'other']}
           filter={{}}
           pagination={{
             pageNo,
@@ -121,13 +131,13 @@ export const PrincipalUserScreen: React.FC = () => {
             lastPage: (principalsRes.data?.total ?? 0) / pageSize,
           }}
           search={{
-            searchData: principalsSearchRes.data?.workspaces ?? [],
-            isLoading: principalsSearchRes.isFetching,
-            handleKeyEnter,
-            showSearchCard: showSearchCard,
-            renderSearchCard,
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: () => null,
+            searchData: principalsSearchRes?.data?.workspaces ?? [],
+            showSearchCard: false,
+            isLoading: principalsSearchRes?.isLoading,
+            showEnterIcon: true,
             placeholderText: 'Search by user, mobile number and email Id',
-            searchKeyboardHandler: false,
           }}
           extraJSXElements={[
             <AddPrincipalUserAction
@@ -135,7 +145,10 @@ export const PrincipalUserScreen: React.FC = () => {
                 fetchPrincipals(payloadParams);
               }}
               openAddPrincipalModal={() => {
-                setOpenAddPrincipalModal(true);
+                setOpenAddPrincipalModal({
+                  isOpen: true,
+                  text: 'New',
+                });
               }}
             />,
           ]}
@@ -148,6 +161,17 @@ export const PrincipalUserScreen: React.FC = () => {
           userList={principalsRes.data?.workspaces ?? []}
           // @ts-ignore
           columnConfig={columnConfig}
+          onClickEvent={(id: string, text: string) => {
+            setPrincipalUserId(id);
+            if (text === 'Edit') {
+              setOpenAddPrincipalModal({
+                isOpen: true,
+                text: 'Edit',
+              });
+            } else {
+              setOpen(true);
+            }
+          }}
         />
       ) : (
         <EmptyView
@@ -158,9 +182,29 @@ export const PrincipalUserScreen: React.FC = () => {
       {openAddPrincipalModal && (
         <AddPrincipalUserModal
           isOpen={openAddPrincipalModal}
-          onClose={() => setOpenAddPrincipalModal(false)}
+          onClose={() => {
+            setOpenAddPrincipalModal({
+              isOpen: false,
+              text: 'New',
+            });
+            setPrincipalUserId('');
+          }}
+          principalUserId={principalUserId}
         />
       )}
+      <PrincipalUserDrawer
+        open={open}
+        onCloseDrawer={() => {
+          setOpen(false);
+        }}
+        principalUserId={principalUserId}
+        editHandle={() => {
+          setOpenAddPrincipalModal({
+            isOpen: true,
+            text: 'Edit',
+          });
+        }}
+      />
     </ListingPageBaseLayout>
   );
 };

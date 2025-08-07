@@ -1,0 +1,37 @@
+.customer-pricing-container {
+  flex: 1;
+  padding: 12px 20px 20px;
+
+  &--heading {
+    font-size: 10px;
+    color: #091e42;
+  }
+
+  &--sub-heading {
+    font-size: 12px;
+    color: #758195;
+  }
+}
+
+.customer-list-container {
+  margin: 12px 0;
+
+  &.with-padding-bottom {
+    padding-bottom: 60px;
+  }
+}
+
+.customer-pricing-button-view {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 12px;
+  box-shadow: 0px -2px 6px 0px var(--black-20);
+  background-color: var(--white);
+}
+
+.list-skeleton-view {
+  padding: 0;
+  margin-top: 14px;
+}

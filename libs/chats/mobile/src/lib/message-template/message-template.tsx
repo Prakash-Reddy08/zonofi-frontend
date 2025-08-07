@@ -1,21 +1,25 @@
 import React from 'react';
-import { colors, displayDateTime, theme } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
 import {
   BannerTypeKeys,
-  ChatSVGS,
+  colors,
+  displayDateTime,
   FileParams,
-  MessageTemplateProps,
-  MessageVariant,
   TemplateButtonTypeEnum,
   TemplateComponentsProps,
+  theme,
+  useRenderTemplateUi,
+} from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+import {
+  ChatSVGS,
+  MessageTemplateProps,
+  MessageVariant,
   chatStyles,
   isOrderSubTag,
   isPaymentSubTag,
   useGetMessageData,
   useGetTagActions,
   useGetTotalMessageCount,
-  useRenderComponent,
 } from '@zonofi/chats-common';
 import { View, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Text } from '../text';
@@ -31,6 +35,7 @@ import { Banner } from './banner';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from '../touchable-event';
 import { ActionButton, MessageTag } from '../message-tags';
+import { VideoView } from './video-view';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -83,7 +88,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     }
   }, [connectedThread]);
 
-  const renderedComponents = useRenderComponent(
+  const renderedComponents = useRenderTemplateUi(
     template,
     bannerData,
     TemplateComponents(variant, onLongPress),
@@ -318,19 +323,21 @@ const TemplateComponents = (
   variant: MessageVariant,
   onLongPress: () => void
 ): TemplateComponentsProps => ({
-  header: (_: string, text: string) => (
-    <Text
-      style={[
-        styles.header,
-        styles[`${variant}Header`],
-        chatStyles.fontSemiBold14Primary,
-      ]}
-    >
-      {text}
-    </Text>
-  ),
+  header: (_: string, text: string) =>
+    text.length > 0 ? (
+      <Text
+        key={'header'}
+        style={[
+          styles.header,
+          styles[`${variant}Header`],
+          chatStyles.fontSemiBold14Primary,
+        ]}
+      >
+        {text}
+      </Text>
+    ) : null,
   image: (templateName: string, text: string, file?: FileParams[]) => (
-    <View>
+    <View key={'image'}>
       {text.length > 0 && (
         <Text
           style={[
@@ -354,8 +361,8 @@ const TemplateComponents = (
       ))}
     </View>
   ),
-  video: (templateName: string, text: string, file?: FileParams[]) => (
-    <View>
+  video: (_: string, text: string, file?: FileParams[]) => (
+    <View key={'video'}>
       {text.length > 0 && (
         <Text
           style={[
@@ -367,13 +374,17 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      <Text>THIS IS VIDEO</Text>
+      {file?.map(({ link }, index) => (
+        <VideoView key={index} link={link} />
+      ))}
     </View>
   ),
-  body: (_: string, text: string) => <MessageBody text={text} />,
-  footer: (_: string, text: string) => <MessageBody text={text} />,
+  body: (_: string, text: string) => <MessageBody key={'body'} text={text} />,
+  footer: (_: string, text: string) => (
+    <MessageBody key={'footer'} text={text} />
+  ),
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <View>
+    <View key={'document'}>
       {text.length > 0 && (
         <Text
           style={[
@@ -396,7 +407,7 @@ const TemplateComponents = (
     </View>
   ),
   banner: (type: string, text: string) => (
-    <Banner type={type as BannerTypeKeys} timetoken={text} />
+    <Banner key={'banner'} type={type as BannerTypeKeys} timetoken={text} />
   ),
   button: (_x: string, _y: string) => null,
 });

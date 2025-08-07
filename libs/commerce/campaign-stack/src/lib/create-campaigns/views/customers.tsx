@@ -221,7 +221,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         right={
           customersData?.length === 0 || _.isUndefined(customersData)
             ? []
-            : ['search', 'other', 'break', 'pagination']
+            : ['search', 'pagination', 'break', 'other']
         }
         heading={{
           text: `${
@@ -268,11 +268,13 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           ],
         }}
         extraJSXElements={[
-          <CreateCampaignDropdown
-            setOpenUploadDrawer={setOpenCustomerUploadDrawer}
-            selectAndSearchClick={setOpenCustomersDrawer}
-            type={'Customer'}
-          />,
+          <div style={{ ...globalStyles.mR16 }}>
+            <CreateCampaignDropdown
+              setOpenUploadDrawer={setOpenCustomerUploadDrawer}
+              selectAndSearchClick={setOpenCustomersDrawer}
+              type={'Customer'}
+            />
+          </div>,
         ]}
       />
       {isCampaignCustomersLoading ? (
@@ -283,6 +285,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         <CreateCampaignEmptyCustomers
           setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
           selectAndSearchCustomersClick={setOpenCustomersDrawer}
+          type={'Customer'}
         />
       ) : !_.isUndefined(customersData) && customersData?.length > 0 ? (
         <AllInclusiveTable

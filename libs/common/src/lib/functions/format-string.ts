@@ -24,7 +24,7 @@ export const convertCamelCaseToRegularCase = (name: string) => {
 
 export const convertKebabToRegular = (str: string) => {
   return str
-    .split('_') // Split the kebab-case string into words
+    ?.split('_') // Split the kebab-case string into words
     .map(
       (word, index) =>
         index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word // Capitalize the first word

@@ -439,7 +439,7 @@ export const useChatActionCreateCampaign = () => {
     setPostId(data?.postId ?? '');
     setAddId(data?.adId ?? '');
     if (data?.template) {
-      const campaign = JSON.parse(data?.template) as WhatsappTemplateData;
+      const campaign = data?.template as WhatsappTemplateData;
       const headerBody = campaign?.components?.find(
         (x) => x?.type === 'HEADER'
       );

@@ -15,6 +15,7 @@ export interface KebabMenuProps {
   }[];
   CamId?: string;
   item?: any;
+  width?: string;
 }
 
 export interface KebabMenuCampaignProps {
@@ -25,6 +26,7 @@ export interface KebabMenuCampaignProps {
   }[];
   CamId?: string;
   item: any;
+  width?: string;
 }
 
 export interface KebabMenuCamapaignDetailsProps {
@@ -37,7 +39,7 @@ export interface KebabMenuCamapaignDetailsProps {
 
 export const CustomerKebabMenu: React.FC<
   KebabMenuProps | KebabMenuCampaignProps
-> = ({ options, CamId, item }) => {
+> = ({ options, CamId, item, width }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const navigate = useNavigate();
   const open = Boolean(anchorEl);
@@ -66,7 +68,7 @@ export const CustomerKebabMenu: React.FC<
         slotProps={{
           paper: {
             style: {
-              width: '200px',
+              width: width ? width : '200px',
               left: '780px',
               height: '120px',
             },

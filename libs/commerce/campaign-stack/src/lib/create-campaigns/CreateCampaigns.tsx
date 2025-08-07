@@ -91,6 +91,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     openProductsDrawer,
     setOpenProductsDrawer,
     openProductUploadDrawer,
+    openTeamMemberDrawer,
+    setOpenTeamMemberDrawer,
     setOpenProductUploadDrawer,
     templateData,
     showTemplateSelectWarning,
@@ -108,6 +110,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     getCampaignFrequencyText,
     actionToastData,
     isSendCampaignLoading,
+    teamMembers,
+    setTeamMembers,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -191,13 +195,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             <div
               className="create-campaign-main-conatiner"
               style={{
-                ...(currentStep === 'Products' || currentStep === 'customers'
-                  ? { marginLeft: '-40px' }
-                  : {
-                      ...(currentStep === 'Preview'
-                        ? { marginLeft: '-26px' }
-                        : {}),
-                    }),
+                ...(currentStep === 'Details' ? { width: '70%' } : {}),
               }}
             >
               <Campaign
@@ -220,8 +218,12 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                 openCustomersDrawer={openCustomersDrawer}
                 openProductsDrawer={openProductsDrawer}
                 setOpenProductsDrawer={setOpenProductsDrawer}
+                openTeamMemberDrawer={openTeamMemberDrawer}
+                setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
                 openProductUploadDrawer={openProductUploadDrawer}
                 setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+                teamMembers={teamMembers}
+                setTeamMembers={setTeamMembers}
                 addProductSuccess={() => {
                   setRecentAddedProductIds &&
                     setRecentAddedProductIds(campaignData?.productsIds ?? []);

@@ -15,6 +15,7 @@ import React, { useContext } from 'react';
 import { AddUserAction } from './add-user-action';
 import './style.css';
 import { NewSupportUserList } from './support-users-list';
+import { SupportUserDrawer } from './support-user-drawer/support-user-drawer';
 
 export const SupportUsers: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -25,45 +26,56 @@ export const SupportUsers: React.FC = () => {
   const [supportUserList, setSupportUserList] = React.useState<
     MappedWorskpaceForSupportResponse[]
   >([]);
+  const [openSupportUserModal, setOpenSupportUserModal] = React.useState<{
+    isOpen: boolean;
+    text: 'New' | 'Edit' | 'Details';
+  }>({
+    isOpen: false,
+    text: 'New',
+  });
+  console.log(openSupportUserModal, 'return theOpenSuppor');
+
+  const [supportUserId, setSupportUserId] = React.useState('');
+
+  const [pageNo, setPageNo] = React.useState(1);
+  const [open, setOpen] = React.useState(false);
+  const [pageSize, setPageSize] = React.useState(20);
 
   const getSupportList = () => {
     fetchsupportList();
   };
 
+  const fetchSupportListFn = () => {
+    fetchsupportList({
+      params: {
+        pageNumber: searchTerm ? 1 : pageNo,
+        pageSize: searchTerm ? 20 : pageSize,
+        searchKey: searchTerm,
+      },
+    });
+  };
+
+  React.useEffect(() => {
+    fetchSupportListFn();
+  }, [pageNo, pageSize, searchTerm]);
+
   const filterSupportListData = () => {
-    return Object.values(supportListResponse.data ?? {})?.filter(
-      (user) => user.role === 'support'
+    return Object.values(supportListResponse.data?.supportUsers ?? {})?.filter(
+      (user: { role?: string }) => user?.role === 'support'
     );
   };
 
   React.useEffect(() => {
-    fetchsupportList();
+    fetchSupportListFn();
   }, []);
 
   React.useEffect(() => {
     if (supportListResponse.isSuccess) {
-      setSupportUserList(filterSupportListData());
+      setSupportUserList(
+        filterSupportListData() as MappedWorskpaceForSupportResponse[]
+      );
     }
   }, [supportListResponse]);
-
-  React.useEffect(() => {
-    if (searchTerm && searchTerm?.length > 1 && supportUserList.length > 0) {
-      setSupportUserList(
-        supportUserList.filter(
-          (item) =>
-            item?.firstName
-              ?.toLowerCase()
-              ?.includes(searchTerm.toLocaleLowerCase()) ||
-            item?.mobile
-              ?.toLowerCase()
-              ?.includes(searchTerm.toLocaleLowerCase()) ||
-            item?.email?.toLowerCase()?.includes(searchTerm.toLocaleLowerCase())
-        )
-      );
-    } else if (searchTerm?.length === 0) {
-      setSupportUserList(filterSupportListData());
-    }
-  }, [searchTerm]);
 
   return (
     <ListingPageBaseLayout
@@ -76,16 +88,38 @@ export const SupportUsers: React.FC = () => {
         <CustomHeader
           heading={{ text: 'Support User' }}
           left={['heading']}
-          right={['search', 'break', 'other']}
+          right={['search', 'break', 'pagination', 'other']}
           filter={{}}
-          search={{
-            searchData: [],
-            handleKeyEnter: () => {},
-            showSearchCard: false,
-            placeholderText: 'Search by user, mobile number and email Id',
-            searchKeyboardHandler: false,
+          pagination={{
+            startRecord: supportListResponse?.data?.startRecord || 0,
+            endRecord: supportListResponse?.data?.endRecord || 0,
+            totalRecords: supportListResponse?.data?.totalRecord || 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              (supportListResponse?.data?.totalRecord || 0) / pageSize
+            ),
+            setPageSize: setPageSize,
+            pageSize: pageSize,
           }}
-          extraJSXElements={[<AddUserAction getUserList={getSupportList} />]}
+          search={{
+            handleKeyEnter: () => {},
+            renderSearchCard: () => null,
+            searchData: [],
+            showSearchCard: false,
+            isLoading: false,
+            showEnterIcon: true,
+            placeholderText: 'Search by user, mobile number and email Id',
+          }}
+          extraJSXElements={[
+            <AddUserAction
+              getUserList={getSupportList}
+              supportUserId={supportUserId}
+              openAddSupportUserModal={openSupportUserModal}
+              setOpenSupportUserModal={setOpenSupportUserModal}
+              setSupportUserId={setSupportUserId}
+            />,
+          ]}
         />
       </div>
       {supportListResponse?.isUninitialized ||
@@ -96,8 +130,35 @@ export const SupportUsers: React.FC = () => {
           userList={supportUserList}
           // @ts-ignore
           columnConfig={columnConfig}
+          onClickEvent={(id: string, text: string) => {
+            if (text === 'Details') {
+              setOpen(true);
+            } else {
+              setOpenSupportUserModal({
+                isOpen: true,
+                text: 'Edit',
+              });
+            }
+
+            setSupportUserId(id);
+          }}
         />
       )}
+
+      <SupportUserDrawer
+        open={open}
+        onCloseDrawer={() => {
+          setOpen(false);
+        }}
+        supportUserId={supportUserId}
+        editHandle={() => {
+          setSupportUserId(supportUserId);
+          setOpenSupportUserModal({
+            isOpen: false,
+            text: 'Details',
+          });
+        }}
+      />
     </ListingPageBaseLayout>
   );
 };

@@ -1,0 +1,118 @@
+import React from 'react';
+import './pricing-products-screen.scss';
+import {
+  FilterButton,
+  useProductByCustomerList,
+  ProductList,
+  CommonButton,
+  SuccessModal,
+  SELLER_WEBAPP_SHARE_ROUTES,
+  View,
+} from '@zonofi/seller-hub';
+import '../general-pricing/general-pricing-screen.scss';
+import { ScreenWrapper } from '../../../layout';
+import { useNavigate } from 'react-router-dom';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
+import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
+import {
+  FilterRoute,
+  getExtraDetails,
+  ProductCardVariant,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+
+export const PricingProductScreen: React.FC = () => {
+  const navigate = useNavigate();
+
+  const { customerId, customerName } = useAppSelector(getExtraDetails);
+
+  const {
+    productsData,
+    pageNo,
+    lastItemRef,
+    isPageLoading,
+    categoryTree,
+    total,
+    onSearchCancel,
+    setSelectedCategories,
+    searchKey,
+    onScroll,
+    isLoading,
+    showFilter,
+    setShowFilter,
+    setShowSearch,
+    showSearch,
+    updatedProducts,
+    onUpdatePrice,
+    onSaveCustomerPrices,
+    successState,
+    setSuccessState,
+    priceLoading,
+  } = useProductByCustomerList();
+
+  return (
+    <ScreenWrapper
+      headerProps={{
+        title: 'Customer Pricing',
+        subtitle: customerName,
+        onLeftPress: () => navigate(-1),
+        leftIcon: <BackArrow color="#ffffff" />,
+        showSearch,
+        placeholderText: 'Search for Products',
+        onSearchLeft: () => {
+          setShowSearch(false);
+          onSearchCancel();
+        },
+        rightIcons: [
+          {
+            icon: <SearchIcon color="#ffffff" />,
+            onPress: () => setShowSearch(true),
+          },
+          {
+            icon: <FilterButton route={FilterRoute.Product} />,
+            onPress: () => setShowFilter(true),
+          },
+        ],
+      }}
+    >
+      <ProductList
+        data={productsData}
+        lastItemRef={lastItemRef}
+        pageNo={pageNo}
+        onScroll={onScroll}
+        isPageLoading={isPageLoading}
+        variant={ProductCardVariant.EDIT_PRICE}
+        total={total}
+        searchKey={searchKey as string}
+        categoryTree={categoryTree}
+        updateSelectedCategories={setSelectedCategories}
+        isLoading={isLoading}
+        setShowFilter={setShowFilter}
+        showFilter={showFilter}
+        updatedProducts={updatedProducts}
+        onUpdatePrice={onUpdatePrice}
+      />
+      {Object.keys(updatedProducts).length > 0 && (
+        <View className="save-product-prices-button">
+          <CommonButton
+            text="Save Prices"
+            onPress={() => onSaveCustomerPrices(customerId)}
+            loading={priceLoading}
+            spinnerColor={'white'}
+          />
+        </View>
+      )}
+      <SuccessModal
+        open={successState}
+        onClose={() => {
+          setSuccessState(false);
+        }}
+        message={'Pricing Updated Successfully!'}
+        description={`Pricing has been updated for the customer “${customerName}” successfully`}
+        onShare={() =>
+          navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS)
+        }
+      />
+    </ScreenWrapper>
+  );
+};
