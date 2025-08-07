@@ -495,7 +495,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   };
 
   const currentScreenShiftKey =
-    location && location.pathname in routeSiftMap
+    location && toDynamicRoute(location.pathname) in routeSiftMap
       ? getSiftKey(toDynamicRoute(location.pathname))
       : undefined;
 
