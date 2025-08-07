@@ -69,11 +69,10 @@ export const CampaignJTBDCreation: React.FC = () => {
         )}
 
         <span>
-          Let us still publish the test campaign and review the customer
-          experience here{' '}
-          <span role="img" aria-label="rocket">
+          You can still publish a test campaign and see how it works.
+          {/* <span role="img" aria-label="rocket">
             🚀
-          </span>
+          </span> */}
         </span>
       </div>
       <div className="campaign-jtbd-creation-body">
