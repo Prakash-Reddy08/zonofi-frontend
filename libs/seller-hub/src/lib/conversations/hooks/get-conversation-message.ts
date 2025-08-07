@@ -1,6 +1,6 @@
 import { displayDateTime } from '@zonofi/common/functions/datetime-operations';
 import { getInteractiveTemplateWithButtons } from '@zonofi/common/functions/message-template-functions/get-interactive-template';
-import { getUnknownTemplate } from '@zonofi/common/functions/message-template-functions/get-unknown-template';
+import { getUnknownTemplateV2 } from '@zonofi/common/functions/message-template-functions/get-unknown-template';
 import { getNoIntentTemplate } from '@zonofi/common/functions/message-template-functions/get-no-intent-template';
 import {
   getValidTemplate,
@@ -28,19 +28,13 @@ export const useGetConversationMessage = ({
   timetoken,
 }: ConversationMessageProps) => {
   const {
-    _id: msgId,
-    rFor,
     user,
     source,
     type: msgType,
     text: msgText,
     userDetails,
     data,
-    sId,
     intent,
-    waConfig,
-    waGroup,
-    media = [],
     template: originalTemplate = {},
     sType,
   } = message || {};
@@ -65,14 +59,12 @@ export const useGetConversationMessage = ({
   } else {
     type = (msgType as MessageType) ?? MessageType.TEXT;
   }
-  const text = textSchema.safeParse(msgText).success ? msgText : '';
+  const text = textSchema.safeParse(msgText).success ? msgText : undefined;
 
   let template: { template: MsgTemplate; buttons: TemplateButtons[] } = {
-    template: getUnknownTemplate(text ?? ''),
+    template: getUnknownTemplateV2(text ?? ''),
     buttons: [],
   };
-
-  console.log('before =======>', originalTemplate, template.template);
 
   if (!isEmpty(originalTemplate)) {
     if (type === MessageType.INTERACTIVE) {
@@ -94,6 +86,7 @@ export const useGetConversationMessage = ({
       };
     }
   }
+  console.log(timetoken, originalTemplate, template.template);
 
   return { userId, userName, isWhatsapp, msgTime, ...template };
 };

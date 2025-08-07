@@ -5,7 +5,9 @@ export const TemplateComponents: TemplateComponentsProps = {
   video: () => null,
   image: () => null,
   header: (_: string, text: string) => <MessageBody text={text} />,
-  body: (_: string, text: string) => <MessageBody text={text} />,
+  body: (templateName: string, text: string) => (
+    <MessageBody text={text} templateName={templateName} />
+  ),
   document: () => null,
   banner: () => null,
   footer: (_: string, text: string) => <MessageBody text={text} />,
@@ -14,13 +16,20 @@ export const TemplateComponents: TemplateComponentsProps = {
 
 interface MessageBodyProps {
   text: string;
+  templateName?: string;
 }
 
-const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
+const MessageBody: React.FC<MessageBodyProps> = ({ text, templateName }) => {
   if (text.length === 0) return null;
   const parts = (text || '')?.split(/(\*.*?\*|_.*?_)/g) || [];
   return (
-    <div className="msg-contents-node-body font-regular">
+    <div
+      className={
+        templateName?.toLowerCase() === 'unknown'
+          ? 'msg-contents-node-body font-italic'
+          : 'msg-contents-node-body font-regular'
+      }
+    >
       {parts.map((part, index) => {
         if (part.startsWith('*') && part.endsWith('*')) {
           return (
