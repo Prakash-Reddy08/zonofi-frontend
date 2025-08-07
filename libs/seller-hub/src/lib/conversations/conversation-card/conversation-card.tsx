@@ -16,18 +16,13 @@ import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg'
 import { titleTruncate } from '@zonofi/common/functions/title-truncate';
 import { useNavigate } from 'react-router-dom';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { StatusClassMap } from '../hooks/get-conversation-list';
 
 interface ConversationCardProps extends ConversationData {
   onAssignTeamMember: () => void;
   onMoreAction: () => void;
   findStatusCategory: (status: string) => ConversationStatusGroup;
 }
-
-const StatusClassMap: Record<string, string> = {
-  [ConversationStatusGroup.OPEN]: 'open',
-  [ConversationStatusGroup.INPROGRESS]: 'in-progress',
-  [ConversationStatusGroup.CLOSED]: 'closed',
-};
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
   onAssignTeamMember,
@@ -117,8 +112,8 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
         </div>
         {tags.length > 0 && (
           <div className="conversation-tags">
-            {tags.map((x) => (
-              <div className="conversation-tags-each font-semibold">
+            {tags.map((x, idx) => (
+              <div className="conversation-tags-each font-semibold" key={idx}>
                 {startCase(camelCase(x))}
               </div>
             ))}

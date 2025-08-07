@@ -1,39 +1,50 @@
-.message-card {
-  display: flex;
-  flex-direction: row;
-  background: #ffffff;
-  border-radius: 6px;
-  padding: 16px 12px;
-  gap: 12px;
-  font-size: 14px;
+.message-with-avatar {
+  padding-left: 24px;
 
-  .msg-contents {
+  .message-card {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    flex-direction: row;
+    background: #ffffff;
+    border-radius: 6px;
+    gap: 12px;
+    font-size: 14px;
+    position: relative;
 
-    &-header {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 6px;
-
-      &-name {
-        color: #172b4d;
-      }
-
-      &-time {
-        color: #8c8c8c;
-        font-size: 12px;
-      }
+    .msg-avatar {
+      position: absolute;
+      left: -24px;
+      top: 8px;
     }
 
-    &-node {
-      &-body {
-        color: #595959;
-        font-size: 14px;
-        white-space: pre-wrap;
-        word-wrap: break-word;
+    .msg-contents {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px 24px;
+
+      &-header {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+
+        &-name {
+          color: #172b4d;
+        }
+
+        &-time {
+          color: #8c8c8c;
+          font-size: 12px;
+        }
+      }
+
+      &-node {
+        &-body {
+          color: #595959;
+          font-size: 14px;
+          white-space: pre-wrap;
+          word-wrap: break-word;
+        }
       }
     }
   }
