@@ -206,6 +206,7 @@ export const Campaign: React.FC<CampaignProps> = ({
                 routeIds={campaignData?.routeIds}
                 onChange={onChange}
                 fromCreate={true}
+                selectedTab={campaignData?.selectedTab}
               />
             )}
 
@@ -216,6 +217,7 @@ export const Campaign: React.FC<CampaignProps> = ({
                 routeIds={campaignData?.routeIds}
                 onChange={onChange}
                 fromCreate={true}
+                selectedTab={campaignData?.selectedTab}
               />
             )}
 
