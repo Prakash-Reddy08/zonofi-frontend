@@ -1,27 +1,17 @@
 import {
   CampaignDetails,
-  dispatch,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  updateActiveTourTooltipIndex,
   useAppSelector,
   getUserData,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import {
-  CustomSvg,
-  SHARED_SVGS,
-  globalStyles,
-  TexWithTruncate,
-  CustomBeacon,
-} from '@zonofi/shared';
+import { globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
 import moment from 'moment';
 import React from 'react';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { finService } from '@zonofi/seller-rtk-store';
-import { CampaignDetail } from '../campaign-detail';
 
 interface CampaignInformationProps {
   campaginDetails: {
@@ -218,7 +208,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
-          text="ScheduleFrom - To"
+          text="Schedule From - To"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"
@@ -230,10 +220,14 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             text={`${moment(
               campaginDetails?.data?.startDate,
               'DD-MM-YYYY HH:mm:ss'
-            ).format('DD MMM, hh:mm A')} - ${moment(
-              campaginDetails?.data?.endDate,
-              'DD-MM-YYYY HH:mm:ss'
-            ).format('DD MMM, hh:mm A')}`}
+            ).format('DD MMM, hh:mm A')} - ${
+              campaginDetails?.data?.endDate
+                ? moment(
+                    campaginDetails?.data?.endDate,
+                    'DD-MM-YYYY HH:mm:ss'
+                  ).format('DD MMM, hh:mm A')
+                : 'NA'
+            }`}
           />
         ) : (
           <GetString text="-" />

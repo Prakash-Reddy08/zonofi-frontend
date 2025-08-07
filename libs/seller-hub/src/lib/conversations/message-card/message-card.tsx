@@ -28,9 +28,14 @@ export const MessageCard: React.FC<ConversationMessageProps> = (props) => {
           )}
         </div>
         <div className="msg-contents">
-          <div className="msg-contents-header font-semibold">
-            <span className="msg-contents-header-name">{userName}</span>
-            <span className="msg-contents-header-time">{msgTime}</span>
+          <div className="msg-contents-header">
+            <span className="msg-contents-header-name font-semibold">
+              {userName}
+              {isWhatsapp && <div className="customer-tag">Customer</div>}
+            </span>
+            <span className="msg-contents-header-time font-regular">
+              {msgTime}
+            </span>
           </div>
           {renderedComponents}
         </div>

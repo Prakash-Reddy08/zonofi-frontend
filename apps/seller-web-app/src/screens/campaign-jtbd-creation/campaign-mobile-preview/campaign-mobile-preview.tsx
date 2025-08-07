@@ -87,7 +87,12 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
       campaignData?.whatsAddEnabled === false) &&
     campaignData?.messages?.every((x) => !_.isEmpty(x?.value));
   return (
-    <div className="campaign-mobile-preview">
+    <div
+      className="campaign-mobile-preview"
+      style={{
+        overflow: 'auto',
+      }}
+    >
       <ChatMobileLayout
         chatMobileStyle={{
           alignItems: 'normal',

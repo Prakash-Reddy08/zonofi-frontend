@@ -52,6 +52,7 @@ import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-
 import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
 import { Layout } from '../layout';
+import { getConfigValue } from '@zonofi/common';
 
 const PageNotFoundLayout = lazy(() =>
   import('../../screens/PageNotFound/index').then(({ PageNotFoundLayout }) => ({
@@ -137,9 +138,13 @@ const AppNavigator: React.FC = () => {
 
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
+  const signupUrl = getConfigValue('SIGNUP_URL');
 
   // Move navigation logic into useEffect to prevent infinite re-renders
   useEffect(() => {
+    if (location.pathname === 'signup') {
+      window.location.href = signupUrl;
+    }
     if (location.pathname === '/') {
       navigate(ALL_ROUTES.HOME_PAGE.path);
     }

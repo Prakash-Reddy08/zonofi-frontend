@@ -287,11 +287,13 @@ export const CampaignScreen: React.FC<{}> = () => {
               )}
           </div>
         ),
-        type: item?.type
-          ? item?.type
-              ?.toLowerCase()
-              .replace(/(^\w|\s\w)/g, (match) => match?.toUpperCase())
-          : '-',
+        type: item?.isCTWAEnabled
+          ? 'CTWA'
+          : item?.audienceType === 'static'
+          ? 'Standard'
+          : item?.audienceType === 'dynamic'
+          ? 'Segments'
+          : '',
 
         target: item?.customersCount || '-',
         sent: item?.metric.sent || '-',

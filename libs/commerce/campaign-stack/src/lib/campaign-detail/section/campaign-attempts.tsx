@@ -1,7 +1,6 @@
 import {
-  AppliedSmartFilterView,
+  AppliedSiftFilterView,
   CustomHeader,
-  CustomerKebabMenu,
 } from '@zonofi/seller-design-system';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
 import React from 'react';
@@ -14,7 +13,11 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { CampaignAttemptCustomer, MetricData } from '@zonofi/seller-rtk-store';
+import {
+  CampaignAttemptCustomer,
+  MetricData,
+  SiftScreenEnum,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 interface ModifiedCustomers extends Omit<CampaignAttemptCustomer, 'stats'> {
   stats: MetricData[];
@@ -132,7 +135,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               companyName: item?.firmName
                 ? item?.firmName
                 : item?.customerName || '-',
-              name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
+              name: `${item?.firstName ?? '-'} • ${item?.mobileNo ?? '-'}`,
               profilePic: '',
               status: '',
               isHyperLinkWithNoUnderline: false,
@@ -143,6 +146,16 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               textStyle: { color: '#32A7E8' },
               textOverflowLimit: 25,
             },
+        addedDate: (
+          <div className="campaign-flex-column-gap">
+            <span className="seller-font-size-regular">
+              {moment(item?.addedDate).format('DD MMM')}
+            </span>
+            <span className="seller-font-size-small">
+              {moment(item?.addedDate).format('LT')}
+            </span>
+          </div>
+        ),
         sent: item?.sent ? (
           item?.sent
         ) : item?.stats?.[0]?.MESSAGE_SENT ||
@@ -302,7 +315,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
       style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
     >
       <GetString text="Published Date" fontSize="14px" />
-      <div style={{ width: 225, ...globalStyles.mL12 }}>
+      <div style={{ width: 245, ...globalStyles.mL12 }}>
         <ZoSelect
           title=""
           value={
@@ -331,11 +344,9 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             paddingRight: '0px',
             border: '0.5px solid #D9D9D9',
             //@ts-ignore
-            //@ts-ignore
-            // '& .MuiOutlinedInput-input': {
-            //   border: '1px solid #D9D9D9',
-            //   // border: '',
-            // },
+            '& .MuiSelect-select': {
+              marginTop: '4px',
+            },
           }}
           required={false}
         />
@@ -376,6 +387,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             stringInputItemOptions: [],
             listInputItemOptions: [],
           }}
+          SiftScreenType={SiftScreenEnum.CAMPAIGN_ATTEMPTS}
           iconSize={25}
           extraJSXElements={[renderDatesDropDown()]}
           search={{
@@ -390,7 +402,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         />
       </div>
 
-      {!openCampaignDrawer && <AppliedSmartFilterView />}
+      <AppliedSiftFilterView />
       {isLoading ? (
         <div style={{ width: '100%', display: 'flex' }}>
           <TableSkeleton columnCount={7} />

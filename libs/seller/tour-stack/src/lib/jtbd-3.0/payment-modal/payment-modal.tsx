@@ -7,7 +7,7 @@ import { PaymentSuccess } from './payment-success';
 import { PaymentFailed } from './payment-failed';
 import { usePaymentModal } from './hooks/use-payment-modal';
 import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
-import { Plan } from '@zonofi/seller-rtk-store';
+import UserAgreement from './user-agreement';
 
 interface PaymentModalProps {
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -37,6 +37,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     handleSuggestPlan,
     setToastMsg,
     toastMsg,
+    handleSignAgreement,
   } = usePaymentModal();
 
   useEffect(() => {
@@ -73,7 +74,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               className="close-btn"
             />
           )}
-          {currentScreen === 'planSelection' ? (
+          {currentScreen === 'userAgreement' ? (
+            <UserAgreement
+              setCurrentScreen={setCurrentScreen}
+              isPaymentScreen={isPaymentScreen}
+              handleSignAgreement={handleSignAgreement}
+            />
+          ) : currentScreen === 'planSelection' ? (
             <>
               {/* {!isPaymentScreen && (
                 <div className="subscription-status primary-font-regular">

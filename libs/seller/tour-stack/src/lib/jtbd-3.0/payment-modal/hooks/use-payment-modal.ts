@@ -9,6 +9,7 @@ import {
   useSubscribeMutation,
   dispatch,
   updateChosenPlanInMyAccount,
+  useLazySendAgreementDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 export interface Plan {
   id: string;
@@ -32,7 +33,8 @@ export type SelectedScreen =
   | 'planSelection'
   | 'paymentSuccessful'
   | 'paymentFailed'
-  | 'purchasePlan';
+  | 'purchasePlan'
+  | 'userAgreement';
 export type AvailableCurrency = 'INR' | 'USD';
 const PLANS: Plan[] = [
   {
@@ -90,6 +92,8 @@ export const usePaymentModal = () => {
   const [activeCustomers, setActiveCustomers] = useState(3000);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [plansAPI, plansAPIResponse] = useLazyGetBusinessPlanDetailsQuery();
+  const [sendAgreementDetailsAPI, sendAgreementDetailsAPIResponse] =
+    useLazySendAgreementDetailsQuery();
   const [subscribeAPI, subscribeAPIResponse] = useSubscribeMutation();
   const [plans, setPlans] = useState<Plan[]>(PLANS);
   const chosenPlanInMyAccount = useAppSelector(getChosenPlanInMyAccount);
@@ -295,7 +299,8 @@ export const usePaymentModal = () => {
           title: 'Success',
         });
       } else {
-        setCurrentScreen('purchasePlan');
+        setCurrentScreen('userAgreement');
+        // setCurrentScreen('purchasePlan');
       }
     } else if (
       !subscribeAPIResponse.isLoading &&
@@ -312,6 +317,29 @@ export const usePaymentModal = () => {
       });
     }
   }, [subscribeAPIResponse]);
+
+  const handleSignAgreement = ({
+    name,
+    email,
+  }: {
+    name: string;
+    email: string;
+  }) => {
+    console.log('name: ', name);
+    console.log('email: ', email);
+    sendAgreementDetailsAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        isAgreementAccepted: true,
+        name,
+        email,
+        ipAddress: '127.0.0.1',
+      },
+    });
+    setCurrentScreen('purchasePlan');
+  };
 
   // React.useEffect(() => {
   //   if (plans.length > 0) {
@@ -336,5 +364,6 @@ export const usePaymentModal = () => {
     handleSuggestPlan,
     setToastMsg,
     toastMsg,
+    handleSignAgreement,
   };
 };

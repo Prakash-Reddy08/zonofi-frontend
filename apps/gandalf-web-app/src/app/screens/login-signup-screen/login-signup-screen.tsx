@@ -87,6 +87,7 @@ const LoginSignupScreen: React.FC = () => {
             setShowContactDetails={() => navigate('/contactDetails')}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
+            validateGST={validateGST}
           />
         );
       case 'companyDetails':
