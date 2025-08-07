@@ -57,8 +57,6 @@ export const ProductList: React.FC<ProductListProps> = ({
   isLoading,
   setShowFilter,
   showFilter,
-  filterIndex = 0,
-  setFilterIndex = (val: number) => {},
   selectedProducts,
   ...props
 }) => {
@@ -174,7 +172,6 @@ export const ProductList: React.FC<ProductListProps> = ({
       <FilterModal
         route={FilterRoute.Product}
         onClose={() => setShowFilter(false)}
-        openAtIndex={filterIndex}
         open={showFilter}
       />
     </>

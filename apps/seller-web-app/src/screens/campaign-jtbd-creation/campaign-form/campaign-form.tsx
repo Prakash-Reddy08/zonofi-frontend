@@ -5,7 +5,12 @@ import { Radio, Tooltip } from '@mui/material';
 import _ from 'lodash';
 import '../image-upload-modal-content/image-upload-modal-content.scss';
 import Switch from 'react-js-switch';
-import { CampaignMessage, CampaignDataProps } from '@zonofi/seller-rtk-store';
+import {
+  CampaignMessage,
+  CampaignDataProps,
+  updateActiveTourTooltipIndex,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
 import { CampaignTemplateDropDown } from './campaign-template-dropdown';
 import './campaign-form.scss';
 import { fileData } from '../hooks/use-campaign-jtbd-creation';
@@ -291,7 +296,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   ...globalStyles.flexRowAlCenter,
                   gap: 16,
                   ...globalStyles.mT12,
+                  width: 'fit-content',
                 }}
+                className="image-selection-container"
               >
                 {trialImages?.map((x) => (
                   <img
@@ -305,7 +312,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     }}
                     onClick={() => {
                       setSelectedTrialImage(x?.uri);
+                      dispatch(updateActiveTourTooltipIndex(11));
                     }}
+                    alt=""
+                    className="image-selection-individual"
                   />
                 ))}
               </div>
@@ -341,7 +351,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             })}
           </div>
         ) : null}
-
+        {/* 
         <div className="campaign-jtbd-form-card">
           <div>
             <GetString
@@ -458,9 +468,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
-        <div className="campaign-jtbd-form-card">
+        {/* <div className="campaign-jtbd-form-card">
           <div className="campaign-jtbd-form-card-content">
             <div
               style={{
@@ -561,7 +571,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
           )}
-        </div>
+        </div> */}
       </div>
     </div>
   );

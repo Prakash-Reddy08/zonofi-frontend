@@ -1,6 +1,7 @@
 import {
   ConversationAssignee,
   ConversationData,
+  getSearchKey,
   getSellerWorkspaceId,
   useAppSelector,
   useLazyGetTeamSearchQuery,
@@ -23,6 +24,7 @@ export const useAssignTeamMember = ({
   const [fetchTeamMembers, teamMembersResponse] = useLazyGetTeamSearchQuery();
   const workspaceId = useAppSelector(getSellerWorkspaceId);
   const [updateAssignee, updateAssigneeResponse] = useUpdateAssigneeMutation();
+  const searchKey = useAppSelector(getSearchKey);
 
   const assignedTeamMembers = useMemo(
     () => assigned.map(({ teamMemberId }) => teamMemberId),
@@ -38,12 +40,13 @@ export const useAssignTeamMember = ({
       includePendingInvites: true,
       includeTeamCustomersMapping: false,
       userType: [UserType.CFA, UserType.MEMBER, UserType.OWNER],
+      searchKey,
     });
-  }, []);
+  }, [searchKey]);
 
   useEffect(() => {
     if (open) getTeamMembers();
-  }, [open]);
+  }, [open, searchKey]);
 
   const teamMemberData = useMemo(
     () =>

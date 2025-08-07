@@ -2,8 +2,9 @@ import React from 'react';
 import { ConversationModalState, ConvervationModalVariant } from '../../types';
 import { AssignModal } from './assign-modal/assign-modal';
 import { UpdateStatusModal } from './update-status-modal/update-status-modal';
-import { ConversationData } from '@zonofi/zono-money-store';
+import { ConversationData, FilterRoute } from '@zonofi/zono-money-store';
 import { MoreActionsModal } from './more-actions-modal/more-actions-modal';
+import { FilterModal } from '../../components';
 
 interface ConversationsModalGroupProps {
   modalState: ConversationModalState;
@@ -13,13 +14,23 @@ interface ConversationsModalGroupProps {
     action: ConvervationModalVariant;
     conversation: ConversationData;
   }) => void;
+  filterState?: {
+    open: boolean;
+    page: string;
+    close: () => void;
+  };
 }
 
 export const ConversationsModalGroup: React.FC<
   ConversationsModalGroupProps
-> = ({ modalState, onCloseModal, updateConversations, onActionPress }) => {
+> = ({
+  modalState,
+  onCloseModal,
+  updateConversations,
+  onActionPress,
+  filterState,
+}) => {
   const { conversation, open, variant } = modalState;
-  console.log({ modalState });
 
   return (
     <React.Fragment>
@@ -45,6 +56,14 @@ export const ConversationsModalGroup: React.FC<
         currentStatus={conversation.status}
         updateConversations={updateConversations}
       />
+      {filterState && (
+        <FilterModal
+          onClose={filterState.close}
+          open={filterState.open}
+          route={FilterRoute.Conversation}
+          filterPage={filterState.page}
+        />
+      )}
     </React.Fragment>
   );
 };

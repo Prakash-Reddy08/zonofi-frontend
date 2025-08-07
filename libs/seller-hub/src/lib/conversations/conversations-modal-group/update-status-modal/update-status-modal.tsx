@@ -1,7 +1,4 @@
-import {
-  ConversationData,
-  ConversationStatusGroup,
-} from '@zonofi/zono-money-store';
+import { ConversationData } from '@zonofi/zono-money-store';
 import React from 'react';
 import { ConversationUpdateModal } from '../../conversation-update-modal/conversation-update-modal';
 import { ModalContentsList } from '../../modal-contents-list';
@@ -23,6 +20,7 @@ export const UpdateStatusModal: React.FC<UpdateStatusModalProps> = ({
   customerName,
   updateConversations,
   conversationId,
+  currentStatus,
 }) => {
   const { statusData, onUpdateStatus } = useUpdateStatus({
     updateConversations: (item: ConversationData) => {
@@ -39,6 +37,7 @@ export const UpdateStatusModal: React.FC<UpdateStatusModalProps> = ({
         onUpdateStatus({ conversationId, status: title });
         onClose();
       },
+      isSelected: title === currentStatus,
     })
   );
 

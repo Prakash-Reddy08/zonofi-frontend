@@ -1564,6 +1564,66 @@ export const TourTooltipData = (
           goBack: false,
         },
       },
+      {
+        target: '.campaign-jtbd-form-card .image-selection-container',
+        disableBeacon: true,
+        disableOverlay: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              zIndex: 999,
+            },
+          },
+        },
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Select Sample Images
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Choose the below any sample images for the campaign.
+            </span>
+          </div>
+        ),
+        placement: 'top',
+        spotlightClicks: true,
+        data: {
+          tooltip: true,
+          arrowDirection: 'bottom-center',
+          goBack: false,
+        },
+      },
+      {
+        target:
+          '.facebook-campaign-mobile-preview-content .link-box .cta-button',
+        disableBeacon: true,
+        disableOverlay: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              CTWA Ad
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click on “WhatsApp” button to test the CTWA flow.
+            </span>
+          </div>
+        ),
+        placement: 'left',
+        spotlightClicks: true,
+        data: {
+          tooltip: true,
+          arrowDirection: 'right-center',
+          goBack: false,
+        },
+      },
     ],
   ];
 };

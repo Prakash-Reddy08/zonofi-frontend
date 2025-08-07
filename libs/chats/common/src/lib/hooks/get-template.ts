@@ -32,57 +32,30 @@ import {
   NoIntentTemplate,
   textSchema,
   interactiveSchema,
-  WhatsAppInteractive,
-  listActionSchema,
-  InteractiveListAction,
-  buttonsActionSchema,
-  InteractiveButtonAction,
-  ctaUrlSchema,
-  InteractiveCtaUrlAction,
-  flowActionSchema,
-  InteractiveFlowAction,
+  TemplateButtons,
+  TemplateButtonTypeEnum,
+  getInteractiveTemplateWithButtons,
+  getUnknownTemplate,
+  getTextTemplate,
+  TemplateKeys,
+  getNoIntentTemplate,
+  getValidTemplate,
+  getButtonsFromTemplate,
 } from '@zonofi/common';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
-import {
-  TemplateButtonKeys,
-  TemplateButtonTypeEnum,
-  TemplateKeys,
-} from '../types';
+import { TemplateButtonKeys } from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 import {
   getCampaignParams,
   getCampaignStatus,
-  getInteractiveTemplate,
   getInvoiceTemplateParams,
   getListTemplateParams,
   getMediaTemplateFromObject,
   getMessageActionsData,
-  getNoIntentTemplate,
   getOrderTemplateParams,
   getPaymentTemplateParams,
   getTemplateKey,
-  getTextTemplate,
-  getUnknownTemplate,
-  getValidTemplate,
-  replacePlaceholders,
 } from '../functions';
-
-interface MenuItem {
-  title: string;
-  description: string;
-}
-interface TemplateButtons {
-  type: TemplateButtonTypeEnum;
-  text: string;
-  onPress: () => void;
-  color?: string;
-  condition: boolean;
-  isLoading?: boolean;
-  disabled?: boolean;
-  permissions: string[];
-  navigateTo?: string;
-  menuItems?: MenuItem[];
-}
 
 interface ButtonPayload {
   customerId: string;
@@ -220,102 +193,6 @@ const updateTemplateTypeButtonsMap = (
 ): Record<TemplateKeys, TemplateButtonKeys[]> => {
   map[type] = value;
   return map;
-};
-
-const getButtonsFromTemplate = (
-  msgTemplate: MsgTemplate
-): TemplateButtons[] => {
-  const template = Object.values(msgTemplate)?.[0] || {};
-  const { components = [], params = [] } = template || {};
-  const btnComponents =
-    components.find((x) => x.type.toLowerCase() === 'buttons')?.buttons || [];
-  const btnParams = params.filter((x) => x.type.toLowerCase() === 'button');
-  const buttons: TemplateButtons[] = btnComponents.map(
-    ({ text, url }, index) => {
-      const btnParameters = btnParams?.[index];
-      const btnType =
-        btnParameters?.sub_type === 'URL'
-          ? TemplateButtonTypeEnum.URL
-          : TemplateButtonTypeEnum.QUICK_REPLY;
-      const navigateTo = url
-        ? replacePlaceholders(url, [btnParameters?.parameters?.[0]?.text || ''])
-        : undefined;
-      return {
-        text: text,
-        type: btnType,
-        condition: true,
-        permissions: [],
-        onPress: () => {},
-        disabled: btnType === TemplateButtonTypeEnum.QUICK_REPLY,
-        navigateTo,
-      } as TemplateButtons;
-    }
-  );
-  return buttons;
-};
-
-const getButtonsFromInteractiveTemplate = (
-  template: WhatsAppInteractive
-): TemplateButtons[] => {
-  const { action, type } = template || {};
-  if (type === 'list' && listActionSchema.safeParse(action).success) {
-    const listAction = action as InteractiveListAction;
-    const button: TemplateButtons = {
-      text: listAction.button || '',
-      type: TemplateButtonTypeEnum.INTERACTIVE,
-      condition: true,
-      permissions: [],
-      onPress: () => {},
-      disabled: true,
-      menuItems: listAction.sections[0].rows.map(
-        ({ title, description }) =>
-          ({
-            title,
-            description,
-          } as MenuItem)
-      ),
-    };
-    return [button];
-  } else if (
-    type === 'button' &&
-    buttonsActionSchema.safeParse(action).success
-  ) {
-    const buttonAction = action as InteractiveButtonAction;
-    const buttons: TemplateButtons[] = buttonAction.buttons.map(
-      ({ reply }) => ({
-        text: reply.title || '',
-        type: TemplateButtonTypeEnum.QUICK_REPLY,
-        condition: true,
-        permissions: [],
-        onPress: () => {},
-        disabled: true,
-      })
-    );
-    return buttons;
-  } else if (type === 'cta_url' && ctaUrlSchema.safeParse(action).success) {
-    const ctaAction = action as InteractiveCtaUrlAction;
-    const button: TemplateButtons = {
-      text: ctaAction.parameters.display_text,
-      type: TemplateButtonTypeEnum.URL,
-      condition: true,
-      permissions: [],
-      onPress: () => {},
-      navigateTo: ctaAction.parameters.url,
-    };
-    return [button];
-  } else if (type === 'flow' && flowActionSchema.safeParse(action).success) {
-    const flowAction = action as InteractiveFlowAction;
-    const button: TemplateButtons = {
-      text: flowAction.parameters.flow_cta,
-      type: TemplateButtonTypeEnum.INTERACTIVE,
-      condition: true,
-      permissions: [],
-      onPress: () => {},
-      disabled: true,
-    };
-    return [button];
-  }
-  return [];
 };
 
 export const useGetTemplateFromData = (
@@ -486,9 +363,9 @@ export const useGetTemplateFromData = (
     return { template: getTextTemplate(text), buttons: [], systemButtons: [] };
   } else if (type === MessageType.INTERACTIVE) {
     if (interactiveSchema.safeParse(originalTemplate).success) {
+      const interactive = getInteractiveTemplateWithButtons(originalTemplate);
       return {
-        template: getInteractiveTemplate(originalTemplate),
-        buttons: getButtonsFromInteractiveTemplate(originalTemplate),
+        ...interactive,
         systemButtons: templateName ? getButtons(templateName) : [],
       };
     } else {

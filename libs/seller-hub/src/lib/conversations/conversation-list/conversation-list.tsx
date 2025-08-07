@@ -5,8 +5,9 @@ import {
 import React from 'react';
 import { ConversationCard } from '../conversation-card/conversation-card';
 import './conversation-list.scss';
-import { ListSkeleton, SpinnerLoader } from '../../components';
+import { EmptyStateView, ListSkeleton, SpinnerLoader } from '../../components';
 import { ConvervationModalVariant } from '../../types';
+import { isEmpty } from 'lodash';
 
 interface ConversationListProps {
   data: ConversationData[];
@@ -34,6 +35,8 @@ export const ConversationList: React.FC<ConversationListProps> = ({
     <div className="conversation-list" onScroll={onScroll}>
       {isLoading ? (
         <ListSkeleton />
+      ) : isEmpty(data) ? (
+        <EmptyStateView message={'No conversations found'} />
       ) : (
         data.map((item) => (
           <ConversationCard

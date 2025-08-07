@@ -13,10 +13,12 @@ import { CommonButton } from '../../components';
 
 interface ViewSelectedInvoicesProps {
   onSendInvoices: () => void;
+  showLoading?: boolean;
 }
 
 export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
   onSendInvoices,
+  showLoading,
 }) => {
   const selectedInvoices = useAppSelector(getSelectedItems);
   return (
@@ -48,8 +50,9 @@ export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
         <View className="view-selected-invoice-footer">
           <CommonButton
             text="Send Invoices"
-            buttonStyle="view-selected-invoice-footer-btn"
             onPress={onSendInvoices}
+            loading={showLoading}
+            spinnerColor="white"
           />
         </View>
       )}

@@ -570,6 +570,8 @@ export interface ListMessageBotsRequest {
   includeAnalytics?: boolean;
   timeFilter?: 'last24h' | 'last7Days' | 'last30Days' | 'last90Days';
   includeScheduleOptions?: boolean;
+  isPlatForm?: boolean;
+  isTemplate?: boolean;
 }
 
 export interface ScheduleOptions {
@@ -618,6 +620,7 @@ export interface ListMessageBotsData {
     timeFilter: string;
   };
   scheduleOptions?: ScheduleOptions;
+  tags?: string[];
 }
 
 export interface MessageBotSettings {

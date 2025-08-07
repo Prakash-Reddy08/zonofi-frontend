@@ -1,6 +1,6 @@
 import { AgentPrompt, GuidancePrompt } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton, ZoInputTextArea } from '@zonofi/zo-components';
+import { ZoButton, ZoInputTextArea, ZoSwitch } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
 import React, { useState } from 'react';
 
@@ -41,19 +41,18 @@ export const PromptItem: React.FC<PromptItemProps> = ({
               )}
             </div>
             {isEdit && (
-              <ZoButton
-                onClick={() => {
-                  updatePrompt('enabled', !enabled);
-                  if (!isNew) {
-                    setIsEdit(false);
-                  }
-                }}
-                label={enabled ? 'Disable' : 'Enable'}
-                size="extraSmall"
-                className={`guidance-container-item-prompt-actions-item-button ${
-                  enabled ? 'disable' : 'enable'
-                } primary-font-semibold seller-font-size-regular`}
-              />
+              <div className="guidance-container-item-prompt-status-switch">
+                <span className="guidance-container-item-prompt-status primary-font-regular">
+                  {enabled ? 'Enabled' : 'Not Enabled'}
+                </span>
+                <ZoSwitch
+                  checked={enabled}
+                  onClick={() => {
+                    updatePrompt('enabled', !enabled);
+                  }}
+                  color="#2ABB7F"
+                />
+              </div>
             )}
           </div>
           {isEdit ? (
@@ -62,10 +61,7 @@ export const PromptItem: React.FC<PromptItemProps> = ({
               placeholder={`Write your guidance here focusing on the topic for each piece, you can test your guidance without saving or enabling it`}
               maxRows={4}
               onChange={(e) => setDescription(e.target.value)}
-              inputFieldProps={{
-                value: description,
-                maxLength: 250,
-              }}
+              inputFieldProps={{ value: description }}
               inputTextAreaStyle={{
                 height: 'auto',
                 minHeight: '60px',
@@ -101,14 +97,22 @@ export const PromptItem: React.FC<PromptItemProps> = ({
       </div>
       {isEdit && (
         <div className="guidance-container-item-prompt-footer">
-          {/* <ZoButton
-          onClick={() => {}}
-          label={'Audience'}
-          startIcon={<img src={SHARED_SVGS.Plus} alt="" />}
-          className="guidance-prompt-audiance primary-font-semibold seller-font-size-regular"
-          size="small"
-        /> */}
+          <div />
           <div className="guidance-container-item-prompt-actions">
+            <ZoButton
+              onClick={() => deletePrompt()}
+              label={'Delete'}
+              className="primary-font-semibold seller-font-size-regular"
+              size="small"
+              variant="secondaryDanger"
+              startIcon={
+                <SHARED_SVGS.DeleteIcon
+                  height={22}
+                  width={22}
+                  color="#DD360C"
+                />
+              }
+            />
             <ZoButton
               onClick={() => {
                 if (isNew) {

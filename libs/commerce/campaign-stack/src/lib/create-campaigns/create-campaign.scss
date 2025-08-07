@@ -98,6 +98,8 @@
     gap: 8px;
     overflow: scroll;
     scrollbar-width: none;
+    flex: 1;
+
     &::-webkit-scrollbar {
       display: none;
     }
@@ -235,7 +237,6 @@
   }
 }
 
-
 .campaign-dynamic-segments-screen,
 .campaign-groups-module-screen,
 .campaign-ctwa-view {
@@ -250,7 +251,6 @@
   overflow: hidden;
 }
 
-
 .campaign-dynamic-segments-table-view {
   display: flex;
   flex: 1;
@@ -264,8 +264,6 @@
   flex: 1;
   display: flex;
 }
-
-
 
 .campaign-template {
   display: flex;
@@ -629,12 +627,12 @@
   display: flex;
   justify-content: flex-start !important;
   flex-direction: column;
+
   &-msg-template {
     display: flex;
     flex-direction: column;
     gap: 8px;
     width: 92%;
-    margin-left: 10px;
     overflow-wrap: anywhere;
     height: max-content;
     background-color: #ffffff;
@@ -674,11 +672,13 @@
   box-shadow: 0px 1px 0px 0px rgba(0, 0, 0, 0.16);
   padding: 12px;
   margin-bottom: 4px;
+  margin-right: 12px;
   background-color: #fff;
 }
 .campaign-mobile-preview-carousel-container {
   display: flex;
   overflow: scroll;
+  scrollbar-width: none;
 }
 
 .input_text__title {
@@ -822,8 +822,6 @@
 .campaign-template-empty-state-description {
   max-width: 360px;
 }
-
-
 
 .sales-team-container-list {
   display: flex;

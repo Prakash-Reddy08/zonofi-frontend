@@ -1,9 +1,17 @@
-import { MappedTemplate, MsgTemplate, Template } from '@zonofi/common';
-import { isNull, isUndefined, startCase } from 'lodash';
 import { ReactNode, useMemo } from 'react';
-import { replacePlaceholders } from '../functions';
-import { FileParams, GenerateLinkParams } from './interface';
-import { BannerTypeKeys } from '../types';
+import {
+  MappedTemplate,
+  MsgTemplate,
+  Template,
+  Parameters,
+} from '../schema/message/inferface';
+import {
+  BannerTypeKeys,
+  FileParams,
+  GenerateLinkParams,
+} from '../types/interface';
+import { isNull, startCase } from 'lodash';
+import { replacePlaceholders } from '../functions/replace-placeholders';
 
 type TemplateComponentsType =
   | 'video'
@@ -29,7 +37,50 @@ const mapComponentsToParams = (template: Template): MappedTemplate => {
   });
 };
 
-export const useRenderComponent = (
+const extractParameters = (
+  parameters: Parameters[],
+  generateFileUrlPayload?: (
+    mimeType: 'image' | 'document'
+  ) => GenerateLinkParams
+) => {
+  const textParameters: string[] = [];
+  const imageParameters: FileParams[] = [];
+  const videoParameters: FileParams[] = [];
+  const documentParameters: FileParams[] = [];
+
+  parameters.forEach(({ text, image, document, video }) => {
+    if (text && text.trim().length > 0) {
+      textParameters.push(text);
+    }
+    if (image && image.link) {
+      imageParameters.push({
+        ...image,
+        generateLinkParams: generateFileUrlPayload?.('image'),
+      });
+    }
+    if (document && document.link) {
+      documentParameters.push({
+        ...document,
+        generateLinkParams: generateFileUrlPayload?.('document'),
+      });
+    }
+    if (video && video.link) {
+      videoParameters.push({
+        ...video,
+        generateLinkParams: generateFileUrlPayload?.('document'),
+      });
+    }
+  });
+
+  return {
+    textParameters,
+    imageParameters,
+    videoParameters,
+    documentParameters,
+  };
+};
+
+export const useRenderTemplateUi = (
   template: MsgTemplate,
   bannerData: {
     type: BannerTypeKeys;
@@ -47,35 +98,14 @@ export const useRenderComponent = (
     const currentTemplate = templateValues?.[1];
     const data = mapComponentsToParams(currentTemplate);
     const ui: ReactNode[] = [];
-    data.forEach(({ type, text = '', parameters }) => {
-      const textParameters = parameters
-        .map(({ text }) => text)
-        .filter((x) => !isUndefined(x));
-      const imageParameters: FileParams[] = parameters
-        .map(({ image }) => image)
-        .filter((x) => !isUndefined(x))
-        .filter(({ link }) => !isUndefined(link))
-        .map((item) => ({
-          ...item,
-          generateLinkParams: generateFileUrlPayload?.('image'),
-        }));
-      const videoParameters: FileParams[] = parameters
-        .map(({ video }) => video)
-        .filter((x) => !isUndefined(x))
-        .filter(({ link }) => !isUndefined(link))
-        .map((item) => ({
-          ...item,
-          generateLinkParams: generateFileUrlPayload?.('document'),
-        }));
-      const documentParameters: FileParams[] = parameters
-        .map(({ document }) => document)
-        .filter((x) => !isUndefined(x))
-        .filter(({ link }) => !isUndefined(link))
-        .map((item) => ({
-          ...item,
-          generateLinkParams: generateFileUrlPayload?.('document'),
-        }));
 
+    data.forEach(({ type, text = '', parameters }) => {
+      const {
+        documentParameters,
+        imageParameters,
+        textParameters,
+        videoParameters,
+      } = extractParameters(parameters, generateFileUrlPayload);
       let templateType: TemplateComponentsType = 'body';
 
       switch (type) {

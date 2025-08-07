@@ -28,6 +28,7 @@ export const SELLER_WEBAPP_ROUTES = {
   EDIT_PAYMENT: '/payment/edit',
   COLLECT_PAYMENT: '/payment/collect',
   CONVERSATION_LIST: '/conversations',
+  CONVERSATION_MESSAGES: '/conversations/:conversationId',
   LOADING_SCREEN: '/loading',
 };
 

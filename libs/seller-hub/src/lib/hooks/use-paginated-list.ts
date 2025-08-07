@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { uniqBy } from 'lodash';
+import { getSellerWorkspaceId, useAppSelector } from '@zonofi/zono-money-store';
 
 interface UsePaginatedListProps<T> {
   fetchDataApiCall: (params: { pageNo: number; pageSize: number }) => void;
@@ -25,12 +26,18 @@ export const usePaginatedList = <T>({
   const [data, setData] = useState<T[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const [isPageLoading, setIsPageLoading] = useState(false);
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
   const lastItemRef = useRef<HTMLDivElement | null>(null);
   const fetchedPagesRef = useRef<Set<number>>(new Set());
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   const hasMoreDataRef = useRef(true);
   const paginationLock = useRef(false);
+
+  const combinedDeps = useMemo(
+    () => [sellerWorkspaceId, ...dependencies],
+    [sellerWorkspaceId, ...dependencies]
+  );
 
   const onScroll = () => {
     if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
@@ -60,12 +67,9 @@ export const usePaginatedList = <T>({
   };
 
   useEffect(() => {
-    fetchedPagesRef.current.clear();
-    hasMoreDataRef.current = true;
-    paginationLock.current = false;
-    setPageNo(1);
+    resetAll();
     fetchDataApiCall({ pageNo: 1, pageSize });
-  }, dependencies);
+  }, [...combinedDeps]);
 
   useEffect(() => {
     if (
@@ -76,7 +80,7 @@ export const usePaginatedList = <T>({
     ) {
       fetchDataApiCall({ pageNo, pageSize });
     }
-  }, [pageNo, ...dependencies]);
+  }, [pageNo, ...combinedDeps]);
 
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
@@ -98,7 +102,6 @@ export const usePaginatedList = <T>({
   }, [apiResponseData, isLoading, isError, pageNo]);
 
   const resetAll = () => {
-    setData([]);
     setPageNo(1);
     setIsPageLoading(false);
     fetchedPagesRef.current.clear();

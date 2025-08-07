@@ -83,6 +83,7 @@ const LoginSignupScreen: React.FC = () => {
         return (
           <WithoutGstin
             goBack={() => navigate(-1)}
+            navigateToBusinessCategory={() => navigate('/businessCategory')}
             setShowContactDetails={() => navigate('/contactDetails')}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
@@ -98,6 +99,7 @@ const LoginSignupScreen: React.FC = () => {
             }}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
+            navigateToBusinessCategory={() => navigate('/businessCategory')}
           />
         );
       case 'contactDetails':

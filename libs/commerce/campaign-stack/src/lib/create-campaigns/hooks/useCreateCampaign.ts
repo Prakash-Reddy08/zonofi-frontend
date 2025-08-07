@@ -267,7 +267,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (data_?.source && !_.isEmpty(data_?.source)) {
         setFileUploaded(true);
       }
-      const campaign = JSON.parse(data_?.template) as WhatsappTemplateData;
+      const campaign = data_?.template;
       const campaignBody = campaign?.components?.find(
         (x) => x?.type === 'BODY'
       );
@@ -365,6 +365,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       ) {
         dateError = 'Start Date cannot be later than End Date';
       }
+      const productView = campaign?.isCustomized
+        ? 'CUSTOM'
+        : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
+          campaign?.name?.includes('carousel')
+        ? 'GALLERY'
+        : 'LIST';
 
       setCampaignData({
         ...campaignData,
@@ -372,7 +378,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaignDescription: campaignDescription ?? '',
         messages,
         campaignType: data_.type,
-        productView: data_.productView,
+        productView: productView,
         templateDescription: campaignBody?.text ?? '',
         productsIds: [],
         customersIds: [],
@@ -632,9 +638,29 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       campaignData?.audienceType &&
         formData.append('audienceType', campaignData?.audienceType);
       if (campaignData?.audienceType === 'dynamic') {
-        campaignData?.dynamicSegmentIds?.map((id) => {
-          formData.append('dynamicSegmentIds[]', id);
-        });
+        if (campaignData?.selectedTab === 0) {
+          campaignData?.dynamicSegmentIds?.map((id) => {
+            formData.append('dynamicSegmentIds[]', id);
+          });
+        }
+
+        if (campaignData?.selectedTab === 1) {
+          campaignData?.customerSegmentIds?.map((id) => {
+            formData.append(
+              'customerGroups[]',
+              JSON.stringify({ id, type: 'segments' })
+            );
+          });
+        }
+
+        if (campaignData?.selectedTab === 2) {
+          campaignData?.routeIds?.map((id) => {
+            formData.append(
+              'customerGroups[]',
+              JSON.stringify({ id, type: 'routes' })
+            );
+          });
+        }
       } else if (campaignData?.audienceType === 'static') {
         const newCustomerIds = campaignData.customersIds?.filter(
           (id) => !campaignData.assignedCustomerIds?.includes(id)
@@ -789,8 +815,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (campaignData?.teamMemberEnable) {
-      campaignData?.teamMemberIds?.map((id) => {
-        formData.append('teamMemberIds[]', id);
+      campaignData?.teamMembers?.map((item) => {
+        formData.append(
+          'teamMember[]',
+          JSON.stringify({ id: item?.id, name: item?.name })
+        );
       });
     }
 
@@ -805,8 +834,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
     }
 
-    //@ts-ignore
-    formData.append('sendNow', publishedNow);
+    formData.append(
+      'sendNow',
+      //@ts-ignore
+      campaignData?.audienceType === 'ctwa' ? false : publishedNow
+    );
     if (publishedNow && campaignData?.whatsAddEnabled) {
       previewCompletedFn();
       return;

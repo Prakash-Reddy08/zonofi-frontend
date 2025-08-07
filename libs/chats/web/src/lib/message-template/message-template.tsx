@@ -1,19 +1,22 @@
 import React, { forwardRef, Ref, useState } from 'react';
-import { ChatActionType, theme } from '@zonofi/common';
+import {
+  ChatActionType,
+  TemplateButtonTypeEnum,
+  theme,
+  useRenderTemplateUi,
+} from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
   ChatSVGS,
   MessageTemplateProps,
   chatStyles,
   useGetMessageData,
-  useRenderComponent,
   MessageTagData,
   isOrderSubTag,
   isPaymentSubTag,
   isSupportSubTag,
   getMessageTagColor,
   useGetTagActions,
-  TemplateButtonTypeEnum,
 } from '@zonofi/chats-common';
 import { Button } from '@mui/material';
 import './message-template.scss';
@@ -80,7 +83,7 @@ const MessageTemplateView = forwardRef(
       customerId,
     } = useGetMessageData(envelope);
 
-    const renderedComponents = useRenderComponent(
+    const renderedComponents = useRenderTemplateUi(
       template,
       bannerData,
       TemplateComponents(variant),

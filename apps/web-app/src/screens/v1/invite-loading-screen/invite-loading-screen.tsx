@@ -48,6 +48,7 @@ export const InviteLoadingScreen: React.FC = () => {
     ...searchParams.getAll('docNumber'),
   ];
   const isMember = searchParams.get('isMember') === 'true';
+  console.log('test: zonoMoney isSimulation: ', isSimulation);
 
   const [error, setError] = useState({
     show: false,
@@ -75,6 +76,12 @@ export const InviteLoadingScreen: React.FC = () => {
 
   useEffect(() => {
     console.log('2nd consle log');
+    const isSimulationState = isSimulation === 'true' ? true : false;
+    dispatch(updateisSimulation(isSimulationState));
+    dispatch(updateIsTourActive(isSimulationState));
+    if (isSimulationState) {
+      dispatch(updateCurrentTooltipIndex(0));
+    }
     if (redirectUrl) {
       getRedirectUrl();
     } else if (inviteId || target === 'es') {
@@ -177,12 +184,6 @@ export const InviteLoadingScreen: React.FC = () => {
             );
           } else if (target) {
             if (target === 'catalog') {
-              const isSimulationState = isSimulation === 'true' ? true : false;
-              dispatch(updateisSimulation(isSimulationState));
-              dispatch(updateIsTourActive(isSimulationState));
-              if (isSimulationState) {
-                dispatch(updateCurrentTooltipIndex(0));
-              }
               if (pvIds) {
                 navigate(`${WEBROUTES.CATALOGUE}?pvIds=${pvIds}`);
               } else {

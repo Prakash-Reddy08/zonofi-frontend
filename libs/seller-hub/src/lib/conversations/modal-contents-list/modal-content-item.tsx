@@ -1,5 +1,7 @@
 import React from 'react';
 import { ModalContentItemData } from '../../types';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import RadioButtonCheckedIcon from '@mui/icons-material/RadioButtonChecked';
 
 interface ModalContentItemProps extends ModalContentItemData {
   showSelection: boolean;
@@ -13,6 +15,7 @@ export const ModalContentItem: React.FC<ModalContentItemProps> = ({
   showDivider,
   showSelection,
   title,
+  isSelected,
 }) => {
   return (
     <div className="modal-contents-list-item" onClick={onPress}>
@@ -27,6 +30,12 @@ export const ModalContentItem: React.FC<ModalContentItemProps> = ({
           )}
         </div>
       </div>
+      {showSelection &&
+        (isSelected ? (
+          <RadioButtonCheckedIcon />
+        ) : (
+          <RadioButtonUncheckedIcon />
+        ))}
     </div>
   );
 };

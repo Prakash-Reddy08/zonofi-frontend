@@ -50,7 +50,7 @@ export const useInvoiceList = () => {
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
   const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
   const [showFilter, setShowFilter] = useState(false);
-  const [filterIndex, setFilterIndex] = useState(0);
+  const [filterPage, setFilterPage] = useState<string>();
   const [showSearch, setShowSearch] = useState<boolean>(false);
   const [showSearchWindow, setShowSearchWindow] = useState<boolean>(false);
   const [selectedCriteria, setSelectedCriteria] = useState(
@@ -112,9 +112,9 @@ export const useInvoiceList = () => {
                 docNumber: invoice?.docNumber,
                 dueDate: invoice?.dueDate,
                 invoiceAmount: Number(invoice?.invoiceAmount),
-                docs: Array.isArray(invoice.docs)
-                  ? invoice.docs || []
-                  : [invoice.docs || ''],
+                docs:
+                  invoice.docs?.map((doc: any) => doc.url).filter(Boolean) ||
+                  [],
                 invoiceDate: invoice.invoiceDate,
               },
             ];
@@ -295,8 +295,8 @@ export const useInvoiceList = () => {
     isLoading:
       pageNo === 1 &&
       (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isFetching),
-    filterIndex,
-    setFilterIndex,
+    filterPage,
+    setFilterPage,
     selectInvoice,
     setSelectInvoice,
     handleSendBulkInvoice,
@@ -304,5 +304,6 @@ export const useInvoiceList = () => {
     setShowSendInvoiceSuccessModal,
     setAppliedStatus,
     handleSelectAll,
+    sendInvoiceLoading: sendInvoiceApiResponse.isLoading,
   };
 };

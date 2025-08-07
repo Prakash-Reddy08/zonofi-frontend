@@ -9,18 +9,26 @@ import { ZoButton } from '@zonofi/zo-components';
 
 export const BotLibrary = () => {
   const {
-    dummyBotLibraryList,
+    botLibraryList,
     showPaymentBotModal,
     setshowPaymentBotModal,
     preRequisitesList,
+    cloneBotAPI,
+    setSelectedTemplate,
   } = useBotLibraryHook();
 
   return (
     <div className="bot-library-container">
       <BotLibraryHeader />
       <BotLibraryDetails
-        dummyBotLibraryList={dummyBotLibraryList}
-        setshowPaymentBotModal={setshowPaymentBotModal}
+        dummyBotLibraryList={botLibraryList}
+        botLibraryModalAction={(id: string, name: string) => {
+          setshowPaymentBotModal(true);
+          setSelectedTemplate({
+            templateId: id,
+            templateName: name,
+          });
+        }}
       />
       <Modal
         open={showPaymentBotModal}
@@ -60,7 +68,7 @@ export const BotLibrary = () => {
                 <div>
                   {/* <img src={}/> */}
                   <span className="bot-library-modal-requisites-container-heading primary-font-regular">
-                    Pre Requisites
+                    → Pre Requisites
                   </span>
                 </div>
                 <div className="bot-library-modal-requisites-container-list">
@@ -95,6 +103,7 @@ export const BotLibrary = () => {
               />
               <ZoButton
                 onClick={() => {
+                  cloneBotAPI();
                   // setOpenCreateCampaign(true);
                 }}
                 label={'Clone Bot'}

@@ -15,6 +15,7 @@ import {
   AgentGuidanceTaskEnum,
   GuidanceAssistantId,
   GuidanceKey,
+  AgentGuidanceGetResponse,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useState } from 'react';
@@ -36,7 +37,7 @@ export interface GuidanceContent {
   expanded: boolean;
 }
 
-export type AgentGuidance = Record<GuidanceAssistantId, GuidanceContent[]>[];
+export type AgentGuidance = Record<GuidanceAssistantId, GuidanceContent[]>;
 
 export type GuidanceEntries = Record<
   GuidanceAssistantId,
@@ -63,11 +64,16 @@ export const agentTaskToIconMap: Record<
   [AgentGuidanceTaskEnum.LEDGER_INVOICE_OUTSTANDING]: SHARED_SVGS.Ledger,
   [AgentGuidanceTaskEnum.IDENTIFY_QUANTITY]: SHARED_SVGS.Search,
   [AgentGuidanceTaskEnum.PARSE_PRODUCTS]: SHARED_SVGS.Parse,
+  [AgentGuidanceTaskEnum.KNOWLEDGE]: SHARED_SVGS.KnowledgeAgent,
+  [AgentGuidanceTaskEnum.COMMUNICATION_STYLE]: SHARED_SVGS.Chat,
+  [AgentGuidanceTaskEnum.HANDOVER_ESCALATION]: SHARED_SVGS.Esacalate,
 };
 
 export enum AgentGuidanceKeyEnum {
   order = 'Order',
   service_agent = 'Service Agent',
+  communication_style = 'Communication',
+  handover_escalation = 'Handover & Escalation',
 }
 
 export const assistantIdToTaskIdMap: GuidanceEntries = {
@@ -80,7 +86,10 @@ export const assistantIdToTaskIdMap: GuidanceEntries = {
     AgentGuidanceTaskEnum.CATALOG,
     AgentGuidanceTaskEnum.ACCOUNT,
     AgentGuidanceTaskEnum.LEDGER_INVOICE_OUTSTANDING,
+    AgentGuidanceTaskEnum.KNOWLEDGE,
   ],
+  communication_style: [AgentGuidanceTaskEnum.COMMUNICATION_STYLE],
+  handover_escalation: [AgentGuidanceTaskEnum.HANDOVER_ESCALATION],
 };
 
 export const AGENT_TASK_DISPLAY: Record<AgentGuidanceTaskEnum, string> = {
@@ -91,6 +100,9 @@ export const AGENT_TASK_DISPLAY: Record<AgentGuidanceTaskEnum, string> = {
     'Ledger, Outstanding & Invoices',
   [AgentGuidanceTaskEnum.PARSE_PRODUCTS]: 'Parse Products',
   [AgentGuidanceTaskEnum.IDENTIFY_QUANTITY]: 'Identify Quantity',
+  [AgentGuidanceTaskEnum.KNOWLEDGE]: 'Knowledge',
+  [AgentGuidanceTaskEnum.COMMUNICATION_STYLE]: 'Communication',
+  [AgentGuidanceTaskEnum.HANDOVER_ESCALATION]: 'Handover & Escalation',
 };
 
 export const TASKS_DETAILS: TaskContent[] = [
@@ -170,6 +182,7 @@ export const useAgentSettings = () => {
       sellerWorkspaceId: workspaceId,
       ...paylaod,
     });
+    setIsUpdate(false);
   };
 
   const updateAgentSettings = (payload: UpdateAgentSettingsPayload) => {
@@ -180,10 +193,20 @@ export const useAgentSettings = () => {
   const updateAgentGuidance = (
     payload: Omit<AgentGuidanceUpdateRequest, 'params'>
   ) => {
-    updateAgentGuidanceApi({
-      params: { sellerWorkspaceId: workspaceId },
-      ...payload,
-    });
+    const { guidance, assistantId } = payload.body;
+    if (
+      assistantId === 'communication_style' ||
+      assistantId === 'handover_escalation'
+    ) {
+      updateAgentSettings({
+        guidance: { [assistantId]: guidance[assistantId] },
+      });
+    } else {
+      updateAgentGuidanceApi({
+        params: { sellerWorkspaceId: workspaceId },
+        ...payload,
+      });
+    }
     setIsUpdate(true);
   };
 
@@ -211,35 +234,24 @@ export const useAgentSettings = () => {
     id: AgentGuidanceTaskEnum,
     isAddNew?: boolean
   ): AgentGuidance => {
-    console.log('params: ', guidance, id, isAddNew);
-    const guidanceKey =
-      Object.entries(assistantIdToTaskIdMap)?.find(([key, val]) =>
-        val.includes(id)
-      )?.[0] || '';
-    return guidance.map((gItem) => {
-      if (Object.keys(gItem).includes(guidanceKey)) {
-        return {
-          ...gItem,
-          [guidanceKey as GuidanceAssistantId]: gItem[
-            guidanceKey as GuidanceAssistantId
-          ].map((item) => {
-            return item?.id === id
-              ? {
-                  ...item,
-                  expanded:
-                    id === item.id
-                      ? isAddNew
-                        ? true
-                        : !item.expanded
-                      : item.expanded,
-                }
-              : item;
-          }),
-        };
-      } else {
-        return gItem;
-      }
+    const guidanceKey = Object.entries(assistantIdToTaskIdMap)?.find(
+      ([_, val]) => val.includes(id)
+    )?.[0] as GuidanceAssistantId;
+    const tempGuidance = { ...guidance };
+    tempGuidance[guidanceKey] = tempGuidance[guidanceKey].map((item) => {
+      return item?.id === id
+        ? {
+            ...item,
+            expanded:
+              id === item.id
+                ? isAddNew
+                  ? true
+                  : !item.expanded
+                : item.expanded,
+          }
+        : item;
     });
+    return tempGuidance;
   };
 
   const updateGuidance = (
@@ -248,10 +260,8 @@ export const useAgentSettings = () => {
     data: AgentPrompt[],
     agentGuidance: AgentGuidance
   ) => {
-    const currentGuidance = agentGuidance?.find((item) =>
-      Object.keys(item).includes(id)
-    )?.[id];
-    let updatedPromptGuidance: any = {};
+    const currentGuidance = agentGuidance[id];
+    const updatedPromptGuidance: any = {};
     if (currentGuidance) {
       currentGuidance?.forEach((guidance) => {
         if (guidance?.id === key) {
@@ -277,24 +287,19 @@ export const useAgentSettings = () => {
     promptKey: keyof AgentPrompt,
     value: string | boolean
   ) => {
-    const guidanceKey =
-      Object.entries(assistantIdToTaskIdMap)?.find(([guidanceKey, val]) =>
-        val.includes(key as AgentGuidanceTaskEnum)
-      )?.[0] || '';
-    const currentGuidance = guidance?.find((item) =>
-      Object.keys(item).includes(guidanceKey)
-    );
+    const guidanceKey = Object.entries(assistantIdToTaskIdMap)?.find(
+      ([_, val]) => val.includes(key as AgentGuidanceTaskEnum)
+    )?.[0] as GuidanceAssistantId;
+    const currentGuidance = guidance[guidanceKey];
     if (currentGuidance) {
-      let currentPrompt = currentGuidance[
-        guidanceKey as GuidanceAssistantId
-      ].find((guidance) => guidance?.id === key)?.prompts[promptId];
+      let currentPrompt = currentGuidance.find(
+        (guidance) => guidance?.id === key
+      )?.prompts[promptId];
       if (currentPrompt) {
         const typedValue =
           promptKey === 'enabled' ? Boolean(value) : String(value);
         currentPrompt = { ...currentPrompt, [promptKey]: typedValue };
-        const updatedPrompts = currentGuidance[
-          guidanceKey as GuidanceAssistantId
-        ]
+        const updatedPrompts = currentGuidance
           .find((guidance) => guidance?.id === key)
           ?.prompts.map((prompt, idx) =>
             idx === promptId ? currentPrompt : prompt
@@ -311,11 +316,11 @@ export const useAgentSettings = () => {
     key: AgentGuidanceTaskEnum,
     agentGuidance: AgentGuidance
   ) => {
-    const updatedAgentGuidancePayload = agentGuidance
-      .find((item) => Object.keys(item).includes(assistantId))
-      ?.[assistantId].filter((item) => item.id !== key);
+    const updatedAgentGuidancePayload = agentGuidance?.[assistantId].filter(
+      (item) => item.id !== key
+    );
     console.log('updatedAgentGUidancePayload : ', updatedAgentGuidancePayload);
-    let updatedGuidanceContent: any = {};
+    const updatedGuidanceContent: any = {};
     updatedAgentGuidancePayload?.forEach(
       (gItem) => (updatedGuidanceContent[gItem.id] = gItem?.prompts)
     );
@@ -337,9 +342,9 @@ export const useAgentSettings = () => {
     key: AgentGuidanceTaskEnum,
     prompt: AgentPrompt
   ) => {
-    const currentGuidance = guidance
-      .find((gItem) => Object.keys(gItem).includes(assistantId))
-      ?.[assistantId]?.find((item) => item.id === key);
+    const currentGuidance = guidance?.[assistantId]?.find(
+      (item) => item.id === key
+    );
     if (currentGuidance) {
       const prompts = [...currentGuidance.prompts];
       prompts.push(prompt);
@@ -353,15 +358,46 @@ export const useAgentSettings = () => {
     key: AgentGuidanceTaskEnum,
     promptId: number
   ) => {
-    const currentGuidance = guidance
-      .find((gItem) => Object.keys(gItem).includes(assistantId))
-      ?.[assistantId]?.find((item) => item.id === key);
+    const currentGuidance = guidance?.[assistantId]?.find(
+      (item) => item.id === key
+    );
     if (currentGuidance) {
       const prompts = currentGuidance.prompts.filter(
         (_, idx) => idx !== promptId
       );
       updateGuidance(assistantId, key, prompts, guidance);
     }
+  };
+
+  const manipulateAgentGuidanceResponse = ({
+    currentState,
+    assistantId,
+    response,
+  }: {
+    currentState: AgentGuidance;
+    assistantId: GuidanceAssistantId;
+    response: AgentGuidanceGetResponse;
+  }): Partial<AgentGuidance> => {
+    const acc: Partial<AgentGuidance> = {};
+    const olderState = currentState?.[assistantId] || [];
+    const expandedItems = Object.entries(response?.guidance || {})
+      .map(([key, prompts]) => ({
+        id: key as AgentGuidanceTaskEnum,
+        title: AGENT_TASK_DISPLAY[key as AgentGuidanceTaskEnum] || key,
+        prompts,
+        expanded: olderState.find((x) => x.id === key)?.expanded ?? false,
+      }))
+      .filter(({ prompts }) => prompts.length > 0);
+    if (assistantId?.length === 0 && response.id === 'common-guidance') {
+      expandedItems.forEach((item) => {
+        const id = item.id as GuidanceAssistantId;
+        if (!acc[id]) acc[id] = [];
+        acc[id].push(item);
+      });
+    } else if (assistantId?.length !== 0) {
+      acc[assistantId] = expandedItems;
+    }
+    return acc;
   };
 
   return {
@@ -379,5 +415,6 @@ export const useAgentSettings = () => {
     onAddPrompt,
     onDeletePrompt,
     onDeleteGuidance,
+    manipulateAgentGuidanceResponse,
   };
 };

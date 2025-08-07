@@ -6,6 +6,7 @@ import {
   colors,
   SHARED_PNGS,
   SHARED_LOTTIES,
+  CustomSvg,
 } from '@zonofi/shared';
 import { Player } from '@lottiefiles/react-lottie-player';
 import _ from 'lodash';
@@ -26,7 +27,8 @@ export const WelcomeSplashScreenModal: React.FC<
   WelcomeSplashScreenModalProps
 > = ({ open, onClose, primaryButton, secondaryButton }) => {
   const [isWelcomeSplashCompleted, setIsWelcomeSplashCompleted] =
-    useState(false);
+    useState(true);
+
   const gradientColor = `linear-gradient(90deg, #32A7E8, #8C3CFF)`;
 
   return (
@@ -34,9 +36,10 @@ export const WelcomeSplashScreenModal: React.FC<
       open={open}
       onClickClose={onClose}
       customModalCloseButtonStyle={{ display: 'none' }}
+      //@ts-ignore
       customModalStyle={{
-        width: '50%',
-        padding: '4%',
+        width: '68%',
+        padding: 32,
       }}
       modalContent={
         <div
@@ -73,8 +76,8 @@ export const WelcomeSplashScreenModal: React.FC<
 
           {isWelcomeSplashCompleted && (
             <img
-              src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/welcome-spash.gif"
-              style={{ width: '100%', height: '80%' }}
+              src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/campaign-steps.gif"
+              style={{ width: '100%', borderRadius: '16px' }}
               alt="Welcome Splash"
             />
           )}
@@ -86,7 +89,6 @@ export const WelcomeSplashScreenModal: React.FC<
                 ...globalStyles.flexRowAlCenterJcSpaceBetn,
                 ...globalStyles.flex1,
                 ...globalStyles.mT40,
-                cursor: 'pointer',
               }}
             >
               {/* <div
@@ -111,15 +113,19 @@ export const WelcomeSplashScreenModal: React.FC<
                     Back
                   </div>
                 </div> */}
-              <div style={{ width: '80px' }} />
+              {/* <div style={{ width: '80px' }} /> */}
 
               <div
                 style={{
-                  ...globalStyles.displayFlex,
-                  ...globalStyles.flexColAlCenterJcCenter,
+                  // ...globalStyles.displayFlex,
+                  // ...globalStyles.flexColAlCenterJcCenter,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  alignItems: 'start',
                 }}
               >
-                <div
+                {/* <div
                   style={{
                     fontSize: 20,
                     color: '#DD360C',
@@ -138,6 +144,26 @@ export const WelcomeSplashScreenModal: React.FC<
                   className="primary-font-regular"
                 >
                   Add and manage your customers here
+                </div> */}
+                <div
+                  className="primary-font-semibold"
+                  style={{
+                    fontSize: '24px',
+                    color: '#262626',
+                    lineHeight: '32px',
+                  }}
+                >
+                  Enable GenAI on your business WhatsApp number
+                </div>
+                <div
+                  className="primary-font-semibold"
+                  style={{
+                    fontSize: '20px',
+                    color: '#8C8C8C',
+                    lineHeight: '28px',
+                  }}
+                >
+                  The AI bot will reply to any customer query.
                 </div>
               </div>
 
@@ -146,6 +172,7 @@ export const WelcomeSplashScreenModal: React.FC<
                   padding: '14px 12px',
                   ...globalStyles.borderRd6,
                   background: gradientColor,
+                  cursor: 'pointer',
                 }}
                 onClick={secondaryButton?.onPress}
               >
@@ -153,10 +180,19 @@ export const WelcomeSplashScreenModal: React.FC<
                   style={{
                     fontSize: 14,
                     color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
                   }}
                   className="primary-font-semibold"
                 >
-                  Get Started
+                  <span>Get Started</span>
+                  <CustomSvg
+                    colors={{ fill: '#ffffff' }}
+                    svg={SHARED_SVGS.RightArrowComp}
+                    width={20}
+                    height={20}
+                  />
                 </div>
               </div>
             </div>

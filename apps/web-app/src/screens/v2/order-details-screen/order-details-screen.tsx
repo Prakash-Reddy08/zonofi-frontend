@@ -136,10 +136,12 @@ export const OrderDetailsScreenV2: React.FC = () => {
 
       {!isLoading && showOrderEdit && (
         <div className="order-details-footer">
-          <span className="order-details-footer-warning">
-            Estimate for your requirement will be available after the
-            confirmation!
-          </span>
+          {!isSimulation && (
+            <span className="order-details-footer-warning">
+              Estimate for your requirement will be available after the
+              confirmation!
+            </span>
+          )}
           <div
             className="order-details-footer-btn  font-primary-semibold"
             onClick={isSubmitting ? () => {} : onConfirm}

@@ -270,7 +270,9 @@ export const useOrderDetailsScreen = () => {
         whatsappPhoneNo: waConfig?.whatsappPhoneNo,
         workspaceId: seller?.workspaceId,
         isSimulation: isSimulation,
-        sendEventToParent: sendWAEventToParent,
+        sendEventToParent: () => {
+          sendWAEventToParent({ orderSuccessful: true });
+        },
       });
       return;
     }

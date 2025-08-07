@@ -4,14 +4,19 @@ import './conversation-card.scss';
 import {
   ConversationData,
   ConversationStatusGroup,
+  dispatch,
+  updateCurrentConversation,
 } from '@zonofi/zono-money-store';
 import { formatRelativeTime } from '@zonofi/common/functions/datetime-operations';
 import { SVGS } from '../../assets';
-import { startCase } from 'lodash';
+import { camelCase, startCase } from 'lodash';
 import { OptionButtonsProps, SwipeOptionButtons } from './swipe-option-buttons';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { titleTruncate } from '@zonofi/common/functions/title-truncate';
+import { useNavigate } from 'react-router-dom';
+import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { StatusClassMap } from '../hooks/get-conversation-list';
 
 interface ConversationCardProps extends ConversationData {
   onAssignTeamMember: () => void;
@@ -19,22 +24,23 @@ interface ConversationCardProps extends ConversationData {
   findStatusCategory: (status: string) => ConversationStatusGroup;
 }
 
-const StatusClassMap: Record<string, string> = {
-  [ConversationStatusGroup.OPEN]: 'open',
-  [ConversationStatusGroup.INPROGRESS]: 'in-progress',
-  [ConversationStatusGroup.CLOSED]: 'closed',
-};
-
 export const ConversationCard: React.FC<ConversationCardProps> = ({
-  customerName = '',
-  lastMessage,
-  status,
-  lastMessageAt,
   onAssignTeamMember,
   onMoreAction,
-  metadata: { assignedTo = [] },
   findStatusCategory,
+  ...item
 }) => {
+  const {
+    customerName = '',
+    lastMessage,
+    status,
+    lastMessageAt,
+    metadata: { assignedTo = [], tags = [] },
+    conversationId,
+    summary,
+  } = item;
+  const navigate = useNavigate();
+
   const options: OptionButtonsProps[] = [
     {
       background: '#FFFFFF',
@@ -62,7 +68,15 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
         buttonWidth: 180,
       }}
     >
-      <div className="conversation-card">
+      <div
+        className="conversation-card"
+        onClick={() => {
+          dispatch(updateCurrentConversation(item));
+          navigate(
+            `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
+          );
+        }}
+      >
         <div className="conversation-metadata font-semibold">
           <div className="conversation-status">
             {/* <div className="ticket-details"></div> */}
@@ -92,11 +106,19 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
               <KeyboardArrowDownIcon fontSize="small" />
             </div> */}
           </div>
-          <div className="conversation-customer-last-message font-regular">
-            {lastMessage}
+          <div className="conversation-customer-last-message font-regular conversation-last-message-clamp">
+            {summary ?? lastMessage}
           </div>
         </div>
-        <div></div>
+        {tags.length > 0 && (
+          <div className="conversation-tags">
+            {tags.map((x, idx) => (
+              <div className="conversation-tags-each font-semibold" key={idx}>
+                {startCase(camelCase(x))}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </SwipeableCard>
   );

@@ -1,95 +1,81 @@
 import {
   ConversationData,
   ConversationStatusGroup,
-  getConversationStatusMap,
   getSellerWorkspaceId,
   useAppSelector,
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
 } from '@zonofi/zono-money-store';
-import { useState, useEffect, useCallback } from 'react';
-import { useTokenizedPaginatedList } from '../../hooks';
-import { ConversationModalState, ConvervationModalVariant } from '../../types';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  useCustomDateRange,
+  useTokenizedPaginatedList,
+  useUrlDateRange,
+} from '../../hooks';
+import { ChipDataItem, ChipFilterSection } from '../../types';
+import moment from 'moment';
 
-const modalInitialState: ConversationModalState = {
-  conversation: {
-    metadata: {
-      assignedTo: [],
-      tags: [],
-    },
-    lastMessageAt: '',
-    status: '',
-    isAssigned: false,
-    createdAt: '',
-    lastMessage: null,
-    conversationId: '',
-    workspaceId: '',
-    customerId: '',
-  },
-  open: false,
-  variant: 'none',
+export const StatusClassMap: Record<string, string> = {
+  [ConversationStatusGroup.OPEN]: 'open',
+  [ConversationStatusGroup.INPROGRESS]: 'in-progress',
+  [ConversationStatusGroup.CLOSED]: 'closed',
 };
+
+const CONVERSATION_FILTERS: ChipDataItem[] = [
+  { id: '', value: 'All', selected: true },
+  { id: 'assigned', value: 'Assigned To Me', selected: false },
+  { id: ConversationStatusGroup.OPEN, value: 'Open', selected: false },
+  {
+    id: ConversationStatusGroup.INPROGRESS,
+    value: 'In Progress',
+    selected: false,
+  },
+  { id: ConversationStatusGroup.CLOSED, value: 'Closed', selected: false },
+];
 
 export const useGetConversationList = () => {
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
   const [fetchStatuses] = useLazyGetConversationStatusesQuery();
   const workspaceId = useAppSelector(getSellerWorkspaceId);
-  const statusMap = useAppSelector(getConversationStatusMap);
+  const [appliedStatus, setAppliedStatus] = useState<string>('');
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+  const { applyNewDateRange } = useCustomDateRange();
 
   const [conversations, setConversations] = useState<ConversationData[]>([]);
+  const [filterPage, setFilterPage] = useState<string>();
+  const [showFilter, setShowFilter] = useState(false);
 
-  const [modalState, setModalState] =
-    useState<ConversationModalState>(modalInitialState);
-
-  const getConversations = ({
-    pageSize,
-    nextToken,
-  }: {
-    nextToken?: string;
-    pageSize: number;
-  }) => {
-    fetchConversations({
-      sellerWorkspaceId: workspaceId,
-      limit: pageSize,
-      lastMessageAt: nextToken,
-    });
-  };
+  const getConversations = useCallback(
+    ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
+      fetchConversations({
+        sellerWorkspaceId: workspaceId,
+        limit: pageSize,
+        lastMessageAt: nextToken,
+        startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
+          .startOf('day')
+          .toISOString(),
+        endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
+          .add(1, 'days')
+          .startOf('day')
+          .toISOString(),
+        ...(appliedStatus === ''
+          ? ''
+          : appliedStatus === 'assigned'
+          ? { assignedToMe: true }
+          : { category: appliedStatus }),
+      });
+    },
+    [appliedDateRange, appliedStatus]
+  );
 
   useEffect(() => {
     setConversations(conversationsResponse.data?.data ?? []);
   }, [conversationsResponse.data]);
 
-  const onActionPress = ({
-    action,
-    conversation,
-  }: {
-    action: ConvervationModalVariant;
-    conversation: ConversationData;
-  }) => {
-    setModalState({
-      variant: action,
-      open: true,
-      conversation,
-    });
-  };
-
   useEffect(() => {
     fetchStatuses({ sellerWorkspaceId: workspaceId });
   }, []);
-
-  const findStatusCategory = useCallback(
-    (status: string): ConversationStatusGroup => {
-      return (Object.entries(statusMap).find(([_, values]) =>
-        values.includes(status)
-      )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;
-    },
-    [statusMap]
-  );
-
-  const onCloseModal = () => {
-    setModalState(modalInitialState);
-  };
 
   const {
     data: conversationsData,
@@ -102,7 +88,11 @@ export const useGetConversationList = () => {
     apiResponseData: conversations,
     isLoading: conversationsResponse.isLoading,
     uniqueKey: 'conversationId',
-    dependencies: [],
+    dependencies: [
+      appliedStatus,
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
+    ],
     isError: conversationsResponse.isError,
     nextToken: conversationsResponse.data?.pagination?.nextCursor
       ? conversationsResponse.data?.pagination?.nextCursor?.lastMessageAt
@@ -116,10 +106,21 @@ export const useGetConversationList = () => {
     setConversations(updated);
   };
 
+  const chipFilters: ChipFilterSection[] = useMemo(
+    () => [
+      {
+        items: CONVERSATION_FILTERS.map((x) => ({
+          ...x,
+          selected: appliedStatus === x.id,
+        })),
+        onItemPress: ({ id }: { id: string }) => setAppliedStatus(id),
+      },
+    ],
+    [appliedStatus]
+  );
+
   return {
     conversationsData,
-    modalState,
-    onCloseModal,
     onScroll,
     lastItemRef,
     isPageLoading,
@@ -129,7 +130,12 @@ export const useGetConversationList = () => {
         conversationsResponse.isFetching ||
         conversationsResponse.isLoading),
     updateConversations,
-    findStatusCategory,
-    onActionPress,
+    chips: chipFilters,
+    appliedDateRange,
+    applyNewDateRange,
+    filterPage,
+    setFilterPage,
+    showFilter,
+    setShowFilter,
   };
 };

@@ -111,7 +111,8 @@ export const CatalogScreen: React.FC = () => {
           {...(isSimulation
             ? {
                 buttonName: 'Back to Whatsapp Simulator',
-                onButtonClick: sendWAEventToParent,
+                onButtonClick: () =>
+                  sendWAEventToParent({ noProductsFound: true }),
               }
             : {})}
         />

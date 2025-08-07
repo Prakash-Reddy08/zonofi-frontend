@@ -6,7 +6,7 @@ export const campaignConfig: Record<any, ColumnConfig> = {
     field: 'component',
   },
   type: {
-    name: 'Type',
+    name: 'Audience Type',
   },
   target: {
     name: 'Target',
