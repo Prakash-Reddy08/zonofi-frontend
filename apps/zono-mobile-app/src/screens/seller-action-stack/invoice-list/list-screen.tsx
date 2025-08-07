@@ -1,5 +1,5 @@
-import React, { FC, useState } from 'react';
-import { View } from 'react-native';
+import React, { FC, useCallback, useEffect, useState } from 'react';
+import { BackHandler, View } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -14,8 +14,10 @@ import {
   ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
+  dispatch,
   getAllSelectedItems,
   getCurrentChannel,
+  updateAllSelectedItem,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
@@ -56,6 +58,20 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
     );
   };
 
+  const handleGoBack = useCallback(() => {
+    dispatch(updateAllSelectedItem({}));
+    navigation.goBack();
+    return true;
+  }, [navigation]);
+
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      handleGoBack
+    );
+    return () => backHandler.remove();
+  }, [handleGoBack]);
+
   return (
     <ScreenWrapper
       containerStyle={[
@@ -65,7 +81,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
     >
       <TopHeader
         headerText={Strings.SEND_INVOICE}
-        onGoBack={navigation.canGoBack() && navigation.goBack}
+        onGoBack={handleGoBack}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}

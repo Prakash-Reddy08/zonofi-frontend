@@ -25,6 +25,7 @@ import {
   CategoryTreeItem,
   useGetProductsByCustomerMutation,
   useGetProductsMutation,
+  getIsSimulation,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -50,6 +51,7 @@ export const useCatalogScreen = () => {
   const queryPvIds = searchParams.get('pvIds');
   const pvIds = queryPvIds?.split(',');
   const inviteData = useAppSelector(getCustomerInvite);
+  const isSimulation = useAppSelector(getIsSimulation);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
 
@@ -126,6 +128,9 @@ export const useCatalogScreen = () => {
   }, [sourceOrderId]);
 
   const catalogueView = useMemo(() => {
+    if (isSimulation) {
+      return CatalogueView.ListWithImagesView;
+    }
     if (userCatalogueView) return userCatalogueView;
     if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
       return getConfigAPIResponse?.data?.config?.catalogueView;
@@ -309,7 +314,6 @@ export const useCatalogScreen = () => {
     listProductsAPI({
       workspaceId,
       params: {
-        customerId,
         pageNo: pageNo,
         pageSize: 20,
         ...(inviteData?.isMember ? { customerId: customerId } : {}),
@@ -416,7 +420,8 @@ export const useCatalogScreen = () => {
         lines: [
           {
             productVariantId: item?.productVariantId,
-            quantity: item?.minOrderQty,
+            quantity:
+              isSimulation && item?.minOrderQty === 0 ? 1 : item?.minOrderQty,
             operator: 'add',
           },
         ],

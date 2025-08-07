@@ -18,6 +18,7 @@ export const Companies: React.FC = () => {
     previousGuid,
     config,
     matchedCompanyName,
+    onRefresh,
   } = useCompanies();
 
   const {
@@ -31,6 +32,10 @@ export const Companies: React.FC = () => {
     checkCompanyName,
     orderLoading,
     handleCancelSync,
+    showCompanyGuidDialog,
+    companyNameFromPref,
+    handleCompanyGuidDialogConfirm,
+    handleCompanyGuidDialogCancel,
   } = useSyncData();
 
   const [uploadedBatches, setUploadedBatches] = useState(0);
@@ -74,6 +79,15 @@ export const Companies: React.FC = () => {
             confirmCompany(checkCompanyGUID, checkCompanyName, selectedCompany)
           }
           onCancel={handleCancelSync}
+          hideWarning={false}
+        />
+      )}
+      {showCompanyGuidDialog && (
+        <WarningModal
+          message={`Do you wish to proceed with syncing the active company ${companyNameFromPref} from Tally?`}
+          onConfirm={handleCompanyGuidDialogConfirm}
+          onCancel={handleCompanyGuidDialogCancel}
+          hideWarning={true}
         />
       )}
 
@@ -133,7 +147,7 @@ export const Companies: React.FC = () => {
                   }
                 >
                   <button
-                    onClick={() => SyncData(true, false)}
+                    onClick={() => SyncData(true, false, null, true)}
                     disabled={Syncing}
                   >
                     {Syncing ? 'Syncing...' : 'Import Data'}
@@ -149,7 +163,7 @@ export const Companies: React.FC = () => {
                   }
                 >
                   <button
-                    onClick={() => SyncOrder(true)}
+                    onClick={() => SyncOrder(true, false, null, true)}
                     disabled={orderLoading}
                   >
                     {orderLoading ? 'Exporting...' : 'Export Orders'}
@@ -160,7 +174,7 @@ export const Companies: React.FC = () => {
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
                 <ToolTip title="Click to get available company">
-                  <button onClick={fetchCompaniesData}>
+                  <button onClick={onRefresh}>
                     {Refreshing ? 'Refreshing...' : 'Refresh'}
                   </button>
                 </ToolTip>
@@ -190,13 +204,13 @@ export const Companies: React.FC = () => {
                   return 1;
                 return 0;
               })
-              .map((company) => {
+              .map((company, index) => {
                 const isActive = company.status === 'Connected';
                 const isMatch = company.guid === previousGuid;
 
                 return (
                   <li
-                    key={company.id}
+                    key={`${company.id}-${company.name}-${company.status}-${index}`}
                     className={`company-item ${
                       isActive ? 'connected' : 'disconnected'
                     }`}
@@ -224,7 +238,11 @@ export const Companies: React.FC = () => {
                         </h2>
                         {company.name === companyNamePrev && (
                           <div className="sync-warning">
-                            <h3 className="infoCompany">Last Synced.</h3>
+                            <h3 className="infoCompany">
+                              {Syncing && company.name === companyName
+                                ? 'Syncing...'
+                                : 'Last Synced.'}
+                            </h3>
                           </div>
                         )}
 
@@ -264,12 +282,6 @@ export const Companies: React.FC = () => {
                         </h3> */}
                       </div>
                     </div>
-
-                    {Syncing && company.name === companyName && (
-                      <span className="sync-status">
-                        {company.name} Syncing...
-                      </span>
-                    )}
 
                     {isActive && uploadedBatches < totalBatches && (
                       <div className="progress-container">

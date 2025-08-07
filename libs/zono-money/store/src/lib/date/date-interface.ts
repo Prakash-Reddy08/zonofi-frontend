@@ -4,6 +4,6 @@ export type DateRootState = ReturnType<typeof store.getState>;
 
 export interface DateRangeState {
   key?: string;
-  startDate: string | Date;
-  endDate: string | Date;
+  startDate: Date;
+  endDate: Date;
 }

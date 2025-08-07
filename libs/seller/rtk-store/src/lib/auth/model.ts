@@ -375,6 +375,7 @@ interface Workspace {
   defaultCurrencyCode: string;
   isoLanguageCode: string | null;
   isoCountryCode: string;
+  businessDetails?: any;
 }
 
 interface WorkspaceRole {
@@ -408,6 +409,7 @@ export interface MappedWorskpaceForSupportResponse {
   mobile: string;
   role: string;
   profilePic?: string;
+  workspaceAccessCount?: string;
   workspaceRoles: WorkspaceRoleEntry[];
   statusCode?: number;
   responseStatus?: string;

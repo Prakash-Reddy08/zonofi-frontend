@@ -10,11 +10,16 @@ import { Check } from 'lucide-react';
 import { ToastComponent } from '@zonofi/seller-design-system';
 interface AddPrincipalUserModalProps {
   onClose: () => void;
-  isOpen: boolean;
+  isOpen: {
+    isOpen: boolean;
+    text: 'New' | 'Edit';
+  };
+  principalUserId?: string;
 }
 export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
   onClose,
   isOpen,
+  principalUserId = '',
 }) => {
   const {
     showAddressFields,
@@ -24,6 +29,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     setGstToggle,
     categories,
     industries,
+    accountStatusOption,
     formData,
     errors,
     handleInputChange,
@@ -32,14 +38,19 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     showOtherIndustryField,
     createPrincipalUserAPIResponse,
     setFormData,
-  } = useAddPrincipalUser({ onClose });
+    initialFormData,
+  } = useAddPrincipalUser({ onClose, principalUserId, isOpen });
 
   const errorTextStyle = { color: '#e53935' };
 
   return (
     <Drawer
-      open={isOpen}
-      onClose={onClose}
+      open={isOpen?.isOpen}
+      onClose={() => {
+        onClose();
+        setFormData(initialFormData);
+        setGstToggle(false); // Reset form data when modal is closed
+      }}
       anchor="right"
       //   PaperProps={{
       //     sx: {
@@ -54,7 +65,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     >
       <div className="add-principal-modal-header">
         <div className="add-principal-modal-header-left primary-font-semibold">
-          Add Principal User
+          {isOpen?.text === 'New' ? 'Add' : 'Edit'} Principal User
         </div>
         <div className="add-principal-modal-header-right">
           <SHARED_SVGS.CloseGrey onClick={onClose} />
@@ -93,7 +104,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                   showIcon
                   endAdornment={
                     <span className="add-principal-user-modal-gstin-count primary-font-regular">
-                      {formData.gstin.length}/15
+                      {formData?.gstin?.length}/15
                     </span>
                   }
                   startAdornment={<img src={SUPER_SVGS.GSTDoc} alt="" />}
@@ -106,7 +117,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                   style={{ width: 'max-content' }}
                   onClick={verifyGst}
                   disabled={
-                    formData.gstin.length !== 15 || formData.gstVerified
+                    formData?.gstin?.length !== 15 || formData.gstVerified
                   }
                   variant={'primary'}
                 />
@@ -166,6 +177,27 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             }
             helperTextProps={{ style: errors.tradeName ? errorTextStyle : {} }}
           />
+          <div className="principal-user-other-details-select-with-error">
+            <ZoSelect
+              title="Account Status"
+              value={formData.accountStatus}
+              placeholder="Account Status"
+              onSelectValue={(val: string) => {
+                handleInputChange('accountStatus', val);
+              }}
+              options={accountStatusOption.map((category) => ({
+                label: category.title,
+                value: category.title,
+              }))}
+            />
+            {/* {!!errors.businessCategory && (
+              <div className="other-details-error primary-font-regular">
+                <img src={SHARED_SVGS.InputInfoError} alt="info" />{' '}
+                {errors.businessCategory}
+              </div>
+            )} */}
+          </div>
+
           {/* <ZoInputText
             title="Company Code"
             name="companyCode"
@@ -261,7 +293,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
                 }}
                 endAdornment={
                   <span className="pin-code primary-font-regular">
-                    {formData.pinCode.length}/6
+                    {formData?.pinCode?.length}/6
                   </span>
                 }
                 name="pinCode"
@@ -460,7 +492,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
         <ZoButton
           className="customer-details-add-customer-button font-semiBold"
           style={{ width: '48%' }}
-          label={'Add Principal User'}
+          label={`${isOpen?.text === 'New' ? 'Add' : 'Edit'} Principal User`}
           variant="primary"
           size="medium"
           shape="squared"

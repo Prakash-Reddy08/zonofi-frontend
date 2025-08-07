@@ -262,7 +262,9 @@ export default class UpdateEvents {
                 }
               } else {
                 log.info('User cancelled update');
-                App.mainWindow?.show();
+                if (App.mainWindow && App.mainWindow.isVisible()) {
+                  App.mainWindow.show();
+                }
               }
             } else {
               log.info(
@@ -312,8 +314,7 @@ export default class UpdateEvents {
                 autoUpdater.downloadUpdate();
               } else {
                 log.info('User cancelled update');
-                // Show main window if update was cancelled
-                if (App.mainWindow) {
+                if (App.mainWindow && App.mainWindow.isVisible()) {
                   App.mainWindow.show();
                 }
               }
@@ -400,8 +401,9 @@ export default class UpdateEvents {
           log.error('Error during installation:', error);
           log.info('Continuing with normal app operations');
 
-          // Show main window if installation fails
-          if (App.mainWindow) {
+          // Don't show main window if app was in tray - let it stay hidden
+          // Only show if the app was already visible
+          if (App.mainWindow && App.mainWindow.isVisible()) {
             App.mainWindow.show();
           }
         }
@@ -413,8 +415,9 @@ export default class UpdateEvents {
 
         log.info('Continuing with normal app operations');
 
-        // Show main window if update fails
-        if (App.mainWindow) {
+        // Don't show main window if app was in tray - let it stay hidden
+        // Only show if the app was already visible
+        if (App.mainWindow && App.mainWindow.isVisible()) {
           App.mainWindow.show();
         }
       });

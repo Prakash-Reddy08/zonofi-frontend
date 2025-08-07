@@ -35,6 +35,7 @@ export const initialWorkspaceState: workspaceState = {
     isBuyer: false,
     isSeller: false,
     code: '',
+    isActivePlan: false,
   },
   workspaces: [],
   selectedPrincipal: {

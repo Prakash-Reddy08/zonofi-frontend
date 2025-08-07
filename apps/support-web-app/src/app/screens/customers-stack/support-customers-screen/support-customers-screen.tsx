@@ -11,9 +11,12 @@ import {
   WorkspaceRoleEntry,
   dispatch,
   getConfigByTableKey,
+  getMappingDataForSupportUser,
+  getSearchKey,
   updateUser,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyGetSupportUserWorkSpaceRoleQuery,
   useLazyGetUserPermissionsQuery,
   useLazyGetWorkspaceQuery,
   useLoginOnBehalfMutation,
@@ -30,6 +33,14 @@ const Customers: React.FC = () => {
   const [getUserPermissions] = useLazyGetUserPermissionsQuery();
   const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
   const [loginOnBehalf, setLoginOnBehalf] = useState(false);
+  const mappedWorspaceData = useAppSelector(getMappingDataForSupportUser);
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const searchText = useAppSelector(getSearchKey);
+
+  const [fetchSupportUser, fetchSupportUserResponse] =
+    useLazyGetSupportUserWorkSpaceRoleQuery();
+
   const [selectedUserData, setSelectedUserData] = useState<WorkspaceRoleEntry>({
     startDate: '',
     endDate: '',
@@ -67,9 +78,32 @@ const Customers: React.FC = () => {
     },
   });
 
+  const handleFetchSupporUser = (searchKey?: string) => {
+    fetchSupportUser({
+      supportUserId: mappedWorspaceData?.id,
+      pageSize: searchKey ? 1 : pageSize,
+      pageNumber: searchKey ? 10 : pageNo,
+      ...(searchKey ? { searchKey: searchText } : {}),
+    });
+  };
+
+  const onClearSearch = () => {
+    fetchSupportUser({
+      supportUserId: mappedWorspaceData?.id,
+      pageSize: 10,
+      PageNumber: 1,
+    });
+  };
+
+  React.useEffect(() => {
+    handleFetchSupporUser('');
+  }, [pageNo, pageSize]);
   const onSelectCustomer = (data: WorkspaceRoleEntry) => {
     setSelectedUserData(data);
     setLoginOnBehalf(true);
+  };
+  const handleKeyEnter = () => {
+    handleFetchSupporUser(searchText);
   };
 
   const navigate = useNavigate();
@@ -124,17 +158,44 @@ const Customers: React.FC = () => {
       <View style={{ paddingVertical: 10, paddingHorizontal: 4 }}>
         <CustomHeader
           left={['heading']}
-          right={[]}
+          right={['search', 'pagination']}
           heading={{ text: 'Customers' }}
           subHeading={{
             text: 'Below are the list of all principals and distributors assigned to you.',
+          }}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: () => null,
+            onCancelSearch: onClearSearch,
+            searchData: [],
+            showSearchCard: false,
+            isLoading: false,
+            showEnterIcon: true,
+            placeholderText: 'Search by Workspaces,Mobile, Name',
+          }}
+          pagination={{
+            startRecord:
+              fetchSupportUserResponse?.data?.pagination?.startRecord,
+            endRecord: fetchSupportUserResponse?.data?.pagination?.endRecord,
+            totalRecords:
+              fetchSupportUserResponse?.data?.pagination?.totalCount,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              fetchSupportUserResponse?.data?.pagination?.totalCount /
+                fetchSupportUserResponse?.data?.pagination?.pageSize
+            ),
+            pageSize: pageSize,
+            setPageSize: setPageSize,
           }}
         />
       </View>
       <ListingPageBodyBaseLayout>
         <SupportCustomersList
           columns={columns}
+          fetchSupportUserResponse={fetchSupportUserResponse}
           onSelectCustomer={onSelectCustomer}
+          handleFetchSupporUser={handleFetchSupporUser}
         />
       </ListingPageBodyBaseLayout>
       <LoginOnBehalfModal

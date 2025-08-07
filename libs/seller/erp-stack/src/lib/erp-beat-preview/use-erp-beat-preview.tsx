@@ -10,7 +10,6 @@ import {
   useLazyGetBulkImportDataQuery,
   useUpdateProcessingStatusMutation,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/shared';
 import {
   CFA_COMMERCE_APP_ROUTES,
   Chips,
@@ -28,6 +27,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MappingStatusTag } from '../helpers';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import moment from 'moment';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 export const getTaskTag = (status) => {
   const { theme } = useContext(ThemeContext);

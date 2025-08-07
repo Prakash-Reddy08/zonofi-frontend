@@ -19,26 +19,27 @@ export interface CustomScrollFooterProps {
 
 export const renderFooterContentItem = (
   item: CustomScrollFooterListItem,
-  theme: Theme,
+  theme: any,
   vrLineShow: boolean,
-  marginRight: number
+  marginRight: number,
+  flexStart = false
 ) => {
   return (
     <div style={{ ...globalStyles.displayFlex, marginRight }}>
       <div className="scroll-footer-item-vr-line" />
-      <div className="scroll-footer-item-container">
+      <div
+        className="scroll-footer-item-container"
+        style={{ ...(flexStart ? { alignItems: 'flex-start' } : {}) }}
+      >
         <div
           style={{
-            fontFamily: theme.fontConfig.regular.fontFamily,
             color: item?.color,
           }}
+          className="primary-font-semibold"
         >
           {item?.value}
         </div>
-        <div
-          className="scroll-footer-item-heading"
-          style={theme.fontConfig.semiBold}
-        >
+        <div className="scroll-footer-item-heading 'primary-font-regular">
           {item?.title}
         </div>
       </div>

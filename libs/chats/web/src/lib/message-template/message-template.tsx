@@ -1,31 +1,26 @@
 import React, { forwardRef, Ref, useState } from 'react';
-import { ChatActionType, theme } from '@zonofi/common';
+import {
+  ChatActionType,
+  TemplateButtonTypeEnum,
+  theme,
+  useRenderTemplateUi,
+} from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
-  BannerTypeKeys,
   ChatSVGS,
-  FileParams,
   MessageTemplateProps,
-  MessageVariant,
-  TemplateComponentsProps,
   chatStyles,
   useGetMessageData,
-  useRenderComponent,
   MessageTagData,
   isOrderSubTag,
   isPaymentSubTag,
   isSupportSubTag,
   getMessageTagColor,
   useGetTagActions,
-  TemplateButtonTypeEnum,
 } from '@zonofi/chats-common';
-import { DocumentView } from './document-view';
 import { Button } from '@mui/material';
-import { ImageView } from './image-view';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
-import { MessageBody } from './message-body';
-import { Banner } from './banner';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
@@ -39,10 +34,10 @@ import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
 import { camelCase, startCase } from 'lodash';
 import { ActionsOptionsPopover } from './actions-options-popover';
-import { VideoView } from './video-view';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
+import { TemplateComponents } from './template-components';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -88,14 +83,12 @@ const MessageTemplateView = forwardRef(
       customerId,
     } = useGetMessageData(envelope);
 
-    const renderedComponents = useRenderComponent(
+    const renderedComponents = useRenderTemplateUi(
       template,
       bannerData,
       TemplateComponents(variant),
       generateFileUrlPayload
     );
-
-    console.log(timetoken, template);
 
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
@@ -479,83 +472,6 @@ const MessageTemplateView = forwardRef(
     );
   }
 );
-
-const TemplateComponents = (
-  variant: MessageVariant
-): TemplateComponentsProps => ({
-  header: (_: string, text: string) => (
-    <div
-      className={`message-header message-header-${variant} comms-font-size-regular`}
-      style={chatStyles.fontSemiBold14Primary}
-    >
-      {text}
-    </div>
-  ),
-  image: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
-      {text.length > 0 && (
-        <div
-          className={`message-header message-header-${variant} comms-font-size-regular`}
-          style={theme.fontConfig.semiBold}
-        >
-          {text}
-        </div>
-      )}
-      {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
-        <ImageView
-          key={index}
-          link={link}
-          filename={filename}
-          templateName={templateName}
-          caption={caption}
-          generateLinkParams={generateLinkParams}
-        />
-      ))}
-    </div>
-  ),
-  video: (_: string, text: string, file?: FileParams[]) => {
-    return (
-      <div>
-        {text.length > 0 && (
-          <div
-            className={`message-header message-header-${variant} comms-font-size-regular`}
-            style={theme.fontConfig.semiBold}
-          >
-            {text}
-          </div>
-        )}
-        {file?.map(({ link }, index) => (
-          <VideoView key={index} link={link} />
-        ))}
-      </div>
-    );
-  },
-  body: (_: string, text: string) => <MessageBody text={text} />,
-  footer: (_: string, text: string) => <MessageBody text={text} />,
-  document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
-      {text.length > 0 && (
-        <div
-          className="message-header comms-font-size-medium"
-          style={theme.fontConfig.semiBold}
-        >
-          {text}
-        </div>
-      )}
-      {file?.map(({ filename, generateLinkParams }, index) => (
-        <DocumentView
-          key={index}
-          filename={filename || templateName}
-          generateLinkParams={generateLinkParams}
-        />
-      ))}
-    </div>
-  ),
-  banner: (type: string, text: string) => (
-    <Banner type={type as BannerTypeKeys} timetoken={text} />
-  ),
-  button: (_x: string, _y: string) => null,
-});
 
 export const MessageTemplate = React.memo(MessageTemplateView);
 

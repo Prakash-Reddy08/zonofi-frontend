@@ -40,7 +40,7 @@ export const useInitializeFilters = ({
         })
       );
     }
-  }, [open, filters, route]);
+  }, [open, route]);
 
   const onUpdateFilter = (filter: FiltersPayload) => {
     dispatch(updateFiltersByRoute({ route, filter }));

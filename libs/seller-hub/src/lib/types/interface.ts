@@ -1,8 +1,10 @@
+import { ConversationData } from '@zonofi/zono-money-store';
+
 export interface PriceUpdatedProduct {
   productId: number;
   pvId: number;
   price: number;
-  // ptr: number;
+  ptr?: number;
 }
 
 export type ProductPriceUpdateMap = Record<string, PriceUpdatedProduct>;
@@ -24,4 +26,35 @@ export enum DateRangeKeys {
   LastWeek = 'Last Week',
   ThisMonth = 'This Month',
   Last3Months = 'Last 3 Months',
+}
+
+export interface ChipDataItem {
+  id: string;
+  value: string;
+  selected: boolean;
+}
+
+export interface ChipFilterSection {
+  items: ChipDataItem[];
+  onItemPress: (item: ChipDataItem) => void;
+}
+
+export interface ModalContentItemData {
+  icon: JSX.Element;
+  title: string;
+  description?: string;
+  onPress: () => void;
+  isSelected?: boolean;
+}
+
+export type ConvervationModalVariant =
+  | 'none'
+  | 'assign'
+  | 'update-status'
+  | 'more';
+
+export interface ConversationModalState {
+  variant: ConvervationModalVariant;
+  open: boolean;
+  conversation: ConversationData;
 }

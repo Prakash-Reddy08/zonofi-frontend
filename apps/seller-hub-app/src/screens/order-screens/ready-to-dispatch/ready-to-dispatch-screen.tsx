@@ -2,9 +2,8 @@ import React, { useEffect } from 'react';
 import './ready-to-dispatch-screen.scss';
 import { BaseLayout } from '../../../layout';
 import {
-  CommonModal,
+  BottomModal,
   InvoiceForm,
-  SVGS,
   UploadInvoice,
   UploadInvoiceActions,
   useReadyToDispatch,
@@ -53,16 +52,6 @@ export const ReadyToDispatchScreen: React.FC = () => {
     showUploadInvoiceDrawer,
     setShowUploadInvoiceDrawer,
   } = useReadyToDispatch(orderId, orderNumber, customerFirmName);
-  console.log(
-    'orderNumber',
-    orderNumber,
-    'customerFirmName',
-    customerFirmName,
-    'refOrderNo',
-    refOrderNo,
-    'customerId',
-    customerId
-  );
 
   useEffect(() => {
     const payload = {
@@ -80,7 +69,6 @@ export const ReadyToDispatchScreen: React.FC = () => {
         headerProps={{
           title: 'Ready To Dispatch',
           subtitle: `${customerFirmName} • #${orderNumber}`,
-          leftIcon: SVGS.BackArrow,
           onLeftPress: () => {
             navigate(-1);
           },
@@ -118,15 +106,13 @@ export const ReadyToDispatchScreen: React.FC = () => {
           />
         </View>
       </BaseLayout>
-      {showUploadInvoiceDrawer && (
-        <CommonModal
-          title={'Upload Invoice'}
-          leftText={'Close'}
-          isVisible={showUploadInvoiceDrawer}
-          onLeftAction={() => setShowUploadInvoiceDrawer(false)}
-          children={<UploadInvoiceActions onUpload={onUpload} />}
-        />
-      )}
+      <BottomModal
+        isVisible={showUploadInvoiceDrawer}
+        title={'Upload Invoice'}
+        leftText={'Close'}
+        onLeftAction={() => setShowUploadInvoiceDrawer(false)}
+        children={<UploadInvoiceActions onUpload={onUpload} />}
+      />
     </>
   );
 };

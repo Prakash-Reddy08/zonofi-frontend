@@ -20,6 +20,9 @@ import {
   TopUpResponse,
   UpgradePlanRequest,
   UpgradePlanResponse,
+  SubscribePlanRequest,
+  BusinessPlanDetailsRequest,
+  SendAgreementDetailsRequest,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -88,14 +91,31 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
-    getBusinessPlanDetails: builder.query<BusinessPlanDetailsResponse, void>({
-      query() {
+    getBusinessPlanDetails: builder.query<
+      BusinessPlanDetailsResponse,
+      BusinessPlanDetailsRequest
+    >({
+      query(args) {
         return {
           url: '/hub/rewards-vault/api/billing/plans',
+          params: {
+            sellerWorkspaceId: args.params.sellerWorkspaceId,
+          },
+
           method: 'GET',
         };
       },
     }),
+    sendAgreementDetails: builder.query<any, SendAgreementDetailsRequest>({
+      query(args) {
+        return {
+          url: `/hub/rewards-vault/api/billing/agreement-acceptance/${args.params.sellerWorkspaceId}`,
+          body: args.body,
+          method: 'POST',
+        };
+      },
+    }),
+
     getPaymentStatus: builder.query<PaymentStatusRes, PaymentStatusReq>({
       query(args) {
         const { hostedPageId } = args.params;
@@ -186,6 +206,16 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    subscribe: builder.mutation<UpgradePlanResponse, SubscribePlanRequest>({
+      query(args) {
+        return {
+          url: `/hub/rewards-vault/api/billing/subscription`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
     topUp: builder.mutation<TopUpResponse, TopUpRequest>({
       query(args) {
         return {
@@ -212,4 +242,6 @@ export const {
   useLazyGetOnboardingStatusQuery,
   useUpgradePlanMutation,
   useTopUpMutation,
+  useLazySendAgreementDetailsQuery,
+  useSubscribeMutation,
 } = onboardingApi;

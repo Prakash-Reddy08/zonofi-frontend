@@ -47,14 +47,14 @@ export const TallyAPIProductsCustomers = async ({
     await getTallyFinancialYearRange(config, 'PRODUCT');
   const { fromDate: customerStartDate, toDate: customerToDate } =
     await getTallyFinancialYearRange(config, 'CUSTOMER');
-  const companyGuidPrev = preferences?.settings?.companyGuidPrev;
+  const companyNamePrev = preferences?.settings?.companyNamePrev;
 
   console.log('preferences: ', preferences);
   const PRODUCT_ALTERID =
-    preferences?.PRODUCT_ALTERID?.[workspaceId]?.[companyGuidPrev];
+    preferences?.PRODUCT_ALTERID?.[workspaceId]?.[companyNamePrev];
   console.log('PRODUCT_ALTERID: ', PRODUCT_ALTERID);
   const CUSTOMER_ALTERID =
-    preferences?.CUSTOMER_ALTERID?.[workspaceId]?.[companyGuidPrev];
+    preferences?.CUSTOMER_ALTERID?.[workspaceId]?.[companyNamePrev];
   console.log('CUSTOMER_ALTERID: ', CUSTOMER_ALTERID);
 
   if (preferences?.settings?.port) {
@@ -225,10 +225,10 @@ export const TallyAPIVouchers = async ({
   const preferences = await window.electron.getPreferences();
   console.log('preferences: ', preferences);
 
-  const companyGuidPrev = preferences?.settings?.companyGuidPrev;
+  const companyNamePrev = preferences?.settings?.companyNamePrev;
 
   const VOUCHERS_ALTERID =
-    preferences?.VOUCHERS_ALTERID?.[workspaceId]?.[companyGuidPrev];
+    preferences?.VOUCHERS_ALTERID?.[workspaceId]?.[companyNamePrev];
   console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
 
   if (preferences?.settings?.port && preferences?.settings?.isSyncVoucher) {
@@ -243,7 +243,7 @@ export const TallyAPIVouchers = async ({
       fromDate,
       toDate,
       companyName: selectedCompany,
-      companyGuid: companyGuidPrev,
+      companyGuid: companyNamePrev,
       uploadVoucherDataCallback,
       voucherInterval: Number(preferences?.settings?.batchSize),
       voucherStartDate: preferences?.settings?.voucherStartDate,
@@ -279,12 +279,12 @@ export const TallyVouchersProductsCustomersAPI = async ({
   const preferences = await window.electron.getPreferences();
   console.log('preferences: ', preferences);
 
-  const companyGuidPrev = preferences?.settings?.companyGuidPrev;
+  const companyNamePrev = preferences?.settings?.companyNamePrev;
 
   const VOUCHERS_CUSTOMERS_ALTERID =
-    preferences?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]?.[companyGuidPrev];
+    preferences?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]?.[companyNamePrev];
   const VOUCHERS_PRODUCTS_ALTERID =
-    preferences?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]?.[companyGuidPrev];
+    preferences?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]?.[companyNamePrev];
 
   const { fromDate: voucherCustomerStartDate, toDate: voucherCustomerToDate } =
     await getTallyFinancialYearRange(config, 'VOUCHERCUSTOMERS');
@@ -310,7 +310,7 @@ export const TallyVouchersProductsCustomersAPI = async ({
         fromDate: voucherCustomerStartDate,
         toDate: voucherCustomerToDate,
         companyName: selectedCompany,
-        companyGuid: companyGuidPrev,
+        companyGuid: companyNamePrev,
       });
 
       voucherCustomerGroupsResponse =
@@ -338,7 +338,7 @@ export const TallyVouchersProductsCustomersAPI = async ({
         fromDate: voucherProductStartDate,
         toDate: voucherProductToDate,
         companyName: selectedCompany,
-        companyGuid: companyGuidPrev,
+        companyGuid: companyNamePrev,
       });
 
       voucherProductsResponse = voucherProductData.voucherProductsResponse;

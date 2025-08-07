@@ -1,0 +1,578 @@
+import React from 'react';
+import { GetString, ZoInputText } from '@zonofi/zo-components';
+import { SHARED_PNGS, SHARED_SVGS, colors, globalStyles } from '@zonofi/shared';
+import { Radio, Tooltip } from '@mui/material';
+import _ from 'lodash';
+import '../image-upload-modal-content/image-upload-modal-content.scss';
+import Switch from 'react-js-switch';
+import {
+  CampaignMessage,
+  CampaignDataProps,
+  updateActiveTourTooltipIndex,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
+import { CampaignTemplateDropDown } from './campaign-template-dropdown';
+import './campaign-form.scss';
+import { fileData } from '../hooks/use-campaign-jtbd-creation';
+
+interface CampaignFormProps {
+  campaignData: CampaignDataProps;
+  onChange: (key: string, val: any) => void;
+  fileUploaded: boolean;
+  openUploadModal: boolean;
+  uploadedFileDetails?: File;
+  fileSize: {
+    size: number;
+    unit: string;
+  };
+  error: string;
+  fileData?: fileData;
+  openFileSelector: () => void;
+  cancelUpload: () => void;
+  setSelectedTrialImage: React.Dispatch<React.SetStateAction<string>>;
+  selectedTrialImage: string;
+  trialImages: {
+    id: string;
+    uri: string;
+  }[];
+}
+
+export const CampaignForm: React.FC<CampaignFormProps> = ({
+  campaignData,
+  onChange,
+  fileUploaded,
+  openUploadModal,
+  uploadedFileDetails,
+  fileSize,
+  error,
+  fileData,
+  openFileSelector,
+  cancelUpload,
+  setSelectedTrialImage,
+  selectedTrialImage,
+  trialImages,
+}) => {
+  const renderPreview = () => {
+    switch (
+      campaignData?.headerDetails?.campaignHeaderFormat ||
+      campaignData?.productView
+    ) {
+      case 'IMAGE':
+      case 'LIST':
+        return (
+          <div
+            className="image-modal-uploaded-container"
+            style={{
+              backgroundImage: `url(${
+                !_.isEmpty(selectedTrialImage)
+                  ? selectedTrialImage
+                  : fileData?.uri
+              })`,
+            }}
+          >
+            <div className="close-icon">
+              <img
+                src={SHARED_SVGS.TrashIcon}
+                onClick={cancelUpload}
+                style={{ cursor: 'pointer', height: 20, width: 20 }}
+              />
+            </div>
+          </div>
+        );
+
+      default:
+        return <div>No preview available for this document type.</div>;
+    }
+  };
+
+  const renderUploadButton = () => {
+    const message =
+      campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+      campaignData?.productView === 'LIST'
+        ? 'Upload file here or Browse'
+        : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
+        ? 'Click here to upload file'
+        : 'Click here to upload video';
+    const icon =
+      campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+      campaignData?.productView === 'LIST' ? (
+        <img src={SHARED_SVGS.PhotoIcon} />
+      ) : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT' ? (
+        <img src={SHARED_SVGS.FileUpload} style={{ height: 20, width: 20 }} />
+      ) : (
+        <img
+          src={SHARED_PNGS.CampaignDefaultTemplateVideoDefault}
+          style={{ height: 40 }}
+        />
+      );
+
+    return fileUploaded && !openUploadModal ? (
+      <>
+        {!_.isEmpty(error) ? (
+          <div
+            className="image-modal-uploaded-container"
+            style={{
+              minHeight: 200,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <div
+              style={{
+                ...globalStyles.mB6,
+                ...globalStyles.font14,
+              }}
+              className="Segoe-UI-SemiBold"
+            >
+              {uploadedFileDetails && uploadedFileDetails?.name}
+            </div>
+
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+              }}
+            >
+              <div
+                style={{ ...{ color: '#9295A5' } }}
+                className="primary-font-italic"
+              >
+                {`${fileSize.size} ${fileSize.unit} - `}
+              </div>
+              <div
+                style={{
+                  ...{ color: '#9295A5' },
+
+                  ...{
+                    color: !_.isEmpty(error)
+                      ? colors.venetianRed.color
+                      : colors.crayolaGreen.color,
+                  },
+                }}
+                className="primary-font-italic"
+              >
+                {error}
+              </div>
+            </div>
+            <div
+              style={{
+                backgroundColor: !_.isEmpty(error)
+                  ? colors.venetianRed.color
+                  : colors.crayolaGreen.color,
+                height: 3,
+                borderRadius: 5,
+                width: 150,
+                alignSelf: 'center',
+                marginTop: 10,
+                marginBottom: 10,
+              }}
+            />
+            <div
+              style={{
+                color: colors.vividSkyBlue.color,
+                fontSize: 14,
+              }}
+              className="primary-font-bold"
+              onClick={() => openFileSelector()}
+            >
+              Reupload File
+            </div>
+          </div>
+        ) : (
+          <>{renderPreview()}</>
+        )}
+      </>
+    ) : (
+      <div
+        className="image-modal-upload-container-commerce"
+        onClick={() => {
+          openFileSelector();
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            gap: 8,
+            alignItems: 'center',
+          }}
+        >
+          <img
+            src={SHARED_SVGS?.FileUpload}
+            alt="fileUpload"
+            width={24}
+            height={24}
+          />
+          <GetString text={message} />
+        </div>
+      </div>
+    );
+  };
+
+  const setData = (newData: { id: string; value: string; msgId: string }[]) => {
+    const updatedArray =
+      newData
+        ?.map((x: any) => x?.value)
+        ?.map((y) =>
+          Object.values(CampaignMessage)?.includes(y) ? `{{${y}}}` : y
+        ) ?? [];
+
+    const components = campaignData?.template?.components?.map((x) => {
+      if (x?.type === 'BODY') {
+        const example = {
+          ...x?.example,
+          body_text: [updatedArray],
+        };
+        return {
+          ...x,
+          example,
+        };
+      } else {
+        return x;
+      }
+    });
+
+    const updatedTemplate = {
+      ...campaignData?.template,
+      components,
+    };
+
+    onChange('template', updatedTemplate);
+  };
+
+  return (
+    <div className="campaign-jtbd-form-wrapper">
+      <div className="campaign-jtbd-form">
+        <div
+          className="campaign-jtbd-form-card"
+          style={{
+            ...(fileUploaded ? { flex: '0 0 auto', height: 400 } : {}),
+          }}
+        >
+          <div>
+            <GetString text="Header" fontStyle="semibold" fontSize="16px" />
+            <GetString
+              text="Add a title or choose which type of media you’ll use for this header"
+              fontStyle="regular"
+              style={{ color: '#8C8C8C' }}
+            />
+          </div>
+          <div style={{ display: 'flex', gap: 1 }}>
+            <Radio
+              checked={true}
+              size="small"
+              value={'Image'}
+              style={{
+                padding: '0px',
+                color: '#32A7E8',
+              }}
+            />
+            <GetString text="Image" fontStyle="semibold" />
+          </div>
+          {renderUploadButton()}
+          <GetString
+            text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
+            fontSize="12px"
+            fontColor="#8C8C8C"
+          />
+          {_.isEmpty(selectedTrialImage) && _.isEmpty(fileData?.uri) && (
+            <>
+              <div
+                style={{
+                  backgroundColor: '#D9D9D9',
+                  height: 1,
+                  width: '100%',
+                  margin: '16px 0px',
+                }}
+              />
+              <GetString
+                text="Or use this sample images. Click to select"
+                fontSize="12px"
+                fontColor="#8C8C8C"
+              />
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                  gap: 16,
+                  ...globalStyles.mT12,
+                  width: 'fit-content',
+                }}
+                className="image-selection-container"
+              >
+                {trialImages?.map((x) => (
+                  <img
+                    src={x?.uri}
+                    style={{
+                      height: 82,
+                      width: 126,
+                      border: '2px solid #D9D9D9',
+                      borderRadius: 4,
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => {
+                      setSelectedTrialImage(x?.uri);
+                      dispatch(updateActiveTourTooltipIndex(11));
+                    }}
+                    alt=""
+                    className="image-selection-individual"
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
+        {campaignData?.messages?.some((x) =>
+          x?.msgId?.includes('customTemplate')
+        ) ? (
+          <div className="campaign-jtbd-form-card">
+            <GetString
+              text="Template Body"
+              fontStyle="semibold"
+              fontSize="16px"
+              style={{ marginBottom: -4 }}
+            />
+            <GetString
+              text="Use the dropdown to select a variable or choose “Custom Message” to enter your own. Please ensure the sentence is correct in the template, as any mistakes may change the meaning and convey the message incorrectly."
+              fontSize="14px"
+              style={{ color: '#8c8c8c' }}
+            />
+            {campaignData?.messages?.map((item, index) => {
+              return (
+                <CampaignTemplateDropDown
+                  item={item}
+                  index={index}
+                  campaignData={campaignData}
+                  onChange={onChange}
+                  setData={setData}
+                />
+              );
+            })}
+          </div>
+        ) : null}
+        {/* 
+        <div className="campaign-jtbd-form-card">
+          <div>
+            <GetString
+              text="Campaign Type"
+              fontStyle="semibold"
+              fontSize="16px"
+            />
+            <GetString
+              text="Choose how you want to showcase your products to customers"
+              fontStyle="regular"
+              style={{ color: '#8C8C8C' }}
+            />
+          </div>
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '12px',
+            }}
+          >
+            <div
+              className="campaign-jtbd-form-radio-btn"
+              style={
+                campaignData.campaignType !== 'ORDER'
+                  ? { borderColor: '#D9D9D9' }
+                  : { backgroundColor: '#ebf6fd' }
+              }
+            >
+              <img
+                src={SHARED_SVGS.BookOrderView}
+                alt=""
+                style={{ width: '100%' }}
+              />
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlFlexStart,
+                }}
+              >
+                <Radio
+                  checked={campaignData.campaignType === 'ORDER'}
+                  size="small"
+                  value={'ORDER'}
+                  onChange={() => onChange('campaignType', 'ORDER')}
+                  style={{
+                    padding: '0px',
+                    color: `${
+                      campaignData.campaignType !== 'ORDER'
+                        ? '#758195'
+                        : '#32A7E8'
+                    }`,
+                  }}
+                />
+                <div
+                  className="campaign-jtbd-form-radio-text"
+                  onClick={() => onChange('campaignType', 'ORDER')}
+                >
+                  <GetString text="Book Order" fontStyle="semibold" />
+                  <GetString
+                    text="Display products with prices for buyer to place Order"
+                    fontSize="12px"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div
+              className="campaign-jtbd-form-radio-btn"
+              style={
+                campaignData.campaignType !== 'ENQUIRY'
+                  ? { borderColor: '#D9D9D9' }
+                  : { backgroundColor: '#ebf6fd' }
+              }
+            >
+              <img
+                src={SHARED_SVGS.BookEnquiries}
+                alt=""
+                style={{ width: '100%' }}
+              />
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlFlexStart,
+                }}
+              >
+                <Radio
+                  checked={campaignData.campaignType === 'ENQUIRY'}
+                  size="small"
+                  value="ENQUIRY"
+                  onChange={() => {
+                    onChange('campaignType', 'ENQUIRY');
+                  }}
+                  style={{
+                    padding: '0px',
+                    color: `${
+                      campaignData.campaignType !== 'ENQUIRY'
+                        ? '#758195'
+                        : '#32A7E8'
+                    }`,
+                  }}
+                />
+                <div
+                  className="campaign-jtbd-form-radio-text"
+                  onClick={() => {
+                    onChange('campaignType', 'ENQUIRY');
+                  }}
+                >
+                  <GetString text="Book Enquiries" fontStyle="semibold" />
+                  <GetString
+                    text="Display products without prices for your buyers to enquire about prices"
+                    fontSize="12px"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> */}
+
+        {/* <div className="campaign-jtbd-form-card">
+          <div className="campaign-jtbd-form-card-content">
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString
+                text="Enable Click to WhatsApp Ads(CTWA)"
+                fontSize="16px"
+                fontStyle="semibold"
+              />
+              <GetString
+                text="Optional"
+                fontSize="12px"
+                style={{
+                  backgroundColor: '#F0F0F0',
+                  borderRadius: 4,
+                  padding: 4,
+                  ...globalStyles.mT4,
+                  ...globalStyles.mL4,
+                }}
+              />
+            </div>
+
+            <Switch
+              value={campaignData?.whatsAddEnabled}
+              backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+              borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+              color={campaignData?.whatsAddEnabled ? '#FFFFFF' : '#8C8C8C'}
+              size={34}
+              onChange={() => {
+                onChange('whatsAddEnabled', !campaignData?.whatsAddEnabled);
+              }}
+            />
+          </div>
+          <GetString
+            text="Integrate with your Facebook ads. Use this data to track and optimize ad performance seamlessly."
+            fontSize="12px"
+            fontColor="#8C8C8C"
+          />
+
+          {campaignData?.whatsAddEnabled && (
+            <div className="campaign-jtbd-form-search-content">
+              <div
+                style={{
+                  ...globalStyles.mT10,
+                  ...globalStyles.mR16,
+                  width: '48%',
+                }}
+              >
+                <ZoInputText
+                  name="Ad ID"
+                  title="Ad ID"
+                  value={campaignData.campaignName}
+                  inputFieldProps={{
+                    name: 'Ad ID',
+                    value: campaignData.AddId,
+                    onChange: (e) => onChange('AddId', e.target.value),
+                    type: 'text',
+                  }}
+                  placeholder="Enter"
+                  required={true}
+                  onFocus={() => {}}
+                  onBlur={() => {}}
+                  extraTitle={
+                    <div>
+                      <Tooltip title="Add ID">
+                        <img src={SHARED_SVGS?.InfoIconBlack} />
+                      </Tooltip>
+                    </div>
+                  }
+                />
+              </div>
+              <div style={{ ...globalStyles.mT10, width: '48%' }}>
+                <ZoInputText
+                  name="Post ID"
+                  title="Post ID"
+                  value={campaignData.campaignName}
+                  inputFieldProps={{
+                    name: 'Post ID',
+                    value: campaignData.postId,
+                    onChange: (e) => onChange('postId', e.target.value),
+                    type: 'text',
+                  }}
+                  placeholder="Enter"
+                  required={false}
+                  onFocus={() => {}}
+                  onBlur={() => {}}
+                  extraTitle={
+                    <div>
+                      <Tooltip title="Post ID">
+                        <img src={SHARED_SVGS?.InfoIconBlack} />
+                      </Tooltip>
+                    </div>
+                  }
+                />
+              </div>
+            </div>
+          )}
+        </div> */}
+      </div>
+    </div>
+  );
+};

@@ -70,7 +70,6 @@ import {
   updateAllAssignedCustomers,
 } from './slice';
 import { dispatch } from '../root';
-import { getQueryParams } from '../helpers';
 import {
   ListInputItemOptions,
   TreeInputItemOptions,
@@ -79,6 +78,7 @@ import {
   mapDataToInputItems,
 } from '../filter';
 import { traverseFilterTree } from './helpers';
+import { getQueryParams } from '@zonofi/common';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -786,7 +786,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `/hub/reports/api/v1/customer-outstanding-report`,
+          url: `/hub/reports/api/v1/customer-metrics-report`,
           method: 'POST',
           params: args.params,
           body: args.body,

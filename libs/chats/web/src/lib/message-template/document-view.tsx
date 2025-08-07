@@ -1,12 +1,11 @@
 import React from 'react';
 import {
   chatStyles,
-  FileParams,
   isDocumentRequest,
   useHandleMediaDownload,
 } from '@zonofi/chats-common';
 import Icon from 'react-native-easy-icon';
-import { theme } from '@zonofi/common';
+import { FileParams, theme } from '@zonofi/common';
 import { ActivityIndicator } from 'react-native-paper';
 import { useFileDownloader } from '../helpers';
 import {
