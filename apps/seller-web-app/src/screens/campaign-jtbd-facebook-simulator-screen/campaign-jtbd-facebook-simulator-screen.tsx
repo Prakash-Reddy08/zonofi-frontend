@@ -15,7 +15,7 @@ export const CampaignJTBDFacebookSimulatorScreen: React.FC = () => {
     {
       title: 'Boost Ad Engagement with GenAI on WhatsApp',
       description:
-        'Facebook/ Insta/ Google Ads - can get significantly engaging with a GenAI on WhatsApp journey. Most B2B customers have multiple follow up questions on product, margin, schemes, availability etc. ',
+        'The AI agent responds to all follow up questions on product, margin, schemes, availability without any human involvement.',
       image: (
         <img src={SHARED_SVGS.WhatsAppIcon} alt="" width={55} height={55} />
       ),
