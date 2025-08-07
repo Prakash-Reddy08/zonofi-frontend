@@ -294,5 +294,6 @@ export const useInvoicePDFViewer = () => {
     openInvoicePdfUpload,
     zoomPluginInstance,
     pageNavigationPluginInstance,
+    getCoordinatesAPIResponse,
   };
 };

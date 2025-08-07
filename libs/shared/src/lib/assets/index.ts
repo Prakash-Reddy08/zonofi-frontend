@@ -693,7 +693,8 @@ import { ReactComponent as Parse } from './svgs/Parse.svg';
 import { ReactComponent as Payment_ } from './svgs/Payment.svg';
 import { ReactComponent as Product } from './svgs/Product.svg';
 import { ReactComponent as Search } from './svgs/search.svg';
-
+import SynchronizeBlue from './svgs/synchronize-blue.svg';
+import MappingArrow from './svgs/mapping-arrow.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1388,6 +1389,8 @@ export const SHARED_SVGS = {
   EditIconBlack,
   ZoomIn,
   ZoomOut,
+  SynchronizeBlue,
+  MappingArrow,
 };
 
 export * from './svgs/sidebar-icons';

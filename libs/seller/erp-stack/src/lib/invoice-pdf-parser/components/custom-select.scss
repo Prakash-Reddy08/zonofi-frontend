@@ -33,3 +33,24 @@
   align-items: center;
   justify-content: space-between;
 }
+
+.custom-select-scanning-text {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 12px;
+  color: #0067ff;
+}
+.custom-select-warning-text {
+  font-size: 12px;
+  color: #dd360c;
+}
+.custom-select-input-section {
+  display: flex;
+  flex-direction: row;
+}
+.custom-select-field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}

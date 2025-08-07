@@ -22,6 +22,9 @@ export const InvoicePdfViewer: React.FC = () => {
     openInvoicePdfUpload,
     zoomPluginInstance,
     pageNavigationPluginInstance,
+    getCoordinatesAPIResponse,
+    editModeCategories,
+    highlightAreas,
   } = useInvoicePDFViewer();
 
   const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
@@ -175,6 +178,11 @@ export const InvoicePdfViewer: React.FC = () => {
               <img src={SHARED_SVGS.InvoicePDF} alt="" /> Invoice Details
             </div>
             <div className="pdf-right-horizontal-line"></div>
+            <div className="pdf-right-info-section primary-font-regular">
+              <img src={SHARED_SVGS.InfoIconBlack} alt="" width={24} />
+              Select an expression for each parameter to retrieve the data from
+              the PDF.
+            </div>
             {invoiceDetailsOptions.map((option, index) => (
               <CustomSelect
                 key={index}
@@ -187,7 +195,10 @@ export const InvoicePdfViewer: React.FC = () => {
                 }}
                 color={option.color}
                 extractedValue={option.extractedValue}
+                getCoordinatesAPIResponse={getCoordinatesAPIResponse}
                 onEditClick={() => handleEditClick(option.label)}
+                editModeCategories={editModeCategories}
+                highlightAreas={highlightAreas}
               />
             ))}
           </div>
