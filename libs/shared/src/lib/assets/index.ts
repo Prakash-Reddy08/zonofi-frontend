@@ -632,8 +632,6 @@ import ThumbnailView from './pngs/thumbnail-view.png';
 import ExcelView from './pngs/excel-view.png';
 import GenerationFailedImage from './pngs/generation-failed-image.png';
 import LoadingAnimationLottie from './lotties/loading_animation_lottie.json';
-import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
-import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
 import PublishOnWhatsapp from './pngs/publish-on-whatsapp.png';
 import PublishOnCtwa from './pngs/publish-on-ctwa.png';
 import FacebookWhiteIcon from './svgs/facebook-icon.svg';

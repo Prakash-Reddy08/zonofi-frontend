@@ -257,7 +257,6 @@ export const useLoginSignupScreen = () => {
 
       return tagMap[medium ?? ''] || tagMap[source ?? ''] || [11]; // Default fallback
     };
-
     const tagIdsRes = getTagIds(
       sellerDetails?.utmMedium,
       sellerDetails?.utmSource

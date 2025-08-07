@@ -20,7 +20,7 @@ import {
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export interface PublishCampaignPayload {
@@ -38,7 +38,7 @@ export const useCampaignDetail = ({
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [params] = useSearchParams();
+
   const [popup, setPopup] = useState(false);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
@@ -80,6 +80,10 @@ export const useCampaignDetail = ({
     data: getCampaignDetailsResponse?.data?.data,
   };
 
+  const location = useLocation();
+
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
+
   const tabs = [
     {
       tabName: 'Analytics',
@@ -116,7 +120,7 @@ export const useCampaignDetail = ({
   const deleteCampaignItem = () => {
     deleteCampaign({
       workspaceId: workspaceId,
-      campaignId: params?.get('id'),
+      campaignId,
     });
   };
 
@@ -129,7 +133,7 @@ export const useCampaignDetail = ({
   const getCampaignDetails = () => {
     getCampaign({
       workspaceId,
-      campaignId: params?.get('id') || '',
+      campaignId,
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -161,8 +165,6 @@ export const useCampaignDetail = ({
       })
     );
   }, []);
-
-  const campaignId = params?.get('id') || '';
 
   const onClickPublish = (data: PublishCampaignPayload) => {
     const { sendAll, customerIds, varient, customerGroupIds, segmentIds } =

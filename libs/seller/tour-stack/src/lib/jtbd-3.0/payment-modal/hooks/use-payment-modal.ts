@@ -293,8 +293,8 @@ export const usePaymentModal = () => {
           title: 'Success',
         });
       } else {
-        setCurrentScreen('userAgreement');
-        // setCurrentScreen('purchasePlan');
+        // setCurrentScreen('userAgreement');
+        setCurrentScreen('purchasePlan');
       }
     } else if (
       !subscribeAPIResponse.isLoading &&

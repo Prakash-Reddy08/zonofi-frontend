@@ -17,17 +17,20 @@ import { titleTruncate } from '@zonofi/common/functions/title-truncate';
 import { useNavigate } from 'react-router-dom';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import { StatusClassMap } from '../hooks/get-conversation-list';
+import { TagsKey } from '../contstants';
 
 interface ConversationCardProps extends ConversationData {
   onAssignTeamMember: () => void;
   onMoreAction: () => void;
   findStatusCategory: (status: string) => ConversationStatusGroup;
+  findTagType: (tag: string) => TagsKey;
 }
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
   onAssignTeamMember,
   onMoreAction,
   findStatusCategory,
+  findTagType,
   ...item
 }) => {
   const {
@@ -113,7 +116,10 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
         {tags.length > 0 && (
           <div className="conversation-tags">
             {tags.map((x, idx) => (
-              <div className="conversation-tags-each font-semibold" key={idx}>
+              <div
+                className={`conversation-tags-${findTagType(x)} font-semibold`}
+                key={idx}
+              >
                 {startCase(camelCase(x))}
               </div>
             ))}
