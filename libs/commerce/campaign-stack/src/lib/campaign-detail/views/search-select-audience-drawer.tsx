@@ -1,0 +1,70 @@
+import React from 'react';
+import { DrawerWrapperNew } from '@zonofi/zo-components';
+import './search-select-audience-drawer.scss';
+import { DynamicSegmentsScreen } from '../../create-campaigns/views/dynamic-segments';
+import { GroupsScreen } from '../../create-campaigns/views/groups';
+import { AudienceSearchFooter } from '../section/audience-search-footer';
+
+interface SearchSelectAudienceDrawerProps {
+  drawerOpen: boolean;
+  onClose: () => void;
+  audienceType: 'Routes' | 'Customers' | 'Dynamic Segments' | 'Segments';
+  setAudienceIds: React.Dispatch<React.SetStateAction<string[]>>;
+  audienceIds: string[];
+  searchAddAudiences: () => void;
+  isMappingLoading?: boolean;
+  assignedAudienceIds?: string[];
+}
+
+export const SearchSelectAudienceDrawer: React.FC<
+  SearchSelectAudienceDrawerProps
+> = ({
+  drawerOpen,
+  onClose,
+  audienceType,
+  setAudienceIds,
+  audienceIds,
+  searchAddAudiences,
+  assignedAudienceIds,
+  isMappingLoading = false,
+}) => {
+  return (
+    <DrawerWrapperNew
+      width="auto"
+      open={drawerOpen}
+      onClose={onClose}
+      variant="default"
+    >
+      <div className="search-select-audience-drawer">
+        {audienceType === 'Dynamic Segments' && (
+          <DynamicSegmentsScreen
+            onChange={(key: string, val: any) => {
+              setAudienceIds(val);
+            }}
+            dynamicSegmentIds={audienceIds}
+          />
+        )}
+        {audienceType === 'Routes' ||
+          (audienceType === 'Segments' && (
+            <GroupsScreen
+              customerSegmentIds={audienceIds}
+              routeIds={audienceIds}
+              onChange={(key: string, val: any) => {
+                setAudienceIds(val);
+              }}
+              selectedTab={audienceType === 'Segments' ? 1 : 2}
+              fromCreate={false}
+            />
+          ))}
+      </div>
+      <AudienceSearchFooter
+        selectedIds={audienceIds}
+        setSelectedIds={setAudienceIds}
+        searchAddAudiences={searchAddAudiences}
+        assignedAudienceIds={assignedAudienceIds ? assignedAudienceIds : []}
+        isMappingLoading={isMappingLoading}
+        audienceType={audienceType}
+      />
+    </DrawerWrapperNew>
+  );
+};

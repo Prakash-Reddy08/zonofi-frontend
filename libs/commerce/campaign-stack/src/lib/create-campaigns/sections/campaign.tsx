@@ -193,19 +193,30 @@ export const Campaign: React.FC<CampaignProps> = ({
           {campaignData?.audienceType === 'dynamic' &&
             campaignData?.selectedTab === 0 && (
               <DynamicSegmentsScreen
-                campaignData={campaignData}
+                dynamicSegmentIds={campaignData?.dynamicSegmentIds}
                 onChange={onChange}
+                selectedTab={campaignData?.selectedTab}
               />
             )}
 
           {campaignData?.audienceType === 'dynamic' &&
             campaignData?.selectedTab === 1 && (
-              <GroupsScreen campaignData={campaignData} onChange={onChange} />
+              <GroupsScreen
+                customerSegmentIds={campaignData?.customerSegmentIds}
+                routeIds={campaignData?.routeIds}
+                onChange={onChange}
+                fromCreate={true}
+              />
             )}
 
           {campaignData?.audienceType === 'dynamic' &&
             campaignData?.selectedTab === 2 && (
-              <GroupsScreen campaignData={campaignData} onChange={onChange} />
+              <GroupsScreen
+                customerSegmentIds={campaignData?.customerSegmentIds}
+                routeIds={campaignData?.routeIds}
+                onChange={onChange}
+                fromCreate={true}
+              />
             )}
 
           {campaignData?.audienceType === 'ctwa' && (
@@ -286,7 +297,11 @@ export const Campaign: React.FC<CampaignProps> = ({
             </div>
           )}
 
-          <AudienceType onChange={onChange} campaignData={campaignData} />
+          <AudienceType
+            onChange={onChange}
+            campaignData={campaignData}
+            actionType={actionType}
+          />
 
           {/* 
           <CampaignMobilePreview

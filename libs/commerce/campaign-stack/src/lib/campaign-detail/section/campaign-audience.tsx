@@ -15,13 +15,22 @@ import { GetString } from '@zonofi/zo-components';
 import { useAudienceList } from '../hooks/useAudience';
 import React from 'react';
 import moment from 'moment';
+import { SearchSelectAudienceDrawer } from '../views/search-select-audience-drawer';
 
 interface CampaignAudienceProps {
   campaignDetails?: CampaignDetails;
+  onAddCustomers: () => void;
+  onAddAudience: () => void;
+  setOpenAudienceDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openAudienceDrawer: boolean;
 }
 
 export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
   campaignDetails,
+  onAddCustomers,
+  onAddAudience,
+  openAudienceDrawer,
+  setOpenAudienceDrawer,
 }) => {
   const {
     pageNo,
@@ -43,13 +52,16 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
     isEmpty,
     columns,
     audienceType,
-  } = useAudienceList({ campaignDetails });
+    audienceIds,
+    setAudienceIds,
+    onSearchAddAudience,
+    isAudienceMaping,
+  } = useAudienceList({ campaignDetails, setOpenAudienceDrawer });
 
-  const renderAddSegmentButton = () => {
+  const renderAddButton = () => {
     return (
       <div
         style={{
-          maxWidth: 175,
           maxHeight: 32,
           borderRadius: 4,
           border: '1px solid #32A7E8',
@@ -59,7 +71,13 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
           margin: '0px, 4px',
           cursor: 'pointer',
         }}
-        onClick={() => {}}
+        onClick={() => {
+          if (audienceType === 'Customers') {
+            onAddCustomers();
+          } else {
+            onAddAudience();
+          }
+        }}
       >
         <img
           alt="add-circle"
@@ -207,7 +225,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
             borderColor: '#32A7E8',
             placeholderText: 'Search by firm, contact name',
           }}
-          extraJSXElements={[renderAddSegmentButton()]}
+          extraJSXElements={[renderAddButton()]}
         />
       </div>
 
@@ -240,8 +258,8 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
         <div
           style={{
             ...(selectedIds && selectedIds.length > 0
-              ? { ...globalStyles.mB40 }
-              : {}),
+              ? { ...globalStyles.mB40, overflow: 'scroll' }
+              : { overflow: 'scroll' }),
           }}
         >
           <AllInclusiveTable
@@ -257,6 +275,20 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
             wrapperClassName={'tour-campaign-customer-list'}
           />
         </div>
+      )}
+      {openAudienceDrawer && (
+        <SearchSelectAudienceDrawer
+          drawerOpen={openAudienceDrawer}
+          onClose={() => {
+            setOpenAudienceDrawer(false);
+          }}
+          audienceIds={audienceIds}
+          setAudienceIds={setAudienceIds}
+          audienceType={audienceType}
+          isMappingLoading={isAudienceMaping}
+          searchAddAudiences={onSearchAddAudience}
+          assignedAudienceIds={[]}
+        />
       )}
     </div>
   );

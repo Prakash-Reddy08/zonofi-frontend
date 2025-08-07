@@ -23,7 +23,6 @@ import _ from 'lodash';
 
 interface CampaignAttemptsProps {
   openCampaignDrawer?: boolean;
-  onAddCustomers: () => void;
   columns: any;
   pageNo: number;
   pageSize: number;
@@ -61,7 +60,6 @@ interface CampaignAttemptsProps {
 
 export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   openCampaignDrawer,
-  onAddCustomers,
   columns,
   pageNo,
   pageSize,
@@ -378,7 +376,6 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             stringInputItemOptions: [],
             listInputItemOptions: [],
           }}
-          onAddAction={onAddCustomers}
           iconSize={25}
           extraJSXElements={[renderDatesDropDown()]}
           search={{

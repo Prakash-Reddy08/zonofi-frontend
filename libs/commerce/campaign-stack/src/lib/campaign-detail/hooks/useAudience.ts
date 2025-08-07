@@ -16,6 +16,9 @@ import {
   getAppliedFilters,
   getSelectedFilterIds,
   CampaignDetails,
+  useCreateCampaignMutation,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -30,9 +33,10 @@ import {
 } from '../configs';
 interface AudienceListProps {
   campaignDetails?: CampaignDetails;
+  setOpenAudienceDrawer: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const useAudienceList = (props: AudienceListProps) => {
-  const { campaignDetails } = props;
+  const { campaignDetails, setOpenAudienceDrawer } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -48,6 +52,8 @@ export const useAudienceList = (props: AudienceListProps) => {
   const campaignId = params?.get('id') || '';
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const [audienceIds, setAudienceIds] = useState<string[]>([]);
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
   const getAudienceList = (searchKey?: string) => {
     const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(',');
@@ -199,6 +205,68 @@ export const useAudienceList = (props: AudienceListProps) => {
 
   const handleKeyEnter = () => {};
 
+  const onSearchAddAudience = () => {
+    const formData = new FormData();
+
+    if (audienceType === 'Dynamic Segments') {
+      audienceIds?.map((id) => {
+        formData.append('dynamicSegmentIds[]', id);
+      });
+    }
+
+    if (audienceType === 'Segments') {
+      audienceIds?.map((id) => {
+        formData.append(
+          'customerGroups[]',
+          JSON.stringify({ id, type: 'segments' })
+        );
+      });
+    }
+
+    if (audienceType === 'Routes') {
+      audienceIds?.map((id) => {
+        formData.append(
+          'customerGroups[]',
+          JSON.stringify({ id, type: 'routes' })
+        );
+      });
+    }
+    formData.append('id', campaignId);
+    //@ts-ignore
+    formData.append('sendNow', false);
+
+    createCampaign({
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+      body: formData,
+    });
+  };
+
+  useEffect(() => {
+    if (createCampaignResponse?.isSuccess) {
+      setOpenAudienceDrawer(false);
+      getAudienceList();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${audienceType} Added Successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (createCampaignResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to add ${audienceType}`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
+      setOpenAudienceDrawer(false);
+    }
+  }, [createCampaignResponse]);
+
   return {
     columns,
     setPageNo,
@@ -223,5 +291,9 @@ export const useAudienceList = (props: AudienceListProps) => {
     setSelectedIds,
     currentPageIds,
     audienceType,
+    audienceIds,
+    setAudienceIds,
+    onSearchAddAudience,
+    isAudienceMaping: createCampaignResponse?.isLoading,
   };
 };

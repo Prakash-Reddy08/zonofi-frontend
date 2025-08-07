@@ -1,7 +1,7 @@
 import React from 'react';
 import { useGroups } from '../hooks/useGroups';
 
-import { globalStyles } from '@zonofi/shared';
+import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 import { CustomHeader } from '@zonofi/seller-design-system';
 
@@ -10,20 +10,38 @@ import { GroupsPanel } from './groups-panel';
 import '../create-campaign.scss';
 
 interface GroupsScreenProps {
-  campaignData: CampaignDataProps;
+  customerSegmentIds?: string[];
+  routeIds?: string[];
   onChange: (key: string, val: any) => void;
+  selectedTab?: number;
+  fromCreate?: boolean;
 }
 
 export const GroupsScreen: React.FC<GroupsScreenProps> = ({
-  campaignData,
+  customerSegmentIds,
+  routeIds,
   onChange,
+  selectedTab,
+  fromCreate,
 }) => {
   const { tabs, foldersData, onKeyEnter, onClearSearch, searchKey } = useGroups(
     {
-      campaignData,
-      onChange,
+      selectedTab,
     }
   );
+
+  const renderColseIcon = () => (
+    <div
+      className="create-campaign-drawer-header-coin-close-btn"
+      style={{ ...globalStyles.mR14 }}
+    >
+      <SHARED_SVGS.CloseCross
+        onClick={() => onClose && onClose()}
+        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+      />
+    </div>
+  );
+
   return (
     <div
       style={{
@@ -33,7 +51,10 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
         flex: 1,
       }}
     >
-      <div className="campaign-groups-module-screen">
+      <div
+        className="campaign-groups-module-screen"
+        style={{ ...(fromCreate ? { ...globalStyles.mR0 } : {}) }}
+      >
         <div
           style={{
             ...globalStyles.pR12,
@@ -42,13 +63,23 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
           }}
         >
           <CustomHeader
-            left={['newTabs']}
+            left={fromCreate ? ['newTabs'] : ['heading']}
             right={['search', 'break', 'filter']}
+            heading={
+              !fromCreate
+                ? {
+                    text: `Search and Select ${
+                      selectedTab === 1 ? 'Segments' : 'Routes'
+                    }`,
+                    fontSize: 16,
+                  }
+                : { text: '' }
+            }
             tabs={{
               setSelectedTab: (e) => {
                 onChange('selectedTab', e);
               },
-              selectedTab: campaignData?.selectedTab ?? 0,
+              selectedTab: selectedTab ?? 0,
               tabContent: tabs,
               tabButtonContainerStyles: {
                 paddingLeft: 0,
@@ -80,17 +111,17 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
             }}
             SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}
           />
+          extraJSXElements={[renderColseIcon()]}
         </div>
 
         <GroupsPanel
           foldersData={foldersData}
           searchText={searchKey || ''}
-          groupIds={[
-            ...(campaignData?.customerSegmentIds ?? []),
-            ...(campaignData?.routeIds ?? []),
-          ]}
+          groupIds={[...(customerSegmentIds ?? []), ...(routeIds ?? [])]}
           onChange={onChange}
-          campaignData={campaignData}
+          customerSegmentIds={customerSegmentIds}
+          routeIds={routeIds}
+          selectedTab={selectedTab}
         />
       </div>
     </div>
