@@ -15,6 +15,7 @@ interface GroupsScreenProps {
   onChange: (key: string, val: any) => void;
   selectedTab?: number;
   fromCreate?: boolean;
+  onClose?: () => void;
 }
 
 export const GroupsScreen: React.FC<GroupsScreenProps> = ({
@@ -23,6 +24,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
   onChange,
   selectedTab,
   fromCreate,
+  onClose,
 }) => {
   const { tabs, foldersData, onKeyEnter, onClearSearch, searchKey } = useGroups(
     {
