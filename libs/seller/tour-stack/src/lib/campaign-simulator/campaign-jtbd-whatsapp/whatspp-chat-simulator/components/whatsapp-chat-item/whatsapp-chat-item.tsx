@@ -1,12 +1,13 @@
 import { Button } from '@mui/material';
-import {
-  chatStyles,
-  TemplateButtonTypeEnum,
-  useGetMessageData,
-  useRenderComponent,
-} from '@zonofi/chats-common';
+import { chatStyles, useGetMessageData } from '@zonofi/chats-common';
 import { MessageLabel, ReplyView, TemplateComponents } from '@zonofi/chats-web';
-import { MessageEnvelope, MessageType, theme } from '@zonofi/common';
+import {
+  MessageEnvelope,
+  MessageType,
+  TemplateButtonTypeEnum,
+  theme,
+  useRenderTemplateUi,
+} from '@zonofi/common';
 import React from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
@@ -39,8 +40,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
 }) => {
   const {
     variant,
-    userName,
-    userNameColor,
     msgTime,
     buttons,
     template,
@@ -48,27 +47,13 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     repliedForMessage,
     label,
     msgId,
-    actionButton,
-    connectedThread,
-    failedToSend,
     bannerData,
-    messageTag,
-    waConfigName,
-    waGroup,
-    handleGetWaGroupMessages,
     repliedForMessageData,
-    tagValue,
-    subTagValue,
-    channelId,
     msgType,
-    timetoken,
     deleted,
-    generateFileUrlPayload,
-    text,
-    customerId,
   } = useGetMessageData(envelope);
 
-  const renderedComponents = useRenderComponent(
+  const renderedComponents = useRenderTemplateUi(
     template,
     bannerData,
     TemplateComponents(variant)
@@ -115,15 +100,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         <div className="button-container">
           {buttons?.map(
             (
-              {
-                text,
-                color,
-                isLoading = false,
-                disabled = false,
-                navigateTo,
-                type,
-                menuItems,
-              },
+              { text, color, isLoading = false, navigateTo, type, menuItems },
               index
             ) => {
               let isDisabled = !(
@@ -148,6 +125,10 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       }
                       publishQuickReply(msgId, text);
                       isDisabled = true;
+                    } else if (type === TemplateButtonTypeEnum.URL) {
+                      if (text === 'Order Now' && isTourActive) {
+                        dispatch(updateActiveTourTooltipIndex(13));
+                      }
                     } else if (
                       type === TemplateButtonTypeEnum.INTERACTIVE &&
                       menuItems

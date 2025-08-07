@@ -40,6 +40,7 @@ import {
   ViewSelectedInvoicesScreen,
   ConversationListScreen,
   CollectPaymentsScreen,
+  ConversationMessagesScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -66,6 +67,7 @@ import {
   logOut,
   clearCollectPaymentSuccess,
   clearSelectedItemsMap,
+  updateWorkspaces,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -141,6 +143,7 @@ export const AppNavigator: React.FC = () => {
           const workspaces = await fetchWorkspaces().unwrap();
           if (workspaces && !isEmpty(workspaces)) {
             dispatch(updateWorkspace(workspaces?.[0]));
+            dispatch(updateWorkspaces(workspaces));
             dispatch(authenticate());
           }
           getConfigAPI({
@@ -382,6 +385,10 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}
             element={<ConversationListScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CONVERSATION_MESSAGES}
+            element={<ConversationMessagesScreen />}
           />
         </>
       )}

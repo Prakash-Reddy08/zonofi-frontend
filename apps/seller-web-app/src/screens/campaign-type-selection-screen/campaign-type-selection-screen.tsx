@@ -118,6 +118,10 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
             <span className="campaign-type-selection-screen-body-header primary-font-bold">
               How would you want to publish the campaign?
             </span>
+            <span className="campaign-type-selection-screen-body-header primary-font-regular">
+              Campaign • GenAI Conversations • Contextual Engagement • Enquiry /
+              Orders{' '}
+            </span>
             <div className="campaign-type-selection-screen-body-cards">
               <div className="campaign-type-selection-screen-body-cards-card">
                 <img
@@ -130,9 +134,9 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                     WhatsApp
                   </span>
                   <span className="card-text-description primary-font-regular">
-                    Send your campaign directly to your customers on WhatsApp.
-                    Get faster engagement with images, offers, and order links
-                    delivered straight to their chats.
+                    Upsell/ Increase Basket Size to existing customers •
+                    Reactivate dormant customers • Engage with inactive/ new
+                    customers.
                   </span>
                 </div>
                 {campaignData?.isSubscribed ? (
@@ -227,25 +231,46 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                     }
                   />
                 ) : (
-                  <ZoButton
-                    label={'Publish on WhatsApp'}
-                    onClick={() => {
-                      if (isTourActive) {
-                        dispatch(updateActiveTourTooltipIndex(11));
-                      }
-                      onClickPublish(
-                        true,
-                        campaignData?.selectedCampaignId,
-                        []
-                      );
-                      setSelectedCampaignAction('whatsApp');
-                      setSuccessModal(true);
+                  <span
+                    style={{
+                      ...globalStyles.flexColumnAlFlexStart,
+                      gap: 4,
                     }}
-                    className="card-button whatsapp-btn"
-                    startIcon={
-                      <img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />
-                    }
-                  />
+                  >
+                    <ZoButton
+                      label={'Publish on WhatsApp'}
+                      onClick={() => {
+                        if (isTourActive) {
+                          dispatch(updateActiveTourTooltipIndex(11));
+                        }
+                        onClickPublish(
+                          true,
+                          campaignData?.selectedCampaignId,
+                          []
+                        );
+                        setSelectedCampaignAction('whatsApp');
+                        setSuccessModal(true);
+                      }}
+                      className="card-button whatsapp-btn"
+                      startIcon={
+                        <img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />
+                      }
+                    />
+                    <span
+                      style={{
+                        color: '#8C8C8C',
+                        fontSize: 12,
+                        lineHeight: '16px',
+                        fontWeight: 400,
+                        fontFamily: 'Segoe-UI-VF',
+                        textAlign: 'center',
+                        fontVariantNumeric: 'lining-nums proportional-nums',
+                      }}
+                    >
+                      Conversation/ engagement Messaging • Known customer list.
+                      • ~₹0.90 / delivered message
+                    </span>
+                  </span>
                 )}
               </div>
               <div className="campaign-type-selection-screen-body-cards-card">
@@ -256,23 +281,47 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 />
                 <div className="card-text">
                   <span className="card-text-heading primary-font-semibold">
-                    CTWA
+                    Click to WhatsApp (CTWA) on Facebook/ Insta
                   </span>
                   <span className="card-text-description primary-font-regular">
-                    Publish your campaign to Facebook and reach a broader
-                    audience. Boost visibility with engaging visuals and drive
-                    interest through likes, shares, and comments.
+                    Upsell/ Increase Basket Size to existing customers •
+                    Reactivate dormant customers • Engage with inactive/ new
+                    customers.
                   </span>
                 </div>
-                <ZoButton
-                  label={'Post Ad for CTWA'}
-                  onClick={() => {
-                    setSelectedCampaignAction('CTWA');
-                    setSuccessModal(true);
+                <span
+                  style={{
+                    ...globalStyles.flexColumnAlFlexStart,
+                    gap: 4,
                   }}
-                  className="card-button ctwa-btn"
-                  startIcon={<img src={SHARED_SVGS.FacebookWhiteIcon} alt="" />}
-                />
+                >
+                  <ZoButton
+                    label={'Post Ad for CTWA'}
+                    onClick={() => {
+                      setSelectedCampaignAction('CTWA');
+                      setSuccessModal(true);
+                      dispatch(updateActiveTourTooltipIndex(14));
+                    }}
+                    className="card-button ctwa-btn"
+                    startIcon={
+                      <img src={SHARED_SVGS.FacebookWhiteIcon} alt="" />
+                    }
+                  />
+                  <span
+                    style={{
+                      color: '#8C8C8C',
+                      fontSize: 12,
+                      lineHeight: '16px',
+                      fontWeight: 400,
+                      fontFamily: 'Segoe-UI-VF',
+                      textAlign: 'center',
+                      fontVariantNumeric: 'lining-nums proportional-nums',
+                    }}
+                  >
+                    Upper Funnel Messaging • Heuristic Targeting • ~₹0.1 - ₹0.3/
+                    impression
+                  </span>
+                </span>
               </div>
             </div>
           </div>
@@ -288,7 +337,11 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
           }}
           onClickPublish={onClickPublish}
           setSuccessModal={(bool) => {
-            onClickPublish(true, campaignData?.selectedCampaignId, []);
+            onClickPublish(
+              true,
+              campaignData?.selectedCampaignId,
+              campaignData?.customersIds
+            );
             setSelectedCampaignAction('whatsApp');
             setSuccessModal(bool);
           }}

@@ -1,11 +1,15 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ConversationStatusGroup } from './conversations-model';
+import {
+  ConversationData,
+  ConversationStatusGroup,
+} from './conversations-model';
 import { RootState } from '../root/ReduxStore.store';
 
 export const CONVERSATION_FETAURE_KEY = 'conversations';
 
 export interface ConversationSliceState {
   conversationStatusMap: Record<ConversationStatusGroup, string[]>;
+  currentConversation: ConversationData | null;
 }
 
 export const initialConversationDataState: ConversationSliceState = {
@@ -14,6 +18,7 @@ export const initialConversationDataState: ConversationSliceState = {
     [ConversationStatusGroup.INPROGRESS]: [],
     [ConversationStatusGroup.CLOSED]: [],
   },
+  currentConversation: null,
 };
 
 export const conversationSlice = createSlice({
@@ -26,10 +31,17 @@ export const conversationSlice = createSlice({
     ) {
       state.conversationStatusMap = action.payload;
     },
+    updateCurrentConversation(
+      state,
+      action: PayloadAction<ConversationData | null>
+    ) {
+      state.currentConversation = action.payload;
+    },
   },
 });
 
-export const { loadConversationStatusMap } = conversationSlice.actions;
+export const { loadConversationStatusMap, updateCurrentConversation } =
+  conversationSlice.actions;
 
 export const getConversationSliceState = (
   rootState: RootState
@@ -38,4 +50,9 @@ export const getConversationSliceState = (
 export const getConversationStatusMap = createSelector(
   getConversationSliceState,
   (state) => state.conversationStatusMap
+);
+
+export const getCurrentConversation = createSelector(
+  getConversationSliceState,
+  (state) => state.currentConversation
 );

@@ -83,7 +83,7 @@ const AppNavigator: React.FC = () => {
   const permissions = (permissions: string[], element: React.FC) => {
     const hasPermission =
       (userPermissions &&
-        permissions.some((item) => userPermissions.includes(item))) ||
+        permissions?.some((item) => userPermissions.includes(item))) ||
       _.isEmpty(permissions);
 
     return permissionWrapper(hasPermission, element, location);

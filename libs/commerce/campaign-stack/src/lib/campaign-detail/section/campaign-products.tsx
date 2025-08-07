@@ -49,9 +49,6 @@ interface CampaignProductsProps {
 }
 
 export const CampaignProducts: React.FC<CampaignProductsProps> = ({
-  setSelectedTab,
-  selectedTab,
-  tabs,
   onAddProducts,
   columns,
   pageNo,
@@ -78,43 +75,6 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
   ]);
-
-  const customHeading = () => {
-    return (
-      <div style={{ display: 'flex' }}>
-        {tabs.map((tab) => (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              ...globalStyles.pL16,
-            }}
-          >
-            <CustomSvg
-              svg={tab.tabIcon}
-              height={16}
-              width={16}
-              colors={{
-                fill: selectedTab === tab?.tabName ? '#32A7E8' : '#000000',
-              }}
-            />
-            <GetString
-              text={tab?.tabName}
-              fontStyle={'bold'}
-              fontColor={tab.tabName === selectedTab ? '#2C9AD9' : '#626F86'}
-              onClick={() => setSelectedTab(tab?.tabName)}
-              style={{
-                cursor: 'pointer',
-                padding: '15.4px 8px',
-                borderBottom:
-                  tab?.tabName === selectedTab ? '2px solid #2C9AD9' : '',
-              }}
-            />
-          </div>
-        ))}
-      </div>
-    );
-  };
 
   return (
     <div className="customer-products-list">

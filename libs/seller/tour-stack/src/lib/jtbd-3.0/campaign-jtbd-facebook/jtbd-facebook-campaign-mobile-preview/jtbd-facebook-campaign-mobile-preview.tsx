@@ -4,9 +4,11 @@ import { SimulatorMobileLayout } from '../../../campaign-simulator';
 import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import {
   CampaignMessage,
+  dispatch,
   getCampaignData,
   getUser,
   getWorkspace,
+  updateActiveTourTooltipIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
@@ -34,6 +36,7 @@ export const processText = (
 
   const processedText = campaignData?.templateDescription
     ?.split('\n\n')
+    ?.slice(1, 3)
     .map((segment, index) => {
       const replacedSegment = segment
         .replace(/\*?\{\{(\d)\}\}\*?/g, (_, number) => {
@@ -60,7 +63,7 @@ export const processText = (
         <div
           key={index}
           dangerouslySetInnerHTML={{ __html: replacedSegment }}
-          className="primary-font-regular"
+          className="tertiary-font-regular"
           style={{
             fontSize: '14px',
             lineHeight: '24px',
@@ -80,7 +83,7 @@ export const FaceBookCampaignMobilePreview: React.FC<
   const navigate = useNavigate();
   return (
     <SimulatorMobileLayout>
-      <div className="facebook-campaign-mobile-preview-container">
+      <div className="facebook-campaign-mobile-preview-container tertiary-font-regular">
         <img
           src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/facebook-header.svg"
           alt=""
@@ -96,7 +99,9 @@ export const FaceBookCampaignMobilePreview: React.FC<
                 alt=""
               />
               <div className="profile-details">
-                <div className="profile-name">{workspace?.spaceName}</div>
+                <div className="profile-name tertiary-font-semibold">
+                  {workspace?.spaceName}
+                </div>
                 <div className="profile-meta">Sponsored</div>
               </div>
             </div>
@@ -106,8 +111,6 @@ export const FaceBookCampaignMobilePreview: React.FC<
           <div className="facebook-campaign-mobile-preview-content">
             <div className="text-section">
               <p>
-                <strong>{campaignData?.campaignName}</strong>
-                <br />
                 {processText(
                   {
                     messages: campaignData?.messages,
@@ -130,14 +133,17 @@ export const FaceBookCampaignMobilePreview: React.FC<
 
             <div className="link-box">
               <div className="link-texts">
-                <div className="link-domain">
+                <div className="link-domain tertiary-font-regular">
                   {user?.mobile ? `+91 ${user?.mobile.slice(-10)}` : '-'}
                 </div>
-                <div className="link-headline">{headline}</div>
+                <div className="link-headline tertiary-font-semibold">
+                  {headline}
+                </div>
               </div>
               <button
                 className="cta-button"
                 onClick={() => {
+                  dispatch(updateActiveTourTooltipIndex(11));
                   navigate(ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path);
                 }}
               >
@@ -147,16 +153,16 @@ export const FaceBookCampaignMobilePreview: React.FC<
             </div>
 
             <div className="stats">
-              <div className="stats-left primary-font-regular">
+              <div className="stats-left tertiary-font-regular">
                 <img src={SHARED_PNGS.FacebookLikes} alt="" width={20} />
                 541
               </div>
-              <div className="stats-right primary-font-regular">
+              <div className="stats-right tertiary-font-regular">
                 26 Comments 87 Shares
               </div>
             </div>
             <div className="action-btns">
-              <div className="action-btn primary-font-regular">
+              <div className="action-btn tertiary-font-regular">
                 <div
                   style={{
                     width: '18px',
@@ -170,7 +176,7 @@ export const FaceBookCampaignMobilePreview: React.FC<
                 />
                 Like
               </div>
-              <div className="action-btn primary-font-regular">
+              <div className="action-btn tertiary-font-regular">
                 <div
                   style={{
                     width: '18px',
@@ -184,7 +190,7 @@ export const FaceBookCampaignMobilePreview: React.FC<
                 />
                 Comment
               </div>
-              <div className="action-btn primary-font-regular">
+              <div className="action-btn tertiary-font-regular">
                 <div
                   style={{
                     width: '18px',

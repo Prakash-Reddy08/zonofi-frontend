@@ -9,6 +9,7 @@ import {
   colors,
   CustomFooter,
   CustomSvg,
+  globalStyles,
   SHARED_SVGS,
   TableSkeleton,
   Tag,
@@ -161,7 +162,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         right={
           productsData?.length === 0 || _.isUndefined(productsData)
             ? []
-            : ['search', 'other', 'break', 'pagination']
+            : ['search', 'pagination', 'break', 'other']
         }
         heading={{
           text: `${
@@ -205,11 +206,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           sales: true,
         }}
         extraJSXElements={[
-          <CreateCampaignDropdown
-            setOpenUploadDrawer={setOpenProductUploadDrawer}
-            selectAndSearchClick={setOpenProductsDrawer}
-            type={'Product'}
-          />,
+          <div style={{ ...globalStyles.mR16 }}>
+            <CreateCampaignDropdown
+              setOpenUploadDrawer={setOpenProductUploadDrawer}
+              selectAndSearchClick={setOpenProductsDrawer}
+              type={'Product'}
+            />
+          </div>,
         ]}
       />
       {/* <AppliedSmartFilterView /> */}

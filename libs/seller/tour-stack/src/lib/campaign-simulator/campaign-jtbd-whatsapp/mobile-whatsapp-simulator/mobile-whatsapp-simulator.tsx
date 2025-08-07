@@ -11,11 +11,12 @@ import {
 
 interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator: (url: string) => void;
+  setContentIndex: (val: number) => void;
 }
 
 export const MobileWhatsappSimulator: React.FC<
   MobileWhatsappSimulatorProps
-> = ({ changeToZonoMoneySimulator }) => {
+> = ({ changeToZonoMoneySimulator, setContentIndex }) => {
   const {
     chatContainerRef,
     chatInputBorderRadius,
@@ -34,7 +35,7 @@ export const MobileWhatsappSimulator: React.FC<
     sendWhatsappMessage,
     setMsgText,
     quickReply,
-  } = useMobileWhatsappSimulator();
+  } = useMobileWhatsappSimulator({ setContentIndex });
 
   return (
     <div className="mobile-whatsapp-simulator tertiary-font-regular">

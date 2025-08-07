@@ -1,5 +1,5 @@
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
-import React, { PropsWithChildren } from 'react';
+import React, { CSSProperties, PropsWithChildren } from 'react';
 import './converation-update-modal.scss';
 import { ReactComponent as CloseIcon } from '@zonofi/svg-icons/close.svg';
 
@@ -8,6 +8,7 @@ interface ConversationUpdateModalProps {
   onClose: () => void;
   header: string;
   customerName: string;
+  style?: CSSProperties;
 }
 
 type Props = PropsWithChildren<ConversationUpdateModalProps>;
@@ -18,6 +19,7 @@ export const ConversationUpdateModal: React.FC<Props> = ({
   header,
   customerName,
   children,
+  style,
 }) => {
   return (
     <SwipeableDrawer
@@ -27,7 +29,7 @@ export const ConversationUpdateModal: React.FC<Props> = ({
       onOpen={() => {}}
       PaperProps={{
         className: 'conversation-update-modal font-regular',
-        style: { background: '#ecf0f5', maxHeight: '90dvh' },
+        style: { background: '#ecf0f5', maxHeight: '90dvh', ...style },
       }}
     >
       <div className="conversation-update-modal-header">

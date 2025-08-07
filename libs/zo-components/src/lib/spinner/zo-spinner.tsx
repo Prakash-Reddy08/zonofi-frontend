@@ -9,7 +9,7 @@ interface ZoSpinnerProps {
   className?: string;
 }
 
-const ZoSpinner: React.FC<ZoSpinnerProps> = ({
+export const ZoSpinner: React.FC<ZoSpinnerProps> = ({
   size = 'medium',
   className = '',
 }) => {
@@ -37,5 +37,3 @@ const ZoSpinner: React.FC<ZoSpinnerProps> = ({
     />
   );
 };
-
-export default ZoSpinner;

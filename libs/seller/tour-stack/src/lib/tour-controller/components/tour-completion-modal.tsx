@@ -177,7 +177,7 @@ export const TourCompletionModal: React.FC = () => {
                         />
                       )
                     }
-                    className={`home-screen-new-container-body-steps-item-button primary-font-semibold ${toKebabCase(
+                    className={`jtbd-tour-controller-button  primary-font-semibold ${toKebabCase(
                       item?.name
                     )} ${idx === 0 ? 'button-selected' : ''} ${
                       idx === 0 ? 'button-completed' : ''

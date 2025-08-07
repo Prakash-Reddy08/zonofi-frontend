@@ -37,7 +37,7 @@ export const MoreActionsModal: React.FC<MoreActionsModalProps> = ({
       header="More Actions"
       customerName={customerName}
     >
-      <ModalContentsList data={options} showSelection={true} />
+      <ModalContentsList data={options} />
     </ConversationUpdateModal>
   );
 };

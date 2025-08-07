@@ -2,7 +2,7 @@
 
 .whatsapp-chat-simulator {
   @include flexGap(column-reverse, 12px);
-  overflow: auto;
+  overflow: auto !important;
   padding: 10px;
 
   .dateSeparator {

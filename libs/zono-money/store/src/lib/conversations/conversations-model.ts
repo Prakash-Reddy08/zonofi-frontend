@@ -1,7 +1,13 @@
+import { MessagePayload } from '@zonofi/common/schema/message/inferface';
 export interface ConversationListRequest {
   sellerWorkspaceId: string;
   limit: number;
   lastMessageAt?: string;
+  assigneeId?: string;
+  category?: string;
+  startDate?: string; // Start date for filtering (ISO string)
+  endDate?: string; // End date for filtering (ISO string)
+  assignedToMe?: boolean;
 }
 
 export interface ConversationListResponse {
@@ -12,6 +18,7 @@ export interface ConversationListResponse {
 }
 
 export interface ConversationData {
+  customerPhone?: string;
   customerName?: string;
   metadata: ConversationMetadata;
   lastMessageAt: string;
@@ -22,11 +29,12 @@ export interface ConversationData {
   conversationId: string;
   workspaceId: string;
   customerId: string;
+  summary?: string;
 }
 
 interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
-  tags: unknown[];
+  tags: string[];
 }
 
 interface ConversationPagination {
@@ -78,4 +86,35 @@ export enum ConversationStatusGroup {
 interface Status {
   status: string;
   category: ConversationStatusGroup;
+}
+
+export interface ConversationMessagesRequest {
+  conversationId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface ConversationMessagesResponse {
+  success: boolean;
+  data: ConversationMessage[];
+  message: string;
+}
+
+export interface ConversationMessage {
+  entityType: string;
+  stats: Record<string, { datetime: string; description?: string }>;
+  workspace_entityType_entityId: string;
+  created_at: string;
+  attemptId: string;
+  entityId: string;
+  pubnubMessage: MessagePayload;
+  message: any;
+  conversationId: string;
+  workspaceId: string;
+  sid: string;
+  entityType_entityId: string;
+  update_at: string;
+  channelId: string;
+  timetoken: string;
+  workspace_entityType: string;
+  customerId: string;
 }

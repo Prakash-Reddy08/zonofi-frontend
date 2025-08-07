@@ -16,6 +16,7 @@ export * from './customers-upload/customers-upload';
 export * from './erp-products-upload-batch-details/erp-products-upload-batch-details';
 export * from './erp-customers-upload-batch-details/erp-customers-upload-batch-details';
 export * from './ai-agent/ai-agent';
+export * from './bot-library/bot-library';
 export * from './beat-upload/beat-upload';
 export * from './welcome-screen/welcome-screen';
 export * from './preview-flow-screen/preview-flow-screen';

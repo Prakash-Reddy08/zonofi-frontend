@@ -10,7 +10,7 @@ interface SupportUserDrawerProps {
   onCloseDrawer: () => void;
   isLoading?: boolean;
   supportUserId?: string;
-  editHandle: () => void;
+  editHandle?: () => void;
 }
 
 export const SupportUserDrawer: React.FC<SupportUserDrawerProps> = ({

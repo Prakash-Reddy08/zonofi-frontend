@@ -62,7 +62,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
 
   const onNavigate = (user: MappedWorskpaceForSupportResponse) => {
     dispatch(updateSelectedSupportUser(user));
-    navigation(USERS_LIST.MANAGE_ACCESS, {
+    navigation(USERS_LIST.MANAGE_ACCESS.replace(':userId', user.id), {
       state: {
         headerText: user.firstName,
       },
@@ -84,14 +84,14 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
       ),
       mobile: user?.mobile ? `+91 ${user.mobile.slice(3)}` : '-',
       email: user?.email ?? '-',
-      accountStatus: '-',
+
       access: (
         <div
           onClick={() => {
             onClickEvent(user?.id, 'Edit');
           }}
         >
-          {user?.workspaceRoles?.length}
+          {user?.workspaceAccessCount}
         </div>
       ),
       manage: {

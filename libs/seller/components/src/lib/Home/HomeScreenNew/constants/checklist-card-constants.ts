@@ -39,7 +39,7 @@ export const mainChecklistItems = [
     imageKey: 'PublishCampaign',
     panel: 'panel4',
     initialChecklistItemToBeActive: 7,
-    checklistItems: [7, 8, 9],
+    checklistItems: [7, 8],
   },
 ];
 

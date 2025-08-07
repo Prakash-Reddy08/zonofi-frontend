@@ -238,7 +238,11 @@ export const Companies: React.FC = () => {
                         </h2>
                         {company.name === companyNamePrev && (
                           <div className="sync-warning">
-                            <h3 className="infoCompany">Last Synced.</h3>
+                            <h3 className="infoCompany">
+                              {Syncing && company.name === companyName
+                                ? 'Syncing...'
+                                : 'Last Synced.'}
+                            </h3>
                           </div>
                         )}
 
@@ -278,12 +282,6 @@ export const Companies: React.FC = () => {
                         </h3> */}
                       </div>
                     </div>
-
-                    {Syncing && company.name === companyName && (
-                      <span className="sync-status">
-                        {company.name} Syncing...
-                      </span>
-                    )}
 
                     {isActive && uploadedBatches < totalBatches && (
                       <div className="progress-container">

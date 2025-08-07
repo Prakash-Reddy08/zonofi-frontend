@@ -41,8 +41,8 @@ export const InvoiceListScreen: React.FC = () => {
     showSearch,
     setShowSearch,
     isLoading,
-    filterIndex,
-    setFilterIndex,
+    filterPage,
+    setFilterPage,
     selectInvoice,
     setSelectInvoice,
     handleSendBulkInvoice,
@@ -99,7 +99,7 @@ export const InvoiceListScreen: React.FC = () => {
                     applyNewDateRange(datesRange as DateRangeState);
                   }}
                   handleCustomRange={() => {
-                    setFilterIndex(0);
+                    setFilterPage('DateRange');
                     setShowFilter(true);
                   }}
                 />
@@ -161,7 +161,7 @@ export const InvoiceListScreen: React.FC = () => {
         route={FilterRoute.Invoice}
         onClose={() => setShowFilter(false)}
         open={showFilter}
-        openAtIndex={filterIndex}
+        filterPage={filterPage}
       />
     </>
   );

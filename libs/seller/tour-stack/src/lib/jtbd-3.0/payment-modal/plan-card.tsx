@@ -18,11 +18,6 @@ export const PlanCard: React.FC<PlanCardProps> = ({
           Suggested
         </div>
       )}
-      {plan.discount && (
-        <div className="payment-discount-badge primary-font-regular">
-          {plan.discount}
-        </div>
-      )}
       <img className="payment-plan-icon" src={plan.icon} alt="" />
       <div className="payment-plan-details">
         <h4 className="primary-font-semibold">{plan.name}</h4>
@@ -32,8 +27,11 @@ export const PlanCard: React.FC<PlanCardProps> = ({
             <div className="primary-font-bold">Set Up + Monthly Fee</div>
           ) : (
             <div className="primary-font-bold">
-              {price}
-              <span className="primary-font-regular">/month</span>
+              <span className="payment-plan-price-value"></span>
+              {price}{' '}
+              <span className="primary-font-regular payment-plan-price-month">
+                /month
+              </span>
             </div>
           )}
         </div>

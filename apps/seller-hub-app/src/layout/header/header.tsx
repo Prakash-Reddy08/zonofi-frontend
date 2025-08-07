@@ -119,7 +119,12 @@ export const Header: React.FC<HeaderProps> = ({
                       onPress={onPress}
                     >
                       {isString(icon) ? (
-                        <img src={icon} alt={`right-icon-${index}`} />
+                        <img
+                          src={icon}
+                          alt={`right-icon-${index}`}
+                          height={20}
+                          width={20}
+                        />
                       ) : (
                         icon
                       )}

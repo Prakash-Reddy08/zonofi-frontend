@@ -420,7 +420,8 @@ export const useCatalogScreen = () => {
         lines: [
           {
             productVariantId: item?.productVariantId,
-            quantity: item?.minOrderQty,
+            quantity:
+              isSimulation && item?.minOrderQty === 0 ? 1 : item?.minOrderQty,
             operator: 'add',
           },
         ],

@@ -8,7 +8,6 @@ import CodeIcon from './code-icon.svg';
 import Envelope from './envelope.svg';
 import FirmIcon from './firm-icon.svg';
 import Location from './location.svg';
-import PhoneIcon from './phone-icon.svg';
 import UserIcon from './user-icon.svg';
 import OrderWhatsAppSource from './whatsapp-source.svg';
 import TagIcon from './tag-icon.svg';
@@ -93,8 +92,15 @@ import ClosedConversation from './closed-conversation.svg';
 import ChangeStatus from './change-status.svg';
 import UpiIcon from './upi-icon.svg';
 import BankIcon from './bank-icon.svg';
+import Whatsapp from './whatsapp.svg';
+import Synchronize from './synchronize.svg';
+import ArrowDown from './arrow-down.svg';
+import ArrowUp from './arrow-up.svg';
 
 export const SVGS = {
+  ArrowDown,
+  ArrowUp,
+  Synchronize,
   UpiIcon,
   BankIcon,
   PencilIcon,
@@ -139,7 +145,6 @@ export const SVGS = {
   Envelope,
   FirmIcon,
   Location,
-  PhoneIcon,
   UserIcon,
   CalenderIcon,
   CalenderIconBlack,
@@ -190,4 +195,5 @@ export const SVGS = {
   InProgressConversation,
   ClosedConversation,
   ChangeStatus,
+  Whatsapp,
 };
