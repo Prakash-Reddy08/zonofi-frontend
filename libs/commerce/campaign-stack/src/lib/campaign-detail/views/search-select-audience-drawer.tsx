@@ -54,6 +54,7 @@ export const SearchSelectAudienceDrawer: React.FC<
               }}
               selectedTab={audienceType === 'Segments' ? 1 : 2}
               fromCreate={false}
+              onClose={onClose}
             />
           ))}
       </div>
