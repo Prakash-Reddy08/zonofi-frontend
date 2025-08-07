@@ -120,7 +120,7 @@ export const MessageBots: React.FC = () => {
                 height={20}
               />
               <span className="bot-more-action-text primary-font-regular">
-                Flow Library
+                Flows Library
               </span>
             </div>,
             createNewBotButton(),
