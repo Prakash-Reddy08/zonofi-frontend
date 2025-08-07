@@ -31,6 +31,7 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
   SuccessModal,
+  ToastNew,
   WarningModal,
 } from '@zonofi/shared';
 import { DualButton, GetString } from '@zonofi/zo-components';
@@ -42,6 +43,7 @@ import {
 import { Analytics } from './views/analytics';
 import { CampaignAudience } from './section/campaign-audience';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { SearchSelectAudienceDrawer } from './views/search-select-audience-drawer';
 
 interface Customer {
   id: string;
@@ -90,6 +92,8 @@ export const CampaignDetail = () => {
     selectedStatusFilter,
     setSelectedStatusFilter,
     deleteCampaignItem,
+    openAudienceDrawer,
+    setOpenAudienceDrawer,
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -283,13 +287,24 @@ export const CampaignDetail = () => {
                     productsData={productsdata?.productList}
                   />
                 )}
-                {selectedTab === 'Audience' && <CampaignAudience />}
-                {selectedTab === 'Customers Stats' && (
-                  <CampaignAttempts
+                {selectedTab === 'Audience' && (
+                  <CampaignAudience
+                    campaignDetails={campaginDetails?.data}
                     onAddCustomers={() => {
                       setActionType(CampaignActionType.CUSTOMER_EDIT);
                       setOpenCampaignDrawer(true);
                     }}
+                    onAddAudience={() => {
+                      setActionType(CampaignActionType.AUDIENCE_EDIT);
+                      setOpenAudienceDrawer(true);
+                    }}
+                    setWarningModal={setWarningModal}
+                    setOpenAudienceDrawer={setOpenAudienceDrawer}
+                    openAudienceDrawer={openAudienceDrawer}
+                  />
+                )}
+                {selectedTab === 'Customers Stats' && (
+                  <CampaignAttempts
                     openCampaignDrawer={openCampaignDrawer}
                     {...attemptsData}
                   />
@@ -487,17 +502,11 @@ export const CampaignDetail = () => {
         }}
       />
       {actionToastData.visibility && (
-        <MultiToast
-          toastsInfoList={[
-            {
-              open: actionToastData.visibility,
-              onClose: () => dispatch(updateActionToastDataVisibility(false)),
-              toastType: MultiToastType.SUCCESS,
-              title: actionToastData.title,
-              description: actionToastData.description,
-              showButton: false,
-            },
-          ]}
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
         />
       )}
 

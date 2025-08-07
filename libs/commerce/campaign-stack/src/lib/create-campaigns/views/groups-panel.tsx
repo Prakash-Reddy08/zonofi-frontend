@@ -31,15 +31,19 @@ interface GroupsSidebarPanelProps {
   searchText: string;
   groupIds: string[];
   onChange: (key: string, val: any) => void;
-  campaignData: CampaignDataProps;
+  customerSegmentIds?: string[];
+  routeIds?: string[];
+  selectedTab?: number;
 }
 
 export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
   foldersData,
   searchText,
-  campaignData,
+  customerSegmentIds,
+  routeIds,
   groupIds,
   onChange,
+  selectedTab,
 }) => {
   const { data: folders } = foldersData;
 
@@ -64,7 +68,7 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
       setExpanded(toExpand);
       seeded.current = true;
     }
-  }, [roots, campaignData?.selectedTab]);
+  }, [roots, selectedTab]);
 
   const toggle = (id: string) =>
     setExpanded((prev) => {
@@ -157,30 +161,24 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                       cursor: 'pointer',
                     }}
                     onClick={() => {
-                      if (campaignData?.selectedTab === 1) {
+                      if (selectedTab === 1) {
                         if (groupIds?.includes(cg?.id)) {
-                          const newData =
-                            campaignData?.customerSegmentIds?.filter(
-                              (x) => x !== cg?.id
-                            );
+                          const newData = customerSegmentIds?.filter(
+                            (x) => x !== cg?.id
+                          );
                           onChange('customerSegmentIds', newData);
                         } else {
                           onChange('customerSegmentIds', [
-                            ...(campaignData?.customerSegmentIds ?? []),
+                            ...(customerSegmentIds ?? []),
                             cg?.id,
                           ]);
                         }
-                      } else if (campaignData?.selectedTab == 2) {
+                      } else if (selectedTab == 2) {
                         if (groupIds?.includes(cg?.id)) {
-                          const newData = campaignData?.routeIds?.filter(
-                            (x) => x !== cg?.id
-                          );
+                          const newData = routeIds?.filter((x) => x !== cg?.id);
                           onChange('routeIds', newData);
                         } else {
-                          onChange('routeIds', [
-                            ...(campaignData?.routeIds ?? []),
-                            cg?.id,
-                          ]);
+                          onChange('routeIds', [...(routeIds ?? []), cg?.id]);
                         }
                       }
                     }}

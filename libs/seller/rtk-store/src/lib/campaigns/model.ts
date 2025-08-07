@@ -14,6 +14,7 @@ export enum CampaignActionType {
   'CAMPAIGN_EDIT' = 'Campaign Edit',
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
+  'AUDIENCE_EDIT' = 'Audience Edit',
   'PREVIEW' = 'Preview',
   'UPLOAD_CUSTOMER' = 'Upload Customer',
   'SEARCH_AND_ADD' = 'Search And Add',
@@ -1202,4 +1203,16 @@ export interface CampaignAttemptsRequest {
   attemptId?: string;
   pageNo: number;
   pageSize: number;
+}
+
+export interface DeleteCampaignAudienceResponse {}
+export interface DeleteCampaignAudienceRequest {
+  campaignId: string;
+  workspaceId: string;
+  body: {
+    audienceType: 'static' | 'dynamic';
+    customerGroupIds?: string[];
+    dynamicSegmentIds?: string[];
+    customerIds?: string[];
+  };
 }

@@ -40,6 +40,7 @@ export const useCampaignDetail = ({
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [openCampaignDrawer, setOpenCampaignDrawer] = useState<boolean>(false);
+  const [openAudienceDrawer, setOpenAudienceDrawer] = useState<boolean>(false);
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.CREATE_CAMPAIGN
   );
@@ -200,5 +201,7 @@ export const useCampaignDetail = ({
     selectedStatusFilter,
     setSelectedStatusFilter,
     deleteCampaignItem,
+    openAudienceDrawer,
+    setOpenAudienceDrawer,
   };
 };
