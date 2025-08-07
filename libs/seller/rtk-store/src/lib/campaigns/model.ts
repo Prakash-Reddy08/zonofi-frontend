@@ -520,6 +520,10 @@ export interface CampaignDetails {
   type: string;
   productView: string;
   template: WhatsappTemplateData;
+  teamMembers: {
+    memberId: string;
+    memberName: any;
+  }[];
   source: string;
   audienceType: 'static' | 'dynamic';
   schedule: {
