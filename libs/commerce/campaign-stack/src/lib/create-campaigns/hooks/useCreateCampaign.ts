@@ -22,7 +22,7 @@ import {
   campaignInitialState,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
@@ -70,6 +70,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setCampaignId,
     productsData,
   } = props;
+  const location = useLocation();
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
@@ -107,8 +108,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     useState<boolean>(false);
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
-  const [params] = useSearchParams();
-  const campaignId = params?.get('id') || '';
+
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const {
     templateData,
@@ -817,7 +818,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     if (campaignData?.teamMemberEnable) {
       campaignData?.teamMembers?.map((item) => {
         formData.append(
-          'teamMember[]',
+          'teamMembers[]',
           JSON.stringify({ id: item?.id, name: item?.name })
         );
       });

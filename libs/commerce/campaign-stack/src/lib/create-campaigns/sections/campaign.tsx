@@ -45,7 +45,7 @@ interface CampaignProps {
   setOpenProductUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
-  addCustomerSuccess: () => void;
+  addCustomerSuccess: (newIds: any) => void;
   setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openProductsDrawer: boolean;
   setOpenTeamMemberDrawer: React.Dispatch<React.SetStateAction<boolean>>;
