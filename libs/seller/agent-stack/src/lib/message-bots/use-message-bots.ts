@@ -1,6 +1,7 @@
 import { getConfigValue } from '@zonofi/common';
 import {
   getPaginationKey,
+  getSearchKey,
   getToken,
   getWorkspaceId,
   useAppSelector,
@@ -12,8 +13,9 @@ import { useEffect, useMemo, useState } from 'react';
 export const useMessageBots = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
+  const searchText = useAppSelector(getSearchKey);
   const token = useAppSelector(getToken);
-  const tabs = ['Default', 'Created by you'];
+  const tabs = ['Default', 'Custom Flow'];
 
   const [selectedTab, setSelectedTab] = useState(0);
 
@@ -75,6 +77,27 @@ export const useMessageBots = () => {
       });
     }
   }, [deleteMessageBotAPIResponse]);
+
+  const handleListBotSearchAPI = (status: boolean) => {
+    listBotsAPI({
+      sellerWorkspaceId: workspaceId,
+      includeAdditionalSettings: true,
+      includeAnalytics: true,
+      take: pagination,
+
+      ...(searchText && status ? { search: searchText } : {}),
+      ...(selectedTab === 0 && { isPlatForm: true }),
+      skip: (pageNo - 1) * pagination,
+    });
+  };
+
+  const handleKeyEnter = () => {
+    handleListBotSearchAPI(true);
+  };
+  const onCancelSearch = () => {
+    handleListBotSearchAPI(false);
+  };
+
   return {
     pageNo,
     setPageNo,
@@ -87,5 +110,7 @@ export const useMessageBots = () => {
     deleteMessageBot,
     selectedTab,
     setSelectedTab,
+    handleKeyEnter,
+    onCancelSearch,
   };
 };
