@@ -196,7 +196,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
       bodyTitle: 'Order Received',
       bodyItems: [
         {
-          title: 'Instant WhatsApp Acknowledgment',
+          title: 'Instant WhatsApp Response',
           description:
             'Automatically respond to every order or enquiry with relevant pricing, discounts, and order details via WhatsApp.',
           image: (
@@ -241,7 +241,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
       }
       leftBodyHeading={leftBodyContent[contentIndex].bodyTitle}
       leftBodyItems={leftBodyContent[contentIndex].bodyItems}
-      rightHeading={'Buyer Journey on WhatsApp'}
+      rightHeading={'Your Buyers Journey on WhatsApp'}
       rightBody={
         <SimulatorMobileLayout>{renderSimulator()}</SimulatorMobileLayout>
       }
