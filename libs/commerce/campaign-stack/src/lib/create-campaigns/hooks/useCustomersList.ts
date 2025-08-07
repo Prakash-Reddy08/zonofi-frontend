@@ -30,14 +30,14 @@ import {
 import React, { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
 import _ from 'lodash';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
-  addCustomerSuccess: () => void;
+  addCustomerSuccess: (newIds: any) => void;
   openCustomerUploadDrawer: boolean;
 }
 
@@ -80,8 +80,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     useLazyGetCampaignCustomersQuery();
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
-  const [params] = useSearchParams();
-  const campaignId = params?.get('id') || '';
+
+  const location = useLocation();
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const flattenSelectedTreeData = (treeData, parentId = null) => {
     const selectedItems = [];
@@ -214,7 +215,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (createCampaignResponse.isSuccess) {
       getCampaignCustomer();
       if (campaignId) {
-        addCustomerSuccess();
+        addCustomerSuccess(draftCustomerIds);
       }
     }
   }, [createCampaignResponse]);
@@ -256,8 +257,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         draftCustomerIds ?? [],
         campaignData?.selectedCampaignId || campaignId
       );
-      onChange('draftCustomerIds', []);
-
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
     }
