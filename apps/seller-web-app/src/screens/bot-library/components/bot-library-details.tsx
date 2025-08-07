@@ -41,13 +41,15 @@ export const BotLibraryDetails: React.FC<any> = ({
             <span className="bot-library-details-each-heading primary-font-regular">
               {each?.header}
             </span>
-            {each?.tag?.map((each) => {
-              return (
-                <span className="bot-library-details-each-tag primary-font-regular">
-                  {each}
-                </span>
-              );
-            })}
+            <div className="bot-library-details-each-tags">
+              {each?.tag.map((each) => {
+                return (
+                  <span className="bot-library-details-each-tags-tag primary-font-regular">
+                    {each}
+                  </span>
+                );
+              })}
+            </div>
 
             <span className="bot-library-details-each-description primary-font-regular">
               {each?.description}

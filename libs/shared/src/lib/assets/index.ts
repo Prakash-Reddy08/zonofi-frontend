@@ -720,6 +720,7 @@ import { ReactComponent as Payment_ } from './svgs/Payment.svg';
 import { ReactComponent as Product } from './svgs/Product.svg';
 import { ReactComponent as Search } from './svgs/search.svg';
 import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
+import flowBotIcon from './svgs/flowBotIcon.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -948,6 +949,7 @@ export const SHARED_SVGS = {
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
   ResendBlueIcon: ResendBlueIcon,
+  flowBotIcon: flowBotIcon,
   ResetIcon: ResetIcon,
   Refresh: Refresh,
   ImgPlaceholder: ImgPlaceholder,
