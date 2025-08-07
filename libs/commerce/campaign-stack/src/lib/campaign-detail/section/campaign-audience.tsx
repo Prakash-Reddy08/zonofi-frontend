@@ -5,13 +5,14 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  CustomFooter,
   CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
-import { CampaignDetails } from '@zonofi/seller-rtk-store';
-import { GetString } from '@zonofi/zo-components';
+import { CampaignDetails, PublishStatus } from '@zonofi/seller-rtk-store';
+import { DualButton, GetString } from '@zonofi/zo-components';
 import { useAudienceList } from '../hooks/useAudience';
 import React from 'react';
 import moment from 'moment';
@@ -31,6 +32,7 @@ interface CampaignAudienceProps {
       onClick: () => void;
     }>
   >;
+  onClickPublish: (sendNow: any, ids: string[]) => void;
 }
 
 export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
@@ -40,6 +42,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
   openAudienceDrawer,
   setOpenAudienceDrawer,
   setWarningModal,
+  onClickPublish,
 }) => {
   const {
     pageNo,
@@ -188,6 +191,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
               options={optionsAction}
               CamId={id}
               item={{ name: item?.name, id }}
+              width={audienceType === 'Dynamic Segments' ? '240px' : '200px'}
             />
           </div>
         ),
@@ -306,6 +310,113 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
             wrapperClassName={'tour-campaign-customer-list'}
           />
         </div>
+      )}
+
+      {selectedIds?.length > 0 && (
+        <CustomFooter
+          customInnerStyles={{
+            paddingLeft: 16,
+            paddingRight: 16,
+            paddingTop: 8,
+            paddingBottom: 8,
+          }}
+          // position=''
+          left={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <GetString
+                text={`${selectedIds} ${audienceType} Selected`}
+                fontColor="#FFFFFF"
+                fontSize="14px"
+                fontStyle="regular"
+                style={{ marginRight: 6 }}
+              />
+              <div
+                onClick={() => {
+                  setSelectedIds([]);
+                }}
+                style={{ cursor: 'ponter' }}
+              >
+                <GetString
+                  text={'Clear Selection'}
+                  fontColor="#DD360C"
+                  fontSize="14px"
+                  fontStyle="regular"
+                  style={{
+                    cursor: 'pointer',
+                  }}
+                />
+              </div>
+            </div>
+          }
+          right={
+            <div className="custom-footer-container">
+              <DualButton
+                primary={{
+                  text: `${
+                    selectedIds?.length === data?.length
+                      ? ' Remove All'
+                      : ' Remove'
+                  }`,
+                  styles: { fontWeight: '600' },
+                  onClick: () => {
+                    setWarningModal({
+                      open: true,
+                      heading: `${
+                        selectedIds?.length === data?.length
+                          ? `“All” Delete ${audienceType}`
+                          : `Delete ${audienceType}`
+                      }`,
+                      description: `${selectedIds?.length} ${audienceType} will be removed from the campaign`,
+                      onClick: () => {
+                        onDeleteCampaignAudience(selectedIds);
+                        setSelectedIds([]);
+                      },
+                    });
+                  },
+                  disabled: false,
+                  backgroundColor: '#DD360C',
+                  width: '122px',
+                  fontColor: 'white',
+                  border: '1px solid #DD360C',
+                  borderRadius: '4px',
+                  height: '44px',
+
+                  icon: (
+                    <SHARED_SVGS.MinusComponent
+                      color={'white'}
+                      height={20}
+                      width={20}
+                    />
+                  ),
+                }}
+                secondary={
+                  audienceType === 'Customers' &&
+                  campaignDetails?.status !== PublishStatus.NOT_PUBLISHED
+                    ? {
+                        text: 'Resend Campaign',
+                        onClick: () => {
+                          onClickPublish(true, selectedIds);
+                          setSelectedIds([]);
+                        },
+                        disabled: false,
+                        backgroundColor: '#32A7E8',
+                        width: '183px',
+                        height: '44px',
+                        borderRadius: '4px',
+                        icon: (
+                          <img
+                            src={SHARED_SVGS?.VectorIcon}
+                            alt="vectorIcon"
+                            style={{ marginRight: '4px' }}
+                          />
+                        ),
+                      }
+                    : undefined
+                }
+              />
+            </div>
+          }
+        />
       )}
       {openAudienceDrawer && (
         <SearchSelectAudienceDrawer
