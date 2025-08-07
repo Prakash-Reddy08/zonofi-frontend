@@ -3,7 +3,7 @@ import {
   CustomHeader,
   CustomerKebabMenu,
 } from '@zonofi/seller-design-system';
-import { GetString } from '@zonofi/zo-components';
+import { GetString, ZoSelect } from '@zonofi/zo-components';
 import React from 'react';
 import {
   AllInclusiveTable,
@@ -14,31 +14,15 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import {
-  CampaignAttemptCustomer,
-  MetricData,
-  CampaignDetails,
-} from '@zonofi/seller-rtk-store';
+import { CampaignAttemptCustomer, MetricData } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 interface ModifiedCustomers extends Omit<CampaignAttemptCustomer, 'stats'> {
   stats: MetricData[];
 }
-import { useAttempts } from '../hooks/useAttempts';
 import _ from 'lodash';
-import zIndex from '@mui/material/styles/zIndex';
 
 interface CampaignAttemptsProps {
-  setWarningModal: React.Dispatch<
-    React.SetStateAction<{
-      open: boolean;
-      heading: string;
-      description: string;
-      onClick: () => void;
-    }>
-  >;
-  campaginDetails?: CampaignDetails;
   openCampaignDrawer?: boolean;
-  onAddCustomers: () => void;
   columns: any;
   pageNo: number;
   pageSize: number;
@@ -53,13 +37,9 @@ interface CampaignAttemptsProps {
   onCancelSearch: () => void;
   handleKeyEnter: () => void;
   getAttemptsList: (attemptId?: string, searchKey?: string) => void;
-  selectedIds: string[];
-  setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   customerIds: string[];
   removeCustomer: (customerIds: string[]) => void;
   isSuccess: boolean;
-  segmentType: boolean;
-  setSegmentType: React.Dispatch<React.SetStateAction<boolean>>;
   activeItem: {
     id: string;
   }[];
@@ -69,19 +49,17 @@ interface CampaignAttemptsProps {
     customerId: string,
     channelType: string
   ) => void;
-  optionsAction: {
-    text: string;
-    icon: string;
-    onClick: (item: any) => void;
-  }[];
   onSelectPage: (pageSize: number) => void;
+  dates: {
+    id: string;
+    attemptDate: string;
+  }[];
+  setAttemptId: React.Dispatch<React.SetStateAction<string>>;
+  attemptId: string;
 }
 
 export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
-  setWarningModal,
-  campaginDetails,
   openCampaignDrawer,
-  onAddCustomers,
   columns,
   pageNo,
   pageSize,
@@ -93,15 +71,15 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   isError,
   onCancelSearch,
   handleKeyEnter,
-  selectedIds,
-  setSelectedIds,
   customerIds,
   downloadCampaignCustomer,
   isDownloadLoading,
   getChannelDetailsByCustomer,
-  optionsAction,
   onSelectPage,
   customers,
+  dates,
+  attemptId,
+  setAttemptId,
 }) => {
   const mergeMetricsByInviteId = (data: any[]) => {
     const result: Record<string, ModifiedCustomers> = {};
@@ -146,57 +124,18 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
       columnData.push({
         sNo: !_.isUndefined(item?.sNo)
           ? item?.sNo
-          : {
-              title: (index + (startRecord || 1))?.toString(),
-              image: (
-                <div
-                  onClick={() => {
-                    if (selectedIds?.includes(item?.id)) {
-                      setSelectedIds(
-                        selectedIds?.filter((x) => x !== item?.id)
-                      );
-                    } else {
-                      setSelectedIds([...selectedIds, item?.id]);
-                    }
-                  }}
-                  style={{
-                    paddingRight: 20,
-                    paddingLeft: 5,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
-                >
-                  <img
-                    src={
-                      selectedIds?.includes(item?.id)
-                        ? SHARED_SVGS.CheckBoxBlueSVG
-                        : SHARED_SVGS.CheckBoxDefault
-                    }
-                    style={{
-                      height: 15,
-                      width: 15,
-                    }}
-                    alt=""
-                  />
-                </div>
-              ),
-              isHyperLink: false,
-              navigate: () => {},
-              textOverflowLimit: 20,
-              containerStyle: { marginVertical: 12 },
-            },
+          : index + (startRecord || 1)?.toString(),
         customerCode: item?.customerCode ?? '-',
-        customerName: item?.customerName
-          ? item?.customerName
+        customerName: item?.name
+          ? item?.name
           : {
-              companyName: item?.firmName ?? '-',
+              companyName: item?.firmName
+                ? item?.firmName
+                : item?.customerName || '-',
               name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
               profilePic: '',
               status: '',
               isHyperLinkWithNoUnderline: false,
-
               onClick: () => {
                 // navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path)
                 getChannelDetailsByCustomer(item?.id, 'C');
@@ -255,13 +194,6 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           : item?.stats?.[0]?.ordered
           ? renderTickIcon()
           : '-',
-        actions: item?.ordered ? (
-          <div />
-        ) : (
-          <div>
-            <CustomerKebabMenu options={optionsAction} CamId="" item={item} />
-          </div>
-        ),
         style: {
           ...(item?.isFooter
             ? {
@@ -277,7 +209,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         columnData.push({
           sNo: null,
           customerCode: null,
-          customerName: item?.customerName ? item?.customerName : null,
+          customerName: item?.name ? item?.name : null,
           sentDate: item?.stats?.[i]?.MESSAGE_SENT?.dateTime
             ? moment(item?.stats?.[i]?.MESSAGE_SENT?.dateTime).format(
                 'DD/MM/YYYY'
@@ -327,7 +259,6 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           impressions: item?.stats?.[i]?.MESSAGE_SEEN ? renderTickIcon() : '-',
           engaged: item?.stats?.[i]?.engaged ? renderTickIcon() : '-',
           ordered: item?.stats?.[i]?.ordered ? renderTickIcon() : '-',
-          actions: null,
           style: {
             ...(item?.isFooter
               ? {
@@ -350,33 +281,67 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
 
   const renderDownlodAction = () => {
     return (
-      <button
-        className="download-button"
-        onClick={() => {
-          downloadCampaignCustomer();
+      <CustomSvg
+        svg={SHARED_SVGS.DownloadComponent}
+        height={20}
+        width={20}
+        colors={{
+          fill: '#000',
         }}
         style={{
-          ...globalStyles.mR10,
-          ...globalStyles.mL2,
+          ...globalStyles.m12,
+          cursor: 'pointer',
         }}
-      >
-        <CustomSvg
-          svg={SHARED_SVGS.DownloadComponent}
-          height={16}
-          width={16}
-          colors={{
-            fill: '#fff',
-          }}
-        />
-        <GetString
-          text={isDownloadLoading ? 'Please Wait...' : 'Download'}
-          fontStyle={'semibold'}
-          fontColor={'#FFFFFF'}
-          fontSize="14px"
-        />
-      </button>
+        onClick={() => {}}
+      />
     );
   };
+
+  const renderDatesDropDown = () => (
+    <div
+      style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
+    >
+      <GetString text="Published Date" fontSize="14px" />
+      <div style={{ width: 225, ...globalStyles.mL12 }}>
+        <ZoSelect
+          title=""
+          value={
+            dates?.find((x) => x?.attemptDate === attemptId)?.attemptDate ?? ''
+          }
+          options={dates?.map((x) => ({
+            label: x?.attemptDate,
+            value: x?.attemptDate,
+          }))}
+          placeholder="Select Date"
+          onSelectValue={(selctedValue) => {
+            const id =
+              dates?.find((x) => x?.attemptDate === selctedValue)?.id || '';
+            setAttemptId(id);
+          }}
+          startAdornment={
+            <img
+              src={SHARED_SVGS.CalendarIcon}
+              style={{ width: 20, height: 20 }}
+            />
+          }
+          customInputStyle={{
+            height: '36px',
+            borderRadius: '4px',
+            fontSize: '12px',
+            paddingRight: '0px',
+            border: '0.5px solid #D9D9D9',
+            //@ts-ignore
+            //@ts-ignore
+            // '& .MuiOutlinedInput-input': {
+            //   border: '1px solid #D9D9D9',
+            //   // border: '',
+            // },
+          }}
+          required={false}
+        />
+      </div>
+    </div>
+  );
 
   const { columnData, rowIndexToRowSpanCount, rowToColIndexToRender } =
     getTableData(customers || []);
@@ -385,12 +350,10 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
     <div className="customer-products-list">
       <div style={{ ...globalStyles.pL16, ...globalStyles.pR16 }}>
         <CustomHeader
-          left={['heading']}
+          left={['other']}
           right={[
             'search',
             'filter',
-            //@ts-ignore
-            ...(isUserPermittedToEditCampaign ? ['add'] : []),
             //@ts-ignore
             'action',
             //@ts-ignore
@@ -399,7 +362,6 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             'pagination',
           ]}
           customHeight={60}
-          heading={{ text: 'Published Date', fontSize: 16 }}
           pagination={{
             startRecord: startRecord,
             endRecord: endRecord,
@@ -410,8 +372,12 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             pageSize: pageSize,
             setPageSize: onSelectPage,
           }}
-          onAddAction={onAddCustomers}
+          filter={{
+            stringInputItemOptions: [],
+            listInputItemOptions: [],
+          }}
           iconSize={25}
+          extraJSXElements={[renderDatesDropDown()]}
           search={{
             searchActiveScreen: 'campaignCustomers',
             handleKeyEnter: handleKeyEnter,
@@ -450,7 +416,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           />
         </div>
       ) : (
-        <div>
+        <div style={{ overflow: 'scroll' }}>
           <AllInclusiveTable
             columns={columns}
             data={columnData}

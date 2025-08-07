@@ -15,11 +15,21 @@ import {
   updateShowChecklistCompletionModal,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  useDeleteCampaignMutation,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+
+export interface PublishCampaignPayload {
+  sendAll: boolean;
+  customerIds?: string[];
+  varient?: string;
+  customerGroupIds?: string[];
+  segmentIds?: string[];
+}
 
 export const useCampaignDetail = ({
   removalSuccess,
@@ -38,9 +48,11 @@ export const useCampaignDetail = ({
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [openCampaignDrawer, setOpenCampaignDrawer] = useState<boolean>(false);
+  const [openAudienceDrawer, setOpenAudienceDrawer] = useState<boolean>(false);
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.CREATE_CAMPAIGN
   );
+  const [deleteCampaign, deleteCampaignResponse] = useDeleteCampaignMutation();
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [isScheduled, setIsScheduled] = useState(false);
   const [selectedTab, setSelectedTab] = useState('Analytics');
@@ -51,6 +63,7 @@ export const useCampaignDetail = ({
   const [recentAddedProductIds, setRecentAddedProductIds] = useState<string[]>(
     []
   );
+  const navigate = useNavigate();
   const [successModal, setSuccessModal] = useState(false);
   const [selectedVarient, setSelectedVarient] = useState('');
   const [warningModal, setWarningModal] = useState({
@@ -62,6 +75,11 @@ export const useCampaignDetail = ({
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
 
+  const campaignDetails = {
+    isLoading: getCampaignDetailsResponse?.isLoading,
+    data: getCampaignDetailsResponse?.data?.data,
+  };
+
   const tabs = [
     {
       tabName: 'Analytics',
@@ -71,10 +89,14 @@ export const useCampaignDetail = ({
       tabName: 'Customers Stats',
       tabIcon: SHARED_SVGS.dynamicSegment,
     },
-    {
-      tabName: 'Audience',
-      tabIcon: SHARED_SVGS.CustomersIcon,
-    },
+    ...(campaignDetails?.data?.isCTWAEnabled
+      ? []
+      : [
+          {
+            tabName: 'Audience',
+            tabIcon: SHARED_SVGS.CustomersIcon,
+          },
+        ]),
     {
       tabName: 'Products',
       tabIcon: SHARED_SVGS.ProductIcon,
@@ -90,6 +112,19 @@ export const useCampaignDetail = ({
       })
     );
   };
+
+  const deleteCampaignItem = () => {
+    deleteCampaign({
+      workspaceId: workspaceId,
+      campaignId: params?.get('id'),
+    });
+  };
+
+  useEffect(() => {
+    if (deleteCampaignResponse?.isSuccess) {
+      navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
+    }
+  }, [deleteCampaignResponse]);
 
   const getCampaignDetails = () => {
     getCampaign({
@@ -129,26 +164,23 @@ export const useCampaignDetail = ({
 
   const campaignId = params?.get('id') || '';
 
-  const onClickPublish = async (
-    sendAll: boolean,
-    customerIds?: string[],
-    varient?: string
-  ) => {
+  const onClickPublish = (data: PublishCampaignPayload) => {
+    const { sendAll, customerIds, varient, customerGroupIds, segmentIds } =
+      data;
     publishCampaign({
       workspaceId,
       sellerWorkspaceId: workspaceId,
       body: {
         campaignId,
         ...(customerIds && !_.isEmpty(customerIds) ? { customerIds } : {}),
+        ...(customerGroupIds && !_.isEmpty(customerGroupIds)
+          ? { customerGroupIds }
+          : {}),
+        ...(segmentIds && !_.isEmpty(segmentIds) ? { segmentIds } : {}),
         ...(sendAll ? { sendAll: true } : {}),
       },
     });
     varient && setSelectedVarient(varient);
-  };
-
-  const campaignDetails = {
-    isLoading: getCampaignDetailsResponse?.isLoading,
-    data: getCampaignDetailsResponse?.data?.data,
   };
 
   return {
@@ -182,5 +214,8 @@ export const useCampaignDetail = ({
     setIsScheduled,
     selectedStatusFilter,
     setSelectedStatusFilter,
+    deleteCampaignItem,
+    openAudienceDrawer,
+    setOpenAudienceDrawer,
   };
 };

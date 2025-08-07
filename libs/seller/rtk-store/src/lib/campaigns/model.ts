@@ -14,6 +14,7 @@ export enum CampaignActionType {
   'CAMPAIGN_EDIT' = 'Campaign Edit',
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
+  'AUDIENCE_EDIT' = 'Audience Edit',
   'PREVIEW' = 'Preview',
   'UPLOAD_CUSTOMER' = 'Upload Customer',
   'SEARCH_AND_ADD' = 'Search And Add',
@@ -246,6 +247,7 @@ export interface CampaignItem {
   productVariantsCount: number;
   publishedDate: string;
   type: string;
+  audienceType?: string;
 }
 
 export enum CampaignMessage {
@@ -519,6 +521,7 @@ export interface CampaignDetails {
   productView: string;
   template: WhatsappTemplateData;
   source: string;
+  audienceType: 'static' | 'dynamic';
   schedule: {
     startDate: string;
     endDate: string;
@@ -533,6 +536,12 @@ export interface CampaignDetails {
   isCTWAEnabled: boolean;
   productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
+  dynamicSegments: any[];
+  customerGroups: {
+    customerGroupId: string;
+    customerGroupType: string;
+    customerGroupName: string;
+  }[];
   returnOnInvestments: ReturnOnInvestmentsDetails;
   adId: string;
   postId: string;
@@ -864,6 +873,8 @@ export interface PublishCampaignRequest {
   sellerWorkspaceId: string;
   body: {
     campaignId: string;
+    customerGroupIds?: string[];
+    segmentIds?: string[];
     sendAll?: boolean;
     customerIds?: string[];
   };
@@ -1040,7 +1051,7 @@ export interface CampaignDataProps {
   draftCustomerIds?: string[];
   draftProductIds?: number[];
   draftTeamMemberIds?: string[];
-  teamMemberIds?: string[];
+  teamMembers?: { name: string; id: string }[];
   uri?: string;
   imageUri?: string;
   scheduleId?: string;
@@ -1118,7 +1129,10 @@ export interface CampaignAudienceResponse {
     data: {
       id: number;
       createdAt: string;
-      dynamicSegmentId: string;
+      dynamicSegmentId?: string;
+      customerGroupId?: string;
+      customerGroupType?: 'SEGMENT' | 'ROUTE';
+      customerId?: string;
       name: string;
     }[];
     total: number;
@@ -1141,16 +1155,19 @@ export interface CampaignAudienceRequest {
 
 export interface CampaignAttemptCustomer {
   stats?: MetricData;
-  firstName: any;
+  firstName?: string;
   firmName?: string;
+  customerName?: string;
   phoneNumber?: string;
+  mobileNo?: string;
   customerCode: string;
   lastName?: string;
-  id?: string;
+  id: string;
 
   sNo?: string;
-  customerName?: JSX.Element;
+
   sent?: JSX.Element;
+  name: JSX.Element;
   impressions?: JSX.Element;
   engaged?: JSX.Element;
   ordered?: JSX.Element;
@@ -1172,6 +1189,7 @@ export interface CampaignAttemptsResponse {
       };
       endRecord: number;
       startRecord: number;
+      totalItems: number;
       totalPages: number;
     };
     attemptsSummary: {
@@ -1186,4 +1204,18 @@ export interface CampaignAttemptsRequest {
   sellerWorkspaceId: string;
   campaignId: string;
   attemptId?: string;
+  pageNo: number;
+  pageSize: number;
+}
+
+export interface DeleteCampaignAudienceResponse {}
+export interface DeleteCampaignAudienceRequest {
+  campaignId: string;
+  workspaceId: string;
+  body: {
+    audienceType: 'static' | 'dynamic';
+    customerGroupIds?: string[];
+    dynamicSegmentIds?: string[];
+    customerIds?: string[];
+  };
 }

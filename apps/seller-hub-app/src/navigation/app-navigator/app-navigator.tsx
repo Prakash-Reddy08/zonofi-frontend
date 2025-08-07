@@ -67,6 +67,7 @@ import {
   logOut,
   clearCollectPaymentSuccess,
   clearSelectedItemsMap,
+  updateWorkspaces,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -145,6 +146,7 @@ export const AppNavigator: React.FC = () => {
               workspaces.find((x) => x.id === sellerWorkspaceId) ??
               workspaces[0];
             dispatch(updateWorkspace(currentWorkspace));
+            dispatch(updateWorkspaces(workspaces));
             dispatch(authenticate());
             getConfigAPI({
               workspaceId: currentWorkspace.id,

@@ -21,6 +21,7 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
     setShowSendInvoiceSuccessModal,
+    sendInvoiceLoading,
   } = useInvoiceList();
 
   return (
@@ -35,7 +36,10 @@ export const ViewSelectedInvoicesScreen: React.FC = () => {
           },
         }}
       >
-        <ViewSelectedInvoices onSendInvoices={handleSendBulkInvoice} />
+        <ViewSelectedInvoices
+          onSendInvoices={handleSendBulkInvoice}
+          showLoading={sendInvoiceLoading}
+        />
       </ScreenWrapper>
       {showSendInvoiceSuccessModal && (
         <BottomModal

@@ -23,12 +23,11 @@ import {
 
 interface DynamicSegmentsProps {
   onChange: (key: string, val: any) => void;
-  campaignData: CampaignDataProps;
+  dynamicSegmentIds?: string[];
 }
 
 export const useDynamicSegments = (props: DynamicSegmentsProps) => {
-  const { onChange, campaignData } = props;
-  const { dynamicSegmentIds } = campaignData;
+  const { onChange, dynamicSegmentIds } = props;
   const {
     userViewPreference,
     updatePreferences,
@@ -155,7 +154,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
         return SHARED_SVGS.CheckBoxDefault;
       }
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        dynamicSegmentIds.includes(id)
+        dynamicSegmentIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {

@@ -5,19 +5,47 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  CustomFooter,
   CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
-import { GetString } from '@zonofi/zo-components';
+import { CampaignDetails, PublishStatus } from '@zonofi/seller-rtk-store';
+import { DualButton, GetString } from '@zonofi/zo-components';
 import { useAudienceList } from '../hooks/useAudience';
 import React from 'react';
 import moment from 'moment';
+import { SearchSelectAudienceDrawer } from '../views/search-select-audience-drawer';
+import { PublishCampaignPayload } from '../hooks/useCampaignDetail';
 
-interface CampaignAudienceProps {}
+interface CampaignAudienceProps {
+  campaignDetails?: CampaignDetails;
+  onAddCustomers: () => void;
+  onAddAudience: () => void;
+  setOpenAudienceDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openAudienceDrawer: boolean;
+  setWarningModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      heading: string;
+      description: string;
+      onClick: () => void;
+    }>
+  >;
+  onClickPublish: (data: PublishCampaignPayload) => void;
+  // onClickPublish: (sendNow: any, ids: string[]) => void;
+}
 
-export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
+export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
+  campaignDetails,
+  onAddCustomers,
+  onAddAudience,
+  openAudienceDrawer,
+  setOpenAudienceDrawer,
+  setWarningModal,
+  onClickPublish,
+}) => {
   const {
     pageNo,
     pageSize,
@@ -37,13 +65,35 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
     data,
     isEmpty,
     columns,
-  } = useAudienceList();
+    audienceType,
+    audienceIds,
+    setAudienceIds,
+    onSearchAddAudience,
+    isAudienceMaping,
+    onDeleteCampaignAudience,
+  } = useAudienceList({ campaignDetails, setOpenAudienceDrawer });
 
-  const renderAddSegmentButton = () => {
+  const optionsAction = [
+    {
+      text: `Remove ${audienceType}`,
+      icon: SHARED_SVGS?.TrashIcon,
+      onClick: (item: any) => {
+        setWarningModal({
+          open: true,
+          heading: `Delete ${audienceType}`,
+          description: `${item?.name} will be removed from the campaign`,
+          onClick: () => {
+            onDeleteCampaignAudience([item?.id]);
+          },
+        });
+      },
+    },
+  ];
+
+  const renderAddButton = () => {
     return (
       <div
         style={{
-          maxWidth: 175,
           maxHeight: 32,
           borderRadius: 4,
           border: '1px solid #32A7E8',
@@ -53,7 +103,13 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
           margin: '0px, 4px',
           cursor: 'pointer',
         }}
-        onClick={() => {}}
+        onClick={() => {
+          if (audienceType === 'Customers') {
+            onAddCustomers();
+          } else {
+            onAddAudience();
+          }
+        }}
       >
         <img
           alt="add-circle"
@@ -69,7 +125,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
           }}
           className="primary-font-bold"
         >
-          &nbsp;&nbsp;Add Segments&nbsp;&nbsp;
+          &nbsp;&nbsp;Add {audienceType}&nbsp;&nbsp;
         </div>
       </div>
     );
@@ -81,58 +137,68 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
   };
 
   const getTableData = () => {
-    return data?.map((item, index) => ({
-      sNo: {
-        title: (index + (startRecord || 1))?.toString(),
-        image: (
-          <div
-            onClick={() => {
-              if (selectedIds?.includes(item?.dynamicSegmentId)) {
-                setSelectedIds(
-                  selectedIds?.filter((x) => x !== item?.dynamicSegmentId)
-                );
-              } else {
-                setSelectedIds([...selectedIds, item?.dynamicSegmentId]);
-              }
-            }}
-            style={{
-              paddingRight: 20,
-              paddingLeft: 5,
-              cursor: 'pointer',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
-            <img
-              src={
-                selectedIds?.includes(item?.dynamicSegmentId)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.CheckBoxDefault
-              }
-              style={{
-                height: 15,
-                width: 15,
+    return data?.map((item, index) => {
+      const id =
+        item?.dynamicSegmentId ??
+        item?.customerGroupId ??
+        item?.customerId ??
+        '';
+      return {
+        sNo: {
+          title: (index + (startRecord || 1))?.toString(),
+          image: (
+            <div
+              onClick={() => {
+                if (selectedIds?.includes(id)) {
+                  setSelectedIds(selectedIds?.filter((x) => x !== id));
+                } else {
+                  setSelectedIds([...selectedIds, id]);
+                }
               }}
-              alt=""
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <img
+                src={
+                  selectedIds?.includes(id)
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.CheckBoxDefault
+                }
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+                alt=""
+              />
+            </div>
+          ),
+          isHyperLink: false,
+          navigate: () => {},
+          textOverflowLimit: 20,
+          containerStyle: { marginVertical: 12 },
+        },
+        addedDate: item?.createdAt
+          ? moment(item?.createdAt).format('DD/MM/YYYY')
+          : '-',
+        name: item?.name,
+        actions: (
+          <div>
+            <CustomerKebabMenu
+              options={optionsAction}
+              CamId={id}
+              item={{ name: item?.name, id }}
+              width={audienceType === 'Dynamic Segments' ? '240px' : '200px'}
             />
           </div>
         ),
-        isHyperLink: false,
-        navigate: () => {},
-        textOverflowLimit: 20,
-        containerStyle: { marginVertical: 12 },
-      },
-      addedDate: item?.createdAt
-        ? moment(item?.createdAt).format('DD/MM/YYYY')
-        : '-',
-      segmentName: item?.name,
-      actions: (
-        <div>
-          <CustomerKebabMenu options={[]} CamId="" item={item} />
-        </div>
-      ),
-    }));
+      };
+    });
   };
 
   const renderDownlodAction = () => {
@@ -170,7 +236,9 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
           customHeight={60}
           heading={{
             text: `${data?.length} ${
-              data?.length === 1 ? 'Segment' : 'Segments'
+              data?.length === 1
+                ? audienceType?.split(' ')?.slice(0, -1)?.join(' ')
+                : audienceType
             }`,
             fontSize: 16,
           }}
@@ -194,7 +262,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
             borderColor: '#32A7E8',
             placeholderText: 'Search by firm, contact name',
           }}
-          extraJSXElements={[renderAddSegmentButton()]}
+          extraJSXElements={[renderAddButton()]}
         />
       </div>
 
@@ -227,8 +295,8 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
         <div
           style={{
             ...(selectedIds && selectedIds.length > 0
-              ? { ...globalStyles.mB40 }
-              : {}),
+              ? { ...globalStyles.mB40, overflow: 'scroll' }
+              : { overflow: 'scroll' }),
           }}
         >
           <AllInclusiveTable
@@ -244,6 +312,135 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({}) => {
             wrapperClassName={'tour-campaign-customer-list'}
           />
         </div>
+      )}
+
+      {selectedIds?.length > 0 && (
+        <CustomFooter
+          customInnerStyles={{
+            paddingLeft: 16,
+            paddingRight: 16,
+            paddingTop: 8,
+            paddingBottom: 8,
+          }}
+          customStyles={{ position: 'absolute', bottom: 0 }}
+          // position=''
+          left={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <GetString
+                text={`${selectedIds?.length} ${audienceType} Selected`}
+                fontColor="#FFFFFF"
+                fontSize="14px"
+                fontStyle="regular"
+                style={{ marginRight: 6 }}
+              />
+              <div
+                onClick={() => {
+                  setSelectedIds([]);
+                }}
+                style={{ cursor: 'ponter' }}
+              >
+                <GetString
+                  text={'Clear Selection'}
+                  fontColor="#DD360C"
+                  fontSize="14px"
+                  fontStyle="regular"
+                  style={{
+                    cursor: 'pointer',
+                  }}
+                />
+              </div>
+            </div>
+          }
+          right={
+            <div className="custom-footer-container">
+              <DualButton
+                primary={{
+                  text: `${
+                    selectedIds?.length === data?.length
+                      ? ' Remove All'
+                      : ' Remove'
+                  }`,
+                  styles: { fontWeight: '600' },
+                  onClick: () => {
+                    setWarningModal({
+                      open: true,
+                      heading: `${
+                        selectedIds?.length === data?.length
+                          ? `“All” Delete ${audienceType}`
+                          : `Delete ${audienceType}`
+                      }`,
+                      description: `${selectedIds?.length} ${audienceType} will be removed from the campaign`,
+                      onClick: () => {
+                        onDeleteCampaignAudience(selectedIds);
+                        setSelectedIds([]);
+                      },
+                    });
+                  },
+                  disabled: false,
+                  backgroundColor: '#DD360C',
+                  width: '122px',
+                  fontColor: 'white',
+                  border: '1px solid #DD360C',
+                  borderRadius: '4px',
+                  height: '44px',
+
+                  icon: (
+                    <SHARED_SVGS.MinusComponent
+                      color={'white'}
+                      height={20}
+                      width={20}
+                    />
+                  ),
+                }}
+                secondary={{
+                  text: 'Resend Campaign',
+                  onClick: () => {
+                    onClickPublish({
+                      sendAll: true,
+                      ...(audienceType === 'Customers'
+                        ? { customerIds: selectedIds }
+                        : {}),
+                      ...(audienceType === 'Dynamic Segments'
+                        ? { segmentIds: selectedIds }
+                        : {}),
+                      ...(audienceType === 'Routes' ||
+                      audienceType === 'Segments'
+                        ? { segmentIds: selectedIds }
+                        : {}),
+                    });
+                    setSelectedIds([]);
+                  },
+                  disabled: false,
+                  backgroundColor: '#32A7E8',
+                  width: '183px',
+                  height: '44px',
+                  borderRadius: '4px',
+                  icon: (
+                    <img
+                      src={SHARED_SVGS?.VectorIcon}
+                      alt="vectorIcon"
+                      style={{ marginRight: '4px' }}
+                    />
+                  ),
+                }}
+              />
+            </div>
+          }
+        />
+      )}
+      {openAudienceDrawer && (
+        <SearchSelectAudienceDrawer
+          drawerOpen={openAudienceDrawer}
+          onClose={() => {
+            setOpenAudienceDrawer(false);
+          }}
+          audienceIds={audienceIds}
+          setAudienceIds={setAudienceIds}
+          audienceType={audienceType}
+          isMappingLoading={isAudienceMaping}
+          searchAddAudiences={onSearchAddAudience}
+          assignedAudienceIds={[]}
+        />
       )}
     </div>
   );

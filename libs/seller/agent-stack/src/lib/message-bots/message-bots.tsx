@@ -32,6 +32,8 @@ export const MessageBots: React.FC = () => {
     tabs,
     selectedTab,
     setSelectedTab,
+    handleKeyEnter,
+    onCancelSearch,
   } = useMessageBots();
 
   const navigate = useNavigate();
@@ -73,7 +75,7 @@ export const MessageBots: React.FC = () => {
       <div className="message-bots-header">
         <CustomHeader
           left={['tabs']}
-          right={['search', 'break', 'other', 'break', 'pagination']}
+          right={['search', 'other', 'break', 'pagination']}
           heading={{
             text: 'Message Bots',
           }}
@@ -94,6 +96,16 @@ export const MessageBots: React.FC = () => {
             pageSize: pageSize,
             setPageSize: setPageSize,
           }}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: () => null,
+            onCancelSearch: onCancelSearch,
+            searchData: [],
+            showSearchCard: false,
+            isLoading: false,
+            showEnterIcon: true,
+            placeholderText: 'Search by Customer Name, Customer Code',
+          }}
           extraJSXElements={[
             <div
               className="bot-more-action"
@@ -102,11 +114,14 @@ export const MessageBots: React.FC = () => {
               }}
             >
               <img
-                src={SHARED_SVGS?.BotMoreIcon}
+                src={SHARED_SVGS?.flowBotIcon}
                 alt="botIcon"
-                width={40}
-                height={40}
+                width={20}
+                height={20}
               />
+              <span className="bot-more-action-text primary-font-regular">
+                Flows Library
+              </span>
             </div>,
             createNewBotButton(),
           ]}

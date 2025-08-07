@@ -57,7 +57,7 @@ const trialImages = [
   },
   {
     id: 'trial-2',
-    uri: 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/trial-campaign-image-2.jpg',
+    uri: 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/trial-campaign-image-2.png',
   },
   {
     id: 'trial-3',

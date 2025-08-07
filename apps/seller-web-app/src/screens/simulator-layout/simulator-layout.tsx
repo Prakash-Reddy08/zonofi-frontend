@@ -1,11 +1,17 @@
 import React from 'react';
 import './simulator-layout.scss';
 
+interface BodyItem {
+  title: string;
+  description: string;
+  image: JSX.Element;
+}
+
 interface SimulatorLayoutScreenProps {
   leftHeading: string;
   leftHeadingIcon: JSX.Element;
   leftBodyHeading: string;
-  leftBodyDescription: string | string[];
+  leftBodyItems: BodyItem[];
   rightHeading: string;
   rightBody: JSX.Element;
 }
@@ -14,7 +20,7 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
   leftHeading,
   leftHeadingIcon,
   leftBodyHeading,
-  leftBodyDescription,
+  leftBodyItems,
   rightHeading,
   rightBody,
 }) => {
@@ -31,22 +37,26 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
         </div>
         <div className="simulator-layout-left-seperator" />
         <div className="simulator-layout-left-body">
-          <span className="simulator-layout-left-body-heading primary-font-semibold">
+          <span className="simulator-layout-left-body-heading primary-font-bold">
             {leftBodyHeading}
           </span>
-          {typeof leftBodyDescription === 'string' ? (
-            <span className="simulator-layout-left-body-description primary-font-regular">
-              {leftBodyDescription}
-            </span>
-          ) : (
-            <div className="simulator-layout-left-body-description primary-font-regular">
-              <ul>
-                {leftBodyDescription?.map((item) => {
-                  return <li>{item}</li>;
-                })}
-              </ul>
+          <div className="simulator-layout-left-body-description">
+            <div className="simulator-layout-left-body-description-items">
+              {leftBodyItems?.map((item: BodyItem) => {
+                return (
+                  <div className="body-description-item">
+                    {item?.image}
+                    <span className="body-description-item-heading primary-font-semibold">
+                      {item?.title}
+                    </span>
+                    <span className="body-description-item-content primary-font-regular">
+                      {item?.description}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-          )}
+          </div>
         </div>
       </div>
       <div className="simulator-layout-right">

@@ -11,15 +11,12 @@ import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
 
 interface GroupsProps {
-  onChange: (key: string, val: any) => void;
-  campaignData: CampaignDataProps;
+  selectedTab?: number;
 }
 
 export const useGroups = (props: GroupsProps) => {
-  const { onChange, campaignData } = props;
   const searchKey = useAppSelector(getSearchKey);
-  const { selectedTab } = campaignData;
-
+  const { selectedTab } = props;
   const tabs = [
     {
       tabName: 'Dynamic Segments',

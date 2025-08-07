@@ -1,6 +1,6 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
-export const audienceList: Record<any, ColumnConfig> = {
+export const dynamicSegmentsList: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.No',
     isCheckboxField: true,
@@ -9,11 +9,12 @@ export const audienceList: Record<any, ColumnConfig> = {
   addedDate: {
     name: 'Added Date',
   },
-  segmentName: {
-    name: 'Segment Name',
+  name: {
+    name: 'Dynamic Segment Name',
   },
   actions: {
     name: 'Actions',
     isComponent: true,
+    alignment: 'flex-end',
   },
 };

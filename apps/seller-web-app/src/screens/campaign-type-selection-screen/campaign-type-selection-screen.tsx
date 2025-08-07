@@ -300,6 +300,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                     onClick={() => {
                       setSelectedCampaignAction('CTWA');
                       setSuccessModal(true);
+                      dispatch(updateActiveTourTooltipIndex(14));
                     }}
                     className="card-button ctwa-btn"
                     startIcon={
@@ -392,7 +393,10 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
               }}
             />
           </div>
-          <CampaignProgressBar stage={getStage(lottieIndex)} />
+          <CampaignProgressBar
+            publishingType={selectedCampaignAction}
+            stage={getStage(lottieIndex)}
+          />
         </div>
       )}
     </>

@@ -36,7 +36,7 @@ export const campaignInitialState: CampaignDataProps = {
   dynamicSegmentIds: [],
   customerSegmentIds: [],
   draftTeamMemberIds: [],
-  teamMemberIds: [],
+  teamMembers: [],
   routeIds: [],
   campaignName: '',
   campaignDescription: '',
