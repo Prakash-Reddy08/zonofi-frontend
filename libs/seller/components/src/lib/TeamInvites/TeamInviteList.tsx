@@ -148,26 +148,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
 
   React.useEffect(() => {
     setOpenWarningModal(false);
-    if (deleteTeamMemberResponse?.isSuccess) {
-      setOpenOptionsId('');
-      setToastMessage({
-        message: 'delete member successfully',
-        title: ToastType.SUCCESS,
-      });
-      setToast(true);
-      fetchTeams();
-    } else {
-      setToastMessage({
-        //@ts-ignore
-        message: updateTeamResponse?.error?.data?.message,
-        title: ToastType.ERROR,
-      });
-      setToast(true);
-    }
-  }, [deleteTeamMemberResponse]);
-
-  React.useEffect(() => {
-    setOpenWarningModal(false);
     if (
       updateTeamResponse?.data &&
       updateTeamResponse?.isSuccess &&
