@@ -18,6 +18,7 @@ import {
   dispatch,
   updateIsWabaSetupDrawerOpen,
   updateActiveTourTooltipIndex,
+  updateIsPaymentModalOpen,
 } from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useCampaignTypeSelection } from './hooks/use-campaign-type-selection-screen';
@@ -75,7 +76,12 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 <span className="line1-text primary-font-bold">
                   Seems no plan is active.{' '}
                 </span>
-                <span className="line1-text-btn primary-font-semibold">
+                <span
+                  onClick={() => {
+                    dispatch(updateIsPaymentModalOpen(true));
+                  }}
+                  className="line1-text-btn primary-font-semibold"
+                >
                   Select your plan
                 </span>
               </div>
