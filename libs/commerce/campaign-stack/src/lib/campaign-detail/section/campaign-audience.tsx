@@ -23,6 +23,14 @@ interface CampaignAudienceProps {
   onAddAudience: () => void;
   setOpenAudienceDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openAudienceDrawer: boolean;
+  setWarningModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      heading: string;
+      description: string;
+      onClick: () => void;
+    }>
+  >;
 }
 
 export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
@@ -31,6 +39,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
   onAddAudience,
   openAudienceDrawer,
   setOpenAudienceDrawer,
+  setWarningModal,
 }) => {
   const {
     pageNo,
@@ -56,7 +65,25 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
     setAudienceIds,
     onSearchAddAudience,
     isAudienceMaping,
+    onDeleteCampaignAudience,
   } = useAudienceList({ campaignDetails, setOpenAudienceDrawer });
+
+  const optionsAction = [
+    {
+      text: `Remove ${audienceType}`,
+      icon: SHARED_SVGS?.TrashIcon,
+      onClick: (item: any) => {
+        setWarningModal({
+          open: true,
+          heading: `Delete ${audienceType}`,
+          description: `${item?.name} will be removed from the campaign`,
+          onClick: () => {
+            onDeleteCampaignAudience([item?.id]);
+          },
+        });
+      },
+    },
+  ];
 
   const renderAddButton = () => {
     return (
@@ -157,7 +184,11 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
         name: item?.name,
         actions: (
           <div>
-            <CustomerKebabMenu options={[]} CamId="" item={item} />
+            <CustomerKebabMenu
+              options={optionsAction}
+              CamId={id}
+              item={{ name: item?.name, id }}
+            />
           </div>
         ),
       };

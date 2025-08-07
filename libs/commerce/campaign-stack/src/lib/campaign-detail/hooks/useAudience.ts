@@ -19,6 +19,8 @@ import {
   useCreateCampaignMutation,
   updateActionToastData,
   MultiToastType,
+  useDeleteCampaignAudienceMutation,
+  DeleteCampaignAudienceRequest,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -54,6 +56,8 @@ export const useAudienceList = (props: AudienceListProps) => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [audienceIds, setAudienceIds] = useState<string[]>([]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [deleteCampaignAudience, deleteCampaignAudienceResponse] =
+    useDeleteCampaignAudienceMutation();
 
   const getAudienceList = (searchKey?: string) => {
     const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(',');
@@ -242,6 +246,24 @@ export const useAudienceList = (props: AudienceListProps) => {
     });
   };
 
+  const onDeleteCampaignAudience = (ids: string[]) => {
+    let payload: DeleteCampaignAudienceRequest = {
+      campaignId,
+      workspaceId: workspace.id,
+      body: {
+        audienceType: audienceType === 'Customers' ? 'static' : 'dynamic',
+        ...(audienceType === 'Customers' ? { customerIds: ids } : {}),
+        ...(audienceType === 'Dynamic Segments'
+          ? { dynamicSegmentIds: ids }
+          : {}),
+        ...(audienceType === 'Segments' || audienceType === 'Routes'
+          ? { customerGroupIds: ids }
+          : {}),
+      },
+    };
+    deleteCampaignAudience(payload);
+  };
+
   useEffect(() => {
     if (createCampaignResponse?.isSuccess) {
       setOpenAudienceDrawer(false);
@@ -266,6 +288,29 @@ export const useAudienceList = (props: AudienceListProps) => {
       setOpenAudienceDrawer(false);
     }
   }, [createCampaignResponse]);
+
+  useEffect(() => {
+    if (deleteCampaignAudienceResponse?.isSuccess) {
+      getAudienceList();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${audienceType} Removed Successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (deleteCampaignAudienceResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to Removed ${audienceType}`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [deleteCampaignAudienceResponse]);
 
   return {
     columns,
@@ -295,5 +340,6 @@ export const useAudienceList = (props: AudienceListProps) => {
     setAudienceIds,
     onSearchAddAudience,
     isAudienceMaping: createCampaignResponse?.isLoading,
+    onDeleteCampaignAudience,
   };
 };

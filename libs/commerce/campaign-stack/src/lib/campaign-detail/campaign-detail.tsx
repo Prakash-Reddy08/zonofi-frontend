@@ -298,6 +298,7 @@ export const CampaignDetail = () => {
                       setActionType(CampaignActionType.AUDIENCE_EDIT);
                       setOpenAudienceDrawer(true);
                     }}
+                    setWarningModal={setWarningModal}
                     setOpenAudienceDrawer={setOpenAudienceDrawer}
                     openAudienceDrawer={openAudienceDrawer}
                   />

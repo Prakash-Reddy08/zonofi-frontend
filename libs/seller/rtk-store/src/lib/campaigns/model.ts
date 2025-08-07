@@ -1204,3 +1204,15 @@ export interface CampaignAttemptsRequest {
   pageNo: number;
   pageSize: number;
 }
+
+export interface DeleteCampaignAudienceResponse {}
+export interface DeleteCampaignAudienceRequest {
+  campaignId: string;
+  workspaceId: string;
+  body: {
+    audienceType: 'static' | 'dynamic';
+    customerGroupIds?: string[];
+    dynamicSegmentIds?: string[];
+    customerIds?: string[];
+  };
+}
