@@ -20,6 +20,7 @@ interface WithoutGstinProps {
   sellerDetails: SellerDetails;
   onUpdateValue: (key: string, value: string) => void;
   navigateToBusinessCategory: () => void;
+  validateGST: () => void;
 }
 
 export const WithoutGstin: React.FC<WithoutGstinProps> = ({
@@ -28,6 +29,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
   sellerDetails,
   onUpdateValue,
   navigateToBusinessCategory,
+  validateGST,
 }) => {
   const [states, setStates] = useState<{ label: string; value: string }[]>([]);
   const { trackEvent } = useEventTracking();
@@ -267,6 +269,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               background: 'linear-gradient(213deg, #CEEAF9 12.4%, #FFF 61.95%)',
               display: 'flex',
               padding: '16px',
+              marginTop: 16,
               flexDirection: 'column',
               alignItems: 'center',
               gap: '8px',
@@ -282,7 +285,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 lineHeight: '22px',
               }}
             >
-              Faster Setup with Just Your GSTIN
+              Quick Setup with Just Your GSTIN (Optional)
             </div>
             <div
               style={{
@@ -293,8 +296,54 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 lineHeight: '20px',
               }}
             >
-              Enter your GSTIN and we’ll auto-fill your business name, type, and
-              address—so you don’t have to
+              Have a GSTIN? Enter it below and we'll instantly fill your company
+              details - saving you time and ensuring accuracy.
+            </div>
+            <div style={{ width: '100%' }}>
+              <ZoInputText
+                title={'GST Number'}
+                name={'gstin'}
+                required={true}
+                value={sellerDetails?.gstin}
+                onBlur={() => {}}
+                focusInput={true}
+                inputFieldProps={{
+                  name: 'gstin',
+                  placeholder: 'Provide your GST Number',
+                  value: sellerDetails?.gstin,
+                  onChange: (e: { target: { value: string } }) => {
+                    const regex = /^[0-9A-Za-z]{0,15}$/;
+                    if (regex.test(e.target.value)) {
+                      onUpdateValue('gstin', e.target.value?.toUpperCase());
+                    }
+                  },
+                  maxLength: 15,
+                }}
+                // error={!!gstErrorMessage}
+                endAdornment={
+                  <span
+                    className="text-gray-500"
+                    style={{
+                      fontSize: '12px',
+                      lineHeight: '16px',
+                      color: '#8c8c8c',
+                    }}
+                  >
+                    {sellerDetails?.gstin?.length}/15{' '}
+                  </span>
+                }
+              />
+              {/* {gstErrorMessage && (
+                <div className="gstErrorMsg">
+                  <img
+                    src={SVGS.ErrorIcon}
+                    width={16}
+                    height={16}
+                    className="ErrorIcon"
+                  />
+                  {gstErrorMessage}
+                </div>
+              )} */}
             </div>
             <div
               style={{
@@ -314,10 +363,10 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 cursor: 'pointer',
               }}
               onClick={() => {
-                goBack();
+                validateGST();
               }}
             >
-              I have GSTIN
+              Fetch Details
             </div>
           </div>
 
