@@ -6,6 +6,7 @@ import {
   colors,
   SHARED_PNGS,
   SHARED_LOTTIES,
+  CustomSvg,
 } from '@zonofi/shared';
 import { Player } from '@lottiefiles/react-lottie-player';
 import _ from 'lodash';
@@ -155,10 +156,19 @@ export const WelcomeSplashScreenModal: React.FC<
                   style={{
                     fontSize: 14,
                     color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
                   }}
                   className="primary-font-semibold"
                 >
-                  Get Started
+                  <span>Get Started</span>
+                  <CustomSvg
+                    colors={{ fill: '#ffffff' }}
+                    svg={SHARED_SVGS.RightArrowComp}
+                    width={20}
+                    height={20}
+                  />
                 </div>
               </div>
             </div>
