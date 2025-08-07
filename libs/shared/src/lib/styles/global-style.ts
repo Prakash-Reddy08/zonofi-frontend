@@ -1,87 +1,22 @@
-import { StyleSheet, Dimensions } from 'react-native';
+import { CSSProperties } from 'react';
 import { colors } from '../colors/colors';
 
-export const ACTUAL_WIDTH = Dimensions.get('screen').width;
-export const ACTUAL_HEIGHT = Dimensions.get('screen').height;
-
-export const globalStyles = StyleSheet.create({
+export const globalStyles: Record<string, CSSProperties> = {
   /*  ---  Flex --- */
-  displayFlex: {
-    display: 'flex',
-  },
-  flex1: {
-    flex: 1,
-  },
-  flex40Percent: {
-    flex: 0.4,
-  },
-  flex60Percent: {
-    flex: 0.6,
-  },
-  flex80Percent: {
-    flex: 0.8,
-  },
-  flex90Percent: {
-    flex: 0.9,
-  },
-  flex22Percent: {
-    flex: 0.22,
-  },
-  flex78Percent: {
-    flex: 0.78,
-  },
-  flexRow: {
-    flexDirection: 'row',
-  },
-  flexColumn: {
-    flexDirection: 'column',
-  },
-  flexColumnJcSpaceArnd: {
-    flexDirection: 'column',
-    justifyContent: 'space-around',
-  },
-  flexColumnAlCenter: {
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  flexColumnAlFlexStart: {
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-  },
-  flexColumnAlFlexEnd: {
-    flexDirection: 'column',
-    alignItems: 'flex-end',
-  },
-  flexRowAlCenter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  flexRowAlFlexEnd: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-  },
-  flexRowAlFlexStart: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  flexRowJcCenter: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
+  displayFlex: { display: 'flex' },
+  flex1: { flex: 1 },
+  flexRow: { flexDirection: 'row' },
+  flexColumn: { flexDirection: 'column' },
+  flexColumnAlCenter: { flexDirection: 'column', alignItems: 'center' },
+  flexColumnAlFlexStart: { flexDirection: 'column', alignItems: 'flex-start' },
+  flexColumnAlFlexEnd: { flexDirection: 'column', alignItems: 'flex-end' },
+  flexRowAlCenter: { flexDirection: 'row', alignItems: 'center' },
+  flexRowAlFlexStart: { flexDirection: 'row', alignItems: 'flex-start' },
+  flexRowJcCenter: { flexDirection: 'row', justifyContent: 'center' },
   flexRowAlCenterJcCenter: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  flexRowAlFlexEndJcCenter: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'flex-end',
-  },
-  flexRowAlFlexEndJcFlexStart: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
   },
   flexRowAlCenterJcFlexStart: {
     flexDirection: 'row',
@@ -93,79 +28,15 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  flexColAlCenterJcSpaceBetn: {
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  flexColJcSpaceBetn: {
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-  },
-  flexColAlCenterJcSpaceEve: {
-    flexDirection: 'column',
-    justifyContent: 'space-evenly',
-    alignItems: 'center',
-  },
-  flexColAlCenterJcSpaceArnd: {
-    flexDirection: 'column',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-  },
-  flexColAlCenterJcFlexStart: {
-    flexDirection: 'column',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-  },
-  flexColAlCenterJcFlexEnd: {
-    flexDirection: 'column',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-  },
-  flexColAlFlexStartJcCenter: {
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'flex-start',
-  },
   flexRowAlCenterJcSpaceBetn: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  flexRowAlStartJcSpaceBetn: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-  },
-  flexRowAlCenterJcSpaceEve: {
-    alignItems: 'center',
-    justifyContent: 'space-evenly',
-    flexDirection: 'row',
-  },
-  flexRowAlCenterJcSpaceAr: {
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  flexRowAlFlexStartJcSpaceAr: {
-    justifyContent: 'space-around',
-    alignItems: 'flex-start',
-    flexDirection: 'row',
-  },
   flexRowAlFlexStartJcSpaceBetn: {
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     flexDirection: 'row',
-  },
-  flexRowAlFlexEndJcSpaceBetn: {
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    flexDirection: 'row',
-  },
-  flexRowAlFlexStartJcStart: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
   },
   flexWrap: {
     flexWrap: 'wrap',
@@ -349,34 +220,44 @@ export const globalStyles = StyleSheet.create({
   m0: { margin: 0 },
   m4: { margin: 4 },
   mV12: {
-    marginVertical: 12,
+    marginTop: 12,
+    marginBottom: 12,
   },
   mV16: {
-    marginVertical: 16,
+    marginTop: 16,
+    marginBottom: 16,
   },
   mV5: {
-    marginVertical: 5,
+    marginTop: 5,
+    marginBottom: 5,
   },
   mV60: {
-    marginVertical: 60,
+    marginTop: 60,
+    marginBottom: 60,
   },
   mV6: {
-    marginVertical: 6,
+    marginTop: 6,
+    marginBottom: 6,
   },
   mV10: {
-    marginVertical: 10,
+    marginTop: 10,
+    marginBottom: 10,
   },
   mV2: {
-    marginVertical: 2,
+    marginTop: 2,
+    marginBottom: 2,
   },
   mV4: {
-    marginVertical: 4,
+    marginTop: 4,
+    marginBottom: 4,
   },
   mV8: {
-    marginVertical: 8,
+    marginTop: 8,
+    marginBottom: 8,
   },
   mV30: {
-    marginVertical: 30,
+    marginTop: 30,
+    marginBottom: 30,
   },
   mT12: { marginTop: 12 },
   mT14: { marginTop: 14 },
@@ -406,15 +287,15 @@ export const globalStyles = StyleSheet.create({
   mT10: { marginTop: 10 },
   mT25: { marginTop: 25 },
   mT30: { marginTop: 30 },
-  mH4: { marginHorizontal: 4 },
-  mH12: { marginHorizontal: 12 },
-  mH10: { marginHorizontal: 10 },
-  mH20: { marginHorizontal: 20 },
-  mH24: { marginHorizontal: 24 },
-  mH8: { marginHorizontal: 8 },
-  mH16: { marginHorizontal: 16 },
-  mH18: { marginHorizontal: 18 },
-  mH60: { marginHorizontal: 60 },
+  mH4: { marginLeft: 4, marginRight: 4 },
+  mH12: { marginLeft: 12, marginRight: 12 },
+  mH10: { marginLeft: 10, marginRight: 10 },
+  mH20: { marginLeft: 20, marginRight: 20 },
+  mH24: { marginLeft: 24, marginRight: 24 },
+  mH8: { marginLeft: 8, marginRight: 8 },
+  mH16: { marginLeft: 16, marginRight: 16 },
+  mH18: { marginLeft: 18, marginRight: 18 },
+  mH60: { marginLeft: 60, marginRight: 60 },
   /*  ---  Paddings --- */
   padding0: {
     padding: 0,
@@ -492,79 +373,103 @@ export const globalStyles = StyleSheet.create({
     paddingLeft: 20,
   },
   paddingHo25: {
-    paddingHorizontal: 25,
+    paddingLeft: 25,
+    paddingRight: 25,
   },
   pT7: {
     paddingTop: 7,
   },
   pV1: {
-    paddingVertical: 1,
+    paddingTop: 1,
+    paddingBottom: 1,
   },
   pV2: {
-    paddingVertical: 2,
+    paddingTop: 2,
+    paddingBottom: 2,
   },
   pV4: {
-    paddingVertical: 4,
+    paddingTop: 4,
+    paddingBottom: 4,
   },
   pV8: {
-    paddingVertical: 8,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   pH4: {
-    paddingHorizontal: 4,
+    paddingLeft: 4,
+    paddingRight: 4,
   },
   pH7: {
-    paddingHorizontal: 7,
+    paddingLeft: 7,
+    paddingRight: 7,
   },
   pH8: {
-    paddingHorizontal: 8,
+    paddingLeft: 8,
+    paddingRight: 8,
   },
   pH13: {
-    paddingHorizontal: 13,
+    paddingLeft: 13,
+    paddingRight: 13,
   },
   pH12: {
-    paddingHorizontal: 12,
+    paddingLeft: 12,
+    paddingRight: 12,
   },
   pH16: {
-    paddingHorizontal: 12,
+    paddingLeft: 12,
+    paddingRight: 12,
   },
   pH20: {
-    paddingHorizontal: 20,
+    paddingLeft: 20,
+    paddingRight: 20,
   },
   pH24: {
-    paddingHorizontal: 24,
+    paddingLeft: 24,
+    paddingRight: 24,
   },
   pH30: {
-    paddingHorizontal: 30,
+    paddingLeft: 30,
+    paddingRight: 30,
   },
   pV7: {
-    paddingVertical: 7,
+    paddingTop: 7,
+    paddingBottom: 7,
   },
   pV6: {
-    paddingVertical: 6,
+    paddingTop: 6,
+    paddingBottom: 6,
   },
   pV10: {
-    paddingVertical: 10,
+    paddingTop: 10,
+    paddingBottom: 10,
   },
   pV12: {
-    paddingVertical: 12,
+    paddingTop: 12,
+    paddingBottom: 12,
   },
   pV13: {
-    paddingVertical: 13,
+    paddingTop: 13,
+    paddingBottom: 13,
   },
   pV14: {
-    paddingVertical: 14,
+    paddingTop: 14,
+    paddingBottom: 14,
   },
   pV15: {
-    paddingVertical: 15,
+    paddingTop: 15,
+    paddingBottom: 15,
   },
   pV16: {
-    paddingVertical: 16,
+    paddingTop: 16,
+    paddingBottom: 16,
   },
   pV30: {
-    paddingVertical: 30,
+    paddingTop: 30,
+    paddingBottom: 30,
   },
   pV3: {
-    paddingVertical: 3,
+    paddingTop: 3,
+    paddingBottom: 3,
   },
   pT0: {
     paddingTop: 0,
@@ -633,10 +538,12 @@ export const globalStyles = StyleSheet.create({
     paddingTop: 20,
   },
   pV20: {
-    paddingVertical: 20,
+    paddingTop: 20,
+    paddingBottom: 20,
   },
   pV24: {
-    paddingVertical: 24,
+    paddingTop: 24,
+    paddingBottom: 24,
   },
   /*  ---  Borders --- */
   borderRd2: {
@@ -765,88 +672,15 @@ export const globalStyles = StyleSheet.create({
   posTopMin20: {
     top: -20,
   },
-  width100: {
-    width: '100%',
-  },
-  height100: {
-    height: '100%',
-  },
-  height60: {
-    height: '60%',
-  },
-  width2: {
-    width: 2,
-  },
-  height32: {
-    height: 32,
-  },
-  maxW205: {
-    maxWidth: 205,
-  },
+  width100: { width: '100%' },
+  height100: { height: '100%' },
 
   /* --- font ---- */
-  font10: {
-    fontSize: 10,
-  },
-  font12: {
-    fontSize: 12,
-  },
-  font13: {
-    fontSize: 13,
-  },
-  font14: {
-    fontSize: 14,
-  },
-  font16: {
-    fontSize: 16,
-  },
-  font18: {
-    fontSize: 18,
-  },
-  font20: {
-    fontSize: 20,
-  },
-
-  /* --- Background --- */
-  transparentBG: {
-    backgroundColor: 'rgba(0, 0, 0, 0.1)',
-  },
-  /* --- Text Alignment -- */
-  textAlignCenter: {
-    textAlign: 'center',
-  },
-  textAlignVerticalBottom: {
-    textAlignVertical: 'bottom',
-  },
-  textAlignRight: { textAlign: 'right' },
-  elevatedBackdrop: {
-    elevation: 5, // Android elevation for shadow
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    backgroundColor: '#fff',
-  },
-  shadowEffect: {
-    elevation: 5,
-    shadowColor: colors.black.color,
-    shadowOffset: {
-      width: 2,
-      height: 2,
-    },
-    shadowOpacity: 0.5,
-    shadowRadius: 5,
-  },
-  tooltip: {
-    borderRadius: 12,
-    width: ACTUAL_WIDTH * 0.6,
-  },
-  textUnderline: { textDecorationLine: 'underline' },
-  /* --- Letter Spacing --- */
-  letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
-  /* --- Line Height --- */
-  lineHeight16: { lineHeight: 16 },
-  lineHeight12: { lineHeight: 12 },
+  font12: { fontSize: 12 },
+  font14: { fontSize: 14 },
+  font16: { fontSize: 16 },
+  font18: { fontSize: 18 },
+  font20: { fontSize: 20 },
   modalBackdrop: {
     display: 'flex',
     position: 'absolute',
@@ -858,4 +692,4 @@ export const globalStyles = StyleSheet.create({
     backdropFilter: 'blur(10px)',
     backgroundColor: colors.eerieBlack.opacity40,
   },
-});
+};

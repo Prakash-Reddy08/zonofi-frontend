@@ -54,7 +54,15 @@
           color: #595959;
           font-size: 14px;
           white-space: pre-wrap;
-          word-wrap: break-word;
+          word-break: break-all;
+          overflow-wrap: anywhere;
+        }
+
+        img {
+          width: 100%; /* or 50%, or clamp(min, vw, max) */
+          height: auto;
+          max-width: 300px; /* optional, to limit how big it can get */
+          display: block;
         }
       }
     }
