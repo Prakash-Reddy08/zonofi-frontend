@@ -30,5 +30,11 @@ export const useGetConversationMessageList = ({
     }
   }, [messagesResponse]);
 
-  return { messages };
+  return {
+    messages,
+    isLoading:
+      messagesResponse.isUninitialized ||
+      messagesResponse.isFetching ||
+      messagesResponse.isLoading,
+  };
 };

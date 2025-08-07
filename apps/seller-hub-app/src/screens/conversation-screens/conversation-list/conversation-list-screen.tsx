@@ -3,6 +3,7 @@ import {
   ConversationList,
   ConversationsModalGroup,
   DateRangeFilter,
+  useGetCommonConverationFunctions,
   useGetConversationList,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
@@ -12,15 +13,11 @@ import { DateRangeState } from '@zonofi/zono-money-store';
 export const ConversationListScreen: React.FC = () => {
   const {
     conversationsData,
-    modalState,
-    onCloseModal,
     onScroll,
     lastItemRef,
     isPageLoading,
     isLoading,
     updateConversations,
-    findStatusCategory,
-    onActionPress,
     chips,
     appliedDateRange,
     applyNewDateRange,
@@ -29,6 +26,9 @@ export const ConversationListScreen: React.FC = () => {
     showFilter,
     setShowFilter,
   } = useGetConversationList();
+
+  const { findStatusCategory, onActionPress, modalState, onCloseModal } =
+    useGetCommonConverationFunctions();
 
   return (
     <BaseLayout

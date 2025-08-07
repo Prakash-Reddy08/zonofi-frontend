@@ -1,7 +1,6 @@
 import {
   ConversationData,
   ConversationStatusGroup,
-  getConversationStatusMap,
   getSellerWorkspaceId,
   useAppSelector,
   useLazyGetConversationsQuery,
@@ -13,13 +12,14 @@ import {
   useTokenizedPaginatedList,
   useUrlDateRange,
 } from '../../hooks';
-import {
-  ChipDataItem,
-  ChipFilterSection,
-  ConversationModalState,
-  ConvervationModalVariant,
-} from '../../types';
+import { ChipDataItem, ChipFilterSection } from '../../types';
 import moment from 'moment';
+
+export const StatusClassMap: Record<string, string> = {
+  [ConversationStatusGroup.OPEN]: 'open',
+  [ConversationStatusGroup.INPROGRESS]: 'in-progress',
+  [ConversationStatusGroup.CLOSED]: 'closed',
+};
 
 const CONVERSATION_FILTERS: ChipDataItem[] = [
   { id: '', value: 'All', selected: true },
@@ -33,38 +33,16 @@ const CONVERSATION_FILTERS: ChipDataItem[] = [
   { id: ConversationStatusGroup.CLOSED, value: 'Closed', selected: false },
 ];
 
-const modalInitialState: ConversationModalState = {
-  conversation: {
-    metadata: {
-      assignedTo: [],
-      tags: [],
-    },
-    lastMessageAt: '',
-    status: '',
-    isAssigned: false,
-    createdAt: '',
-    lastMessage: null,
-    conversationId: '',
-    workspaceId: '',
-    customerId: '',
-  },
-  open: false,
-  variant: 'none',
-};
-
 export const useGetConversationList = () => {
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
   const [fetchStatuses] = useLazyGetConversationStatusesQuery();
   const workspaceId = useAppSelector(getSellerWorkspaceId);
-  const statusMap = useAppSelector(getConversationStatusMap);
   const [appliedStatus, setAppliedStatus] = useState<string>('');
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
   const [conversations, setConversations] = useState<ConversationData[]>([]);
-  const [modalState, setModalState] =
-    useState<ConversationModalState>(modalInitialState);
   const [filterPage, setFilterPage] = useState<string>();
   const [showFilter, setShowFilter] = useState(false);
 
@@ -95,36 +73,9 @@ export const useGetConversationList = () => {
     setConversations(conversationsResponse.data?.data ?? []);
   }, [conversationsResponse.data]);
 
-  const onActionPress = ({
-    action,
-    conversation,
-  }: {
-    action: ConvervationModalVariant;
-    conversation: ConversationData;
-  }) => {
-    setModalState({
-      variant: action,
-      open: true,
-      conversation,
-    });
-  };
-
   useEffect(() => {
     fetchStatuses({ sellerWorkspaceId: workspaceId });
   }, []);
-
-  const findStatusCategory = useCallback(
-    (status: string): ConversationStatusGroup => {
-      return (Object.entries(statusMap).find(([_, values]) =>
-        values.includes(status)
-      )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;
-    },
-    [statusMap]
-  );
-
-  const onCloseModal = () => {
-    setModalState(modalInitialState);
-  };
 
   const {
     data: conversationsData,
@@ -170,8 +121,6 @@ export const useGetConversationList = () => {
 
   return {
     conversationsData,
-    modalState,
-    onCloseModal,
     onScroll,
     lastItemRef,
     isPageLoading,
@@ -181,8 +130,6 @@ export const useGetConversationList = () => {
         conversationsResponse.isFetching ||
         conversationsResponse.isLoading),
     updateConversations,
-    findStatusCategory,
-    onActionPress,
     chips: chipFilters,
     appliedDateRange,
     applyNewDateRange,

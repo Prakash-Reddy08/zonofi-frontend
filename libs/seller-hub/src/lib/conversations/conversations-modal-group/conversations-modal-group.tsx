@@ -14,7 +14,7 @@ interface ConversationsModalGroupProps {
     action: ConvervationModalVariant;
     conversation: ConversationData;
   }) => void;
-  filterState: {
+  filterState?: {
     open: boolean;
     page: string;
     close: () => void;
@@ -56,12 +56,14 @@ export const ConversationsModalGroup: React.FC<
         currentStatus={conversation.status}
         updateConversations={updateConversations}
       />
-      <FilterModal
-        onClose={filterState.close}
-        open={filterState.open}
-        route={FilterRoute.Conversation}
-        filterPage={filterState.page}
-      />
+      {filterState && (
+        <FilterModal
+          onClose={filterState.close}
+          open={filterState.open}
+          route={FilterRoute.Conversation}
+          filterPage={filterState.page}
+        />
+      )}
     </React.Fragment>
   );
 };
