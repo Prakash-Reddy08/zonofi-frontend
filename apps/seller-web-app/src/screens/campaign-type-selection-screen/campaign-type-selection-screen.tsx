@@ -393,7 +393,10 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
               }}
             />
           </div>
-          <CampaignProgressBar stage={getStage(lottieIndex)} />
+          <CampaignProgressBar
+            publishingType={selectedCampaignAction}
+            stage={getStage(lottieIndex)}
+          />
         </div>
       )}
     </>
