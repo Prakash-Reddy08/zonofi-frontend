@@ -5,19 +5,30 @@
   "projectType": "application",
   "targets": {
     "build": {
-      "executor": "nx-electron:build",
+      "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/zo-sync-electron",
         "main": "apps/zo-sync-electron/src/main.ts",
         "tsConfig": "apps/zo-sync-electron/tsconfig.app.json",
-        "assets": ["apps/zo-sync-electron/src/assets"]
+        "assets": ["apps/zo-sync-electron/src/assets"],
+
+        "target": "node",
+        "compiler": "tsc",
+        "baseHref": "/",
+        "progress": true,
+        "webpackConfig": "apps/zo-sync-electron/webpack.config.js"
       },
       "configurations": {
         "production": {
           "optimization": true,
           "extractLicenses": true,
           "inspect": false,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "vendorChunk": false,
+
           "fileReplacements": [
             {
               "replace": "apps/zo-sync-electron/src/environments/environment.ts",
