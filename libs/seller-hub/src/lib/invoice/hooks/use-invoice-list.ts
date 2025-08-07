@@ -12,7 +12,6 @@ import {
   Invoice,
   useSendInvoiceMutation,
   getSelectedItems,
-  MessageType,
   updateSelectedItemsMap,
 } from '@zonofi/zono-money-store';
 import {
@@ -28,6 +27,7 @@ import { SendInvoiceRequest } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import { getInvoiceStatus, invoiceStatusList } from '../../helper';
+import { MessageType } from '@zonofi/common/schema/message/enum';
 
 export const useInvoiceList = () => {
   const navigate = useNavigate();

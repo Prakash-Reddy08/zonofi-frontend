@@ -6,6 +6,7 @@ import {
   ConversationMessagesResponse,
   ConversationStatusGroup,
   ConversationStatusResponse,
+  MessageMediaRequest,
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
@@ -92,6 +93,18 @@ export const conversationApi = zonoApi.injectEndpoints({
         params: { sellerWorkspaceId },
       }),
     }),
+    getMessageMediaUrl: build.mutation<string, MessageMediaRequest>({
+      query(arg) {
+        return {
+          url: `sign/url`,
+          method: 'POST',
+          body: { destination: 'channels', ...arg },
+        };
+      },
+      transformResponse: (response: { presignedUrl: string }) => {
+        return response.presignedUrl;
+      },
+    }),
   }),
 });
 
@@ -101,4 +114,5 @@ export const {
   useUpdateStatusMutation,
   useLazyGetConversationStatusesQuery,
   useLazyGetConversationMessageQuery,
+  useGetMessageMediaUrlMutation,
 } = conversationApi;
