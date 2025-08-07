@@ -50,11 +50,12 @@ export const superAdminApi = Api.injectEndpoints({
         };
       },
     }),
-    getUserSupportList: builder.query<any[], void>({
+    getUserSupportList: builder.query<any, { params?: any } | void>({
       query(arg) {
         return {
           url: `admin/users`,
           method: 'GET',
+          params: arg && arg?.params,
         };
       },
     }),

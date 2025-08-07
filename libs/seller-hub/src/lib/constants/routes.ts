@@ -20,8 +20,16 @@ export const SELLER_WEBAPP_ROUTES = {
   CUSTOMER_PRICING_PRODUCTS: '/pricing/customer/products',
   CFA_PRICING_PRODUCTS: '/pricing/cfa/products',
   INVOICES_LIST: '/invoices',
+  INVOICE_DETAILS: '/invoices/:invoiceId',
+  VIEW_SELECTED_INVOICES: '/invoices/view-selected',
+  PAYMENT: '/payment',
   ACCEPT_PAYMENTS: '/payments/accept',
   PAYMENT_DETAILS: '/payment/details',
+  EDIT_PAYMENT: '/payment/edit',
+  COLLECT_PAYMENT: '/payment/collect',
+  CONVERSATION_LIST: '/conversations',
+  CONVERSATION_MESSAGES: '/conversations/:conversationId',
+  LOADING_SCREEN: '/loading',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {

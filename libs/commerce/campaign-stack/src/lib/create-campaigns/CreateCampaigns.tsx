@@ -3,7 +3,7 @@ import { CampaignHeader } from './sections/header';
 import { Campaign } from './sections/campaign';
 import './create-campaign.scss';
 import { useCreateCampaign } from './hooks/useCreateCampaign';
-import { Modal, ToastNew, WarningModal, globalStyles } from '@zonofi/shared';
+import { Modal, ToastNew, WarningModal } from '@zonofi/shared';
 import {
   CampaignActionType,
   dispatch,
@@ -19,7 +19,6 @@ import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
 import { CampaignProductUploadDrawer } from './views/campaign-products-upload-drawer';
-import { GetString } from '@zonofi/zo-components';
 
 interface CreateCampaignProps {
   onClose: () => void;
@@ -36,8 +35,6 @@ interface CreateCampaignProps {
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
   productsData?: Product[];
-  isTrialCampaign?: boolean;
-  onPublishTrialCampaign?: () => void;
 }
 
 export enum RepeatTypeEnum {
@@ -62,8 +59,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   setPublishNow,
   setCampaignId,
   productsData,
-  isTrialCampaign = false,
-  onPublishTrialCampaign,
 }) => {
   const {
     currentStep,
@@ -96,6 +91,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     openProductsDrawer,
     setOpenProductsDrawer,
     openProductUploadDrawer,
+    openTeamMemberDrawer,
+    setOpenTeamMemberDrawer,
     setOpenProductUploadDrawer,
     templateData,
     showTemplateSelectWarning,
@@ -113,10 +110,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     getCampaignFrequencyText,
     actionToastData,
     isSendCampaignLoading,
-    trialImages,
-    selectedTrialImage,
-    setSelectedTrialImage,
-    trialCampaignAction,
+    teamMembers,
+    setTeamMembers,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -131,77 +126,43 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     successModal,
     setCampaignId,
     productsData,
-    isTrialCampaign,
-    onPublishTrialCampaign,
   });
 
   return (
     <>
       <div className="create-campaign">
-        {!isTrialCampaign ? (
-          <CampaignHeader
-            onClose={() => {
-              setWarningModal(true);
-            }}
-            currentStep={currentStep}
-            steps={steps}
-            actionType={actionType}
-            onClick={() => {
-              dispatch(updateSearchKey(''));
-              dispatch(updateSearchActive(false));
-              setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
-            }}
-            setActionType={setActionType}
-            status={campaignData.status}
-            campaignData={campaignData}
-            error={error}
-            fileData={fileData}
-            setPublishNow={setPublishNow}
-            setCurrentStep={setCurrentStep}
-            onButtonClick={() => {
-              dispatch(updateSearchKey(''));
-              dispatch(updateSearchActive(false));
-              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
-            }}
-            onCloseDrawer={onCloseActionDrawer}
-            onClickPublish={async (publishedNow: boolean) => {
-              await onClickPublish(publishedNow);
-            }}
-            setShowTemplateSelectWarning={setShowTemplateSelectWarning}
-            onChange={onChange}
-            isSendCampaignLoading={isSendCampaignLoading}
-          />
-        ) : (
-          <div>
-            <div
-              style={{
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexRowAlCenter,
-                gap: '12px',
-              }}
-            >
-              <GetString
-                text={'Seems no plan is active.'}
-                fontSize="20px"
-                fontStyle="bold"
-              />
-              <GetString
-                text="Select your plan"
-                fontColor="#32A7E8"
-                fontSize="14px"
-                fontStyle="semibold"
-              />
-            </div>
-            <GetString
-              text={
-                'Let us still publish the test campaign and review the customer experience here 🚀'
-              }
-              fontSize="20px"
-              fontStyle="bold"
-            />
-          </div>
-        )}
-
+        <CampaignHeader
+          onClose={() => {
+            setWarningModal(true);
+          }}
+          currentStep={currentStep}
+          steps={steps}
+          actionType={actionType}
+          onClick={() => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
+            setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
+          }}
+          setActionType={setActionType}
+          status={campaignData.status}
+          campaignData={campaignData}
+          error={error}
+          fileData={fileData}
+          setPublishNow={setPublishNow}
+          setCurrentStep={setCurrentStep}
+          onButtonClick={() => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
+            setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+          }}
+          onCloseDrawer={onCloseActionDrawer}
+          onClickPublish={async (publishedNow: boolean) => {
+            await onClickPublish(publishedNow);
+          }}
+          setShowTemplateSelectWarning={setShowTemplateSelectWarning}
+          onChange={onChange}
+          isSendCampaignLoading={isSendCampaignLoading}
+        />
         {actionType === CampaignActionType.TEMPLATE_VIEW ? (
           <Templates
             setSelectedTemplate_={setSelectedTemplate}
@@ -234,13 +195,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             <div
               className="create-campaign-main-conatiner"
               style={{
-                ...(currentStep === 'Products' || currentStep === 'customers'
-                  ? { marginLeft: '-40px' }
-                  : {
-                      ...(currentStep === 'Preview'
-                        ? { marginLeft: '-26px' }
-                        : {}),
-                    }),
+                ...(currentStep === 'Details' ? { width: '70%' } : {}),
               }}
             >
               <Campaign
@@ -263,8 +218,12 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                 openCustomersDrawer={openCustomersDrawer}
                 openProductsDrawer={openProductsDrawer}
                 setOpenProductsDrawer={setOpenProductsDrawer}
+                openTeamMemberDrawer={openTeamMemberDrawer}
+                setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
                 openProductUploadDrawer={openProductUploadDrawer}
                 setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+                teamMembers={teamMembers}
+                setTeamMembers={setTeamMembers}
                 addProductSuccess={() => {
                   setRecentAddedProductIds &&
                     setRecentAddedProductIds(campaignData?.productsIds ?? []);
@@ -301,11 +260,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                     })
                   );
                 }}
-                isTrialCampaign={isTrialCampaign}
-                setSelectedTrialImage={setSelectedTrialImage}
-                selectedTrialImage={selectedTrialImage}
-                trialImages={trialImages}
-                trialCampaignAction={trialCampaignAction}
               />
             </div>
           </>

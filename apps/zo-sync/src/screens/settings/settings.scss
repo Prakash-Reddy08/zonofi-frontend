@@ -196,7 +196,7 @@
         background: #fff;
         position: relative;
         cursor: pointer;
-        margin-left: 16px;
+        // margin-left: 16px;
         height: 36px;
       }
       #syncFrequency {
@@ -223,7 +223,17 @@
       width: 20px;
       height: 20px;
     }
-
+    .form-group.rotate.arrow label {
+      margin-left: 10px;
+      min-width: 138px;
+    }
+    .form-group.rotate.custom.arrow label {
+      margin-left: 10px;
+      min-width: 187px;
+    }
+    .form-group.rotate.custom.arrow select {
+      min-width: 204px;
+    }
     .radio-group {
       margin-left: 1px;
       display: flex;
@@ -761,7 +771,7 @@ input[type='number'] {
 .settings form .form-group.batchSize {
   gap: 12px;
   label {
-    min-width: inherit;
+    min-width: 138px;
   }
 }
 .disabled-radio {

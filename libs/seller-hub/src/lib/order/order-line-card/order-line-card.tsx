@@ -75,8 +75,6 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
     );
   }, [orderStatus]);
 
-  console.log('canEditLine', canEditLine);
-
   useEffect(() => {
     setInputState({
       price: lineItem?.unitPrice,

@@ -9,7 +9,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useSurveyDetailsDrawer } from './use-survey-details-drawer';
-
+import 'survey-core/survey-core.css';
+import 'survey-creator-core/survey-creator-core.css';
 interface SurveyDetailsDrawerProps {
   isOpen: boolean;
   onClose: () => void;

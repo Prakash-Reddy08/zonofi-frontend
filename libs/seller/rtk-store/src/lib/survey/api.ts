@@ -4,6 +4,8 @@ import {
   CreateSurveyFormRequest,
   GetSurveyFormByIdRequest,
   GetSurveyFormByIdResponse,
+  GetSurveyFormDetailsByIdRequest,
+  GetSurveyFormDetailsByIdResponse,
   ListSurveyFormsRequest,
   ListSurveyFormsResponse,
   SubmitSurveyFormRequest,
@@ -123,6 +125,18 @@ export const SurveyFormsApi = Api.injectEndpoints({
         };
       },
     }),
+    getSurveyFormDetailsById: builder.query<
+      GetSurveyFormDetailsByIdResponse,
+      GetSurveyFormDetailsByIdRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/bot/api/v1/forms/answers/${arg?.answerId}`,
+          params: arg?.params,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -133,4 +147,5 @@ export const {
   useLazySurveyDetailsQuery,
   useCreateSurveyFormMutation,
   useLazyUpdateSurveyFormByIdQuery,
+  useLazyGetSurveyFormDetailsByIdQuery,
 } = SurveyFormsApi;

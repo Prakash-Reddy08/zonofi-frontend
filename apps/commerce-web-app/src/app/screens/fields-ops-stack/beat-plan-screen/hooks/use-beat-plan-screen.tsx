@@ -2,12 +2,9 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetAllGroupsQuery,
-  useLazyGetBeatPlanByRouteQuery,
-  useLazyGetBeatPlanByTeamMemberQuery,
   useLazyGetChannelMembersSentInviteQuery,
   CustomerGroupListItem,
   FolderItem,
-  getPaginationKey,
   getSearchKey,
   BeatPlanViewType,
   EpochScreenType,
@@ -25,6 +22,7 @@ import {
   ColumnConfig,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
+  useGetBeatPlansFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   useReactTableCell,
@@ -76,6 +74,8 @@ export const useBeatPlan = () => {
   const prevMonth = () =>
     setCurrentMonth((m) => m.clone().subtract(1, 'month'));
   const nextMonth = () => setCurrentMonth((m) => m.clone().add(1, 'month'));
+  const [fetchBeatPlansFilters, beatPlansFiltersResponse] =
+    useGetBeatPlansFiltersMutation();
 
   const monthStart = currentMonth.clone().startOf('month').format('YYYY-MM-DD');
   const monthEnd = currentMonth.clone().endOf('month').format('YYYY-MM-DD');
@@ -156,6 +156,9 @@ export const useBeatPlan = () => {
   };
 
   const fetchBeatPlanFilter = (searchKey?: string) => {
+    const customerGroups = appliedSiftFilters?.customerGroups;
+    const customers = appliedSiftFilters?.customers;
+    const teamMembers = appliedSiftFilters?.teamMembers;
     getBeatPlans({
       // ...(!_.isEmpty(searchKey) ? { searchKey } : {}),
       sellerWorkspaceId: workspaceId,
@@ -164,12 +167,23 @@ export const useBeatPlan = () => {
         endDate: monthEnd,
         pageNo: pageNo,
         pageSize: pageSize,
+        ...(customerGroups ? { customerGroupRouteIds: customerGroups } : {}),
+        ...(customers ? { customerIds: customers } : {}),
+        ...(teamMembers ? { teamMemberIds: teamMembers } : {}),
         isSendListView: true,
         ...(!_.isNull(selectedRouteIds)
           ? { customerGroupRouteIds: selectedRouteIds }
           : {}),
         ...(!_.isNull(selectedFolderId) ? { folderId: selectedFolderId } : {}),
       },
+    });
+  };
+
+  const getBeatPlansFilters = () => {
+    fetchBeatPlansFilters({
+      sellerWorkspaceId: workspaceId,
+      startDate: monthStart,
+      endDate: monthEnd,
     });
   };
 
@@ -196,7 +210,12 @@ export const useBeatPlan = () => {
     pageNo,
     pageSize,
     beatPlanViewType,
+    appliedSiftFilters,
   ]);
+
+  useEffect(() => {
+    getBeatPlansFilters();
+  }, [dateRange, currentMonth]);
 
   useEffect(() => {
     onSelectPage(10);

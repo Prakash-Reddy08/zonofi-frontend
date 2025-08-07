@@ -1,10 +1,19 @@
 .whatsapp-chat-item {
   background-color: #ffffff;
-  width: 250px;
+  max-width: 250px;
+  min-width: 50px;
   border-radius: 12px 12px 0px 12px;
 
   &.sender {
     border-radius: 12px 12px 12px 0px;
+  }
+
+  &-time {
+    font-size: 9px;
+    color: #00000040;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 6px;
   }
 
   &.flexColumnAlEnd {
@@ -17,6 +26,16 @@
     display: flex;
     flex-direction: column;
     align-self: flex-start;
+  }
+
+  .message-template {
+    .message-body {
+      font-family: 'SF-Pro-Display-Regular' !important;
+
+      span {
+        font-family: 'SF-Pro-Display-Regular' !important;
+      }
+    }
   }
 
   .message-item .image-wrapper {

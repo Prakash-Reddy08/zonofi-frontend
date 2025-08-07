@@ -10,9 +10,17 @@ import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useLocation } from 'react-router-dom';
 import { isUndefined } from 'lodash';
 import { FallBackScreen } from '@zonofi/zono-money-whatsapp-stack';
+import {
+  dispatch,
+  getIsSimulation,
+  updateCurrentTooltipIndex,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import { sendWAEventToParent } from '@zonofi/zono-money-helpers';
 
 export const CatalogScreen: React.FC = () => {
   const location = useLocation();
+  const isSimulation = useAppSelector(getIsSimulation);
 
   const isCatalogue = location?.pathname?.includes('catalogue');
   const isPriceList = location?.pathname?.includes('pricelist');
@@ -100,6 +108,13 @@ export const CatalogScreen: React.FC = () => {
           image={SVGS.EmptySearch}
           message="Oops! No products found."
           description=""
+          {...(isSimulation
+            ? {
+                buttonName: 'Back to Whatsapp Simulator',
+                onButtonClick: () =>
+                  sendWAEventToParent({ noProductsFound: true }),
+              }
+            : {})}
         />
       ) : productsList?.length > 0 ? (
         <>
@@ -150,7 +165,12 @@ export const CatalogScreen: React.FC = () => {
               </div>
               <div
                 className="catalog-screen-v2-footer-popup-right"
-                onClick={onSuccess}
+                onClick={() => {
+                  onSuccess();
+                  if (isSimulation) {
+                    dispatch(updateCurrentTooltipIndex(2));
+                  }
+                }}
               >
                 <span>Go To Cart</span>
                 <img

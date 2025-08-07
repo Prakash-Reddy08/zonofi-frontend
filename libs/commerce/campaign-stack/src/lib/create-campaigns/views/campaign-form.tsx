@@ -53,13 +53,6 @@ interface CampaignFormProps {
   currentStep: string;
   actionType: CampaignActionType;
   getCampaignFrequencyText: () => string;
-  isTrialCampaign: boolean;
-  setSelectedTrialImage: React.Dispatch<React.SetStateAction<string>>;
-  selectedTrialImage: string;
-  trialImages: {
-    id: string;
-    uri: string;
-  }[];
 }
 
 export const CampaignForm: React.FC<CampaignFormProps> = ({
@@ -76,10 +69,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   currentStep,
   actionType,
   getCampaignFrequencyText,
-  isTrialCampaign,
-  setSelectedTrialImage,
-  selectedTrialImage,
-  trialImages,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -133,9 +122,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
             <img
-              src={SHARED_SVGS.TrashIcon}
+              src={SHARED_SVGS.CloseCrossIcon}
               onClick={cancelUpload}
-              style={{ cursor: 'pointer', height: 20, width: 20 }}
+              style={{ cursor: 'pointer', height: 12, width: 12 }}
             />
           </div>
         );
@@ -146,11 +135,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             className="image-modal-uploaded-container"
             style={{
               backgroundImage: `url(${
-                isTrialCampaign
-                  ? selectedTrialImage
-                  : fileData?.uri
-                  ? fileData?.uri
-                  : campaignData.imageUri
+                fileData?.uri ? fileData?.uri : campaignData.imageUri
               })`,
             }}
           >
@@ -158,7 +143,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               <img
                 src={SHARED_SVGS.TrashIcon}
                 onClick={cancelUpload}
-                style={{ cursor: 'pointer', height: 20, width: 20 }}
+                style={{ cursor: 'pointer', height: 18, width: 18 }}
               />
             </div>
           </div>
@@ -179,8 +164,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 onClick={cancelUpload}
                 style={{
                   cursor: 'pointer',
-                  height: 20,
-                  width: 20,
+                  height: 12,
+                  width: 12,
                   zIndex: 9999999,
                 }}
               />
@@ -409,47 +394,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               <GetString text="Image" fontStyle="semibold" />
             </div>
             {renderUploadButton()}
-            {isTrialCampaign && _.isEmpty(selectedTrialImage) && (
-              <>
-                <div
-                  style={{
-                    backgroundColor: '#D9D9D9',
-                    height: 1,
-                    width: '100%',
-                    margin: '16px 0px',
-                  }}
-                />
-                <GetString
-                  text="Or use this sample images. Click to select"
-                  fontSize="12px"
-                  fontColor="#8C8C8C"
-                />
-                <div
-                  style={{
-                    ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
-                    gap: 16,
-                    ...globalStyles.mT12,
-                  }}
-                >
-                  {trialImages?.map((x) => (
-                    <img
-                      src={x?.uri}
-                      style={{
-                        height: 82,
-                        width: 126,
-                        border: '2px solid #D9D9D9',
-                        borderRadius: 4,
-                        cursor: 'pointer',
-                      }}
-                      onClick={() => {
-                        setSelectedTrialImage(x?.uri);
-                      }}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
             <GetString
               text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
               fontSize="12px"
@@ -523,7 +467,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           </div>
         ) : null}
 
-        <div className="campaign-form-card">
+        {/* <div className="campaign-form-card">
           <div>
             <GetString
               text="Campaign Type"
@@ -639,7 +583,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (
           <div className="campaign-preview-card">
@@ -1264,109 +1208,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             )}
           </div>
         )}
-
-        <div className="campaign-form-card">
-          <div className="campaign-form-card-content">
-            <div
-              style={{
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexRowAlCenter,
-              }}
-            >
-              <GetString
-                text="Enable Click to WhatsApp Ads(CTWA)"
-                fontSize="16px"
-                fontStyle="semibold"
-              />
-              <GetString
-                text="Optional"
-                fontSize="12px"
-                style={{
-                  backgroundColor: '#F0F0F0',
-                  borderRadius: 4,
-                  padding: 4,
-                  ...globalStyles.mT4,
-                  ...globalStyles.mL4,
-                }}
-              />
-            </div>
-
-            <Switch
-              value={campaignData?.whatsAddEnabled}
-              backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-              borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-              color={campaignData?.whatsAddEnabled ? '#FFFFFF' : '#8C8C8C'}
-              size={34}
-              onChange={() => {
-                onChange('whatsAddEnabled', !campaignData?.whatsAddEnabled);
-              }}
-            />
-          </div>
-          <GetString
-            text="Integrate with your Facebook ads. Use this data to track and optimize ad performance seamlessly."
-            fontSize="12px"
-            fontColor="#8C8C8C"
-          />
-
-          {campaignData?.whatsAddEnabled && (
-            <div className="campaign-form-search-content">
-              <div
-                style={{
-                  ...globalStyles.mT10,
-                  ...globalStyles.mR16,
-                  width: '48%',
-                }}
-              >
-                <ZoInputText
-                  name="Ad ID"
-                  title="Ad ID"
-                  value={campaignData.campaignName}
-                  inputFieldProps={{
-                    name: 'Ad ID',
-                    value: campaignData.AddId,
-                    onChange: (e) => onChange('AddId', e.target.value),
-                    type: 'text',
-                  }}
-                  placeholder="Enter"
-                  required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                  extraTitle={
-                    <div>
-                      <Tooltip title="Add ID">
-                        <img src={SHARED_SVGS?.InfoIconBlack} />
-                      </Tooltip>
-                    </div>
-                  }
-                />
-              </div>
-              <div style={{ ...globalStyles.mT10, width: '48%' }}>
-                <ZoInputText
-                  name="Post ID"
-                  title="Post ID"
-                  value={campaignData.campaignName}
-                  inputFieldProps={{
-                    name: 'Post ID',
-                    value: campaignData.postId,
-                    onChange: (e) => onChange('postId', e.target.value),
-                    type: 'text',
-                  }}
-                  placeholder="Enter"
-                  required={false}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                  extraTitle={
-                    <div>
-                      <Tooltip title="Post ID">
-                        <img src={SHARED_SVGS?.InfoIconBlack} />
-                      </Tooltip>
-                    </div>
-                  }
-                />
-              </div>
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );

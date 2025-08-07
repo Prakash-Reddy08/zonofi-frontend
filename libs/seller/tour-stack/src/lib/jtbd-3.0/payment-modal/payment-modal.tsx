@@ -1,136 +1,145 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 import './payment-modal.scss';
-import { PaymentScreen } from './payment-screen';
+import { PurchasePlan } from './purchase-plan';
 import { PricingScreen } from './pricing-screen';
-import { SHARED_PNGS } from '@zonofi/shared';
-export interface Plan {
-  id: string;
-  name: string;
-  description: string;
-  customers: string;
-  priceINR: number;
-  priceUSD: number;
-  icon: string;
-  suggested?: boolean;
-  discount?: string;
+
+import { PaymentSuccess } from './payment-success';
+import { PaymentFailed } from './payment-failed';
+import { usePaymentModal } from './hooks/use-payment-modal';
+import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
+import UserAgreement from './user-agreement';
+
+interface PaymentModalProps {
+  setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  onSetupWaba: () => void;
+  isPaymentScreen?: boolean;
+  currentPlan?: string | null;
 }
+export const PaymentModal: React.FC<PaymentModalProps> = ({
+  setIsOpen,
+  onSetupWaba,
+  isPaymentScreen,
+  currentPlan,
+}) => {
+  const {
+    currentScreen,
+    setCurrentScreen,
+    currency,
+    setCurrency,
+    activeCustomers,
+    setActiveCustomers,
+    selectedPlan,
+    plans,
+    features,
+    handlePlanSelect,
+    formatPrice,
+    subscribeAPIResponse,
+    handleSuggestPlan,
+    setToastMsg,
+    toastMsg,
+    handleSignAgreement,
+  } = usePaymentModal();
 
-export interface Feature {
-  icon: string;
-  title: string;
-  description?: string;
-}
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
 
-export type SelectedScreen = 'planSelection' | 'payment';
-export const PaymentModal: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(true);
-  const [currentScreen, setCurrentScreen] =
-    useState<SelectedScreen>('planSelection');
-  const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
-  const [activeCustomers, setActiveCustomers] = useState(3000);
-  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
+    window.addEventListener('keydown', handleKeyDown);
 
-  const plans: Plan[] = [
-    {
-      id: 'entrepreneur',
-      name: 'Entrepreneur',
-      description: '0 - 500 Active Customers',
-      customers: '0-500',
-      priceINR: 5000,
-      priceUSD: 60,
-      icon: SHARED_PNGS.BusinessmanSolvingCustomrDoubts,
-    },
-    {
-      id: 'small-business',
-      name: 'Small Business',
-      description: '<2000 Active customers',
-      customers: '<2000',
-      priceINR: 15000,
-      priceUSD: 180,
-      icon: SHARED_PNGS.StreetCoffeeStall,
-      suggested: true,
-    },
-    {
-      id: 'mid-size',
-      name: 'Mid Size Business',
-      description: '<4000 Active customers',
-      customers: '<4000',
-      priceINR: 25000,
-      priceUSD: 300,
-      icon: SHARED_PNGS.Shop,
-    },
-    {
-      id: 'corporate',
-      name: 'Corporate',
-      description: 'Large active customers base',
-      customers: 'Large base',
-      priceINR: 0,
-      priceUSD: 0,
-      icon: SHARED_PNGS.WareHouse,
-      discount: '15% Discount on annual payment',
-    },
-  ];
-
-  const features: Feature[] = [
-    {
-      icon: SHARED_PNGS.CampaignImg,
-      title: 'Campaigns',
-    },
-    {
-      icon: SHARED_PNGS.BotImg,
-      title: 'Gen AI Bot Replies',
-    },
-    {
-      icon: SHARED_PNGS.InvoiceImg,
-      title: 'Invoices',
-    },
-    {
-      icon: SHARED_PNGS.PaymentImg,
-      title: 'Payments',
-    },
-  ];
-
-  const handlePlanSelect = (plan: Plan) => {
-    setSelectedPlan(plan);
-    if (plan.id === 'corporate') {
-      // For corporate, just show contact us
-      return;
-    }
-    setCurrentScreen('payment');
-  };
-
-  const formatPrice = (priceINR: number, priceUSD: number) => {
-    const price = currency === 'INR' ? priceINR : priceUSD;
-    const symbol = currency === 'INR' ? '₹' : '$';
-    return `${symbol}${price.toLocaleString()}`;
-  };
-
-  if (!isOpen) return null;
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [setIsOpen]);
 
   return (
-    <div className="pricing-modal-overlay">
-      <div className="pricing-modal">
-        {currentScreen === 'planSelection' ? (
-          <PricingScreen
-            plans={plans}
-            features={features}
-            activeCustomers={activeCustomers}
-            setIsOpen={setIsOpen}
-            formatPrice={formatPrice}
-            currency={currency}
-            setCurrency={setCurrency}
-            handlePlanSelect={handlePlanSelect}
-            setActiveCustomers={setActiveCustomers}
-          />
-        ) : (
-          <PaymentScreen
-            formatPrice={formatPrice}
-            selectedPlan={selectedPlan}
-            setCurrentScreen={setCurrentScreen}
-            setIsOpen={setIsOpen}
-          />
-        )}
+    <>
+      <div className={isPaymentScreen ? '' : 'pricing-modal-overlay'}>
+        <div
+          style={{
+            display: 'flex',
+            flex: 1,
+            width: isPaymentScreen ? '100%' : '80%',
+          }}
+          className="pricing-modal"
+        >
+          {!isPaymentScreen && (
+            <img
+              src={SHARED_SVGS.CloseCrossIcon}
+              width={16}
+              onClick={() => setIsOpen(false)}
+              alt=""
+              className="close-btn"
+            />
+          )}
+          {currentScreen === 'userAgreement' ? (
+            <UserAgreement
+              setCurrentScreen={setCurrentScreen}
+              isPaymentScreen={isPaymentScreen}
+              handleSignAgreement={handleSignAgreement}
+            />
+          ) : currentScreen === 'planSelection' ? (
+            <>
+              {/* {!isPaymentScreen && (
+                <div className="subscription-status primary-font-regular">
+                  <img src={SHARED_SVGS.OutlineWarningIcon} width={24} alt="" />{' '}
+                  You don't have a active plan to publish campaign
+                </div>
+              )} */}
+              <PricingScreen
+                plans={plans}
+                features={features}
+                activeCustomers={activeCustomers}
+                setIsOpen={setIsOpen}
+                formatPrice={formatPrice}
+                currency={currency}
+                setCurrency={setCurrency}
+                handlePlanSelect={handlePlanSelect}
+                setActiveCustomers={setActiveCustomers}
+                handleSuggestPlan={handleSuggestPlan}
+                isLoading={subscribeAPIResponse?.isLoading}
+                selectedPlan={selectedPlan}
+                isPaymentScreen={isPaymentScreen}
+                currentPlan={currentPlan}
+              />
+            </>
+          ) : currentScreen === 'purchasePlan' ? (
+            <PurchasePlan
+              formatPrice={formatPrice}
+              paymentPageUrl={subscribeAPIResponse?.data?.url || ''}
+              setCurrentScreen={setCurrentScreen}
+              setIsOpen={setIsOpen}
+              isLoading={subscribeAPIResponse?.isLoading}
+              hostedPageId={subscribeAPIResponse?.data?.hostedpage_id || ''}
+            />
+          ) : currentScreen === 'paymentSuccessful' ? (
+            <PaymentSuccess
+              onSetupWaba={onSetupWaba}
+              currency={currency}
+              plan={selectedPlan!}
+            />
+          ) : currentScreen === 'paymentFailed' ? (
+            <PaymentFailed
+              currency={currency}
+              plan={selectedPlan!}
+              setCurrentScreen={
+                setCurrentScreen as React.Dispatch<React.SetStateAction<string>>
+              }
+            />
+          ) : null}
+        </div>
       </div>
-    </div>
+      <Toast
+        open={toastMsg?.toast}
+        description={toastMsg?.msg}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg?.title}
+        toastType={toastMsg?.toastType || ToastType.SUCCESS}
+      />
+    </>
   );
 };

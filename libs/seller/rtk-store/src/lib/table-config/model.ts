@@ -1385,9 +1385,11 @@ export type UPIIdColumnKey =
   | 'settings';
 
 export type SupportCustomersColumnKey =
+  | 'action'
   | 'customerName'
   | 'customerCode'
   | 'select'
+  | 'accountStatus'
   | 'role';
 
 export type SupportUserManageAccessColumnKey =

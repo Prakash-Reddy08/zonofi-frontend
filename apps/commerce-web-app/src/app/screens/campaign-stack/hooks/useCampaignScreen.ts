@@ -42,6 +42,7 @@ import {
   getTourDataFromFirbase,
   updateShowChecklistCompletionModal,
   updateActiveTourTooltipIndex,
+  useDeleteCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -121,6 +122,7 @@ export const useCampaingScreen = () => {
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
   const [openCreateCampaign, setOpenCreateCampaign] = useState(false);
+  const [viewCampaignGraph, setViewCampaignGraph] = useState<boolean>(false);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
@@ -130,6 +132,16 @@ export const useCampaingScreen = () => {
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.TEMPLATE_VIEW
   );
+
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
+
+  const [deleteCampaign, deleteCampaignResponse] = useDeleteCampaignMutation();
 
   const columns = useReactTableCell(
     campaignConfig,
@@ -199,10 +211,23 @@ export const useCampaingScreen = () => {
   };
 
   useEffect(() => {
+    if (deleteCampaignResponse?.isSuccess) {
+      getAllCampaignList();
+    }
+  }, [deleteCampaignResponse]);
+
+  useEffect(() => {
     if (connectedWabaAccounts.length === 0) {
       getConnectedWabaWahaAccounts({ sellerWorkspaceId: workspaceId });
     }
   }, []);
+
+  const deleteCampaignItem = (campaignId: string) => {
+    deleteCampaign({
+      workspaceId: workspaceId,
+      campaignId: campaignId,
+    });
+  };
 
   // useEffect(() => {
   //   finService.trackEvent('campaign-list-view');
@@ -248,6 +273,23 @@ export const useCampaingScreen = () => {
           },
           icon: SHARED_SVGS.ShareIcon,
         },
+        {
+          text: 'Delete',
+
+          onClick: (campaignId: string, name: string) => {
+            setWarningModal({
+              open: true,
+              heading: `Delete Campaign`,
+              description: `Are you sure you want to delete ${name} campaign`,
+
+              onClick: () => {
+                deleteCampaignItem(campaignId);
+              },
+              varient: 'delete',
+            });
+          },
+          icon: SHARED_SVGS.DeleteIcon,
+        },
       ],
       optionsForNotPublished: [
         ...(isUserPermittedToPublishCampaign && customersCount > 0
@@ -287,6 +329,23 @@ export const useCampaingScreen = () => {
             shareUrll(campaignId, name);
           },
           icon: SHARED_SVGS.ShareIcon,
+        },
+        {
+          text: 'Delete',
+
+          onClick: (campaignId: string, name: string) => {
+            setWarningModal({
+              open: true,
+              heading: `Delete Campaign`,
+              description: `Are you sure you want to delete ${name} campaign`,
+
+              onClick: () => {
+                deleteCampaignItem(campaignId);
+              },
+              varient: 'delete',
+            });
+          },
+          icon: SHARED_SVGS.DeleteIcon,
         },
       ],
     };
@@ -551,5 +610,9 @@ export const useCampaingScreen = () => {
     searchKey,
     setCampaignId,
     updatePreferences,
+    warningModal,
+    setWarningModal,
+    setViewCampaignGraph,
+    viewCampaignGraph,
   };
 };

@@ -14,6 +14,9 @@ import {
   useGetTrackPODetailsMutation,
   useGetConfigDetailsMutation,
   useLazyPoFileDetailsByIdQuery,
+  getIsSimulation,
+  dispatch,
+  updateCurrentTooltipIndex,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -23,6 +26,7 @@ import {
   extractDataFromOrder,
   extractDataFromPO,
   extractDataFromPOForManual,
+  sendWAEventToParent,
   useAppSelector,
   useCart,
 } from '@zonofi/zono-money-helpers';
@@ -43,6 +47,7 @@ export const useOrderDetailsScreen = () => {
   const { orderId } = params;
 
   const inviteDetails = useAppSelector(getCustomerInvite);
+  const isSimulation = useAppSelector(getIsSimulation);
   const { seller, inviteId, waConfig } = inviteDetails;
 
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
@@ -264,8 +269,15 @@ export const useOrderDetailsScreen = () => {
       onClickBackToWhatsapp({
         whatsappPhoneNo: waConfig?.whatsappPhoneNo,
         workspaceId: seller?.workspaceId,
+        isSimulation: isSimulation,
+        sendEventToParent: () => {
+          sendWAEventToParent({ orderSuccessful: true });
+        },
       });
       return;
+    }
+    if (isSimulation) {
+      dispatch(updateCurrentTooltipIndex(3));
     }
     checkout({
       sellerWorkspaceId: seller?.workspaceId,

@@ -60,11 +60,11 @@ const BeatUpload = lazy(() =>
   }))
 );
 const CampaignJTBDCreation = lazy(() =>
-  import('../../../screens/campaign-jtbd-creation/campaign-jtbd-creation').then(
-    (m) => ({
-      default: m.CampaignJTBDCreation,
-    })
-  )
+  import(
+    '../../../screens/campaign-jtbd-creation/campaign-jtbd-creation/campaign-jtbd-creation'
+  ).then((m) => ({
+    default: m.CampaignJTBDCreation,
+  }))
 );
 
 const nonDistrubutorRoutes = [

@@ -4,12 +4,12 @@
   margin: 10px;
   padding-right: 0px;
   flex: 1;
+  overflow: hidden;
   background-image: radial-gradient(
       510px at 20% 63%,
       #ddcafc,
       #ddd3f8,
-      transparent 70%
-    ),
+      transparent 70%),
     radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%);
   border-radius: 8px;
 
@@ -50,6 +50,7 @@
         margin-bottom: 8px;
       }
     }
+
     &-view {
       background-color: #fff;
       border-radius: 8px;
@@ -59,11 +60,13 @@
       overflow: scroll;
       height: 97vh;
       border: 1px solid #d9d9d9;
+
       &-table-wrapper {
         display: flex;
         height: 92%;
       }
     }
+
     &-create {
       position: relative;
       border: 1px solid transparent;
@@ -94,6 +97,7 @@
       align-items: center;
       margin-left: 17px;
       position: relative;
+
       &-imgTag {
         border-radius: 6px;
         border: 1px solid #d9d9d9;
@@ -115,6 +119,7 @@
       display: flex;
       align-items: center;
     }
+
     &-vr-line {
       background-color: #d9d9d9;
       width: 1px;
@@ -133,4 +138,88 @@
 
 .recharts-responsive-container {
   margin-left: -20px;
+}
+
+.campaign-ctwa-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  &-details {
+    display: flex;
+    padding: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: max-content;
+    border-radius: 6px;
+    border: 1px solid #d9d9d9;
+    background: #fff;
+    position: absolute;
+    box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
+
+    &-header {
+      border-radius: var(--Radious-md, 4px);
+      background: var(--Web-Colours-Secoundary-Green-g2, #ccefe0);
+      padding: 4px 8px;
+      gap: 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    &-ad {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      &-title {
+        font-size: 12px;
+        color: #8c8c8c;
+        line-height: 16px;
+      }
+    }
+  }
+}
+
+.campaign-schedule-container-details {
+  display: flex;
+  padding: 8px 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+  background-color: #fff;
+  width: max-content;
+  box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
+
+  &-schedule {
+    color: #8c8c8c;
+    font-variant-numeric: lining-nums proportional-nums;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 16px;
+  }
+
+  &-date {
+    color: #000;
+    font-variant-numeric: lining-nums proportional-nums;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+  }
+}
+
+.view-campaign-graph-container {
+  margin-top: 5px;
+
+  &:hover {
+    background-color: rgba(52, 167, 232, 0.1);
+    cursor: pointer;
+    border-color: rgb(52, 167, 232);
+  }
+
 }

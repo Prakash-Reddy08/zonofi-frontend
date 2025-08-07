@@ -1,28 +1,45 @@
 import { Button } from '@mui/material';
+import { chatStyles, useGetMessageData } from '@zonofi/chats-common';
+import { MessageLabel, ReplyView, TemplateComponents } from '@zonofi/chats-web';
 import {
+  MessageEnvelope,
+  MessageType,
   TemplateButtonTypeEnum,
-  useGetMessageData,
-  useRenderComponent,
-} from '@zonofi/chats-common';
-import { TemplateComponents } from '@zonofi/chats-web';
-import { MessageEnvelope, MessageType, theme } from '@zonofi/common';
+  theme,
+  useRenderTemplateUi,
+} from '@zonofi/common';
 import React from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import './whatsapp-chat-item.scss';
+import { MenuItem } from '../../../../common/interface';
+import {
+  dispatch,
+  getIsTourActive,
+  updateActiveTourTooltipIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface WhatsappChatItemProps {
+  changeToZonoMoneySimulator: (url: string) => void;
   envelope: MessageEnvelope;
+  key: number;
+  onMenuClick: (val: MenuItem[], msgId: string) => void;
+  publishQuickReply: (contextId: string, text: string) => void;
+  scrollToItem: (key: string) => void;
 }
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
+  changeToZonoMoneySimulator,
   envelope,
+  key,
+  onMenuClick,
+  publishQuickReply,
+  scrollToItem,
 }) => {
   const {
     variant,
-    userName,
-    userNameColor,
     msgTime,
     buttons,
     template,
@@ -30,31 +47,18 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     repliedForMessage,
     label,
     msgId,
-    actionButton,
-    connectedThread,
-    failedToSend,
     bannerData,
-    messageTag,
-    waConfigName,
-    waGroup,
-    handleGetWaGroupMessages,
     repliedForMessageData,
-    tagValue,
-    subTagValue,
-    channelId,
     msgType,
-    timetoken,
     deleted,
-    generateFileUrlPayload,
-    text,
-    customerId,
   } = useGetMessageData(envelope);
 
-  const renderedComponents = useRenderComponent(
+  const renderedComponents = useRenderTemplateUi(
     template,
     bannerData,
     TemplateComponents(variant)
   );
+  const isTourActive = useAppSelector(getIsTourActive);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
 
@@ -63,36 +67,79 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       className={`whatsapp-chat-item ${
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
       }`}
+      data-key={msgId}
     >
-      <div className="message-template">
+      <div className="message-template tertiary-font-regular">
+        {isForwarded && (
+          <div
+            className="forwarded-msg comms-font-size-small"
+            style={chatStyles.fontRegular10SecondaryItalic}
+          >
+            {/* <ChatSVGS.Forward
+              height={16}
+              width={16}
+              color={theme.text.secondary}
+            /> */}
+            Forwarded
+          </div>
+        )}
+        {(repliedForMessage || repliedForMessageData) && (
+          <ReplyView
+            envelope={repliedForMessage}
+            replyData={repliedForMessage}
+            key={key}
+            scrollToItem={scrollToItem}
+            msgId={msgId}
+          />
+        )}
+        <MessageLabel text={label} />
         {renderedComponents}
+        <span className="whatsapp-chat-item-time tertiary-font-regular">
+          {msgTime}
+        </span>
         <div className="button-container">
           {buttons?.map(
             (
-              {
-                text,
-                color,
-                isLoading = false,
-                disabled = false,
-                navigateTo,
-                type,
-              },
+              { text, color, isLoading = false, navigateTo, type, menuItems },
               index
             ) => {
+              let isDisabled = !(
+                type === TemplateButtonTypeEnum.QUICK_REPLY ||
+                type === TemplateButtonTypeEnum.URL ||
+                type === TemplateButtonTypeEnum.INTERACTIVE
+              );
               return (
                 <Button
                   variant="text"
                   key={index}
                   style={{
-                    color: disabled ? theme.text.secondary : color,
+                    color: isDisabled ? theme.text.secondary : color,
                   }}
                   onClick={() => {
-                    if (navigateTo) window.open(navigateTo, '_target');
+                    if (navigateTo) {
+                      changeToZonoMoneySimulator(navigateTo);
+                    }
+                    if (type === TemplateButtonTypeEnum.QUICK_REPLY) {
+                      if (text === 'Know More' && isTourActive) {
+                        dispatch(updateActiveTourTooltipIndex(12));
+                      }
+                      publishQuickReply(msgId, text);
+                      isDisabled = true;
+                    } else if (type === TemplateButtonTypeEnum.URL) {
+                      if (text === 'Order Now' && isTourActive) {
+                        dispatch(updateActiveTourTooltipIndex(13));
+                      }
+                    } else if (
+                      type === TemplateButtonTypeEnum.INTERACTIVE &&
+                      menuItems
+                    ) {
+                      onMenuClick(menuItems, msgId);
+                    }
                   }}
-                  className={`template-button comms-font-size-regular primary-font-semibold ${
-                    disabled ? 'disabled' : ''
-                  }`}
-                  disabled={disabled}
+                  className={`template-button comms-font-size-regular tertiary-font-semibold ${
+                    isDisabled ? 'disabled' : ''
+                  } ${text?.toLowerCase().replace(/\s+/g, '-')}`}
+                  disabled={isDisabled}
                   startIcon={
                     type === TemplateButtonTypeEnum.QUICK_REPLY ? (
                       <ReplyIcon fontSize="small" />

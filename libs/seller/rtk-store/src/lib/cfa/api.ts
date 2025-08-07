@@ -1,4 +1,3 @@
-import { getQueryParams } from '../helpers';
 import { Api } from '../api';
 import {
   CfaCustomer,
@@ -16,6 +15,7 @@ import {
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import _ from 'lodash';
+import { getQueryParams } from '@zonofi/common';
 
 export const cfaApi = Api.injectEndpoints({
   endpoints: (builder) => ({

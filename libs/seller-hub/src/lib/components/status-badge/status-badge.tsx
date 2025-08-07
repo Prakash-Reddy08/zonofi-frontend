@@ -13,8 +13,8 @@ interface StatusBadgeProps {
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, style }) => {
   return (
     <View className={`status-badge ${style.backgroundClass}`}>
-      <Text className={`status-text font-medium ${style.textClass}`}>
-        {status}
+      <Text className={`status-text font-semibold ${style.textClass}`}>
+        {status || ''}
       </Text>
     </View>
   );

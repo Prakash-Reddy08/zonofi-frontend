@@ -1,13 +1,12 @@
 import React from 'react';
-import {
-  BannerTypeKeys,
-  chatStyles,
-  FileParams,
-  MessageVariant,
-  TemplateComponentsProps,
-} from '@zonofi/chats-common';
+import { chatStyles, MessageVariant } from '@zonofi/chats-common';
 import { ImageView } from './image-view';
-import { theme } from '@zonofi/common';
+import {
+  theme,
+  BannerTypeKeys,
+  FileParams,
+  TemplateComponentsProps,
+} from '@zonofi/common';
 import { VideoView } from './video-view';
 import { MessageBody } from './message-body';
 import { DocumentView } from './document-view';
@@ -16,14 +15,15 @@ import { Banner } from './banner';
 export const TemplateComponents = (
   variant: MessageVariant
 ): TemplateComponentsProps => ({
-  header: (_: string, text: string) => (
-    <div
-      className={`message-header message-header-${variant} comms-font-size-regular`}
-      style={chatStyles.fontSemiBold14Primary}
-    >
-      {text}
-    </div>
-  ),
+  header: (_: string, text: string) =>
+    text.length > 0 ? (
+      <div
+        className={`message-header message-header-${variant} comms-font-size-regular`}
+        style={chatStyles.fontSemiBold14Primary}
+      >
+        {text}
+      </div>
+    ) : null,
   image: (templateName: string, text: string, file?: FileParams[]) => (
     <div>
       {text.length > 0 && (

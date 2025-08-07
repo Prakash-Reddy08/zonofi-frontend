@@ -111,6 +111,7 @@ import { ReactComponent as ListViewNew } from './svgs/info.svg';
 import { ReactComponent as CalendarIconComponent } from './svgs/calendarIcon.svg';
 import InputInfo from './svgs/InputInfo.svg';
 import InputInfoError from './svgs/InputInfo_error.svg';
+import Spinner from './svgs/Spinner3.svg';
 import LockIconNew from './svgs/Lock-Icon.svg';
 import UnLockIconNew from './svgs/Unlock-Icon.svg';
 import MapIconNew from './svgs/MapIcon.svg';
@@ -210,6 +211,8 @@ import UserIcon from './svgs/user-icon.svg';
 import UserBlackIcon from './svgs/user-black.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
+import LeftArrowNew from './svgs/left_arrow_new.svg';
+import RightArrowNew from './svgs/right_arrow_new.svg';
 import MinusIcon from './svgs/minus-icon.svg';
 import IconPlus from './svgs/plus-icon.svg';
 import ReturnIcon from './svgs/return.svg';
@@ -250,6 +253,7 @@ import { ReactComponent as KebabMenuComp } from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
 import { ReactComponent as ShareIconComp } from './svgs/share.svg';
 import CloneIcon from './svgs/clone.svg';
+import CloneWhiteIcon from './svgs/copy-new.svg';
 import Copy from './svgs/copy-icon.svg';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
 import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
@@ -270,6 +274,7 @@ import VectorIcon from './svgs/Vector.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
+import OutlineWarningIcon from './svgs/outlined-warning.svg';
 import MertricsIcon from './svgs/metrics-icon.svg';
 import ClickIcon from './svgs/click.svg';
 import KPIIcon from './svgs/kpi.svg';
@@ -427,6 +432,7 @@ import ReminderIcon from './svgs/reminder-icon.svg';
 import { ReactComponent as ReminderIconNew } from './svgs/reminder-iconNew.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
+import LoadingLottie from './lotties/loader.json';
 import ProductsEmpty from './pngs/products-empty.png';
 import BuildCustomerList from './pngs/build-customer-list.png';
 import ManageCatalogue from './pngs/manage-catalogue.png';
@@ -456,6 +462,7 @@ import BookEnquiries from './svgs/book-enquiries-view.svg';
 import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 import TopUpSuccessLottie from './lotties/topup_success_lottie.json';
 import TopUpFailureLottie from './lotties/topup_failure_lottie.json';
+import WelcomeSplashLottie from './lotties/Welcome.json';
 import NoTemplates from './svgs/no-templates.svg';
 import ThankYou from './pngs/thank-you.png';
 import HourGlass from './svgs/hour-glass.svg';
@@ -616,6 +623,7 @@ import BlueTriangleFill from './svgs/blue-triangle-fill.svg';
 import DeleteFilesImage from './pngs/delete-files-image.png';
 import ChatIcon from './svgs/chat-icon.svg';
 import BotIcon from './svgs/bot-icon.svg';
+import BotLibrary from './svgs/bot-library.svg';
 import PieIcon from './svgs/pie-icon.svg';
 import PreviewFlowImage from './pngs/preview-flow-image.png';
 import AddCircleWhite from './svgs/add-circle-white.svg';
@@ -653,12 +661,75 @@ import PaymentImg from './pngs/payment.png';
 import RupeeImg from './pngs/rupee-coin.png';
 import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
+import { ReactComponent as SegmentsTabIcon } from './svgs/segments-icon.svg';
+import AiDrivenRepliesIcon from './svgs/AiDrivenReplies_Icon.svg';
+import AutoSendInvoicesIcon from './svgs/AutoSendInvoices_Icon.svg';
+import AutoSendLedgersIcon from './svgs/AutoSendLedgers_Icon.svg';
+import AutoPaymentsIcon from './svgs/AutoPayments_Icon.svg';
+import BoostSalesReachIcon from './svgs/BoostSalesReach_Icon.svg';
+import ManageEnquiriesicon from './svgs/manageEnquiries_icon.svg';
+import CTWAAdsIcon from './svgs/CTWAAds_Icon.svg';
+import PromoteOffersIcon from './svgs/PromoteOffers_Icon.svg';
+import EnhanceLoyaltyIcon from './svgs/EnhanceLoyalty_Icon.svg';
+import AnalyzeGrowthIcon from './svgs/AnalyzeGrowth_Icon.svg';
+import WhatsAppOrderingIcon from './svgs/WhatsAppOrdering_Icon.svg';
+
+import Bysegments from './svgs/by-segments.svg';
+import Standard from './svgs/standard-icon.svg';
+import OnClickIcon from './svgs/on-click.svg';
+import BotMoreIcon from './svgs/bot-more-action.svg';
+import CustomerCountIcon from './svgs/CustomerCountIcon.svg';
+
+import SendBlueIcon from './svgs/send-blue-icon.svg';
+import CampaignFacebook from './svgs/campaignFacebook.svg';
+import CampaignGraphView from './svgs/MoreActions.svg';
+import CampaignGraphHide from './svgs/MoreActionIcon.svg';
+import LegalDocuments from './svgs/legal-documents.svg';
+import WebsiteEmail from './svgs/website-email.svg';
+import WabaSetupIcon from './pngs/waba-setup-icon.png';
+import ZonoMoneySimulatorHeader from './pngs/zono-money-header.png';
+import ZonoMoneySimulatorFooter from './pngs/zono-money-footer.png';
+import WabaSetupNudgeIcon from './pngs/waba-setup-nudge.png';
+import AiIcon from './svgs/ai-icon.svg';
+import FunnelIcon from './svgs/funnel-icon.svg';
+import LoyalCustomersIcon from './svgs/loyal-customers-icon.svg';
+import InfrequentCustomersIcon from './svgs/infrequent-customers-icon.svg';
+import DormantCustomersIcon from './svgs/dormant-customers-icon.svg';
+import PotentialCustomersIcon from './svgs/potential-customers-icon.svg';
+import NudgeCustomersIcon from './svgs/nudge-customers-icon.svg';
+import MeaningfulConversationsIcon from './svgs/meaningful-conversations-icon.svg';
+import TargetCampaignsIcon from './svgs/target-campaigns-icon.svg';
+import PersonalizeCatalogueIcon from './svgs/personalize-catalogue-icon.svg';
+import ExploreCatalogueIcon from './svgs/explore-catalogue-icon.svg';
+import SpecificOffersIcon from './svgs/specific-offers-icon.svg';
+import CatalogExperienceIcon from './svgs/catalog-experience-icon.svg';
+import OrderFormatIcon from './svgs/order-format-icon.svg';
+
+// import MetaIcon from './svgs/meta-icon.svg';
+// import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
+// import FacebookBusinessManagerAccount from './svgs/facebook-business-manager-account.svg';
+import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
+import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
+
+import { ReactComponent as Chat } from './svgs/Chat.svg';
+import { ReactComponent as Esacalate } from './svgs/Escalate.svg';
+import { ReactComponent as Ledger } from './svgs/Ledger.svg';
+import { ReactComponent as Order_ } from './svgs/Order.svg';
+import { ReactComponent as Parse } from './svgs/Parse.svg';
+import { ReactComponent as Payment_ } from './svgs/Payment.svg';
+import { ReactComponent as Product } from './svgs/Product.svg';
+import { ReactComponent as Search } from './svgs/search.svg';
+import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
+import flowBotIcon from './svgs/flowBotIcon.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
   OfferDiscountLottie,
   TopUpFailureLottie,
   TopUpSuccessLottie,
+  LoadingLottie,
+  WelcomeSplashLottie,
 };
 
 export const SHARED_GIFS = {
@@ -796,6 +867,11 @@ export const SHARED_PNGS = {
   RupeeImg,
   CalendarImg,
   FreeImg,
+  LegalDocuments,
+  WabaSetupIcon,
+  ZonoMoneySimulatorHeader,
+  ZonoMoneySimulatorFooter,
+  WabaSetupNudgeIcon,
 };
 
 export const SHARED_SVGS = {
@@ -804,6 +880,11 @@ export const SHARED_SVGS = {
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
   DragHandle: DragHandleComp,
+  Bysegments,
+  Standard,
+  OnClickIcon,
+  BotMoreIcon,
+  CustomerCountIcon,
   BookOrderView,
   BookEnquiries,
   BulbIcon,
@@ -868,6 +949,7 @@ export const SHARED_SVGS = {
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
   ResendBlueIcon: ResendBlueIcon,
+  flowBotIcon: flowBotIcon,
   ResetIcon: ResetIcon,
   Refresh: Refresh,
   ImgPlaceholder: ImgPlaceholder,
@@ -877,6 +959,7 @@ export const SHARED_SVGS = {
   WalletComp,
   ArrowRightWhite,
   CloneIcon: CloneIcon,
+  CloneWhiteIcon: CloneWhiteIcon,
   ErrorIconRed: ErrorIconRed,
   Copy: Copy,
   DownloadHistoryIcon,
@@ -893,6 +976,7 @@ export const SHARED_SVGS = {
   ConnectError,
   ConnectLoading,
   dynamicSegment,
+  SegmentsTabIcon,
   // DownloadOutlineIcon,
   ArrowPointer,
   KebabMenu: KebabMenu,
@@ -1067,6 +1151,7 @@ export const SHARED_SVGS = {
   InfoIconButton: InfoIconButton,
   InputInfo,
   InputInfoError,
+  Spinner,
   LockIconNew,
   UnLockIconNew,
   MapIconNew,
@@ -1082,6 +1167,8 @@ export const SHARED_SVGS = {
   ArrowRight,
   ArrowLeft,
   LeftArrow,
+  LeftArrowNew,
+  RightArrowNew,
   ArrowUp,
   BlueArrowDown,
   ArrowDown,
@@ -1302,6 +1389,7 @@ export const SHARED_SVGS = {
   BlueTriangleFill,
   ChatIcon,
   BotIcon,
+  BotLibrary,
   PieIcon,
   AddCircleWhite,
   FacebookWhiteIcon,
@@ -1312,6 +1400,48 @@ export const SHARED_SVGS = {
   BackBlueIcon,
   StickersBlueIcon,
   AddMediaIcon,
+  SendBlueIcon,
+  OutlineWarningIcon,
+  CampaignFacebook,
+  CampaignGraphView,
+  CampaignGraphHide,
+  WebsiteEmail,
+  WhatsAppIconOutlined,
+  WhatsAppDisabledIconOutlined,
+  Chat,
+  Esacalate,
+  Ledger,
+  OrderAgent: Order_,
+  Parse,
+  PaymentAgent: Payment_,
+  Product,
+  Search,
+  KnowledgeAgent,
+  AiIcon,
+  FunnelIcon,
+  LoyalCustomersIcon,
+  InfrequentCustomersIcon,
+  DormantCustomersIcon,
+  PotentialCustomersIcon,
+  NudgeCustomersIcon,
+  MeaningfulConversationsIcon,
+  TargetCampaignsIcon,
+  PersonalizeCatalogueIcon,
+  ExploreCatalogueIcon,
+  SpecificOffersIcon,
+  CatalogExperienceIcon,
+  OrderFormatIcon,
+  AiDrivenRepliesIcon,
+  AutoSendInvoicesIcon,
+  AutoSendLedgersIcon,
+  AutoPaymentsIcon,
+  BoostSalesReachIcon,
+  ManageEnquiriesicon,
+  CTWAAdsIcon,
+  PromoteOffersIcon,
+  EnhanceLoyaltyIcon,
+  AnalyzeGrowthIcon,
+  WhatsAppOrderingIcon,
 };
 
 export * from './svgs/sidebar-icons';

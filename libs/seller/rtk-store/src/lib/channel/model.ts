@@ -570,6 +570,8 @@ export interface ListMessageBotsRequest {
   includeAnalytics?: boolean;
   timeFilter?: 'last24h' | 'last7Days' | 'last30Days' | 'last90Days';
   includeScheduleOptions?: boolean;
+  isPlatForm?: boolean;
+  isTemplate?: boolean;
 }
 
 export interface ScheduleOptions {
@@ -618,6 +620,7 @@ export interface ListMessageBotsData {
     timeFilter: string;
   };
   scheduleOptions?: ScheduleOptions;
+  tags?: string[];
 }
 
 export interface MessageBotSettings {
@@ -956,4 +959,50 @@ interface Profile {
 interface Metadata {
   display_phone_number: string;
   phone_number_id: string;
+}
+
+export interface SendWhatsappMessageResponse {
+  message: string;
+}
+
+export interface SendWhatsappMessageRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    object: string;
+    entry: {
+      id: string;
+      changes: {
+        value: {
+          messaging_product: string;
+          metadata: {
+            display_phone_number: string;
+            phone_number_id: string;
+            workspace_id: string;
+          };
+          contacts: {
+            profile: {
+              name: string;
+            };
+            wa_id: string;
+          }[];
+          messages: {
+            from: string;
+            id: string;
+            timestamp: string;
+            type: string;
+            context?: {
+              id?: string;
+            };
+
+            text: {
+              body: string;
+            };
+          }[];
+        };
+        field: string;
+      }[];
+    }[];
+  };
 }

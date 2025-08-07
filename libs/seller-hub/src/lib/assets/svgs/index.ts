@@ -3,14 +3,11 @@ import CalenderIconBlack from './calendar-icon-black.svg';
 import DrawerIcon from './drawer-icon.svg';
 import CircleSelected from './circle-selected.svg';
 import CircleUnselected from './circle-unselected.svg';
-import ArrowLeft from './arrow_left.svg';
 import ExcludeIcon from './exclude-icon.svg';
-import BackArrow from './back-arrow.svg';
 import CodeIcon from './code-icon.svg';
 import Envelope from './envelope.svg';
 import FirmIcon from './firm-icon.svg';
 import Location from './location.svg';
-import PhoneIcon from './phone-icon.svg';
 import UserIcon from './user-icon.svg';
 import OrderWhatsAppSource from './whatsapp-source.svg';
 import TagIcon from './tag-icon.svg';
@@ -30,7 +27,6 @@ import PlusIcon from './plus-icon.svg';
 import DeleteIcon from './delete-icon.svg';
 import ZotokLogo from './zotok-logo-green.svg';
 import OrderSuccess from './order_success.svg';
-import ArrowRightWhite from './arrow_right-white.svg';
 import NoFulfillOrder from './no-fulfill-order.svg';
 import SearchIcon from './search-icon.svg';
 import PromotionDiscount from './promotion-discount.svg';
@@ -68,27 +64,58 @@ import ThumbnailViewTemplate from './thumbnail-view-template.svg';
 import ExcelViewTemplate from './excel-view-template.svg';
 import Checked from './white-check.svg';
 import CopyIcon from './copy-icon.svg';
-import Download from './download.svg';
 import Retry from './retry.svg';
 import InvoicePending from './pending-invoice.svg';
 import Seen from './seen.svg';
 import Sent from './sent.svg';
 import Delivered from './delivered.svg';
 import SelectedRadio from './selected-radio.svg';
-import ProductCardIcon from './payment-card-icon.svg';
+import PaymentPaidIcon from './payment-paid.svg';
+import PaymentConfirmedIcon from './payment-confirmed.svg';
 import NoPaymentIcon from './no-payments-icon.svg';
 import CheckGreen from './check-green.svg';
 import ThreeDot from './three-dot.svg';
 import CloseWhite from './close-white.svg';
 import ViewImage from './view-image.svg';
+import InvoiceBlack from './invoices-black.svg';
+import Engaged from './engaged.svg';
+import ParseIcon from './parse-icon.svg';
+import ImageFrame from './image-frame.svg';
+import PencilIcon from './pencil.svg';
+import InvoicePaid from './paid-invoice.svg';
+import NoInvoicesFound from './no-inovices.svg';
+import Clock from './clock.svg';
+import AssignMember from './assign-member.svg';
+import NewConversation from './new-conversation.svg';
+import InProgressConversation from './in-progress-conversation.svg';
+import ClosedConversation from './closed-conversation.svg';
+import ChangeStatus from './change-status.svg';
+import UpiIcon from './upi-icon.svg';
+import BankIcon from './bank-icon.svg';
+import Whatsapp from './whatsapp.svg';
+import Synchronize from './synchronize.svg';
+import ArrowDown from './arrow-down.svg';
+import ArrowUp from './arrow-up.svg';
 
 export const SVGS = {
+  ArrowDown,
+  ArrowUp,
+  Synchronize,
+  UpiIcon,
+  BankIcon,
+  PencilIcon,
+  NoInvoicesFound,
+  Engaged,
+  ImageFrame,
+  ParseIcon,
+  InvoiceBlack,
   ViewImage,
   CloseWhite,
   ThreeDot,
   CheckGreen,
   NoPaymentIcon,
-  ProductCardIcon,
+  PaymentPaidIcon,
+  PaymentConfirmedIcon,
   SelectedRadio,
   DiscountRedIcon,
   ReplaceIcon,
@@ -99,7 +126,6 @@ export const SVGS = {
   PromotionDiscount,
   SearchIcon,
   NoFulfillOrder,
-  ArrowRightWhite,
   DeleteIcon,
   MinusIcon,
   PlusIcon,
@@ -119,16 +145,13 @@ export const SVGS = {
   Envelope,
   FirmIcon,
   Location,
-  PhoneIcon,
   UserIcon,
   CalenderIcon,
   CalenderIconBlack,
   DrawerIcon,
   CircleSelected,
   CircleUnselected,
-  ArrowLeft,
   ExcludeIcon,
-  BackArrow,
   OrderWhatsAppSource,
   ZotokLogo,
   OrderSuccess,
@@ -160,10 +183,17 @@ export const SVGS = {
   ExcelViewTemplate,
   Checked,
   CopyIcon,
-  Download,
   Retry,
   InvoicePending,
   Seen,
   Sent,
   Delivered,
+  InvoicePaid,
+  Clock,
+  AssignMember,
+  NewConversation,
+  InProgressConversation,
+  ClosedConversation,
+  ChangeStatus,
+  Whatsapp,
 };

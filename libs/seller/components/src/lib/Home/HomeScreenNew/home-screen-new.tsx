@@ -1,9 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './home-screen-new.scss';
-import { ChartSkeleton, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  ChartSkeleton,
+  CustomSvg,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { LinearProgress } from '@mui/material';
 import { ChecklistCards } from './components/checklist-cards';
 import { useHomeScreenNew } from './hooks/use-home-screen-new';
+import { WelcomeSplashScreenModal } from '../welcome-splash-screen/welcome-spash-screen';
+import { useNavigate } from 'react-router-dom';
+import {
+  dispatch,
+  updateActiveTourModuleIndex,
+  updateActiveTourTooltipIndex,
+  updateIsTourActive,
+  updateActiveChecklistItemIndex,
+  updateTourHomePageModal,
+  getHomeTourModal,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export interface HomeScreenNewProps {
   newSellerName: string;
@@ -15,6 +32,8 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   isLoading,
 }) => {
   const { calculateCompletionPercentage } = useHomeScreenNew();
+  const InitialModalState = useAppSelector(getHomeTourModal);
+  const [openWelcomeSplash, setOpenWelcomeSplash] = useState(InitialModalState);
 
   // const [showPopup, setShowPopup] = useState(() => {
   //   const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
@@ -25,6 +44,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   //   setShowPopup(false);
   //   localStorage.setItem('hasSeenOnboardingPopup', 'true');
   // };
+  const navigate = useNavigate();
 
   return (
     <div className="home-screen-new-wrapper">
@@ -114,6 +134,23 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           </div>
         </div>
       </div>
+      <WelcomeSplashScreenModal
+        open={openWelcomeSplash}
+        onClose={() => {
+          setOpenWelcomeSplash(false);
+          dispatch(updateTourHomePageModal(false));
+        }}
+        secondaryButton={{
+          onPress: () => {
+            setOpenWelcomeSplash(false);
+            dispatch(updateIsTourActive(true));
+            dispatch(updateActiveTourTooltipIndex(0));
+            dispatch(updateActiveTourModuleIndex(0));
+            dispatch(updateActiveChecklistItemIndex(0));
+            navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+          },
+        }}
+      />
     </div>
   );
 };
