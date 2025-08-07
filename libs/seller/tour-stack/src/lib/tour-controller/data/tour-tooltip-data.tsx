@@ -1567,7 +1567,6 @@ export const TourTooltipData = (
       {
         target: '.campaign-jtbd-form-card .image-selection-container',
         disableBeacon: true,
-        disableOverlay: true,
         offset: 0,
         floaterProps: {
           hideArrow: true,
