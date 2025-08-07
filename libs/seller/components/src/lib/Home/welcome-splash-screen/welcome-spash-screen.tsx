@@ -38,7 +38,7 @@ export const WelcomeSplashScreenModal: React.FC<
       customModalCloseButtonStyle={{ display: 'none' }}
       //@ts-ignore
       customModalStyle={{
-        width: '68%',
+        width: '58%',
         padding: 32,
       }}
       modalContent={
