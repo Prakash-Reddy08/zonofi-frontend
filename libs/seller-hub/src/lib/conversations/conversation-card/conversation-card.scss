@@ -57,6 +57,8 @@
       display: flex;
       flex: 1;
     }
+
+    @include tags-styles($tag-bg, $tag-colors);
   }
 
   &-customer {
@@ -86,21 +88,6 @@
     &-last-message {
       color: #595959;
       font-size: 14px;
-    }
-  }
-
-  &-tags {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-
-    &-each {
-      background: #ecf0f5;
-      color: #595959;
-      padding: 2px 6px;
-      font-size: 12px;
-      border-radius: 4px;
     }
   }
 
