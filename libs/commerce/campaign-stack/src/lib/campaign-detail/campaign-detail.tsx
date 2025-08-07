@@ -170,7 +170,9 @@ export const CampaignDetail = () => {
           <CampaignDetailHeader
             campaginDetails={campaginDetails}
             onPublish={() => {
-              onClickPublish(true);
+              onClickPublish({
+                sendAll: campaginDetails?.data?.isCTWAEnabled ? false : true,
+              });
             }}
             onRefresh={handleRefresh}
             isAllowDelete={!isRefreshing && isUserPermittedToEditCampaign}
@@ -195,7 +197,11 @@ export const CampaignDetail = () => {
             <CampaignLatestInfoToast
               message={`${recentAddedCustomerIds?.length} new customers have been added to your campaign. Ready to publish the campaign to them?`}
               onClickAction={() => {
-                onClickPublish(false, recentAddedCustomerIds, 'customer');
+                onClickPublish({
+                  sendAll: false,
+                  customerIds: recentAddedCustomerIds,
+                  varient: 'customer',
+                });
               }}
             />
           )}
@@ -203,7 +209,10 @@ export const CampaignDetail = () => {
             <CampaignLatestInfoToast
               message={`${recentAddedProductIds?.length} new products have been added to your campaign. Ready to publish the campaign to them?`}
               onClickAction={() => {
-                onClickPublish(true, [], 'product');
+                onClickPublish({
+                  sendAll: true,
+                  varient: 'product',
+                });
               }}
             />
           )}
@@ -214,7 +223,7 @@ export const CampaignDetail = () => {
                 isScheduled ? '' : 'Ready to publish the changes to everyone?'
               } `}
               onClickAction={() => {
-                onClickPublish(true, [], 'details');
+                onClickPublish({ sendAll: true, varient: 'details' });
               }}
               showButton={!isScheduled}
             />
@@ -301,8 +310,8 @@ export const CampaignDetail = () => {
                     setWarningModal={setWarningModal}
                     setOpenAudienceDrawer={setOpenAudienceDrawer}
                     openAudienceDrawer={openAudienceDrawer}
-                    onClickPublish={(sendNow: boolean, ids: string[]) => {
-                      onClickPublish(sendNow, ids);
+                    onClickPublish={(sendAll: boolean, ids: string[]) => {
+                      onClickPublish({ sendAll: sendAll, customerIds: ids });
                     }}
                   />
                 )}

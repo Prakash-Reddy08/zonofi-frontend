@@ -320,11 +320,12 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
             paddingTop: 8,
             paddingBottom: 8,
           }}
+          customStyles={{ position: 'absolute', bottom: 0 }}
           // position=''
           left={
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <GetString
-                text={`${selectedIds} ${audienceType} Selected`}
+                text={`${selectedIds?.length} ${audienceType} Selected`}
                 fontColor="#FFFFFF"
                 fontSize="14px"
                 fontStyle="regular"

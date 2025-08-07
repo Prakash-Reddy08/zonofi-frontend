@@ -834,8 +834,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       );
     }
 
-    //@ts-ignore
-    formData.append('sendNow', publishedNow);
+    formData.append(
+      'sendNow',
+      //@ts-ignore
+      campaignData?.audienceType === 'ctwa' ? false : publishedNow
+    );
     if (publishedNow && campaignData?.whatsAddEnabled) {
       previewCompletedFn();
       return;

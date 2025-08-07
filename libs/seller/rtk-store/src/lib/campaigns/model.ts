@@ -872,6 +872,8 @@ export interface PublishCampaignRequest {
   sellerWorkspaceId: string;
   body: {
     campaignId: string;
+    customerGroupIds?: string[];
+    segmentIds?: string[];
     sendAll?: boolean;
     customerIds?: string[];
   };
