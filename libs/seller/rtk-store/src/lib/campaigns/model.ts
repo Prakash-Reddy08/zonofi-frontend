@@ -1172,6 +1172,7 @@ export interface CampaignAttemptCustomer {
   engaged?: JSX.Element;
   ordered?: JSX.Element;
   isFooter?: boolean;
+  addedDate?: string;
 }
 
 export interface CampaignAttemptsResponse {

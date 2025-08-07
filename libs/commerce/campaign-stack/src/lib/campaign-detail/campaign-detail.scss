@@ -52,6 +52,15 @@
       position: relative;
     }
   }
+
+  .campaign-flex-column-gap {
+    display: flex;
+    flex-direction: column;
+
+    span:nth-child(2) {
+      color: #8c8c8c;
+    }
+  }
 }
 
 .campaign-analytics {
