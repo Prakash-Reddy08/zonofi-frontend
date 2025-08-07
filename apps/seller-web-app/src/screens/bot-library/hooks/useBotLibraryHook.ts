@@ -14,7 +14,10 @@ export const useBotLibraryHook = () => {
     useLazyCloneMessageBotsQuery();
   const [botLibraryList, setBotLibraryList] = useState<BotLibraryList[]>([]);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [selectedTemplate, setSelectedTemplate] = useState('');
+  const [selectedTemplate, setSelectedTemplate] = useState({
+    templateId: '',
+    templateName: '',
+  });
 
   useEffect(() => {
     listBotsAPI({
@@ -37,7 +40,7 @@ export const useBotLibraryHook = () => {
 
   const cloneBotAPI = () => {
     cloneMessageBot({
-      templateId: selectedTemplate,
+      templateId: selectedTemplate?.templateId,
       params: {
         sellerWorkspaceId: workspaceId,
         workspaceId: workspaceId,

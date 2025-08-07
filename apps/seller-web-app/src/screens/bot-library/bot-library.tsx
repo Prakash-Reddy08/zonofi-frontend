@@ -22,9 +22,12 @@ export const BotLibrary = () => {
       <BotLibraryHeader />
       <BotLibraryDetails
         dummyBotLibraryList={botLibraryList}
-        botLibraryModalAction={(id: string) => {
+        botLibraryModalAction={(id: string, name: string) => {
           setshowPaymentBotModal(true);
-          setSelectedTemplate(id);
+          setSelectedTemplate({
+            templateId: id,
+            templateName: name,
+          });
         }}
       />
       <Modal
@@ -65,7 +68,7 @@ export const BotLibrary = () => {
                 <div>
                   {/* <img src={}/> */}
                   <span className="bot-library-modal-requisites-container-heading primary-font-regular">
-                    Pre Requisites
+                    → Pre Requisites
                   </span>
                 </div>
                 <div className="bot-library-modal-requisites-container-list">
