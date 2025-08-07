@@ -98,6 +98,8 @@
     gap: 8px;
     overflow: scroll;
     scrollbar-width: none;
+    flex: 1;
+
     &::-webkit-scrollbar {
       display: none;
     }

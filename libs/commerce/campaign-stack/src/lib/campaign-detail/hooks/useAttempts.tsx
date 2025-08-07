@@ -262,7 +262,7 @@ export const useAttempts = (props: AttemptsProps) => {
     ordered: renderFooterContentItem(
       {
         title: 'Total Ordered',
-        value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Ordered']}/${campaignAttemptResponse?.data?.data?.attempts?.totalPages}`,
+        value: `${campaignAttemptResponse?.data?.data?.attempts?.metrics?.['Total Ordered']}/${campaignAttemptResponse?.data?.data?.attempts?.totalItems}`,
       },
       '',
       true,

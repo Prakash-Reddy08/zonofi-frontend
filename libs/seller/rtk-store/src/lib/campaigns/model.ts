@@ -247,6 +247,7 @@ export interface CampaignItem {
   productVariantsCount: number;
   publishedDate: string;
   type: string;
+  audienceType?: string;
 }
 
 export enum CampaignMessage {
