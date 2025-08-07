@@ -156,7 +156,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 12px;
+      padding: 20px;
       border-radius: 4px;
       background: var(--Web-Colours-Primary-Cyan-prim-c1, #ebf6fd);
       &-heading {
@@ -165,7 +165,7 @@
         font-variant-numeric: lining-nums proportional-nums;
 
         /* Body/Semibold/Body 1 */
-        font-size: 14px;
+        font-size: 16px;
         font-style: normal;
         font-weight: 600;
         line-height: 20px; /* 142.857% */
