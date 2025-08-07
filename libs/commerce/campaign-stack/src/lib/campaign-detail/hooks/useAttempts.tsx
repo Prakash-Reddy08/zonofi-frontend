@@ -30,7 +30,7 @@ import {
   getAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   ALL_ROUTES,
   SHARED_SVGS,
@@ -88,9 +88,10 @@ export const useAttempts = (props: AttemptsProps) => {
     useRemoveCustomerFromCampaignMutation();
   const [downloadCampaignCustomerApi, downloadCampaignCustomeResponse] =
     useCampaignCustomerReportDownloadMutation();
-  const [params] = useSearchParams();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
-  const campaignId = params?.get('id') || '';
+  const location = useLocation();
+
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
   const [filterTab, setFilterTab] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);

@@ -111,9 +111,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           <div
             className="campaign-screen-container-img-desc"
             onClick={() => {
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
-              );
+              navigate(`/admin/campaign/details/${item.id}`);
               if (isTourActive && activeTourTooltipIndex === 1) {
                 dispatch(
                   updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
@@ -676,7 +674,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           onPress: () => {
             if (campaignId) {
               navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}/${campaignId}`
               );
             }
           },
