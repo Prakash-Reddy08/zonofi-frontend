@@ -77,10 +77,10 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                   Seems no plan is active.{' '}
                 </span>
                 <span
+                  className="line1-text-btn primary-font-semibold"
                   onClick={() => {
                     dispatch(updateIsPaymentModalOpen(true));
                   }}
-                  className="line1-text-btn primary-font-semibold"
                 >
                   Select your plan
                 </span>
@@ -120,21 +120,11 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
             // </div>
           )}
           <div className="campaign-type-selection-screen-body">
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <span className="campaign-type-selection-screen-body-header primary-font-bold">
+            <div className="campaign-type-selection-screen-body-text">
+              <span className="campaign-type-selection-screen-body-text-heading primary-font-bold">
                 How would you want to publish the campaign?
               </span>
-              <span
-                className="campaign-type-selection-screen-body-header primary-font-regular"
-                style={{ fontSize: '16px', color: '#565656' }}
-              >
+              <span className="campaign-type-selection-screen-body-text-subheading primary-font-regular">
                 Campaign • GenAI Conversations • Contextual Engagement • Enquiry
                 / Orders{' '}
               </span>
@@ -251,10 +241,10 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 ) : (
                   <span
                     style={{
-                      ...globalStyles.flexColumnAlFlexStart,
-                      gap: 0,
                       display: 'flex',
                       width: '100%',
+                      ...globalStyles.flexColumnAlCenter,
+                      gap: 4,
                     }}
                   >
                     <ZoButton
@@ -291,7 +281,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                       }}
                     >
                       Conversation/ engagement Messaging • Known customer list.
-                      <br />• ~₹0.90/delivered message
+                      <br />• ~₹0.90 / delivered message
                     </span>
                   </span>
                 )}
@@ -316,10 +306,10 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 </div>
                 <span
                   style={{
-                    ...globalStyles.flexColumnAlFlexStart,
-                    gap: 0,
                     display: 'flex',
                     width: '100%',
+                    ...globalStyles.flexColumnAlCenter,
+                    gap: 4,
                   }}
                 >
                   <ZoButton
@@ -348,8 +338,8 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                       margin: '0 auto',
                     }}
                   >
-                    Upper Funnel Messaging • Heuristic Targeting <br />• ~₹0.1 -
-                    ₹0.3/impression
+                    Upper Funnel Messaging • Heuristic Targeting • <br /> ~₹0.1
+                    - ₹0.3/ impression
                   </span>
                 </span>
               </div>
