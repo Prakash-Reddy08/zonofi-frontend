@@ -209,7 +209,7 @@ export const useInvoiceList = () => {
         endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 23:59:59`,
-        sortBy: 'invoiceDate',
+        sortBy: 'createdDate',
         sortDirection: SortDirection.DESCENDING,
         ...(appliedStatus &&
           appliedStatus?.length > 0 && { invoiceStatus: appliedStatus }),

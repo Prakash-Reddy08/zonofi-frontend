@@ -7,7 +7,9 @@ export const TemplateComponents: TemplateComponentsProps = {
     file ? (
       <div className="msg-contents-node">
         {file.map(({ link, filename }) => (
-          <a href={link}>{filename}</a>
+          <a href={link} target="_blank" rel="noreferrer">
+            {filename}
+          </a>
         ))}
       </div>
     ) : null,
@@ -27,7 +29,9 @@ export const TemplateComponents: TemplateComponentsProps = {
     file ? (
       <div className="msg-contents-node">
         {file.map(({ link, filename }) => (
-          <a href={link}>{filename}</a>
+          <a href={link} target="_blank" rel="noreferrer">
+            {filename}
+          </a>
         ))}
       </div>
     ) : null,
