@@ -32,6 +32,7 @@ import {
   initializeUserWorkspace,
   fetchJTBDData,
 } from '@zonofi/seller-tour-stack';
+import { LoadingSpinner } from '@zonofi/shared';
 
 declare global {
   interface Window {
@@ -64,6 +65,9 @@ export const HomeLayout: React.FC = () => {
   addMessageListener(globalThis.sellerFirebaseMessaging);
 
   const allStepsCompleted = useMemo(() => {
+    if (!dataFromFirebase || dataFromFirebase.length < 1) {
+      return true;
+    }
     console.log('dataFromFirebase: ', dataFromFirebase);
     const temp = [...dataFromFirebase];
     if (temp && temp?.length !== 0) {
@@ -191,7 +195,13 @@ export const HomeLayout: React.FC = () => {
   }, []);
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="app-loading">
+          <LoadingSpinner size={'large'} />
+        </div>
+      }
+    >
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
       ) : showHomeScreenTour ? (

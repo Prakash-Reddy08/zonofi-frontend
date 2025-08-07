@@ -9,8 +9,9 @@ import {
 import { useNavigate } from 'react-router-dom';
 import {
   useAppSelector,
-  getOrderDetails,
+  getExtraDetails,
   FilterRoute,
+  ProductCardVariant,
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../../layout';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
@@ -18,7 +19,7 @@ import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg'
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
-  const orderInfo = useAppSelector(getOrderDetails);
+  const orderInfo = useAppSelector(getExtraDetails);
 
   const {
     productsData,
@@ -44,12 +45,15 @@ export const AddProductScreen: React.FC = () => {
   return (
     <ScreenWrapper
       headerProps={{
-        title: getTitleByVariant(orderInfo.variantType, orderInfo.customerName),
+        title: getTitleByVariant(
+          orderInfo?.variantType as ProductCardVariant,
+          orderInfo.customerName
+        ),
         subtitle: `Order ID: #${orderInfo.orderRefCode}`,
         onLeftPress: () => navigate(-1),
         leftIcon: <CrossIcon color="#ffffff" />,
         showSearch,
-        placeholderText: 'Search for Product',
+        placeholderText: 'Search for Products',
         onSearchLeft: () => {
           setShowSearch(false);
           onSearchCancel();
@@ -72,9 +76,9 @@ export const AddProductScreen: React.FC = () => {
         pageNo={pageNo}
         onScroll={onScroll}
         isPageLoading={isPageLoading}
-        variant={orderInfo?.variantType}
+        variant={orderInfo?.variantType as ProductCardVariant}
         total={total}
-        searchKey={searchKey}
+        searchKey={searchKey as string}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         onAddProductPress={onAddProductPress}

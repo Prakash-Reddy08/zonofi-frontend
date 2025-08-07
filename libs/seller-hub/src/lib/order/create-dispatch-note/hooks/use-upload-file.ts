@@ -129,8 +129,6 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
 
   useEffect(() => {
     if (uploadedFile) {
-      console.log('uploadedFile: ', uploadedFile);
-
       // Validate file format
       const validFormats = ['image/png', 'image/jpeg', 'application/pdf'];
       if (!validFormats.includes(uploadedFile.type)) {
@@ -163,7 +161,6 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       onChange('isFileUploading', false);
       const parsedData =
         invoiceParsedDataResponse.data.parsedText.response.extracted_data;
-      console.log('parsedData: ', parsedData);
 
       // Only call onChange when the data exists
       if (parsedData?.lrNo || parsedData?.dispatchDocNo) {
@@ -188,11 +185,6 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       }
 
       if (parsedData?.motorVehicleNo || parsedData?.vehicle_number) {
-        console.log(
-          'parsedData?.motorVehicleNo: ',
-          parsedData?.motorVehicleNo,
-          parsedData?.vehicle_number
-        );
         onChange(
           'vehicleNumber',
           parsedData?.motorVehicleNo ?? parsedData?.vehicle_number ?? ''

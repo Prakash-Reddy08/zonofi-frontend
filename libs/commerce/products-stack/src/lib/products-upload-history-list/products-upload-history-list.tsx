@@ -10,11 +10,11 @@ import {
   AllInclusiveTable,
   getHistoryTaskTag,
   TableSkeleton,
-  useReactTableCell,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { isNull } from 'lodash';
 import { useNavigate } from 'react-router-dom';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 export const ProductsUploadHistoryList: React.FC<{
   data: BulkImport[];
@@ -33,13 +33,7 @@ export const ProductsUploadHistoryList: React.FC<{
     status: { name: 'Status' },
   };
 
-  const columns = useReactTableCell(
-    productsUploadConfig,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
+  const columns = useReactTableCell(productsUploadConfig);
 
   const getData = () => {
     return data?.map((item, index) => {

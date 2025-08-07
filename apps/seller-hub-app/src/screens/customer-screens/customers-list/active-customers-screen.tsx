@@ -3,7 +3,7 @@ import './active-customers-screen.scss';
 import {
   View,
   SVGS,
-  CommonModal,
+  BottomModal,
   DateRangeSelector,
   CommonButton,
   CustomerCard,
@@ -95,6 +95,9 @@ export const ActiveCustomersScreen: React.FC = () => {
               onCustomerSelect={onCustomerItemPress}
               isFirst={index === 0}
               isLast={index === activeCustomer.length - 1}
+              selectionMode="multiple"
+              titleKey="customerName"
+              fallbackKeys={['companyName']}
             />
           ))}
           <View ref={lastItemRef} />
@@ -114,35 +117,33 @@ export const ActiveCustomersScreen: React.FC = () => {
         )}
       </BaseLayout>
 
-      {showCalender && (
-        <CommonModal
-          title="Date Selection"
-          leftText="Close"
-          onLeftAction={() => setShowCalender(false)}
-          rightText="Reset"
-          isVisible={showCalender}
-          onRightAction={() => {
-            resetRange();
-            setDateRangeSelection(null);
-            setShowCalender(false);
-          }}
-          children={
-            <DateRangeSelector
-              dateState={[
-                {
-                  key: 'selection',
-                  startDate: moment(dateRangeSelection.startDate).toDate(),
-                  endDate: moment(dateRangeSelection.endDate).toDate(),
-                },
-              ]}
-              onDateChange={handleSelect}
-            />
-          }
-          showDivider
-          bottomButton="Apply"
-          onBottomAction={applyNewDateRange}
-        />
-      )}
+      <BottomModal
+        isVisible={showCalender}
+        title="Date Selection"
+        leftText="Close"
+        onLeftAction={() => setShowCalender(false)}
+        rightText="Reset"
+        onRightAction={() => {
+          resetRange();
+          setDateRangeSelection(null);
+          setShowCalender(false);
+        }}
+        children={
+          <DateRangeSelector
+            dateState={[
+              {
+                key: 'selection',
+                startDate: moment(dateRangeSelection.startDate).toDate(),
+                endDate: moment(dateRangeSelection.endDate).toDate(),
+              },
+            ]}
+            onDateChange={handleSelect}
+          />
+        }
+        showDivider
+        bottomButton="Apply"
+        onBottomAction={applyNewDateRange}
+      />
     </>
   );
 };

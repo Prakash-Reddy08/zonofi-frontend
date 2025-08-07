@@ -291,7 +291,7 @@ export const Invoices: React.FC = () => {
             moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a') || '-',
           customerName: item?.customerName || '-',
           invoiceAmount: item?.invoiceAmount
-            ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
+            ? `₹${item.invoiceAmount.toFixed(2)}`
             : '-',
           invoiceStatus: item?.invoiceStatus || '-',
           status: item?.upload_status || '-',

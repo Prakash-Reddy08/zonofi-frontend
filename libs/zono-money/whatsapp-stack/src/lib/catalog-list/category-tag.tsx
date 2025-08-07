@@ -1,5 +1,4 @@
 import React from 'react';
-import { colors } from '@zonofi/shared';
 import { hash } from '@zonofi/zono-money-helpers';
 import { ProductVariantCategory } from '@zonofi/zono-money-store';
 

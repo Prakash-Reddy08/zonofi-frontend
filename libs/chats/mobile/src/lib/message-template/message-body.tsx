@@ -1,11 +1,8 @@
 import React from 'react';
-import {
-  chatStyles,
-  extractLinks,
-  MessageBodyProps,
-} from '@zonofi/chats-common';
+import { chatStyles, MessageBodyProps } from '@zonofi/chats-common';
 import { Linking, StyleSheet } from 'react-native';
 import { Text } from '../text';
+import { extractLinks } from '@zonofi/common';
 
 export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
   if (text.length === 0) return null;

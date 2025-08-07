@@ -14,6 +14,15 @@ import {
   useAppSelector,
   useLazyGetUserChannelGroupsQuery,
   finService,
+  getIsPaymentModalOpen,
+  getIsWabaSetupDrawerOpen,
+  updateIsPaymentModalOpen,
+  updateIsWabaSetupDrawerOpen,
+  getBookSlotDrawerOpen,
+  updateBookSlotDrawerOpen,
+  getIsEmbeddedSignupScreenOpen,
+  updateIsEmbeddedSignupScreenOpen,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
@@ -23,12 +32,26 @@ import { useLocation } from 'react-router-dom';
 import mixpanel from 'mixpanel-browser';
 import { isEmpty } from 'lodash';
 import { PaymentNudge } from '../../components/PaymentNudge';
+import { PaymentModal } from '@zonofi/seller-tour-stack';
+import {
+  BookSlotDrawer,
+  EmbeddedSignupScreen,
+  WabaSetupDrawerNew,
+} from '@zonofi/seller-components';
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspacesDetails = useAppSelector(getWorkspace);
+
   const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const userId = useAppSelector(getUserId);
   const location = useLocation();
+  const isPaymentModalOpen = useAppSelector(getIsPaymentModalOpen);
+  const isWabaSetupDrawerOpen = useAppSelector(getIsWabaSetupDrawerOpen);
+  const bookSlotDrawerOpen = useAppSelector(getBookSlotDrawerOpen);
+  const isEmbeddedSignupScreenOpen = useAppSelector(
+    getIsEmbeddedSignupScreenOpen
+  );
 
   const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');
 
@@ -111,8 +134,36 @@ function Routes() {
 
   return (
     <PubNubProvider client={pubnub}>
-      <PaymentNudge />
+      {isAuthenticated && workspacesDetails?.role && <PaymentNudge />}
       <Navigator />
+      {isPaymentModalOpen && (
+        <PaymentModal
+          onSetupWaba={() => {
+            dispatch(updateIsPaymentModalOpen(false));
+            dispatch(updateIsWabaSetupDrawerOpen(true));
+          }}
+          setIsOpen={() => dispatch(updateIsPaymentModalOpen(false))}
+        />
+      )}
+      {isWabaSetupDrawerOpen && (
+        <WabaSetupDrawerNew
+          isOpen={isWabaSetupDrawerOpen}
+          onClose={() => dispatch(updateIsWabaSetupDrawerOpen(false))}
+          setBookSlotDrawerOpen={() => dispatch(updateBookSlotDrawerOpen(true))}
+        />
+      )}
+      {bookSlotDrawerOpen && (
+        <BookSlotDrawer
+          isOpen={bookSlotDrawerOpen}
+          onClose={() => dispatch(updateBookSlotDrawerOpen(false))}
+        />
+      )}
+      {isEmbeddedSignupScreenOpen && (
+        <EmbeddedSignupScreen
+          isEmbeddedSignupScreenOpen={isEmbeddedSignupScreenOpen}
+          onClose={() => dispatch(updateIsEmbeddedSignupScreenOpen(false))}
+        />
+      )}
     </PubNubProvider>
   );
 }

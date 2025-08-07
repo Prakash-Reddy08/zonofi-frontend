@@ -10,7 +10,7 @@ export const SUPER_ADMIN_ROUTES: any = {
 
 export const USERS_LIST: any = {
   USERS: '/support/users',
-  MANAGE_ACCESS: '/support/users/access',
+  MANAGE_ACCESS: '/support/users/access/:userId',
   PRINCIPAL_USERS: '/principal/users',
   MAPPING_REPORT: '/mapping/reports',
   WABA_USERS: '/waba/users',
@@ -83,6 +83,22 @@ export const ALL_ROUTES: any = {
   HOME_PAGE: { path: '/admin/home', permissions: [] },
   WELCOME_PAGE: { path: '/admin/welcome', permissions: [] },
   PREVIEW_FLOW: { path: '/admin/preview', permissions: [] },
+  JTBD_CREATE_CAMPAIGN: {
+    path: '/admin/campaign-jtbd/create-campaign',
+    permissions: [],
+  },
+  CAMPAIGN_JTBD_TYPE_SELECTION_PAGE: {
+    path: '/admin/campaign-jtbd/select-campaign',
+    permissions: [],
+  },
+  WHATSAPP_CAMPAIGN_SIMULATOR_PAGE: {
+    path: '/admin/campaign-jtbd/whatsapp-campaign-simulator',
+    permissions: [],
+  },
+  FACEBOOK_CAMPAIGN_SIMULATOR_PAGE: {
+    path: '/admin/campaign-jtbd/facebook-campaign-simulator',
+    permissions: [],
+  },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
   SUPPORT_REPORTS_LIST: { path: '/support/reports', permissions: [] },
@@ -391,6 +407,7 @@ export const ALL_ROUTES: any = {
   AI_AGENT_GUIDANCE: { path: '/admin/ai-agent/guidance', permissions: [] },
   AI_AGENT_AUDIENCE: { path: '/admin/ai-agent/audience', permissions: [] },
   AI_AGENT_SETTINGS: { path: '/admin/ai-agent/settings', permissions: [] },
+  BOTLIBRARY: { path: '/admin/bot-library', Permissions: [] },
   MESSAGE_BOTS_SETTING: {
     path: '/admin/bots/setting',
     permissions: [],
@@ -425,6 +442,10 @@ export const ALL_ROUTES: any = {
   },
   BEAT_UPLOAD_SCREEN: {
     path: '/admin/beat/upload',
+    permissions: [],
+  },
+  CAMPAIGN_JTBD_CREATION: {
+    path: '/admin/campaign/create',
     permissions: [],
   },
 };

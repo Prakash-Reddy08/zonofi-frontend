@@ -1,0 +1,27 @@
+.payment-card-view {
+  background-color: var(--white);
+  padding: 16px;
+  border-radius: 12px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+
+  &--left {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+}
+
+.payment-card-text {
+  gap: 4px;
+  &--ref {
+    font-size: 16px;
+    color: #091e42;
+  }
+
+  &--customer {
+    font-size: 12px;
+    color: #758195;
+  }
+}

@@ -3,14 +3,82 @@ import {
   DocumentResponse,
   RecordEngagementRequest,
   RecordEngagementResponse,
+  ResendOTPRequest,
+  ResendOTPResponse,
+  SendOTPRequest,
+  SendOTPResponse,
+  UserData,
+  UserPermissionsResponse,
+  UserTokens,
   ValidateGstInRequest,
   ValidateGstInResponse,
+  VerifyOTPRequest,
   Workspace,
 } from './userAuth.interface';
 import { zonoApi } from '../api';
+import { dispatch } from '../root/ReduxStore.store';
+import { updateLogInTracked, updateUserRoles } from './userAuth.slice';
 
 export const userApi = zonoApi.injectEndpoints({
   endpoints: (build) => ({
+    sendOTP: build.mutation<SendOTPResponse, SendOTPRequest>({
+      query: (SendOTPRequest) => {
+        return {
+          url: 'sendotp',
+          body: SendOTPRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    resendOTP: build.mutation<ResendOTPResponse, ResendOTPRequest>({
+      query: (ResendOTPRequest) => {
+        return {
+          url: 'resend-otp',
+          body: ResendOTPRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    verifyOTP: build.mutation<UserData, VerifyOTPRequest>({
+      query: (VerifyOTPRequest) => {
+        return {
+          url: 'verifyotp',
+          body: VerifyOTPRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    getUser: build.query<UserData, any>({
+      query: (args) => {
+        return {
+          url: 'users/me',
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
+    regenerateToken: build.mutation<
+      UserTokens,
+      { refreshToken: string; token: string; workspaceId?: string }
+    >({
+      query(arg) {
+        return {
+          url: 'regenerate/token',
+          body: arg,
+          method: 'POST',
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            response?.data?.workspaceRoles &&
+              dispatch(updateUserRoles(response?.data?.workspaceRoles));
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
+    }),
     validateKycGst: build.query<ValidateGstInResponse, ValidateGstInRequest>({
       query(payload: ValidateGstInRequest) {
         const { gstNumber, sellerWorkspaceId } = payload;
@@ -53,6 +121,42 @@ export const userApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getUserPermissions: build.query<UserPermissionsResponse[], void>({
+      query: () => {
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: 'log_in',
+          })
+        );
+        return {
+          url: 'workspaces/roles/details',
+          method: 'GET',
+        };
+      },
+    }),
+    trackEvent: build.mutation<void, { eventType: 'log_in' }>({
+      query(arg) {
+        if (arg.eventType === 'log_in') {
+          dispatch(updateLogInTracked(true));
+        }
+        return {
+          url: `track`,
+          method: 'POST',
+          body: arg,
+          keepalive: true,
+        };
+      },
+    }),
+    deleteDocument: build.query<DocumentResponse[], DocumentRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `workspaces/documents/delete/${workspaceId}`,
+          method: 'POST',
+          params: params,
+        };
+      },
+    }),
   }),
   overrideExisting: false,
 });
@@ -62,4 +166,12 @@ export const {
   useLazyGetDocumentsQuery,
   useRecordEngagementMutation,
   useLazyGetWorkspaceQuery,
+  useLazyGetUserPermissionsQuery,
+  useTrackEventMutation,
+  useLazyGetUserQuery,
+  useRegenerateTokenMutation,
+  useSendOTPMutation,
+  useResendOTPMutation,
+  useVerifyOTPMutation,
+  useLazyDeleteDocumentQuery,
 } = userApi;

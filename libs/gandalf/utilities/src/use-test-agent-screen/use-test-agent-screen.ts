@@ -44,7 +44,7 @@ export const useTestAgentScreen = () => {
 
   const deployAgentClick = async () => {
     await updateAgentFlowProgress(2);
-    navigate(AGENT_SETUP_ROUTE.path);
+    navigate(WABA_SETUP_ROUTES.DEPLOY_AGENT_BOT_ADVANTAGES.path);
   };
 
   const navigateToHome = () => {

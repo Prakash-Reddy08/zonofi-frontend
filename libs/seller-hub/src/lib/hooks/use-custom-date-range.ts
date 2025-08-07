@@ -1,12 +1,11 @@
 import { useState, useCallback } from 'react';
 import moment from 'moment';
-import { DateRangeState, FilterRoute } from '@zonofi/zono-money-store';
+import { DateRangeState } from '@zonofi/zono-money-store';
 import { useUrlDateRange } from './use-url-date-range';
 
 export const useCustomDateRange = (
   dateRangeSelection?: DateRangeState,
-  setDateRangeSelection?: (val: DateRangeState | null) => void,
-  route?: FilterRoute
+  setDateRangeSelection?: (val: DateRangeState | null) => void
 ) => {
   const { dateRangeFromUrl, updateRange } = useUrlDateRange();
 
@@ -18,7 +17,7 @@ export const useCustomDateRange = (
       startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
       endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
     };
-    setDateRangeSelection?.(newRange as DateRangeState);
+    setDateRangeSelection?.(newRange);
   }, []);
 
   const applyNewDateRange = (dateRange?: DateRangeState) => {

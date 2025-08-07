@@ -13,11 +13,13 @@ import {
 } from '@zonofi/sync-store';
 import { useUploadFiles } from '../helper/presignedUrl';
 import { textAlign } from '@mui/system';
+import { useCompanies } from '../companies/useCompanies';
 
 export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const { fetchAndUploadLocalFiles } = useUploadFiles();
+  const { fetchAndUploadLocalFiles, uploadLogFiles } = useUploadFiles();
+  const { fetchCompaniesData } = useCompanies();
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [isProductMapped, setIsProductMapped] = useState(false);
@@ -156,6 +158,9 @@ export const useSyncNowCustom = () => {
   }, [erpFileUploadAPIResponse]);
 
   const syncNow = async () => {
+    // Fetch companies data before sync
+    await fetchCompaniesData();
+
     // @ts-ignore
     const configData = await window.electron?.getPreferences();
     if (configData?.settings?.isInvoicedDocumentCustom) {
@@ -290,24 +295,36 @@ export const useSyncNowCustom = () => {
                 workspaceId: sellerWorkspaceIdUserData || workspaceId,
                 body: formData,
               });
+              uploadLogFiles();
             } else {
               toast.warn(`Sync failed! No files found in the selected folder`);
+              uploadLogFiles();
+
               setIsSyncing(false);
             }
           }
         )
         .catch((error) => {
           console.error('Error fetching companies:', error);
+          // Upload log files
+          uploadLogFiles();
+
           setIsSyncing(false);
         });
       //   fetchData();
     } catch (error) {
       console.error('Error checking configuration:', error);
+      // Upload log files
+      await uploadLogFiles();
+
       setIsSyncing(false);
     }
   };
 
   const SyncOrderCustom = async (isManual?: boolean) => {
+    // Fetch companies data before sync
+    await fetchCompaniesData();
+
     // @ts-ignore
     const configDataOrder = await window.electron?.getPreferences();
     try {
@@ -411,15 +428,29 @@ export const useSyncNowCustom = () => {
 
         if (success) {
           toast.success(`Excel file successfully saved at: ${filePath}`);
+
+          // Upload log files
+          await uploadLogFiles();
         } else {
           toast.error('Failed to save Excel file');
+
+          // Upload log files
+          await uploadLogFiles();
+
           return;
         }
       } else {
         toast.error('No valid orders found in the response.');
+
+        // Upload log files
+        await uploadLogFiles();
       }
     } catch (error) {
       console.error('Error in SyncOrderCustom:', error);
+
+      // Upload log files
+      await uploadLogFiles();
+
       setIsOrder(false);
     }
   };

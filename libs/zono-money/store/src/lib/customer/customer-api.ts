@@ -1,5 +1,7 @@
 import { zonoApi } from '../api';
 import {
+  CfaRequest,
+  CfaResponse,
   CustomerDetailRequest,
   CustomerDetailResponse,
   CustomerListRequest,
@@ -11,9 +13,10 @@ import {
   GetActiveCustomersResponse,
   TeamSearchRequest,
   TeamSearchResponse,
-} from './customer-modal';
+} from './customer-model';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
+import { getQueryParams } from '@zonofi/common/functions/get-query-param';
 
 export const customerApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -120,10 +123,23 @@ export const customerApi = zonoApi.injectEndpoints({
     }),
     getTeamSearch: builder.query<TeamSearchResponse, TeamSearchRequest>({
       query: (args) => ({
-        url: `hub/orgs/api/team/list`,
-        params: { sellerWorkspaceId: args.workspaceId, ...args },
+        url: `hub/orgs/api/team/list?${getQueryParams({
+          sellerWorkspaceId: args.workspaceId,
+          ...args,
+        })}`,
         method: 'GET',
       }),
+    }),
+
+    getCfaList: builder.query<CfaResponse, CfaRequest>({
+      query: (args) => {
+        const { workspaceId, ...params } = args;
+        return {
+          url: `hub/orgs/api/cfa`,
+          method: 'GET',
+          params: { ...params, sellerWorkspaceId: workspaceId },
+        };
+      },
     }),
   }),
   overrideExisting: true,
@@ -137,4 +153,5 @@ export const {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetTeamSearchQuery,
+  useLazyGetCfaListQuery,
 } = customerApi;

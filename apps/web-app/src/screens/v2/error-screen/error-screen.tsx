@@ -1,8 +1,11 @@
 import React from 'react';
 import './error-screen.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { getCustomerInvite } from '@zonofi/zono-money-store';
+import {
+  sendWAEventToParent,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
+import { getCustomerInvite, getIsSimulation } from '@zonofi/zono-money-store';
 import {
   FallBackScreen,
   onClickBackToWhatsapp,
@@ -10,6 +13,7 @@ import {
 
 export const ErrorScreenV2 = (): React.ReactNode => {
   const inviteDetails = useAppSelector(getCustomerInvite);
+  const isSimulation = useAppSelector(getIsSimulation);
   const { seller, waConfig } = inviteDetails;
 
   return (
@@ -22,6 +26,10 @@ export const ErrorScreenV2 = (): React.ReactNode => {
         onClickBackToWhatsapp({
           whatsappPhoneNo: waConfig?.whatsappPhoneNo,
           workspaceId: seller?.workspaceId,
+          isSimulation: isSimulation,
+          sendEventToParent: () => {
+            sendWAEventToParent({ linkExpired: true });
+          },
         })
       }
     />

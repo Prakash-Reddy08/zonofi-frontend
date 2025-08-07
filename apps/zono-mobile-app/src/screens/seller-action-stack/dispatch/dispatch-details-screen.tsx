@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   colors,
@@ -56,7 +56,13 @@ export const DispatchDetailsScreen: React.FC<
 
   const [downloadLoading, setDownloadLoading] = useState<boolean>(false);
   const [fileExtensionState, setFileExtensionState] = useState<string>('');
-  const [loading, setLoading] = useState<boolean>(true);
+  const loading = useMemo(
+    () =>
+      dispatchDetailsRes.isUninitialized ||
+      dispatchDetailsRes.isFetching ||
+      dispatchDetailsRes.isLoading,
+    [dispatchDetailsRes]
+  );
 
   const { downloadFile, isFileExists } = useDownloadFile({
     downloadFormat: fileExtensionState,
@@ -103,12 +109,6 @@ export const DispatchDetailsScreen: React.FC<
       }
     }
   }, [getDocumentsRes, fileExtensionState]);
-
-  useEffect(() => {
-    if (dispatchDetailsRes.isSuccess && dispatchDetailsRes.data) {
-      setLoading(false);
-    }
-  }, [dispatchDetailsRes]);
 
   const dispatchStatusObj = getDispatchStatus(
     String(dispatchDetailsRes.data?.status)

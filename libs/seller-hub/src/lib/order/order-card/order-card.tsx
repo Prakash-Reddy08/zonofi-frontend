@@ -1,13 +1,13 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import './order-card.scss';
 import moment from 'moment';
 import { SVGS } from '../../assets';
-import { Divider, KeyValuePair, TagChip } from '../../components';
+import { Divider, KeyValuePair, StatusBadge, TagChip } from '../../components';
 import { TouchableOpacity, View, Text } from '../../common';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
 import { DividerColorVariant } from '../../constants';
-import { OrderStatusBadge } from '../order-status';
+import { getOrderStatusStyle, getOrderStatusText } from '../../helper';
 
 const TAGS_SHOW_COUNT = 3;
 
@@ -20,25 +20,32 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   orderItem,
   onOrderItemPress,
 }) => {
-  const extraTagsCount = orderItem?.tags?.length - TAGS_SHOW_COUNT;
+  const extraTagsCount = useMemo(() => {
+    return orderItem?.tags?.length - TAGS_SHOW_COUNT;
+  }, [orderItem?.tags?.length]);
 
-  const orderValueInfo = [
-    {
-      id: 0,
-      title: 'Ordered Date',
-      value: moment(orderItem?.documentDate).format('MMM DD, YYYY') ?? '-',
-    },
-    {
-      id: 1,
-      title: 'SKU Count',
-      value: orderItem?.skucount?.toString(),
-    },
-    {
-      id: 2,
-      title: 'Order Amount',
-      value: getCalculatedAmount(orderItem?.totalWithTax || '0'),
-    },
-  ];
+  const orderValueInfo = useMemo(
+    () => [
+      {
+        id: 0,
+        title: 'Ordered Date',
+        value: orderItem?.documentDate
+          ? moment(orderItem.documentDate).format('MMM DD, YYYY')
+          : 'N/A',
+      },
+      {
+        id: 1,
+        title: 'SKU Count',
+        value: orderItem?.skucount?.toString() ?? 'N/A',
+      },
+      {
+        id: 2,
+        title: 'Order Amount',
+        value: getCalculatedAmount(orderItem?.totalWithTax || '0') ?? 'N/A',
+      },
+    ],
+    [orderItem?.documentDate, orderItem?.skucount, orderItem?.totalWithTax]
+  );
 
   return (
     <TouchableOpacity
@@ -61,7 +68,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
             </View>
           </View>
 
-          <OrderStatusBadge status={orderItem?.status || ''} />
+          <StatusBadge
+            status={getOrderStatusText(orderItem?.status ?? '')}
+            style={getOrderStatusStyle(orderItem?.status ?? '')}
+          />
         </View>
 
         <Divider

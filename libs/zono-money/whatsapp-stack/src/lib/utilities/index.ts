@@ -3,10 +3,18 @@ import { getConfigValue } from '@zonofi/common';
 export const onClickBackToWhatsapp = ({
   whatsappPhoneNo,
   workspaceId,
+  isSimulation,
+  sendEventToParent,
 }: {
   whatsappPhoneNo?: string;
   workspaceId?: string;
+  isSimulation?: boolean;
+  sendEventToParent?: () => void;
 }) => {
+  if (isSimulation) {
+    sendEventToParent?.();
+    return;
+  }
   if (whatsappPhoneNo && whatsappPhoneNo?.trim()) {
     window.location.href = `https://wa.me/${whatsappPhoneNo}`;
   } else if (workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {

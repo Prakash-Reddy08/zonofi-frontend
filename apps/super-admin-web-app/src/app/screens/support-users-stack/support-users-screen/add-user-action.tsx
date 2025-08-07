@@ -1,5 +1,9 @@
 import { Menu } from '@mui/material';
-import { useAddSupportUserMutation } from '@zonofi/seller-rtk-store';
+import {
+  useAddSupportUserMutation,
+  useLazyGetSupportUserQuery,
+  useUpdateSupportUserMutation,
+} from '@zonofi/seller-rtk-store';
 import {
   Button,
   InputField,
@@ -8,7 +12,7 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { ClipBoardLine } from '@zonofi/super-admin-components';
 import {
   emailValidate,
@@ -16,6 +20,8 @@ import {
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/common';
+import { Prev } from 'react-bootstrap/esm/PageItem';
+import { ZoInputText } from '@zonofi/zo-components';
 
 interface CreateUser {
   fullName: string;
@@ -25,6 +31,16 @@ interface CreateUser {
 
 interface Props {
   getUserList: () => void;
+  supportUserId?: string;
+  openAddSupportUserModal: {
+    isOpen: boolean;
+    text: 'New' | 'Edit' | 'Details';
+  };
+  setOpenSupportUserModal: (openAddSupportUserModal: {
+    isOpen: boolean;
+    text: 'New' | 'Edit' | 'Details';
+  }) => void;
+  setSupportUserId: (userId: string) => void;
 }
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
@@ -66,10 +82,19 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
 });
 
-export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
+export const AddUserAction: React.FC<Props> = ({
+  getUserList,
+  supportUserId = '',
+  openAddSupportUserModal,
+  setOpenSupportUserModal,
+  setSupportUserId,
+}) => {
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [createUser, createUserResponse] = useAddSupportUserMutation();
+  const [fetchSupportUser, fetchSupportUserResponse] =
+    useLazyGetSupportUserQuery();
+
   const appUrl = getConfigValue('LOGIN');
   const initialUserDetails = {
     fullName: '',
@@ -88,15 +113,25 @@ export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
   );
   const [showInviteDetails, setShowInviteDetails] = React.useState(false);
 
-  const [userInputListElement, setUserInputListElement] =
-    React.useState<null | HTMLElement>(null);
-  const isOpenActionPop = Boolean(userInputListElement);
+  const anchorRef = useRef<HTMLDivElement | null>(null);
+  const [updateSupportUser, updateSupportUserResponse] =
+    useUpdateSupportUserMutation();
+
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setUserInputListElement(event.currentTarget);
+    setOpenSupportUserModal({
+      isOpen: true,
+      text: 'New',
+    });
+
     setShowInviteDetails(false);
   };
+
   const handleClose = () => {
-    setUserInputListElement(null);
+    setUserDetails(initialUserDetails);
+    setOpenSupportUserModal({
+      isOpen: false,
+      text: 'New',
+    });
   };
   const onCreateUser = () => {
     const body = {
@@ -104,18 +139,61 @@ export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
       mobile: `091${userDetails?.mobileNumber}`,
       email: userDetails?.emailAdress,
       role: 'support',
+      ...(openAddSupportUserModal?.text === 'Edit' && { id: supportUserId }),
     };
-    createUser(body);
+    if (openAddSupportUserModal?.text === 'Edit') {
+      updateSupportUser(body);
+    } else {
+      createUser(body);
+    }
   };
+
+  React.useEffect(() => {
+    if (
+      (supportUserId && openAddSupportUserModal?.text === 'Edit') ||
+      openAddSupportUserModal?.text === 'Details'
+    ) {
+      fetchSupportUser({
+        supportUserId: supportUserId,
+      });
+    }
+  }, [supportUserId, openAddSupportUserModal?.text]);
+
+  React.useEffect(() => {
+    if (updateSupportUserResponse?.isSuccess) {
+      setOpenSupportUserModal({
+        isOpen: false,
+        text: 'New',
+      });
+
+      getUserList();
+      setShowInviteDetails(false);
+    }
+  }, [updateSupportUserResponse]);
+
+  React.useEffect(() => {
+    if (fetchSupportUserResponse?.isSuccess) {
+      setUserDetails((prev) => ({
+        ...prev,
+        fullName: fetchSupportUserResponse?.data?.firstName,
+        mobileNumber: fetchSupportUserResponse?.data?.mobile.slice(-10),
+        emailAdress: fetchSupportUserResponse?.data?.email,
+      }));
+      setOpenSupportUserModal({
+        isOpen: true,
+        text: 'Edit',
+      });
+    }
+  }, [fetchSupportUserResponse]);
 
   const inputList = [
     {
-      label: 'Full Name*',
+      label: 'Full Name',
       key: 'fullName',
       validationRules: [valueRequired],
     },
     {
-      label: 'Mobile Number*',
+      label: 'Mobile Number',
       key: 'mobileNumber',
       validationRules: [valueRequired, mobileNumberValidate],
       prefix: Strings.MOBILE_PREFIX,
@@ -125,17 +203,17 @@ export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
       maxLength: 10,
     },
     {
-      label: 'Email*',
+      label: 'Email',
       key: 'emailAdress',
       validationRules: [valueRequired, emailValidate],
     },
   ];
   const isUserActionDisable = React.useMemo(
     () =>
-      !userInputError.emailAdress ||
-      !userInputError.fullName ||
-      !userInputError.mobileNumber,
-    [userInputError]
+      !userDetails.emailAdress ||
+      !userDetails.fullName ||
+      !userDetails.mobileNumber,
+    [userDetails]
   );
 
   const inviteDetails = React.useMemo(
@@ -143,15 +221,22 @@ export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
       { header: 'Login URL', text: appUrl },
       {
         header: 'Mobile Number (Login Id)',
-        text: createUserResponse.data?.user?.mobile ?? '',
+        text: createUserResponse.data?.mobile ?? '',
       },
       {
         header: 'Email Address (Login Id)',
-        text: createUserResponse.data?.user?.email ?? '',
+        text: createUserResponse.data?.email ?? '',
       },
     ],
     [createUserResponse]
   );
+
+  const validateError = (value: string, listValidation: any) => {
+    const Error = listValidation?.some(
+      (each) => each(value)?.success === false
+    );
+    return Error;
+  };
 
   const createUserContent = () => {
     return (
@@ -167,39 +252,48 @@ export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
       >
         <div>
           <div style={styles.createUserText}>
-            {Strings.CREATE_USER.replace('X', 'Support')}
+            {openAddSupportUserModal?.text === 'Edit' ? 'Update' : 'Create'}{' '}
+            Support User
           </div>
           <div style={styles.detailsInfo}>
-            {Strings.USER_FORM_DETAIL.replace('X', 'support')}
+            Get started by entering the support user details you want to{' '}
+            {openAddSupportUserModal?.text === 'Edit' ? 'update' : 'create'}
           </div>
         </div>
         {inputList.map((inputProps) => (
-          <InputField
-            {...inputProps}
-            containerStyle={{ flex: 1 }}
-            textStyle={{ fontSize: 14 }}
-            inputHeight={50}
-            errorStyles={{
-              color: colors.zonoRed.color1,
+          <ZoInputText
+            title={inputProps?.label}
+            inputFieldProps={{
+              name: 'Name',
+              value: userDetails?.[inputProps?.key],
+              onChange: (e) => {
+                if (
+                  inputProps?.key === 'mobileNumber' &&
+                  e?.target?.value.length > 10
+                ) {
+                  return;
+                }
+                setUserDetails((prevState) => ({
+                  ...prevState,
+                  [inputProps.key]: e?.target?.value,
+                }));
+              },
+              style: {
+                width: '100%',
+              },
             }}
-            autofocus={false}
-            onValidate={(isValid: boolean) =>
-              setUserInputError((prev) => ({
-                ...prev,
-                [inputProps.key]: isValid,
-              }))
-            }
-            onChangeText={(item: string) => {
-              setUserDetails((prevState) => ({
-                ...prevState,
-                [inputProps.key]: item,
-              }));
+            customZoInputContainerStyle={{
+              marginBottom: 3,
             }}
+            placeholder={`Place Enter ${inputProps?.label}`}
+            required={true}
+            name={''}
+            onBlur={() => {}}
           />
         ))}
         <Button
           variant={isUserActionDisable ? 'plain' : 'gradient'}
-          text={createUserResponse.isLoading ? 'Loading...' : 'Create'}
+          text={openAddSupportUserModal?.text === 'Edit' ? 'Update' : 'Create'}
           onPress={onCreateUser}
           gradientColors={Object.values(theme.gradientButton)}
           plainColor={theme.disabledButton.background}
@@ -246,7 +340,7 @@ export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
 
   React.useEffect(() => {
     if (createUserResponse.isSuccess) {
-      setShowInviteDetails(true);
+      setShowInviteDetails(false);
       getUserList();
     }
     if (createUserResponse.isSuccess || createUserResponse.isError) {
@@ -258,16 +352,21 @@ export const AddUserAction: React.FC<Props> = ({ getUserList }) => {
   return (
     <div>
       <div
-        style={isOpenActionPop ? styles.addUserTextFocus : styles.addUserText}
+        ref={anchorRef}
+        style={
+          openAddSupportUserModal?.isOpen
+            ? styles.addUserTextFocus
+            : styles.addUserText
+        }
         // @ts-ignore
         onClick={handleClick}
       >
-        + Add New User
+        {openAddSupportUserModal?.text === 'Edit' ? 'Edit' : '+ Add'} New User
       </div>
       <Menu
         id="basic-menu"
-        anchorEl={userInputListElement}
-        open={isOpenActionPop}
+        anchorEl={anchorRef.current}
+        open={openAddSupportUserModal?.isOpen}
         onClose={handleClose}
         MenuListProps={{
           'aria-labelledby': 'basic-button',

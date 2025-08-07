@@ -1,0 +1,133 @@
+.payment-plan-card {
+  position: relative;
+  display: flex;
+  padding: 20px;
+  padding-top: 30px;
+  gap: 40px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 0;
+  align-self: stretch;
+  border-radius: 8px;
+  background: radial-gradient(
+    73.25% 98.63% at 111.08% -21.04%,
+    #e6f0ff 0%,
+    #fff 100%
+  );
+
+  border: none;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 8px;
+    padding: 4px; /* Border width */
+    background: linear-gradient(140.86deg, #8c3cff, #32a7e8, #2abb7f, #0067ff);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+  }
+
+  .payment-suggested-badge {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    background: #e3d0ff;
+    transform: translateX(-50%);
+    color: #3f1b73;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+
+  .payment-discount-badge {
+    position: absolute;
+    border-top-right-radius: 8px;
+    border-top-left-radius: 8px;
+    top: 0;
+    right: 0;
+    left: 0;
+    background: #10b981;
+    color: white;
+    padding: 4px 8px;
+    font-size: 12px;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .payment-plan-icon {
+    font-size: 48px;
+  }
+
+  h4 {
+    font-size: 14px;
+    color: #262626;
+    margin: 0;
+  }
+
+  p {
+    font-size: 12px;
+    color: #8c8c8c;
+    margin: 0;
+  }
+  .payment-plan-details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .payment-plan-price {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-top: 4px;
+    &-value{
+      color: #262626;
+      font-size: 18px;
+      line-height: 28px;
+    }
+    &-month{
+      color: #8C8C8C;
+      font-size: 10px;
+      line-height: 14px;
+    }
+    p {
+      font-size: 12px;
+      margin: 0;
+    }
+  }
+  .payment-plan-card-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    align-self: stretch;
+    &-extra-details {
+      text-align: center;
+    }
+  }
+}
+.payment-live-now {
+  display: flex;
+  padding: 4px 8px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+  background: #ccefe0;
+  font-size: 12px;
+  color: #135439;
+}
+.payment-change-plan {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #32a7e8;
+}

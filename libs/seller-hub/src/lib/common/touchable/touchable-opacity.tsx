@@ -4,15 +4,23 @@ import './touchable-opacity.scss';
 interface TouchableOpacityProps {
   children?: ReactNode;
   className?: string;
+  style?: React.CSSProperties;
   disabled?: boolean;
-  onPress?: (event: MouseEvent<HTMLDivElement>) => void;
+  onPress?: (event: MouseEvent<HTMLDivElement, globalThis.MouseEvent>) => void;
+  onTouchStart?: (event: React.TouchEvent<HTMLDivElement>) => void;
+  onTouchEnd?: (event: React.TouchEvent<HTMLDivElement>) => void;
+  onTouchCancel?: (event: React.TouchEvent<HTMLDivElement>) => void;
 }
 
 export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   children,
   className = '',
+  style = {},
   disabled = false,
   onPress,
+  onTouchStart,
+  onTouchEnd,
+  onTouchCancel,
 }) => {
   const rippleRef = useRef<HTMLDivElement>(null);
 
@@ -45,6 +53,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
 
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     if (!disabled) {
+      event.stopPropagation();
       createRipple(event);
       onPress?.(event);
     }
@@ -53,9 +62,13 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   return (
     <div
       ref={rippleRef}
-      className={`touchable-opacity ${className} ${disabled ? 'disabled' : ''}`}
+      className={`touchable-opacity ${className}`}
       onClick={handleClick}
       tabIndex={disabled ? -1 : 0}
+      style={style}
+      onTouchCancel={(e) => onTouchCancel?.(e)}
+      onTouchStart={(e) => onTouchStart?.(e)}
+      onTouchEnd={(e) => onTouchEnd?.(e)}
     >
       {children}
     </div>

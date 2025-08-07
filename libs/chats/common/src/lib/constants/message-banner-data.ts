@@ -1,4 +1,4 @@
-import { BannerData } from '../types';
+import { BannerData } from '@zonofi/common';
 
 export const MESSAGE_BANNER_DATA: BannerData = {
   impression: {

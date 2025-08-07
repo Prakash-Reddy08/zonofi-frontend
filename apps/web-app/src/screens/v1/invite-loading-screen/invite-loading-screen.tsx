@@ -1,5 +1,4 @@
 import { getConfigValue } from '@zonofi/common';
-import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
@@ -7,10 +6,13 @@ import {
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
+  updateCurrentTooltipIndex,
+  updateisSimulation,
+  updateIsTourActive,
   useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -19,10 +21,8 @@ import {
 } from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
-  const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const params = useParams();
-  const location = useLocation();
   const { inviteId } = params;
   const [searchParams] = useSearchParams();
   const redirectUrl = searchParams.get('redirectUrl');
@@ -41,11 +41,14 @@ export const InviteLoadingScreen: React.FC = () => {
   const productId = searchParams.get('productId');
   const pvId = searchParams.get('pvId');
   const userId = searchParams.get('userId');
+  const isSimulation = searchParams.get('isSimulation');
+  const waSessionId = searchParams.get('sessionId');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
   ];
   const isMember = searchParams.get('isMember') === 'true';
+  console.log('test: zonoMoney isSimulation: ', isSimulation);
 
   const [error, setError] = useState({
     show: false,
@@ -73,6 +76,12 @@ export const InviteLoadingScreen: React.FC = () => {
 
   useEffect(() => {
     console.log('2nd consle log');
+    const isSimulationState = isSimulation === 'true' ? true : false;
+    dispatch(updateisSimulation(isSimulationState));
+    dispatch(updateIsTourActive(isSimulationState));
+    if (isSimulationState) {
+      dispatch(updateCurrentTooltipIndex(0));
+    }
     if (redirectUrl) {
       getRedirectUrl();
     } else if (inviteId || target === 'es') {
@@ -116,6 +125,7 @@ export const InviteLoadingScreen: React.FC = () => {
               phone: responseData?.telephone,
               workspaceId: '',
               inviteType: responseData?.invite?.inviteType,
+              waSessionId,
             },
             isMember,
           };
@@ -150,6 +160,10 @@ export const InviteLoadingScreen: React.FC = () => {
               `${WEBROUTES.CAMPAIGN}/${campaignId}${
                 pvIds ? `?pvIds=${pvIds}` : ``
               }`
+            );
+          } else if (target === 'es') {
+            navigate(
+              `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`
             );
           } else if (target === 'price-list' && pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
@@ -304,7 +318,7 @@ export const InviteLoadingScreen: React.FC = () => {
       {error?.show ? (
         <>
           <h2>{error?.code}</h2>
-          <span style={{ ...theme.fontConfig.semiBold }}>{error?.details}</span>
+          <span className="font-primary-semibold">{error?.details}</span>
         </>
       ) : (
         <LoadingSpinner />

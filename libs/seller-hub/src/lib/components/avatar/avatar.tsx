@@ -34,26 +34,30 @@ export const Avatar: React.FC<AvatarProps> = ({
   profileUrl,
   id,
   title,
-  style,
+  style = {},
   size = 40,
   icon,
   iconColor = '#000',
-  fontSize = '12px',
+  fontSize = '14px',
 }) => {
   const initials = getNameInitials(title || '') || '#';
   const backgroundColor =
     avatarRandomColors[hash(id || title, avatarRandomColors.length)];
 
+  const mergedStyle: SxProps = {
+    width: size,
+    height: size,
+    ...style,
+  };
+
   return profileUrl ? (
-    <MUIAvatar src={profileUrl} sx={{ width: size, height: size, ...style }} />
+    <MUIAvatar src={profileUrl} sx={mergedStyle} />
   ) : icon ? (
     <MUIAvatar
       sx={{
-        width: size,
-        height: size,
+        ...mergedStyle,
         backgroundColor: 'transparent',
         color: iconColor,
-        ...style,
       }}
     >
       {icon}
@@ -61,13 +65,11 @@ export const Avatar: React.FC<AvatarProps> = ({
   ) : (
     <MUIAvatar
       sx={{
-        width: size,
-        height: size,
+        ...mergedStyle,
         bgcolor: backgroundColor,
         color: '#000',
         fontSize: fontSize,
         fontWeight: 500,
-        ...style,
       }}
     >
       {initials}

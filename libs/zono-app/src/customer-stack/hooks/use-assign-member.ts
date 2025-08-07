@@ -75,7 +75,7 @@ export const useAssignMember = (inviteId: string) => {
       fetchTeamMembersResponse?.data?.data ?? [],
       parseData
     );
-  }, [fetchTeamMembersResponse?.data]);
+  }, [fetchTeamMembersResponse]);
 
   useEffect(() => {
     resetPageNo();
@@ -148,5 +148,6 @@ export const useAssignMember = (inviteId: string) => {
     isLoading: assignTeamMemberResponse.isLoading,
     onListEndReached,
     totalTeamMembers: fetchTeamMembersResponse?.data?.totalRecords ?? 0,
+    resetPageNo,
   };
 };

@@ -295,26 +295,33 @@ export const InvoicesScreen: React.FC = () => {
         )} 00:00:00`,
         ...(inviteId ? { inviteId } : []),
       },
-      workspaceId: selectedPrincipal.sellerId,
+      workspaceId: selectedPrincipal.sellerId || workspaceId,
     });
   };
 
   const summaryData = [
     {
       id: InvoicePaymentSummaryStatus.All_Payments,
-      amount: invoiceSummary?.data?.total?.toString() ?? '0',
+      amount:
+        invoicesResponse?.data?.aggregation?.totalInvoiceAmount?.toString() ??
+        '0',
     },
     {
       id: InvoicePaymentSummaryStatus.Paid,
-      amount: invoiceSummary?.data?.paid.toString() ?? '0',
+      amount:
+        invoicesResponse?.data?.aggregation?.totalPaidAmount?.toString() ?? '0',
     },
     {
       id: InvoicePaymentSummaryStatus.UnPaid,
-      amount: invoiceSummary?.data?.unpaid.toString() ?? '0',
+      amount:
+        (
+          (invoicesResponse?.data?.aggregation?.totalInvoiceAmount || 0) -
+          (invoicesResponse?.data?.aggregation?.totalPaidAmount || 0)
+        ).toString() ?? '0',
     },
     {
       id: InvoicePaymentSummaryStatus.OverDue,
-      amount: invoiceSummary?.data?.overdue.toString() ?? '0',
+      amount: invoicesResponse?.data?.aggregation?.dueAmount?.toString() ?? '0',
     },
   ];
 
@@ -383,10 +390,6 @@ export const InvoicesScreen: React.FC = () => {
     setShowSearchCard(false);
     getInvoicesSearchList('keyEnter');
   };
-
-  useEffect(() => {
-    getInvoiceSummary();
-  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
     const handleEscapeKey = (event: KeyboardEvent) => {

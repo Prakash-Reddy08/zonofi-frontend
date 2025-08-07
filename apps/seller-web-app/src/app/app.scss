@@ -1,4 +1,5 @@
-.app {
+.app,
+.app-loading {
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -45,6 +46,22 @@ button {
 
 .secondary-font-italic {
   font-family: 'IBMPlexSans-Italic' !important;
+}
+
+.tertiary-font-regular {
+  font-family: 'SF-Pro-Display-Regular' !important;
+}
+
+.tertiary-font-medium {
+  font-family: 'SF-Pro-Display-Medium' !important;
+}
+
+.tertiary-font-semibold {
+  font-family: 'SF-Pro-Display-Semibold' !important;
+}
+
+.tertiary-font-bold {
+  font-family: 'SF-Pro-Display-Bold' !important;
 }
 
 @media screen and (max-width: 1366px) {

@@ -44,10 +44,12 @@ export const TallyProductAPI = async ({
     productsResponse = await window.electron.getStockItems({
       hostname,
       xmlReqData: xmlPayload,
-      workspaceId,
+      workspaceId: pref?.userData?.workspaceId,
       companyName: companyName || pref?.settings?.companyNamePrev,
     });
   } else {
+    // @ts-ignore
+    const pref = await window.electron?.getPreferences();
     const xmlPayload = getTallyProductsWithDateRange(
       fromDate,
       toDate,
@@ -59,7 +61,7 @@ export const TallyProductAPI = async ({
     productsResponse = await window.electron.getStockItems({
       hostname,
       xmlReqData: xmlPayload,
-      workspaceId,
+      workspaceId: pref?.userData?.workspaceId,
       companyName: companyName || pref?.settings?.companyNamePrev,
     });
     console.log('productsResponse: ', productsResponse);

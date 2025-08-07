@@ -2,6 +2,7 @@ import React from 'react';
 import './common-button.scss';
 import { TouchableOpacity, Text, View } from '../../common';
 import { SpinnerLoader } from '../spinner';
+import { isString } from 'lodash';
 
 interface CommonButtonProps {
   text: string;
@@ -10,10 +11,11 @@ interface CommonButtonProps {
   loading?: boolean;
   buttonStyle?: string;
   spinnerStyle?: string;
+  style?: React.CSSProperties;
   textStyle?: string;
   spinnerColor?: string;
-  startIcon?: string;
-  endIcon?: string;
+  startIcon?: string | JSX.Element;
+  endIcon?: string | JSX.Element;
   spinnerSize?: number;
 }
 
@@ -23,6 +25,7 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
   disabled = false,
   loading = false,
   buttonStyle = '',
+  style = {},
   spinnerStyle = '',
   textStyle = '',
   spinnerColor = '',
@@ -35,6 +38,7 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
       className={`button-view ${buttonStyle}`}
       onPress={onPress}
       disabled={disabled}
+      style={style}
     >
       {loading ? (
         <SpinnerLoader
@@ -44,11 +48,11 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
         />
       ) : (
         <View className="button-item-view">
-          {startIcon && <img src={startIcon} alt="" />}
+          {isString(startIcon) ? <img src={startIcon} alt="" /> : startIcon}
           <Text className={`button-view-text font-semibold ${textStyle}`}>
             {text}
           </Text>
-          {endIcon && <img src={endIcon} alt="" />}
+          {isString(endIcon) ? <img src={endIcon} alt="" /> : endIcon}
         </View>
       )}
     </TouchableOpacity>
