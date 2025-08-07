@@ -310,9 +310,7 @@ export const CampaignDetail = () => {
                     setWarningModal={setWarningModal}
                     setOpenAudienceDrawer={setOpenAudienceDrawer}
                     openAudienceDrawer={openAudienceDrawer}
-                    onClickPublish={(sendAll: boolean, ids: string[]) => {
-                      onClickPublish({ sendAll: sendAll, customerIds: ids });
-                    }}
+                    onClickPublish={onClickPublish}
                   />
                 )}
                 {selectedTab === 'Customers Stats' && (

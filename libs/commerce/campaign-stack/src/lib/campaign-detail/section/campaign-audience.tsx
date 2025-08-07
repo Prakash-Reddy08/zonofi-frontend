@@ -17,6 +17,7 @@ import { useAudienceList } from '../hooks/useAudience';
 import React from 'react';
 import moment from 'moment';
 import { SearchSelectAudienceDrawer } from '../views/search-select-audience-drawer';
+import { PublishCampaignPayload } from '../hooks/useCampaignDetail';
 
 interface CampaignAudienceProps {
   campaignDetails?: CampaignDetails;
@@ -32,7 +33,8 @@ interface CampaignAudienceProps {
       onClick: () => void;
     }>
   >;
-  onClickPublish: (sendNow: any, ids: string[]) => void;
+  onClickPublish: (data: PublishCampaignPayload) => void;
+  // onClickPublish: (sendNow: any, ids: string[]) => void;
 }
 
 export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
@@ -390,30 +392,37 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                     />
                   ),
                 }}
-                secondary={
-                  audienceType === 'Customers' &&
-                  campaignDetails?.status !== PublishStatus.NOT_PUBLISHED
-                    ? {
-                        text: 'Resend Campaign',
-                        onClick: () => {
-                          onClickPublish(true, selectedIds);
-                          setSelectedIds([]);
-                        },
-                        disabled: false,
-                        backgroundColor: '#32A7E8',
-                        width: '183px',
-                        height: '44px',
-                        borderRadius: '4px',
-                        icon: (
-                          <img
-                            src={SHARED_SVGS?.VectorIcon}
-                            alt="vectorIcon"
-                            style={{ marginRight: '4px' }}
-                          />
-                        ),
-                      }
-                    : undefined
-                }
+                secondary={{
+                  text: 'Resend Campaign',
+                  onClick: () => {
+                    onClickPublish({
+                      sendAll: true,
+                      ...(audienceType === 'Customers'
+                        ? { customerIds: selectedIds }
+                        : {}),
+                      ...(audienceType === 'Dynamic Segments'
+                        ? { segmentIds: selectedIds }
+                        : {}),
+                      ...(audienceType === 'Routes' ||
+                      audienceType === 'Segments'
+                        ? { segmentIds: selectedIds }
+                        : {}),
+                    });
+                    setSelectedIds([]);
+                  },
+                  disabled: false,
+                  backgroundColor: '#32A7E8',
+                  width: '183px',
+                  height: '44px',
+                  borderRadius: '4px',
+                  icon: (
+                    <img
+                      src={SHARED_SVGS?.VectorIcon}
+                      alt="vectorIcon"
+                      style={{ marginRight: '4px' }}
+                    />
+                  ),
+                }}
               />
             </div>
           }
