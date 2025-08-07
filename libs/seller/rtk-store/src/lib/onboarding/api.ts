@@ -22,6 +22,7 @@ import {
   UpgradePlanResponse,
   SubscribePlanRequest,
   BusinessPlanDetailsRequest,
+  SendAgreementDetailsRequest,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -105,6 +106,16 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    sendAgreementDetails: builder.query<any, SendAgreementDetailsRequest>({
+      query(args) {
+        return {
+          url: `/hub/rewards-vault/api/billing/agreement-acceptance/${args.params.sellerWorkspaceId}`,
+          body: args.body,
+          method: 'POST',
+        };
+      },
+    }),
+
     getPaymentStatus: builder.query<PaymentStatusRes, PaymentStatusReq>({
       query(args) {
         const { hostedPageId } = args.params;
@@ -231,5 +242,6 @@ export const {
   useLazyGetOnboardingStatusQuery,
   useUpgradePlanMutation,
   useTopUpMutation,
+  useLazySendAgreementDetailsQuery,
   useSubscribeMutation,
 } = onboardingApi;
