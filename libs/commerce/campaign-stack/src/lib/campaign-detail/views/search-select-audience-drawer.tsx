@@ -44,19 +44,18 @@ export const SearchSelectAudienceDrawer: React.FC<
             dynamicSegmentIds={audienceIds}
           />
         )}
-        {audienceType === 'Routes' ||
-          (audienceType === 'Segments' && (
-            <GroupsScreen
-              customerSegmentIds={audienceIds}
-              routeIds={audienceIds}
-              onChange={(key: string, val: any) => {
-                setAudienceIds(val);
-              }}
-              selectedTab={audienceType === 'Segments' ? 1 : 2}
-              fromCreate={false}
-              onClose={onClose}
-            />
-          ))}
+        {(audienceType === 'Routes' || audienceType === 'Segments') && (
+          <GroupsScreen
+            customerSegmentIds={audienceIds}
+            routeIds={audienceIds}
+            onChange={(key: string, val: any) => {
+              setAudienceIds(val);
+            }}
+            selectedTab={audienceType === 'Segments' ? 1 : 2}
+            fromCreate={false}
+            onClose={onClose}
+          />
+        )}
       </div>
       <AudienceSearchFooter
         selectedIds={audienceIds}

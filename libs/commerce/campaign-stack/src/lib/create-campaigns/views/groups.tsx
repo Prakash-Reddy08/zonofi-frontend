@@ -112,8 +112,8 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
               placeholderText: 'Search by Segment Name',
             }}
             SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}
+            extraJSXElements={[renderColseIcon()]}
           />
-          extraJSXElements={[renderColseIcon()]}
         </div>
 
         <GroupsPanel
