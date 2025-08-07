@@ -44,7 +44,7 @@ export const useBotLibraryHook = () => {
       dispatch(
         updateActionToastData({
           visibility: true,
-          title: `${selectedTemplate?.templateName} Bot Cloned`,
+          title: `${selectedTemplate?.templateName} Bot Cloned Successfully`,
           description: 'Bot Clone has been successfully created',
           type: MultiToastType.SUCCESS,
         })
