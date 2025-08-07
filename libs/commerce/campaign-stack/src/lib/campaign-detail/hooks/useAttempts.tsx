@@ -209,6 +209,11 @@ export const useAttempts = (props: AttemptsProps) => {
     if (!isUserPermittedToEditCampaign) {
       delete filteredList.actions;
     }
+    if (campaginDetails?.isCTWAEnabled) {
+      delete filteredList.customerCode;
+    } else {
+      delete filteredList.addedDate;
+    }
     return filteredList;
   };
 

@@ -135,7 +135,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               companyName: item?.firmName
                 ? item?.firmName
                 : item?.customerName || '-',
-              name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
+              name: `${item?.firstName ?? '-'} • ${item?.mobileNo ?? '-'}`,
               profilePic: '',
               status: '',
               isHyperLinkWithNoUnderline: false,
@@ -146,6 +146,16 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               textStyle: { color: '#32A7E8' },
               textOverflowLimit: 25,
             },
+        addedDate: (
+          <div className="campaign-flex-column-gap">
+            <span className="seller-font-size-regular">
+              {moment(item?.addedDate).format('DD MMM')}
+            </span>
+            <span className="seller-font-size-small">
+              {moment(item?.addedDate).format('LT')}
+            </span>
+          </div>
+        ),
         sent: item?.sent ? (
           item?.sent
         ) : item?.stats?.[0]?.MESSAGE_SENT ||
