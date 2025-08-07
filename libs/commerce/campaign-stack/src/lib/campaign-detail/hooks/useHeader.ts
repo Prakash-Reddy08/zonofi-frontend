@@ -7,7 +7,7 @@ import {
   getUserData,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { getConfigValue } from '@zonofi/common';
 
@@ -23,7 +23,6 @@ interface HeaderProps {
 export const useHeader = (props: HeaderProps) => {
   const { onPublish, isPublished, onEdit, onDelete, isAllowDelete } = props;
   const [openAction, setOpenAction] = useState(false);
-  const [params] = useSearchParams();
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
       return {
@@ -34,7 +33,8 @@ export const useHeader = (props: HeaderProps) => {
 
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
-  const campaignId = params?.get('id') || '';
+  const location = useLocation();
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
 
