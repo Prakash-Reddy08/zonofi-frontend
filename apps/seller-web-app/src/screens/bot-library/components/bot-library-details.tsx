@@ -24,7 +24,7 @@ export const BotLibraryDetails: React.FC<any> = ({
               <div
                 className="bot-library-details-each-top-clone"
                 onClick={() => {
-                  botLibraryModalAction(each?.id);
+                  botLibraryModalAction(each?.id, each?.header);
                 }}
               >
                 <img
