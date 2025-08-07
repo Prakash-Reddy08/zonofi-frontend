@@ -453,18 +453,18 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                       ? '#454545'
                       : '#FFFFFF'
                   }
-                  colors={{
-                    stroke:
-                      isEmpty(sellerDetails?.companyName) ||
-                      isEmpty(sellerDetails?.contactName)
-                        ? '#454545'
-                        : '#FFFFFF',
-                    fill:
-                      isEmpty(sellerDetails?.companyName) ||
-                      isEmpty(sellerDetails?.contactName)
-                        ? '#454545'
-                        : '#FFFFFF',
-                  }}
+                  // colors={{
+                  //   stroke:
+                  //     isEmpty(sellerDetails?.companyName) ||
+                  //     isEmpty(sellerDetails?.contactName)
+                  //       ? '#454545'
+                  //       : '#FFFFFF',
+                  //   fill:
+                  //     isEmpty(sellerDetails?.companyName) ||
+                  //     isEmpty(sellerDetails?.contactName)
+                  //       ? '#454545'
+                  //       : '#FFFFFF',
+                  // }}
                   className="GstinIcon"
                 />
                 {/* <CustomSvg
