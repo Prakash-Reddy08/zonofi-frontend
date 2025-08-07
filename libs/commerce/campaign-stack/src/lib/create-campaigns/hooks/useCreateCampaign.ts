@@ -634,7 +634,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       formData.append('postId', campaignData?.postId || '');
     } else {
       //@ts-ignore
-      formData.append('isCTWAEnabled', false);
+      formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
       campaignData?.audienceType &&
         formData.append('audienceType', campaignData?.audienceType);
       if (campaignData?.audienceType === 'dynamic') {

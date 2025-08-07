@@ -56,6 +56,7 @@ interface CampaignAttemptsProps {
   }[];
   setAttemptId: React.Dispatch<React.SetStateAction<string>>;
   attemptId: string;
+  isCTWAEnabled: boolean;
 }
 
 export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
@@ -80,6 +81,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   dates,
   attemptId,
   setAttemptId,
+  isCTWAEnabled,
 }) => {
   const mergeMetricsByInviteId = (data: any[]) => {
     const result: Record<string, ModifiedCustomers> = {};
@@ -132,7 +134,9 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               companyName: item?.firmName
                 ? item?.firmName
                 : item?.customerName || '-',
-              name: `${item?.firstName ?? '-'} • ${item?.mobileNo ?? '-'}`,
+              name: `${item?.firstName ? `${item?.firstName} • ` : ''}+91${
+                (item?.mobileNo?.slice(3) || item?.phoneNumber?.slice(3)) ?? '-'
+              }`,
               profilePic: '',
               status: '',
               isHyperLinkWithNoUnderline: false,
@@ -387,7 +391,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             listInputItemOptions: [],
           }}
           iconSize={25}
-          extraJSXElements={[renderDatesDropDown()]}
+          extraJSXElements={isCTWAEnabled ? [] : [renderDatesDropDown()]}
           search={{
             searchActiveScreen: 'campaignCustomers',
             handleKeyEnter: handleKeyEnter,
