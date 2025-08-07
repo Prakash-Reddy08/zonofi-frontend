@@ -16,6 +16,7 @@ const settings = {
   dots: false,
   infinite: true,
   speed: 500,
+  autoplaySpeed: 4000,
   slidesToShow: 4,
   slidesToScroll: 1,
   autoplay: true,
