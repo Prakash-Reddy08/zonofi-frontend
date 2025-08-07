@@ -818,7 +818,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     if (campaignData?.teamMemberEnable) {
       campaignData?.teamMembers?.map((item) => {
         formData.append(
-          'teamMember[]',
+          'teamMembers[]',
           JSON.stringify({ id: item?.id, name: item?.name })
         );
       });
