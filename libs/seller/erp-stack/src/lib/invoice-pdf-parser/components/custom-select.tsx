@@ -23,6 +23,7 @@ interface CustomSelectProps {
   getCoordinatesAPIResponse: ReturnType<typeof useGetPdfCoordinatesMutation>[1];
   editModeCategories: Set<string>;
   highlightAreas: ExtendedHighlightArea[];
+  isPreview: boolean;
 }
 
 const CustomSelect: React.FC<CustomSelectProps> = ({
@@ -38,6 +39,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   getCoordinatesAPIResponse,
   editModeCategories,
   highlightAreas,
+  isPreview,
 }) => {
   return (
     <div className="custom-select-container">
@@ -46,62 +48,66 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
         {label}
         {required && <span className="required">*</span>}
       </label>
-      <div className="custom-select-input-section">
-        <img
-          src={SHARED_SVGS.MappingArrow}
-          alt=""
-          style={{ marginTop: '14px' }}
-        />
-        <div className="custom-select-field">
-          <ZoSelect
-            placeholder={placeholder}
-            options={options}
-            value={value}
-            onSelectValue={(val: string) => onSelectValue(val)}
+      {isPreview ? (
+        <div className="primary-font-regular">{extractedValue || ''}</div>
+      ) : (
+        <div className="custom-select-input-section">
+          <img
+            src={SHARED_SVGS.MappingArrow}
+            alt=""
+            style={{ marginTop: '14px' }}
           />
-          <div className="custom-select-extracted primary-font-regular">
-            {getCoordinatesAPIResponse?.isLoading &&
-            getCoordinatesAPIResponse?.originalArgs?.category === label ? (
-              <div className="primary-font-regular custom-select-scanning-text">
-                <img src={SHARED_SVGS.SynchronizeBlue} alt="" />
-                Scanning Uploaded document
-              </div>
-            ) : editModeCategories.has(label) ? (
-              <div className="primary-font-semibold custom-select-warning-text">
-                Looks like there are{' '}
-                {
-                  highlightAreas.filter((area) => area.category === label)
-                    .length
-                }{' '}
-                fields that could be '{label}'. Please pick the right one from
-                the document.
-              </div>
-            ) : (
-              extractedValue || 'Extracted Value'
-            )}
-            {extractedValue && !editModeCategories.has(label) && (
-              <ZoTooltip title="Modify Parameter" placement="bottom">
-                <ZoButton
-                  onClick={() => {
-                    onEditClick?.();
-                  }}
-                  startIcon={
-                    <img src={SHARED_SVGS.EditIconBlack} width={16} alt="" />
-                  }
-                  variant={'secondary'}
-                  label={''}
-                  style={{
-                    border: 'none',
-                    width: 'max-content',
-                    height: 'max-content',
-                    padding: '4px',
-                  }}
-                />
-              </ZoTooltip>
-            )}
+          <div className="custom-select-field">
+            <ZoSelect
+              placeholder={placeholder}
+              options={options}
+              value={value}
+              onSelectValue={(val: string) => onSelectValue(val)}
+            />
+            <div className="custom-select-extracted primary-font-regular">
+              {getCoordinatesAPIResponse?.isLoading &&
+              getCoordinatesAPIResponse?.originalArgs?.category === label ? (
+                <div className="primary-font-regular custom-select-scanning-text">
+                  <img src={SHARED_SVGS.SynchronizeBlue} alt="" />
+                  Scanning Uploaded document
+                </div>
+              ) : editModeCategories.has(label) ? (
+                <div className="primary-font-semibold custom-select-warning-text">
+                  Looks like there are{' '}
+                  {
+                    highlightAreas.filter((area) => area.category === label)
+                      .length
+                  }{' '}
+                  fields that could be '{label}'. Please pick the right one from
+                  the document.
+                </div>
+              ) : (
+                extractedValue || 'Extracted Value'
+              )}
+              {extractedValue && !editModeCategories.has(label) && (
+                <ZoTooltip title="Modify Parameter" placement="bottom">
+                  <ZoButton
+                    onClick={() => {
+                      onEditClick?.();
+                    }}
+                    startIcon={
+                      <img src={SHARED_SVGS.EditIconBlack} width={16} alt="" />
+                    }
+                    variant={'secondary'}
+                    label={''}
+                    style={{
+                      border: 'none',
+                      width: 'max-content',
+                      height: 'max-content',
+                      padding: '4px',
+                    }}
+                  />
+                </ZoTooltip>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

@@ -714,6 +714,7 @@ import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
 import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
 import InvoicePDF from './svgs/invoice-pdf.svg';
 import EditIconBlack from './svgs/edit-icon.svg';
+import EditIconWhite from './svgs/edit-icon-white.svg';
 import { ReactComponent as Chat } from './svgs/Chat.svg';
 import { ReactComponent as Esacalate } from './svgs/Escalate.svg';
 import { ReactComponent as Ledger } from './svgs/Ledger.svg';
@@ -1453,6 +1454,7 @@ export const SHARED_SVGS = {
   EnhanceLoyaltyIcon,
   AnalyzeGrowthIcon,
   WhatsAppOrderingIcon,
+  EditIconWhite,
 };
 
 export * from './svgs/sidebar-icons';

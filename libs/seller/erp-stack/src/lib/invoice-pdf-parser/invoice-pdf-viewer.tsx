@@ -12,6 +12,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 
 export const InvoicePdfViewer: React.FC = () => {
+  const isPreview = false;
   const {
     highlightPluginInstance,
     pdfUrl,
@@ -49,7 +50,12 @@ export const InvoicePdfViewer: React.FC = () => {
         <div className="invoice-pdf-viewer-heading-right">
           <ZoButton
             onClick={() => {}}
-            label={'Save'}
+            startIcon={
+              isPreview ? (
+                <img src={SHARED_SVGS.EditIconWhite} alt="" />
+              ) : undefined
+            }
+            label={isPreview ? 'Edit' : 'Save'}
             style={{ maxWidth: '181px' }}
           />
         </div>
@@ -178,11 +184,13 @@ export const InvoicePdfViewer: React.FC = () => {
               <img src={SHARED_SVGS.InvoicePDF} alt="" /> Invoice Details
             </div>
             <div className="pdf-right-horizontal-line"></div>
-            <div className="pdf-right-info-section primary-font-regular">
-              <img src={SHARED_SVGS.InfoIconBlack} alt="" width={24} />
-              Select an expression for each parameter to retrieve the data from
-              the PDF.
-            </div>
+            {!isPreview && (
+              <div className="pdf-right-info-section primary-font-regular">
+                <img src={SHARED_SVGS.InfoIconBlack} alt="" width={24} />
+                Select an expression for each parameter to retrieve the data
+                from the PDF.
+              </div>
+            )}
             {invoiceDetailsOptions.map((option, index) => (
               <CustomSelect
                 key={index}
@@ -199,6 +207,7 @@ export const InvoicePdfViewer: React.FC = () => {
                 onEditClick={() => handleEditClick(option.label)}
                 editModeCategories={editModeCategories}
                 highlightAreas={highlightAreas}
+                isPreview={isPreview}
               />
             ))}
           </div>

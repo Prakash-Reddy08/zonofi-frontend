@@ -76,17 +76,6 @@ export const useInvoicePDFViewer = () => {
   const pageNavigationPluginInstance = pageNavigationPlugin();
   const extractTextAndHighlight = async () => {
     const newHighlights: ExtendedHighlightArea[] = [];
-    newHighlights.push({
-      id: `highlight-123`,
-      pageIndex: 0,
-      left: 50.89,
-      top: 9.02,
-      width: 0.49,
-      height: 1.34,
-      color: '#b91919',
-      category: getCoordinatesAPIResponse?.originalArgs?.category || '',
-      text: 'asdfs',
-    });
     getCoordinatesAPIResponse?.data?.matches?.forEach((data) => {
       newHighlights.push({
         id: `highlight-${data?.page}-${newHighlights.length}`,
