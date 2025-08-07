@@ -1212,6 +1212,7 @@ export interface DeleteCampaignAudienceResponse {}
 export interface DeleteCampaignAudienceRequest {
   campaignId: string;
   workspaceId: string;
+  sellerWorkspaceId?: string;
   body: {
     audienceType: 'static' | 'dynamic';
     customerGroupIds?: string[];

@@ -302,7 +302,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
       style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
     >
       <GetString text="Published Date" fontSize="14px" />
-      <div style={{ width: 225, ...globalStyles.mL12 }}>
+      <div style={{ width: 245, ...globalStyles.mL12 }}>
         <ZoSelect
           title=""
           value={
@@ -331,11 +331,9 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             paddingRight: '0px',
             border: '0.5px solid #D9D9D9',
             //@ts-ignore
-            //@ts-ignore
-            // '& .MuiOutlinedInput-input': {
-            //   border: '1px solid #D9D9D9',
-            //   // border: '',
-            // },
+            '& .MuiSelect-select': {
+              marginTop: '4px',
+            },
           }}
           required={false}
         />
