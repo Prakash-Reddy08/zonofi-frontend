@@ -831,7 +831,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     ) {
       formData.append(
         'id',
-        campaignId || campaignData?.selectedCampaignId || ''
+        campaignData?.selectedCampaignId ?? campaignId !== 'campaigns'
+          ? campaignId
+          : ''
       );
     }
 
