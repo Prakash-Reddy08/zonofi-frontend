@@ -266,8 +266,16 @@ export const useSignUpNow = ({
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
       setIsLoading(false);
-      if (verifyOtpAPIResponse?.data?.alertMessage) {
-        setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
+      if (
+        verifyOtpAPIResponse.data.attemptsLeft === 0 ||
+        verifyOtpAPIResponse?.data?.alertMessage ||
+        verifyOtpAPIResponse.data?.message
+      ) {
+        setErrorMessage(
+          verifyOtpAPIResponse?.data?.alertMessage ||
+            verifyOtpAPIResponse.data?.message ||
+            ''
+        );
       } else {
         // Encrypt sensitive data before redirect
         if (sellerDetails.isEmail) {
