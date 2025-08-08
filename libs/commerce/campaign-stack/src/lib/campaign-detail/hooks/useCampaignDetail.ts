@@ -178,7 +178,9 @@ export const useCampaignDetail = ({
         ...(customerGroupIds && !_.isEmpty(customerGroupIds)
           ? { customerGroupIds }
           : {}),
-        ...(segmentIds && !_.isEmpty(segmentIds) ? { segmentIds } : {}),
+        ...(segmentIds && !_.isEmpty(segmentIds)
+          ? { dynamicSegmentId: segmentIds }
+          : {}),
         ...(sendAll ? { sendAll: true } : {}),
       },
     });
