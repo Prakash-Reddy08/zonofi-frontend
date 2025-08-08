@@ -1965,6 +1965,7 @@ export const useProductsList = ({
         const temp = productsResponse?.map((x: any) => x?.id) || [];
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(temp);
           setSelectedVariantIds?.(data?.map((x: any) => x?.id));
