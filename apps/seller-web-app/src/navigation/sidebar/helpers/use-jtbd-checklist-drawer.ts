@@ -33,7 +33,7 @@ export const useJTBDChecklistDrawer = () => {
       navigate(-1);
     }
     dispatch(updateIsJTBDTourActive(false));
-    navigate(ALL_ROUTES.WELCOME_PAGE.path);
+    navigate(ALL_ROUTES.JTBD_PAGE.path);
   };
 
   const handleChange = (order: number) => (event: React.SyntheticEvent) => {

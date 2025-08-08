@@ -396,7 +396,7 @@ export const useSignUpNow = ({
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
-        navigate(ALL_ROUTES.WELCOME_PAGE.path);
+        navigate(ALL_ROUTES.JTBD_PAGE.path);
         // if (
         //   fromURL &&
         //   fromURL !== '/' &&

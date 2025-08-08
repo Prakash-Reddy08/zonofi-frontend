@@ -18,9 +18,9 @@ const miscSellerAppRoutes = [
     permissions: ALL_ROUTES.HOME_PAGE.permissions,
   },
   {
-    value: ALL_ROUTES.WELCOME_PAGE.path,
+    value: ALL_ROUTES.JTBD_PAGE.path,
     element: JTBDScreen,
-    permissions: ALL_ROUTES.WELCOME_PAGE.permissions,
+    permissions: ALL_ROUTES.JTBD_PAGE.permissions,
   },
   {
     value: '/authenticate',
