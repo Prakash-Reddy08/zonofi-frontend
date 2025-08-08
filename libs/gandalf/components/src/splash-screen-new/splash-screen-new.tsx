@@ -125,11 +125,11 @@ const slides: {
   },
 ];
 
-interface SplashScreenTestProps {
+interface SplashScreenNewProps {
   onUpdateValue?: (key: string, value: string | boolean) => void;
 }
 
-export const SplashScreenTest: React.FC<SplashScreenTestProps> = ({
+export const SplashScreenNew: React.FC<SplashScreenNewProps> = ({
   onUpdateValue,
 }) => {
   const {

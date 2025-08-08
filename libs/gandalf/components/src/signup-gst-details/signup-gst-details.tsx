@@ -164,6 +164,8 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
           alignSelf: 'stretch',
           borderRadius: 8,
           background: '#E6F0FF',
+          maxWidth: 470,
+          boxSizing: 'border-box',
         }}
       >
         {/* <span

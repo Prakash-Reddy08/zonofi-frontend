@@ -6,6 +6,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetPaymentStatusQuery,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 type PaymentScreenProps = {
   setCurrentScreen: React.Dispatch<React.SetStateAction<SelectedScreen>>;
@@ -30,6 +31,7 @@ export const PurchasePlan: React.FC<PaymentScreenProps> = ({
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [paymentStatusReq, paymentStatusRes] = useLazyGetPaymentStatusQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
 
   useEffect(() => {
     if (hostedPageId) {
@@ -64,6 +66,7 @@ export const PurchasePlan: React.FC<PaymentScreenProps> = ({
 
   useEffect(() => {
     if (paymentStatusRes?.data?.status === 'paid') {
+      fetchWorkspaces();
       setCurrentScreen('paymentSuccessful');
     }
   }, [paymentStatusRes]);
