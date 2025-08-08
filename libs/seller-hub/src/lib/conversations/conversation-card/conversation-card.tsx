@@ -17,7 +17,7 @@ import { titleTruncate } from '@zonofi/common/functions/title-truncate';
 import { useNavigate } from 'react-router-dom';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import { StatusClassMap } from '../hooks/get-conversation-list';
-import { TagsKey } from '../contstants';
+import { TagsIcon, TagsKey } from '../contstants';
 
 interface ConversationCardProps extends ConversationData {
   onAssignTeamMember: () => void;
@@ -38,7 +38,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     lastMessage,
     status,
     lastMessageAt,
-    metadata: { assignedTo = [], tags = [] },
+    metadata: { assignedTo = [], tags = [], customerType },
     conversationId,
     summary,
   } = item;
@@ -113,16 +113,26 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
             {summary ?? lastMessage}
           </div>
         </div>
-        {tags.length > 0 && (
+        {(tags.length > 0 || customerType) && (
           <div className="conversation-tags">
-            {tags.map((x, idx) => (
+            {customerType && (
               <div
-                className={`conversation-tags-${findTagType(x)} font-semibold`}
-                key={idx}
+                className={`conversation-tags-${customerType} font-semibold`}
               >
-                {startCase(camelCase(x))}
+                {startCase(camelCase(customerType))}
               </div>
-            ))}
+            )}
+            {tags.map((x, idx) => {
+              const tagKey = findTagType(x);
+              return (
+                <div
+                  className={`conversation-tags-${tagKey} font-semibold`}
+                  key={idx}
+                >
+                  {TagsIcon[tagKey]} {startCase(camelCase(x))}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
