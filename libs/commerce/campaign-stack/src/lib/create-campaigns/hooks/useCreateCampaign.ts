@@ -826,6 +826,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
+      campaignData?.selectedCampaignId ||
       campaignId !== 'campaigns'
     ) {
       formData.append(
