@@ -119,17 +119,9 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   };
 
   const getTableData = (data: CampaignAttemptCustomer[]) => {
-    const rowIndexToRowSpanCount = new Map<number, number>();
-    const rowToColIndexToRender = new Map<number, number[]>();
-    const columnData: any = [];
-    let newIndex = 0;
-    mergeMetricsByInviteId(data)?.forEach((item, index) => {
-      rowIndexToRowSpanCount.set(newIndex, item?.stats?.length || 1);
-      ++newIndex;
-      columnData.push({
-        sNo: !_.isUndefined(item?.sNo)
-          ? item?.sNo
-          : index + (startRecord || 1)?.toString(),
+    return data?.map((item, index) => {
+      return {
+        sNo: item?.isFooter ? '' : (index + startRecord)?.toString(),
         customerCode: item?.customerCode ?? '-',
         customerName: item?.name
           ? item?.name
@@ -162,8 +154,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         ),
         sent: item?.sent ? (
           item?.sent
-        ) : item?.stats?.[0]?.MESSAGE_SENT ||
-          item?.stats?.[0]?.MESSAGE_DELIVERED ? (
+        ) : item?.stats?.MESSAGE_SENT || item?.stats?.MESSAGE_DELIVERED ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <CustomSvg
               svg={SHARED_SVGS.RightIcon}
@@ -175,19 +166,19 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             />
             <GetString
               text={
-                item?.stats?.[0]?.MESSAGE_SENT?.description ||
-                item?.stats?.[0]?.MESSAGE_DELIVERED?.description
+                item?.stats?.MESSAGE_SENT?.description ||
+                item?.stats?.MESSAGE_DELIVERED?.description
               }
               fontStyle="regular"
               fontSize="10px"
               fontColor="#2ABB7F"
             />
           </div>
-        ) : item?.stats?.[0]?.error ? (
+        ) : item?.stats?.error ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {renderErrorIcon()}
             <TexWithTruncate
-              title={item?.stats?.[0]?.error?.type ?? ''}
+              title={item?.stats?.error?.type ?? ''}
               truncateValue={36}
               color="#DD360C"
               fontSize={10}
@@ -198,17 +189,17 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         ),
         impressions: item?.impressions
           ? item?.impressions
-          : item?.stats?.[0]?.MESSAGE_SEEN
+          : item?.stats?.MESSAGE_SEEN
           ? renderTickIcon()
           : '-',
         engaged: item?.engaged
           ? item?.engaged
-          : item?.stats?.[0]?.engaged
+          : item?.stats?.engaged
           ? renderTickIcon()
           : '-',
         ordered: item?.ordered
           ? item?.ordered
-          : item?.stats?.[0]?.ordered
+          : item?.stats?.ordered
           ? renderTickIcon()
           : '-',
         style: {
@@ -220,76 +211,8 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               }
             : {}),
         },
-      });
-      for (let i = 1; i < item?.stats?.length; i++) {
-        newIndex++;
-        columnData.push({
-          sNo: null,
-          customerCode: null,
-          customerName: item?.name ? item?.name : null,
-          sentDate: item?.stats?.[i]?.MESSAGE_SENT?.dateTime
-            ? moment(item?.stats?.[i]?.MESSAGE_SENT?.dateTime).format(
-                'DD/MM/YYYY'
-              )
-            : item?.stats?.[i]?.ERROR?.dateTime
-            ? moment(item?.stats?.[i]?.ERROR?.dateTime).format('DD/MM/YYYY')
-            : item?.stats?.[i]?.error?.dateTime
-            ? moment(item?.stats?.[i]?.error?.dateTime).format('DD/MM/YYYY')
-            : '-',
-          sent:
-            item?.stats?.[i]?.MESSAGE_SENT ||
-            item?.stats?.[i]?.MESSAGE_DELIVERED ? (
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <CustomSvg
-                  svg={SHARED_SVGS.RightIcon}
-                  colors={{
-                    fill: '#2ABB7F',
-                  }}
-                  height={20}
-                  width={20}
-                />
-                <GetString
-                  text={
-                    item?.stats?.[i]?.MESSAGE_SENT?.description ||
-                    item?.stats?.[i]?.MESSAGE_DELIVERED?.description
-                  }
-                  fontStyle="regular"
-                  fontSize="10px"
-                  fontColor="#2ABB7F"
-                />
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                {renderErrorIcon()}
-                {item?.stats?.[i] && (
-                  <TexWithTruncate
-                    title={Object.keys(item?.stats?.[i])
-                      ?.map((key) => normalizeString(key ?? ''))
-                      ?.join(',')}
-                    truncateValue={36}
-                    color="#DD360C"
-                    fontSize={10}
-                  />
-                )}
-              </div>
-            ),
-          impressions: item?.stats?.[i]?.MESSAGE_SEEN ? renderTickIcon() : '-',
-          engaged: item?.stats?.[i]?.engaged ? renderTickIcon() : '-',
-          ordered: item?.stats?.[i]?.ordered ? renderTickIcon() : '-',
-          style: {
-            ...(item?.isFooter
-              ? {
-                  backgroundColor: '#fff',
-                  boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
-                  zIndex: 9999999999999999999,
-                }
-              : {}),
-          },
-        });
-        rowToColIndexToRender.set(columnData.length - 1, [3, 4, 5, 6, 7]);
-      }
+      };
     });
-    return { columnData, rowIndexToRowSpanCount, rowToColIndexToRender };
   };
 
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
@@ -357,9 +280,6 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
       </div>
     </div>
   );
-
-  const { columnData, rowIndexToRowSpanCount, rowToColIndexToRender } =
-    getTableData(customers || []);
 
   return (
     <div className="customer-products-list">
@@ -435,11 +355,9 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         <div style={{ overflow: 'scroll' }}>
           <AllInclusiveTable
             columns={columns}
-            data={columnData}
+            data={getTableData(customers || [])}
             overrideCellWidth={true}
             columnIndicesAllowedToBeSpanned={[0, 1, 2, 8]}
-            rowIndexToRowSpanCount={rowIndexToRowSpanCount}
-            rowToColIndexToRender={rowToColIndexToRender}
             cellStyles={{
               verticalAlign: 'top',
               paddingTop: '12px',

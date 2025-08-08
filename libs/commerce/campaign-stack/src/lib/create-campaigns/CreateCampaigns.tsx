@@ -242,9 +242,9 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                   );
                 }}
                 getCampaignFrequencyText={getCampaignFrequencyText}
-                addCustomerSuccess={() => {
+                addCustomerSuccess={(newIds) => {
                   setRecentAddedCustomerIds &&
-                    setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
+                    setRecentAddedCustomerIds(newIds ?? []);
                   setRecentAddedProductIds && setRecentAddedProductIds([]);
                   setIsDetailsUpdated && setIsDetailsUpdated(false);
                   const actionToastContentData = actionToastContent({

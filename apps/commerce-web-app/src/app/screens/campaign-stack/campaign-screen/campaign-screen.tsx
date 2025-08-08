@@ -673,9 +673,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           text: 'View Campaign',
           onPress: () => {
             if (campaignId) {
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}/${campaignId}`
-              );
+              navigate(`/admin/campaign/details/${campaignId}`);
             }
           },
         }}
