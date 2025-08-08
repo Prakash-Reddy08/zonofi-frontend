@@ -158,6 +158,17 @@ export const useMessageBotWelcomeSetting = () => {
           hi: 'चुनें कि आप मुझसे किस भाषा में बात करना चाहेंगे।',
         },
       },
+      {
+        id: 'download_catalog',
+        title: {
+          en: 'Download Catalog',
+          hi: 'कैटलॉग डाउनलोड करें',
+        },
+        description: {
+          en: 'Download the pdf containing all products',
+          hi: 'सभी उत्पादों की जानकारी वाला पीडीएफ डाउनलोड करें।',
+        },
+      },
     ];
     const idsToRemove = selectedOptions?.map((item) => item?.id);
     return options?.filter((i) => !idsToRemove?.includes(i?.id));

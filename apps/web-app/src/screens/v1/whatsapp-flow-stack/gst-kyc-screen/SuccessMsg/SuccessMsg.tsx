@@ -1,14 +1,22 @@
 import React from 'react';
 import './SuccessMsg.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { getCustomerInvite } from '@zonofi/zono-money-store';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { getCustomerInvite, getIsSimulation } from '@zonofi/zono-money-store';
+import {
+  sendWAEventToParent,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
 import { getConfigValue } from '@zonofi/common';
 export const SuccessMsg = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
+  const isSimulation = useAppSelector(getIsSimulation);
   const { seller, waConfig } = inviteDetails;
 
   const onClickBackToWhatsapp = () => {
+    if (isSimulation) {
+      sendWAEventToParent();
+      return;
+    }
     if (waConfig?.whatsappPhoneNo && waConfig?.whatsappPhoneNo?.trim()) {
       window.location.href = `https://wa.me/${waConfig.whatsappPhoneNo}`;
     } else if (seller?.workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {

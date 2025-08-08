@@ -1,7 +1,7 @@
-import React from 'react';
 import {
   getSearchKey,
   getSellerWorkspaceId,
+  InvoiceRequest,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
@@ -12,18 +12,25 @@ interface ApiConfig<T = any> {
   buildParams: (...args: any[]) => T;
 }
 
-export const useSearchListApi = (
-  fetchOrderSearchApi: (params: any) => any,
-  getCustomerSearchApi: (params: any) => any,
-  getTeamMemberSearchApi: (params: any) => any,
-  fetchProductSearchApi: any
-) => {
+export const useSearchListApi = ({
+  fetchOrderSearchApi = (params: any) => {},
+  fetchCustomerSearchApi = (params: any) => {},
+  fetchTeamMemberSearchApi = (params: any) => {},
+  fetchProductSearchApi = (params: any) => {},
+  fetchInvoiceSearchApi = (params: any) => {},
+}: {
+  fetchOrderSearchApi?: (params: any) => any;
+  fetchCustomerSearchApi?: (params: any) => any;
+  fetchTeamMemberSearchApi?: (params: any) => any;
+  fetchProductSearchApi?: (params: any) => any;
+  fetchInvoiceSearchApi?: (params: any) => any;
+}) => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
 
   const searchListParamIdToApiMap: Record<string, ApiConfig> = {
     customerId: {
-      api: getCustomerSearchApi,
+      api: fetchCustomerSearchApi,
       searchKeyMinLen: 2,
       buildParams: () => ({
         workspaceId: sellerWorkspaceId,
@@ -59,7 +66,7 @@ export const useSearchListApi = (
       }),
     },
     userId: {
-      api: getTeamMemberSearchApi,
+      api: fetchTeamMemberSearchApi,
       searchKeyMinLen: 2,
       buildParams: () => ({
         workspaceId: sellerWorkspaceId,
@@ -69,6 +76,15 @@ export const useSearchListApi = (
         includeTeamCustomersMapping: true,
         searchKey: searchKey,
       }),
+    },
+    invoiceId: {
+      api: fetchInvoiceSearchApi,
+      searchKeyMinLen: 2,
+      buildParams: () =>
+        ({
+          workspaceId: sellerWorkspaceId,
+          searchKey: searchKey,
+        } as InvoiceRequest),
     },
     productVariantIds: {
       api: fetchProductSearchApi,
@@ -97,8 +113,6 @@ export const useSearchListApi = (
   }) => {
     const config = searchListParamIdToApiMap[paramId];
 
-    console.log('recieved config : ', config);
-
     if (!config) {
       throw new Error(`No API configuration found for paramId: ${paramId}`);
     }
@@ -109,11 +123,6 @@ export const useSearchListApi = (
       appliedDateRange
     );
 
-    console.log(
-      'config.searchKeyMinLen <= value.length && config.api(params) : ',
-      params,
-      config.searchKeyMinLen <= value.length && config.api(params)
-    );
     return (
       config.searchKeyMinLen <= value.length && config.api(params).unwrap()
     );

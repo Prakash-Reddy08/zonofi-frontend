@@ -263,6 +263,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
         },
         {
           config_id: '656976636768601',
+          app_id: '603092012610009',
           response_type: 'code',
           override_default_response_type: true,
 

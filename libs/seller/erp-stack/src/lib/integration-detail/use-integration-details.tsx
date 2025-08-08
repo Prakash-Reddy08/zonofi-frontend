@@ -67,7 +67,7 @@ export const useIntegrationDetail = ({
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
   const [openConfigSettings, setOpenConfigSettings] = useState(false);
   const [selectedMaster, setSelectedMaster] = useState<MasterEnum>();
-  const integration = availableIntegrations.find((item) => item.id === id);
+  const integration = availableIntegrations.find((item) => item?.id === id);
 
   const metadata = useMemo(() => {
     switch (id) {
@@ -311,17 +311,18 @@ export const useIntegrationDetail = ({
       getCredentialsResponse?.data?.records?.map((item, index) => {
         return {
           sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
-          apiKey: item.clientId,
+          apiKey: item?.clientId,
+          apiSecrect: item?.clientSecret,
           status: (
             <div
               className={`primary-font-regular api-key-status ${
-                item.isActive ? 'active' : 'inactive'
+                item?.isActive ? 'active' : 'inactive'
               }`}
             >
-              {item.isActive ? 'Active' : 'Deactivated'}
+              {item?.isActive ? 'Active' : 'Deactivated'}
             </div>
           ),
-          createdDate: moment(item.createdAt).format('DD/MM/YYYY, hh:mm A'),
+          createdDate: moment(item?.createdAt).format('DD/MM/YYYY, hh:mm A'),
           createdBy: (
             <div className="apps-integration-customer-detail primary-font-regular">
               <ZoAvatar title={item?.teamMember?.employeeName || 'Unknown'} />
@@ -339,8 +340,9 @@ export const useIntegrationDetail = ({
                 },
                 {
                   icon: SHARED_SVGS.DeactivateIconRed,
-                  text: item.isActive ? 'Deactivate' : 'Activate',
-                  onClick: () => onChangeStatus(item?.clientId, !item.isActive),
+                  text: item?.isActive ? 'Deactivate' : 'Activate',
+                  onClick: () =>
+                    onChangeStatus(item?.clientId, !item?.isActive),
                 },
                 {
                   icon: SHARED_SVGS.DeleteIcon,

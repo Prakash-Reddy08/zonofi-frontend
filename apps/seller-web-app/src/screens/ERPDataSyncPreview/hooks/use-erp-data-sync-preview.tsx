@@ -20,6 +20,7 @@ import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Cfas } from '../views/cfas';
 import { BeatPlans } from '../views/beatPlans';
+import TrialBalance from '../views/trial-balance';
 
 export const useERPDataSyncPreview = () => {
   const navigate = useNavigate();
@@ -155,6 +156,18 @@ export const useERPDataSyncPreview = () => {
             }
           />
         );
+      case 'Trial Balance':
+        return (
+          <TrialBalance
+            onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
+                (item) => item?.entity === MasterEnum.TRIALBALANCE_MASTER
+              )?.[0]?.id
+            }
+          />
+        );
       default:
         return <div></div>;
     }
@@ -164,6 +177,7 @@ export const useERPDataSyncPreview = () => {
     const data2 = [...data];
     const entityOrder = [
       'CUSTOMER_MASTER',
+      'TRIALBALANCE_MASTER',
       'PRODUCT_MASTER',
       'INVOICE_INBOUND',
       'LEDGER_DETAILS',

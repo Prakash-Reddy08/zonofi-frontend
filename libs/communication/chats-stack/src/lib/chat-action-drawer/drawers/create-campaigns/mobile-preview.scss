@@ -1,5 +1,4 @@
 .campaign-mobile-preview {
-  flex: 0.5;
   display: flex;
   justify-content: center;
 
@@ -8,7 +7,6 @@
     flex-direction: column;
     gap: 8px;
     width: 92%;
-    margin-left: 10px;
     overflow-wrap: anywhere;
     height: max-content;
     background-color: #ffffff;
@@ -19,6 +17,7 @@
   &-img {
     border-radius: 8px;
     margin-left: 8px;
+    height: 140px;
     margin-right: 8px;
     margin-top: 10px;
     background-color: #ebf6fd;
@@ -26,6 +25,7 @@
     align-items: center;
     border: 1px dashed #cfd3d8;
     justify-content: center;
+    overflow: hidden;
   }
   &-hr-line {
     background-color: #0b141a21;
@@ -47,9 +47,11 @@
   box-shadow: 0px 1px 0px 0px rgba(0, 0, 0, 0.16);
   padding: 12px;
   margin-bottom: 4px;
+  margin-right: 12px;
   background-color: #fff;
 }
 .campaign-mobile-preview-carousel-container {
   display: flex;
   overflow: scroll;
+  scrollbar-width: none;
 }

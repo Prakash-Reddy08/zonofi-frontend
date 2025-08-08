@@ -34,6 +34,7 @@ import {
   ChatActionSendDispatchNotesDrawer,
   ChatActionSendOrderReceiptDrawer,
   ChatActionSendPaymentReceipt,
+  SurveyDetailsDrawer,
 } from './drawers';
 
 import { ChatActionSendPaymentRequest } from '@zonofi/commerce-common';
@@ -215,6 +216,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionMessageInfoDrawer />;
     case ChatActionType.REVIEW_AND_ACCEPT_PAYMENT:
       return <ReviewAcceptPaymentDrawer />;
+    case ChatActionType.SURVAY_FORM_ANSWERS:
+      return <SurveyDetailsDrawer />;
     default:
       return null;
   }

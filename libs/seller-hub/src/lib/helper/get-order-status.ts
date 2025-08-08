@@ -1,7 +1,7 @@
 import { startCase } from 'lodash';
 import { OrderStatusEnum } from '../constants';
 
-export const getOrderStatus = (status: string) => {
+export const getOrderStatusText = (status: string) => {
   switch (status) {
     case OrderStatusEnum.ADDING_ITEMS:
       return 'Draft';
@@ -40,8 +40,8 @@ export const getOrderStatusStyle = (status: string) => {
       };
     default:
       return {
-        backgroundClass: 'status-draft-bg',
-        textClass: 'status-draft-text',
+        backgroundClass: 'status-default-bg',
+        textClass: 'status-default-text',
       };
   }
 };

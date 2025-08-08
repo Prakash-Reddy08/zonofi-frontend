@@ -8,3 +8,4 @@ export * from './firebase-controller';
 export * from './tour-controller/data/tour-tooltip-data';
 export * from './utilities';
 export * from './jtbd-3.0';
+export * from './campaign-simulator';

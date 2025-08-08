@@ -47,3 +47,18 @@
     }
   }
 }
+
+.close-icon {
+  width: 18px;
+  height: 18px;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 4px;
+
+  &:hover {
+    background-color: #e8f4fb;
+  }
+}

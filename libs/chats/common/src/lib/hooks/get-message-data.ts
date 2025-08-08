@@ -17,12 +17,14 @@ import {
 import {
   ActionData,
   ChatActionType,
+  GenerateLinkParams,
   MessageActionType,
   MessageActionValue,
   MessageEnvelope,
   MessageType,
   OrderMessage,
   PaymentMessage,
+  TemplateKeys,
   displayDateTime,
   hash,
   theme,
@@ -47,7 +49,7 @@ import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useMemo, useRef } from 'react';
-import { TemplateKeys, ThreadInfo } from '../types';
+import { ThreadInfo } from '../types';
 
 interface TextActionButtons {
   text: string;
@@ -168,7 +170,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const channelMessagesSelector = getChannelMessages(channel);
   const messages = channelMessagesSelector(store.getState());
   const repliedForMessage = messages?.find(
-    (x) => !isUndefined(rFor) && x.message._id === rFor
+    (x) => !isUndefined(rFor) && !isEmpty(rFor) && x.message._id === rFor
   ) as MessageEnvelope;
   const repliedForMessageData = message?.replyData;
   const { msgActions, actionsLoading, messageTag } =
@@ -217,7 +219,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isWhatsapp = source === 'whatsapp';
 
   const { template, buttons, systemButtons } = useGetTemplateFromData(envelope);
-  // console.log(timetoken, template, buttons);
+  console.log(timetoken, template, buttons, systemButtons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   const reactions = actions?.['reaction'] || {};
   const reactionList = processReactions(reactions);
@@ -388,7 +390,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     ); // Ensure we never return "0"
   }
 
-  const generateFileUrlPayload = (mimeType: 'image' | 'document') => {
+  const generateFileUrlPayload = (
+    mimeType: 'image' | 'document'
+  ): GenerateLinkParams => {
     if (msgType === MessageType.MEDIA && media?.[0]?.provider === 'redington') {
       return {
         id: media?.[0]?._id,

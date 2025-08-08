@@ -174,28 +174,32 @@ export const updateCompanyPreferences = async (
       companyName:
         typeof selectedCompany === 'string'
           ? selectedCompany
-          : selectedCompany?.name,
+          : selectedCompany?.name || preference?.settings?.companyName,
       companyGuid:
-        typeof selectedCompany === 'string' ? undefined : selectedCompany?.guid,
+        typeof selectedCompany === 'string'
+          ? undefined
+          : selectedCompany?.guid || preference?.settings?.companyGuid,
     },
   });
 };
 
-export const updatePreviousCompanyPreferences = async (): Promise<void> => {
+export const updatePreviousCompanyPreferences = async (
+  finalSelectedCompany
+): Promise<void> => {
   // @ts-ignore
   const preferences = await window.electron?.getPreferences();
 
-  if (preferences?.settings?.companyName) {
-    // @ts-ignore
-    await window.electron?.setPreferences({
-      ...preferences,
-      settings: {
-        ...preferences?.settings,
-        companyNamePrev: preferences.settings.companyName,
-        companyGuidPrev: preferences.settings.companyGuid,
-      },
-    });
-  }
+  // @ts-ignore
+  await window.electron?.setPreferences({
+    ...preferences,
+    settings: {
+      ...preferences?.settings,
+      companyNamePrev:
+        preferences?.settings?.companyName || finalSelectedCompany?.name,
+      companyGuidPrev:
+        preferences?.settings?.companyGuid || finalSelectedCompany?.guid,
+    },
+  });
 };
 
 export const uploadErpFile = async (
@@ -472,11 +476,13 @@ export const handleManualSyncCompletion = async (
 export const handleNavigationAfterSync = (
   erpSystemCode: string,
   config: any,
-  navigate: any
+  navigate: any,
+  isManual?: boolean
 ): void => {
   if (
     erpSystemCode === getErpSystem(ErpSystem.TALLY) &&
-    config.syncType === getSyncMode(SyncMode.MANUAL_SYNC)
+    config.syncType === 'Automatic Sync' &&
+    isManual === true
   ) {
     navigate('/home?screen=syncHistory');
   }

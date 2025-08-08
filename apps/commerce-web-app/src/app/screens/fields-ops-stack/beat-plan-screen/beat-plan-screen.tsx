@@ -12,6 +12,7 @@ import {
   dispatch,
   updateActionToastDataVisibility,
   updateColumnToggleState,
+  EpochScreenType,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -307,7 +308,7 @@ export const BeatPlanScreen: React.FC = () => {
             ''
           ),
         reason: '-',
-        orders: '-',
+        orders: <div></div>,
         payments: '-',
       };
     });
@@ -337,230 +338,224 @@ export const BeatPlanScreen: React.FC = () => {
         >
           <FieldsOpsHeader />
           <div className="beat-plan-screen">
-            <div
-              style={{
-                ...globalStyles.pR12,
-                ...globalStyles.pL12,
-                boxSizing: 'border-box',
+            <CustomHeader
+              left={['other']}
+              right={[
+                'search',
+                'break',
+                'filter',
+                'break',
+                'pagination',
+                'break',
+                'columns',
+                'break',
+                'customComponent',
+              ]}
+              pagination={{
+                startRecord: startRecord,
+                endRecord: endRecord,
+                totalRecords: totalCount,
+                setPageNo: (number) => {
+                  updatePreferences({ pageNo: number });
+                },
+                pageNo: pageNo,
+                lastPage: Math.ceil(totalCount / pageSize),
+                pageSize: pageSize,
+                setPageSize: onSelectPage,
               }}
-            >
-              <CustomHeader
-                left={['other']}
-                right={[
-                  'search',
-                  'break',
-                  'pagination',
-                  'break',
-                  'columns',
-                  'break',
-                  'customComponent',
-                ]}
-                pagination={{
-                  startRecord: startRecord,
-                  endRecord: endRecord,
-                  totalRecords: totalCount,
-                  setPageNo: (number) => {
-                    updatePreferences({ pageNo: number });
-                  },
-                  pageNo: pageNo,
-                  lastPage: Math.ceil(totalCount / pageSize),
-                  pageSize: pageSize,
-                  setPageSize: onSelectPage,
-                }}
-                filter={{
-                  listInputItemOptions: [],
-                }}
-                customComponents={[
-                  <BeatPlanHeaderTools
-                    beatPlanViewType={beatPlanViewType}
-                    setBeatPlanViewType={setBeatPlanViewType}
-                    showCreateBeatPlans={false}
-                  />,
-                ]}
-                search={{
-                  handleKeyEnter: handleKeyEnter,
-                  renderSearchCard: () => null,
-                  onCancelSearch: onClearSearch,
-                  searchData: [],
-                  showSearchCard: false,
-                  isLoading: false,
-                  showEnterIcon: true,
-                  placeholderText: 'Search by Segment Name',
-                }}
-                columnsFilter={{
-                  columns: additionalColumns,
-                  setColumns: (val) => {
-                    setBeatPlanListConfig({
-                      ...beatPlanListConfig,
-                      [val.key]: {
-                        ...beatPlanListConfig[val.key],
-                        isVisible: !beatPlanListConfig[val.key]?.isVisible,
-                      },
-                    });
-                  },
-                }}
-                SiftScreenType={SiftScreenEnum.BEAT_PLANS_SCREEN}
-                extraJSXElements={[renderHeaderLeftContent()]}
-              />
-              <AppliedSiftFilterView />
-              {searchText && dispalySearchResult && (
-                <div className="beat-plan-count-result-container">
-                  <span className="beat-plan-count-result-container-text primary-font-regular">
-                    {beatPlansListViewData?.data?.length} result found{' '}
-                  </span>
-                  <span
-                    onClick={onClearSearch}
-                    className="beat-plan-count-result-container-clear primary-font-regular"
-                  >
-                    clear
-                  </span>
-                </div>
-              )}
+              filter={{
+                listInputItemOptions: [],
+              }}
+              customComponents={[
+                <BeatPlanHeaderTools
+                  beatPlanViewType={beatPlanViewType}
+                  setBeatPlanViewType={setBeatPlanViewType}
+                  showCreateBeatPlans={false}
+                />,
+              ]}
+              search={{
+                handleKeyEnter: handleKeyEnter,
+                renderSearchCard: () => null,
+                onCancelSearch: onClearSearch,
+                searchData: [],
+                showSearchCard: false,
+                isLoading: false,
+                showEnterIcon: true,
+                placeholderText: 'Search by Segment Name',
+              }}
+              SiftScreenType={SiftScreenEnum.BEAT_PLANS_SCREEN}
+              columnsFilter={{
+                columns: additionalColumns,
+                setColumns: (val) => {
+                  setBeatPlanListConfig({
+                    ...beatPlanListConfig,
+                    [val.key]: {
+                      ...beatPlanListConfig[val.key],
+                      isVisible: !beatPlanListConfig[val.key]?.isVisible,
+                    },
+                  });
+                },
+              }}
+              extraJSXElements={[renderHeaderLeftContent()]}
+            />
+            <AppliedSiftFilterView
+              epochScreenType={EpochScreenType.BEAT_PLANS}
+            />
+            {searchText && dispalySearchResult && (
+              <div className="beat-plan-count-result-container">
+                <span className="beat-plan-count-result-container-text primary-font-regular">
+                  {beatPlansListViewData?.data?.length} result found{' '}
+                </span>
+                <span
+                  onClick={onClearSearch}
+                  className="beat-plan-count-result-container-clear primary-font-regular"
+                >
+                  clear
+                </span>
+              </div>
+            )}
 
-              <div className="beat-plan-list-table-view">
-                {beatPlansListViewData?.isLoading ? (
-                  <div className="dynamic-segments-table-loading-view">
-                    <TableSkeleton columnCount={5} />
-                  </div>
-                ) : beatPlansListViewData?.data?.length === 0 &&
-                  isSearchEntered ? (
-                  <EmptyViewNew
-                    imageUrl={SHARED_PNGS.NoSearchResultsImage}
-                    heading={'No Search Results Found'}
-                    text={
-                      'We couldn’t find any segments matching your search. Try a different keyword.'
-                    }
-                    textContainerStyles={{
-                      width: '380px',
-                    }}
-                    button={null}
-                  />
-                ) : beatPlansListViewData?.data?.length === 0 ? (
-                  <EmptyViewNew
-                    imageUrl={SHARED_PNGS.NoRoutes}
-                    heading={'No Beat Plans'}
-                    text={'We do not found any beat plans scheduled this month'}
-                    textContainerStyles={{
-                      width: '380px',
-                    }}
-                    button={
-                      <div
-                        style={{
-                          ...globalStyles.displayFlex,
-                          ...globalStyles.flexRowAlCenterJcCenter,
+            <div className="beat-plan-list-table-view">
+              {beatPlansListViewData?.isLoading ? (
+                <div className="dynamic-segments-table-loading-view">
+                  <TableSkeleton columnCount={5} />
+                </div>
+              ) : beatPlansListViewData?.data?.length === 0 &&
+                isSearchEntered ? (
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                  heading={'No Search Results Found'}
+                  text={
+                    'We couldn’t find any segments matching your search. Try a different keyword.'
+                  }
+                  textContainerStyles={{
+                    width: '380px',
+                  }}
+                  button={null}
+                />
+              ) : beatPlansListViewData?.data?.length === 0 ? (
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoRoutes}
+                  heading={'No Beat Plans'}
+                  text={'We do not found any beat plans scheduled this month'}
+                  textContainerStyles={{
+                    width: '380px',
+                  }}
+                  button={
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenterJcCenter,
+                      }}
+                    >
+                      <Button
+                        startIcon={
+                          <CustomSvg
+                            svg={SHARED_SVGS.plusIconComponent}
+                            height={14}
+                            width={14}
+                            colors={{
+                              fill: '#fff',
+                            }}
+                          />
+                        }
+                        onClick={() => {
+                          navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN);
                         }}
-                      >
-                        <Button
-                          startIcon={
-                            <CustomSvg
-                              svg={SHARED_SVGS.plusIconComponent}
-                              height={14}
-                              width={14}
-                              colors={{
-                                fill: '#fff',
-                              }}
-                            />
-                          }
-                          onClick={() => {
-                            navigate(
-                              CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN
-                            );
-                          }}
-                          sx={{
-                            color: '#fff',
-                            textTransform: 'none',
+                        sx={{
+                          color: '#fff',
+                          textTransform: 'none',
+                          backgroundColor: '#32A7E8',
+                          borderColor: 'transparent',
+                          padding: '12px 16px',
+                          '&:hover': {
                             backgroundColor: '#32A7E8',
                             borderColor: 'transparent',
-                            padding: '12px 16px',
-                            '&:hover': {
-                              backgroundColor: '#32A7E8',
-                              borderColor: 'transparent',
-                            },
-                            fontSize: {
-                              xs: 14,
-                              sm: 14,
-                              md: 14,
-                              lg: 14,
-                              xl: 16,
-                            },
-                          }}
-                        >
-                          <GetString
-                            text="Create by Routes"
-                            fontSize="14px"
-                            fontStyle="semibold"
-                            fontColor="#fff"
-                          />
-                        </Button>
+                          },
+                          fontSize: {
+                            xs: 14,
+                            sm: 14,
+                            md: 14,
+                            lg: 14,
+                            xl: 16,
+                          },
+                        }}
+                      >
                         <GetString
-                          text="or"
-                          fontSize="12px"
-                          fontColor="#8C8C8C"
-                          style={{
-                            ...globalStyles.mL12,
-                            ...globalStyles.mR12,
-                          }}
+                          text="Create by Routes"
+                          fontSize="14px"
+                          fontStyle="semibold"
+                          fontColor="#fff"
                         />
-                        <Button
-                          startIcon={
-                            <CustomSvg
-                              svg={SHARED_SVGS.plusIconComponent}
-                              height={14}
-                              width={14}
-                              colors={{
-                                fill: '#fff',
-                              }}
-                            />
-                          }
-                          onClick={() => {
-                            navigate(
-                              CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_CUSTOMER
-                            );
-                          }}
-                          sx={{
+                      </Button>
+                      <GetString
+                        text="or"
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                        style={{
+                          ...globalStyles.mL12,
+                          ...globalStyles.mR12,
+                        }}
+                      />
+                      <Button
+                        startIcon={
+                          <CustomSvg
+                            svg={SHARED_SVGS.plusIconComponent}
+                            height={14}
+                            width={14}
+                            colors={{
+                              fill: '#fff',
+                            }}
+                          />
+                        }
+                        onClick={() => {
+                          navigate(
+                            CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_CUSTOMER
+                          );
+                        }}
+                        sx={{
+                          color: '#32A7E8',
+                          textTransform: 'none',
+                          border: '1px solid #32A7E8',
+                          backgroundColor: 'transparent',
+                          borderColor: '#32A7E8',
+                          padding: '12px 16px',
+                          '&:hover': {
                             color: '#32A7E8',
-                            textTransform: 'none',
-                            border: '1px solid #32A7E8',
                             backgroundColor: 'transparent',
                             borderColor: '#32A7E8',
-                            padding: '12px 16px',
-                            '&:hover': {
-                              color: '#32A7E8',
-                              backgroundColor: 'transparent',
-                              borderColor: '#32A7E8',
-                            },
-                            fontSize: {
-                              xs: 14,
-                              sm: 14,
-                              md: 14,
-                              lg: 14,
-                              xl: 16,
-                            },
-                          }}
-                        >
-                          <GetString
-                            text="Create by Customers"
-                            fontSize="14px"
-                            fontStyle="semibold"
-                            fontColor="#32A7E8"
-                          />
-                        </Button>
-                      </div>
-                    }
-                  />
-                ) : (
-                  <AllInclusiveTable
-                    columns={columns}
-                    data={getColumnData() || []}
-                    overrideCellWidth={true}
-                    customStyles={{
-                      borderTop: '1px solid #EEEFF2',
-                      borderBottom: '1px solid #EEEFF2',
-                    }}
-                    wrapperClassName={'fixActionColumn customer-data-table'}
-                  />
-                )}
-              </div>
+                          },
+                          fontSize: {
+                            xs: 14,
+                            sm: 14,
+                            md: 14,
+                            lg: 14,
+                            xl: 16,
+                          },
+                        }}
+                      >
+                        <GetString
+                          text="Create by Customers"
+                          fontSize="14px"
+                          fontStyle="semibold"
+                          fontColor="#32A7E8"
+                        />
+                      </Button>
+                    </div>
+                  }
+                />
+              ) : (
+                <AllInclusiveTable
+                  columns={columns}
+                  data={getColumnData() || []}
+                  overrideCellWidth={true}
+                  customStyles={{
+                    borderTop: '1px solid #EEEFF2',
+                    borderBottom: '1px solid #EEEFF2',
+                  }}
+                  wrapperClassName={'fixActionColumn customer-data-table'}
+                />
+              )}
             </div>
           </div>
         </div>

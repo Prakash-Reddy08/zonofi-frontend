@@ -6,7 +6,8 @@ export const supportUserManageAccessConfig: Record<
 > = {
   access: {
     name: 'Access',
-    field: 'avatarName',
+    isCheckboxField: true,
+    field: 'checkboxNavigate',
   },
   role: {
     name: 'Role',
@@ -14,6 +15,9 @@ export const supportUserManageAccessConfig: Record<
   },
   expiryDate: {
     name: 'Expiry Date',
+  },
+  accountStatus: {
+    name: 'Account Status',
   },
   action: {
     name: '',

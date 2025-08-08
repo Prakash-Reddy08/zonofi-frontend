@@ -45,19 +45,19 @@ export const CHECKLIST_NAV_MAP: Record<
   //   params: 'add',
   //   openDrawer: null,
   // },
-  'Review Campaign List': {
-    route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+  'Create Campaign': {
+    route: ALL_ROUTES.JTBD_CREATE_CAMPAIGN.path,
     params: '',
     openDrawer: null,
   },
-  'View and Edit Campaign': {
-    route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+  'Test & Publish Campaign': {
+    route: ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path,
     params: 'edit',
     openDrawer: null,
   },
-  'Launch Campaign': {
-    route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
-    params: 'publish',
-    openDrawer: null,
-  },
+  // 'Launch Campaign': {
+  //   route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+  //   params: 'publish',
+  //   openDrawer: null,
+  // },
 };

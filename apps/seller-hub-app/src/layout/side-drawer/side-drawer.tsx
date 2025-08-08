@@ -1,22 +1,29 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Drawer from '@mui/material/Drawer';
-import IconButton from '@mui/material/IconButton';
-import CloseIcon from '@mui/icons-material/Close';
-import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
-import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
-import './side-drawer.scss';
-import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
+
 import {
-  SELLER_WEBAPP_ROUTES,
-  SELLER_WEBAPP_SHARE_ROUTES,
-} from '@zonofi/seller-hub';
-import { useLocation, useNavigate } from 'react-router-dom';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import OrdersIcon from '../../assets/svgs/order.svg';
-import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
-import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
-import moment from 'moment';
+  dispatch,
+  getRefreshToken,
+  getToken,
+  getWorkspace,
+  getWorkspaces,
+  logOut,
+  updateUserPermissions,
+  updateWorkspace,
+  useAppSelector,
+  useLazyGetUserPermissionsQuery,
+  useRegenerateTokenMutation,
+  Workspace,
+} from '@zonofi/zono-money-store';
+
+import { useInstaller } from '@zonofi/seller-hub';
+
+import './side-drawer.scss';
+import { isEmpty } from 'lodash';
+import { DRAWER_ITEMS } from './drawer-items';
+import { WorkspaceSwitcher } from './workspace-switcher';
+import { DrawerView } from './drawer-view';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -24,23 +31,59 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const workspace = useAppSelector(getWorkspace);
+
+  const currentWorkspace = useAppSelector(getWorkspace);
+  const workspacesList = useAppSelector(getWorkspaces);
+  const token = useAppSelector(getToken) || '';
+  const refreshToken = useAppSelector(getRefreshToken) || '';
+
+  const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
+  const [regenerateToken] = useRegenerateTokenMutation();
+  const { canInstall, handleInstall } = useInstaller();
+
   const [items, setItems] = useState(DRAWER_ITEMS);
+  const [switchWorkspace, setSwitchWorkspace] = useState(false);
+  const [loadingWorkspaceId, setLoadingWorkspaceId] = useState('');
+
   const currentPath = location.pathname;
+  const currentPathWithParams = `${location.pathname}${location.search}`;
+
+  const filteredWorkspaces = useMemo(() => {
+    return workspacesList?.filter((w) => w.id !== currentWorkspace?.id);
+  }, [workspacesList, currentWorkspace?.id]);
 
   useEffect(() => {
-    if (open) {
-      setItems((prev) =>
-        prev.map((x) => {
-          if (!x.children) return x;
-          const childRoutes = x.children.map(({ route }) => route);
-          if (childRoutes.includes(currentPath))
-            return { ...x, isExpanded: true };
-          return x;
-        })
-      );
-    }
+    if (!open) return;
+    setItems((prevItems) =>
+      prevItems.map((item) => {
+        if (!item.children) return item;
+        const activeChild = item.children.some(
+          ({ route }) => route === currentPath
+        );
+        return { ...item, isExpanded: activeChild };
+      })
+    );
   }, [currentPath, open]);
+
+  const onWorkspaceSelect = async (workspace: Workspace) => {
+    setLoadingWorkspaceId(workspace.id);
+    try {
+      await regenerateToken({
+        token,
+        refreshToken,
+        workspaceId: workspace.id,
+      }).unwrap();
+      dispatch(updateWorkspace(workspace));
+      const response = await getUserPermissionsReq().unwrap();
+      if (!isEmpty(response)) {
+        dispatch(updateUserPermissions(response));
+      }
+      onClose?.();
+    } finally {
+      setLoadingWorkspaceId('');
+      setSwitchWorkspace(false);
+    }
+  };
 
   return (
     <Drawer
@@ -49,186 +92,52 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       onClose={onClose}
       PaperProps={{
         sx: {
-          width: 340,
+          width: '80vw',
           bgcolor: '#1A2B44',
           color: '#fff',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '16px',
-          height: '100vh',
+          height: '100dvh',
           boxSizing: 'border-box',
         },
       }}
     >
-      <div className="side-drawer-root">
-        <div className="side-drawer-header">
-          <IconButton onClick={onClose} sx={{ color: '#fff' }}>
-            <CloseIcon />
-          </IconButton>
-          <span className="font-semibold">{workspace?.spaceName}</span>
-        </div>
-        <div className="side-drawer-divider" />
-        <div className="side-drawer-list">
-          {items.map(({ icon, label, route, children = [], isExpanded }) => (
-            <Fragment key={label}>
-              <div
-                className="side-drawer-list-item font-semibold"
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.background = 'transparent')
-                }
-                onClick={() => {
-                  if (route) {
-                    navigate(route);
-                    onClose?.();
-                  } else {
-                    setItems((prev) =>
-                      prev.map((x) => {
-                        if (label === x.label) {
-                          return { ...x, isExpanded: !x.isExpanded };
-                        }
-                        return x;
-                      })
-                    );
-                  }
-                }}
-              >
-                <div className="side-drawer-list-item-label">
-                  <img src={icon} alt={label} />
-                  <span>{label}</span>
-                </div>
-                {children.length > 0 &&
-                  (isExpanded ? (
-                    <KeyboardArrowUpIcon fontSize="small" />
-                  ) : (
-                    <KeyboardArrowDownIcon fontSize="small" />
-                  ))}
-              </div>
-
-              {isExpanded && (
-                <div className="side-drawer-list-child">
-                  {children.map(({ label, route: childRoute }) => (
-                    <div
-                      key={label}
-                      className="side-drawer-list-child-item font-regular"
-                      style={
-                        childRoute === currentPath
-                          ? { borderLeftColor: 'white' }
-                          : {}
-                      }
-                      onClick={() => {
-                        if (childRoute) {
-                          navigate(childRoute);
-                          onClose?.();
-                        }
-                      }}
-                    >
-                      {label}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </Fragment>
-          ))}
-        </div>
-      </div>
-      <div className="side-drawer-footer font-regular">
-        <div className="side-drawer-divider" />
-        <div className="side-drawer-contact-label">Contact Us</div>
-        <div className="contact-row">
-          <PhoneIcon height={16} width={16} />
-          <a href="tel:+917893051518" className="side-drawer-contact-link">
-            +91 - 7893051518
-          </a>
-          |
-          <EmailIcon height={16} width={16} />
-          <a
-            href="mailto:support@zotok.ai"
-            className="side-drawer-contact-link"
-          >
-            support@zotok.ai
-          </a>
-        </div>
-        <div className="side-drawer-powered">
-          Powered by <span>ZoTok</span>
-        </div>
-      </div>
+      {switchWorkspace ? (
+        <WorkspaceSwitcher
+          workspace={currentWorkspace as Workspace}
+          workspacesList={filteredWorkspaces}
+          workspaceId={loadingWorkspaceId}
+          onBackPress={() => setSwitchWorkspace(false)}
+          onWorkspacePress={(workspace) => onWorkspaceSelect(workspace)}
+        />
+      ) : (
+        <DrawerView
+          drawerItems={items}
+          path={currentPath}
+          pathWithParams={currentPathWithParams}
+          workspace={currentWorkspace as Workspace}
+          workspacesList={filteredWorkspaces}
+          onDrawerItemPress={(route, label) => {
+            if (route) {
+              navigate(route);
+              onClose?.();
+            } else {
+              setItems((prev) =>
+                prev.map((x) =>
+                  x.label === label ? { ...x, isExpanded: !x.isExpanded } : x
+                )
+              );
+            }
+          }}
+          onCrossPress={onClose}
+          canInstall={canInstall}
+          handleInstall={handleInstall}
+          onSwitchWorkspace={() => setSwitchWorkspace(true)}
+          onLogOutPress={() => dispatch(logOut())}
+        />
+      )}
     </Drawer>
   );
 };
-
-interface DrawerItems {
-  label: string;
-  fullMatch?: boolean;
-  icon?: string;
-  route?: string;
-  isExpanded?: boolean;
-  children?: Omit<DrawerItems, 'children' | 'isExpanded'>[];
-}
-
-const today = moment().format('DD-MM-YYYY');
-const week = moment().subtract(7, 'days').format('DD-MM-YYYY');
-
-const DRAWER_ITEMS: DrawerItems[] = [
-  {
-    label: 'Orders to Accept',
-    icon: OrdersIcon,
-    route: SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
-  },
-  {
-    label: 'Order Dashboard',
-    icon: OrdersDashboardIcon,
-    isExpanded: false,
-    children: [
-      {
-        label: 'Pending Acceptance',
-        route: SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
-      },
-      {
-        label: 'Ready to Dispatch',
-        route: SELLER_WEBAPP_ROUTES.FULFILLED_ORDERS_LIST,
-      },
-      { label: 'Search Orders', route: SELLER_WEBAPP_ROUTES.ORDERS_LIST },
-      {
-        label: `Today's Orders`,
-        route: `${SELLER_WEBAPP_ROUTES.ORDERS_LIST}?startDate=${today}&endDate=${today}`,
-        fullMatch: true,
-      },
-      {
-        label: `This Week's Orders`,
-        route: `${SELLER_WEBAPP_ROUTES.ORDERS_LIST}?startDate=${week}&endDate=${today}`,
-        fullMatch: true,
-      },
-    ],
-  },
-  {
-    label: 'Manage Pricing',
-    icon: ManagePriceIcon,
-    isExpanded: false,
-    children: [
-      {
-        label: 'Product Availability',
-        route: SELLER_WEBAPP_ROUTES.PRODUCT_AVAILABILITY,
-      },
-      {
-        label: 'Global Product Prices',
-        route: SELLER_WEBAPP_ROUTES.PRICING,
-      },
-      {
-        label: 'Share Catalog',
-        route: SELLER_WEBAPP_SHARE_ROUTES.SHARE_AVAILABILTY,
-      },
-      {
-        label: 'Customer Pricing',
-        route: SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING,
-      },
-      // {
-      //   label: 'CFA Pricing',
-      //   route: SELLER_WEBAPP_ROUTES.CFA_PRICING,
-      // },
-    ],
-  },
-];

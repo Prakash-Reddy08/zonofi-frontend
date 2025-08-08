@@ -1,14 +1,15 @@
-import React, { ReactNode, useEffect } from 'react';
+import React, { ReactNode } from 'react';
 import './header.scss';
 import {
-  SVGS,
   TouchableOpacity,
   View,
   Text,
   SearchBar,
+  Avatar,
 } from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
+import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { dispatch, updateSearchKey } from '@zonofi/zono-money-store';
 
 interface RightIconsProps {
@@ -30,11 +31,16 @@ export interface HeaderProps {
   onSearchLeft?: () => void;
   searchElement?: ReactNode;
   searchResults?: ReactNode;
+  usingBaseLayout?: boolean;
+  workspaceInfo?: {
+    id?: string;
+    [key: string]: any;
+  };
 }
 
 export const Header: React.FC<HeaderProps> = ({
   title = '',
-  leftIcon = SVGS.DrawerIcon,
+  leftIcon = <BackArrow color="#ffffff" />,
   onLeftPress,
   subtitle = '',
   rightIcons = [],
@@ -45,6 +51,8 @@ export const Header: React.FC<HeaderProps> = ({
   searchResults,
   showSearchWindow,
   setShowSearchWindow,
+  usingBaseLayout,
+  workspaceInfo,
 }) => {
   const SearchCompoment = searchElement ?? (
     <SearchBar
@@ -67,10 +75,6 @@ export const Header: React.FC<HeaderProps> = ({
     />
   );
 
-  useEffect(() => {
-    console.log('showSearchWindow', showSearchWindow);
-  }, [showSearchWindow]);
-
   return (
     <React.Fragment>
       <View className="header-container">
@@ -80,7 +84,18 @@ export const Header: React.FC<HeaderProps> = ({
           <>
             <View className="header-container-left">
               <TouchableOpacity onPress={onLeftPress}>
-                {isString(leftIcon) ? <img src={leftIcon} alt="" /> : leftIcon}
+                {usingBaseLayout && workspaceInfo ? (
+                  <Avatar
+                    profileUrl={workspaceInfo?.profilePic}
+                    id={workspaceInfo?.id}
+                    title={workspaceInfo?.name}
+                    size={36}
+                  />
+                ) : isString(leftIcon) ? (
+                  <img src={leftIcon} alt="" />
+                ) : (
+                  leftIcon
+                )}
               </TouchableOpacity>
               <View className="header-container-left-text">
                 <Text className="header-title font-semibold">{title}</Text>
@@ -104,7 +119,12 @@ export const Header: React.FC<HeaderProps> = ({
                       onPress={onPress}
                     >
                       {isString(icon) ? (
-                        <img src={icon} alt={`right-icon-${index}`} />
+                        <img
+                          src={icon}
+                          alt={`right-icon-${index}`}
+                          height={20}
+                          width={20}
+                        />
                       ) : (
                         icon
                       )}

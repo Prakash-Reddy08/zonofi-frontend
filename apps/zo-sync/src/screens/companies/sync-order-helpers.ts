@@ -94,6 +94,7 @@ export const updateOrderPreferences = async (
       settings: {
         ...preferences?.settings,
         companyNamePrev: preferences?.settings?.companyName,
+        companyGuidPrev: preferences?.settings?.companyGuid,
       },
     });
   }

@@ -142,7 +142,6 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
         slotProps={{
           paper: {
             style: {
-              width: '200px',
               left: '780px',
               height: 'auto',
               ...(styles ? styles : {}),

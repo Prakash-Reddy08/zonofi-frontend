@@ -17,7 +17,7 @@ export const ChatPreview: React.FC = () => {
   const [selectedCustomer, setSelectedCustomer] =
     useState<ImpersonatedCustomer>(TestCustomer);
   const token = useAppSelector(getToken);
-  const baseUrl = getConfigValue('CHAT_PLAYGROUND');
+  const baseUrl = getConfigValue('PLAYGROUND_URL');
   const src = useMemo(() => {
     let url = `${baseUrl}?workspaceId=${workspaceId}&token=${token}`;
     if (selectedCustomer.id !== TestCustomer.id) {

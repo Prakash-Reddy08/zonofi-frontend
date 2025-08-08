@@ -259,7 +259,12 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                       setIsInputFocused(false);
                                     }}
                                   >
-                                    <div>
+                                    <div
+                                      style={{
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                      }}
+                                    >
                                       <div className="scheme-drawer-search-card-heading">
                                         <span className="scheme-drawer-search-card-sku primary-font-regular">
                                           {option?.name || '-'}
@@ -274,6 +279,26 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                           option?.packSize ?? '1'
                                         }`}
                                       </span>
+                                      <Tooltip
+                                        title={(option?.facets || [])
+                                          ?.map(
+                                            (item) =>
+                                              `${item?.name}: ${item?.values?.[0]?.facetValue}`
+                                          )
+                                          .join(' • ')}
+                                      >
+                                        <div className="primary-font-regular product-title-with-image-facets">
+                                          {(option?.facets || [])?.map(
+                                            (item, i, arr) => {
+                                              return `${item?.name}: ${
+                                                item?.values?.[0]?.facetValue
+                                              }${
+                                                i < arr.length - 1 ? ' • ' : ''
+                                              }`;
+                                            }
+                                          )}
+                                        </div>
+                                      </Tooltip>
                                     </div>
                                     <div className="scheme-drawer-search-card-select">
                                       <Radio

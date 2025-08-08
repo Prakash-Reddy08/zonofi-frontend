@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
 import { formatAddress, getFormattedName } from '../../../helpers';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNil } from 'lodash';
-import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_WIDTH } from '../../../constants';
 
 interface CustomerVariantContentsProps {
   customerName?: string;
@@ -17,12 +17,11 @@ interface CustomerVariantContentsProps {
 export const CustomerVariantContents: React.FC<
   CustomerVariantContentsProps
 > = ({ isLoading = false, companyName, customerName, mobile, address }) => {
-  const [isNameTruncated, setIsNameTruncated] = useState(false);
-
   const getFormattedPhone = (phone = '') => {
     if (!phone) return '';
     return `+${phone.slice(1, 3)} ${phone.slice(3)}`;
   };
+
   return (
     <>
       <View
@@ -42,6 +41,7 @@ export const CustomerVariantContents: React.FC<
         >
           {getFormattedName(companyName)}
         </Text>
+
         <View style={[globalStyles.flexRowAlCenter]}>
           <Text
             style={[
@@ -50,44 +50,24 @@ export const CustomerVariantContents: React.FC<
             ]}
             numberOfLines={1}
             ellipsizeMode="tail"
-            onTextLayout={(e) => {
-              if (e.nativeEvent.lines && e.nativeEvent.lines.length > 0) {
-                setIsNameTruncated(e.nativeEvent.lines[0].text.length > 45);
-              }
-            }}
           >
-            {customerName
-              ? `${getFormattedName(customerName)} ${
-                  !isNameTruncated ? Strings.DOT_SEPERATOR_M : ''
-                } `
-              : ''}
+            {customerName ? getFormattedName(customerName) : ''}
           </Text>
-          {!isNameTruncated && mobile && (
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                { color: colors['lightTheme'].textPrimaryGrey },
-              ]}
-            >
-              {getFormattedPhone(mobile)}
-            </Text>
-          )}
         </View>
-        {isNameTruncated && mobile && (
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              { color: colors['lightTheme'].textPrimaryGrey },
-            ]}
-          >
-            {getFormattedPhone(mobile)}
-          </Text>
-        )}
+
+        <Text
+          style={[
+            globalStyles.ttHovesMedium12,
+            { color: colors['lightTheme'].textPrimaryGrey },
+          ]}
+        >
+          {getFormattedPhone(mobile)}
+        </Text>
         {!isNil(address) && !Object.values(address).every((x) => isEmpty(x)) ? (
           <View style={[globalStyles.flexRowAlCenter]}>
             <Icon
-              type={'feather'}
-              name={'map-pin'}
+              type="feather"
+              name="map-pin"
               color={colors['lightTheme'].textPrimaryGrey}
               style={[globalStyles.mR3]}
               size={13}
@@ -109,6 +89,7 @@ export const CustomerVariantContents: React.FC<
           <View />
         )}
       </View>
+
       {isLoading ? (
         <ActivityIndicator
           size={20}

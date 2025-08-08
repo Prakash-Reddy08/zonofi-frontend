@@ -11,6 +11,9 @@ import {
   updateAccountBalance,
   useAppSelector,
   finService,
+  updateIsPaymentModalOpen,
+  getWorkspace,
+  updateIsWabaSetupDrawerOpen,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -18,11 +21,11 @@ import { useNavigate } from 'react-router-dom';
 export const PaymentNudge: React.FC = () => {
   const navigate = useNavigate();
 
-  const accountBalance = useAppSelector(getAccountBalance);
-
   const workspacesData = useAppSelector(getWorkspaces);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const workspaceData = useAppSelector(getWorkspace);
 
   useEffect(() => {
     if (workspacesData) {
@@ -39,27 +42,69 @@ export const PaymentNudge: React.FC = () => {
     }
   }, [workspaceId, workspacesData]);
 
-  return accountBalance < 150 ? (
+  const isActivePlan = workspaceData?.isActivePlan;
+  const isActiveWaba =
+    workspaceData?.whatsappConfigs?.length > 0 &&
+    workspaceData?.whatsappConfigs?.filter((x) => x.provider === 'redington')
+      ?.length > 0;
+
+  console.log(
+    'isActiveWaba',
+    workspaceData?.whatsappConfigs?.filter((x) => x.provider === 'redington'),
+    !isActiveWaba
+  );
+
+  return !isActivePlan ? (
     <div className="payment-nudge">
       <div className="payment-nudge-container">
-        <Z_SVGS.WarningBlack width={20} height={20} />
-        <span className="payment-nudge-container-text primary-font-semibold">
-          Your credit balance is low. Please top up your wallet to ensure
-          uninterrupted automated conversations, campaigns, and order processing
+        <Z_SVGS.WarningBlack
+          width={20}
+          height={20}
+          style={{ marginBottom: '2px' }}
+        />
+        <span className="payment-nudge-container-text primary-font-regular">
+          Select a plan to setup your WhatsApp Business Account (WABA) on ZöTok!
         </span>
         <Button
           className="payment-nudge-container-topup-btn primary-font-regular"
-          variant="contained"
+          variant="text"
+          autoCapitalize="none"
+          sx={{
+            textTransform: 'none !important',
+            color: '#32A7E8',
+            fontSize: '14px',
+          }}
+          onClick={() => {
+            dispatch(updateIsPaymentModalOpen(true));
+            // navigate(ALL_ROUTES.FIRM_DETAILS.path);
+            // finService.trackEvent(TrackEventType.TOPUP_VIEW);
+          }}
+        >
+          Select your Plan
+        </Button>{' '}
+      </div>
+    </div>
+  ) : !isActiveWaba ? (
+    <div className="waba-nudge">
+      <div className="waba-nudge-container">
+        <Z_SVGS.WarningBlack width={20} height={20} />
+        <span className="waba-nudge-container-text primary-font-semibold">
+          Your WhatsApp Business Account is not set up yet! Please set up now.{' '}
+        </span>
+        <Button
+          className="waba-nudge-container-topup-btn primary-font-regular"
+          variant="text"
           autoCapitalize="none"
           sx={{
             textTransform: 'none !important',
           }}
           onClick={() => {
-            navigate(ALL_ROUTES.FIRM_DETAILS.path);
-            finService.trackEvent(TrackEventType.TOPUP_VIEW);
+            dispatch(updateIsWabaSetupDrawerOpen(true));
+            // navigate(ALL_ROUTES.FIRM_DETAILS.path);
+            // finService.trackEvent(TrackEventType.TOPUP_VIEW);
           }}
         >
-          View Account
+          Set up now
         </Button>{' '}
       </div>
     </div>

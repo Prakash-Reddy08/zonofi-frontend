@@ -1,0 +1,50 @@
+
+
+.campaign-progress-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    .step {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      
+      .checkmark {
+        width: 16px;
+        height: 16px;
+        background-color: #34c759;
+        color: #fff;
+        font-size: 12px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      
+      .lottie-loader {
+        width: 24px;
+        height: 24px;
+      }
+      
+      .circle-placeholder {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 1px dashed #c4c4c4;
+      }
+      
+      .step-divider {
+        width: 32px;
+        height: 4px;
+        background-color: #d1d1d1;
+        border-radius: 2px;
+      }
+      
+      .label-text {
+        font-size: 14px;
+      }
+      
+}
+  

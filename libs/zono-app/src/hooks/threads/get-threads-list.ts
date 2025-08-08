@@ -21,6 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
 import { camelCase } from 'lodash';
+import { shallowEqual } from 'react-redux';
 
 interface ThreadsListPayload {
   screen: MobileSiftScreen;
@@ -29,7 +30,10 @@ interface ThreadsListPayload {
 type FiltersPayload = Omit<ThreadsFilterRequest, 'channelType'>;
 
 export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
-  const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(screen),
+    shallowEqual
+  );
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const { fetchThreads, isLoadingThreads } = useGetThreads();
   const [threads, setThreads] = useState<ChannelDetails[]>([]);

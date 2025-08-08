@@ -1,0 +1,131 @@
+import React from 'react';
+import { SwipeableCard } from '../../components';
+import './conversation-card.scss';
+import {
+  ConversationData,
+  ConversationStatusGroup,
+  dispatch,
+  updateCurrentConversation,
+} from '@zonofi/zono-money-store';
+import { formatRelativeTime } from '@zonofi/common/functions/datetime-operations';
+import { SVGS } from '../../assets';
+import { camelCase, startCase } from 'lodash';
+import { OptionButtonsProps, SwipeOptionButtons } from './swipe-option-buttons';
+import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
+import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
+import { titleTruncate } from '@zonofi/common/functions/title-truncate';
+import { useNavigate } from 'react-router-dom';
+import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { StatusClassMap } from '../hooks/get-conversation-list';
+import { TagsKey } from '../contstants';
+
+interface ConversationCardProps extends ConversationData {
+  onAssignTeamMember: () => void;
+  onMoreAction: () => void;
+  findStatusCategory: (status: string) => ConversationStatusGroup;
+  findTagType: (tag: string) => TagsKey;
+}
+
+export const ConversationCard: React.FC<ConversationCardProps> = ({
+  onAssignTeamMember,
+  onMoreAction,
+  findStatusCategory,
+  findTagType,
+  ...item
+}) => {
+  const {
+    customerName = '',
+    lastMessage,
+    status,
+    lastMessageAt,
+    metadata: { assignedTo = [], tags = [] },
+    conversationId,
+    summary,
+  } = item;
+  const navigate = useNavigate();
+
+  const options: OptionButtonsProps[] = [
+    {
+      background: '#FFFFFF',
+      icon: <ThreeDot color="#000000" height={24} width={24} />,
+      onPress: onMoreAction,
+      title: 'More',
+    },
+    {
+      background: '#8C3CFF',
+      icon: <img src={SVGS.AssignMember} alt="assign" />,
+      onPress: onAssignTeamMember,
+      title: 'Assign',
+    },
+  ];
+
+  const statusClassName = StatusClassMap[findStatusCategory(status)];
+
+  return (
+    <SwipeableCard
+      swipeableClassName="conversation-card-swipeable font-regular"
+      className="conversation-card-container font-regular"
+      rightButton={{
+        element: <SwipeOptionButtons options={options} />,
+        onPress: () => {},
+        buttonWidth: 180,
+      }}
+    >
+      <div
+        className="conversation-card"
+        onClick={() => {
+          dispatch(updateCurrentConversation(item));
+          navigate(
+            `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
+          );
+        }}
+      >
+        <div className="conversation-metadata font-semibold">
+          <div className="conversation-status">
+            {/* <div className="ticket-details"></div> */}
+            <div className={`status-details ${statusClassName}`}>
+              <div className={`marker ${statusClassName}`} />
+              {startCase(status)}
+            </div>
+            {assignedTo?.length > 0 && (
+              <div className="assignee-details">
+                <UserFilled color="#249F6C" />
+                {`${titleTruncate(assignedTo?.[0]?.teamMemberName, 20)}${
+                  assignedTo.length - 1 > 0 ? ` + ${assignedTo.length - 1}` : ''
+                }`}
+              </div>
+            )}
+          </div>
+          <div className="conversation-time">
+            <img src={SVGS.Clock} alt="clock" height={16} width={16} />
+            {formatRelativeTime(new Date(lastMessageAt))}
+          </div>
+        </div>
+        <div className="conversation-customer">
+          <div className="conversation-customer-details font-semibold">
+            {customerName}
+            {/* <div className={`classification-tag new`}>
+              New
+              <KeyboardArrowDownIcon fontSize="small" />
+            </div> */}
+          </div>
+          <div className="conversation-customer-last-message font-regular conversation-last-message-clamp">
+            {summary ?? lastMessage}
+          </div>
+        </div>
+        {tags.length > 0 && (
+          <div className="conversation-tags">
+            {tags.map((x, idx) => (
+              <div
+                className={`conversation-tags-${findTagType(x)} font-semibold`}
+                key={idx}
+              >
+                {startCase(camelCase(x))}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </SwipeableCard>
+  );
+};

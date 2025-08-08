@@ -74,11 +74,13 @@ export const Modal: React.FC<ModalProps> = ({
           <View
             style={{ ...styles.closeButtonContainer, display: 'flex', gap: 12 }}
           >
-            <SHARED_SVGS.CloseCross
-              height={22}
-              color={colors.gray.primary}
+            <img
+              src={SHARED_SVGS?.CloseIconNew}
+              style={{ cursor: 'pointer', color: '#808285' }}
               onClick={onClickClose}
-              style={{ cursor: 'pointer' }}
+              height={20}
+              width={20}
+              alt="closeIconNew"
             />
           </View>
         </View>
