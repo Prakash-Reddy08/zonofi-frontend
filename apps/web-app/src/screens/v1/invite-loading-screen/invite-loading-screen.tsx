@@ -76,10 +76,9 @@ export const InviteLoadingScreen: React.FC = () => {
 
   useEffect(() => {
     console.log('2nd consle log');
-    const isSimulationState = isSimulation === 'true' ? true : false;
-    dispatch(updateisSimulation(isSimulationState));
-    dispatch(updateIsTourActive(isSimulationState));
-    if (isSimulationState) {
+    if (isSimulation === 'true') {
+      dispatch(updateisSimulation(true));
+      dispatch(updateIsTourActive(true));
       dispatch(updateCurrentTooltipIndex(0));
     }
     if (redirectUrl) {
