@@ -816,6 +816,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       });
     }
 
+
     if (
       campId &&
       !_.isEmpty(campId) &&

@@ -57,7 +57,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(pagination);
-  const [pageNo, setPageNo] = useState(2);
+  const [pageNo, setPageNo] = useState(1);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [customersAdded, setCustomersAdded] = useState<boolean>(false);
