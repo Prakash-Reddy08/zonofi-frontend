@@ -662,16 +662,17 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             );
           });
         }
-      } else if (campaignData?.audienceType === 'static') {
-        const newCustomerIds = campaignData.customersIds?.filter(
-          (id) => !campaignData.assignedCustomerIds?.includes(id)
-        );
-        if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-          newCustomerIds.forEach((id) => {
-            formData.append('customerIds[]', id);
-          });
-        }
       }
+      // else if (campaignData?.audienceType === 'static') {
+      //   const newCustomerIds = campaignData.customersIds?.filter(
+      //     (id) => !campaignData.assignedCustomerIds?.includes(id)
+      //   );
+      //   if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
+      //     newCustomerIds.forEach((id) => {
+      //       formData.append('customerIds[]', id);
+      //     });
+      //   }
+      // }
     }
 
     if (s3Url && !_.isEmpty(s3Url)) {
