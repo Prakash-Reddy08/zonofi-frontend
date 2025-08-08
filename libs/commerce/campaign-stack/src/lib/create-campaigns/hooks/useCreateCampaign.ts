@@ -816,20 +816,22 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       });
     }
 
-    if (
-      campId &&
-      !_.isEmpty(campId) &&
-      actionType !== CampaignActionType.CAMPAIGN_EDIT
-    ) {
-      formData.append('id', campId);
-    }
+    if (actionType !== CampaignActionType.CREATE_CAMPAIGN) {
+      if (
+        campId &&
+        !_.isEmpty(campId) &&
+        actionType !== CampaignActionType.CAMPAIGN_EDIT
+      ) {
+        formData.append('id', campId);
+      }
 
-    if (
-      actionType === CampaignActionType.CAMPAIGN_EDIT ||
-      campaignData?.selectedCampaignId ||
-      campaignId
-    ) {
-      formData.append('id', campaignData?.selectedCampaignId || campaignId);
+      if (
+        actionType === CampaignActionType.CAMPAIGN_EDIT ||
+        campaignData?.selectedCampaignId ||
+        campaignId
+      ) {
+        formData.append('id', campaignData?.selectedCampaignId || campaignId);
+      }
     }
 
     formData.append(
