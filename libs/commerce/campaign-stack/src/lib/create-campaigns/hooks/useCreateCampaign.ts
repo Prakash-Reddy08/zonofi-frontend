@@ -679,14 +679,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
-      campId &&
-      !_.isEmpty(campId) &&
-      actionType !== CampaignActionType.CAMPAIGN_EDIT
-    ) {
-      formData.append('id', campId);
-    }
-
-    if (
       currentStep === 'Settings' ||
       actionType === CampaignActionType.CAMPAIGN_EDIT
     ) {
@@ -825,14 +817,19 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
+      campId &&
+      !_.isEmpty(campId) &&
+      actionType !== CampaignActionType.CAMPAIGN_EDIT
+    ) {
+      formData.append('id', campId);
+    }
+
+    if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       campaignData?.selectedCampaignId ||
-      campaignId !== 'campaigns'
+      campaignId
     ) {
-      formData.append(
-        'id',
-        campaignId || campaignData?.selectedCampaignId || ''
-      );
+      formData.append('id', campaignData?.selectedCampaignId || campaignId);
     }
 
     formData.append(
