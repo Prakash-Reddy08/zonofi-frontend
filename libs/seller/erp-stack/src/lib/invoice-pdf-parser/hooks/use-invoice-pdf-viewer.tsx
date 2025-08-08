@@ -17,6 +17,7 @@ import {
 import { getDocumentAsync } from '@zonofi/shared';
 import { zoomPlugin } from '@react-pdf-viewer/zoom';
 import { pageNavigationPlugin } from '@react-pdf-viewer/page-navigation';
+import { rotatePlugin } from '@react-pdf-viewer/rotate';
 
 export interface InvoiceDetailsOptions {
   label: string;
@@ -74,6 +75,7 @@ export const useInvoicePDFViewer = () => {
     useUploadInvoicePdfTemplateMutation();
   const zoomPluginInstance = zoomPlugin();
   const pageNavigationPluginInstance = pageNavigationPlugin();
+  const rotatePluginInstance = rotatePlugin();
   const extractTextAndHighlight = async () => {
     const newHighlights: ExtendedHighlightArea[] = [];
     getCoordinatesAPIResponse?.data?.matches?.forEach((data) => {
@@ -284,5 +286,6 @@ export const useInvoicePDFViewer = () => {
     zoomPluginInstance,
     pageNavigationPluginInstance,
     getCoordinatesAPIResponse,
+    rotatePluginInstance,
   };
 };

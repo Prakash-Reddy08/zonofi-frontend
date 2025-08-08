@@ -730,6 +730,7 @@ import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
 import flowBotIcon from './svgs/flowBotIcon.svg';
 import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
 import DocumentScannLottie from './lotties/document-scan.json';
+import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1460,6 +1461,7 @@ export const SHARED_SVGS = {
   EditIconWhite,
   AddCircleBlueOutlined,
   VerificationSuccessIcon,
+  RotateAntiClockWhite,
 };
 
 export * from './svgs/sidebar-icons';

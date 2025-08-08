@@ -1,5 +1,10 @@
 import React from 'react';
-import { Worker, Viewer, SpecialZoomLevel } from '@react-pdf-viewer/core';
+import {
+  Worker,
+  Viewer,
+  SpecialZoomLevel,
+  RotateDirection,
+} from '@react-pdf-viewer/core';
 import '@react-pdf-viewer/core/lib/styles/index.css';
 import '@react-pdf-viewer/highlight/lib/styles/index.css';
 import '@react-pdf-viewer/zoom/lib/styles/index.css';
@@ -27,12 +32,13 @@ export const InvoicePdfViewer: React.FC = () => {
     getCoordinatesAPIResponse,
     editModeCategories,
     highlightAreas,
+    rotatePluginInstance,
   } = useInvoicePDFViewer();
 
   const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
   const { GoToPreviousPage, GoToNextPage, CurrentPageLabel, NumberOfPages } =
     pageNavigationPluginInstance;
-
+  const { Rotate } = rotatePluginInstance;
   return (
     <div className="invoice-pdf-viewer">
       <div className="invoice-pdf-viewer-heading">
@@ -132,6 +138,17 @@ export const InvoicePdfViewer: React.FC = () => {
             </div>
             <div className="invoice-pdf-viewer-content-footer">
               <div className="invoice-pdf-viewer-content-footer-left primary-font-regular">
+                <Rotate direction={RotateDirection.Backward}>
+                  {(props) => (
+                    <img
+                      src={SHARED_SVGS.RotateAntiClockWhite}
+                      alt="Rotate Anti-clockwise"
+                      style={{ cursor: 'pointer', marginRight: 8 }}
+                      onClick={props.onClick}
+                    />
+                  )}
+                </Rotate>
+                <div className="invoice-pdf-viewer-action-vertical-line" />
                 <ZoomOut>
                   {(props) => (
                     <img
