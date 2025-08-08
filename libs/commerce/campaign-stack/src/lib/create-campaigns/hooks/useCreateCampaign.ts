@@ -638,40 +638,40 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
       campaignData?.audienceType &&
         formData.append('audienceType', campaignData?.audienceType);
-      if (campaignData?.audienceType === 'dynamic') {
-        if (campaignData?.selectedTab === 0) {
-          campaignData?.dynamicSegmentIds?.map((id) => {
-            formData.append('dynamicSegmentIds[]', id);
-          });
-        }
+      // if (campaignData?.audienceType === 'dynamic') {
+      //   if (campaignData?.selectedTab === 0) {
+      //     campaignData?.dynamicSegmentIds?.map((id) => {
+      //       formData.append('dynamicSegmentIds[]', id);
+      //     });
+      //   }
 
-        if (campaignData?.selectedTab === 1) {
-          campaignData?.customerSegmentIds?.map((id) => {
-            formData.append(
-              'customerGroups[]',
-              JSON.stringify({ id, type: 'segments' })
-            );
-          });
-        }
+      //   if (campaignData?.selectedTab === 1) {
+      //     campaignData?.customerSegmentIds?.map((id) => {
+      //       formData.append(
+      //         'customerGroups[]',
+      //         JSON.stringify({ id, type: 'segments' })
+      //       );
+      //     });
+      //   }
 
-        if (campaignData?.selectedTab === 2) {
-          campaignData?.routeIds?.map((id) => {
-            formData.append(
-              'customerGroups[]',
-              JSON.stringify({ id, type: 'routes' })
-            );
-          });
-        }
-      } else if (campaignData?.audienceType === 'static') {
-        const newCustomerIds = campaignData.customersIds?.filter(
-          (id) => !campaignData.assignedCustomerIds?.includes(id)
-        );
-        if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-          newCustomerIds.forEach((id) => {
-            formData.append('customerIds[]', id);
-          });
-        }
-      }
+      //   if (campaignData?.selectedTab === 2) {
+      //     campaignData?.routeIds?.map((id) => {
+      //       formData.append(
+      //         'customerGroups[]',
+      //         JSON.stringify({ id, type: 'routes' })
+      //       );
+      //     });
+      //   }
+      // } else if (campaignData?.audienceType === 'static') {
+      //   const newCustomerIds = campaignData.customersIds?.filter(
+      //     (id) => !campaignData.assignedCustomerIds?.includes(id)
+      //   );
+      //   if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
+      //     newCustomerIds.forEach((id) => {
+      //       formData.append('customerIds[]', id);
+      //     });
+      //   }
+      // }
     }
 
     if (s3Url && !_.isEmpty(s3Url)) {
