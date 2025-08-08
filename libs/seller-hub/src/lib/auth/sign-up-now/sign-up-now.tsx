@@ -15,7 +15,7 @@ import { CommonButton } from '../../components';
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
   onUpdateValue: (key: string, value: string | boolean) => void;
-  sellerDetails: SellerDetails;
+  sellerDetails: Partial<SellerDetails>;
   onOtpVerified: () => void;
 }
 
