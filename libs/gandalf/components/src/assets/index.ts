@@ -95,6 +95,7 @@ import BotAdvantage1 from './pngs/bot-advantage-1.png';
 import BotAdvantage2 from './pngs/bot-advantage-2.png';
 import BotAdvantage3 from './pngs/bot-advantage-3.png';
 import VerticalDivider from './svgs/vertical-divider.svg';
+import HorizontalDivider from './svgs/horizontal-divider.svg';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -166,6 +167,7 @@ export const SVGS = {
   ShareIcon,
   NotAccessible,
   VerticalDivider,
+  HorizontalDivider,
 };
 export const PNGS = {
   Loader,

@@ -61,7 +61,8 @@ const LoginSignupScreen: React.FC = () => {
             sellerDetails={sellerDetails}
             onOtpVerified={() => {
               console.log('i am rendering otp verified');
-              navigate('/gstDetails', { replace: true });
+              navigate('/withoutGstin', { replace: true });
+              // navigate('/gstDetails', { replace: true });
             }}
           />
         );

@@ -74,7 +74,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <img
               src={SHARED_SVGS.CloseCrossIcon}
               width={16}
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                setIsOpen(false);
+                if (currentScreen === 'userAgreement') {
+                  setCurrentScreen('planSelection');
+                }
+              }}
               alt=""
               className="close-btn"
             />
