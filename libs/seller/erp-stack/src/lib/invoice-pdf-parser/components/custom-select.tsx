@@ -4,6 +4,7 @@ import './custom-select.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useGetPdfCoordinatesMutation } from '@zonofi/seller-rtk-store';
 import { ExtendedHighlightArea } from '../hooks/use-invoice-pdf-viewer';
+import ExpressionDropdown from './expression-dropdown';
 
 interface Option {
   label: string;
@@ -58,11 +59,17 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
             style={{ marginTop: '14px' }}
           />
           <div className="custom-select-field">
-            <ZoSelect
+            {/* <ZoSelect
               placeholder={placeholder}
               options={options}
               value={value}
               onSelectValue={(val: string) => onSelectValue(val)}
+            /> */}
+            <ExpressionDropdown
+              value={value}
+              onChange={onSelectValue}
+              placeholder={placeholder}
+              options={options}
             />
             <div className="custom-select-extracted primary-font-regular">
               {getCoordinatesAPIResponse?.isLoading &&

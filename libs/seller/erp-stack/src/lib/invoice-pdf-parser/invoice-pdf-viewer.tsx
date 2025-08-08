@@ -8,8 +8,9 @@ import '@react-pdf-viewer/page-navigation/lib/styles/index.css';
 import './invoice-pdf-viewer.scss';
 import CustomSelect from './components/custom-select';
 import { useInvoicePDFViewer } from './hooks/use-invoice-pdf-viewer';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
+import { Player } from '@lottiefiles/react-lottie-player';
 
 export const InvoicePdfViewer: React.FC = () => {
   const isPreview = false;
@@ -102,18 +103,32 @@ export const InvoicePdfViewer: React.FC = () => {
               </div>
             </div>
             <div className="invoice-pdf-viewer-content-body">
-              <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
-                <Viewer
-                  fileUrl={pdfUrl}
-                  plugins={[
-                    highlightPluginInstance,
-                    zoomPluginInstance,
-                    pageNavigationPluginInstance,
-                  ]}
-                  defaultScale={SpecialZoomLevel.PageWidth}
-                  renderLoader={() => <div>Loading...</div>}
-                />
-              </Worker>
+              {getCoordinatesAPIResponse?.isLoading && (
+                <div className="invoice-pdf-viewer-content-body-loading">
+                  <Player
+                    src={SHARED_LOTTIES.DocumentScannLottie}
+                    loop
+                    autoplay
+                    style={{ width: '150px', height: '150px' }}
+                  />
+                </div>
+              )}
+              {!pdfUrl ? (
+                <div className="primary-font-regular">Error</div>
+              ) : (
+                <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
+                  <Viewer
+                    fileUrl={pdfUrl}
+                    plugins={[
+                      highlightPluginInstance,
+                      zoomPluginInstance,
+                      pageNavigationPluginInstance,
+                    ]}
+                    defaultScale={SpecialZoomLevel.PageWidth}
+                    renderLoader={() => <div>Loading...</div>}
+                  />
+                </Worker>
+              )}
             </div>
             <div className="invoice-pdf-viewer-content-footer">
               <div className="invoice-pdf-viewer-content-footer-left primary-font-regular">

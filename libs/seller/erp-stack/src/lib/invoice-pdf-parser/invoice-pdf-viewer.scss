@@ -55,6 +55,7 @@
     &-body {
       flex: 1;
       overflow: hidden;
+      position: relative;
       background-color: rgba(245, 245, 245, 1);
       .rpv-core__viewer {
         background-color: rgba(245, 245, 245, 1) !important;
@@ -62,6 +63,17 @@
 
       .rpv-core__inner-page {
         background-color: transparent !important;
+      }
+      &-loading {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #7f7f7f;
       }
     }
     &-footer {

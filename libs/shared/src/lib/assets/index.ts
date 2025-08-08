@@ -375,6 +375,7 @@ import BankAccount from './svgs/bankAccount.svg';
 import Upi from './svgs/upi.svg';
 import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
 import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
+import VerificationSuccessIcon from './svgs/verification-success.svg';
 import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
 import { ReactComponent as DownloadWhite } from './svgs/download-white.svg';
 import DownloadWhiteIcon from './svgs/download-white.svg';
@@ -727,7 +728,8 @@ import SynchronizeBlue from './svgs/synchronize-blue.svg';
 import MappingArrow from './svgs/mapping-arrow.svg';
 import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
 import flowBotIcon from './svgs/flowBotIcon.svg';
-
+import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
+import DocumentScannLottie from './lotties/document-scan.json';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -736,6 +738,7 @@ export const SHARED_LOTTIES = {
   TopUpSuccessLottie,
   LoadingLottie,
   WelcomeSplashLottie,
+  DocumentScannLottie,
 };
 
 export const SHARED_GIFS = {
@@ -1455,6 +1458,8 @@ export const SHARED_SVGS = {
   AnalyzeGrowthIcon,
   WhatsAppOrderingIcon,
   EditIconWhite,
+  AddCircleBlueOutlined,
+  VerificationSuccessIcon,
 };
 
 export * from './svgs/sidebar-icons';
