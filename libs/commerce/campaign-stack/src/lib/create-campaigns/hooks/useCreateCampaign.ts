@@ -23,7 +23,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import _ from 'lodash';
+import _, { isEmpty, isUndefined } from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
@@ -825,11 +825,16 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
-      actionType === CampaignActionType.CAMPAIGN_EDIT ||
-      campaignData?.selectedCampaignId ||
-      campaignId
+      !isEmpty(campaignData?.selectedCampaignId) &&
+      !isUndefined(campaignData?.selectedCampaignId)
     ) {
-      formData.append('id', campaignData?.selectedCampaignId || campaignId);
+      formData.append('id', campaignData?.selectedCampaignId);
+    } else if (
+      !isEmpty(campaignId) &&
+      !isUndefined(campaignId) &&
+      campaignId !== 'campaigns'
+    ) {
+      formData.append('id', campaignId);
     }
 
     formData.append(
@@ -841,6 +846,16 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       previewCompletedFn();
       return;
     }
+
+    console.log('campId: ', campId);
+    console.log(
+      'campaignData?.selectedCampaignId: ',
+      campaignData?.selectedCampaignId
+    );
+    console.log('campaignId: ', campaignId);
+
+    console.log('formData: ', formData.get('id'));
+    console.log('actionType: ', actionType);
 
     await createCampaign({
       workspaceId: workspace.id,
