@@ -32,7 +32,7 @@ export const useSignUpNow = ({
 }: {
   onOtpVerified: () => void;
   onUpdateValue: (key: string, value: string | boolean) => void;
-  sellerDetails: SellerDetails;
+  sellerDetails: Partial<SellerDetails>;
 }) => {
   const navigate = useNavigate();
 
