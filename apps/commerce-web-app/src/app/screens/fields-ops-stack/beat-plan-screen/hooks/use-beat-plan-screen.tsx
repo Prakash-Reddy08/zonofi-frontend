@@ -165,7 +165,7 @@ export const useBeatPlan = () => {
       body: {
         startDate: monthStart,
         endDate: monthEnd,
-        pageNo: pageNo,
+        ...(!_.isEmpty(searchKey) ? { pageNo: 1 } : { pageNo: pageNo }),
         pageSize: pageSize,
         ...(customerGroups ? { customerGroupRouteIds: customerGroups } : {}),
         ...(customers ? { customerIds: customers } : {}),
