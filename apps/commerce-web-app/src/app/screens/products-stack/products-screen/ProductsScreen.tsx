@@ -502,6 +502,7 @@ export const ProductsScreen: React.FC = () => {
               )
               ?.map((y) => y?.categories)
               ?.flat()}
+            setSelectedVariantsIds={setSelectedVariantsIds}
           />
         ) : enableProducts || disableProducts ? (
           <SegmentActionsFooter
