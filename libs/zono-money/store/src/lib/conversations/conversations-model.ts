@@ -35,6 +35,7 @@ export interface ConversationData {
 interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
   tags: string[];
+  customerType?: 'new' | 'new_lead';
 }
 
 interface ConversationPagination {
