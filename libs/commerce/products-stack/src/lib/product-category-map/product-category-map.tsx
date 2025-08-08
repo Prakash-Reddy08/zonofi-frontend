@@ -62,6 +62,7 @@ interface TostMsg {
 
 interface ProductCategoryMapProps {
   selectedIds: number[];
+  selectedVariantIds: number[];
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
   fetchProducts: () => void;
   setCategoryEdit: React.Dispatch<React.SetStateAction<boolean>>;
@@ -88,6 +89,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   categoryActionType,
   selectedCategories,
   setSelectedVariantsIds,
+  selectedVariantIds,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
