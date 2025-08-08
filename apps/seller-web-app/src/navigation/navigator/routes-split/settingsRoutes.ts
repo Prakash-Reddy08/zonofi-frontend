@@ -5,6 +5,7 @@ import {
   CampaignJTBDFacebookSimulatorScreen,
   CampaignTypeSelectionScreen,
   CampaignJTBDWhatsappSimulatorScreen,
+  CampaignJTBDCreation,
 } from '../../../screens';
 
 const SentTeamInviteListLayout = lazy(() =>
@@ -50,6 +51,10 @@ const ZoFileManager = lazy(() =>
 );
 const AiAgentScreen = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.AiAgentScreen }))
+);
+
+const BotLibrary = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.BotLibrary }))
 );
 const PreviewFlowScreen = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.PreviewFlowScreen }))
@@ -122,6 +127,12 @@ const settingsRoutes = [
     permissions: ALL_ROUTES.AI_AGENT_SETTINGS.permissions,
   },
   {
+    value: ALL_ROUTES.BOTLIBRARY.path,
+    element: BotLibrary,
+    permissions: ALL_ROUTES.BOTLIBRARY.permissions,
+  },
+
+  {
     value: ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
     element: MessageBotsSetting,
     permissions: ALL_ROUTES.MESSAGE_BOTS_SETTING.permissions,
@@ -152,9 +163,14 @@ const settingsRoutes = [
     permissions: ALL_ROUTES.PREVIEW_FLOW.permissions,
   },
   {
-    value: ALL_ROUTES.SIMULATOR_PAGE.path,
+    value: ALL_ROUTES.JTBD_CREATE_CAMPAIGN.path,
+    element: CampaignJTBDCreation,
+    permissions: ALL_ROUTES.JTBD_CREATE_CAMPAIGN.permissions,
+  },
+  {
+    value: ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path,
     element: CampaignTypeSelectionScreen,
-    permissions: ALL_ROUTES.SIMULATOR_PAGE.permissions,
+    permissions: ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.permissions,
   },
   {
     value: ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path,

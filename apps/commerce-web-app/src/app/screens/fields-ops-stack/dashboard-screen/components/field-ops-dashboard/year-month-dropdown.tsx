@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './year-month-dropdown.scss';
-import { ChevronDown, Calendar } from 'lucide-react';
 import classNames from 'classnames';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 
 const months = [
   'January',
@@ -38,7 +37,11 @@ export const YearMonthDropdown: React.FC<YearMonthDropdownProps> = ({
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
   const toggleDropdown = () => setIsOpen(!isOpen);
-
+  const calendarRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.year-month-dropdown-button'))
+      return;
+    setIsOpen(false);
+  });
   const handleSelect = (year: number, month: number) => {
     if (year === currentYear && month > currentMonth) return;
     setSelectedMonth(month);
@@ -56,9 +59,10 @@ export const YearMonthDropdown: React.FC<YearMonthDropdownProps> = ({
   }, [year, month]);
   return (
     <div className="year-month-dropdown-wrapper">
-      <button
+      <div
         className="year-month-dropdown-button primary-font-regular"
         onClick={toggleDropdown}
+        ref={calendarRef}
       >
         <img
           alt=""
@@ -73,7 +77,7 @@ export const YearMonthDropdown: React.FC<YearMonthDropdownProps> = ({
           height={16}
           alt=""
         />
-      </button>
+      </div>
 
       {isOpen && (
         <div className="year-month-dropdown-menu">

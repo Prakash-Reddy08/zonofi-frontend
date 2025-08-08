@@ -11,7 +11,7 @@ export function App() {
   return (
     <Provider store={store}>
       <PersistGate loading={<LoadingScreen />} persistor={persistor}>
-        <BrowserRouter basename="/seller">
+        <BrowserRouter basename="/seller/">
           <AppNavigator />
         </BrowserRouter>
       </PersistGate>

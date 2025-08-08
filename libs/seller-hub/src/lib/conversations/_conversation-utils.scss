@@ -1,0 +1,28 @@
+$statuses: (
+  open: #8c3cff,
+  in-progress: #b57900,
+  closed: #249f6c,
+);
+
+@mixin status-styles($status-map) {
+  .status-details {
+    gap: 4px;
+    display: flex;
+    align-items: center;
+
+    .marker {
+      height: 8px;
+      width: 8px;
+    }
+
+    @each $status, $color in $status-map {
+      &.#{$status} {
+        color: $color;
+
+        .marker.#{$status} {
+          background-color: $color;
+        }
+      }
+    }
+  }
+}

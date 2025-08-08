@@ -16,7 +16,7 @@ export const AddSalesTeamDrawerHeader: React.FC<
   return (
     <div className="add-sales-team-member-header-container">
       <span className="add-sales-team-member-header-container-title primary-font-semibold">
-        {openMemberDrawer?.drawer === 'new' ? 'Add Member' : 'Edit Member'}
+        {openMemberDrawer?.drawer === 'New' ? 'Add Member' : 'Edit Member'}
       </span>
 
       <SHARED_SVGS.CloseGrey

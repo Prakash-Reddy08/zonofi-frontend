@@ -5,7 +5,7 @@ import {
   CampaignDataProps,
   Product,
 } from '@zonofi/seller-rtk-store';
-import { DualButton, GetString } from '@zonofi/zo-components';
+import { GetString } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
 
 import _ from 'lodash';
@@ -29,9 +29,6 @@ interface MobilePreviewProps {
   fileUploaded: boolean;
   openUploadModal: boolean;
   uploadedFileDetails?: File;
-  selectedTrialImage?: string;
-  isTrialCampaign?: boolean;
-  trialCampaignAction?: () => void;
 }
 
 export const processText = (
@@ -133,9 +130,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
   fileUploaded,
   openUploadModal,
   uploadedFileDetails,
-  selectedTrialImage,
-  isTrialCampaign,
-  trialCampaignAction,
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const { theme } = useContext(ThemeContext);
@@ -283,16 +277,9 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                   fileUploaded &&
                   !openUploadModal &&
                   _.isEmpty(error)) ||
-                !_.isEmpty(selectedTrialImage) ||
                 (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
                   <img
-                    src={
-                      !_.isEmpty(selectedTrialImage)
-                        ? selectedTrialImage
-                        : fileData?.uri
-                        ? fileData?.uri
-                        : campaignData.imageUri
-                    }
+                    src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
                     alt="Uploaded"
                     style={{
                       width: '100%',
@@ -612,23 +599,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           )}
         </div>
       </ChatMobileLayout>
-      {isTrialCampaign && (
-        <DualButton
-          primary={{
-            text: 'Publish Campaign to my Customers',
-            onClick: () => {
-              trialCampaignAction && trialCampaignAction();
-            },
-            showTick: true,
-            disabled: _.isEmpty(selectedTrialImage),
-            backgroundColor: _.isEmpty(selectedTrialImage) ? '#999' : '#32A7E8',
-            borderRadius: '4px',
-            font: 'semibold',
-            width: '169px',
-          }}
-          customClassName="tour-campaign-save-button"
-        />
-      )}
     </div>
   );
 };

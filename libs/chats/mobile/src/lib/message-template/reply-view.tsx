@@ -1,13 +1,15 @@
 import React from 'react';
-import { theme } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
 import {
   FileParams,
-  MessageTemplateProps,
   TemplateComponentsProps,
+  theme,
+  useRenderTemplateUi,
+} from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+import {
+  MessageTemplateProps,
   chatStyles,
   useGetMessageData,
-  useRenderComponent,
 } from '@zonofi/chats-common';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Text } from '../text';
@@ -20,7 +22,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   const { variant, userName, userNameColor, template, msgId } =
     useGetMessageData(envelope);
 
-  const renderedComponents = useRenderComponent(
+  const renderedComponents = useRenderTemplateUi(
     template,
     null,
     TemplateComponents

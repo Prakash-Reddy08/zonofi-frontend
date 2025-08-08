@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: row;
   gap: 4px;
+  padding: 6px 0;
   align-items: center;
 
   &-text {
@@ -13,11 +14,19 @@
     }
 
     &-sent {
-      color: #8c8c8c;
+      color: #2abb7f;
     }
 
     &-delivered {
       color: #454545;
+    }
+
+    &-engaged {
+      color: #8c3cff;
+    }
+
+    &-default {
+      color: #758195;
     }
   }
 }

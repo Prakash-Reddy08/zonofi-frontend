@@ -11,154 +11,10 @@ import {
   updateSearchKey,
   dispatch,
   CampaignActionType,
-  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
 import _ from 'lodash';
-
-export const getCampaignTemplateResponse = (
-  responseData: WhatsappTemplateData[],
-  templateType: SelectedTemplate,
-  selectedLanguage: string,
-  searchKey: string
-) => {
-  let dataToUse =
-    templateType === SelectedTemplate.CUSTOM
-      ? responseData?.filter((x) => x?.isCustomized)
-      : templateType === SelectedTemplate.ALL
-      ? responseData
-      : responseData?.filter((x) => !x?.isCustomized);
-
-  const data =
-    dataToUse?.map((campaign) => {
-      const headerBody = campaign?.components?.find(
-        (x) => x?.type === 'HEADER'
-      );
-      const campaignBody = campaign?.components?.find(
-        (x) => x?.type === 'BODY'
-      );
-      const carouselBody = campaign?.components?.find(
-        (x) => x?.type === 'CAROUSEL'
-      );
-      const footerText =
-        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
-      const isfooterIncludes =
-        !_.isUndefined(footerText) && !_.isEmpty(footerText);
-
-      const buttons =
-        campaign?.components
-          ?.find((x) => x?.type === 'BUTTONS')
-          ?.buttons?.map((x) => x?.text) ?? [];
-
-      const headerDetails = {
-        campaignHeaderFormat: headerBody?.format ?? '',
-        headerText: headerBody?.text ?? '',
-        dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
-      };
-
-      const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
-
-      const campaignDescription =
-        campaignBody?.text.replace(
-          /\*?\{\{(\d)\}\}\*?/g,
-          (_, index) => bodyTextValues[index - 1]
-        ) ?? '';
-      const productView = campaign?.isCustomized
-        ? 'CUSTOM'
-        : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
-      const productList =
-        carouselBody?.cards?.map((x) => {
-          const imgUrl =
-            x?.components?.find((y) => y?.type === 'HEADER')?.example
-              ?.header_handle?.[0] ?? '';
-          const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
-
-          const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
-          const carouselButtons =
-            x?.components
-              ?.find((y) => y?.type === 'BUTTONS')
-              ?.buttons?.map((x) => x?.text) ?? [];
-          const productDescription =
-            x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
-
-          return {
-            imgUrl,
-            productDescription: productDescription,
-            carouselButtons,
-            messages: bodyTextValues?.map((x, index) => ({
-              id: `message${index}`,
-              value: x,
-            })),
-          };
-        }) ?? [];
-
-      const messages = (bodyTextValues ?? []).map((value, index) => {
-        const key = value.replace(/^{{|}}$/g, '');
-
-        const isPredefined = Object.values(CampaignMessage).includes(
-          key as CampaignMessage
-        );
-
-        return {
-          id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
-          value: isPredefined ? key : '',
-          msgId: isPredefined ? key : `customTemplate${index}`,
-          isActive: false,
-        };
-      });
-
-      const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
-      return {
-        campaignTitle: convertKebabToRegular(
-          campaign?.name
-            ?.replace('_2_zono_digital_prod_v1', '')
-            ?.replace('_zono_digital_qa_v1', '')
-            ?.replace('zono_digital_qa', '')
-            ?.replace('zono_digital_prod', '')
-        ),
-        environment: 'all',
-        campaignName: '',
-        campaignDescription,
-        templateDescription: campaignBody?.text ?? '',
-        isfooterIncludes,
-        footerText,
-        headerDetails,
-        buttons,
-        productView,
-        productList,
-        messages,
-        template: campaign,
-        laguage: campaign?.language,
-      };
-    }) ?? [];
-
-  let filteredData = data;
-
-  if (!_.isEmpty(selectedLanguage)) {
-    filteredData = filteredData?.filter((x) => x?.laguage === selectedLanguage);
-  }
-  if (searchKey?.length > 0) {
-    filteredData = filteredData?.filter((x) =>
-      x?.campaignTitle
-        ?.toLowerCase()
-        ?.replace(/\s/g, '')
-        ?.includes(searchKey?.toLowerCase()?.replace(/\s/g, ''))
-    );
-  }
-
-  if (templateType === SelectedTemplate.CAROUSEL) {
-    return filteredData?.filter((x) => x?.productView === 'GALLERY');
-  } else if (templateType === SelectedTemplate.ONE_FRAME) {
-    return filteredData?.filter((x) => x?.productView === 'LIST');
-  } else {
-    return filteredData;
-  }
-};
-
 export const useTemplates = (actionType: CampaignActionType) => {
   const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
     useGetCampaignCustomTemplatesMutation();
@@ -191,18 +47,158 @@ export const useTemplates = (actionType: CampaignActionType) => {
     SelectedTemplate.CUSTOM,
   ];
 
+  const getCampaignTemplateResponse = (
+    templateType: SelectedTemplate,
+    selectedLanguage: string,
+    searchKey: string
+  ) => {
+    let dataToUse =
+      templateType === SelectedTemplate.CUSTOM
+        ? getCustomTemplatesResponse?.data?.filter((x) => x?.isCustomized)
+        : templateType === SelectedTemplate.ALL
+        ? getCustomTemplatesResponse?.data
+        : getCustomTemplatesResponse?.data?.filter((x) => !x?.isCustomized);
+
+    const data =
+      dataToUse?.map((campaign) => {
+        const headerBody = campaign?.components?.find(
+          (x) => x?.type === 'HEADER'
+        );
+        const campaignBody = campaign?.components?.find(
+          (x) => x?.type === 'BODY'
+        );
+        const carouselBody = campaign?.components?.find(
+          (x) => x?.type === 'CAROUSEL'
+        );
+        const footerText =
+          campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
+        const isfooterIncludes =
+          !_.isUndefined(footerText) && !_.isEmpty(footerText);
+
+        const buttons =
+          campaign?.components
+            ?.find((x) => x?.type === 'BUTTONS')
+            ?.buttons?.map((x) => x?.text) ?? [];
+
+        const headerDetails = {
+          campaignHeaderFormat: headerBody?.format ?? '',
+          headerText: headerBody?.text ?? '',
+          dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+        };
+
+        const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+
+        const campaignDescription =
+          campaignBody?.text.replace(
+            /\*?\{\{(\d)\}\}\*?/g,
+            (_, index) => bodyTextValues[index - 1]
+          ) ?? '';
+        const productView = campaign?.isCustomized
+          ? 'CUSTOM'
+          : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
+        const productList =
+          carouselBody?.cards?.map((x) => {
+            const imgUrl =
+              x?.components?.find((y) => y?.type === 'HEADER')?.example
+                ?.header_handle?.[0] ?? '';
+            const carouselBody_ = x?.components?.find(
+              (y) => y?.type === 'BODY'
+            );
+
+            const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
+            const carouselButtons =
+              x?.components
+                ?.find((y) => y?.type === 'BUTTONS')
+                ?.buttons?.map((x) => x?.text) ?? [];
+            const productDescription =
+              x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
+
+            return {
+              imgUrl,
+              productDescription: productDescription,
+              carouselButtons,
+              messages: bodyTextValues?.map((x, index) => ({
+                id: `message${index}`,
+                value: x,
+              })),
+            };
+          }) ?? [];
+
+        const messages = (bodyTextValues ?? []).map((value, index) => {
+          const key = value.replace(/^{{|}}$/g, '');
+
+          const isPredefined = Object.values(CampaignMessage).includes(
+            key as CampaignMessage
+          );
+
+          return {
+            id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
+            value: isPredefined ? key : '',
+            msgId: isPredefined ? key : `customTemplate${index}`,
+            isActive: false,
+          };
+        });
+
+        const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
+        return {
+          campaignTitle: convertKebabToRegular(
+            campaign?.name
+              ?.replace('_2_zono_digital_prod_v1', '')
+              ?.replace('_zono_digital_qa_v1', '')
+              ?.replace('zono_digital_qa', '')
+              ?.replace('zono_digital_prod', '')
+          ),
+          environment: 'all',
+          campaignName: '',
+          campaignDescription,
+          templateDescription: campaignBody?.text ?? '',
+          isfooterIncludes,
+          footerText,
+          headerDetails,
+          buttons,
+          productView,
+          productList,
+          messages,
+          template: campaign,
+          laguage: campaign?.language,
+        };
+      }) ?? [];
+
+    let filteredData = data;
+
+    if (!_.isEmpty(selectedLanguage)) {
+      filteredData = filteredData?.filter(
+        (x) => x?.laguage === selectedLanguage
+      );
+    }
+    if (searchKey?.length > 0) {
+      filteredData = filteredData?.filter((x) =>
+        x?.campaignTitle
+          ?.toLowerCase()
+          ?.replace(/\s/g, '')
+          ?.includes(searchKey?.toLowerCase()?.replace(/\s/g, ''))
+      );
+    }
+
+    if (templateType === SelectedTemplate.CAROUSEL) {
+      return filteredData?.filter((x) => x?.productView === 'GALLERY');
+    } else if (templateType === SelectedTemplate.ONE_FRAME) {
+      return filteredData?.filter((x) => x?.productView === 'LIST');
+    } else {
+      return filteredData;
+    }
+  };
+
   useEffect(() => {
     if (
       getCustomTemplatesResponse?.isSuccess &&
       getCustomTemplatesResponse?.data
     ) {
       setTemplateData(
-        getCampaignTemplateResponse(
-          getCustomTemplatesResponse?.data,
-          selectedTemplate,
-          selectedLanguage,
-          ''
-        )
+        getCampaignTemplateResponse(selectedTemplate, selectedLanguage, '')
       );
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
@@ -210,16 +206,9 @@ export const useTemplates = (actionType: CampaignActionType) => {
   }, [getCustomTemplatesResponse, selectedLanguage, selectedTemplate]);
 
   const handleKeyEnter = (searchKey: string) => {
-    if (getCustomTemplatesResponse?.data) {
-      setTemplateData(
-        getCampaignTemplateResponse(
-          getCustomTemplatesResponse?.data,
-          selectedTemplate,
-          selectedLanguage,
-          searchKey
-        )
-      );
-    }
+    setTemplateData(
+      getCampaignTemplateResponse(selectedTemplate, selectedLanguage, searchKey)
+    );
   };
 
   return {

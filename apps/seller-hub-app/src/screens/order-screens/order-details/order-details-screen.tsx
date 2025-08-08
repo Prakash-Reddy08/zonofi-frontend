@@ -29,11 +29,12 @@ import {
   PoOrderDetailsResponse,
   ProductCardVariant,
   ScreenOrientationType,
-  updateOrderDetails,
+  updateExtraDetails,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { ScreenWrapper } from '../../../layout';
+import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -116,7 +117,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const onAddComponentPress = () => {
     dispatch(
-      updateOrderDetails({
+      updateExtraDetails({
         customerName: poDetailsData?.customerFirmName ?? 'N/A',
         orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
         customerId: poDetailsData?.customerId ?? '',
@@ -144,7 +145,6 @@ export const OrderDetailsScreen: React.FC = () => {
         headerProps={{
           title: 'Order Details',
           onLeftPress: () => navigate(-1),
-          leftIcon: SVGS.BackArrow,
           ...(poDetailsData?.orderState === 'Approved'
             ? {}
             : {
@@ -262,7 +262,7 @@ export const OrderDetailsScreen: React.FC = () => {
                     text="Accept Order"
                     buttonStyle="accept-button-view"
                     onPress={onAcceptOrder}
-                    endIcon={SVGS.ArrowRightWhite}
+                    endIcon={<ArrowRight color="#ffffff" />}
                     spinnerStyle="accept-button-view-spinner"
                     spinnerColor={'white'}
                     spinnerSize={20}

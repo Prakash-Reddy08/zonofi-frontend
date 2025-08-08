@@ -1,3 +1,5 @@
+import { Invoice } from '../invoice';
+
 export interface PaymentsRequest {
   endDate?: string;
   startDate?: string;
@@ -199,3 +201,135 @@ export interface ConfirmPaymentTransactionRequest {
     docNumber: string;
   }[];
 }
+
+export interface FieldState {
+  key: string;
+  label: string;
+  type?: string;
+  prefix?: string;
+  value?: string;
+  required?: boolean;
+}
+
+export interface FileUploadOutput {
+  uri: string | null | ArrayBuffer;
+  name: string;
+  file: File;
+  lastModified: number;
+  size?: number;
+  data?: any;
+  type?: string;
+}
+
+export interface PaymentDetailsState {
+  paymentDetails: FieldState[];
+  paymentMedia: FileUploadOutput[];
+  paymentInvoice: Invoice[];
+}
+
+export type PaymentDetailValue = string | number | undefined;
+export type PaymentDetailsMap = Record<string, PaymentDetailValue>;
+
+export interface CreatePaymentTransactionRequest {
+  sellerWorkspaceId: string;
+  buyerWorkspaceId?: string;
+  inviteId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount?: number;
+  currencyCode?: string;
+  paymentType?: string;
+  paymentMode?: string;
+  paymentProvider?: string;
+  proofOfPayment?: string;
+  approvedBy?: string;
+  createdBy?: string;
+  paymentRefCode?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankReference?: string;
+  bankCode?: string;
+  upiId?: string;
+  cardType?: string;
+  cardNumber?: string;
+  paymentTransactionId?: string;
+  isConfirmed?: boolean;
+  instrumentNumber?: string;
+  doctype: string;
+  narration?: string;
+  invoices?: {
+    docNumber: string;
+  }[];
+}
+
+export interface CreatePaymentTransactionResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  subStatus: string | null;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider: string | null;
+  proofOfPayment: string | null;
+  approvedBy: string | null;
+  createdBy: string | null;
+  paymentRefCode: string;
+  instrumentNumber: string | null;
+  instrumentDate: string | null;
+  bankName: string | null;
+  bankAccountNumber: string;
+  bankReference: string;
+  channel: string | null;
+  cardNumber: string | null;
+  cardNetwork: string | null;
+  cardType: string | null;
+  bankCode: string | null;
+  upiId: string | null;
+  referenceTransactionNumber: string | null;
+  narration: string | null;
+  erpOrderNumber: string | null;
+  source: string;
+  isAllocated: boolean;
+  teamMemberId: string | null;
+  cfaId: string | null;
+  divisionId: string | null;
+  clearingDate: string | null;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface GetAccountsRequest {
+  params: {
+    sellerWorkspaceId: string;
+    workspaceId: string;
+  };
+}
+
+export interface GetAccountsReponse {
+  bankAccounts: {
+    id: string;
+    bankName: string;
+    accountNumber: string;
+    accountHolderName: string;
+    ifscCode: string;
+  }[];
+  upiAccounts: {
+    id: string;
+    upiId: string;
+    mobileNo: string;
+    upiAccountHolderName: string;
+    qrCodeUrl?: string;
+  }[];
+}
+
+export type PaymentAccountsMethodType =
+  | ({ type: 'upi' } & GetAccountsReponse['upiAccounts'][number])
+  | ({ type: 'bank' } & GetAccountsReponse['bankAccounts'][number]);

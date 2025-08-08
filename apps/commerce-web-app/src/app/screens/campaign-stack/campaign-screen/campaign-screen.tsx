@@ -18,6 +18,8 @@ import {
   EmptyViewNew,
   CustomBeacon,
   VideoThumbnail,
+  WarningModal,
+  Tooltip,
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
@@ -50,6 +52,8 @@ import {
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
 import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
+import Popup from 'reactjs-popup';
+import { SVGS } from '@zonofi/commerce-design-system';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
@@ -82,6 +86,10 @@ export const CampaignScreen: React.FC<{}> = () => {
     searchKey,
     setCampaignId,
     updatePreferences,
+    setWarningModal,
+    warningModal,
+    viewCampaignGraph,
+    setViewCampaignGraph,
   } = useCampaingScreen();
 
   useEffect(() => {
@@ -96,6 +104,8 @@ export const CampaignScreen: React.FC<{}> = () => {
       const format = item?.template?.components?.find(
         (x) => x?.type === 'HEADER'
       )?.format;
+
+      console.log(item?.createdDate, 'return the createDate');
       return {
         name: (
           <div
@@ -133,38 +143,105 @@ export const CampaignScreen: React.FC<{}> = () => {
             )}
 
             <div className="campaign-screen-container-product-desc">
-              <TexWithTruncate
-                title={item.name}
-                truncateValue={28}
-                // color={'#32A7E8'}
-                color={'#000'}
-                textWithHover={true}
-                fontSize={14}
-                fontStyle="semibold"
-              />
+              <div className="campaign-ctwa-container">
+                <TexWithTruncate
+                  title={item.name}
+                  truncateValue={28}
+                  // color={'#32A7E8'}
+                  color={'#000'}
+                  textWithHover={true}
+                  fontSize={14}
+                  fontStyle="semibold"
+                />
+                {item?.startDate && (
+                  <Popup
+                    trigger={
+                      <div>
+                        <CustomSvg
+                          svg={SHARED_SVGS.SchedulerIcon}
+                          height={20}
+                          width={20}
+                          colors={{
+                            fill: '#8C8C8C',
+                          }}
+                        />
+                      </div>
+                    }
+                    on={['hover']}
+                    closeOnEscape
+                    arrow={false}
+                    arrowStyle={{ display: 'none' }}
+                    // position={['bottom left', 'top left']}
+                  >
+                    <div className="campaign-schedule-container-details">
+                      <span className="campaign-schedule-container-details-schedule primary-font-regular">
+                        Scheduled From - To
+                      </span>
+                      <span className="campaign-schedule-container-details-date primary-font-regular">
+                        {moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+                          'DD MMM, hh:mm A'
+                        )}
+                        -{' '}
+                        {moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
+                          'DD MMM, hh:mm A'
+                        )}
+                      </span>
+                    </div>
+                  </Popup>
+                )}
+                {item?.isCTWAEnabled && (
+                  <Popup
+                    trigger={
+                      <div style={{}}>
+                        {' '}
+                        <img
+                          src={SHARED_SVGS?.CampaignFacebook}
+                          alt="campaignFacebook"
+                        />
+                      </div>
+                    }
+                    on={['hover']}
+                    closeOnEscape
+                    arrow={false}
+                    arrowStyle={{ display: 'none' }}
+                    position={['bottom left', 'top left']}
+                  >
+                    <div className="campaign-ctwa-container-details">
+                      <span className="campaign-ctwa-container-details-header primary-font-regular">
+                        CTWA Enabled
+                      </span>
+                      <div className="campaign-ctwa-container-details-ad">
+                        <span className="campaign-ctwa-container-details-ad-title primary-font-regular">
+                          Ad Id
+                        </span>
+                        <span className="campaign-ctwa-container-details-add-value primary-font-regular">
+                          {item?.adId ?? '-'}
+                        </span>
+                      </div>
+                      <div className="campaign-ctwa-container-details-ad">
+                        <span className="campaign-ctwa-container-details-ad-title primary-font-regular">
+                          Post Id
+                        </span>
+                        <span className="campaign-ctwa-container-details-add-value primary-font-regular">
+                          {item?.postId ?? '-'}
+                        </span>
+                      </div>
+                    </div>
+                  </Popup>
+                )}
+              </div>
+
               <CampaignDescription templateDetails={item?.template} />
 
               <div className="campaign-screen-container-date-desc">
-                <CustomSvg
-                  svg={SHARED_SVGS.SchedulerIcon}
-                  height={16}
-                  width={16}
-                  colors={{
-                    fill: '#8C8C8C',
-                  }}
-                />
+                <img src={SVGS.NewCalenderIcon} height={16} width={16} alt="" />
                 <GetString
-                  text={`${
-                    item?.startDate && !_.isEmpty(item?.startDate)
-                      ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-                          'DD MMM, hh:mm A'
-                        )
-                      : '-'
-                  } to ${
-                    item?.endDate && !_.isEmpty(item?.endDate)
-                      ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format(
-                          'DD MMM YYYY hh:mm A'
-                        )
+                  text={` Created on ${
+                    item?.createdDate && !_.isEmpty(item?.createdDate)
+                      ? moment
+                          .utc(item?.createdDate)
+                          .local()
+                          .format('DD MMM, hh:mm A')
                       : '-'
                   } `}
                   fontSize="12px"
@@ -210,18 +287,14 @@ export const CampaignScreen: React.FC<{}> = () => {
               )}
           </div>
         ),
-        type: item?.type
-          ? item?.type
-              ?.toLowerCase()
-              .replace(/(^\w|\s\w)/g, (match) => match?.toUpperCase())
-          : '-',
-        view: item?.imagePreview
-          ? item?.imagePreview === 'LIST'
-            ? 'One Frame'
-            : item?.imagePreview === 'CUSTOM'
-            ? 'Custom'
-            : 'Carousel'
-          : '-',
+        type: item?.isCTWAEnabled
+          ? 'CTWA'
+          : item?.audienceType === 'static'
+          ? 'Standard'
+          : item?.audienceType === 'dynamic'
+          ? 'Segments'
+          : '',
+
         target: item?.customersCount || '-',
         sent: item?.metric.sent || '-',
         impressions: item?.metric?.impressions || '-',
@@ -286,53 +359,52 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   return (
     <>
-      <div
-        className="campaign-screen"
-        style={{ overflow: openCreateCampaign ? 'unset' : 'scroll' }}
-      >
+      <div className="campaign-screen">
         {!openCreateCampaign ? (
           <div className="campaign-screen-container tour-campaign-screen">
-            <div className="campaign-screen-container-graph-container">
-              <div className="campaign-screen-container-graph">
-                <div className="campaign-screen-container-graph-header">
-                  <GetString
-                    text={'Revenue Trends'}
-                    fontStyle="semibold"
-                    fontSize="14px"
-                  />
-                  <CustomDateDropdown
-                    epochScreenType={EpochScreenType.CAMPAIGN_DAY_WISE}
-                    background={'shaded'}
-                  />
-                </div>
-                <DayWiseReport
-                  data={campaignDayWiseReport?.data}
-                  isDataLoading={campaignDayWiseReport?.isLoading}
-                  isDataEmpty={campaignDayWiseReport?.isDataEmpty}
-                />
-              </div>
-              <div
-                className="campaign-screen-container-graph"
-                style={globalStyles.mR0}
-              >
-                <div className="campaign-screen-container-graph-header">
-                  <GetString
-                    text={'Overall Revenue'}
-                    fontStyle="semibold"
-                    fontSize="14px"
-                  />
-                  <CustomDateDropdown
-                    epochScreenType={EpochScreenType.REVENUE_BREAKDOWN}
-                    background={'shaded'}
+            {viewCampaignGraph && (
+              <div className="campaign-screen-container-graph-container">
+                <div className="campaign-screen-container-graph">
+                  <div className="campaign-screen-container-graph-header">
+                    <GetString
+                      text={'Revenue Trends'}
+                      fontStyle="semibold"
+                      fontSize="14px"
+                    />
+                    <CustomDateDropdown
+                      epochScreenType={EpochScreenType.CAMPAIGN_DAY_WISE}
+                      background={'shaded'}
+                    />
+                  </div>
+                  <DayWiseReport
+                    data={campaignDayWiseReport?.data}
+                    isDataLoading={campaignDayWiseReport?.isLoading}
+                    isDataEmpty={campaignDayWiseReport?.isDataEmpty}
                   />
                 </div>
-                <RevenueBreakdown
-                  data={revenueBreakdownData?.data}
-                  totalOrderValue={revenueBreakdownData?.totalOrderValue}
-                  isDataLoading={revenueBreakdownData?.isLoading}
-                />
+                <div
+                  className="campaign-screen-container-graph"
+                  style={globalStyles.mR0}
+                >
+                  <div className="campaign-screen-container-graph-header">
+                    <GetString
+                      text={'Overall Revenue'}
+                      fontStyle="semibold"
+                      fontSize="14px"
+                    />
+                    <CustomDateDropdown
+                      epochScreenType={EpochScreenType.REVENUE_BREAKDOWN}
+                      background={'shaded'}
+                    />
+                  </div>
+                  <RevenueBreakdown
+                    data={revenueBreakdownData?.data}
+                    totalOrderValue={revenueBreakdownData?.totalOrderValue}
+                    isDataLoading={revenueBreakdownData?.isLoading}
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="campaign-screen-container-view">
               <CustomHeader
@@ -340,12 +412,33 @@ export const CampaignScreen: React.FC<{}> = () => {
                 right={[
                   'search',
                   'filter',
+                  'text',
                   'calendar',
                   'break',
                   'other',
                   'break',
                   'pagination',
                 ]}
+                textJsxElement={
+                  <div
+                    className="view-campaign-graph-container"
+                    onClick={() => setViewCampaignGraph(!viewCampaignGraph)}
+                  >
+                    <Tooltip
+                      title={viewCampaignGraph ? 'Hide Graph' : 'Show Graph'}
+                      arrow
+                    >
+                      <img
+                        src={
+                          viewCampaignGraph
+                            ? SHARED_SVGS?.CampaignGraphHide
+                            : SHARED_SVGS?.CampaignGraphView
+                        }
+                        alt="CampaignGraphView"
+                      />
+                    </Tooltip>
+                  </div>
+                }
                 headingStyle={{
                   fontFamily: 'Segoe-UI-SemiBold',
                   marginLeft: 12,
@@ -486,7 +579,6 @@ export const CampaignScreen: React.FC<{}> = () => {
             setSuccessModal={setSuccessModal}
             successModal={successModal}
             setPublishNow={setPublishNow}
-            // isTrialCampaign={true}
           />
         )}
       </div>
@@ -535,6 +627,24 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       /> */}
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.Delete}
+      />
       <SuccessModal
         open={successModal}
         onClose={() => {

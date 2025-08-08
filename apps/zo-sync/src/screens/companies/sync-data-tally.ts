@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
 import { useNavigate } from 'react-router-dom';
 import { Company, SyncConfirmation, Preferences, SalesOrder } from './types';
+import { useCompanies } from './useCompanies';
 import {
   getCurrentTimestamp,
   buildHostname,
@@ -60,8 +61,12 @@ export const useSyncData = () => {
   const [isSyncing, setIsSyncing] = useState(false);
 
   // Hooks and selectors
-  const { fetchAndUploadLocalFiles, isSyncing: isUploadSyncing } =
-    useUploadFiles();
+  const {
+    fetchAndUploadLocalFiles,
+    uploadLogFiles,
+    isSyncing: isUploadSyncing,
+  } = useUploadFiles();
+  const { fetchCompaniesData } = useCompanies();
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [erpFileUploadAPI] = useErpFileUploadMutation();
   const [salesOrderApi] = useGetSalesOrdersMutation();
@@ -84,36 +89,19 @@ export const useSyncData = () => {
     setIsSyncing(true);
 
     try {
+      // Fetch companies data before sync
+      await fetchCompaniesData();
+
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
 
-      if (!selectedCompany && !pref?.settings?.companyName) {
-        try {
-          const { name, guid } = await getActiveCompanyInfo(pref);
-          if (name && guid) {
-            // @ts-ignore
-            await window.electron?.setPreferences({
-              ...pref,
-              settings: {
-                ...pref?.settings,
-                companyName: name,
-                companyGuid: guid,
-              },
-            });
-            // @ts-ignore
-            pref.settings = (await window.electron?.getPreferences()).settings;
-            selectedCompany = { name, guid };
-          } else {
-            setIsSyncing(false);
-            return;
-          }
-        } catch (error) {
-          setIsSyncing(false);
-          return;
-        }
+      if (!pref?.settings?.companyNamePrev && !isManual) {
+        console.log('No connected company to auto sync');
+        setIsSyncing(false);
+        return;
       }
 
-      if (!pref?.settings?.companyGuidPrev && fromButton) {
+      if (!pref?.settings?.companyNamePrev && fromButton) {
         const companyName = pref?.settings?.companyName;
         setCompanyNameFromPref(companyName);
         setShowCompanyGuidDialog(true);
@@ -130,7 +118,9 @@ export const useSyncData = () => {
       const isDisconnectedCompany =
         finalSelectedCompany &&
         disconnectedCompanies.some(
-          (company) => company.guid === finalSelectedCompany.guid
+          (company) =>
+            company.guid === finalSelectedCompany.guid &&
+            company.name === finalSelectedCompany.name
         );
 
       if (isDisconnectedCompany) {
@@ -165,7 +155,7 @@ export const useSyncData = () => {
 
       // @ts-ignore
       await window.electron?.logCompany(activeCompanyName);
-      await updatePreviousCompanyPreferences();
+      await updatePreviousCompanyPreferences(finalSelectedCompany);
 
       await handleInvoiceDocuments(pref, fetchAndUploadLocalFiles);
       await handleProductsAndCustomers(
@@ -197,8 +187,12 @@ export const useSyncData = () => {
       );
       await handleManualSyncCompletion(isManual);
       handleNavigationAfterSync(erpSystemCode, config, navigate, isManual);
+      // Upload log files
+      await uploadLogFiles();
     } catch (error) {
       console.error('Error in API calls or combining XML data:', error);
+      // Upload log files
+      await uploadLogFiles();
     } finally {
       setIsSyncing(false);
     }
@@ -214,39 +208,20 @@ export const useSyncData = () => {
     console.log(`SyncOrder called at ${getCurrentTimestamp()} IST sync_Order`);
 
     try {
+      // Fetch companies data before sync
+      await fetchCompaniesData();
+
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
 
-      if (!selectedCompany && !configOrder?.settings?.companyName) {
-        try {
-          const { name, guid } = await getActiveCompanyInfo(configOrder);
-          if (name && guid) {
-            // @ts-ignore
-            await window.electron?.setPreferences({
-              ...configOrder,
-              settings: {
-                ...configOrder?.settings,
-                companyName: name,
-                companyGuid: guid,
-              },
-            });
-            configOrder.settings = // @ts-ignore
-              (await window.electron?.getPreferences()).settings;
-            selectedCompany = { name, guid };
-          } else {
-            toast.error(
-              'No active company found in Tally. Please ensure Tally is running and a company is open.'
-            );
-            setIsSyncing(false);
-            return;
-          }
-        } catch (error) {
-          setIsSyncing(false);
-          return;
-        }
+      if (!configOrder?.settings?.companyNamePrev && !isManual) {
+        console.log('No connected company to auto sync orders');
+        setIsSyncing(false);
+        return;
       }
 
-      if (!configOrder?.settings?.companyGuidPrev && fromButton) {
+      // For manual sync, show dialog if no previous company GUID
+      if (!configOrder?.settings?.companyNamePrev && fromButton) {
         const companyName = configOrder?.settings?.companyName;
         setCompanyNameFromPref(companyName);
         setShowCompanyGuidDialog(true);
@@ -266,7 +241,9 @@ export const useSyncData = () => {
       const isDisconnectedCompany =
         finalSelectedCompany &&
         disconnectedCompanies.some(
-          (company) => company.guid === finalSelectedCompany.guid
+          (company) =>
+            company.guid === finalSelectedCompany.guid &&
+            company.name === finalSelectedCompany.name
         );
 
       if (isDisconnectedCompany) {
@@ -355,20 +332,30 @@ export const useSyncData = () => {
       await saveSalesOrders(updatedJson);
 
       if (isManual) {
-        // @ts-ignore
-        const latestPref = await window.electron?.getPreferences();
-        // @ts-ignore
-        await window.electron?.setPreferences({
-          ...latestPref,
-          settings: {
-            ...latestPref?.settings,
-            companyNamePrev: latestPref?.settings?.companyName || '',
-          },
-        });
+        await updatePreviousCompanyPreferences(finalSelectedCompany);
       }
+
+      // Upload log files
+      await uploadLogFiles();
 
       setOrderLoading(false);
     } catch (error) {
+      console.error('Error in SyncOrder:', error);
+      // @ts-ignore
+      const pref = await window.electron?.getPreferences();
+      // @ts-ignore
+      await window.electron?.setPreferences({
+        ...pref,
+        settings: {
+          ...pref?.settings,
+          totalBatches: '0',
+          uploadedBatches: '0',
+        },
+      });
+
+      // Upload log files
+      await uploadLogFiles();
+
       setOrderLoading(false);
     }
   };
@@ -422,7 +409,7 @@ export const useSyncData = () => {
 
   const handleCompanyGuidDialogConfirm = async (): Promise<void> => {
     setShowCompanyGuidDialog(false);
-    await SyncData(true, false, null, false);
+    await SyncData(true, false, null);
   };
 
   const handleCompanyGuidDialogCancel = (): void => {

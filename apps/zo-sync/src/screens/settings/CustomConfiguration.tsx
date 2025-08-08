@@ -518,6 +518,24 @@ const CustomConfiguration: React.FC<Props> = ({
               </div>
             </div>
           </div>
+          <div className="customTopSection">
+            <h3 className="head">Logs</h3>
+            <div
+              className="form-group rotate custom arrow"
+              style={{ width: '410px' }}
+            >
+              <label htmlFor="logRotation">Log Rotation Policy:</label>
+              <select
+                id="logRotation"
+                value={config?.logRotation}
+                onChange={(e) => onChangeVal('logRotation', e.target.value)}
+              >
+                <option value="7">7 days</option>
+                <option value="15">15 days</option>
+                <option value="30">30 days</option>
+              </select>
+            </div>
+          </div>
 
           {/* Save Button */}
           <div className="savebutton">

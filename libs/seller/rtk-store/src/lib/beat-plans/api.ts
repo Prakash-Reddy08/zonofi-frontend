@@ -1,4 +1,9 @@
 import { Api } from '../api';
+import {
+  SiftScreenEnum,
+  mapDataToInputItems,
+  updateSiftByScreen,
+} from '../filter';
 
 import {
   GetBeatPlanByRouteResponse,
@@ -23,6 +28,8 @@ import {
   GetBeatPlansResponse,
   GetBeatPlansRequest,
   GetBeatPlanCalenderResponse,
+  GetBeatPlansFilterResponse,
+  GetBeatPlansFilterRequest,
 } from './model';
 
 export const beatPlansApi = Api.injectEndpoints({
@@ -64,6 +71,79 @@ export const beatPlansApi = Api.injectEndpoints({
           params: otherPramas,
           body,
         };
+      },
+    }),
+    //
+
+    getBeatPlansFilters: builder.mutation<
+      GetBeatPlansFilterResponse,
+      GetBeatPlansFilterRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/calendar/filters`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body,
+        };
+      },
+
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const { data } = response;
+          const customerGroupsArray =
+            data?.customerGroups?.map((group) => ({
+              id: group.customerGroupId,
+              name: group.customerGroupName,
+              eitherOr: true,
+              selected: false,
+            })) ?? [];
+          const customersArray = data?.customers.map((customer) => ({
+            id: customer.inviteId,
+            name: customer.companyName,
+            eitherOr: true,
+            selected: false,
+          }));
+          const teamMembersArray = data?.teamMembers?.map((member) => ({
+            id: member.teamMemberId,
+            name: member.employeeName,
+            eitherOr: true,
+            selected: false,
+          }));
+
+          const customerGroupList = mapDataToInputItems(
+            customerGroupsArray,
+            'id',
+            'name',
+            'false'
+          )?.filter((x: any) => x.value);
+
+          const customersList = mapDataToInputItems(
+            customersArray,
+            'id',
+            'name',
+            'false'
+          )?.filter((x: any) => x?.value);
+
+          const teamMembersList = mapDataToInputItems(
+            teamMembersArray,
+            'id',
+            'name',
+            'false'
+          )?.filter((x: any) => x?.value);
+
+          dispatch(
+            updateSiftByScreen({
+              screen: SiftScreenEnum.BEAT_PLANS_SCREEN,
+              filters: {
+                customerGroups: customerGroupList,
+                customers: customersList,
+                teamMembers: teamMembersList,
+              },
+            })
+          );
+        });
       },
     }),
 
@@ -205,4 +285,5 @@ export const {
   useLazyGetBeatBlanByIdQuery,
   useGetBeatPlansMutation,
   useGetCalenderBeatPlansMutation,
+  useGetBeatPlansFiltersMutation,
 } = beatPlansApi;

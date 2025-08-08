@@ -4,7 +4,6 @@ export const principalUserConfig: Record<PrincipalUserColumnKey, ColumnConfig> =
   {
     user: {
       name: 'Principal',
-      field: 'avatarName',
     },
     mobile: {
       name: 'Mobile Number',

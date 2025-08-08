@@ -113,8 +113,6 @@ export const useSearchListApi = ({
   }) => {
     const config = searchListParamIdToApiMap[paramId];
 
-    console.log('recieved config : ', config);
-
     if (!config) {
       throw new Error(`No API configuration found for paramId: ${paramId}`);
     }
@@ -125,11 +123,6 @@ export const useSearchListApi = ({
       appliedDateRange
     );
 
-    console.log(
-      'config.searchKeyMinLen <= value.length && config.api(params) : ',
-      params,
-      config.searchKeyMinLen <= value.length && config.api(params)
-    );
     return (
       config.searchKeyMinLen <= value.length && config.api(params).unwrap()
     );

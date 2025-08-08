@@ -101,7 +101,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   } else {
                     value = e.target.value;
                   }
-                  console.log(errorMessage, value, '23 errorMessage');
                   inputErrors?.isError && validateInput(value);
                   if (!isLoginScreen && isNaN(Number(value))) {
                     setErrorMessage('Please enter a valid mobile number');
@@ -157,6 +156,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     ? isEmpty(loginVal)
                     : isEmpty(loginVal) && loginVal?.length !== 10
                 }
+                spinnerColor="white"
               />
             </>
           )}
@@ -196,19 +196,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   }}
                 />
                 {errorMessage && (
-                  <span
-                    className="input_text__helper-text font-12-regular-red"
-                    style={{ color: '#DD360C' }}
-                  >
-                    <span className="input_text__helper-icon">
-                      <img
-                        style={{ transform: 'translateY(1px)' }}
-                        // src={SHARED_SVGS.InputInfoError}
-                        alt={'Error Icon'}
-                      />
-                    </span>
-
-                    {errorMessage}
+                  <span className="error-message font-semibold">
+                    {showOtpInput && errorMessage}
                   </span>
                 )}
               </div>
@@ -233,11 +222,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   variant="secondary"
                 />
               </div>
-              {errorMessage && (
-                <span className="error-message font-semibold">
-                  {showOtpInput && errorMessage}
-                </span>
-              )}
               <ZoButton
                 onClick={onVerifyOtp}
                 isLoading={

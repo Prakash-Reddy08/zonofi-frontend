@@ -27,16 +27,26 @@ import {
   FrequencyWeekDay,
 } from '@zonofi/seller-rtk-store';
 import { Radio, Tooltip } from '@mui/material';
+import { TeamMembers } from './team-members';
+import { TemMemberListState } from '../hooks/useTeamMembers';
 
 interface CampaignPreviewProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   getCampaignFrequencyText: () => string;
+  setOpenTeamMemberDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openTeamMemberDrawer: boolean;
+  setTeamMembers: React.Dispatch<React.SetStateAction<TemMemberListState[]>>;
+  teamMembers: TemMemberListState[];
 }
 export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
   campaignData,
   onChange,
   getCampaignFrequencyText,
+  setOpenTeamMemberDrawer,
+  openTeamMemberDrawer,
+  setTeamMembers,
+  teamMembers,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspace = useAppSelector(getWorkspace);
@@ -674,7 +684,65 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
         </div>
 
         <div className="campaign-preview-card">
+          <div className="campaign-form-card-content">
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString
+                text="Assign Team Member"
+                fontSize="14px"
+                fontStyle="semibold"
+              />
+              <GetString
+                text="Optional"
+                fontSize="12px"
+                style={{
+                  backgroundColor: '#F0F0F0',
+                  borderRadius: 4,
+                  padding: 4,
+                  ...globalStyles.mT4,
+                  ...globalStyles.mL4,
+                }}
+              />
+            </div>
+
+            <Switch
+              value={campaignData?.teamMemberEnable}
+              backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+              borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+              color={campaignData?.teamMemberEnable ? '#FFFFFF' : '#8C8C8C'}
+              size={30}
+              onChange={() => {
+                onChange('teamMemberEnable', !campaignData?.teamMemberEnable);
+              }}
+            />
+          </div>
+          <GetString
+            text={
+              'Enable this to automatically assign a team member to new customers in this campaign.'
+            }
+            fontSize="14px"
+            fontColor="#8C8C8C"
+          />
+
+          {campaignData?.teamMemberEnable && (
+            <TeamMembers
+              campaignData={campaignData}
+              onChange={onChange}
+              setOpenTeamMemberDrawer={setOpenTeamMemberDrawer}
+              openTeamMemberDrawer={openTeamMemberDrawer}
+              teamMembers={teamMembers}
+              setTeamMembers={setTeamMembers}
+            />
+          )}
+        </div>
+
+        {/* <div className="campaign-preview-card">
           <GetString text="Details" fontStyle="semibold" fontSize="16px" />
+
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -788,7 +856,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
               fontStyle="regular"
             />
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );

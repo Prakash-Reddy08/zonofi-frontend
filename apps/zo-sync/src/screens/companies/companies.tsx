@@ -204,13 +204,13 @@ export const Companies: React.FC = () => {
                   return 1;
                 return 0;
               })
-              .map((company) => {
+              .map((company, index) => {
                 const isActive = company.status === 'Connected';
                 const isMatch = company.guid === previousGuid;
 
                 return (
                   <li
-                    key={company.id}
+                    key={`${company.id}-${company.name}-${company.status}-${index}`}
                     className={`company-item ${
                       isActive ? 'connected' : 'disconnected'
                     }`}
@@ -238,7 +238,11 @@ export const Companies: React.FC = () => {
                         </h2>
                         {company.name === companyNamePrev && (
                           <div className="sync-warning">
-                            <h3 className="infoCompany">Last Synced.</h3>
+                            <h3 className="infoCompany">
+                              {Syncing && company.name === companyName
+                                ? 'Syncing...'
+                                : 'Last Synced.'}
+                            </h3>
                           </div>
                         )}
 
@@ -278,12 +282,6 @@ export const Companies: React.FC = () => {
                         </h3> */}
                       </div>
                     </div>
-
-                    {Syncing && company.name === companyName && (
-                      <span className="sync-status">
-                        {company.name} Syncing...
-                      </span>
-                    )}
 
                     {isActive && uploadedBatches < totalBatches && (
                       <div className="progress-container">

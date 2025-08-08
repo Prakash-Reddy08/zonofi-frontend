@@ -183,21 +183,23 @@ export const updateCompanyPreferences = async (
   });
 };
 
-export const updatePreviousCompanyPreferences = async (): Promise<void> => {
+export const updatePreviousCompanyPreferences = async (
+  finalSelectedCompany
+): Promise<void> => {
   // @ts-ignore
   const preferences = await window.electron?.getPreferences();
 
-  if (preferences?.settings?.companyName) {
-    // @ts-ignore
-    await window.electron?.setPreferences({
-      ...preferences,
-      settings: {
-        ...preferences?.settings,
-        companyNamePrev: preferences.settings.companyName,
-        companyGuidPrev: preferences.settings.companyGuid,
-      },
-    });
-  }
+  // @ts-ignore
+  await window.electron?.setPreferences({
+    ...preferences,
+    settings: {
+      ...preferences?.settings,
+      companyNamePrev:
+        preferences?.settings?.companyName || finalSelectedCompany?.name,
+      companyGuidPrev:
+        preferences?.settings?.companyGuid || finalSelectedCompany?.guid,
+    },
+  });
 };
 
 export const uploadErpFile = async (

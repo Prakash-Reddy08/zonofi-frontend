@@ -308,7 +308,7 @@ export const BeatPlanScreen: React.FC = () => {
             ''
           ),
         reason: '-',
-        orders: '-',
+        orders: <div></div>,
         payments: '-',
       };
     });
@@ -342,6 +342,8 @@ export const BeatPlanScreen: React.FC = () => {
               left={['other']}
               right={[
                 'search',
+                'break',
+                'filter',
                 'break',
                 'pagination',
                 'break',

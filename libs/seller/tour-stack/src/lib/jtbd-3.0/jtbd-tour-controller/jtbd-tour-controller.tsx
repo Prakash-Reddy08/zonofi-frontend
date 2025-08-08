@@ -29,6 +29,7 @@ export const JTBDTourController: React.FC = () => {
       debug
       spotlightClicks={false}
       disableOverlayClose={true}
+      disableScrollParentFix={true}
       callback={(data) => {
         const { action, index, type, status } = data;
 
