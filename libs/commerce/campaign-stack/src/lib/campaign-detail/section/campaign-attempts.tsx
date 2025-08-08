@@ -189,17 +189,17 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         ),
         impressions: item?.impressions
           ? item?.impressions
-          : item?.stats?.[0]?.MESSAGE_SEEN
+          : item?.stats?.MESSAGE_SEEN
           ? renderTickIcon()
           : '-',
         engaged: item?.engaged
           ? item?.engaged
-          : item?.stats?.[0]?.engaged
+          : item?.stats?.engaged
           ? renderTickIcon()
           : '-',
         ordered: item?.ordered
           ? item?.ordered
-          : item?.stats?.[0]?.ordered
+          : item?.stats?.ordered
           ? renderTickIcon()
           : '-',
         style: {
