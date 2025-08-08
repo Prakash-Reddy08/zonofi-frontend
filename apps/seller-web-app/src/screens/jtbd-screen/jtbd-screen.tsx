@@ -4,7 +4,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   SHARED_PNGS,
 } from '@zonofi/shared';
-import './welcome-screen.scss';
+import './jtbd-screen.scss';
 import {
   dispatch,
   getCurrentStepId,
@@ -12,7 +12,6 @@ import {
   getJTBDEvents,
   getTourDataFromFirbase,
   getWorkspaceId,
-  JTBDTourData,
   updateCurrentJTBDEvent,
   updateCurrentStepId,
   updateCurrentTooltipId,
@@ -20,14 +19,13 @@ import {
   updateCurrentTourId,
   updateIsJTBDTourActive,
   updateIsTourActive,
-  updateJTBDEvents,
   useAppSelector,
   useFetchEventsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
-import { WelcomeHighlightCard } from '@zonofi/seller-components';
+import { JtbdHighlightCard } from '@zonofi/seller-components';
 
-interface WelcomeHighlight {
+interface JtbdHighlight {
   heading: string;
   description: string;
   imageClass: string;
@@ -40,7 +38,7 @@ interface WelcomeHighlight {
 
 type Status = 'in-progress' | 'not-started' | 'completed';
 
-export const WelcomeScreen = () => {
+export const JTBDScreen = () => {
   const navigate = useNavigate();
   const currentStepId = useAppSelector(getCurrentStepId);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -49,7 +47,7 @@ export const WelcomeScreen = () => {
   const jtbdEvents = useAppSelector(getJTBDEvents);
   const [fetchEventReq] = useFetchEventsMutation();
 
-  const WELCOME_HIGHLIGHTS: WelcomeHighlight[] = [
+  const JTBD_HIGHLIGHTS: JtbdHighlight[] = [
     {
       heading: 'Launch Smart Campaigns with AI Conversations',
       description:
@@ -150,20 +148,20 @@ export const WelcomeScreen = () => {
 
   return (
     <div
-      className="welcome-screen-container primary-font-regular"
+      className="jtbd-screen-container primary-font-regular"
       onClick={(e) => {
         e.stopPropagation();
       }}
     >
-      <div className="welcome-screen-container-content">
+      <div className="jtbd-screen-container-content">
         <div
-          className="welcome-screen-container-header"
+          className="jtbd-screen-container-header"
           style={{
             background: `url(${SHARED_PNGS.WelcomeScreenMask})`,
           }}
         >
-          <div className="welcome-screen-container-header-left">
-            <div className="welcome-screen-container-header-left-text">
+          <div className="jtbd-screen-container-header-left">
+            <div className="jtbd-screen-container-header-left-text">
               <span className="modal-guidance primary-font-bold">
                 User Guidance
               </span>
@@ -176,7 +174,7 @@ export const WelcomeScreen = () => {
               </span>
             </div>
           </div>
-          <div className="welcome-screen-container-header-right">
+          <div className="jtbd-screen-container-header-right">
             <img
               src={SHARED_PNGS.WelcomeScreenImage}
               alt=""
@@ -184,9 +182,9 @@ export const WelcomeScreen = () => {
             />
           </div>
         </div>
-        <div className="welcome-screen-container-body">
-          {WELCOME_HIGHLIGHTS.map((item) => {
-            return <WelcomeHighlightCard item={item} />;
+        <div className="jtbd-screen-container-body">
+          {JTBD_HIGHLIGHTS.map((item) => {
+            return <JtbdHighlightCard item={item} />;
           })}
         </div>
       </div>
