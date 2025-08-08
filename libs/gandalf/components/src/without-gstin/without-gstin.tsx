@@ -130,6 +130,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                   <ZoInputText
                     title="Company Name"
                     placeholder="Enter Company Name"
+                    focusInput={true}
                     required={true}
                     value={sellerDetails?.companyName}
                     onBlur={() => {}}
@@ -303,10 +304,10 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               <ZoInputText
                 title={'GST Number'}
                 name={'gstin'}
-                required={true}
+                required={false}
                 value={sellerDetails?.gstin}
                 onBlur={() => {}}
-                focusInput={true}
+                focusInput={false}
                 inputFieldProps={{
                   name: 'gstin',
                   placeholder: 'Provide your GST Number',
