@@ -81,7 +81,7 @@ export type permissions =
 
 export const ALL_ROUTES: any = {
   HOME_PAGE: { path: '/admin/home', permissions: [] },
-  WELCOME_PAGE: { path: '/admin/welcome', permissions: [] },
+  JTBD_PAGE: { path: '/admin/welcome', permissions: [] },
   PREVIEW_FLOW: { path: '/admin/preview', permissions: [] },
   JTBD_CREATE_CAMPAIGN: {
     path: '/admin/campaign-jtbd/create-campaign',
