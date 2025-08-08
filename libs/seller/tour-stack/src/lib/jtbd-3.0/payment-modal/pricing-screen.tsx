@@ -60,6 +60,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   }
 
   const navigate = useNavigate();
+
   return (
     <div
       className="pricing-modal-content"
@@ -142,74 +143,83 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
             </div>
           )}
           <div className="plans-grid">
-            {plans.map((plan) => (
-              <div
-                key={plan.id}
-                className={`plan-card 
+            {plans.map((plan) => {
+              let isCurrentPlanSelected = plan.name === currentPlan;
+              if (
+                plan.name === 'Corporate' &&
+                currentPlan?.trim() === 'Enterprise Plan'
+              ) {
+                isCurrentPlanSelected = true;
+              }
+              return (
+                <div
+                  key={plan.id}
+                  className={`plan-card 
                   ${
-                    plan.suggested || plan.name === currentPlan
+                    (plan.suggested && !currentPlan) || isCurrentPlanSelected
                       ? 'suggested'
                       : ''
                   }`}
-              >
-                {plan.suggested && !currentPlan && (
-                  <div className="suggested-badge primary-font-regular">
-                    Suggested
-                  </div>
-                )}
-                {plan.name === currentPlan && (
-                  <div className="suggested-badge primary-font-regular">
-                    Active
-                  </div>
-                )}
-                <img className="plan-icon" src={plan.icon} alt="" />
-                <div className="plan-details">
-                  <h4 className="primary-font-semibold">{plan.name}</h4>
-                  <p className="primary-font-semibold">{plan.description}</p>
-                  <div className="plan-price">
-                    {plan.id === 'corporate' ? (
-                      <div className="primary-font-bold">
-                        Set Up + Monthly Fee
-                      </div>
-                    ) : (
-                      <div className="primary-font-bold">
-                        <span className="plan-price-value">
-                          {formatPrice(plan.priceINR, plan.priceUSD)}
-                        </span>
+                >
+                  {plan.suggested && !currentPlan && !isCurrentPlanSelected && (
+                    <div className="suggested-badge primary-font-regular">
+                      Suggested
+                    </div>
+                  )}
+                  {isCurrentPlanSelected && (
+                    <div className="suggested-badge primary-font-regular">
+                      Active
+                    </div>
+                  )}
+                  <img className="plan-icon" src={plan.icon} alt="" />
+                  <div className="plan-details">
+                    <h4 className="primary-font-semibold">{plan.name}</h4>
+                    <p className="primary-font-semibold">{plan.description}</p>
+                    <div className="plan-price">
+                      {plan.id === 'corporate' ? (
+                        <div className="primary-font-bold">
+                          Set Up + Monthly Fee
+                        </div>
+                      ) : (
+                        <div className="primary-font-bold">
+                          <span className="plan-price-value">
+                            {formatPrice(plan.priceINR, plan.priceUSD)}
+                          </span>
 
-                        <span className="primary-font-regular plan-price-month">
-                          /month
-                        </span>
+                          <span className="primary-font-regular plan-price-month">
+                            /month
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="plan-card-bottom">
+                    {plan.id === 'corporate' ? (
+                      <div className="primary-font-regular plan-card-bottom-extra-details">
+                        <p>Avg ₹2.5/ conversation</p>
+                        <p>Customer workflow/integration</p>
+                        <p>Implementation support</p>
                       </div>
+                    ) : null}
+                    {isPaymentScreen && isCurrentPlanSelected ? null : (
+                      <ZoButton
+                        label={
+                          plan.id === 'corporate'
+                            ? 'Contact Us'
+                            : 'Choose This Plan'
+                        }
+                        onClick={() => handlePlanSelect(plan)}
+                        variant="primary"
+                        className={`plan-btn ${
+                          plan.suggested ? 'btn-suggested' : ''
+                        }`}
+                        isLoading={isLoading && selectedPlan?.id === plan.id}
+                      />
                     )}
                   </div>
                 </div>
-                <div className="plan-card-bottom">
-                  {plan.id === 'corporate' ? (
-                    <div className="primary-font-regular plan-card-bottom-extra-details">
-                      <p>Avg ₹2.5/ conversation</p>
-                      <p>Customer workflow/integration</p>
-                      <p>Implementation support</p>
-                    </div>
-                  ) : null}
-                  {isPaymentScreen && plan.name === currentPlan ? null : (
-                    <ZoButton
-                      label={
-                        plan.id === 'corporate'
-                          ? 'Contact Us'
-                          : 'Choose This Plan'
-                      }
-                      onClick={() => handlePlanSelect(plan)}
-                      variant="primary"
-                      className={`plan-btn ${
-                        plan.suggested ? 'btn-suggested' : ''
-                      }`}
-                      isLoading={isLoading && selectedPlan?.id === plan.id}
-                    />
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="additional-info">
             <div className="info-item right-bordered">
