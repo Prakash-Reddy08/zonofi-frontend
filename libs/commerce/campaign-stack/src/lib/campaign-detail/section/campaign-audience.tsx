@@ -405,7 +405,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
                         : {}),
                       ...(audienceType === 'Routes' ||
                       audienceType === 'Segments'
-                        ? { segmentIds: selectedIds }
+                        ? { customerGroupIds: selectedIds }
                         : {}),
                     });
                     setSelectedIds([]);
