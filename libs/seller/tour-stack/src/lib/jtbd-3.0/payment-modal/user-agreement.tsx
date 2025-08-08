@@ -150,9 +150,14 @@ const UserAgreement: React.FunctionComponent<IUserAgreementProps> = (props) => {
                 onBlur={() => {}}
                 placeholder="Enter Customer Name*"
                 value={name}
+                inputFieldProps={{
+                  onChange: (e) => {
+                    setName(e.target.value);
+                  },
+                }}
                 onKeyDown={(e) => {
                   //   if (e.key === 'Enter') {
-                  setName(e.currentTarget.value);
+                  // setName(e.currentTarget.value);
                   //   }
                 }}
                 containerStyles={{
@@ -169,11 +174,17 @@ const UserAgreement: React.FunctionComponent<IUserAgreementProps> = (props) => {
                     style={{ color: '#000' }}
                   />
                 }
+                inputFieldProps={{
+                  type: 'email',
+                  onChange: (e) => {
+                    setEmail(e.target.value);
+                  },
+                }}
                 name="name"
                 value={email}
                 onKeyDown={(e) => {
                   //   if (e.key === 'Enter') {
-                  setEmail(e.currentTarget.value);
+                  // setEmail(e.currentTarget.value);
                   //   }
                 }}
                 onBlur={() => {}}

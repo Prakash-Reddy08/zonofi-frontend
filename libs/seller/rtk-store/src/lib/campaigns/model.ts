@@ -50,6 +50,10 @@ export enum CampaignMessageEnum {
   TOO_MANY_REQUEST = 'TOO_MANY_REQUEST',
   INVALID_REQUEST = 'INVALID_REQUEST',
   UNKNOWN_ERROR = 'UNKNOWN_ERROR',
+  Total_Impressions = 'Total Impressions',
+  Total_Engaged = 'Total Engaged',
+  Total_Sent = 'Total Sent',
+  Total_Ordered = 'Total Ordered',
   INVALID_RECIPIENT = 'INVALID_RECIPIENT',
   INCAPABLE_RECIPIENT = 'INCAPABLE_RECIPIENT',
   RECIPIENT_BLOCKED = 'RECIPIENT_BLOCKED',
@@ -520,6 +524,10 @@ export interface CampaignDetails {
   type: string;
   productView: string;
   template: WhatsappTemplateData;
+  teamMembers: {
+    memberId: string;
+    memberName: any;
+  }[];
   source: string;
   audienceType: 'static' | 'dynamic';
   schedule: {

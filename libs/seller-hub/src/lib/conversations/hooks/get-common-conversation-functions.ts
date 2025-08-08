@@ -8,6 +8,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { useState, useCallback } from 'react';
 import { ConversationModalState, ConvervationModalVariant } from '../../types';
+import { TAGS_MAP, TagsKey } from '../contstants';
 
 const modalInitialState: ConversationModalState = {
   conversation: {
@@ -64,11 +65,20 @@ export const useGetCommonConverationFunctions = () => {
     dispatch(updateCurrentConversation(conversation));
   };
 
+  const findTagType = (tag: string): TagsKey => {
+    return (
+      (Object.entries(TAGS_MAP).find(([_, values]) =>
+        values.includes(tag)
+      )?.[0] as TagsKey) ?? 'custom'
+    );
+  };
+
   return {
     findStatusCategory,
     onActionPress,
     modalState,
     onCloseModal,
     updateSelectedConversation,
+    findTagType,
   };
 };
