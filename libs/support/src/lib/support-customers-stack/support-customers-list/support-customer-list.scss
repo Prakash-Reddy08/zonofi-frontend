@@ -1,0 +1,21 @@
+.support-customer-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  &-right {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    &-name {
+      cursor: pointer;
+      color: #000;
+      line-height: 20px;
+      overflow: hidden;
+    }
+    &-mobile {
+      color: #8c8c8c;
+      font-size: 12px;
+    }
+  }
+ 
+}

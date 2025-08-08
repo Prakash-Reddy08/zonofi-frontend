@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { SimulatorScreenEnum } from './interface';
 
 export const useCampaignJTBDWhatsappSimulator = () => {
-  const [contentIndex, setContentIndex] = useState<number>(0);
+  const [contentIndex, setContentIndex] = useState<number>(2);
   const [zonoMoneyUrl, setZonoMoneyUrl] = useState<string>('');
   const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
     SimulatorScreenEnum.WHATSAPP

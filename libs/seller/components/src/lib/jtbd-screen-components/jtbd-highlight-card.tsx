@@ -4,7 +4,7 @@ import { ZoButton } from '@zonofi/zo-components';
 import { CardStatusChip } from './card-status-chip/card-status-chip';
 import { JTBDStatus } from '@zonofi/seller-rtk-store';
 
-export const WelcomeHighlightCard = ({ item }: { item: WelcomeHighlight }) => {
+export const JtbdHighlightCard = ({ item }: { item: WelcomeHighlight }) => {
   const renderBtnText = (status: JTBDStatus) => {
     switch (status) {
       case 'completed':
@@ -20,7 +20,7 @@ export const WelcomeHighlightCard = ({ item }: { item: WelcomeHighlight }) => {
 
   return (
     <div
-      className="welcome-highlight-card"
+      className="jtbd-highlight-card"
       style={{
         ...(item?.pending ? { filter: 'grayScale(1)' } : {}),
       }}

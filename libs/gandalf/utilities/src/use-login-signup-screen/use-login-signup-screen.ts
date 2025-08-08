@@ -43,6 +43,9 @@ export const useLoginSignupScreen = () => {
     utmSource: '',
     utmCampaign: '',
     utmMedium: '',
+    utmContent: '',
+    utmId: '',
+    utmTerm: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
