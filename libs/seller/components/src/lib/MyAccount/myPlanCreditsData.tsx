@@ -61,7 +61,7 @@ const plans: Plan[] = [
     icon: SHARED_PNGS.Shop,
   },
   {
-    id: 'corporate',
+    id: 'enterprise-plan',
     name: 'Corporate',
     description: 'Large active customers base',
     customers: 'Large base',
@@ -146,6 +146,13 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   const subscribedPlanIcon = plans.find(
     (plan) => plan.id === subscribedPlanIdd
   )?.icon;
+
+  console.log(
+    subscribedPlan,
+    subscribedPlanId,
+    subscribedPlanIdd,
+    'subscribedPlan ===================>'
+  );
 
   return (
     <div
