@@ -1955,8 +1955,10 @@ export const useProductsList = ({
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
           setSelectedRows([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(temp);
+          setSelectedVariantIds?.(temp);
           setSelectedRows(tempRow);
         }
       } else if (categoryEdit && categoryActionType) {
@@ -1965,6 +1967,7 @@ export const useProductsList = ({
           setSelectedIds([]);
         } else {
           setSelectedIds(temp);
+          setSelectedVariantIds?.(data?.map((x: any) => x?.id));
         }
       } else if (enableProducts || disableProducts) {
         let ids: number[] = [];
@@ -1980,8 +1983,10 @@ export const useProductsList = ({
         }
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(ids);
+          setSelectedVariantIds?.(ids);
         }
       } else {
         const temp = data
@@ -1993,9 +1998,11 @@ export const useProductsList = ({
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
           setSelectedRows([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(temp);
           setSelectedRows(tempRow);
+          setSelectedVariantIds?.(temp);
         }
       }
     },
