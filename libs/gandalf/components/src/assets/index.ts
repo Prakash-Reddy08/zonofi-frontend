@@ -96,6 +96,7 @@ import BotAdvantage2 from './pngs/bot-advantage-2.png';
 import BotAdvantage3 from './pngs/bot-advantage-3.png';
 import VerticalDivider from './svgs/vertical-divider.svg';
 import HorizontalDivider from './svgs/horizontal-divider.svg';
+
 import DesktopSplashScreen1 from './gifs/desktop-splash-screen-1.gif';
 import DesktopSplashScreen2 from './gifs/desktop-splash-screen-2.gif';
 import DesktopSplashScreen3 from './gifs/desktop-splash-screen-3.gif';
@@ -106,6 +107,7 @@ import MobileSplashScreen2 from './gifs/mobile-splash-screen-2.gif';
 import MobileSplashScreen3 from './gifs/mobile-splash-screen-3.gif';
 import MobileSplashScreen4 from './gifs/mobile-splash-screen-4.gif';
 import MobileSplashScreen5 from './gifs/mobile-splash-screen-5.gif';
+
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
