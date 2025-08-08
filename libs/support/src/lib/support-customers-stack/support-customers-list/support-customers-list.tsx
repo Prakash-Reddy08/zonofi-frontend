@@ -16,13 +16,14 @@ import {
   useAppSelector,
   WorkspaceRoleEntry,
 } from '@zonofi/seller-rtk-store';
-import { KebabMenu } from '@zonofi/zo-components';
+import { KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 import { useSupportCustomersHook } from './useSupportCustomersHook';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs/AdapterDayjs';
 import { isEmpty } from 'lodash';
 import dayjs from 'dayjs';
 import { AddPrincipalUserModal } from '../../add-principal-user-modal';
+import './support-customer-list.scss';
 
 interface CustomerListProps {
   columns: any;
@@ -57,10 +58,23 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
   const getRowCellDataMap = (mappedWorspaceData: WorkspaceRoleEntry[]) => {
     return mappedWorspaceData?.map((workspaceRole, index) => {
       return {
-        customerName: {
-          companyName: workspaceRole.workspace.spaceName,
-          profilePic: null,
-        },
+        customerName: (
+          <div className="support-customer-container">
+            <ZoAvatar title={workspaceRole.workspace.spaceName} />
+            <div className="support-customer-container-right">
+              <span className="primary-font-regular support-customer-container-right-name">
+                {workspaceRole.workspace.spaceName}
+              </span>
+
+              <span className="support-customer-container-right-mobile primary-font-regular">
+                {workspaceRole?.workspace?.businessDetails?.mobile &&
+                  `+91 ${workspaceRole.workspace.businessDetails.mobile
+                    .replace(/^0?91/, '')
+                    .replace(/^(\d{5})(\d{5})$/, '$1 $2')}`}
+              </span>
+            </div>
+          </div>
+        ),
         customerCode: workspaceRole.workspace.code,
         role: workspaceRole.workspaceRole.title,
         accountStatus: workspaceRole?.workspace?.businessDetails?.accountStatus

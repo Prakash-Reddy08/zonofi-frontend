@@ -268,11 +268,11 @@ export const useAddPrincipalUser = ({
       newErrors.mobileNumber = 'Mobile number must be 10 digits';
     }
 
-    if (!formData.email) {
-      newErrors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Enter a valid email address';
-    }
+    // if (!formData.email) {
+    //   newErrors.email = 'Email is required';
+    // } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    //   newErrors.email = 'Enter a valid email address';
+    // }
 
     if (!formData.businessCategory) {
       newErrors.businessCategory = 'Business category is required';
