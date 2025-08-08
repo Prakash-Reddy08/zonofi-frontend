@@ -33,6 +33,9 @@ export interface SellerDetails {
   utmSource: string;
   utmCampaign: string;
   utmMedium: string;
+  utmContent: string;
+  utmId: string;
+  utmTerm: string;
 }
 
 export type SellerDetailsBusinessCategory =

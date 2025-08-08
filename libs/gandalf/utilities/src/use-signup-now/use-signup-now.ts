@@ -351,7 +351,7 @@ export const useSignUpNow = ({
           email: userData?.email,
           name: userData?.firstName + ' ' + userData?.lastName,
           sellerWorkspaceId: workspaceId,
-          phoneNumber: userData?.mobile,
+          ...sellerDetails,
         });
         onOtpVerified();
       } else if (isLoginScreen) {
