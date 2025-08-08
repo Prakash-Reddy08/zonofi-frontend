@@ -316,6 +316,7 @@ export const CampaignDetail = () => {
                 {selectedTab === 'Customers Stats' && (
                   <CampaignAttempts
                     openCampaignDrawer={openCampaignDrawer}
+                    isCTWAEnabled={campaginDetails?.data?.isCTWAEnabled}
                     {...attemptsData}
                   />
                 )}

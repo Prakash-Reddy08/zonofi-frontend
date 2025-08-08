@@ -27,8 +27,13 @@ export const ConversationListScreen: React.FC = () => {
     setShowFilter,
   } = useGetConversationList();
 
-  const { findStatusCategory, onActionPress, modalState, onCloseModal } =
-    useGetCommonConverationFunctions();
+  const {
+    findStatusCategory,
+    onActionPress,
+    modalState,
+    onCloseModal,
+    findTagType,
+  } = useGetCommonConverationFunctions();
 
   return (
     <BaseLayout
@@ -63,6 +68,7 @@ export const ConversationListScreen: React.FC = () => {
         isPageLoading={isPageLoading}
         isLoading={isLoading}
         findStatusCategory={findStatusCategory}
+        findTagType={findTagType}
       />
       <ConversationsModalGroup
         modalState={modalState}
