@@ -63,8 +63,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
   };
 
   React.useEffect(() => {
-    if (campaignData?.AddId)
-      onChange('teamMemberEnable', !campaignData?.teamMemberEnable);
+    onChange('teamMemberEnable', false);
   }, []);
 
   return (
