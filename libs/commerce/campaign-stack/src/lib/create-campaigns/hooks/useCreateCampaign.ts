@@ -628,7 +628,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
 
-    if (campaignData?.audienceType === 'ctwa') {
+    if (
+      campaignData?.audienceType === 'ctwa' ||
+      campaignData?.whatsAddEnabled
+    ) {
       //@ts-ignore
       formData.append('isCTWAEnabled', true);
       formData.append('adId', campaignData?.AddId || '');
