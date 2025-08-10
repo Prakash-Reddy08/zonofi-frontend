@@ -366,7 +366,6 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             title="Email"
             placeholder="Enter Email"
             value={formData.email}
-            required={true}
             onBlur={() => {}}
             inputFieldProps={{
               required: true,
