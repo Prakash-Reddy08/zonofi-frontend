@@ -90,10 +90,10 @@ export const PricingScreen: React.FC = () => {
                 showCountryCode={pricingType === PricingType.CFA}
               />
             ))}
-            <View ref={lastItemRef} />
-            {pageNo > 1 && isPageLoading && <SpinnerLoader />}
           </View>
         )}
+        <View ref={lastItemRef} />
+        {isPageLoading && <SpinnerLoader />}
       </View>
 
       {selectedItems && (
