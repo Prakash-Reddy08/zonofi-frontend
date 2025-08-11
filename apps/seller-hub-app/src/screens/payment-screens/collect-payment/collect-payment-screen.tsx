@@ -14,9 +14,9 @@ import { isEmpty } from 'lodash';
 import {
   CommonButton,
   CustomerCard,
+  CustomerSkeleton,
   EmptyStateView,
   HeaderCard,
-  ListSkeleton,
   SELLER_WEBAPP_ROUTES,
   SpinnerLoader,
   SuccessModal,
@@ -75,7 +75,7 @@ export const CollectPaymentsScreen: React.FC = () => {
         />
 
         {isloading ? (
-          <ListSkeleton />
+          <CustomerSkeleton />
         ) : (
           <View className="collect-payment-customer-container">
             {isEmpty(customerData) && (
