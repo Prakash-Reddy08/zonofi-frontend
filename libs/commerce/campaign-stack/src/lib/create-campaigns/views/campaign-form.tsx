@@ -1210,7 +1210,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         )}
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (
           <div>
-            {campaignData?.AddId && (
+            {campaignData?.whatsAddEnabled && (
               <div
                 className="campaign-ctwa-view"
                 style={{
