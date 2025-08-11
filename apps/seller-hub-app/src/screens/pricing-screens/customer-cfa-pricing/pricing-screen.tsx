@@ -3,9 +3,7 @@ import './pricing-screen.scss';
 import { BaseLayout } from '../../../layout';
 import {
   View,
-  Text,
   SVGS,
-  ListSkeleton,
   EmptyStateView,
   CustomerCard,
   SpinnerLoader,
@@ -14,6 +12,7 @@ import {
   PricingType,
   SELLER_WEBAPP_ROUTES,
   HeaderCard,
+  CustomerSkeleton,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
@@ -61,7 +60,7 @@ export const PricingScreen: React.FC = () => {
         />
 
         {isLoading ? (
-          <ListSkeleton className="list-skeleton-view" />
+          <CustomerSkeleton />
         ) : (
           <View
             className={`customer-list-container ${
