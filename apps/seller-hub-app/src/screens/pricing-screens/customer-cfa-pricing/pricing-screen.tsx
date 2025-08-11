@@ -29,7 +29,6 @@ export const PricingScreen: React.FC = () => {
     selectedItems,
     texts,
     showSearch,
-    pageNo,
     isLoading,
     isPageLoading,
     lastItemRef,
