@@ -18,7 +18,7 @@ export * from './erp-customers-upload-batch-details/erp-customers-upload-batch-d
 export * from './ai-agent/ai-agent';
 export * from './bot-library/bot-library';
 export * from './beat-upload/beat-upload';
-export * from './welcome-screen/welcome-screen';
+export * from './jtbd-screen/jtbd-screen';
 export * from './preview-flow-screen/preview-flow-screen';
 export * from './campaign-type-selection-screen/campaign-type-selection-screen';
 export * from './campaign-jtbd-whatsapp-simulator-screen/campaign-jtbd-whatsapp-simulator-screen';

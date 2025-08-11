@@ -388,7 +388,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           setOpenCustomersDrawer(false);
         }}
         columns={columns}
-        assignedCustomerIds={assignedCustomerIds}
+        assignedCustomerIds={customersIds}
         getStatus={getStatus}
         customersIds={draftCustomerIds ?? []}
         onChange={onChange}

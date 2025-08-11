@@ -11,6 +11,8 @@ $tag-bg: (
   personal: #f4ecff,
   urgent: #fcebe7,
   custom: #ecf0f5,
+  new_lead: #0067ff,
+  new: #2abb7f,
 );
 
 $tag-colors: (
@@ -20,6 +22,8 @@ $tag-colors: (
   personal: #3f1b73,
   urgent: #9d2609,
   custom: #262626,
+  new_lead: #ffffff,
+  new: #ffffff,
 );
 
 @mixin status-styles($status-map) {

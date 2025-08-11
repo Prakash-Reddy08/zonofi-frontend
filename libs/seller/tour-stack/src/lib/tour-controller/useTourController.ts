@@ -135,6 +135,7 @@ export const useTourController = () => {
     activeTourTooltipIndex,
     activeChecklistItemIndex,
     tourDataFromFirebase,
+    isTourActive,
     activeTourModuleIndex,
   ]);
 

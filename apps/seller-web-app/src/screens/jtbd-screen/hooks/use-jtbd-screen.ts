@@ -1,18 +1,11 @@
-import React, { useEffect } from 'react';
-import {
-  ALL_ROUTES,
-  CFA_COMMERCE_APP_ROUTES,
-  SHARED_PNGS,
-} from '@zonofi/shared';
-import './welcome-screen.scss';
 import {
   dispatch,
+  getActiveChecklistItemIndex,
   getCurrentStepId,
   getJTBDDataFromFirebase,
   getJTBDEvents,
   getTourDataFromFirbase,
   getWorkspaceId,
-  JTBDTourData,
   updateCurrentJTBDEvent,
   updateCurrentStepId,
   updateCurrentTooltipId,
@@ -20,14 +13,15 @@ import {
   updateCurrentTourId,
   updateIsJTBDTourActive,
   updateIsTourActive,
-  updateJTBDEvents,
   useAppSelector,
   useFetchEventsMutation,
 } from '@zonofi/seller-rtk-store';
+import { CFA_COMMERCE_APP_ROUTES, SHARED_PNGS } from '@zonofi/shared';
+import { CHECKLIST_NAV_MAP } from 'apps/seller-web-app/src/navigation/sidebar/helpers/checklist-nav-map';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { WelcomeHighlightCard } from '@zonofi/seller-components';
 
-interface WelcomeHighlight {
+interface JtbdHighlight {
   heading: string;
   description: string;
   imageClass: string;
@@ -40,16 +34,46 @@ interface WelcomeHighlight {
 
 type Status = 'in-progress' | 'not-started' | 'completed';
 
-export const WelcomeScreen = () => {
+export const useJTBDScreen = () => {
   const navigate = useNavigate();
   const currentStepId = useAppSelector(getCurrentStepId);
   const workspaceId = useAppSelector(getWorkspaceId);
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourData = useAppSelector(getTourDataFromFirbase);
   const jtbdEvents = useAppSelector(getJTBDEvents);
   const [fetchEventReq] = useFetchEventsMutation();
 
-  const WELCOME_HIGHLIGHTS: WelcomeHighlight[] = [
+  const campaignJtbdClick = () => {
+    dispatch(updateCurrentTourId('user_tour'));
+    dispatch(updateIsTourActive(true));
+    const activeChecklistItem = tourData[activeChecklistItemIndex];
+    navigate(CHECKLIST_NAV_MAP[activeChecklistItem?.title]?.route, {
+      state: {
+        params: CHECKLIST_NAV_MAP[activeChecklistItem?.title]?.params,
+      },
+    });
+  };
+
+  const orderManagementJtbdClick = () => {
+    const allItems = jtbdDataFromFirebase?.[0]?.groups.flatMap(
+      (group) => group.items
+    );
+    const item = allItems.find((item) => item.stepId === currentStepId);
+    dispatch(updateCurrentTourId('order_management'));
+    dispatch(updateCurrentTooltipIndex(0));
+    dispatch(updateIsJTBDTourActive(true));
+    if (item?.navigateUrl) {
+      navigate(item?.navigateUrl);
+    } else {
+      dispatch(updateCurrentJTBDEvent('view-products'));
+      dispatch(updateCurrentStepId('view-products'));
+      dispatch(updateCurrentTooltipId('view-products'));
+      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+    }
+  };
+
+  const JTBD_HIGHLIGHTS: JtbdHighlight[] = [
     {
       heading: 'Launch Smart Campaigns with AI Conversations',
       description:
@@ -62,11 +86,7 @@ export const WelcomeScreen = () => {
         : tourData?.every((item) => item?.status === 'pending')
         ? 'not-started'
         : 'in-progress',
-      onBtnClick: () => {
-        dispatch(updateCurrentTourId('user_tour'));
-        dispatch(updateIsTourActive(true));
-        navigate(ALL_ROUTES.JTBD_CREATE_CAMPAIGN.path);
-      },
+      onBtnClick: campaignJtbdClick,
     },
     {
       heading: 'Capture Orders Directly from Your Whatsapp Store',
@@ -84,23 +104,7 @@ export const WelcomeScreen = () => {
             ?.every((item) => !item?.isCompleted)
         ? 'not-started'
         : 'in-progress',
-      onBtnClick: () => {
-        const allItems = jtbdDataFromFirebase?.[0]?.groups.flatMap(
-          (group) => group.items
-        );
-        const item = allItems.find((item) => item.stepId === currentStepId);
-        dispatch(updateCurrentTourId('order_management'));
-        dispatch(updateCurrentTooltipIndex(0));
-        dispatch(updateIsJTBDTourActive(true));
-        if (item?.navigateUrl) {
-          navigate(item?.navigateUrl);
-        } else {
-          dispatch(updateCurrentJTBDEvent('view-products'));
-          dispatch(updateCurrentStepId('view-products'));
-          dispatch(updateCurrentTooltipId('view-products'));
-          navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
-        }
-      },
+      onBtnClick: orderManagementJtbdClick,
     },
     {
       heading: 'Automate Business Communication',
@@ -148,48 +152,7 @@ export const WelcomeScreen = () => {
     });
   }, []);
 
-  return (
-    <div
-      className="welcome-screen-container primary-font-regular"
-      onClick={(e) => {
-        e.stopPropagation();
-      }}
-    >
-      <div className="welcome-screen-container-content">
-        <div
-          className="welcome-screen-container-header"
-          style={{
-            background: `url(${SHARED_PNGS.WelcomeScreenMask})`,
-          }}
-        >
-          <div className="welcome-screen-container-header-left">
-            <div className="welcome-screen-container-header-left-text">
-              <span className="modal-guidance primary-font-bold">
-                User Guidance
-              </span>
-              <span className="modal-heading primary-font-bold">
-                Increase Sales Reach by 5-15% using GenAI on WhatsApp
-              </span>
-              <span className="modal-description primary-font-semibold">
-                Get Started with any one of the following to enable GenAI for
-                your business.
-              </span>
-            </div>
-          </div>
-          <div className="welcome-screen-container-header-right">
-            <img
-              src={SHARED_PNGS.WelcomeScreenImage}
-              alt=""
-              className="header-image"
-            />
-          </div>
-        </div>
-        <div className="welcome-screen-container-body">
-          {WELCOME_HIGHLIGHTS.map((item) => {
-            return <WelcomeHighlightCard item={item} />;
-          })}
-        </div>
-      </div>
-    </div>
-  );
+  return {
+    JTBD_HIGHLIGHTS,
+  };
 };
