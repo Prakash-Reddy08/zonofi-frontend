@@ -112,7 +112,11 @@ export const SelectInvoicesScreen: React.FC = () => {
           className="select-option-container--left"
           onPress={handleToggleSelectAll}
         >
-          {selectInvoice ? <Checked color="#0067FF" /> : <Checkbox />}
+          {selectInvoice ? (
+            <Checked color="#0067FF" width={20} height={20} />
+          ) : (
+            <Checkbox color="#8C8C8C" width={20} height={20} />
+          )}
           <Text className="select-option-container--left-text font-semibold">
             {selectInvoice ? 'Unselect All' : 'Select All'}
           </Text>

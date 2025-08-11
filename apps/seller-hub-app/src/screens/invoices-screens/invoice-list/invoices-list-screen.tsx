@@ -26,7 +26,7 @@ import {
 import { BaseLayout } from '../../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 
 export const InvoiceListScreen: React.FC = () => {
@@ -61,10 +61,9 @@ export const InvoiceListScreen: React.FC = () => {
   } = useInvoiceList();
 
   const location = useLocation();
-  const navigate = useNavigate();
   const path = location.pathname.split('/').pop();
 
-  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
   const dataToRender =
@@ -93,12 +92,12 @@ export const InvoiceListScreen: React.FC = () => {
 
   const onInvoicePress = () => {
     dispatch(updateSendInvoiceType('sendInvoices'));
-    navigate(SELLER_WEBAPP_ROUTES.SELECT_INVOICES);
+    updateRange(appliedDateRange, SELLER_WEBAPP_ROUTES.SELECT_INVOICES);
   };
 
   const onPaymentRequest = () => {
     dispatch(updateSendInvoiceType('paymentRequest'));
-    navigate(SELLER_WEBAPP_ROUTES.SELECT_INVOICES);
+    updateRange(appliedDateRange, SELLER_WEBAPP_ROUTES.SELECT_INVOICES);
   };
 
   const toolTipAction = useMemo(
