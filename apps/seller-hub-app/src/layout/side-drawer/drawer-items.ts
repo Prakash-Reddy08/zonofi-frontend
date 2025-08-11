@@ -93,7 +93,7 @@ export const DRAWER_ITEMS: DrawerItems[] = [
     children: [
       { label: 'Collect Payment', route: SELLER_WEBAPP_ROUTES.PAYMENT },
       { label: 'Accept Payment', route: SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS },
-      { label: 'Send Invoices', route: SELLER_WEBAPP_ROUTES.INVOICES_LIST },
+      { label: 'Invoices', route: SELLER_WEBAPP_ROUTES.INVOICES_LIST },
     ],
   },
 ];

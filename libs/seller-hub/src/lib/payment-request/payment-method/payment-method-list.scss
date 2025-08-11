@@ -1,6 +1,7 @@
 .payment-method-list {
   flex: 1;
   padding: 16px;
+  padding-bottom: 70px;
 }
 
 .payment-method-list-container {
@@ -64,4 +65,16 @@
 
 .list-skeleton-view {
   padding: 0;
+}
+
+.view-payment-request-footer {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 12px;
+  box-shadow: 0px -2px 6px 0px var(--black-20);
+  background-color: var(--white);
 }
