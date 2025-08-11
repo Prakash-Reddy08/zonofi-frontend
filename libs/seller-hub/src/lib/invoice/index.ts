@@ -8,4 +8,3 @@ export * from './invoice-details-product-card';
 export * from './invoice-details';
 export * from './view-selected-invoices';
 export * from './send-invoice-success-drawer';
-export * from './invoice-modal';
