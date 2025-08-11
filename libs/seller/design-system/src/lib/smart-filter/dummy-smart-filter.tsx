@@ -791,6 +791,8 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     });
   };
 
+  console.log(SiftScreenType && filtersToRenderFromSift, 'check47');
+
   const getListInputItem = () => {
     if (SiftScreenType && filtersToRenderFromSift) {
       return Object?.keys(filtersToRenderFromSift)?.map((key) => {
