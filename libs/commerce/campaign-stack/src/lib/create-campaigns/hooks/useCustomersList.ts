@@ -25,6 +25,8 @@ import {
   updateSearchKey,
   dispatch,
   CampaignDataProps,
+  useDeleteCampaignAudienceMutation,
+  DeleteCampaignAudienceRequest,
 } from '@zonofi/seller-rtk-store';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -60,6 +62,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     useLazyGetCustomerListQuery();
   const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
     useRemoveCustomerFromCampaignMutation();
+  const [deleteCampaignAudience, deleteCampaignAudienceResponse] =
+    useDeleteCampaignAudienceMutation();
   const actionToastData = useAppSelector(getActionToastData);
 
   const [sortBy, setSortBy] = useState('');
@@ -575,11 +579,21 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         !_.isEmpty(campaignData?.selectedCampaignId)) ||
       campaignId
     ) {
-      await removeCustomerFromCampaign({
+      let payload: DeleteCampaignAudienceRequest = {
         campaignId: campaignData?.selectedCampaignId || campaignId,
-        sellerWorkspaceId: workspace.id,
-        customerIds,
-      });
+        workspaceId: workspace.id,
+        body: {
+          audienceType: 'static',
+          customerIds: customerIds,
+        },
+      };
+      await deleteCampaignAudience(payload);
+
+      // await removeCustomerFromCampaign({
+      //   campaignId: campaignData?.selectedCampaignId || campaignId,
+      //   sellerWorkspaceId: workspace.id,
+      //   customerIds,
+      // });
       setCustomerIds(customerIds);
     }
   };
