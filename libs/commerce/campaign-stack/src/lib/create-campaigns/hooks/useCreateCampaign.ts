@@ -576,7 +576,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     s3Url?: string,
     campId?: string
   ) => {
-    console.log('onClickPublishCalled');
     const formData = new FormData();
 
     const campaignBody = campaignData?.template?.components?.find(
@@ -631,7 +630,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
 
-    if (campaignData?.audienceType === 'ctwa') {
+    if (
+      campaignData?.audienceType === 'ctwa' ||
+      campaignData?.whatsAddEnabled
+    ) {
       //@ts-ignore
       formData.append('isCTWAEnabled', true);
       formData.append('adId', campaignData?.AddId || '');
@@ -663,15 +665,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               'customerGroups[]',
               JSON.stringify({ id, type: 'routes' })
             );
-          });
-        }
-      } else if (campaignData?.audienceType === 'static') {
-        const newCustomerIds = campaignData.customersIds?.filter(
-          (id) => !campaignData.assignedCustomerIds?.includes(id)
-        );
-        if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-          newCustomerIds.forEach((id) => {
-            formData.append('customerIds[]', id);
           });
         }
       }

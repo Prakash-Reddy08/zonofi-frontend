@@ -31,3 +31,12 @@ export const TAGS_MAP: Record<TagsKey, string[]> = {
   urgent: [],
   custom: [],
 };
+
+export const TagsIcon: Record<TagsKey, string> = {
+  order: '📦',
+  financial: '💰',
+  support: '🛠️',
+  personal: '✋',
+  urgent: '🚨',
+  custom: '🖌️',
+};

@@ -62,6 +62,10 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
     );
   };
 
+  React.useEffect(() => {
+    onChange('teamMemberEnable', false);
+  }, []);
+
   return (
     <div className="campaign-preview-wrapper">
       <div className="campaign-preview">

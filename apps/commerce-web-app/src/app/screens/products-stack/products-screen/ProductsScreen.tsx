@@ -488,7 +488,8 @@ export const ProductsScreen: React.FC = () => {
         ) : null}
         {selectedTab === 0 && userType === 'principal' && categoryEdit ? (
           <ProductCategoryMap
-            selectedIds={selectedVariantsIds}
+            selectedIds={selectedIds}
+            selectedVariantIds={selectedVariantsIds}
             setSelectedIds={setSelectedIds}
             fetchProducts={getProducts}
             setCategoryEdit={setCategoryEdit}
@@ -502,6 +503,7 @@ export const ProductsScreen: React.FC = () => {
               )
               ?.map((y) => y?.categories)
               ?.flat()}
+            setSelectedVariantsIds={setSelectedVariantsIds}
           />
         ) : enableProducts || disableProducts ? (
           <SegmentActionsFooter

@@ -95,6 +95,8 @@ import BotAdvantage1 from './pngs/bot-advantage-1.png';
 import BotAdvantage2 from './pngs/bot-advantage-2.png';
 import BotAdvantage3 from './pngs/bot-advantage-3.png';
 import VerticalDivider from './svgs/vertical-divider.svg';
+import HorizontalDivider from './svgs/horizontal-divider.svg';
+
 import DesktopSplashScreen1 from './gifs/desktop-splash-screen-1.gif';
 import DesktopSplashScreen2 from './gifs/desktop-splash-screen-2.gif';
 import DesktopSplashScreen3 from './gifs/desktop-splash-screen-3.gif';
@@ -176,6 +178,7 @@ export const SVGS = {
   ShareIcon,
   NotAccessible,
   VerticalDivider,
+  HorizontalDivider,
 };
 export const PNGS = {
   Loader,

@@ -17,7 +17,7 @@ const slides: {
 }[] = [
   {
     title: (
-      <span className="splash-screen-footer-text-heading primary-font-bold">
+      <span className="splash-screen-new-footer-text-heading primary-font-bold">
         Achieve a 5–15% increase in{' '}
         <span className="line-break">
           <br />
@@ -30,7 +30,7 @@ const slides: {
       mobile: GIFS.MobileSplashScreen1,
     },
     description: (
-      <span className="splash-screen-footer-text-description primary-font-regular">
+      <span className="splash-screen-new-footer-text-description primary-font-regular">
         Delivered directly through GenAI on WhatsApp{' '}
         <span className="line-break">
           <br />
@@ -41,7 +41,7 @@ const slides: {
   },
   {
     title: (
-      <span className="splash-screen-footer-text-heading primary-font-bold">
+      <span className="splash-screen-new-footer-text-heading primary-font-bold">
         Increase reach to 1.5x - 2x{' '}
         <span className="line-break">
           <br />
@@ -54,14 +54,14 @@ const slides: {
       mobile: GIFS.MobileSplashScreen2,
     },
     description: (
-      <span className="splash-screen-footer-text-description primary-font-regular">
+      <span className="splash-screen-new-footer-text-description primary-font-regular">
         Using differentiated channel communication
       </span>
     ),
   },
   {
     title: (
-      <span className="splash-screen-footer-text-heading primary-font-bold">
+      <span className="splash-screen-new-footer-text-heading primary-font-bold">
         Enable two-way{' '}
         <span className="line-break">
           <br />
@@ -74,7 +74,7 @@ const slides: {
       mobile: GIFS.MobileSplashScreen3,
     },
     description: (
-      <span className="splash-screen-footer-text-description primary-font-regular">
+      <span className="splash-screen-new-footer-text-description primary-font-regular">
         Send bulk messages, use GenAI bot to{' '}
         <span className="line-break">
           <br />
@@ -85,7 +85,7 @@ const slides: {
   },
   {
     title: (
-      <span className="splash-screen-footer-text-heading primary-font-bold">
+      <span className="splash-screen-new-footer-text-heading primary-font-bold">
         Send automated info on{' '}
         <span className="line-break">
           <br />
@@ -98,14 +98,14 @@ const slides: {
       mobile: GIFS.MobileSplashScreen4,
     },
     description: (
-      <span className="splash-screen-footer-text-description primary-font-regular">
+      <span className="splash-screen-new-footer-text-description primary-font-regular">
         One Click sync with Tally/ ERPs to WhatsApp
       </span>
     ),
   },
   {
     title: (
-      <span className="splash-screen-footer-text-heading primary-font-bold">
+      <span className="splash-screen-new-footer-text-heading primary-font-bold">
         Use Secondary{' '}
         <span className="line-break">
           <br />
@@ -118,18 +118,18 @@ const slides: {
       mobile: GIFS.MobileSplashScreen5,
     },
     description: (
-      <span className="splash-screen-footer-text-description primary-font-regular">
+      <span className="splash-screen-new-footer-text-description primary-font-regular">
         For Zero Leakage schemes & targeted messaging
       </span>
     ),
   },
 ];
 
-interface SplashScreenTestProps {
+interface SplashScreenNewProps {
   onUpdateValue?: (key: string, value: string | boolean) => void;
 }
 
-export const SplashScreenTest: React.FC<SplashScreenTestProps> = ({
+export const SplashScreenNew: React.FC<SplashScreenNewProps> = ({
   onUpdateValue,
 }) => {
   const {
@@ -156,11 +156,11 @@ export const SplashScreenTest: React.FC<SplashScreenTestProps> = ({
   return (
     <div className="splash-container">
       <div className="carousel-wrapper" ref={containerRef}>
-        <div className="splash-screen-phone-header">
+        <div className="splash-screen-new-phone-header">
           <img
             src={SVGS.ZotokLogo}
             alt=""
-            className="splash-screen-phone-header-image"
+            className="splash-screen-new-phone-header-image"
           />
           <ZoButton
             onClick={navigateToLogin}
@@ -177,7 +177,7 @@ export const SplashScreenTest: React.FC<SplashScreenTestProps> = ({
                 className="navigate-right-icon"
               />
             }
-            className="splash-screen-phone-header-button primary-font-semibold"
+            className="splash-screen-new-phone-header-button primary-font-semibold"
           />
         </div>
         <div
@@ -229,7 +229,7 @@ export const SplashScreenTest: React.FC<SplashScreenTestProps> = ({
             </div>
           ))}
         </div>
-        <div className="splash-screen-phone-footer-input">
+        <div className="splash-screen-new-phone-footer-input">
           <div className="input-container">
             <ZoInputText
               name=""
@@ -258,13 +258,13 @@ export const SplashScreenTest: React.FC<SplashScreenTestProps> = ({
             />
           </div>
           {inputErrors?.isError && (
-            <div className="splash-screen-phone-footer-error">
+            <div className="splash-screen-new-phone-footer-error">
               <img
                 src={SVGS.InputInfoError}
                 alt=""
-                className="splash-screen-phone-footer-error-icon"
+                className="splash-screen-new-phone-footer-error-icon"
               />
-              <span className="splash-screen-phone-footer-error-text primary-font-regular">
+              <span className="splash-screen-new-phone-footer-error-text primary-font-regular">
                 {inputErrors?.errorMsg}
               </span>
             </div>
