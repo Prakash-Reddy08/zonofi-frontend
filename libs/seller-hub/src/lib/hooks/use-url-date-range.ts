@@ -23,11 +23,13 @@ export const useUrlDateRange = () => {
     endDate,
   };
 
-  const updateRange = (newRange: DateRangeState) => {
+  const updateRange = (newRange: DateRangeState, targetPath?: string) => {
     const newParams = new URLSearchParams(location.search);
     newParams.set('startDate', moment(newRange.startDate).format('DD-MM-YYYY'));
     newParams.set('endDate', moment(newRange.endDate).format('DD-MM-YYYY'));
-    navigate(`${location.pathname}?${newParams.toString()}`, { replace: true });
+
+    const path = targetPath || location.pathname;
+    navigate(`${path}?${newParams.toString()}`, { replace: true });
   };
 
   const resetRange = () => {
