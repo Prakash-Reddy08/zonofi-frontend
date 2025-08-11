@@ -1,0 +1,152 @@
+import { useMemo } from 'react';
+import {
+  clearSelectedItemIds,
+  clearSelectedItemsMap,
+  dispatch,
+  getSelectedItemIds,
+  getSendInvoiceType,
+  Invoice,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import './select-invoices-screen.scss';
+import { ScreenWrapper } from '../../../layout';
+import { useNavigate } from 'react-router-dom';
+import {
+  CommonButton,
+  getTextFromRange,
+  InvoiceList,
+  InvoiceStatusEnum,
+  SELLER_WEBAPP_ROUTES,
+  Text,
+  TouchableOpacity,
+  useInvoiceList,
+  useUrlDateRange,
+  View,
+} from '@zonofi/seller-hub';
+import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
+import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
+
+export const SelectInvoicesScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
+
+  const {
+    invoiceData,
+    pageNo,
+    lastItemRef,
+    isPageLoading,
+    lastPath,
+    statusFilters,
+    onInvoiceItemPress,
+    onScroll,
+    searchResult,
+    searchParameter,
+    isLoading,
+    selectInvoice,
+    setSelectInvoice,
+    handleSendBulkInvoice,
+    setAppliedStatus,
+    handleSelectAll,
+  } = useInvoiceList();
+
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+
+  const chips = useMemo(
+    () => [
+      {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) =>
+          setAppliedStatus(id ? [id as InvoiceStatusEnum] : []),
+      },
+    ],
+    [appliedDateRange, statusFilters]
+  );
+
+  const getTitle = () => {
+    if (sendInvoicesType === 'paymentRequest') return 'Send Payment Request';
+    else if (sendInvoicesType === 'sendInvoices') return 'Send Invoices';
+    else return 'Send Invoices';
+  };
+
+  const handleToggleSelectAll = () => {
+    setSelectInvoice((prev) => {
+      const nextValue = !prev;
+
+      if (nextValue) {
+        // Selecting all
+        handleSelectAll(invoiceData as Invoice[]);
+      } else {
+        // Unselecting all
+        dispatch(clearSelectedItemIds());
+        dispatch(clearSelectedItemsMap());
+      }
+
+      return nextValue;
+    });
+  };
+
+  const onContinuePress = () => {
+    navigate(SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES);
+  };
+
+  return (
+    <ScreenWrapper
+      headerProps={{
+        title: getTitle(),
+        onLeftPress: () => {
+          navigate(-1);
+          dispatch(clearSelectedItemIds());
+          dispatch(clearSelectedItemsMap());
+        },
+      }}
+      onScroll={onScroll}
+    >
+      <View className="select-option-container">
+        <TouchableOpacity
+          className="select-option-container--left"
+          onPress={handleToggleSelectAll}
+        >
+          {selectInvoice ? <Checked color="#0067FF" /> : <Checkbox />}
+          <Text className="select-option-container--left-text font-semibold">
+            {selectInvoice ? 'Unselect All' : 'Select All'}
+          </Text>
+        </TouchableOpacity>
+
+        {selectedInvoiceIds?.length > 0 && (
+          <Text className="select-option-container--right-text font-semibold">
+            {`${selectedInvoiceIds.length} Selected`}
+          </Text>
+        )}
+      </View>
+
+      <InvoiceList
+        isLoading={isLoading}
+        invoiceData={invoiceData}
+        chips={chips}
+        lastPath={lastPath}
+        searchParameter={searchParameter}
+        searchResult={searchResult}
+        dataToRender={invoiceData}
+        onInvoiceItemPress={onInvoiceItemPress}
+        lastItemRef={lastItemRef}
+        pageNo={pageNo}
+        isPageLoading={isPageLoading}
+        handleSendBulkInvoice={handleSendBulkInvoice}
+        showSelection={true}
+      />
+
+      {selectedInvoiceIds?.length > 0 && (
+        <View className="continue-bottom-button">
+          <CommonButton text="Continue" onPress={onContinuePress} />
+        </View>
+      )}
+    </ScreenWrapper>
+  );
+};
