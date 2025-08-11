@@ -25,6 +25,11 @@
   }
 }
 
+.scrollable-content {
+  overflow-y: auto;
+  flex: 1;
+}
+
 .continue-bottom-button {
   display: flex;
   flex-direction: column;

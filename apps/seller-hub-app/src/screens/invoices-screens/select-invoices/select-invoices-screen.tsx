@@ -106,7 +106,6 @@ export const SelectInvoicesScreen: React.FC = () => {
           dispatch(clearSelectedItemsMap());
         },
       }}
-      onScroll={onScroll}
     >
       <View className="select-option-container">
         <TouchableOpacity
@@ -126,21 +125,23 @@ export const SelectInvoicesScreen: React.FC = () => {
         )}
       </View>
 
-      <InvoiceList
-        isLoading={isLoading}
-        invoiceData={invoiceData}
-        chips={chips}
-        lastPath={lastPath}
-        searchParameter={searchParameter}
-        searchResult={searchResult}
-        dataToRender={invoiceData}
-        onInvoiceItemPress={onInvoiceItemPress}
-        lastItemRef={lastItemRef}
-        pageNo={pageNo}
-        isPageLoading={isPageLoading}
-        handleSendBulkInvoice={handleSendBulkInvoice}
-        showSelection={true}
-      />
+      <div className="scrollable-content" onScroll={onScroll}>
+        <InvoiceList
+          isLoading={isLoading}
+          invoiceData={invoiceData}
+          chips={chips}
+          lastPath={lastPath}
+          searchParameter={searchParameter}
+          searchResult={searchResult}
+          dataToRender={invoiceData}
+          onInvoiceItemPress={onInvoiceItemPress}
+          lastItemRef={lastItemRef}
+          pageNo={pageNo}
+          isPageLoading={isPageLoading}
+          handleSendBulkInvoice={handleSendBulkInvoice}
+          showSelection={true}
+        />
+      </div>
 
       {selectedInvoiceIds?.length > 0 && (
         <View className="continue-bottom-button">
