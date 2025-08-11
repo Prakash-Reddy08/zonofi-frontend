@@ -4,8 +4,10 @@ import { SHARED_SVGS } from '@zonofi/shared';
 export const attemptsList: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.No',
-    isCheckboxField: true,
-    field: 'checkboxNavigate',
+  },
+  addedDate: {
+    name: 'Added Date',
+    isComponent: true,
   },
   customerCode: {
     name: 'Customer Code',
@@ -29,9 +31,5 @@ export const attemptsList: Record<any, ColumnConfig> = {
   ordered: {
     name: 'Ordered',
     icon: SHARED_SVGS.OrderIcon_,
-  },
-  actions: {
-    name: 'Actions',
-    isComponent: true,
   },
 };

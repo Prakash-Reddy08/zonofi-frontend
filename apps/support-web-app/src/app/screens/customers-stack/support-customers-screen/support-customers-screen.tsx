@@ -81,8 +81,8 @@ const Customers: React.FC = () => {
   const handleFetchSupporUser = (searchKey?: string) => {
     fetchSupportUser({
       supportUserId: mappedWorspaceData?.id,
-      pageSize: searchKey ? 1 : pageSize,
-      pageNo: searchKey ? 10 : pageNo,
+      pageSize: searchKey ? 10 : pageSize,
+      pageNumber: searchKey ? 1 : pageNo,
       ...(searchKey ? { searchKey: searchText } : {}),
     });
   };
@@ -91,7 +91,7 @@ const Customers: React.FC = () => {
     fetchSupportUser({
       supportUserId: mappedWorspaceData?.id,
       pageSize: 10,
-      pageNo: 1,
+      PageNumber: 1,
     });
   };
 

@@ -52,6 +52,15 @@
       position: relative;
     }
   }
+
+  .campaign-flex-column-gap {
+    display: flex;
+    flex-direction: column;
+
+    span:nth-child(2) {
+      color: #8c8c8c;
+    }
+  }
 }
 
 .campaign-analytics {
@@ -62,7 +71,6 @@
   &-header {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     height: 100%;
   }
   &-top {
@@ -228,8 +236,7 @@
   flex-direction: column;
   border: 1px solid #c9ccd680;
   margin: 16px;
-  height: 100%;
-  overflow: auto;
+  overflow-y: hidden;
 }
 
 .campaign-latest-info-toast {

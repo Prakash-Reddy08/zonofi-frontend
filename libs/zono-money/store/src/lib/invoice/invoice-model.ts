@@ -471,30 +471,3 @@ export interface SendInvoiceRequest {
 }
 
 export interface SendInvoiceResponse {}
-
-export enum MessageType {
-  TEXT = 'text',
-  MEDIA = 'media',
-  FORWARD = 'forward',
-  ISSUE = 'issue',
-  ORDER = 'order',
-  PRICE_LIST = 'priceList',
-  INVOICE_LIST = 'invoiceList',
-  SCHEME_LIST = 'schemeList',
-  PAYMENT = 'payment',
-  INVOICE = 'invoice',
-  REQUIREMENT = 'requirement',
-  CUSTOMER_NOT_FOUND = 'customerNotFound',
-  WHATSAPP_TEMPLATE = 'waCustomTemplate',
-  ZOEY_ORDER_REPORT = 'orderReport',
-  ZOEY_INVOICE_REPORT = 'invoiceReport',
-  LEDGER = 'ledger',
-  CAMPAIGN = 'campaign',
-  CHANNEL_UPDATE = 'CU',
-  INTERACTIVE = 'interactive',
-  DISPATCH = 'dispatch',
-  TYPEBOT = 'typeBot',
-  DISPACH_NOTE = 'dispatchList',
-  ORDER_RECEIPT = 'orderReceipt',
-  PAYMENT_RECEIPT = 'paymentReceipt',
-}

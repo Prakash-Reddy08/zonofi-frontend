@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 1001000;
   padding: 20px 40px;
 }
 
@@ -21,6 +21,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+
   .subscription-status {
     display: flex;
     align-items: center;
@@ -32,7 +33,7 @@
 }
 
 .pricing-modal-content {
-  padding: 24px;
+  padding: 20px 40px 40px 40px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -99,10 +100,12 @@
   gap: 20px;
   align-self: stretch;
   flex-direction: column;
+
   .custom-slider-top {
     display: flex;
     flex-direction: column;
     align-items: center;
+
     h4 {
       font-size: 16px;
       color: #000;
@@ -141,11 +144,9 @@
   flex: 1 0 0;
   align-self: stretch;
   border-radius: 8px;
-  background: radial-gradient(
-    73.25% 98.63% at 111.08% -21.04%,
-    #e6f0ff 0%,
-    #fff 100%
-  );
+  background: radial-gradient(73.25% 98.63% at 111.08% -21.04%,
+      #e6f0ff 0%,
+      #fff 100%);
   box-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.16);
 
   &:hover {
@@ -165,14 +166,13 @@
       right: 0;
       bottom: 0;
       border-radius: 8px;
-      padding: 4px; /* Border width */
-      background: linear-gradient(
-        140.86deg,
-        #8c3cff,
-        #32a7e8,
-        #2abb7f,
-        #0067ff
-      );
+      padding: 4px;
+      /* Border width */
+      background: linear-gradient(140.86deg,
+          #8c3cff,
+          #32a7e8,
+          #2abb7f,
+          #0067ff);
       mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask: linear-gradient(#fff 0 0) content-box,
         linear-gradient(#fff 0 0);
@@ -227,6 +227,7 @@
     color: #8c8c8c;
     margin: 0;
   }
+
   .plan-details {
     display: flex;
     flex-direction: column;
@@ -238,17 +239,20 @@
     flex-direction: column;
     justify-content: center;
     margin-top: 4px;
+
     p {
       font-size: 12px;
       margin: 0;
     }
   }
+
   .plan-card-bottom {
     display: flex;
     flex-direction: column;
     gap: 12px;
     align-items: center;
     align-self: stretch;
+
     &-extra-details {
       text-align: center;
     }
@@ -256,6 +260,7 @@
 
   .plan-btn {
     width: 100%;
+
     &.btn-suggested {
       background: linear-gradient(93deg, #32a7e8 6.97%, #8c3cff 113.11%);
     }
@@ -308,9 +313,11 @@
     gap: 12px;
     padding: 16px;
     flex: 1;
+
     &.right-bordered-in-my-account {
       border-bottom: 2px solid #d9d9d9;
     }
+
     .info-icon {
       font-size: 20px;
       padding: 8px;
@@ -406,6 +413,7 @@
     display: flex;
     align-items: center;
     gap: 24px;
+
     p {
       flex: 0.9;
       font-size: 16px;
@@ -426,6 +434,7 @@
   flex-direction: column;
   flex: 1;
   overflow-y: auto;
+
   &-top-in-my-account {
     display: flex;
     flex-direction: column;
@@ -433,11 +442,22 @@
     opacity: 1;
     border-radius: 16px;
     padding: 24px;
-    margin-bottom: 0px 20px;
-    gap: 24px;
+    margin: 0px 20px;
     background: linear-gradient(213.04deg, #ceeaf9 12.4%, #ffffff 61.95%);
   }
 }
+
+.plan-selector-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #262626;
+  line-height: 28px;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 700;
+}
+
 // Responsive design
 @media (max-width: 768px) {
   .pricing-modal {
@@ -469,7 +489,8 @@
   flex-direction: column;
   width: 100%;
   position: relative;
-  height: 44px;
+  height: 68px;
+
   .slider-pricing-screen {
     width: 77% !important;
     height: 10px !important;
@@ -507,6 +528,7 @@
     background-color: #132c45 !important;
     color: #fff !important;
   }
+
   .slider-pin-pricing-screen {
     width: 10px !important;
     height: 16px !important;
@@ -515,6 +537,7 @@
     background: #132c45 !important;
     box-shadow: 0px 0px 1px 1px #fff !important;
     z-index: 2;
+
     .slider-pin-value-arrow {
       background-color: #132c45 !important;
     }

@@ -167,7 +167,8 @@ export default class App {
               try {
                 console.log('Logs menu item clicked!');
                 const userDataPath = ElectronApp.getPath('userData');
-                const logManager = initLogManager(userDataPath);
+
+                const logManager = initLogManager(userDataPath, 15);
                 const logsFolderPath = logManager.getLogsFolder();
 
                 console.log('Opening logs folder:', logsFolderPath);
@@ -260,7 +261,11 @@ export default class App {
 
     // Initialize simple log manager
     const logUserDataPath = app.getPath('userData');
-    const logManager = initLogManager(logUserDataPath);
+
+    const savedPreferences = loadPreferences();
+    const logRotationDays = savedPreferences?.settings?.logRotation || 15;
+
+    const logManager = initLogManager(logUserDataPath, logRotationDays);
 
     // Override console.log to use simple log rotation
     const originalConsoleLog = console.log;
@@ -1694,15 +1699,11 @@ export default class App {
       const workspaceId = preferences?.userData?.workspaceId;
       const lastSyncedCompanyName = preferences?.settings?.companyNamePrev;
 
-      console.log('Running alter ID migration check on app startup...');
-      console.log(`Migration check - workspaceId: ${workspaceId}`);
-      console.log(
-        `Migration check - lastSyncedCompanyName: ${lastSyncedCompanyName}`
-      );
+      console.log('Alter ID migration check started...');
 
       if (!workspaceId || !lastSyncedCompanyName) {
         console.log(
-          'No workspace ID or last synced company name found, skipping alter ID migration'
+          'Missing workspace ID or last synced company name, skipping migration.'
         );
         return preferences;
       }
@@ -1728,38 +1729,32 @@ export default class App {
 
         if (alterIdData && typeof alterIdData === 'object') {
           if (alterIdData[workspaceId]) {
-            // If value after workspaceId is a string or number, it's old format
+            // Old format (string or number)
             if (
               typeof alterIdData[workspaceId] === 'string' ||
               typeof alterIdData[workspaceId] === 'number'
             ) {
-              console.log(`Migrating ${key} from old format to new format`);
-              console.log(`Old format:`, alterIdData);
-
+              console.log(
+                `Migrating ${key} (workspaceId: ${workspaceId}) from old to new format.`
+              );
               const alterIdValue = alterIdData[workspaceId];
-
               migratedPreferences[key] = {
                 [workspaceId]: {
                   [lastSyncedCompanyName]: alterIdValue,
                 },
               };
-
-              console.log(`New format:`, migratedPreferences[key]);
               hasChanges = true;
             }
-            // If value after workspaceId is an object, it's already in new format
+            // else already new format, no log needed
           } else {
-            // Check if there are any other workspaceIds in the alter ID data
             const existingWorkspaceIds = Object.keys(alterIdData);
             if (existingWorkspaceIds.length > 0) {
-              // Check if any of the existing workspaceIds have old format data
               let needsMigration = false;
               const oldFormatData = {};
 
               existingWorkspaceIds.forEach((existingWorkspaceId) => {
                 const value = alterIdData[existingWorkspaceId];
                 if (typeof value === 'string' || typeof value === 'number') {
-                  // This is old format data that needs migration
                   oldFormatData[existingWorkspaceId] = value;
                   needsMigration = true;
                 }
@@ -1767,23 +1762,15 @@ export default class App {
 
               if (needsMigration) {
                 console.log(
-                  `Migrating ${key} from old format to new format using current workspaceId`
+                  `Migrating ${key} from old format(s) under other workspaceIds to current workspaceId.`
                 );
-                console.log(`Old format data:`, oldFormatData);
+                const newFormatData = { [workspaceId]: {} };
 
-                // Convert old format data to new format using CURRENT workspaceId
-                const newFormatData = {};
-
-                // Use current workspaceId as the first layer
-                newFormatData[workspaceId] = {};
-
-                // Convert all old format values to new format under current workspaceId
                 Object.keys(oldFormatData).forEach((existingWorkspaceId) => {
                   newFormatData[workspaceId][lastSyncedCompanyName] =
                     oldFormatData[existingWorkspaceId];
                 });
 
-                // Preserve any existing new format data for the current workspaceId
                 if (
                   alterIdData[workspaceId] &&
                   typeof alterIdData[workspaceId] === 'object'
@@ -1795,30 +1782,17 @@ export default class App {
                 }
 
                 migratedPreferences[key] = newFormatData;
-                console.log(`New format:`, migratedPreferences[key]);
                 hasChanges = true;
-              } else {
-                console.log(
-                  `${key} does not have workspaceId ${workspaceId}, but all data is already in new format`
-                );
               }
-            } else {
-              console.log(`${key} is empty object, skipping migration`);
             }
           }
-        } else {
-          console.log(
-            `${key} is not an object or is null/undefined, skipping migration`
-          );
         }
       });
 
       if (hasChanges) {
-        console.log('Alter ID migration completed successfully');
+        console.log('Alter ID migration completed with some changes.');
       } else {
-        console.log(
-          'No migration needed - all alter IDs are already in correct format'
-        );
+        console.log('Alter ID migration not needed.');
       }
 
       return migratedPreferences;
@@ -1835,6 +1809,13 @@ export default class App {
     ipcMain.handle('getPreferences', () => loadPreferences());
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
+
+      if (preferences?.settings?.logRotation) {
+        if (logManager) {
+          logManager.updateLogRotationDays(preferences.settings.logRotation);
+        }
+      }
+
       return true;
     });
 
@@ -1847,6 +1828,30 @@ export default class App {
       initializeTallySalesOrderSync();
       initializeCustomSalesOrderSync();
       return true;
+    });
+
+    ipcMain.handle('getLogManager', () => {
+      return logManager
+        ? {
+            ...logManager.getLogFileInfo(),
+            getCurrentLogFilePath: logManager.getCurrentLogFilePath(),
+            getLogsFolder: logManager.getLogsFolder(),
+          }
+        : null;
+    });
+
+    ipcMain.handle('readLogFile', async () => {
+      try {
+        const fs = require('fs');
+        const currentLogPath = logManager?.getCurrentLogFilePath();
+        if (currentLogPath && fs.existsSync(currentLogPath)) {
+          return fs.readFileSync(currentLogPath, 'utf8');
+        }
+        return null;
+      } catch (error) {
+        console.error('Error reading log file:', error);
+        return null;
+      }
     });
 
     ipcMain.handle('setAlterId1', (event, { workspaceId, companyNamePrev }) => {

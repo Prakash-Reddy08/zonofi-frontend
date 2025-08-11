@@ -96,7 +96,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
           <div
             style={{
               ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenterJcSpaceBetn,
+              ...globalStyles.flexRowAlCenterJcCenter,
               ...globalStyles.flex1,
               ...globalStyles.width100,
               ...globalStyles.mT24,
@@ -105,11 +105,16 @@ export const WarningModal: React.FC<WarningModalProps> = ({
           >
             <div
               style={{
-                width: primaryButton ? '48%' : '100%',
+                width: primaryButton ? 'auto' : '100%',
                 border: `1px solid ${theme.secondary}`,
+                ...(primaryButton
+                  ? { ...globalStyles.pL16, ...globalStyles.pR16 }
+                  : {}),
+
                 ...globalStyles.pT12,
                 ...globalStyles.pB12,
                 ...globalStyles.borderRd6,
+                ...(primaryButton ? { ...globalStyles.mR16 } : {}),
               }}
               onClick={cancelButton.onPress}
             >
@@ -126,7 +131,8 @@ export const WarningModal: React.FC<WarningModalProps> = ({
             {primaryButton && (
               <div
                 style={{
-                  width: '48%',
+                  ...globalStyles.pL16,
+                  ...globalStyles.pR16,
                   ...globalStyles.pT12,
                   ...globalStyles.pB12,
                   ...globalStyles.borderRd6,

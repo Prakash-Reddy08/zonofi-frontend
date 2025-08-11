@@ -12,7 +12,6 @@ import {
   Invoice,
   useSendInvoiceMutation,
   getSelectedItems,
-  MessageType,
   updateSelectedItemsMap,
 } from '@zonofi/zono-money-store';
 import {
@@ -28,6 +27,7 @@ import { SendInvoiceRequest } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import { getInvoiceStatus, invoiceStatusList } from '../../helper';
+import { MessageType } from '@zonofi/common/schema/message/enum';
 
 export const useInvoiceList = () => {
   const navigate = useNavigate();
@@ -112,9 +112,9 @@ export const useInvoiceList = () => {
                 docNumber: invoice?.docNumber,
                 dueDate: invoice?.dueDate,
                 invoiceAmount: Number(invoice?.invoiceAmount),
-                docs: Array.isArray(invoice.docs)
-                  ? invoice.docs || []
-                  : [invoice.docs || ''],
+                docs:
+                  invoice.docs?.map((doc: any) => doc.url).filter(Boolean) ||
+                  [],
                 invoiceDate: invoice.invoiceDate,
               },
             ];
@@ -209,7 +209,7 @@ export const useInvoiceList = () => {
         endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 23:59:59`,
-        sortBy: 'invoiceDate',
+        sortBy: 'createdDate',
         sortDirection: SortDirection.DESCENDING,
         ...(appliedStatus &&
           appliedStatus?.length > 0 && { invoiceStatus: appliedStatus }),

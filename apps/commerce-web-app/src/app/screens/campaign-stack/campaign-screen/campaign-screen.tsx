@@ -111,9 +111,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           <div
             className="campaign-screen-container-img-desc"
             onClick={() => {
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
-              );
+              navigate(`/admin/campaign/details/${item.id}`);
               if (isTourActive && activeTourTooltipIndex === 1) {
                 dispatch(
                   updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
@@ -287,11 +285,13 @@ export const CampaignScreen: React.FC<{}> = () => {
               )}
           </div>
         ),
-        type: item?.type
-          ? item?.type
-              ?.toLowerCase()
-              .replace(/(^\w|\s\w)/g, (match) => match?.toUpperCase())
-          : '-',
+        type: item?.isCTWAEnabled
+          ? 'CTWA'
+          : item?.audienceType === 'static'
+          ? 'Standard'
+          : item?.audienceType === 'dynamic'
+          ? 'Segments'
+          : '',
 
         target: item?.customersCount || '-',
         sent: item?.metric.sent || '-',
@@ -673,9 +673,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           text: 'View Campaign',
           onPress: () => {
             if (campaignId) {
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-              );
+              navigate(`/admin/campaign/details/${campaignId}`);
             }
           },
         }}

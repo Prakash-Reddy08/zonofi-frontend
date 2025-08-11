@@ -7,6 +7,7 @@ export interface ConversationListRequest {
   category?: string;
   startDate?: string; // Start date for filtering (ISO string)
   endDate?: string; // End date for filtering (ISO string)
+  assignedToMe?: boolean;
 }
 
 export interface ConversationListResponse {
@@ -17,6 +18,7 @@ export interface ConversationListResponse {
 }
 
 export interface ConversationData {
+  customerPhone?: string;
   customerName?: string;
   metadata: ConversationMetadata;
   lastMessageAt: string;
@@ -27,11 +29,13 @@ export interface ConversationData {
   conversationId: string;
   workspaceId: string;
   customerId: string;
+  summary?: string;
 }
 
 interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
-  tags: unknown[];
+  tags: string[];
+  customerType?: 'new' | 'new_lead';
 }
 
 interface ConversationPagination {
@@ -103,7 +107,8 @@ export interface ConversationMessage {
   created_at: string;
   attemptId: string;
   entityId: string;
-  message: MessagePayload;
+  pubnubMessage: MessagePayload;
+  message: any;
   conversationId: string;
   workspaceId: string;
   sid: string;
@@ -113,4 +118,14 @@ export interface ConversationMessage {
   timetoken: string;
   workspace_entityType: string;
   customerId: string;
+}
+
+export interface MessageMediaRequest {
+  fileName: string;
+  type: string;
+  method: 'GET' | 'PUT';
+  channelId?: string;
+  messageId?: string;
+  contentType: string;
+  userId?: string;
 }

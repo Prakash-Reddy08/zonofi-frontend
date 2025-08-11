@@ -57,8 +57,8 @@ export const PrincipalUserScreen: React.FC = () => {
   const [principalUserId, setPrincipalUserId] = React.useState<string>('');
   console.log(principalUserId, 'return the PrinicpalId');
   const payloadParams = {
-    pageNo,
-    pageSize,
+    pageNo: searchKey ? 1 : pageNo,
+    pageSize: searchKey ? 20 : pageSize,
     sortBy,
     sortDirection,
     isSeller: true,

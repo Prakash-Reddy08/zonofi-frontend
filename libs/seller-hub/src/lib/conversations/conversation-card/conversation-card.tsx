@@ -9,30 +9,28 @@ import {
 } from '@zonofi/zono-money-store';
 import { formatRelativeTime } from '@zonofi/common/functions/datetime-operations';
 import { SVGS } from '../../assets';
-import { startCase } from 'lodash';
+import { camelCase, startCase } from 'lodash';
 import { OptionButtonsProps, SwipeOptionButtons } from './swipe-option-buttons';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { titleTruncate } from '@zonofi/common/functions/title-truncate';
 import { useNavigate } from 'react-router-dom';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { StatusClassMap } from '../hooks/get-conversation-list';
+import { TagsIcon, TagsKey } from '../contstants';
 
 interface ConversationCardProps extends ConversationData {
   onAssignTeamMember: () => void;
   onMoreAction: () => void;
   findStatusCategory: (status: string) => ConversationStatusGroup;
+  findTagType: (tag: string) => TagsKey;
 }
-
-const StatusClassMap: Record<string, string> = {
-  [ConversationStatusGroup.OPEN]: 'open',
-  [ConversationStatusGroup.INPROGRESS]: 'in-progress',
-  [ConversationStatusGroup.CLOSED]: 'closed',
-};
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
   onAssignTeamMember,
   onMoreAction,
   findStatusCategory,
+  findTagType,
   ...item
 }) => {
   const {
@@ -40,8 +38,9 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     lastMessage,
     status,
     lastMessageAt,
-    metadata: { assignedTo = [] },
+    metadata: { assignedTo = [], tags = [], customerType },
     conversationId,
+    summary,
   } = item;
   const navigate = useNavigate();
 
@@ -110,11 +109,32 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
               <KeyboardArrowDownIcon fontSize="small" />
             </div> */}
           </div>
-          <div className="conversation-customer-last-message font-regular">
-            {lastMessage}
+          <div className="conversation-customer-last-message font-regular conversation-last-message-clamp">
+            {summary ?? lastMessage}
           </div>
         </div>
-        <div></div>
+        {(tags.length > 0 || customerType) && (
+          <div className="conversation-tags">
+            {customerType && (
+              <div
+                className={`conversation-tags-${customerType} font-semibold`}
+              >
+                {startCase(camelCase(customerType))}
+              </div>
+            )}
+            {tags.map((x, idx) => {
+              const tagKey = findTagType(x);
+              return (
+                <div
+                  className={`conversation-tags-${tagKey} font-semibold`}
+                  key={idx}
+                >
+                  {TagsIcon[tagKey]} {startCase(camelCase(x))}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </SwipeableCard>
   );

@@ -1,31 +1,4 @@
-$statuses: (
-  open: #8c3cff,
-  in-progress: #b57900,
-  closed: #249f6c,
-);
-
-@mixin status-styles($status-map) {
-  .status-details {
-    gap: 4px;
-    display: flex;
-    align-items: center;
-
-    .marker {
-      height: 8px;
-      width: 8px;
-    }
-
-    @each $status, $color in $status-map {
-      &.#{$status} {
-        color: $color;
-
-        .marker.#{$status} {
-          background-color: $color;
-        }
-      }
-    }
-  }
-}
+@use '../conversation-utils' as *;
 
 .conversation {
   &-card {
@@ -84,6 +57,8 @@ $statuses: (
       display: flex;
       flex: 1;
     }
+
+    @include tags-styles($tag-bg, $tag-colors);
   }
 
   &-customer {
@@ -152,4 +127,14 @@ $statuses: (
       align-items: center;
     }
   }
+}
+
+.conversation-last-message-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
 }

@@ -3,6 +3,7 @@ import { Feature, Plan } from './hooks/use-payment-modal';
 import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton, ZoSelect, Slider } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
+import FeaturesCarousel from './hooks/payment-modal-carousel';
 
 type PricingScreenProps = {
   setIsOpen: (open: boolean) => void;
@@ -59,6 +60,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   }
 
   const navigate = useNavigate();
+
   return (
     <div
       className="pricing-modal-content"
@@ -78,12 +80,13 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
         }}
       >
         <div className="pricing-modal-header">
-          <h2 className="primary-font-bold">
-            Simple pricing. Single product. Unlimited users
-          </h2>
+          <h2 className="primary-font-bold">Choose your Plan</h2>
         </div>
         <div className="plan-content-top">
-          <div className="plan-selector">
+          <div className="plan-selector-container primary-font-bold">
+            Simple pricing. Single product. Unlimited users
+          </div>
+          {/* <div className="plan-selector">
             <h3 className="primary-font-semibold">Choose Your Plan</h3>
             <ZoSelect
               value={currency}
@@ -106,14 +109,14 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                 </div>
               }
             />
-          </div>
+          </div> */}
           {showCustomerSlider && (
             <div className="customer-slider">
               <div className="custom-slider-top">
                 <h4 className="primary-font-semibold">
                   No.of active customers per month
                 </h4>
-                <p className="primary-font-regular">
+                <p className="primary-font-semibold">
                   Active Customer = Any inbound or outbound communication on
                   ZöTok in a month - excluding Marketing Campaigns.
                 </p>
@@ -140,69 +143,83 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
             </div>
           )}
           <div className="plans-grid">
-            {plans.map((plan) => (
-              <div
-                key={plan.id}
-                className={`plan-card 
+            {plans.map((plan) => {
+              let isCurrentPlanSelected = plan.name === currentPlan;
+              if (
+                plan.name === 'Corporate' &&
+                currentPlan?.trim() === 'Enterprise Plan'
+              ) {
+                isCurrentPlanSelected = true;
+              }
+              return (
+                <div
+                  key={plan.id}
+                  className={`plan-card 
                   ${
-                    plan.suggested || plan.name === currentPlan
+                    (plan.suggested && !currentPlan) || isCurrentPlanSelected
                       ? 'suggested'
                       : ''
                   }`}
-              >
-                {plan.suggested && (
-                  <div className="suggested-badge primary-font-regular">
-                    Suggested
+                >
+                  {plan.suggested && !currentPlan && !isCurrentPlanSelected && (
+                    <div className="suggested-badge primary-font-regular">
+                      Suggested
+                    </div>
+                  )}
+                  {isCurrentPlanSelected && (
+                    <div className="suggested-badge primary-font-regular">
+                      Active
+                    </div>
+                  )}
+                  <img className="plan-icon" src={plan.icon} alt="" />
+                  <div className="plan-details">
+                    <h4 className="primary-font-semibold">{plan.name}</h4>
+                    <p className="primary-font-semibold">{plan.description}</p>
+                    <div className="plan-price">
+                      {plan.id === 'corporate' ? (
+                        <div className="primary-font-bold">
+                          Set Up + Monthly Fee
+                        </div>
+                      ) : (
+                        <div className="primary-font-bold">
+                          <span className="plan-price-value">
+                            {formatPrice(plan.priceINR, plan.priceUSD)}
+                          </span>
+
+                          <span className="primary-font-regular plan-price-month">
+                            /month
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
-                {plan.name === currentPlan && (
-                  <div className="suggested-badge primary-font-regular">
-                    Active
-                  </div>
-                )}
-                <img className="plan-icon" src={plan.icon} alt="" />
-                <div className="plan-details">
-                  <h4 className="primary-font-semibold">{plan.name}</h4>
-                  <p className="primary-font-regular">{plan.description}</p>
-                  <div className="plan-price">
+                  <div className="plan-card-bottom">
                     {plan.id === 'corporate' ? (
-                      <div className="primary-font-bold">
-                        Set Up + Monthly Fee
+                      <div className="primary-font-regular plan-card-bottom-extra-details">
+                        <p>Avg ₹2.5/ conversation</p>
+                        <p>Customer workflow/integration</p>
+                        <p>Implementation support</p>
                       </div>
-                    ) : (
-                      <div className="primary-font-bold">
-                        {formatPrice(plan.priceINR, plan.priceUSD)}
-                        <span className="primary-font-regular">/month</span>
-                      </div>
+                    ) : null}
+                    {isPaymentScreen && isCurrentPlanSelected ? null : (
+                      <ZoButton
+                        label={
+                          plan.id === 'corporate'
+                            ? 'Contact Us'
+                            : 'Choose This Plan'
+                        }
+                        onClick={() => handlePlanSelect(plan)}
+                        variant="primary"
+                        className={`plan-btn ${
+                          plan.suggested ? 'btn-suggested' : ''
+                        }`}
+                        isLoading={isLoading && selectedPlan?.id === plan.id}
+                      />
                     )}
                   </div>
                 </div>
-                <div className="plan-card-bottom">
-                  {plan.id === 'corporate' ? (
-                    <div className="primary-font-regular plan-card-bottom-extra-details">
-                      <p>Avg ₹2.5/ conversation</p>
-                      <p>Customer workflow/integration</p>
-                      <p>Implementation support</p>
-                    </div>
-                  ) : null}
-                  {isPaymentScreen && plan.name === currentPlan ? null : (
-                    <ZoButton
-                      label={
-                        plan.id === 'corporate'
-                          ? 'Contact Us'
-                          : 'Choose This Plan'
-                      }
-                      onClick={() => handlePlanSelect(plan)}
-                      variant="primary"
-                      className={`plan-btn ${
-                        plan.suggested ? 'btn-suggested' : ''
-                      }`}
-                      isLoading={isLoading && selectedPlan?.id === plan.id}
-                    />
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="additional-info">
             <div className="info-item right-bordered">
@@ -256,41 +273,25 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
         <div className="features-section">
           <h3 className="primary-font-bold">What you get!</h3>
           <div className="features-grid">
-            {features.map((feature, index) => (
-              <div key={index} className="feature-item">
-                <img
-                  className="feature-icon"
-                  width={32}
-                  src={feature.icon}
-                  alt=""
-                />
-                <span className="primary-font-semibold">{feature.title}</span>
-                {feature.description && (
-                  <span className="primary-font-regular">
-                    {feature.description}
-                  </span>
-                )}
-              </div>
-            ))}
+            <FeaturesCarousel features={features} />
           </div>
         </div>
       </div>
-
-      {/* Fixed trial section that acts as a footer */}
       {!isPaymentScreen && (
         <div
           className="trial-section"
           style={{
-            position: 'absolute',
+            position: 'relative',
             bottom: 0,
             left: 0,
             right: 0,
-            padding: '4px 8px',
+            padding: '16px 24px',
             zIndex: 10,
+            borderRadius: 12,
           }}
         >
           <div className="trial-content">
-            <p className="primary-font-semibold">
+            <p className="primary-font-semibold" style={{ margin: 0 }}>
               Still unsure? Send a test campaign and see exactly how customers
               place orders in the simulator — you'll even receive the order
               yourself. Click "Try Now" to experience it firsthand.
@@ -306,6 +307,8 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
           </div>
         </div>
       )}
+
+      {/* Fixed trial section that acts as a footer */}
     </div>
   );
 };

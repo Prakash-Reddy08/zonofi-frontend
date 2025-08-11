@@ -52,7 +52,7 @@ export * from './lib/survey-preview-drawer/survey-preview-drawer';
 export * from './lib/waba-setup-drawer/wabaSetupDrawer';
 export * from './lib/seller-file-manager';
 export * from './lib/MyAccount/components/topUpModalDetails';
-export * from './lib/welcome-screen-components/welcome-highlight-card';
+export * from './lib/jtbd-screen-components/jtbd-highlight-card';
 export * from './lib/book-slot-drawer/book-slot-drawer';
 export * from './lib/waba-setup-drawer/wabaSetupDrawerNew';
 export * from './lib/embedded-signup-screen/embedded-signup-screen';

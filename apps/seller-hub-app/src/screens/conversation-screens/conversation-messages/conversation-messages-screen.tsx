@@ -3,8 +3,12 @@ import React, { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import {
+  ConversationsModalGroup,
+  ConversationSummary,
   MessageList,
+  onClickBackToWhatsapp,
   SVGS,
+  useGetCommonConverationFunctions,
   useGetConversationMessageList,
 } from '@zonofi/seller-hub';
 import {
@@ -27,20 +31,57 @@ export const ConversationMessagesScreen: React.FC = () => {
     }
   }, [conversationId, currentConversation]);
 
-  const { messages } = useGetConversationMessageList({ conversationId });
+  const { messages, isLoading } = useGetConversationMessageList({
+    conversationId,
+  });
+  const phoneNumber = currentConversation?.customerPhone?.slice(1);
+  const {
+    findStatusCategory,
+    onActionPress,
+    updateSelectedConversation,
+    modalState,
+    onCloseModal,
+  } = useGetCommonConverationFunctions();
 
   return (
     <ScreenWrapper
       headerProps={{
         title: currentConversation?.customerName ?? '-',
         onLeftPress: () => navigate(-1),
-        rightIcons: [
-          { icon: <PhoneIcon color="#FFFFFF" />, onPress: () => {} },
-          { icon: SVGS.Whatsapp, onPress: () => {} },
-        ],
+        rightIcons: phoneNumber
+          ? [
+              {
+                icon: <PhoneIcon color="#FFFFFF" />,
+                onPress: () => (window.location.href = `tel:${phoneNumber}`),
+              },
+              {
+                icon: SVGS.Whatsapp,
+                onPress: () =>
+                  onClickBackToWhatsapp({ whatsappPhoneNo: phoneNumber }),
+              },
+            ]
+          : [],
       }}
     >
-      <MessageList data={messages} />
+      {currentConversation && (
+        <ConversationSummary
+          findStatusCategory={findStatusCategory}
+          onAssignTeamMember={() =>
+            onActionPress({
+              action: 'assign',
+              conversation: currentConversation,
+            })
+          }
+          {...currentConversation}
+        />
+      )}
+      <MessageList data={messages} isLoading={isLoading} />
+      <ConversationsModalGroup
+        modalState={modalState}
+        onCloseModal={onCloseModal}
+        updateConversations={updateSelectedConversation}
+        onActionPress={onActionPress}
+      />
     </ScreenWrapper>
   );
 };

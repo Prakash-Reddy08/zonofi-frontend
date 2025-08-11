@@ -1,18 +1,23 @@
 import React from 'react';
 import './audience-type.scss';
 import { GetString } from '@zonofi/zo-components';
-import { CampaignDataProps } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  CampaignDataProps,
+} from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { Radio } from '@mui/material';
 
 interface AudienceTypeProps {
   onChange: (key: string, val: any) => void;
   campaignData: CampaignDataProps;
+  actionType: CampaignActionType;
 }
 
 export const AudienceType: React.FC<AudienceTypeProps> = ({
   onChange,
   campaignData,
+  actionType,
 }) => {
   const audienceTypes = [
     {
@@ -63,10 +68,28 @@ export const AudienceType: React.FC<AudienceTypeProps> = ({
           className="campaign-audience-type-radio-btn"
           style={
             !item?.checked
-              ? { borderColor: '#D9D9D9' }
-              : { backgroundColor: '#ebf6fd' }
+              ? {
+                  borderColor: '#D9D9D9',
+                  ...(actionType === CampaignActionType.CUSTOMER_EDIT
+                    ? {
+                        backgroundColor: 'rgb(244 244 244)',
+                        borderColor: '#d9d7d7',
+                        cursor: 'default',
+                      }
+                    : {}),
+                }
+              : {
+                  backgroundColor: '#ebf6fd',
+                  ...(actionType === CampaignActionType.CUSTOMER_EDIT
+                    ? { cursor: 'default' }
+                    : {}),
+                }
           }
-          onClick={() => item?.onclick()}
+          onClick={() => {
+            if (actionType !== CampaignActionType.CUSTOMER_EDIT) {
+              item?.onclick();
+            }
+          }}
         >
           <div
             style={{

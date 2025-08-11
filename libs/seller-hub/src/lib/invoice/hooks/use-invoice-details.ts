@@ -41,7 +41,6 @@ export const useInvoiceDetails = () => {
   useEffect(() => {
     if (fetchInvoiceApiResponse?.data && fetchInvoiceApiResponse?.data?.docs) {
       const { docs } = fetchInvoiceApiResponse?.data;
-
       if (docs && Array.isArray(docs) && docs.length > 0) {
         const selectedDoc =
           docs.length > 1

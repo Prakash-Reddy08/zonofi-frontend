@@ -273,8 +273,8 @@ export const Analytics: React.FC<AnalyticsProps> = ({
             { name: 'Error', value: funnel?.error?.number ?? 0 },
           ]}
           navigateToCampaignCustomers={(status: string) => {
-            setSelectedTab && setSelectedTab('Customers');
-            setSelectedStatusFilter && setSelectedStatusFilter(status);
+            // setSelectedTab && setSelectedTab('Customers Stats');
+            // setSelectedStatusFilter && setSelectedStatusFilter(status);
           }}
           isDataLoading={data?.isLoading}
         />

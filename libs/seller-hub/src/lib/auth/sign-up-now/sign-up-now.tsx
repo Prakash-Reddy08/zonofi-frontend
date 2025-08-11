@@ -15,7 +15,7 @@ import { CommonButton } from '../../components';
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
   onUpdateValue: (key: string, value: string | boolean) => void;
-  sellerDetails: SellerDetails;
+  sellerDetails: Partial<SellerDetails>;
   onOtpVerified: () => void;
 }
 
@@ -156,6 +156,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     ? isEmpty(loginVal)
                     : isEmpty(loginVal) && loginVal?.length !== 10
                 }
+                spinnerColor="white"
               />
             </>
           )}

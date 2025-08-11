@@ -309,7 +309,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           onPress: () => {
             if (updatedCampaignId) {
               navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${updatedCampaignId}`
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}/${updatedCampaignId}`
               );
             }
           },

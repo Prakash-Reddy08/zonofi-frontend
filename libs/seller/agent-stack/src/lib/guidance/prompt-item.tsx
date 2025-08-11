@@ -49,9 +49,6 @@ export const PromptItem: React.FC<PromptItemProps> = ({
                   checked={enabled}
                   onClick={() => {
                     updatePrompt('enabled', !enabled);
-                    if (!isNew) {
-                      setIsEdit(false);
-                    }
                   }}
                   color="#2ABB7F"
                 />
