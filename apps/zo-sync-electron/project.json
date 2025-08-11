@@ -13,6 +13,7 @@
         "tsConfig": "apps/zo-sync-electron/tsconfig.app.json",
         "assets": ["apps/zo-sync-electron/src/assets"],
 
+        "generatePackageJson": true,
         "target": "node",
         "compiler": "tsc",
         "baseHref": "/",
