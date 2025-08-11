@@ -42,10 +42,9 @@ interface InvoiceScreenProps {
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
   pageNo: number;
   isPageLoading: boolean;
-  selectInvoice?: boolean;
   setSelectInvoice?: React.Dispatch<React.SetStateAction<boolean>>;
   handleSendBulkInvoice: () => void;
-  onSelectAllPress: (invoiceData: Invoice[]) => void;
+  showSelection?: boolean;
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
@@ -56,12 +55,11 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   searchResult,
   dataToRender,
   onInvoiceItemPress,
-  onSelectAllPress,
   lastItemRef,
   pageNo,
   isPageLoading,
-  selectInvoice,
   setSelectInvoice,
+  showSelection,
 }) => {
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
 
@@ -72,9 +70,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
       <ChipFilters sections={chips} />
       <View
         className={`invoice-list-content ${
-          selectInvoice && selectedInvoiceIds?.length
-            ? 'invoice-list-content-selected'
-            : ''
+          selectedInvoiceIds?.length > 0 ? 'invoice-list-content-selected' : ''
         }`}
       >
         {isEmpty(invoiceData) ? (
@@ -104,7 +100,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
                 key={invoiceItem.id}
                 invoiceItem={invoiceItem}
                 onInvoiceItemPress={onInvoiceItemPress}
-                showSelection={selectInvoice}
+                showSelection={showSelection}
                 setSelectInvoice={setSelectInvoice}
               />
             ))}

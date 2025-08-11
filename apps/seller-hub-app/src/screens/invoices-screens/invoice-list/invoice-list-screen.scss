@@ -6,8 +6,8 @@
   gap: 8px;
   padding: 14px 16px 14px 16px;
 
-  &.invoice-list-content-selected {
-    padding-bottom: 70px !important;
+  &-selected {
+    padding-bottom: 100px
   }
 
   &-search-result {
