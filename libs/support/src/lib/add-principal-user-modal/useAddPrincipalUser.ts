@@ -268,12 +268,6 @@ export const useAddPrincipalUser = ({
       newErrors.mobileNumber = 'Mobile number must be 10 digits';
     }
 
-    // if (!formData.email) {
-    //   newErrors.email = 'Email is required';
-    // } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-    //   newErrors.email = 'Enter a valid email address';
-    // }
-
     if (!formData.businessCategory) {
       newErrors.businessCategory = 'Business category is required';
     }
@@ -294,6 +288,7 @@ export const useAddPrincipalUser = ({
     setIsSubmitting(true);
 
     const isValid = validateForm();
+    console.log(isValid, 'return the isValid');
 
     if (isValid) {
       const payload: AddPrincipalUserRequest = {
@@ -303,8 +298,8 @@ export const useAddPrincipalUser = ({
         spaceName: formData?.tradeName || '',
         ...(formData.companyName ? { companyName: formData.companyName } : {}),
         firstName: formData.contactName,
-        email: formData.email,
-        companyEmail: formData.email,
+        ...(formData?.email && { email: formData.email }),
+        ...(formData?.email && { companyEmail: formData.email }),
         industry:
           industries.find((i) => i.title === formData.industry)?.id ||
           formData.industry,
