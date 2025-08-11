@@ -42,11 +42,11 @@ export const useAssignTeamMember = ({
       userType: [UserType.CFA, UserType.MEMBER, UserType.OWNER],
       searchKey,
     });
-  }, [searchKey]);
+  }, [searchKey, workspaceId]);
 
   useEffect(() => {
     if (open) getTeamMembers();
-  }, [open, searchKey]);
+  }, [open, searchKey, workspaceId]);
 
   const teamMemberData = useMemo(
     () =>
