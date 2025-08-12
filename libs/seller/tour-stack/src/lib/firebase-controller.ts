@@ -149,7 +149,8 @@ export const getTourProgress = async () => {
 
     const previouslyCompletedStepIndex = dataFromFirebase
       ?.sort((a, b) => a.order - b.order)
-      ?.filter((i) => i?.status === 'completed')?.length;
+      ?.filter((i) => i?.status === 'completed')
+      ?.pop()?.order;
     console.log('previouslyCompletedStepIndex', previouslyCompletedStepIndex);
 
     let activeStep = 0;

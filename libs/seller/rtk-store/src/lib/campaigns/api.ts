@@ -1,7 +1,5 @@
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
+import { updateTourItemsThroughNormalFlow } from '../tour/utilities';
+import { updateTourProgress } from '../tour/firebase-controller';
 import {
   getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
@@ -317,7 +315,7 @@ export const campaginsApi = Api.injectEndpoints({
               updateTourItemsThroughNormalFlow(
                 false,
                 getTourDataFromFirbase(store.getState()),
-                9
+                8
               );
             }
           }
