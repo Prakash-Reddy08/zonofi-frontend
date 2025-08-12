@@ -18,9 +18,8 @@ import {
   updateIsTourActive,
   updateActiveChecklistItemIndex,
   updateTourHomePageModal,
-  getHomeTourModal,
   useAppSelector,
-  getTourDataFromFirbase,
+  getSpashScreenWelcomeModal,
 } from '@zonofi/seller-rtk-store';
 
 export interface HomeScreenNewProps {
@@ -34,10 +33,9 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 }) => {
   const { calculateCompletionPercentage } = useHomeScreenNew();
 
-  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
-  const InitialModalState = useAppSelector(getHomeTourModal);
-
-  const [openWelcomeSplash, setOpenWelcomeSplash] = useState(InitialModalState);
+  const showSplashScreenWelcomeModal = useAppSelector(
+    getSpashScreenWelcomeModal
+  );
 
   // const [showPopup, setShowPopup] = useState(() => {
   //   const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
@@ -138,28 +136,24 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           </div>
         </div>
       </div>
-      {tourDataFromFirebase &&
-        tourDataFromFirebase
-          ?.filter((tour_item) => [7, 8].includes(tour_item?.order))
-          ?.every((item) => item?.status !== 'completed') && (
-          <WelcomeSplashScreenModal
-            open={openWelcomeSplash}
-            onClose={() => {
-              setOpenWelcomeSplash(false);
+      {showSplashScreenWelcomeModal && (
+        <WelcomeSplashScreenModal
+          open={showSplashScreenWelcomeModal}
+          onClose={() => {
+            dispatch(updateTourHomePageModal(false));
+          }}
+          secondaryButton={{
+            onPress: () => {
               dispatch(updateTourHomePageModal(false));
-            }}
-            secondaryButton={{
-              onPress: () => {
-                setOpenWelcomeSplash(false);
-                dispatch(updateIsTourActive(true));
-                dispatch(updateActiveTourTooltipIndex(0));
-                dispatch(updateActiveTourModuleIndex(0));
-                dispatch(updateActiveChecklistItemIndex(0));
-                navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
-              },
-            }}
-          />
-        )}
+              dispatch(updateIsTourActive(true));
+              dispatch(updateActiveTourTooltipIndex(0));
+              dispatch(updateActiveTourModuleIndex(0));
+              dispatch(updateActiveChecklistItemIndex(0));
+              navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+            },
+          }}
+        />
+      )}
     </div>
   );
 };
