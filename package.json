@@ -83,6 +83,7 @@
     "build-zo-sync-ui:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync --configuration=development",
     "start-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync-electron --configuration=development",
     "build-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync-electron --configuration=development",
+    "update-package.json": "node ./update-package.json.js",
     "make-zo-sync-executable": "npx nx make zo-sync-electron",
     "make-zo-sync-executable:win": "npx nx make zo-sync-electron --platform=windows --arch=x64",
     "make-zo-sync-executable:mac": "npx nx make zo-sync-electron --platform=mac --arch=x64",

@@ -46,8 +46,8 @@ async function updatePackageJsonFromBuild() {
   const pkgJson = JSON.parse(fs.readFileSync(PACKAGE_JSON_PATH, 'utf-8'));
 
   // Ensure deps objects exist
-  pkgJson.dependencies = pkgJson.dependencies || {};
-  pkgJson.devDependencies = pkgJson.devDependencies || {};
+  pkgJson.dependencies = {};
+  pkgJson.devDependencies = {};
 
   // Scan built files for imports
   const files = getJsFiles(BUILD_DIR);
