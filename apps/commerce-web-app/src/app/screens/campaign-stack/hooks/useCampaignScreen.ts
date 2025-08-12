@@ -288,7 +288,7 @@ export const useCampaingScreen = () => {
               varient: 'delete',
             });
           },
-          icon: SHARED_SVGS.DeleteIcon,
+          icon: SHARED_SVGS.DeleteNewIcon,
         },
       ],
       optionsForNotPublished: [
@@ -345,7 +345,7 @@ export const useCampaingScreen = () => {
               varient: 'delete',
             });
           },
-          icon: SHARED_SVGS.DeleteIcon,
+          icon: SHARED_SVGS.DeleteNewIcon,
         },
       ],
     };

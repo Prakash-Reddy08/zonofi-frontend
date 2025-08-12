@@ -327,20 +327,20 @@ export const SearchSelectProductsDrawer: React.FC<
           <div style={{ width: '97%' }}>
             <CustomHeader
               left={['heading']}
-              right={['search', 'filter']}
+              right={['search', 'filter', 'break', 'pagination']}
               heading={{ text: 'Search and Select Products', fontSize: 14 }}
-              // pagination={{
-              //   startRecord: productsListResponse?.data?.startRecord || 0,
-              //   endRecord: productsListResponse?.data?.endRecord || 0,
-              //   totalRecords: productsListResponse?.data?.total || 0,
-              //   setPageNo: setPageNo,
-              //   pageNo: pageNo,
-              //   lastPage: Math.ceil(
-              //     (productsListResponse?.data?.total || 0) / pageSize
-              //   ),
-              //   setPageSize: setPageSize,
-              //   pageSize: pageSize,
-              // }}
+              pagination={{
+                startRecord: productsListResponse?.data?.startRecord || 0,
+                endRecord: productsListResponse?.data?.endRecord || 0,
+                totalRecords: productsListResponse?.data?.total || 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(
+                  (productsListResponse?.data?.total || 0) / pageSize
+                ),
+                setPageSize: setPageSize,
+                pageSize: pageSize,
+              }}
               search={{
                 placeholderText: 'Search by Product Name',
                 searchActiveScreen: 'addCampaignProducts',
