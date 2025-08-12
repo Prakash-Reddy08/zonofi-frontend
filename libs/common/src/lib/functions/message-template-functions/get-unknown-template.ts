@@ -13,3 +13,18 @@ export const getUnknownTemplate = (text: string): MsgTemplate => {
     },
   };
 };
+
+export const getUnknownTemplateV2 = (text: string): MsgTemplate => {
+  if (!isEmpty(text)) return getTextTemplate(text);
+  return {
+    unknown: {
+      params: [],
+      components: [
+        {
+          type: 'BODY',
+          text: `This message can't be displayed here. Please open the ZoTok web to view the message.`,
+        },
+      ],
+    },
+  };
+};

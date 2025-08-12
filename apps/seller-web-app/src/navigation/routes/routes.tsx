@@ -22,6 +22,7 @@ import {
   updateBookSlotDrawerOpen,
   getIsEmbeddedSignupScreenOpen,
   updateIsEmbeddedSignupScreenOpen,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
@@ -40,6 +41,8 @@ import {
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspacesDetails = useAppSelector(getWorkspace);
+
   const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const userId = useAppSelector(getUserId);
   const location = useLocation();
@@ -47,7 +50,7 @@ function Routes() {
   const isWabaSetupDrawerOpen = useAppSelector(getIsWabaSetupDrawerOpen);
   const bookSlotDrawerOpen = useAppSelector(getBookSlotDrawerOpen);
   const isEmbeddedSignupScreenOpen = useAppSelector(
-    getIsEmbeddedSignupScreenOpen
+    getIsEmbeddedSignupScreenOpen,
   );
 
   const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');
@@ -131,7 +134,7 @@ function Routes() {
 
   return (
     <PubNubProvider client={pubnub}>
-      {isAuthenticated && <PaymentNudge />}
+      {isAuthenticated && workspacesDetails?.role && <PaymentNudge />}
       <Navigator />
       {isPaymentModalOpen && (
         <PaymentModal

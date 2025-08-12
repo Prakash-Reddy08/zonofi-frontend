@@ -3,9 +3,7 @@ import './pricing-screen.scss';
 import { BaseLayout } from '../../../layout';
 import {
   View,
-  Text,
   SVGS,
-  ListSkeleton,
   EmptyStateView,
   CustomerCard,
   SpinnerLoader,
@@ -14,6 +12,7 @@ import {
   PricingType,
   SELLER_WEBAPP_ROUTES,
   HeaderCard,
+  CustomerSkeleton,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
@@ -29,7 +28,6 @@ export const PricingScreen: React.FC = () => {
     selectedItems,
     texts,
     showSearch,
-    pageNo,
     isLoading,
     isPageLoading,
     lastItemRef,
@@ -62,7 +60,7 @@ export const PricingScreen: React.FC = () => {
         />
 
         {isLoading ? (
-          <ListSkeleton className="list-skeleton-view" />
+          <CustomerSkeleton className="pricing-skeleton-view" />
         ) : (
           <View
             className={`customer-list-container ${
@@ -90,10 +88,10 @@ export const PricingScreen: React.FC = () => {
                 showCountryCode={pricingType === PricingType.CFA}
               />
             ))}
-            <View ref={lastItemRef} />
-            {pageNo > 1 && isPageLoading && <SpinnerLoader />}
           </View>
         )}
+        <View ref={lastItemRef} />
+        {isPageLoading && <SpinnerLoader />}
       </View>
 
       {selectedItems && (
@@ -106,10 +104,10 @@ export const PricingScreen: React.FC = () => {
                   updateExtraDetails({
                     customerId: selectedItems.id,
                     customerName: selectedItems?.companyName,
-                  })
+                  }),
                 );
                 navigate(
-                  `${SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING_PRODUCTS}/${selectedItems?.id}`
+                  `${SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING_PRODUCTS}/${selectedItems?.id}`,
                 );
               }
             }}

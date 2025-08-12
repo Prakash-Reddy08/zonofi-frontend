@@ -102,7 +102,7 @@ export const CampaignScreen: React.FC<{}> = () => {
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item, index) => {
       const format = item?.template?.components?.find(
-        (x) => x?.type === 'HEADER'
+        (x) => x?.type === 'HEADER',
       )?.format;
 
       console.log(item?.createdDate, 'return the createDate');
@@ -111,12 +111,10 @@ export const CampaignScreen: React.FC<{}> = () => {
           <div
             className="campaign-screen-container-img-desc"
             onClick={() => {
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
-              );
+              navigate(`/admin/campaign/details/${item.id}`);
               if (isTourActive && activeTourTooltipIndex === 1) {
                 dispatch(
-                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1),
                 );
               }
             }}
@@ -179,11 +177,11 @@ export const CampaignScreen: React.FC<{}> = () => {
                       </span>
                       <span className="campaign-schedule-container-details-date primary-font-regular">
                         {moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-                          'DD MMM, hh:mm A'
+                          'DD MMM, hh:mm A',
                         )}
                         -{' '}
                         {moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-                          'DD MMM, hh:mm A'
+                          'DD MMM, hh:mm A',
                         )}
                       </span>
                     </div>
@@ -287,11 +285,13 @@ export const CampaignScreen: React.FC<{}> = () => {
               )}
           </div>
         ),
-        type: item?.type
-          ? item?.type
-              ?.toLowerCase()
-              .replace(/(^\w|\s\w)/g, (match) => match?.toUpperCase())
-          : '-',
+        type: item?.isCTWAEnabled
+          ? 'CTWA'
+          : item?.audienceType === 'static'
+            ? 'Standard'
+            : item?.audienceType === 'dynamic'
+              ? 'Segments'
+              : '',
 
         target: item?.customersCount || '-',
         sent: item?.metric.sent || '-',
@@ -312,13 +312,13 @@ export const CampaignScreen: React.FC<{}> = () => {
               options={
                 item?.status === PublishStatus.PUBLISHED
                   ? kebabMenuOptions(
-                      item?.customersCount ? item?.customersCount : 0
+                      item?.customersCount ? item?.customersCount : 0,
                     ).options.map((option) => ({
                       ...option,
                       onClick: () => option.onClick(item.id, item?.name),
                     }))
                   : kebabMenuOptions(
-                      item?.customersCount ? item?.customersCount : 0
+                      item?.customersCount ? item?.customersCount : 0,
                     ).optionsForNotPublished.map((option) => ({
                       ...option,
                       onClick: () => option.onClick(item.id, item?.name),
@@ -451,7 +451,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                   },
                   pageNo: pageNo,
                   lastPage: Math.ceil(
-                    (campaignListResponse?.data?.totalCount || 0) / pageSize
+                    (campaignListResponse?.data?.totalCount || 0) / pageSize,
                   ),
                   setPageSize: (val) => {
                     updatePreferences({ pageSize: val, pageNo: 1 });
@@ -673,9 +673,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           text: 'View Campaign',
           onPress: () => {
             if (campaignId) {
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-              );
+              navigate(`/admin/campaign/details/${campaignId}`);
             }
           },
         }}

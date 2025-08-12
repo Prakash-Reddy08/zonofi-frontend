@@ -8,7 +8,11 @@ import Logout from '../../assets/svgs/logout.svg';
 import { CurrentWorkspaceCard } from './current-workspace';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
-import { Workspace } from '@zonofi/zono-money-store';
+import {
+  getRefreshToken,
+  useAppSelector,
+  Workspace,
+} from '@zonofi/zono-money-store';
 import { DrawerItems } from './drawer-items';
 
 interface DrawerViewProps {
@@ -39,6 +43,7 @@ export const DrawerView: React.FC<DrawerViewProps> = ({
   onSwitchWorkspace,
 }) => {
   const navigate = useNavigate();
+  const refreshToken = useAppSelector(getRefreshToken);
 
   return (
     <React.Fragment>
@@ -50,12 +55,12 @@ export const DrawerView: React.FC<DrawerViewProps> = ({
           </IconButton>
         </div>
 
-        {workspacesList?.length > 0 && (
+        {refreshToken && workspacesList?.length > 0 && (
           <TouchableOpacity
             className="side-drawer-workspaces"
             onPress={onSwitchWorkspace}
           >
-            <img src={SVGS.Synchronize} />
+            <img src={SVGS.Synchronize} alt="" />
             <span className="side-drawer-workspaces--text font-semibold">
               Switch Workspace
             </span>

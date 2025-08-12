@@ -1,42 +1,44 @@
 import React from 'react';
 import { Avatar } from '../../components';
 import './message-card.scss';
-import { MessagePayload } from '@zonofi/common/schema/message/inferface';
 import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
-import { useGetConversationMessage } from '../hooks/get-conversation-message';
+import {
+  ConversationMessageProps,
+  useGetConversationMessage,
+} from '../hooks/get-conversation-message';
 import { SVGS } from '../../assets';
 import { TemplateComponents } from './template-component-ui';
 
-type MessageCardProps = {
-  message: MessagePayload;
-  timetoken: string;
-};
-
-export const MessageCard: React.FC<MessageCardProps> = ({
-  message,
-  timetoken,
-}) => {
+export const MessageCard: React.FC<ConversationMessageProps> = (props) => {
   const { userId, userName, msgTime, isWhatsapp, template } =
-    useGetConversationMessage({ message, timetoken });
+    useGetConversationMessage(props);
   const renderedComponents = useRenderTemplateUi(
     template,
     null,
-    TemplateComponents
+    TemplateComponents,
   );
   return (
-    <div className="message-card font-regular">
-      {isWhatsapp ? (
-        <img src={SVGS.Whatsapp} alt="wa-msg" />
-      ) : (
-        <Avatar id={userId} title={userName} />
-      )}
-      {/* Content */}
-      <div className="msg-contents">
-        <div className="msg-contents-header font-semibold">
-          <span className="msg-contents-header-name">{userName}</span>
-          <span className="msg-contents-header-time">{msgTime}</span>
+    <div className="message-with-avatar">
+      <div className="message-card font-regular">
+        <div className="msg-avatar">
+          {isWhatsapp ? (
+            <img src={SVGS.Whatsapp} alt="wa-msg" height={40} width={40} />
+          ) : (
+            <Avatar id={userId} title={userName} />
+          )}
         </div>
-        {renderedComponents}
+        <div className="msg-contents">
+          <div className="msg-contents-header">
+            <span className="msg-contents-header-name font-semibold">
+              {userName}
+              {isWhatsapp && <div className="customer-tag">Customer</div>}
+            </span>
+            <span className="msg-contents-header-time font-regular">
+              {msgTime}
+            </span>
+          </div>
+          {renderedComponents}
+        </div>
       </div>
     </div>
   );

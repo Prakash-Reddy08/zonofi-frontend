@@ -35,7 +35,7 @@ export const initializeUserWorkspace = async (userId: string) => {
     globalThis.sellerFirebasedb,
     IS_PROD_ENV ? 'users_prod' : 'users_qa',
     userId,
-    'workspaces'
+    'workspaces',
   );
   const workspaceSnapshot = await getDocs(query(userWorkspaceRef, limit(1)));
   if (!workspaceSnapshot.empty) {
@@ -49,13 +49,13 @@ export const initializeUserWorkspace = async (userId: string) => {
       console.log(
         `added workspace ${workspace} collection in users_${
           IS_PROD_ENV ? 'prod' : 'qa'
-        }/${userId}/workspaces`
+        }/${userId}/workspaces`,
       );
     } catch (e) {
       throw new Error(
         `Failed to add workspace ${workspace} collection in users_${
           IS_PROD_ENV ? 'prod' : 'qa'
-        }/${userId}/workspaces : ${e}`
+        }/${userId}/workspaces : ${e}`,
       );
     }
   }
@@ -74,7 +74,7 @@ export const initializeUserChecklist = async (userId: string) => {
       globalThis.sellerFirebasedb,
       IS_PROD_ENV ? 'users_prod' : 'users_qa',
       userId,
-      'checklist'
+      'checklist',
     );
 
     const checklistSnapshot = await getDocs(query(userChecklistRef, limit(1)));
@@ -87,7 +87,7 @@ export const initializeUserChecklist = async (userId: string) => {
     // Get the checklist template
     const templateRef = collection(
       globalThis.sellerFirebasedb,
-      IS_PROD_ENV ? 'checklist_template' : 'checklist_template_new'
+      IS_PROD_ENV ? 'checklist_template' : 'checklist_template_new',
     );
     const snapshot = await getDocs(templateRef);
 
@@ -130,7 +130,7 @@ export const getTourProgress = async () => {
       globalThis.sellerFirebasedb,
       IS_PROD_ENV ? 'users_prod' : 'users_qa',
       userId,
-      'checklist'
+      'checklist',
     );
     console.log('collectionRef from firebasecontroller :', checklistRef);
     const snapshot = await getDocs(checklistRef);
@@ -142,14 +142,15 @@ export const getTourProgress = async () => {
         const data = doc.data();
 
         return { id: doc.id, ...data };
-      }
+      },
     );
 
     console.log('data from firebase : ', dataFromFirebase);
 
     const previouslyCompletedStepIndex = dataFromFirebase
       ?.sort((a, b) => a.order - b.order)
-      ?.filter((i) => i?.status === 'completed')?.length;
+      ?.filter((i) => i?.status === 'completed')
+      ?.pop()?.order;
     console.log('previouslyCompletedStepIndex', previouslyCompletedStepIndex);
 
     let activeStep = 0;
@@ -170,14 +171,14 @@ export const getTourProgress = async () => {
       return checklistItemIndex === 0
         ? 0
         : tourChecklistToModuleMap.findIndex((i) =>
-            i?.includes(checklistItemIndex)
+            i?.includes(checklistItemIndex),
           );
     };
     console.log(
       'setting active tour module index to :',
       getActiveContainerIndex(activeStep),
       ' from : ',
-      getActiveTourModuleIndex(store.getState())
+      getActiveTourModuleIndex(store.getState()),
     );
     dispatch(updateActiveTourModuleIndex(getActiveContainerIndex(activeStep)));
   }
@@ -195,35 +196,21 @@ export const updateTourProgress = async (itemId: string) => {
     tourDataFromFirebase?.find((i) => i?.id === itemId)?.status !== 'completed'
   ) {
     const itemOrder = tourDataFromFirebase?.find(
-      (i) => i?.id === itemId
+      (i) => i?.id === itemId,
     )?.order;
     if (itemOrder) {
       try {
-        for (let iOrder = 0; iOrder <= itemOrder; iOrder++) {
-          const iOrderItemId = tourDataFromFirebase?.find(
-            (i) => i?.order === iOrder
-          )?.id;
-          const iOrderItemStatus =
-            tourDataFromFirebase?.find((i) => i?.order === iOrder)?.status ===
-            'pending';
-          if (iOrderItemId && iOrderItemStatus) {
-            const itemRef = doc(
-              globalThis.sellerFirebasedb,
-              IS_PROD_ENV ? 'users_prod' : 'users_qa',
-              userId,
-              'checklist',
-              iOrderItemId
-            );
-            await updateDoc(itemRef, {
-              status: 'completed',
-              updatedAt: new Date().toISOString(),
-            });
-            console.log('updated tour progress for item', {
-              iOrderItemId,
-              iOrder,
-            });
-          }
-        }
+        const itemRef = doc(
+          globalThis.sellerFirebasedb,
+          IS_PROD_ENV ? 'users_prod' : 'users_qa',
+          userId,
+          'checklist',
+          itemId,
+        );
+        await updateDoc(itemRef, {
+          status: 'completed',
+          updatedAt: new Date().toISOString(),
+        });
         getTourProgress();
       } catch (e: any) {
         throw Error(`error while updating tour progress : ${e}`);
@@ -232,8 +219,8 @@ export const updateTourProgress = async (itemId: string) => {
   } else {
     dispatch(
       updateActiveChecklistItemIndex(
-        getActiveItemIndex(itemId, tourDataFromFirebase)
-      )
+        getActiveItemIndex(itemId, tourDataFromFirebase),
+      ),
     );
     return;
   }
@@ -254,7 +241,7 @@ export const resetTourProgress = async (itemIds: string[]) => {
       IS_PROD_ENV ? 'users_prod' : 'users_qa',
       userId,
       'checklist',
-      itemId
+      itemId,
     );
     batch.update(itemRef, {
       status: 'pending',
@@ -275,7 +262,7 @@ export const initializeAgentFlow = async (userId: string) => {
       globalThis.sellerFirebasedb,
       IS_PROD_ENV ? 'users_prod' : 'users_qa',
       userId,
-      'agent_flow'
+      'agent_flow',
     );
 
     const agentFlowItems = [
@@ -285,7 +272,7 @@ export const initializeAgentFlow = async (userId: string) => {
     ];
 
     const agentFlowItemsSnapshot = await getDocs(
-      query(agentFlowItemsRef, limit(1))
+      query(agentFlowItemsRef, limit(1)),
     );
 
     if (!agentFlowItemsSnapshot.empty) {
@@ -305,7 +292,7 @@ export const initializeAgentFlow = async (userId: string) => {
       console.log(
         `Initialized agent flow item ${agentFlowItem} for user ${userId} : `,
         ' docId : ',
-        agentFlowItemDoc?.id
+        agentFlowItemDoc?.id,
       );
     }
     return agentFlowUpdatedItems;
@@ -326,7 +313,7 @@ export const getAgentFlowProgress = async () => {
       globalThis.sellerFirebasedb,
       IS_PROD_ENV ? 'users_prod' : 'users_qa',
       userId,
-      'agent_flow'
+      'agent_flow',
     );
     console.log('agentFlowRef from firebasecontroller :', agentFlowRef);
     const snapshot = await getDocs(agentFlowRef);
@@ -338,7 +325,7 @@ export const getAgentFlowProgress = async () => {
         const data = doc.data();
 
         return { id: doc.id, ...data };
-      }
+      },
     );
     dispatch(updateAgentDataFromFirebase(agentFlowDataFromFirebase));
     return agentFlowDataFromFirebase;
@@ -358,20 +345,20 @@ export const updateAgentFlowProgress = async (order: number) => {
     'completed'
   ) {
     const itemId = agentFlowDataFromFirebase?.find(
-      (i) => i?.order === order
+      (i) => i?.order === order,
     )?.id;
     console.log(
       'item id from updateAgentFlowProgress: ',
       itemId,
       'item status from updateAgentFlowProgress: ',
-      agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status
+      agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status,
     );
     const itemRef = doc(
       globalThis.sellerFirebasedb,
       IS_PROD_ENV ? 'users_prod' : 'users_qa',
       userId,
       'agent_flow',
-      itemId
+      itemId,
     );
     await updateDoc(itemRef, {
       status: 'completed',
@@ -398,7 +385,7 @@ export const resetAgentFlowProgress = async () => {
       IS_PROD_ENV ? 'users_prod' : 'users_qa',
       userId,
       'agent_flow',
-      itemId
+      itemId,
     );
     batch.update(itemRef, {
       status: 'pending',

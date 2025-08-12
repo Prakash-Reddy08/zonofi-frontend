@@ -10,7 +10,6 @@ import {
   useAppSelector,
   useGetCampaignProductsMutation,
   Product,
-  SchemeTypes,
   CategoryFilterItem,
   ProductVariants,
   useRemoveProductFromCampaignMutation,
@@ -27,23 +26,13 @@ import {
   ColumnKey,
   ColumnConfig,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState } from 'react';
-import { debounce, remove } from 'lodash';
-import { useSearchParams } from 'react-router-dom';
-import {
-  CustomPopUp,
-  CustomSvg,
-  SHARED_SVGS,
-  colors,
-  Tag,
-  getTagItem,
-} from '@zonofi/shared';
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { SHARED_SVGS, colors, Tag, getTagItem } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
 import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
-import { OfferTooltip } from '@zonofi/seller-design-system';
-import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 interface ProductsListProps {
@@ -69,7 +58,6 @@ export const useProductsList = (props: ProductsListProps) => {
     useGetCampaignProductsMutation();
   const [fetchProdctFilters, productFiltersResponse] =
     useGetCampaignProductsMutation();
-  const [params] = useSearchParams();
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
   const [removeProductFromCampaign, removeProductFromCampaignResponse] =
     useRemoveProductFromCampaignMutation();
@@ -77,8 +65,9 @@ export const useProductsList = (props: ProductsListProps) => {
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const location = useLocation();
 
-  const campaignId = params?.get('id') || '';
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const skuCode =
     appliedFilters?.stringInputItem &&
@@ -133,13 +122,13 @@ export const useProductsList = (props: ProductsListProps) => {
     (x) => ({
       id: x?.divisionId,
       text: x?.name,
-    })
+    }),
   );
   const categories = productFiltersResponse?.data?.data?.categoryCodes?.map(
     (x) => ({
       id: x?.categoryCode,
       text: x?.categoryName,
-    })
+    }),
   );
 
   const listInputItems = [
@@ -198,7 +187,7 @@ export const useProductsList = (props: ProductsListProps) => {
           title: actionToastContentData.title,
           description: actionToastContentData.description,
           type: MultiToastType.SUCCESS,
-        })
+        }),
       );
       getProductList();
     }
@@ -236,7 +225,7 @@ export const useProductsList = (props: ProductsListProps) => {
     item: ProductVariants,
     key: string,
     truncate: number,
-    maxLimit: number
+    maxLimit: number,
   ) => {
     let limit = maxLimit;
     if (item?.id === selectedCategoryId) {
@@ -286,15 +275,15 @@ export const useProductsList = (props: ProductsListProps) => {
                             truncate,
                             false,
                             false,
-                            () => null
-                          )
+                            () => null,
+                          ),
                       )}
                   </div>
                   {itemsList?.length > maxLimit && (
                     <div
                       onClick={() => {
                         setSelectedCategoryId(
-                          selectedCategoryId === item?.id ? 0 : item?.id
+                          selectedCategoryId === item?.id ? 0 : item?.id,
                         );
                       }}
                       style={{
@@ -350,7 +339,7 @@ export const useProductsList = (props: ProductsListProps) => {
 
   const selectedData =
     campaignProductsResponse?.data?.data?.products?.map(
-      (x) => x?.productVariants[0]?.id
+      (x) => x?.productVariants[0]?.id,
     ) ?? [];
 
   const checkboxData = {
@@ -434,7 +423,7 @@ export const useProductsList = (props: ProductsListProps) => {
               product,
               'categoryName',
               20,
-              2
+              2,
             )}
           </div>
         ),
@@ -484,7 +473,7 @@ export const useProductsList = (props: ProductsListProps) => {
     () => {},
     '',
     () => {},
-    checkboxData
+    checkboxData,
   );
   const handleKeyEnter = () => {};
 
@@ -498,7 +487,7 @@ export const useProductsList = (props: ProductsListProps) => {
     endRecord: campaignProductsResponse?.data?.data?.endRecord ?? 20,
     totalRecords: campaignProductsResponse?.data?.data?.total ?? 0,
     columnData: getTableData(
-      campaignProductsResponse?.data?.data?.products ?? []
+      campaignProductsResponse?.data?.data?.products ?? [],
     ),
     productList: campaignProductsResponse?.data?.data?.products ?? [],
     isLoading: campaignProductsResponse?.isLoading,
@@ -507,7 +496,7 @@ export const useProductsList = (props: ProductsListProps) => {
     handleKeyEnter,
     productIds:
       campaignProductsResponse?.data?.data?.products?.map((x) =>
-        x?.productVariants?.[0]?.id?.toString()
+        x?.productVariants?.[0]?.id?.toString(),
       ) ?? [],
     getProductList,
     selectedIds,

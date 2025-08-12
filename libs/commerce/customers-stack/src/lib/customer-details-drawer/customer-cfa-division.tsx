@@ -66,7 +66,7 @@ const DivisionComponent = (props: {
     return data?.divisions?.map((each) => each?.id);
   }, [data?.divisions]);
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>(
-    selectedDivisionString
+    selectedDivisionString,
   );
 
   // Menu state
@@ -107,6 +107,7 @@ const DivisionComponent = (props: {
   useEffect(() => {
     divisionsAPI({
       workspaceId: workspaceId,
+      sortBy: 'createdDate',
     });
   }, []);
 
@@ -151,7 +152,7 @@ const DivisionComponent = (props: {
   const handleDeleteCfaDivision = () => {
     const updateCfaExistenData =
       customerDetails?.customerCfaDivisionCodes?.filter(
-        (each) => each?.cfaCode !== data?.cfaCode
+        (each) => each?.cfaCode !== data?.cfaCode,
       );
     InvokeUpdateCustomer(updateCfaExistenData);
   };
@@ -368,8 +369,8 @@ const DivisionComponent = (props: {
                           if (isSelected) {
                             setSelectedDivisions(
                               selectedDivisions.filter(
-                                (eachSelectedId) => eachSelectedId !== i?.id
-                              )
+                                (eachSelectedId) => eachSelectedId !== i?.id,
+                              ),
                             );
                           } else {
                             setSelectedDivisions([
@@ -397,7 +398,7 @@ const DivisionComponent = (props: {
                       <span className="name">{i.name}</span>
                     </div>
                   );
-                }
+                },
               )}
             </div>
           ) : (
@@ -452,7 +453,7 @@ const DivisionComponent = (props: {
                       <span className="name">{i.name}</span>
                     </div>
                   );
-                }
+                },
               )}
             </div>
           )}

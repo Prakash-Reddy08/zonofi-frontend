@@ -34,12 +34,12 @@ export const useActiveCustomersList = () => {
         ...params,
       });
     },
-    [appliedDateRange]
+    [appliedDateRange],
   );
 
   const memoizedActiveCustomers = useMemo(
     () => activeCustomersApiResponse?.data?.activeUsers ?? [],
-    [activeCustomersApiResponse?.data?.activeUsers]
+    [activeCustomersApiResponse?.data?.activeUsers],
   );
 
   const {
@@ -91,5 +91,9 @@ export const useActiveCustomersList = () => {
     setDateRangeSelection,
     pageNo,
     onScroll,
+    isLoading:
+      pageNo === 1 &&
+      (activeCustomersApiResponse.isUninitialized ||
+        activeCustomersApiResponse.isLoading),
   };
 };

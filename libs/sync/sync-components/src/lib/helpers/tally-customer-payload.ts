@@ -2,7 +2,7 @@
 export const getTallyCustomerAlterIdsWithinDateRange = (
   fromDate: string,
   toDate: string,
-  companyName?: string
+  companyName?: string,
 ) => {
   return `
      <ENVELOPE>
@@ -40,7 +40,7 @@ export const getTallyCustomerAlterIdsWithinDateRange = (
 export const getTallyCustomersWithinAlterIds = (
   alterId1: string,
   alterId2: string,
-  companyName?: string
+  companyName?: string,
 ) => {
   return `
     <ENVELOPE>
@@ -115,7 +115,7 @@ export const getTallyCustomersWithinAlterIds = (
 
 export const getTallyCustomersWithAlterId = (
   alterId: string,
-  companyName: string
+  companyName: string,
 ) => {
   return `
        <ENVELOPE>
@@ -195,7 +195,7 @@ export const getTallyCustomersWithAlterId = (
 export const getTallyCustomerWithDateRange = (
   fromDate: string,
   toDate: string,
-  companyName?: string
+  companyName?: string,
 ) => {
   return `
       <ENVELOPE>
@@ -237,7 +237,7 @@ export const getTallyTrailBalanceWithDateRange = (
   fromDate: string,
   toDate: string,
   ledgerNames: string[],
-  companyName?: string
+  companyName?: string,
 ) => {
   const ledgerCondition =
     ledgerNames.length > 0
@@ -267,6 +267,7 @@ export const getTallyTrailBalanceWithDateRange = (
             <TDL>
                 <TDLMESSAGE>
                     <COLLECTION NAME='Ledger Outstandings' ISMODIFY='Yes'>
+                        <CHILDOF>$$GroupSundryDebtors</CHILDOF>
                         <NATIVEMETHOD>openingBalance, closingBalance</NATIVEMETHOD>
                         <NATIVEMETHOD>guid</NATIVEMETHOD>
                         <COMPUTE>parentGuid:$GUID:GROUP:$parent</COMPUTE>

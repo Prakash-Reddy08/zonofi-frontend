@@ -9,6 +9,7 @@ import {
   useSubscribeMutation,
   dispatch,
   updateChosenPlanInMyAccount,
+  useLazySendAgreementDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 export interface Plan {
   id: string;
@@ -32,7 +33,8 @@ export type SelectedScreen =
   | 'planSelection'
   | 'paymentSuccessful'
   | 'paymentFailed'
-  | 'purchasePlan';
+  | 'purchasePlan'
+  | 'userAgreement';
 export type AvailableCurrency = 'INR' | 'USD';
 const PLANS: Plan[] = [
   {
@@ -90,6 +92,9 @@ export const usePaymentModal = () => {
   const [activeCustomers, setActiveCustomers] = useState(3000);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [plansAPI, plansAPIResponse] = useLazyGetBusinessPlanDetailsQuery();
+  const [selectedPlanCode, setSelectedPlanCode] = useState<string>('');
+  const [sendAgreementDetailsAPI, sendAgreementDetailsAPIResponse] =
+    useLazySendAgreementDetailsQuery();
   const [subscribeAPI, subscribeAPIResponse] = useSubscribeMutation();
   const [plans, setPlans] = useState<Plan[]>(PLANS);
   const chosenPlanInMyAccount = useAppSelector(getChosenPlanInMyAccount);
@@ -160,18 +165,20 @@ export const usePaymentModal = () => {
   const handlePlanSelect = (plan: Plan) => {
     if (!plan?.planCode && !plan?.id) return;
     setSelectedPlan(plan);
-    console.log(plan, 'plan ===================>');
-    subscribeAPI({
-      body: {
-        plan: {
-          plan_code: plan?.planCode || plan?.id || '',
-        },
-        workspaceId,
-      },
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    });
+    setSelectedPlanCode(plan?.planCode || '');
+    setCurrentScreen('userAgreement');
+    // console.log(plan, 'plan ===================>');
+    // subscribeAPI({
+    //   body: {
+    //     plan: {
+    //       plan_code: plan?.planCode || plan?.id || '',
+    //     },
+    //     workspaceId,
+    //   },
+    //   params: {
+    //     sellerWorkspaceId: workspaceId,
+    //   },
+    // });
   };
 
   const formatPrice = (priceINR: number, priceUSD: number) => {
@@ -214,20 +221,11 @@ export const usePaymentModal = () => {
 
   const handlePlanSelectForMyAccount = (plan: Plan) => {
     setSelectedPlan(plan);
+    setCurrentScreen('userAgreement');
     const planCode = plansAPIResponse?.data?.plans?.find(
       (x) => x?.name.trim() === plan?.name,
     )?.plan_code;
-    subscribeAPI({
-      body: {
-        plan: {
-          plan_code: planCode || '',
-        },
-        workspaceId,
-      },
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    });
+    setSelectedPlanCode(planCode || '');
   };
 
   useEffect(() => {
@@ -295,6 +293,7 @@ export const usePaymentModal = () => {
           title: 'Success',
         });
       } else {
+        // setCurrentScreen('userAgreement');
         setCurrentScreen('purchasePlan');
       }
     } else if (
@@ -312,6 +311,45 @@ export const usePaymentModal = () => {
       });
     }
   }, [subscribeAPIResponse]);
+
+  React.useEffect(() => {
+    if (sendAgreementDetailsAPIResponse.isSuccess) {
+      subscribeAPI({
+        body: {
+          plan: {
+            plan_code: selectedPlanCode || '',
+          },
+          workspaceId,
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [sendAgreementDetailsAPIResponse]);
+
+  const handleSignAgreement = ({
+    name,
+    email,
+  }: {
+    name: string;
+    email: string;
+  }) => {
+    console.log('name: ', name);
+    console.log('email: ', email);
+    sendAgreementDetailsAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        isAgreementAccepted: true,
+        name,
+        email,
+        ipAddress: '127.0.0.1',
+      },
+    });
+    setCurrentScreen('purchasePlan');
+  };
 
   // React.useEffect(() => {
   //   if (plans.length > 0) {
@@ -336,5 +374,6 @@ export const usePaymentModal = () => {
     handleSuggestPlan,
     setToastMsg,
     toastMsg,
+    handleSignAgreement,
   };
 };

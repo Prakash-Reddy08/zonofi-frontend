@@ -1,103 +1,20 @@
 import {
   CampaignMessage,
   getFormattedAmount,
-  ImageFileExtentions,
   InvoiceListItem,
   InvoiceMessage,
-  Media,
   MessageType,
-  MsgTemplate,
   OrderMessage,
   PaymentMessage,
-  TemplateComponent,
-  TemplateComponents,
-  TemplateParameters,
+  TemplateKeys,
   TemplateParams,
-  WhatsAppInteractive,
 } from '@zonofi/common';
-import { isArray, isEmpty } from 'lodash';
-import { TemplateKeys } from '../types';
+import { isArray } from 'lodash';
 import moment from 'moment';
-
-export const getNoIntentTemplate = (
-  url: string,
-  type: 'document' | 'image',
-  text: string,
-  filename?: string
-): MsgTemplate => {
-  return {
-    media: {
-      params: [
-        {
-          type: 'header',
-          parameters: [
-            { type: type, [type]: { link: url, filename: filename } },
-          ],
-        },
-      ],
-      components: [
-        {
-          type: 'HEADER',
-          format:
-            type === 'image'
-              ? 'IMAGE'
-              : type === 'document'
-              ? 'DOCUMENT'
-              : undefined,
-        },
-        { type: 'BODY', text: text },
-      ],
-    },
-  };
-};
-
-export const getMediaTemplateFromObject = (
-  media: Media[],
-  text: string,
-  fileUrl?: string
-): MsgTemplate => {
-  const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
-    type: 'header',
-    parameters: [
-      cntType?.includes('image') || ImageFileExtentions.includes(cntType)
-        ? {
-            type: 'image',
-            image: { link: path || cUrl || fileUrl, filename: name },
-          }
-        : {
-            type: 'document',
-            document: { link: path || cUrl || fileUrl, filename: name },
-          },
-    ],
-  })) as TemplateParams;
-  const mediaComponents = media.map(({ cntType }) =>
-    cntType?.includes('image')
-      ? {
-          type: 'HEADER',
-          format: 'IMAGE',
-        }
-      : { type: 'HEADER', format: 'DOCUMENT' }
-  ) as TemplateComponents;
-
-  const captionValue = (media: Media[]) => {
-    const caption = media.find(({ caption }) => caption)?.caption;
-    return caption;
-  };
-
-  return {
-    media: {
-      params: mediaParams,
-      components: [
-        ...mediaComponents,
-        { type: 'BODY', text: captionValue(media) || text },
-      ],
-    },
-  };
-};
 
 export const getOrderTemplateParams = (
   data: OrderMessage,
-  sellerName: string
+  sellerName: string,
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
   return {
     new_order_created: [
@@ -151,7 +68,7 @@ export const getOrderTemplateParams = (
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
                 ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
+                    Number(data?.orderSaving) / 100 || 0,
                   )}`
                 : ''
             } ${
@@ -190,7 +107,7 @@ export const getOrderTemplateParams = (
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
                 ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
+                    Number(data?.orderSaving) / 100 || 0,
                   )}`
                 : ''
             } ${
@@ -229,7 +146,7 @@ export const getOrderTemplateParams = (
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
                 ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
+                    Number(data?.orderSaving) / 100 || 0,
                   )}`
                 : ''
             } ${
@@ -251,7 +168,7 @@ export const getOrderTemplateParams = (
 
 export const getInvoiceTemplateParams = (
   data: InvoiceMessage,
-  sellerName: string
+  sellerName: string,
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
   return {
     invoice: [
@@ -298,7 +215,7 @@ export const getPaymentTemplateParams = (
   data: PaymentMessage,
   sellerName: string,
   customerName: string,
-  fileUrl: string = ''
+  fileUrl: string = '',
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
   const invoice = isArray(data?.invoice) ? data?.invoice : [];
   return {
@@ -429,7 +346,7 @@ export const getPaymentTemplateParams = (
 };
 
 export const getListTemplateParams = (
-  data: any
+  data: any,
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
   if (!isArray(data)) return { invoice_list: [] };
   return {
@@ -449,10 +366,10 @@ export const getListTemplateParams = (
                   `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
                     item.docNumber
                   } | Due Date: ${moment(item.dueDate).format(
-                    'Do MMM'
+                    'Do MMM',
                   )} | Amount: ${getFormattedAmount(
-                    Number(item.invoiceAmount)
-                  )}`
+                    Number(item.invoiceAmount),
+                  )}`,
               )
               .join('\n'),
           },
@@ -463,7 +380,7 @@ export const getListTemplateParams = (
 };
 
 export const getCampaignParams = (
-  data: CampaignMessage
+  data: CampaignMessage,
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
   return {
     campaign: [
@@ -501,7 +418,7 @@ export const getCampaignParams = (
 
 export const getTemplateKey = (
   status: string,
-  templateName?: string
+  templateName?: string,
 ): TemplateKeys | undefined => {
   switch (status.toLowerCase()) {
     case 'addingitems':

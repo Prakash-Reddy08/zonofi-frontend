@@ -53,28 +53,28 @@ const getCampaignTemplateResponse = (
   responseData: WhatsappTemplateData[],
   templateType: SelectedTemplate,
   selectedLanguage: string,
-  searchKey: string
+  searchKey: string,
 ) => {
   // Filter templates based on type
   const dataToUse =
     templateType === SelectedTemplate.CUSTOM
       ? responseData?.filter((x) => x?.isCustomized)
       : templateType === SelectedTemplate.ALL
-      ? responseData
-      : responseData?.filter((x) => !x?.isCustomized);
+        ? responseData
+        : responseData?.filter((x) => !x?.isCustomized);
 
   // Process each template
   const data =
     dataToUse?.map((campaign) => {
       // Extract template components
       const headerBody = campaign?.components?.find(
-        (x) => x?.type === 'HEADER'
+        (x) => x?.type === 'HEADER',
       );
       const campaignBody = campaign?.components?.find(
-        (x) => x?.type === 'BODY'
+        (x) => x?.type === 'BODY',
       );
       const carouselBody = campaign?.components?.find(
-        (x) => x?.type === 'CAROUSEL'
+        (x) => x?.type === 'CAROUSEL',
       );
 
       // Process footer
@@ -102,16 +102,16 @@ const getCampaignTemplateResponse = (
       const campaignDescription =
         campaignBody?.text.replace(
           /\*?\{\{(\d)\}\}\*?/g,
-          (_, index) => bodyTextValues[index - 1]
+          (_, index) => bodyTextValues[index - 1],
         ) ?? '';
 
       // Determine product view type
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
 
       // Process product list for carousel
       const productList =
@@ -145,7 +145,7 @@ const getCampaignTemplateResponse = (
         const key = value.replace(/^{{|}}$/g, '');
 
         const isPredefined = Object.values(CampaignMessage).includes(
-          key as CampaignMessage
+          key as CampaignMessage,
         );
 
         return {
@@ -163,7 +163,7 @@ const getCampaignTemplateResponse = (
             ?.replace('_2_zono_digital_prod_v1', '')
             ?.replace('_zono_digital_qa_v1', '')
             ?.replace('zono_digital_qa', '')
-            ?.replace('zono_digital_prod', '')
+            ?.replace('zono_digital_prod', ''),
         ),
         environment: 'all',
         campaignName: '',
@@ -187,7 +187,7 @@ const getCampaignTemplateResponse = (
   // Filter by language
   if (!_.isEmpty(selectedLanguage)) {
     filteredData = filteredData?.filter(
-      (x) => x?.language === selectedLanguage
+      (x) => x?.language === selectedLanguage,
     );
   }
 
@@ -197,7 +197,7 @@ const getCampaignTemplateResponse = (
       x?.campaignTitle
         ?.toLowerCase()
         ?.replace(/\s/g, '')
-        ?.includes(searchKey?.toLowerCase()?.replace(/\s/g, ''))
+        ?.includes(searchKey?.toLowerCase()?.replace(/\s/g, '')),
     );
   }
 
@@ -259,13 +259,13 @@ export const useCampaignTypeSelection = () => {
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/business-woman-working-on-laptop.json',
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Publishing.json',
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Sending.json',
-          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success_new.json',
         ]
       : [
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/business-woman-working-on-laptop.json',
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Publishing.json',
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/loader.json',
-          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success_new.json',
         ];
 
   /**
@@ -295,7 +295,7 @@ export const useCampaignTypeSelection = () => {
   const onClickPublish = (
     sendAll: boolean,
     campaignId: string,
-    customerIds?: string[]
+    customerIds?: string[],
   ) => {
     publishCampaign({
       workspaceId,
@@ -333,7 +333,7 @@ export const useCampaignTypeSelection = () => {
       // Find trial campaign or use first available
       const data_ =
         campaignListResponse?.data?.data?.find((x) =>
-          x?.name?.includes('Trial')
+          x?.name?.includes('Trial'),
         ) ?? campaignListResponse?.data?.data?.[0];
 
       // Process template data
@@ -341,14 +341,14 @@ export const useCampaignTypeSelection = () => {
         [data_.template],
         SelectedTemplate.ALL,
         'en',
-        ''
+        '',
       );
 
       // Update campaign data
       onChange('messages', data?.[0]?.messages);
       onChange('selectedCampaignId', data_.id);
       dispatch(
-        updateCampaignData({ ...campaignData, selectedCampaignId: data_.id })
+        updateCampaignData({ ...campaignData, selectedCampaignId: data_.id }),
       );
     }
   }, [campaignListResponse]);
@@ -399,7 +399,7 @@ export const useCampaignTypeSelection = () => {
   useEffect(() => {
     if (getCustomerDetailsRes?.isSuccess) {
       dispatch(
-        updateCurrentChannel(getCustomerDetailsRes?.data?.inviteId ?? '')
+        updateCurrentChannel(getCustomerDetailsRes?.data?.inviteId ?? ''),
       );
     }
   }, [getCustomerDetailsRes]);
@@ -411,7 +411,7 @@ export const useCampaignTypeSelection = () => {
     if (successModal) {
       if (isTourActive) {
         const checklistItemId = tourDataFromFirebase?.find(
-          (tour) => tour.order === activeChecklistItemIndex
+          (tour) => tour.order === activeChecklistItemIndex,
         )?.id;
         checklistItemId && updateTourProgress(checklistItemId);
       } else {

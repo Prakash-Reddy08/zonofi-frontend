@@ -335,7 +335,7 @@ export const ZoHubInputText: React.FC<HubInputTextProps> = ({
             paddingRight: 12,
             fontSize: 16,
             fontFamily: 'Segoe-UI-VF',
-            gap: 4,
+            gap: 6,
           },
           startAdornment: startAdornment && (
             <span className="input_text__adornment">{startAdornment}</span>

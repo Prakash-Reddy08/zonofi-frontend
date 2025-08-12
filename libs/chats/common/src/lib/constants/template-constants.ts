@@ -1,5 +1,5 @@
-import { TemplateComponents } from '@zonofi/common';
-import { TemplateButtonKeys, TemplateKeys } from '../types';
+import { TemplateComponents, TemplateKeys } from '@zonofi/common';
+import { TemplateButtonKeys } from '../types';
 
 export const TemplateComponentsMap: Record<TemplateKeys, TemplateComponents> = {
   payment_received: [

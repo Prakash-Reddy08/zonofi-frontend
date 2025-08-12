@@ -1680,10 +1680,122 @@ export default class App {
     function loadPreferences() {
       try {
         const preferences = JSON.parse(readFileSync(preferencesFile, 'utf8'));
-        return preferences;
+
+        const migratedPreferences = checkAndMigrateAlterIds(preferences);
+
+        if (migratedPreferences !== preferences) {
+          savePreferences(migratedPreferences);
+        }
+
+        return migratedPreferences;
       } catch (error) {
         return {};
       }
+    }
+
+    function checkAndMigrateAlterIds(preferences) {
+      if (!preferences) return preferences;
+
+      const workspaceId = preferences?.userData?.workspaceId;
+      const lastSyncedCompanyName = preferences?.settings?.companyNamePrev;
+
+      console.log('Alter ID migration check started...');
+
+      if (!workspaceId || !lastSyncedCompanyName) {
+        console.log(
+          'Missing workspace ID or last synced company name, skipping migration.',
+        );
+        return preferences;
+      }
+
+      const alterIdKeys = [
+        'TEMP_PRODUCT_ALTERID',
+        'PRODUCT_ALTERID',
+        'TEMP_CUSTOMER_ALTERID',
+        'CUSTOMER_ALTERID',
+        'TEMP_VOUCHERS_ALTERID',
+        'VOUCHERS_ALTERID',
+        'TEMP_VOUCHERS_PRODUCTS_ALTERID',
+        'VOUCHERS_PRODUCTS_ALTERID',
+        'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
+        'VOUCHERS_CUSTOMERS_ALTERID',
+      ];
+
+      let hasChanges = false;
+      const migratedPreferences = { ...preferences };
+
+      alterIdKeys.forEach((key) => {
+        const alterIdData = preferences[key];
+
+        if (alterIdData && typeof alterIdData === 'object') {
+          if (alterIdData[workspaceId]) {
+            // Old format (string or number)
+            if (
+              typeof alterIdData[workspaceId] === 'string' ||
+              typeof alterIdData[workspaceId] === 'number'
+            ) {
+              console.log(
+                `Migrating ${key} (workspaceId: ${workspaceId}) from old to new format.`,
+              );
+              const alterIdValue = alterIdData[workspaceId];
+              migratedPreferences[key] = {
+                [workspaceId]: {
+                  [lastSyncedCompanyName]: alterIdValue,
+                },
+              };
+              hasChanges = true;
+            }
+            // else already new format, no log needed
+          } else {
+            const existingWorkspaceIds = Object.keys(alterIdData);
+            if (existingWorkspaceIds.length > 0) {
+              let needsMigration = false;
+              const oldFormatData = {};
+
+              existingWorkspaceIds.forEach((existingWorkspaceId) => {
+                const value = alterIdData[existingWorkspaceId];
+                if (typeof value === 'string' || typeof value === 'number') {
+                  oldFormatData[existingWorkspaceId] = value;
+                  needsMigration = true;
+                }
+              });
+
+              if (needsMigration) {
+                console.log(
+                  `Migrating ${key} from old format(s) under other workspaceIds to current workspaceId.`,
+                );
+                const newFormatData = { [workspaceId]: {} };
+
+                Object.keys(oldFormatData).forEach((existingWorkspaceId) => {
+                  newFormatData[workspaceId][lastSyncedCompanyName] =
+                    oldFormatData[existingWorkspaceId];
+                });
+
+                if (
+                  alterIdData[workspaceId] &&
+                  typeof alterIdData[workspaceId] === 'object'
+                ) {
+                  newFormatData[workspaceId] = {
+                    ...newFormatData[workspaceId],
+                    ...alterIdData[workspaceId],
+                  };
+                }
+
+                migratedPreferences[key] = newFormatData;
+                hasChanges = true;
+              }
+            }
+          }
+        }
+      });
+
+      if (hasChanges) {
+        console.log('Alter ID migration completed with some changes.');
+      } else {
+        console.log('Alter ID migration not needed.');
+      }
+
+      return migratedPreferences;
     }
 
     // Save preferences
@@ -1992,41 +2104,41 @@ export default class App {
       }
     });
 
-    ipcMain.handle('setDate', () => {
-      console.log('called setDate');
-      const savedPreferences = loadPreferences();
+    // ipcMain.handle('setDate', () => {
+    //   console.log('called setDate');
+    //   const savedPreferences = loadPreferences();
 
-      console.log('savedPreferences: ', savedPreferences);
+    //   console.log('savedPreferences: ', savedPreferences);
 
-      savePreferences({
-        ...savedPreferences,
-        settings: {
-          ...savedPreferences.settings,
-          voucherCustomerStartDate: new Date()
-            .toISOString()
-            .split('T')[0]
-            .replace(/-/g, ''),
-        },
-      });
-    });
+    //   savePreferences({
+    //     ...savedPreferences,
+    //     settings: {
+    //       ...savedPreferences.settings,
+    //       voucherCustomerStartDate: new Date()
+    //         .toISOString()
+    //         .split('T')[0]
+    //         .replace(/-/g, ''),
+    //     },
+    //   });
+    // });
 
-    ipcMain.handle('setDateVoucherProduct', () => {
-      console.log('called setDateVoucherProduct');
-      const savedPreferences = loadPreferences();
+    // ipcMain.handle('setDateVoucherProduct', () => {
+    //   console.log('called setDateVoucherProduct');
+    //   const savedPreferences = loadPreferences();
 
-      console.log('savedPreferences: ', savedPreferences);
+    //   console.log('savedPreferences: ', savedPreferences);
 
-      savePreferences({
-        ...savedPreferences,
-        settings: {
-          ...savedPreferences.settings,
-          voucherProductStartDate: new Date()
-            .toISOString()
-            .split('T')[0]
-            .replace(/-/g, ''),
-        },
-      });
-    });
+    //   savePreferences({
+    //     ...savedPreferences,
+    //     settings: {
+    //       ...savedPreferences.settings,
+    //       voucherProductStartDate: new Date()
+    //         .toISOString()
+    //         .split('T')[0]
+    //         .replace(/-/g, ''),
+    //     },
+    //   });
+    // });
 
     ipcMain.handle('logCompany', (event, checkCompanyName) => {
       console.log('Changed company Name', checkCompanyName);

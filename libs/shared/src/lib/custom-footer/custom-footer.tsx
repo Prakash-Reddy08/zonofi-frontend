@@ -67,7 +67,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
           shadowRadius: 4,
           elevation: 2,
           marginLeft: marginLeft ?? 'auto',
-          marginRight: marginRight ?? 'auto',
+          // marginRight: marginRight ?? 'auto',
           ...customInnerStyles,
         }}
       >

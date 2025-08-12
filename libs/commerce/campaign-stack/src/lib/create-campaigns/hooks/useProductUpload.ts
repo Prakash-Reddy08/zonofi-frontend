@@ -20,7 +20,7 @@ import {
 import { checkIsValidFile } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface ProductsUploadHookProps {
   campaignData: CampaignDataProps;
@@ -58,8 +58,8 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
   const [isFileParsed, setIsFileParsed] = useState(false);
   const { theme } = useContext(ThemeContext);
 
-  const [params] = useSearchParams();
-  const campaignId = params?.get('id') || '';
+  const location = useLocation();
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const [columnData, setColumnData] = useState<{
     fileCoumn: {
@@ -140,7 +140,7 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
       ) {
         formData?.append(
           'campaign[id]',
-          campaignData?.selectedCampaignId || campaignId
+          campaignData?.selectedCampaignId || campaignId,
         );
       }
 
@@ -175,10 +175,13 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
         })) ?? [];
 
       const fileConfig = uploadProductResponse?.data?.excelColumns
-        ? uploadProductResponse?.data?.excelColumns.reduce((acc, item) => {
-            acc[item] = { name: item };
-            return acc;
-          }, {} as Record<string, { name: string }>)
+        ? uploadProductResponse?.data?.excelColumns.reduce(
+            (acc, item) => {
+              acc[item] = { name: item };
+              return acc;
+            },
+            {} as Record<string, { name: string }>,
+          )
         : {};
 
       setColumnData({
@@ -201,7 +204,7 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
           title: 'SUCCESS',
           description: `${mapProductResponse?.data?.previewData?.length} customers added to campaign successfully`,
           type: MultiToastType.SUCCESS,
-        })
+        }),
       );
     } else if (mapProductResponse?.isError) {
       dispatch(
@@ -210,7 +213,7 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
           title: 'ERROR',
           description: 'something went wrong',
           type: MultiToastType.ERROR,
-        })
+        }),
       );
     }
   }, [mapProductResponse]);
@@ -243,7 +246,7 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
     '',
     () => {},
     '',
-    () => {}
+    () => {},
   );
 
   return {

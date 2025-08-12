@@ -43,6 +43,9 @@ export const useLoginSignupScreen = () => {
     utmSource: '',
     utmCampaign: '',
     utmMedium: '',
+    utmContent: '',
+    utmId: '',
+    utmTerm: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -115,7 +118,7 @@ export const useLoginSignupScreen = () => {
   };
 
   const onRegister = () => {
-    registerSellerAPI({
+    const payload = {
       ...(sellerDetails?.gstin?.length !== 0
         ? { gstIn: sellerDetails?.gstin }
         : {}),
@@ -123,7 +126,7 @@ export const useLoginSignupScreen = () => {
         ? {
             gstValidityEndDate: moment(
               sellerDetails?.gstValidTill,
-              'DD/MM/YYYY'
+              'DD/MM/YYYY',
             ).format('YYYY-MM-DD'),
           }
         : {}),
@@ -141,8 +144,13 @@ export const useLoginSignupScreen = () => {
       businessCategory: sellerDetails?.category,
       mobile: `091${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
-      planCode: 'OND001',
-    });
+      // planCode: 'OND001',
+    };
+
+    if (!payload.companyEmail) {
+      delete payload.companyEmail;
+    }
+    registerSellerAPI(payload);
     // if (planCode === 'custom') {
     //   goToStep(SignUpStepEnum.CONTACT_US);
     // }
@@ -188,7 +196,7 @@ export const useLoginSignupScreen = () => {
             utmCampaign: sellerDetails?.utmCampaign || '',
             tagIds: tagIds,
           }),
-        }
+        },
       );
 
       const text = await response.json();
@@ -252,10 +260,9 @@ export const useLoginSignupScreen = () => {
 
       return tagMap[medium ?? ''] || tagMap[source ?? ''] || [11]; // Default fallback
     };
-
     const tagIdsRes = getTagIds(
       sellerDetails?.utmMedium,
-      sellerDetails?.utmSource
+      sellerDetails?.utmSource,
     );
     setTagIds(tagIdsRes);
   }, [sellerDetails?.utmMedium, sellerDetails?.utmSource]);
@@ -283,7 +290,7 @@ export const useLoginSignupScreen = () => {
       };
       const fullMessage = error?.data?.message;
       const match = fullMessage?.match(
-        /(?:Error while creating workspace:\s*)+(.*)/
+        /(?:Error while creating workspace:\s*)+(.*)/,
       );
       const finalMessage = match ? match[1] : fullMessage;
       setErrorObj({
@@ -340,7 +347,7 @@ export const useLoginSignupScreen = () => {
             city: validateGSTAPIResponse?.data?.address?.dst,
             state: validateGSTAPIResponse?.data?.address?.stcd,
             pinCode: validateGSTAPIResponse?.data?.address?.pncd,
-            tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+            contactName: validateGSTAPIResponse?.data?.address?.bnm,
           };
         });
       }
@@ -354,7 +361,7 @@ export const useLoginSignupScreen = () => {
         city: validateGSTAPIResponse?.data?.address?.dst,
         state: validateGSTAPIResponse?.data?.address?.stcd,
         pinCode: validateGSTAPIResponse?.data?.address?.pncd,
-        tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+        contactName: validateGSTAPIResponse?.data?.address?.bnm,
       });
       navigate('/companyDetails');
     } else if (validateGSTAPIResponse?.isError) {

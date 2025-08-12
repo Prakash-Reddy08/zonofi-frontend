@@ -20,7 +20,16 @@ import {
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+
+export interface PublishCampaignPayload {
+  sendAll: boolean;
+  customerIds?: string[];
+  varient?: string;
+  customerGroupIds?: string[];
+  segmentIds?: string[];
+}
 
 export const useCampaignDetail = ({
   removalSuccess,
@@ -29,7 +38,7 @@ export const useCampaignDetail = ({
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [params] = useSearchParams();
+
   const [popup, setPopup] = useState(false);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL),
@@ -39,6 +48,7 @@ export const useCampaignDetail = ({
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [openCampaignDrawer, setOpenCampaignDrawer] = useState<boolean>(false);
+  const [openAudienceDrawer, setOpenAudienceDrawer] = useState<boolean>(false);
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.CREATE_CAMPAIGN,
   );
@@ -65,6 +75,15 @@ export const useCampaignDetail = ({
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
 
+  const campaignDetails = {
+    isLoading: getCampaignDetailsResponse?.isLoading,
+    data: getCampaignDetailsResponse?.data?.data,
+  };
+
+  const location = useLocation();
+
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
+
   const tabs = [
     {
       tabName: 'Analytics',
@@ -74,10 +93,14 @@ export const useCampaignDetail = ({
       tabName: 'Customers Stats',
       tabIcon: SHARED_SVGS.dynamicSegment,
     },
-    {
-      tabName: 'Audience',
-      tabIcon: SHARED_SVGS.CustomersIcon,
-    },
+    ...(campaignDetails?.data?.isCTWAEnabled
+      ? []
+      : [
+          {
+            tabName: 'Audience',
+            tabIcon: SHARED_SVGS.CustomersIcon,
+          },
+        ]),
     {
       tabName: 'Products',
       tabIcon: SHARED_SVGS.ProductIcon,
@@ -97,20 +120,20 @@ export const useCampaignDetail = ({
   const deleteCampaignItem = () => {
     deleteCampaign({
       workspaceId: workspaceId,
-      campaignId: params?.get('id'),
+      campaignId,
     });
   };
 
   useEffect(() => {
-    if (deleteCampaignResponse?.data && deleteCampaignResponse?.isSuccess) {
-      navigate(ALL_ROUTES.CAMPAIGNS_BASE_ROUTE);
+    if (deleteCampaignResponse?.isSuccess) {
+      navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
     }
   }, [deleteCampaignResponse]);
 
   const getCampaignDetails = () => {
     getCampaign({
       workspaceId,
-      campaignId: params?.get('id') || '',
+      campaignId,
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -143,28 +166,25 @@ export const useCampaignDetail = ({
     );
   }, []);
 
-  const campaignId = params?.get('id') || '';
-
-  const onClickPublish = async (
-    sendAll: boolean,
-    customerIds?: string[],
-    varient?: string,
-  ) => {
+  const onClickPublish = (data: PublishCampaignPayload) => {
+    const { sendAll, customerIds, varient, customerGroupIds, segmentIds } =
+      data;
     publishCampaign({
       workspaceId,
       sellerWorkspaceId: workspaceId,
       body: {
         campaignId,
         ...(customerIds && !_.isEmpty(customerIds) ? { customerIds } : {}),
+        ...(customerGroupIds && !_.isEmpty(customerGroupIds)
+          ? { customerGroupIds }
+          : {}),
+        ...(segmentIds && !_.isEmpty(segmentIds)
+          ? { dynamicSegmentId: segmentIds }
+          : {}),
         ...(sendAll ? { sendAll: true } : {}),
       },
     });
     varient && setSelectedVarient(varient);
-  };
-
-  const campaignDetails = {
-    isLoading: getCampaignDetailsResponse?.isLoading,
-    data: getCampaignDetailsResponse?.data?.data,
   };
 
   return {
@@ -199,5 +219,7 @@ export const useCampaignDetail = ({
     selectedStatusFilter,
     setSelectedStatusFilter,
     deleteCampaignItem,
+    openAudienceDrawer,
+    setOpenAudienceDrawer,
   };
 };

@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.92",
+  "version": "0.0.93",
   "license": "MIT",
   "author": {
     "name": "ZoTok"
@@ -79,6 +79,7 @@
     "build-zo-sync-ui:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync --configuration=development",
     "start-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync-electron --configuration=development",
     "build-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync-electron --configuration=development",
+    "update-package.json": "node ./update-package.json.js",
     "make-zo-sync-executable": "npx nx make zo-sync-electron",
     "make-zo-sync-executable:win": "npx nx make zo-sync-electron --platform=windows --arch=x64",
     "make-zo-sync-executable:mac": "npx nx make zo-sync-electron --platform=mac --arch=x64",
@@ -128,6 +129,14 @@
     "@react-navigation/native": "^7.1.14",
     "@react-navigation/native-stack": "^7.3.21",
     "@reduxjs/toolkit": "^2.8.2",
+    "@react-navigation/devtools": "^6.0.10",
+    "@react-navigation/elements": "^1.3.13",
+    "@react-pdf-viewer/core": "3.12.0",
+    "@react-pdf-viewer/default-layout": "^3.12.0",
+    "@react-pdf-viewer/highlight": "^3.12.0",
+    "@react-pdf-viewer/page-navigation": "^3.12.0",
+    "@react-pdf-viewer/rotate": "^3.12.0",
+    "@react-pdf-viewer/zoom": "^3.12.0",
     "@rneui/base": "^4.0.0-rc.8",
     "@rneui/themed": "^4.0.0-rc.8",
     "@shopify/flash-list": "1.7.2",
@@ -244,6 +253,7 @@
     "react-native-web-linear-gradient": "^1.1.2",
     "react-native-web-maps": "^0.3.0",
     "react-otp-input": "^3.1.1",
+    "react-pdf": "^10.0.1",
     "react-player": "^2.12.0",
     "react-redux": "^9.2.0",
     "react-router-dom": "^7.7.0",

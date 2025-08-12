@@ -28,7 +28,7 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
+    getSelectedPrincipalAccount,
   ).spaceName;
 
   const onItemPress = ({ path }: PrimarySidebarItem) => {
@@ -46,7 +46,7 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
     }
   };
 
-  const isHelp = location.pathname === ALL_ROUTES.WELCOME_PAGE.path;
+  const isHelp = location.pathname === ALL_ROUTES.JTBD_PAGE.path;
 
   return (
     <div className="primary-items-list">

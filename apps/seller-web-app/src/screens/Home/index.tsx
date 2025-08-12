@@ -48,7 +48,7 @@ export const HomeLayout: React.FC = () => {
   const pushNotificationToken = useAppSelector(getPushNotificationToken);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const dataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
 
   const userId = useAppSelector(getUserId);
@@ -64,29 +64,26 @@ export const HomeLayout: React.FC = () => {
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
 
-  const allStepsCompleted = useMemo(() => {
-    if (!dataFromFirebase || dataFromFirebase.length < 1) {
+  const campaignStepsCompleted = useMemo(() => {
+    if (!tourDataFromFirebase || tourDataFromFirebase.length < 1) {
       return true;
     }
-    console.log('dataFromFirebase: ', dataFromFirebase);
-    const temp = [...dataFromFirebase];
+    console.log('tourDataFromFirebase: ', tourDataFromFirebase);
+    const temp = [...tourDataFromFirebase];
     if (temp && temp?.length !== 0) {
-      return (
-        temp
-          ?.sort((a, b) => a?.order - b?.order)
-          ?.filter((i) => i?.status === 'completed')?.length ===
-        dataFromFirebase.length
-      );
+      return temp
+        ?.filter((i) => [7, 8].includes(i?.order))
+        ?.every((i) => i?.status === 'completed');
     }
     return false;
-  }, [dataFromFirebase]);
+  }, [tourDataFromFirebase]);
 
   const events = useMemo(
     () =>
       jtbdData?.groups?.flatMap((group) =>
-        group?.items?.map((item) => item?.event)
+        group?.items?.map((item) => item?.event),
       ),
-    [jtbdData]
+    [jtbdData],
   );
 
   const showHomeScreenTour = useMemo(() => {
@@ -96,18 +93,18 @@ export const HomeLayout: React.FC = () => {
       if (
         workspaces?.[0]?.isSelfService &&
         workspaces?.[0]?.isSellerTeamOwner &&
-        !allStepsCompleted &&
+        !campaignStepsCompleted &&
         isAuthenticated
       ) {
         return true;
       }
     }
     return false;
-  }, [workspace, workspaces, USER_ID, allStepsCompleted, isAuthenticated]);
+  }, [workspace, workspaces, USER_ID, campaignStepsCompleted, isAuthenticated]);
 
   const updateToken = async () => {
     const clientToken = await getClientToken(
-      globalThis.sellerFirebaseMessaging
+      globalThis.sellerFirebaseMessaging,
     );
     if (clientToken !== null) {
       dispatch(updatePushNotificationToken(clientToken));

@@ -28,7 +28,7 @@ export const useAssignTeamMember = ({
 
   const assignedTeamMembers = useMemo(
     () => assigned.map(({ teamMemberId }) => teamMemberId),
-    [assigned]
+    [assigned],
   );
 
   const getTeamMembers = useCallback(() => {
@@ -42,18 +42,18 @@ export const useAssignTeamMember = ({
       userType: [UserType.CFA, UserType.MEMBER, UserType.OWNER],
       searchKey,
     });
-  }, [searchKey]);
+  }, [searchKey, workspaceId]);
 
   useEffect(() => {
     if (open) getTeamMembers();
-  }, [open, searchKey]);
+  }, [open, searchKey, workspaceId]);
 
   const teamMemberData = useMemo(
     () =>
       teamMembersResponse.data?.data.filter(
-        (x) => !assignedTeamMembers.includes(x.id)
+        (x) => !assignedTeamMembers.includes(x.id),
       ) ?? [],
-    [teamMembersResponse.data, assignedTeamMembers]
+    [teamMembersResponse.data, assignedTeamMembers],
   );
 
   const onUpdateAssignee = ({

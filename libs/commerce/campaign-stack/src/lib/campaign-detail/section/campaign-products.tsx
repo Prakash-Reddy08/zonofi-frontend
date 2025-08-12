@@ -163,9 +163,9 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
       ) : (
         <div
           style={{
-            ...(productIds && productIds?.length > 0
-              ? { ...globalStyles.mB40 }
-              : {}),
+            flex: 1,
+            display: 'flex',
+            overflow: 'hidden',
           }}
         >
           <CampaignProductList columns={columns} columnData={columnData} />

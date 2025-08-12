@@ -37,23 +37,24 @@ import {
   getInteractiveTemplateWithButtons,
   getUnknownTemplate,
   getTextTemplate,
-  replacePlaceholders,
+  TemplateKeys,
+  getNoIntentTemplate,
+  getValidTemplate,
+  getButtonsFromTemplate,
+  getMediaTemplateFromObject,
 } from '@zonofi/common';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
-import { TemplateButtonKeys, TemplateKeys } from '../types';
+import { TemplateButtonKeys } from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 import {
   getCampaignParams,
   getCampaignStatus,
   getInvoiceTemplateParams,
   getListTemplateParams,
-  getMediaTemplateFromObject,
   getMessageActionsData,
-  getNoIntentTemplate,
   getOrderTemplateParams,
   getPaymentTemplateParams,
   getTemplateKey,
-  getValidTemplate,
 } from '../functions';
 
 interface ButtonPayload {
@@ -67,7 +68,7 @@ interface ButtonPayload {
 
 const onButtonPress = (
   type: string,
-  props: MessageEnvelope | ButtonPayload
+  props: MessageEnvelope | ButtonPayload,
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
@@ -81,7 +82,7 @@ const onButtonPress = (
         orderStatus: status,
         suggestions,
         formAnswerId,
-      })
+      }),
     );
   }
   // else {
@@ -91,7 +92,7 @@ const onButtonPress = (
       action: type as MessageActionType,
       envelope: payload,
       isLoading: true,
-    })
+    }),
   );
   // }
 };
@@ -100,7 +101,7 @@ const TemplateButtonsMap = (
   isDistrbutor: boolean,
   props: MessageEnvelope | ButtonPayload,
   isLoading?: boolean,
-  buttonText?: string
+  buttonText?: string,
 ): Record<TemplateButtonKeys, Omit<TemplateButtons, 'type'>> => ({
   view_order: {
     text: buttonText || 'View Order',
@@ -151,7 +152,7 @@ const TemplateButtonsMap = (
       onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
     condition: !isDistrbutor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['accpetPayment', 'rejectPayment'].includes(x)
+      ['accpetPayment', 'rejectPayment'].includes(x),
     ),
     permissions: ['payments_write'],
   },
@@ -161,7 +162,7 @@ const TemplateButtonsMap = (
     color: '#EA0500',
     condition: !isDistrbutor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['confirmPayment', 'rejectPayment'].includes(x)
+      ['confirmPayment', 'rejectPayment'].includes(x),
     ),
     permissions: ['payments_write'],
   },
@@ -188,46 +189,14 @@ const TemplateButtonsMap = (
 const updateTemplateTypeButtonsMap = (
   map: Record<TemplateKeys, TemplateButtonKeys[]>,
   type: TemplateKeys,
-  value: TemplateButtonKeys[]
+  value: TemplateButtonKeys[],
 ): Record<TemplateKeys, TemplateButtonKeys[]> => {
   map[type] = value;
   return map;
 };
 
-const getButtonsFromTemplate = (
-  msgTemplate: MsgTemplate
-): TemplateButtons[] => {
-  const template = Object.values(msgTemplate)?.[0] || {};
-  const { components = [], params = [] } = template || {};
-  const btnComponents =
-    components.find((x) => x.type.toLowerCase() === 'buttons')?.buttons || [];
-  const btnParams = params.filter((x) => x.type.toLowerCase() === 'button');
-  const buttons: TemplateButtons[] = btnComponents.map(
-    ({ text, url }, index) => {
-      const btnParameters = btnParams?.[index];
-      const btnType =
-        btnParameters?.sub_type === 'URL'
-          ? TemplateButtonTypeEnum.URL
-          : TemplateButtonTypeEnum.QUICK_REPLY;
-      const navigateTo = url
-        ? replacePlaceholders(url, [btnParameters?.parameters?.[0]?.text || ''])
-        : undefined;
-      return {
-        text: text,
-        type: btnType,
-        condition: true,
-        permissions: [],
-        onPress: () => {},
-        disabled: btnType === TemplateButtonTypeEnum.QUICK_REPLY,
-        navigateTo,
-      } as TemplateButtons;
-    }
-  );
-  return buttons;
-};
-
 export const useGetTemplateFromData = (
-  envelope: MessageEnvelope
+  envelope: MessageEnvelope,
 ): {
   template: MsgTemplate;
   buttons: TemplateButtons[];
@@ -263,8 +232,8 @@ export const useGetTemplateFromData = (
     (mType === MessageType.TYPEBOT
       ? intent
       : mType === MessageType.ISSUE
-      ? sType || mType
-      : mType) || MessageType.TEXT;
+        ? sType || mType
+        : mType) || MessageType.TEXT;
 
   const userStatusMap = getMessageActionsData(actions, 'status');
   const orderStatusMap = getMessageActionsData(actions, 'orderStatus');
@@ -313,7 +282,7 @@ export const useGetTemplateFromData = (
         ? (msgData?.invoice as PaymentInvoiceData)?.flatMap((x) =>
             x.isReminder
               ? x.docNumber?.replace(' ', '')?.replace(' ', '').split(',') || []
-              : [x.docNumber]
+              : [x.docNumber],
           )
         : [],
     },
@@ -354,15 +323,15 @@ export const useGetTemplateFromData = (
               loggedInUserType === 'distributor',
               buttonPropsMap[x],
               action === x && isLoading,
-              getCampaignStatus(tmpName, statusMap)?.text
-            )[x]
+              getCampaignStatus(tmpName, statusMap)?.text,
+            )[x],
         )
         .map((item) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
       return buttons.filter(
         ({ permissions, condition }) =>
           condition &&
           (permissions.some((item) => userPermissions.includes(item)) ||
-            permissions.length === 0)
+            permissions.length === 0),
       );
     }
     return [];
@@ -373,17 +342,18 @@ export const useGetTemplateFromData = (
   const msgType = formId
     ? 'survey-form'
     : hasMsgData
-    ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
-      ? 'Modified'
-      : msgData.status === 'sendPaymentRequest'
-      ? isArray(msgData.invoice)
-        ? 'requestWithInvoice'
-        : 'requestWithoutInvoice'
-      : msgData.status &&
-        [MessageType.PAYMENT, MessageType.ORDER].includes(type)
-      ? msgData.status?.toLowerCase()
-      : type?.toLowerCase()
-    : type?.toLowerCase();
+      ? msgData.isModified &&
+        msgData.status?.toLowerCase()?.includes('submitted')
+        ? 'Modified'
+        : msgData.status === 'sendPaymentRequest'
+          ? isArray(msgData.invoice)
+            ? 'requestWithInvoice'
+            : 'requestWithoutInvoice'
+          : msgData.status &&
+              [MessageType.PAYMENT, MessageType.ORDER].includes(type)
+            ? msgData.status?.toLowerCase()
+            : type?.toLowerCase()
+      : type?.toLowerCase();
   const tmpName: string | undefined =
     Object.keys(originalTemplate)?.length === 1
       ? Object.keys(originalTemplate)?.[0]
@@ -409,7 +379,7 @@ export const useGetTemplateFromData = (
   } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
       const currentTemplate = Object.entries(
-        originalTemplate as NoIntentTemplate
+        originalTemplate as NoIntentTemplate,
       )?.[0];
       const { caption, filename, url } = currentTemplate?.[1] || {};
       const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';
@@ -418,7 +388,7 @@ export const useGetTemplateFromData = (
     }
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
-      templateName
+      templateName,
     );
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = templateName ?? Object.keys(template)?.[0];
@@ -452,19 +422,19 @@ export const useGetTemplateFromData = (
   if (hasMsgData) {
     const orderTemplates = getOrderTemplateParams(
       data as OrderMessage,
-      sellerName
+      sellerName,
     );
 
     const invoiceTemplate = getInvoiceTemplateParams(
       data as InvoiceMessage,
-      sellerName
+      sellerName,
     );
 
     const paymentTempate = getPaymentTemplateParams(
       data as PaymentMessage,
       sellerName,
       channelName || '',
-      media?.[0]?.cUrl
+      media?.[0]?.cUrl,
     );
 
     const listTemplate = getListTemplateParams(data);

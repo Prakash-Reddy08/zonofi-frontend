@@ -604,6 +604,7 @@ export interface ListMessageBotsData {
   name: string;
   folderId: any;
   publicId?: string;
+  description?: string;
   workspaceId: string;
   isArchived: boolean;
   isClosed: boolean;

@@ -114,7 +114,6 @@ interface SignupSplashScreenProps {
   sellerDetails?: SellerDetails;
   setSellerDetails?: React.Dispatch<React.SetStateAction<SellerDetails>>;
 }
-
 export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
   onUpdateValue,
   sellerDetails,
@@ -130,7 +129,13 @@ export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
   const utmSource = searchParams.get('utm_source');
   const utmMedium = searchParams.get('utm_medium');
   const utmCampaign = searchParams.get('utm_campaign');
+  const utmTerm = searchParams.get('utm_term');
+  const utmId = searchParams.get('utm_id');
+  const utmContent = searchParams.get('utm_content');
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
+  const utmTerm = searchParams.get('utm_term');
+  const utmId = searchParams.get('utm_id');
+  const utmContent = searchParams.get('utm_content');
 
   React.useEffect(() => {
     setSellerDetails((prev) => {
@@ -139,6 +144,9 @@ export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
         utmSource: utmSource || '',
         utmMedium: utmMedium || '',
         utmCampaign: utmCampaign || '',
+        utmTerm: utmTerm || '',
+        utmId: utmId || '',
+        utmContent: utmContent || '',
       };
     });
   }, []);

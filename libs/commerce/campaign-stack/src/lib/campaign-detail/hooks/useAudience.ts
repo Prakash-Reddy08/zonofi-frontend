@@ -15,15 +15,30 @@ import {
   ListInputItemOptions,
   getAppliedFilters,
   getSelectedFilterIds,
+  CampaignDetails,
+  useCreateCampaignMutation,
+  updateActionToastData,
+  MultiToastType,
+  useDeleteCampaignAudienceMutation,
+  DeleteCampaignAudienceRequest,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import _ from 'lodash';
-import { audienceList } from '../configs/audience';
-
-export const useAudienceList = () => {
+import {
+  routeList,
+  dynamicSegmentsList,
+  segmentsList,
+  customersList,
+} from '../configs';
+interface AudienceListProps {
+  campaignDetails?: CampaignDetails;
+  setOpenAudienceDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+}
+export const useAudienceList = (props: AudienceListProps) => {
+  const { campaignDetails, setOpenAudienceDrawer } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -34,11 +49,16 @@ export const useAudienceList = () => {
     useLazyGetCampaignAudienceQuery();
   // const [downloadCampaignCustomerApi, downloadCampaignCustomeResponse] =
   //   useCampaignCustomerReportDownloadMutation();
-  const [params] = useSearchParams();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
-  const campaignId = params?.get('id') || '';
+  const location = useLocation();
+
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const [audienceIds, setAudienceIds] = useState<string[]>([]);
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [deleteCampaignAudience, deleteCampaignAudienceResponse] =
+    useDeleteCampaignAudienceMutation();
 
   const getAudienceList = (searchKey?: string) => {
     const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(',');
@@ -120,7 +140,11 @@ export const useAudienceList = () => {
 
   const currentPageIds =
     campaignAudienceResponse?.data?.data?.data?.map(
-      (item) => item?.dynamicSegmentId
+      (item) =>
+        item?.dynamicSegmentId ??
+        item?.customerGroupId ??
+        item?.customerId ??
+        '',
     ) || [];
 
   const checkboxData = {
@@ -133,7 +157,7 @@ export const useAudienceList = () => {
     handleCheckboxClick: () => {
       if (currentPageIds?.every((x) => selectedIds?.includes(x))) {
         setSelectedIds(
-          selectedIds?.filter((x) => !currentPageIds?.includes(x))
+          selectedIds?.filter((x) => !currentPageIds?.includes(x)),
         );
       } else {
         currentPageIds && setSelectedIds([...selectedIds, ...currentPageIds]);
@@ -141,14 +165,43 @@ export const useAudienceList = () => {
     },
   };
 
+  const audienceType: 'Customers' | 'Segments' | 'Dynamic Segments' | 'Routes' =
+    campaignDetails?.audienceType === 'static'
+      ? 'Customers'
+      : !_.isUndefined(
+            campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId,
+          )
+        ? 'Dynamic Segments'
+        : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
+            'SEGMENT'
+          ? 'Segments'
+          : 'Routes';
+
+  const getConfig = () => {
+    switch (audienceType) {
+      case 'Customers':
+        return customersList;
+      case 'Dynamic Segments':
+        return dynamicSegmentsList;
+      case 'Segments':
+        return segmentsList;
+      case 'Routes':
+        return routeList;
+      default:
+        return customersList;
+    }
+  };
+
+  const audienceConfig = getConfig();
+
   const columns = useReactTableCell(
-    audienceList,
+    audienceConfig,
     () => {},
     '',
     () => {},
     '',
     () => {},
-    checkboxData
+    checkboxData,
   );
 
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
@@ -156,6 +209,109 @@ export const useAudienceList = () => {
   ]);
 
   const handleKeyEnter = () => {};
+
+  const onSearchAddAudience = () => {
+    const formData = new FormData();
+
+    if (audienceType === 'Dynamic Segments') {
+      audienceIds?.map((id) => {
+        formData.append('dynamicSegmentIds[]', id);
+      });
+    }
+
+    if (audienceType === 'Segments') {
+      audienceIds?.map((id) => {
+        formData.append(
+          'customerGroups[]',
+          JSON.stringify({ id, type: 'segments' }),
+        );
+      });
+    }
+
+    if (audienceType === 'Routes') {
+      audienceIds?.map((id) => {
+        formData.append(
+          'customerGroups[]',
+          JSON.stringify({ id, type: 'routes' }),
+        );
+      });
+    }
+    formData.append('id', campaignId);
+    //@ts-ignore
+    formData.append('sendNow', false);
+
+    createCampaign({
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+      body: formData,
+    });
+  };
+
+  const onDeleteCampaignAudience = (ids: string[]) => {
+    let payload: DeleteCampaignAudienceRequest = {
+      campaignId,
+      workspaceId: workspace.id,
+      body: {
+        audienceType: audienceType === 'Customers' ? 'static' : 'dynamic',
+        ...(audienceType === 'Customers' ? { customerIds: ids } : {}),
+        ...(audienceType === 'Dynamic Segments'
+          ? { dynamicSegmentIds: ids }
+          : {}),
+        ...(audienceType === 'Segments' || audienceType === 'Routes'
+          ? { customerGroupIds: ids }
+          : {}),
+      },
+    };
+    deleteCampaignAudience(payload);
+  };
+
+  useEffect(() => {
+    if (createCampaignResponse?.isSuccess) {
+      setOpenAudienceDrawer(false);
+      getAudienceList();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${audienceType} Added Successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        }),
+      );
+    } else if (createCampaignResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to add ${audienceType}`,
+          description: '',
+          type: MultiToastType.ERROR,
+        }),
+      );
+      setOpenAudienceDrawer(false);
+    }
+  }, [createCampaignResponse]);
+
+  useEffect(() => {
+    if (deleteCampaignAudienceResponse?.isSuccess) {
+      getAudienceList();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${audienceType} Removed Successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        }),
+      );
+    } else if (deleteCampaignAudienceResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to Removed ${audienceType}`,
+          description: '',
+          type: MultiToastType.ERROR,
+        }),
+      );
+    }
+  }, [deleteCampaignAudienceResponse]);
 
   return {
     columns,
@@ -180,5 +336,11 @@ export const useAudienceList = () => {
     selectedIds,
     setSelectedIds,
     currentPageIds,
+    audienceType,
+    audienceIds,
+    setAudienceIds,
+    onSearchAddAudience,
+    isAudienceMaping: createCampaignResponse?.isLoading,
+    onDeleteCampaignAudience,
   };
 };

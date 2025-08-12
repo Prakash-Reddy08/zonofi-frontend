@@ -57,7 +57,7 @@ export function getTallyStockitemRequestPayload(alterId: string): string {
 
 export function getTallyCustomerRequestPayload(
   alterId: string,
-  companyName?: string
+  companyName?: string,
 ): string {
   return `
     <ENVELOPE>
@@ -94,7 +94,7 @@ export function getTallyCustomerRequestPayload(
 
 export function getCustomVoucherDataPayload(
   fromDate: string,
-  toDate: string
+  toDate: string,
 ): string {
   return `
     <ENVELOPE>
@@ -126,7 +126,7 @@ export function getCustomVoucherDataPayload(
 
 export function getCustomStockItemPayload(
   fromDate: string,
-  toDate: string
+  toDate: string,
 ): string {
   return `
     <ENVELOPE>
@@ -159,7 +159,7 @@ export function getCustomStockItemPayload(
 export function getCustomerDataPayload(
   fromDate: string,
   toDate: string,
-  companyName?: string
+  companyName?: string,
 ): string {
   return `
     <ENVELOPE>
@@ -367,7 +367,7 @@ export const tallyCustomersGroupRequestPayload = (companyName?: string) => `
 
 export const getTallySalesOrderInsert = (
   orders: GetSalesOrderResponse[],
-  companyName: string
+  companyName: string,
 ) => {
   const escapeXml = (str: string) => {
     return str
@@ -410,11 +410,11 @@ export const getTallySalesOrderInsert = (
                                     <DATE>${order?.date}</DATE>   
                                     <VCHDATE>${order?.date}</VCHDATE>
                                     <PARTYNAME>${escapeXml(
-                                      order?.customerFirmName || ''
+                                      order?.customerFirmName || '',
                                     )}</PARTYNAME>
                                     <VOUCHERTYPENAME>Sales Order</VOUCHERTYPENAME>
                                     <PARTYLEDGERNAME>${escapeXml(
-                                      order?.customerFirmName || ''
+                                      order?.customerFirmName || '',
                                     )}</PARTYLEDGERNAME>
                                     <REFERENCE>${
                                       order?.refOrderNumber
@@ -425,7 +425,7 @@ export const getTallySalesOrderInsert = (
                                         (item) => `
                                     <ALLINVENTORYENTRIES.LIST>
                                         <STOCKITEMNAME>${escapeXml(
-                                          item?.name || ''
+                                          item?.name || '',
                                         )}</STOCKITEMNAME>
                                         <RATE>${item?.listPrice}${
                                           item?.uom || ''
@@ -441,29 +441,29 @@ export const getTallySalesOrderInsert = (
                                             <GODOWNNAME>Main Location</GODOWNNAME>
                                             <AMOUNT>-${item?.linePrice}</AMOUNT>
                                             <ACTUALQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</ACTUALQTY>
+                                              item?.uom || ''
+                                            }</ACTUALQTY>
                                             <BILLEDQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</BILLEDQTY>
+                                              item?.uom || ''
+                                            }</BILLEDQTY>
                                             <ORDERDUEDATE JD="45626" P="${
                                               order?.date
                                             }">${order?.date}</ORDERDUEDATE>
                                         </BATCHALLOCATIONS.LIST>
                                     </ALLINVENTORYENTRIES.LIST>
-                                    `
+                                    `,
                                       )
                                       .join('')}
                                         <LEDGERENTRIES.LIST>
                                         <LEDGERNAME>${escapeXml(
-                                          order?.customerFirmName || ''
+                                          order?.customerFirmName || '',
                                         )}</LEDGERNAME>
                                         <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
                                         <AMOUNT>-${order?.total}</AMOUNT>
                                     </LEDGERENTRIES.LIST>
                                 </VOUCHER>
                             </TALLYMESSAGE>
-                            `
+                            `,
                               )
                               .join('')}
                         </REQUESTDATA>
@@ -475,7 +475,7 @@ export const getTallySalesOrderInsert = (
 
 export const getTallySalesOrderVoucher = (
   date: string,
-  companyName: string
+  companyName: string,
 ) => {
   return `
           <ENVELOPE>
@@ -518,7 +518,7 @@ export const handleXmlContent = async (content: string): Promise<string> => {
       .replace(/&lt;/g, '<')
       .replace(/&gt;/g, '>')
       .replace(/&quot;/g, '"')
-      .replace(/&#039;/g, "'")
+      .replace(/&#039;/g, "'"),
   );
 
   // Then properly encode the content
@@ -528,7 +528,7 @@ export const handleXmlContent = async (content: string): Promise<string> => {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;')
+      .replace(/'/g, '&#039;'),
   );
 };
 
@@ -544,4 +544,91 @@ export const replaceSpecialCharsForNameTags = (xmlData: string): string => {
       .replace(/'/g, '&#039;');
     return match.replace(content, sanitizedContent);
   });
+};
+
+export const extractVoucherTypesForParents = (xmlData: string): string[] => {
+  try {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
+    const voucherTypeElements = Array.from(
+      xmlDoc.getElementsByTagName('VOUCHERTYPE'),
+    );
+
+    const allowedParents = new Set([
+      'SALES',
+      'CREDIT NOTE',
+      'DEBIT NOTE',
+      'RECEIPT',
+      'Sales',
+      'Credit Note',
+      'Debit Note',
+      'Receipt',
+    ]);
+
+    const voucherTypeNames: string[] = [];
+    const parentChildMap = new Map<string, string[]>();
+
+    // Build the parent-child map
+    voucherTypeElements.forEach((element) => {
+      const name = element.getAttribute('NAME');
+      const parent =
+        element.getElementsByTagName('PARENT')[0]?.textContent?.trim() ?? '';
+
+      if (name) {
+        if (!parentChildMap.has(parent)) {
+          parentChildMap.set(parent, []);
+        }
+        parentChildMap.get(parent)!.push(name);
+      }
+    });
+
+    console.log('Parent-Child Map:', Array.from(parentChildMap.entries()));
+
+    const visitedParents = new Set<string>();
+
+    const collectVoucherTypes = (parent: string) => {
+      console.log('parent', parent);
+      if (visitedParents.has(parent)) {
+        return;
+      }
+      console.log(`Processing Parent: ${parent}`);
+      visitedParents.add(parent);
+
+      const children = parentChildMap.get(parent) || [];
+      children.forEach((child) => {
+        console.log(`Processing Child: ${child} of Parent: ${parent}`);
+        voucherTypeNames.push(child);
+        collectVoucherTypes(child);
+      });
+    };
+
+    allowedParents.forEach((parent) => {
+      console.log(`Adding Parent: ${parent}`);
+      voucherTypeNames.push(parent);
+      collectVoucherTypes(parent);
+    });
+
+    console.log('Final Voucher Type Names:', voucherTypeNames);
+    return voucherTypeNames;
+  } catch (error) {
+    console.error('Error parsing XML with DOMParser:', error);
+    return [];
+  }
+};
+
+export const generateRanges = (
+  start: number,
+  end: number,
+  interval: number,
+) => {
+  let ranges = [];
+  let currentStart = start;
+
+  while (currentStart <= end) {
+    let currentEnd = Math.min(currentStart + interval - 1, end);
+    ranges.push({ start: currentStart, end: currentEnd });
+    currentStart = currentEnd + 1;
+  }
+
+  return ranges;
 };

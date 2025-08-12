@@ -2,7 +2,7 @@ import { SupportCustomersColumnKey, ColumnConfig } from '../model';
 
 export const supportCustomers: Record<SupportCustomersColumnKey, ColumnConfig> =
   {
-    customerName: { name: 'Customer Name', field: 'avatarName' },
+    customerName: { name: 'Customer Name' },
     customerCode: { name: 'Customer Code' },
     role: { name: 'Role' },
     accountStatus: { name: 'Account Status' },

@@ -34,6 +34,11 @@ import {
   GenerateCredentialResponse,
   ChangeApiKeyStatusResponse,
   DeleteApiKeyResponse,
+  UploadInvoicePdfTemplateRequest,
+  GetInvoicePdfTemplateResponse,
+  GetInvoicePdfTemplateRequest,
+  GetPdfCoordinatesRequest,
+  GetPdfCoordinatesResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -79,20 +84,20 @@ export const bulkImportApi = Api.injectEndpoints({
             (item) => ({
               id: item,
               name: item,
-            })
+            }),
           );
 
           const erpCustomerName = mapDataToInputItems(
             customerFirmName,
             'id',
-            'name'
+            'name',
           )?.filter((x: any) => x.value);
 
           dispatch(
             addListInputItems({
               inputItems: erpCustomerName,
               key: ListInputItemOptions.erpCustomerName,
-            })
+            }),
           );
 
           const mappingStatus = response?.data?.mapping_status?.map((item) => ({
@@ -103,34 +108,34 @@ export const bulkImportApi = Api.injectEndpoints({
           const erpMappingStatus = mapDataToInputItems(
             mappingStatus,
             'id',
-            'name'
+            'name',
           )?.filter((x: any) => x.value);
 
           dispatch(
             addListInputItems({
               inputItems: erpMappingStatus,
               key: ListInputItemOptions.erpMappingStatus,
-            })
+            }),
           );
 
           const transactionType = response?.data?.transactionType?.map(
             (item) => ({
               id: item,
               name: item,
-            })
+            }),
           );
 
           const erpTransactionType = mapDataToInputItems(
             transactionType,
             'id',
-            'name'
+            'name',
           )?.filter((x: any) => x.value);
 
           dispatch(
             addListInputItems({
               inputItems: erpTransactionType,
               key: ListInputItemOptions.erpTransactionType,
-            })
+            }),
           );
 
           const uploadStatus = response?.data?.upload_status?.map((item) => ({
@@ -141,14 +146,14 @@ export const bulkImportApi = Api.injectEndpoints({
           const taskStatus = mapDataToInputItems(
             uploadStatus,
             'id',
-            'name'
+            'name',
           )?.filter((x: any) => x.value);
 
           dispatch(
             addListInputItems({
               inputItems: taskStatus,
               key: ListInputItemOptions.erpTaskStatus,
-            })
+            }),
           );
         });
       },
@@ -401,6 +406,42 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    uploadInvoicePdfTemplate: builder.mutation<
+      any,
+      UploadInvoicePdfTemplateRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params,
+        };
+      },
+    }),
+    getInvoicePdfTemplate: builder.query<
+      GetInvoicePdfTemplateResponse,
+      GetInvoicePdfTemplateRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/api/pdf-templates/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    getPdfCoordinates: builder.mutation<
+      GetPdfCoordinatesResponse,
+      GetPdfCoordinatesRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/api/pdf-templates/${arg?.sellerWorkspaceId}/regex/coordinates`,
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -425,4 +466,7 @@ export const {
   useChangeApiKeyStatusMutation,
   useDeleteApiKeyMutation,
   useUpdateProcessingStatusMutation,
+  useUploadInvoicePdfTemplateMutation,
+  useLazyGetInvoicePdfTemplateQuery,
+  useGetPdfCoordinatesMutation,
 } = bulkImportApi;

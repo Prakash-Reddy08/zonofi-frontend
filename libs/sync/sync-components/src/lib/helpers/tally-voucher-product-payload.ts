@@ -1,6 +1,6 @@
 export const getTallyVoucherProductsWithDateRange = (
   fromDate: string,
-  companyName?: string
+  companyName?: string,
 ) => {
   return `
      <ENVELOPE>
@@ -41,7 +41,7 @@ export const getTallyVoucherProductsWithDateRange = (
 
 export const getTallyVoucherProductsWithAlterId = (
   alterId: string,
-  companyName?: string
+  companyName?: string,
 ) => {
   return `
       <ENVELOPE>
@@ -82,11 +82,11 @@ export const getTallyVoucherProductsWithAlterId = (
 export const getTallyVoucherProducts = (
   fromDate: string,
   alterId?: string,
-  companyName?: string
+  companyName?: string,
 ) => {
-  const alterIdNumber = Number(alterId);
-  const alterIdCondition =
-    alterIdNumber > 0 ? `OR ($ALTERID > ${alterIdNumber})` : '';
+  // const alterIdNumber = Number(alterId);
+  // const alterIdCondition =
+  //   alterIdNumber > 0 ? `OR ($ALTERID > ${alterIdNumber})` : '';
 
   return `
   <ENVELOPE>
@@ -117,7 +117,6 @@ export const getTallyVoucherProducts = (
             </COLLECTION>
             <SYSTEM TYPE="Formula" NAME="HasTransaction">
               (NOT $$IsEmpty:$LastVoucherDate AND $LastVoucherDate > ##SVFROMDATE)
-              ${alterIdCondition}
             </SYSTEM>
           </TDLMESSAGE>
         </TDL>

@@ -184,8 +184,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       campaignData?.productView === 'LIST'
         ? 'Upload file here or Browse'
         : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
-        ? 'Click here to upload file'
-        : 'Click here to upload video';
+          ? 'Click here to upload file'
+          : 'Click here to upload video';
     const icon =
       campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
       campaignData?.productView === 'LIST' ? (
@@ -306,7 +306,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       newData
         ?.map((x: any) => x?.value)
         ?.map((y) =>
-          Object.values(CampaignMessage)?.includes(y) ? `{{${y}}}` : y
+          Object.values(CampaignMessage)?.includes(y) ? `{{${y}}}` : y,
         ) ?? [];
 
     const components = campaignData?.template?.components?.map((x) => {
@@ -439,7 +439,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           )}
 
         {campaignData?.messages?.some((x) =>
-          x?.msgId?.includes('customTemplate')
+          x?.msgId?.includes('customTemplate'),
         ) ? (
           <div className="campaign-form-card">
             <GetString
@@ -683,7 +683,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                       endAdornment={getImageIcon(
                         SHARED_SVGS.CalendarIcon,
                         '0px',
-                        '15px'
+                        '15px',
                       )}
                       height={38}
                       inputFieldProps={{ padding: '8px 10px' }}
@@ -747,7 +747,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 onChange={() => {
                   onChange(
                     'campaignFrequencyEnable',
-                    !campaignData?.campaignFrequencyEnable
+                    !campaignData?.campaignFrequencyEnable,
                   );
                   onChange('scheduleEnable', false);
                 }}
@@ -794,7 +794,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                       endAdornment={getImageIcon(
                         SHARED_SVGS.CalendarIcon,
                         '0px',
-                        '15px'
+                        '15px',
                       )}
                       height={38}
                       inputFieldProps={{ padding: '8px 10px' }}
@@ -908,13 +908,13 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                         onClick={() => {
                           const isIncludes =
                             campaignData?.campaignFrequency?.weekDays?.includes(
-                              item?.value
+                              item?.value,
                             );
 
                           const weekDays = isIncludes
                             ? campaignData?.campaignFrequency?.weekDays?.replace(
                                 item?.value,
-                                ''
+                                '',
                               )
                             : campaignData?.campaignFrequency?.weekDays +
                               item?.value;
@@ -934,19 +934,19 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                           textAlign: 'center',
                           backgroundColor:
                             campaignData?.campaignFrequency?.weekDays?.includes(
-                              item?.value
+                              item?.value,
                             )
                               ? '#32A7E8'
                               : 'transparent',
                           ...(campaignData?.campaignFrequency?.weekDays?.includes(
-                            item?.value
+                            item?.value,
                           )
                             ? {}
                             : { border: '1px solid #D9D9D9' }),
                         }}
                         fontColor={
                           campaignData?.campaignFrequency?.weekDays?.includes(
-                            item?.value
+                            item?.value,
                           )
                             ? '#fff'
                             : '#000'
@@ -1183,7 +1183,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                       endAdornment={getImageIcon(
                         SHARED_SVGS.CalendarIcon,
                         '0px',
-                        '15px'
+                        '15px',
                       )}
                       inputFieldProps={{ padding: '8px 10px' }}
                       dateFeildStyleProps={{ padding: '8px 10px' }}
@@ -1205,6 +1205,87 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   </div>
                 ) : null}
               </>
+            )}
+          </div>
+        )}
+        {actionType === CampaignActionType.CAMPAIGN_EDIT && (
+          <div>
+            {campaignData?.whatsAddEnabled && (
+              <div
+                className="campaign-ctwa-view"
+                style={{
+                  height: 'max-content',
+                  padding: 16,
+                  boxSizing: 'border-box',
+                }}
+              >
+                <GetString
+                  text="Associate to Facebook Ad and Post"
+                  fontSize="16px"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text="Pick from manual selection, Facebook ad data, or smart segmentation to reach the right customers effectively."
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+
+                <div
+                  style={{
+                    ...globalStyles.mT10,
+                    width: '100%',
+                  }}
+                >
+                  <ZoInputText
+                    name="Facebook Ad ID"
+                    title="Facebook Ad ID"
+                    value={campaignData.campaignName}
+                    inputFieldProps={{
+                      name: 'Facebook Ad ID',
+                      placeholder: 'Enter your Facebook Ad ID',
+                      value: campaignData.AddId,
+                      onChange: (e) => onChange('AddId', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={true}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                    extraTitle={
+                      <div>
+                        <Tooltip title="Add ID">
+                          <img src={SHARED_SVGS?.InfoIconBlack} />
+                        </Tooltip>
+                      </div>
+                    }
+                  />
+                </div>
+                <div style={{ ...globalStyles.mT10, width: '100%' }}>
+                  <ZoInputText
+                    name="Facebook Post ID"
+                    title="Facebook Post ID"
+                    value={campaignData.campaignName}
+                    inputFieldProps={{
+                      name: 'Facebook Post ID',
+                      value: campaignData.postId,
+                      placeholder: 'Enter your Facebook Post ID',
+                      onChange: (e) => onChange('postId', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={false}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                    extraTitle={
+                      <div>
+                        <Tooltip title="Post ID">
+                          <img src={SHARED_SVGS?.InfoIconBlack} />
+                        </Tooltip>
+                      </div>
+                    }
+                  />
+                </div>
+              </div>
             )}
           </div>
         )}

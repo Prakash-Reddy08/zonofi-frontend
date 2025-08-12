@@ -25,14 +25,14 @@ export const useMessageBotWelcomeSetting = () => {
       { name: 'customer_firm_name', value: 'customer_firm_name' },
       { name: 'seller_firm_name', value: 'seller_firm_name' },
     ],
-    []
+    [],
   );
   const languageOptions = useMemo(
     () => [
       { label: 'English', value: 'en' },
       { label: 'Hindi', value: 'hi' },
     ],
-    []
+    [],
   );
   const [openOptionsPopUp, setOpenOptionsPopUp] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState<
@@ -249,7 +249,7 @@ export const useMessageBotWelcomeSetting = () => {
 
     const newData =
       fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]?.settings?.menuOptions?.find(
-        (item) => item?.id === newId
+        (item) => item?.id === newId,
       );
     temp[oldIndex] = newData;
     if (newData) {
@@ -261,6 +261,7 @@ export const useMessageBotWelcomeSetting = () => {
       sellerWorkspaceId: workspaceId,
       id: botId || 'welcome',
       includeAdditionalSettings: true,
+      isPlatForm: true,
     });
   }, [botId]);
 
@@ -273,7 +274,7 @@ export const useMessageBotWelcomeSetting = () => {
     if (fetchBotDetailsAPIResponse?.isSuccess) {
       setSelectedOptions(
         fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
-          ?.settings?.menuOptions ?? []
+          ?.settings?.menuOptions ?? [],
       );
       setBotDetails({
         name: fetchBotDetailsAPIResponse?.data?.data?.[0]?.name,
@@ -307,7 +308,7 @@ export const useMessageBotWelcomeSetting = () => {
           message: updateBotDetailsAPIResponse?.data?.message,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
-        })
+        }),
       );
     }
   }, [updateBotDetailsAPIResponse]);
