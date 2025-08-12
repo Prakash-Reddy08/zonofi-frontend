@@ -144,6 +144,7 @@ export const SelectInvoicesScreen: React.FC = () => {
           isPageLoading={isPageLoading}
           handleSendBulkInvoice={handleSendBulkInvoice}
           showSelection={true}
+          selectionModeEnabled={true}
         />
       </div>
 
