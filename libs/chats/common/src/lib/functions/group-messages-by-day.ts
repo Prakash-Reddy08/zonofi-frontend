@@ -1,13 +1,13 @@
-import { MessageEnvelope } from '@zonofi/common';
+// import { MessageEnvelope } from '@zonofi/common';
 import { getWorkspaceTimezone, store } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
-export const groupMessagesByDay = (messages: MessageEnvelope[]) => {
+export const groupMessagesByDay = (messages: any[]) => {
   const timeZone = getWorkspaceTimezone(store.getState());
 
   const groupedMessages = [...messages]
     .reverse()
-    .reduce((acc: Record<string, MessageEnvelope[]>, message) => {
+    .reduce((acc: Record<string, any[]>, message) => {
       const date = new Date(
         Number(message.timetoken) / 10000
       ).toLocaleDateString('en-US', timeZone ? { timeZone } : {});

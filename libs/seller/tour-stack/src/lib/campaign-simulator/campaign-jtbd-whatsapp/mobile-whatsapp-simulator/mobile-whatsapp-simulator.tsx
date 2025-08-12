@@ -48,6 +48,7 @@ export const MobileWhatsappSimulator: React.FC<
           </div>
           <div className="status-bar-right">
             <img
+              // src={''}
               src={SHARED_PNGS.StatusBarIcons}
               alt=""
               className="status-bar-right-icons"
@@ -57,12 +58,14 @@ export const MobileWhatsappSimulator: React.FC<
         <div className="profile-bar">
           <div className="profile-bar-left">
             <img
+              // src={''}
               src={SHARED_SVGS.BackBlueIcon}
               alt=""
               className="profile-bar-left-back"
             />
             <div className="profile-bar-left-data">
               <img
+                // src={''}
                 src={SHARED_PNGS.ProfileIcon}
                 alt=""
                 className="profile-bar-left-data-icon"
@@ -93,7 +96,12 @@ export const MobileWhatsappSimulator: React.FC<
       </div>
       <div className="mobile-whatsapp-simulator-footer">
         <div className="chat-bar">
-          <img src={SHARED_SVGS.AddMediaIcon} alt="" className="chat-bar-add" />
+          <img
+            // src={''}
+            src={SHARED_SVGS.AddMediaIcon}
+            alt=""
+            className="chat-bar-add"
+          />
           <div className="chat-bar-input">
             <CustomInputTextArea
               value={msgText}
@@ -111,7 +119,12 @@ export const MobileWhatsappSimulator: React.FC<
                 outline: 'none',
               }}
               endAdornment={
-                <img src={SHARED_SVGS.StickersBlueIcon} alt="" className="" />
+                <img
+                  // src={''}
+                  src={SHARED_SVGS.StickersBlueIcon}
+                  alt=""
+                  className=""
+                />
               }
               inputFieldProps={{
                 onKeyDown: handleKeyDown,
@@ -120,6 +133,7 @@ export const MobileWhatsappSimulator: React.FC<
             />
           </div>
           <img
+            // src={''}
             src={SHARED_SVGS.SendBlueIcon}
             alt=""
             className="chat-bar-send"

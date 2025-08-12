@@ -70,12 +70,12 @@ export const MessageList: React.FC<MessageListProps> = ({
       const gMsgs = groupMessagesByDay(messages);
       const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
         .filter(([_, msgList]) =>
-          msgList.some(({ actions }) =>
+          (msgList as MessageEnvelope[]).some(({ actions }) =>
             isEmpty(Object.keys(actions?.['deleted'] || {}))
           )
         )
         .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-          acc.push(...v);
+          acc.push(...(v as MessageEnvelope[]));
           acc.push(k);
           return acc;
         }, []);

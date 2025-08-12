@@ -1,9 +1,8 @@
-import {
-  groupMessagesByDay,
-  useGetChannelDetails,
-  usePublishMessage,
-} from '@zonofi/chats-common';
-import { MessageEnvelope, MessageType } from '@zonofi/common';
+import { groupMessagesByDay } from '@zonofi/chats-common/functions/group-messages-by-day';
+import { useGetChannelDetails } from '@zonofi/chats-common/hooks/get-channel-details';
+import { usePublishMessage } from '@zonofi/chats-common/hooks/publish-message';
+import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
+import { MessageType } from '@zonofi/common/schema/message/enum';
 import {
   CustomerSearchResponse,
   getChannelMessages,
@@ -16,7 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MenuItem } from '../../../common/interface';
+// import { MenuItem } from '../../../common/interface';
 
 interface useMobileWhatsappSimulatorProps {
   setContentIndex: (val: number) => void;
@@ -32,7 +31,7 @@ export const useMobileWhatsappSimulator = ({
   const [msgText, setMsgText] = useState<string>('');
   const [quickReply, setQuickReply] = useState<string>('');
   const [openMenu, setOpenMenu] = useState<boolean>(false);
-  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [menuItems, setMenuItems] = useState<any[]>([]);
   const [msgId, setMsgId] = useState<string>('');
   const messages = useAppSelector(
     getChannelMessages(channelId)
@@ -84,16 +83,16 @@ export const useMobileWhatsappSimulator = ({
     const gMsgs = groupMessagesByDay(messages);
     const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
       .filter(([_, msgList]) =>
-        msgList.some(({ actions }) =>
+        (msgList as MessageEnvelope[]).some(({ actions }) =>
           isEmpty(Object.keys(actions?.['deleted'] || {}))
         )
       )
       .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-        const temp = v.filter(
+        const temp = (v as MessageEnvelope[]).filter(
           (item) => item.message.type !== MessageType.CHANNEL_UPDATE
         );
         if (temp.length > 0) {
-          acc.push(...v);
+          acc.push(...(v as MessageEnvelope[]));
           acc.push(k);
         }
         return acc;
@@ -122,7 +121,7 @@ export const useMobileWhatsappSimulator = ({
     setOpenMenu(false);
   };
 
-  const onMenuClick = (menuItems: MenuItem[], msgId: string) => {
+  const onMenuClick = (menuItems: any[], msgId: string) => {
     setMenuItems(menuItems);
     onOpenMenu();
     setMsgId(msgId);

@@ -1,16 +1,17 @@
 import React, { useCallback } from 'react';
 import { chatStyles } from '@zonofi/chats-common';
-import { colors, displayDateTime, MessageEnvelope } from '@zonofi/common';
+import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
+import { colors, displayDateTime } from '@zonofi/common';
 import { WhatsappChatItem } from './components';
 import './whatsapp-chat-simulator.scss';
-import { MenuItem } from '../../common/interface';
+// import { MenuItem } from '../../common/interface';
 
 interface WhatsappChatSimulatorProps {
   changeToZonoMoneySimulator: (url: string) => void;
   chatContainerRef: React.MutableRefObject<HTMLDivElement | null>;
   groupedMessages: any[];
   publishQuickReply: (contextId: string, text: string) => void;
-  onMenuClick: (val: MenuItem[], msgId: string) => void;
+  onMenuClick: (val: any[], msgId: string) => void;
 }
 
 export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({

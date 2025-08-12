@@ -1,4 +1,4 @@
-import { MessagePayload } from '@zonofi/common';
+// import { MessagePayload } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChannelTypeEnum,
@@ -41,7 +41,7 @@ export const usePublishMessage = () => {
 
   const publishMessage = async (
     channel: string,
-    message: MessagePayload,
+    message: any,
     inviteIds?: string[]
   ) => {
     const currentChannel = allChannels[channel];

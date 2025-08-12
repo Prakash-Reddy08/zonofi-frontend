@@ -13,7 +13,7 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import './whatsapp-chat-item.scss';
-import { MenuItem } from '../../../../common/interface';
+// import { MenuItem } from '../../../../common/interface';
 import {
   dispatch,
   getIsTourActive,
@@ -25,7 +25,7 @@ interface WhatsappChatItemProps {
   changeToZonoMoneySimulator: (url: string) => void;
   envelope: MessageEnvelope;
   key: number;
-  onMenuClick: (val: MenuItem[], msgId: string) => void;
+  onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
   scrollToItem: (key: string) => void;
 }

@@ -1,0 +1,88 @@
+{
+  "name": "chat-simulator-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/chat-simulator-app/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/chat-simulator-app",
+        "index": "apps/chat-simulator-app/src/index.html",
+        "baseHref": "/",
+        "main": "apps/chat-simulator-app/src/main.tsx",
+        "tsConfig": "apps/chat-simulator-app/tsconfig.app.json",
+        "assets": [
+          "apps/chat-simulator-app/src/favicon.ico",
+          "apps/chat-simulator-app/src/assets"
+        ],
+        "styles": [],
+        "scripts": [],
+        "isolatedConfig": true,
+        "webpackConfig": "apps/chat-simulator-app/webpack.config.prod.js"
+      },
+      "configurations": {
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true,
+          "webpackConfig": "apps/chat-simulator-app/webpack.config.dev.js"
+        },
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/chat-simulator-app/src/environments/environment.ts",
+              "with": "apps/chat-simulator-app/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "webpackConfig": "apps/chat-simulator-app/webpack.config.prod.js"
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/webpack:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "chat-simulator-app:build",
+        "hmr": true,
+        "port": 4200,
+        "host": "localhost"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "chat-simulator-app:build:development"
+        },
+        "production": {
+          "buildTarget": "chat-simulator-app:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/vite:test",
+      "outputs": ["{options.reportsDirectory}"],
+      "options": {
+        "passWithNoTests": true,
+        "reportsDirectory": "../../coverage/apps/chat-simulator-app"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/chat-simulator-app/**/*.{ts,tsx,js,jsx}"]
+      }
+    }
+  },
+  "tags": []
+}
