@@ -207,6 +207,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         style: {
           ...(item?.isFooter
             ? {
+                height: '65px',
                 backgroundColor: '#fff',
                 boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
                 zIndex: 9999999999999999999,
@@ -248,7 +249,8 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         <ZoSelect
           title=""
           value={
-            dates?.find((x) => x?.attemptDate === attemptId)?.attemptDate ?? ''
+            dates?.find((x) => x?.attemptDate === attemptId)?.attemptDate ??
+            dates?.[0]?.attemptDate
           }
           options={dates?.map((x) => ({
             label: x?.attemptDate,
@@ -266,11 +268,13 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               style={{ width: 20, height: 20 }}
             />
           }
+          selectInputStyle={{ fontWeight: 400 }}
           customInputStyle={{
             height: '36px',
             borderRadius: '4px',
             fontSize: '12px',
             paddingRight: '0px',
+            fontWeight: 400,
             border: '0.5px solid #D9D9D9',
             //@ts-ignore
             '& .MuiSelect-select': {
@@ -358,12 +362,13 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           />
         </div>
       ) : (
-        <div style={{ overflow: 'scroll' }}>
+        <div style={{ overflow: 'scroll', height: '100%' }}>
           <AllInclusiveTable
             columns={columns}
             data={getTableData(customers || [])}
             overrideCellWidth={true}
             columnIndicesAllowedToBeSpanned={[0, 1, 2, 8]}
+            TableStyles={{ height: '100%' }}
             cellStyles={{
               verticalAlign: 'top',
               paddingTop: '12px',
