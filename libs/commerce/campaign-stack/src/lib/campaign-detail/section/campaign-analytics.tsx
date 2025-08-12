@@ -56,7 +56,6 @@ export const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
             </div>
           ))}
         </div>
-        <div className="campaign-analytics-hr-line" />
         {/* <div className="campaign-analytics-date-picker-wrapper">
           <GetString
             text={`${moment(datePicker.startDate).format(
