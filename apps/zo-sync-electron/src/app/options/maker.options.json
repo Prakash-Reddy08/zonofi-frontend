@@ -7,31 +7,6 @@
     "url": "https://zono-digital-zosync.s3.ap-south-1.amazonaws.com/qa/auto-update",
     "updaterCacheDirName": "zonofi-updater"
   },
-
-  "files": [
-    "!**/*.map",
-    "!**/node_modules/*/{test,__tests__}/**",
-    "!**/*.log",
-    "!**/*.md",
-    "!**/.DS_Store",
-    "apps/dist/zo-sync-electron/package.json",
-    {
-      "from": "zo-sync",
-      "to": "zo-sync",
-      "filter": ["**/*", "!**/*.map"]
-    },
-    {
-      "from": "zo-sync-electron",
-      "to": "zo-sync-electron",
-      "filter": ["main.js", "?(*.)preload.js", "assets"]
-    },
-    {
-      "from": "zo-sync-electron",
-      "to": "",
-      "filter": ["index.js", "package.json"]
-    }
-  ],
-
   "win": {
     "target": [
       {
