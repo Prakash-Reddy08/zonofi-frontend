@@ -75,7 +75,7 @@ export const CollectPaymentsScreen: React.FC = () => {
         />
 
         {isloading ? (
-          <CustomerSkeleton />
+          <CustomerSkeleton className="collect-skeleton-view" />
         ) : (
           <View className="collect-payment-customer-container">
             {isEmpty(customerData) && (

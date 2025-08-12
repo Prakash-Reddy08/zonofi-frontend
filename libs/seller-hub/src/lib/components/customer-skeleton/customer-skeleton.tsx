@@ -5,13 +5,15 @@ import { View } from '../../common';
 
 interface CustomerSkeleton {
   count?: number;
+  className?: string;
 }
 
 export const CustomerSkeleton: React.FC<CustomerSkeleton> = ({
   count = 10,
+  className = '',
 }) => {
   return (
-    <View className="customer-list-skeleton">
+    <View className={`customer-list-skeleton ${className}`}>
       {Array.from({ length: count }).map((_, index) => (
         <View key={index} className="customer-list-skeleton__row">
           <Skeleton variant="circular" width={45} height={45} />
