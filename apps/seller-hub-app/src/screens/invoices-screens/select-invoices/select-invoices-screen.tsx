@@ -99,9 +99,10 @@ export const SelectInvoicesScreen: React.FC = () => {
       headerProps={{
         title: getTitle(),
         onLeftPress: () => {
-          navigate(-1);
+          dispatch(updateIsSelectedAll(false));
           dispatch(clearSelectedItemIds());
           dispatch(clearSelectedItemsMap());
+          navigate(SELLER_WEBAPP_ROUTES.INVOICES_LIST);
         },
       }}
     >
