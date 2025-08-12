@@ -209,7 +209,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     fetchData,
     removeWelcomeMenuSurveyFormItem,
     removeSupportMenuSurveyFormItem,
-  } = useMessageBotsDefaultSettings();
+  } = useMessageBotsDefaultSettings({ isPlatFormBot });
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -1179,8 +1179,13 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                 displayToast: true,
                 toastMessage: `${
                   [...selectedSegments, ...selectedRoutes].length
-                } Segments added successfully`,
+                } Segmentsssss added successfully`,
               });
+              console.log(
+                selectedSegments,
+                selectedRoutes,
+                'return the selectedSegements'
+              );
               setSelectedSegments(
                 [...selectedSegments, ...selectedRoutes].map((item) => ({
                   id: item.id,
