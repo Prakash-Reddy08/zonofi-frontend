@@ -175,7 +175,6 @@ export const useInvoiceList = () => {
       case 'customerId':
       case 'invoiceId':
         return invoicesSearchApiResponse?.data?.invoices ?? [];
-      // return customerSearchApiResponse?.data?.customers ?? [];
       default:
         return [];
     }
@@ -254,7 +253,7 @@ export const useInvoiceList = () => {
       !isEmpty(searchParameter.value)
     ) {
       fetchSearchListApi({
-        paramId: 'invoiceId' /*searchParameter.parameterId*/,
+        paramId: 'invoiceId',
         value: searchKey,
         appliedDateRange: appliedDateRange,
       });
