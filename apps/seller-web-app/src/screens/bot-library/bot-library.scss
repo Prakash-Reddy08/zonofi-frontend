@@ -105,6 +105,9 @@
     &-description {
       color: #454545;
       font-variant-numeric: lining-nums proportional-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: -7px;
 
       /* Captions/Regular/Caption 1 */
 
