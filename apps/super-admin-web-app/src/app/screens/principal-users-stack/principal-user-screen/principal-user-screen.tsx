@@ -6,10 +6,12 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   CustomerWorkspace,
+  DataFlushEnum,
   PrincipalUser,
   getConfigByTableKey,
   getSearchKey,
   useAppSelector,
+  useLazyDataFlushQuery,
   useLazyGetCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -31,6 +33,7 @@ export const PrincipalUserScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const columnConfig = useAppSelector(getConfigByTableKey('principalUser'));
   const [fetchPrincipals, principalsRes] = useLazyGetCustomersQuery();
+  const [dataFlushApiReq, dataFlushApiRes] = useLazyDataFlushQuery();
   const [fetchSearchPrincipals, principalsSearchRes] =
     useLazyGetCustomersQuery();
   const [principalUserList, setPrincipalUserList] = React.useState<
@@ -167,6 +170,14 @@ export const PrincipalUserScreen: React.FC = () => {
               setOpenAddPrincipalModal({
                 isOpen: true,
                 text: 'Edit',
+              });
+            } else if (text === 'Delete') {
+              dataFlushApiReq({
+                body: {
+                  workspaceId: id,
+                  type: DataFlushEnum.ALLDATA,
+                },
+                params: { sellerWorkspaceId: id },
               });
             } else {
               setOpen(true);
