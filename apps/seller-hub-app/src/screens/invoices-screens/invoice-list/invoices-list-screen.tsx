@@ -42,7 +42,6 @@ export const InvoiceListScreen: React.FC = () => {
     selectedCriteria,
     setSelectedCriteria,
     updateSearchParameter,
-    fetchSearchListApi,
     searchResult,
     searchParameter,
     searchFilterKey,

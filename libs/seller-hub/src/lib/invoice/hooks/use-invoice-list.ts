@@ -279,7 +279,6 @@ export const useInvoiceList = () => {
     searchCriterias,
     selectedCriteria,
     setSelectedCriteria,
-    fetchSearchListApi,
     statusFilters,
     searchResult,
     searchParameter,

@@ -38,6 +38,7 @@ export const SendInvoicesScreen: React.FC = () => {
           bottonText={'Send'}
           needCount={false}
           showLoading={sendInvoiceLoading}
+          showDeletion={false}
         />
       </ScreenWrapper>
 
