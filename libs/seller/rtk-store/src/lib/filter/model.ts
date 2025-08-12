@@ -102,6 +102,7 @@ export enum ListInputItemOptions {
   category = 'Categories',
   division = 'Divisions',
   refOrderNumber = 'Order Number',
+  dynamicSegments = 'Dynamic Segments',
 }
 
 export enum TreeInputItemOptions {
