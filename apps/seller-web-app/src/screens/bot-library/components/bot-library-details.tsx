@@ -58,10 +58,7 @@ export const BotLibraryDetails: React.FC<any> = ({
             )}
 
             {each?.description?.length > 10 ? (
-              <Tooltip
-                title={each?.description}
-                style={{ zIndex: 99999999999 }}
-              >
+              <Tooltip title={each?.description}>
                 <span className="bot-library-details-each-description primary-font-regular">
                   {' '}
                   {each?.description}
