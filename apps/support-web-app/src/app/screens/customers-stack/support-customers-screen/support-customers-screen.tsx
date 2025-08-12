@@ -97,7 +97,7 @@ const Customers: React.FC = () => {
 
   React.useEffect(() => {
     handleFetchSupporUser('');
-  }, [pageNo, pageSize]);
+  }, [pageNo, pageSize, mappedWorspaceData]);
   const onSelectCustomer = (data: WorkspaceRoleEntry) => {
     setSelectedUserData(data);
     setLoginOnBehalf(true);

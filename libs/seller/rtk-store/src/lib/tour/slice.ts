@@ -27,7 +27,7 @@ export const initialTourState: initialTourState = {
   activeTourTooltipIndex: 0,
   tourDataFromFirebase: [],
   activeModuleIndex: 1,
-  homePageModal: true,
+  homePageModal: false,
   checklistSidebarCompletionStatus: {},
   showChecklistCompletionModal: null,
   showInitialTopupModal: true,

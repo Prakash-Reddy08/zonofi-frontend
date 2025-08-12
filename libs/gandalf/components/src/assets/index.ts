@@ -108,7 +108,6 @@ import MobileSplashScreen3 from './gifs/mobile-splash-screen-3.gif';
 import MobileSplashScreen4 from './gifs/mobile-splash-screen-4.gif';
 import MobileSplashScreen5 from './gifs/mobile-splash-screen-5.gif';
 
-
 export const SVGS = {
   ZotokLogo: ZotokLogo,
   InfoIcon: InfoIcon,

@@ -149,7 +149,8 @@ export const getTourProgress = async () => {
 
     const previouslyCompletedStepIndex = dataFromFirebase
       ?.sort((a, b) => a.order - b.order)
-      ?.filter((i) => i?.status === 'completed')?.length;
+      ?.filter((i) => i?.status === 'completed')
+      ?.pop()?.order;
     console.log('previouslyCompletedStepIndex', previouslyCompletedStepIndex);
 
     let activeStep = 0;
@@ -199,31 +200,17 @@ export const updateTourProgress = async (itemId: string) => {
     )?.order;
     if (itemOrder) {
       try {
-        for (let iOrder = 0; iOrder <= itemOrder; iOrder++) {
-          const iOrderItemId = tourDataFromFirebase?.find(
-            (i) => i?.order === iOrder
-          )?.id;
-          const iOrderItemStatus =
-            tourDataFromFirebase?.find((i) => i?.order === iOrder)?.status ===
-            'pending';
-          if (iOrderItemId && iOrderItemStatus) {
-            const itemRef = doc(
-              globalThis.sellerFirebasedb,
-              IS_PROD_ENV ? 'users_prod' : 'users_qa',
-              userId,
-              'checklist',
-              iOrderItemId
-            );
-            await updateDoc(itemRef, {
-              status: 'completed',
-              updatedAt: new Date().toISOString(),
-            });
-            console.log('updated tour progress for item', {
-              iOrderItemId,
-              iOrder,
-            });
-          }
-        }
+        const itemRef = doc(
+          globalThis.sellerFirebasedb,
+          IS_PROD_ENV ? 'users_prod' : 'users_qa',
+          userId,
+          'checklist',
+          itemId
+        );
+        await updateDoc(itemRef, {
+          status: 'completed',
+          updatedAt: new Date().toISOString(),
+        });
         getTourProgress();
       } catch (e: any) {
         throw Error(`error while updating tour progress : ${e}`);

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View } from '../../common';
 import { SVGS } from '../../assets';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
@@ -24,13 +24,6 @@ interface SearchByCriteriaProps {
     value: string,
     updateSearchValue?: string
   ) => void;
-  fetchSearchListApi: ({
-    paramId,
-    value,
-  }: {
-    paramId: string;
-    value: string;
-  }) => any;
   onSearchCancel: () => void;
   searchKey?: string;
   setSearchKey?: (val: string) => void;
@@ -41,7 +34,6 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   onSelectCriteria,
   selectedCriteria,
   onUpdateSearchParameter,
-  fetchSearchListApi,
   onSearchCancel,
   searchKey = '',
   setSearchKey = () => {},

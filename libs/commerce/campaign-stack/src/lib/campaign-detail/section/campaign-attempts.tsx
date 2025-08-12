@@ -15,6 +15,8 @@ import {
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   CampaignAttemptCustomer,
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   MetricData,
   SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
@@ -308,8 +310,12 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             setPageSize: onSelectPage,
           }}
           filter={{
-            stringInputItemOptions: [],
-            listInputItemOptions: [],
+            listInputItemOptions: [ListInputItemOptions.campaignStatus],
+            listInputItemOptionsWithSearch: [
+              ListInputItemOptionsWithSearch.dynamicSegments,
+              ListInputItemOptionsWithSearch.routes,
+              ListInputItemOptionsWithSearch.segments,
+            ],
           }}
           SiftScreenType={SiftScreenEnum.CAMPAIGN_ATTEMPTS}
           iconSize={25}

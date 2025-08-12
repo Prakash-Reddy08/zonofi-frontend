@@ -1,3 +1,12 @@
+import { updateTourItemsThroughNormalFlow } from '../tour/utilities';
+import { updateTourProgress } from '../tour/firebase-controller';
+import {
+  getActiveChecklistItemIndex,
+  getActiveTourTooltipIndex,
+  getTourDataFromFirbase,
+  updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
+} from './../tour/slice';
 import _ from 'lodash';
 import { Api } from '../api';
 import {
@@ -6,6 +15,7 @@ import {
   ListFilterKeys,
   ListInputItemOptions,
   mapDataToInputItems,
+  mapDataToInputItemsFromAppliedFilter,
   Mappings,
   MobileSiftScreen,
   SiftScreenEnum,
@@ -57,6 +67,8 @@ import {
   DeleteCampaignAudienceRequest,
 } from './model';
 import { isWeb } from '@zonofi/common';
+import { getIsTourActive } from '../tour';
+import { store } from '../root';
 
 export const campaginsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -90,6 +102,36 @@ export const campaginsApi = Api.injectEndpoints({
               key: ListInputItemOptions.campaignStatus,
             })
           );
+
+          if (
+            request.body.get('sendNow') &&
+            response?.data?.statusCode === 201
+          ) {
+            if (getIsTourActive(store.getState())) {
+              if (getActiveTourTooltipIndex(store.getState()) === 10) {
+                dispatch(
+                  updateActiveTourTooltipIndex(
+                    getActiveTourTooltipIndex(store.getState()) + 1
+                  )
+                );
+                const checklistItemId = getTourDataFromFirbase(
+                  store.getState()
+                )?.find(
+                  (item) =>
+                    item?.order ===
+                    getActiveChecklistItemIndex(store.getState())
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+                dispatch(updateShowChecklistCompletionModal(3));
+              }
+            } else {
+              updateTourItemsThroughNormalFlow(
+                false,
+                getTourDataFromFirbase(store.getState()),
+                9
+              );
+            }
+          }
         });
       },
       transformResponse: (
@@ -250,8 +292,37 @@ export const campaginsApi = Api.injectEndpoints({
           body: body,
         };
       },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          if (response?.data) {
+            if (getIsTourActive(store.getState())) {
+              if (getActiveTourTooltipIndex(store.getState()) === 11) {
+                dispatch(
+                  updateActiveTourTooltipIndex(
+                    getActiveTourTooltipIndex(store.getState()) + 1
+                  )
+                );
+                const checklistItemId = getTourDataFromFirbase(
+                  store.getState()
+                )?.find(
+                  (item) =>
+                    item?.order ===
+                    getActiveChecklistItemIndex(store.getState())
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+                dispatch(updateShowChecklistCompletionModal(3));
+              }
+            } else {
+              updateTourItemsThroughNormalFlow(
+                false,
+                getTourDataFromFirbase(store.getState()),
+                8
+              );
+            }
+          }
+        });
+      },
     }),
-
     getCampaignFilters: builder.query<
       CampaignFiltersResponse,
       CampaignFiltersRequest
@@ -509,41 +580,49 @@ export const campaginsApi = Api.injectEndpoints({
             })
           );
 
-          const campaignStatusList = mapDataToInputItems(
+          // const campaignStatusList = mapDataToInputItems(
+          //   campaignStatusArray,
+          //   'id',
+          //   'name',
+          //   'false'
+          // )?.filter((x: any) => x.value);
+
+          const campaignStatus = mapDataToInputItemsFromAppliedFilter(
             campaignStatusArray,
             'id',
             'name',
-            'false'
+            ListInputItemOptions.campaignStatus
           )?.filter((x: any) => x.value);
 
-          const dynamicSegmentsList = mapDataToInputItems(
+          const dynamicSegments = mapDataToInputItemsFromAppliedFilter(
             dynamicSegmentsArray,
             'id',
             'name',
-            'false'
-          )?.filter((x: any) => x?.value);
+            ListInputItemOptions.dynamicSegments
+          )?.filter((x: any) => x.value);
 
-          const routesList = mapDataToInputItems(
+          const routes = mapDataToInputItemsFromAppliedFilter(
             routesArray,
             'id',
             'name',
-            'false'
-          )?.filter((x: any) => x?.value);
-          const segmentsList = mapDataToInputItems(
+            ListInputItemOptions.routes
+          )?.filter((x: any) => x.value);
+
+          const segments = mapDataToInputItemsFromAppliedFilter(
             segmentsArray,
             'id',
             'name',
-            'false'
-          )?.filter((x: any) => x?.value);
+            ListInputItemOptions.segments
+          )?.filter((x: any) => x.value);
 
           dispatch(
             updateSiftByScreen({
               screen: SiftScreenEnum.CAMPAIGN_ATTEMPTS,
               filters: {
-                campaignStatusList,
-                dynamicSegmentsList,
-                routesList,
-                segmentsList,
+                campaignStatus,
+                dynamicSegments,
+                routes,
+                segments,
               },
             })
           );

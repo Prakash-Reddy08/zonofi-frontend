@@ -19,6 +19,8 @@ export interface CommonDataState {
     poFileLineId?: string;
     orderLineId?: number;
   };
+  sendInvoiceType: string;
+  isSelectedAll: boolean;
 }
 
 export const initialCommonDataState: CommonDataState = {
@@ -32,6 +34,8 @@ export const initialCommonDataState: CommonDataState = {
     customerId: '',
     variantType: ProductCardVariant.ORDER_ADD,
   },
+  sendInvoiceType: '',
+  isSelectedAll: false,
 };
 
 export const commonDataSlice = createSlice({
@@ -100,6 +104,12 @@ export const commonDataSlice = createSlice({
     clearExtraDetails: (state) => {
       state.extraDetails = initialCommonDataState.extraDetails;
     },
+    updateSendInvoiceType: (state, action: PayloadAction<string>) => {
+      state.sendInvoiceType = action.payload;
+    },
+    updateIsSelectedAll: (state, action: PayloadAction<boolean>) => {
+      state.isSelectedAll = action.payload;
+    },
   },
 });
 
@@ -115,6 +125,8 @@ export const {
   updateisSimulation,
   updateExtraDetails,
   clearExtraDetails,
+  updateSendInvoiceType,
+  updateIsSelectedAll,
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
@@ -144,4 +156,14 @@ export const getIsSimulation = createSelector(
 export const getExtraDetails = createSelector(
   getCommonDataSliceState,
   (state) => state.extraDetails
+);
+
+export const getSendInvoiceType = createSelector(
+  getCommonDataSliceState,
+  (state) => state.sendInvoiceType
+);
+
+export const getIsSelectedAll = createSelector(
+  getCommonDataSliceState,
+  (state) => state.isSelectedAll
 );

@@ -261,6 +261,7 @@ export const useMessageBotWelcomeSetting = () => {
       sellerWorkspaceId: workspaceId,
       id: botId || 'welcome',
       includeAdditionalSettings: true,
+      isPlatForm: true,
     });
   }, [botId]);
 

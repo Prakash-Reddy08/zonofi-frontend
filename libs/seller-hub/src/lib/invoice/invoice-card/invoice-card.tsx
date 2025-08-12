@@ -31,6 +31,7 @@ interface InvoiceCardProps {
   onInvoiceItemPress?: (invoiceItem: Invoice) => void;
   onDeletePress?: (invoiceItem: Invoice) => void;
   setSelectInvoice?: (val: boolean) => void;
+  selectionModeEnabled?: boolean;
 }
 
 export const InvoiceCard: React.FC<InvoiceCardProps> = ({
@@ -41,6 +42,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   onInvoiceItemPress = () => {},
   onDeletePress = () => {},
   setSelectInvoice = () => {},
+  selectionModeEnabled = false,
 }) => {
   const { handleStart, handleEnd } = useInvoiceCard(
     invoiceItem,
@@ -70,7 +72,11 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   return (
     <TouchableOpacity
       className="invoice-card"
-      onPress={() => onInvoiceItemPress?.(invoiceItem)}
+      onPress={() =>
+        selectionModeEnabled
+          ? dispatch(updateSelectedItemsMap(invoiceItem))
+          : onInvoiceItemPress(invoiceItem)
+      }
       disabled={isDisable}
       onTouchStart={handleStart}
       onTouchEnd={handleEnd}
@@ -105,7 +111,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                 ) : (
                   <Checkbox
                     className="invoice-card-content-header-top-left-checkbox"
-                    color={'#ffffff'}
+                    color={'#8C8C8C'}
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
