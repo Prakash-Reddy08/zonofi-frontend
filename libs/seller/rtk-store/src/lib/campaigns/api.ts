@@ -251,7 +251,6 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-
     getCampaignFilters: builder.query<
       CampaignFiltersResponse,
       CampaignFiltersRequest
