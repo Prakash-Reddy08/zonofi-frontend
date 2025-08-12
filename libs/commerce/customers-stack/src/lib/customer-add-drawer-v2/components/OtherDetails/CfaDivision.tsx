@@ -121,6 +121,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     });
     divisionsAPI({
       workspaceId: selectedPrincipal?.sellerId,
+      sortBy: 'createdDate',
     });
   }, []);
 
