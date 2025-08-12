@@ -1455,7 +1455,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
             </span>
             <button>
               <div
-                className="threads-filter-apply-btn "
+                className="filter-apply-btn"
                 onClick={() => {
                   dispatch(updateAppliedFilters());
                   if (SiftScreenType) {
