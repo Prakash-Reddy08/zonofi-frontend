@@ -375,6 +375,7 @@ import BankAccount from './svgs/bankAccount.svg';
 import Upi from './svgs/upi.svg';
 import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
 import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
+import VerificationSuccessIcon from './svgs/verification-success.svg';
 import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
 import { ReactComponent as DownloadWhite } from './svgs/download-white.svg';
 import DownloadWhiteIcon from './svgs/download-white.svg';
@@ -691,6 +692,8 @@ import WabaSetupIcon from './pngs/waba-setup-icon.png';
 import ZonoMoneySimulatorHeader from './pngs/zono-money-header.png';
 import ZonoMoneySimulatorFooter from './pngs/zono-money-footer.png';
 import WabaSetupNudgeIcon from './pngs/waba-setup-nudge.png';
+import ZoomIn from './svgs/zoom-in.svg';
+import ZoomOut from './svgs/zoom-out.svg';
 import AiIcon from './svgs/ai-icon.svg';
 import FunnelIcon from './svgs/funnel-icon.svg';
 import LoyalCustomersIcon from './svgs/loyal-customers-icon.svg';
@@ -711,7 +714,9 @@ import OrderFormatIcon from './svgs/order-format-icon.svg';
 // import FacebookBusinessManagerAccount from './svgs/facebook-business-manager-account.svg';
 import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
 import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
-
+import InvoicePDF from './svgs/invoice-pdf.svg';
+import EditIconBlack from './svgs/edit-icon.svg';
+import EditIconWhite from './svgs/edit-icon-white.svg';
 import { ReactComponent as Chat } from './svgs/Chat.svg';
 import { ReactComponent as Esacalate } from './svgs/Escalate.svg';
 import { ReactComponent as Ledger } from './svgs/Ledger.svg';
@@ -720,9 +725,13 @@ import { ReactComponent as Parse } from './svgs/Parse.svg';
 import { ReactComponent as Payment_ } from './svgs/Payment.svg';
 import { ReactComponent as Product } from './svgs/Product.svg';
 import { ReactComponent as Search } from './svgs/search.svg';
+import SynchronizeBlue from './svgs/synchronize-blue.svg';
+import MappingArrow from './svgs/mapping-arrow.svg';
 import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
 import flowBotIcon from './svgs/flowBotIcon.svg';
-
+import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
+import DocumentScannLottie from './lotties/document-scan.json';
+import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -731,6 +740,7 @@ export const SHARED_LOTTIES = {
   TopUpSuccessLottie,
   LoadingLottie,
   WelcomeSplashLottie,
+  DocumentScannLottie,
 };
 
 export const SHARED_GIFS = {
@@ -1418,6 +1428,12 @@ export const SHARED_SVGS = {
   PaymentAgent: Payment_,
   Product,
   Search,
+  InvoicePDF,
+  EditIconBlack,
+  ZoomIn,
+  ZoomOut,
+  SynchronizeBlue,
+  MappingArrow,
   KnowledgeAgent,
   AiIcon,
   FunnelIcon,
@@ -1444,6 +1460,10 @@ export const SHARED_SVGS = {
   EnhanceLoyaltyIcon,
   AnalyzeGrowthIcon,
   WhatsAppOrderingIcon,
+  EditIconWhite,
+  AddCircleBlueOutlined,
+  VerificationSuccessIcon,
+  RotateAntiClockWhite,
 };
 
 export * from './svgs/sidebar-icons';
