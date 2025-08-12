@@ -17,6 +17,7 @@ interface initialTourState {
   showChecklistCompletionModal: 1 | 2 | 3 | 4 | null;
 
   showInitialTopupModal: boolean;
+  showSplashScreenWelcomeModal: boolean;
 }
 
 export const initialTourState: initialTourState = {
@@ -31,6 +32,7 @@ export const initialTourState: initialTourState = {
   checklistSidebarCompletionStatus: {},
   showChecklistCompletionModal: null,
   showInitialTopupModal: true,
+  showSplashScreenWelcomeModal: false,
 };
 
 export const tourChecklistToModuleMap = [
@@ -80,6 +82,9 @@ export const tourSlice = createSlice({
     updateActiveModuleIndex(state, action: PayloadAction<number>) {
       state.activeModuleIndex = action.payload;
     },
+    updateSpashScreenWelcomeModal(state, action: PayloadAction<boolean>) {
+      state.showSplashScreenWelcomeModal = action.payload;
+    },
   },
 });
 
@@ -95,6 +100,7 @@ export const {
   updateShowInitialTopupModal,
   updateActiveModuleIndex,
   updateTourHomePageModal,
+  updateSpashScreenWelcomeModal,
 } = tourSlice.actions;
 
 export const getTourSliceState = (rootState: RootState): initialTourState =>
@@ -151,4 +157,9 @@ export const getShowInitialTopupModal = createSelector(
 export const getActiveModuleIndex = createSelector(
   getTourSliceState,
   (state) => state.activeTourModuleIndex
+);
+
+export const getSpashScreenWelcomeModal = createSelector(
+  getTourSliceState,
+  (state) => state.showSplashScreenWelcomeModal
 );

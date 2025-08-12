@@ -11,6 +11,7 @@ import {
   updateActiveChecklistItemIndexDB,
   updateActiveTourModuleIndex,
   updateAgentDataFromFirebase,
+  updateSpashScreenWelcomeModal,
   updateTourDataFromFirebase,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -81,9 +82,11 @@ export const initializeUserChecklist = async (userId: string) => {
 
     if (!checklistSnapshot.empty) {
       console.log(`Checklist already initialized for user ${userId}`);
+      dispatch(updateSpashScreenWelcomeModal(false));
       return []; // Or return existing checklist if needed
     }
 
+    dispatch(updateSpashScreenWelcomeModal(true));
     // Get the checklist template
     const templateRef = collection(
       globalThis.sellerFirebasedb,
