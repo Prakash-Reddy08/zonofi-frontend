@@ -10,7 +10,6 @@ import {
   getSellerWorkspaceId,
   PaymentAccountsMethodType,
 } from '@zonofi/zono-money-store';
-import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { usePaymentMethods } from './use-payment-methods';
 import { onClickBackToWhatsapp } from '../../helper';
 
@@ -117,20 +116,7 @@ export const useSendPaymentRequest = () => {
   };
 
   const paymentRequestDescription = useMemo(() => {
-    const totalAmount = selectedInvoices?.reduce((acc, item) => {
-      return acc + (item?.invoiceAmount - item?.paidAmount);
-    }, 0);
-
-    const formattedAmount = totalAmount
-      ? `₹${getFormattedAmount(totalAmount)}`
-      : '';
-
-    const invoiceNumbers = selectedInvoices
-      ?.map((item) => item?.docNumber)
-      .filter(Boolean)
-      .join(', ');
-
-    return `Payment request of ${formattedAmount} sent successfully for invoice(s) ${invoiceNumbers}.`;
+    return `Payment request has been sent for ${selectedInvoices?.length} Invoices.`;
   }, [selectedInvoices]);
 
   return {

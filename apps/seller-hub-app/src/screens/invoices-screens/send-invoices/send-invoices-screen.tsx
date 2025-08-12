@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   BottomModal,
   SELLER_WEBAPP_ROUTES,
@@ -39,20 +40,19 @@ export const SendInvoicesScreen: React.FC = () => {
           showLoading={sendInvoiceLoading}
         />
       </ScreenWrapper>
-      {showSendInvoiceSuccessModal && (
-        <BottomModal
-          children={<SendInvoiceSuccessDrawer />}
-          isVisible={showSendInvoiceSuccessModal}
-          onLeftAction={() => {
-            setShowSendInvoiceSuccessModal(false);
-            dispatch(clearSelectedItemsMap());
-            dispatch(clearSelectedItemIds());
-            navigate(SELLER_WEBAPP_ROUTES.INVOICES_LIST);
-          }}
-          showHeader={false}
-          showDivider={false}
-        />
-      )}
+
+      <BottomModal
+        children={<SendInvoiceSuccessDrawer />}
+        isVisible={showSendInvoiceSuccessModal}
+        onLeftAction={() => {
+          setShowSendInvoiceSuccessModal(false);
+          dispatch(clearSelectedItemsMap());
+          dispatch(clearSelectedItemIds());
+          navigate(SELLER_WEBAPP_ROUTES.INVOICES_LIST);
+        }}
+        showHeader={false}
+        showDivider={false}
+      />
     </>
   );
 };
