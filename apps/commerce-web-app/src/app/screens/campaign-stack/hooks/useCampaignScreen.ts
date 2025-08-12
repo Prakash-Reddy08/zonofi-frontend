@@ -250,7 +250,6 @@ export const useCampaingScreen = () => {
                         (item) => item?.order === activeChecklistItemIndex
                       )?.id;
                       checklistItemId && updateTourProgress(checklistItemId);
-                      dispatch(updateShowChecklistCompletionModal(3));
                     }
                   } else {
                     updateTourItemsThroughNormalFlow(
@@ -306,7 +305,6 @@ export const useCampaingScreen = () => {
                         (item) => item?.order === activeChecklistItemIndex
                       )?.id;
                       checklistItemId && updateTourProgress(checklistItemId);
-                      dispatch(updateShowChecklistCompletionModal(3));
                     }
                   } else {
                     updateTourItemsThroughNormalFlow(

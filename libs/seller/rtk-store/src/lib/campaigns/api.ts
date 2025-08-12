@@ -121,7 +121,6 @@ export const campaginsApi = Api.injectEndpoints({
                     getActiveChecklistItemIndex(store.getState())
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
-                dispatch(updateShowChecklistCompletionModal(3));
               }
             } else {
               updateTourItemsThroughNormalFlow(
@@ -309,7 +308,6 @@ export const campaginsApi = Api.injectEndpoints({
                     getActiveChecklistItemIndex(store.getState())
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
-                dispatch(updateShowChecklistCompletionModal(3));
               }
             } else {
               updateTourItemsThroughNormalFlow(
