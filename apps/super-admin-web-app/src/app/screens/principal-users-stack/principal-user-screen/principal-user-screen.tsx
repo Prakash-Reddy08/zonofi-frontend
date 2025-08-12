@@ -7,18 +7,24 @@ import {
 import {
   CustomerWorkspace,
   DataFlushEnum,
+  MultiToastType,
   PrincipalUser,
+  dispatch,
+  getActionToastData,
   getConfigByTableKey,
   getSearchKey,
+  updateActionToastData,
+  updateActionToastDataVisibility,
   useAppSelector,
-  useLazyDataFlushQuery,
   useLazyGetCustomersQuery,
+  useLazyWorkspaceDeleteQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ListingPageBaseLayout,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  ToastNew,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { dummyUsers } from './dummy-data';
@@ -33,13 +39,14 @@ export const PrincipalUserScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const columnConfig = useAppSelector(getConfigByTableKey('principalUser'));
   const [fetchPrincipals, principalsRes] = useLazyGetCustomersQuery();
-  const [dataFlushApiReq, dataFlushApiRes] = useLazyDataFlushQuery();
+  const [dataFlushApiReq, dataFlushApiRes] = useLazyWorkspaceDeleteQuery();
   const [fetchSearchPrincipals, principalsSearchRes] =
     useLazyGetCustomersQuery();
   const [principalUserList, setPrincipalUserList] = React.useState<
     PrincipalUser[]
   >([]);
   principalsRes;
+  const actionToastData = useAppSelector(getActionToastData);
 
   const [open, setOpen] = React.useState<boolean>(false);
 
@@ -82,6 +89,21 @@ export const PrincipalUserScreen: React.FC = () => {
       fetchPrincipals(payloadParams);
     }
   }, [pageNo, searchKey, pageSize, sortBy, sortDirection]);
+
+  React.useEffect(() => {
+    if (dataFlushApiRes?.isSuccess) {
+      console.log('deleted Success');
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: ` Workspaces Deleted Successfully`,
+          description: 'Workspaces Deleted Successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      fetchPrincipals(payloadParams);
+    }
+  }, [dataFlushApiRes]);
 
   const renderSearchCard = (item: CustomerWorkspace, search: string) => {
     return (
@@ -177,7 +199,7 @@ export const PrincipalUserScreen: React.FC = () => {
                   workspaceId: id,
                   type: DataFlushEnum.ALLDATA,
                 },
-                params: { sellerWorkspaceId: id },
+                params: {},
               });
             } else {
               setOpen(true);
@@ -216,6 +238,14 @@ export const PrincipalUserScreen: React.FC = () => {
           });
         }}
       />
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
+      )}
     </ListingPageBaseLayout>
   );
 };

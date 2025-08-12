@@ -171,6 +171,16 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    workspaceDelete: builder.query<DataFlushResponse, DataFlushRequest>({
+      query(args) {
+        return {
+          url: `admin/data-flush`,
+          method: 'DELETE',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
     flushChannelData: builder.mutation<
       FlushChannelDataResponse,
       FlushChannelDataRequest
@@ -201,6 +211,7 @@ export const {
   useLazyGetSignedUrlListQuery,
   useLazyGetBillingAndPlanDetailsQuery,
   useLazyDataFlushQuery,
+  useLazyWorkspaceDeleteQuery,
   useFlushChannelDataMutation,
   useUploadOrgsWorkspaceDocumentsMutation,
 } = workspaceApi;
