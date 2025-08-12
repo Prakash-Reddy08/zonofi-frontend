@@ -100,52 +100,55 @@ export const useInvoiceList = () => {
   };
 
   const handleSendBulkInvoice = async () => {
-    if (selectedInvoicesMap?.length > 0) {
-      try {
-        const payload: SendInvoiceRequest[] = selectedInvoicesMap?.map(
-          (invoice: Invoice) => {
-            const messageId = uuidv4() as string;
-            const inviteIds = [invoice?.inviteId];
-            const newData = [
-              {
-                id: invoice.id,
-                docNumber: invoice?.docNumber,
-                dueDate: invoice?.dueDate,
-                invoiceAmount: Number(invoice?.invoiceAmount),
-                docs:
-                  invoice.docs?.map((doc: any) => doc.url).filter(Boolean) ||
-                  [],
-                invoiceDate: invoice.invoiceDate,
-              },
-            ];
+    if (!selectedInvoicesMap?.length) return;
 
-            const body = {
-              inviteIds,
-              sellerWorkspaceId,
-              message: {
-                type: MessageType.INVOICE_LIST,
-                _id: messageId,
-                cAt: moment().valueOf().toString(),
-                chnType: 'C',
-                _v: 2,
-                source: 'system',
-                data: newData,
-              },
-            };
-            const params = { sellerWorkspaceId };
-            return { body, params };
-          }
-        );
-        const results = await Promise.all(
-          payload.map((request) => sendInvoiceApi(request))
-        );
-        setSelectInvoice(false);
-        setShowSendInvoiceSuccessModal(true);
-      } catch (error) {
-        console.error('Failed to send some invoices:', error);
+    const payload: SendInvoiceRequest[] = selectedInvoicesMap.map(
+      (invoice: Invoice) => {
+        const messageId = uuidv4();
+        const inviteIds = [invoice.inviteId];
+        const newData = [
+          {
+            id: invoice.id,
+            docNumber: invoice.docNumber,
+            dueDate: invoice.dueDate,
+            invoiceAmount: Number(invoice.invoiceAmount),
+            docs:
+              invoice.docs?.map((doc: any) => doc.url).filter(Boolean) || [],
+            invoiceDate: invoice.invoiceDate,
+          },
+        ];
+
+        return {
+          body: {
+            inviteIds,
+            sellerWorkspaceId,
+            message: {
+              type: MessageType.INVOICE_LIST,
+              _id: messageId,
+              cAt: moment().valueOf().toString(),
+              chnType: 'C',
+              _v: 2,
+              source: 'system',
+              data: newData,
+            },
+          },
+          params: { sellerWorkspaceId },
+        };
       }
+    );
+
+    try {
+      const results = await Promise.all(
+        payload.map((request) => sendInvoiceApi(request))
+      );
+      setShowSendInvoiceSuccessModal(true);
+    } catch (error) {
+      console.error('Failed to send some invoices:', error);
+    } finally {
+      setSelectInvoice(false);
     }
   };
+
   const onSearchCancel = () => {
     setSearchParameter({ parameterId: '', value: '' });
   };
