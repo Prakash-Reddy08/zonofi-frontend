@@ -2104,41 +2104,41 @@ export default class App {
       }
     });
 
-    ipcMain.handle('setDate', () => {
-      console.log('called setDate');
-      const savedPreferences = loadPreferences();
+    // ipcMain.handle('setDate', () => {
+    //   console.log('called setDate');
+    //   const savedPreferences = loadPreferences();
 
-      console.log('savedPreferences: ', savedPreferences);
+    //   console.log('savedPreferences: ', savedPreferences);
 
-      savePreferences({
-        ...savedPreferences,
-        settings: {
-          ...savedPreferences.settings,
-          voucherCustomerStartDate: new Date()
-            .toISOString()
-            .split('T')[0]
-            .replace(/-/g, ''),
-        },
-      });
-    });
+    //   savePreferences({
+    //     ...savedPreferences,
+    //     settings: {
+    //       ...savedPreferences.settings,
+    //       voucherCustomerStartDate: new Date()
+    //         .toISOString()
+    //         .split('T')[0]
+    //         .replace(/-/g, ''),
+    //     },
+    //   });
+    // });
 
-    ipcMain.handle('setDateVoucherProduct', () => {
-      console.log('called setDateVoucherProduct');
-      const savedPreferences = loadPreferences();
+    // ipcMain.handle('setDateVoucherProduct', () => {
+    //   console.log('called setDateVoucherProduct');
+    //   const savedPreferences = loadPreferences();
 
-      console.log('savedPreferences: ', savedPreferences);
+    //   console.log('savedPreferences: ', savedPreferences);
 
-      savePreferences({
-        ...savedPreferences,
-        settings: {
-          ...savedPreferences.settings,
-          voucherProductStartDate: new Date()
-            .toISOString()
-            .split('T')[0]
-            .replace(/-/g, ''),
-        },
-      });
-    });
+    //   savePreferences({
+    //     ...savedPreferences,
+    //     settings: {
+    //       ...savedPreferences.settings,
+    //       voucherProductStartDate: new Date()
+    //         .toISOString()
+    //         .split('T')[0]
+    //         .replace(/-/g, ''),
+    //     },
+    //   });
+    // });
 
     ipcMain.handle('logCompany', (event, checkCompanyName) => {
       console.log('Changed company Name', checkCompanyName);
