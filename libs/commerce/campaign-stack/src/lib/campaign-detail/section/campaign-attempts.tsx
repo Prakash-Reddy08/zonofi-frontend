@@ -235,7 +235,9 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           ...globalStyles.m12,
           cursor: 'pointer',
         }}
-        onClick={() => {}}
+        onClick={() => {
+          downloadCampaignCustomer();
+        }}
       />
     );
   };
