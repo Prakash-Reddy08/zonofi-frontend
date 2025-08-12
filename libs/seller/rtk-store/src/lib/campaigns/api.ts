@@ -590,28 +590,28 @@ export const campaginsApi = Api.injectEndpoints({
           //   'false'
           // )?.filter((x: any) => x.value);
 
-          const campaignStatusList = mapDataToInputItemsFromAppliedFilter(
+          const campaignStatus = mapDataToInputItemsFromAppliedFilter(
             campaignStatusArray,
             'id',
             'name',
             ListInputItemOptions.campaignStatus
           )?.filter((x: any) => x.value);
 
-          const dynamicSegmentsList = mapDataToInputItemsFromAppliedFilter(
+          const dynamicSegments = mapDataToInputItemsFromAppliedFilter(
             dynamicSegmentsArray,
             'id',
             'name',
             ListInputItemOptions.dynamicSegments
           )?.filter((x: any) => x.value);
 
-          const routesList = mapDataToInputItemsFromAppliedFilter(
+          const routes = mapDataToInputItemsFromAppliedFilter(
             routesArray,
             'id',
             'name',
             ListInputItemOptions.routes
           )?.filter((x: any) => x.value);
 
-          const segmentsList = mapDataToInputItemsFromAppliedFilter(
+          const segments = mapDataToInputItemsFromAppliedFilter(
             segmentsArray,
             'id',
             'name',
@@ -622,10 +622,10 @@ export const campaginsApi = Api.injectEndpoints({
             updateSiftByScreen({
               screen: SiftScreenEnum.CAMPAIGN_ATTEMPTS,
               filters: {
-                campaignStatusList,
-                dynamicSegmentsList,
-                routesList,
-                segmentsList,
+                campaignStatus,
+                dynamicSegments,
+                routes,
+                segments,
               },
             })
           );

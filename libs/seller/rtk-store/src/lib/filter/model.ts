@@ -112,6 +112,9 @@ export enum TreeInputItemOptions {
 
 export enum ListInputItemOptionsWithSearch {
   customers = 'Customers',
+  dynamicSegments = 'Dynamic Segments',
+  routes = 'Routes',
+  segments = 'Segments',
 }
 
 export enum StringInputItemOptions {

@@ -102,10 +102,10 @@ export const useAttempts = (props: AttemptsProps) => {
   );
 
   const getAttemptsList = (searchKey?: string) => {
-    const campaignStatusList = appliedSiftFilters?.campaignStatusList ?? [];
-    const dynamicSegmentsList = appliedSiftFilters?.dynamicSegmentsList ?? [];
-    const routesList = appliedSiftFilters?.routesList ?? [];
-    const segmentsList = appliedSiftFilters?.segmentsList ?? [];
+    const campaignStatusList = appliedSiftFilters?.campaignStatus ?? [];
+    const dynamicSegmentsList = appliedSiftFilters?.dynamicSegments ?? [];
+    const routesList = appliedSiftFilters?.routes ?? [];
+    const segmentsList = appliedSiftFilters?.segments ?? [];
 
     fetchCampaignAttempt({
       campaignId: campaignId,
