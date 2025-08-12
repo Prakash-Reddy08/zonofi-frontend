@@ -26,6 +26,7 @@ export const TourController: React.FC = () => {
       debug
       spotlightClicks={false}
       disableOverlayClose={false}
+      disableScrollParentFix={true}
       steps={steps}
       callback={(data) => {
         const { action, index, type, status } = data;

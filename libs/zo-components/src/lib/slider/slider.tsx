@@ -6,6 +6,7 @@ import React, {
   useCallback,
 } from 'react';
 import './slider.scss';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 export interface SliderProps {
   divisions: number;
@@ -217,12 +218,13 @@ export const Slider: React.FC<SliderProps> = ({
           onMouseDown={handleMouseDown}
           style={{ left: `${pinPosition}px` }}
         >
-          <div className="slider-pin-value-arrow" />
+          <div className="slider-pin-value-arrow"></div>
           <span
             className={`slider-pin-value ${
               sliderValueDisplayClassName ? sliderValueDisplayClassName : ''
             }`}
           >
+            <img src={SHARED_SVGS?.CustomerCountIcon} alt="barIcon" />
             {formatLabel ? formatLabel(Number(displayValue)) : displayValue}
           </span>
         </div>

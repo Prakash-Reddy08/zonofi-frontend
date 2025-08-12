@@ -540,6 +540,7 @@ export const useMessageBotsDefaultSettings = () => {
       id: botId,
       includeAdditionalSettings: true,
       includeScheduleOptions: true,
+      isPlatForm: true,
     });
   }, [botId]);
   useEffect(() => {

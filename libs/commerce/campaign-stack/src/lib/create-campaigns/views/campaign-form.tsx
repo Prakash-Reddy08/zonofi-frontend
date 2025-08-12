@@ -1208,6 +1208,87 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             )}
           </div>
         )}
+        {actionType === CampaignActionType.CAMPAIGN_EDIT && (
+          <div>
+            {campaignData?.whatsAddEnabled && (
+              <div
+                className="campaign-ctwa-view"
+                style={{
+                  height: 'max-content',
+                  padding: 16,
+                  boxSizing: 'border-box',
+                }}
+              >
+                <GetString
+                  text="Associate to Facebook Ad and Post"
+                  fontSize="16px"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text="Pick from manual selection, Facebook ad data, or smart segmentation to reach the right customers effectively."
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+
+                <div
+                  style={{
+                    ...globalStyles.mT10,
+                    width: '100%',
+                  }}
+                >
+                  <ZoInputText
+                    name="Facebook Ad ID"
+                    title="Facebook Ad ID"
+                    value={campaignData.campaignName}
+                    inputFieldProps={{
+                      name: 'Facebook Ad ID',
+                      placeholder: 'Enter your Facebook Ad ID',
+                      value: campaignData.AddId,
+                      onChange: (e) => onChange('AddId', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={true}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                    extraTitle={
+                      <div>
+                        <Tooltip title="Add ID">
+                          <img src={SHARED_SVGS?.InfoIconBlack} />
+                        </Tooltip>
+                      </div>
+                    }
+                  />
+                </div>
+                <div style={{ ...globalStyles.mT10, width: '100%' }}>
+                  <ZoInputText
+                    name="Facebook Post ID"
+                    title="Facebook Post ID"
+                    value={campaignData.campaignName}
+                    inputFieldProps={{
+                      name: 'Facebook Post ID',
+                      value: campaignData.postId,
+                      placeholder: 'Enter your Facebook Post ID',
+                      onChange: (e) => onChange('postId', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={false}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                    extraTitle={
+                      <div>
+                        <Tooltip title="Post ID">
+                          <img src={SHARED_SVGS?.InfoIconBlack} />
+                        </Tooltip>
+                      </div>
+                    }
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

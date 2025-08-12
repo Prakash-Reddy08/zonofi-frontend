@@ -182,7 +182,9 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
               {
                 icon: SHARED_SVGS.DeleteIcon,
                 text: 'Delete',
-                onClick: () => {},
+                onClick: () => {
+                  onClickEvent(item?.id, 'Delete');
+                },
                 fontColor: '#DD360C',
               },
             ]}

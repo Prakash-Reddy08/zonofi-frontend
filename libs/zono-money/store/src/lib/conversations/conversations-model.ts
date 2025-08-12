@@ -35,6 +35,7 @@ export interface ConversationData {
 interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
   tags: string[];
+  customerType?: 'new' | 'new_lead';
 }
 
 interface ConversationPagination {
@@ -117,4 +118,14 @@ export interface ConversationMessage {
   timetoken: string;
   workspace_entityType: string;
   customerId: string;
+}
+
+export interface MessageMediaRequest {
+  fileName: string;
+  type: string;
+  method: 'GET' | 'PUT';
+  channelId?: string;
+  messageId?: string;
+  contentType: string;
+  userId?: string;
 }

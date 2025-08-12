@@ -16,23 +16,21 @@ import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg'
 import { titleTruncate } from '@zonofi/common/functions/title-truncate';
 import { useNavigate } from 'react-router-dom';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { StatusClassMap } from '../hooks/get-conversation-list';
+import { TagsIcon, TagsKey } from '../contstants';
 
 interface ConversationCardProps extends ConversationData {
   onAssignTeamMember: () => void;
   onMoreAction: () => void;
   findStatusCategory: (status: string) => ConversationStatusGroup;
+  findTagType: (tag: string) => TagsKey;
 }
-
-const StatusClassMap: Record<string, string> = {
-  [ConversationStatusGroup.OPEN]: 'open',
-  [ConversationStatusGroup.INPROGRESS]: 'in-progress',
-  [ConversationStatusGroup.CLOSED]: 'closed',
-};
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
   onAssignTeamMember,
   onMoreAction,
   findStatusCategory,
+  findTagType,
   ...item
 }) => {
   const {
@@ -40,7 +38,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     lastMessage,
     status,
     lastMessageAt,
-    metadata: { assignedTo = [], tags = [] },
+    metadata: { assignedTo = [], tags = [], customerType },
     conversationId,
     summary,
   } = item;
@@ -115,13 +113,26 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
             {summary ?? lastMessage}
           </div>
         </div>
-        {tags.length > 0 && (
+        {(tags.length > 0 || customerType) && (
           <div className="conversation-tags">
-            {tags.map((x) => (
-              <div className="conversation-tags-each font-semibold">
-                {startCase(camelCase(x))}
+            {customerType && (
+              <div
+                className={`conversation-tags-${customerType} font-semibold`}
+              >
+                {startCase(camelCase(customerType))}
               </div>
-            ))}
+            )}
+            {tags.map((x, idx) => {
+              const tagKey = findTagType(x);
+              return (
+                <div
+                  className={`conversation-tags-${tagKey} font-semibold`}
+                  key={idx}
+                >
+                  {TagsIcon[tagKey]} {startCase(camelCase(x))}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

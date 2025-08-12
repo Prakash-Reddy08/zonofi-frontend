@@ -4,8 +4,13 @@ import { BotLibraryHeader } from './components/bot-library-header';
 import { useBotLibraryHook } from './hooks/useBotLibraryHook';
 import { BotLibraryDetails } from './components/bot-library-details';
 import { Box, Modal } from '@mui/material';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, ToastNew } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
+import {
+  dispatch,
+  SelectedTemplate,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 
 export const BotLibrary = () => {
   const {
@@ -14,7 +19,9 @@ export const BotLibrary = () => {
     setshowPaymentBotModal,
     preRequisitesList,
     cloneBotAPI,
+    selectedTemplate,
     setSelectedTemplate,
+    actionToastData,
   } = useBotLibraryHook();
 
   return (
@@ -22,9 +29,12 @@ export const BotLibrary = () => {
       <BotLibraryHeader />
       <BotLibraryDetails
         dummyBotLibraryList={botLibraryList}
-        botLibraryModalAction={(id: string) => {
+        botLibraryModalAction={(id: string, name: string) => {
           setshowPaymentBotModal(true);
-          setSelectedTemplate(id);
+          setSelectedTemplate({
+            templateId: id,
+            templateName: name,
+          });
         }}
       />
       <Modal
@@ -50,7 +60,7 @@ export const BotLibrary = () => {
               <div className="bot-library-modal-header-container-left">
                 <img src={SHARED_SVGS?.BotLibrary} alt="botlibary" />
                 <span className="bot-library-modal-header-container-left-text primary-font-regular">
-                  Payment Reminder Bot
+                  {selectedTemplate?.templateName} Bot
                 </span>
               </div>
               <img
@@ -65,27 +75,32 @@ export const BotLibrary = () => {
                 <div>
                   {/* <img src={}/> */}
                   <span className="bot-library-modal-requisites-container-heading primary-font-regular">
-                    Pre Requisites
+                    This flow will be cloned and saved to your workspace. Once
+                    cloned, you can:
                   </span>
                 </div>
                 <div className="bot-library-modal-requisites-container-list">
-                  {preRequisitesList?.map((each, key) => {
-                    return (
-                      <span
-                        className="bot-library-modal-requisites-container-list-each primary-font-regular"
-                        key={key}
-                      >
-                        {each}
-                      </span>
-                    );
-                  })}
+                  <ul style={{ marginTop: 4 }}>
+                    {preRequisitesList?.map((each, key) => {
+                      return (
+                        <li key={key}>
+                          <span
+                            className="bot-library-modal-requisites-container-list-each primary-font-regular"
+                            key={key}
+                          >
+                            {each}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               </div>
             </div>
             <div className="bot-library-modal-button-container">
               <ZoButton
                 onClick={() => {
-                  // setOpenCreateCampaign(true);
+                  setshowPaymentBotModal(false);
                 }}
                 label={'Cancel'}
                 style={{
@@ -115,6 +130,14 @@ export const BotLibrary = () => {
           </div>
         </Box>
       </Modal>
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
+      )}
     </div>
   );
 };

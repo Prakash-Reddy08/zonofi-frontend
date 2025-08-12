@@ -8,6 +8,7 @@ import './conversation-list.scss';
 import { EmptyStateView, ListSkeleton, SpinnerLoader } from '../../components';
 import { ConvervationModalVariant } from '../../types';
 import { isEmpty } from 'lodash';
+import { TagsKey } from '../contstants';
 
 interface ConversationListProps {
   data: ConversationData[];
@@ -20,6 +21,7 @@ interface ConversationListProps {
   isPageLoading: boolean;
   isLoading: boolean;
   findStatusCategory: (status: string) => ConversationStatusGroup;
+  findTagType: (tag: string) => TagsKey;
 }
 
 export const ConversationList: React.FC<ConversationListProps> = ({
@@ -30,6 +32,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
   isLoading,
   isPageLoading,
   findStatusCategory,
+  findTagType,
 }) => {
   return (
     <div className="conversation-list" onScroll={onScroll}>
@@ -49,6 +52,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
               onActionPress({ action: 'more', conversation: item })
             }
             findStatusCategory={findStatusCategory}
+            findTagType={findTagType}
           />
         ))
       )}

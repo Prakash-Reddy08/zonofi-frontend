@@ -259,13 +259,13 @@ export const useCampaignTypeSelection = () => {
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/business-woman-working-on-laptop.json',
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Publishing.json',
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Sending.json',
-          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success_new.json',
         ]
       : [
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/business-woman-working-on-laptop.json',
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Publishing.json',
           'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/loader.json',
-          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
+          'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success_new.json',
         ];
 
   /**

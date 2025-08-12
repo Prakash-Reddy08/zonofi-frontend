@@ -41,6 +41,7 @@ import {
   getNoIntentTemplate,
   getValidTemplate,
   getButtonsFromTemplate,
+  getMediaTemplateFromObject,
 } from '@zonofi/common';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
 import { TemplateButtonKeys } from '../types';
@@ -50,7 +51,6 @@ import {
   getCampaignStatus,
   getInvoiceTemplateParams,
   getListTemplateParams,
-  getMediaTemplateFromObject,
   getMessageActionsData,
   getOrderTemplateParams,
   getPaymentTemplateParams,

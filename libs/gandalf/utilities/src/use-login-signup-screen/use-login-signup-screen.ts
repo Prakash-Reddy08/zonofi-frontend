@@ -43,6 +43,9 @@ export const useLoginSignupScreen = () => {
     utmSource: '',
     utmCampaign: '',
     utmMedium: '',
+    utmContent: '',
+    utmId: '',
+    utmTerm: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -257,7 +260,6 @@ export const useLoginSignupScreen = () => {
 
       return tagMap[medium ?? ''] || tagMap[source ?? ''] || [11]; // Default fallback
     };
-
     const tagIdsRes = getTagIds(
       sellerDetails?.utmMedium,
       sellerDetails?.utmSource

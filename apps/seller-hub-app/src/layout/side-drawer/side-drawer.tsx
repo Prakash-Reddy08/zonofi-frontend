@@ -78,10 +78,10 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       if (!isEmpty(response)) {
         dispatch(updateUserPermissions(response));
       }
-      onClose?.();
     } finally {
       setLoadingWorkspaceId('');
       setSwitchWorkspace(false);
+      onClose?.();
     }
   };
 

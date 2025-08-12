@@ -62,8 +62,8 @@ import custom_column_onTab from './custom_column_onTab.svg';
 import warning from './Warning.svg';
 import infoCompanies from './Info2.svg';
 import warningVector from './warningVector .svg';
-import rightDown from './Right_Down.svg';
-import leftUp from './Left_Up.svg';
+import rightDown from './Right_down.svg';
+import leftUp from './Left_up.svg';
 import rightUpWhite from './Right_up_white.svg';
 import leftDownWhite from './Left_down_white.svg';
 

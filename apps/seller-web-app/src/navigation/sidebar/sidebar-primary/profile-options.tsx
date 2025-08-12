@@ -100,12 +100,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
     <div className="profile-options">
       <div
         onClick={() => {
-          navigate(ALL_ROUTES.WELCOME_PAGE.path);
+          navigate(ALL_ROUTES.JTBD_PAGE.path);
         }}
         className={
-          location.pathname === ALL_ROUTES.WELCOME_PAGE.path
-            ? 'is-selected'
-            : ''
+          location.pathname === ALL_ROUTES.JTBD_PAGE.path ? 'is-selected' : ''
         }
       >
         <img
@@ -118,7 +116,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
       </div>
       <div
         onClick={() => {
-          navigate(ALL_ROUTES.WELCOME_PAGE.path);
+          navigate(ALL_ROUTES.JTBD_PAGE.path);
         }}
       >
         <Z_SVGS.Help

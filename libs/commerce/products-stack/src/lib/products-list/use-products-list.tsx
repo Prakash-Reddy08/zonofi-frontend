@@ -1911,7 +1911,10 @@ export const useProductsList = ({
 
   const getCheckBoxIcon = () => {
     if (selectedIds?.length > 0) {
-      if (selectedIds?.length === data?.length) {
+      if (
+        selectedIds?.length === data?.length ||
+        selectedIds?.length === productsResponse?.length
+      ) {
         return SVGS.Checked;
       } else if (
         categoryEdit &&
@@ -1952,16 +1955,20 @@ export const useProductsList = ({
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
           setSelectedRows([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(temp);
+          setSelectedVariantIds?.(temp);
           setSelectedRows(tempRow);
         }
       } else if (categoryEdit && categoryActionType) {
         const temp = productsResponse?.map((x: any) => x?.id) || [];
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(temp);
+          setSelectedVariantIds?.(data?.map((x: any) => x?.id));
         }
       } else if (enableProducts || disableProducts) {
         let ids: number[] = [];
@@ -1977,8 +1984,10 @@ export const useProductsList = ({
         }
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(ids);
+          setSelectedVariantIds?.(ids);
         }
       } else {
         const temp = data
@@ -1990,9 +1999,11 @@ export const useProductsList = ({
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
           setSelectedRows([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(temp);
           setSelectedRows(tempRow);
+          setSelectedVariantIds?.(temp);
         }
       }
     },

@@ -22,8 +22,8 @@ import {
   campaignInitialState,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import _ from 'lodash';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import _, { isEmpty, isUndefined } from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
@@ -70,6 +70,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setCampaignId,
     productsData,
   } = props;
+  const location = useLocation();
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
@@ -107,8 +108,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     useState<boolean>(false);
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
-  const [params] = useSearchParams();
-  const campaignId = params?.get('id') || '';
+
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const {
     templateData,
@@ -627,54 +628,58 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
 
-    if (campaignData?.audienceType === 'ctwa') {
+    if (
+      campaignData?.audienceType === 'ctwa' ||
+      campaignData?.whatsAddEnabled
+    ) {
       //@ts-ignore
       formData.append('isCTWAEnabled', true);
       formData.append('adId', campaignData?.AddId || '');
       formData.append('postId', campaignData?.postId || '');
     } else {
       //@ts-ignore
-      formData.append('isCTWAEnabled', false);
+      formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
       campaignData?.audienceType &&
         formData.append('audienceType', campaignData?.audienceType);
       if (campaignData?.audienceType === 'dynamic') {
-        campaignData?.dynamicSegmentIds?.map((id) => {
-          formData.append('dynamicSegmentIds[]', id);
-        });
-        campaignData?.customerSegmentIds?.map((id) => {
-          formData.append(
-            'customerGroups[]',
-            JSON.stringify({ id, type: 'segments' })
-          );
-        });
-        campaignData?.routeIds?.map((id) => {
-          formData.append(
-            'customerGroups[]',
-            JSON.stringify({ id, type: 'routes' })
-          );
-        });
-      } else if (campaignData?.audienceType === 'static') {
-        const newCustomerIds = campaignData.customersIds?.filter(
-          (id) => !campaignData.assignedCustomerIds?.includes(id)
-        );
-        if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-          newCustomerIds.forEach((id) => {
-            formData.append('customerIds[]', id);
+        if (campaignData?.selectedTab === 0) {
+          campaignData?.dynamicSegmentIds?.map((id) => {
+            formData.append('dynamicSegmentIds[]', id);
+          });
+        }
+
+        if (campaignData?.selectedTab === 1) {
+          campaignData?.customerSegmentIds?.map((id) => {
+            formData.append(
+              'customerGroups[]',
+              JSON.stringify({ id, type: 'segments' })
+            );
+          });
+        }
+
+        if (campaignData?.selectedTab === 2) {
+          campaignData?.routeIds?.map((id) => {
+            formData.append(
+              'customerGroups[]',
+              JSON.stringify({ id, type: 'routes' })
+            );
           });
         }
       }
+      // else if (campaignData?.audienceType === 'static') {
+      //   const newCustomerIds = campaignData.customersIds?.filter(
+      //     (id) => !campaignData.assignedCustomerIds?.includes(id)
+      //   );
+      //   if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
+      //     newCustomerIds.forEach((id) => {
+      //       formData.append('customerIds[]', id);
+      //     });
+      //   }
+      // }
     }
 
     if (s3Url && !_.isEmpty(s3Url)) {
       formData.append('urls[]', s3Url);
-    }
-
-    if (
-      campId &&
-      !_.isEmpty(campId) &&
-      actionType !== CampaignActionType.CAMPAIGN_EDIT
-    ) {
-      formData.append('id', campId);
     }
 
     if (
@@ -807,28 +812,54 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (campaignData?.teamMemberEnable) {
-      campaignData?.teamMemberIds?.map((id) => {
-        formData.append('teamMemberIds[]', id);
+      campaignData?.teamMembers?.map((item) => {
+        formData.append(
+          'teamMembers[]',
+          JSON.stringify({ id: item?.id, name: item?.name })
+        );
       });
     }
 
     if (
-      actionType === CampaignActionType.CAMPAIGN_EDIT ||
-      !_.isEmpty(campaignData?.selectedCampaignId) ||
-      campaignId
+      campId &&
+      !_.isEmpty(campId) &&
+      actionType !== CampaignActionType.CAMPAIGN_EDIT
     ) {
-      formData.append(
-        'id',
-        campaignId || campaignData?.selectedCampaignId || ''
-      );
+      formData.append('id', campId);
     }
 
-    //@ts-ignore
-    formData.append('sendNow', publishedNow);
+    if (
+      !isEmpty(campaignData?.selectedCampaignId) &&
+      !isUndefined(campaignData?.selectedCampaignId)
+    ) {
+      formData.append('id', campaignData?.selectedCampaignId);
+    } else if (
+      !isEmpty(campaignId) &&
+      !isUndefined(campaignId) &&
+      campaignId !== 'campaigns'
+    ) {
+      formData.append('id', campaignId);
+    }
+
+    formData.append(
+      'sendNow',
+      //@ts-ignore
+      campaignData?.audienceType === 'ctwa' ? false : publishedNow
+    );
     if (publishedNow && campaignData?.whatsAddEnabled) {
       previewCompletedFn();
       return;
     }
+
+    console.log('campId: ', campId);
+    console.log(
+      'campaignData?.selectedCampaignId: ',
+      campaignData?.selectedCampaignId
+    );
+    console.log('campaignId: ', campaignId);
+
+    console.log('formData: ', formData.get('id'));
+    console.log('actionType: ', actionType);
 
     await createCampaign({
       workspaceId: workspace.id,
