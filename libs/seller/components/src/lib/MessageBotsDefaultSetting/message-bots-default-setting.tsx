@@ -209,7 +209,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     fetchData,
     removeWelcomeMenuSurveyFormItem,
     removeSupportMenuSurveyFormItem,
-  } = useMessageBotsDefaultSettings();
+  } = useMessageBotsDefaultSettings({ isPlatFormBot });
 
   const sensors = useSensors(
     useSensor(PointerSensor),
