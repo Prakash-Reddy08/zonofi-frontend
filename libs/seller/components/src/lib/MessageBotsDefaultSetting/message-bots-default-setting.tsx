@@ -1179,13 +1179,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                 displayToast: true,
                 toastMessage: `${
                   [...selectedSegments, ...selectedRoutes].length
-                } Segmentsssss added successfully`,
+                } Segments added successfully`,
               });
-              console.log(
-                selectedSegments,
-                selectedRoutes,
-                'return the selectedSegements'
-              );
+
               setSelectedSegments(
                 [...selectedSegments, ...selectedRoutes].map((item) => ({
                   id: item.id,
