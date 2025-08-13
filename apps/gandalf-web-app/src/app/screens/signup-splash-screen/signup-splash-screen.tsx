@@ -133,6 +133,10 @@ export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
   const utmTerm = searchParams.get('utm_term');
   const utmId = searchParams.get('utm_id');
   const utmContent = searchParams.get('utm_content');
+  const fcId = searchParams.get('fcid');
+  const gcId = searchParams.get('gcid');
+  const utmCampaignIdRes = searchParams.get('campaign_id');
+  const adId = searchParams.get('ad_id');
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
   React.useEffect(() => {
@@ -142,8 +146,12 @@ export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
         utmSource: utmSource || '',
         utmMedium: utmMedium || '',
         utmCampaign: utmCampaign || '',
+        utmCampaignId: utmCampaignIdRes || '',
+        x_fclid: fcId || '',
+        x_gclid: gcId || '',
         utmTerm: utmTerm || '',
         utmId: utmId || '',
+        x_ad_id: adId || '',
         utmContent: utmContent || '',
       };
     });
