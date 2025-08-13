@@ -9,8 +9,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Divider } from 'react-native-paper';
-import { BottomSheetModalWrapper, Text, TextInput } from '../../common';
+import {
+  BottomSheetModalWrapper,
+  Divider,
+  Text,
+  TextInput,
+} from '../../common';
 import { Strings } from '../../constants';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
@@ -302,7 +306,7 @@ export const AddOrderDiscountModal = React.forwardRef(
 
     React.useEffect(() => {
       if (amountValidate(discountValue).error) {
-        setError(amountValidate(discountValue).error);
+        setError(amountValidate(discountValue).error as string);
       } else if (discountType === DiscountType.PERCENT) {
         if (Number(discountValue) > 100) {
           setError(Strings.PERCENT_DISCOUNT_MAX);
