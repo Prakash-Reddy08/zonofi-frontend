@@ -131,14 +131,8 @@ export const TASKS_DETAILS: TaskContent[] = [
       'The bot securely shares the seller’s bank account and UPI details, enabling customers to make payments easily without back-and-forth coordination.',
   },
   {
-    id: AgentGuidanceTaskEnum.PARSE_PRODUCTS,
-    title: AGENT_TASK_DISPLAY[AgentGuidanceTaskEnum.PARSE_PRODUCTS],
-    description:
-      'The bot searches through configured documents and support material to answer customer queries related to products, orders, payments, or processes, helping resolve issues instantly without human support',
-  },
-  {
-    id: AgentGuidanceTaskEnum.IDENTIFY_QUANTITY,
-    title: AGENT_TASK_DISPLAY[AgentGuidanceTaskEnum.IDENTIFY_QUANTITY],
+    id: AgentGuidanceTaskEnum.KNOWLEDGE,
+    title: AGENT_TASK_DISPLAY[AgentGuidanceTaskEnum.KNOWLEDGE],
     description:
       'The bot searches through configured documents and support material to answer customer queries related to products, orders, payments, or processes, helping resolve issues instantly without human support',
   },
