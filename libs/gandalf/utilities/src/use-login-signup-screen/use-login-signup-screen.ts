@@ -199,7 +199,7 @@ export const useLoginSignupScreen = () => {
             utmMedium: sellerDetails?.utmMedium || '',
             utmCampaign: sellerDetails?.utmCampaign || '',
             tagIds: tagIds,
-            extraextraFileds: {
+            extraFileds: {
               x_gclid: sellerDetails?.x_gclid,
               x_fclid: sellerDetails?.x_fclid,
               x_ad_id: sellerDetails?.x_ad_id,
