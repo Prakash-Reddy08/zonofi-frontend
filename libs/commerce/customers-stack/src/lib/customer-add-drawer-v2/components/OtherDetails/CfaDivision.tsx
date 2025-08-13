@@ -107,6 +107,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   const [expandedSupplier, setExpandedSupplier] = useState<number | null>(null);
   const [activeFilter, setActiveFilter] = useState('all'); // "all", "unlocked", "locked"
   const [selectedSuppliers, setSelectedSuppliers] = useState<number>(0);
+  const [selectDivisionsDrownAction, setSelectedDivisionsDrowAction] =
+    useState(false);
   const [isSwitchEnabled, setIsSwitchEnabled] = useState<boolean>(false);
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -688,105 +690,231 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           </IconButton>
                         </ListItemSecondaryAction>
                       </div>
+                      {expandedSupplier === supplier?.id && (
+                        <div
+                          className="listItems-edit"
+                          onClick={() =>
+                            setSelectedDivisionsDrowAction(
+                              !selectDivisionsDrownAction
+                            )
+                          }
+                        >
+                          <span className="listItems-edit-header primary-font-semibold">
+                            Edit Divisions
+                          </span>
+                          <div className="listItems-edit-select">
+                            <span className="listItems-edit-select-text primary-font-regular">
+                              Select Divisions
+                            </span>
+                            <ListItemSecondaryAction>
+                              <IconButton>
+                                {selectDivisionsDrownAction ? (
+                                  // <ExpandLessIcon />
+                                  <img
+                                    src={SHARED_SVGS.SelectArrowUp}
+                                    width={16}
+                                    height={16}
+                                    alt=""
+                                  />
+                                ) : (
+                                  // <ExpandMoreIcon />
+                                  <img
+                                    src={SHARED_SVGS.SelectArrowDown}
+                                    width={16}
+                                    height={16}
+                                    alt=""
+                                  />
+                                )}
+                              </IconButton>
+                            </ListItemSecondaryAction>
+                          </div>
+                        </div>
+                      )}
 
                       {/* Division Data */}
-                      <Collapse
-                        in={expandedSupplier === supplier.id}
-                        timeout="auto"
-                        unmountOnExit
-                        sx={{
-                          '& .division_head_sec': {
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            padding: '0px',
-                            paddingBottom: '12px',
-                          },
-                          '& .supplier_division_sec': {
-                            display: 'flex',
-                            flexWrap: 'wrap',
-                            gap: '8px',
-                          },
-                          '& .division_items': {
-                            display: 'inline-block',
-                            padding: '4px 8px',
-                            border: '1px solid #d9d9d9',
-                            borderRadius: '50px',
-                            backgroundColor: '#fff',
-                            cursor: 'pointer',
-                            '&.selected': {
-                              backgroundColor: '#CEEAF9',
-                              color: '#000',
-                              border: '1px solid #32A7E8',
-                            },
-                          },
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: '91%',
+                          left: '16px',
+                          right: '16px',
+                          zIndex: 1000,
+                          display:
+                            selectDivisionsDrownAction &&
+                            expandedSupplier === supplier?.id
+                              ? 'block'
+                              : 'none',
                         }}
+                        className="select-divisions-popup"
                       >
-                        <div className="division_head_sec">
-                          <div className="title-with-tooltip">
-                            <span className="select-division-title">
-                              Select Divisions (
-                              {selectedDivisions[supplier.id]?.length || 0}/
-                              {supplier.divisions.length})
-                            </span>
-                            <CustomerDetailsTooltip tooltipKey="division" />
-                          </div>
-                          {selectedDivisions[supplier.id]?.length > 0 && (
-                            <span
-                              className="clear_division"
-                              onClick={() => clearSelections(supplier.id)}
-                              style={{ cursor: 'pointer', color: '#DD360C' }}
-                            >
-                              Clear Selection
-                            </span>
-                          )}
-                        </div>
-                        <div
-                          className="supplier_division_sec"
-                          style={{ paddingLeft: 0 }}
-                        >
+                        <div style={{ padding: '0px 16px 12px 16px' }}>
                           <div
-                            className={`division_items ${
-                              selectedDivisions[supplier.id]?.length ===
-                              supplier.divisions.length
-                                ? 'selected'
-                                : ''
-                            }`}
-                            onClick={() =>
-                              handleSelectAllClick(
-                                supplier.id,
-                                supplier.divisions
-                              )
-                            }
                             style={{
-                              cursor: 'pointer',
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              padding: '0px',
+                              paddingBottom: '12px',
+                            }}
+                            className="division_head_sec"
+                          >
+                            <div className="title-with-tooltip">
+                              <span className="select-divisions-popup-title primary-font-semibold">
+                                Selected Divisions (
+                                {selectedDivisions[supplier.id]?.length || 0}/
+                                {supplier.divisions.length})
+                              </span>
+                              {/* <CustomerDetailsTooltip tooltipKey="division" /> */}
+                            </div>
+                            {selectedDivisions[supplier.id]?.length > 0 && (
+                              <span
+                                className="clear_division"
+                                onClick={() => clearSelections(supplier.id)}
+                                style={{ cursor: 'pointer', color: '#DD360C' }}
+                              >
+                                Clear Selection
+                              </span>
+                            )}
+                          </div>
+                          <TextField
+                            variant="outlined"
+                            fullWidth
+                            placeholder="Search"
+                            onChange={(e) => {
+                              setSearchTerm(e.target.value);
+                            }}
+                            InputProps={{
+                              startAdornment: (
+                                <InputAdornment position="start">
+                                  {/* <SearchIcon /> */}
+                                  <img
+                                    src={SHARED_SVGS.SearchIconNew}
+                                    width={20}
+                                    alt="unchecked"
+                                  />
+                                </InputAdornment>
+                              ),
+                            }}
+                            sx={{
+                              '& .MuiOutlinedInput-root': {
+                                height: '36px',
+                                fontFamily: "'Seogoe-UI-VF', sans-serif",
+                                fontSize: '14px',
+                                borderColor: '#d9d9d9',
+                                borderRadius: '6px',
+                                padding: '8px',
+                              },
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                borderColor: '#d9d9d9',
+                              },
+                              '& .MuiOutlinedInput-root.Mui-focused': {
+                                '& .MuiOutlinedInput-notchedOutline': {
+                                  borderColor: '#32A7E8',
+                                },
+                              },
+                              '&:hover .MuiOutlinedInput-notchedOutline': {
+                                borderColor: '#b3b3b3',
+                              },
+                            }}
+                          />
+                          <div
+                            className="supplier_division_sec"
+                            style={{
+                              paddingLeft: 0,
+                              display: 'flex',
+                              flexWrap: 'wrap',
+                              flexDirection: 'column',
+                              paddingTop: '8px',
+                              gap: '8px',
                             }}
                           >
-                            Select All
-                          </div>
-                          {supplier.divisions.map((division, index) => {
-                            const isSelected = (
-                              selectedDivisions[supplier?.id] || []
-                            ).some((div) => division?.code?.includes(div.code));
-
-                            // Output: true (if any division in the list is selected for the supplier)
-
-                            return (
-                              <div
-                                key={index}
-                                className={`division_items ${
-                                  isSelected ? 'selected' : ''
-                                }`}
-                                onClick={() =>
-                                  handleDivisionClick(supplier.id, division)
+                            <div>
+                              <Checkbox
+                                edge="start"
+                                checked={
+                                  selectedDivisions[supplier.id]?.length ===
+                                  supplier.divisions.length
                                 }
-                              >
-                                <span className="item">{division?.name}</span>
-                              </div>
-                            );
-                          })}
+                                onChange={() =>
+                                  handleSelectAllClick(
+                                    supplier.id,
+                                    supplier.divisions
+                                  )
+                                }
+                                sx={{
+                                  color: '#CCCCCC', // Border color for unchecked state
+                                  '&.MuiCheckbox-indeterminate': {
+                                    color: '#32A7E8', // Custom background color for indeterminate
+                                  },
+                                  '&.Mui-checked': {
+                                    color: '#32A7E8', // Background color for checked state
+                                  },
+                                  '&.MuiCheckbox-root': {
+                                    borderRadius: '6px', // Apply border radius
+                                  },
+                                }}
+                              />
+                              <span className="primary-font-regular">
+                                Select All
+                              </span>
+                            </div>
+
+                            {supplier.divisions.map((division, index) => {
+                              const isSelected = (
+                                selectedDivisions[supplier?.id] || []
+                              ).some((div) =>
+                                division?.code?.includes(div.code)
+                              );
+
+                              return (
+                                <div key={index}>
+                                  <Checkbox
+                                    edge="start"
+                                    checked={isSelected}
+                                    onChange={() =>
+                                      handleDivisionClick(supplier.id, division)
+                                    }
+                                    sx={{
+                                      color: '#CCCCCC',
+                                      '&.MuiCheckbox-indeterminate': {
+                                        color: '#32A7E8',
+                                      },
+                                      '&.Mui-checked': {
+                                        color: '#32A7E8',
+                                      },
+                                      '&.MuiCheckbox-root': {
+                                        borderRadius: '6px',
+                                      },
+                                    }}
+                                  />
+                                  <span className="primary-font-regular">
+                                    {division?.name}
+                                  </span>
+                                </div>
+                                // <div
+                                //   key={index}
+                                //   style={{
+                                //     display: 'inline-block',
+                                //     padding: '4px 8px',
+                                //     border: '1px solid #d9d9d9',
+                                //     borderRadius: '50px',
+                                //     backgroundColor: isSelected
+                                //       ? '#CEEAF9'
+                                //       : '#fff',
+                                //     cursor: 'pointer',
+                                //     color: isSelected ? '#000' : 'inherit',
+                                //     borderColor: isSelected
+                                //       ? '#32A7E8'
+                                //       : '#d9d9d9',
+                                //   }}
+                                // >
+                                //   <span className="item">{division?.name}</span>
+                                // </div>
+                              );
+                            })}
+                          </div>
                         </div>
-                      </Collapse>
+                      </div>
                     </ListItem>
                   </div>
                 ))}
