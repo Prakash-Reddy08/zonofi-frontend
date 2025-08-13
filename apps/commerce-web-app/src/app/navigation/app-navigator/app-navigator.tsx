@@ -46,6 +46,7 @@ import {
   BeatPlanScreen,
   SalesTeamScreen,
   PlanListScreen,
+  LedgerCustomerScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -397,13 +398,23 @@ export const AppNavigator = () => {
       )}
       {useRoutes(
         [
+          CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            PERMISSIONS_LIST.CUSTOMERS_LIST.permissions,
+            LedgerCustomerScreen
+          ),
+        }))
+      )}
+      {useRoutes(
+        [
           CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
           CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
           PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
           CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER,
           CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER,
-          CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
-          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
         ].map((path) => ({
           path,
           element: permissionWrapper(
