@@ -80,7 +80,6 @@
   }
   &-analytics-ab-test {
     display: flex;
-    background-color: #ffffff;
     z-index: 99;
   }
   &-tabs-view {
@@ -93,7 +92,7 @@
     border-bottom: 3px solid transparent;
     border-radius: 50px;
     border: 1px solid #bfbfbf;
-    margin: 12px 0px 12px 10px;
+    margin: 8px 10px 8px 0px;
     .campaign-tab-name {
       color: #454545;
       font-size: 14px;
@@ -236,6 +235,8 @@
   flex-direction: column;
   border: 1px solid #c9ccd680;
   margin: 16px;
+  margin-bottom: 0px;
+  height: -webkit-fill-available;
   overflow-y: hidden;
 }
 
