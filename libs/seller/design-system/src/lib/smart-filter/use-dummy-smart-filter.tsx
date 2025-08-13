@@ -47,7 +47,7 @@ export const useDummySmartFilter = ({
             sx={{
               fontFamily: 'Segoe-UI-VF',
               '&.Mui-selected': {
-                color: '#32A7E8 !important',
+                color: '#000000',
                 fontFamily: 'Segoe-UI-SemiBold',
                 fontWeight: '600',
                 alignItems: 'start',
@@ -76,7 +76,7 @@ export const useDummySmartFilter = ({
             sx={{
               fontFamily: 'Segoe-UI-VF',
               '&.Mui-selected': {
-                color: '#32A7E8 !important',
+                color: '#000000',
                 fontFamily: 'Segoe-UI-SemiBold',
                 fontWeight: '600',
                 alignItems: 'start',

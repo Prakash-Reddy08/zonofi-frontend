@@ -109,10 +109,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
 
-  const campaignId =
-    actionType === CampaignActionType.CREATE_CAMPAIGN
-      ? ''
-      : location?.pathname?.split('/')?.at(-1) || '';
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const {
     templateData,
@@ -822,8 +819,26 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         );
       });
     }
-    if (campaignData?.selectedCampaignId || !_.isEmpty(campaignId)) {
-      formData.append('id', campaignData?.selectedCampaignId || campaignId);
+
+    if (
+      campId &&
+      !_.isEmpty(campId) &&
+      actionType !== CampaignActionType.CAMPAIGN_EDIT
+    ) {
+      formData.append('id', campId);
+    }
+
+    if (
+      !isEmpty(campaignData?.selectedCampaignId) &&
+      !isUndefined(campaignData?.selectedCampaignId)
+    ) {
+      formData.append('id', campaignData?.selectedCampaignId);
+    } else if (
+      !isEmpty(campaignId) &&
+      !isUndefined(campaignId) &&
+      campaignId !== 'campaigns'
+    ) {
+      formData.append('id', campaignId);
     }
 
     formData.append(

@@ -19,15 +19,12 @@ import {
   CampaignCustomer,
   useLazyGetCampaignCustomersQuery,
   useCreateCampaignMutation,
+  useRemoveCustomerFromCampaignMutation,
   getActionToastData,
   updateSearchActive,
   updateSearchKey,
   dispatch,
   CampaignDataProps,
-  useDeleteCampaignAudienceMutation,
-  DeleteCampaignAudienceRequest,
-  MultiToastType,
-  updateActionToastData,
 } from '@zonofi/seller-rtk-store';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -61,8 +58,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
-  const [deleteCampaignAudience, deleteCampaignAudienceResponse] =
-    useDeleteCampaignAudienceMutation();
+  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
+    useRemoveCustomerFromCampaignMutation();
   const actionToastData = useAppSelector(getActionToastData);
 
   const [sortBy, setSortBy] = useState('');
@@ -209,27 +206,10 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   };
 
   useEffect(() => {
-    if (deleteCampaignAudienceResponse?.isSuccess) {
+    if (removeCustomerFromCampaignResponse?.isSuccess) {
       getCampaignCustomer();
-      dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: `customers removed successfully`,
-          description: '',
-          type: MultiToastType.SUCCESS,
-        })
-      );
-    } else if (deleteCampaignAudienceResponse?.isError) {
-      dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: `failed to removed customers`,
-          description: '',
-          type: MultiToastType.ERROR,
-        })
-      );
     }
-  }, [deleteCampaignAudienceResponse]);
+  }, [removeCustomerFromCampaignResponse]);
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
@@ -237,15 +217,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       if (campaignId) {
         addCustomerSuccess(draftCustomerIds);
       }
-    } else if (createCampaignResponse.isError) {
-      dispatch(
-        updateActionToastData({
-          visibility: true,
-          title: `failed to add customers`,
-          description: '',
-          type: MultiToastType.ERROR,
-        })
-      );
     }
   }, [createCampaignResponse]);
 
@@ -604,21 +575,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         !_.isEmpty(campaignData?.selectedCampaignId)) ||
       campaignId
     ) {
-      let payload: DeleteCampaignAudienceRequest = {
+      await removeCustomerFromCampaign({
         campaignId: campaignData?.selectedCampaignId || campaignId,
-        workspaceId: workspace.id,
-        body: {
-          audienceType: 'static',
-          customerIds: customerIds,
-        },
-      };
-      await deleteCampaignAudience(payload);
-
-      // await removeCustomerFromCampaign({
-      //   campaignId: campaignData?.selectedCampaignId || campaignId,
-      //   sellerWorkspaceId: workspace.id,
-      //   customerIds,
-      // });
+        sellerWorkspaceId: workspace.id,
+        customerIds,
+      });
       setCustomerIds(customerIds);
     }
   };
