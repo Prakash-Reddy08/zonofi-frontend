@@ -1,4 +1,4 @@
-import React, { forwardRef, useRef } from 'react';
+import { forwardRef, useEffect, useState } from 'react';
 import {
   FullScreenModalWrapper,
   FullScreenModalWrapperHandle,
@@ -27,6 +27,8 @@ export const ProductsScreenSearchFilterModal = forwardRef<
   FullScreenModalWrapperHandle,
   Props
 >(({ isShowInitialData = true }, ref) => {
+  const [firstRender, setFirstRender] = useState(true);
+
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
   const navigation = useNavigation();
@@ -42,13 +44,18 @@ export const ProductsScreenSearchFilterModal = forwardRef<
     handleClose();
   };
 
+  useEffect(() => {
+    const timeout = setTimeout(() => setFirstRender(false), 100);
+    return () => clearTimeout(timeout);
+  }, []);
+
   return (
     <FullScreenModalWrapper ref={ref}>
       <View
         style={[
           { backgroundColor: colors.lightTheme.white },
           globalStyles.bottomBorderR12,
-          globalStyles.mT10,
+          currentTabIndex === 1 ? globalStyles.mT10 : globalStyles.mT36,
         ]}
       >
         <AnimatedSearchBar
@@ -68,6 +75,7 @@ export const ProductsScreenSearchFilterModal = forwardRef<
         <SchemesScreenSearchView
           navigation={navigation}
           closeSearch={handleClose}
+          isShowInitialData={firstRender}
         />
       ) : (
         <ProductsScreenSearchView

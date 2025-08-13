@@ -13,10 +13,11 @@ import { useGetSchemesList } from '../hooks';
 interface SchemesScreenSearchViewProps {
   navigation: any;
   closeSearch: () => void;
+  isShowInitialData?: boolean;
 }
 export const SchemesScreenSearchView: React.FC<
   SchemesScreenSearchViewProps
-> = ({ navigation, closeSearch }) => {
+> = ({ navigation, closeSearch, isShowInitialData = false }) => {
   const searchKey = useAppSelector(getSearchKey);
   const { schemesList, isLoading, handleEndReached, totalSchemes } =
     useGetSchemesList({
@@ -41,6 +42,7 @@ export const SchemesScreenSearchView: React.FC<
         />
       )}
       onEndReached={handleEndReached}
+      isShowInitialData={isShowInitialData}
     />
   );
 };

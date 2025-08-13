@@ -49,7 +49,7 @@ export const SearchView = <T,>({
   extraData,
   onEndReached,
   onEndReachedThreshold,
-  isShowInitialData,
+  isShowInitialData = false,
   searchType = SearchType.TEXT,
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
@@ -136,7 +136,7 @@ export const SearchView = <T,>({
                 >
                   {Strings.X_RECORDS_FOUND.replace(
                     'X',
-                    recordsFound?.toString()
+                    recordsFound?.toString(),
                   ).replace('Y', recentSearchType.toUpperCase())}
                 </Text>
                 <TouchableOpacity
