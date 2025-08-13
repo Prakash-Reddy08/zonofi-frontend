@@ -31,6 +31,10 @@ export interface SellerDetails {
   planCode: string;
   selectedPlan: string;
   utmSource: string;
+  utmCampaignId: string;
+  x_ad_id: string;
+  x_fclid: string;
+  x_gclid: string;
   utmCampaign: string;
   utmMedium: string;
   utmContent: string;

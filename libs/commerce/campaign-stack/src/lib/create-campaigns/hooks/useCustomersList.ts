@@ -19,7 +19,6 @@ import {
   CampaignCustomer,
   useLazyGetCampaignCustomersQuery,
   useCreateCampaignMutation,
-  useRemoveCustomerFromCampaignMutation,
   getActionToastData,
   updateSearchActive,
   updateSearchKey,
@@ -27,6 +26,8 @@ import {
   CampaignDataProps,
   useDeleteCampaignAudienceMutation,
   DeleteCampaignAudienceRequest,
+  MultiToastType,
+  updateActionToastData,
 } from '@zonofi/seller-rtk-store';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -60,8 +61,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
-  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
-    useRemoveCustomerFromCampaignMutation();
   const [deleteCampaignAudience, deleteCampaignAudienceResponse] =
     useDeleteCampaignAudienceMutation();
   const actionToastData = useAppSelector(getActionToastData);
@@ -213,10 +212,27 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   };
 
   useEffect(() => {
-    if (removeCustomerFromCampaignResponse?.isSuccess) {
+    if (deleteCampaignAudienceResponse?.isSuccess) {
       getCampaignCustomer();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `customers removed successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        }),
+      );
+    } else if (deleteCampaignAudienceResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `failed to removed customers`,
+          description: '',
+          type: MultiToastType.ERROR,
+        }),
+      );
     }
-  }, [removeCustomerFromCampaignResponse]);
+  }, [deleteCampaignAudienceResponse]);
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
@@ -224,6 +240,15 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       if (campaignId) {
         addCustomerSuccess(draftCustomerIds);
       }
+    } else if (createCampaignResponse.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `failed to add customers`,
+          description: '',
+          type: MultiToastType.ERROR,
+        }),
+      );
     }
   }, [createCampaignResponse]);
 
