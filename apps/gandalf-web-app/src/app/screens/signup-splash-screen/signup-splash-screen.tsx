@@ -135,7 +135,7 @@ export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
   const utmContent = searchParams.get('utm_content');
   const fcId = searchParams.get('fcid');
   const gcId = searchParams.get('gcid');
-  const utmCampaignIdRes = searchParams.get('campaign_id');
+  const utmCampaignIdRes = searchParams.get('campaignid');
   const adId = searchParams.get('ad_id');
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
