@@ -22,7 +22,7 @@ interface SearchByCriteriaProps {
   onUpdateSearchParameter: (
     parmamId: string,
     value: string,
-    updateSearchValue?: string,
+    updateSearchValue?: string
   ) => void;
   onSearchCancel: () => void;
   searchKey?: string;
@@ -96,7 +96,13 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             )}
           </div>
         </div>
-        <div className="font-medium cancel-text" onClick={onSearchCancel}>
+        <div
+          className="font-medium cancel-text"
+          onClick={() => {
+            setSearchKey('');
+            onSearchCancel?.();
+          }}
+        >
           Cancel
         </div>
       </View>
