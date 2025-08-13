@@ -464,7 +464,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.INVOICE_REPORTS,
                   SiftScreenEnum.PAYMENTS_REPORT,
                   SiftScreenEnum.SUPPLY_TRACKER,
-                  SiftScreenEnum.CAMPAIGN_ATTEMPTS,
                   SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
                 ].includes(SiftScreenType!) ? (
                   <SmartFilter
