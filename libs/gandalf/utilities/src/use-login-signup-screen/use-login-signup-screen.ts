@@ -42,6 +42,10 @@ export const useLoginSignupScreen = () => {
     selectedPlan: '',
     utmSource: '',
     utmCampaign: '',
+    utmCampaignId: '',
+    x_ad_id: '',
+    x_fclid: '',
+    x_gclid: '',
     utmMedium: '',
     utmContent: '',
     utmId: '',
@@ -195,6 +199,15 @@ export const useLoginSignupScreen = () => {
             utmMedium: sellerDetails?.utmMedium || '',
             utmCampaign: sellerDetails?.utmCampaign || '',
             tagIds: tagIds,
+            extraextraFileds: {
+              x_gclid: sellerDetails?.x_gclid,
+              x_fclid: sellerDetails?.x_fclid,
+              x_ad_id: sellerDetails?.x_ad_id,
+              x_campaign_id: sellerDetails?.utmCampaignId,
+              x_content: sellerDetails?.utmContent,
+              x_term: sellerDetails?.utmTerm,
+              medium_id: sellerDetails?.utmId,
+            },
           }),
         }
       );
