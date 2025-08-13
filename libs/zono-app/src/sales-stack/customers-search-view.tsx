@@ -59,6 +59,7 @@ export const CustomersSearchView: React.FC<CustomersSearchViewProps> = ({
         style={[
           { backgroundColor: colors['lightTheme'].header },
           globalStyles.borderRdTop12,
+          globalStyles.mT36,
         ]}
       >
         <AnimatedSearchBar

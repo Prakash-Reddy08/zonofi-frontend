@@ -62,22 +62,24 @@ export const SegmentsScreen: React.FC<
   };
 
   const fetchData = async () => {
-    setLoading(true);
-    const response = await getCustomerDetails({
-      workspaceId: workspaceId,
-      inviteId: customerId ?? '',
-      customerCode: customerCode,
-      includeInactive: true,
-      includeCFA: true,
-    });
-    tagGroupsRef.current = convertToTagGroups(
-      response.data as CustomerSearchResponse
-    );
-    setLoading(false);
-    forceUpdate();
-  };
+    try {
+      setLoading(true);
+      const response = await getCustomerDetails({
+        workspaceId: workspaceId,
+        inviteId: customerId ?? '',
+        includeInactive: true,
+        includeCFA: true,
+      });
 
-  const forceUpdate = React.useReducer(() => ({}), {})[1] as () => void;
+      tagGroupsRef.current = convertToTagGroups(
+        response.data as CustomerSearchResponse,
+      );
+    } catch (error) {
+      console.error('Failed to fetch customer details:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchData();
