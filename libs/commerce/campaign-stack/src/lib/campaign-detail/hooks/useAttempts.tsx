@@ -192,9 +192,10 @@ export const useAttempts = (props: AttemptsProps) => {
   };
 
   const downloadCampaignCustomer = () => {
-    const channelId =
-      getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
-    const stats = getSelectedIds(ListInputItemOptions.messageStatus);
+    const stats = appliedSiftFilters?.campaignStatus ?? [];
+    const dynamicSegmentsList = appliedSiftFilters?.dynamicSegments ?? [];
+    const routesList = appliedSiftFilters?.routes ?? [];
+    const segmentsList = appliedSiftFilters?.segments ?? [];
     downloadCampaignCustomerApi({
       sellerWorkspaceId: workspace.id,
       pageNo: pageNo,
@@ -203,8 +204,10 @@ export const useAttempts = (props: AttemptsProps) => {
       ...(searchKey ? { searchKey } : {}),
       filters: {
         ...(stats && !_.isEmpty(stats) ? { campaignStatus: stats } : {}),
-        ...(channelId && !_.isEmpty(channelId)
-          ? { segments: [channelId] }
+        ...(!_.isEmpty(segmentsList) ? { segments: segmentsList } : {}),
+        ...(!_.isEmpty(routesList) ? { routes: routesList } : {}),
+        ...(!_.isEmpty(dynamicSegmentsList)
+          ? { dynamicSegments: dynamicSegmentsList }
           : {}),
       },
     });

@@ -134,7 +134,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     treeInputItemOptions,
     listInputItemOptionsWithSearch,
   });
-  console.log(selectedFilterTab, 'selectedFilterTab');
+
   const importSource = [
     {
       id: 'upload',
@@ -791,8 +791,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     });
   };
 
-  console.log(SiftScreenType && filtersToRenderFromSift, 'check47');
-
   const getListInputItem = () => {
     if (SiftScreenType && filtersToRenderFromSift) {
       return Object?.keys(filtersToRenderFromSift)?.map((key) => {
@@ -1198,6 +1196,17 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     );
   };
 
+  function getEnumKeyByValue<T extends Record<string, string>>(
+    enumObj: T,
+    value: string
+  ): keyof T | undefined {
+    return (
+      (Object.entries(enumObj).find(
+        ([_, val]) => val === value
+      )?.[0] as keyof T) || undefined
+    );
+  }
+
   const getListInputItemWithSearch = () => {
     return (
       listInputItemOptionsWithSearch
@@ -1210,6 +1219,10 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               <ListItemWithSearchFilter
                 type={key}
                 siftScreenType={SiftScreenType}
+                filterKeyName={getEnumKeyByValue(
+                  ListInputItemOptionsWithSearch,
+                  key
+                )}
               />
             ),
           };
