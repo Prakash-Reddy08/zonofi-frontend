@@ -29,8 +29,8 @@ interface UseAssignSegmentsAndRoutes {
     selectedRoutes,
     selectedSegments,
   }: {
-    selectedSegments: Channel[];
-    selectedRoutes: Channel[];
+    selectedSegments: RootCustomerGroups[];
+    selectedRoutes: RootCustomerGroups[];
   }) => void;
 }
 export const useAssignSegmentsAndRoutes = ({
@@ -56,7 +56,7 @@ export const useAssignSegmentsAndRoutes = ({
   const [routesAddText, setRoutesAddText] = useState('');
   const [segmentsAddText, setSegmentsAddText] = useState('');
   const [selectedRouteSegments, setSelectedRouteSegments] = useState<string[]>(
-    []
+    [],
   );
   const [creatingNewChannel, setCreatingNewChannel] = useState(false);
   const [createChannel, createChannelResponse] = useCreateChannelMutation();
@@ -95,7 +95,7 @@ export const useAssignSegmentsAndRoutes = ({
         }`,
       },
     ],
-    [selectedCustomerSegments, selectedRouteSegments]
+    [selectedCustomerSegments, selectedRouteSegments],
   );
 
   const createNewChannel = async (value: string) => {
@@ -128,7 +128,7 @@ export const useAssignSegmentsAndRoutes = ({
           title: actionToastContentData.title,
           description: `"${channelName}" has been successfully created`,
           type: MultiToastType.SUCCESS,
-        })
+        }),
       );
       if (selectedTab === 0) {
         setSelectedRouteSegments([...selectedRouteSegments, id]);
@@ -142,7 +142,7 @@ export const useAssignSegmentsAndRoutes = ({
 
   const filterFolderByName = (
     folders: SubFolders[],
-    searchString: string
+    searchString: string,
   ): SubFolders[] | undefined => {
     const lowerSearch = searchString.toLowerCase();
 
@@ -150,13 +150,13 @@ export const useAssignSegmentsAndRoutes = ({
       .map((folder) => {
         // Match customer groups at this level
         const matchingCustomerGroups = folder.customerGroups.filter((cg) =>
-          cg.name.toLowerCase().includes(lowerSearch)
+          cg.name.toLowerCase().includes(lowerSearch),
         );
 
         // Recursively filter subfolders
         const filteredSubFolders = filterFolderByName(
           folder.subFolders,
-          searchString
+          searchString,
         );
 
         // Include this folder only if it has matching groups or matching subfolders
@@ -180,7 +180,7 @@ export const useAssignSegmentsAndRoutes = ({
 
   const addMembersAndCustomers = async (
     channelIds: string[],
-    customerIds: string[]
+    customerIds: string[],
   ) => {
     await Promise.all(
       channelIds.map((item) =>
@@ -190,20 +190,22 @@ export const useAssignSegmentsAndRoutes = ({
           body: {
             customerIds: customerIds,
           },
-        })
-      )
+        }),
+      ),
     );
   };
 
   const triggerOnSave = () => {
     if (onSave) {
       const findChannelById = (
-        folder: Folder | undefined,
-        channelId: string
-      ): Channel | null => {
+        folder: SubFolders | undefined,
+        channelId: string,
+      ): RootCustomerGroups | null => {
         if (!folder) return null;
 
-        const channel = folder.channels?.find((ch) => ch.id === channelId);
+        const channel = folder.customerGroups?.find(
+          (ch) => ch.id === channelId,
+        );
         if (channel) {
           return channel;
         }
@@ -219,10 +221,10 @@ export const useAssignSegmentsAndRoutes = ({
       };
 
       const customerSegmentRoutes = selectedCustomerSegments
-        .map((id) => findChannelById(customerSegments, id))
+        .map((id) => findChannelById(segmentFolders[0], id))
         .filter((item) => item !== null);
       const routeSegments = selectedRouteSegments
-        .map((id) => findChannelById(routes, id))
+        .map((id) => findChannelById(routeFolders[0], id))
         .filter((item) => item !== null);
 
       onSave?.({
@@ -249,7 +251,7 @@ export const useAssignSegmentsAndRoutes = ({
           title: actionToastContentData.title,
           description: `Successfully assigned ${selectedRouteSegments.length} routes and ${selectedCustomerSegments.length} segments to ${selectedCustomerIds.length} customers.`,
           type: MultiToastType.SUCCESS,
-        })
+        }),
       );
       refreshCustomerScreen?.();
     } catch (error) {
@@ -262,7 +264,7 @@ export const useAssignSegmentsAndRoutes = ({
   const toggleSelectedSegments = (
     type: 'routes' | 'segments',
     id: string,
-    select: boolean
+    select: boolean,
   ) => {
     const setter =
       type === 'routes'
@@ -322,14 +324,14 @@ export const useAssignSegmentsAndRoutes = ({
         if (routeFolders) {
           const filteredRoutes = filterFolderByName(
             routeFolderList,
-            searchText
+            searchText,
           );
           setRoutesFolders(filteredRoutes || []);
         }
         if (segmentFolders) {
           const filteredSegments = filterFolderByName(
             segmentFolderList,
-            searchText
+            searchText,
           );
           setSegmentFolders(filteredSegments || []);
         }
