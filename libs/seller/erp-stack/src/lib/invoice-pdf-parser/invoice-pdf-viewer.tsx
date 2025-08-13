@@ -17,7 +17,9 @@ import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import { Player } from '@lottiefiles/react-lottie-player';
 
-export const InvoicePdfViewer: React.FC = () => {
+export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
+  onBack,
+}) => {
   const isPreview = false;
   const {
     highlightPluginInstance,
@@ -42,7 +44,7 @@ export const InvoicePdfViewer: React.FC = () => {
   return (
     <div className="invoice-pdf-viewer">
       <div className="invoice-pdf-viewer-heading">
-        <div className="invoice-pdf-viewer-heading-left">
+        <div className="invoice-pdf-viewer-heading-left" onClick={onBack}>
           <img src={SHARED_SVGS.LeftArrowIcon} alt="" />
           <div className="invoice-pdf-viewer-heading-left-text">
             <div className="invoice-pdf-viewer-heading-left-text-primary primary-font-semibold">
