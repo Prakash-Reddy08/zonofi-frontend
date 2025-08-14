@@ -73,7 +73,6 @@ interface TagListItem {
 
 export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
   ({ onClose, envelope }, ref) => {
-    const snapPoints = React.useMemo(() => ['50%', '70%'], []);
     const [headerTabs, setHeaderTabs] = useState(Tabs);
     const { messageTag } = useGetMessageActionsMap(envelope);
     const { handleTagUpdate, isTagLoading } = useManageTags({
@@ -100,7 +99,7 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
           list.map((item) => ({
             title: item,
             isSelected: currentSubTag === item,
-          }))
+          })),
         );
       } else {
         setTagsList([]);
@@ -134,7 +133,7 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={snapPoints}
+        enableDynamicSizing
         handleIndicatorStyle={[
           {
             backgroundColor: colors['lightTheme'].silverSand,
@@ -264,5 +263,5 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

@@ -15,10 +15,8 @@ interface CustomerSuccessProps {
 export const CustomerSuccessModal = forwardRef(
   (
     { name, address, routeName }: CustomerSuccessProps,
-    ref: Ref<BottomSheetModal>
+    ref: Ref<BottomSheetModal>,
   ) => {
-    const snapPoints = useMemo(() => ['72%'], []);
-
     const onShare = async () => {
       ref?.current?.close();
       const shareMessage = `New Customer Added!\nCustomer Firm Name: ${name}\n${
@@ -39,8 +37,8 @@ export const CustomerSuccessModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={snapPoints}
         enablePanDownToClose
+        enableDynamicSizing
         handleIndicatorStyle={{ height: 0 }}
       >
         <View style={[globalStyles.pH24, globalStyles.gap24]}>
@@ -168,7 +166,7 @@ export const CustomerSuccessModal = forwardRef(
           <GradientButton
             onPress={onShare}
             gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient
+              colors['lightTheme'].secondaryGradient,
             )}
             text={Strings.SHARE_DETAILS}
             icon={<SVGS.Share />}
@@ -188,5 +186,5 @@ export const CustomerSuccessModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

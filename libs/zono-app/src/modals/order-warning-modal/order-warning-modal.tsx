@@ -41,7 +41,11 @@ export const OrderWarningModal = React.forwardRef<BottomSheetModal, Props>(
     ref,
   ) => {
     return (
-      <BottomSheetModalWrapper ref={ref} enableDismissOnClose>
+      <BottomSheetModalWrapper
+        ref={ref}
+        enableDismissOnClose
+        enableDynamicSizing
+      >
         <BottomSheetView
           style={[globalStyles.pH16, globalStyles.alignItemsCenter]}
         >

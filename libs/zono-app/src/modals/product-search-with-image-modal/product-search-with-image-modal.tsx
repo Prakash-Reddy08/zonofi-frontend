@@ -25,8 +25,6 @@ export const ProductSearchWithImageModal = React.forwardRef<
   BottomSheetModal,
   Props
 >((props, ref) => {
-  const snapPoints = useMemo(() => ['25%'], []);
-
   // props
   const { onCloseHandler } = props;
 
@@ -85,7 +83,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
     <BottomSheetModalWrapper
       ref={ref}
       index={0}
-      snapPoints={snapPoints}
+      enableDynamicSizing
       enableOverDrag={false}
       enableContentPanningGesture={false}
       handleIndicatorStyle={[

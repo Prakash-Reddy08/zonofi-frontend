@@ -22,7 +22,6 @@ interface InvoiceDownloadModalProps {
 export const InvoiceDownloadModal = forwardRef(
   (props: InvoiceDownloadModalProps, ref: Ref<BottomSheetModal>) => {
     const { invoices, onClose: onCloseModal } = props;
-    const snapPoints = useMemo(() => ['16%'], []);
 
     const workspaceId = useAppSelector(getWorkspaceId);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -62,7 +61,7 @@ export const InvoiceDownloadModal = forwardRef(
         handleIndicatorStyle={{ height: 0 }}
         onBackdropPress={onClose}
         enablePanDownToClose={true}
-        snapPoints={snapPoints}
+        enableDynamicSizing
       >
         <BottomSheetView>
           <DownloadView

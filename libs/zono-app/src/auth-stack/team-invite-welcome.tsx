@@ -16,17 +16,16 @@ interface TeamInviteWelcomeModalProps {
 export const TeamInviteWelcomeModal = forwardRef(
   (props: TeamInviteWelcomeModalProps, ref: Ref<BottomSheetModalMethods>) => {
     const { userName, workspaceName, onOkayPress } = props;
-    const snapPoints = React.useMemo(() => ['60%'], []);
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPoints}
         index={0}
         hasBlur={false}
         enablePanDownToClose={false}
         containerStyle={[globalStyles.blurBackgroundStyle]}
         onBackAction={() => true}
+        enableDynamicSizing
       >
         <BottomSheetView style={[globalStyles.flex1]}>
           <View

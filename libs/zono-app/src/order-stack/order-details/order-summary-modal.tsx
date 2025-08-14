@@ -25,7 +25,7 @@ export const OrderSummaryModal = React.forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPoints}
+        enableDynamicSizing
         onBackdropPress={onClose}
       >
         <BottomSheetView
