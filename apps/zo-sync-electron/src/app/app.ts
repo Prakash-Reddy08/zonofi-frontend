@@ -622,6 +622,28 @@ export default class App {
       }
     );
 
+    function findXmlNodes(obj: any, nodeName: string): any[] {
+      if (!obj) return [];
+
+      if (Array.isArray(obj)) {
+        return obj.flatMap((item) => findXmlNodes(item, nodeName));
+      }
+
+      if (typeof obj !== 'object') return [];
+
+      let matches: any[] = [];
+
+      for (const [key, value] of Object.entries(obj)) {
+        if (key.toLowerCase() === nodeName.toLowerCase()) {
+          matches = matches.concat(Array.isArray(value) ? value : [value]);
+        } else {
+          matches = matches.concat(findXmlNodes(value, nodeName));
+        }
+      }
+
+      return matches;
+    }
+
     const getLatestAlterIdAndUpdateCustomer = (
       type: string,
       data: any,
@@ -634,8 +656,7 @@ export default class App {
           return;
         }
 
-        const ledgerItems =
-          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
+        const ledgerItems = findXmlNodes(result, type);
 
         if (ledgerItems) {
           // Extract all ALTERID values and convert to numbers
@@ -646,7 +667,11 @@ export default class App {
           console.log('Customer ALTERID Values:', alterIds);
 
           // Find the highest ALTERID
-          const latestAlterId = Math.max(...alterIds);
+          const validAlterIds = alterIds.filter((n) => Number.isFinite(n));
+
+          const latestAlterId = validAlterIds.length
+            ? Math.max(...validAlterIds)
+            : null;
           console.log('customerAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
