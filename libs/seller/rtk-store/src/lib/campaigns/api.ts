@@ -4,6 +4,8 @@ import {
   getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   getTourDataFromFirbase,
+  updateActiveChecklistItemIndex,
+  updateActiveChecklistItemIndexDB,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
 } from './../tour/slice';
@@ -317,6 +319,8 @@ export const campaginsApi = Api.injectEndpoints({
                 8
               );
             }
+            dispatch(updateActiveChecklistItemIndex(7));
+            dispatch(updateActiveChecklistItemIndexDB(7));
           }
         });
       },
