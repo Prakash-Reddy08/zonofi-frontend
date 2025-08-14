@@ -58,15 +58,17 @@ export const OrderListScreen: React.FC = () => {
     setShowSearch,
     isSearchListApiLoading,
     isLoading,
-    filterIndex,
-    setFilterIndex,
+    filterPage,
+    setFilterPage,
   } = useOrderList();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
   const dataToRender =
-    searchParameter?.parameterId === 'searchKeyword' && searchResult
+    searchParameter?.parameterId === 'searchKeyword' &&
+    searchResult &&
+    searchResult.length > 0
       ? searchResult
       : ordersData;
 
@@ -99,7 +101,7 @@ export const OrderListScreen: React.FC = () => {
             {
               icon: <FilterButton route={FilterRoute.Order} />,
               onPress: () => {
-                setFilterIndex(0);
+                setFilterPage('Sort');
                 setShowFilter(true);
               },
             },
@@ -111,7 +113,7 @@ export const OrderListScreen: React.FC = () => {
                     applyNewDateRange(datesRange as DateRangeState);
                   }}
                   handleCustomRange={() => {
-                    setFilterIndex(2);
+                    setFilterPage('DateRange');
                     setShowFilter(true);
                   }}
                 />
@@ -128,7 +130,6 @@ export const OrderListScreen: React.FC = () => {
               onSelectCriteria={setSelectedCriteria}
               selectedCriteria={selectedCriteria}
               onUpdateSearchParameter={updateSearchParameter}
-              fetchSearchListApi={fetchSearchListApi}
               searchKey={searchFilterKey}
               setSearchKey={setSearchFilterKey}
               onSearchCancel={() => {
@@ -156,13 +157,13 @@ export const OrderListScreen: React.FC = () => {
         ) : (
           <>
             <ChipFilters sections={chips} />
+            {isEmpty(ordersData) && (
+              <EmptyStateView
+                imageSrc={emptyStateMap[lastPath as string]?.image}
+                message={emptyStateMap[lastPath as string]?.message}
+              />
+            )}
             <View className="order-list-content">
-              {isEmpty(ordersData) && (
-                <EmptyStateView
-                  imageSrc={emptyStateMap[lastPath as string]?.image}
-                  message={emptyStateMap[lastPath as string]?.message}
-                />
-              )}
               {searchParameter?.parameterId === 'searchKeyword' &&
                 searchParameter?.value.length > 0 &&
                 searchResult && (
@@ -196,7 +197,7 @@ export const OrderListScreen: React.FC = () => {
         route={FilterRoute.Order}
         onClose={() => setShowFilter(false)}
         open={showFilter}
-        openAtIndex={filterIndex}
+        filterPage={filterPage}
       />
     </>
   );

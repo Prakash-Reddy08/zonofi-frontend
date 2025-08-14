@@ -18,9 +18,9 @@
       flex-direction: row;
       border-radius: 24px;
       background: #ffffff;
+      gap: 8px;
+      min-width: 0;
       flex: 1;
-      row-gap: 4px;
-      column-gap: 8px;
 
       .drop-down-arrow {
         background: #ffffff;
@@ -44,18 +44,23 @@
         align-items: center;
         flex-direction: row;
         padding-right: 8px;
+        min-width: 0;
+        flex-shrink: 1;
+        box-sizing: border-box;
 
         input.search-input {
           flex: 1;
+          width: 100%; 
           border: none;
           outline: none;
           font-size: 16px;
-          padding: 0 8px;
+          padding: 0 0 0 8px;
           background: #ffffff;
         }
 
         .cross-icon {
-          padding-right: 8px;
+          padding: 0 8px;
+          flex-shrink: 0;
         }
       }
     }

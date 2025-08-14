@@ -536,3 +536,15 @@ export interface GenerateProductCatalogPDFRequest {
   };
   body: { templateName: SelectedTemplateType; productVariantIds: string[] };
 }
+
+export type GenerateCustomerPricingPDFResponse = string;
+export interface GenerateCustomerPricingPDFRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    templateName: SelectedTemplateType;
+    productVariantIds: string[];
+    customerId: string;
+  };
+}

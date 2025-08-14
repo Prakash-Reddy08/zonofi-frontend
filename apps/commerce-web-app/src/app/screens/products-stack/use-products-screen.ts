@@ -300,7 +300,7 @@ export const useProductScreen = ({ extraComponents }) => {
     setShareCatalogueOpen(false);
   };
 
-  const generanteCataloguePDF = () => {
+  const generateCataloguePDF = () => {
     const productVariantIds = selectedIds.map((num) => num.toString());
 
     generateCatalogPDFReq({
@@ -1137,7 +1137,7 @@ export const useProductScreen = ({ extraComponents }) => {
     setOpenTemplateDrawer,
     onOpenTemplateDrawer,
     onCloseTemplateDrawer,
-    generanteCataloguePDF,
+    generateCataloguePDF,
     closeTemplateFooter,
     selectedTemplate,
     setSelectedTemplate,

@@ -1,4 +1,5 @@
 export const SELLER_WEBAPP_ROUTES = {
+  LOGIN: '/login',
   SURVEY_FORM: '/form',
   ERROR_SCREEN: '/error-screen',
   CUSTOMERS_LIST: '/active-customers',
@@ -18,6 +19,25 @@ export const SELLER_WEBAPP_ROUTES = {
   CFA_PRICING: '/pricing/cfa',
   CUSTOMER_PRICING_PRODUCTS: '/pricing/customer/products',
   CFA_PRICING_PRODUCTS: '/pricing/cfa/products',
+  INVOICES_LIST: '/invoices',
+  INVOICE_DETAILS: '/invoices/:invoiceId',
+  SELECT_INVOICES: '/invoices/select',
+  VIEW_SELECTED_INVOICES: '/invoices/selected',
+  PAYMENT: '/payment',
+  ACCEPT_PAYMENTS: '/payments/accept',
+  PAYMENT_DETAILS: '/payment/details',
+  EDIT_PAYMENT: '/payment/edit',
+  COLLECT_PAYMENT: '/payment/collect',
+  CONVERSATION_LIST: '/conversations',
+  CONVERSATION_MESSAGES: '/conversations/:conversationId',
+  LOADING_SCREEN: '/loading',
+  SEND_INVOICES: '/invoices/send',
+  SEND_PAYMENT_REQUEST: '/invoices/payment-request',
+};
+
+export const SELLER_HUB_LOGIN_ROUTES = {
+  LOGIN: '/login',
+  VERIFY_OTP: '/verifyOtp',
 };
 
 export const SELLER_WEBAPP_SHARE_ROUTES = {

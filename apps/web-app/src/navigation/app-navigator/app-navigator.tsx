@@ -16,8 +16,12 @@ import {
   EmbeddedSignupScreen,
   SurveyFormScreen,
 } from '../../screens';
+import { getIsTourActive, useAppSelector } from '@zonofi/zono-money-store';
+import { TourController } from '@zonofi/zono-money-tour';
 
 export const AppNavigator: React.FC = () => {
+  const isTourActive = useAppSelector(getIsTourActive);
+
   return (
     <BrowserRouter>
       <Routes>
@@ -76,6 +80,8 @@ export const AppNavigator: React.FC = () => {
         />
         <Route path={WEBROUTES.ERROR_SCREEN} element={<ErrorScreenV2 />} />
       </Routes>
+
+      {isTourActive && <TourController />}
     </BrowserRouter>
   );
 };

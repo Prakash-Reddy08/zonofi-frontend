@@ -102,6 +102,7 @@ export enum ListInputItemOptions {
   category = 'Categories',
   division = 'Divisions',
   refOrderNumber = 'Order Number',
+  dynamicSegments = 'Dynamic Segments',
 }
 
 export enum TreeInputItemOptions {
@@ -111,6 +112,9 @@ export enum TreeInputItemOptions {
 
 export enum ListInputItemOptionsWithSearch {
   customers = 'Customers',
+  dynamicSegments = 'Dynamic Segments',
+  routes = 'Routes',
+  segments = 'Segments',
 }
 
 export enum StringInputItemOptions {
@@ -293,6 +297,7 @@ export enum SiftScreenEnum {
   DYNAMIC_SEGMENTS_REPORTS = 'DYNAMIC_SEGMENTS_REPORTS',
   DYNAMIC_SEGMENTS_REPORTS_DETAILS = 'DYNAMIC_SEGMENTS_REPORTS_DETAILS',
   BEAT_PLANS_SCREEN = 'BEAT_PLANS_SCREEN',
+  CAMPAIGN_ATTEMPTS = 'CAMPAIGN_ATTEMPTS',
 }
 
 type SiftScreenValueType = {

@@ -1,7 +1,7 @@
 import React, { ReactNode, useEffect } from 'react';
 import './modal.scss';
 import { ZoButton } from '@zonofi/zo-components';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 
 interface ModalProps {
   isOpen: boolean;
@@ -71,12 +71,17 @@ export const Modal: React.FC<ModalProps> = ({
     <div className="modal-backkkkdrop" onClick={handleBackdropClick}>
       <div className="modal-container">
         <div className="modal-header">
-          <div className="modal-title primary-font-semibold">{header}</div>
-          <img
+          <div className="modal-title primary-font-bold">{header}</div>
+          {/* <img
             src={SHARED_SVGS.CloseCrossIcon}
             onClick={onClose}
             aria-label="Close"
-          />
+          /> */}
+          <Tooltip title="Close" arrow>
+            <button className="closeButton" onClick={onClose}>
+              <img src={SHARED_SVGS.CloseCrossIcon} />
+            </button>
+          </Tooltip>
         </div>
         <div className="modal-content">{children}</div>
         <div className="modal-footer">

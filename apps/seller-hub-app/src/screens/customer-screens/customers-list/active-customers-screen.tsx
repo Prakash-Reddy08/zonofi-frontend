@@ -3,7 +3,7 @@ import './active-customers-screen.scss';
 import {
   View,
   SVGS,
-  CommonModal,
+  BottomModal,
   DateRangeSelector,
   CommonButton,
   CustomerCard,
@@ -13,6 +13,7 @@ import {
   useActiveCustomersList,
   useExcludeCustomers,
   useUrlDateRange,
+  CustomerSkeleton,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
@@ -36,11 +37,11 @@ export const ActiveCustomersScreen: React.FC = () => {
     applyNewDateRange,
     activeCustomer,
     lastItemRef,
-    pageNo,
     isPageLoading,
     onScroll,
     fetchActiveCustomers,
     setDateRangeSelection,
+    isLoading,
   } = useActiveCustomersList();
 
   const {
@@ -77,32 +78,36 @@ export const ActiveCustomersScreen: React.FC = () => {
         }}
         screenProps={{ onScroll }}
       >
-        <View
-          className={`active-customers-content 
+        {isLoading ? (
+          <CustomerSkeleton />
+        ) : (
+          <View
+            className={`active-customers-content 
             ${excludedCustomerIds?.length > 0 && 'with-padding-bottom'}`}
-        >
-          {isEmpty(activeCustomer) && (
-            <EmptyStateView
-              imageSrc={SVGS.NoCustomer}
-              message="No Active Customers Found"
-            />
-          )}
-          {activeCustomer.map((customer, index) => (
-            <CustomerCard
-              key={customer.inviteId}
-              customer={customer}
-              onCheckboxToggle={onCustomerCheckBox}
-              onCustomerSelect={onCustomerItemPress}
-              isFirst={index === 0}
-              isLast={index === activeCustomer.length - 1}
-              selectionMode="multiple"
-              titleKey="customerName"
-              fallbackKeys={['companyName']}
-            />
-          ))}
-          <View ref={lastItemRef} />
-          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
-        </View>
+          >
+            {isEmpty(activeCustomer) && (
+              <EmptyStateView
+                imageSrc={SVGS.NoCustomer}
+                message="No Active Customers Found"
+              />
+            )}
+            {activeCustomer.map((customer, index) => (
+              <CustomerCard
+                key={customer.inviteId}
+                customer={customer}
+                onCheckboxToggle={onCustomerCheckBox}
+                onCustomerSelect={onCustomerItemPress}
+                isFirst={index === 0}
+                isLast={index === activeCustomer.length - 1}
+                selectionMode="multiple"
+                titleKey="customerName"
+                fallbackKeys={['companyName']}
+              />
+            ))}
+          </View>
+        )}
+        <View ref={lastItemRef} />
+        {isPageLoading && <SpinnerLoader />}
 
         {excludedCustomerIds?.length > 0 && (
           <View className="active-customers-button-view">
@@ -117,35 +122,33 @@ export const ActiveCustomersScreen: React.FC = () => {
         )}
       </BaseLayout>
 
-      {showCalender && (
-        <CommonModal
-          title="Date Selection"
-          leftText="Close"
-          onLeftAction={() => setShowCalender(false)}
-          rightText="Reset"
-          isVisible={showCalender}
-          onRightAction={() => {
-            resetRange();
-            setDateRangeSelection(null);
-            setShowCalender(false);
-          }}
-          children={
-            <DateRangeSelector
-              dateState={[
-                {
-                  key: 'selection',
-                  startDate: moment(dateRangeSelection.startDate).toDate(),
-                  endDate: moment(dateRangeSelection.endDate).toDate(),
-                },
-              ]}
-              onDateChange={handleSelect}
-            />
-          }
-          showDivider
-          bottomButton="Apply"
-          onBottomAction={applyNewDateRange}
-        />
-      )}
+      <BottomModal
+        isVisible={showCalender}
+        title="Date Selection"
+        leftText="Close"
+        onLeftAction={() => setShowCalender(false)}
+        rightText="Reset"
+        onRightAction={() => {
+          resetRange();
+          setDateRangeSelection(null);
+          setShowCalender(false);
+        }}
+        children={
+          <DateRangeSelector
+            dateState={[
+              {
+                key: 'selection',
+                startDate: moment(dateRangeSelection.startDate).toDate(),
+                endDate: moment(dateRangeSelection.endDate).toDate(),
+              },
+            ]}
+            onDateChange={handleSelect}
+          />
+        }
+        showDivider
+        bottomButton="Apply"
+        onBottomAction={applyNewDateRange}
+      />
     </>
   );
 };

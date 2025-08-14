@@ -1,21 +1,25 @@
 import React from 'react';
-import { colors, displayDateTime, theme } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
 import {
   BannerTypeKeys,
-  ChatSVGS,
+  colors,
+  displayDateTime,
   FileParams,
-  MessageTemplateProps,
-  MessageVariant,
   TemplateButtonTypeEnum,
   TemplateComponentsProps,
+  theme,
+  useRenderTemplateUi,
+} from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+import {
+  ChatSVGS,
+  MessageTemplateProps,
+  MessageVariant,
   chatStyles,
   isOrderSubTag,
   isPaymentSubTag,
   useGetMessageData,
   useGetTagActions,
   useGetTotalMessageCount,
-  useRenderComponent,
 } from '@zonofi/chats-common';
 import { View, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Text } from '../text';
@@ -84,7 +88,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     }
   }, [connectedThread]);
 
-  const renderedComponents = useRenderComponent(
+  const renderedComponents = useRenderTemplateUi(
     template,
     bannerData,
     TemplateComponents(variant, onLongPress),
@@ -319,18 +323,19 @@ const TemplateComponents = (
   variant: MessageVariant,
   onLongPress: () => void
 ): TemplateComponentsProps => ({
-  header: (_: string, text: string) => (
-    <Text
-      key={'header'}
-      style={[
-        styles.header,
-        styles[`${variant}Header`],
-        chatStyles.fontSemiBold14Primary,
-      ]}
-    >
-      {text}
-    </Text>
-  ),
+  header: (_: string, text: string) =>
+    text.length > 0 ? (
+      <Text
+        key={'header'}
+        style={[
+          styles.header,
+          styles[`${variant}Header`],
+          chatStyles.fontSemiBold14Primary,
+        ]}
+      >
+        {text}
+      </Text>
+    ) : null,
   image: (templateName: string, text: string, file?: FileParams[]) => (
     <View key={'image'}>
       {text.length > 0 && (

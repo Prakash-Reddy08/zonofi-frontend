@@ -154,7 +154,7 @@ export const ProductsScreen: React.FC = () => {
     openTemplateDrawer,
     onOpenTemplateDrawer,
     onCloseTemplateDrawer,
-    generanteCataloguePDF,
+    generateCataloguePDF,
     closeTemplateFooter,
     selectedTemplate,
     setSelectedTemplate,
@@ -488,7 +488,8 @@ export const ProductsScreen: React.FC = () => {
         ) : null}
         {selectedTab === 0 && userType === 'principal' && categoryEdit ? (
           <ProductCategoryMap
-            selectedIds={selectedVariantsIds}
+            selectedIds={selectedIds}
+            selectedVariantIds={selectedVariantsIds}
             setSelectedIds={setSelectedIds}
             fetchProducts={getProducts}
             setCategoryEdit={setCategoryEdit}
@@ -502,6 +503,7 @@ export const ProductsScreen: React.FC = () => {
               )
               ?.map((y) => y?.categories)
               ?.flat()}
+            setSelectedVariantsIds={setSelectedVariantsIds}
           />
         ) : enableProducts || disableProducts ? (
           <SegmentActionsFooter
@@ -669,7 +671,7 @@ export const ProductsScreen: React.FC = () => {
       {openTemplateDrawer && (
         <SelectTemplateDrawer
           onClose={onCloseTemplateDrawer}
-          onSave={generanteCataloguePDF}
+          onSave={generateCataloguePDF}
           selectedTemplate={selectedTemplate}
           setSelectedTemplate={setSelectedTemplate}
         />
@@ -678,6 +680,7 @@ export const ProductsScreen: React.FC = () => {
       <GeneratingFailedModal
         open={isGenerationFailed}
         onClose={() => setIsGenerationFailed(false)}
+        retry={generateCataloguePDF}
       />
       <GeneratingSuccessModal
         open={isGenerationSuccess}

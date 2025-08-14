@@ -13,6 +13,7 @@ import {
   SHARED_SVGS,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CustomBeacon,
+  Tooltip,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -1618,6 +1619,19 @@ export const useProductsList = ({
           ) : (
             '-'
           ),
+          <Tooltip
+            title={(product?.facets || [])
+              ?.map((item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`)
+              .join(' • ')}
+          >
+            <span className="primary-font-regular product-title-with-image-facets">
+              {(product?.facets || [])?.map((item, i, arr) => {
+                return `${item?.name}: ${item?.values?.[0]?.facetValue}${
+                  i < arr.length - 1 ? ' • ' : ''
+                }`;
+              })}
+            </span>
+          </Tooltip>,
           !_.isEmpty(allOffers) ? (
             <div
               style={{
@@ -1897,7 +1911,10 @@ export const useProductsList = ({
 
   const getCheckBoxIcon = () => {
     if (selectedIds?.length > 0) {
-      if (selectedIds?.length === data?.length) {
+      if (
+        selectedIds?.length === data?.length ||
+        selectedIds?.length === productsResponse?.length
+      ) {
         return SVGS.Checked;
       } else if (
         categoryEdit &&
@@ -1938,16 +1955,20 @@ export const useProductsList = ({
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
           setSelectedRows([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(temp);
+          setSelectedVariantIds?.(temp);
           setSelectedRows(tempRow);
         }
       } else if (categoryEdit && categoryActionType) {
         const temp = productsResponse?.map((x: any) => x?.id) || [];
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(temp);
+          setSelectedVariantIds?.(data?.map((x: any) => x?.id));
         }
       } else if (enableProducts || disableProducts) {
         let ids: number[] = [];
@@ -1963,8 +1984,10 @@ export const useProductsList = ({
         }
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(ids);
+          setSelectedVariantIds?.(ids);
         }
       } else {
         const temp = data
@@ -1976,9 +1999,11 @@ export const useProductsList = ({
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
           setSelectedRows([]);
+          setSelectedVariantIds?.([]);
         } else {
           setSelectedIds(temp);
           setSelectedRows(tempRow);
+          setSelectedVariantIds?.(temp);
         }
       }
     },

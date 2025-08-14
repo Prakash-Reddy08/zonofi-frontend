@@ -18,7 +18,6 @@ import {
   Invoice,
   TrackEventType,
   dispatch,
-  getAllSelectedItems,
   getLoaderState,
   showToast,
   useAppSelector,
@@ -36,7 +35,6 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
   const { channelName, isLockedCustomer } = channel || {};
   const [selectedItems, setSelectedItems] = useState<Invoice[]>(data || []);
   const loader = useAppSelector(getLoaderState);
-  const allSelectedItems = useAppSelector(getAllSelectedItems);
 
   const transformInvoiceData = (items: Invoice[]) =>
     items.map(
@@ -53,7 +51,6 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
   const messageData = transformInvoiceData(selectedItems);
 
   const { handleSentPress } = useSendAction({
-    allSelectedItems,
     navigation,
     successScreen: ZONOAPPROUTES.CONVERSATION_SCREEN,
     trackeventType: TrackEventType.SEND_INVOICES,

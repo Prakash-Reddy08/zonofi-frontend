@@ -1,0 +1,31 @@
+.payment-details-skeleton {
+  background-color: #f5f5f5;
+  border-radius: 8px;
+
+  .upload-section {
+    background-color: #ffffff;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    border: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .parsed-details {
+    background-color: #ffffff;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+  }
+}

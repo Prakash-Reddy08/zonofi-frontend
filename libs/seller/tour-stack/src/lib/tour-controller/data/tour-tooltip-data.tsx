@@ -1145,7 +1145,6 @@ export const TourTooltipData = (
         placement: 'right-start',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 8,
           tooltip: true,
           goBack: false,
           arrowDirection: 'left-start',
@@ -1473,7 +1472,6 @@ export const TourTooltipData = (
         placement: 'left-start',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 9,
           arrowDirection: 'right-start',
           tooltip: true,
           showBorder: true,
@@ -1504,6 +1502,118 @@ export const TourTooltipData = (
         data: {
           tooltip: true,
           arrowDirection: 'right-start',
+          goBack: false,
+        },
+      },
+      {
+        target:
+          '.whatsapp-chat-simulator .whatsapp-chat-item:first-of-type .message-template .button-container .know-more',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Know More
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click on <span className="primary-font-semibold">Know More</span>{' '}
+              to know more about the campaign!
+            </span>
+          </div>
+        ),
+        placement: 'right-start',
+        spotlightClicks: true,
+        data: {
+          tooltip: true,
+          arrowDirection: 'left-start',
+          goBack: false,
+        },
+      },
+      {
+        target:
+          '.whatsapp-chat-simulator .whatsapp-chat-item:first-of-type .message-template .button-container .order-now',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Order Now
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click on{' '}
+              <span className="primary-font-semibold">"Order Now"</span> to view
+              the catalogue!
+            </span>
+          </div>
+        ),
+        placement: 'right-start',
+        spotlightClicks: true,
+        data: {
+          tooltip: true,
+          arrowDirection: 'left-start',
+          goBack: false,
+        },
+      },
+      {
+        target: '.campaign-jtbd-form-card .image-selection-container',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Select Sample Images
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Choose the below any sample images for the campaign.
+            </span>
+          </div>
+        ),
+        placement: 'top',
+        spotlightClicks: true,
+        data: {
+          tooltip: true,
+          arrowDirection: 'bottom-center',
+          moduleStartTooltip: 7,
+          goBack: false,
+        },
+      },
+      {
+        target:
+          '.facebook-campaign-mobile-preview-content .link-box .cta-button',
+        disableBeacon: true,
+        disableOverlay: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              CTWA Ad
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click on “WhatsApp” button to test the CTWA flow.
+            </span>
+          </div>
+        ),
+        placement: 'left',
+        spotlightClicks: true,
+        data: {
+          tooltip: true,
+          arrowDirection: 'right-center',
           goBack: false,
         },
       },

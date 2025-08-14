@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { TouchableOpacity, View, Text } from '../../common';
 import { isEmpty, isUndefined } from 'lodash';
 import {
@@ -15,6 +15,7 @@ interface FilterLeftSectionProps {
   setCurrentIndex: (val: number) => void;
   filters: FiltersPayload;
   route?: FilterRoute;
+  filterPage?: string;
 }
 
 export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
@@ -22,6 +23,7 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
   setCurrentIndex,
   filters,
   route,
+  filterPage,
 }) => {
   const { sortOptions = {}, listFilter = {} } = filters;
   const { dateRangeFromUrl = {} } = useUrlDateRange();
@@ -35,10 +37,19 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
   const allFilters = useMemo(() => {
     const filters = [...Object.keys(listFilter)];
     if (hasDateRangeFilter && showDateFilter(route as FilterRoute)) {
-      filters.push('Date Range');
+      filters.push('DateRange');
     }
     return filters;
   }, [hasDateRangeFilter, listFilter]);
+
+  useEffect(() => {
+    const filters = [...allFilters];
+    if (hasSortFilters) {
+      filters.unshift('Sort');
+    }
+    const index = filters.findIndex((filter) => filter === filterPage);
+    setCurrentIndex(index === -1 ? 0 : index);
+  }, [filterPage]);
 
   return (
     <View className="filter-modal-left-box">
@@ -70,13 +81,12 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
           </Text>
         </View>
       )}
-      {allFilters.map((item, index) => {
-        const updatedIndex = hasSortFilters ? index + 1 : index;
-        const isActive = currentIndex === updatedIndex;
+      {allFilters?.map((item, index) => {
+        const isActive = currentIndex === index;
         return (
           <TouchableOpacity
             key={item}
-            onPress={() => setCurrentIndex(updatedIndex)}
+            onPress={() => setCurrentIndex(index)}
             className={`filter-modal-left-box-item ${
               isActive ? 'selected-item-bg' : ''
             }`}

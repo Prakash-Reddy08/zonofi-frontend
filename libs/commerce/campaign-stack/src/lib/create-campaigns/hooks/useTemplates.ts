@@ -10,11 +10,12 @@ import {
   updateSearchActive,
   updateSearchKey,
   dispatch,
+  CampaignActionType,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
 import _ from 'lodash';
-export const useTemplates = () => {
+export const useTemplates = (actionType: CampaignActionType) => {
   const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
     useGetCampaignCustomTemplatesMutation();
 
@@ -35,7 +36,9 @@ export const useTemplates = () => {
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
   React.useEffect(() => {
-    getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
+    if (actionType === CampaignActionType.TEMPLATE_VIEW) {
+      getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
+    }
   }, []);
   const templates = [
     SelectedTemplate.ALL,
@@ -104,13 +107,19 @@ export const useTemplates = () => {
             const carouselBody_ = x?.components?.find(
               (y) => y?.type === 'BODY'
             );
+
             const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
+            const carouselButtons =
+              x?.components
+                ?.find((y) => y?.type === 'BUTTONS')
+                ?.buttons?.map((x) => x?.text) ?? [];
             const productDescription =
               x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
 
             return {
               imgUrl,
               productDescription: productDescription,
+              carouselButtons,
               messages: bodyTextValues?.map((x, index) => ({
                 id: `message${index}`,
                 value: x,

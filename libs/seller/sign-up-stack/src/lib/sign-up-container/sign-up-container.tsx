@@ -2,6 +2,7 @@ import React from 'react';
 import './sign-up-container.scss';
 import { SVGS } from '../assets';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common';
 export const SignUpContainer: React.FC<any> = ({
   children,
   customClass,
@@ -10,9 +11,13 @@ export const SignUpContainer: React.FC<any> = ({
   setErrorMessage,
   setInputErrors,
 }) => {
+  const signupUrl = getConfigValue('SIGNUP_URL');
   const navigate = useNavigate();
   const location = useLocation();
   const isLoginScreen = location.pathname === '/login';
+  if (!isLoginScreen) {
+    window.location.href = signupUrl;
+  }
   console.log('isLoginScreen: ', isLoginScreen);
   return (
     <div className={`sign-up-container primary-font-regular ${customClass}`}>
@@ -31,7 +36,8 @@ export const SignUpContainer: React.FC<any> = ({
                     errorMsg: '',
                   });
                 setShowOtpInput(false);
-                navigate('/signup');
+                window.location.href = signupUrl;
+                // navigate('/signup');
               }}
               className="sign-up-container-terms seller-font-size-regular"
             >

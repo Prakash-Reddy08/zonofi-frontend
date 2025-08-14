@@ -1,0 +1,140 @@
+@use '../conversation-utils' as *;
+
+.conversation {
+  &-card {
+    background: #ffffff;
+    border-radius: 6px;
+    padding: 16px;
+    gap: 8px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    box-sizing: border-box;
+    justify-content: center;
+
+    &-swipeable {
+      margin: 0 12px;
+      display: flex;
+
+      &-btn-list {
+        background: #e2d1ff;
+        height: 100%;
+        width: 100%;
+        padding: 12px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        border-radius: 0 6px 6px 0;
+        align-items: flex-start;
+        justify-content: space-around;
+
+        .option-button {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          align-items: center;
+          justify-content: center;
+
+          .btn-icon {
+            height: 56px;
+            width: 56px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+
+          .btn-label {
+            color: #262626;
+            font-size: 14px;
+          }
+        }
+      }
+    }
+
+    &-container {
+      display: flex;
+      flex: 1;
+    }
+
+    @include tags-styles($tag-bg, $tag-colors);
+  }
+
+  &-customer {
+    display: flex;
+    flex-direction: column;
+
+    &-details {
+      color: #262626;
+      gap: 6px;
+      font-size: 16px;
+
+      .classification-tag {
+        border-radius: 4px;
+        color: #ffffff;
+        gap: 3px;
+        padding: 1px 4px 2px 2px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+
+        &.new {
+          background: #0067ff;
+        }
+      }
+    }
+
+    &-last-message {
+      color: #595959;
+      font-size: 14px;
+    }
+  }
+
+  &-metadata {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+
+    .conversation-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+
+      .ticket-details {
+        color: #8c8c8c;
+        gap: 4px;
+        display: flex;
+        align-items: center;
+      }
+
+      @include status-styles($statuses);
+
+      .assignee-details {
+        gap: 4px;
+        display: flex;
+        align-items: center;
+        color: #249f6c;
+      }
+    }
+
+    .conversation-time {
+      color: #8c8c8c;
+      gap: 4px;
+      display: flex;
+      align-items: center;
+    }
+  }
+}
+
+.conversation-last-message-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+}

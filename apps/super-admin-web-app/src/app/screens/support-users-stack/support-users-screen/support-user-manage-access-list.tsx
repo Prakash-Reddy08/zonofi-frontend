@@ -2,10 +2,12 @@ import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
+  Avatar,
   Button,
   DropDownOptions,
   Modal,
   ModalType,
+  SHARED_SVGS,
   SelectDropDown,
   ThemeContext,
   WarningModal,
@@ -28,10 +30,12 @@ import {
   useAppSelector,
   useDeleteCustomerMutation,
   useLazyGetAllCfaLocationsQuery,
+  useLazyGetSupportUserQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
+import { GetString } from '@zonofi/zo-components';
 
 const initialRoleList = [
   { id: 'cfa', mainText: 'CFA' },
@@ -41,7 +45,12 @@ const initialRoleList = [
 
 interface Props {
   accessList: CustomerWorkspace[];
-  columnConfig: Record<ColumnKey, ColumnConfig>;
+  columnConfig: any;
+  handleSelect: (id: string) => void;
+  selectedIds: string[];
+  setSelectedIds: (selectedIds: string[]) => void;
+  isOpenModal: boolean;
+  setIsOpenModal: (isOpenModal: boolean) => void;
 }
 
 enum ActionType {
@@ -62,6 +71,11 @@ interface AccessDetails {
 export const SupportUserManageAccessList: React.FC<Props> = ({
   accessList,
   columnConfig,
+  handleSelect,
+  selectedIds,
+  isOpenModal,
+  setIsOpenModal,
+  setSelectedIds,
 }) => {
   const initialAccessDetails = {
     customerName: '',
@@ -80,7 +94,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   };
 
   const { theme } = useContext(ThemeContext);
-  const [isOpenModal, setIsOpenModal] = React.useState(false);
+
   const selectedSupportUser: MappedWorskpaceForSupportResponse = useAppSelector(
     getSelectedSupportUser
   );
@@ -89,7 +103,12 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   const [createUser, createUserResponse] = useAddSupportUserMutation();
 
   const [fetchCFA, CFAResponse] = useLazyGetAllCfaLocationsQuery();
+  const [fetchSupportUser, fetchSupportUserResponse] =
+    useLazyGetSupportUserQuery();
+
   const [roleList, setRoleList] = React.useState(initialRoleList);
+  const { userId } = useParams();
+  console.log(userId, 'return the ');
 
   const [toastState, setToastState] = React.useState(initialToastState);
   const [selectedWorkspace, setSelectedWorkspace] =
@@ -126,36 +145,41 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   }, [CFAResponse]);
 
   const onUpdateUser = () => {
-    const existingWorkspacesRole = selectedSupportUser?.workspaceRoles.map(
-      (item) => ({
-        workspaceId: item.workspace.id,
-        roles: [item.workspaceRole.slug],
-        userType: item.userType,
-        cfaId: item.cfaId,
-        startDate: item.startDate,
-        endDate: item.endDate,
-      })
-    );
-
-    const newWorkspaceRole = {
-      workspaceId: selectedWorkspace?.id,
-      roles: [accessDetails.role],
-      userType: accessDetails.role === 'cfa' ? 'CFA' : 'Member',
-      cfaId: accessDetails.cfaLocationId,
-      startDate: new Date().toISOString(),
-      endDate: accessDetails?.expiryDate,
-    };
-
-    if (accessDetails.actionType === ActionType.ADD_ACCESS) {
-      existingWorkspacesRole.push(newWorkspaceRole);
+    let workspaceRoleDetails = [];
+    if (selectedIds?.length > 0) {
+      workspaceRoleDetails = selectedIds?.map((each) => {
+        return {
+          workspaceId: each,
+          roles: [accessDetails.role],
+          userType: accessDetails.role === 'cfa' ? 'CFA' : 'Member',
+          cfaId: accessDetails.cfaLocationId,
+          startDate: new Date().toISOString(),
+          endDate: accessDetails?.expiryDate,
+        };
+      });
     } else {
-      const foundIndex = existingWorkspacesRole.findIndex(
-        (item) => item.workspaceId === selectedWorkspace?.id
-      );
-      if (foundIndex !== -1) {
-        existingWorkspacesRole[foundIndex] = newWorkspaceRole;
-      }
+      workspaceRoleDetails = [
+        {
+          workspaceId: selectedWorkspace?.id,
+          roles: [accessDetails.role],
+          userType: accessDetails.role === 'cfa' ? 'CFA' : 'Member',
+          cfaId: accessDetails.cfaLocationId,
+          startDate: new Date().toISOString(),
+          endDate: accessDetails?.expiryDate,
+        },
+      ];
     }
+
+    // if (accessDetails.actionType === ActionType.ADD_ACCESS) {
+    //   existingWorkspacesRole.push(newWorkspaceRole);
+    // } else {
+    //   const foundIndex = existingWorkspacesRole?.findIndex(
+    //     (item) => item.workspaceId === selectedWorkspace?.id
+    //   );
+    //   if (foundIndex !== -1) {
+    //     existingWorkspacesRole[foundIndex] = newWorkspaceRole;
+    //   }
+    // }
 
     const body = {
       userId: selectedSupportUser?.id,
@@ -163,7 +187,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       mobile: selectedSupportUser?.mobile,
       role: 'support',
       email: selectedSupportUser?.email,
-      workspaceRoles: existingWorkspacesRole,
+      workspaceRoles: workspaceRoleDetails,
     };
 
     createUser(body);
@@ -178,7 +202,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       setRoleList(initialRoleList.filter((role) => role.id !== 'cfa'));
     }
 
-    const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles.find(
+    const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
       (item) => item.workspace.id === customerWorkspace.id
     );
 
@@ -195,11 +219,12 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       expiryDate: foundWorkSpaceRoleEntry?.endDate,
     });
     setSelectedWorkspace(customerWorkspace);
+
     setIsOpenModal(true);
   };
 
-  const inputList = React.useMemo(
-    () => [
+  const inputList = React.useMemo(() => {
+    return [
       {
         title: 'Customer Name*',
         optionList: [],
@@ -247,12 +272,11 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
           setAccessDetails((prev) => ({ ...prev, cfaLocationId }));
         },
       },
-    ],
-    [selectedWorkspace, accessDetails, cfaLocationList]
-  );
+    ];
+  }, [selectedWorkspace, accessDetails, cfaLocationList]);
 
   const inputFieldForm = () => {
-    const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles.find(
+    const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
       (item) => item.workspace.id === selectedWorkspace?.id
     );
     return (
@@ -376,7 +400,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   }: {
     customerWorkspace: CustomerWorkspace;
   }) => {
-    const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles.find(
+    const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
       (item) => item.workspace.id === customerWorkspace?.id
     );
     return (
@@ -407,14 +431,71 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   };
   const getRowCellDataMap = (accessList: CustomerWorkspace[]) => {
     return accessList.map((accessItem: CustomerWorkspace) => {
-      const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles.find(
+      const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
         (item) => item.workspace.id === accessItem.id
       );
+      const isChecked = selectedIds.includes(accessItem?.id);
       return {
+        // checkBox: (
+        //   <div onClick={() => handleSelect(accessItem?.id)}>
+        //     <img
+        //       src={
+        //         isChecked
+        //           ? SHARED_SVGS.CheckBoxBlueSVG
+        //           : SHARED_SVGS.CheckBoxDefault
+        //       }
+        //       alt=""
+        //       style={{ height: 15, width: 15 }}
+        //     />
+        //   </div>
+        // ),
         access: {
-          companyName: accessItem?.spaceName,
-          textStyle: { color: theme.text.primary },
+          title: (
+            <div className="support-customer-list-avatar-name">
+              <Avatar size={32} title={accessItem?.spaceName} cfa={true} />
+              <div
+                style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+              >
+                <GetString
+                  text={accessItem?.spaceName || 'NA'}
+                  fontColor="#000"
+                />
+                {accessItem?.user?.mobile && (
+                  <span className="primary-font-regular support-customer-list-avatar-name-text">
+                    {accessItem?.user?.mobile.slice(3)}
+                  </span>
+                )}
+                {accessItem?.user?.email && (
+                  <span className="primary-font-regular">
+                    {accessItem?.user?.email}
+                  </span>
+                )}
+              </div>
+            </div>
+          ),
+          image: (
+            <img
+              src={
+                isChecked
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              alt=""
+              width={'15px'}
+              height={'15px'}
+              style={{
+                paddingRight: '12px',
+                cursor: selectedIds?.includes(accessItem.id)
+                  ? 'default'
+                  : 'pointer',
+              }}
+              onClick={() => {
+                handleSelect(accessItem?.id);
+              }}
+            />
+          ),
         },
+
         role: {
           title:
             foundWorkSpaceRoleEntry?.workspaceRole?.title ?? '+ Add Access',
@@ -447,12 +528,11 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         expiryDate: foundWorkSpaceRoleEntry?.endDate
           ? moment(foundWorkSpaceRoleEntry?.endDate).format('DD/MM/YYYY')
           : '',
+        accountStatus: accessItem?.accountStatus ?? '-',
         action: <ActionComponent customerWorkspace={accessItem} />,
       };
     });
   };
-
-  const columns = useReactTableCell(columnConfig);
 
   React.useEffect(() => {
     if (
@@ -465,6 +545,26 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       });
     }
   }, [selectedWorkspace]);
+
+  React.useEffect(() => {
+    if (userId) {
+      fetchSupportUser({
+        supportUserId: userId,
+      });
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (fetchSupportUserResponse?.isSuccess) {
+      const supportUser = fetchSupportUserResponse?.data;
+      dispatch(updateSelectedSupportUser(supportUser));
+
+      setAccessDetails((prev) => ({
+        ...prev,
+        customerName: supportUser?.firstName,
+      }));
+    }
+  }, [fetchSupportUserResponse]);
 
   React.useEffect(() => {
     if (deletedCustomerResponse.isSuccess) {
@@ -521,6 +621,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         type: ToastType.ERROR,
       });
     }
+    // setSelectedIds([]);
   }, [createUserResponse]);
 
   React.useEffect(() => {
@@ -534,7 +635,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   return (
     <>
       <AllInclusiveTable
-        columns={columns}
+        columns={columnConfig}
         data={getRowCellDataMap(accessList ?? []) ?? []}
         tableContainerStyles={{
           zIndex: -1,
@@ -560,7 +661,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
           text: 'Remove Access',
           onPress: () => {
             deleteCustomer({
-              id: selectedSupportUser?.workspaceRoles.find(
+              id: selectedSupportUser?.workspaceRoles?.find(
                 (item) => item.workspace.id === selectedWorkspace?.id
               )?.id,
             });
@@ -571,7 +672,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
           <div>
             Do you want to remove{' '}
             <b>{`${selectedWorkspace?.spaceName ?? ''}`}</b> access for
-            {` ${location.state.headerText}`}
+            {` ${location?.state?.headerText}`}
           </div>
         }
       />

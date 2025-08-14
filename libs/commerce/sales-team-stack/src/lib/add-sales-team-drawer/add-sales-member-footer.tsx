@@ -13,7 +13,6 @@ export const AddSalesMemberFooter: React.FC<AddSalesMemberFooterProps> = ({
   setOpen,
   drawerType,
 }) => {
-  console.log(drawerType, 'return the drawerType');
   return (
     <div
       className="form-actions"

@@ -6,17 +6,25 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   CustomerWorkspace,
+  DataFlushEnum,
+  MultiToastType,
   PrincipalUser,
+  dispatch,
+  getActionToastData,
   getConfigByTableKey,
   getSearchKey,
+  updateActionToastData,
+  updateActionToastDataVisibility,
   useAppSelector,
   useLazyGetCustomersQuery,
+  useLazyWorkspaceDeleteQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ListingPageBaseLayout,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  ToastNew,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { dummyUsers } from './dummy-data';
@@ -24,18 +32,23 @@ import { PrincipalUserList } from './principal-user-list';
 import { AddPrincipalUserAction } from './add-principal-user-action';
 import { isEmpty } from 'lodash';
 import { AddPrincipalUserModal } from '@zonofi/super-admin-components';
+import { PrincipalUserDrawer } from './principal-user-drawer/principal-user-drawer';
 // import './style.css';
 
 export const PrincipalUserScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const columnConfig = useAppSelector(getConfigByTableKey('principalUser'));
   const [fetchPrincipals, principalsRes] = useLazyGetCustomersQuery();
+  const [dataFlushApiReq, dataFlushApiRes] = useLazyWorkspaceDeleteQuery();
   const [fetchSearchPrincipals, principalsSearchRes] =
     useLazyGetCustomersQuery();
   const [principalUserList, setPrincipalUserList] = React.useState<
     PrincipalUser[]
   >([]);
   principalsRes;
+  const actionToastData = useAppSelector(getActionToastData);
+
+  const [open, setOpen] = React.useState<boolean>(false);
 
   const [pageNo, setPageNo] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
@@ -43,12 +56,19 @@ export const PrincipalUserScreen: React.FC = () => {
   const searchKey = useAppSelector(getSearchKey);
   const [sortBy, setSortBy] = React.useState('spaceName');
   const [showSearchCard, setShowSearchCard] = React.useState(true);
-  const [openAddPrincipalModal, setOpenAddPrincipalModal] =
-    React.useState(false);
-  console.log(principalsRes, 'return the principalsREsponse');
+  const [openAddPrincipalModal, setOpenAddPrincipalModal] = React.useState<{
+    isOpen: boolean;
+    text: 'New' | 'Edit';
+  }>({
+    isOpen: false,
+    text: 'New',
+  });
+
+  const [principalUserId, setPrincipalUserId] = React.useState<string>('');
+  console.log(principalUserId, 'return the PrinicpalId');
   const payloadParams = {
-    pageNo,
-    pageSize,
+    pageNo: searchKey ? 1 : pageNo,
+    pageSize: searchKey ? 20 : pageSize,
     sortBy,
     sortDirection,
     isSeller: true,
@@ -69,6 +89,21 @@ export const PrincipalUserScreen: React.FC = () => {
       fetchPrincipals(payloadParams);
     }
   }, [pageNo, searchKey, pageSize, sortBy, sortDirection]);
+
+  React.useEffect(() => {
+    if (dataFlushApiRes?.isSuccess) {
+      console.log('deleted Success');
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: ` Workspaces Deleted Successfully`,
+          description: 'Workspaces Deleted Successfully',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      fetchPrincipals(payloadParams);
+    }
+  }, [dataFlushApiRes]);
 
   const renderSearchCard = (item: CustomerWorkspace, search: string) => {
     return (
@@ -108,7 +143,7 @@ export const PrincipalUserScreen: React.FC = () => {
         <CustomHeader
           heading={{ text: 'Principal User' }}
           left={['heading']}
-          right={['search', 'pagination', 'break', 'other']}
+          right={['search', 'filter', 'pagination', 'break', 'other']}
           filter={{}}
           pagination={{
             pageNo,
@@ -121,13 +156,13 @@ export const PrincipalUserScreen: React.FC = () => {
             lastPage: (principalsRes.data?.total ?? 0) / pageSize,
           }}
           search={{
-            searchData: principalsSearchRes.data?.workspaces ?? [],
-            isLoading: principalsSearchRes.isFetching,
-            handleKeyEnter,
-            showSearchCard: showSearchCard,
-            renderSearchCard,
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: () => null,
+            searchData: principalsSearchRes?.data?.workspaces ?? [],
+            showSearchCard: false,
+            isLoading: principalsSearchRes?.isLoading,
+            showEnterIcon: true,
             placeholderText: 'Search by user, mobile number and email Id',
-            searchKeyboardHandler: false,
           }}
           extraJSXElements={[
             <AddPrincipalUserAction
@@ -135,7 +170,10 @@ export const PrincipalUserScreen: React.FC = () => {
                 fetchPrincipals(payloadParams);
               }}
               openAddPrincipalModal={() => {
-                setOpenAddPrincipalModal(true);
+                setOpenAddPrincipalModal({
+                  isOpen: true,
+                  text: 'New',
+                });
               }}
             />,
           ]}
@@ -148,6 +186,25 @@ export const PrincipalUserScreen: React.FC = () => {
           userList={principalsRes.data?.workspaces ?? []}
           // @ts-ignore
           columnConfig={columnConfig}
+          onClickEvent={(id: string, text: string) => {
+            setPrincipalUserId(id);
+            if (text === 'Edit') {
+              setOpenAddPrincipalModal({
+                isOpen: true,
+                text: 'Edit',
+              });
+            } else if (text === 'Delete') {
+              dataFlushApiReq({
+                body: {
+                  workspaceId: id,
+                  type: DataFlushEnum.ALLDATA,
+                },
+                params: {},
+              });
+            } else {
+              setOpen(true);
+            }
+          }}
         />
       ) : (
         <EmptyView
@@ -158,7 +215,35 @@ export const PrincipalUserScreen: React.FC = () => {
       {openAddPrincipalModal && (
         <AddPrincipalUserModal
           isOpen={openAddPrincipalModal}
-          onClose={() => setOpenAddPrincipalModal(false)}
+          onClose={() => {
+            setOpenAddPrincipalModal({
+              isOpen: false,
+              text: 'New',
+            });
+            setPrincipalUserId('');
+          }}
+          principalUserId={principalUserId}
+        />
+      )}
+      <PrincipalUserDrawer
+        open={open}
+        onCloseDrawer={() => {
+          setOpen(false);
+        }}
+        principalUserId={principalUserId}
+        editHandle={() => {
+          setOpenAddPrincipalModal({
+            isOpen: true,
+            text: 'Edit',
+          });
+        }}
+      />
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
         />
       )}
     </ListingPageBaseLayout>

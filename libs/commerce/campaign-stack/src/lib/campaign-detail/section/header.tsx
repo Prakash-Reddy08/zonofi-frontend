@@ -20,6 +20,7 @@ import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
+import moment from 'moment';
 
 interface CampaignDetailsHeaderProps {
   campaginDetails: {
@@ -28,12 +29,18 @@ interface CampaignDetailsHeaderProps {
   };
   onPublish: () => void;
   onRefresh: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  isAllowDelete: boolean;
 }
 
 export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   campaginDetails,
   onPublish,
   onRefresh,
+  onEdit,
+  onDelete,
+  isAllowDelete,
 }) => {
   const navigate = useNavigate();
 
@@ -49,6 +56,9 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
       isPublished: campaginDetails?.data?.status
         ? campaginDetails?.data?.status === PublishStatus?.PUBLISHED
         : false,
+      onEdit,
+      onDelete,
+      isAllowDelete,
     });
 
   return (
@@ -62,19 +72,43 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
           onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST)}
           className="campaign-detail-header-back-btn-img"
         />
-        <GetString
-          text={'Detail View'}
-          fontSize="16px"
-          fontStyle="semibold"
-          fontColor="#595959"
-        />
-        {campaginDetails?.data?.status && (
-          <GetStatus
-            text={campaginDetails?.data?.status}
-            bgColor={getColor(campaginDetails?.data?.status).bgColor}
-            fontColor={getColor(campaginDetails?.data?.status).fontColor}
+        <div className="campaign-detail-header-container">
+          <div className="campaign-detail-header-container-top">
+            <GetString
+              text={campaginDetails?.data?.campaignName ?? ''}
+              fontSize="16px"
+              fontStyle="semibold"
+              fontColor="#595959"
+            />
+
+            {campaginDetails?.data?.status && (
+              <GetStatus
+                text={campaginDetails?.data?.status}
+                bgColor={getColor(campaginDetails?.data?.status).bgColor}
+                fontColor={getColor(campaginDetails?.data?.status).fontColor}
+              />
+            )}
+            {campaginDetails?.data?.isCTWAEnabled && (
+              <img
+                src={SHARED_SVGS?.CampaignFacebook}
+                alt="CampaignFaceBook"
+                width={20}
+                height={20}
+              />
+            )}
+          </div>
+          <GetString
+            text={`Created on ${
+              campaginDetails?.data?.createdDate
+                ? moment(campaginDetails?.data?.createdDate).format(
+                    'Do MMM, YYYY'
+                  )
+                : '-'
+            }`}
+            fontSize="12px"
+            fontColor="#595959"
           />
-        )}
+        </div>
       </div>
 
       <div
@@ -156,6 +190,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                       );
                   }
                 }}
+                fontColor={option.text === 'Delete' ? '#DD360C' : '#262626'}
                 className={`campaign-analytics-card-header-action-btn-option ${
                   index === 0 ? 'tour-campaign-publish-button' : ''
                 }`}

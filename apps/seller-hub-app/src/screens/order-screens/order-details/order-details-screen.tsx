@@ -4,7 +4,6 @@ import {
   SVGS,
   View,
   Text,
-  OrderStatusBadge,
   OrderInfoCard,
   ProductLineCard,
   CommonButton,
@@ -16,6 +15,9 @@ import {
   DiscountModal,
   OrderDiscountLevel,
   OrderStatusEnum,
+  StatusBadge,
+  getOrderStatusStyle,
+  getOrderStatusText,
 } from '@zonofi/seller-hub';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -27,11 +29,12 @@ import {
   PoOrderDetailsResponse,
   ProductCardVariant,
   ScreenOrientationType,
-  updateOrderDetails,
+  updateExtraDetails,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { ScreenWrapper } from '../../../layout';
+import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -114,7 +117,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const onAddComponentPress = () => {
     dispatch(
-      updateOrderDetails({
+      updateExtraDetails({
         customerName: poDetailsData?.customerFirmName ?? 'N/A',
         orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
         customerId: poDetailsData?.customerId ?? '',
@@ -142,7 +145,6 @@ export const OrderDetailsScreen: React.FC = () => {
         headerProps={{
           title: 'Order Details',
           onLeftPress: () => navigate(-1),
-          leftIcon: SVGS.BackArrow,
           ...(poDetailsData?.orderState === 'Approved'
             ? {}
             : {
@@ -161,7 +163,10 @@ export const OrderDetailsScreen: React.FC = () => {
         >
           <View className="order-details-summary-card">
             {poDetailsData?.orderState && (
-              <OrderStatusBadge status={poDetailsData?.orderState ?? ''} />
+              <StatusBadge
+                status={getOrderStatusText(poDetailsData?.orderState ?? '')}
+                style={getOrderStatusStyle(poDetailsData?.status ?? '')}
+              />
             )}
             <Text className="order-details-summary-card-heading font-semibold">
               {`Order from ${poDetailsData?.customerFirmName ?? 'N/A'}`}
@@ -248,6 +253,7 @@ export const OrderDetailsScreen: React.FC = () => {
                     buttonStyle="cancel-button-view"
                     onPress={onCancelOrder}
                     spinnerColor={'white'}
+                    endIcon={SVGS.CloseWhite}
                     spinnerStyle="cancel-button-view-spinner"
                     loading={cancelOrderRes.isLoading}
                     spinnerSize={20}
@@ -256,7 +262,7 @@ export const OrderDetailsScreen: React.FC = () => {
                     text="Accept Order"
                     buttonStyle="accept-button-view"
                     onPress={onAcceptOrder}
-                    endIcon={SVGS.ArrowRightWhite}
+                    endIcon={<ArrowRight color="#ffffff" />}
                     spinnerStyle="accept-button-view-spinner"
                     spinnerColor={'white'}
                     spinnerSize={20}

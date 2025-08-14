@@ -1,4 +1,4 @@
-import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
+import { createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { getConnectedUsersDataApi } from './api';
 import { GetConnectedUsersApiResponse } from './model';

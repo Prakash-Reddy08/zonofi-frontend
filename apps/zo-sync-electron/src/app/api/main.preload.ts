@@ -107,4 +107,6 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('get-sales-data', timestamp, erpSystemCode),
   createExcelFile: (fileName, status) =>
     ipcRenderer.invoke('createExcelFile', fileName, status),
+  getLogManager: async () => ipcRenderer.invoke('getLogManager'),
+  readLogFile: async (filePath) => ipcRenderer.invoke('readLogFile', filePath),
 });

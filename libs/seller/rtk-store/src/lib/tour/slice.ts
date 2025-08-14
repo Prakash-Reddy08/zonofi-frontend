@@ -12,11 +12,12 @@ interface initialTourState {
   activeTourTooltipIndex: number;
   tourDataFromFirebase: FirebaseTourProgress[];
   activeModuleIndex: number;
-
+  homePageModal: boolean;
   checklistSidebarCompletionStatus: any;
   showChecklistCompletionModal: 1 | 2 | 3 | 4 | null;
 
   showInitialTopupModal: boolean;
+  showSplashScreenWelcomeModal: boolean;
 }
 
 export const initialTourState: initialTourState = {
@@ -27,16 +28,17 @@ export const initialTourState: initialTourState = {
   activeTourTooltipIndex: 0,
   tourDataFromFirebase: [],
   activeModuleIndex: 1,
-
+  homePageModal: false,
   checklistSidebarCompletionStatus: {},
   showChecklistCompletionModal: null,
   showInitialTopupModal: true,
+  showSplashScreenWelcomeModal: false,
 };
 
 export const tourChecklistToModuleMap = [
   [1, 2, 3],
   [4, 5, 6],
-  [7, 8, 9],
+  [7, 8],
 ];
 
 export const tourSlice = createSlice({
@@ -65,6 +67,9 @@ export const tourSlice = createSlice({
     updateActiveTourTooltipIndex(state, action: PayloadAction<number>) {
       state.activeTourTooltipIndex = action.payload;
     },
+    updateTourHomePageModal(state, action: PayloadAction<any>) {
+      state.homePageModal = action.payload;
+    },
     updateShowChecklistCompletionModal(state, action: PayloadAction<any>) {
       state.showChecklistCompletionModal = action.payload;
     },
@@ -76,6 +81,9 @@ export const tourSlice = createSlice({
     },
     updateActiveModuleIndex(state, action: PayloadAction<number>) {
       state.activeModuleIndex = action.payload;
+    },
+    updateSpashScreenWelcomeModal(state, action: PayloadAction<boolean>) {
+      state.showSplashScreenWelcomeModal = action.payload;
     },
   },
 });
@@ -91,6 +99,8 @@ export const {
   updateActiveTourModuleIndex,
   updateShowInitialTopupModal,
   updateActiveModuleIndex,
+  updateTourHomePageModal,
+  updateSpashScreenWelcomeModal,
 } = tourSlice.actions;
 
 export const getTourSliceState = (rootState: RootState): initialTourState =>
@@ -103,6 +113,11 @@ export const getIsTourActive = createSelector(
 export const getTourDataFromFirbase = createSelector(
   getTourSliceState,
   (state) => state.tourDataFromFirebase
+);
+
+export const getHomeTourModal = createSelector(
+  getTourSliceState,
+  (state) => state.homePageModal
 );
 export const getActiveChecklistItemIndexDB = createSelector(
   getTourSliceState,
@@ -142,4 +157,9 @@ export const getShowInitialTopupModal = createSelector(
 export const getActiveModuleIndex = createSelector(
   getTourSliceState,
   (state) => state.activeTourModuleIndex
+);
+
+export const getSpashScreenWelcomeModal = createSelector(
+  getTourSliceState,
+  (state) => state.showSplashScreenWelcomeModal
 );

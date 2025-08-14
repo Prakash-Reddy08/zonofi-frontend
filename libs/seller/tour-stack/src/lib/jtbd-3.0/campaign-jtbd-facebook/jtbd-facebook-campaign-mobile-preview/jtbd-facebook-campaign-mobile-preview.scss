@@ -1,0 +1,144 @@
+.facebook-campaign-mobile-preview-container {
+  display: flex;
+  flex-direction: column;
+  background-color: #efeff4;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+  max-height: 725px;
+
+  &-middle {
+    flex: 1;
+    background-color: #ffffff;
+    padding-top: 12px;
+    overflow-y: scroll !important;
+    .facebook-campaign-mobile-preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-inline: 12px;
+
+      .profile-section {
+        display: flex;
+        align-items: center;
+        .profile-pic {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background-color: #ccc;
+          margin-right: 10px;
+        }
+
+        .profile-details {
+          .profile-name {
+            font-size: 14px;
+            color: #395996;
+          }
+
+          .profile-meta {
+            font-size: 12px;
+            color: gray;
+          }
+        }
+      }
+
+      .options-icon {
+        font-size: 20px;
+        color: #606770;
+        cursor: pointer;
+      }
+    }
+
+    .facebook-campaign-mobile-preview-content {
+      display: flex;
+      flex-direction: column;
+      .text-section {
+        font-size: 14px;
+        padding-inline: 12px;
+        p {
+          margin: 0 0 6px 0;
+          white-space: pre-line;
+        }
+      }
+
+      .image-section {
+        width: 100%;
+        height: 200px;
+        border-radius: 6px;
+        object-fit: contain;
+        background-repeat: no-repeat;
+      }
+
+      .link-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 4px 0px 4px 4px;
+        background-color: #f0f2f5;
+        border-top: 1px solid #ccc;
+        border-bottom: 2px solid #d4d5d5;
+        .link-texts {
+          flex: 1;
+
+          .link-domain {
+            font-size: 9px;
+            color: #606770;
+            margin-bottom: 4px;
+          }
+
+          .link-headline {
+            font-size: 12px;
+            color: #050505;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        }
+
+        .cta-button {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 6px 12px;
+          border-radius: 50px;
+          background-color: #1e855a;
+          color: #ffffff;
+          font-size: 12px;
+          gap: 4px;
+        }
+      }
+
+      .stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-inline: 8px;
+        font-size: 12px;
+        color: #626972;
+        padding-block: 4px;
+        border-bottom: 1px solid #d9dce0;
+        &-left {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+      }
+      .action-btns {
+        display: flex;
+        align-items: center;
+        padding: 8px 12px;
+        gap: 20px;
+        justify-content: center;
+        .action-btn {
+          font-size: 12px;
+          color: #606770;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+      }
+    }
+  }
+}

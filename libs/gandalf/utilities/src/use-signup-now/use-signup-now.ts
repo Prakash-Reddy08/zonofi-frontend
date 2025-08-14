@@ -336,7 +336,7 @@ export const useSignUpNow = ({
     } else if (verifyOtpAPIResponse?.isSuccess) {
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
-      } else if (!isLoginScreen) {
+      } else if (!isLoginScreen || !verifyOtpAPIResponse?.data?.workspaceId) {
         // Only allow email on login screen
         if (sellerDetails.isEmail && isLoginScreen) {
           onUpdateValue('emailId', loginVal || '');
@@ -351,7 +351,7 @@ export const useSignUpNow = ({
           email: userData?.email,
           name: userData?.firstName + ' ' + userData?.lastName,
           sellerWorkspaceId: workspaceId,
-          phoneNumber: userData?.mobile,
+          ...sellerDetails,
         });
         onOtpVerified();
       } else if (isLoginScreen) {
@@ -396,7 +396,7 @@ export const useSignUpNow = ({
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
-        navigate(ALL_ROUTES.WELCOME_PAGE.path);
+        navigate(ALL_ROUTES.JTBD_PAGE.path);
         // if (
         //   fromURL &&
         //   fromURL !== '/' &&

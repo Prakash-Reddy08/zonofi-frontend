@@ -11,8 +11,22 @@ import {
 } from './model';
 import { RootState } from '../root';
 import { CreateUserResponse } from '../onboarding';
+import exp from 'constants';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
+
+interface Plan {
+  id: string;
+  name: string;
+  description: string;
+  customers: string;
+  priceINR: number;
+  priceUSD: number;
+  icon: string;
+  suggested?: boolean;
+  discount?: string;
+  planCode?: string;
+}
 
 export interface UserAuthState {
   userData: User;
@@ -34,6 +48,11 @@ export interface UserAuthState {
   loginTime: number;
   tempSupportUserData: User;
   pushNotificationToken: string;
+  isPaymentModalOpen: boolean;
+  isWabaSetupDrawerOpen: boolean;
+  bookSlotDrawerOpen: boolean;
+  isEmbeddedSignupScreenOpen: boolean;
+  chosenPlanInMyAccount: Plan | null;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -82,6 +101,10 @@ export const initialUserAuthState: UserAuthState = {
     responseStatus: '',
   },
   loginTime: 0,
+  isPaymentModalOpen: false,
+  isWabaSetupDrawerOpen: false,
+  bookSlotDrawerOpen: false,
+  isEmbeddedSignupScreenOpen: false,
   tempSupportUserData: {
     mobile: '',
     firstName: '',
@@ -100,6 +123,7 @@ export const initialUserAuthState: UserAuthState = {
       workspaceId: '',
     },
   },
+  chosenPlanInMyAccount: null,
 };
 
 export const userSlice = createSlice({
@@ -229,6 +253,18 @@ export const userSlice = createSlice({
     updateLoginTime(state, action: PayloadAction<number>) {
       state.loginTime = action.payload;
     },
+    updateIsPaymentModalOpen(state, action: PayloadAction<boolean>) {
+      state.isPaymentModalOpen = action.payload;
+    },
+    updateIsWabaSetupDrawerOpen(state, action: PayloadAction<boolean>) {
+      state.isWabaSetupDrawerOpen = action.payload;
+    },
+    updateBookSlotDrawerOpen(state, action: PayloadAction<boolean>) {
+      state.bookSlotDrawerOpen = action.payload;
+    },
+    updateIsEmbeddedSignupScreenOpen(state, action: PayloadAction<boolean>) {
+      state.isEmbeddedSignupScreenOpen = action.payload;
+    },
     storeSupportUserTokens(state, action: PayloadAction<string>) {
       state.userData = {
         ...state.userData,
@@ -254,6 +290,9 @@ export const userSlice = createSlice({
     },
     updateUserInviteId(state, action: PayloadAction<string>) {
       state.userData.inviteId = action.payload;
+    },
+    updateChosenPlanInMyAccount(state, action: PayloadAction<Plan | null>) {
+      state.chosenPlanInMyAccount = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -327,6 +366,11 @@ export const {
   updatePushNotificationToken,
   updateUserProfile,
   updateUserInviteId,
+  updateIsPaymentModalOpen,
+  updateChosenPlanInMyAccount,
+  updateIsWabaSetupDrawerOpen,
+  updateBookSlotDrawerOpen,
+  updateIsEmbeddedSignupScreenOpen,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -425,4 +469,29 @@ export const getfeedsScreenLastVisitedTime = createSelector(
 export const getUserInviteId = createSelector(
   getUserAuthState,
   (state) => state.userData?.inviteId
+);
+
+export const getIsPaymentModalOpen = createSelector(
+  getUserAuthState,
+  (state) => state.isPaymentModalOpen
+);
+
+export const getIsWabaSetupDrawerOpen = createSelector(
+  getUserAuthState,
+  (state) => state.isWabaSetupDrawerOpen
+);
+
+export const getBookSlotDrawerOpen = createSelector(
+  getUserAuthState,
+  (state) => state.bookSlotDrawerOpen
+);
+
+export const getIsEmbeddedSignupScreenOpen = createSelector(
+  getUserAuthState,
+  (state) => state.isEmbeddedSignupScreenOpen
+);
+
+export const getChosenPlanInMyAccount = createSelector(
+  getUserAuthState,
+  (state) => state.chosenPlanInMyAccount
 );

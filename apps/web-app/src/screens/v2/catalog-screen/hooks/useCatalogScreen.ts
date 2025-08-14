@@ -25,6 +25,7 @@ import {
   CategoryTreeItem,
   useGetProductsByCustomerMutation,
   useGetProductsMutation,
+  getIsSimulation,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -50,6 +51,7 @@ export const useCatalogScreen = () => {
   const queryPvIds = searchParams.get('pvIds');
   const pvIds = queryPvIds?.split(',');
   const inviteData = useAppSelector(getCustomerInvite);
+  const isSimulation = useAppSelector(getIsSimulation);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
 
@@ -102,10 +104,8 @@ export const useCatalogScreen = () => {
     useGetCampaignProductsMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
-  const [listProductsForCustomerAPI, listProductsForCustomerAPIResponse] =
+  const [listProductsAPI, listProductsAPIResponse] =
     useGetProductsByCustomerMutation();
-  const [listProductsForMemberAPI, listProductsForMemberAPIResponse] =
-    useGetProductsMutation();
   const [pricelistDetailsAPI, pricelistDetailsAPIResponse] =
     useLazyPriceListDetailsQuery();
   const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
@@ -115,25 +115,6 @@ export const useCatalogScreen = () => {
   const [addItemToSubmittedOrderAPI, addItemToSubmittedOrderAPIResponse] =
     useEditOrderMutation();
   const userCatalogueView = useAppSelector(getCatalogPreference);
-
-  const { listProductsAPI, listProductsAPIResponse } = useMemo(() => {
-    if (inviteData?.isMember) {
-      return {
-        listProductsAPI: listProductsForMemberAPI,
-        listProductsAPIResponse: listProductsForMemberAPIResponse,
-      };
-    }
-    return {
-      listProductsAPI: listProductsForCustomerAPI,
-      listProductsAPIResponse: listProductsForCustomerAPIResponse,
-    };
-  }, [
-    inviteData?.isMember,
-    listProductsForMemberAPI,
-    listProductsForCustomerAPI,
-    listProductsForMemberAPIResponse,
-    listProductsForCustomerAPIResponse,
-  ]);
 
   const isParentView = useMemo(() => {
     return (
@@ -147,6 +128,9 @@ export const useCatalogScreen = () => {
   }, [sourceOrderId]);
 
   const catalogueView = useMemo(() => {
+    if (isSimulation) {
+      return CatalogueView.ListWithImagesView;
+    }
     if (userCatalogueView) return userCatalogueView;
     if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
       return getConfigAPIResponse?.data?.config?.catalogueView;
@@ -332,6 +316,7 @@ export const useCatalogScreen = () => {
       params: {
         pageNo: pageNo,
         pageSize: 20,
+        ...(inviteData?.isMember ? { customerId: customerId } : {}),
       },
       body: {
         sortBy: 'sortOrder',
@@ -435,7 +420,8 @@ export const useCatalogScreen = () => {
         lines: [
           {
             productVariantId: item?.productVariantId,
-            quantity: item?.minOrderQty,
+            quantity:
+              isSimulation && item?.minOrderQty === 0 ? 1 : item?.minOrderQty,
             operator: 'add',
           },
         ],

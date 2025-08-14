@@ -96,7 +96,7 @@ export const useTourController = () => {
   // ]);
 
   const waitForElement = useCallback(
-    (selector: string, maxRetries = 200): Promise<Element | null> => {
+    (selector: string, maxRetries = 600): Promise<Element | null> => {
       return new Promise((resolve, reject) => {
         let retryCount = 0;
         const checkInterval = 100;
@@ -135,6 +135,7 @@ export const useTourController = () => {
     activeTourTooltipIndex,
     activeChecklistItemIndex,
     tourDataFromFirebase,
+    isTourActive,
     activeTourModuleIndex,
   ]);
 

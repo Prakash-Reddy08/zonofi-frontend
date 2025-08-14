@@ -1,0 +1,36 @@
+.assign-modal {
+  height: 90dvh;
+
+  &-search {
+    &-container {
+      display: flex;
+    }
+    &-bar {
+      border-radius: 8px !important;
+    }
+  }
+
+  &-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    &-title {
+      font-size: 12px;
+      color: #8c8c8c;
+      letter-spacing: 2%;
+      text-transform: uppercase;
+      padding: 0 16px;
+    }
+
+    .assigned-none {
+      height: 32px;
+      width: 32px;
+      border-radius: 16px;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}

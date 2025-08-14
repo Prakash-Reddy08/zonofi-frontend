@@ -9,7 +9,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import {
   useAppSelector,
-  getOrderDetails,
+  getExtraDetails,
   FilterRoute,
   ProductCardVariant,
 } from '@zonofi/zono-money-store';
@@ -19,7 +19,7 @@ import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg'
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
-  const orderInfo = useAppSelector(getOrderDetails);
+  const orderInfo = useAppSelector(getExtraDetails);
 
   const {
     productsData,

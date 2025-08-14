@@ -61,7 +61,8 @@ const LoginSignupScreen: React.FC = () => {
             sellerDetails={sellerDetails}
             onOtpVerified={() => {
               console.log('i am rendering otp verified');
-              navigate('/gstDetails', { replace: true });
+              navigate('/withoutGstin', { replace: true });
+              // navigate('/gstDetails', { replace: true });
             }}
           />
         );
@@ -83,9 +84,11 @@ const LoginSignupScreen: React.FC = () => {
         return (
           <WithoutGstin
             goBack={() => navigate(-1)}
+            navigateToBusinessCategory={() => navigate('/businessCategory')}
             setShowContactDetails={() => navigate('/contactDetails')}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
+            validateGST={validateGST}
           />
         );
       case 'companyDetails':
@@ -98,6 +101,7 @@ const LoginSignupScreen: React.FC = () => {
             }}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
+            navigateToBusinessCategory={() => navigate('/businessCategory')}
           />
         );
       case 'contactDetails':

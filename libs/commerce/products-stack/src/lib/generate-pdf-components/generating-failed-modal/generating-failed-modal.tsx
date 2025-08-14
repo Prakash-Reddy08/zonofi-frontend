@@ -1,4 +1,4 @@
-import { SHARED_PNGS } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
 import './generating-failed-modal.scss';
@@ -7,11 +7,13 @@ import Dialog from '@mui/material/Dialog';
 interface GeneratingFailedModalProps {
   open: boolean;
   onClose: () => void;
+  retry: () => void;
 }
 
 export const GeneratingFailedModal: React.FC<GeneratingFailedModalProps> = ({
   open,
   onClose,
+  retry,
 }) => {
   return (
     <Dialog
@@ -20,9 +22,16 @@ export const GeneratingFailedModal: React.FC<GeneratingFailedModalProps> = ({
       PaperProps={{
         sx: {
           borderRadius: '16px',
+          position: 'relative',
         },
       }}
     >
+      <img
+        src={SHARED_SVGS.CloseCrossIcon}
+        alt=""
+        onClick={onClose}
+        className="close-icon"
+      />
       <div className="generating-failed-modal">
         <img
           src={SHARED_PNGS.GenerationFailedImage}
@@ -39,7 +48,10 @@ export const GeneratingFailedModal: React.FC<GeneratingFailedModalProps> = ({
             </span>
           </div>
           <ZoButton
-            onClick={() => {}}
+            onClick={() => {
+              retry();
+              onClose();
+            }}
             label={'Retry'}
             className="generating-failed-modal-body-button"
           />

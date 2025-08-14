@@ -1,11 +1,11 @@
-import { GuidancePrompt } from '@zonofi/seller-rtk-store';
+import { AgentPrompt, GuidancePrompt } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton, ZoInputTextArea } from '@zonofi/zo-components';
+import { ZoButton, ZoInputTextArea, ZoSwitch } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
 import React, { useState } from 'react';
 
 interface PromptItemProps extends GuidancePrompt {
-  updatePrompt: (key: keyof GuidancePrompt, value: string | boolean) => void;
+  updatePrompt: (key: keyof AgentPrompt, value: string | boolean) => void;
   isNew?: boolean;
   addNewPrompt: (prompt: GuidancePrompt) => void;
   deletePrompt: () => void;
@@ -24,38 +24,35 @@ export const PromptItem: React.FC<PromptItemProps> = ({
   const [description, setDescription] = useState(prompt);
 
   return (
-    <div className="guidance-item-section guidance-prompt">
-      <div className="guidance-prompt-item">
-        <div className="guidance-prompt-content">
-          <div className="guidance-prompt-header">
-            <div className="guidance-prompt-title">
-              <div className="primary-font-semibold seller-font-size-medium">
-                {name}
-              </div>
+    <div className="guidance-container-item-section guidance-container-item-prompt">
+      <div className="guidance-container-item-prompt-item">
+        <div className="guidance-container-item-prompt-content">
+          <div className="guidance-container-item-prompt-header">
+            <div className="guidance-container-item-prompt-title">
+              <span className="primary-font-semibold">{name}</span>
               {!isEdit && (
-                <div
-                  className={`guidance-prompt-status ${
+                <span
+                  className={`guidance-container-item-prompt-status ${
                     enabled ? 'enabled' : 'diabled'
-                  } primary-font-regular seller-font-size-regular`}
+                  } primary-font-regular`}
                 >
                   {enabled ? 'Enabled' : 'Not Enabled'}
-                </div>
+                </span>
               )}
             </div>
             {isEdit && (
-              <ZoButton
-                onClick={() => {
-                  updatePrompt('enabled', !enabled);
-                  if (!isNew) {
-                    setIsEdit(false);
-                  }
-                }}
-                label={enabled ? 'Disable' : 'Enable'}
-                size="extraSmall"
-                className={`guidance-prompt-actions-item-button ${
-                  enabled ? 'disable' : 'enable'
-                } primary-font-semibold seller-font-size-regular`}
-              />
+              <div className="guidance-container-item-prompt-status-switch">
+                <span className="guidance-container-item-prompt-status primary-font-regular">
+                  {enabled ? 'Enabled' : 'Not Enabled'}
+                </span>
+                <ZoSwitch
+                  checked={enabled}
+                  onClick={() => {
+                    updatePrompt('enabled', !enabled);
+                  }}
+                  color="#2ABB7F"
+                />
+              </div>
             )}
           </div>
           {isEdit ? (
@@ -64,33 +61,31 @@ export const PromptItem: React.FC<PromptItemProps> = ({
               placeholder={`Write your guidance here focusing on the topic for each piece, you can test your guidance without saving or enabling it`}
               maxRows={4}
               onChange={(e) => setDescription(e.target.value)}
-              inputFieldProps={{
-                value: description,
-                maxLength: 250,
-              }}
+              inputFieldProps={{ value: description }}
               inputTextAreaStyle={{
                 height: 'auto',
                 minHeight: '60px',
                 overflow: 'scroll',
                 fontSize: '14px',
+                lineHeight: '20px',
               }}
             />
           ) : (
-            <div className="primary-font-regular seller-font-size-medium">
+            <span className="guidance-container-item-prompt-content-description primary-font-regular">
               {description}
-            </div>
+            </span>
           )}
         </div>
         {!isEdit && (
-          <div className="guidance-prompt-actions">
-            <div className="guidance-prompt-actions-item edit">
+          <div className="guidance-container-item-prompt-actions">
+            <div className="guidance-container-item-prompt-actions-item edit">
               <SHARED_SVGS.EditIcon
                 height={22}
                 width={22}
                 onClick={() => setIsEdit(true)}
               />
             </div>
-            <div className="guidance-prompt-actions-item delete">
+            <div className="guidance-container-item-prompt-actions-item delete">
               <SHARED_SVGS.DeleteIcon
                 height={22}
                 width={22}
@@ -101,16 +96,23 @@ export const PromptItem: React.FC<PromptItemProps> = ({
         )}
       </div>
       {isEdit && (
-        <div className="guidance-prompt-footer">
-          {/* <ZoButton
-          onClick={() => {}}
-          label={'Audience'}
-          startIcon={<img src={SHARED_SVGS.Plus} alt="" />}
-          className="guidance-prompt-audiance primary-font-semibold seller-font-size-regular"
-          size="small"
-        /> */}
+        <div className="guidance-container-item-prompt-footer">
           <div />
-          <div className="guidance-prompt-actions">
+          <div className="guidance-container-item-prompt-actions">
+            <ZoButton
+              onClick={() => deletePrompt()}
+              label={'Delete'}
+              className="primary-font-semibold seller-font-size-regular"
+              size="small"
+              variant="secondaryDanger"
+              startIcon={
+                <SHARED_SVGS.DeleteIcon
+                  height={22}
+                  width={22}
+                  color="#DD360C"
+                />
+              }
+            />
             <ZoButton
               onClick={() => {
                 if (isNew) {

@@ -107,6 +107,7 @@ const DivisionComponent = (props: {
   useEffect(() => {
     divisionsAPI({
       workspaceId: workspaceId,
+      sortBy: 'createdDate',
     });
   }, []);
 

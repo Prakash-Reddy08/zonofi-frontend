@@ -52,7 +52,7 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
         <div className="gstin_screen_sec">
           <div>
             <ZoInputText
-              title={'GSTIN'}
+              title={'GST Number'}
               name={'gstin'}
               required={true}
               value={sellerDetails?.gstin}
@@ -60,6 +60,7 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
               focusInput={true}
               inputFieldProps={{
                 name: 'gstin',
+                placeholder: 'Provide your GST Number',
                 value: sellerDetails?.gstin,
                 onChange: (e: { target: { value: string } }) => {
                   const regex = /^[0-9A-Za-z]{0,15}$/;
@@ -95,6 +96,32 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
               </div>
             )}
           </div>
+          <div
+            style={{
+              color: '#262626',
+              fontSize: '14px',
+              fontWeight: 600,
+              lineHeight: '20px',
+            }}
+          >
+            How this helps you:
+          </div>
+          <div
+            style={{
+              color: '#262626',
+              fontSize: '14px',
+              fontWeight: 400,
+              lineHeight: '20px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              marginBottom: 32,
+            }}
+          >
+            <div>✓ Auto-fills company name, address & business type</div>
+            <div>✓ Reduces setup time from 5 minutes to 30 seconds</div>
+            <div>✓ Provide most relevant information to your customer</div>
+          </div>
 
           <ZoButton
             onClick={validateGST}
@@ -128,13 +155,47 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
           </span>
         </div>
       </div>
-      <span className="primary-font-regular seller-font-size-regular gst-text">
+      <div
+        style={{
+          display: 'flex',
+          padding: '16px',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          alignSelf: 'stretch',
+          borderRadius: 8,
+          background: '#E6F0FF',
+          maxWidth: 470,
+          boxSizing: 'border-box',
+        }}
+      >
+        {/* <span
+          style={{
+            color: '#595959',
+            fontSize: '12px',
+            fontWeight: 600,
+            lineHeight: '16px',
+          }}
+        ></span>{' '} */}
+        <span
+          style={{
+            color: '#595959',
+            fontSize: '12px',
+            fontWeight: 400,
+            lineHeight: '16px',
+          }}
+        >
+          Your privacy matters: We only use GSTIN to fetch basic company details
+          for your convenience. This information stays secure with us and is
+          never shared externally or reported anywhere.
+        </span>
+      </div>
+      {/* <span className="primary-font-regular seller-font-size-regular gst-text">
         We only use GSTIN to fetch your business info for a faster seller
         account <br />
         setup. Your data is protected with industry-standard encryption and will{' '}
         <br />
         never be shared or leaked.
-      </span>
+      </span> */}
     </SignUpContainer>
   );
 };

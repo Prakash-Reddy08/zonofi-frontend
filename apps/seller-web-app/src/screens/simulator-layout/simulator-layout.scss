@@ -1,0 +1,120 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.simulator-layout {
+  @include flexGap(row, 12px);
+  padding: 24px 40px;
+  flex: 1;
+  overflow: hidden;
+
+  &-left {
+    @include flexGap(column, 16px);
+    padding: 24px;
+    background-color: #ffffff;
+    border-radius: 16px;
+    width: 342px;
+
+    &-header {
+      @include flexGap(row, 16px);
+      align-items: center;
+
+      &-text {
+        font-size: 14px;
+        line-height: 20px;
+        color: #000000;
+      }
+
+      &-icon {
+        padding: 8px;
+        cursor: pointer;
+      }
+    }
+
+    &-seperator {
+      height: 1px;
+      width: 100%;
+      background-color: #d9d9d9;
+    }
+
+    &-body {
+      @include flexGap(column, 12px);
+      flex: 1;
+      overflow: hidden;
+
+      &-heading {
+        color: #000000;
+        font-size: 24px;
+      }
+
+      &-description {
+        @include flexGap(column, 12px);
+        overflow: auto;
+
+        &-heading {
+          font-size: 24px;
+          color: #262626;
+        }
+
+        &-items {
+          @include flexGap(column, 8px);
+          padding-bottom: 1px;
+
+          .body-description-item {
+            @include flexGap(column, 4px);
+            padding: 12px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 12px;
+            background: linear-gradient(71deg, #fff 47.97%, #e6f0ff 98.13%);
+
+            &-heading {
+              font-size: 16px;
+              color: #000000;
+            }
+
+            &-content {
+              font-size: 14px;
+              color: #000000;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  &-right {
+    @include flexGap(column, 36px);
+    border-radius: 16px;
+    padding: 24px;
+    background-color: #ffffff;
+    flex: 1;
+
+    &-header {
+      @include flexGap(row, 0px);
+      justify-content: space-between;
+      align-items: center;
+
+      &-text {
+        font-size: 16px;
+        color: #262626;
+        line-height: 22px;
+      }
+
+      &-chip {
+        font-size: 14px;
+        background-color: #1e855a;
+        padding: 8px 10px;
+        border-radius: 50px;
+        color: #ffffff;
+      }
+    }
+
+    &-body {
+      @include flexGap(column, 0px);
+      flex: 1;
+      align-items: center;
+    }
+  }
+}

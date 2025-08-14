@@ -75,9 +75,16 @@ export const GeneratingSuccessModal: React.FC<GeneratingSuccessModalProps> = ({
       PaperProps={{
         sx: {
           borderRadius: '16px',
+          position: 'relative',
         },
       }}
     >
+      <img
+        src={SHARED_SVGS.CloseCrossIcon}
+        alt=""
+        onClick={onClose}
+        className="close-icon"
+      />
       <div className="generating-success-modal">
         <img
           src={SHARED_PNGS.CheckoutPng}

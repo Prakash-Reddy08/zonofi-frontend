@@ -19,25 +19,28 @@ import {
   CampaignCustomer,
   useLazyGetCampaignCustomersQuery,
   useCreateCampaignMutation,
-  useRemoveCustomerFromCampaignMutation,
   getActionToastData,
   updateSearchActive,
   updateSearchKey,
   dispatch,
   CampaignDataProps,
+  useDeleteCampaignAudienceMutation,
+  DeleteCampaignAudienceRequest,
+  MultiToastType,
+  updateActionToastData,
 } from '@zonofi/seller-rtk-store';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
 import _ from 'lodash';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
-  addCustomerSuccess: () => void;
+  addCustomerSuccess: (newIds: any) => void;
   openCustomerUploadDrawer: boolean;
 }
 
@@ -58,8 +61,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
-  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
-    useRemoveCustomerFromCampaignMutation();
+  const [deleteCampaignAudience, deleteCampaignAudienceResponse] =
+    useDeleteCampaignAudienceMutation();
   const actionToastData = useAppSelector(getActionToastData);
 
   const [sortBy, setSortBy] = useState('');
@@ -80,8 +83,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     useLazyGetCampaignCustomersQuery();
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
-  const [params] = useSearchParams();
-  const campaignId = params?.get('id') || '';
+
+  const location = useLocation();
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const flattenSelectedTreeData = (treeData, parentId = null) => {
     const selectedItems = [];
@@ -205,17 +209,43 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   };
 
   useEffect(() => {
-    if (removeCustomerFromCampaignResponse?.isSuccess) {
+    if (deleteCampaignAudienceResponse?.isSuccess) {
       getCampaignCustomer();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `customers removed successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (deleteCampaignAudienceResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `failed to removed customers`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
-  }, [removeCustomerFromCampaignResponse]);
+  }, [deleteCampaignAudienceResponse]);
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
       getCampaignCustomer();
       if (campaignId) {
-        addCustomerSuccess();
+        addCustomerSuccess(draftCustomerIds);
       }
+    } else if (createCampaignResponse.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `failed to add customers`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createCampaignResponse]);
 
@@ -256,8 +286,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         draftCustomerIds ?? [],
         campaignData?.selectedCampaignId || campaignId
       );
-      onChange('draftCustomerIds', []);
-
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
     }
@@ -576,11 +604,21 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         !_.isEmpty(campaignData?.selectedCampaignId)) ||
       campaignId
     ) {
-      await removeCustomerFromCampaign({
+      let payload: DeleteCampaignAudienceRequest = {
         campaignId: campaignData?.selectedCampaignId || campaignId,
-        sellerWorkspaceId: workspace.id,
-        customerIds,
-      });
+        workspaceId: workspace.id,
+        body: {
+          audienceType: 'static',
+          customerIds: customerIds,
+        },
+      };
+      await deleteCampaignAudience(payload);
+
+      // await removeCustomerFromCampaign({
+      //   campaignId: campaignData?.selectedCampaignId || campaignId,
+      //   sellerWorkspaceId: workspace.id,
+      //   customerIds,
+      // });
       setCustomerIds(customerIds);
     }
   };

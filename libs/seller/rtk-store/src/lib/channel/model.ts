@@ -570,6 +570,8 @@ export interface ListMessageBotsRequest {
   includeAnalytics?: boolean;
   timeFilter?: 'last24h' | 'last7Days' | 'last30Days' | 'last90Days';
   includeScheduleOptions?: boolean;
+  isPlatForm?: boolean;
+  isTemplate?: boolean;
 }
 
 export interface ScheduleOptions {
@@ -602,6 +604,7 @@ export interface ListMessageBotsData {
   name: string;
   folderId: any;
   publicId?: string;
+  description?: string;
   workspaceId: string;
   isArchived: boolean;
   isClosed: boolean;
@@ -618,6 +621,7 @@ export interface ListMessageBotsData {
     timeFilter: string;
   };
   scheduleOptions?: ScheduleOptions;
+  tags?: string[];
 }
 
 export interface MessageBotSettings {
@@ -906,5 +910,100 @@ export interface GetRoutesSegmentsRequest {
   params: {
     sellerWorkspaceId: string;
     customerGroupType: CustomerGroupTypeEnum;
+  };
+}
+
+export interface WhatsappWebhookRequest {
+  object: string;
+  entry: Entry[];
+}
+
+interface Entry {
+  id: string;
+  changes: Change[];
+}
+
+interface Change {
+  value: Value;
+  field: string;
+}
+
+interface Value {
+  messaging_product: string;
+  metadata: Metadata;
+  contacts: Contact[];
+  messages: Message[];
+}
+
+interface Message {
+  from: string;
+  id: string;
+  timestamp: string;
+  text: Text;
+  type: string;
+  context: { id: string };
+}
+
+interface Text {
+  body: string;
+}
+
+interface Contact {
+  profile: Profile;
+  wa_id: string;
+}
+
+interface Profile {
+  name: string;
+}
+
+interface Metadata {
+  display_phone_number: string;
+  phone_number_id: string;
+}
+
+export interface SendWhatsappMessageResponse {
+  message: string;
+}
+
+export interface SendWhatsappMessageRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    object: string;
+    entry: {
+      id: string;
+      changes: {
+        value: {
+          messaging_product: string;
+          metadata: {
+            display_phone_number: string;
+            phone_number_id: string;
+            workspace_id: string;
+          };
+          contacts: {
+            profile: {
+              name: string;
+            };
+            wa_id: string;
+          }[];
+          messages: {
+            from: string;
+            id: string;
+            timestamp: string;
+            type: string;
+            context?: {
+              id?: string;
+            };
+
+            text: {
+              body: string;
+            };
+          }[];
+        };
+        field: string;
+      }[];
+    }[];
   };
 }

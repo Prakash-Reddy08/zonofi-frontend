@@ -39,7 +39,7 @@ export const mainChecklistItems = [
     imageKey: 'PublishCampaign',
     panel: 'panel4',
     initialChecklistItemToBeActive: 7,
-    checklistItems: [7, 8, 9],
+    checklistItems: [7, 8],
   },
 ];
 
@@ -57,7 +57,7 @@ export const RedirectChecklistRoutes = {
   //   action: false,
   // },
   'Launch Your Campaign': {
-    route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+    route: ALL_ROUTES.JTBD_CREATE_CAMPAIGN.path,
     action: true,
   },
 };
