@@ -25,7 +25,6 @@ const imagePickerConfig: Options & { multiple: true } = {
 export const CollectPaymentModal = React.forwardRef(
   (props: CollectPaymentModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose, onUploadPic } = props;
-    const snapPoints = React.useMemo(() => ['26%'], []);
 
     const dispatchError = () => {
       dispatch(
@@ -123,7 +122,6 @@ export const CollectPaymentModal = React.forwardRef(
         onLeftTextPress={onClose}
         tittleText={Strings.UPLOAD_PAYMENT}
         threadActionData={collectPaymentActions}
-        snapPoints={snapPoints}
       />
     );
   },

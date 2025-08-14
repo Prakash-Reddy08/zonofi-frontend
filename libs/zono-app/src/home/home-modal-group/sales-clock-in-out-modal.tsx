@@ -92,7 +92,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
         title: Strings.DATE_TIME,
         isLoading: false,
         val: `${moment().format('dddd, DD MMM YYYY')} - ${formatTime(
-          currentTime
+          currentTime,
         )}`,
         valStyle: [globalStyles.ttHovesMedium14],
       },
@@ -134,6 +134,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
             width: ACTUAL_WIDTH * 0.28,
           },
         ]}
+        enableDynamicSizing
       >
         <BottomSheetView style={[globalStyles.pH20]}>
           <Text
@@ -253,7 +254,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 const styles = StyleSheet.create({

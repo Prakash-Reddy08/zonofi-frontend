@@ -24,7 +24,6 @@ export const PaymentFileAction = React.forwardRef(
       showParseAction = true,
       showDeleteAction = true,
     } = props;
-    const snapPoints = React.useMemo(() => ['32%'], []);
 
     const baseActions = [
       {
@@ -73,7 +72,6 @@ export const PaymentFileAction = React.forwardRef(
         onLeftTextPress={onClose}
         tittleText={Strings.ACTIONS}
         threadActionData={paymentFileActions}
-        snapPoints={snapPoints}
       />
     );
   },

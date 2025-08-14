@@ -28,7 +28,6 @@ const getIconByType = (type: string, color: string) => {
 export const CreateOrderModal = React.forwardRef(
   (props: CreateOrderModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose } = props;
-    const snapPoints = React.useMemo(() => ['40%'], []);
     const onModalClose = () => {
       //@ts-ignore
       ref.current?.close();
@@ -49,7 +48,6 @@ export const CreateOrderModal = React.forwardRef(
         onLeftTextPress={onClose}
         tittleText={Strings.CREATE_ORDER}
         threadActionData={createOrderActions}
-        snapPoints={snapPoints}
       />
     );
   },

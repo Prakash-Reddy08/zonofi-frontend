@@ -23,8 +23,6 @@ export const UploadMediaModal = React.forwardRef(
     }: UploadMediaModalProps,
     ref: Ref<BottomSheetModal>,
   ) => {
-    const snapPoints = React.useMemo(() => ['32%'], []);
-
     const onClose = () => {
       // @ts-ignore
       ref.current?.close();
@@ -55,7 +53,6 @@ export const UploadMediaModal = React.forwardRef(
         onLeftTextPress={onClose}
         tittleText={tittleText || Strings.UPLOAD_INVOICE}
         threadActionData={uploadActions}
-        snapPoints={snapPoints}
       />
     );
   },

@@ -56,6 +56,7 @@ export const DownloadLedgerModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
+        enableDynamicSizing
         handleIndicatorStyle={{ height: 0 }}
       >
         <BottomSheetView>

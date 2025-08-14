@@ -36,6 +36,7 @@ export const CheckoutModal = forwardRef(
         ref={ref}
         index={0}
         handleIndicatorStyle={{ height: 0 }}
+        enableDynamicSizing
       >
         <CheckoutModalBottomSheetView
           cancelButtonOnPress={cancelButtonOnPress}
@@ -46,7 +47,7 @@ export const CheckoutModal = forwardRef(
         />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 interface CheckoutModalBottomSheetViewProps {
@@ -81,7 +82,7 @@ const CheckoutModalBottomSheetView: React.FC<
       cartData
         ?.map((val) => val?.lines?.length || 0)
         .reduce((prev, curr) => prev + curr, 0),
-    [cartData]
+    [cartData],
   );
 
   const subTexts = useMemo(() => {
