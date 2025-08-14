@@ -39,15 +39,18 @@ export const useJTBDScreen = () => {
   const currentStepId = useAppSelector(getCurrentStepId);
   const workspaceId = useAppSelector(getWorkspaceId);
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
-  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourData = useAppSelector(getTourDataFromFirbase);
   const jtbdEvents = useAppSelector(getJTBDEvents);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const [fetchEventReq] = useFetchEventsMutation();
 
   const campaignJtbdClick = () => {
     dispatch(updateCurrentTourId('user_tour'));
     dispatch(updateIsTourActive(true));
-    const activeChecklistItem = tourData[activeChecklistItemIndex - 1];
+    console.log('activeChecklistItemIndex : ', activeChecklistItemIndex);
+    const activeChecklistItem = tourData.find(
+      (item) => item?.order === (activeChecklistItemIndex || 1),
+    );
     navigate(CHECKLIST_NAV_MAP[activeChecklistItem?.title]?.route, {
       state: {
         params: CHECKLIST_NAV_MAP[activeChecklistItem?.title]?.params,
