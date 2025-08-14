@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './ledger-customer-screen.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
@@ -12,8 +12,31 @@ import { LedgerCustomerConfig } from './ledger-customer-config';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
+import {
+  dispatch,
+  getAppliedFilters,
+  getPaginationKey,
+  getWorkspaceId,
+  updateSearchActive,
+  updateSearchKey,
+  updateSelectedCustomerDetails,
+  useAppSelector,
+  useLedgerCustomerMutation,
+} from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
 
 export const LedgerCustomerScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const pagination = useAppSelector(getPaginationKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
+
+  const [fetchLedgerCustomersAPI, fetchLedgerCustomersAPIResponse] =
+    useLedgerCustomerMutation();
+
   const data = {
     startRecord: 1,
     endRecord: 20,
@@ -28,6 +51,7 @@ export const LedgerCustomerScreen: React.FC = () => {
         creditLimit: 38000,
         outstandingAmount: 38000,
         lastUpdatedDate: '2025-08-12',
+        customerId: '1234',
       },
       {
         sNo: 2,
@@ -38,13 +62,15 @@ export const LedgerCustomerScreen: React.FC = () => {
         creditLimit: 38000,
         outstandingAmount: 38000,
         lastUpdatedDate: '2025-08-12',
+        customerId: '1234',
       },
     ],
   };
 
   const isLoading = useMemo(() => {
-    return false;
-  }, []);
+    return fetchLedgerCustomersAPIResponse?.isLoading;
+  }, [fetchLedgerCustomersAPIResponse]);
+
   const columns = useReactTableCell(
     LedgerCustomerConfig,
     () => {},
@@ -55,6 +81,17 @@ export const LedgerCustomerScreen: React.FC = () => {
 
   const getData = () => {
     return data?.data?.map((item) => {
+      const onGoToLedger = () => {
+        dispatch(updateSearchKey(''));
+        dispatch(updateSearchActive(false));
+        dispatch(
+          updateSelectedCustomerDetails({
+            id: item?.customerId,
+            name: item?.customerName ?? '',
+          })
+        );
+        navigate(`${location.pathname}/${item?.customerId}`);
+      };
       return {
         sNo: item?.sNo,
         customerName: item?.customerName,
@@ -65,7 +102,10 @@ export const LedgerCustomerScreen: React.FC = () => {
           'DD/MM/YYYY, hh:mm A'
         ),
         actions: (
-          <div className="ledger-customer-screen-table-action">
+          <div
+            className="ledger-customer-screen-table-action"
+            onClick={onGoToLedger}
+          >
             <span className="seller-font-size-regular primary-font-semibold">
               Go to Ledger
             </span>
@@ -75,6 +115,16 @@ export const LedgerCustomerScreen: React.FC = () => {
       };
     });
   };
+
+  useEffect(() => {
+    fetchLedgerCustomersAPI({
+      sellerWorkspaceId: workspaceId,
+      inviteIds: [],
+      pageNo: pageNo,
+      pageSize: pageSize,
+    });
+  }, []);
+
   return (
     <div className="ledger-customer-screen">
       <div className="ledger-customer-screen-header">
@@ -83,12 +133,20 @@ export const LedgerCustomerScreen: React.FC = () => {
           right={['search', 'break', 'pagination']}
           heading={{ text: 'Ledgers' }}
           pagination={{
-            startRecord: 0,
-            endRecord: 0,
-            totalRecords: 0,
-            pageNo: 0,
-            setPageNo: () => {},
-            lastPage: 0,
+            startRecord:
+              fetchLedgerCustomersAPIResponse?.data?.startRecord || 0,
+            endRecord: fetchLedgerCustomersAPIResponse?.data?.endRecord || 0,
+            totalRecords:
+              fetchLedgerCustomersAPIResponse?.data?.totalRecord || 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage:
+              Math.ceil(
+                (fetchLedgerCustomersAPIResponse?.data?.totalRecord || 0) /
+                  pageSize
+              ) || 0,
+            setPageSize: setPageSize,
+            pageSize: pageSize,
           }}
         />
       </div>

@@ -1630,3 +1630,27 @@ export interface MonthlySalesReportMetrics {
   prevMeetingsPlanned: string;
   prevMeetingsAchieved: string;
 }
+
+export interface LedgerCustomerResponse {
+  startRecord: number;
+  endRecord: number;
+  totalRecord: number;
+  data: {
+    sNo: number;
+    customerName: string;
+    contactPerson: string;
+    phone: string;
+    customerCode: string;
+    creditLimit: number;
+    outstandingAmount: number;
+    lastUpdatedDate: string;
+    customerId: string;
+  }[];
+}
+
+export interface LedgerCustomerRequest {
+  sellerWorkspaceId: string;
+  inviteIds: string[];
+  pageNo: number;
+  pageSize: number;
+}
