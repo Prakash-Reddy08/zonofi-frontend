@@ -1173,5 +1173,20 @@ input[type='number'] {
   align-items: center;
   gap: 12px;
   align-self: stretch;
-  background: var(--Web-Colours-Other-Sidebar_Nav, #132C45);
+  background: var(--Web-Colours-Other-Sidebar_Nav, #132c45);
+}
+.select-division-list {
+  display: flex;
+  gap: 8px;
+  padding: 0px;
+  width: 100%;
+  &-each {
+    display: flex;
+    padding: 4px 8px;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    border-radius: var(--Radious-md, 4px);
+    background: var(--Web-Colours-Text-grey3, #f0f0f0);
+  }
 }
