@@ -32,6 +32,7 @@ import {
 import { CompleteCustomerFormData } from '../../types';
 import { useTranslation } from 'react-i18next';
 import { CustomerDetailsTooltip } from '../../../cutomer-details-tooltip/customer-details-tooltip';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface Supplier {
   cfaCode: any;
@@ -128,6 +129,13 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   }, []);
 
   useEffect(() => {
+    divisionsAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      searchKey: searchTerm,
+    });
+  }, [searchTerm]);
+
+  useEffect(() => {
     if (searchKey !== '') {
       cfaSearchAPI({
         workspaceId: selectedPrincipal.sellerId,
@@ -135,6 +143,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
       });
     }
   }, [searchKey]);
+
   const hashCode = (str: string) => {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -501,7 +510,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                 fullWidth
                 placeholder="Search"
                 onChange={(e) => {
-                  setSearchTerm(e.target.value);
                   setSearchKey(e.target.value);
                 }}
                 InputProps={{
@@ -564,7 +572,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           edge="start"
                           checked={
                             selectedDivisions[supplier.id]?.length ===
-                            supplier.divisions.length
+                              supplier.divisions.length &&
+                            selectedDivisions[supplier.id]?.length > 0
                           }
                           indeterminate={
                             selectedDivisions[supplier.id]?.length > 0 &&
@@ -747,7 +756,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                         }}
                         className="select-divisions-popup"
                       >
-                        <div style={{ padding: '0px 16px 12px 16px' }}>
+                        <div style={{ padding: '0px 16px 4px 16px' }}>
                           <div
                             style={{
                               display: 'flex',
@@ -822,10 +831,11 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             style={{
                               paddingLeft: 0,
                               display: 'flex',
-                              flexWrap: 'wrap',
                               flexDirection: 'column',
                               paddingTop: '8px',
-                              gap: '8px',
+                              maxHeight: '200px',
+                              overflow: 'scroll',
+                              gap: '2px',
                             }}
                           >
                             <div>
@@ -833,7 +843,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                                 edge="start"
                                 checked={
                                   selectedDivisions[supplier.id]?.length ===
-                                  supplier.divisions.length
+                                    supplier.divisions.length &&
+                                  selectedDivisions[supplier.id]?.length > 0
                                 }
                                 onChange={() =>
                                   handleSelectAllClick(
@@ -843,6 +854,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                                 }
                                 sx={{
                                   color: '#CCCCCC', // Border color for unchecked state
+                                  transform: 'scale(0.9)',
                                   '&.MuiCheckbox-indeterminate': {
                                     color: '#32A7E8', // Custom background color for indeterminate
                                   },
@@ -876,6 +888,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                                     }
                                     sx={{
                                       color: '#CCCCCC',
+                                      transform: 'scale(0.9)',
                                       '&.MuiCheckbox-indeterminate': {
                                         color: '#32A7E8',
                                       },
@@ -914,6 +927,38 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             })}
                           </div>
                         </div>
+                        {/* <div className="cfa-division-footer-container">
+                          <ZoButton
+                            label={'Save'}
+                            onClick={() => {}}
+                            style={{
+                              display: 'flex',
+                              padding: '4px 8px',
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              borderRadius: '4px',
+                              width: '42px',
+                              height: '24px',
+                              backgroundColor: '#32A7E8',
+                            }}
+                          />
+                          <ZoButton
+                            label={'cancel'}
+                            onClick={() => {
+                              setSelectedDivisionsDrowAction(false)
+                            }}
+                            style={{
+                              display: 'flex',
+                              padding: '4px 8px',
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              borderRadius: '4px',
+                              width: '52px',
+                              height: '24px',
+                              backgroundColor: 'transparent',
+                            }}
+                          />
+                        </div> */}
                       </div>
                     </ListItem>
                   </div>

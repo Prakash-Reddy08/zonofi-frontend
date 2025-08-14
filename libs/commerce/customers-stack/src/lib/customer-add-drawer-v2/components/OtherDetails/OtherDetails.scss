@@ -1166,3 +1166,12 @@ input[type='number'] {
     line-height: 16px;
   }
 }
+
+.cfa-division-footer-container {
+  display: flex;
+  padding: 10px 16px;
+  align-items: center;
+  gap: 12px;
+  align-self: stretch;
+  background: var(--Web-Colours-Other-Sidebar_Nav, #132C45);
+}
