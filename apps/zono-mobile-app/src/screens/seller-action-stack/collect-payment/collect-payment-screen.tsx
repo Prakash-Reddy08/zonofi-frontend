@@ -85,13 +85,13 @@ export const CollectPaymentScreen: FC<
       'keyboardDidShow',
       () => {
         setKeyboardVisible(true);
-      }
+      },
     );
     const keyboardDidHideListener = Keyboard.addListener(
       'keyboardDidHide',
       () => {
         setKeyboardVisible(false);
-      }
+      },
     );
 
     return () => {
@@ -183,7 +183,7 @@ export const CollectPaymentScreen: FC<
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
-      onBackPress
+      onBackPress,
     );
 
     return () => backHandler.remove();
@@ -191,11 +191,21 @@ export const CollectPaymentScreen: FC<
 
   const onBackPress = () => {
     dispatch(updateAllSelectedItem({}));
-    if (navigation.canGoBack()) {
-      navigation.goBack();
+    if (isEditMode) {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
+        params: {
+          id: paymentId,
+        },
+      });
       return true;
+    } else {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+        return true;
+      }
     }
-    return false;
   };
 
   const onSelectInvoicesPress = () => {
@@ -284,7 +294,7 @@ export const CollectPaymentScreen: FC<
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={isUploadButtonDisabled(
             paymentDetails,
-            paymentDetails?.paymentMode as PaymentModeType
+            paymentDetails?.paymentMode as PaymentModeType,
           )}
           isLoading={paymentState.uploadPaymentLoader}
         />
