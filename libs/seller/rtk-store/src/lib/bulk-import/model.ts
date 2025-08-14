@@ -1191,3 +1191,29 @@ export interface GetPdfCoordinatesResponse {
     page: number;
   }[];
 }
+
+export interface UpdateInvoicePdfTemplateMappingRequest {
+  workspaceId: string;
+  body: {
+    fieldName: string;
+    page: number;
+    value: string;
+    coordinates: Coordinates;
+    percentages: Percentages;
+    regex: string;
+  }[];
+}
+
+export interface Coordinates {
+  x0: number;
+  top: number;
+  x1: number;
+  bottom: number;
+}
+
+export interface Percentages {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}

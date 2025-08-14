@@ -12,6 +12,7 @@ import {
   useAppSelector,
   useGetPdfCoordinatesMutation,
   useLazyGetInvoicePdfTemplateQuery,
+  useUpdateInvoicePdfTemplateMappingMutation,
   useUploadInvoicePdfTemplateMutation,
 } from '@zonofi/seller-rtk-store';
 import { getDocumentAsync } from '@zonofi/shared';
@@ -57,6 +58,8 @@ export const useInvoicePDFViewer = () => {
     useLazyGetInvoicePdfTemplateQuery();
   const [getCoordinatesAPI, getCoordinatesAPIResponse] =
     useGetPdfCoordinatesMutation();
+  const [updatePdfMappingAPI, updatePdfMappingAPIResponse] =
+    useUpdateInvoicePdfTemplateMappingMutation();
   const pdfUrl = getInvoiceTemplateAPIResponse?.data?.fileUrl || '';
   const [invoiceDetailsOptions, setInvoiceDetailsOptions] = useState<
     InvoiceDetailsOptions[]
