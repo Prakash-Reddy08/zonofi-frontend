@@ -113,6 +113,12 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   const [isSwitchEnabled, setIsSwitchEnabled] = useState<boolean>(false);
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
+  const [localSelectDivision, setLocalSelectDivision] = useState<Division[]>(
+    []
+  );
+  const [divisionsApiResponse, setDivisionApiResponse] = useState<Division[]>(
+    []
+  );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [suppliers, setSupplier] = useState<Supplier[]>([]);
   const [searchKey, setSearchKey] = useState('');
@@ -172,6 +178,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
           '#E5EFFF',
           '#FEE2BE',
         ];
+        setDivisionApiResponse(divisionsRes);
 
         const cfaRes = cfaSearchAPIResponse?.data?.cfas.map(
           (eachCfaRes, index) => {
@@ -229,25 +236,34 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   // Handle toggle for dropdown
   const handleToggle = (id: number) => {
     setExpandedSupplier(expandedSupplier === id ? null : id);
+    if (expandedSupplier !== id) {
+      setLocalSelectDivision(selectedDivisions[id]);
+    }
+  };
+
+  const updateDivisionList = (supplierId: number) => {
+    setSelectedDivisions((prev) => {
+      return {
+        ...prev,
+        [supplierId]: localSelectDivision,
+      };
+    });
+    setLocalSelectDivision([]);
+    setSelectedDivisionsDrowAction(false);
+    setExpandedSupplier(null);
   };
 
   // Handle division selection
-  const handleDivisionClick = (supplierId: number, division: Division) => {
-    setSelectedDivisions((prevState) => {
-      const supplierSelections = prevState[supplierId] || [];
-      const isSelected = supplierSelections.some(
-        (item) => item.code === division.code
-      );
+  const handleDivisionClick = (division: Division) => {
+    const supplierSelections = localSelectDivision || [];
+    const isSelected = supplierSelections?.some(
+      (item) => item.code === division.code
+    );
 
-      const updatedSelections = isSelected
-        ? supplierSelections.filter((item) => item.code !== division.code)
-        : [...supplierSelections, division];
-
-      return {
-        ...prevState,
-        [supplierId]: updatedSelections,
-      };
-    });
+    const updatedSelections = isSelected
+      ? supplierSelections?.filter((item) => item.code !== division.code)
+      : [...supplierSelections, division];
+    setLocalSelectDivision(updatedSelections);
   };
 
   useEffect(() => {
@@ -286,26 +302,17 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     supplierId: number,
     allDivisions: Division[]
   ) => {
-    setSelectedDivisions((prevState) => {
-      const supplierSelections = prevState[supplierId] || [];
+    const supplierSelections = localSelectDivision || [];
 
-      const allSelected = allDivisions.every((division) =>
-        supplierSelections.some((selected) => selected.code === division.code)
-      );
-
-      return {
-        ...prevState,
-        [supplierId]: allSelected ? [] : allDivisions,
-      };
-    });
+    const allSelected = allDivisions.every((division) =>
+      supplierSelections.some((selected) => selected.code === division.code)
+    );
+    setLocalSelectDivision(allSelected ? [] : divisionsApiResponse);
   };
 
   // Clear selections
   const clearSelections = (supplierId: number) => {
-    setSelectedDivisions((prevState) => ({
-      ...prevState,
-      [supplierId]: [],
-    }));
+    setLocalSelectDivision([]);
   };
 
   const handleCheckboxClick = (
@@ -316,25 +323,14 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     if (expandedSupplier !== supplierId) {
       setExpandedSupplier(supplierId);
     }
+    const supplierSelections = localSelectDivision || [];
+    const allSelected = allDivisions.every((division) =>
+      supplierSelections.some((selected) => selected?.code === division.code)
+    );
+    const allSelectedSupplier = allSelected ? [] : allDivisions;
 
-    setSelectedDivisions((prev) => {
-      const supplierSelections = prev[supplierId] || [];
-      const allSelected = allDivisions.every((division) =>
-        supplierSelections.some((selected) => selected?.code === division.code)
-      );
-
-      return {
-        ...prev,
-        [supplierId]: allSelected ? [] : allDivisions, // Toggle select all or deselect all
-      };
-    });
+    setLocalSelectDivision(allSelectedSupplier);
   };
-
-  // // Calculate total selected divisions
-  // const totalSelectedDivisions = Object.values(selectedDivisions).reduce(
-  //   (total, current) => total + current.length,
-  //   0
-  // );
 
   const totalSelectedSuppliers = useMemo(() => {
     let total = 0;
@@ -594,14 +590,14 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           edge="start"
                           checked={
                             supplier?.id &&
+                            selectedDivisions?.[supplier?.id]?.length > 0 &&
                             selectedDivisions?.[supplier?.id]?.length ===
-                              supplier?.divisions.length &&
-                            selectedDivisions[supplier?.id]?.length > 0
+                              supplier?.divisions.length
                           }
                           indeterminate={
                             supplier?.id &&
-                            selectedDivisions[supplier?.id]?.length > 0 &&
-                            selectedDivisions[supplier?.id]?.length <
+                            selectedDivisions?.[supplier?.id]?.length > 0 &&
+                            selectedDivisions?.[supplier?.id]?.length <
                               supplier.divisions.length
                           }
                           onChange={() =>
@@ -801,16 +797,14 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             <div className="title-with-tooltip">
                               <span className="select-divisions-popup-title primary-font-semibold">
                                 Selected Divisions (
-                                {selectedDivisions[supplier?.id ?? 0]?.length ||
-                                  0}
-                                /{supplier?.divisions.length})
+                                {localSelectDivision?.length || 0}/
+                                {supplier?.divisions.length})
                               </span>
                               {/* <CustomerDetailsTooltip tooltipKey="division" /> */}
                             </div>
-                            {selectedDivisions[supplier?.id ?? 0]?.length >
-                              0 && (
+                            {localSelectDivision?.length > 0 && (
                               <span
-                                className="clear_division"
+                                className="clear_division primary-font-regular"
                                 onClick={() => {
                                   supplier?.id && clearSelections(supplier?.id);
                                 }}
@@ -878,9 +872,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                                 edge="start"
                                 checked={
                                   supplier?.id &&
-                                  selectedDivisions[supplier?.id]?.length ===
-                                    supplier?.divisions.length &&
-                                  selectedDivisions[supplier?.id]?.length > 0
+                                  localSelectDivision?.length > 0 &&
+                                  localSelectDivision?.length ===
+                                    supplier?.divisions.length
                                 }
                                 onChange={() =>
                                   supplier?.id &&
@@ -910,7 +904,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
                             {supplier?.divisions.map((division, index) => {
                               const isSelected = (
-                                selectedDivisions[supplier?.id] || []
+                                localSelectDivision || []
                               ).some((div) =>
                                 division?.code?.includes(div.code)
                               );
@@ -921,7 +915,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                                     edge="start"
                                     checked={isSelected}
                                     onChange={() =>
-                                      handleDivisionClick(supplier.id, division)
+                                      handleDivisionClick(division)
                                     }
                                     sx={{
                                       color: '#CCCCCC',
@@ -944,6 +938,38 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                               );
                             })}
                           </div>
+                        </div>
+                        <div className="cfa-division-footer-container">
+                          <ZoButton
+                            label={'Save'}
+                            onClick={() => {
+                              supplier?.id && updateDivisionList(supplier?.id);
+                            }}
+                            style={{
+                              display: 'flex',
+                              padding: '4px 8px',
+                              justifyContent: 'center',
+                              width: '42px',
+                              height: '24px',
+                              alignItems: 'center',
+                              borderRadius: '4px',
+                              backgroundColor: '#32A7E8',
+                            }}
+                          />
+                          <ZoButton
+                            label={'Cancel'}
+                            onClick={() => {}}
+                            style={{
+                              display: 'flex',
+                              padding: '4px 8px',
+                              justifyContent: 'center',
+                              width: '52px',
+                              height: '24px',
+                              alignItems: 'center',
+                              borderRadius: '4px',
+                              backgroundColor: 'transparent',
+                            }}
+                          />
                         </div>
                       </div>
                     </ListItem>
