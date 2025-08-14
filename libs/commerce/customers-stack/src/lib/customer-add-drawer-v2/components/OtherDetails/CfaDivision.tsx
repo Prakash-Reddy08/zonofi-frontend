@@ -344,6 +344,17 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     return total;
   }, [selectedDivisions]);
 
+  const searchFilteredSuppliersRes = isSwitchEnabled
+    ? Object.entries(selectedDivisions)
+        .filter(([_, divisions]) => divisions.length > 0)
+        .map(([supplierId, divisions]) => {
+          const supplier = suppliers.find(
+            (sup) => sup.id === parseInt(supplierId)
+          );
+
+          return supplier;
+        })
+    : searchFilteredSuppliers ?? [];
   return (
     <div id="cfa_division">
       <div
@@ -461,8 +472,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
           />
         </div>
       </Box>
-
-      {!isSwitchEnabled && (
+      {(totalSelectedSuppliers > 0 && isSwitchEnabled) || !isSwitchEnabled ? (
         <Box
           sx={{
             p: 2,
@@ -546,18 +556,30 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                   },
                 }}
               />
+              {isSwitchEnabled && (
+                <Typography
+                  variant="subtitle1"
+                  sx={{
+                    fontWeight: 'bold',
+                    fontFamily: "'Seogoe-UI-VF', sans-serif",
+                  }}
+                >
+                  Selected Suppliers:
+                </Typography>
+              )}
 
               {/* Supplier List */}
               <List>
-                {searchFilteredSuppliers.map((supplier) => (
-                  <div key={supplier.id}>
+                {searchFilteredSuppliersRes?.map((supplier) => (
+                  <div key={supplier?.id}>
                     <ListItem
                       sx={{
                         alignItems: 'center',
                         mb: 1,
                         // border: '1px solid #d9d9d9',
                         border:
-                          selectedDivisions[supplier.id]?.length > 0
+                          supplier?.id &&
+                          selectedDivisions[supplier?.id]?.length > 0
                             ? '1px solid #32A7E8'
                             : '1px solid #d9d9d9',
                         borderRadius: '6px',
@@ -571,18 +593,21 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                         <Checkbox
                           edge="start"
                           checked={
-                            selectedDivisions[supplier.id]?.length ===
-                              supplier.divisions.length &&
-                            selectedDivisions[supplier.id]?.length > 0
+                            supplier?.id &&
+                            selectedDivisions?.[supplier?.id]?.length ===
+                              supplier?.divisions.length &&
+                            selectedDivisions[supplier?.id]?.length > 0
                           }
                           indeterminate={
-                            selectedDivisions[supplier.id]?.length > 0 &&
-                            selectedDivisions[supplier.id]?.length <
+                            supplier?.id &&
+                            selectedDivisions[supplier?.id]?.length > 0 &&
+                            selectedDivisions[supplier?.id]?.length <
                               supplier.divisions.length
                           }
                           onChange={() =>
+                            supplier?.id &&
                             handleCheckboxClick(
-                              supplier.id,
+                              supplier?.id,
                               supplier?.divisions
                             )
                           }
@@ -608,29 +633,31 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             />
                           }
                           sx={{
-                            color: '#CCCCCC', // Border color for unchecked state
+                            color: '#CCCCCC',
                             '&.MuiCheckbox-indeterminate': {
-                              color: '#32A7E8', // Custom background color for indeterminate
+                              color: '#32A7E8',
                             },
                             '&.Mui-checked': {
-                              color: '#32A7E8', // Background color for checked state
+                              color: '#32A7E8',
                             },
                             '&.MuiCheckbox-root': {
-                              borderRadius: '6px', // Apply border radius
+                              borderRadius: '6px',
                             },
                           }}
                         />
 
                         {/* Avatar */}
                         <ListItemAvatar>
-                          <Avatar sx={{ bgcolor: supplier.backgroundColor }}>
+                          <Avatar sx={{ bgcolor: supplier?.backgroundColor }}>
                             <img src={SVGS.Map} width={18} />
                           </Avatar>
                         </ListItemAvatar>
 
                         {/* Supplier Details */}
                         <ListItemText
-                          onClick={() => handleToggle(supplier?.id)}
+                          onClick={() => {
+                            supplier?.id && handleToggle(supplier?.id);
+                          }}
                           style={{ cursor: 'pointer', margin: 0 }}
                           primary={
                             <Typography
@@ -641,14 +668,14 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                               <span className="title">{supplier?.name}</span>
                               <span
                                 title={
-                                  supplier.isLocked ? 'Locked' : 'Unlocked'
+                                  supplier?.isLocked ? 'Locked' : 'Unlocked'
                                 }
                               >
                                 <span
                                   className="icon"
                                   style={{ marginLeft: '8px' }}
                                 >
-                                  {supplier.isLocked ? (
+                                  {supplier?.isLocked ? (
                                     <span className="locked">
                                       <img src={SHARED_SVGS.LockIconNew} />
                                       Locked
@@ -666,11 +693,11 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           secondary={
                             <Typography variant="body2" color="text.secondary">
                               <span className="mobile">
-                                +91 {supplier.mobile}
+                                +91 {supplier?.mobile}
                               </span>
                               <span className="pointer">•</span>
                               <span className="divisionnumber">
-                                {supplier.divisions.length} Divisions
+                                {supplier?.divisions.length} Divisions
                               </span>
                             </Typography>
                           }
@@ -678,8 +705,12 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
                         {/* Dropdown Icon */}
                         <ListItemSecondaryAction>
-                          <IconButton onClick={() => handleToggle(supplier.id)}>
-                            {expandedSupplier === supplier.id ? (
+                          <IconButton
+                            onClick={() =>
+                              supplier?.id && handleToggle(supplier.id)
+                            }
+                          >
+                            {expandedSupplier === supplier?.id ? (
                               // <ExpandLessIcon />
                               <img
                                 src={SHARED_SVGS.SelectArrowUp}
@@ -770,15 +801,19 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             <div className="title-with-tooltip">
                               <span className="select-divisions-popup-title primary-font-semibold">
                                 Selected Divisions (
-                                {selectedDivisions[supplier.id]?.length || 0}/
-                                {supplier.divisions.length})
+                                {selectedDivisions[supplier?.id ?? 0]?.length ||
+                                  0}
+                                /{supplier?.divisions.length})
                               </span>
                               {/* <CustomerDetailsTooltip tooltipKey="division" /> */}
                             </div>
-                            {selectedDivisions[supplier.id]?.length > 0 && (
+                            {selectedDivisions[supplier?.id ?? 0]?.length >
+                              0 && (
                               <span
                                 className="clear_division"
-                                onClick={() => clearSelections(supplier.id)}
+                                onClick={() => {
+                                  supplier?.id && clearSelections(supplier?.id);
+                                }}
                                 style={{ cursor: 'pointer', color: '#DD360C' }}
                               >
                                 Clear Selection
@@ -842,27 +877,29 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                               <Checkbox
                                 edge="start"
                                 checked={
-                                  selectedDivisions[supplier.id]?.length ===
-                                    supplier.divisions.length &&
-                                  selectedDivisions[supplier.id]?.length > 0
+                                  supplier?.id &&
+                                  selectedDivisions[supplier?.id]?.length ===
+                                    supplier?.divisions.length &&
+                                  selectedDivisions[supplier?.id]?.length > 0
                                 }
                                 onChange={() =>
+                                  supplier?.id &&
                                   handleSelectAllClick(
-                                    supplier.id,
-                                    supplier.divisions
+                                    supplier?.id,
+                                    supplier?.divisions
                                   )
                                 }
                                 sx={{
-                                  color: '#CCCCCC', // Border color for unchecked state
+                                  color: '#CCCCCC',
                                   transform: 'scale(0.9)',
                                   '&.MuiCheckbox-indeterminate': {
-                                    color: '#32A7E8', // Custom background color for indeterminate
+                                    color: '#32A7E8',
                                   },
                                   '&.Mui-checked': {
-                                    color: '#32A7E8', // Background color for checked state
+                                    color: '#32A7E8',
                                   },
                                   '&.MuiCheckbox-root': {
-                                    borderRadius: '6px', // Apply border radius
+                                    borderRadius: '6px',
                                   },
                                 }}
                               />
@@ -871,7 +908,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                               </span>
                             </div>
 
-                            {supplier.divisions.map((division, index) => {
+                            {supplier?.divisions.map((division, index) => {
                               const isSelected = (
                                 selectedDivisions[supplier?.id] || []
                               ).some((div) =>
@@ -904,61 +941,10 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                                     {division?.name}
                                   </span>
                                 </div>
-                                // <div
-                                //   key={index}
-                                //   style={{
-                                //     display: 'inline-block',
-                                //     padding: '4px 8px',
-                                //     border: '1px solid #d9d9d9',
-                                //     borderRadius: '50px',
-                                //     backgroundColor: isSelected
-                                //       ? '#CEEAF9'
-                                //       : '#fff',
-                                //     cursor: 'pointer',
-                                //     color: isSelected ? '#000' : 'inherit',
-                                //     borderColor: isSelected
-                                //       ? '#32A7E8'
-                                //       : '#d9d9d9',
-                                //   }}
-                                // >
-                                //   <span className="item">{division?.name}</span>
-                                // </div>
                               );
                             })}
                           </div>
                         </div>
-                        {/* <div className="cfa-division-footer-container">
-                          <ZoButton
-                            label={'Save'}
-                            onClick={() => {}}
-                            style={{
-                              display: 'flex',
-                              padding: '4px 8px',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: '4px',
-                              width: '42px',
-                              height: '24px',
-                              backgroundColor: '#32A7E8',
-                            }}
-                          />
-                          <ZoButton
-                            label={'cancel'}
-                            onClick={() => {
-                              setSelectedDivisionsDrowAction(false)
-                            }}
-                            style={{
-                              display: 'flex',
-                              padding: '4px 8px',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: '4px',
-                              width: '52px',
-                              height: '24px',
-                              backgroundColor: 'transparent',
-                            }}
-                          />
-                        </div> */}
                       </div>
                     </ListItem>
                   </div>
@@ -967,296 +953,34 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
             </>
           )}
         </Box>
-      )}
-      {/* {isSwitchEnabled && (
-        <Box sx={{ textAlign: "center", mt: 2, backgroundColor: '#fff', height: '76vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-
-          <Typography variant="body1" style={{display:'flex', flexDirection: 'column', gap:'8px', justifyContent:'center', alignItems:'center'}}>
-            <img src={SHARED_SVGS.NonSelectIcon} width={52} />
-            <span style={{fontSize:'12px', color:'#454545'}}>None Selected</span>
-          </Typography>
-        </Box>
-      )} */}
-      {isSwitchEnabled ? (
-        totalSelectedSuppliers > 0 ? (
-          <Box
-            sx={{
-              p: 2,
-              width: '100%',
-              boxSizing: 'border-box',
-              background: '#ffffff',
-              borderRadius: '8px',
-            }}
-          >
-            <Typography
-              variant="subtitle1"
-              sx={{
-                fontWeight: 'bold',
-                fontFamily: "'Seogoe-UI-VF', sans-serif",
-              }}
-            >
-              Selected Suppliers:
-            </Typography>
-            <List>
-              {Object.entries(selectedDivisions)
-                .filter(([_, divisions]) => divisions.length > 0)
-                .map(([supplierId, divisions]) => {
-                  const supplier = suppliers.find(
-                    (sup) => sup.id === parseInt(supplierId)
-                  );
-                  if (!supplier) return null; // Ensure supplier exists
-
-                  const isLocked = supplier.isLocked ?? divisions.length === 0; // Fallback to divisions logic if `isLocked` is undefined
-
-                  return (
-                    <ListItem
-                      sx={{
-                        alignItems: 'center',
-                        mb: 1,
-                        // border: '1px solid #d9d9d9',
-                        border:
-                          selectedDivisions[supplier.id]?.length > 0
-                            ? '1px solid #32A7E8'
-                            : '1px solid #d9d9d9',
-                        borderRadius: '6px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                        paddingBottom: '12px',
-                      }}
-                    >
-                      <div className="listitems_data">
-                        <Checkbox
-                          edge="start"
-                          checked={
-                            selectedDivisions[supplier.id]?.length ===
-                            supplier.divisions.length
-                          }
-                          indeterminate={
-                            selectedDivisions[supplier.id]?.length > 0 &&
-                            selectedDivisions[supplier.id]?.length <
-                              supplier.divisions.length
-                          }
-                          onChange={() =>
-                            handleCheckboxClick(supplier.id, supplier.divisions)
-                          }
-                          sx={{
-                            color: '#CCCCCC', // Border color for unchecked state
-                            '&.MuiCheckbox-indeterminate': {
-                              color: '#32A7E8', // Custom background color for indeterminate
-                            },
-                            '&.Mui-checked': {
-                              color: '#32A7E8', // Background color for checked state
-                            },
-                            '&.MuiCheckbox-root': {
-                              borderRadius: '6px', // Apply border radius
-                            },
-                          }}
-                        />
-
-                        {/* Avatar */}
-                        <ListItemAvatar>
-                          <Avatar sx={{ bgcolor: supplier.backgroundColor }}>
-                            <img src={SVGS.Map} width={18} />
-                          </Avatar>
-                        </ListItemAvatar>
-
-                        {/* Supplier Details */}
-                        <ListItemText
-                          onClick={() => handleToggle(supplier?.id)}
-                          style={{ cursor: 'pointer' }}
-                          primary={
-                            <Typography variant="subtitle1" fontWeight="bold">
-                              <span className="title">{supplier.name}</span>
-                              <span
-                                title={
-                                  supplier.isLocked ? 'Locked' : 'Unlocked'
-                                }
-                              >
-                                <span
-                                  className="icon"
-                                  style={{ marginLeft: '8px' }}
-                                >
-                                  {supplier.isLocked ? (
-                                    <span className="locked">
-                                      <img src={SHARED_SVGS.LockIconNew} />
-                                      Locked
-                                    </span>
-                                  ) : (
-                                    <span className="unlocked">
-                                      <img src={SHARED_SVGS.UnLockIconNew} />
-                                      Unlocked
-                                    </span>
-                                  )}
-                                </span>
-                              </span>
-                            </Typography>
-                          }
-                          secondary={
-                            <Typography variant="body2" color="text.secondary">
-                              <span className="mobile">
-                                +91 {supplier.mobile}
-                              </span>
-                              <span className="pointer">•</span>
-                              <span className="divisionnumber">
-                                {supplier.divisions.length} Divisions
-                              </span>
-                            </Typography>
-                          }
-                        />
-
-                        {/* Dropdown Icon */}
-                        <ListItemSecondaryAction>
-                          <IconButton onClick={() => handleToggle(supplier.id)}>
-                            {expandedSupplier === supplier.id ? (
-                              <ExpandLessIcon />
-                            ) : (
-                              <ExpandMoreIcon />
-                            )}
-                          </IconButton>
-                        </ListItemSecondaryAction>
-                      </div>
-
-                      {/* Division Data */}
-                      <Collapse
-                        in={expandedSupplier === supplier.id}
-                        timeout="auto"
-                        unmountOnExit
-                        sx={{
-                          '& .division_head_sec': {
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            padding: '0px',
-                            paddingBottom: '12px',
-                          },
-                          '& .supplier_division_sec': {
-                            display: 'flex',
-                            flexWrap: 'wrap',
-                            gap: '8px',
-                          },
-                          '& .division_items': {
-                            display: 'inline-block',
-                            padding: '4px 8px',
-                            border: '1px solid #d9d9d9',
-                            borderRadius: '50px',
-                            backgroundColor: '#fff',
-                            cursor: 'pointer',
-                            '&.selected': {
-                              backgroundColor: '#CEEAF9',
-                              color: '#000',
-                              border: '1px solid #32A7E8',
-                            },
-                          },
-                        }}
-                      >
-                        <div className="division_head_sec">
-                          <span className="select-division-title">
-                            Select Divisions (
-                            {selectedDivisions[supplier.id]?.length || 0}/
-                            {supplier.divisions.length})
-                          </span>
-                          {selectedDivisions[supplier.id]?.length > 0 && (
-                            <span
-                              className="clear_division"
-                              onClick={() => clearSelections(supplier.id)}
-                              style={{ cursor: 'pointer', color: '#DD360C' }}
-                            >
-                              Clear Selection
-                            </span>
-                          )}
-                        </div>
-                        <div
-                          className="supplier_division_sec"
-                          style={{ paddingLeft: 0 }}
-                        >
-                          <div
-                            className={`division_items ${
-                              selectedDivisions[supplier.id]?.length ===
-                              supplier.divisions.length
-                                ? 'selected'
-                                : ''
-                            }`}
-                            onClick={() =>
-                              handleSelectAllClick(
-                                supplier.id,
-                                supplier.divisions
-                              )
-                            }
-                            style={{
-                              cursor: 'pointer',
-                            }}
-                          >
-                            Select All
-                          </div>
-                          {supplier.divisions.map((division, index) => {
-                            const isSelected =
-                              selectedDivisions[supplier.id]?.includes(
-                                division
-                              ) || false;
-
-                            return (
-                              <div
-                                key={index}
-                                className={`division_items ${
-                                  isSelected ? 'selected' : ''
-                                }`}
-                                onClick={() =>
-                                  handleDivisionClick(supplier.id, division)
-                                }
-                              >
-                                <span className="item">{division?.name}</span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </Collapse>
-                    </ListItem>
-                  );
-                })}
-            </List>
-          </Box>
-        ) : (
-          <Box
-            sx={{
-              textAlign: 'center',
-              mt: 0,
-              backgroundColor: '#fff',
-              height: '76vh',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              borderRadius: '8px',
-            }}
-          >
-            <Typography
-              variant="body1"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '8px',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <img src={SHARED_SVGS.NonSelectIcon} width={52} />
-              <span style={{ fontSize: '12px', color: '#454545' }}>
-                None Selected
-              </span>
-            </Typography>
-          </Box>
-        )
       ) : (
         <Box
           sx={{
-            p: 2,
-            width: '100%',
-            boxSizing: 'border-box',
-            background: '#ffffff',
+            textAlign: 'center',
+            mt: 0,
+            backgroundColor: '#fff',
+            height: '76vh',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
             borderRadius: '8px',
           }}
         >
-          {/* Existing search and supplier list logic */}
+          <Typography
+            variant="body1"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <img src={SHARED_SVGS.NonSelectIcon} width={52} />
+            <span style={{ fontSize: '12px', color: '#454545' }}>
+              None Selected
+            </span>
+          </Typography>
         </Box>
       )}
     </div>
