@@ -16,6 +16,7 @@ import { Header } from './header';
 import { IHeaderAction } from './type';
 import { v4 as uuidv4 } from 'uuid';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 interface Props {
   media: UploadFile[];
   currentMediaId?: string | null;
@@ -38,6 +39,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
     );
 
     const [currentImageIndex, setCurrentImageIndex] = React.useState<number>(0);
+
     const onClose = () => {
       setCurrentImageIndex(0);
       setLocalImages([]);
@@ -110,6 +112,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
       onClose();
       onSubmit?.(localImages);
     };
+
     const actions: IHeaderAction[] = [
       {
         icon: (
@@ -203,10 +206,10 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
               data={undeletedImgs}
               pagingEnabled={true}
               onSnapToItem={(index: number) => setCurrentImageIndex(index)}
-              renderItem={({ item, index }) => {
+              renderItem={({ item }) => {
                 return (
                   <Image
-                    key={index}
+                    key={item.id}
                     src={item.path}
                     source={{ uri: item.path }}
                     style={[globalStyles.height100, globalStyles.width100]}
