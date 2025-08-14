@@ -236,9 +236,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   // Handle toggle for dropdown
   const handleToggle = (id: number) => {
     setExpandedSupplier(expandedSupplier === id ? null : id);
-    if (expandedSupplier !== id) {
-      setLocalSelectDivision(selectedDivisions[id]);
-    }
   };
 
   const updateDivisionList = (supplierId: number) => {
@@ -248,9 +245,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
         [supplierId]: localSelectDivision,
       };
     });
-    setLocalSelectDivision([]);
+
     setSelectedDivisionsDrowAction(false);
-    setExpandedSupplier(null);
   };
 
   // Handle division selection
@@ -729,11 +725,14 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                       {expandedSupplier === supplier?.id && (
                         <div
                           className="listItems-edit"
-                          onClick={() =>
+                          onClick={() => {
                             setSelectedDivisionsDrowAction(
                               !selectDivisionsDrownAction
-                            )
-                          }
+                            );
+                            setLocalSelectDivision(
+                              selectedDivisions[supplier?.id]
+                            );
+                          }}
                         >
                           <span className="listItems-edit-header primary-font-semibold">
                             Edit Divisions
@@ -765,6 +764,15 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             </ListItemSecondaryAction>
                           </div>
                         </div>
+                      )}
+                      {expandedSupplier === supplier?.id && (
+                        <ul className="select-division-list">
+                          {selectedDivisions[supplier?.id]?.map((each) => (
+                            <span className="select-division-list-each primary-font-regular">
+                              {each?.name}
+                            </span>
+                          ))}
+                        </ul>
                       )}
 
                       {/* Division Data */}
@@ -867,7 +875,15 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                               gap: '2px',
                             }}
                           >
-                            <div>
+                            <div
+                              onChange={() =>
+                                supplier?.id &&
+                                handleSelectAllClick(
+                                  supplier?.id,
+                                  supplier?.divisions
+                                )
+                              }
+                            >
                               <Checkbox
                                 edge="start"
                                 checked={
@@ -875,13 +891,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                                   localSelectDivision?.length > 0 &&
                                   localSelectDivision?.length ===
                                     supplier?.divisions.length
-                                }
-                                onChange={() =>
-                                  supplier?.id &&
-                                  handleSelectAllClick(
-                                    supplier?.id,
-                                    supplier?.divisions
-                                  )
                                 }
                                 sx={{
                                   color: '#CCCCCC',
@@ -958,7 +967,10 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           />
                           <ZoButton
                             label={'Cancel'}
-                            onClick={() => {}}
+                            onClick={() => {
+                              setSelectedDivisionsDrowAction(false);
+                              setLocalSelectDivision([]);
+                            }}
                             style={{
                               display: 'flex',
                               padding: '4px 8px',
