@@ -909,6 +909,7 @@ export interface UpdateColumnMappingRequest {
       | LedgerMasterColumnsForMapping;
     companyCode: string;
     notMappedFields?: string[];
+    customAttributes?: Record<any, string>;
   };
   params: {
     erpSyncBatchId?: string;
