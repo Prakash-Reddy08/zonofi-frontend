@@ -27,8 +27,9 @@ export const MoreOptionBottomSheetModal = forwardRef(
     const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
     const bottomInsets = React.useMemo(
       () => bottomTabBarHeight,
-      [bottomTabBarHeight]
+      [bottomTabBarHeight],
     );
+
     const {
       onChange,
       navigation,
@@ -107,7 +108,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
       ?.filter((item) =>
         isNotDistributor
           ? item.key.includes('sales')
-          : item.key.includes('distributor')
+          : item.key.includes('distributor'),
       );
 
     return (
@@ -131,6 +132,9 @@ export const MoreOptionBottomSheetModal = forwardRef(
               [
                 globalStyles.flex1,
                 globalStyles.flexColAlFlexStartJcCenter,
+                globalStyles.borderRd6,
+                globalStyles.mB30,
+                globalStyles.pV8,
                 {
                   backgroundColor: colors['lightTheme'].white,
                   width: ACTUAL_WIDTH * 0.6,
@@ -166,7 +170,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
         </BottomSheetView>
       </BottomSheet>
     );
-  }
+  },
 );
 
 const styles = StyleSheet.create({
