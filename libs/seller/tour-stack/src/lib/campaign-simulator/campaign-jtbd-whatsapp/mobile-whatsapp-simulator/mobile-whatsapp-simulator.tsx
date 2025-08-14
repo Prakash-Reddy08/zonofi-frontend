@@ -1,13 +1,9 @@
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './mobile-whatsapp-simulator.scss';
-import { WhatsappChatSimulator } from '../whatspp-chat-simulator/whatsapp-chat-simulator';
 import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
-import {
-  CustomInputTextArea,
-  CustomSwipeableDrawer,
-  WhatsappChatMenu,
-} from './components';
+import { CustomInputTextArea } from './components';
+import { MobileWhatsappSimulatorBody } from '../mobile-whatsapp-simulator-body/mobile-whatsapp-simulator-body';
 
 interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator: (url: string) => void;
@@ -18,24 +14,15 @@ export const MobileWhatsappSimulator: React.FC<
   MobileWhatsappSimulatorProps
 > = ({ changeToZonoMoneySimulator, setContentIndex }) => {
   const {
-    chatContainerRef,
     chatInputBorderRadius,
-    containerRef,
+    customer,
     firmName,
-    groupedMessages,
     handleKeyDown,
-    menuItems,
     msgText,
-    onCloseMenu,
-    onMenuClick,
-    onMenuItemClick,
-    onSendMenuClick,
-    openMenu,
-    publishQuickReply,
     sendWhatsappMessage,
+    setCustomer,
     setMsgText,
-    quickReply,
-  } = useMobileWhatsappSimulator({ setContentIndex });
+  } = useMobileWhatsappSimulator();
 
   return (
     <div className="mobile-whatsapp-simulator tertiary-font-regular">
@@ -81,14 +68,12 @@ export const MobileWhatsappSimulator: React.FC<
         style={{
           background: `url(${SHARED_PNGS.MobileWhatsappBackground})`,
         }}
-        ref={containerRef}
       >
-        <WhatsappChatSimulator
+        <MobileWhatsappSimulatorBody
           changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-          chatContainerRef={chatContainerRef}
-          groupedMessages={groupedMessages}
-          publishQuickReply={publishQuickReply}
-          onMenuClick={onMenuClick}
+          customer={customer}
+          setContentIndex={setContentIndex}
+          setCustomer={setCustomer}
         />
       </div>
       <div className="mobile-whatsapp-simulator-footer">
@@ -130,20 +115,6 @@ export const MobileWhatsappSimulator: React.FC<
           <div className="footer-navigation-bar" />
         </div>
       </div>
-      {openMenu && (
-        <CustomSwipeableDrawer
-          open={openMenu}
-          onClose={onCloseMenu}
-          maxHeight="80%"
-        >
-          <WhatsappChatMenu
-            items={menuItems}
-            onMenuItemClick={onMenuItemClick}
-            onSendClick={onSendMenuClick}
-            quickReply={quickReply}
-          />
-        </CustomSwipeableDrawer>
-      )}
     </div>
   );
 };
