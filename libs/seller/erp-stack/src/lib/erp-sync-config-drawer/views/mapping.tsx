@@ -110,7 +110,11 @@ export const Mapping: React.FC<MappingProps> = ({
         sNo: index + 1,
         masterColumns: (
           <div className="erp-mapping-master-column">
-            <TextPair firstText={firstText} secondText={item?.type} />
+            <TextPair
+              firstText={firstText}
+              secondText={item?.type}
+              style={{ display: 'flex', flexDirection: 'column' }}
+            />
           </div>
         ),
         arrow: <img src={Z_SVGS.RightArrow} />,
@@ -222,6 +226,17 @@ export const Mapping: React.FC<MappingProps> = ({
       }
     });
 
+    const customAttributes: Record<string, any> = {};
+    listData
+      ?.filter((i) => {
+        return i?.type === 'custom';
+      })
+      ?.forEach((i) => {
+        if (i?.selectedFileColumn?.value) {
+          customAttributes[i?.masterColumn] = i?.selectedFileColumn?.value;
+        }
+      });
+
     updateColumnMappingAPI({
       params: {
         master: selectedMaster.endsWith('Beat Plan')
@@ -235,6 +250,7 @@ export const Mapping: React.FC<MappingProps> = ({
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
+        customAttributes: customAttributes,
       },
     });
   };
@@ -325,38 +341,73 @@ export const Mapping: React.FC<MappingProps> = ({
       const requiredColumnsSet = new Set(
         mandatoryColumns?.mandatoryColumns || []
       );
-      const newListData = Object.entries(masterColumnNames)?.map(
-        ([column, value], index) => {
+
+      const newListData = Object.entries(masterColumnNames)
+        ?.filter(([i, value]) => {
+          return i !== 'customAttributes';
+        })
+        ?.map(([columnLabel, columnDBName], index) => {
           if (columnMapping) {
             return {
               id: index,
-              masterColumn: column,
-              masterColumnLabel: column,
+              masterColumn: columnLabel,
+              masterColumnLabel: columnLabel,
               selectedFileColumn: {
-                label: columnMapping[value] || '',
-                value: columnMapping[value] || '',
+                label:
+                  columnMapping?.['customAttributes']?.[columnDBName] || '',
+                value:
+                  columnMapping?.['customAttributes']?.[columnDBName] || '',
               },
               type: '',
-              required: requiredColumnsSet.has(value),
+              required: requiredColumnsSet.has(columnDBName),
               error: false,
             };
           }
           return {
             id: index,
-            masterColumn: column,
-            masterColumnLabel: column,
+            masterColumn: columnLabel,
+            masterColumnLabel: columnLabel,
             selectedFileColumn: {
               label: '',
               value: '',
             },
             type: '',
+            required: requiredColumnsSet.has(columnDBName),
+            error: false,
+          };
+        });
+
+      let customAttributesFields = Object?.entries?.(
+        masterColumnNames['customAttributes']
+      )?.map(([column, value], index) => {
+        if (columnMapping) {
+          return {
+            id: index,
+            masterColumn: column,
+            masterColumnLabel: column,
+            selectedFileColumn: {
+              label: columnMapping[value] || '',
+              value: columnMapping[value] || '',
+            },
+            type: 'custom',
             required: requiredColumnsSet.has(value),
             error: false,
           };
         }
-      );
-
-      setListData(newListData);
+        return {
+          id: index,
+          masterColumn: column,
+          masterColumnLabel: column,
+          selectedFileColumn: {
+            label: '',
+            value: '',
+          },
+          type: 'custom',
+          required: requiredColumnsSet.has(value),
+          error: false,
+        };
+      });
+      setListData([...newListData, ...customAttributesFields]);
     }
   }, [getErpColumnMappingResponse]);
 
