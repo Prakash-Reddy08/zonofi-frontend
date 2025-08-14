@@ -29,8 +29,8 @@ interface UseAssignSegmentsAndRoutes {
     selectedRoutes,
     selectedSegments,
   }: {
-    selectedSegments: Channel[];
-    selectedRoutes: Channel[];
+    selectedSegments: RootCustomerGroups[];
+    selectedRoutes: RootCustomerGroups[];
   }) => void;
 }
 export const useAssignSegmentsAndRoutes = ({
@@ -198,12 +198,14 @@ export const useAssignSegmentsAndRoutes = ({
   const triggerOnSave = () => {
     if (onSave) {
       const findChannelById = (
-        folder: Folder | undefined,
+        folder: SubFolders | undefined,
         channelId: string
-      ): Channel | null => {
+      ): RootCustomerGroups | null => {
         if (!folder) return null;
 
-        const channel = folder.channels?.find((ch) => ch.id === channelId);
+        const channel = folder.customerGroups?.find(
+          (ch) => ch.id === channelId
+        );
         if (channel) {
           return channel;
         }
@@ -219,10 +221,10 @@ export const useAssignSegmentsAndRoutes = ({
       };
 
       const customerSegmentRoutes = selectedCustomerSegments
-        .map((id) => findChannelById(customerSegments, id))
+        .map((id) => findChannelById(segmentFolders[0], id))
         .filter((item) => item !== null);
       const routeSegments = selectedRouteSegments
-        .map((id) => findChannelById(routes, id))
+        .map((id) => findChannelById(routeFolders[0], id))
         .filter((item) => item !== null);
 
       onSave?.({

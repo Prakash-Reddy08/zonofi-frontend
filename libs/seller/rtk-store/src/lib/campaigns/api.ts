@@ -15,6 +15,7 @@ import {
   ListFilterKeys,
   ListInputItemOptions,
   mapDataToInputItems,
+  mapDataToInputItemsFromAppliedFilter,
   Mappings,
   MobileSiftScreen,
   SiftScreenEnum,
@@ -577,41 +578,42 @@ export const campaginsApi = Api.injectEndpoints({
             })
           );
 
-          const campaignStatusList = mapDataToInputItems(
+          const campaignStatus = mapDataToInputItemsFromAppliedFilter(
             campaignStatusArray,
             'id',
             'name',
-            'false'
+            ListInputItemOptions.campaignStatus
           )?.filter((x: any) => x.value);
 
-          const dynamicSegmentsList = mapDataToInputItems(
+          const dynamicSegments = mapDataToInputItemsFromAppliedFilter(
             dynamicSegmentsArray,
             'id',
             'name',
-            'false'
-          )?.filter((x: any) => x?.value);
+            ListInputItemOptions.dynamicSegments
+          )?.filter((x: any) => x.value);
 
-          const routesList = mapDataToInputItems(
+          const routes = mapDataToInputItemsFromAppliedFilter(
             routesArray,
             'id',
             'name',
-            'false'
-          )?.filter((x: any) => x?.value);
-          const segmentsList = mapDataToInputItems(
+            ListInputItemOptions.routes
+          )?.filter((x: any) => x.value);
+
+          const segments = mapDataToInputItemsFromAppliedFilter(
             segmentsArray,
             'id',
             'name',
-            'false'
-          )?.filter((x: any) => x?.value);
+            ListInputItemOptions.segments
+          )?.filter((x: any) => x.value);
 
           dispatch(
             updateSiftByScreen({
               screen: SiftScreenEnum.CAMPAIGN_ATTEMPTS,
               filters: {
-                campaignStatusList,
-                dynamicSegmentsList,
-                routesList,
-                segmentsList,
+                campaignStatus,
+                dynamicSegments,
+                routes,
+                segments,
               },
             })
           );
