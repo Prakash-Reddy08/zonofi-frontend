@@ -1,5 +1,5 @@
+import React, { useMemo } from 'react';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import React from 'react';
 import { BottomSheetModalWrapper, Divider, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { BottomSheetModalHeader } from '../bottomsheet-modal-header';
@@ -25,6 +25,8 @@ export const ProductSearchWithImageModal = React.forwardRef<
   BottomSheetModal,
   Props
 >((props, ref) => {
+  const snapPoints = useMemo(() => ['25%'], []);
+
   // props
   const { onCloseHandler } = props;
 
@@ -43,7 +45,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
           message: Strings.IMAGE_SIZE_LIMIT,
           responseStatus: '',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     } else {
       dispatch(
@@ -52,7 +54,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
           type: media.mime,
           width: media.width,
           height: media.height,
-        })
+        }),
       );
       setTimeout(onCloseHandler, 100);
     }
@@ -76,13 +78,14 @@ export const ProductSearchWithImageModal = React.forwardRef<
         onPress: onGalleryOpen,
       },
     ],
-    []
+    [],
   );
 
   return (
     <BottomSheetModalWrapper
       ref={ref}
       index={0}
+      snapPoints={snapPoints}
       enableOverDrag={false}
       enableContentPanningGesture={false}
       handleIndicatorStyle={[

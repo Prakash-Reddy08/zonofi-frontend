@@ -1,10 +1,9 @@
+import React from 'react';
 import {
   AddProductGroupModalRef,
-  FullScreenModalWrapperHandle,
   ImageCropModal,
   UploadFile,
 } from '@zonofi/zono-app';
-import React from 'react';
 import { AddProductMediaModal } from './add-product-media-modal';
 import { CfaSelectionModal } from './cfa-selection-modal';
 import { HeadDivisionSelectionModal } from './head-division-selection-modal';
@@ -46,7 +45,7 @@ export const AddProductGroupModal = React.forwardRef<
   const cfaSelectionModalRef = React.useRef<BottomSheetModal>(null);
   const divisionSelectModalRef = React.useRef<BottomSheetModal>(null);
   const imageActionModalRef = React.useRef<BottomSheetModal>(null);
-  const imageCropModalRef = React.useRef<FullScreenModalWrapperHandle>(null);
+  const imageCropModalRef = React.useRef<BottomSheetModal>(null);
 
   React.useImperativeHandle(ref, () => ({
     onOpenAddProductModal: () => addProductModalRef.current?.present(),
