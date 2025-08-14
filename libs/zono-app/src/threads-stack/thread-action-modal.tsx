@@ -21,6 +21,7 @@ interface ThreadActionModalProps {
     eventType?: TrackEventType;
     titleColor?: ColorValue;
   }[];
+  snapPoints?: string[];
 }
 
 export const ThreadActionModal = React.forwardRef(
@@ -31,6 +32,7 @@ export const ThreadActionModal = React.forwardRef(
       leftTopText = Strings.CLOSE,
       tittleText,
       threadActionData,
+      snapPoints,
     } = props;
 
     return (
@@ -40,6 +42,7 @@ export const ThreadActionModal = React.forwardRef(
           backgroundColor: colors['lightTheme'].background,
         }}
         onBackdropPress={onBackdropPress}
+        snapPoints={snapPoints}
       >
         <BottomSheetView
           style={[{ backgroundColor: colors['lightTheme'].background }]}
@@ -138,5 +141,5 @@ export const ThreadActionModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

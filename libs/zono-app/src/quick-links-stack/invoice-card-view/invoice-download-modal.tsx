@@ -1,4 +1,4 @@
-import { forwardRef, Ref } from 'react';
+import { forwardRef, Ref, useMemo } from 'react';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { Strings } from '../../constants';
 import { DownloadFileUrlData } from '../../hooks';
@@ -22,6 +22,7 @@ interface InvoiceDownloadModalProps {
 export const InvoiceDownloadModal = forwardRef(
   (props: InvoiceDownloadModalProps, ref: Ref<BottomSheetModal>) => {
     const { invoices, onClose: onCloseModal } = props;
+    const snapPoints = useMemo(() => ['16%'], []);
 
     const workspaceId = useAppSelector(getWorkspaceId);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -52,7 +53,7 @@ export const InvoiceDownloadModal = forwardRef(
           startDate: '',
           endDate: '',
         },
-      } as DownloadFileUrlData);
+      }) as DownloadFileUrlData;
 
     return (
       <BottomSheetModalWrapper
@@ -61,6 +62,7 @@ export const InvoiceDownloadModal = forwardRef(
         handleIndicatorStyle={{ height: 0 }}
         onBackdropPress={onClose}
         enablePanDownToClose={true}
+        snapPoints={snapPoints}
       >
         <BottomSheetView>
           <DownloadView
@@ -72,5 +74,5 @@ export const InvoiceDownloadModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

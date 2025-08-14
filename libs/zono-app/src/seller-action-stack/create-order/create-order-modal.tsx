@@ -1,4 +1,4 @@
-import React, { Ref } from 'react';
+import React, { memo, Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SVGS } from '../../assets';
 import { ThreadActionModal } from '../../threads-stack';
@@ -28,7 +28,7 @@ const getIconByType = (type: string, color: string) => {
 export const CreateOrderModal = React.forwardRef(
   (props: CreateOrderModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose } = props;
-
+    const snapPoints = React.useMemo(() => ['40%'], []);
     const onModalClose = () => {
       //@ts-ignore
       ref.current?.close();
@@ -49,7 +49,8 @@ export const CreateOrderModal = React.forwardRef(
         onLeftTextPress={onClose}
         tittleText={Strings.CREATE_ORDER}
         threadActionData={createOrderActions}
+        snapPoints={snapPoints}
       />
     );
-  }
+  },
 );

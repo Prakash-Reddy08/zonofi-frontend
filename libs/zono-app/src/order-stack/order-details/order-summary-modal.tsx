@@ -16,12 +16,18 @@ interface Props {
 export const OrderSummaryModal = React.forwardRef(
   (props: Props, ref: Ref<BottomSheetModal>) => {
     const { data } = props;
+    const snapPoints = React.useMemo(() => ['25%'], []);
+
     const onClose = () => {
       ref?.current.close();
     };
 
     return (
-      <BottomSheetModalWrapper ref={ref} onBackdropPress={onClose}>
+      <BottomSheetModalWrapper
+        ref={ref}
+        snapPoints={snapPoints}
+        onBackdropPress={onClose}
+      >
         <BottomSheetView
           style={{ backgroundColor: colors['lightTheme'].white }}
         >
@@ -83,5 +89,5 @@ export const OrderSummaryModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

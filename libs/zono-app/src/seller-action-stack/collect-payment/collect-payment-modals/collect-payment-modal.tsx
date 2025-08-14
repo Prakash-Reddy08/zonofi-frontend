@@ -25,6 +25,7 @@ const imagePickerConfig: Options & { multiple: true } = {
 export const CollectPaymentModal = React.forwardRef(
   (props: CollectPaymentModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose, onUploadPic } = props;
+    const snapPoints = React.useMemo(() => ['26%'], []);
 
     const dispatchError = () => {
       dispatch(
@@ -33,16 +34,16 @@ export const CollectPaymentModal = React.forwardRef(
           message: Strings.SOMETHING_WENT_WRONG,
           canDisplay: true,
           responseStatus: 'error',
-        })
+        }),
       );
     };
 
     const processImageResponse = (
-      response: Image | Image[]
+      response: Image | Image[],
     ): CollectMediaItem[] => {
       const processSingleImage = (
         item: Image,
-        index: number
+        index: number,
       ): CollectMediaItem => {
         const date = new Date(Number(item.modificationDate));
         const extension = item.mime.split('/')[1] || 'file';
@@ -51,7 +52,7 @@ export const CollectPaymentModal = React.forwardRef(
         const filename = item.filename
           ? String(item.filename)
           : `${Date.now()}_${index}_${Math.floor(
-              Math.random() * 1000
+              Math.random() * 1000,
             )}.${extension}`;
 
         return {
@@ -122,7 +123,8 @@ export const CollectPaymentModal = React.forwardRef(
         onLeftTextPress={onClose}
         tittleText={Strings.UPLOAD_PAYMENT}
         threadActionData={collectPaymentActions}
+        snapPoints={snapPoints}
       />
     );
-  }
+  },
 );
