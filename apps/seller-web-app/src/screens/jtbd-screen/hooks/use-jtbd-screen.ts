@@ -41,17 +41,15 @@ export const useJTBDScreen = () => {
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
   const tourData = useAppSelector(getTourDataFromFirbase);
   const jtbdEvents = useAppSelector(getJTBDEvents);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const [fetchEventReq] = useFetchEventsMutation();
 
   const campaignJtbdClick = () => {
     dispatch(updateCurrentTourId('user_tour'));
     dispatch(updateIsTourActive(true));
-    const activeChecklistItemIndex = tourData?.findIndex(
-      (i) => i.status === 'pending'
-    );
     console.log('activeChecklistItemIndex : ', activeChecklistItemIndex);
     const activeChecklistItem = tourData.find(
-      (item) => item?.order === (activeChecklistItemIndex || 0) + 1
+      (item) => item?.order === (activeChecklistItemIndex || 1)
     );
     navigate(CHECKLIST_NAV_MAP[activeChecklistItem?.title]?.route, {
       state: {
