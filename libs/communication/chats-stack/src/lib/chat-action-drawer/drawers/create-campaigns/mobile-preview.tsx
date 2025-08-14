@@ -191,7 +191,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           }}
         >
           <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} />
-          {/* <div>
+          <div>
             {processProductText(
               {
                 messages: product?.messages?.map((x) => x?.value),
@@ -199,7 +199,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               },
               theme
             )}
-          </div> */}
+          </div>
         </div>
         <div
           className="campaign-mobile-preview-hr-line"
