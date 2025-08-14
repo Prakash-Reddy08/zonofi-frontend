@@ -47,7 +47,7 @@ export const useJTBDScreen = () => {
   const campaignJtbdClick = () => {
     dispatch(updateCurrentTourId('user_tour'));
     dispatch(updateIsTourActive(true));
-    const activeChecklistItem = tourData[activeChecklistItemIndex];
+    const activeChecklistItem = tourData[activeChecklistItemIndex - 1];
     navigate(CHECKLIST_NAV_MAP[activeChecklistItem?.title]?.route, {
       state: {
         params: CHECKLIST_NAV_MAP[activeChecklistItem?.title]?.params,

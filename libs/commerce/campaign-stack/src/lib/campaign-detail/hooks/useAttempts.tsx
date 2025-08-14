@@ -75,7 +75,6 @@ export const useAttempts = (props: AttemptsProps) => {
       data?.id && getChannelDetails(data?.id);
     },
   });
-  const [attemptId, setAttemptId] = useState('');
 
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
@@ -96,10 +95,20 @@ export const useAttempts = (props: AttemptsProps) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [activeItem, setActiveItem] = useState([{ id: '' }]);
+  const [attemptId, setAttemptId] = useState('');
 
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_ATTEMPTS)
   );
+
+  const dates = campaignAttemptResponse?.data?.data?.attemptsSummary
+    ? campaignAttemptResponse?.data?.data?.attemptsSummary?.map((x) => ({
+        id: x?.id,
+        attemptDate: moment(x?.attemptDate).isSame(moment(), 'day')
+          ? moment(x?.attemptDate).format('[Today] D MMMM h:mma')
+          : moment(x?.attemptDate).format('D MMMM h:mma'),
+      }))
+    : [];
 
   const getAttemptsList = (searchKey?: string) => {
     const campaignStatusList = appliedSiftFilters?.campaignStatus ?? [];
@@ -117,7 +126,7 @@ export const useAttempts = (props: AttemptsProps) => {
       dynamicSegmentsList,
       routesList,
       segmentsList,
-      ...(attemptId ? { attemptId } : {}),
+      ...(attemptId ? { attemptId } : { attemptId: dates[0]?.id }),
     });
   };
 
@@ -183,9 +192,10 @@ export const useAttempts = (props: AttemptsProps) => {
   };
 
   const downloadCampaignCustomer = () => {
-    const channelId =
-      getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
-    const stats = getSelectedIds(ListInputItemOptions.messageStatus);
+    const stats = appliedSiftFilters?.campaignStatus ?? [];
+    const dynamicSegmentsList = appliedSiftFilters?.dynamicSegments ?? [];
+    const routesList = appliedSiftFilters?.routes ?? [];
+    const segmentsList = appliedSiftFilters?.segments ?? [];
     downloadCampaignCustomerApi({
       sellerWorkspaceId: workspace.id,
       pageNo: pageNo,
@@ -194,8 +204,10 @@ export const useAttempts = (props: AttemptsProps) => {
       ...(searchKey ? { searchKey } : {}),
       filters: {
         ...(stats && !_.isEmpty(stats) ? { campaignStatus: stats } : {}),
-        ...(channelId && !_.isEmpty(channelId)
-          ? { segments: [channelId] }
+        ...(!_.isEmpty(segmentsList) ? { segments: segmentsList } : {}),
+        ...(!_.isEmpty(routesList) ? { routes: routesList } : {}),
+        ...(!_.isEmpty(dynamicSegmentsList)
+          ? { dynamicSegments: dynamicSegmentsList }
           : {}),
       },
     });
@@ -300,12 +312,13 @@ export const useAttempts = (props: AttemptsProps) => {
           footerData,
         ]
       : [];
-  const dates = campaignAttemptResponse?.data?.data?.attemptsSummary
-    ? campaignAttemptResponse?.data?.data?.attemptsSummary?.map((x) => ({
-        id: x?.id,
-        attemptDate: moment(x?.attemptDate).format('DD/MM/YYYY HH:mm:ss'),
-      }))
-    : [];
+
+  // useEffect(() => {
+  //    if (dates?.length > 0) {
+  //     setAttemptId(dates?.[0]?.id)
+  //    }
+  // },[campaignAttemptResponse])
+
   const data_ = {
     columns,
     pageNo,

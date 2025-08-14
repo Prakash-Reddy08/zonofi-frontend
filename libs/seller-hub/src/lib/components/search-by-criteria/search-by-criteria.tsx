@@ -96,7 +96,13 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             )}
           </div>
         </div>
-        <div className="font-medium cancel-text" onClick={onSearchCancel}>
+        <div
+          className="font-medium cancel-text"
+          onClick={() => {
+            setSearchKey('');
+            onSearchCancel?.();
+          }}
+        >
           Cancel
         </div>
       </View>

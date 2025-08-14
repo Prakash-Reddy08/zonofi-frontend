@@ -968,6 +968,8 @@ export interface CampaignCustomerReportDownloadRequest {
   filters: {
     campaignStatus?: string[];
     segments?: string[];
+    routes?: string[];
+    dynamicSegments?: string[];
   };
 }
 
@@ -1182,31 +1184,6 @@ export interface CampaignAttemptCustomer {
   isFooter?: boolean;
   addedDate?: string;
 }
-
-const nklfedn = {
-  dynamicSegments: [
-    {
-      id: 'e6110980-2e86-43e6-b634-0f18e1aa2830',
-      name: 'Dormant customers',
-    },
-  ],
-  routes: [],
-  segments: [],
-  campaignStatus: [
-    {
-      key: 'MESSAGE_SENT',
-      formattedKey: 'SENT',
-    },
-    {
-      key: 'MESSAGE_SEEN',
-      formattedKey: 'IMPRESSIONS',
-    },
-    {
-      key: 'engaged',
-      formattedKey: 'ENGAGED',
-    },
-  ],
-};
 
 export interface CampaignAttemptsResponse {
   statusCode: number;
