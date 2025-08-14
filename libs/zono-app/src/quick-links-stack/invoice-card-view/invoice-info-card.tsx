@@ -19,7 +19,6 @@ import { Tag, Text } from '../../common';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { useDownloadFile } from '../../hooks';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 
 interface InvoiceInfoCardProps {
   item: Invoice;
@@ -169,6 +168,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                   <Text
                     style={[
                       globalStyles.ttHovesMedium16,
+                      globalStyles.flexWrap,
                       {
                         color: colors['lightTheme'].primaryTextBlack,
                         maxWidth: ACTUAL_WIDTH * 0.6,
@@ -181,11 +181,11 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                     <Text
                       style={[
                         globalStyles.ttHovesMedium12,
+                        globalStyles.flexWrap,
                         {
                           color: colors['lightTheme'].textSecondary,
-                          width: ACTUAL_WIDTH * 0.6,
+                          maxWidth: ACTUAL_WIDTH * 0.6,
                         },
-                        globalStyles.flexWrap,
                       ]}
                     >
                       {getCustomerNameText()}
