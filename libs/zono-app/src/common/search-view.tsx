@@ -49,7 +49,7 @@ export const SearchView = <T,>({
   extraData,
   onEndReached,
   onEndReachedThreshold,
-  isShowInitialData = false,
+  isShowInitialData,
   searchType = SearchType.TEXT,
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
