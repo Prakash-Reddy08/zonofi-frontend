@@ -632,6 +632,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
+      campId &&
+      !_.isEmpty(campId) &&
+      actionType !== CampaignActionType.CAMPAIGN_EDIT
+    ) {
+      formData.append('id', campId);
+    }
+
+    if (
       campaignData?.audienceType === 'ctwa' ||
       campaignData?.whatsAddEnabled
     ) {
@@ -835,16 +843,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       previewCompletedFn();
       return;
     }
-
-    console.log('campId: ', campId);
-    console.log(
-      'campaignData?.selectedCampaignId: ',
-      campaignData?.selectedCampaignId
-    );
-    console.log('campaignId: ', campaignId);
-
-    console.log('formData: ', formData.get('id'));
-    console.log('actionType: ', actionType);
 
     await createCampaign({
       workspaceId: workspace.id,
