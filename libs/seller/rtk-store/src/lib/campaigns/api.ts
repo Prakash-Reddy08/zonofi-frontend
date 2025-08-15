@@ -4,6 +4,8 @@ import {
   getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   getTourDataFromFirbase,
+  updateActiveChecklistItemIndex,
+  updateActiveChecklistItemIndexDB,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
 } from './../tour/slice';
@@ -295,12 +297,8 @@ export const campaginsApi = Api.injectEndpoints({
         queryFulfilled.then((response) => {
           if (response?.data) {
             if (getIsTourActive(store.getState())) {
-              if (getActiveTourTooltipIndex(store.getState()) === 11) {
-                dispatch(
-                  updateActiveTourTooltipIndex(
-                    getActiveTourTooltipIndex(store.getState()) + 1
-                  )
-                );
+              if (getActiveTourTooltipIndex(store.getState()) === 13) {
+                dispatch(updateActiveTourTooltipIndex(11));
                 const checklistItemId = getTourDataFromFirbase(
                   store.getState()
                 )?.find(
@@ -317,6 +315,8 @@ export const campaginsApi = Api.injectEndpoints({
                 8
               );
             }
+            dispatch(updateActiveChecklistItemIndex(8));
+            dispatch(updateActiveChecklistItemIndexDB(8));
           }
         });
       },
