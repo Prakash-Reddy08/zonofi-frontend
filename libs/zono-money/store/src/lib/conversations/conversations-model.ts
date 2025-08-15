@@ -129,3 +129,11 @@ export interface MessageMediaRequest {
   contentType: string;
   userId?: string;
 }
+
+export interface PublishMessagePayload {
+  sellerWorkspaceId: string;
+  conversationId?: string;
+  channelId?: string;
+  inviteIds?: string[];
+  message: MessagePayload;
+}
