@@ -70,6 +70,7 @@ export const useIntegrationDetail = ({
   const [selectedMaster, setSelectedMaster] = useState<MasterEnum>();
   const [uploadInvoiceApi, uploadInvoiceApiResponse] =
     useUploadInvoicePdfTemplateMutation();
+  const [isPreview, setIsPreview] = useState(true);
   const [showInvoicePdfParser, setShowInvoicePdfParser] = useState(false);
   const integration = availableIntegrations.find((item) => item?.id === id);
 
@@ -480,5 +481,7 @@ export const useIntegrationDetail = ({
     openInvoicePdfUpload,
     showInvoicePdfParser,
     setShowInvoicePdfParser,
+    isPreview,
+    setIsPreview,
   };
 };

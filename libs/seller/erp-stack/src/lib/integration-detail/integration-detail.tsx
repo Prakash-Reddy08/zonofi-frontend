@@ -80,6 +80,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     openInvoicePdfUpload,
     showInvoicePdfParser,
     setShowInvoicePdfParser,
+    isPreview,
+    setIsPreview,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -92,9 +94,12 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   });
   return (
     <>
-      {showInvoicePdfParser &&
-      [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id) ? (
-        <InvoicePdfViewer onBack={() => setShowInvoicePdfParser(false)} />
+      {true && [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id) ? (
+        <InvoicePdfViewer
+          onBack={() => setShowInvoicePdfParser(false)}
+          isPreview={isPreview}
+          setIsPreview={setIsPreview}
+        />
       ) : (
         <DetailWrapper
           title={integration?.title || ''}
