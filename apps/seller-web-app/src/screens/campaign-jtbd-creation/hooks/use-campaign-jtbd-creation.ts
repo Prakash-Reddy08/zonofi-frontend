@@ -25,7 +25,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   ALL_ROUTES,
   Strings,
@@ -357,7 +357,7 @@ export const useCampaignJtbdCreation = () => {
       const data_ = campaignListResponse?.data?.data?.find((x) =>
         x?.name?.includes('Trial')
       );
-      if (data_) {
+      if (data_ && !isEmpty(data_.customers)) {
         const data = getCampaignTemplateResponse(
           [data_.template],
           SelectedTemplate.ALL,
