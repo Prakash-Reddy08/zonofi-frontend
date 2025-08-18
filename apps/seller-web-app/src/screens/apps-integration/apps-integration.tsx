@@ -15,6 +15,8 @@ interface AppsIntegrationProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
   refreshAppsList: () => void;
   integrations: Omit<IntegrationCardProps, 'onInstall' | 'onViewDetails'>[];
+  isInvoiceUploaded?: boolean;
+  invoiceLastUpdatedAt?: string;
 }
 export const AppsIntegration: React.FC<AppsIntegrationProps> = ({
   appListData,
@@ -22,6 +24,8 @@ export const AppsIntegration: React.FC<AppsIntegrationProps> = ({
   setSelectedTab,
   refreshAppsList,
   integrations,
+  isInvoiceUploaded,
+  invoiceLastUpdatedAt,
 }) => {
   const {
     selectedIntegrationId,
@@ -54,6 +58,8 @@ export const AppsIntegration: React.FC<AppsIntegrationProps> = ({
         availableIntegrations={availableIntegrations}
         appId={appId}
         appListData={appListData}
+        isInvoiceUploaded={isInvoiceUploaded}
+        invoiceLastUpdatedAt={invoiceLastUpdatedAt}
       />
     </div>
   );
