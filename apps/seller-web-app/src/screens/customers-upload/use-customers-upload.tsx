@@ -187,6 +187,17 @@ export const useCustomersUpload = () => {
       }
     });
 
+    const customAttributes: Record<string, any> = {};
+    listData
+      ?.filter((i) => {
+        return i?.type === 'custom';
+      })
+      ?.forEach((i) => {
+        if (i?.selectedFileColumn?.value) {
+          customAttributes[i?.masterColumn] = i?.selectedFileColumn?.value;
+        }
+      });
+
     updateColumnMappingAPI({
       params: {
         erpSyncBatchId: params.get('erpSyncBatchId') || '',
@@ -197,6 +208,7 @@ export const useCustomersUpload = () => {
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
+        customAttributes: customAttributes,
       },
     });
   };
@@ -260,39 +272,85 @@ export const useCustomersUpload = () => {
           };
         });
       });
-      if (getErpColumnMappingResponse?.data?.masterColumnNames) {
-        const requiredColumns =
-          getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryColumns;
-        setListData(() => {
-          return Object.entries(
-            getErpColumnMappingResponse?.data?.masterColumnNames
-          )?.map(([i, value], index) => {
-            let selectedVal = null;
-            if (
-              getErpColumnMappingResponse?.data?.columnMapping?.[i] &&
-              getErpColumnMappingResponse?.data?.fileColumnNames?.includes(
-                getErpColumnMappingResponse?.data?.columnMapping?.[i]
-              )
-            ) {
-              selectedVal = {
-                label:
-                  getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
-                value:
-                  getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
+      const {
+        columnMapping,
+        fileColumnNames,
+        masterColumnNames,
+        mandatoryColumns,
+      } = getErpColumnMappingResponse?.data || {};
+
+      if (masterColumnNames) {
+        const requiredColumnsSet = new Set(mandatoryColumns?.mandatoryColumns);
+        const newListData = Object.entries(masterColumnNames)
+          ?.filter(([i, value]) => {
+            return i !== 'customAttributes';
+          })
+          ?.map(([columnLabel, columnDBName], index) => {
+            if (columnMapping) {
+              return {
+                id: index,
+                masterColumn: columnLabel,
+                masterColumnLabel: columnLabel,
+                selectedFileColumn: {
+                  label:
+                    columnMapping?.['customAttributes']?.[columnDBName] || '',
+                  value:
+                    columnMapping?.['customAttributes']?.[columnDBName] || '',
+                },
+                type: '',
+                required: requiredColumnsSet.has(columnDBName),
+                error: false,
               };
             }
             return {
               id: index,
-              masterColumn: i,
-              masterColumnLabel: i,
-              selectedFileColumn: selectedVal,
-              // type: 'Type: Value - 13 Char',
+              masterColumn: columnLabel,
+              masterColumnLabel: columnLabel,
+              selectedFileColumn: {
+                label: '',
+                value: '',
+              },
               type: '',
-              required: requiredColumns?.includes(value),
+              required: requiredColumnsSet.has(columnDBName),
               error: false,
             };
           });
-        });
+
+        let customAttributesFields = [];
+
+        if (masterColumnNames['customAttributes']) {
+          customAttributesFields = Object?.entries?.(
+            masterColumnNames['customAttributes']
+          )?.map(([column, value], index) => {
+            if (columnMapping) {
+              return {
+                id: index,
+                masterColumn: column,
+                masterColumnLabel: column,
+                selectedFileColumn: {
+                  label: columnMapping[value] || '',
+                  value: columnMapping[value] || '',
+                },
+                type: 'custom',
+                required: requiredColumnsSet.has(value),
+                error: false,
+              };
+            }
+            return {
+              id: index,
+              masterColumn: column,
+              masterColumnLabel: column,
+              selectedFileColumn: {
+                label: '',
+                value: '',
+              },
+              type: 'custom',
+              required: requiredColumnsSet.has(value),
+              error: false,
+            };
+          });
+        }
+        setListData([...newListData, ...customAttributesFields]);
       }
     }
     if (getErpColumnMappingResponse?.isError) {
