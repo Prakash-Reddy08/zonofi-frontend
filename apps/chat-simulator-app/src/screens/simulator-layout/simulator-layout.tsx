@@ -12,6 +12,7 @@ interface SimulatorLayoutScreenProps {
   leftHeadingIcon: JSX.Element;
   leftBodyHeading: string;
   leftBodyItems: BodyItem[];
+  noPadding?: boolean;
   rightHeading: string;
   rightBody: JSX.Element;
   showLeftSection?: boolean;
@@ -23,13 +24,18 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
   leftHeadingIcon,
   leftBodyHeading,
   leftBodyItems,
+  noPadding = false,
   rightHeading,
   rightBody,
   showLeftSection = true,
   showRightSectionHeader = true,
 }) => {
   return (
-    <div className="simulator-layout primary-font-regular">
+    <div
+      className={`simulator-layout primary-font-regular ${
+        noPadding ? 'no-padding' : ''
+      }`}
+    >
       {showLeftSection && (
         <div className="simulator-layout-left">
           <div className="simulator-layout-left-header">
@@ -65,7 +71,9 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
           </div>
         </div>
       )}
-      <div className="simulator-layout-right">
+      <div
+        className={`simulator-layout-right ${noPadding ? 'no-padding' : ''}`}
+      >
         {showRightSectionHeader && (
           <div className="simulator-layout-right-header">
             <span className="simulator-layout-right-header-text primary-font-semibold">

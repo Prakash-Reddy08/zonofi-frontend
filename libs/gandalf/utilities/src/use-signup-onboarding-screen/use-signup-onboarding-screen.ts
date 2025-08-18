@@ -63,7 +63,6 @@ export const useSignupOnboardingScreen = () => {
 
   const testAIAgent = () => {
     setShowAgentReadyModal(false);
-    dispatch(updateShouldTrainAgent(false));
   };
 
   const extractS3Info = (presignedUrl: string) => {

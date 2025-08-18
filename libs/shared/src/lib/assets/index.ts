@@ -732,6 +732,9 @@ import flowBotIcon from './svgs/flowBotIcon.svg';
 import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
 import DocumentScannLottie from './lotties/document-scan.json';
 import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
+import { ReactComponent as InfoFillIconComponent } from './svgs/info-fill-icon.svg';
+import { ReactComponent as InfoFillWhiteIconComponent } from './svgs/info-fill-white-icon.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1464,6 +1467,8 @@ export const SHARED_SVGS = {
   AddCircleBlueOutlined,
   VerificationSuccessIcon,
   RotateAntiClockWhite,
+  InfoFillIconComponent,
+  InfoFillWhiteIconComponent,
 };
 
 export * from './svgs/sidebar-icons';

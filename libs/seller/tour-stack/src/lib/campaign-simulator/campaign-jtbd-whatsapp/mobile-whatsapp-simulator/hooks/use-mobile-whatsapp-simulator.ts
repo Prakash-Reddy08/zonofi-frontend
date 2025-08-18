@@ -5,8 +5,13 @@ import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
 import { MessageType } from '@zonofi/common/schema/message/enum';
 import {
   CustomerSearchResponse,
+  dispatch,
+  getAllMessages,
   getChannelMessages,
+  getCurrentChannelId,
   getWorkspace,
+  getWorkspaceId,
+  updateCurrentChannel,
   useAppSelector,
   useCreateTrialCampaignMutation,
   useGetAllCampaignsMutation,
@@ -26,18 +31,19 @@ export const useMobileWhatsappSimulator = ({
 }: useMobileWhatsappSimulatorProps) => {
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [channelId, setChannelId] = useState<string>('');
   const [customer, setCustomer] = useState<CustomerSearchResponse | null>(null);
   const [msgText, setMsgText] = useState<string>('');
   const [quickReply, setQuickReply] = useState<string>('');
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [msgId, setMsgId] = useState<string>('');
+  const channelId = useAppSelector(getCurrentChannelId);
+  console.log('test: channelId: ', channelId);
   const messages = useAppSelector(
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
-  const workspaceId = 'c788d34f-97ff-4420-a3da-89ce2b23f1ec';
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [getCampaignsListReq, getCampaignsListRes] =
     useGetAllCampaignsMutation();
   const [getCampaignCustomersReq, getCampaignCustomersRes] =
@@ -48,9 +54,15 @@ export const useMobileWhatsappSimulator = ({
     useCreateTrialCampaignMutation();
   const { publishWhatsappMessage } = usePublishMessage();
 
-  const { channelDetails, getChannelDetailsByCustomer } = useGetChannelDetails(
-    {}
-  );
+  const { channelDetails, getChannelDetailsByCustomer } = useGetChannelDetails({
+    onSuccess: (data) => {
+      dispatch(updateCurrentChannel(data?.id || ''));
+    },
+  });
+
+  const messagesData = useAppSelector(getAllMessages);
+
+  console.log('test: allMessages: ', messagesData);
 
   const textLines = useMemo(() => {
     if (!msgText) return false;
@@ -219,11 +231,12 @@ export const useMobileWhatsappSimulator = ({
     }
   }, [getCustomerDetailsRes]);
 
-  useEffect(() => {
-    if (channelDetails) {
-      setChannelId(channelDetails?.id);
-    }
-  }, [channelDetails]);
+  // useEffect(() => {
+  //   if (channelDetails) {
+  //     console.log('test: channelDetails: ', channelDetails);
+  //     dispatch(updateCurrentChannel(channelDetails?.id));
+  //   }
+  // }, [channelDetails]);
 
   useEffect(() => {
     if (

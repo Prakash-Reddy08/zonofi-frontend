@@ -14,7 +14,6 @@ import {
   TestAgentScreen,
   WabaSetupScreen,
 } from '../screens';
-import ChatSimulatorApp from '../../remote-apps/chat-simulator-app/index';
 import {
   AGENT_SETUP_ROUTE,
   BUILD_KNOWLEDGE_ROUTES,
