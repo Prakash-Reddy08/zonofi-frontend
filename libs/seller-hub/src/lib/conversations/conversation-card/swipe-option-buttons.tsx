@@ -26,10 +26,8 @@ const OptionButtons: React.FC<OptionButtonsProps> = ({
   onPress,
 }) => {
   return (
-    <div className="option-button" onClick={onPress}>
-      <div className="btn-icon" style={{ background }}>
-        {icon}
-      </div>
+    <div className="option-button" onClick={onPress} style={{ background }}>
+      <div className="btn-icon">{icon}</div>
       <div className="btn-label">{title}</div>
     </div>
   );
