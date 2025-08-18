@@ -6,6 +6,9 @@ import {
   getJTBDEvents,
   getTourDataFromFirbase,
   getWorkspaceId,
+  updateActiveChecklistItemIndex,
+  updateActiveTourModuleIndex,
+  updateActiveTourTooltipIndex,
   updateCurrentJTBDEvent,
   updateCurrentStepId,
   updateCurrentTooltipId,
@@ -16,6 +19,7 @@ import {
   useAppSelector,
   useFetchEventsMutation,
 } from '@zonofi/seller-rtk-store';
+import { getTourProgress } from '@zonofi/seller-tour-stack';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_PNGS } from '@zonofi/shared';
 import { CHECKLIST_NAV_MAP } from 'apps/seller-web-app/src/navigation/sidebar/helpers/checklist-nav-map';
 import { useEffect } from 'react';
@@ -39,19 +43,25 @@ export const useJTBDScreen = () => {
   const currentStepId = useAppSelector(getCurrentStepId);
   const workspaceId = useAppSelector(getWorkspaceId);
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
-  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourData = useAppSelector(getTourDataFromFirbase);
   const jtbdEvents = useAppSelector(getJTBDEvents);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const [fetchEventReq] = useFetchEventsMutation();
 
   const campaignJtbdClick = () => {
-    dispatch(updateCurrentTourId('user_tour'));
-    dispatch(updateIsTourActive(true));
-    const activeChecklistItem = tourData[activeChecklistItemIndex];
-    navigate(CHECKLIST_NAV_MAP[activeChecklistItem?.title]?.route, {
-      state: {
-        params: CHECKLIST_NAV_MAP[activeChecklistItem?.title]?.params,
-      },
+    getTourProgress()?.then((res) => {
+      dispatch(updateCurrentTourId('user_tour'));
+      dispatch(updateIsTourActive(true));
+      dispatch(updateActiveChecklistItemIndex(1));
+      dispatch(updateActiveTourTooltipIndex(0));
+      dispatch(updateActiveTourModuleIndex(0));
+      console.log('activeChecklistItemIndex : ', activeChecklistItemIndex);
+      const activeChecklistItem = tourData.find((item) => item?.order === 1);
+      navigate(CHECKLIST_NAV_MAP[activeChecklistItem?.title]?.route, {
+        state: {
+          params: CHECKLIST_NAV_MAP[activeChecklistItem?.title]?.params,
+        },
+      });
     });
   };
 
