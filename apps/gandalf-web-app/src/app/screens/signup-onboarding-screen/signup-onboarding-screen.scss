@@ -1,0 +1,133 @@
+@use '../../../styles.scss' as *;
+
+.signup-onboarding-screen {
+  @include flexGap(column, 0px);
+  width: 100%;
+  flex: 1;
+
+  &-header {
+    @include flexGap(row, 0px);
+    justify-content: space-between;
+    align-items: center;
+    background-color: #f5f1eb;
+    padding: 4px 24px;
+    padding-left: 14px;
+
+    &-left {
+      @include flexGap(row, 30px);
+      align-items: center;
+
+      &-icon {
+        display: flex;
+      }
+
+      &-profile {
+        @include flexGap(row, 8px);
+        align-items: center;
+
+        &-name {
+          font-size: 16px;
+        }
+      }
+    }
+
+    &-right {
+      @include flexGap(row, 24px);
+      align-items: center;
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 0px);
+    flex: 1;
+
+    &-top-strip {
+      @include flexGap(row, 8px);
+      padding: 8px 12px;
+      background-color: #ffefd1;
+      justify-content: space-between;
+
+      &-left {
+        @include flexGap(row, 8px);
+        align-items: center;
+
+        &-text {
+          color: #0a0a0a;
+          font-size: 13px;
+          letter-spacing: 0.26px;
+          line-height: 16px;
+        }
+      }
+
+      &-right {
+        @include flexGap(row, 8px);
+
+        .strip-btn {
+          width: fit-content;
+        }
+
+        .view-btn {
+          background-color: transparent;
+          border: 1px solid #1dab62;
+          border-radius: 4px;
+          color: #1dab62;
+        }
+
+        .retrain-btn {
+          background-color: #1dab62;
+          border: transparent;
+          border-radius: 4px;
+          color: #ffffff;
+        }
+      }
+    }
+
+    &-bottom-strip {
+      @include flexGap(row, 8px);
+      padding: 8px 12px;
+      background-color: #1dab62;
+      justify-content: space-between;
+
+      &-left {
+        @include flexGap(row, 8px);
+        align-items: center;
+
+        &-text {
+          color: #ffffff;
+          font-size: 13px;
+          letter-spacing: 0.26px;
+          line-height: 16px;
+        }
+      }
+
+      &-right {
+        @include flexGap(row, 8px);
+
+        .get-btn {
+          background-color: #ffffff;
+          border: 1px solid #1dab62;
+          border-radius: 8px;
+          color: #1dab62;
+          font-size: 12px;
+          width: max-content;
+        }
+      }
+    }
+  }
+
+  &-footer {
+    @include flexGap(row, 8px);
+    background-color: #f5f1eb;
+    padding: 12px;
+    padding-top: 8px;
+    align-items: flex-end;
+
+    .add-icon {
+      margin-bottom: 8px;
+    }
+
+    .chat-bar-input {
+      flex: 1;
+    }
+  }
+}

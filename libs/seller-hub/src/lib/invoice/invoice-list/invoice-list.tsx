@@ -45,6 +45,7 @@ interface InvoiceScreenProps {
   setSelectInvoice?: React.Dispatch<React.SetStateAction<boolean>>;
   handleSendBulkInvoice: () => void;
   showSelection?: boolean;
+  selectionModeEnabled?: boolean;
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
@@ -60,6 +61,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   isPageLoading,
   setSelectInvoice,
   showSelection,
+  selectionModeEnabled = false,
 }) => {
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
 
@@ -102,6 +104,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
                 onInvoiceItemPress={onInvoiceItemPress}
                 showSelection={showSelection}
                 setSelectInvoice={setSelectInvoice}
+                selectionModeEnabled={selectionModeEnabled}
               />
             ))}
           </>

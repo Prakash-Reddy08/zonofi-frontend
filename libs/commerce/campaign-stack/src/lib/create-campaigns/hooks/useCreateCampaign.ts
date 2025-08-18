@@ -23,7 +23,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import _, { isEmpty, isUndefined } from 'lodash';
+import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
@@ -109,7 +109,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
   const [openTeamMemberDrawer, setOpenTeamMemberDrawer] = useState(false);
 
-  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
+  const campaignId =
+    actionType === CampaignActionType.CREATE_CAMPAIGN
+      ? ''
+      : location?.pathname?.split('/')?.at(-1) || '';
 
   const {
     templateData,
@@ -573,7 +576,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     s3Url?: string,
     campId?: string
   ) => {
-    console.log('onClickPublishCalled');
     const formData = new FormData();
 
     const campaignBody = campaignData?.template?.components?.find(
@@ -666,20 +668,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           });
         }
       }
-      // else if (campaignData?.audienceType === 'static') {
-      //   const newCustomerIds = campaignData.customersIds?.filter(
-      //     (id) => !campaignData.assignedCustomerIds?.includes(id)
-      //   );
-      //   if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-      //     newCustomerIds.forEach((id) => {
-      //       formData.append('customerIds[]', id);
-      //     });
-      //   }
-      // }
     }
 
     if (s3Url && !_.isEmpty(s3Url)) {
       formData.append('urls[]', s3Url);
+    }
+
+    if (
+      campId &&
+      !_.isEmpty(campId) &&
+      actionType !== CampaignActionType.CAMPAIGN_EDIT
+    ) {
+      formData.append('id', campId);
     }
 
     if (
@@ -819,26 +819,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         );
       });
     }
-
-    if (
-      campId &&
-      !_.isEmpty(campId) &&
-      actionType !== CampaignActionType.CAMPAIGN_EDIT
-    ) {
-      formData.append('id', campId);
-    }
-
-    if (
-      !isEmpty(campaignData?.selectedCampaignId) &&
-      !isUndefined(campaignData?.selectedCampaignId)
-    ) {
-      formData.append('id', campaignData?.selectedCampaignId);
-    } else if (
-      !isEmpty(campaignId) &&
-      !isUndefined(campaignId) &&
-      campaignId !== 'campaigns'
-    ) {
-      formData.append('id', campaignId);
+    if (campaignData?.selectedCampaignId || !_.isEmpty(campaignId)) {
+      formData.append('id', campaignData?.selectedCampaignId || campaignId);
     }
 
     formData.append(
@@ -850,16 +832,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       previewCompletedFn();
       return;
     }
-
-    console.log('campId: ', campId);
-    console.log(
-      'campaignData?.selectedCampaignId: ',
-      campaignData?.selectedCampaignId
-    );
-    console.log('campaignId: ', campaignId);
-
-    console.log('formData: ', formData.get('id'));
-    console.log('actionType: ', actionType);
 
     await createCampaign({
       workspaceId: workspace.id,

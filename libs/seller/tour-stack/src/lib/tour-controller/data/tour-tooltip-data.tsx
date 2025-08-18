@@ -1530,7 +1530,6 @@ export const TourTooltipData = (
         data: {
           tooltip: true,
           arrowDirection: 'left-start',
-          moduleStartTooltip: 8,
           goBack: false,
         },
       },

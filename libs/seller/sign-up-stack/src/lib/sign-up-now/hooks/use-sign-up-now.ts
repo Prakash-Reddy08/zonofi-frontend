@@ -331,7 +331,7 @@ export const useSignUpNow = ({
         } else if (verifyOtpAPIResponse?.data?.role === 'admin') {
           dispatch(authenticate());
           navigate(SUPER_ADMIN_ROUTES.ROLES_LIST);
-        } else if (verifyOtpAPIResponse?.data?.workspaceId) {
+        } else {
           if (
             !['support', 'admin'].includes(verifyOtpAPIResponse?.data?.role)
           ) {

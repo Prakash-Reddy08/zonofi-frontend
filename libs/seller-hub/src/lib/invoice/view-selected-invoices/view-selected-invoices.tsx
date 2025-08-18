@@ -10,12 +10,16 @@ import {
 } from '@zonofi/zono-money-store';
 import { InvoiceCard } from '../invoice-card';
 import { CommonButton } from '../../components';
+import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { useNavigate } from 'react-router-dom';
 
 interface ViewSelectedInvoicesProps {
   bottonText: string;
   onButtonPress: () => void;
   needCount?: boolean;
   showLoading?: boolean;
+  isDisable?: boolean;
+  showDeletion?: boolean;
 }
 
 export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
@@ -23,7 +27,10 @@ export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
   onButtonPress,
   needCount = true,
   showLoading = false,
+  isDisable = false,
+  showDeletion = true,
 }) => {
+  const navigate = useNavigate();
   const selectedInvoices = useAppSelector(getSelectedItems);
   return (
     <View className="view-selected-invoice">
@@ -44,10 +51,16 @@ export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
               <InvoiceCard
                 key={invoice.id}
                 invoiceItem={invoice}
-                showDeletion
+                showDeletion={showDeletion}
                 onDeletePress={() => {
                   dispatch(updateSelectedItemsMap(invoice));
                 }}
+                onInvoiceItemPress={(invoice) =>
+                  navigate(
+                    `${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`
+                  )
+                }
+                isDisable={isDisable}
               />
             );
           })}

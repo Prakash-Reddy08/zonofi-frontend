@@ -1,0 +1,294 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Trigger,
+  highlightPlugin,
+  HighlightArea,
+} from '@react-pdf-viewer/highlight';
+import { defaultLayoutPlugin } from '@react-pdf-viewer/default-layout';
+import { option } from '@zonofi/zo-components';
+import {
+  getWorkspace,
+  getWorkspaceId,
+  useAppSelector,
+  useGetPdfCoordinatesMutation,
+  useLazyGetInvoicePdfTemplateQuery,
+  useUpdateInvoicePdfTemplateMappingMutation,
+  useUploadInvoicePdfTemplateMutation,
+} from '@zonofi/seller-rtk-store';
+import { getDocumentAsync } from '@zonofi/shared';
+import { zoomPlugin } from '@react-pdf-viewer/zoom';
+import { pageNavigationPlugin } from '@react-pdf-viewer/page-navigation';
+import { rotatePlugin } from '@react-pdf-viewer/rotate';
+
+export interface InvoiceDetailsOptions {
+  label: string;
+  options: option[];
+  extractedValue: string;
+  selectedOption: string;
+  color: string;
+  required: boolean;
+}
+
+export interface ExtendedHighlightArea extends HighlightArea {
+  id: string;
+  color: string;
+  category: string;
+  text: string;
+}
+
+const detailsSectionToColorMap: Record<string, string> = {
+  'Customer Name': '#B784FF',
+  'Invoice Number': '#FFCA5E',
+  'Invoice Amount': '#79D4AE',
+  'Invoice Date': '#EA8066',
+  'Due Date': '#7EC8F1',
+};
+const detailsSectionToHighlightColorMap: Record<string, string> = {
+  'Customer Name': '#B784FF80',
+  'Invoice Number': '#FFCA5E80',
+  'Invoice Amount': '#2ABB7F40',
+  'Invoice Date': '#EA806680',
+  'Due Date': '#7EC8F1',
+};
+
+export const useInvoicePDFViewer = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceCode = useAppSelector(getWorkspace)?.code;
+  const [getInvoiceTemplateAPI, getInvoiceTemplateAPIResponse] =
+    useLazyGetInvoicePdfTemplateQuery();
+  const [getCoordinatesAPI, getCoordinatesAPIResponse] =
+    useGetPdfCoordinatesMutation();
+  const [updatePdfMappingAPI, updatePdfMappingAPIResponse] =
+    useUpdateInvoicePdfTemplateMappingMutation();
+  const pdfUrl = getInvoiceTemplateAPIResponse?.data?.fileUrl || '';
+  const [invoiceDetailsOptions, setInvoiceDetailsOptions] = useState<
+    InvoiceDetailsOptions[]
+  >([]);
+  const [highlightAreas, setHighlightAreas] = useState<ExtendedHighlightArea[]>(
+    []
+  );
+  const [selectedHighlightData, setSelectedHighlightData] = useState<
+    Record<string, ExtendedHighlightArea>
+  >({});
+
+  const [editModeCategories, setEditModeCategories] = useState<Set<string>>(
+    new Set()
+  );
+  const [uploadInvoiceApi, uploadInvoiceApiResponse] =
+    useUploadInvoicePdfTemplateMutation();
+  const zoomPluginInstance = zoomPlugin();
+  const pageNavigationPluginInstance = pageNavigationPlugin();
+  const rotatePluginInstance = rotatePlugin();
+  const extractTextAndHighlight = async () => {
+    const newHighlights: ExtendedHighlightArea[] = [];
+    getCoordinatesAPIResponse?.data?.matches?.forEach((data) => {
+      newHighlights.push({
+        id: `highlight-${data?.page}-${newHighlights.length}`,
+        pageIndex: data?.page - 1,
+        left: data?.coordinates?.x,
+        top: data?.coordinates?.y,
+        width: data?.coordinates?.width,
+        height: data?.coordinates?.height,
+        color:
+          detailsSectionToHighlightColorMap[
+            getCoordinatesAPIResponse?.originalArgs?.category || ''
+          ] || '#b91919',
+        category: getCoordinatesAPIResponse?.originalArgs?.category || '',
+        text: data?.value || '',
+      });
+    });
+    setHighlightAreas(newHighlights);
+  };
+
+  const handleHighlightClick = (
+    category: string,
+    data: ExtendedHighlightArea
+  ) => {
+    setSelectedHighlightData((prev) => ({
+      ...prev,
+      [category]: data,
+    }));
+    setInvoiceDetailsOptions((prev) => {
+      return prev.map((option) => {
+        if (option.label === category) {
+          return {
+            ...option,
+            extractedValue: data.text,
+          };
+        }
+        return option;
+      });
+    });
+
+    setEditModeCategories((prev) => {
+      const newSet = new Set(prev);
+      newSet.delete(category);
+      return newSet;
+    });
+  };
+
+  const handleEditClick = (category: string) => {
+    setEditModeCategories((prev) => {
+      const newSet = new Set(prev);
+      newSet.add(category);
+      return newSet;
+    });
+  };
+
+  const shouldShowHighlight = (area: ExtendedHighlightArea) => {
+    const { category } = area;
+    const isInEditMode = editModeCategories.has(category);
+    const selectedForCategory = selectedHighlightData[category];
+
+    if (!selectedForCategory) {
+      return true;
+    }
+
+    if (isInEditMode) {
+      return true;
+    }
+
+    return selectedForCategory.id === area.id;
+  };
+  const openInvoicePdfUpload = () => {
+    getDocumentAsync({
+      type: 'application/pdf',
+      multiple: false,
+    })
+      .then(handleFileResult)
+      .catch(console.log);
+  };
+  const handleFileResult = (result: any) => {
+    const file = result?.output?.[0]?.file;
+
+    if (!file) return;
+    const formData = new FormData();
+
+    formData.append('file', file);
+
+    uploadInvoiceApi({
+      params: {
+        companyCode: workspaceCode,
+      },
+      sellerWorkspaceId: workspaceId,
+      body: formData,
+    });
+  };
+
+  const highlightPluginInstance = highlightPlugin({
+    trigger: Trigger.None,
+    renderHighlights: (props) => (
+      <>
+        {highlightAreas
+          .filter((area) => area.pageIndex === props.pageIndex)
+          .filter(shouldShowHighlight)
+          .map((area) => (
+            <div
+              key={area.id}
+              onClick={() => {
+                handleHighlightClick(area.category, area);
+              }}
+              style={{
+                zIndex: 3,
+                background: area.color,
+                opacity: 0.4,
+                position: 'absolute',
+                cursor: 'pointer',
+                border:
+                  selectedHighlightData[area.category]?.id === area.id
+                    ? '2px solid #000'
+                    : 'none',
+                borderRadius: '2px',
+                ...props.getCssProperties(area, props.rotation),
+              }}
+              title={`${area.category}: ${area.text}`}
+            />
+          ))}
+      </>
+    ),
+  });
+
+  const defaultLayoutPluginInstance = defaultLayoutPlugin();
+
+  const getHighlightsByCategory = (category: string) => {
+    return highlightAreas.filter((area) => area.category === category);
+  };
+
+  const updateOptionsAndGetCoordinates = (value: string, index: number) => {
+    const updatedOptions = [...invoiceDetailsOptions];
+    updatedOptions[index].selectedOption = value;
+    setInvoiceDetailsOptions(updatedOptions);
+    getCoordinatesAPI({
+      sellerWorkspaceId: workspaceId,
+      body: {
+        regex: value,
+      },
+      category: updatedOptions[index].label,
+    });
+  };
+
+  useEffect(() => {
+    getInvoiceTemplateAPI({
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
+  useEffect(() => {
+    if (uploadInvoiceApiResponse?.isSuccess) {
+      getInvoiceTemplateAPI({
+        sellerWorkspaceId: workspaceId,
+      });
+    }
+  }, [uploadInvoiceApiResponse]);
+
+  useEffect(() => {
+    if (
+      !getInvoiceTemplateAPIResponse?.isFetching &&
+      getInvoiceTemplateAPIResponse?.isSuccess
+    ) {
+      setInvoiceDetailsOptions(
+        Object.entries(
+          getInvoiceTemplateAPIResponse?.data?.pdfParsingFields
+        ).map(([key, value]) => ({
+          label: key,
+          color: detailsSectionToColorMap[key] || '#FFCA5E',
+          extractedValue: '',
+          options: (value || [])?.map((option) => ({
+            label: option,
+            value: option,
+          })),
+          required: key !== 'Due Date',
+          selectedOption: '',
+        }))
+      );
+    }
+  }, [getInvoiceTemplateAPIResponse]);
+
+  useEffect(() => {
+    if (
+      !getCoordinatesAPIResponse?.isLoading &&
+      getCoordinatesAPIResponse?.isSuccess
+    ) {
+      extractTextAndHighlight();
+    }
+  }, [getCoordinatesAPIResponse]);
+
+  return {
+    pdfUrl,
+    defaultLayoutPluginInstance,
+    highlightPluginInstance,
+    invoiceDetailsOptions,
+    setInvoiceDetailsOptions,
+    highlightAreas,
+    handleHighlightClick,
+    getHighlightsByCategory,
+    getInvoiceTemplateAPIResponse,
+    updateOptionsAndGetCoordinates,
+    handleEditClick,
+    editModeCategories,
+    openInvoicePdfUpload,
+    zoomPluginInstance,
+    pageNavigationPluginInstance,
+    getCoordinatesAPIResponse,
+    rotatePluginInstance,
+  };
+};
