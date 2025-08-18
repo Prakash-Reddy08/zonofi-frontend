@@ -1,10 +1,10 @@
-import React, { Suspense, useContext } from 'react';
+import React, { Suspense } from 'react';
 // import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 // import LinearGradient from 'react-native-linear-gradient';
 import { loadRemoteComponent } from '../utils/load-remote-component';
 
 const RemoteApp = React.lazy(() =>
-  loadRemoteComponent({
+  loadRemoteComponent<React.ComponentType>({
     remoteName: 'chat-simulator-app',
   })
 );
@@ -20,10 +20,7 @@ const ChatSimulatorApp: React.FC = () => {
     // >
     <Suspense
       fallback={
-        <div
-          // @ts-ignore
-          style={{ height: '100vh' }}
-        >
+        <div style={{ height: '100vh' }}>
           {/* <LoadingSpinner size={'large'} /> */}
         </div>
       }

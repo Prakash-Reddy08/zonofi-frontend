@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
+import federation from '@originjs/vite-plugin-federation';
 
 export default defineConfig({
   cacheDir: '../../node_modules/.vite/gandalf',
@@ -25,6 +26,16 @@ export default defineConfig({
     }),
     react(),
     nxViteTsPaths(),
+    federation({
+      name: 'host',
+      remotes: {
+        child: 'http://localhost:4200/remoteEntry.js',
+      },
+      shared: {
+        react: { version: '^18.0.0', singleton: true, eager: false },
+        'react-dom': { version: '^18.0.0', singleton: true, eager: false },
+      },
+    }),
   ],
 
   // Uncomment this if you are using workers.

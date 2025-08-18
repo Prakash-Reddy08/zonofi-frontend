@@ -5,8 +5,28 @@ module.exports = {
     './Module': './src/remote-entry.ts',
   },
   shared: (libraryName, libraryConfig) => {
-    if (libraryName === '@zonofi/seller-rtk-store') {
-      return { ...libraryConfig, eager: false, singleton: false };
+    // Explicitly configure React packages with eager: false
+    if (libraryName === 'react') {
+      return {
+        singleton: true,
+        requiredVersion: false,
+        eager: false,
+        strictVersion: false,
+      };
+    }
+
+    if (libraryName === 'react-dom') {
+      return {
+        singleton: true,
+        requiredVersion: false,
+        eager: false,
+        strictVersion: false,
+      };
+    }
+
+    // Don't share @zonofi packages to avoid circular dependencies
+    if (libraryName.startsWith('@zonofi/')) {
+      return false;
     }
 
     return { ...libraryConfig, singleton: false };

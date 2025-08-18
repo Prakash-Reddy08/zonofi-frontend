@@ -1,15 +1,30 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const webpack = require('webpack');
+const { withModuleFederation } = require('@nx/react/module-federation');
+const path = require('path');
+
+const moduleFederationConfig = require('./module-federation.config.js');
 
 module.exports = composePlugins(
   withNx(),
   withReact(),
-  (config, { options, context }) => {
+  async (config, { options, context }) => {
     console.log('using prod webpack - chat-simulator');
+
+    const fromModuleFederation = await withModuleFederation({
+      ...moduleFederationConfig,
+    });
+
+    config = fromModuleFederation(config, { options, context });
 
     config.resolve.alias = {
       'react-native$': 'react-native-web',
+      // Ensure single React instance with proper subpath support
+      react: path.dirname(require.resolve('react/package.json')),
+      'react/jsx-runtime': require.resolve('react/jsx-runtime'),
+      'react-dom': path.dirname(require.resolve('react-dom/package.json')),
+      'react-dom/client': require.resolve('react-dom/client'),
       'react-native-fast-image': require.resolve(
         '../../mocks/react-native-fast-image.js'
       ),

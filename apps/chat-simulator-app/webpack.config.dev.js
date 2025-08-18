@@ -2,6 +2,7 @@ const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const webpack = require('webpack');
 const { withModuleFederation } = require('@nx/react/module-federation');
+const path = require('path');
 
 const moduleFederationConfig = require('./module-federation.config.js');
 
@@ -19,6 +20,11 @@ module.exports = composePlugins(
 
     config.resolve.alias = {
       'react-native$': 'react-native-web',
+      // Ensure single React instance with proper subpath support
+      react: path.dirname(require.resolve('react/package.json')),
+      'react/jsx-runtime': require.resolve('react/jsx-runtime'),
+      'react-dom': path.dirname(require.resolve('react-dom/package.json')),
+      'react-dom/client': require.resolve('react-dom/client'),
       'react-native-fast-image': require.resolve(
         '../../mocks/react-native-fast-image.js'
       ),
