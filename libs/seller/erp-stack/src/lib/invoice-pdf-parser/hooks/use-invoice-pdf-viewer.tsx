@@ -239,14 +239,16 @@ export const useInvoicePDFViewer = () => {
   const onSave = () => {
     updatePdfMappingAPI({
       workspaceId,
-      body: Object.entries(selectedHighlightData).map(([key, value]) => ({
-        coordinates: value.coordinates,
-        fieldName: key.replace(/\s/g, ''), // removing spaces
-        regex: value.regex,
-        value: value.text,
-        percentages: value.percentages,
-        page: value.pageIndex + 1,
-      })),
+      body: {
+        fields: Object.entries(selectedHighlightData).map(([key, value]) => ({
+          coordinates: value.coordinates,
+          fieldName: key,
+          regex: value.regex,
+          value: value.text,
+          percentages: value.percentages,
+          page: value.pageIndex + 1,
+        })),
+      },
     });
   };
   useEffect(() => {

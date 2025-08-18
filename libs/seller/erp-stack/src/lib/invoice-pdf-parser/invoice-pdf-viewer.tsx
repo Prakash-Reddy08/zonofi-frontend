@@ -73,7 +73,7 @@ export const InvoicePdfViewer: React.FC<{
                 <img src={SHARED_SVGS.EditIconWhite} alt="" />
               ) : undefined
             }
-            isLoading={isPreview && updatePdfMappingAPIResponse?.isLoading}
+            isLoading={!isPreview && updatePdfMappingAPIResponse?.isLoading}
             label={isPreview ? 'Edit' : 'Save'}
             style={{ maxWidth: '181px' }}
           />
