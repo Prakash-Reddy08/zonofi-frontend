@@ -165,7 +165,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
         >
           {/* <img
             src={product?.imgUrl}
-            alt="Uploaded"
+            alt="Uploaded" 
             style={{
               width: '80%',
               height: '100%',
