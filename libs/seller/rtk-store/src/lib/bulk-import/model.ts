@@ -909,6 +909,7 @@ export interface UpdateColumnMappingRequest {
       | LedgerMasterColumnsForMapping;
     companyCode: string;
     notMappedFields?: string[];
+    customAttributes?: Record<any, string>;
   };
   params: {
     erpSyncBatchId?: string;
@@ -1022,6 +1023,8 @@ export enum AppListCodes {
 
 export interface GetAppsListResponse {
   apps: AppTabList[];
+  invoiceUploaded?: boolean;
+  lastUpdatedAt?: string;
 }
 
 export interface AppTabList {
@@ -1155,7 +1158,14 @@ export interface UploadInvoicePdfTemplateRequest {
 
 export interface GetInvoicePdfTemplateResponse {
   workspaceId: string;
-  mappings: Record<any, any>;
+  mappings: {
+    value: string;
+    regex: string;
+    coordinates: Coordinates;
+    percentages: Percentages;
+    page: number;
+    fieldName: string;
+  }[];
   updatedAt: string;
   fileUrl: string;
   pdfParsingFields: {
@@ -1172,6 +1182,7 @@ export interface GetInvoicePdfTemplateRequest {
 export interface GetPdfCoordinatesRequest {
   sellerWorkspaceId: string;
   body: {
+    fieldName: string;
     regex: string;
   };
   category?: string;
@@ -1179,14 +1190,37 @@ export interface GetPdfCoordinatesRequest {
 export interface GetPdfCoordinatesResponse {
   matches: {
     value: string;
-    regexUsed: string;
-    coordinates: {
-      x: number;
-      y: number;
-      width: number;
-      height: number;
-    };
-    line: string;
+    regex: string;
+    coordinates: Coordinates;
+    percentages: Percentages;
     page: number;
   }[];
+}
+
+export interface UpdateInvoicePdfTemplateMappingRequest {
+  workspaceId: string;
+  body: {
+    fields: {
+      fieldName: string;
+      page: number;
+      value: string;
+      coordinates: Coordinates;
+      percentages: Percentages;
+      regex: string;
+    }[];
+  };
+}
+
+export interface Coordinates {
+  x0: number;
+  top: number;
+  x1: number;
+  bottom: number;
+}
+
+export interface Percentages {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }

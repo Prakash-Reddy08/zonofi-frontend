@@ -17,10 +17,11 @@ import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import { Player } from '@lottiefiles/react-lottie-player';
 
-export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
-  onBack,
-}) => {
-  const isPreview = false;
+export const InvoicePdfViewer: React.FC<{
+  onBack: () => void;
+  isPreview: boolean;
+  setIsPreview: React.Dispatch<React.SetStateAction<boolean>>;
+}> = ({ onBack, isPreview, setIsPreview }) => {
   const {
     highlightPluginInstance,
     pdfUrl,
@@ -35,6 +36,8 @@ export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
     editModeCategories,
     highlightAreas,
     rotatePluginInstance,
+    onSave,
+    updatePdfMappingAPIResponse,
   } = useInvoicePDFViewer();
 
   const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
@@ -58,12 +61,19 @@ export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
         </div>
         <div className="invoice-pdf-viewer-heading-right">
           <ZoButton
-            onClick={() => {}}
+            onClick={() => {
+              if (!isPreview) {
+                onSave();
+              } else {
+                setIsPreview(false);
+              }
+            }}
             startIcon={
               isPreview ? (
                 <img src={SHARED_SVGS.EditIconWhite} alt="" />
               ) : undefined
             }
+            isLoading={!isPreview && updatePdfMappingAPIResponse?.isLoading}
             label={isPreview ? 'Edit' : 'Save'}
             style={{ maxWidth: '181px' }}
           />
@@ -71,6 +81,7 @@ export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
       </div>
       {getInvoiceTemplateAPIResponse?.isFetching ? (
         <div
+          className="primary-font-regular"
           style={{
             display: 'flex',
             justifyContent: 'center',
@@ -131,6 +142,7 @@ export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
                       highlightPluginInstance,
                       zoomPluginInstance,
                       pageNavigationPluginInstance,
+                      rotatePluginInstance,
                     ]}
                     defaultScale={SpecialZoomLevel.PageWidth}
                     renderLoader={() => <div>Loading...</div>}

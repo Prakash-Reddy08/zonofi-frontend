@@ -39,6 +39,7 @@ import {
   GetInvoicePdfTemplateRequest,
   GetPdfCoordinatesRequest,
   GetPdfCoordinatesResponse,
+  UpdateInvoicePdfTemplateMappingRequest,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -442,6 +443,18 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    updateInvoicePdfTemplateMapping: builder.mutation<
+      any,
+      UpdateInvoicePdfTemplateMappingRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/api/pdf-templates/${arg?.workspaceId}/mappings`,
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -469,4 +482,5 @@ export const {
   useUploadInvoicePdfTemplateMutation,
   useLazyGetInvoicePdfTemplateQuery,
   useGetPdfCoordinatesMutation,
+  useUpdateInvoicePdfTemplateMappingMutation,
 } = bulkImportApi;

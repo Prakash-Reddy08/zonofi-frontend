@@ -1,5 +1,5 @@
 import React from 'react';
-import { ZoButton, ZoSelect, ZoTooltip } from '@zonofi/zo-components';
+import { ZoButton, ZoTooltip } from '@zonofi/zo-components';
 import './custom-select.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useGetPdfCoordinatesMutation } from '@zonofi/seller-rtk-store';

@@ -5,6 +5,7 @@ import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import {
   ConversationsModalGroup,
   ConversationSummary,
+  MessageInput,
   MessageList,
   onClickBackToWhatsapp,
   SVGS,
@@ -13,6 +14,7 @@ import {
 } from '@zonofi/seller-hub';
 import {
   dispatch,
+  getChannel,
   getCurrentConversation,
   updateCurrentConversation,
   useAppSelector,
@@ -23,6 +25,7 @@ export const ConversationMessagesScreen: React.FC = () => {
   const params = useParams();
   const conversationId = params['conversationId'] ?? '';
   const currentConversation = useAppSelector(getCurrentConversation);
+  const channel = useAppSelector(getChannel);
 
   useEffect(() => {
     if (conversationId !== currentConversation?.conversationId) {
@@ -76,6 +79,7 @@ export const ConversationMessagesScreen: React.FC = () => {
         />
       )}
       <MessageList data={messages} isLoading={isLoading} />
+      <MessageInput channelId={channel?.id} conversationId={conversationId} />
       <ConversationsModalGroup
         modalState={modalState}
         onCloseModal={onCloseModal}

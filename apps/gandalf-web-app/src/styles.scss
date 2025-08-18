@@ -1,1 +1,12 @@
 /* You can add global styles to this file, and also import other style files */
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+%placeholder center-element {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
