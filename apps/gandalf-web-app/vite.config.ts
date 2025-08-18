@@ -9,7 +9,7 @@ export default defineConfig({
 
   server: {
     port: 4200,
-    host: true,
+    host: 'localhost',
   },
 
   preview: {
