@@ -6,11 +6,13 @@ import { ModalContentItemData } from '../../types';
 interface ModalContentsListProps {
   data: ModalContentItemData[];
   showSelection?: boolean;
+  showArrow?: boolean;
 }
 
 export const ModalContentsList: React.FC<ModalContentsListProps> = ({
   data,
   showSelection = false,
+  showArrow = false,
 }) => {
   return (
     <div className="modal-contents-list">
@@ -20,6 +22,7 @@ export const ModalContentsList: React.FC<ModalContentsListProps> = ({
           {...item}
           showSelection={showSelection}
           showDivider={data.length - 1 !== index}
+          showArrow={showArrow}
         />
       ))}
     </div>
