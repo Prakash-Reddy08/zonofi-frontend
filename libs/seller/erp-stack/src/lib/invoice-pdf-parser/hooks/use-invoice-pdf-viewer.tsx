@@ -12,6 +12,7 @@ import {
   useAppSelector,
   useGetPdfCoordinatesMutation,
   useLazyGetInvoicePdfTemplateQuery,
+  useUpdateInvoicePdfTemplateMappingMutation,
   useUploadInvoicePdfTemplateMutation,
 } from '@zonofi/seller-rtk-store';
 import { getDocumentAsync } from '@zonofi/shared';
@@ -57,19 +58,21 @@ export const useInvoicePDFViewer = () => {
     useLazyGetInvoicePdfTemplateQuery();
   const [getCoordinatesAPI, getCoordinatesAPIResponse] =
     useGetPdfCoordinatesMutation();
+  const [updatePdfMappingAPI, updatePdfMappingAPIResponse] =
+    useUpdateInvoicePdfTemplateMappingMutation();
   const pdfUrl = getInvoiceTemplateAPIResponse?.data?.fileUrl || '';
   const [invoiceDetailsOptions, setInvoiceDetailsOptions] = useState<
     InvoiceDetailsOptions[]
   >([]);
   const [highlightAreas, setHighlightAreas] = useState<ExtendedHighlightArea[]>(
-    [],
+    []
   );
   const [selectedHighlightData, setSelectedHighlightData] = useState<
     Record<string, ExtendedHighlightArea>
   >({});
 
   const [editModeCategories, setEditModeCategories] = useState<Set<string>>(
-    new Set(),
+    new Set()
   );
   const [uploadInvoiceApi, uploadInvoiceApiResponse] =
     useUploadInvoicePdfTemplateMutation();
@@ -99,7 +102,7 @@ export const useInvoicePDFViewer = () => {
 
   const handleHighlightClick = (
     category: string,
-    data: ExtendedHighlightArea,
+    data: ExtendedHighlightArea
   ) => {
     setSelectedHighlightData((prev) => ({
       ...prev,
@@ -244,7 +247,7 @@ export const useInvoicePDFViewer = () => {
     ) {
       setInvoiceDetailsOptions(
         Object.entries(
-          getInvoiceTemplateAPIResponse?.data?.pdfParsingFields,
+          getInvoiceTemplateAPIResponse?.data?.pdfParsingFields
         ).map(([key, value]) => ({
           label: key,
           color: detailsSectionToColorMap[key] || '#FFCA5E',
@@ -255,7 +258,7 @@ export const useInvoicePDFViewer = () => {
           })),
           required: key !== 'Due Date',
           selectedOption: '',
-        })),
+        }))
       );
     }
   }, [getInvoiceTemplateAPIResponse]);

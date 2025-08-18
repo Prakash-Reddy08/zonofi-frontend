@@ -7,6 +7,7 @@ import {
   ConversationStatusGroup,
   ConversationStatusResponse,
   MessageMediaRequest,
+  PublishMessagePayload,
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
@@ -79,7 +80,7 @@ export const conversationApi = zonoApi.injectEndpoints({
             dispatch(loadConversationStatusMap(statusMap));
           })
           .catch((error) =>
-            console.log('getConversationStatuses error', error),
+            console.log('getConversationStatuses error', error)
           );
       },
     }),
@@ -105,6 +106,23 @@ export const conversationApi = zonoApi.injectEndpoints({
         return response.presignedUrl;
       },
     }),
+    publishMessage: build.mutation<void, PublishMessagePayload>({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/communicate/send',
+          method: 'POST',
+          body: { ...arg },
+        };
+      },
+    }),
+    getWhatsappConfig: build.query<any, { sellerWorkspaceId: string }>({
+      query({ sellerWorkspaceId }) {
+        return {
+          url: `hub/orgs/api/whatsapp-config?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -115,4 +133,6 @@ export const {
   useLazyGetConversationStatusesQuery,
   useLazyGetConversationMessageQuery,
   useGetMessageMediaUrlMutation,
+  usePublishMessageMutation,
+  useLazyGetWhatsappConfigQuery,
 } = conversationApi;

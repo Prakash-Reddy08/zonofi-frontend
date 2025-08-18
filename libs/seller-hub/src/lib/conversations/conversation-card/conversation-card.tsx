@@ -1,11 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SwipeableCard } from '../../components';
 import './conversation-card.scss';
 import {
+  ChannelDetails,
   ConversationData,
   ConversationStatusGroup,
   dispatch,
+  getSellerWorkspaceId,
+  updateChannel,
   updateCurrentConversation,
+  useAppSelector,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/zono-money-store';
 import { formatRelativeTime } from '@zonofi/common/functions/datetime-operations';
 import { SVGS } from '../../assets';
@@ -41,8 +46,14 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     metadata: { assignedTo = [], tags = [], customerType },
     conversationId,
     summary,
+    customerId,
   } = item;
   const navigate = useNavigate();
+
+  const workspaceId = useAppSelector(getSellerWorkspaceId);
+
+  const [channelDetailsApi, channelDetailsResponse] =
+    useLazyGetChannelDetailsQuery();
 
   const options: OptionButtonsProps[] = [
     {
@@ -61,6 +72,22 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
 
   const statusClassName = StatusClassMap[findStatusCategory(status)];
 
+  const handleChannelUpdate = () => {
+    if (customerId && workspaceId) {
+      const payload = {
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        customerId,
+        channelType: 'C',
+      };
+      channelDetailsApi(payload)?.then((res) => {
+        if (res?.data) {
+          dispatch(updateChannel(res.data));
+        }
+      });
+    }
+  };
+
   return (
     <SwipeableCard
       swipeableClassName="conversation-card-swipeable font-regular"
@@ -74,9 +101,10 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       <div
         className="conversation-card"
         onClick={() => {
+          handleChannelUpdate();
           dispatch(updateCurrentConversation(item));
           navigate(
-            `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`,
+            `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
           );
         }}
       >

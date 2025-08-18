@@ -909,6 +909,7 @@ export interface UpdateColumnMappingRequest {
       | LedgerMasterColumnsForMapping;
     companyCode: string;
     notMappedFields?: string[];
+    customAttributes?: Record<any, string>;
   };
   params: {
     erpSyncBatchId?: string;
@@ -1189,4 +1190,30 @@ export interface GetPdfCoordinatesResponse {
     line: string;
     page: number;
   }[];
+}
+
+export interface UpdateInvoicePdfTemplateMappingRequest {
+  workspaceId: string;
+  body: {
+    fieldName: string;
+    page: number;
+    value: string;
+    coordinates: Coordinates;
+    percentages: Percentages;
+    regex: string;
+  }[];
+}
+
+export interface Coordinates {
+  x0: number;
+  top: number;
+  x1: number;
+  bottom: number;
+}
+
+export interface Percentages {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }

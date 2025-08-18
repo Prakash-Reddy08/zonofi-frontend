@@ -1116,6 +1116,8 @@ input[type='number'] {
 .listItems-edit {
   width: 100%;
   gap: 8px;
+  display: flex;
+  flex-direction: column;
   cursor: pointer;
   &-header {
     color: #000;
