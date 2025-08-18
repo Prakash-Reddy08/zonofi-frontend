@@ -1200,13 +1200,15 @@ export interface GetPdfCoordinatesResponse {
 export interface UpdateInvoicePdfTemplateMappingRequest {
   workspaceId: string;
   body: {
-    fieldName: string;
-    page: number;
-    value: string;
-    coordinates: Coordinates;
-    percentages: Percentages;
-    regex: string;
-  }[];
+    fields: {
+      fieldName: string;
+      page: number;
+      value: string;
+      coordinates: Coordinates;
+      percentages: Percentages;
+      regex: string;
+    }[];
+  };
 }
 
 export interface Coordinates {
