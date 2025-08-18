@@ -92,68 +92,64 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   });
 
   const getProductData = () => {
-    if (productsResponse.isSuccess) {
-      return campaignProductsResponse?.data?.data?.products?.map((item) => ({
-        productTitle: {
-          title: (
-            <ProductTitleWithImage
-              product={item.productVariants[0]}
-              onClick={() => {}}
-            />
-          ),
-          image: (
-            <img
-              src={
-                assignedParsedProductIds?.includes(
-                  item?.productVariants?.[0]?.id ?? 0
-                )
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
-              }
-              width={'15px'}
-              height={'15px'}
-              style={{
-                paddingLeft: '4px',
-                paddingRight: '12px',
-                cursor: 'pointer',
-              }}
-              onClick={() => {
-                assignedParsedProductIds?.some(
-                  (id) => item?.productVariants?.[0]?.id === id
-                )
-                  ? onChange(
-                      'assignedParsedProductIds',
-                      assignedParsedProductIds?.filter(
-                        (x) => x !== item?.productVariants?.[0]?.id
-                      )
-                    )
-                  : onChange('assignedParsedProductIds', [
-                      ...(assignedParsedProductIds
-                        ? assignedParsedProductIds
-                        : []),
-                      item?.productVariants?.[0]?.id,
-                    ]);
-              }}
-            />
-          ),
-        },
-        scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
-        price: getFormattedAmount(Number(item.productVariants[0]?.price) / 100),
-        packSize: item.productVariants[0]?.packSize ?? '1',
-        action: (
-          <div
-            style={{ cursor: 'pointer' }}
-            onClick={() => {
-              removeProduct([item.productVariants[0]?.id]);
-            }}
-          >
-            <SHARED_SVGS.DeleteIcon color="#DD360C" height={20} width={20} />
-          </div>
+    return productsData?.map((item) => ({
+      productTitle: {
+        title: (
+          <ProductTitleWithImage
+            product={item.productVariants[0]}
+            onClick={() => {}}
+          />
         ),
-      }));
-    }
-
-    return [];
+        image: (
+          <img
+            src={
+              assignedParsedProductIds?.includes(
+                item?.productVariants?.[0]?.id ?? 0,
+              )
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : SHARED_SVGS.UncheckedBox
+            }
+            width={'15px'}
+            height={'15px'}
+            style={{
+              paddingLeft: '4px',
+              paddingRight: '12px',
+              cursor: 'pointer',
+            }}
+            onClick={() => {
+              assignedParsedProductIds?.some(
+                (id) => item?.productVariants?.[0]?.id === id,
+              )
+                ? onChange(
+                    'assignedParsedProductIds',
+                    assignedParsedProductIds?.filter(
+                      (x) => x !== item?.productVariants?.[0]?.id,
+                    ),
+                  )
+                : onChange('assignedParsedProductIds', [
+                    ...(assignedParsedProductIds
+                      ? assignedParsedProductIds
+                      : []),
+                    item?.productVariants?.[0]?.id,
+                  ]);
+            }}
+          />
+        ),
+      },
+      scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
+      price: getFormattedAmount(Number(item.productVariants[0]?.price) / 100),
+      packSize: item.productVariants[0]?.packSize ?? '1',
+      action: (
+        <div
+          style={{ cursor: 'pointer' }}
+          onClick={() => {
+            removeProduct([item.productVariants[0]?.id]);
+          }}
+        >
+          <SHARED_SVGS.DeleteIcon color="#DD360C" height={20} width={20} />
+        </div>
+      ),
+    }));
   };
   return (
     <div className="campaign-products-list">
@@ -177,7 +173,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           setPageNo: setPageNo,
           pageNo: pageNo,
           lastPage: Math.ceil(
-            (campaignProductsResponse?.data?.data?.total || 0) / pageSize
+            (campaignProductsResponse?.data?.data?.total || 0) / pageSize,
           ),
           setPageSize: setPageSize,
           pageSize: pageSize,
@@ -186,6 +182,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           placeholderText: 'Search by Product Name',
           searchActiveScreen: 'addCampaignProducts',
           onCancelSearch: handleCancelSearch,
+          showEnterIcon: true,
           handleKeyEnter: handleKeyEnter,
         }}
         filter={{
@@ -287,7 +284,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     styles: { fontWeight: '600' },
                     onClick: () => {
                       removeProduct(
-                        campaignData?.assignedParsedProductIds ?? []
+                        campaignData?.assignedParsedProductIds ?? [],
                       );
                       onChange('assignedParsedProductIds', []);
                     },

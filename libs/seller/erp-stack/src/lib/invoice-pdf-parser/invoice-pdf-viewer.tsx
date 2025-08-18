@@ -142,6 +142,7 @@ export const InvoicePdfViewer: React.FC<{
                       highlightPluginInstance,
                       zoomPluginInstance,
                       pageNavigationPluginInstance,
+                      rotatePluginInstance,
                     ]}
                     defaultScale={SpecialZoomLevel.PageWidth}
                     renderLoader={() => <div>Loading...</div>}

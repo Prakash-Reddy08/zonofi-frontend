@@ -85,7 +85,10 @@ export const useInvoicePDFViewer = () => {
   const pageNavigationPluginInstance = pageNavigationPlugin();
   const rotatePluginInstance = rotatePlugin();
   const extractTextAndHighlight = async () => {
-    const newHighlights: ExtendedHighlightArea[] = highlightAreas;
+    const newHighlights: ExtendedHighlightArea[] = highlightAreas.filter(
+      (area) =>
+        area.category !== getCoordinatesAPIResponse?.originalArgs?.category,
+    );
     getCoordinatesAPIResponse?.data?.matches?.forEach((data) => {
       newHighlights.push({
         id: `highlight-${data?.page}-${newHighlights.length}`,
@@ -276,7 +279,7 @@ export const useInvoicePDFViewer = () => {
           label: key,
           color: detailsSectionToColorMap[key] || '#FFCA5E',
           extractedValue:
-            getInvoiceTemplateAPIResponse?.data?.mappings.find(
+            getInvoiceTemplateAPIResponse?.data?.mappings?.find(
               (mapping) => mapping.fieldName === key,
             )?.value || '',
           options: (value || [])?.map((option) => ({
@@ -285,7 +288,7 @@ export const useInvoicePDFViewer = () => {
           })),
           required: key !== 'Due Date',
           selectedOption:
-            getInvoiceTemplateAPIResponse?.data?.mappings.find(
+            getInvoiceTemplateAPIResponse?.data?.mappings?.find(
               (mapping) => mapping.fieldName === key,
             )?.regex || '',
         })),
