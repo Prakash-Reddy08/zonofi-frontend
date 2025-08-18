@@ -33,11 +33,12 @@ export const InvoicePdfViewer: React.FC<{
     zoomPluginInstance,
     pageNavigationPluginInstance,
     getCoordinatesAPIResponse,
-    editModeCategories,
+    editModeCategory,
     highlightAreas,
     rotatePluginInstance,
     onSave,
     updatePdfMappingAPIResponse,
+    noOfMissingMandatoryFields,
   } = useInvoicePDFViewer();
 
   const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
@@ -60,6 +61,11 @@ export const InvoicePdfViewer: React.FC<{
           </div>
         </div>
         <div className="invoice-pdf-viewer-heading-right">
+          {noOfMissingMandatoryFields > 0 && (
+            <div className="invoice-pdf-viewer-heading-right-error-message primary-font-regular">
+              {noOfMissingMandatoryFields} Mandatory field missing
+            </div>
+          )}
           <ZoButton
             onClick={() => {
               if (!isPreview) {
@@ -251,9 +257,10 @@ export const InvoicePdfViewer: React.FC<{
                 extractedValue={option.extractedValue}
                 getCoordinatesAPIResponse={getCoordinatesAPIResponse}
                 onEditClick={() => handleEditClick(option.label)}
-                editModeCategories={editModeCategories}
+                editModeCategory={editModeCategory}
                 highlightAreas={highlightAreas}
                 isPreview={isPreview}
+                error={option.error}
               />
             ))}
           </div>
