@@ -1,0 +1,55 @@
+@use '../../variables.scss' as *;
+
+.empty-test-agent-view {
+  @include flexGap(column, 32px);
+  padding: 24px;
+  padding-bottom: 0px;
+  flex: 1;
+  align-items: center;
+
+  &-text {
+    @include flexGap(column, 0px);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    &-heading {
+      font-size: 16px;
+      color: #262626;
+      line-height: 22px;
+    }
+
+    &-description {
+      font-size: 14px;
+      color: #454545;
+      line-height: 20px;
+    }
+  }
+
+  &-questions {
+    @include flexGap(column, 12px);
+    align-items: center;
+
+    .agent-sample-question {
+      @include flexGap(row, 8px);
+      padding: 8px 10px;
+      align-items: center;
+      border-radius: 12px;
+      border: 1px solid #d9d9d9;
+      cursor: pointer;
+      background-color: #ffffff;
+      transition: all 0.3s ease-in-out;
+
+      &:hover {
+        box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.12);
+      }
+
+      &-text {
+        font-size: 16px;
+        line-height: 28px;
+        color: #262626;
+        letter-spacing: -0.48px;
+      }
+    }
+  }
+}

@@ -79,3 +79,9 @@
   --secondary-purple-p9: #502291;
   --secondary-purple-p10: #3f1b73;
 }
+
+@mixin flexGap($direction: row, $gap: 0px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
