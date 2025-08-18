@@ -377,36 +377,48 @@ export const Mapping: React.FC<MappingProps> = ({
           };
         });
 
-      let customAttributesFields = Object?.entries?.(
-        masterColumnNames['customAttributes']
-      )?.map(([column, value], index) => {
-        if (columnMapping) {
+      let customAttributesFields: {
+        id: number;
+        masterColumn: string;
+        masterColumnLabel: string;
+        selectedFileColumn: { label: any; value: any };
+        type: string;
+        required: boolean;
+        error: boolean;
+      }[] = [];
+
+      if (masterColumnNames['customAttributes']) {
+        customAttributesFields = Object?.entries?.(
+          masterColumnNames['customAttributes']
+        )?.map(([column, value], index) => {
+          if (columnMapping) {
+            return {
+              id: index,
+              masterColumn: column,
+              masterColumnLabel: column,
+              selectedFileColumn: {
+                label: columnMapping[value] || '',
+                value: columnMapping[value] || '',
+              },
+              type: 'custom',
+              required: requiredColumnsSet.has(value),
+              error: false,
+            };
+          }
           return {
             id: index,
             masterColumn: column,
             masterColumnLabel: column,
             selectedFileColumn: {
-              label: columnMapping[value] || '',
-              value: columnMapping[value] || '',
+              label: '',
+              value: '',
             },
             type: 'custom',
             required: requiredColumnsSet.has(value),
             error: false,
           };
-        }
-        return {
-          id: index,
-          masterColumn: column,
-          masterColumnLabel: column,
-          selectedFileColumn: {
-            label: '',
-            value: '',
-          },
-          type: 'custom',
-          required: requiredColumnsSet.has(value),
-          error: false,
-        };
-      });
+        });
+      }
       setListData([...newListData, ...customAttributesFields]);
     }
   }, [getErpColumnMappingResponse]);
