@@ -438,7 +438,9 @@ export const getTallySalesOrderInsert = (
                                           item?.uom || ''
                                         }</BILLEDQTY>
                                         <BATCHALLOCATIONS.LIST> 
-                                            <GODOWNNAME>Main Location</GODOWNNAME>
+                                            <GODOWNNAME>${
+                                              order?.cfaCode
+                                            }</GODOWNNAME>
                                             <AMOUNT>-${item?.linePrice}</AMOUNT>
                                             <ACTUALQTY>${item?.quantity}${
                                           item?.uom || ''
