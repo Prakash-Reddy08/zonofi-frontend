@@ -11,12 +11,13 @@ import {
 
 interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator: (url: string) => void;
+  noFrame?: boolean;
   setContentIndex: (val: number) => void;
 }
 
 export const MobileWhatsappSimulator: React.FC<
   MobileWhatsappSimulatorProps
-> = ({ changeToZonoMoneySimulator, setContentIndex }) => {
+> = ({ changeToZonoMoneySimulator, noFrame = false, setContentIndex }) => {
   const {
     chatContainerRef,
     chatInputBorderRadius,
@@ -38,23 +39,33 @@ export const MobileWhatsappSimulator: React.FC<
   } = useMobileWhatsappSimulator({ setContentIndex });
 
   return (
-    <div className="mobile-whatsapp-simulator tertiary-font-regular">
-      <div className="mobile-whatsapp-simulator-header">
-        <div className="status-bar">
-          <div className="status-bar-left">
-            <span className="status-bar-left-time tertiary-font-semibold">
-              9:41
-            </span>
+    <div
+      className={`mobile-whatsapp-simulator tertiary-font-regular ${
+        noFrame ? 'no-frame' : ''
+      }`}
+    >
+      <div
+        className={`mobile-whatsapp-simulator-header ${
+          noFrame ? 'no-frame' : ''
+        }`}
+      >
+        {!noFrame && (
+          <div className="status-bar">
+            <div className="status-bar-left">
+              <span className="status-bar-left-time tertiary-font-semibold">
+                9:41
+              </span>
+            </div>
+            <div className="status-bar-right">
+              <img
+                // src={''}
+                src={SHARED_PNGS.StatusBarIcons}
+                alt=""
+                className="status-bar-right-icons"
+              />
+            </div>
           </div>
-          <div className="status-bar-right">
-            <img
-              // src={''}
-              src={SHARED_PNGS.StatusBarIcons}
-              alt=""
-              className="status-bar-right-icons"
-            />
-          </div>
-        </div>
+        )}
         <div className="profile-bar">
           <div className="profile-bar-left">
             <img
@@ -94,7 +105,11 @@ export const MobileWhatsappSimulator: React.FC<
           onMenuClick={onMenuClick}
         />
       </div>
-      <div className="mobile-whatsapp-simulator-footer">
+      <div
+        className={`mobile-whatsapp-simulator-footer ${
+          noFrame ? 'no-frame' : ''
+        }`}
+      >
         <div className="chat-bar">
           <img
             // src={''}
@@ -140,9 +155,11 @@ export const MobileWhatsappSimulator: React.FC<
             onClick={sendWhatsappMessage}
           />
         </div>
-        <div className="footer-navigation">
-          <div className="footer-navigation-bar" />
-        </div>
+        {!noFrame && (
+          <div className="footer-navigation">
+            <div className="footer-navigation-bar" />
+          </div>
+        )}
       </div>
       {openMenu && (
         <CustomSwipeableDrawer

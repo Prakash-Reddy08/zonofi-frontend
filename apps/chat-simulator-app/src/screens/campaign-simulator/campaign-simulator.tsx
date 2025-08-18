@@ -210,6 +210,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
         return (
           <MobileWhatsappSimulator
             changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+            noFrame={true}
             setContentIndex={setContentIndex}
           />
         );
@@ -218,6 +219,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
         return (
           <MobileWhatsappSimulator
             changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+            noFrame={true}
             setContentIndex={setContentIndex}
           />
         );
@@ -239,8 +241,12 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
       leftBodyItems={leftBodyContent[contentIndex].bodyItems}
       rightHeading={'Your Buyers Journey on WhatsApp'}
       rightBody={
-        <SimulatorMobileLayout>{renderSimulator()}</SimulatorMobileLayout>
+        <SimulatorMobileLayout noFrame={true}>
+          {renderSimulator()}
+        </SimulatorMobileLayout>
       }
+      showLeftSection={false}
+      showRightSectionHeader={false}
     />
   );
 };
