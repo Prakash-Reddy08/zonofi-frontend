@@ -60,4 +60,5 @@ export interface SalesOrder {
   };
   status?: string;
   syncType?: string;
+  error?: string;
 }
