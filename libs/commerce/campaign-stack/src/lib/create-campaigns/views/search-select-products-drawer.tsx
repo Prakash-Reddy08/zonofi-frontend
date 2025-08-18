@@ -340,8 +340,9 @@ export const SearchSelectProductsDrawer: React.FC<
             }}
             search={{
               placeholderText: 'Search by Product Name',
-              searchActiveScreen: 'addCampaignProducts',
+              searchActiveScreen: 'campaignAddProducts',
               handleKeyEnter: onSearchSelectEnter,
+              showEnterIcon: true,
               onCancelSearch: handleSearchSelectCancelSearch,
             }}
             filter={{

@@ -73,15 +73,16 @@ const MoreChips: React.FC<{ tags: ChipsListItem[]; fontSize?: string }> = ({
     </Popup>
   );
 };
-export const Chips: React.FC<{ tags: ChipsListItem[]; fontSize?: string }> = ({
-  tags,
-  fontSize,
-}) => {
-  const moreTags = useMemo(() => (tags || [])?.slice(4), [tags]);
+export const Chips: React.FC<{
+  tags: ChipsListItem[];
+  fontSize?: string;
+  limit?: number;
+}> = ({ tags, fontSize, limit = 4 }) => {
+  const moreTags = useMemo(() => (tags || [])?.slice(limit), [tags]);
 
   return (
     <div className="seller-tags-list">
-      {(tags || []).slice(0, 4).map((item, index) => (
+      {(tags || []).slice(0, limit).map((item, index) => (
         <ChipTag {...item} key={index} fontSize={fontSize} />
       ))}
       {moreTags?.length > 0 && (

@@ -63,7 +63,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
           text: 'Publish',
           onClick: () => {
             if (isTourActive) {
-              dispatch(updateActiveTourTooltipIndex(12));
+              dispatch(updateActiveTourTooltipIndex(14));
             }
             searchAddCustomers();
           },
