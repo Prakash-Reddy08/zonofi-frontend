@@ -71,15 +71,8 @@ const getCampaignTemplateResponse = (
   selectedLanguage: string,
   searchKey: string
 ) => {
-  let dataToUse =
-    templateType === SelectedTemplate.CUSTOM
-      ? responseData?.filter((x) => x?.isCustomized)
-      : templateType === SelectedTemplate.ALL
-      ? responseData
-      : responseData?.filter((x) => !x?.isCustomized);
-
   const data =
-    dataToUse?.map((campaign) => {
+    responseData?.map((campaign) => {
       const headerBody = campaign?.components?.find(
         (x) => x?.type === 'HEADER'
       );
@@ -509,26 +502,8 @@ export const useCampaignJtbdCreation = () => {
   ) => {
     const formData = new FormData();
 
-    const campaignBody = campaignData?.template?.components?.find(
-      (x) => x?.type === 'BODY'
-    );
-
-    const modifiedComponent =
-      campaignData?.template?.components?.map((x) => {
-        if (x?.type === 'HEADER' && x?.format === 'TEXT') {
-          return { ...x, text: campaignData?.headerDetails?.headerText };
-        } else {
-          return x;
-        }
-      }) ?? [];
-
-    const template = {
-      ...campaignData?.template,
-      components: modifiedComponent,
-    };
-
     formData.append('type', campaignData?.campaignType);
-    formData.append('template', JSON.stringify(template));
+    formData.append('template', JSON.stringify(campaignData?.template));
     formData.append(
       'imagePreview',
       campaignData?.productView === 'CUSTOM'
