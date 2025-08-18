@@ -25,7 +25,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   ALL_ROUTES,
   Strings,
