@@ -28,13 +28,14 @@ export const ConversationMessagesScreen: React.FC = () => {
   const channel = useAppSelector(getChannel);
 
   useEffect(() => {
+    console.log('currentConversation', currentConversation);
     if (conversationId !== currentConversation?.conversationId) {
       dispatch(updateCurrentConversation(null));
       navigate(-1);
     }
   }, [conversationId, currentConversation]);
 
-  const { messages, isLoading } = useGetConversationMessageList({
+  const { messages, isLoading, handleSendMsg } = useGetConversationMessageList({
     conversationId,
   });
   const phoneNumber = currentConversation?.customerPhone?.slice(1);
@@ -79,7 +80,11 @@ export const ConversationMessagesScreen: React.FC = () => {
         />
       )}
       <MessageList data={messages} isLoading={isLoading} />
-      <MessageInput channelId={channel?.id} conversationId={conversationId} />
+      <MessageInput
+        channelId={channel?.id}
+        conversationId={conversationId}
+        handleSendMsg={handleSendMsg}
+      />
       <ConversationsModalGroup
         modalState={modalState}
         onCloseModal={onCloseModal}

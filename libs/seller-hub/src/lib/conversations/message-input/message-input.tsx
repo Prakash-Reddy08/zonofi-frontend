@@ -11,10 +11,12 @@ import { ReactComponent as SendMessage } from '@zonofi/svg-icons/send-message.sv
 interface MessageInputProps {
   channelId: string;
   conversationId: string;
+  handleSendMsg: () => void;
 }
 export const MessageInput: React.FC<MessageInputProps> = ({
   channelId,
   conversationId,
+  handleSendMsg,
 }) => {
   const {
     sendMessage,
@@ -26,6 +28,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   } = useMessageInput({
     channelId,
     conversationId,
+    handleSendMsg,
   });
 
   const workspace = useAppSelector(getWorkspace);
