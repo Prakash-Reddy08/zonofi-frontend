@@ -9,7 +9,7 @@ export default defineConfig({
 
   server: {
     port: 4200,
-    host: true,
+    host: 'localhost',
   },
 
   preview: {
@@ -59,8 +59,8 @@ export default defineConfig({
     'import.meta.vitest': undefined,
     'process.env': JSON.stringify(
       Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => key.startsWith('NX_')),
-      ),
+        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
+      )
     ),
     __DEV__: process.env.NODE_ENV !== 'production',
   },

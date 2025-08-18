@@ -1,5 +1,4 @@
 import {
-  CustomerSearchResponse,
   dispatch,
   embedFiles,
   getShouldTrainAgent,
@@ -10,9 +9,7 @@ import {
   useCreateZoFileObjectsMutation,
   useEmbedFileMutation,
   useGetIndexingStatusMutation,
-  useLazyGetCustomerListQuery,
   useLazyGetWorkspaceQuery,
-  useLazySearchCustomerQuery,
   useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -37,16 +34,10 @@ export const useSignupOnboardingScreen = () => {
   const [showAgentReadyModal, setShowAgentReadyModal] =
     useState<boolean>(false);
 
-  const [customer, setCustomer] = useState<CustomerSearchResponse | null>(null);
-
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [getIndexingStatusReq, getIndexingStatusRes] =
     useGetIndexingStatusMutation();
-  const [getCustomersListReq, getCustomersListRes] =
-    useLazyGetCustomerListQuery();
-  const [getCustomerDetailsReq, getCustomerDetailsRes] =
-    useLazySearchCustomerQuery();
 
   const [logoutApi] = useLogoutMutation();
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
@@ -221,33 +212,12 @@ export const useSignupOnboardingScreen = () => {
   useEffect(() => {
     if (fetchWorkspacesRes?.isSuccess) {
       if (workspace?.id) {
-        getCustomersListReq({
-          workspaceId: workspace?.id,
-        });
         if (shouldTrainAgent) {
           trainWithSampleFile();
         }
       }
     }
   }, [fetchWorkspacesRes, workspace?.id]);
-
-  useEffect(() => {
-    if (getCustomersListRes?.isSuccess && getCustomersListRes?.data) {
-      const customersData = getCustomersListRes?.data ?? [];
-      getCustomerDetailsReq({
-        workspaceId: workspace?.id,
-        inviteId: customersData?.customers?.[0]?.id || '',
-        includeCFA: false,
-        includeInactive: false,
-      });
-    }
-  }, [getCustomersListRes, workspace?.id, getCustomerDetailsReq]);
-
-  useEffect(() => {
-    if (getCustomerDetailsRes?.isSuccess && getCustomerDetailsRes?.data) {
-      setCustomer(getCustomerDetailsRes?.data);
-    }
-  }, [getCustomerDetailsRes]);
 
   useEffect(() => {
     if (uploadFilesRes?.isSuccess && uploadFilesRes?.data && files.length > 0) {
@@ -269,7 +239,7 @@ export const useSignupOnboardingScreen = () => {
           }).then((res) => {
             if (!res.ok) throw new Error('Failed to upload file to S3');
           });
-        }),
+        })
       )
         .then(() => {
           setEmbedFilesObj(extractedObjects);
@@ -302,7 +272,7 @@ export const useSignupOnboardingScreen = () => {
   useEffect(() => {
     if (getIndexingStatusRes?.isSuccess && getIndexingStatusRes?.data) {
       const allIndexed = getIndexingStatusRes.data.data.every((item) =>
-        item.tags.some((tag) => tag.Key === 'indexed' && tag.Value === 'true'),
+        item.tags.some((tag) => tag.Key === 'indexed' && tag.Value === 'true')
       );
 
       if (allIndexed) {
@@ -313,11 +283,6 @@ export const useSignupOnboardingScreen = () => {
       }
     }
   }, [getIndexingStatusRes, cleanupPolling]);
-
-  useEffect(() => {
-    console.log('test: customer: ', customer);
-    console.log('test: fileContent: ', fileContent);
-  }, [customer, fileContent]);
 
   return {
     fileContent,
