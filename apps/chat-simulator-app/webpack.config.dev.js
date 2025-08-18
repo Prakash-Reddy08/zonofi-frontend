@@ -3,15 +3,15 @@ const { withReact } = require('@nx/react');
 const webpack = require('webpack');
 const { withModuleFederation } = require('@nx/react/module-federation');
 
-const moduleFederationConfig = require('./module-federation.config');
+const moduleFederationConfig = require('./module-federation.config.js');
 
 module.exports = composePlugins(
   withNx(),
   withReact(),
-  (config, { options, context }) => {
+  async (config, { options, context }) => {
     console.log('using dev webpack - chat-simulator');
 
-    const fromModuleFederation = withModuleFederation({
+    const fromModuleFederation = await withModuleFederation({
       ...moduleFederationConfig,
     });
 
