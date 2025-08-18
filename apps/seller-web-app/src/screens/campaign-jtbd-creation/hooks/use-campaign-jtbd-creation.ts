@@ -294,7 +294,7 @@ export const useCampaignJtbdCreation = () => {
   // useEffects
   useEffect(() => {
     getCreditAndBillilngAPICall();
-    dispatch(updateActiveTourTooltipIndex(13));
+    // dispatch(updateActiveTourTooltipIndex(13));
   }, []);
 
   React.useEffect(() => {
