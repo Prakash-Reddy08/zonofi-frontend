@@ -1,23 +1,39 @@
 import React from 'react';
 import './payment-method-list.scss';
 import { View, Text } from '../../common';
-import { EmptyStateView, HeaderCard, ListSkeleton } from '../../components';
+import {
+  CommonButton,
+  EmptyStateView,
+  HeaderCard,
+  ListSkeleton,
+} from '../../components';
 import { ReactComponent as InputInfo } from '@zonofi/svg-icons/input-info.svg';
 import { PaymentMethodsCard } from './payment-methods-card';
 import { usePaymentMethods } from '../hooks';
+import { upperCase } from 'lodash';
+interface PaymentMethodsListProps {
+  onSendPaymentRequest: (
+    selectedMethods: Record<string, string | null>,
+  ) => void;
+  showLoading?: boolean;
+}
 
-export const PaymentMethodsList: React.FC = () => {
+export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
+  onSendPaymentRequest,
+  showLoading,
+}) => {
   const {
     paymentMethodData,
     isLoading,
     onPaymentAccountPress,
     isPaymentAccountSelected,
+    selectedMethods,
   } = usePaymentMethods();
 
   return (
     <View className="payment-method-list">
       <HeaderCard
-        title={'Receive Payment To'}
+        title={upperCase('Receive Payment To')}
         subtitle={'Receive funds via UPI, bank account, or both'}
       />
 
@@ -40,6 +56,7 @@ export const PaymentMethodsList: React.FC = () => {
         ) : (
           paymentMethodData.map((item, index) => (
             <PaymentMethodsCard
+              key={`${item.id}-${index}`}
               item={item}
               isLast={index === paymentMethodData.length - 1}
               onPress={onPaymentAccountPress}
@@ -48,6 +65,16 @@ export const PaymentMethodsList: React.FC = () => {
           ))
         )}
       </View>
+      {Object.keys(selectedMethods).length > 0 && (
+        <View className="view-payment-request-footer">
+          <CommonButton
+            text={'Send Payment Request'}
+            onPress={() => onSendPaymentRequest(selectedMethods)}
+            loading={showLoading}
+            spinnerColor={'white'}
+          />
+        </View>
+      )}
     </View>
   );
 };

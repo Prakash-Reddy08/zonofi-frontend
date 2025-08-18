@@ -150,7 +150,7 @@ export interface CustomHeaderProps {
     renderSearchCard?: (
       item: any,
       search: string,
-      keyboardItemMetaData?: KeyboardItemMetaData
+      keyboardItemMetaData?: KeyboardItemMetaData,
     ) => JSX.Element;
     showSearchCard?: boolean;
     onCancelSearch?: () => void;
@@ -418,7 +418,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     dispatch(updateSearchActive(true));
                     if (search?.searchActiveScreen) {
                       dispatch(
-                        updateSearchActiveScreen(search?.searchActiveScreen)
+                        updateSearchActiveScreen(search?.searchActiveScreen),
                       );
                     }
                   }}
@@ -464,6 +464,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.INVOICE_REPORTS,
                   SiftScreenEnum.PAYMENTS_REPORT,
                   SiftScreenEnum.SUPPLY_TRACKER,
+                  SiftScreenEnum.CAMPAIGN_ATTEMPTS,
                   SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
                 ].includes(SiftScreenType!) ? (
                   <SmartFilter
@@ -724,7 +725,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             width={25}
           />
         </div>,
-        'Edit Categories'
+        'Edit Categories',
       ),
     },
     {
@@ -848,7 +849,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   ];
 
   const containerHeight =
-    subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
+    subHeading && !subHeaderRight ? (customHeight ?? 100) : 60;
 
   //   useEffect(() => {
   //     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);

@@ -41,6 +41,9 @@ import {
   ConversationListScreen,
   CollectPaymentsScreen,
   ConversationMessagesScreen,
+  SendInvoicesScreen,
+  SendPaymentRequestScreen,
+  SelectInvoicesScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -142,23 +145,26 @@ export const AppNavigator: React.FC = () => {
         if (!workspace || isEmpty(workspace)) {
           const workspaces = await fetchWorkspaces().unwrap();
           if (workspaces && !isEmpty(workspaces)) {
-            dispatch(updateWorkspace(workspaces?.[0]));
+            const currentWorkspace =
+              workspaces.find((x) => x.id === sellerWorkspaceId) ??
+              workspaces[0];
+            dispatch(updateWorkspace(currentWorkspace));
             dispatch(updateWorkspaces(workspaces));
             dispatch(authenticate());
+            getConfigAPI({
+              workspaceId: currentWorkspace.id,
+              module: ConfigModule.CATALOGUE,
+              rollback: false,
+            })
+              .unwrap()
+              .then((response) => {
+                dispatch(
+                  updateCatalogConfig(
+                    response?.config.catalogueView ?? CatalogueView.ListView,
+                  ),
+                );
+              });
           }
-          getConfigAPI({
-            workspaceId: String(sellerWorkspaceId || workspaces?.[0]?.id),
-            module: ConfigModule.CATALOGUE,
-            rollback: false,
-          })
-            .unwrap()
-            .then((response) => {
-              dispatch(
-                updateCatalogConfig(
-                  response?.config.catalogueView ?? CatalogueView.ListView,
-                ),
-              );
-            });
         }
       })();
       if (isEmpty(userPermissions)) {
@@ -351,8 +357,20 @@ export const AppNavigator: React.FC = () => {
             element={<InvoiceDetailsScreen />}
           />
           <Route
+            path={SELLER_WEBAPP_ROUTES.SELECT_INVOICES}
+            element={<SelectInvoicesScreen />}
+          />
+          <Route
             path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES}
             element={<ViewSelectedInvoicesScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.SEND_INVOICES}
+            element={<SendInvoicesScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST}
+            element={<SendPaymentRequestScreen />}
           />
 
           {/* Payment Routes */}

@@ -62,12 +62,14 @@ interface TostMsg {
 
 interface ProductCategoryMapProps {
   selectedIds: number[];
+  selectedVariantIds: number[];
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
   fetchProducts: () => void;
   setCategoryEdit: React.Dispatch<React.SetStateAction<boolean>>;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   categoryActionType: string;
   selectedCategories: CategoryFilterItem[];
+  setSelectedVariantsIds?: React.Dispatch<React.SetStateAction<number[]>>;
 }
 
 type ExtendedCategory = {
@@ -86,6 +88,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   setToastMsg,
   categoryActionType,
   selectedCategories,
+  setSelectedVariantsIds,
+  selectedVariantIds,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -96,7 +100,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   const { theme } = currentTheme;
   const [extendedIds, setExtendedIds] = useState<number[]>([]);
   const [selectedCategoryCodes, setSelectedCategoryCodes] = useState<string[]>(
-    []
+    [],
   );
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
   const [selectedCategoriesList, setSelectedCategoriesList] = useState<
@@ -125,7 +129,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       mapProductCategoryResponse?.data &&
       !_.isEmpty(mapProductCategoryResponse?.data) &&
       Object.keys(mapProductCategoryResponse?.data)?.includes(
-        'successfulRecords'
+        'successfulRecords',
       );
     if (
       mapProductCategoryResponse?.data &&
@@ -136,6 +140,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         fetchProducts();
       }, 3800);
       setSelectedIds([]);
+      setSelectedVariantsIds?.([]);
       setCategoryEdit(false);
       setToastMsg({
         toast: true,
@@ -145,6 +150,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       });
     } else if (mapProductCategoryResponse?.isError) {
       setSelectedIds([]);
+      setSelectedVariantsIds?.([]);
       setCategoryEdit(false);
       setToastMsg({
         toast: true,
@@ -154,6 +160,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       });
     } else if (mapProductCategoryResponse?.isSuccess && !isIncludes) {
       setSelectedIds([]);
+      setSelectedVariantsIds?.([]);
       setCategoryEdit(false);
       setToastMsg({
         toast: true,
@@ -176,12 +183,14 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         title: ToastType.SUCCESS,
       });
       setSelectedIds([]);
+      setSelectedVariantsIds?.([]);
       setCategoryEdit(false);
       setTimeout(() => {
         fetchProducts();
       }, 3800);
     } else if (unmapCategoriesFromProdutRes?.error) {
       setSelectedIds([]);
+      setSelectedVariantsIds?.([]);
       setCategoryEdit(false);
       setToastMsg({
         toast: true,
@@ -206,7 +215,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     });
     const children = category?.childrenData?.map((item) => {
       const selected = categoriesResponse?.data?.individualCategories?.find(
-        (x) => x?.id === item?.id
+        (x) => x?.id === item?.id,
       );
       return {
         id: item?.id,
@@ -264,12 +273,12 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       });
 
       const rootCategories: CategoryObj[] = categoriesRoots?.filter(
-        (x) => x?.parentData === null
+        (x) => x?.parentData === null,
       );
 
       if (categoryActionType === 'remove') {
         const selectedCategoryIds = selectedCategories?.map(
-          (x) => x?.categoryId
+          (x) => x?.categoryId,
         );
         let extendedIds: number[] = [];
         let tempExtendedIds: number[] = [];
@@ -280,7 +289,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             tempExtendedIds = [...tempExtendedIds, category.id];
             const categoryChild = returnChildernData(
               allCategories[category.id],
-              true
+              true,
             );
             tempExtendCategory = {
               ...tempExtendCategory,
@@ -298,7 +307,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
               } else {
                 const extendCategoryChild = returnChildernData(
                   allCategories[each?.id],
-                  true
+                  true,
                 );
                 if (extendCategoryChild) {
                   tempExtendCategory = {
@@ -356,7 +365,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           ?.map((x) => x?.id)
           .filter((each, index, array) => array.indexOf(each) === index);
         const selectedCategoriesList = filteredCategoryIds?.map(
-          (x) => allCategories[x]
+          (x) => allCategories[x],
         );
         rootCategories?.forEach((category) => {
           checkIsSelected(category);
@@ -375,7 +384,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   const onClickCategory = (item: CategoryObj) => {
     if (selectedCategoryCodes?.includes(item?.categoryCode)) {
       setSelectedCategoryCodes(
-        selectedCategoryCodes?.filter((x) => x !== item?.categoryCode)
+        selectedCategoryCodes?.filter((x) => x !== item?.categoryCode),
       );
     } else {
       setSelectedCategoryCodes([...selectedCategoryCodes, item?.categoryCode]);
@@ -383,7 +392,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
 
     if (selectedCategoryIds?.includes(item?.id)) {
       setSelectedCategoryIds(
-        selectedCategoryIds?.filter((x) => x !== item?.id)
+        selectedCategoryIds?.filter((x) => x !== item?.id),
       );
     } else {
       setSelectedCategoryIds([...selectedCategoryIds, item?.id]);
@@ -437,10 +446,10 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                   !_.isEmpty(selectedCategoryCodes)
                     ? SVGS.Checked
                     : selectedCategories.find(
-                        (x) => x?.categoryCode === item?.categoryCode
-                      ) && categoryActionType === 'assign'
-                    ? SVGS.CheckBoxGrey
-                    : SVGS.DefaultCheck
+                          (x) => x?.categoryCode === item?.categoryCode,
+                        ) && categoryActionType === 'assign'
+                      ? SVGS.CheckBoxGrey
+                      : SVGS.DefaultCheck
                 }
                 style={{
                   height: 15,
@@ -451,7 +460,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 onClick={() => {
                   if (
                     selectedCategories.find(
-                      (x) => x?.categoryCode === item?.categoryCode
+                      (x) => x?.categoryCode === item?.categoryCode,
                     ) &&
                     categoryActionType === 'assign'
                   )
@@ -491,7 +500,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
 
   const renderOptionsRecursively = (
     category: CategoryObj,
-    indentLevel: number
+    indentLevel: number,
   ): JSX.Element => {
     return (
       <>
@@ -499,7 +508,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         {extendedIds.includes(category.id) &&
           extendCategoryList[category.id] &&
           extendCategoryList[category.id].map((subCategory: CategoryObj) =>
-            renderOptionsRecursively(subCategory, indentLevel + 20)
+            renderOptionsRecursively(subCategory, indentLevel + 20),
           )}
       </>
     );
@@ -567,10 +576,10 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         >
           {categoryActionType === 'assign'
             ? categoriesList?.map((category) =>
-                renderOptionsRecursively(category, 0)
+                renderOptionsRecursively(category, 0),
               )
             : selectedCategoriesList?.map((category) =>
-                renderOptionsRecursively(category, 0)
+                renderOptionsRecursively(category, 0),
               )}
         </ScrollView>
       </View>
@@ -612,7 +621,10 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           >{`${selectedIds.length} Products Selected`}</Text>
           {selectedIds.length > 0 && (
             <TouchableOpacity
-              onPress={() => setSelectedIds([])}
+              onPress={() => {
+                setSelectedIds([]);
+                setSelectedVariantsIds?.([]);
+              }}
               style={[
                 styles[''],
                 {
@@ -675,8 +687,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                             selectedIds.length === 0
                               ? '#999'
                               : hovered || popup
-                              ? '#32A7E8'
-                              : '#32A7E8',
+                                ? '#32A7E8'
+                                : '#32A7E8',
                           width: 120,
                           height: 44,
                           opacity: selectedIds.length === 0 ? 1 : 1, // Visually indicate disabled state
@@ -787,7 +799,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                   workspaceId,
                   sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
                   productIds: selectedIds.filter(
-                    (id, i) => selectedIds.indexOf(id) === i
+                    (id, i) => selectedIds.indexOf(id) === i,
                   ),
                   productVariantIds: [],
                 };
@@ -909,6 +921,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 ]}
                 onPress={() => {
                   setSelectedIds([]);
+                  setSelectedVariantsIds?.([]);
                   setCategoryEdit(false);
                 }}
               >

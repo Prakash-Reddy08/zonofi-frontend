@@ -85,7 +85,7 @@ export const OrderListScreen: React.FC = () => {
         onItemPress: ({ id }: { id: string }) => updateStatusFilter(id),
       },
     ],
-    [appliedDateRange, statusFilters]
+    [appliedDateRange, statusFilters],
   );
 
   return (
@@ -130,7 +130,6 @@ export const OrderListScreen: React.FC = () => {
               onSelectCriteria={setSelectedCriteria}
               selectedCriteria={selectedCriteria}
               onUpdateSearchParameter={updateSearchParameter}
-              fetchSearchListApi={fetchSearchListApi}
               searchKey={searchFilterKey}
               setSearchKey={setSearchFilterKey}
               onSearchCancel={() => {
@@ -185,7 +184,7 @@ export const OrderListScreen: React.FC = () => {
                     orderItem={orderItem}
                     onOrderItemPress={onOrderItemPress}
                   />
-                )
+                ),
               )}
 
               <View ref={lastItemRef} />

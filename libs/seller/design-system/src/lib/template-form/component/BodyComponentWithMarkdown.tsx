@@ -58,7 +58,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   const pickerRef = useOuterClick((event) => {
     if (
       (event.target as Element).closest(
-        '.formatting-buttons-container-button-Emoji'
+        '.formatting-buttons-container-button-Emoji',
       )
     )
       return;
@@ -67,7 +67,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   const isInitialMount = React.useRef(true);
   const foundComponentBody = useMemo(() => {
     return components?.find(
-      (c) => c.type === ComponentTypeEnum.BODY
+      (c) => c.type === ComponentTypeEnum.BODY,
     ) as BodyComponent;
   }, [components]);
 
@@ -96,7 +96,7 @@ export const BodyComponentWithMarkdown: React.FC<{
 
   const replaceNumberedVariables = (
     text: string,
-    variables: string[]
+    variables: string[],
   ): string => {
     return text.replace(/\{\{(\d+)\}\}/g, (match, numStr) => {
       const num = parseInt(numStr, 10);
@@ -145,7 +145,7 @@ export const BodyComponentWithMarkdown: React.FC<{
       textarea.focus();
       textarea.setSelectionRange(
         start + cursorOffset + selectedText?.length,
-        start + cursorOffset + selectedText?.length
+        start + cursorOffset + selectedText?.length,
       );
     }, 0);
   };
@@ -193,7 +193,7 @@ export const BodyComponentWithMarkdown: React.FC<{
       // Check if previous character is part of a variable
       const prevCharPos = cursorPos - 1;
       const deletedVariable = variables.find(
-        (v) => prevCharPos >= v.start && prevCharPos < v.end
+        (v) => prevCharPos >= v.start && prevCharPos < v.end,
       );
 
       if (deletedVariable) {
@@ -208,7 +208,7 @@ export const BodyComponentWithMarkdown: React.FC<{
 
         // Find and remove example
         const variableIndex = variables.findIndex(
-          (v) => v.start === deletedVariable.start
+          (v) => v.start === deletedVariable.start,
         );
         if (variableIndex !== -1) {
           removeBodyExample(variableIndex);
@@ -296,7 +296,7 @@ export const BodyComponentWithMarkdown: React.FC<{
 
   const handleVariableSelection = (
     variableName: string,
-    variableValue: string
+    variableValue: string,
   ) => {
     if (cursorPosition) {
       const variableText = `{{${variableName
@@ -355,10 +355,14 @@ export const BodyComponentWithMarkdown: React.FC<{
       setMarkdownValue(replaceNumberedVariables(markdownValue, variables));
       handleTextChange(
         ComponentTypeEnum.BODY,
-        replaceNumberedVariables(markdownValue, variables)
+        replaceNumberedVariables(markdownValue, variables),
       );
     }
   }, [markdownValue]);
+
+  const emojiSupportedFonts = `
+  font-family: 'Segoe-UI-VF', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji', system-ui, -apple-system, sans-serif;
+`;
 
   const renderMDEditor = () => {
     return (
@@ -381,11 +385,12 @@ export const BodyComponentWithMarkdown: React.FC<{
             templateLanguage === 'en'
               ? 'in english'
               : templateLanguage === 'hi'
-              ? 'in hindi'
-              : ''
+                ? 'in hindi'
+                : ''
           }`,
           style: {
-            fontFamily: 'Segoe-UI-VF',
+            fontFamily:
+              "'Segoe-UI-VF', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Android Emoji', 'EmojiOne Mozilla', 'Twemoji', 'Segoe UI Symbol', 'Noto Emoji', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
             fontSize: '14px',
             lineHeight: '20px',
             color: 'black',
@@ -570,11 +575,11 @@ export const BodyComponentWithMarkdown: React.FC<{
                           .toLowerCase();
                         const regex = new RegExp(
                           `\\{\\{${originalVariableFormat}\\}\\}`,
-                          'g'
+                          'g',
                         );
                         const newText = markdownValue?.replace(
                           regex,
-                          `{{${newFormattedVarName}}}`
+                          `{{${newFormattedVarName}}}`,
                         );
                         setMarkdownValue(newText);
                       }}
@@ -585,11 +590,11 @@ export const BodyComponentWithMarkdown: React.FC<{
                           .toLowerCase();
                         const regex = new RegExp(
                           `\\{\\{${originalVariableFormat}\\}\\}`,
-                          'g'
+                          'g',
                         );
                         const newText = markdownValue?.replace(
                           regex,
-                          `{{${newFormattedVarName}}}`
+                          `{{${newFormattedVarName}}}`,
                         );
                         setMarkdownValue(newText);
                       }}
@@ -627,7 +632,7 @@ export const BodyComponentWithMarkdown: React.FC<{
                     />
                   </div>
                 );
-              }
+              },
             )}
           {extractVariables(markdownValue)?.length > 0 && (
             <span

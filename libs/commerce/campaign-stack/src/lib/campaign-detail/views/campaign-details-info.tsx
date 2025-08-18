@@ -1,27 +1,17 @@
 import {
   CampaignDetails,
-  dispatch,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  updateActiveTourTooltipIndex,
   useAppSelector,
   getUserData,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import {
-  CustomSvg,
-  SHARED_SVGS,
-  globalStyles,
-  TexWithTruncate,
-  CustomBeacon,
-} from '@zonofi/shared';
+import { globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
 import moment from 'moment';
 import React from 'react';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { finService } from '@zonofi/seller-rtk-store';
-import { CampaignDetail } from '../campaign-detail';
 
 interface CampaignInformationProps {
   campaginDetails: {
@@ -54,9 +44,73 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         {isRefreshing ? (
           <Skeleton width={150} />
         ) : (
-          <GetString text={campaginDetails?.data?.audienceType ?? '-'} />
+          <GetString
+            text={
+              campaginDetails?.data?.isCTWAEnabled
+                ? 'CTWA'
+                : campaginDetails?.data?.audienceType === 'static'
+                  ? 'Standard'
+                  : campaginDetails?.data?.audienceType === 'dynamic'
+                    ? 'Segments'
+                    : ''
+            }
+          />
         )}
       </div>
+      {campaginDetails?.data?.isCTWAEnabled && (
+        <>
+          <div className="campaign-detail-info-desc">
+            <GetString
+              text="Ad ID"
+              fontStyle="semibold"
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+            {isRefreshing ? (
+              <Skeleton width={150} />
+            ) : (
+              <GetString text={campaginDetails?.data?.adId ?? '-'} />
+            )}
+          </div>
+          <div className="campaign-detail-info-desc">
+            <GetString
+              text="Post ID"
+              fontStyle="semibold"
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+            {isRefreshing ? (
+              <Skeleton width={150} />
+            ) : (
+              <GetString text={campaginDetails?.data?.postId ?? '-'} />
+            )}
+          </div>
+        </>
+      )}
+
+      <>
+        <div className="campaign-detail-info-desc">
+          <GetString
+            text="Assign To"
+            fontStyle="semibold"
+            fontSize="12px"
+            fontColor="#8C8C8C"
+          />
+          {isRefreshing ? (
+            <Skeleton width={150} />
+          ) : (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString text={'-'} />
+            </div>
+          )}
+        </div>
+      </>
+
       {/* <div className="campaign-detail-info-desc">
         <GetString
           text="Type"
@@ -112,7 +166,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
 
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Published Date"
+          text="Recent Publish date"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"
@@ -154,7 +208,25 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
-          text="ScheduleFrom - To"
+          text="Team Member"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={50} />
+        ) : campaginDetails?.data?.startDate ? (
+          <GetString
+            text={campaginDetails?.data?.teamMembers?.[0]?.memberName || '-'}
+          />
+        ) : (
+          <GetString text="-" />
+        )}
+      </div>
+
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Schedule From - To"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"
@@ -166,10 +238,14 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             text={`${moment(
               campaginDetails?.data?.startDate,
               'DD-MM-YYYY HH:mm:ss',
-            ).format('DD MMM, hh:mm A')} - ${moment(
-              campaginDetails?.data?.endDate,
-              'DD-MM-YYYY HH:mm:ss',
-            ).format('DD MMM, hh:mm A')}`}
+            ).format('DD MMM, hh:mm A')} - ${
+              campaginDetails?.data?.endDate
+                ? moment(
+                    campaginDetails?.data?.endDate,
+                    'DD-MM-YYYY HH:mm:ss',
+                  ).format('DD MMM, hh:mm A')
+                : 'NA'
+            }`}
           />
         ) : (
           <GetString text="-" />

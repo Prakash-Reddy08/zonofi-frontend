@@ -2,7 +2,7 @@ import React from 'react';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import './catalog-header.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { getCustomerInvite } from '@zonofi/zono-money-store';
+import { getCustomerInvite, getIsSimulation } from '@zonofi/zono-money-store';
 import { CartIcon } from '../cart-icon/cart-icon';
 
 interface CatalogHeaderProps {
@@ -47,6 +47,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   showCategory,
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
+  const isSimulation = useAppSelector(getIsSimulation);
   const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
 
   if (showSearch) {
@@ -131,47 +132,52 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
                 {isCatalogue
                   ? 'Catalogue'
                   : isPriceList
-                  ? 'Price List'
-                  : 'Campaign : ' + campaignName
-                  ? campaignName
-                  : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
-                  ? 'Campaign: Book Order'
-                  : 'Campaign: Get Quote'}
+                    ? 'Price List'
+                    : 'Campaign : ' + campaignName
+                      ? campaignName
+                      : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+                        ? 'Campaign: Book Order'
+                        : 'Campaign: Get Quote'}
               </span>
             </div>
           </div>
         )}
-        <div className="catalog-header-options">
-          <img
-            src={SVGS.Search}
-            alt="search"
-            onClick={() => setShowSearch(true)}
-          />
-          <img
-            src={SVGS.Camera}
-            alt="camera"
-            onClick={onOpenMediaSearch}
-            width={20}
-            height={19}
-          />
-          <img
-            src={
-              isCatalogueViewToggleDisabled
-                ? SVGS.ViewToggleDisabled
-                : !listView
-                ? SVGS.GridView
-                : SVGS.ListView
-            }
-            alt="list-view"
-            onClick={() => {
-              if (isCatalogueViewToggleDisabled) return;
-              handleView();
-            }}
-          />
-          {fromSource !== 'order' && (
-            <CartIcon itemsCount={cartQuantity || 0} onCartClick={onSuccess} />
-          )}
-        </div>
+        {!isSimulation && (
+          <div className="catalog-header-options">
+            <img
+              src={SVGS.Search}
+              alt="search"
+              onClick={() => setShowSearch(true)}
+            />
+            <img
+              src={SVGS.Camera}
+              alt="camera"
+              onClick={onOpenMediaSearch}
+              width={20}
+              height={19}
+            />
+            <img
+              src={
+                isCatalogueViewToggleDisabled
+                  ? SVGS.ViewToggleDisabled
+                  : !listView
+                    ? SVGS.GridView
+                    : SVGS.ListView
+              }
+              alt="list-view"
+              onClick={() => {
+                if (isCatalogueViewToggleDisabled) return;
+                handleView();
+              }}
+            />
+            {fromSource !== 'order' && (
+              <CartIcon
+                itemsCount={cartQuantity || 0}
+                onCartClick={onSuccess}
+              />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

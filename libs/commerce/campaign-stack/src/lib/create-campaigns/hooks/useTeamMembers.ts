@@ -101,7 +101,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
   >([]);
 
   const [teamMemberList, setTeamMemberList] = useState<TemMemberListState[]>(
-    []
+    [],
   );
 
   const [addSalesTeamDetails, setAddSalesTeamDetails] =
@@ -161,7 +161,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
         x?.name
           ?.toLowerCase()
           ?.replace(' ', '')
-          ?.includes(searchText?.toLowerCase()?.replace(' ', ''))
+          ?.includes(searchText?.toLowerCase()?.replace(' ', '')),
       );
       setFilterdTeamMember(filteredTeamMembers);
     }
@@ -191,7 +191,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
             userType: each?.userType,
             lastUpdateDate: each?.updatedDate,
           };
-        }
+        },
       );
       setTeamMemberList(updateTeamMemberList);
       setStartRecord(fetchTeamMembersResponse?.data?.startRecord);
@@ -216,7 +216,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
         return SHARED_SVGS.CheckBoxDefault;
       }
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        campaignData.draftTeamMemberIds?.includes(id)
+        campaignData.draftTeamMemberIds?.includes(id),
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -230,15 +230,15 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     handleCheckboxClick: () => {
       if (
         currentPageIds.every((id) =>
-          campaignData.draftTeamMemberIds?.includes(id)
+          campaignData.draftTeamMemberIds?.includes(id),
         )
       ) {
         // Deselect only the products from current page
         const newSelectedIds = campaignData.draftTeamMemberIds?.filter(
-          (id) => !currentPageIds.includes(id)
+          (id) => !currentPageIds.includes(id),
         );
         const newSelectedTeamembers = selectedTeamMembers?.filter(
-          (x) => !currentPageIds.includes(x?.id)
+          (x) => !currentPageIds.includes(x?.id),
         );
         onChange('draftTeamMemberIds', newSelectedIds);
         setSelectedTeamMembers([
@@ -262,9 +262,11 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     },
   };
 
+  const teamMemberIds = campaignData?.teamMembers?.map((x) => x?.id) ?? [];
+
   const checkboxData = {
     checkboxIcon: (() => {
-      if (!campaignData?.teamMemberIds?.length) {
+      if (!teamMemberIds?.length) {
         return SHARED_SVGS.CheckBoxDefault;
       }
       const currentPageSelectedCount = teamMembers.length;
@@ -272,20 +274,19 @@ export const useTeamMembers = (props: TeamMembersProps) => {
       if (currentPageSelectedCount === 0) {
         return SHARED_SVGS.CheckBoxDefault;
       }
-      if (
-        currentPageSelectedCount === (campaignData?.teamMemberIds?.length ?? 0)
-      ) {
+      if (currentPageSelectedCount === (teamMemberIds?.length ?? 0)) {
         return SHARED_SVGS.CheckBoxZonoBlue;
       }
       return SHARED_SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
       const ids = teamMembers?.map((x) => x?.id);
+      const members = teamMembers?.map((x) => ({ name: x?.name, id: x?.id }));
 
-      if (ids?.every((id) => campaignData?.teamMemberIds?.includes(id))) {
-        onChange('teamMemberIds', []);
+      if (ids?.every((id) => teamMemberIds?.includes(id))) {
+        onChange('teamMembers', []);
       } else {
-        onChange('teamMemberIds', ids);
+        onChange('teamMembers', members);
       }
     },
   };
@@ -297,7 +298,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     () => {},
     '',
     () => {},
-    checkboxData
+    checkboxData,
   );
 
   const draftColumns = useReactTableCell(
@@ -307,7 +308,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
     () => {},
     '',
     () => {},
-    draftCheckboxData
+    draftCheckboxData,
   );
 
   const finalData =

@@ -71,14 +71,14 @@ export const SearchSelectTeamMembersDrawer: React.FC<
   setSelectedTeamMembers,
   selectedTeamMembers,
 }) => {
-  const { draftTeamMemberIds, teamMemberIds } = campaignData;
+  const { draftTeamMemberIds, teamMembers } = campaignData;
 
   const getColumnData = () => {
     return teamMemberList?.map((item: any, index) => {
       const roleTitleRaw = item?.roletitle ?? '-';
 
       const isValidRole = (Object.values(TeamRole) as string[]).includes(
-        roleTitleRaw
+        roleTitleRaw,
       );
 
       const roleTitle = isValidRole ? (roleTitleRaw as TeamRole) : null;
@@ -140,11 +140,11 @@ export const SearchSelectTeamMembersDrawer: React.FC<
                 ) {
                   onChange(
                     'draftTeamMemberIds',
-                    draftTeamMemberIds?.filter((x) => x !== item?.id) ?? []
+                    draftTeamMemberIds?.filter((x) => x !== item?.id) ?? [],
                   );
 
                   setSelectedTeamMembers(
-                    selectedTeamMembers?.filter((x) => x?.id !== item?.id)
+                    selectedTeamMembers?.filter((x) => x?.id !== item?.id),
                   );
                 } else {
                   onChange('draftTeamMemberIds', [
@@ -215,7 +215,7 @@ export const SearchSelectTeamMembersDrawer: React.FC<
               setPageNo: setPageNo,
               pageNo: pageNo,
               lastPage: Math.ceil(
-                (fetchTeamMembersResponse?.data?.totalRecords || 0) / pageSize
+                (fetchTeamMembersResponse?.data?.totalRecords || 0) / pageSize,
               ),
               setPageSize: setPageSize,
               pageSize: pageSize,
@@ -265,7 +265,7 @@ export const SearchSelectTeamMembersDrawer: React.FC<
         }}
         searchAddTeamMembers={searchAddTeamMembers}
         isMappingLoading={false}
-        assignedTeamMemberIds={teamMemberIds ?? []}
+        assignedTeamMemberIds={teamMembers?.map((x) => x?.id) ?? []}
       />
     </DrawerWrapperNew>
   );

@@ -48,10 +48,12 @@ const Step: React.FC<StepProps> = ({ status, label, showLine }) => {
 };
 
 interface CampaignProgressBarProps {
+  publishingType?: 'whatsApp' | 'CTWA';
   stage: 'prepare' | 'publish' | 'send' | 'complete';
 }
 
 export const CampaignProgressBar: React.FC<CampaignProgressBarProps> = ({
+  publishingType,
   stage,
 }) => {
   const getStatus = (target: 'prepare' | 'publish' | 'send') => {
@@ -77,12 +79,28 @@ export const CampaignProgressBar: React.FC<CampaignProgressBarProps> = ({
       />
       <Step
         status={getStatus('publish')}
-        label={stage === 'publish' ? 'Publishing...' : 'Published'}
+        label={
+          publishingType === 'whatsApp'
+            ? stage === 'publish'
+              ? 'Publishing...'
+              : 'Published'
+            : stage === 'publish'
+              ? 'Publishing to Facebook...'
+              : 'Published'
+        }
         showLine={true}
       />
       <Step
         status={getStatus('send')}
-        label={stage === 'send' ? 'Sending...' : 'Sent to test customers'}
+        label={
+          publishingType === 'whatsApp'
+            ? stage === 'send'
+              ? 'Sending...'
+              : 'Sent to test customers'
+            : stage === 'send'
+              ? 'Activating Ad...'
+              : 'Ad Is Activated'
+        }
       />
     </div>
   );

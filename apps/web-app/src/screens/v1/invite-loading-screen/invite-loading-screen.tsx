@@ -48,6 +48,7 @@ export const InviteLoadingScreen: React.FC = () => {
     ...searchParams.getAll('docNumber'),
   ];
   const isMember = searchParams.get('isMember') === 'true';
+  console.log('test: zonoMoney isSimulation: ', isSimulation);
 
   const [error, setError] = useState({
     show: false,
@@ -68,13 +69,18 @@ export const InviteLoadingScreen: React.FC = () => {
     console.log('targettttttttttttt', target, esLinkId, searchParams);
     if (target === 'es') {
       navigate(
-        `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`
+        `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`,
       );
     }
   }, [target]);
 
   useEffect(() => {
     console.log('2nd consle log');
+    if (isSimulation === 'true') {
+      dispatch(updateisSimulation(true));
+      dispatch(updateIsTourActive(true));
+      dispatch(updateCurrentTooltipIndex(0));
+    }
     if (redirectUrl) {
       getRedirectUrl();
     } else if (inviteId || target === 'es') {
@@ -138,7 +144,7 @@ export const InviteLoadingScreen: React.FC = () => {
             navigate(
               `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
                 .map((docNumber) => `docNumbers=${docNumber}`)
-                .join('&')}`
+                .join('&')}`,
             );
           else if (target === 'kyc') {
             navigate(`${WEBROUTES.GST_SCREEN}`);
@@ -152,11 +158,11 @@ export const InviteLoadingScreen: React.FC = () => {
             navigate(
               `${WEBROUTES.CAMPAIGN}/${campaignId}${
                 pvIds ? `?pvIds=${pvIds}` : ``
-              }`
+              }`,
             );
           } else if (target === 'es') {
             navigate(
-              `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`
+              `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`,
             );
           } else if (target === 'price-list' && pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
@@ -173,16 +179,10 @@ export const InviteLoadingScreen: React.FC = () => {
             navigate(
               `${WEBROUTES.PRODUCT_DETAILS}${productId ? `/${productId}` : ``}${
                 params?.length !== 0 ? '?' : ''
-              }${params?.join('&')}`
+              }${params?.join('&')}`,
             );
           } else if (target) {
             if (target === 'catalog') {
-              const isSimulationState = isSimulation === 'true' ? true : false;
-              dispatch(updateisSimulation(isSimulationState));
-              dispatch(updateIsTourActive(isSimulationState));
-              if (isSimulationState) {
-                dispatch(updateCurrentTooltipIndex(0));
-              }
               if (pvIds) {
                 navigate(`${WEBROUTES.CATALOGUE}?pvIds=${pvIds}`);
               } else {

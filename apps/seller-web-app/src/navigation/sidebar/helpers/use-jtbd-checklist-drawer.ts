@@ -20,11 +20,11 @@ export const useJTBDChecklistDrawer = () => {
   const location = useLocation();
   const isPreviewFlowOpen = useMemo(
     () => location.pathname.endsWith('preview'),
-    [location.pathname]
+    [location.pathname],
   );
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
   const [expandedIndexes, setExpandedIndexes] = useState<Set<number>>(
-    new Set()
+    new Set(),
   );
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
 
@@ -33,7 +33,7 @@ export const useJTBDChecklistDrawer = () => {
       navigate(-1);
     }
     dispatch(updateIsJTBDTourActive(false));
-    navigate(ALL_ROUTES.WELCOME_PAGE.path);
+    navigate(ALL_ROUTES.JTBD_PAGE.path);
   };
 
   const handleChange = (order: number) => (event: React.SyntheticEvent) => {

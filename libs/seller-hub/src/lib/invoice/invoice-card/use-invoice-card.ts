@@ -7,7 +7,7 @@ import {
 
 export const useInvoiceCard = (
   invoiceItem: Invoice,
-  setSelectInvoice: (val: boolean) => void
+  setSelectInvoice: (val: boolean) => void,
 ) => {
   const [pressTimer, setPressTimer] = useState<NodeJS.Timeout | null>(null);
 
@@ -18,7 +18,7 @@ export const useInvoiceCard = (
       setSelectInvoice(true);
       dispatch(updateSelectedItemsMap(invoiceItem));
       clearTimeout(timer);
-    }, 500);
+    }, 1000);
 
     setPressTimer(timer);
   };

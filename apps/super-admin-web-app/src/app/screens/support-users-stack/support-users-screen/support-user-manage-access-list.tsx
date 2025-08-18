@@ -96,7 +96,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   const { theme } = useContext(ThemeContext);
 
   const selectedSupportUser: MappedWorskpaceForSupportResponse = useAppSelector(
-    getSelectedSupportUser
+    getSelectedSupportUser,
   );
   const [showWarningModal, setShowWarningModal] = React.useState(false);
   const [deleteCustomer, deletedCustomerResponse] = useDeleteCustomerMutation();
@@ -203,7 +203,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
     }
 
     const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
-      (item) => item.workspace.id === customerWorkspace.id
+      (item) => item.workspace.id === customerWorkspace.id,
     );
 
     console.log('foundWorkSpaceRoleEntry ', foundWorkSpaceRoleEntry);
@@ -266,7 +266,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         optionList: cfaLocationList,
         initialValue: cfaLocationList.filter(
           (cfaLocation: DropDownOptions) =>
-            cfaLocation?.id === accessDetails?.cfaLocationId
+            cfaLocation?.id === accessDetails?.cfaLocationId,
         ),
         onSelect: (cfaLocationId: string) => {
           setAccessDetails((prev) => ({ ...prev, cfaLocationId }));
@@ -277,7 +277,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
 
   const inputFieldForm = () => {
     const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
-      (item) => item.workspace.id === selectedWorkspace?.id
+      (item) => item.workspace.id === selectedWorkspace?.id,
     );
     return (
       <div
@@ -308,7 +308,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
             accessDetails.role !== 'cfa' &&
             inputItem.title === 'Select CFA Location*'
               ? false
-              : true
+              : true,
           )
           .map((inputProps) => (
             <SelectDropDown
@@ -338,7 +338,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
                 setAccessDetails((prev) => ({
                   ...prev,
                   expiryDate: dayjs(expiryDate).format(
-                    'YYYY-MM-DDTHH:mm:ss.SSS[Z]'
+                    'YYYY-MM-DDTHH:mm:ss.SSS[Z]',
                   ),
                 }))
               }
@@ -401,7 +401,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
     customerWorkspace: CustomerWorkspace;
   }) => {
     const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
-      (item) => item.workspace.id === customerWorkspace?.id
+      (item) => item.workspace.id === customerWorkspace?.id,
     );
     return (
       <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
@@ -432,7 +432,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   const getRowCellDataMap = (accessList: CustomerWorkspace[]) => {
     return accessList.map((accessItem: CustomerWorkspace) => {
       const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles?.find(
-        (item) => item.workspace.id === accessItem.id
+        (item) => item.workspace.id === accessItem.id,
       );
       const isChecked = selectedIds.includes(accessItem?.id);
       return {
@@ -451,7 +451,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         // ),
         access: {
           title: (
-            <div className="campaign-customer-list-avatar-name">
+            <div className="support-customer-list-avatar-name">
               <Avatar size={32} title={accessItem?.spaceName} cfa={true} />
               <div
                 style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
@@ -460,6 +460,16 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
                   text={accessItem?.spaceName || 'NA'}
                   fontColor="#000"
                 />
+                {accessItem?.user?.mobile && (
+                  <span className="primary-font-regular support-customer-list-avatar-name-text">
+                    {accessItem?.user?.mobile.slice(3)}
+                  </span>
+                )}
+                {accessItem?.user?.email && (
+                  <span className="primary-font-regular">
+                    {accessItem?.user?.email}
+                  </span>
+                )}
               </div>
             </div>
           ),
@@ -502,7 +512,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
                 });
               } else {
                 setRoleList(
-                  initialRoleList.filter((role) => role.id !== 'cfa')
+                  initialRoleList.filter((role) => role.id !== 'cfa'),
                 );
                 setAccessDetails({
                   ...initialAccessDetails,
@@ -559,7 +569,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   React.useEffect(() => {
     if (deletedCustomerResponse.isSuccess) {
       const filteredWorkSpaceRoles = selectedSupportUser?.workspaceRoles.filter(
-        (item) => item.workspace.id !== selectedWorkspace?.id
+        (item) => item.workspace.id !== selectedWorkspace?.id,
       );
 
       const updatedSupportUser = { ...selectedSupportUser };
@@ -652,7 +662,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
           onPress: () => {
             deleteCustomer({
               id: selectedSupportUser?.workspaceRoles?.find(
-                (item) => item.workspace.id === selectedWorkspace?.id
+                (item) => item.workspace.id === selectedWorkspace?.id,
               )?.id,
             });
             setShowWarningModal(false);

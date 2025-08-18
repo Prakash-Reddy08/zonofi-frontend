@@ -106,7 +106,7 @@ export const useAddPrincipalUser = ({
           'You sell products directly to end customers through a physical or online store.',
       },
     ],
-    []
+    [],
   );
 
   const accountStatusOption = useMemo(
@@ -124,7 +124,7 @@ export const useAddPrincipalUser = ({
         title: 'Hold',
       },
     ],
-    []
+    [],
   );
 
   const industries = useMemo(
@@ -170,7 +170,7 @@ export const useAddPrincipalUser = ({
         description: 'Any Industry',
       },
     ],
-    []
+    [],
   );
 
   const [showAddressFields, setShowAddressFields] = useState(false);
@@ -268,12 +268,6 @@ export const useAddPrincipalUser = ({
       newErrors.mobileNumber = 'Mobile number must be 10 digits';
     }
 
-    if (!formData.email) {
-      newErrors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Enter a valid email address';
-    }
-
     if (!formData.businessCategory) {
       newErrors.businessCategory = 'Business category is required';
     }
@@ -294,6 +288,7 @@ export const useAddPrincipalUser = ({
     setIsSubmitting(true);
 
     const isValid = validateForm();
+    console.log(isValid, 'return the isValid');
 
     if (isValid) {
       const payload: AddPrincipalUserRequest = {
@@ -303,8 +298,8 @@ export const useAddPrincipalUser = ({
         spaceName: formData?.tradeName || '',
         ...(formData.companyName ? { companyName: formData.companyName } : {}),
         firstName: formData.contactName,
-        email: formData.email,
-        companyEmail: formData.email,
+        ...(formData?.email && { email: formData.email }),
+        ...(formData?.email && { companyEmail: formData.email }),
         industry:
           industries.find((i) => i.title === formData.industry)?.id ||
           formData.industry,
@@ -332,7 +327,7 @@ export const useAddPrincipalUser = ({
         if (formData.validTill) {
           payload.gstValidityEndDate = moment(
             formData.validTill,
-            'DD/MM/YYYY'
+            'DD/MM/YYYY',
           ).format('YYYY-MM-DD');
         }
       }
@@ -356,7 +351,7 @@ export const useAddPrincipalUser = ({
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        })
+        }),
       );
       onClose();
       setFormData(initialFormData);
@@ -368,7 +363,7 @@ export const useAddPrincipalUser = ({
           message: (updatePrincipalUserResponse?.error as any)?.data?.message,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   }, [updatePrincipalUserResponse]);
@@ -383,7 +378,7 @@ export const useAddPrincipalUser = ({
     if (fetchPrincipalUserResponse?.isSuccess) {
       const workspceDetails = fetchPrincipalUserResponse?.data?.workspace;
       const categoryList = categories.find(
-        (c) => c.id === workspceDetails?.businessCategory
+        (c) => c.id === workspceDetails?.businessCategory,
       )?.title;
       const statusMap = {
         IMP: 'Implementation',
@@ -432,7 +427,7 @@ export const useAddPrincipalUser = ({
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        })
+        }),
       );
     } else if (createPrincipalUserAPIResponse?.isError) {
       console.log(createPrincipalUserAPIResponse);
@@ -443,7 +438,7 @@ export const useAddPrincipalUser = ({
             ?.message,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   }, [createPrincipalUserAPIResponse]);

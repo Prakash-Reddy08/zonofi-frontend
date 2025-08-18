@@ -47,7 +47,7 @@ export const useDummySmartFilter = ({
             sx={{
               fontFamily: 'Segoe-UI-VF',
               '&.Mui-selected': {
-                color: '#000000',
+                color: '#32A7E8 !important',
                 fontFamily: 'Segoe-UI-SemiBold',
                 fontWeight: '600',
                 alignItems: 'start',
@@ -76,7 +76,7 @@ export const useDummySmartFilter = ({
             sx={{
               fontFamily: 'Segoe-UI-VF',
               '&.Mui-selected': {
-                color: '#000000',
+                color: '#32A7E8 !important',
                 fontFamily: 'Segoe-UI-SemiBold',
                 fontWeight: '600',
                 alignItems: 'start',
@@ -97,7 +97,7 @@ export const useDummySmartFilter = ({
     listInputItemOptionsWithSearch,
   ]);
   const [selectedFilterTab, setSelectedFilterTab] = useState(
-    tabs?.[0]?.props?.value
+    tabs?.[0]?.props?.value,
   );
 
   return {

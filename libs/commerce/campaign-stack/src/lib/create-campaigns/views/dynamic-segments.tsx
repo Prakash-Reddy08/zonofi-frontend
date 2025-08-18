@@ -33,13 +33,17 @@ import _ from 'lodash';
 import '../create-campaign.scss';
 
 interface DynamicSegmentsScreenProps {
-  campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
+  dynamicSegmentIds?: string[];
+  selectedTab?: number;
+  onClose?: () => void;
 }
 
 export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
-  campaignData,
+  dynamicSegmentIds,
   onChange,
+  selectedTab,
+  onClose,
 }) => {
   const {
     tabs,
@@ -64,8 +68,19 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
     setWarningModal,
     updatePreferences,
     getUserViewPreferenceResponse,
-  } = useDynamicSegments({ onChange, campaignData });
-  const { dynamicSegmentIds } = campaignData;
+  } = useDynamicSegments({ onChange, dynamicSegmentIds });
+
+  const renderColseIcon = () => (
+    <div
+      className="create-campaign-drawer-header-coin-close-btn"
+      style={{ ...globalStyles.mR14 }}
+    >
+      <SHARED_SVGS.CloseCross
+        onClick={() => onClose && onClose()}
+        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+      />
+    </div>
+  );
 
   const getSegmentTitle = (name: string, id: string) => (
     <Hoverable>
@@ -114,7 +129,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
               dynamicSegmentIds?.some((id) => item?.id === id)
                 ? onChange(
                     'dynamicSegmentIds',
-                    dynamicSegmentIds?.filter((x) => x !== item?.id) ?? []
+                    dynamicSegmentIds?.filter((x) => x !== item?.id) ?? [],
                   )
                 : onChange('dynamicSegmentIds', [
                     ...(dynamicSegmentIds ? dynamicSegmentIds : []),
@@ -172,7 +187,10 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
   };
 
   return (
-    <div className="campaign-dynamic-segments-screen">
+    <div
+      className="campaign-dynamic-segments-screen"
+      style={{ ...(_.isUndefined(selectedTab) ? { ...globalStyles.mR0 } : {}) }}
+    >
       <div
         style={{
           ...globalStyles.pR12,
@@ -181,13 +199,20 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
         }}
       >
         <CustomHeader
-          left={['newTabs']}
+          left={
+            !_.isUndefined(selectedTab) ? ['newTabs'] : ['other', 'heading']
+          }
           right={['search', 'calendar', 'break', 'pagination']}
+          heading={
+            _.isUndefined(selectedTab)
+              ? { text: 'Search and Select Dynamic Segments', fontSize: 16 }
+              : { text: '' }
+          }
           tabs={{
             setSelectedTab: (e) => {
               onChange('selectedTab', e);
             },
-            selectedTab: campaignData?.selectedTab ?? 0,
+            selectedTab: selectedTab ?? 0,
             tabContent: tabs,
             tabButtonContainerStyles: {
               paddingLeft: 0,
@@ -247,7 +272,8 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
             showEnterIcon: true,
             placeholderText: 'Search by Segment Name',
           }}
-          SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
+          SiftScreenType={SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS}
+          extraJSXElements={[renderColseIcon()]}
         />
       </div>
       <AppliedSiftFilterView />

@@ -24,7 +24,7 @@ export const BotLibraryHeader = ({
         <span className="primary-font-semibold">Bot Library</span>
       </div>
 
-      <ZoInputText
+      {/* <ZoInputText
         name=""
         onBlur={() => {}}
         title={''}
@@ -53,7 +53,7 @@ export const BotLibraryHeader = ({
         // showIcon={description !== '' || description !== undefined}
 
         placeholder="Search"
-      />
+      /> */}
     </div>
   );
 };

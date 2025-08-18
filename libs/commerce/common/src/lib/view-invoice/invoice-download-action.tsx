@@ -10,6 +10,7 @@ import {
   InvoiceSelectedType,
   globalStyles,
   SHARED_SVGS,
+  useHandleInvoiceDownload,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -50,11 +51,14 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
   const [downloadInvoice, downloadInvoiceResponse] =
     useDownloadOrderInvoiceMutation();
   const [selectedId, setSelectedIds] = useState(
-    InvoiceSelectedType.WITHOUT_HEADER
+    InvoiceSelectedType.WITHOUT_HEADER,
   );
+  const { handleInvoiceDownload } = useHandleInvoiceDownload({
+    invoiceId: downLoadOptions?.invoiceIds[0] ?? '',
+  });
 
   const isDisable = selectedInvoiceIds?.some(
-    (x) => x?.id === downLoadOptions?.invoiceIds[0]
+    (x) => x?.id === downLoadOptions?.invoiceIds[0],
   );
 
   useEffect(() => {
@@ -110,15 +114,7 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
   );
 
   const fetchDownload = () => {
-    downLoadOptions &&
-      downloadInvoice({
-        workspaceId: selectedPrincipal.sellerId,
-        body: {
-          ...downLoadOptions,
-          downloadType: InvoiceDownloadType.AIOCD,
-          includeHeaders: includeHeaders,
-        },
-      });
+    downLoadOptions && handleInvoiceDownload();
   };
 
   return (
@@ -200,7 +196,7 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
                 >
                   Download
                 </div>
-                {renderOptions()}
+                {/* {renderOptions()} */}
                 <div
                   onClick={() => fetchDownload()}
                   style={{
@@ -229,7 +225,7 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                     }}
                   >
-                    Invoice Summary
+                    Invoice PDF
                   </div>
                 </div>
               </>

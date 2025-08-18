@@ -39,6 +39,7 @@ import {
   ALL_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   SUPPORT_USER_ROUTES,
+  USERS_LIST,
 } from '@zonofi/shared';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
 import _ from 'lodash';
@@ -52,11 +53,12 @@ import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-
 import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
 import { Layout } from '../layout';
+import { getConfigValue } from '@zonofi/common';
 
 const PageNotFoundLayout = lazy(() =>
   import('../../screens/PageNotFound/index').then(({ PageNotFoundLayout }) => ({
     default: PageNotFoundLayout,
-  }))
+  })),
 );
 
 const AppNavigator: React.FC = () => {
@@ -91,15 +93,15 @@ const AppNavigator: React.FC = () => {
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
-    location
+    location,
   );
   const shouldSupportAppBeRendered = determineShouldSupportAppBeRendered(
     loggedInUserType,
-    location
+    location,
   );
   const shouldSuperAdminAppBeRendered = determineShouldSuperAdminAppBeRendered(
     loggedInUserType,
-    location
+    location,
   );
 
   if (shouldCommerceAppBeRendered) {
@@ -127,7 +129,7 @@ const AppNavigator: React.FC = () => {
                 spaceName: foundPrincipal.spaceName,
                 workspaceId: foundPrincipal.clientWorkspaceId,
                 referenceNumber: 0,
-              })
+              }),
             );
           }
         }
@@ -137,9 +139,13 @@ const AppNavigator: React.FC = () => {
 
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
+  const signupUrl = getConfigValue('SIGNUP_URL');
 
   // Move navigation logic into useEffect to prevent infinite re-renders
   useEffect(() => {
+    if (location.pathname === 'signup') {
+      window.location.href = signupUrl;
+    }
     if (location.pathname === '/') {
       navigate(ALL_ROUTES.HOME_PAGE.path);
     }
@@ -163,10 +169,16 @@ const AppNavigator: React.FC = () => {
       .includes(location.pathname);
 
     if (isAuthenticated && isOnboardingPath) {
-      navigate(ALL_ROUTES.HOME_PAGE.path, {
-        replace: true,
-        state: { refUrl: location.pathname + location.search },
-      });
+      if (loggedInUserType === 'super-admin') {
+        navigate(USERS_LIST.PRINCIPAL_USERS);
+      } else if (loggedInUserType === 'support') {
+        navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+      } else {
+        navigate(ALL_ROUTES.HOME_PAGE.path, {
+          replace: true,
+          state: { refUrl: location.pathname + location.search },
+        });
+      }
     } else if (!isAuthenticated && !isOnboardingPath) {
       navigate(ALL_ROUTES.LOGIN.path, {
         replace: true,
@@ -209,7 +221,7 @@ const AppNavigator: React.FC = () => {
         channelId,
         principalWorkspaceId,
         modalOpen: true,
-      })
+      }),
     );
 
     return <Navigate to={ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path} replace />;
@@ -232,6 +244,9 @@ const AppNavigator: React.FC = () => {
     isAuthenticated &&
     onboardingRoutes.map(({ value }) => value).includes(location.pathname)
   ) {
+    if (loggedInUserType === 'super-admin' || loggedInUserType === 'support') {
+      return undefined;
+    }
     return (
       <Navigate
         to={ALL_ROUTES.HOME_PAGE.path}
@@ -344,7 +359,7 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
 
 function determineShouldSupportAppBeRendered(
   loggedInUserType: LoggedInUserType,
-  location: Location
+  location: Location,
 ) {
   if (
     loggedInUserType === 'support' ||
@@ -363,7 +378,7 @@ function determineShouldSupportAppBeRendered(
 
 function determineShouldSuperAdminAppBeRendered(
   loggedInUserType: LoggedInUserType,
-  location: Location
+  location: Location,
 ) {
   if (
     loggedInUserType === 'super-admin' &&
@@ -378,7 +393,7 @@ function determineShouldSuperAdminAppBeRendered(
 const permissionWrapper = (
   hasPermission: boolean,
   Children: React.FC,
-  location: Location
+  location: Location,
 ) => {
   if (!hasPermission) {
     return (

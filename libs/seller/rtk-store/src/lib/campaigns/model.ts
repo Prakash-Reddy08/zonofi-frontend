@@ -14,6 +14,7 @@ export enum CampaignActionType {
   'CAMPAIGN_EDIT' = 'Campaign Edit',
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
+  'AUDIENCE_EDIT' = 'Audience Edit',
   'PREVIEW' = 'Preview',
   'UPLOAD_CUSTOMER' = 'Upload Customer',
   'SEARCH_AND_ADD' = 'Search And Add',
@@ -49,6 +50,10 @@ export enum CampaignMessageEnum {
   TOO_MANY_REQUEST = 'TOO_MANY_REQUEST',
   INVALID_REQUEST = 'INVALID_REQUEST',
   UNKNOWN_ERROR = 'UNKNOWN_ERROR',
+  Total_Impressions = 'Total Impressions',
+  Total_Engaged = 'Total Engaged',
+  Total_Sent = 'Total Sent',
+  Total_Ordered = 'Total Ordered',
   INVALID_RECIPIENT = 'INVALID_RECIPIENT',
   INCAPABLE_RECIPIENT = 'INCAPABLE_RECIPIENT',
   RECIPIENT_BLOCKED = 'RECIPIENT_BLOCKED',
@@ -246,6 +251,7 @@ export interface CampaignItem {
   productVariantsCount: number;
   publishedDate: string;
   type: string;
+  audienceType?: string;
 }
 
 export enum CampaignMessage {
@@ -518,8 +524,12 @@ export interface CampaignDetails {
   type: string;
   productView: string;
   template: WhatsappTemplateData;
+  teamMembers: {
+    memberId: string;
+    memberName: any;
+  }[];
   source: string;
-  audienceType: string;
+  audienceType: 'static' | 'dynamic';
   schedule: {
     startDate: string;
     endDate: string;
@@ -534,6 +544,12 @@ export interface CampaignDetails {
   isCTWAEnabled: boolean;
   productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
+  dynamicSegments: any[];
+  customerGroups: {
+    customerGroupId: string;
+    customerGroupType: string;
+    customerGroupName: string;
+  }[];
   returnOnInvestments: ReturnOnInvestmentsDetails;
   adId: string;
   postId: string;
@@ -865,6 +881,8 @@ export interface PublishCampaignRequest {
   sellerWorkspaceId: string;
   body: {
     campaignId: string;
+    customerGroupIds?: string[];
+    segmentIds?: string[];
     sendAll?: boolean;
     customerIds?: string[];
   };
@@ -950,6 +968,8 @@ export interface CampaignCustomerReportDownloadRequest {
   filters: {
     campaignStatus?: string[];
     segments?: string[];
+    routes?: string[];
+    dynamicSegments?: string[];
   };
 }
 
@@ -1041,7 +1061,7 @@ export interface CampaignDataProps {
   draftCustomerIds?: string[];
   draftProductIds?: number[];
   draftTeamMemberIds?: string[];
-  teamMemberIds?: string[];
+  teamMembers?: { name: string; id: string }[];
   uri?: string;
   imageUri?: string;
   scheduleId?: string;
@@ -1119,7 +1139,10 @@ export interface CampaignAudienceResponse {
     data: {
       id: number;
       createdAt: string;
-      dynamicSegmentId: string;
+      dynamicSegmentId?: string;
+      customerGroupId?: string;
+      customerGroupType?: 'SEGMENT' | 'ROUTE';
+      customerId?: string;
       name: string;
     }[];
     total: number;
@@ -1159,6 +1182,7 @@ export interface CampaignAttemptCustomer {
   engaged?: JSX.Element;
   ordered?: JSX.Element;
   isFooter?: boolean;
+  addedDate?: string;
 }
 
 export interface CampaignAttemptsResponse {
@@ -1183,6 +1207,24 @@ export interface CampaignAttemptsResponse {
       id: string;
       attemptDate: string;
     }[];
+    filters: {
+      dynamicSegments: {
+        id: string;
+        name: string;
+      }[];
+      routes: {
+        id: string;
+        name: string;
+      }[];
+      segments: {
+        id: string;
+        name: string;
+      }[];
+      campaignStatus: {
+        key: string;
+        formattedKey: string;
+      }[];
+    };
   };
 }
 
@@ -1191,4 +1233,23 @@ export interface CampaignAttemptsRequest {
   sellerWorkspaceId: string;
   campaignId: string;
   attemptId?: string;
+  pageNo: number;
+  pageSize: number;
+  campaignStatusList?: string[];
+  dynamicSegmentsList?: string[];
+  routesList?: string[];
+  segmentsList?: string[];
+}
+
+export interface DeleteCampaignAudienceResponse {}
+export interface DeleteCampaignAudienceRequest {
+  campaignId: string;
+  workspaceId: string;
+  sellerWorkspaceId?: string;
+  body: {
+    audienceType: 'static' | 'dynamic';
+    customerGroupIds?: string[];
+    dynamicSegmentIds?: string[];
+    customerIds?: string[];
+  };
 }

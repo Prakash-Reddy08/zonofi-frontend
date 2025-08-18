@@ -57,7 +57,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(pagination);
-  const [pageNo, setPageNo] = useState(2);
+  const [pageNo, setPageNo] = useState(1);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [customersAdded, setCustomersAdded] = useState<boolean>(false);
@@ -95,12 +95,13 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
       const currentPageIds =
         customersListResponse?.data?.customers
           ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+            (x) =>
+              !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
           )
           ?.map((item) => item.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        customersIds?.includes(id)
+        customersIds?.includes(id),
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -115,7 +116,8 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
       const currentPageIds =
         customersListResponse?.data?.customers
           ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+            (x) =>
+              !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
           )
           ?.map((item) => item.id) || [];
 
@@ -123,11 +125,12 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
         // Deselect only the customers from current page
         const currentPageIds = customersListResponse?.data?.customers
           ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+            (x) =>
+              !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
           )
           ?.map((item) => item.id);
         const newSelectedIds = customersIds?.filter(
-          (id) => !currentPageIds?.includes(id)
+          (id) => !currentPageIds?.includes(id),
         );
         onChange('customersIds', newSelectedIds);
       } else {
@@ -136,7 +139,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
           customersListResponse?.data?.customers
             ?.filter(
               (x) =>
-                !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+                !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
             )
             ?.map((item) => item.id) ?? [];
         const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
@@ -148,14 +151,14 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
 
   const onPublishCustomersToCampaign = async (
     customerIds: string[],
-    campaignId: string
+    campaignId: string,
   ) => {
     const formData = new FormData();
     //@ts-ignore
     formData.append('sendNow', true);
 
     const newCustomerIds = customerIds?.filter(
-      (id) => !campaignData.assignedCustomerIds?.includes(id)
+      (id) => !campaignData.assignedCustomerIds?.includes(id),
     );
     if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
       newCustomerIds.forEach((id) => {
@@ -199,7 +202,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
       ) {
         onPublishCustomersToCampaign(
           customersIds ?? [],
-          campaignData?.selectedCampaignId
+          campaignData?.selectedCampaignId,
         );
         onChange('customersIds', []);
         dispatch(updateSearchKey(''));
@@ -211,7 +214,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   const statusCode: InputItem[] =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.customerStatus]?.filter(
-      (x) => x.selected
+      (x) => x.selected,
     );
   let isActive;
   let statusArray: boolean[] = [];
@@ -225,12 +228,12 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   const selectedRoutes: InputItem[] =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
-      (x) => x.selected
+      (x) => x.selected,
     );
   const selectedDivisions: InputItem[] =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
-      (x) => x.selected
+      (x) => x.selected,
     );
 
   const selectRoutes: any =
@@ -244,7 +247,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
           : [];
 
         return [...topLevelSelection, ...treeDataSelection];
-      }
+      },
     );
 
   const selectedSegement: any =
@@ -261,7 +264,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
 
         // Combine top-level selections and flattened TreeData selections
         return [...topLevelSelection, ...treeDataSelection];
-      }
+      },
     );
 
   if (statusArray?.length > 0) {
@@ -288,24 +291,24 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
     };
 
     const selectedCustomers: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
-        (x) => x.selected
+        (x) => x.selected,
       );
     const selectedRoutes: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
-        (x) => x.selected
+        (x) => x.selected,
       );
     const selectedDivisions: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
-        (x) => x.selected
+        (x) => x.selected,
       );
 
     if (customerCode?.length > 0) {
@@ -410,7 +413,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
     () => {},
     '',
     () => {},
-    checkboxData
+    checkboxData,
   );
 
   const onSearchSelectEnter = () => {

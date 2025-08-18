@@ -19,25 +19,28 @@ import {
   CampaignCustomer,
   useLazyGetCampaignCustomersQuery,
   useCreateCampaignMutation,
-  useRemoveCustomerFromCampaignMutation,
   getActionToastData,
   updateSearchActive,
   updateSearchKey,
   dispatch,
   CampaignDataProps,
+  useDeleteCampaignAudienceMutation,
+  DeleteCampaignAudienceRequest,
+  MultiToastType,
+  updateActionToastData,
 } from '@zonofi/seller-rtk-store';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
 import _ from 'lodash';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
-  addCustomerSuccess: () => void;
+  addCustomerSuccess: (newIds: any) => void;
   openCustomerUploadDrawer: boolean;
 }
 
@@ -58,8 +61,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
-  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
-    useRemoveCustomerFromCampaignMutation();
+  const [deleteCampaignAudience, deleteCampaignAudienceResponse] =
+    useDeleteCampaignAudienceMutation();
   const actionToastData = useAppSelector(getActionToastData);
 
   const [sortBy, setSortBy] = useState('');
@@ -80,8 +83,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     useLazyGetCampaignCustomersQuery();
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
-  const [params] = useSearchParams();
-  const campaignId = params?.get('id') || '';
+
+  const location = useLocation();
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const flattenSelectedTreeData = (treeData, parentId = null) => {
     const selectedItems = [];
@@ -112,12 +116,13 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       const currentPageIds =
         customersListResponse?.data?.customers
           ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+            (x) =>
+              !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
           )
           ?.map((item) => item.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        draftCustomerIds?.includes(id)
+        draftCustomerIds?.includes(id),
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -132,7 +137,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       const currentPageIds =
         customersListResponse?.data?.customers
           ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+            (x) =>
+              !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
           )
           ?.map((item) => item.id) || [];
 
@@ -140,11 +146,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         // Deselect only the customers from current page
         const currentPageIds = customersListResponse?.data?.customers
           ?.filter(
-            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+            (x) =>
+              !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
           )
           ?.map((item) => item.id);
         const newSelectedIds = draftCustomerIds?.filter(
-          (id) => !currentPageIds?.includes(id)
+          (id) => !currentPageIds?.includes(id),
         );
         onChange('draftCustomerIds', newSelectedIds);
       } else {
@@ -153,7 +160,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           customersListResponse?.data?.customers
             ?.filter(
               (x) =>
-                !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+                !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0),
             )
             ?.map((item) => item.id) ?? [];
         const newSelectedIds = [...(draftCustomerIds ?? []), ...currentPageIds];
@@ -165,14 +172,14 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   const onAddCustomersToCampaign = async (
     customerIds: string[],
-    campaignId: string
+    campaignId: string,
   ) => {
     const formData = new FormData();
     //@ts-ignore
     formData.append('sendNow', false);
 
     const newCustomerIds = customerIds?.filter(
-      (id) => !campaignData.assignedCustomerIds?.includes(id)
+      (id) => !campaignData.assignedCustomerIds?.includes(id),
     );
     if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
       newCustomerIds.forEach((id) => {
@@ -196,8 +203,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
       pageNo: pageNo,
       pageSize: pageSize,
       sellerWorkspaceId: workspace.id,
@@ -205,17 +212,43 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   };
 
   useEffect(() => {
-    if (removeCustomerFromCampaignResponse?.isSuccess) {
+    if (deleteCampaignAudienceResponse?.isSuccess) {
       getCampaignCustomer();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `customers removed successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        }),
+      );
+    } else if (deleteCampaignAudienceResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `failed to removed customers`,
+          description: '',
+          type: MultiToastType.ERROR,
+        }),
+      );
     }
-  }, [removeCustomerFromCampaignResponse]);
+  }, [deleteCampaignAudienceResponse]);
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
       getCampaignCustomer();
       if (campaignId) {
-        addCustomerSuccess();
+        addCustomerSuccess(draftCustomerIds);
       }
+    } else if (createCampaignResponse.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `failed to add customers`,
+          description: '',
+          type: MultiToastType.ERROR,
+        }),
+      );
     }
   }, [createCampaignResponse]);
 
@@ -254,10 +287,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     ) {
       onAddCustomersToCampaign(
         draftCustomerIds ?? [],
-        campaignData?.selectedCampaignId || campaignId
+        campaignData?.selectedCampaignId || campaignId,
       );
-      onChange('draftCustomerIds', []);
-
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
     }
@@ -272,11 +303,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       setOpenCustomersDrawer(false);
       onChange(
         'customersIds',
-        customersData?.map((x) => x?.inviteId)
+        customersData?.map((x) => x?.inviteId),
       );
       onChange(
         'totalCustomers',
-        campaignCustomersResponse?.data?.data?.totalItems
+        campaignCustomersResponse?.data?.data?.totalItems,
       );
     }
   }, [campaignCustomersResponse]);
@@ -294,7 +325,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       const currentPageIds = customersData?.map((item) => item.inviteId) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        assignedParsedCustomerIds.includes(id)
+        assignedParsedCustomerIds.includes(id),
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -314,7 +345,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         // Deselect only the customers from current page
         const currentPageIds = customersData.map((item) => item.inviteId);
         const newSelectedIds = assignedParsedCustomerIds?.filter(
-          (id) => !currentPageIds?.includes(id)
+          (id) => !currentPageIds?.includes(id),
         );
         onChange('assignedParsedCustomerIds', newSelectedIds);
       } else {
@@ -334,7 +365,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const statusCode: InputItem[] =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.customerStatus]?.filter(
-      (x) => x.selected
+      (x) => x.selected,
     );
   let isActive;
   let statusArray: boolean[] = [];
@@ -348,12 +379,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const selectedRoutes: InputItem[] =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
-      (x) => x.selected
+      (x) => x.selected,
     );
   const selectedDivisions: InputItem[] =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
-      (x) => x.selected
+      (x) => x.selected,
     );
 
   const selectRoutes: any =
@@ -367,7 +398,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           : [];
 
         return [...topLevelSelection, ...treeDataSelection];
-      }
+      },
     );
 
   const selectedSegement: any =
@@ -384,7 +415,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
         // Combine top-level selections and flattened TreeData selections
         return [...topLevelSelection, ...treeDataSelection];
-      }
+      },
     );
 
   if (statusArray?.length > 0) {
@@ -411,24 +442,24 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
     };
 
     const selectedCustomers: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
-        (x) => x.selected
+        (x) => x.selected,
       );
     const selectedRoutes: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
-        (x) => x.selected
+        (x) => x.selected,
       );
     const selectedDivisions: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
-        (x) => x.selected
+        (x) => x.selected,
       );
 
     if (customerCode?.length > 0) {
@@ -533,7 +564,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     () => {},
     '',
     () => {},
-    checkboxData
+    checkboxData,
   );
 
   const parsedColumns = useReactTableCell(
@@ -543,7 +574,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     () => {},
     '',
     () => {},
-    parsedCheckboxData
+    parsedCheckboxData,
   );
 
   const handleKeyEnter = () => {
@@ -576,11 +607,21 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         !_.isEmpty(campaignData?.selectedCampaignId)) ||
       campaignId
     ) {
-      await removeCustomerFromCampaign({
+      let payload: DeleteCampaignAudienceRequest = {
         campaignId: campaignData?.selectedCampaignId || campaignId,
-        sellerWorkspaceId: workspace.id,
-        customerIds,
-      });
+        workspaceId: workspace.id,
+        body: {
+          audienceType: 'static',
+          customerIds: customerIds,
+        },
+      };
+      await deleteCampaignAudience(payload);
+
+      // await removeCustomerFromCampaign({
+      //   campaignId: campaignData?.selectedCampaignId || campaignId,
+      //   sellerWorkspaceId: workspace.id,
+      //   customerIds,
+      // });
       setCustomerIds(customerIds);
     }
   };

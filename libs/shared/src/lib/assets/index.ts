@@ -375,6 +375,7 @@ import BankAccount from './svgs/bankAccount.svg';
 import Upi from './svgs/upi.svg';
 import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
 import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
+import VerificationSuccessIcon from './svgs/verification-success.svg';
 import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
 import { ReactComponent as DownloadWhite } from './svgs/download-white.svg';
 import DownloadWhiteIcon from './svgs/download-white.svg';
@@ -636,6 +637,7 @@ import PublishOnWhatsapp from './pngs/publish-on-whatsapp.png';
 import PublishOnCtwa from './pngs/publish-on-ctwa.png';
 import FacebookWhiteIcon from './svgs/facebook-icon.svg';
 import WhatsappBlackIcon from './svgs/whatsapp-black.svg';
+import WhatsappWhiteIcon from './svgs/Whatsapp_whiteFill.svg';
 import LeftArrowBlack from './svgs/left-arrow-black.svg';
 import WhatsappPhone from './pngs/whatsapp-phone.png';
 import FacebookPhone from './pngs/facebook-phone.png';
@@ -678,6 +680,7 @@ import Bysegments from './svgs/by-segments.svg';
 import Standard from './svgs/standard-icon.svg';
 import OnClickIcon from './svgs/on-click.svg';
 import BotMoreIcon from './svgs/bot-more-action.svg';
+import CustomerCountIcon from './svgs/CustomerCountIcon.svg';
 
 import SendBlueIcon from './svgs/send-blue-icon.svg';
 import CampaignFacebook from './svgs/campaignFacebook.svg';
@@ -689,13 +692,31 @@ import WabaSetupIcon from './pngs/waba-setup-icon.png';
 import ZonoMoneySimulatorHeader from './pngs/zono-money-header.png';
 import ZonoMoneySimulatorFooter from './pngs/zono-money-footer.png';
 import WabaSetupNudgeIcon from './pngs/waba-setup-nudge.png';
+import ZoomIn from './svgs/zoom-in.svg';
+import ZoomOut from './svgs/zoom-out.svg';
+import AiIcon from './svgs/ai-icon.svg';
+import FunnelIcon from './svgs/funnel-icon.svg';
+import LoyalCustomersIcon from './svgs/loyal-customers-icon.svg';
+import InfrequentCustomersIcon from './svgs/infrequent-customers-icon.svg';
+import DormantCustomersIcon from './svgs/dormant-customers-icon.svg';
+import PotentialCustomersIcon from './svgs/potential-customers-icon.svg';
+import NudgeCustomersIcon from './svgs/nudge-customers-icon.svg';
+import MeaningfulConversationsIcon from './svgs/meaningful-conversations-icon.svg';
+import TargetCampaignsIcon from './svgs/target-campaigns-icon.svg';
+import PersonalizeCatalogueIcon from './svgs/personalize-catalogue-icon.svg';
+import ExploreCatalogueIcon from './svgs/explore-catalogue-icon.svg';
+import SpecificOffersIcon from './svgs/specific-offers-icon.svg';
+import CatalogExperienceIcon from './svgs/catalog-experience-icon.svg';
+import OrderFormatIcon from './svgs/order-format-icon.svg';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
 // import FacebookBusinessManagerAccount from './svgs/facebook-business-manager-account.svg';
 import WhatsAppIconOutlined from './svgs/whatsapp-icon-outlied.svg';
 import WhatsAppDisabledIconOutlined from './svgs/Whatsapp-disabled-outlined.svg';
-
+import InvoicePDF from './svgs/invoice-pdf.svg';
+import EditIconBlack from './svgs/edit-icon.svg';
+import EditIconWhite from './svgs/edit-icon-white.svg';
 import { ReactComponent as Chat } from './svgs/Chat.svg';
 import { ReactComponent as Esacalate } from './svgs/Escalate.svg';
 import { ReactComponent as Ledger } from './svgs/Ledger.svg';
@@ -704,8 +725,13 @@ import { ReactComponent as Parse } from './svgs/Parse.svg';
 import { ReactComponent as Payment_ } from './svgs/Payment.svg';
 import { ReactComponent as Product } from './svgs/Product.svg';
 import { ReactComponent as Search } from './svgs/search.svg';
+import SynchronizeBlue from './svgs/synchronize-blue.svg';
+import MappingArrow from './svgs/mapping-arrow.svg';
 import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
-
+import flowBotIcon from './svgs/flowBotIcon.svg';
+import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
+import DocumentScannLottie from './lotties/document-scan.json';
+import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -714,6 +740,7 @@ export const SHARED_LOTTIES = {
   TopUpSuccessLottie,
   LoadingLottie,
   WelcomeSplashLottie,
+  DocumentScannLottie,
 };
 
 export const SHARED_GIFS = {
@@ -868,6 +895,7 @@ export const SHARED_SVGS = {
   Standard,
   OnClickIcon,
   BotMoreIcon,
+  CustomerCountIcon,
   BookOrderView,
   BookEnquiries,
   BulbIcon,
@@ -932,6 +960,7 @@ export const SHARED_SVGS = {
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
   ResendBlueIcon: ResendBlueIcon,
+  flowBotIcon: flowBotIcon,
   ResetIcon: ResetIcon,
   Refresh: Refresh,
   ImgPlaceholder: ImgPlaceholder,
@@ -1374,8 +1403,11 @@ export const SHARED_SVGS = {
   BotLibrary,
   PieIcon,
   AddCircleWhite,
+  WhatsAppIconOutlined,
+  WhatsAppDisabledIconOutlined,
   FacebookWhiteIcon,
   WhatsappBlackIcon,
+  WhatsappWhiteIcon,
   LeftArrowBlack,
   VideoCallIcon,
   AudioCallIcon,
@@ -1388,8 +1420,6 @@ export const SHARED_SVGS = {
   CampaignGraphView,
   CampaignGraphHide,
   WebsiteEmail,
-  WhatsAppIconOutlined,
-  WhatsAppDisabledIconOutlined,
   Chat,
   Esacalate,
   Ledger,
@@ -1398,7 +1428,27 @@ export const SHARED_SVGS = {
   PaymentAgent: Payment_,
   Product,
   Search,
+  InvoicePDF,
+  EditIconBlack,
+  ZoomIn,
+  ZoomOut,
+  SynchronizeBlue,
+  MappingArrow,
   KnowledgeAgent,
+  AiIcon,
+  FunnelIcon,
+  LoyalCustomersIcon,
+  InfrequentCustomersIcon,
+  DormantCustomersIcon,
+  PotentialCustomersIcon,
+  NudgeCustomersIcon,
+  MeaningfulConversationsIcon,
+  TargetCampaignsIcon,
+  PersonalizeCatalogueIcon,
+  ExploreCatalogueIcon,
+  SpecificOffersIcon,
+  CatalogExperienceIcon,
+  OrderFormatIcon,
   AiDrivenRepliesIcon,
   AutoSendInvoicesIcon,
   AutoSendLedgersIcon,
@@ -1410,6 +1460,10 @@ export const SHARED_SVGS = {
   EnhanceLoyaltyIcon,
   AnalyzeGrowthIcon,
   WhatsAppOrderingIcon,
+  EditIconWhite,
+  AddCircleBlueOutlined,
+  VerificationSuccessIcon,
+  RotateAntiClockWhite,
 };
 
 export * from './svgs/sidebar-icons';

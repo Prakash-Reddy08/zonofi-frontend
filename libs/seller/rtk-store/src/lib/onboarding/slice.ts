@@ -11,6 +11,7 @@ export interface OnboardingState {
   location: string[];
   userCreationValid: boolean;
   userCreationFormValues: FormValue[];
+  shouldTrainAgent: boolean;
 }
 
 export const initialOnboardingState: OnboardingState = {
@@ -19,6 +20,7 @@ export const initialOnboardingState: OnboardingState = {
   location: [],
   userCreationValid: false,
   userCreationFormValues: [],
+  shouldTrainAgent: true,
 };
 
 export const onboardingSlice = createSlice({
@@ -40,6 +42,9 @@ export const onboardingSlice = createSlice({
     updateUserCreationFormValues(state, action: PayloadAction<FormValue[]>) {
       state.userCreationFormValues = action.payload;
     },
+    updateShouldTrainAgent(state, action: PayloadAction<boolean>) {
+      state.shouldTrainAgent = action.payload;
+    },
   },
 });
 
@@ -51,33 +56,39 @@ export const {
   updateLocation,
   updateUserCreationValid,
   updateUserCreationFormValues,
+  updateShouldTrainAgent,
 } = onboardingSlice.actions;
 
 export const getOnboardingSliceState = (
-  rootState: RootState
+  rootState: RootState,
 ): OnboardingState => rootState[ONBOARDING_FEATURE_KEY];
 
 export const getFirmName = createSelector(
   getOnboardingSliceState,
-  (state) => state.firmName
+  (state) => state.firmName,
 );
 
 export const getFirmAddress = createSelector(
   getOnboardingSliceState,
-  (state) => state.firmAddress
+  (state) => state.firmAddress,
 );
 
 export const getLocation = createSelector(
   getOnboardingSliceState,
-  (state) => state.location
+  (state) => state.location,
 );
 
 export const getUserCreationValid = createSelector(
   getOnboardingSliceState,
-  (state) => state.userCreationValid
+  (state) => state.userCreationValid,
 );
 
 export const getUserCreationFormValues = createSelector(
   getOnboardingSliceState,
-  (state) => state.userCreationFormValues
+  (state) => state.userCreationFormValues,
+);
+
+export const getShouldTrainAgent = createSelector(
+  getOnboardingSliceState,
+  (state) => state.shouldTrainAgent,
 );

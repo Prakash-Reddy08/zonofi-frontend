@@ -105,7 +105,7 @@ export const useSignUpNow = ({
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
     return `${String(minutes).padStart(2, '0')}:${String(
-      remainingSeconds
+      remainingSeconds,
     ).padStart(2, '0')}`;
   };
   const validateInput = (val: string): boolean => {
@@ -132,8 +132,8 @@ export const useSignUpNow = ({
         errorMsg: !isNumeric
           ? 'Only numbers allowed'
           : !isValid
-          ? 'Invalid Mobile Number'
-          : '',
+            ? 'Invalid Mobile Number'
+            : '',
       });
       return isValid;
     }
@@ -245,7 +245,7 @@ export const useSignUpNow = ({
       console.log(
         'verifyOtpAPIResponse: ',
         verifyOtpAPIResponse,
-        isLoginScreen
+        isLoginScreen,
       );
       finService.trackEvent(
         isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp',
@@ -254,7 +254,7 @@ export const useSignUpNow = ({
           email: userData?.email,
           name: userData?.firstName + ' ' + userData?.lastName,
           sellerWorkspaceId: workspaceId,
-        }
+        },
       );
 
       const encodedAuthData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
@@ -265,12 +265,12 @@ export const useSignUpNow = ({
       } else if (isLoginScreen) {
         // Update user invite Id
         dispatch(
-          updateUserInviteId(verifyOtpAPIResponse?.data?.inviteId ?? '')
+          updateUserInviteId(verifyOtpAPIResponse?.data?.inviteId ?? ''),
         );
         // Update user roles
         !_.isEmpty(verifyOtpAPIResponse?.data?.workspaceRoles) &&
           dispatch(
-            updateUserRoles(verifyOtpAPIResponse?.data?.workspaceRoles ?? [])
+            updateUserRoles(verifyOtpAPIResponse?.data?.workspaceRoles ?? []),
           );
         dispatch(updateLoginTime(moment().valueOf()));
 
@@ -282,10 +282,10 @@ export const useSignUpNow = ({
           ?.unwrap()
           ?.then((res) => {
             const isOrderSplitByIncludes = Object.keys(
-              res?.config ?? {}
+              res?.config ?? {},
             )?.includes('orderSplitBy');
             const cfaApprovalRequiredIncludes = Object.keys(
-              res?.config ?? {}
+              res?.config ?? {},
             )?.includes('cfaApprovalRequired');
 
             if (!isOrderSplitByIncludes || !cfaApprovalRequiredIncludes) {
@@ -331,7 +331,7 @@ export const useSignUpNow = ({
         } else if (verifyOtpAPIResponse?.data?.role === 'admin') {
           dispatch(authenticate());
           navigate(SUPER_ADMIN_ROUTES.ROLES_LIST);
-        } else if (verifyOtpAPIResponse?.data?.workspaceId) {
+        } else {
           if (
             !['support', 'admin'].includes(verifyOtpAPIResponse?.data?.role)
           ) {

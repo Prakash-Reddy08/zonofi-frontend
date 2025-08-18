@@ -11,15 +11,12 @@ import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
 
 interface GroupsProps {
-  onChange: (key: string, val: any) => void;
-  campaignData: CampaignDataProps;
+  selectedTab?: number;
 }
 
 export const useGroups = (props: GroupsProps) => {
-  const { onChange, campaignData } = props;
   const searchKey = useAppSelector(getSearchKey);
-  const { selectedTab } = campaignData;
-
+  const { selectedTab } = props;
   const tabs = [
     {
       tabName: 'Dynamic Segments',
@@ -41,7 +38,7 @@ export const useGroups = (props: GroupsProps) => {
   const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
 
   const [filteredFolders, setFilteredFolders] = useState<FolderItem[] | null>(
-    null
+    null,
   );
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -59,14 +56,14 @@ export const useGroups = (props: GroupsProps) => {
 
   const filterFolderTree = (
     nodes: FolderItem[],
-    term: string
+    term: string,
   ): FolderItem[] => {
     const lower = term.toLowerCase();
     return nodes
       .map((node) => {
         const folderMatches = node.name.toLowerCase().includes(lower);
         const matchedGroups = node.customerGroups.filter((g) =>
-          g.name.toLowerCase().includes(lower)
+          g.name.toLowerCase().includes(lower),
         );
         const childMatches = filterFolderTree(node.subFolders, term);
 

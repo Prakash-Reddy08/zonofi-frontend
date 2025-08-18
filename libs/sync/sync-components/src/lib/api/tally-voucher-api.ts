@@ -3,6 +3,8 @@ import {
   tallyInvoicesGroupRequestPayload,
   tallyCustomersGroupRequestPayload,
   replaceSpecialCharsForNameTags,
+  extractVoucherTypesForParents,
+  generateRanges,
 } from '../helpers/constants';
 import {
   getTallyVoucherAlterIdsWithinDateRange,
@@ -23,14 +25,14 @@ const hasVoucher = (response: string) =>
   response &&
   /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/.test(response) &&
   /<VOUCHER\b[^>]*>/.test(
-    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
+    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || '',
   );
 
 const hasLedger = (response: string) =>
   response &&
   /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/.test(response) &&
   /<(LEDGERNAME|LEDGER)\b[^>]*>/.test(
-    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
+    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || '',
   );
 
 interface TallyVoucherAPIProps {
@@ -90,18 +92,17 @@ export const TallyVoucherAPI = async ({
       VOUCHERS_ALTERID !== undefined &&
       VOUCHERS_ALTERID > '0'
     ) {
-      // toast.info('Initiated fetching Invoices from Tally');
       console.log(
         'Request Payload Invoices Group: ',
         tallyInvoicesGroupRequestPayload(
-          companyName || preferences?.settings?.companyNamePrev
-        )
+          companyName || preferences?.settings?.companyNamePrev,
+        ),
       );
       //@ts-ignore
       voucherGroupsResponse = await window.electron.getInvoices({
         hostname,
         xmlReqData: tallyInvoicesGroupRequestPayload(
-          companyName || preferences?.settings?.companyNamePrev
+          companyName || preferences?.settings?.companyNamePrev,
         ),
         workspaceId: pref?.userData?.workspaceId,
         companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
@@ -113,7 +114,7 @@ export const TallyVoucherAPI = async ({
           hostname,
           xmlReqData: getTallyVoucherAlterIdsWithinDateRangeAfter(
             VOUCHERS_ALTERID,
-            companyName || preferences?.settings?.companyNamePrev
+            companyName || preferences?.settings?.companyNamePrev,
           ),
           workspaceId: pref?.userData?.workspaceId,
           companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
@@ -122,8 +123,8 @@ export const TallyVoucherAPI = async ({
         'voucherGroupsResponseafter',
         getTallyVoucherAlterIdsWithinDateRangeAfter(
           VOUCHERS_ALTERID,
-          companyName || preferences?.settings?.companyNamePrev
-        )
+          companyName || preferences?.settings?.companyNamePrev,
+        ),
       );
       console.log('voucherGroupsResponseafter1', voucherGroupsResponseafter);
       voucherTypeNames = extractVoucherTypesForParents(voucherGroupsResponse);
@@ -134,6 +135,17 @@ export const TallyVoucherAPI = async ({
       let minId = voucherGroupsResponseafter?.minAlterId;
       let maxId = voucherGroupsResponseafter?.maxAlterId;
 
+      if (minId === 0 && maxId === 0) {
+        console.log(
+          'No voucher data found: minAlterId and maxAlterId are both 0',
+        );
+        return {
+          voucherGroupsResponse: null,
+          vouchersResponse: null,
+          trialBalanceResponse: null,
+        };
+      }
+
       let numberOfAlterIds = maxId - minId + 1;
 
       if (numberOfAlterIds > 0) {
@@ -143,7 +155,6 @@ export const TallyVoucherAPI = async ({
         if (chunks > 0) {
           let ranges = generateRanges(minId, maxId, interval);
           console.log('Alter Id Ranges to be fetched: ', ranges);
-          // toast.info(`Total ${ranges.length} batches generated for processing.`);
 
           //@ts-ignore
           pref = await window.electron?.getPreferences();
@@ -169,13 +180,13 @@ export const TallyVoucherAPI = async ({
                 ranges[i]?.start?.toString(),
                 ranges[i]?.end?.toString(),
                 voucherTypeNames,
-                companyName || preferences?.settings?.companyNamePrev
-              )
+                companyName || preferences?.settings?.companyNamePrev,
+              ),
             );
 
             console.log('Calling Tally API - Get voucher data within alterIds');
             console.log(
-              `Fetching data with alterId range: ${ranges[i]?.start} to ${ranges[i]?.end}`
+              `Fetching data with alterId range: ${ranges[i]?.start} to ${ranges[i]?.end}`,
             );
             console.log('Waiting for response...');
 
@@ -186,7 +197,7 @@ export const TallyVoucherAPI = async ({
                 ranges[i]?.start?.toString(),
                 ranges[i]?.end?.toString(),
                 voucherTypeNames,
-                companyName || preferences?.settings?.companyNamePrev
+                companyName || preferences?.settings?.companyNamePrev,
               ),
               workspaceId: pref?.userData?.workspaceId,
               companyName:
@@ -195,9 +206,8 @@ export const TallyVoucherAPI = async ({
                 companyGuid || preferences?.settings?.companyGuidPrev,
             });
             if (vouchersResponse) {
-              vouchersResponse = await replaceXmlSpecialCharacters(
-                vouchersResponse
-              );
+              vouchersResponse =
+                await replaceXmlSpecialCharacters(vouchersResponse);
               vouchersResponse = addVoucherTags(vouchersResponse);
             }
             console.log('vouchersResponse: ', vouchersResponse);
@@ -210,7 +220,7 @@ export const TallyVoucherAPI = async ({
             if (
               vouchersResponse?.length !== 0 &&
               /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(
-                vouchersResponse
+                vouchersResponse,
               ) &&
               vouchersResponse
                 .match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]
@@ -247,12 +257,11 @@ export const TallyVoucherAPI = async ({
                 console.log('Ledger names set size:', ledgerNamesSet.size);
 
                 await uploadVoucherDataCallback(combinedXmlData);
-                // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
 
                 uploadedBatches++;
               } else {
                 console.log(
-                  'No valid voucher data found in response, skipping upload for this batch'
+                  'No valid voucher data found in response, skipping upload for this batch',
                 );
                 continue;
               }
@@ -278,20 +287,20 @@ export const TallyVoucherAPI = async ({
     } else {
       console.log(
         'companyNameVoucher',
-        companyName || preferences?.settings?.companyNamePrev
+        companyName || preferences?.settings?.companyNamePrev,
       );
       console.log(
         'Request Payload Invoices Group: ',
         tallyInvoicesGroupRequestPayload(
-          companyName || preferences?.settings?.companyNamePrev
-        )
+          companyName || preferences?.settings?.companyNamePrev,
+        ),
       );
 
       //@ts-ignore
       voucherGroupsResponse = await window.electron.getInvoices({
         hostname,
         xmlReqData: tallyInvoicesGroupRequestPayload(
-          companyName || preferences?.settings?.companyNamePrev
+          companyName || preferences?.settings?.companyNamePrev,
         ),
       });
 
@@ -306,15 +315,15 @@ export const TallyVoucherAPI = async ({
         getTallyVoucherAlterIdsWithinDateRange(
           fromDate,
           toDate,
-          companyName || preferences?.settings?.companyNamePrev
-        )
+          companyName || preferences?.settings?.companyNamePrev,
+        ),
       );
 
       console.log('Calling Tally API - Get all voucher alterIds');
       console.log('Waiting for response...');
       console.log(
         'getTallyVoucherAlterIdsWithinDateRange',
-        getTallyVoucherAlterIdsWithinDateRange
+        getTallyVoucherAlterIdsWithinDateRange,
       );
 
       //@ts-ignore
@@ -324,17 +333,28 @@ export const TallyVoucherAPI = async ({
           xmlReqData: getTallyVoucherAlterIdsWithinDateRange(
             fromDate,
             toDate,
-            companyName || preferences?.settings?.companyNamePrev
+            companyName || preferences?.settings?.companyNamePrev,
           ),
           workspaceId: pref?.userData?.workspaceId,
           companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
-        }
+        },
       );
       console.log('vouchersAlterIdsResponse: ', vouchersAlterIdsResponse);
 
       if (vouchersAlterIdsResponse) {
         let minId = vouchersAlterIdsResponse?.minAlterId;
         let maxId = vouchersAlterIdsResponse?.maxAlterId;
+
+        if (minId === 0 && maxId === 0) {
+          console.log(
+            'No voucher data found: minAlterId and maxAlterId are both 0',
+          );
+          return {
+            voucherGroupsResponse: null,
+            vouchersResponse: null,
+            trialBalanceResponse: null,
+          };
+        }
 
         let numberOfAlterIds = maxId - minId + 1;
 
@@ -369,15 +389,15 @@ export const TallyVoucherAPI = async ({
                   ranges[i]?.start?.toString(),
                   ranges[i]?.end?.toString(),
                   voucherTypeNames,
-                  companyName || preferences?.settings?.companyNamePrev
-                )
+                  companyName || preferences?.settings?.companyNamePrev,
+                ),
               );
 
               console.log(
-                'Calling Tally API - Get voucher data within alterIds'
+                'Calling Tally API - Get voucher data within alterIds',
               );
               console.log(
-                `Fetching data with alterId range: ${ranges[i]?.start} to ${ranges[i]?.end}`
+                `Fetching data with alterId range: ${ranges[i]?.start} to ${ranges[i]?.end}`,
               );
               console.log('Waiting for response...');
 
@@ -388,7 +408,7 @@ export const TallyVoucherAPI = async ({
                   ranges[i]?.start?.toString(),
                   ranges[i]?.end?.toString(),
                   voucherTypeNames,
-                  companyName || preferences?.settings?.companyNamePrev
+                  companyName || preferences?.settings?.companyNamePrev,
                 ),
                 workspaceId: pref?.userData?.workspaceId,
                 companyName: companyName || pref?.settings?.companyNamePrev,
@@ -435,7 +455,7 @@ export const TallyVoucherAPI = async ({
                 uploadedBatches++;
               } else {
                 console.log(
-                  'No valid voucher data found in response, skipping upload for this batch'
+                  'No valid voucher data found in response, skipping upload for this batch',
                 );
                 continue;
               }
@@ -470,11 +490,11 @@ export const TallyVoucherAPI = async ({
 
     if (voucherGroupsResponse) {
       voucherGroupsResponse = await replaceXmlSpecialCharacters(
-        voucherGroupsResponse
+        voucherGroupsResponse,
       );
       console.log(
         'voucherGroupsResponseAfterReplacement',
-        voucherGroupsResponse
+        voucherGroupsResponse,
       );
     }
 
@@ -487,15 +507,15 @@ export const TallyVoucherAPI = async ({
       console.log(
         'Request Payload Customer Groups: ',
         tallyCustomersGroupRequestPayload(
-          companyName || preferences?.settings?.companyNamePrev
-        )
+          companyName || preferences?.settings?.companyNamePrev,
+        ),
       );
 
       //@ts-ignore
       customerGroupsResponse = await window.electron.getCustomerGroups({
         hostname,
         xmlReqData: tallyCustomersGroupRequestPayload(
-          companyName || preferences?.settings?.companyNamePrev
+          companyName || preferences?.settings?.companyNamePrev,
         ),
         workspaceId: pref?.userData?.workspaceId,
         companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
@@ -504,11 +524,11 @@ export const TallyVoucherAPI = async ({
 
       if (customerGroupsResponse) {
         customerGroupsResponse = await replaceXmlSpecialCharacters(
-          customerGroupsResponse
+          customerGroupsResponse,
         );
         console.log(
           'customerGroupsResponseAfterReplacement',
-          customerGroupsResponse
+          customerGroupsResponse,
         );
       }
 
@@ -522,14 +542,14 @@ export const TallyVoucherAPI = async ({
         trialBalanceDate = new Date().toISOString().split('T')[0];
         console.log(
           'Using current date for trial balance (VOUCHER_ALTERID exists):',
-          trialBalanceDate
+          trialBalanceDate,
         );
       } else {
         trialBalanceDate =
           voucherStartDate || new Date().toISOString().split('T')[0];
         console.log(
           'Using voucherStartDate or current date for trial balance:',
-          trialBalanceDate
+          trialBalanceDate,
         );
       }
 
@@ -541,7 +561,7 @@ export const TallyVoucherAPI = async ({
         trialBalanceDate,
         trialBalanceDate,
         ledgerNames,
-        companyName || preferences?.settings?.companyNamePrev
+        companyName || preferences?.settings?.companyNamePrev,
       );
 
       console.log('trailBalancePayload: ', trailBalancePayload);
@@ -555,27 +575,26 @@ export const TallyVoucherAPI = async ({
       console.log('trialBalanceResponse: ', trialBalanceResponse);
 
       if (trialBalanceResponse) {
-        trialBalanceResponse = await replaceSpecialCharsForNameTags(
-          trialBalanceResponse
-        );
+        trialBalanceResponse =
+          await replaceSpecialCharsForNameTags(trialBalanceResponse);
         console.log(
           'trialBalanceResponseAfterReplacement',
-          trialBalanceResponse
+          trialBalanceResponse,
         );
 
         if (hasLedger(trialBalanceResponse)) {
           const modifiedTrialBalanceResponse = addTrialBalanceTags(
             trialBalanceResponse,
-            trialBalanceDate
+            trialBalanceDate,
           );
           console.log(
             'Modified trial balance response with tags:',
-            modifiedTrialBalanceResponse
+            modifiedTrialBalanceResponse,
           );
 
           const combinedResponse = combineCustomerGroupsAndTrialBalance(
             customerGroupsResponse,
-            modifiedTrialBalanceResponse
+            modifiedTrialBalanceResponse,
           );
           console.log('Combined response:', combinedResponse);
 
@@ -586,7 +605,7 @@ export const TallyVoucherAPI = async ({
       }
     } else {
       console.log(
-        'No ledger names collected from voucher processing, skipping trial balance call'
+        'No ledger names collected from voucher processing, skipping trial balance call',
       );
     }
 
@@ -613,88 +632,5 @@ export const TallyVoucherAPI = async ({
       vouchersResponse: null,
       trialBalanceResponse: null,
     };
-  }
-};
-
-const generateRanges = (start: number, end: number, interval: number) => {
-  let ranges = [];
-  let currentStart = start;
-
-  while (currentStart <= end) {
-    let currentEnd = Math.min(currentStart + interval - 1, end);
-    ranges.push({ start: currentStart, end: currentEnd });
-    currentStart = currentEnd + 1;
-  }
-
-  return ranges;
-};
-
-export const extractVoucherTypesForParents = (xmlData: string): string[] => {
-  try {
-    const parser = new DOMParser();
-    const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
-    const voucherTypeElements = Array.from(
-      xmlDoc.getElementsByTagName('VOUCHERTYPE')
-    );
-
-    const allowedParents = new Set([
-      'SALES',
-      'CREDIT NOTE',
-      'DEBIT NOTE',
-      'RECEIPT',
-      'Sales',
-      'Credit Note',
-      'Debit Note',
-      'Receipt',
-    ]);
-
-    const voucherTypeNames: string[] = [];
-    const parentChildMap = new Map<string, string[]>();
-
-    // Build the parent-child map
-    voucherTypeElements.forEach((element) => {
-      const name = element.getAttribute('NAME');
-      const parent =
-        element.getElementsByTagName('PARENT')[0]?.textContent?.trim() ?? '';
-
-      if (name) {
-        if (!parentChildMap.has(parent)) {
-          parentChildMap.set(parent, []);
-        }
-        parentChildMap.get(parent)!.push(name);
-      }
-    });
-
-    console.log('Parent-Child Map:', Array.from(parentChildMap.entries()));
-
-    const visitedParents = new Set<string>();
-
-    const collectVoucherTypes = (parent: string) => {
-      console.log('parent', parent);
-      if (visitedParents.has(parent)) {
-        return;
-      }
-      console.log(`Processing Parent: ${parent}`);
-      visitedParents.add(parent);
-
-      const children = parentChildMap.get(parent) || [];
-      children.forEach((child) => {
-        console.log(`Processing Child: ${child} of Parent: ${parent}`);
-        voucherTypeNames.push(child);
-        collectVoucherTypes(child);
-      });
-    };
-
-    allowedParents.forEach((parent) => {
-      console.log(`Adding Parent: ${parent}`);
-      voucherTypeNames.push(parent);
-      collectVoucherTypes(parent);
-    });
-
-    console.log('Final Voucher Type Names:', voucherTypeNames);
-    return voucherTypeNames;
-  } catch (error) {
-    console.error('Error parsing XML with DOMParser:', error);
-    return [];
   }
 };

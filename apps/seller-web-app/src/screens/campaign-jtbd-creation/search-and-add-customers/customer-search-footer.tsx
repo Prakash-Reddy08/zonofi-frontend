@@ -27,7 +27,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
   const isTourActive = useAppSelector(getIsTourActive);
   const isContinueDisabled = _.isEmpty(selectedIds);
   const newCustomerIds = selectedIds?.filter(
-    (id) => !assignedCustomerIds?.includes(id)
+    (id) => !assignedCustomerIds?.includes(id),
   );
   return (
     <div className="search-select-customer-drawer-footer">
@@ -63,7 +63,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
           text: 'Publish',
           onClick: () => {
             if (isTourActive) {
-              dispatch(updateActiveTourTooltipIndex(12));
+              dispatch(updateActiveTourTooltipIndex(14));
             }
             searchAddCustomers();
           },

@@ -57,15 +57,15 @@ export const useBeatPlan = () => {
   const [currentMonth, setCurrentMonth] = useState<Moment>(moment());
   const actionToastData = useAppSelector(getActionToastData);
   const [selectedRouteIds, setSelectedRouteIds] = useState<string[] | null>(
-    null
+    null,
   );
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
 
   const [beatPlanViewType, setBeatPlanViewType] = useState<BeatPlanViewType>(
-    BeatPlanViewType.CALENDAR_VIEW
+    BeatPlanViewType.CALENDAR_VIEW,
   );
   const dateSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS)
+    getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS),
   );
   const [isPeriodic, setIsPeriodic] = useState(true);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -84,7 +84,7 @@ export const useBeatPlan = () => {
   >(beatPlanListViewConfig);
 
   const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.BEAT_PLANS_SCREEN)
+    getAppliedFiltersByScreen(SiftScreenEnum.BEAT_PLANS_SCREEN),
   );
 
   const [warningModal, setWarningModal] = useState({
@@ -165,7 +165,7 @@ export const useBeatPlan = () => {
       body: {
         startDate: monthStart,
         endDate: monthEnd,
-        pageNo: pageNo,
+        ...(!_.isEmpty(searchKey) ? { pageNo: 1 } : { pageNo: pageNo }),
         pageSize: pageSize,
         ...(customerGroups ? { customerGroupRouteIds: customerGroups } : {}),
         ...(customers ? { customerIds: customers } : {}),
@@ -240,7 +240,7 @@ export const useBeatPlan = () => {
     routeIds: string[] | null,
     folderIds: string | null,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ) => {
     getBeatPlanByRoute({
       sellerWorkspaceId: workspaceId,
@@ -284,7 +284,7 @@ export const useBeatPlan = () => {
     '',
     () => {},
     '',
-    () => {}
+    () => {},
   );
 
   const handleKeyEnter = () => {
@@ -334,7 +334,7 @@ export const useBeatPlan = () => {
           title: `Beat plan deleted successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
-        })
+        }),
       );
       fetchBeatPlanFilter();
     } else if (deleteBeatPlanRes?.isError) {
@@ -344,7 +344,7 @@ export const useBeatPlan = () => {
           title: `Failed to delete Beat plan`,
           description: '',
           type: MultiToastType.ERROR,
-        })
+        }),
       );
     }
   }, [deleteBeatPlanRes]);

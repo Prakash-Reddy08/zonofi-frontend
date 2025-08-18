@@ -31,13 +31,13 @@ export const PaymentNudge: React.FC = () => {
     if (workspacesData) {
       console.log(
         'setting the account balance',
-        Number(workspacesData?.find((x) => x.id === workspaceId)?.balance)
+        Number(workspacesData?.find((x) => x.id === workspaceId)?.balance),
       );
       dispatch(
         updateAccountBalance(
           Number(workspacesData?.find((x) => x.id === workspaceId)?.balance) ||
-            undefined
-        )
+            undefined,
+        ),
       );
     }
   }, [workspaceId, workspacesData]);
@@ -51,14 +51,18 @@ export const PaymentNudge: React.FC = () => {
   console.log(
     'isActiveWaba',
     workspaceData?.whatsappConfigs?.filter((x) => x.provider === 'redington'),
-    !isActiveWaba
+    !isActiveWaba,
   );
 
   return !isActivePlan ? (
     <div className="payment-nudge">
       <div className="payment-nudge-container">
-        <Z_SVGS.WarningBlack width={20} height={20} />
-        <span className="payment-nudge-container-text primary-font-semibold">
+        <Z_SVGS.WarningBlack
+          width={20}
+          height={20}
+          style={{ marginBottom: '2px' }}
+        />
+        <span className="payment-nudge-container-text primary-font-regular">
           Select a plan to setup your WhatsApp Business Account (WABA) on ZöTok!
         </span>
         <Button
@@ -67,6 +71,8 @@ export const PaymentNudge: React.FC = () => {
           autoCapitalize="none"
           sx={{
             textTransform: 'none !important',
+            color: '#32A7E8',
+            fontSize: '14px',
           }}
           onClick={() => {
             dispatch(updateIsPaymentModalOpen(true));
@@ -83,7 +89,8 @@ export const PaymentNudge: React.FC = () => {
       <div className="waba-nudge-container">
         <Z_SVGS.WarningBlack width={20} height={20} />
         <span className="waba-nudge-container-text primary-font-semibold">
-          Your WhatsApp Business Account is not set up yet! Please set up now.{' '}
+          Your WhatsApp Business Account is not set up yet! Please set up
+          now.{' '}
         </span>
         <Button
           className="waba-nudge-container-topup-btn primary-font-regular"

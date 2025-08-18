@@ -1,9 +1,9 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import { lazy } from 'react';
-import { WelcomeScreen } from '../../../screens';
+import { JTBDScreen } from '../../../screens';
 
 const HomeLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.HomeLayout }))
+  import('../../../screens').then((m) => ({ default: m.HomeLayout })),
 );
 
 const miscSellerAppRoutes = [
@@ -18,9 +18,9 @@ const miscSellerAppRoutes = [
     permissions: ALL_ROUTES.HOME_PAGE.permissions,
   },
   {
-    value: ALL_ROUTES.WELCOME_PAGE.path,
-    element: WelcomeScreen,
-    permissions: ALL_ROUTES.WELCOME_PAGE.permissions,
+    value: ALL_ROUTES.JTBD_PAGE.path,
+    element: JTBDScreen,
+    permissions: ALL_ROUTES.JTBD_PAGE.permissions,
   },
   {
     value: '/authenticate',

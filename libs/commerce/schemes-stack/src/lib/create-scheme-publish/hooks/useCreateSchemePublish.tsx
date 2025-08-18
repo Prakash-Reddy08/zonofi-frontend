@@ -9,6 +9,7 @@ import {
   CreateSchemeInitialState,
   CustomerSchemeSummary,
 } from '@zonofi/seller-rtk-store';
+import React from 'react';
 import { CustomSvg, TexWithTruncate } from '@zonofi/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { cfaColumnConfig } from '../../configs/cfas';
@@ -69,7 +70,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
 
   const getCustomerData = (
     cfas: CustomerSchemeSummary[],
-    onRemove: (val: CustomerSchemeSummary) => any
+    onRemove: (val: CustomerSchemeSummary) => any,
   ) => {
     console.log(cfas, 'return the cafs');
     return cfas?.map((item) => {

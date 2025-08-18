@@ -45,12 +45,12 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
   const events = useAppSelector(getEvents);
   const unreadNotifications = useMemo(
     () => events.some(({ isRead }) => isRead),
-    [events]
+    [events],
   );
 
   const handleOpen = (
     event: React.MouseEvent<HTMLElement, MouseEvent>,
-    type: AnchorType
+    type: AnchorType,
   ) => {
     setAnchorEl({ ...anchorEl, [type]: event.currentTarget });
   };
@@ -65,10 +65,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
         ? `Admin/${user.workspaceRoles[1]}`
         : user.workspaceRoles[1]
       : user?.workspaceRoles?.length > 0 && user?.workspaceRoles[0] === 'adm'
-      ? 'ADMIN'
-      : !isEmpty(user?.workspaceRoles)
-      ? user?.workspaceRoles[0]
-      : '';
+        ? 'ADMIN'
+        : !isEmpty(user?.workspaceRoles)
+          ? user?.workspaceRoles[0]
+          : '';
 
   const onProfileClick = () => {
     handleClose('profile');
@@ -78,7 +78,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
   const onDownloadApp = () => {
     window.open(
       'https://play.google.com/store/apps/details?id=com.zotok&pcampaignid=web_share',
-      '_blank'
+      '_blank',
     );
   };
 
@@ -100,12 +100,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
     <div className="profile-options">
       <div
         onClick={() => {
-          navigate(ALL_ROUTES.WELCOME_PAGE.path);
+          navigate(ALL_ROUTES.JTBD_PAGE.path);
         }}
         className={
-          location.pathname === ALL_ROUTES.WELCOME_PAGE.path
-            ? 'is-selected'
-            : ''
+          location.pathname === ALL_ROUTES.JTBD_PAGE.path ? 'is-selected' : ''
         }
       >
         <img
@@ -118,7 +116,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
       </div>
       <div
         onClick={() => {
-          navigate(ALL_ROUTES.WELCOME_PAGE.path);
+          navigate(ALL_ROUTES.JTBD_PAGE.path);
         }}
       >
         <Z_SVGS.Help

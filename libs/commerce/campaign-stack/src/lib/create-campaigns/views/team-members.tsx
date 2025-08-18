@@ -76,14 +76,13 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
     teamMembers,
   });
 
-  const { teamMemberIds } = campaignData;
-
+  const teamMemberIds = campaignData?.teamMembers?.map((x) => x?.id);
   const getColumnData = () => {
     return finalData?.map((item: any, index) => {
       const roleTitleRaw = item?.roletitle ?? '-';
 
       const isValidRole = (Object.values(TeamRole) as string[]).includes(
-        roleTitleRaw
+        roleTitleRaw,
       );
 
       const roleTitle = isValidRole ? (roleTitleRaw as TeamRole) : null;
@@ -143,13 +142,17 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
                   teamMemberIds?.some((id) => item?.id === id)
                 ) {
                   onChange(
-                    'teamMemberIds',
-                    teamMemberIds?.filter((x) => x !== item?.id) ?? []
+                    'teamMembers',
+                    campaignData?.teamMembers?.filter(
+                      (x) => x?.id !== item?.id,
+                    ) ?? [],
                   );
                 } else {
-                  onChange('teamMemberIds', [
-                    ...(teamMemberIds ? teamMemberIds : []),
-                    item?.id,
+                  onChange('teamMembers', [
+                    ...(campaignData?.teamMembers
+                      ? campaignData?.teamMembers
+                      : []),
+                    { id: item?.id, name: item?.name },
                   ]);
                 }
               }}
@@ -184,7 +187,7 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
           right={['search', 'filter', 'break', 'other']}
           filter={{}}
           heading={{
-            text: `${campaignData?.teamMemberIds?.length} Team Member Selected`,
+            text: `${campaignData?.teamMembers?.length} Team Member Selected`,
             fontSize: 14,
           }}
           search={{

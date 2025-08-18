@@ -2,45 +2,15 @@ import {
   BannerTypeKeys,
   GenerateLinkParams,
   MessageAction,
-  messageTemplateSchema,
   MessageType,
-  MsgTemplate,
-  templateSchemaV2,
-  templateSchemaV3,
-  transformSchemaV2toV1,
-  transformSchemaV3toV1,
-} from '@zonofi/common';
-import {
-  OrderSubTag,
-  PaymentSubTag,
-  SupportSubTag,
   TemplateKeys,
-} from '../types';
-
-export const getValidTemplate = (
-  template: MsgTemplate,
-  templateName?: TemplateKeys
-): MsgTemplate => {
-  let result: MsgTemplate = template;
-  if (messageTemplateSchema.safeParse(template).success) {
-    result = template;
-  } else if (templateSchemaV2.safeParse(template).success) {
-    result = transformSchemaV2toV1.parse(template) as MsgTemplate;
-  } else if (templateSchemaV3.safeParse(template).success) {
-    result = transformSchemaV3toV1.parse(template) as MsgTemplate;
-  }
-  if (templateName) {
-    result = Object.fromEntries(
-      Object.entries(result).map(([k, v]) => [templateName ?? k, v])
-    );
-  }
-  return result;
-};
+} from '@zonofi/common';
+import { OrderSubTag, PaymentSubTag, SupportSubTag } from '../types';
 
 export const generateMediaParams = (
   type: MessageType,
   data: any,
-  mimeType: 'image' | 'document'
+  mimeType: 'image' | 'document',
 ): GenerateLinkParams => {
   if (type === MessageType.INVOICE) {
     return {
@@ -76,7 +46,7 @@ export const generateMediaParams = (
 
 export const getMessageActionsData = (
   actions: MessageAction,
-  type: string
+  type: string,
 ): Record<string, string> => {
   const userActions = actions?.[type] || {};
 
@@ -90,7 +60,7 @@ export const getMessageActionsData = (
 
 export const getCampaignStatus = (
   type: TemplateKeys,
-  actions: Record<string, string>
+  actions: Record<string, string>,
 ): { type: BannerTypeKeys; timetoken: string; text: string } | null => {
   if (type === 'campaign') {
     if ('Approved' in actions) {

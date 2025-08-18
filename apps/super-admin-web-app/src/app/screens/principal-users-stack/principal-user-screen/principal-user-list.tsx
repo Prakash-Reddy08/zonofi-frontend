@@ -165,8 +165,8 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
         item?.accountStatus === 'IMP'
           ? 'Implementation'
           : item?.accountStatus === 'LIV'
-          ? 'Live'
-          : 'Hold',
+            ? 'Live'
+            : 'Hold',
       action: (
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <KebabMenu
@@ -182,7 +182,9 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
               {
                 icon: SHARED_SVGS.DeleteIcon,
                 text: 'Delete',
-                onClick: () => {},
+                onClick: () => {
+                  onClickEvent(item?.id, 'Delete');
+                },
                 fontColor: '#DD360C',
               },
             ]}

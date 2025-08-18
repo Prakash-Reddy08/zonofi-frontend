@@ -41,7 +41,7 @@ export const processText = (
     templateDescription: string;
   },
   theme: Theme,
-  heighlightText?: boolean
+  heighlightText?: boolean,
 ) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
@@ -53,16 +53,16 @@ export const processText = (
           // Find the corresponding message or fallback to [number] if message is empty
           const message = messages[parseInt(number) - 1]
             ? Object.values(CampaignMessage)?.includes(
-                messages[parseInt(number) - 1] as CampaignMessage
+                messages[parseInt(number) - 1] as CampaignMessage,
               )
               ? `<span style="color: #1E855A; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #EAF8F2; padding: 2px 6px; border-radius: 4px;">${`${
                   messages[parseInt(number) - 1]
                 }`}</span>`
               : heighlightText
-              ? `<span style="color: #32A7E8; text-decoration:underline;">${
-                  messages[parseInt(number) - 1]
-                }</span>`
-              : messages[parseInt(number) - 1]
+                ? `<span style="color: #32A7E8; text-decoration:underline;">${
+                    messages[parseInt(number) - 1]
+                  }</span>`
+                : messages[parseInt(number) - 1]
             : `<span style="color: #0049B5; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #E6F0FF; padding: 2px 6px; border-radius: 4px;">${`{{${number}}}_custom_message`}</span> `;
           return message.replace(/\n/g, '<br>');
         })
@@ -91,7 +91,7 @@ export const processProductText = (
     messages: string[];
     productDescription: string;
   },
-  theme: Theme
+  theme: Theme,
 ) => {
   const messages = productData?.messages;
   const processedText = productData?.productDescription
@@ -191,15 +191,15 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           }}
         >
           <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} />
-          {/* <div>
+          <div>
             {processProductText(
               {
                 messages: product?.messages?.map((x) => x?.value),
                 productDescription: product?.productDescription ?? '',
               },
-              theme
+              theme,
             )}
-          </div> */}
+          </div>
         </div>
         <div
           className="campaign-mobile-preview-hr-line"
@@ -279,7 +279,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                       selectedTemplate?.templateDescription ?? '',
                   },
                   theme,
-                  true
+                  true,
                 )}
               </div>
             </div>
@@ -468,7 +468,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                       selectedTemplate?.templateDescription ?? '',
                   },
                   theme,
-                  true
+                  true,
                 )}
               </div>
             </div>
@@ -524,7 +524,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                       selectedTemplate?.templateDescription ?? '',
                   },
                   theme,
-                  true
+                  true,
                 )}
               </div>
             </div>
@@ -533,7 +533,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               {selectedTemplate?.productList &&
               selectedTemplate?.productList?.length > 0
                 ? selectedTemplate?.productList?.map((product) =>
-                    renderCarousItem(product)
+                    renderCarousItem(product),
                   )
                 : null}
             </div>

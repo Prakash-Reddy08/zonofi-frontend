@@ -2,7 +2,7 @@ import { SellerDetails } from '@zonofi/zo-types';
 import { useState } from 'react';
 
 export const useLoginScreen = () => {
-  const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
+  const [sellerDetails, setSellerDetails] = useState<Partial<SellerDetails>>({
     phoneNumber: '',
     gstin: '',
     tradeName: '',

@@ -87,7 +87,7 @@ export const DRAWER_ITEMS: DrawerItems[] = [
     ],
   },
   {
-    label: 'Payments',
+    label: 'Payments & Invoices',
     icon: PaymentIcon,
     isExpanded: false,
     children: [

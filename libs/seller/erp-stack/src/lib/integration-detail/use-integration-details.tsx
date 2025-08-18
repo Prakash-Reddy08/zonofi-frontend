@@ -18,6 +18,7 @@ import {
   useInstallAppMutation,
   useLazyGetCredentialsQuery,
   useUninstallAppMutation,
+  useUploadInvoicePdfTemplateMutation,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -67,6 +68,9 @@ export const useIntegrationDetail = ({
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
   const [openConfigSettings, setOpenConfigSettings] = useState(false);
   const [selectedMaster, setSelectedMaster] = useState<MasterEnum>();
+  const [uploadInvoiceApi, uploadInvoiceApiResponse] =
+    useUploadInvoicePdfTemplateMutation();
+  const [showInvoicePdfParser, setShowInvoicePdfParser] = useState(false);
   const integration = availableIntegrations.find((item) => item?.id === id);
 
   const metadata = useMemo(() => {
@@ -356,6 +360,31 @@ export const useIntegrationDetail = ({
       }) || []
     );
   };
+
+  const openInvoicePdfUpload = () => {
+    getDocumentAsync({
+      type: 'application/pdf',
+      multiple: false,
+    })
+      .then(handleFileResult)
+      .catch(console.log);
+  };
+  const handleFileResult = (result: any) => {
+    const file = result?.output?.[0]?.file;
+
+    if (!file) return;
+    const formData = new FormData();
+
+    formData.append('file', file);
+
+    uploadInvoiceApi({
+      params: {
+        companyCode: workspaceCode,
+      },
+      sellerWorkspaceId: workspaceId,
+      body: formData,
+    });
+  };
   useEffect(() => {
     if (installAppAPIResponse?.isSuccess) {
       setIsInstallModalOpen(false);
@@ -364,16 +393,21 @@ export const useIntegrationDetail = ({
   }, [installAppAPIResponse]);
 
   useEffect(() => {
+    if (uploadInvoiceApiResponse?.isSuccess) {
+      setShowInvoicePdfParser(true);
+    }
+  }, [uploadInvoiceApiResponse]);
+  useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
       if (selectedMaster) {
         const isColumnMappingNotDone =
           erpFileUploadAPIResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping.includes(
-            selectedMaster
+            selectedMaster,
           );
         if (isColumnMappingNotDone) {
           const master = capitalize(selectedMaster?.split('_')?.[0] || '');
           navigate(
-            `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}/?masters=${master}&erpSyncBatchId=${erpFileUploadAPIResponse?.data?.id}`
+            `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}/?masters=${master}&erpSyncBatchId=${erpFileUploadAPIResponse?.data?.id}`,
           );
         } else {
           navigateToDataSyncTab?.();
@@ -443,5 +477,8 @@ export const useIntegrationDetail = ({
     setOpenConfigSettings,
     onDownloadZosync,
     selectedMaster,
+    openInvoicePdfUpload,
+    showInvoicePdfParser,
+    setShowInvoicePdfParser,
   };
 };
