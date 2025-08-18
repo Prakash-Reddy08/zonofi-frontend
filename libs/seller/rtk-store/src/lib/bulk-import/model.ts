@@ -1023,6 +1023,8 @@ export enum AppListCodes {
 
 export interface GetAppsListResponse {
   apps: AppTabList[];
+  invoiceUploaded?: boolean;
+  lastUpdatedAt?: string;
 }
 
 export interface AppTabList {
