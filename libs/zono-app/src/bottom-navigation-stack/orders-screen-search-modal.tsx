@@ -1,4 +1,4 @@
-import React, { forwardRef, Ref, useImperativeHandle } from 'react';
+import React, { forwardRef, Ref } from 'react';
 import { View } from 'react-native';
 import {
   RecentSearchTypes,
@@ -6,12 +6,10 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { OrdersSearchView } from './orders-search-view';
-import {
-  AnimatedSearchBar,
-  FullScreenModalWrapper,
-  FullScreenModalWrapperHandle,
-} from '../common';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { colors, globalStyles } from '../styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface OrdersScreenSearchModalProps {
   navigateToOrderDetails: (id: string) => void;
@@ -26,19 +24,33 @@ export const OrdersScreenSearchModal = forwardRef(
       placeholderText,
       parentScreenType,
     }: OrdersScreenSearchModalProps,
-    ref: Ref<FullScreenModalWrapperHandle>,
+    ref: Ref<BottomSheetModal>,
   ) => {
+    const snapPoints = React.useMemo(() => ['100%'], []);
+    const insets = useSafeAreaInsets();
+    const statusBarHeight = insets.top;
+
     const closeModal = () => {
       dispatch(updateSearchKey(''));
       ref?.current?.close();
     };
 
     return (
-      <FullScreenModalWrapper
+      <BottomSheetModalWrapper
         ref={ref}
-        backgroundColor={colors.lightTheme.header}
+        index={0}
+        snapPoints={snapPoints}
+        enablePanDownToClose={false}
+        handleComponent={null}
+        topInset={statusBarHeight}
+        activeOffsetY={[-300, 300]}
       >
-        <View style={[globalStyles.bottomBorderR12, globalStyles.pT10]}>
+        <View
+          style={[
+            { backgroundColor: colors['lightTheme'].header },
+            globalStyles.pT10,
+          ]}
+        >
           <AnimatedSearchBar
             onPress={closeModal}
             recentSearchType={RecentSearchTypes.ORDERS}
@@ -48,11 +60,11 @@ export const OrdersScreenSearchModal = forwardRef(
         <OrdersSearchView
           navigateToOrderDetails={(id) => {
             closeModal();
-            navigateToOrderDetails(id);
+            navigateToOrderDetails(String(id));
           }}
           parentScreenType={parentScreenType}
         />
-      </FullScreenModalWrapper>
+      </BottomSheetModalWrapper>
     );
   },
 );
