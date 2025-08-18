@@ -47,7 +47,7 @@ export const useMessageInput = ({
 
   const inputDisabled = useMemo(
     () => loader || !isValidInputText(),
-    [isValidInputText, loader]
+    [isValidInputText, loader],
   );
 
   const clearInput = () => {

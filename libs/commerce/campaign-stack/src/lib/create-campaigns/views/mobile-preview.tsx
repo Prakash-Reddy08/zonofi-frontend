@@ -41,7 +41,7 @@ export const processText = (
     templateDescription: string;
   },
   theme: Theme,
-  heighlightText?: boolean
+  heighlightText?: boolean,
 ) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
@@ -53,16 +53,16 @@ export const processText = (
           // Find the corresponding message or fallback to [number] if message is empty
           const message = messages[parseInt(number) - 1]
             ? Object.values(CampaignMessage)?.includes(
-                messages[parseInt(number) - 1] as CampaignMessage
+                messages[parseInt(number) - 1] as CampaignMessage,
               )
               ? `<span style="color: #1E855A; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #EAF8F2; padding: 2px 6px; border-radius: 4px;">${`${
                   messages[parseInt(number) - 1]
                 }`}</span>`
               : heighlightText
-              ? `<span style="color: #0049B5; background-color: #E6F0FF; font-family: Segoe-UI-VF; font-size: 14px; padding: 2px 6px; border-radius: 4px;">${
-                  messages[parseInt(number) - 1]
-                }</span>`
-              : messages[parseInt(number) - 1]
+                ? `<span style="color: #0049B5; background-color: #E6F0FF; font-family: Segoe-UI-VF; font-size: 14px; padding: 2px 6px; border-radius: 4px;">${
+                    messages[parseInt(number) - 1]
+                  }</span>`
+                : messages[parseInt(number) - 1]
             : `<span style="color: #0049B5; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #E6F0FF; padding: 2px 6px; border-radius: 4px;">${`{{${number}}}_custom_message`}</span> `;
           return message.replace(/\n/g, '<br>');
         })
@@ -91,7 +91,7 @@ export const processProductText = (
     messages: string[];
     productDescription: string;
   },
-  theme: Theme
+  theme: Theme,
 ) => {
   const messages = productData?.messages;
   const processedText = productData?.productDescription
@@ -152,7 +152,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
         value: string;
       }[];
     },
-    item?: Product
+    item?: Product,
   ) => {
     const product = item?.productVariants?.[0];
     return (
@@ -212,7 +212,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                   ],
                   productDescription: templateProduct?.productDescription ?? '',
                 },
-                theme
+                theme,
               )}
             </div>
           )}
@@ -310,7 +310,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                         campaignData?.templateDescription ?? '',
                     },
                     theme,
-                    true
+                    true,
                   )}
                 </div>
               </div>
@@ -514,7 +514,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                         campaignData?.templateDescription ?? '',
                     },
                     theme,
-                    true
+                    true,
                   )}
                 </div>
               </div>
@@ -570,7 +570,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                         campaignData?.templateDescription ?? '',
                     },
                     theme,
-                    true
+                    true,
                   )}
                 </div>
               </div>
@@ -584,16 +584,16 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                         return campaignData?.productList
                           ? renderCarousItem(
                               campaignData?.productList?.[index],
-                              product
+                              product,
                             )
                           : null;
                       })
                   : campaignData?.productList &&
-                    campaignData?.productList?.length > 0
-                  ? campaignData?.productList?.map((product) =>
-                      renderCarousItem(product)
-                    )
-                  : null}
+                      campaignData?.productList?.length > 0
+                    ? campaignData?.productList?.map((product) =>
+                        renderCarousItem(product),
+                      )
+                    : null}
               </div>
             </div>
           )}

@@ -16,7 +16,7 @@ export const useRetrainAgentScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [knowledgeFiles, setKnowledgeFiles] = useState<ListZoFileResponse[]>(
-    []
+    [],
   );
   const [files, setFiles] = useState<File[]>([]);
   const [s3Keys, setS3Keys] = useState<string[]>([]);
@@ -97,7 +97,7 @@ export const useRetrainAgentScreen = () => {
   useEffect(() => {
     if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
       const filteredFiles = fetchFilesRes?.data?.data?.files?.filter(
-        (item) => item?.name !== 'readMe.txt'
+        (item) => item?.name !== 'readMe.txt',
       );
 
       setKnowledgeFiles(filteredFiles);
@@ -137,7 +137,7 @@ export const useRetrainAgentScreen = () => {
               fetchFiles();
               setIsFileUploading(false);
             }
-          })
+          }),
         );
 
         setEmbedFilesObj(extractedObjects);

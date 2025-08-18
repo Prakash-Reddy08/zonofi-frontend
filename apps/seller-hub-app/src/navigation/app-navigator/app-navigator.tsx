@@ -165,19 +165,6 @@ export const AppNavigator: React.FC = () => {
                 );
               });
           }
-          getConfigAPI({
-            workspaceId: String(sellerWorkspaceId || workspaces?.[0]?.id),
-            module: ConfigModule.CATALOGUE,
-            rollback: false,
-          })
-            .unwrap()
-            .then((response) => {
-              dispatch(
-                updateCatalogConfig(
-                  response?.config.catalogueView ?? CatalogueView.ListView,
-                ),
-              );
-            });
         }
       })();
       if (isEmpty(userPermissions)) {

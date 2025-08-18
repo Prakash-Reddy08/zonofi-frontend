@@ -22,7 +22,7 @@ interface SearchByCriteriaProps {
   onUpdateSearchParameter: (
     parmamId: string,
     value: string,
-    updateSearchValue?: string
+    updateSearchValue?: string,
   ) => void;
   onSearchCancel: () => void;
   searchKey?: string;

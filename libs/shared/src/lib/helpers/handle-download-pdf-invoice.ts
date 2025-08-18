@@ -1,7 +1,7 @@
 export const handleDownload = async (
   blobObj: Blob,
   title?: string,
-  execs?: (() => void)[]
+  execs?: (() => void)[],
 ) => {
   try {
     const blob = blobObj;

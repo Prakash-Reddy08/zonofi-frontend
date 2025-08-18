@@ -269,7 +269,7 @@ export const useSignupOnboardingScreen = () => {
           }).then((res) => {
             if (!res.ok) throw new Error('Failed to upload file to S3');
           });
-        })
+        }),
       )
         .then(() => {
           setEmbedFilesObj(extractedObjects);
@@ -302,7 +302,7 @@ export const useSignupOnboardingScreen = () => {
   useEffect(() => {
     if (getIndexingStatusRes?.isSuccess && getIndexingStatusRes?.data) {
       const allIndexed = getIndexingStatusRes.data.data.every((item) =>
-        item.tags.some((tag) => tag.Key === 'indexed' && tag.Value === 'true')
+        item.tags.some((tag) => tag.Key === 'indexed' && tag.Value === 'true'),
       );
 
       if (allIndexed) {

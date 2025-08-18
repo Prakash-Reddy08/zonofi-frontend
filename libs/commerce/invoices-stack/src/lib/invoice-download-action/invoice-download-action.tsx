@@ -85,7 +85,7 @@ interface Props {
     data: any,
     text?: string,
     isBot?: boolean,
-    onSuccess?: () => void
+    onSuccess?: () => void,
   ) => void;
   bulkSendPayment?: () => void;
   individualInvoiceStatus?: string;
@@ -122,7 +122,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [highlight, setHighlight] = useState(false);
   const [downloadType, setDownloadType] = useState<DownloadType>(
-    DownloadType.AIOCD
+    DownloadType.AIOCD,
   );
   const [includeHeaders, setIncludeHeaders] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -133,7 +133,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const [selectedId, setSelectedIds] = useState(SelectedType.WITHOUT_HEADER);
   const [popupOpen, setPopupOpen] = useState<boolean>(false);
   const isDisable = selectedInvoiceIds?.some(
-    (x) => x?.id === downLoadOptions?.invoiceIds[0]
+    (x) => x?.id === downLoadOptions?.invoiceIds[0],
   );
   const [closeHovered, setCloseHovered] = useState<boolean>(false);
   const { handleInvoiceDownload } = useHandleInvoiceDownload({
@@ -191,7 +191,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
     id: string,
     docNumber: string,
     inviteId: string,
-    amount: string
+    amount: string,
   ) => {
     try {
       const response = await downloadInvoice({
@@ -224,7 +224,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
     } catch (e) {
       AlertMessage(
         'ERROR',
-        'Something went wrong, Please try after some time.'
+        'Something went wrong, Please try after some time.',
       );
     }
   };
@@ -294,7 +294,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
             updateChatActionDrawer({
               open: true,
               type: ChatActionType.SEND_INVOICES,
-            })
+            }),
           );
         }
       },
@@ -390,8 +390,8 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                           invoice.id,
                           invoice.docNumber,
                           invoice.inviteId,
-                          invoice.amount
-                        )
+                          invoice.amount,
+                        ),
                     );
                   }}
                   withoutHeaderClick={() => {
@@ -402,8 +402,8 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                           invoice.id,
                           invoice.docNumber,
                           invoice.inviteId,
-                          invoice.amount
-                        )
+                          invoice.amount,
+                        ),
                     );
                   }}
                 />

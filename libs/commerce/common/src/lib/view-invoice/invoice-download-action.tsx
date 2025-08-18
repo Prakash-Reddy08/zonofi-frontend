@@ -51,14 +51,14 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
   const [downloadInvoice, downloadInvoiceResponse] =
     useDownloadOrderInvoiceMutation();
   const [selectedId, setSelectedIds] = useState(
-    InvoiceSelectedType.WITHOUT_HEADER
+    InvoiceSelectedType.WITHOUT_HEADER,
   );
   const { handleInvoiceDownload } = useHandleInvoiceDownload({
     invoiceId: downLoadOptions?.invoiceIds[0] ?? '',
   });
 
   const isDisable = selectedInvoiceIds?.some(
-    (x) => x?.id === downLoadOptions?.invoiceIds[0]
+    (x) => x?.id === downLoadOptions?.invoiceIds[0],
   );
 
   useEffect(() => {

@@ -32,13 +32,13 @@ export const conversationSlice = createSlice({
   reducers: {
     loadConversationStatusMap(
       state,
-      action: PayloadAction<Record<ConversationStatusGroup, string[]>>
+      action: PayloadAction<Record<ConversationStatusGroup, string[]>>,
     ) {
       state.conversationStatusMap = action.payload;
     },
     updateCurrentConversation(
       state,
-      action: PayloadAction<ConversationData | null>
+      action: PayloadAction<ConversationData | null>,
     ) {
       state.currentConversation = action.payload;
     },
@@ -59,25 +59,25 @@ export const {
 } = conversationSlice.actions;
 
 export const getConversationSliceState = (
-  rootState: RootState
+  rootState: RootState,
 ): ConversationSliceState => rootState[CONVERSATION_FETAURE_KEY];
 
 export const getConversationStatusMap = createSelector(
   getConversationSliceState,
-  (state) => state.conversationStatusMap
+  (state) => state.conversationStatusMap,
 );
 
 export const getCurrentConversation = createSelector(
   getConversationSliceState,
-  (state) => state.currentConversation
+  (state) => state.currentConversation,
 );
 
 export const getChannel = createSelector(
   getConversationSliceState,
-  (state) => state.channel
+  (state) => state.channel,
 );
 
 export const getWaConfig = createSelector(
   getConversationSliceState,
-  (state) => state.waConfig
+  (state) => state.waConfig,
 );

@@ -60,35 +60,35 @@ export const {
 } = onboardingSlice.actions;
 
 export const getOnboardingSliceState = (
-  rootState: RootState
+  rootState: RootState,
 ): OnboardingState => rootState[ONBOARDING_FEATURE_KEY];
 
 export const getFirmName = createSelector(
   getOnboardingSliceState,
-  (state) => state.firmName
+  (state) => state.firmName,
 );
 
 export const getFirmAddress = createSelector(
   getOnboardingSliceState,
-  (state) => state.firmAddress
+  (state) => state.firmAddress,
 );
 
 export const getLocation = createSelector(
   getOnboardingSliceState,
-  (state) => state.location
+  (state) => state.location,
 );
 
 export const getUserCreationValid = createSelector(
   getOnboardingSliceState,
-  (state) => state.userCreationValid
+  (state) => state.userCreationValid,
 );
 
 export const getUserCreationFormValues = createSelector(
   getOnboardingSliceState,
-  (state) => state.userCreationFormValues
+  (state) => state.userCreationFormValues,
 );
 
 export const getShouldTrainAgent = createSelector(
   getOnboardingSliceState,
-  (state) => state.shouldTrainAgent
+  (state) => state.shouldTrainAgent,
 );
