@@ -171,6 +171,7 @@ export const LedgerCustomerScreen: React.FC = () => {
             ),
             searchData: fetchLedgerCustomersSearchAPIResponse?.data?.data || [],
             handleKeyEnter: () => {},
+            showEnterIcon: true,
             showSearchCard: searchActive,
             isLoading: fetchLedgerCustomersSearchAPIResponse?.isLoading,
             onCancelSearch: () => dispatch(updateSearchKey('')),
