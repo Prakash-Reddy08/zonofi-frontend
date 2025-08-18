@@ -96,6 +96,7 @@ import Whatsapp from './whatsapp.svg';
 import Synchronize from './synchronize.svg';
 import ArrowDown from './arrow-down.svg';
 import ArrowUp from './arrow-up.svg';
+import MessageInputRight from './message-input-right-icon.svg';
 
 export const SVGS = {
   ArrowDown,
@@ -196,4 +197,5 @@ export const SVGS = {
   ClosedConversation,
   ChangeStatus,
   Whatsapp,
+  MessageInputRight,
 };
