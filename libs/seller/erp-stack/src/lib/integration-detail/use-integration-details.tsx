@@ -336,7 +336,6 @@ export const useIntegrationDetail = ({
           ),
           actions: (
             <KebabMenu
-              styles={{ width: '100%' }}
               options={[
                 {
                   icon: SHARED_SVGS.CloneIcon,
