@@ -10,7 +10,7 @@ import { useCampaignJTBDWhatsappSimulator } from './hooks/use-campaign-jtbd-what
 import { SimulatorScreenEnum } from './hooks/interface';
 
 export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const {
     changeToZonoMoneySimulator,
     contentIndex,
@@ -233,7 +233,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           src={SHARED_SVGS.LeftArrowBlack}
           alt=""
           onClick={() => {
-            navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
+            // navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
           }}
         />
       }
