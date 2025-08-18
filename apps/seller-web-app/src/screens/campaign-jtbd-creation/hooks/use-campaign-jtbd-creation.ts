@@ -357,7 +357,7 @@ export const useCampaignJtbdCreation = () => {
       const data_ = campaignListResponse?.data?.data?.find((x) =>
         x?.name?.includes('Trial')
       );
-      if (data_) {
+      if (data_ && !isEmpty(data_.customers)) {
         const data = getCampaignTemplateResponse(
           [data_.template],
           SelectedTemplate.ALL,
