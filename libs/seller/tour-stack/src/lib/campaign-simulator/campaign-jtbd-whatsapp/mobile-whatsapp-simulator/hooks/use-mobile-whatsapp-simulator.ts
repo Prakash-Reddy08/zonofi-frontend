@@ -37,6 +37,7 @@ export const useMobileWhatsappSimulator = ({
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
+  const workspaceId = 'c788d34f-97ff-4420-a3da-89ce2b23f1ec';
   const [getCampaignsListReq, getCampaignsListRes] =
     useGetAllCampaignsMutation();
   const [getCampaignCustomersReq, getCampaignCustomersRes] =
@@ -64,7 +65,7 @@ export const useMobileWhatsappSimulator = ({
   const createTrialCampaign = () => {
     createTrialCampaignReq({
       params: {
-        sellerWorkspaceId: workspace?.id,
+        sellerWorkspaceId: workspaceId,
       },
     });
   };
@@ -72,8 +73,8 @@ export const useMobileWhatsappSimulator = ({
   const getCampaignCustomers = (id: string) => {
     getCampaignCustomersReq({
       id: id,
-      workspaceId: workspace?.id,
-      sellerWorkspaceId: workspace?.id,
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
       pageNo: 1,
       pageSize: 20,
     });
@@ -174,8 +175,8 @@ export const useMobileWhatsappSimulator = ({
 
   useEffect(() => {
     getCampaignsListReq({
-      workspaceId: workspace?.id,
-      sellerWorkspaceId: workspace?.id,
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
       body: {},
     });
   }, []);
@@ -200,7 +201,7 @@ export const useMobileWhatsappSimulator = ({
       const customerId = data?.customers?.[0]?.inviteId ?? '';
 
       getCustomerDetailsReq({
-        workspaceId: workspace?.id,
+        workspaceId: workspaceId,
         inviteId: customerId,
         includeCFA: false,
         includeInactive: false,

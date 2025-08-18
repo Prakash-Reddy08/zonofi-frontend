@@ -21,7 +21,7 @@ fi
 
 # Run the app
 echo "Starting application..."
-cd apps/chat-simulator-app && npx nx serve chat-simulator-app
+cd apps/chat-simulator-app && npx env-cmd -f ../../config/web/.env.seller.zono-digital.qa nx serve chat-simulator-app --configuration=development
 
 # Check exit status
 if [ $? -ne 0 ]; then
