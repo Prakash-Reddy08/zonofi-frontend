@@ -24,6 +24,8 @@ import {
   useLedgerCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
+import { ZoCustomerDetails } from '@zonofi/zo-components';
+import { isDate, isNaN } from 'lodash';
 
 export const LedgerCustomerScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -36,36 +38,6 @@ export const LedgerCustomerScreen: React.FC = () => {
 
   const [fetchLedgerCustomersAPI, fetchLedgerCustomersAPIResponse] =
     useLedgerCustomerMutation();
-
-  const data = {
-    startRecord: 1,
-    endRecord: 20,
-    totalRecord: 100,
-    data: [
-      {
-        sNo: 1,
-        customerName: 'Hero Motors Ltd',
-        contactPerson: 'Arshpreet Chatta',
-        phone: '+91-9876543210',
-        customerCode: '2190012',
-        creditLimit: 38000,
-        outstandingAmount: 38000,
-        lastUpdatedDate: '2025-08-12',
-        customerId: '1234',
-      },
-      {
-        sNo: 2,
-        customerName: 'Hero Motors Ltd',
-        contactPerson: 'Arshpreet Chatta',
-        phone: '+91-9876543210',
-        customerCode: '2190012',
-        creditLimit: 38000,
-        outstandingAmount: 38000,
-        lastUpdatedDate: '2025-08-12',
-        customerId: '1234',
-      },
-    ],
-  };
 
   const isLoading = useMemo(() => {
     return fetchLedgerCustomersAPIResponse?.isLoading;
@@ -80,27 +52,38 @@ export const LedgerCustomerScreen: React.FC = () => {
   );
 
   const getData = () => {
-    return data?.data?.map((item) => {
+    return fetchLedgerCustomersAPIResponse?.data?.data?.map((item, index) => {
       const onGoToLedger = () => {
         dispatch(updateSearchKey(''));
         dispatch(updateSearchActive(false));
         dispatch(
           updateSelectedCustomerDetails({
-            id: item?.customerId,
+            id: item?.inviteId,
             name: item?.customerName ?? '',
           })
         );
-        navigate(`${location.pathname}/${item?.customerId}`);
+        navigate(`${location.pathname}/${item?.inviteId}`);
       };
       return {
         sNo: item?.sNo,
-        customerName: item?.customerName,
+        customerName: (
+          <ZoCustomerDetails
+            customer={{
+              id: item?.inviteId,
+              companyName: item?.customerName,
+              customerName: item?.customerName || 'N/A',
+              isLocked: false,
+            }}
+            index={index}
+            onClick={() => {}}
+          />
+        ),
         customerCode: item?.customerCode,
         creditLimit: getFormattedAmount(item?.creditLimit),
         outstandingAmt: getFormattedAmount(item?.outstandingAmount),
-        lastUpdatedDate: moment(item?.lastUpdatedDate).format(
-          'DD/MM/YYYY, hh:mm A'
-        ),
+        lastUpdatedDate: !isNaN(new Date(item?.lastUpdatedDate)?.getTime())
+          ? moment(item?.lastUpdatedDate).format('DD/MM/YYYY')
+          : '-',
         actions: (
           <div
             className="ledger-customer-screen-table-action"
@@ -123,7 +106,7 @@ export const LedgerCustomerScreen: React.FC = () => {
       pageNo: pageNo,
       pageSize: pageSize,
     });
-  }, []);
+  }, [pageNo, pageSize]);
 
   return (
     <div className="ledger-customer-screen">
@@ -160,7 +143,11 @@ export const LedgerCustomerScreen: React.FC = () => {
             text=""
           />
         ) : (
-          <AllInclusiveTable columns={columns} data={getData() || []} />
+          <AllInclusiveTable
+            columns={columns}
+            data={getData() || []}
+            wrapperClassName={'fixActionColumn'}
+          />
         )}
       </div>
     </div>

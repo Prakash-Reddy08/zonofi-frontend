@@ -1393,7 +1393,12 @@ export const reportsApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `/hub/reports/api/ledger`,
+          url: `/hub/reports/api/v1/ledger`,
+          method: 'POST',
+          params: {
+            sellerWorkspaceId: args?.sellerWorkspaceId,
+          },
+          body: args,
         };
       },
     }),

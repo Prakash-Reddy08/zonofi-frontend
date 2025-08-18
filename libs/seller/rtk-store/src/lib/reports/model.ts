@@ -1637,14 +1637,12 @@ export interface LedgerCustomerResponse {
   totalRecord: number;
   data: {
     sNo: number;
+    inviteId: string;
     customerName: string;
-    contactPerson: string;
-    phone: string;
     customerCode: string;
     creditLimit: number;
     outstandingAmount: number;
     lastUpdatedDate: string;
-    customerId: string;
   }[];
 }
 

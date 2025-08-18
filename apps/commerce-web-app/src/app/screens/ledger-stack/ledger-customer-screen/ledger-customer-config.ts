@@ -6,6 +6,7 @@ export const LedgerCustomerConfig: Record<any, ColumnConfig> = {
   },
   customerName: {
     name: 'Customer Name',
+    field: 'component',
   },
   customerCode: {
     name: 'Customer Code',
