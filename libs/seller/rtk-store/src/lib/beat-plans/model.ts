@@ -560,6 +560,14 @@ export interface BeatPlanItem {
     checkOutTime: string;
     date: string;
   }[];
+  order: {
+    refOrderNumber: string;
+    totalWithTax: number;
+  }[];
+  payment: {
+    paymentRefCode: string;
+    amountPaid: string;
+  }[];
   customerGroupRoutes: {
     id: string;
     name: string;

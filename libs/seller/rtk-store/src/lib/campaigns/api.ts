@@ -1,3 +1,14 @@
+import { updateTourItemsThroughNormalFlow } from '../tour/utilities';
+import { updateTourProgress } from '../tour/firebase-controller';
+import {
+  getActiveChecklistItemIndex,
+  getActiveTourTooltipIndex,
+  getTourDataFromFirbase,
+  updateActiveChecklistItemIndex,
+  updateActiveChecklistItemIndexDB,
+  updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
+} from './../tour/slice';
 import _ from 'lodash';
 import { Api } from '../api';
 import {
@@ -58,6 +69,8 @@ import {
   DeleteCampaignAudienceRequest,
 } from './model';
 import { isWeb } from '@zonofi/common';
+import { getIsTourActive } from '../tour';
+import { store } from '../root';
 
 export const campaginsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -91,6 +104,35 @@ export const campaginsApi = Api.injectEndpoints({
               key: ListInputItemOptions.campaignStatus,
             })
           );
+
+          if (
+            request.body.get('sendNow') &&
+            response?.data?.statusCode === 201
+          ) {
+            if (getIsTourActive(store.getState())) {
+              if (getActiveTourTooltipIndex(store.getState()) === 10) {
+                dispatch(
+                  updateActiveTourTooltipIndex(
+                    getActiveTourTooltipIndex(store.getState()) + 1
+                  )
+                );
+                const checklistItemId = getTourDataFromFirbase(
+                  store.getState()
+                )?.find(
+                  (item) =>
+                    item?.order ===
+                    getActiveChecklistItemIndex(store.getState())
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+              }
+            } else {
+              updateTourItemsThroughNormalFlow(
+                false,
+                getTourDataFromFirbase(store.getState()),
+                9
+              );
+            }
+          }
         });
       },
       transformResponse: (
@@ -250,6 +292,33 @@ export const campaginsApi = Api.injectEndpoints({
           params: { sellerWorkspaceId },
           body: body,
         };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          if (response?.data) {
+            if (getIsTourActive(store.getState())) {
+              if (getActiveTourTooltipIndex(store.getState()) === 13) {
+                dispatch(updateActiveTourTooltipIndex(11));
+                const checklistItemId = getTourDataFromFirbase(
+                  store.getState()
+                )?.find(
+                  (item) =>
+                    item?.order ===
+                    getActiveChecklistItemIndex(store.getState())
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+              }
+            } else {
+              updateTourItemsThroughNormalFlow(
+                false,
+                getTourDataFromFirbase(store.getState()),
+                8
+              );
+            }
+            dispatch(updateActiveChecklistItemIndex(8));
+            dispatch(updateActiveChecklistItemIndexDB(8));
+          }
+        });
       },
     }),
     getCampaignFilters: builder.query<
