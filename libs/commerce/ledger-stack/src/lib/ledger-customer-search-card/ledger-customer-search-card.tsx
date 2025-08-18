@@ -1,3 +1,4 @@
+import { getFormattedAmount } from '@zonofi/common';
 import { SearchCard } from '@zonofi/seller-design-system';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
@@ -23,23 +24,35 @@ export const LedgerCustomerSearchCard: React.FC<any> = ({
   return (
     <SearchCard
       left={
-        <>
-          <div>
-            <ZoCustomerDetails
-              customer={{
-                id: item?.inviteId,
-                companyName: item?.customerName,
-                customerName: item?.customerName || 'N/A',
-                isLocked: false,
-              }}
-              onClick={() => {}}
-            />
+        <div className="ledger-customer-screen-header-search-card">
+          <ZoCustomerDetails
+            customer={{
+              id: item?.inviteId,
+              companyName: item?.customerName,
+              customerName: item?.customerName || 'N/A',
+              isLocked: false,
+            }}
+            onClick={() => {}}
+          />
+          <div className="ledger-customer-screen-header-search-card-divider" />
+          <div className="ledger-customer-screen-header-search-card-section seller-font-size-mini">
+            <div>
+              <span className="primary-font-regular">Credit Limit:</span>
+              <span className="primary-font-semibold">
+                {getFormattedAmount(item?.creditLimit)}
+              </span>
+            </div>
+            <div>
+              <span className="primary-font-regular">Outstanding Amount:</span>
+              <span className="primary-font-semibold">
+                {getFormattedAmount(item?.outstandingAmount)}
+              </span>
+            </div>
           </div>
-        </>
+        </div>
       }
       right={
         <>
-          {' '}
           <div
             className="ledger-customer-screen-table-action"
             onClick={() => onGoToLedger(item)}
