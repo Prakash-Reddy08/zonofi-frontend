@@ -1,12 +1,21 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const webpack = require('webpack');
+const { withModuleFederation } = require('@nx/react/module-federation');
+
+const moduleFederationConfig = require('./module-federation.config');
 
 module.exports = composePlugins(
   withNx(),
   withReact(),
   (config, { options, context }) => {
     console.log('using dev webpack - chat-simulator');
+
+    const fromModuleFederation = withModuleFederation({
+      ...moduleFederationConfig,
+    });
+
+    config = fromModuleFederation(config, { options, context });
 
     config.resolve.alias = {
       'react-native$': 'react-native-web',

@@ -8,7 +8,7 @@ export default defineConfig({
   cacheDir: '../../node_modules/.vite/gandalf',
 
   server: {
-    port: 4200,
+    port: 4201,
     host: 'localhost',
   },
 
@@ -45,6 +45,7 @@ export default defineConfig({
   },
 
   optimizeDeps: {
+    force: true,
     include: [
       'use-sync-external-store',
       'use-sync-external-store/shim',

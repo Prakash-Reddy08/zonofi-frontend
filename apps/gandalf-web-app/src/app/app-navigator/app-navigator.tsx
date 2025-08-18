@@ -12,6 +12,7 @@ import {
   TestAgentScreen,
   WabaSetupScreen,
 } from '../screens';
+import ChatSimulatorApp from '../../remote-apps/chat-simulator-app/index';
 import {
   AGENT_SETUP_ROUTE,
   BUILD_KNOWLEDGE_ROUTES,
@@ -48,7 +49,7 @@ export const AppNavigator = () => {
     <div className="app-container">
       {isAuthenticated ? (
         <Routes>
-          <Route path={AGENT_SETUP_ROUTE.path} element={<AgentSetupScreen />} />
+          <Route path={AGENT_SETUP_ROUTE.path} element={<ChatSimulatorApp />} />
           {Object.values(BUILD_KNOWLEDGE_ROUTES).map((route) => (
             <Route path={route.path} element={<BuildKnowledgeScreen />} />
           ))}
