@@ -2,10 +2,12 @@ import React from 'react';
 import { ModalContentItemData } from '../../types';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import RadioButtonCheckedIcon from '@mui/icons-material/RadioButtonChecked';
+import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 
 interface ModalContentItemProps extends ModalContentItemData {
   showSelection: boolean;
   showDivider: boolean;
+  showArrow: boolean;
 }
 
 export const ModalContentItem: React.FC<ModalContentItemProps> = ({
@@ -14,6 +16,7 @@ export const ModalContentItem: React.FC<ModalContentItemProps> = ({
   onPress,
   showDivider,
   showSelection,
+  showArrow,
   title,
   isSelected,
 }) => {
@@ -36,6 +39,7 @@ export const ModalContentItem: React.FC<ModalContentItemProps> = ({
         ) : (
           <RadioButtonUncheckedIcon />
         ))}
+      {showArrow && <ArrowForwardIosIcon sx={{ color: '#262626' }} />}
     </div>
   );
 };
