@@ -16,7 +16,7 @@ import { formatRelativeTime } from '@zonofi/common/functions/datetime-operations
 import { SVGS } from '../../assets';
 import { camelCase, startCase } from 'lodash';
 import { OptionButtonsProps, SwipeOptionButtons } from './swipe-option-buttons';
-import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
+import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot-horizontal.svg';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { titleTruncate } from '@zonofi/common/functions/title-truncate';
 import { useNavigate } from 'react-router-dom';
@@ -57,16 +57,16 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
 
   const options: OptionButtonsProps[] = [
     {
-      background: '#FFFFFF',
-      icon: <ThreeDot color="#000000" height={24} width={24} />,
+      background: '#8C8C8C',
+      icon: <ThreeDot color="#8C8C8C" height={24} width={24} />,
       onPress: onMoreAction,
       title: 'More',
     },
     {
       background: '#8C3CFF',
-      icon: <img src={SVGS.AssignMember} alt="assign" />,
+      icon: <UserFilled color="#8C3CFF" height={24} width={24} />,
       onPress: onAssignTeamMember,
-      title: 'Assign',
+      title: 'Assign Team Member',
     },
   ];
 

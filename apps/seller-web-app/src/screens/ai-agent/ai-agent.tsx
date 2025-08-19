@@ -47,7 +47,7 @@ const Tabs = (
   },
   {
     tabName: 'Settings',
-    Component: <AgentSettings />,
+    Component: <AgentSettings showEnableDescription={true} />,
     route: ALL_ROUTES.AI_AGENT_SETTINGS.path,
   },
 ];
