@@ -19,3 +19,8 @@ export interface ChecklistItemSidebar {
   startCaseName: string;
   imageKey: string;
 }
+
+export enum InfoModalEnum {
+  ZO_SYNC_INFO_MODAL = 'zo_sync_info_modal',
+  ZO_SYNC_PURCHACE_NUDGE_MODAL = 'zo_sync_purchace_nudge_modal',
+}
