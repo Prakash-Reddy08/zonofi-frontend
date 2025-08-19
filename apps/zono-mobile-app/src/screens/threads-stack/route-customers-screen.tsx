@@ -12,6 +12,7 @@ import {
   useGetIsUserPermitted,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const RouteCustomersScreen: React.FC<
   ThreadsStackNavProps<'RouteCustomersScreen'>
@@ -32,14 +33,16 @@ export const RouteCustomersScreen: React.FC<
     ref.current?.onOpenActiveCheckInModal();
   };
 
-  useEffect(() => {
-    if (newCustomer) {
-      ref.current?.onCustomerSuccessModal({
-        ...newCustomer,
-        routeName: name,
-      });
-    }
-  }, [newCustomer]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (newCustomer) {
+        ref.current?.onCustomerSuccessModal({
+          ...newCustomer,
+          routeName: name,
+        });
+      }
+    }, [newCustomer, name])
+  );
 
   return (
     <ScreenWrapper
