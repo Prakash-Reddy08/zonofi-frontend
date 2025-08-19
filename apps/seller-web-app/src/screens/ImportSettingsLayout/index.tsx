@@ -147,6 +147,7 @@ export const ImportSettingsLayout: React.FC = () => {
         <AppsIntegration
           refreshAppsList={refreshAppsList}
           appListData={appsListAPTResponse.data?.apps}
+          isInvoiceUploaded={appsListAPTResponse?.data?.invoiceUploaded}
           tabs={tabs}
           integrations={integrations}
           setSelectedTab={setSelectedTab}
@@ -163,6 +164,8 @@ export const ImportSettingsLayout: React.FC = () => {
             navigateToDataSyncTab={navigateToDataSyncTab}
             navigateToAppsTab={navigateToAppsTab}
             appListData={appsListAPTResponse.data?.apps}
+            isInvoiceUploaded={appsListAPTResponse?.data?.invoiceUploaded}
+            invoiceLastUpdatedAt={appsListAPTResponse?.data?.lastUpdatedAt}
           />
         </div>
       )}

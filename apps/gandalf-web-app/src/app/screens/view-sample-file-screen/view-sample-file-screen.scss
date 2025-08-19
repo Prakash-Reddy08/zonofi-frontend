@@ -1,0 +1,37 @@
+@use '../../../styles.scss' as *;
+
+.view-sample-file-screen {
+  @include flexGap(column, 0px);
+  position: absolute;
+  width: 100%;
+  height: 100%;
+
+  &-header {
+    @include flexGap(row, 12px);
+    background-color: #ffffff;
+    padding: 12px 16px;
+    align-items: center;
+  }
+
+  &-body {
+    @include flexGap(column, 10px);
+    padding: 12px 16px;
+    align-items: center;
+    width: 100%;
+    flex: 1;
+    overflow: hidden;
+    background-color: #ecf0f5;
+    box-sizing: border-box;
+
+    &-content {
+      overflow-y: auto;
+      background-color: #ffffff;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-family: 'Courier New', Courier, monospace;
+      line-height: 1.5;
+      overflow-wrap: break-word;
+      font-size: 12px;
+    }
+  }
+}

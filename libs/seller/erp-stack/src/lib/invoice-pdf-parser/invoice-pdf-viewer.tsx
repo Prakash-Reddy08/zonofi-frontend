@@ -14,13 +14,14 @@ import './invoice-pdf-viewer.scss';
 import CustomSelect from './components/custom-select';
 import { useInvoicePDFViewer } from './hooks/use-invoice-pdf-viewer';
 import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import { Player } from '@lottiefiles/react-lottie-player';
 
-export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
-  onBack,
-}) => {
-  const isPreview = false;
+export const InvoicePdfViewer: React.FC<{
+  onBack: () => void;
+  isPreview: boolean;
+  setIsPreview: React.Dispatch<React.SetStateAction<boolean>>;
+}> = ({ onBack, isPreview, setIsPreview }) => {
   const {
     highlightPluginInstance,
     pdfUrl,
@@ -32,9 +33,13 @@ export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
     zoomPluginInstance,
     pageNavigationPluginInstance,
     getCoordinatesAPIResponse,
-    editModeCategories,
+    editModeCategory,
     highlightAreas,
     rotatePluginInstance,
+    onSave,
+    updatePdfMappingAPIResponse,
+    noOfMissingMandatoryFields,
+    toastMessage,
   } = useInvoicePDFViewer();
 
   const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
@@ -57,13 +62,25 @@ export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
           </div>
         </div>
         <div className="invoice-pdf-viewer-heading-right">
+          {noOfMissingMandatoryFields > 0 && (
+            <div className="invoice-pdf-viewer-heading-right-error-message primary-font-regular">
+              {noOfMissingMandatoryFields} Mandatory field missing
+            </div>
+          )}
           <ZoButton
-            onClick={() => {}}
+            onClick={() => {
+              if (!isPreview) {
+                onSave();
+              } else {
+                setIsPreview(false);
+              }
+            }}
             startIcon={
               isPreview ? (
                 <img src={SHARED_SVGS.EditIconWhite} alt="" />
               ) : undefined
             }
+            isLoading={!isPreview && updatePdfMappingAPIResponse?.isLoading}
             label={isPreview ? 'Edit' : 'Save'}
             style={{ maxWidth: '181px' }}
           />
@@ -71,6 +88,7 @@ export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
       </div>
       {getInvoiceTemplateAPIResponse?.isFetching ? (
         <div
+          className="primary-font-regular"
           style={{
             display: 'flex',
             justifyContent: 'center',
@@ -131,6 +149,7 @@ export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
                       highlightPluginInstance,
                       zoomPluginInstance,
                       pageNavigationPluginInstance,
+                      rotatePluginInstance,
                     ]}
                     defaultScale={SpecialZoomLevel.PageWidth}
                     renderLoader={() => <div>Loading...</div>}
@@ -239,14 +258,21 @@ export const InvoicePdfViewer: React.FC<{ onBack: () => void }> = ({
                 extractedValue={option.extractedValue}
                 getCoordinatesAPIResponse={getCoordinatesAPIResponse}
                 onEditClick={() => handleEditClick(option.label)}
-                editModeCategories={editModeCategories}
+                editModeCategory={editModeCategory}
                 highlightAreas={highlightAreas}
                 isPreview={isPreview}
+                error={option.error}
               />
             ))}
           </div>
         </div>
       )}
+      <ZoToast
+        displayToast={toastMessage.message !== null}
+        toastMessage={toastMessage.message || ''}
+        type={toastMessage.type}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };

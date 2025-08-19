@@ -137,9 +137,6 @@ export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
   const utmCampaignIdRes = searchParams.get('campaign_id');
   const adId = searchParams.get('ad_id');
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
-  const utmTerm = searchParams.get('utm_term');
-  const utmId = searchParams.get('utm_id');
-  const utmContent = searchParams.get('utm_content');
 
   React.useEffect(() => {
     setSellerDetails((prev) => {

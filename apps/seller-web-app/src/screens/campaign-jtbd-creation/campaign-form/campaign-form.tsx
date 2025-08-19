@@ -287,14 +287,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               />
               <GetString
                 text="Or use this sample images. Click to select"
-                fontSize="12px"
-                fontColor="#8C8C8C"
+                fontSize="14px"
+                fontColor="#000000"
               />
               <div
                 style={{
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
-                  gap: 16,
+                  gap: 12,
                   ...globalStyles.mT12,
                   width: 'fit-content',
                 }}
