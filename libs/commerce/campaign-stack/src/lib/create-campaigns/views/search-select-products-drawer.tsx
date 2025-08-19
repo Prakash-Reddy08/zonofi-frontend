@@ -9,6 +9,7 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   Tag,
+  Tooltip,
   getTagItem,
   globalStyles,
 } from '@zonofi/shared';
@@ -320,42 +321,50 @@ export const SearchSelectProductsDrawer: React.FC<
             alignItems: 'center',
             paddingLeft: 16,
             paddingRight: 16,
+            position: 'relative',
           }}
         >
-          <CustomHeader
-            left={['heading']}
-            right={['search', 'filter', 'break', 'pagination']}
-            heading={{ text: 'Select Products', fontSize: 14 }}
-            pagination={{
-              startRecord: productsListResponse?.data?.startRecord || 0,
-              endRecord: productsListResponse?.data?.endRecord || 0,
-              totalRecords: productsListResponse?.data?.total || 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(
-                (productsListResponse?.data?.total || 0) / pageSize
-              ),
-              setPageSize: setPageSize,
-              pageSize: pageSize,
-            }}
-            search={{
-              placeholderText: 'Search by Product Name',
-              searchActiveScreen: 'addCampaignProducts',
-              handleKeyEnter: onSearchSelectEnter,
-              onCancelSearch: handleSearchSelectCancelSearch,
-            }}
-            filter={{
-              stringInputItemOptions: [StringInputItemOptions.skuCode],
-              listInputItemOptions: [
-                ListInputItemOptions.activeStatus,
-                ListInputItemOptions.divisions,
-                ListInputItemOptions.categories,
-                ListInputItemOptions.cfa,
-                ListInputItemOptions.schemeType,
-              ],
-              sales: true,
-            }}
-          />
+          <div style={{ width: '97%' }}>
+            <CustomHeader
+              left={['heading']}
+              right={['search', 'filter', 'break', 'pagination']}
+              heading={{ text: 'Search and Select Products', fontSize: 14 }}
+              pagination={{
+                startRecord: productsListResponse?.data?.startRecord || 0,
+                endRecord: productsListResponse?.data?.endRecord || 0,
+                totalRecords: productsListResponse?.data?.total || 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(
+                  (productsListResponse?.data?.total || 0) / pageSize
+                ),
+                setPageSize: setPageSize,
+                pageSize: pageSize,
+              }}
+              search={{
+                placeholderText: 'Search by Product Name',
+                searchActiveScreen: 'addCampaignProducts',
+                handleKeyEnter: onSearchSelectEnter,
+                onCancelSearch: handleSearchSelectCancelSearch,
+              }}
+              filter={{
+                stringInputItemOptions: [StringInputItemOptions.skuCode],
+                listInputItemOptions: [
+                  ListInputItemOptions.activeStatus,
+                  ListInputItemOptions.divisions,
+                  ListInputItemOptions.categories,
+                  ListInputItemOptions.cfa,
+                  ListInputItemOptions.schemeType,
+                ],
+                sales: true,
+              }}
+            />
+          </div>
+          <div className="closeIcon">
+            <Tooltip title="Close" arrow>
+              <SHARED_SVGS.CloseIconNewComp onClick={onClose} />
+            </Tooltip>
+          </div>
         </div>
         <AppliedSmartFilterView />
 

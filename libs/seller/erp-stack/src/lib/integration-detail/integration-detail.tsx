@@ -11,6 +11,7 @@ import { UploadWithZosyncDownload } from './upload-with-zosync-download';
 import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-drawer';
 import { InvoicePdfViewer } from '../invoice-pdf-parser/invoice-pdf-viewer';
 import { ZoButton } from '@zonofi/zo-components';
+import moment from 'moment';
 
 interface MetadataItemProps {
   label: string;
@@ -38,6 +39,8 @@ interface IntegrationDetailProps {
   navigateToDataSyncTab?: () => void;
   navigateToAppsTab?: () => void;
   appListData?: AppTabList[];
+  isInvoiceUploaded?: boolean;
+  invoiceLastUpdatedAt?: string;
 }
 export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   availableIntegrations,
@@ -48,6 +51,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   navigateToDataSyncTab,
   navigateToAppsTab,
   appListData,
+  isInvoiceUploaded,
+  invoiceLastUpdatedAt,
 }) => {
   const {
     integration,
@@ -80,6 +85,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     openInvoicePdfUpload,
     showInvoicePdfParser,
     setShowInvoicePdfParser,
+    isPreview,
+    setIsPreview,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -94,7 +101,11 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     <>
       {showInvoicePdfParser &&
       [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id) ? (
-        <InvoicePdfViewer onBack={() => setShowInvoicePdfParser(false)} />
+        <InvoicePdfViewer
+          onBack={() => setShowInvoicePdfParser(false)}
+          isPreview={isPreview}
+          setIsPreview={setIsPreview}
+        />
       ) : (
         <DetailWrapper
           title={integration?.title || ''}
@@ -259,15 +270,28 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
                   </div>
                   <div className="invoice-pdf-upload-footer">
                     <ZoButton
-                      label="Upload"
-                      onClick={openInvoicePdfUpload}
+                      label={isInvoiceUploaded ? 'View Mapping' : 'Upload'}
+                      onClick={
+                        isInvoiceUploaded
+                          ? () => {
+                              setShowInvoicePdfParser(true);
+                              setIsPreview(true);
+                            }
+                          : openInvoicePdfUpload
+                      }
                       startIcon={
                         <img src={SHARED_SVGS.UploadWhiteIcon} alt="" />
                       }
                       style={{ width: 'max-content' }}
                     />
                     <div className="primary-font-regular invoice-pdf-upload-hint">
-                      Upload Pdf file to process.
+                      {/*use moment to show like this 29 July 2025, 10:39 AM */}
+                      {isInvoiceUploaded
+                        ? 'Last Upload on ' +
+                          moment(invoiceLastUpdatedAt).format(
+                            'D MMMM YYYY, h:mm A'
+                          )
+                        : 'Upload Pdf file to process.'}
                     </div>
                   </div>
                 </div>

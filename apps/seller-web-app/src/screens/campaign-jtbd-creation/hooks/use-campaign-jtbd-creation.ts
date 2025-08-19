@@ -22,9 +22,10 @@ import {
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
   updateActiveTourTooltipIndex,
+  updateOverlay,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import {
   ALL_ROUTES,
@@ -71,15 +72,8 @@ const getCampaignTemplateResponse = (
   selectedLanguage: string,
   searchKey: string
 ) => {
-  let dataToUse =
-    templateType === SelectedTemplate.CUSTOM
-      ? responseData?.filter((x) => x?.isCustomized)
-      : templateType === SelectedTemplate.ALL
-      ? responseData
-      : responseData?.filter((x) => !x?.isCustomized);
-
   const data =
-    dataToUse?.map((campaign) => {
+    responseData?.map((campaign) => {
       const headerBody = campaign?.components?.find(
         (x) => x?.type === 'HEADER'
       );
@@ -294,7 +288,7 @@ export const useCampaignJtbdCreation = () => {
   // useEffects
   useEffect(() => {
     getCreditAndBillilngAPICall();
-    dispatch(updateActiveTourTooltipIndex(13));
+    // dispatch(updateActiveTourTooltipIndex(13));
   }, []);
 
   React.useEffect(() => {
@@ -357,7 +351,7 @@ export const useCampaignJtbdCreation = () => {
       const data_ = campaignListResponse?.data?.data?.find((x) =>
         x?.name?.includes('Trial')
       );
-      if (data_ && !isEmpty(data_.customers)) {
+      if (data_ && data_.customersCount > 0) {
         const data = getCampaignTemplateResponse(
           [data_.template],
           SelectedTemplate.ALL,
@@ -509,26 +503,8 @@ export const useCampaignJtbdCreation = () => {
   ) => {
     const formData = new FormData();
 
-    const campaignBody = campaignData?.template?.components?.find(
-      (x) => x?.type === 'BODY'
-    );
-
-    const modifiedComponent =
-      campaignData?.template?.components?.map((x) => {
-        if (x?.type === 'HEADER' && x?.format === 'TEXT') {
-          return { ...x, text: campaignData?.headerDetails?.headerText };
-        } else {
-          return x;
-        }
-      }) ?? [];
-
-    const template = {
-      ...campaignData?.template,
-      components: modifiedComponent,
-    };
-
     formData.append('type', campaignData?.campaignType);
-    formData.append('template', JSON.stringify(template));
+    formData.append('template', JSON.stringify(campaignData?.template));
     formData.append(
       'imagePreview',
       campaignData?.productView === 'CUSTOM'
@@ -676,6 +652,7 @@ export const useCampaignJtbdCreation = () => {
         updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
       );
       onClickPublish(false);
+      dispatch(updateOverlay(false));
       dispatch(updateIsPaymentModalOpen(true));
     }
   };

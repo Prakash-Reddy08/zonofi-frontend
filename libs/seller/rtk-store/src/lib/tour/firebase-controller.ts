@@ -1,20 +1,19 @@
 import {
-  FirebaseTourProgress,
-  dispatch,
   getActiveChecklistItemIndex,
   getActiveTourModuleIndex,
   getTourDataFromFirbase,
-  getUserId,
-  getWorkspaces,
-  store,
   tourChecklistToModuleMap,
   updateActiveChecklistItemIndex,
   updateActiveChecklistItemIndexDB,
   updateActiveTourModuleIndex,
-  updateAgentDataFromFirebase,
   updateSpashScreenWelcomeModal,
   updateTourDataFromFirebase,
-} from '@zonofi/seller-rtk-store';
+} from './slice';
+import { getUserId } from '../auth/slice';
+import { getWorkspaces } from '../workspace/slice';
+import { updateAgentDataFromFirebase } from '../agent/slice';
+import { dispatch, store } from '../root/store';
+import { FirebaseTourProgress } from './model';
 import {
   collection,
   getDocs,
@@ -160,7 +159,14 @@ export const getTourProgress = async () => {
     let activeStep = 1;
 
     // Determine if this is an increment call (when updateTourProgress calls getTourProgress)
-    const isIncrementCall = currentActiveStep > 0;
+    const isIncrementCall = currentActiveStep > 1;
+
+    console.log(
+      'isIncrementCall, currentActiveStep, nextStep : ',
+      isIncrementCall,
+      currentActiveStep,
+      currentActiveStep + 1
+    );
 
     if (isIncrementCall) {
       // Case 1: Increment current active item by 1

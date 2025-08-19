@@ -7,6 +7,7 @@ import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import '../image-upload-modal-content/image-upload-modal-content.scss';
 import { ChatMobileLayout } from '@zonofi/seller-design-system';
 import { fileData } from '../hooks/use-campaign-jtbd-creation';
+import './campaign-mobile-preview.scss';
 
 interface MobilePreviewProps {
   campaignData: CampaignDataProps;
@@ -125,7 +126,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 style={{
                   width: '100%',
                   height: '100%',
-                  borderRadius: 16,
+                  borderRadius: 8,
                 }}
               />
             ) : (

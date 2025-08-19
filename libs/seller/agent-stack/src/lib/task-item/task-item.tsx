@@ -9,6 +9,7 @@ interface TaskItemProps {
   descriptionOff?: string;
   state: boolean;
   toggleState: () => void;
+  showEnableDescription?: boolean;
 }
 
 export const TaskItem: React.FC<TaskItemProps> = ({
@@ -19,25 +20,28 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   descriptionOff,
   state,
   toggleState,
+  showEnableDescription = false,
 }) => {
   const parts = (description || '')?.split(/(_.*?_)/g) || [];
   const partsOff = (descriptionOff || '')?.split(/(_.*?_)/g) || [];
   return (
     <div className={`agent-settings-item ${className}`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <div
-          className="primary-font-semibold seller-font-size-sub-heading"
-          style={{ paddingBottom: '20px' }}
-        >
-          Enable/Disable All Bot Replies
+        {showEnableDescription && (
           <div
-            className="primary-font-regular seller-font-size-medium"
-            style={{ color: '#595959' }}
+            className="primary-font-semibold seller-font-size-sub-heading"
+            style={{ paddingBottom: '20px' }}
           >
-            Use this toggle to turn automated replies from the AI Agent ON or
-            OFF for all customers.
+            Enable/Disable All Bot Replies
+            <div
+              className="primary-font-regular seller-font-size-medium"
+              style={{ color: '#595959' }}
+            >
+              Use this toggle to turn automated replies from the AI Agent ON or
+              OFF for all customers.
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="agent-settings-content">
           <div className="primary-font-semibold seller-font-size-sub-heading">

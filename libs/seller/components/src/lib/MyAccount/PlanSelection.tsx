@@ -5,6 +5,7 @@ import {
   getWorkspaceId,
   updateChosenPlanInMyAccount,
   updateIsPaymentModalOpen,
+  updateOverlay,
   useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
   useLazyGetBusinessPlanDetailsQuery,
@@ -168,6 +169,7 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
                     plan.id === 'corporate' ? 'Contact Us' : 'Choose This Plan'
                   }
                   onClick={() => {
+                    dispatch(updateOverlay(true));
                     dispatch(updateIsPaymentModalOpen(true));
                     dispatch(
                       updateChosenPlanInMyAccount({

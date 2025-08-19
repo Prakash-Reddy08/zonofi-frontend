@@ -18,6 +18,9 @@ interface initialTourState {
 
   showInitialTopupModal: boolean;
   showSplashScreenWelcomeModal: boolean;
+
+  infoModal: string | null;
+  overlay: boolean;
 }
 
 export const initialTourState: initialTourState = {
@@ -33,6 +36,8 @@ export const initialTourState: initialTourState = {
   showChecklistCompletionModal: null,
   showInitialTopupModal: true,
   showSplashScreenWelcomeModal: false,
+  infoModal: null,
+  overlay: false,
 };
 
 export const tourChecklistToModuleMap = [
@@ -85,6 +90,12 @@ export const tourSlice = createSlice({
     updateSpashScreenWelcomeModal(state, action: PayloadAction<boolean>) {
       state.showSplashScreenWelcomeModal = action.payload;
     },
+    updateInfoModal(state, action: PayloadAction<string | null>) {
+      state.infoModal = action.payload;
+    },
+    updateOverlay(state, action: PayloadAction<boolean>) {
+      state.overlay = action.payload;
+    },
   },
 });
 
@@ -101,6 +112,8 @@ export const {
   updateActiveModuleIndex,
   updateTourHomePageModal,
   updateSpashScreenWelcomeModal,
+  updateInfoModal,
+  updateOverlay,
 } = tourSlice.actions;
 
 export const getTourSliceState = (rootState: RootState): initialTourState =>
@@ -162,4 +175,14 @@ export const getActiveModuleIndex = createSelector(
 export const getSpashScreenWelcomeModal = createSelector(
   getTourSliceState,
   (state) => state.showSplashScreenWelcomeModal
+);
+
+export const getInfoModal = createSelector(
+  getTourSliceState,
+  (state) => state.infoModal
+);
+
+export const getOverlay = createSelector(
+  getTourSliceState,
+  (state) => state.overlay
 );

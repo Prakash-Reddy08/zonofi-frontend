@@ -4,6 +4,7 @@ import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton, ZoSelect, Slider } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
 import FeaturesCarousel from './hooks/payment-modal-carousel';
+import { getOverlay, useAppSelector } from '@zonofi/seller-rtk-store';
 
 type PricingScreenProps = {
   setIsOpen: (open: boolean) => void;
@@ -60,6 +61,8 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   }
 
   const navigate = useNavigate();
+
+  const disableOverlayFooter = useAppSelector(getOverlay);
 
   return (
     <div
@@ -277,7 +280,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
           </div>
         </div>
       </div>
-      {!isPaymentScreen && (
+      {!disableOverlayFooter && (
         <div
           className="trial-section"
           style={{

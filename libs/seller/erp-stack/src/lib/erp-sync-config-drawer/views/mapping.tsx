@@ -353,10 +353,8 @@ export const Mapping: React.FC<MappingProps> = ({
               masterColumn: columnLabel,
               masterColumnLabel: columnLabel,
               selectedFileColumn: {
-                label:
-                  columnMapping?.['customAttributes']?.[columnDBName] || '',
-                value:
-                  columnMapping?.['customAttributes']?.[columnDBName] || '',
+                label: columnMapping[columnDBName] || '',
+                value: columnMapping[columnDBName] || '',
               },
               type: '',
               required: requiredColumnsSet.has(columnDBName),
@@ -377,36 +375,48 @@ export const Mapping: React.FC<MappingProps> = ({
           };
         });
 
-      let customAttributesFields = Object?.entries?.(
-        masterColumnNames['customAttributes']
-      )?.map(([column, value], index) => {
-        if (columnMapping) {
+      let customAttributesFields: {
+        id: number;
+        masterColumn: string;
+        masterColumnLabel: string;
+        selectedFileColumn: { label: any; value: any };
+        type: string;
+        required: boolean;
+        error: boolean;
+      }[] = [];
+
+      if (masterColumnNames['customAttributes']) {
+        customAttributesFields = Object?.entries?.(
+          masterColumnNames['customAttributes']
+        )?.map(([column, value], index) => {
+          if (columnMapping) {
+            return {
+              id: index,
+              masterColumn: column,
+              masterColumnLabel: column,
+              selectedFileColumn: {
+                label: columnMapping?.['customAttributes']?.[value] || '',
+                value: columnMapping?.['customAttributes']?.[value] || '',
+              },
+              type: 'custom',
+              required: requiredColumnsSet.has(value),
+              error: false,
+            };
+          }
           return {
             id: index,
             masterColumn: column,
             masterColumnLabel: column,
             selectedFileColumn: {
-              label: columnMapping[value] || '',
-              value: columnMapping[value] || '',
+              label: '',
+              value: '',
             },
             type: 'custom',
             required: requiredColumnsSet.has(value),
             error: false,
           };
-        }
-        return {
-          id: index,
-          masterColumn: column,
-          masterColumnLabel: column,
-          selectedFileColumn: {
-            label: '',
-            value: '',
-          },
-          type: 'custom',
-          required: requiredColumnsSet.has(value),
-          error: false,
-        };
-      });
+        });
+      }
       setListData([...newListData, ...customAttributesFields]);
     }
   }, [getErpColumnMappingResponse]);

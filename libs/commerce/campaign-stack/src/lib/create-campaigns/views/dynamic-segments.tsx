@@ -31,6 +31,7 @@ import { convertUTCtoISTISOString, titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
 import _ from 'lodash';
 import '../create-campaign.scss';
+import { minWidth } from '@mui/system';
 
 interface DynamicSegmentsScreenProps {
   onChange: (key: string, val: any) => void;
@@ -224,7 +225,7 @@ export const DynamicSegmentsScreen: React.FC<DynamicSegmentsScreenProps> = ({
               lineHeight: '22px',
             },
             tabButtonStyle: {
-              minWidth: '195px',
+              minWidth: 'auto',
               height: '58px',
             },
             tabHeight: 58,
