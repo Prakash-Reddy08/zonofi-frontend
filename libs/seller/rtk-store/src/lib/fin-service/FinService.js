@@ -110,6 +110,8 @@ class FinService {
             ...workspace,
             ...workspace.user,
             ...workspace.businessDetails,
+            phoneNumber: workspace.user.phoneNumber,
+            email: workspace.user.email,
           },
           // workspaceId: workspace?.id || data.workspaceId,
           // workspaceName: workspace?.spaceName
