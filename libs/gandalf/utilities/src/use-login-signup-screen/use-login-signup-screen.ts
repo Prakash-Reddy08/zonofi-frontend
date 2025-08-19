@@ -203,7 +203,7 @@ export const useLoginSignupScreen = () => {
               x_gclid: sellerDetails?.x_gclid,
               x_fclid: sellerDetails?.x_fclid,
               x_ad_id: sellerDetails?.x_ad_id,
-              x_campaign_id: sellerDetails?.utmCampaignId,
+              x_campaign_id: sellerDetails?.utmCampaign,
               x_content: sellerDetails?.utmContent,
               x_term: sellerDetails?.utmTerm,
               medium_id: sellerDetails?.utmId,
