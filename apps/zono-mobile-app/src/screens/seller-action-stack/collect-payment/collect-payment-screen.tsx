@@ -191,20 +191,9 @@ export const CollectPaymentScreen: FC<
 
   const onBackPress = () => {
     dispatch(updateAllSelectedItem({}));
-    if (isEditMode) {
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-        screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
-        params: {
-          id: paymentId,
-        },
-      });
+    if (navigation.canGoBack()) {
+      navigation.goBack();
       return true;
-    } else {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-        return true;
-      }
     }
   };
 
