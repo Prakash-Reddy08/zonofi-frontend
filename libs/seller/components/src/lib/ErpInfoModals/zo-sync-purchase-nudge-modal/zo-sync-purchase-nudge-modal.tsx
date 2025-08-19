@@ -1,7 +1,12 @@
 import React from 'react';
 import './zo-sync-purchase-nudge-modal.scss';
 import { ZoButton } from '@zonofi/zo-components';
-import { dispatch, updateInfoModal } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateInfoModal,
+  updateIsPaymentModalOpen,
+  updateOverlay,
+} from '@zonofi/seller-rtk-store';
 import { PNGS } from '../../Assets';
 
 interface ZoSyncPaymentNudgeModalProps {}
@@ -38,6 +43,8 @@ export const ZoSyncPaymentNudgeModal: React.FC<
           />
           <ZoButton
             onClick={() => {
+              dispatch(updateOverlay(true));
+              dispatch(updateIsPaymentModalOpen(true));
               dispatch(updateInfoModal(null));
             }}
             className="zo-sync-payment-nudge-modal-footer-primary primary-font-semibold"

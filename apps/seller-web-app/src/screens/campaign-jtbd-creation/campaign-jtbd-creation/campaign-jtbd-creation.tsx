@@ -13,6 +13,7 @@ import {
   getWorkspace,
   updateIsPaymentModalOpen,
   updateIsWabaSetupDrawerOpen,
+  updateOverlay,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -53,6 +54,7 @@ export const CampaignJTBDCreation: React.FC = () => {
               ...globalStyles.flexRowAlCenter,
             }}
             onClick={() => {
+              dispatch(updateOverlay(false));
               dispatch(updateIsPaymentModalOpen(true));
               // dispatch(updateIsWabaSetupDrawerOpen(true));
             }}
