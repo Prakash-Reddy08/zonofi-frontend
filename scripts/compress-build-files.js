@@ -22,7 +22,10 @@ async function compressAndRenameFiles() {
       break;
 
     case 'chat-simulator-app':
-      compressCommand = `gzip ./dist/apps/chat-simulator-app/assets/*.js`;
+      compressCommand = [
+        `gzip "./dist/apps/chat-simulator-app/*.js"`,
+        `gzip "./dist/apps/chat-simulator-app/assets/*.js"`,
+      ].join(' && ');
       break;
 
     case 'seller-hub-app':
