@@ -226,7 +226,7 @@ export const SearchSelectTeamMembersDrawer: React.FC<
               handleKeyEnter: onSearchSelectEnter,
               onCancelSearch: handleSearchSelectCancelSearch,
             }}
-            extraJSXElements={[renderColseIcon()]}
+            // extraJSXElements={[renderColseIcon()]}
           />
         </div>
         <AppliedSmartFilterView />
