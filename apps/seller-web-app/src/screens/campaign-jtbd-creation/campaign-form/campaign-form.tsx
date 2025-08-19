@@ -72,9 +72,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           >
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.TrashIcon}
+                src={SHARED_SVGS.TrashIconNew}
                 onClick={cancelUpload}
-                style={{ cursor: 'pointer', height: 20, width: 20 }}
+                style={{ cursor: 'pointer', height: 16, width: 16 }}
               />
             </div>
           </div>
@@ -282,7 +282,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   backgroundColor: '#D9D9D9',
                   height: 1,
                   width: '100%',
-                  margin: '16px 0px',
+                  margin: '0px 0px',
                 }}
               />
               <GetString
@@ -295,7 +295,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
                   gap: 12,
-                  ...globalStyles.mT12,
                   width: 'fit-content',
                 }}
                 className="image-selection-container"
