@@ -566,6 +566,7 @@ import FailedImage from './pngs/failed-image.png';
 import ExternalLinkWhite from './svgs/external-link-white.svg';
 import ZoaiAnalysis from './pngs/zoai-analysis.png';
 import GenerateKey from './svgs/key-icon.svg';
+import GenerateKeyBlue from './svgs/key-icon-blue.svg';
 import ConnectIcon from './svgs/connect.svg';
 import CloseIconSmall from './svgs/close-small.svg';
 import ToggleOff from './svgs/toggle-off.svg';
@@ -732,6 +733,9 @@ import flowBotIcon from './svgs/flowBotIcon.svg';
 import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
 import DocumentScannLottie from './lotties/document-scan.json';
 import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
+import SFTPIcon from './pngs/sftp.png';
+import FileZillIcon from './svgs/filezilla.svg';
+import WinSEPIcon from './svgs/winsep.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -883,6 +887,7 @@ export const SHARED_PNGS = {
   ZonoMoneySimulatorHeader,
   ZonoMoneySimulatorFooter,
   WabaSetupNudgeIcon,
+  SFTPIcon,
 };
 
 export const SHARED_SVGS = {
@@ -1464,6 +1469,9 @@ export const SHARED_SVGS = {
   AddCircleBlueOutlined,
   VerificationSuccessIcon,
   RotateAntiClockWhite,
+  GenerateKeyBlue,
+  FileZillIcon,
+  WinSEPIcon,
 };
 
 export * from './svgs/sidebar-icons';
