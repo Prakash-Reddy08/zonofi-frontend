@@ -1,0 +1,38 @@
+@use '../../variables.scss' as *;
+
+.welcome-modal {
+  @include flexGap(column, 24px);
+  align-items: center;
+  justify-content: center;
+  padding: 42px 32px 62px 32px;
+
+  &-content {
+    @include flexGap(column, 20px);
+    align-items: center;
+
+    &-greeting {
+      @include flexGap(column, 0px);
+      align-items: center;
+      text-align: center;
+
+      &-text {
+        font-size: 20px;
+        line-height: 32px;
+        color: #262626;
+      }
+
+      &-company {
+        font-size: 24px;
+        line-height: 32px;
+        color: #262626;
+      }
+    }
+
+    &-description {
+      font-size: 18px;
+      line-height: 22px;
+      color: #262626;
+      text-align: center;
+    }
+  }
+}

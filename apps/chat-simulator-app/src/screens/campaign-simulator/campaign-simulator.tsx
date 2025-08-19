@@ -239,9 +239,10 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
       }
       leftBodyHeading={leftBodyContent[contentIndex].bodyTitle}
       leftBodyItems={leftBodyContent[contentIndex].bodyItems}
+      noPadding={true}
       rightHeading={'Your Buyers Journey on WhatsApp'}
       rightBody={
-        <SimulatorMobileLayout noFrame={true}>
+        <SimulatorMobileLayout fullScreen={true} noFrame={true}>
           {renderSimulator()}
         </SimulatorMobileLayout>
       }

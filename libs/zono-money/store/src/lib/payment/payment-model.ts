@@ -313,6 +313,12 @@ export interface GetAccountsRequest {
   };
 }
 
+export enum PaymentNotificationType {
+  All = 'ALL',
+  PaymentAdvice = 'GeneratePaymentNotification',
+  PaymentReminders = 'PaymentReminders',
+}
+
 export interface GetAccountsReponse {
   bankAccounts: {
     id: string;
@@ -320,6 +326,7 @@ export interface GetAccountsReponse {
     accountNumber: string;
     accountHolderName: string;
     ifscCode: string;
+    paymentNotificationtype: PaymentNotificationType;
   }[];
   upiAccounts: {
     id: string;
@@ -327,6 +334,7 @@ export interface GetAccountsReponse {
     mobileNo: string;
     upiAccountHolderName: string;
     qrCodeUrl?: string;
+    paymentNotificationtype: PaymentNotificationType;
   }[];
 }
 

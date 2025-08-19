@@ -15,11 +15,7 @@ function AppContent() {
     getUserChannelGroups({ sellerWorkspaceId: workspaceId });
   }, []);
 
-  return (
-    <div>
-      <CampaignJTBDWhatsappSimulatorScreen />
-    </div>
-  );
+  return <CampaignJTBDWhatsappSimulatorScreen />;
 }
 
 export function App() {

@@ -3,9 +3,11 @@ import {
   clearSelectedItemIds,
   clearSelectedItemsMap,
   dispatch,
+  getIsSelectedAll,
   getSelectedItemIds,
   getSendInvoiceType,
   Invoice,
+  updateIsSelectedAll,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import './select-invoices-screen.scss';
@@ -30,6 +32,7 @@ export const SelectInvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const sendInvoicesType = useAppSelector(getSendInvoiceType);
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
+  const isSelectedAll = useAppSelector(getIsSelectedAll);
 
   const {
     invoiceData,
@@ -43,8 +46,6 @@ export const SelectInvoicesScreen: React.FC = () => {
     searchResult,
     searchParameter,
     isLoading,
-    selectInvoice,
-    setSelectInvoice,
     handleSendBulkInvoice,
     setAppliedStatus,
     handleSelectAll,
@@ -76,20 +77,17 @@ export const SelectInvoicesScreen: React.FC = () => {
   };
 
   const handleToggleSelectAll = () => {
-    setSelectInvoice((prev) => {
-      const nextValue = !prev;
+    const nextValue = !isSelectedAll;
+    dispatch(updateIsSelectedAll(nextValue));
 
-      if (nextValue) {
-        // Selecting all
-        handleSelectAll(invoiceData as Invoice[]);
-      } else {
-        // Unselecting all
-        dispatch(clearSelectedItemIds());
-        dispatch(clearSelectedItemsMap());
-      }
-
-      return nextValue;
-    });
+    if (nextValue) {
+      // Selecting all
+      handleSelectAll(invoiceData as Invoice[]);
+    } else {
+      // Unselecting all
+      dispatch(clearSelectedItemIds());
+      dispatch(clearSelectedItemsMap());
+    }
   };
 
   const onContinuePress = () => {
@@ -101,9 +99,10 @@ export const SelectInvoicesScreen: React.FC = () => {
       headerProps={{
         title: getTitle(),
         onLeftPress: () => {
-          navigate(-1);
+          dispatch(updateIsSelectedAll(false));
           dispatch(clearSelectedItemIds());
           dispatch(clearSelectedItemsMap());
+          navigate(SELLER_WEBAPP_ROUTES.INVOICES_LIST);
         },
       }}
     >
@@ -112,13 +111,13 @@ export const SelectInvoicesScreen: React.FC = () => {
           className="select-option-container--left"
           onPress={handleToggleSelectAll}
         >
-          {selectInvoice ? (
+          {isSelectedAll ? (
             <Checked color="#0067FF" width={20} height={20} />
           ) : (
             <Checkbox color="#8C8C8C" width={20} height={20} />
           )}
           <Text className="select-option-container--left-text font-semibold">
-            {selectInvoice ? 'Unselect All' : 'Select All'}
+            {isSelectedAll ? 'Unselect All' : 'Select All'}
           </Text>
         </TouchableOpacity>
 
@@ -144,6 +143,7 @@ export const SelectInvoicesScreen: React.FC = () => {
           isPageLoading={isPageLoading}
           handleSendBulkInvoice={handleSendBulkInvoice}
           showSelection={true}
+          selectionModeEnabled={true}
         />
       </div>
 

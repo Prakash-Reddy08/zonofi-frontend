@@ -31,7 +31,7 @@ import {
   KebabMenu,
   ZoButton,
 } from '@zonofi/zo-components';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   DayWiseReport,
   RevenueBreakdown,
@@ -39,26 +39,21 @@ import {
 import {
   PublishStatus,
   SiftScreenEnum,
-  updateEpochTimeWithScreen,
   dispatch,
   EpochScreenType,
   useAppSelector,
-  getActiveChecklistItemIndex,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
-import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 import Popup from 'reactjs-popup';
 import { SVGS } from '@zonofi/commerce-design-system';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
-  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const {
     columns,
@@ -91,13 +86,6 @@ export const CampaignScreen: React.FC<{}> = () => {
     viewCampaignGraph,
     setViewCampaignGraph,
   } = useCampaingScreen();
-
-  useEffect(() => {
-    if (!isTourActive) {
-      console.log('updating step 7 through normal flow');
-      updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 7);
-    }
-  }, [tourDataFromFirebase, isTourActive]);
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item, index) => {

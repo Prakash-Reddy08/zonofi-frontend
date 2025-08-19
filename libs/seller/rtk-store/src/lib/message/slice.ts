@@ -303,6 +303,11 @@ export const getChannelMessages = (channelId: string) =>
     (state) => state.messages?.[channelId] || []
   );
 
+export const getAllMessages = createSelector(
+  getMsgSliceState,
+  (state) => state.messages || []
+);
+
 export const getCurrentChannelPagination = (channelId: string) =>
   createSelector(
     getMsgSliceState,

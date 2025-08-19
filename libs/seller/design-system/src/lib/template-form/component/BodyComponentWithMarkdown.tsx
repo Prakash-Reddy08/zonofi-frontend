@@ -360,6 +360,10 @@ export const BodyComponentWithMarkdown: React.FC<{
     }
   }, [markdownValue]);
 
+  const emojiSupportedFonts = `
+  font-family: 'Segoe-UI-VF', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji', system-ui, -apple-system, sans-serif;
+`;
+
   const renderMDEditor = () => {
     return (
       <MDEditor
@@ -385,7 +389,8 @@ export const BodyComponentWithMarkdown: React.FC<{
               : ''
           }`,
           style: {
-            fontFamily: 'Segoe-UI-VF',
+            fontFamily:
+              "'Segoe-UI-VF', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Android Emoji', 'EmojiOne Mozilla', 'Twemoji', 'Segoe UI Symbol', 'Noto Emoji', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
             fontSize: '14px',
             lineHeight: '20px',
             color: 'black',
