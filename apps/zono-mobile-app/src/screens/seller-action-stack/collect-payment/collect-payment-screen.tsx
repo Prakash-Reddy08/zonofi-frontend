@@ -197,14 +197,6 @@ export const CollectPaymentScreen: FC<
     }
   };
 
-  const onSelectInvoicesPress = () => {
-    navigation.navigate(ZONOAPPROUTES.PENDING_INVOICES_SCREEN, {
-      isEdit: isEditMode,
-      paymentId: paymentId,
-      customerId: customerId,
-    });
-  };
-
   return (
     <ScreenWrapper
       containerStyle={[
@@ -264,7 +256,11 @@ export const CollectPaymentScreen: FC<
             onConfirmDateTime={onConfirmDateTime}
           />
 
-          <InvoiceSelectionSection onPress={onSelectInvoicesPress} />
+          <InvoiceSelectionSection
+            onPress={() =>
+              collectPaymentModalRef.current?.viewPendingInvoicesModal()
+            }
+          />
         </View>
       </KeyboardAwareScrollView>
 
@@ -296,6 +292,10 @@ export const CollectPaymentScreen: FC<
         onViewImagePress={onViewImagePress}
         onParseImagePress={onParseImagePress}
         onConfirmDeletion={onConfirmImageDeletion}
+        handleContinueInvoicePress={() =>
+          collectPaymentModalRef.current?.closePendingInvoicesModal?.()
+        }
+        customer_Id={customerId}
       />
     </ScreenWrapper>
   );

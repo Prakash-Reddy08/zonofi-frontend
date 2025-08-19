@@ -13,14 +13,17 @@ import { SuccessModal } from '../../modals';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { PendingInvoicesModal } from './pending-invoice-modal';
 
 interface CollectPaymentModalGroupProps {
   handleUploadPic?: (media: CollectMediaItem[]) => void;
   onViewImagePress?: () => void;
   onParseImagePress?: () => void;
   onConfirmDeletion?: () => void;
+  handleContinueInvoicePress?: () => void;
   showParseAction?: boolean;
   showDeleteAction?: boolean;
+  customer_Id?: string;
 }
 
 export const CollectPaymentModalGroup = forwardRef(
@@ -30,8 +33,10 @@ export const CollectPaymentModalGroup = forwardRef(
       onViewImagePress,
       onParseImagePress,
       onConfirmDeletion,
+      handleContinueInvoicePress,
       showParseAction = true,
       showDeleteAction = true,
+      customer_Id = '',
     } = props;
     const loggedInUserType = useGetLoggedInUserType();
     const [selectedMediaFile, setSelectedMediaFile] =
@@ -43,6 +48,7 @@ export const CollectPaymentModalGroup = forwardRef(
     const deleteFileRef = useRef<BottomSheetModal>(null);
     const viewImageRef = useRef<BottomSheetModal>(null);
     const successModalRef = useRef<BottomSheetModal>(null);
+    const pendingInvoiceModal = useRef<BottomSheetModal>(null);
 
     useImperativeHandle(ref, () => ({
       uploadFilesModal: () => uploadRef.current?.present(),
@@ -55,6 +61,8 @@ export const CollectPaymentModalGroup = forwardRef(
         setSelectedMediaFile(item);
         viewImageRef.current?.present();
       },
+      viewPendingInvoicesModal: () => pendingInvoiceModal?.current?.present(),
+      closePendingInvoicesModal: () => pendingInvoiceModal.current?.dismiss(),
       viewSuccessModal: (type) => {
         setType(String(type));
         successModalRef.current?.present();
@@ -89,6 +97,12 @@ export const CollectPaymentModalGroup = forwardRef(
           ref={viewImageRef}
           onClose={() => viewImageRef.current?.close()}
           item={selectedMediaFile}
+        />
+        <PendingInvoicesModal
+          ref={pendingInvoiceModal}
+          onClose={() => pendingInvoiceModal.current?.close()}
+          handleContinuePress={() => handleContinueInvoicePress?.()}
+          customerId={customer_Id}
         />
         <SuccessModal
           ref={successModalRef}
