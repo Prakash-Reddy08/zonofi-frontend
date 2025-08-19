@@ -18,6 +18,8 @@ if (appName === 'web-app') {
   directoryPath = path.resolve('./dist/apps/gandalf-web-app/assets');
 } else if (appName === 'seller-hub-app') {
   directoryPath = path.resolve('./dist/apps/seller-hub-app/assets');
+} else if (appName === 'chat-simulator-app') {
+  directoryPath = path.resolve('./dist/apps/chat-simulator-app/assets');
 } else {
   directoryPath = path.resolve(`./dist/apps/${appName}-web-app`);
 }

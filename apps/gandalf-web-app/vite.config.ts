@@ -26,16 +26,16 @@ export default defineConfig({
     }),
     react(),
     nxViteTsPaths(),
-    federation({
-      name: 'host',
-      remotes: {
-        child: 'http://localhost:4200/remoteEntry.js',
-      },
-      shared: {
-        react: { version: '^18.0.0', singleton: true, eager: false },
-        'react-dom': { version: '^18.0.0', singleton: true, eager: false },
-      },
-    }),
+    // federation({
+    //   name: 'host',
+    //   remotes: {
+    //     child: 'http://localhost:4200/remoteEntry.js',
+    //   },
+    //   shared: {
+    //     react: { version: '^18.0.0', singleton: true, eager: false },
+    //     'react-dom': { version: '^18.0.0', singleton: true, eager: false },
+    //   },
+    // }),
   ],
 
   // Uncomment this if you are using workers.

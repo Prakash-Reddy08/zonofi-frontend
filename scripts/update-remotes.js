@@ -20,6 +20,7 @@ const allRemotes = [
   'comms-web-app',
   'super-admin-web-app',
   'support-web-app',
+  'chat-simulator-app',
 ];
 
 const staticRemotes = allRemotes.filter((r) => !devRemotes.includes(r));

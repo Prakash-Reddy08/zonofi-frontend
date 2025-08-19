@@ -21,6 +21,10 @@ async function compressAndRenameFiles() {
       compressCommand = `gzip ./dist/apps/gandalf-web-app/assets/*.js`;
       break;
 
+    case 'chat-simulator-app':
+      compressCommand = `gzip ./dist/apps/chat-simulator-app/assets/*.js`;
+      break;
+
     case 'seller-hub-app':
       compressCommand = [
         `gzip "./dist/apps/seller-hub-app/assets/*.js"`,
