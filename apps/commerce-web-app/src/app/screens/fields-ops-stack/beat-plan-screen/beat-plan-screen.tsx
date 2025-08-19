@@ -46,7 +46,6 @@ import moment from 'moment';
 
 export const BeatPlanScreen: React.FC = () => {
   const {
-    teamMembersList,
     routesList,
     beatPlanByRoute,
     pageSize,
@@ -58,7 +57,6 @@ export const BeatPlanScreen: React.FC = () => {
     beatPlansListViewData,
     totalCount,
     fetchBeatPlanByRoute,
-    teamMemberData,
     routesData,
     startRecord,
     endRecord,
@@ -429,8 +427,6 @@ export const BeatPlanScreen: React.FC = () => {
             <CustomHeader
               left={['other']}
               right={[
-                'search',
-                'break',
                 'filter',
                 'break',
                 'pagination',
@@ -525,7 +521,9 @@ export const BeatPlanScreen: React.FC = () => {
                 <EmptyViewNew
                   imageUrl={SHARED_PNGS.NoRoutes}
                   heading={'No Beat Plans'}
-                  text={'We do not found any beat plans scheduled this month'}
+                  text={`We do not found any beat plans scheduled on ${currentMonth.format(
+                    'MMMM YYYY'
+                  )}`}
                   textContainerStyles={{
                     width: '380px',
                   }}
