@@ -1,5 +1,5 @@
+import { forwardRef, Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { forwardRef, Ref, useMemo } from 'react';
 import { View, Text, Image, ImageSourcePropType, Share } from 'react-native';
 import { BottomSheetModalWrapper, Divider, GradientButton } from '../common';
 import { colors, globalStyles } from '../styles';
@@ -15,7 +15,7 @@ interface CustomerSuccessProps {
 export const CustomerSuccessModal = forwardRef(
   (
     { name, address, routeName }: CustomerSuccessProps,
-    ref: Ref<BottomSheetModal>,
+    ref: Ref<BottomSheetModal>
   ) => {
     const onShare = async () => {
       ref?.current?.close();
@@ -166,7 +166,7 @@ export const CustomerSuccessModal = forwardRef(
           <GradientButton
             onPress={onShare}
             gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient,
+              colors['lightTheme'].secondaryGradient
             )}
             text={Strings.SHARE_DETAILS}
             icon={<SVGS.Share />}
@@ -186,5 +186,5 @@ export const CustomerSuccessModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

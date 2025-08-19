@@ -53,3 +53,4 @@ export * from './lib/jtbd-screen-components/jtbd-highlight-card';
 export * from './lib/book-slot-drawer/book-slot-drawer';
 export * from './lib/waba-setup-drawer/wabaSetupDrawerNew';
 export * from './lib/embedded-signup-screen/embedded-signup-screen';
+export * from './lib/ErpInfoModals';

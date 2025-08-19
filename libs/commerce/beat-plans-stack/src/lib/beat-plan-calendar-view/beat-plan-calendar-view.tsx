@@ -240,7 +240,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                       </div>
                     ))}
 
-                    {events.length > 3 && (
+                    {events.length > 2 && (
                       <div className="more">+{events.length - 2} more</div>
                     )}
                   </div>

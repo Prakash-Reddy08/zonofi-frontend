@@ -14,6 +14,7 @@ import {
   updateIsPaymentModalOpen,
   getWorkspace,
   updateIsWabaSetupDrawerOpen,
+  updateOverlay,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -31,13 +32,13 @@ export const PaymentNudge: React.FC = () => {
     if (workspacesData) {
       console.log(
         'setting the account balance',
-        Number(workspacesData?.find((x) => x.id === workspaceId)?.balance),
+        Number(workspacesData?.find((x) => x.id === workspaceId)?.balance)
       );
       dispatch(
         updateAccountBalance(
           Number(workspacesData?.find((x) => x.id === workspaceId)?.balance) ||
-            undefined,
-        ),
+            undefined
+        )
       );
     }
   }, [workspaceId, workspacesData]);
@@ -51,7 +52,7 @@ export const PaymentNudge: React.FC = () => {
   console.log(
     'isActiveWaba',
     workspaceData?.whatsappConfigs?.filter((x) => x.provider === 'redington'),
-    !isActiveWaba,
+    !isActiveWaba
   );
 
   return !isActivePlan ? (
@@ -75,6 +76,7 @@ export const PaymentNudge: React.FC = () => {
             fontSize: '14px',
           }}
           onClick={() => {
+            dispatch(updateOverlay(false));
             dispatch(updateIsPaymentModalOpen(true));
             // navigate(ALL_ROUTES.FIRM_DETAILS.path);
             // finService.trackEvent(TrackEventType.TOPUP_VIEW);
@@ -89,8 +91,7 @@ export const PaymentNudge: React.FC = () => {
       <div className="waba-nudge-container">
         <Z_SVGS.WarningBlack width={20} height={20} />
         <span className="waba-nudge-container-text primary-font-semibold">
-          Your WhatsApp Business Account is not set up yet! Please set up
-          now.{' '}
+          Your WhatsApp Business Account is not set up yet! Please set up now.{' '}
         </span>
         <Button
           className="waba-nudge-container-topup-btn primary-font-regular"

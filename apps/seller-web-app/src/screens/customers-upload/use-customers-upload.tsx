@@ -44,7 +44,7 @@ export const useCustomersUpload = () => {
     () => {},
     '',
     () => {},
-    '',
+    ''
   );
 
   const steps: Steps[] = useMemo(() => {
@@ -89,7 +89,7 @@ export const useCustomersUpload = () => {
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
       return Object.entries(
-        getErpColumnMappingResponse?.data?.masterColumnNames,
+        getErpColumnMappingResponse?.data?.masterColumnNames
       )?.length;
     }
     return 0;
@@ -292,10 +292,8 @@ export const useCustomersUpload = () => {
                 masterColumn: columnLabel,
                 masterColumnLabel: columnLabel,
                 selectedFileColumn: {
-                  label:
-                    columnMapping?.['customAttributes']?.[columnDBName] || '',
-                  value:
-                    columnMapping?.['customAttributes']?.[columnDBName] || '',
+                  label: columnMapping[columnDBName] || '',
+                  value: columnMapping[columnDBName] || '',
                 },
                 type: '',
                 required: requiredColumnsSet.has(columnDBName),
@@ -320,7 +318,7 @@ export const useCustomersUpload = () => {
 
         if (masterColumnNames['customAttributes']) {
           customAttributesFields = Object?.entries?.(
-            masterColumnNames['customAttributes'],
+            masterColumnNames['customAttributes']
           )?.map(([column, value], index) => {
             if (columnMapping) {
               return {
@@ -328,8 +326,8 @@ export const useCustomersUpload = () => {
                 masterColumn: column,
                 masterColumnLabel: column,
                 selectedFileColumn: {
-                  label: columnMapping[value] || '',
-                  value: columnMapping[value] || '',
+                  label: columnMapping?.['customAttributes']?.[value] || '',
+                  value: columnMapping?.['customAttributes']?.[value] || '',
                 },
                 type: 'custom',
                 required: requiredColumnsSet.has(value),

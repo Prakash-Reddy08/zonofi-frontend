@@ -46,7 +46,6 @@ import moment from 'moment';
 
 export const BeatPlanScreen: React.FC = () => {
   const {
-    teamMembersList,
     routesList,
     beatPlanByRoute,
     pageSize,
@@ -58,7 +57,6 @@ export const BeatPlanScreen: React.FC = () => {
     beatPlansListViewData,
     totalCount,
     fetchBeatPlanByRoute,
-    teamMemberData,
     routesData,
     startRecord,
     endRecord,
@@ -150,7 +148,7 @@ export const BeatPlanScreen: React.FC = () => {
   const teamColors = useMemo(() => {
     const data = beatPlansListViewData?.data || [];
     const uniqueNames = Array.from(
-      new Set(data.map((item) => item.teamMemberName || '<Unknown>')),
+      new Set(data.map((item) => item.teamMemberName || '<Unknown>'))
     );
     return uniqueNames.reduce<Record<string, string>>((map, name, idx) => {
       map[name] = COLORS[idx % COLORS.length];
@@ -194,7 +192,7 @@ export const BeatPlanScreen: React.FC = () => {
 
       const getListPopupup = (
         items: { title: string; value: any }[],
-        id: string,
+        id: string
       ) => {
         const renderListItem = (title: string, value: any) => (
           <div
@@ -365,7 +363,7 @@ export const BeatPlanScreen: React.FC = () => {
           item?.visit?.[0]?.checkInTime &&
           !_.isEmpty(item?.visit?.[0]?.checkInTime)
             ? moment(item?.visit?.[0]?.checkInTime)?.format(
-                'DD/MM/YYYY, hh:mm A',
+                'DD/MM/YYYY, hh:mm A'
               )
             : '',
         status:
@@ -389,14 +387,14 @@ export const BeatPlanScreen: React.FC = () => {
             title: i?.refOrderNumber,
             value: getCalculatedAmount(i?.totalWithTax?.toString()),
           })) ?? [],
-          item?.id,
+          item?.id
         ),
         payments: getListPopupup(
           item?.payment?.map((i) => ({
             title: i?.paymentRefCode,
             value: getCalculatedAmount(i?.amountPaid?.toString()),
           })) ?? [],
-          item?.id,
+          item?.id
         ),
       };
     });
@@ -429,8 +427,6 @@ export const BeatPlanScreen: React.FC = () => {
             <CustomHeader
               left={['other']}
               right={[
-                'search',
-                'break',
                 'filter',
                 'break',
                 'pagination',
@@ -525,7 +521,9 @@ export const BeatPlanScreen: React.FC = () => {
                 <EmptyViewNew
                   imageUrl={SHARED_PNGS.NoRoutes}
                   heading={'No Beat Plans'}
-                  text={'We do not found any beat plans scheduled this month'}
+                  text={`We do not found any beat plans scheduled on ${currentMonth.format(
+                    'MMMM YYYY'
+                  )}`}
                   textContainerStyles={{
                     width: '380px',
                   }}
@@ -598,7 +596,7 @@ export const BeatPlanScreen: React.FC = () => {
                         }
                         onClick={() => {
                           navigate(
-                            CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_CUSTOMER,
+                            CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_CUSTOMER
                           );
                         }}
                         sx={{
