@@ -60,19 +60,14 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const [pageSize, setPageSize] = useState(pagination);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('dueDate');
-  const [selectInvoice, setSelectInvoice] = useState('');
 
   const [invoiceListAPI, invoiceListAPIResponse] = useLazyGetInvoiceListQuery();
   // const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
   //   useDownloadOrderInvoiceMutation();
   const { handleInvoiceDownload, invoiceDetailsLoading } =
     useHandleInvoiceDownload({
-      invoiceId: selectInvoice ?? '',
+      invoiceId: downloadingInvoice?.id ?? '',
     });
-
-  useEffect(() => {
-    if (selectInvoice) handleInvoiceDownload();
-  }, [selectInvoice]);
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -176,21 +171,9 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   };
 
   const onDownload = (selectedInvoice: Invoice) => {
-    setDownloadingInvoice(selectedInvoice);
-    setSelectInvoice(selectedInvoice?.id ?? '');
+    setDownloadingInvoice((prev) => selectedInvoice);
 
-    // downloadInvoiceAPI({
-    //   workspaceId: workspaceId,
-    //   body: {
-    //     invoiceIds: [selectedInvoice?.id],
-    //     downloadFormat: 'text/csv',
-    //     includePayment: true,
-    //     includeHeaders: true,
-    //     startDate: '',
-    //     endDate: '',
-    //     downloadType: 'AIOCD',
-    //   },
-    // });
+    handleInvoiceDownload();
   };
 
   const onSelectPage = (pageSize: number) => {
@@ -401,24 +384,6 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
       setListOptions(invoiceListAPIResponse?.data?.invoices);
     }
   }, [invoiceListAPIResponse]);
-
-  // useEffect(() => {
-  //   if (
-  //     downloadInvoiceAPIResponse?.isSuccess &&
-  //     downloadInvoiceAPIResponse?.data
-  //   ) {
-  //     const blob = new Blob([downloadInvoiceAPIResponse?.data], {
-  //       type: `text/csv`,
-  //     });
-  //     const filename = `${downloadingInvoice?.docNumber}.csv`;
-  //     const url = URL.createObjectURL(blob);
-  //     const link = document.createElement('a');
-  //     link.href = url;
-  //     link.download = filename;
-  //     link.click();
-  //     URL.revokeObjectURL(url);
-  //   }
-  // }, [downloadInvoiceAPIResponse]);
 
   const sendInvoiceColumnConfig = useAppSelector(
     getConfigByTableKey('chatActionSendInvoices')
