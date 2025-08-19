@@ -265,7 +265,7 @@ export const useBeatPlan = () => {
   const beatPlansListViewData = {
     isLoading: beatPlansResponse?.isLoading,
     isFailure: beatPlansResponse?.isError,
-    data: beatPlansResponse?.data?.data,
+    data: beatPlansResponse?.data?.data ?? [],
   };
 
   const columns = useReactTableCell(
