@@ -14,7 +14,7 @@ import './invoice-pdf-viewer.scss';
 import CustomSelect from './components/custom-select';
 import { useInvoicePDFViewer } from './hooks/use-invoice-pdf-viewer';
 import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import { Player } from '@lottiefiles/react-lottie-player';
 
 export const InvoicePdfViewer: React.FC<{
@@ -39,6 +39,7 @@ export const InvoicePdfViewer: React.FC<{
     onSave,
     updatePdfMappingAPIResponse,
     noOfMissingMandatoryFields,
+    toastMessage,
   } = useInvoicePDFViewer();
 
   const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
@@ -266,6 +267,12 @@ export const InvoicePdfViewer: React.FC<{
           </div>
         </div>
       )}
+      <ZoToast
+        displayToast={toastMessage.message !== null}
+        toastMessage={toastMessage.message || ''}
+        type={toastMessage.type}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };
