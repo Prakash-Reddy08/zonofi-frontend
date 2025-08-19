@@ -29,6 +29,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   ChipsListItem,
   Chips,
+  CustomPopUp,
 } from '@zonofi/shared';
 import {
   AppliedSiftFilterView,
@@ -39,7 +40,7 @@ import './beat-plan-screen.scss';
 import { ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
 import { Button } from '@mui/material';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
-import { titleTruncate } from '@zonofi/common';
+import { getCalculatedAmount, titleTruncate } from '@zonofi/common';
 import _ from 'lodash';
 import moment from 'moment';
 
@@ -88,6 +89,8 @@ export const BeatPlanScreen: React.FC = () => {
     additionalColumns,
     setBeatPlanListConfig,
     beatPlanListConfig,
+    isBeatPlanHover,
+    setIsBeatPlanHover,
   } = useBeatPlan();
 
   const renderHeaderLeftContent = () => {
@@ -147,7 +150,7 @@ export const BeatPlanScreen: React.FC = () => {
   const teamColors = useMemo(() => {
     const data = beatPlansListViewData?.data || [];
     const uniqueNames = Array.from(
-      new Set(data.map((item) => item.teamMemberName || '<Unknown>'))
+      new Set(data.map((item) => item.teamMemberName || '<Unknown>')),
     );
     return uniqueNames.reduce<Record<string, string>>((map, name, idx) => {
       map[name] = COLORS[idx % COLORS.length];
@@ -188,6 +191,79 @@ export const BeatPlanScreen: React.FC = () => {
 
       const tmName = item.teamMemberName || '<Not-Available>';
       const tmColor = teamColors[tmName] || '#000';
+
+      const getListPopupup = (
+        items: { title: string; value: any }[],
+        id: string,
+      ) => {
+        const renderListItem = (title: string, value: any) => (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+            }}
+          >
+            <GetString
+              text={title}
+              fontSize="14px"
+              fontColor="#32A7E8"
+              style={{
+                textDecoration: 'underline',
+                textDecorationColor: '#32A7E8',
+              }}
+            />
+            <GetString text={value} fontSize="14px" fontColor="#8C8C8C" />
+          </div>
+        );
+        return items?.length > 2 ? (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: 8,
+            }}
+          >
+            <>
+              {items?.slice(0, 2)?.map((i) => renderListItem(i.title, i.value))}
+            </>
+            <CustomPopUp
+              icon={
+                <GetString
+                  text={`+ ${items?.length - 2}`}
+                  fontSize="14px"
+                  fontColor="#32A7E8"
+                />
+              }
+              open={isBeatPlanHover.id === id && isBeatPlanHover.open}
+              event="click"
+              arrow={false}
+              onOpen={() => setIsBeatPlanHover({ id, open: true })}
+              onClose={() => setIsBeatPlanHover({ id: '', open: false })}
+              content={
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexColumn,
+                    gap: 8,
+                  }}
+                >
+                  {items?.map((i) => renderListItem(i.title, i.value))}
+                </div>
+              }
+            />
+          </div>
+        ) : (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: 8,
+            }}
+          >
+            {items?.map((i) => renderListItem(i.title, i.value))}
+          </div>
+        );
+      };
 
       return {
         date: item?.scheduleDate
@@ -240,8 +316,8 @@ export const BeatPlanScreen: React.FC = () => {
             </div>
           </div>
         ),
-        dynamicSegment: <Chips tags={dynamicSegments} />,
-        segment: <Chips tags={segments} />,
+        dynamicSegment: <Chips tags={dynamicSegments} limit={2} />,
+        segment: <Chips tags={segments} limit={2} />,
         teamMembers: (
           <div
             style={{
@@ -289,7 +365,7 @@ export const BeatPlanScreen: React.FC = () => {
           item?.visit?.[0]?.checkInTime &&
           !_.isEmpty(item?.visit?.[0]?.checkInTime)
             ? moment(item?.visit?.[0]?.checkInTime)?.format(
-                'DD/MM/YYYY, hh:mm A'
+                'DD/MM/YYYY, hh:mm A',
               )
             : '',
         status:
@@ -308,8 +384,20 @@ export const BeatPlanScreen: React.FC = () => {
             ''
           ),
         reason: '-',
-        orders: <div></div>,
-        payments: '-',
+        orders: getListPopupup(
+          item?.order?.map((i) => ({
+            title: i?.refOrderNumber,
+            value: getCalculatedAmount(i?.totalWithTax?.toString()),
+          })) ?? [],
+          item?.id,
+        ),
+        payments: getListPopupup(
+          item?.payment?.map((i) => ({
+            title: i?.paymentRefCode,
+            value: getCalculatedAmount(i?.amountPaid?.toString()),
+          })) ?? [],
+          item?.id,
+        ),
       };
     });
   };
@@ -510,7 +598,7 @@ export const BeatPlanScreen: React.FC = () => {
                         }
                         onClick={() => {
                           navigate(
-                            CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_CUSTOMER
+                            CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_CUSTOMER,
                           );
                         }}
                         sx={{
@@ -553,7 +641,7 @@ export const BeatPlanScreen: React.FC = () => {
                     borderTop: '1px solid #EEEFF2',
                     borderBottom: '1px solid #EEEFF2',
                   }}
-                  wrapperClassName={'fixActionColumn customer-data-table'}
+                  wrapperClassName={'customer-data-table'}
                 />
               )}
             </div>

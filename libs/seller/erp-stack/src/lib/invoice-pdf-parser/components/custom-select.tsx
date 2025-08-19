@@ -22,9 +22,10 @@ interface CustomSelectProps {
   extractedValue?: string;
   onEditClick?: () => void;
   getCoordinatesAPIResponse: ReturnType<typeof useGetPdfCoordinatesMutation>[1];
-  editModeCategories: Set<string>;
+  editModeCategory: string | null;
   highlightAreas: ExtendedHighlightArea[];
   isPreview: boolean;
+  error?: boolean;
 }
 
 const CustomSelect: React.FC<CustomSelectProps> = ({
@@ -38,12 +39,20 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   extractedValue,
   onEditClick,
   getCoordinatesAPIResponse,
-  editModeCategories,
+  editModeCategory,
   highlightAreas,
   isPreview,
+  error,
 }) => {
+  const noOfHighlightedAreas = highlightAreas.filter(
+    (area) => area.category === label,
+  ).length;
   return (
-    <div className="custom-select-container">
+    <div
+      className={`custom-select-container ${
+        error ? 'custom-select-error' : ''
+      }`}
+    >
       <label className="custom-select-label primary-font-semibold">
         <span className="dot" style={{ backgroundColor: color }}></span>
         {label}
@@ -78,20 +87,16 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
                   <img src={SHARED_SVGS.SynchronizeBlue} alt="" />
                   Scanning Uploaded document
                 </div>
-              ) : editModeCategories.has(label) ? (
+              ) : editModeCategory === label || (value && !extractedValue) ? (
                 <div className="primary-font-semibold custom-select-warning-text">
-                  Looks like there are{' '}
-                  {
-                    highlightAreas.filter((area) => area.category === label)
-                      .length
-                  }{' '}
-                  fields that could be '{label}'. Please pick the right one from
-                  the document.
+                  {noOfHighlightedAreas >= 1
+                    ? `Looks like there are ${noOfHighlightedAreas} fields that could be '${label}'. Please pick the right one from the document.`
+                    : `No results. Please choose a different expression.`}
                 </div>
               ) : (
                 extractedValue || 'Extracted Value'
               )}
-              {extractedValue && !editModeCategories.has(label) && (
+              {extractedValue && editModeCategory !== label && (
                 <ZoTooltip title="Modify Parameter" placement="bottom">
                   <ZoButton
                     onClick={() => {

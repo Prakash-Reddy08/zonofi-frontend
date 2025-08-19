@@ -29,6 +29,7 @@ export interface InvoiceDetailsOptions {
   selectedOption: string;
   color: string;
   required: boolean;
+  error?: boolean;
 }
 
 export interface ExtendedHighlightArea extends HighlightArea {
@@ -76,9 +77,9 @@ export const useInvoicePDFViewer = () => {
     Record<string, ExtendedHighlightArea>
   >({});
 
-  const [editModeCategories, setEditModeCategories] = useState<Set<string>>(
-    new Set(),
-  );
+  const [editModeCategory, setEditModeCategory] = useState<string | null>(null);
+  const [noOfMissingMandatoryFields, setNoOfMissingMandatoryFields] =
+    useState<number>(0);
   const [uploadInvoiceApi, uploadInvoiceApiResponse] =
     useUploadInvoicePdfTemplateMutation();
   const zoomPluginInstance = zoomPlugin();
@@ -131,24 +132,16 @@ export const useInvoicePDFViewer = () => {
       });
     });
 
-    setEditModeCategories((prev) => {
-      const newSet = new Set(prev);
-      newSet.delete(category);
-      return newSet;
-    });
+    setEditModeCategory(null);
   };
 
   const handleEditClick = (category: string) => {
-    setEditModeCategories((prev) => {
-      const newSet = new Set(prev);
-      newSet.add(category);
-      return newSet;
-    });
+    setEditModeCategory(category);
   };
 
   const shouldShowHighlight = (area: ExtendedHighlightArea) => {
     const { category } = area;
-    const isInEditMode = editModeCategories.has(category);
+    const isInEditMode = category === editModeCategory;
     const selectedForCategory = selectedHighlightData[category];
 
     if (!selectedForCategory) {
@@ -227,8 +220,19 @@ export const useInvoicePDFViewer = () => {
 
   const updateOptionsAndGetCoordinates = (value: string, index: number) => {
     const updatedOptions = [...invoiceDetailsOptions];
+    updatedOptions.forEach((opt) => {
+      if (opt.extractedValue === '') {
+        opt.selectedOption = '';
+      }
+    });
     updatedOptions[index].selectedOption = value;
+    updatedOptions[index].extractedValue = '';
     setInvoiceDetailsOptions(updatedOptions);
+    setSelectedHighlightData((prev) => {
+      delete prev[updatedOptions[index]?.label];
+      setHighlightAreas(Object.values(prev));
+      return { ...prev };
+    });
     getCoordinatesAPI({
       sellerWorkspaceId: workspaceId,
       body: {
@@ -238,8 +242,39 @@ export const useInvoicePDFViewer = () => {
       category: updatedOptions[index]?.label,
     });
   };
-
+  const validateMandatoryFields = () => {
+    const missingMandatoryFields = invoiceDetailsOptions.filter(
+      (option) => option.required && option.extractedValue === '',
+    )?.length;
+    setInvoiceDetailsOptions((prev) => {
+      return prev.map((option) => {
+        if (option.required) {
+          if (option.extractedValue === '') {
+            return {
+              ...option,
+              error: true,
+            };
+          } else {
+            return {
+              ...option,
+              error: false,
+            };
+          }
+        }
+        return {
+          ...option,
+          error: false,
+        };
+      });
+    });
+    setNoOfMissingMandatoryFields(missingMandatoryFields);
+    return missingMandatoryFields;
+  };
   const onSave = () => {
+    const missingMandatoryFields = validateMandatoryFields();
+    if (missingMandatoryFields > 0) {
+      return;
+    }
     updatePdfMappingAPI({
       workspaceId,
       body: {
@@ -267,6 +302,18 @@ export const useInvoicePDFViewer = () => {
     }
   }, [uploadInvoiceApiResponse]);
 
+  useEffect(() => {
+    if (editModeCategory) {
+      getCoordinatesAPI({
+        sellerWorkspaceId: workspaceId,
+        body: {
+          fieldName: editModeCategory?.replace(/\s/g, ''), // removing spaces
+          regex: selectedHighlightData[editModeCategory]?.regex || '',
+        },
+        category: editModeCategory,
+      });
+    }
+  }, [editModeCategory]);
   useEffect(() => {
     if (
       !getInvoiceTemplateAPIResponse?.isFetching &&
@@ -361,13 +408,14 @@ export const useInvoicePDFViewer = () => {
     getInvoiceTemplateAPIResponse,
     updateOptionsAndGetCoordinates,
     handleEditClick,
-    editModeCategories,
+    editModeCategory,
     openInvoicePdfUpload,
     zoomPluginInstance,
     pageNavigationPluginInstance,
     getCoordinatesAPIResponse,
     rotatePluginInstance,
     onSave,
+    noOfMissingMandatoryFields,
     updatePdfMappingAPIResponse,
   };
 };

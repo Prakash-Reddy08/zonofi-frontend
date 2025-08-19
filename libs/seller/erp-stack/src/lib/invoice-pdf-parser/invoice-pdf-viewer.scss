@@ -24,6 +24,15 @@
         }
       }
     }
+    &-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      &-error-message {
+        color: rgba(221, 54, 12, 1);
+        font-size: 14px;
+      }
+    }
   }
   &-content-wrapper {
     display: flex;

@@ -49,10 +49,10 @@ export const SearchCard: React.FC<SearchCardProps> = ({
                   ? theme.header.primary
                   : theme.table.card
                 : isKeyboardActive
-                ? '#E1F9DC'
-                : isHovered
-                ? '#53799F0D'
-                : 'white',
+                  ? '#E1F9DC'
+                  : isHovered
+                    ? '#53799F0D'
+                    : 'white',
               borderWidth: 1,
               borderColor: isKeyboardActive ? '#689C4980' : 'transparent',
             },
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     minWidth: '100%',
     height: '100%',
     paddingHorizontal: 15,
-    paddingVertical: 20,
+    paddingVertical: 10,
     borderRadius: 6,
     elevation: 2,
   },

@@ -8,7 +8,7 @@ import {
   updateSearchKey,
 } from '@zonofi/zono-money-store';
 import { ModalContentItemData } from '../../../types';
-import { Avatar, SearchBar } from '../../../components';
+import { Avatar, EmptyStateView, SearchBar } from '../../../components';
 import './assign-modal.scss';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { useAssignTeamMember } from '../../hooks/assign-team-member';
@@ -60,7 +60,7 @@ export const AssignModal: React.FC<AssignModalProps> = ({
               ),
             },
           ],
-    [assignedTeamMembers]
+    [assignedTeamMembers],
   );
 
   const teamMembers: ModalContentItemData[] = useMemo(
@@ -72,15 +72,15 @@ export const AssignModal: React.FC<AssignModalProps> = ({
           userType === null
             ? 'Team Owner'
             : userType === 'M'
-            ? 'Member'
-            : userType
+              ? 'Member'
+              : userType
         } • ${teamMemberRole?.[0]?.title}`,
         onPress: () => {
           onUpdateAssignee({ conversationId, teamMemberId: id });
           onCloseModal();
         },
       })),
-    [teamMemberData, conversationId]
+    [teamMemberData, conversationId],
   );
 
   return (
@@ -105,7 +105,16 @@ export const AssignModal: React.FC<AssignModalProps> = ({
         <div className="assign-modal-section-title font-semibold">
           SUGGESTED
         </div>
-        <ModalContentsList data={teamMembers} showSelection={false} />
+        <ModalContentsList
+          data={teamMembers}
+          showSelection={false}
+          emptyView={
+            <EmptyStateView
+              message={'No team members found!!'}
+              className="assign-modal-empty-view"
+            />
+          }
+        />
       </div>
     </ConversationUpdateModal>
   );

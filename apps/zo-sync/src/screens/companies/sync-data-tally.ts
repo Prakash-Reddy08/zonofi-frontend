@@ -309,8 +309,6 @@ export const useSyncData = () => {
         salesOrderApi,
         sellerWorkspaceId,
       );
-      console.log('after sales order call');
-
       await updateLatestAuditLogDate(ordersArray, prefs);
 
       const updatedJson = await filterCancelledOrders(
@@ -328,6 +326,11 @@ export const useSyncData = () => {
 
       console.log('updated json', updatedJson);
       await saveSalesOrders(updatedJson);
+      if (ordersArray.length > 0) {
+        toast.success('Successfully synced orders');
+      } else {
+        toast.error('No orders to sync');
+      }
 
       if (isManual) {
         await updatePreviousCompanyPreferences(finalSelectedCompany);

@@ -2465,10 +2465,6 @@ export default class App {
       'saveSalesOrdersJson',
       async (_event, { syncType, orders }) => {
         try {
-          console.log('inside');
-          console.log('syncType', syncType);
-          console.log('orders', orders);
-
           const savedPreferencesconfig = loadPreferences();
           const latestDateTimeStamp = savedPreferencesconfig?.settings
             ?.latestAuditLogDate

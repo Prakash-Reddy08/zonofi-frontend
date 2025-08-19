@@ -20,6 +20,14 @@ export const useGetConversationMessageList = ({
     fetchMessages({ conversationId, sellerWorkspaceId: workspaceId });
   };
 
+  const handleSendMsg = () => {
+    fetchMessages({ conversationId, sellerWorkspaceId: workspaceId })?.then(
+      (res) => {
+        res?.data?.data?.length === messages?.length && handleSendMsg();
+      },
+    );
+  };
+
   useEffect(() => {
     getMessages();
   }, [conversationId]);
@@ -36,5 +44,6 @@ export const useGetConversationMessageList = ({
       messagesResponse.isUninitialized ||
       messagesResponse.isFetching ||
       messagesResponse.isLoading,
+    handleSendMsg,
   };
 };

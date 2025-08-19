@@ -21,6 +21,7 @@ interface Order {
   skuCount: number;
   syncType: string;
   status: string;
+  error: string;
   lines?: OrderLine[];
 }
 
@@ -31,7 +32,7 @@ interface OrderLine {
 export const SalesOrder: React.FC = () => {
   const [timestamps, setTimestamps] = useState<string[]>([]);
   const [selectedTimestamp, setSelectedTimestamp] = useState<string | null>(
-    null
+    null,
   );
   const config = useAppSelector(getSettingsPreference);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -59,16 +60,15 @@ export const SalesOrder: React.FC = () => {
       if (!erpSystemCode) return;
 
       // @ts-ignore
-      const metaData: string[] = await window.electron.getMetaData(
-        erpSystemCode
-      );
+      const metaData: string[] =
+        await window.electron.getMetaData(erpSystemCode);
       setTimestamps(metaData);
 
       if (metaData.length > 0) {
         const latestTimestamp = [...metaData].sort(
           (a, b) =>
             parseCustomTimestamp(b).getTime() -
-            parseCustomTimestamp(a).getTime()
+            parseCustomTimestamp(a).getTime(),
         )[0];
         setSelectedTimestamp(latestTimestamp);
       }
@@ -90,7 +90,7 @@ export const SalesOrder: React.FC = () => {
         // @ts-ignore
         const data: Order[] = await window.electron.getSalesData(
           selectedTimestamp,
-          erpSystemCode
+          erpSystemCode,
         );
 
         const updatedOrders = data.map((order) => ({
@@ -110,7 +110,7 @@ export const SalesOrder: React.FC = () => {
   }, [selectedTimestamp, erpSystemCode]);
 
   const handleDropdownChange = (
-    event: React.ChangeEvent<HTMLSelectElement>
+    event: React.ChangeEvent<HTMLSelectElement>,
   ) => {
     const newTimestamp = event.target.value;
     setSelectedTimestamp(newTimestamp);
@@ -203,7 +203,7 @@ export const SalesOrder: React.FC = () => {
                   .sort(
                     (a, b) =>
                       parseCustomTimestamp(b).getTime() -
-                      parseCustomTimestamp(a).getTime()
+                      parseCustomTimestamp(a).getTime(),
                   )
                   .map((timestamp) => (
                     <option key={timestamp} value={timestamp}>
@@ -231,6 +231,7 @@ export const SalesOrder: React.FC = () => {
                   <th>Order Status</th>
                   <th>Discount (₹)</th>
                   <th>SKU Count</th>
+                  <th>Reason</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -242,6 +243,7 @@ export const SalesOrder: React.FC = () => {
                     <td>{order.state}</td>
                     <td>₹{order.discount?.toFixed(2) || '0.00'}</td>
                     <td>{order.skuCount}</td>
+                    <td>{order.error || '-'}</td>
                     <td>
                       <span
                         style={{
@@ -249,14 +251,14 @@ export const SalesOrder: React.FC = () => {
                             order.status === 'Successful'
                               ? '#4F9E52'
                               : order.status === 'Failed'
-                              ? '#c93631'
-                              : 'inherit',
+                                ? '#c93631'
+                                : 'inherit',
                           backgroundColor:
                             order.status === 'Successful'
                               ? '#e6f4ea'
                               : order.status === 'Failed'
-                              ? '#fdecea'
-                              : 'transparent',
+                                ? '#fdecea'
+                                : 'transparent',
                           padding: '2px 10px',
                           borderRadius: 8,
                           fontSize: 10,

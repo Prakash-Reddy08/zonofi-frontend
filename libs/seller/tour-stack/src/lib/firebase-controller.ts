@@ -160,7 +160,14 @@ export const getTourProgress = async () => {
     let activeStep = 1;
 
     // Determine if this is an increment call (when updateTourProgress calls getTourProgress)
-    const isIncrementCall = currentActiveStep > 0;
+    const isIncrementCall = currentActiveStep > 1;
+
+    console.log(
+      'isIncrementCall, currentActiveStep, nextStep : ',
+      isIncrementCall,
+      currentActiveStep,
+      currentActiveStep + 1,
+    );
 
     if (isIncrementCall) {
       // Case 1: Increment current active item by 1
@@ -168,6 +175,8 @@ export const getTourProgress = async () => {
 
       if (nextStep <= sortedData.length) {
         activeStep = nextStep;
+      } else if (nextStep > sortedData.length) {
+        activeStep = sortedData?.length;
       } else {
         // Case 2: If we're beyond the last item, find first pending item
         activeStep = findFirstPendingItem(sortedData);

@@ -24,6 +24,7 @@ import {
 import {
   dispatch,
   getConfigByTableKey,
+  getPaginationKey,
   getSearchKey,
   getWorkspaceId,
   updateMultipleColumnsState,
@@ -88,8 +89,12 @@ export const EditPriceList = () => {
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const pagination = useAppSelector(getPaginationKey);
+
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
   const columnConfig = useAppSelector(
-    getConfigByTableKey('priceProductListConfig2')
+    getConfigByTableKey('priceProductListConfig2'),
   );
   const priceListPermission = useGetIsUserPermitted(['price_list_write']);
 
@@ -98,7 +103,7 @@ export const EditPriceList = () => {
     setSortBy,
     sortDirection,
     setSortDirection,
-    SHARED_SVGS.SortIcon
+    SHARED_SVGS.SortIcon,
   );
 
   useEffect(() => {
@@ -106,7 +111,7 @@ export const EditPriceList = () => {
       const tempData = tableData.filter(
         (item) =>
           item.productTitle.toLowerCase().includes(searchKey.toLowerCase()) ||
-          item.skuCode.toLowerCase().includes(searchKey.toLowerCase())
+          item.skuCode.toLowerCase().includes(searchKey.toLowerCase()),
       );
       setFilteredData(tempData);
     } else {
@@ -122,6 +127,8 @@ export const EditPriceList = () => {
     priceListDetails({
       productPriceList: {
         sellerWorkspaceId: selectedPrincipal,
+        pageNo: pageNo,
+        pageSize: pageSize,
       },
       dispatchFilters: false,
       includeAllProducts: false,
@@ -131,21 +138,21 @@ export const EditPriceList = () => {
     return () => {
       abortController.abort();
     };
-  }, [selectedPrincipal, priceListId, priceListDetails]);
-  console.log(segments, 'segments');
+  }, [selectedPrincipal, priceListId, pageNo, pageSize]);
+
   useEffect(() => {
     if ((priceListDetailsResponse.isSuccess, priceListDetailsResponse?.data)) {
       const details = priceListDetailsResponse?.data?.priceList?.[0];
       const allCfalNames = details?.cfas?.map((item) => item?.cfaName);
       const allCustomerNames = details?.customers?.map(
-        (item) => item?.customerName
+        (item) => item?.customerName,
       );
       setDetails({
         name: details.name,
         code: details.code,
         startDate: details?.startDate
           ? moment(details?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-              'YYYY-MM-DD'
+              'YYYY-MM-DD',
             )
           : '-',
         endDate: details?.endDate
@@ -163,7 +170,7 @@ export const EditPriceList = () => {
             console.log(
               pvItems,
               columnConfig,
-              'pvItems =========================> Hi'
+              'pvItems =========================> Hi',
             );
             return {
               sNo: index + 1,
@@ -172,7 +179,7 @@ export const EditPriceList = () => {
               status: pvItems?.enabled ? 'ACTIVE' : 'EXPIRED',
               categories:
                 pvItems?.categories?.map(
-                  (category) => category.categoryName
+                  (category) => category.categoryName,
                 )[0] || '-',
               id: pvItems?.productVariantId,
 
@@ -182,7 +189,7 @@ export const EditPriceList = () => {
           }) ?? [];
 
       const modifiedIndices = priceListDetailsResponse?.data?.products?.flatMap(
-        (item, index) => (item.isModified ? [index] : [])
+        (item, index) => (item.isModified ? [index] : []),
       );
       setModifiedRow(modifiedIndices);
       setTableData(data);
@@ -199,7 +206,7 @@ export const EditPriceList = () => {
           { toggleColumn: 'marginPrice', isVisible: false },
           { toggleColumn: 'newSellingPrice', isVisible: true },
         ],
-      })
+      }),
     );
   }, []);
 
@@ -208,11 +215,11 @@ export const EditPriceList = () => {
     if (sortBy === 'newBuyingPrice') {
       if (sortDirection === 'ASC') {
         tempData = tempData?.sort(
-          (a, b) => Number(a?.newBuyingPrice) - Number(b?.newBuyingPrice)
+          (a, b) => Number(a?.newBuyingPrice) - Number(b?.newBuyingPrice),
         );
       } else {
         tempData = tempData?.sort(
-          (a, b) => Number(b?.newBuyingPrice) - Number(a?.newBuyingPrice)
+          (a, b) => Number(b?.newBuyingPrice) - Number(a?.newBuyingPrice),
         );
       }
     }
@@ -220,11 +227,11 @@ export const EditPriceList = () => {
     if (sortBy === 'newSellingPrice') {
       if (sortDirection === 'ASC') {
         tempData = tempData?.sort(
-          (a, b) => Number(a?.newSellingPrice) - Number(b?.newSellingPrice)
+          (a, b) => Number(a?.newSellingPrice) - Number(b?.newSellingPrice),
         );
       } else {
         tempData = tempData?.sort(
-          (a, b) => Number(b?.newSellingPrice) - Number(a?.newSellingPrice)
+          (a, b) => Number(b?.newSellingPrice) - Number(a?.newSellingPrice),
         );
       }
     }
@@ -347,12 +354,12 @@ export const EditPriceList = () => {
                 text={priceListDetailsResponse?.data?.priceList[0]?.status.toUpperCase()}
                 bgColor={
                   getColor(
-                    priceListDetailsResponse?.data?.priceList[0]?.status.toLocaleUpperCase()
+                    priceListDetailsResponse?.data?.priceList[0]?.status.toLocaleUpperCase(),
                   ).bgColor
                 }
                 fontColor={
                   getColor(
-                    priceListDetailsResponse?.data?.priceList[0]?.status.toLocaleUpperCase()
+                    priceListDetailsResponse?.data?.priceList[0]?.status.toLocaleUpperCase(),
                   ).fontColor
                 }
               />
@@ -368,7 +375,7 @@ export const EditPriceList = () => {
               onClick={() => {
                 !disableEdit &&
                   navigate(
-                    `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`
+                    `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`,
                   );
                 removeSearchKey();
               }}
@@ -414,12 +421,26 @@ export const EditPriceList = () => {
         <div className="edit-column-header">
           <CustomHeader
             left={['heading']}
-            right={['search', 'other']}
+            right={['search', 'break', 'pagination']}
             heading={{ text: 'Price List' }}
+            pagination={{
+              startRecord: priceListDetailsResponse?.data?.startRecord || 0,
+              endRecord: priceListDetailsResponse?.data?.endRecord || 0,
+              totalRecords: priceListDetailsResponse?.data?.totalRecords || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage:
+                Math.ceil(
+                  (priceListDetailsResponse?.data?.totalRecords || 0) /
+                    pageSize,
+                ) || 0,
+              setPageSize: setPageSize,
+              pageSize: pageSize,
+            }}
             subHeaderRight={true}
             subHeading={{
               text: `${countModifiedIndices} of ${
-                priceListDetailsResponse?.data?.products?.length || 0
+                priceListDetailsResponse?.data?.totalRecords || 0
               } showing modified`,
             }}
             search={{

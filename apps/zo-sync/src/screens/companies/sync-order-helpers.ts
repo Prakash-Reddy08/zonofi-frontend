@@ -9,20 +9,51 @@ import { getToastPosition, getSyncType, getSyncMode } from './utils';
 import { Company, Preferences, SalesOrder } from './types';
 import { buildHostname, shouldShowConfirmation } from './sync-data-helpers';
 
+export const getOrderResultFromResponse = (
+  orderResponse: string,
+): { status: 'Successful' | 'Failed'; error?: string } => {
+  const lineErrorMatch = orderResponse.match(
+    /<LINEERROR>([\s\S]*?)<\/LINEERROR>/i,
+  );
+  if (lineErrorMatch && lineErrorMatch[1]) {
+    return { status: 'Failed', error: lineErrorMatch[1].trim() };
+  }
+
+  const v = (t: string) =>
+    +(orderResponse.match(new RegExp(`<${t}>(\\d+)<\/${t}>`, 'i'))?.[1] || 0);
+  const created = v('CREATED');
+  const altered = v('ALTERED');
+  const deleted = v('DELETED');
+  const errors = v('ERRORS');
+  const exceptions = v('EXCEPTIONS');
+
+  const hasOperationSuccess = created + altered + deleted > 0;
+  const hasErrorOrException = errors > 0 || exceptions > 0;
+
+  if (hasErrorOrException || (!hasOperationSuccess && errors > 0)) {
+    return {
+      status: 'Failed',
+      error: '-',
+    };
+  }
+  return { status: 'Successful', error: '-' };
+};
+
 export const handleOrderError = (
   orderResponse: string,
-  order: SalesOrder
+  order: SalesOrder,
 ): void => {
   const lineErrorMatch = orderResponse.match(/<LINEERROR>(.*?)<\/LINEERROR>/);
+  const { status, error } = getOrderResultFromResponse(orderResponse);
 
   if (lineErrorMatch) {
     const errorMessage = lineErrorMatch[1];
 
     const ledgerMatch = errorMessage.match(
-      /Ledger\s*&apos;(.+?)&apos;\s*does not exist/i
+      /Ledger\s*&apos;(.+?)&apos;\s*does not exist/i,
     );
     const stockItemMatch = errorMessage.match(
-      /Stock Item\s*&apos;(.+?)&apos;\s*does not exist/i
+      /Stock Item\s*&apos;(.+?)&apos;\s*does not exist/i,
     );
 
     if (ledgerMatch) {
@@ -38,11 +69,10 @@ export const handleOrderError = (
         position: getToastPosition(ToastPosition.TOP_RIGHT),
       });
     }
-
-    order.status = 'Failed';
-  } else {
-    order.status = 'Successful';
   }
+
+  order.status = status;
+  order.error = error;
 };
 
 export const validateSalesOrderSettings = (configOrder: Preferences): void => {
@@ -51,7 +81,7 @@ export const validateSalesOrderSettings = (configOrder: Preferences): void => {
       'Please select a sales order to export data on the settings!',
       {
         position: getToastPosition(ToastPosition.TOP_RIGHT),
-      }
+      },
     );
   }
 };
@@ -65,14 +95,14 @@ export const handleOrderCompanyConfirmation = async (
   isDifferentCompany: boolean,
   setActiveCompanyGUID: (guid: string | null) => void,
   setActiveCompanyName: (name: string | null) => void,
-  setShowSyncConfirmation: (confirmation: any) => void
+  setShowSyncConfirmation: (confirmation: any) => void,
 ): Promise<boolean> => {
   if (
     shouldShowConfirmation(
       skipCompanyCheck,
       isManual,
       prefs?.settings?.syncType,
-      isDifferentCompany
+      isDifferentCompany,
     )
   ) {
     setActiveCompanyGUID(activeCompanyGUID);
@@ -85,7 +115,7 @@ export const handleOrderCompanyConfirmation = async (
 
 export const updateOrderPreferences = async (
   preferences: Preferences,
-  isManual: boolean
+  isManual: boolean,
 ): Promise<void> => {
   if (preferences?.settings?.companyName && isManual) {
     // @ts-ignore
@@ -105,7 +135,7 @@ export const fetchSalesOrders = async (
   prefs: Preferences,
   epochTime: number,
   salesOrderApi: any,
-  sellerWorkspaceId: string
+  sellerWorkspaceId: string,
 ): Promise<SalesOrder[]> => {
   const response = await salesOrderApi({
     params: {
@@ -120,13 +150,13 @@ export const fetchSalesOrders = async (
 
 export const updateLatestAuditLogDate = async (
   ordersArray: SalesOrder[],
-  prefs: Preferences
+  prefs: Preferences,
 ): Promise<void> => {
   if (ordersArray?.length) {
     const auditTimestamps = ordersArray
       .map(
         (order: SalesOrder) =>
-          Number(order?.auditLogData?.auditLogTimestamp) || 0
+          Number(order?.auditLogData?.auditLogTimestamp) || 0,
       )
       .filter((timestamp) => timestamp > 0); // Only consider valid timestamps
 
@@ -149,7 +179,7 @@ export const filterCancelledOrders = async (
   ordersArray: SalesOrder[],
   selectedCompany: Company,
   hostname: string,
-  isManual: boolean
+  isManual: boolean,
 ): Promise<SalesOrder[]> => {
   let updatedJson = [...ordersArray];
 
@@ -157,7 +187,7 @@ export const filterCancelledOrders = async (
     if (order.state === 'Cancelled') {
       const xmlRequestData = getTallySalesOrderVoucher(
         order?.date,
-        selectedCompany?.name
+        selectedCompany?.name,
       );
 
       // @ts-ignore
@@ -173,7 +203,7 @@ export const filterCancelledOrders = async (
 
       if (!referenceValues.includes(order.refOrderNumber)) {
         updatedJson = updatedJson.filter(
-          (o) => o.refOrderNumber !== order.refOrderNumber
+          (o) => o.refOrderNumber !== order.refOrderNumber,
         );
       }
     }
@@ -191,7 +221,7 @@ export const processOrders = async (
   updatedJson: SalesOrder[],
   selectedCompany: Company,
   hostname: string,
-  isManual: boolean
+  isManual: boolean,
 ): Promise<void> => {
   for (const order of updatedJson) {
     const xmlRequest = getTallySalesOrderInsert([order], selectedCompany?.name);
@@ -218,7 +248,7 @@ export const processOrders = async (
 };
 
 export const saveSalesOrders = async (
-  updatedJson: SalesOrder[]
+  updatedJson: SalesOrder[],
 ): Promise<void> => {
   // @ts-ignore
   if (updatedJson.length > 0) {
