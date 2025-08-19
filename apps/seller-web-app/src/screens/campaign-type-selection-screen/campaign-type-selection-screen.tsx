@@ -19,6 +19,7 @@ import {
   updateIsWabaSetupDrawerOpen,
   updateActiveTourTooltipIndex,
   updateIsPaymentModalOpen,
+  updateOverlay,
 } from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useCampaignTypeSelection } from './hooks/use-campaign-type-selection-screen';
@@ -79,6 +80,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 <span
                   className="line1-text-btn primary-font-semibold"
                   onClick={() => {
+                    dispatch(updateOverlay(false));
                     dispatch(updateIsPaymentModalOpen(true));
                   }}
                 >
