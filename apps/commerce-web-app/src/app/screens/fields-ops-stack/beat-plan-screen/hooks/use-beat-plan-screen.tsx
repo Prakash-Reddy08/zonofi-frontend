@@ -2,7 +2,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetAllGroupsQuery,
-  useLazyGetChannelMembersSentInviteQuery,
   CustomerGroupListItem,
   FolderItem,
   getSearchKey,
@@ -12,6 +11,7 @@ import {
   ScreenNameEnums,
   getNavigateFunctions,
   useDeleteBeatPlanMutation,
+  useGetBeatPlansFiltersMutation,
   getActionToastData,
   updateActionToastData,
   dispatch,
@@ -22,7 +22,6 @@ import {
   ColumnConfig,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
-  useGetBeatPlansFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   useReactTableCell,
@@ -48,9 +47,6 @@ export const useBeatPlan = () => {
     useGetCalenderBeatPlansMutation();
   const searchText = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchTeamMembers, teamMemberResponse] =
-    useLazyGetChannelMembersSentInviteQuery();
-  const [teamMembersList, setTeamMemberList] = useState<ListItemOptions[]>([]);
   const navigate = useNavigate();
 
   const [routesList, setRoutesList] = useState<ListItemOptions[]>([]);
@@ -64,6 +60,8 @@ export const useBeatPlan = () => {
   const [beatPlanViewType, setBeatPlanViewType] = useState<BeatPlanViewType>(
     BeatPlanViewType.CALENDAR_VIEW
   );
+  const [fetchBeatPlansFilters] = useGetBeatPlansFiltersMutation();
+
   const dateSelectionRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS)
   );
@@ -74,8 +72,6 @@ export const useBeatPlan = () => {
   const prevMonth = () =>
     setCurrentMonth((m) => m.clone().subtract(1, 'month'));
   const nextMonth = () => setCurrentMonth((m) => m.clone().add(1, 'month'));
-  const [fetchBeatPlansFilters, beatPlansFiltersResponse] =
-    useGetBeatPlansFiltersMutation();
 
   const monthStart = currentMonth.clone().startOf('month').format('YYYY-MM-DD');
   const monthEnd = currentMonth.clone().endOf('month').format('YYYY-MM-DD');
@@ -141,21 +137,6 @@ export const useBeatPlan = () => {
     }, []);
   };
 
-  useEffect(() => {
-    if (teamMemberResponse?.isSuccess) {
-      const teamsData = teamMemberResponse?.data?.data
-        ?.filter((item) => item?.userType === 'Sales')
-        ?.map((eachTeamMember) => {
-          return {
-            id: eachTeamMember?.id,
-            value: eachTeamMember?.name,
-            label: eachTeamMember?.name,
-          };
-        });
-      setTeamMemberList(teamsData);
-    }
-  }, [teamMemberResponse]);
-
   const navigateToBeatPlanDetails = (id: string) => {
     navigate(CFA_COMMERCE_ROUTES_VARIABLES.FIELD_OPS_BEAT_PLAN_EDIT(id));
   };
@@ -193,6 +174,10 @@ export const useBeatPlan = () => {
   };
 
   useEffect(() => {
+    getBeatPlansFilters();
+  }, [dateRange, currentMonth]);
+
+  useEffect(() => {
     getAllRoutes({
       sellerWorkspaceId: workspaceId,
       customerGroupType: 'ROUTE',
@@ -217,10 +202,6 @@ export const useBeatPlan = () => {
     beatPlanViewType,
     appliedSiftFilters,
   ]);
-
-  useEffect(() => {
-    getBeatPlansFilters();
-  }, [dateRange, currentMonth]);
 
   useEffect(() => {
     onSelectPage(10);
@@ -270,6 +251,10 @@ export const useBeatPlan = () => {
   const onSelectPage = (pageSize: number) => {
     updatePreferences({ pageSize, pageNo: 1 });
   };
+
+  useEffect(() => {
+    onSelectPage(10);
+  }, [appliedSiftFilters]);
 
   const beatPlanByRoute = {
     isLoading: beatPlanByRouteRes?.isLoading,
@@ -362,7 +347,6 @@ export const useBeatPlan = () => {
     }));
 
   return {
-    teamMembersList,
     routesList,
     beatPlanByRoute,
     pageSize,
@@ -388,7 +372,6 @@ export const useBeatPlan = () => {
     nextMonth,
     goToCustomers,
     isSearchEntered: searchText?.length > 0,
-    teamMemberData: teamMemberResponse?.data?.data,
     routesData: allRoutesResponse?.data?.folders,
     getRange,
     navigateToBeatPlanDetails,
