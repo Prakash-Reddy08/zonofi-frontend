@@ -9,11 +9,42 @@ import { getToastPosition, getSyncType, getSyncMode } from './utils';
 import { Company, Preferences, SalesOrder } from './types';
 import { buildHostname, shouldShowConfirmation } from './sync-data-helpers';
 
+export const getOrderResultFromResponse = (
+  orderResponse: string
+): { status: 'Successful' | 'Failed'; error?: string } => {
+  const lineErrorMatch = orderResponse.match(
+    /<LINEERROR>([\s\S]*?)<\/LINEERROR>/i
+  );
+  if (lineErrorMatch && lineErrorMatch[1]) {
+    return { status: 'Failed', error: lineErrorMatch[1].trim() };
+  }
+
+  const v = (t: string) =>
+    +(orderResponse.match(new RegExp(`<${t}>(\\d+)<\/${t}>`, 'i'))?.[1] || 0);
+  const created = v('CREATED');
+  const altered = v('ALTERED');
+  const deleted = v('DELETED');
+  const errors = v('ERRORS');
+  const exceptions = v('EXCEPTIONS');
+
+  const hasOperationSuccess = created + altered + deleted > 0;
+  const hasErrorOrException = errors > 0 || exceptions > 0;
+
+  if (hasErrorOrException || (!hasOperationSuccess && errors > 0)) {
+    return {
+      status: 'Failed',
+      error: '-',
+    };
+  }
+  return { status: 'Successful', error: '-' };
+};
+
 export const handleOrderError = (
   orderResponse: string,
   order: SalesOrder
 ): void => {
   const lineErrorMatch = orderResponse.match(/<LINEERROR>(.*?)<\/LINEERROR>/);
+  const { status, error } = getOrderResultFromResponse(orderResponse);
 
   if (lineErrorMatch) {
     const errorMessage = lineErrorMatch[1];
@@ -38,11 +69,10 @@ export const handleOrderError = (
         position: getToastPosition(ToastPosition.TOP_RIGHT),
       });
     }
-
-    order.status = 'Failed';
-  } else {
-    order.status = 'Successful';
   }
+
+  order.status = status;
+  order.error = error;
 };
 
 export const validateSalesOrderSettings = (configOrder: Preferences): void => {

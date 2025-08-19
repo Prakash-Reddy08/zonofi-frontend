@@ -21,6 +21,7 @@ interface Order {
   skuCount: number;
   syncType: string;
   status: string;
+  error: string;
   lines?: OrderLine[];
 }
 
@@ -231,6 +232,7 @@ export const SalesOrder: React.FC = () => {
                   <th>Order Status</th>
                   <th>Discount (₹)</th>
                   <th>SKU Count</th>
+                  <th>Reason</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -242,6 +244,7 @@ export const SalesOrder: React.FC = () => {
                     <td>{order.state}</td>
                     <td>₹{order.discount?.toFixed(2) || '0.00'}</td>
                     <td>{order.skuCount}</td>
+                    <td>{order.error || '-'}</td>
                     <td>
                       <span
                         style={{

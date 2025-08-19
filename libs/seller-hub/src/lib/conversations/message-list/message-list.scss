@@ -1,6 +1,21 @@
 .conversation-msg-list {
   display: flex;
   flex-direction: column;
-  padding: 12px;
+  padding: 12px 12px 75px 12px;
   gap: 16px;
+
+  &-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #262626;
+
+    .sort-order {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+  }
 }

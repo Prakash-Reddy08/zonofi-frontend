@@ -62,5 +62,6 @@ export const usePaymentMethods = () => {
     isLoading: getAccountsRes?.isLoading || getAccountsRes?.isUninitialized,
     onPaymentAccountPress,
     isPaymentAccountSelected,
+    selectedMethods,
   };
 };

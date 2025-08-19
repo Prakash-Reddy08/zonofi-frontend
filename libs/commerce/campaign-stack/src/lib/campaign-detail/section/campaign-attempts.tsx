@@ -1,7 +1,6 @@
 import {
-  AppliedSmartFilterView,
+  AppliedSiftFilterView,
   CustomHeader,
-  CustomerKebabMenu,
 } from '@zonofi/seller-design-system';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
 import React from 'react';
@@ -14,7 +13,13 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { CampaignAttemptCustomer, MetricData } from '@zonofi/seller-rtk-store';
+import {
+  CampaignAttemptCustomer,
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
+  MetricData,
+  SiftScreenEnum,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 interface ModifiedCustomers extends Omit<CampaignAttemptCustomer, 'stats'> {
   stats: MetricData[];
@@ -56,6 +61,7 @@ interface CampaignAttemptsProps {
   }[];
   setAttemptId: React.Dispatch<React.SetStateAction<string>>;
   attemptId: string;
+  isCTWAEnabled: boolean;
 }
 
 export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
@@ -80,6 +86,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   dates,
   attemptId,
   setAttemptId,
+  isCTWAEnabled,
 }) => {
   const mergeMetricsByInviteId = (data: any[]) => {
     const result: Record<string, ModifiedCustomers> = {};
@@ -114,17 +121,9 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
   };
 
   const getTableData = (data: CampaignAttemptCustomer[]) => {
-    const rowIndexToRowSpanCount = new Map<number, number>();
-    const rowToColIndexToRender = new Map<number, number[]>();
-    const columnData: any = [];
-    let newIndex = 0;
-    mergeMetricsByInviteId(data)?.forEach((item, index) => {
-      rowIndexToRowSpanCount.set(newIndex, item?.stats?.length || 1);
-      ++newIndex;
-      columnData.push({
-        sNo: !_.isUndefined(item?.sNo)
-          ? item?.sNo
-          : index + (startRecord || 1)?.toString(),
+    return data?.map((item, index) => {
+      return {
+        sNo: item?.isFooter ? '' : (index + startRecord)?.toString(),
         customerCode: item?.customerCode ?? '-',
         customerName: item?.name
           ? item?.name
@@ -132,7 +131,9 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               companyName: item?.firmName
                 ? item?.firmName
                 : item?.customerName || '-',
-              name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
+              name: `${item?.firstName ? `${item?.firstName} • ` : ''}+91${
+                (item?.mobileNo?.slice(3) || item?.phoneNumber?.slice(3)) ?? '-'
+              }`,
               profilePic: '',
               status: '',
               isHyperLinkWithNoUnderline: false,
@@ -143,10 +144,19 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               textStyle: { color: '#32A7E8' },
               textOverflowLimit: 25,
             },
+        addedDate: (
+          <div className="campaign-flex-column-gap">
+            <span className="seller-font-size-regular">
+              {moment(item?.addedDate).format('DD MMM')}
+            </span>
+            <span className="seller-font-size-small">
+              {moment(item?.addedDate).format('LT')}
+            </span>
+          </div>
+        ),
         sent: item?.sent ? (
           item?.sent
-        ) : item?.stats?.[0]?.MESSAGE_SENT ||
-          item?.stats?.[0]?.MESSAGE_DELIVERED ? (
+        ) : item?.stats?.MESSAGE_SENT || item?.stats?.MESSAGE_DELIVERED ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <CustomSvg
               svg={SHARED_SVGS.RightIcon}
@@ -158,19 +168,19 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             />
             <GetString
               text={
-                item?.stats?.[0]?.MESSAGE_SENT?.description ||
-                item?.stats?.[0]?.MESSAGE_DELIVERED?.description
+                item?.stats?.MESSAGE_SENT?.description ||
+                item?.stats?.MESSAGE_DELIVERED?.description
               }
               fontStyle="regular"
               fontSize="10px"
               fontColor="#2ABB7F"
             />
           </div>
-        ) : item?.stats?.[0]?.error ? (
+        ) : item?.stats?.error ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {renderErrorIcon()}
             <TexWithTruncate
-              title={item?.stats?.[0]?.error?.type ?? ''}
+              title={item?.stats?.error?.type ?? ''}
               truncateValue={36}
               color="#DD360C"
               fontSize={10}
@@ -181,98 +191,31 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         ),
         impressions: item?.impressions
           ? item?.impressions
-          : item?.stats?.[0]?.MESSAGE_SEEN
+          : item?.stats?.MESSAGE_SEEN
           ? renderTickIcon()
           : '-',
         engaged: item?.engaged
           ? item?.engaged
-          : item?.stats?.[0]?.engaged
+          : item?.stats?.engaged
           ? renderTickIcon()
           : '-',
         ordered: item?.ordered
           ? item?.ordered
-          : item?.stats?.[0]?.ordered
+          : item?.stats?.ordered
           ? renderTickIcon()
           : '-',
         style: {
           ...(item?.isFooter
             ? {
+                height: '65px',
                 backgroundColor: '#fff',
                 boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
                 zIndex: 9999999999999999999,
               }
             : {}),
         },
-      });
-      for (let i = 1; i < item?.stats?.length; i++) {
-        newIndex++;
-        columnData.push({
-          sNo: null,
-          customerCode: null,
-          customerName: item?.name ? item?.name : null,
-          sentDate: item?.stats?.[i]?.MESSAGE_SENT?.dateTime
-            ? moment(item?.stats?.[i]?.MESSAGE_SENT?.dateTime).format(
-                'DD/MM/YYYY'
-              )
-            : item?.stats?.[i]?.ERROR?.dateTime
-            ? moment(item?.stats?.[i]?.ERROR?.dateTime).format('DD/MM/YYYY')
-            : item?.stats?.[i]?.error?.dateTime
-            ? moment(item?.stats?.[i]?.error?.dateTime).format('DD/MM/YYYY')
-            : '-',
-          sent:
-            item?.stats?.[i]?.MESSAGE_SENT ||
-            item?.stats?.[i]?.MESSAGE_DELIVERED ? (
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <CustomSvg
-                  svg={SHARED_SVGS.RightIcon}
-                  colors={{
-                    fill: '#2ABB7F',
-                  }}
-                  height={20}
-                  width={20}
-                />
-                <GetString
-                  text={
-                    item?.stats?.[i]?.MESSAGE_SENT?.description ||
-                    item?.stats?.[i]?.MESSAGE_DELIVERED?.description
-                  }
-                  fontStyle="regular"
-                  fontSize="10px"
-                  fontColor="#2ABB7F"
-                />
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                {renderErrorIcon()}
-                {item?.stats?.[i] && (
-                  <TexWithTruncate
-                    title={Object.keys(item?.stats?.[i])
-                      ?.map((key) => normalizeString(key ?? ''))
-                      ?.join(',')}
-                    truncateValue={36}
-                    color="#DD360C"
-                    fontSize={10}
-                  />
-                )}
-              </div>
-            ),
-          impressions: item?.stats?.[i]?.MESSAGE_SEEN ? renderTickIcon() : '-',
-          engaged: item?.stats?.[i]?.engaged ? renderTickIcon() : '-',
-          ordered: item?.stats?.[i]?.ordered ? renderTickIcon() : '-',
-          style: {
-            ...(item?.isFooter
-              ? {
-                  backgroundColor: '#fff',
-                  boxShadow: 'rgba(0, 0, 0, 0.16) 0px 0px 3px 0.5px',
-                  zIndex: 9999999999999999999,
-                }
-              : {}),
-          },
-        });
-        rowToColIndexToRender.set(columnData.length - 1, [3, 4, 5, 6, 7]);
-      }
+      };
     });
-    return { columnData, rowIndexToRowSpanCount, rowToColIndexToRender };
   };
 
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
@@ -292,7 +235,9 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           ...globalStyles.m12,
           cursor: 'pointer',
         }}
-        onClick={() => {}}
+        onClick={() => {
+          downloadCampaignCustomer();
+        }}
       />
     );
   };
@@ -302,11 +247,12 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
       style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
     >
       <GetString text="Published Date" fontSize="14px" />
-      <div style={{ width: 225, ...globalStyles.mL12 }}>
+      <div style={{ width: 245, ...globalStyles.mL12 }}>
         <ZoSelect
           title=""
           value={
-            dates?.find((x) => x?.attemptDate === attemptId)?.attemptDate ?? ''
+            dates?.find((x) => x?.attemptDate === attemptId)?.attemptDate ??
+            dates?.[0]?.attemptDate
           }
           options={dates?.map((x) => ({
             label: x?.attemptDate,
@@ -324,27 +270,24 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
               style={{ width: 20, height: 20 }}
             />
           }
+          selectInputStyle={{ fontWeight: 400 }}
           customInputStyle={{
             height: '36px',
             borderRadius: '4px',
             fontSize: '12px',
             paddingRight: '0px',
+            fontWeight: 400,
             border: '0.5px solid #D9D9D9',
             //@ts-ignore
-            //@ts-ignore
-            // '& .MuiOutlinedInput-input': {
-            //   border: '1px solid #D9D9D9',
-            //   // border: '',
-            // },
+            '& .MuiSelect-select': {
+              marginTop: '4px',
+            },
           }}
           required={false}
         />
       </div>
     </div>
   );
-
-  const { columnData, rowIndexToRowSpanCount, rowToColIndexToRender } =
-    getTableData(customers || []);
 
   return (
     <div className="customer-products-list">
@@ -373,11 +316,16 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
             setPageSize: onSelectPage,
           }}
           filter={{
-            stringInputItemOptions: [],
-            listInputItemOptions: [],
+            listInputItemOptions: [ListInputItemOptions.campaignStatus],
+            listInputItemOptionsWithSearch: [
+              ListInputItemOptionsWithSearch.dynamicSegments,
+              ListInputItemOptionsWithSearch.routes,
+              ListInputItemOptionsWithSearch.segments,
+            ],
           }}
+          SiftScreenType={SiftScreenEnum.CAMPAIGN_ATTEMPTS}
           iconSize={25}
-          extraJSXElements={[renderDatesDropDown()]}
+          extraJSXElements={isCTWAEnabled ? [] : [renderDatesDropDown()]}
           search={{
             searchActiveScreen: 'campaignCustomers',
             handleKeyEnter: handleKeyEnter,
@@ -390,7 +338,7 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
         />
       </div>
 
-      {!openCampaignDrawer && <AppliedSmartFilterView />}
+      <AppliedSiftFilterView />
       {isLoading ? (
         <div style={{ width: '100%', display: 'flex' }}>
           <TableSkeleton columnCount={7} />
@@ -416,14 +364,13 @@ export const CampaignAttempts: React.FC<CampaignAttemptsProps> = ({
           />
         </div>
       ) : (
-        <div style={{ overflow: 'scroll' }}>
+        <div style={{ overflow: 'scroll', height: '100%' }}>
           <AllInclusiveTable
             columns={columns}
-            data={columnData}
+            data={getTableData(customers || [])}
             overrideCellWidth={true}
             columnIndicesAllowedToBeSpanned={[0, 1, 2, 8]}
-            rowIndexToRowSpanCount={rowIndexToRowSpanCount}
-            rowToColIndexToRender={rowToColIndexToRender}
+            TableStyles={{ height: '100%' }}
             cellStyles={{
               verticalAlign: 'top',
               paddingTop: '12px',

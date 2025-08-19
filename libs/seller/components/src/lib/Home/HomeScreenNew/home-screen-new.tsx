@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './home-screen-new.scss';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -17,9 +17,9 @@ import {
   updateActiveTourTooltipIndex,
   updateIsTourActive,
   updateActiveChecklistItemIndex,
-  updateTourHomePageModal,
-  getHomeTourModal,
   useAppSelector,
+  getSpashScreenWelcomeModal,
+  updateSpashScreenWelcomeModal,
 } from '@zonofi/seller-rtk-store';
 
 export interface HomeScreenNewProps {
@@ -32,8 +32,10 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   isLoading,
 }) => {
   const { calculateCompletionPercentage } = useHomeScreenNew();
-  const InitialModalState = useAppSelector(getHomeTourModal);
-  const [openWelcomeSplash, setOpenWelcomeSplash] = useState(InitialModalState);
+
+  const showSplashScreenWelcomeModal = useAppSelector(
+    getSpashScreenWelcomeModal
+  );
 
   // const [showPopup, setShowPopup] = useState(() => {
   //   const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
@@ -134,23 +136,24 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           </div>
         </div>
       </div>
-      <WelcomeSplashScreenModal
-        open={openWelcomeSplash}
-        onClose={() => {
-          setOpenWelcomeSplash(false);
-          dispatch(updateTourHomePageModal(false));
-        }}
-        secondaryButton={{
-          onPress: () => {
-            setOpenWelcomeSplash(false);
-            dispatch(updateIsTourActive(true));
-            dispatch(updateActiveTourTooltipIndex(0));
-            dispatch(updateActiveTourModuleIndex(0));
-            dispatch(updateActiveChecklistItemIndex(0));
-            navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
-          },
-        }}
-      />
+      {showSplashScreenWelcomeModal && (
+        <WelcomeSplashScreenModal
+          open={showSplashScreenWelcomeModal}
+          onClose={() => {
+            dispatch(updateSpashScreenWelcomeModal(false));
+          }}
+          secondaryButton={{
+            onPress: () => {
+              dispatch(updateSpashScreenWelcomeModal(false));
+              dispatch(updateIsTourActive(true));
+              dispatch(updateActiveTourTooltipIndex(0));
+              dispatch(updateActiveTourModuleIndex(0));
+              dispatch(updateActiveChecklistItemIndex(0));
+              navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+            },
+          }}
+        />
+      )}
     </div>
   );
 };

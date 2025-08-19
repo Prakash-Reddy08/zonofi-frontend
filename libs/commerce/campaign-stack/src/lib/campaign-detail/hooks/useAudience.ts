@@ -23,7 +23,7 @@ import {
   DeleteCampaignAudienceRequest,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import _ from 'lodash';
@@ -49,9 +49,10 @@ export const useAudienceList = (props: AudienceListProps) => {
     useLazyGetCampaignAudienceQuery();
   // const [downloadCampaignCustomerApi, downloadCampaignCustomeResponse] =
   //   useCampaignCustomerReportDownloadMutation();
-  const [params] = useSearchParams();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
-  const campaignId = params?.get('id') || '';
+  const location = useLocation();
+
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [audienceIds, setAudienceIds] = useState<string[]>([]);

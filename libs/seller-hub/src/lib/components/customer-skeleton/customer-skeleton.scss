@@ -1,0 +1,19 @@
+.customer-list-skeleton {
+  padding: 10px;
+  margin: 20px;
+  border-radius: 12px;
+  background-color: #ffff;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    gap: 16px;
+    margin: 12px;
+  }
+
+  &__text {
+    flex: 1;
+    gap: 4px;
+  }
+}

@@ -7,7 +7,7 @@ import { PaymentSuccess } from './payment-success';
 import { PaymentFailed } from './payment-failed';
 import { usePaymentModal } from './hooks/use-payment-modal';
 import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
-import { Plan } from '@zonofi/seller-rtk-store';
+import UserAgreement from './user-agreement';
 
 interface PaymentModalProps {
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -37,6 +37,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     handleSuggestPlan,
     setToastMsg,
     toastMsg,
+    handleSignAgreement,
   } = usePaymentModal();
 
   useEffect(() => {
@@ -53,27 +54,43 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     };
   }, [setIsOpen]);
 
+  let donstShowOverlay = isPaymentScreen;
+  if (currentScreen === 'userAgreement') {
+    donstShowOverlay = false;
+  }
+
   return (
     <>
-      <div className={isPaymentScreen ? '' : 'pricing-modal-overlay'}>
+      <div className={donstShowOverlay ? '' : 'pricing-modal-overlay'}>
         <div
           style={{
             display: 'flex',
             flex: 1,
-            width: isPaymentScreen ? '100%' : '80%',
+            width: donstShowOverlay ? '100%' : '80%',
           }}
           className="pricing-modal"
         >
-          {!isPaymentScreen && (
+          {!donstShowOverlay && (
             <img
               src={SHARED_SVGS.CloseCrossIcon}
               width={16}
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                setIsOpen(false);
+                if (currentScreen === 'userAgreement') {
+                  setCurrentScreen('planSelection');
+                }
+              }}
               alt=""
               className="close-btn"
             />
           )}
-          {currentScreen === 'planSelection' ? (
+          {currentScreen === 'userAgreement' ? (
+            <UserAgreement
+              setCurrentScreen={setCurrentScreen}
+              isPaymentScreen={donstShowOverlay}
+              handleSignAgreement={handleSignAgreement}
+            />
+          ) : currentScreen === 'planSelection' ? (
             <>
               {/* {!isPaymentScreen && (
                 <div className="subscription-status primary-font-regular">
@@ -94,7 +111,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 handleSuggestPlan={handleSuggestPlan}
                 isLoading={subscribeAPIResponse?.isLoading}
                 selectedPlan={selectedPlan}
-                isPaymentScreen={isPaymentScreen}
+                isPaymentScreen={donstShowOverlay}
                 currentPlan={currentPlan}
               />
             </>

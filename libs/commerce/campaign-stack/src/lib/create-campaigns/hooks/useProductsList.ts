@@ -30,7 +30,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
 import {} from '../CreateCampaigns';
 import _ from 'lodash';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { parsedProductsList } from '../configs/parsedProducts';
 
 interface ProductListHookProps {
@@ -78,8 +78,9 @@ export const useProductsList = (props: ProductListHookProps) => {
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const workspace = useAppSelector(getWorkspace);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
-  const [params] = useSearchParams();
-  const campaignId = params?.get('id') || '';
+
+  const location = useLocation();
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const productsData = [
     ...(campaignProductsResponse?.data?.data?.products ?? []),
@@ -411,7 +412,7 @@ export const useProductsList = (props: ProductListHookProps) => {
         productsData?.map((x) => x?.productVariants?.[0]?.productVariantId)
       );
       onChange('totalProducts', campaignProductsResponse?.data?.data?.total);
-      onChange('productsData', productsData);
+      onChange('productsData', campaignProductsResponse?.data?.data?.products);
     }
   }, [campaignProductsResponse]);
 

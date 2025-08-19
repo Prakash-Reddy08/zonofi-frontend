@@ -229,6 +229,18 @@ export interface BusinessPlanDetailsRequest {
     sellerWorkspaceId: string;
   };
 }
+
+export interface SendAgreementDetailsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    isAgreementAccepted: boolean;
+    name: string;
+    email: string;
+    ipAddress: string;
+  };
+}
 export interface Plan {
   plan_code: string;
   plan_id: string;

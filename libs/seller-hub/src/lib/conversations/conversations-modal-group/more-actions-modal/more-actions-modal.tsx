@@ -3,7 +3,6 @@ import { ConversationUpdateModal } from '../../conversation-update-modal/convers
 import { ModalContentsList } from '../../modal-contents-list';
 import { ConvervationModalVariant, ModalContentItemData } from '../../../types';
 import { SVGS } from '../../../assets';
-import './more-action-modal.scss';
 
 interface MoreActionsModalProps {
   open: boolean;
@@ -20,11 +19,7 @@ export const MoreActionsModal: React.FC<MoreActionsModalProps> = ({
 }) => {
   const options: ModalContentItemData[] = [
     {
-      icon: (
-        <div className="change-status-button">
-          <img src={SVGS.ChangeStatus} alt="change-status" />
-        </div>
-      ),
+      icon: <img src={SVGS.ChangeStatus} alt="change-status" />,
       title: 'Change Status',
       onPress: () => onActionPress('update-status'),
     },
@@ -37,7 +32,7 @@ export const MoreActionsModal: React.FC<MoreActionsModalProps> = ({
       header="More Actions"
       customerName={customerName}
     >
-      <ModalContentsList data={options} />
+      <ModalContentsList data={options} showArrow={true} />
     </ConversationUpdateModal>
   );
 };

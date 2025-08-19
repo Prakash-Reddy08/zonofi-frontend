@@ -50,6 +50,10 @@ export enum CampaignMessageEnum {
   TOO_MANY_REQUEST = 'TOO_MANY_REQUEST',
   INVALID_REQUEST = 'INVALID_REQUEST',
   UNKNOWN_ERROR = 'UNKNOWN_ERROR',
+  Total_Impressions = 'Total Impressions',
+  Total_Engaged = 'Total Engaged',
+  Total_Sent = 'Total Sent',
+  Total_Ordered = 'Total Ordered',
   INVALID_RECIPIENT = 'INVALID_RECIPIENT',
   INCAPABLE_RECIPIENT = 'INCAPABLE_RECIPIENT',
   RECIPIENT_BLOCKED = 'RECIPIENT_BLOCKED',
@@ -247,6 +251,7 @@ export interface CampaignItem {
   productVariantsCount: number;
   publishedDate: string;
   type: string;
+  audienceType?: string;
 }
 
 export enum CampaignMessage {
@@ -256,6 +261,7 @@ export enum CampaignMessage {
   SELLER_WABA_NUMBER = 'seller_waba_number',
   SELLER_WABA_NUMBER_WA_ME_LINK = 'seller_waba_number_wa_me_link',
   CAMPAIGN_NAME = 'campaign_name',
+  PRODUCT = 'product',
   CUSTOM_MESSAGE = 'custom_message',
 }
 
@@ -519,6 +525,10 @@ export interface CampaignDetails {
   type: string;
   productView: string;
   template: WhatsappTemplateData;
+  teamMembers: {
+    memberId: string;
+    memberName: any;
+  }[];
   source: string;
   audienceType: 'static' | 'dynamic';
   schedule: {
@@ -959,6 +969,8 @@ export interface CampaignCustomerReportDownloadRequest {
   filters: {
     campaignStatus?: string[];
     segments?: string[];
+    routes?: string[];
+    dynamicSegments?: string[];
   };
 }
 
@@ -1171,6 +1183,7 @@ export interface CampaignAttemptCustomer {
   engaged?: JSX.Element;
   ordered?: JSX.Element;
   isFooter?: boolean;
+  addedDate?: string;
 }
 
 export interface CampaignAttemptsResponse {
@@ -1195,6 +1208,24 @@ export interface CampaignAttemptsResponse {
       id: string;
       attemptDate: string;
     }[];
+    filters: {
+      dynamicSegments: {
+        id: string;
+        name: string;
+      }[];
+      routes: {
+        id: string;
+        name: string;
+      }[];
+      segments: {
+        id: string;
+        name: string;
+      }[];
+      campaignStatus: {
+        key: string;
+        formattedKey: string;
+      }[];
+    };
   };
 }
 
@@ -1205,12 +1236,17 @@ export interface CampaignAttemptsRequest {
   attemptId?: string;
   pageNo: number;
   pageSize: number;
+  campaignStatusList?: string[];
+  dynamicSegmentsList?: string[];
+  routesList?: string[];
+  segmentsList?: string[];
 }
 
 export interface DeleteCampaignAudienceResponse {}
 export interface DeleteCampaignAudienceRequest {
   campaignId: string;
   workspaceId: string;
+  sellerWorkspaceId?: string;
   body: {
     audienceType: 'static' | 'dynamic';
     customerGroupIds?: string[];

@@ -266,8 +266,8 @@ export const useWeeklySalesTrends = () => {
       },
     },
     grid: {
-      left: '2%',
-      right: '2%',
+      left: '3%',
+      right: '3%',
       bottom: '15%',
       containLabel: true,
     },

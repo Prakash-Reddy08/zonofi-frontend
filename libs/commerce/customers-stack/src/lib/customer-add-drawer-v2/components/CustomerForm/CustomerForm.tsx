@@ -128,6 +128,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       listHeadDivisionAPI(selectedPrincipal.sellerId);
       listDivisionAPI({
         workspaceId: selectedPrincipal.sellerId,
+        sortBy: 'createdDate',
       });
     }
   }, [selectedPrincipal?.sellerId]);

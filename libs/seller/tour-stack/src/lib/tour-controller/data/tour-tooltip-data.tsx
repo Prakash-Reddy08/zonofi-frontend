@@ -1100,7 +1100,6 @@ export const TourTooltipData = (
         ),
         spotlightClicks: false,
         data: {
-          moduleStartTooltip: 7,
           step: 1,
           totalSteps: 3,
           buttonName: 'Start',
@@ -1145,7 +1144,6 @@ export const TourTooltipData = (
         placement: 'right-start',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 8,
           tooltip: true,
           goBack: false,
           arrowDirection: 'left-start',
@@ -1473,7 +1471,6 @@ export const TourTooltipData = (
         placement: 'left-start',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 9,
           arrowDirection: 'right-start',
           tooltip: true,
           showBorder: true,
@@ -1567,7 +1564,6 @@ export const TourTooltipData = (
       {
         target: '.campaign-jtbd-form-card .image-selection-container',
         disableBeacon: true,
-        disableOverlay: true,
         offset: 0,
         floaterProps: {
           hideArrow: true,
@@ -1588,6 +1584,7 @@ export const TourTooltipData = (
         data: {
           tooltip: true,
           arrowDirection: 'bottom-center',
+          moduleStartTooltip: 7,
           goBack: false,
         },
       },

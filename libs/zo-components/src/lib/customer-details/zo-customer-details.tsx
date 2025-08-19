@@ -17,7 +17,7 @@ export interface CustomerDetails {
   id: string;
   companyName: JSX.Element | string;
   customerName: string;
-  mobileNumber: string;
+  mobileNumber?: string;
   address?: string;
   invitationNotSent?: boolean;
   invitationSent?: boolean;

@@ -44,7 +44,7 @@ export const getMapOfPaymentsModeCode = (code: string) => {
 export const getLedgerDocType = (type: string) => {
   switch (type) {
     case 'INV':
-      return 'Purchase Invoice';
+      return 'Sales Invoice';
     case 'PYMNT':
       return 'Payment Transaction';
     case 'CN':
@@ -55,6 +55,12 @@ export const getLedgerDocType = (type: string) => {
       return 'Credit Opening Balance';
     case 'DOB':
       return 'Debit Opening Balance';
+    case 'PINV':
+      return 'Purchase Invoice';
+    case 'SPMT':
+      return 'Payment';
+    case 'RCPT':
+      return 'Receipt';
     default:
       return '';
   }

@@ -18,19 +18,27 @@ export const MessageCard: React.FC<ConversationMessageProps> = (props) => {
     TemplateComponents
   );
   return (
-    <div className="message-card font-regular">
-      {isWhatsapp ? (
-        <img src={SVGS.Whatsapp} alt="wa-msg" />
-      ) : (
-        <Avatar id={userId} title={userName} />
-      )}
-      {/* Content */}
-      <div className="msg-contents">
-        <div className="msg-contents-header font-semibold">
-          <span className="msg-contents-header-name">{userName}</span>
-          <span className="msg-contents-header-time">{msgTime}</span>
+    <div className="message-with-avatar">
+      <div className="message-card font-regular">
+        <div className="msg-avatar">
+          {isWhatsapp ? (
+            <img src={SVGS.Whatsapp} alt="wa-msg" height={40} width={40} />
+          ) : (
+            <Avatar id={userId} title={userName} />
+          )}
         </div>
-        {renderedComponents}
+        <div className="msg-contents">
+          <div className="msg-contents-header">
+            <span className="msg-contents-header-name font-semibold">
+              {userName}
+              {isWhatsapp && <div className="customer-tag">Customer</div>}
+            </span>
+            <span className="msg-contents-header-time font-regular">
+              {msgTime}
+            </span>
+          </div>
+          {renderedComponents}
+        </div>
       </div>
     </div>
   );

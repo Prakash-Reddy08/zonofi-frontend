@@ -35,6 +35,7 @@ export interface ConversationData {
 interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
   tags: string[];
+  customerType?: 'new' | 'new_lead';
 }
 
 interface ConversationPagination {
@@ -99,9 +100,25 @@ export interface ConversationMessagesResponse {
   message: string;
 }
 
+export enum MsgError {
+  REENGAGEMENT_ERROR = 'REENGAGEMENT_ERROR',
+}
+
+export interface MsgStats {
+  REENGAGEMENT_ERROR: {
+    dateTime: string;
+    description: string;
+  };
+  error: {
+    dateTime: string;
+    type: MsgError;
+    description: 'Re-engagement message';
+  };
+}
+
 export interface ConversationMessage {
   entityType: string;
-  stats: Record<string, { datetime: string; description?: string }>;
+  stats: MsgStats;
   workspace_entityType_entityId: string;
   created_at: string;
   attemptId: string;
@@ -117,4 +134,22 @@ export interface ConversationMessage {
   timetoken: string;
   workspace_entityType: string;
   customerId: string;
+}
+
+export interface MessageMediaRequest {
+  fileName: string;
+  type: string;
+  method: 'GET' | 'PUT';
+  channelId?: string;
+  messageId?: string;
+  contentType: string;
+  userId?: string;
+}
+
+export interface PublishMessagePayload {
+  sellerWorkspaceId: string;
+  conversationId?: string;
+  channelId?: string;
+  inviteIds?: string[];
+  message: MessagePayload;
 }

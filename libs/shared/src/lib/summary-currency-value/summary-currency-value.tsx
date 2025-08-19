@@ -62,7 +62,7 @@ export const SummaryCurrencyValue: React.FC<SummaryCurrencyValue> = ({
       </span>
       <TogglePopUp
         heading={popupLabel}
-        value={getAmountFormatted(value) ?? '0'}
+        value={value ? '₹' + value?.toString() : '0'}
       />
     </div>
   );

@@ -130,7 +130,6 @@ export const OrderListScreen: React.FC = () => {
               onSelectCriteria={setSelectedCriteria}
               selectedCriteria={selectedCriteria}
               onUpdateSearchParameter={updateSearchParameter}
-              fetchSearchListApi={fetchSearchListApi}
               searchKey={searchFilterKey}
               setSearchKey={setSearchFilterKey}
               onSearchCancel={() => {

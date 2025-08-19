@@ -83,6 +83,11 @@ export const useBeatPlan = () => {
     Record<any, ColumnConfig>
   >(beatPlanListViewConfig);
 
+  const [isBeatPlanHover, setIsBeatPlanHover] = useState({
+    open: false,
+    id: '',
+  });
+
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.BEAT_PLANS_SCREEN)
   );
@@ -165,9 +170,9 @@ export const useBeatPlan = () => {
       body: {
         startDate: monthStart,
         endDate: monthEnd,
-        pageNo: pageNo,
+        ...(!_.isEmpty(searchKey) ? { pageNo: 1 } : { pageNo: pageNo }),
         pageSize: pageSize,
-        ...(customerGroups ? { customerGroupRouteIds: customerGroups } : {}),
+        ...(customerGroups ? { customerGroupSegmentIds: customerGroups } : {}),
         ...(customers ? { customerIds: customers } : {}),
         ...(teamMembers ? { teamMemberIds: teamMembers } : {}),
         isSendListView: true,
@@ -401,5 +406,7 @@ export const useBeatPlan = () => {
     additionalColumns,
     beatPlanListConfig,
     setBeatPlanListConfig,
+    isBeatPlanHover,
+    setIsBeatPlanHover,
   };
 };

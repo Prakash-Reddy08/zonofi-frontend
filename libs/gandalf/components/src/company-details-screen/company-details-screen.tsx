@@ -214,7 +214,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
               />
             </div>
           </div>
-          {/* <div className="detailAddress_sec">
+          <div className="detailAddress_sec">
             <div className="headingSec">
               <h3 className="primary-font-semibold">Company Address</h3>
               {!isEditingAddress && (
@@ -351,7 +351,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 </div>
               </div>
             )}
-          </div> */}
+          </div>
         </div>
         <div className="details_bottomSec">
           <Button className="backbutton" variant="text" onClick={goBack}>
@@ -383,18 +383,6 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                     ? '#454545'
                     : '#FFFFFF'
                 }
-                colors={{
-                  stroke:
-                    isEmpty(sellerDetails?.companyName) ||
-                    isEmpty(sellerDetails?.contactName)
-                      ? '#454545'
-                      : '#FFFFFF',
-                  fill:
-                    isEmpty(sellerDetails?.companyName) ||
-                    isEmpty(sellerDetails?.contactName)
-                      ? '#454545'
-                      : '#FFFFFF',
-                }}
                 className="GstinIcon"
               />
             }
