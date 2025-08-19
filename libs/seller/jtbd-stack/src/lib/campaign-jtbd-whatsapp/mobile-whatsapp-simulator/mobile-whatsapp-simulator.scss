@@ -1,0 +1,143 @@
+@use '../../common/campaign-simulator-common.scss' as *;
+
+.mobile-whatsapp-simulator {
+  @include flexGap(column, 0px);
+  border-radius: 50px;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+
+  &-header {
+    @include flexGap(column, 0px);
+    align-items: flex-start;
+    align-self: stretch;
+    background: #f6f6f6;
+    box-shadow: 0px 0.33px 0px 0px #a6a6aa;
+    border-radius: 50px 50px 0px 0px;
+    user-select: none;
+
+    .status-bar {
+      @include flexGap(row, 0px);
+      justify-content: space-between;
+      padding: 12px 32px;
+      padding-bottom: 4px;
+      width: 100%;
+      box-sizing: border-box;
+
+      &-left {
+        &-time {
+          width: 54px;
+          text-align: center;
+          color: #171717;
+          font-size: 15px;
+        }
+      }
+    }
+
+    .profile-bar {
+      @include flexGap(row, 0px);
+      padding: 8px 16px;
+      padding-right: 12px;
+      align-items: center;
+      width: 100%;
+      box-sizing: border-box;
+
+      &-left {
+        @include flexGap(row, 16px);
+        flex: 1;
+        align-items: center;
+
+        &-data {
+          @include flexGap(row, 8px);
+          align-items: center;
+
+          &-icon {
+            width: 32px;
+            height: 32px;
+          }
+
+          &-details {
+            @include flexGap(column, 0px);
+
+            .details-heading {
+              font-size: 16px;
+              color: #000000;
+              letter-spacing: 0.3px;
+              text-overflow: ellipsis;
+              overflow: hidden;
+              white-space: nowrap;
+              width: 200px;
+            }
+
+            .details-description {
+              font-size: 10px;
+              color: #8e8e93;
+            }
+          }
+        }
+      }
+
+      &-right {
+        @include flexGap(row, 20px);
+        align-items: center;
+      }
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 0px);
+    flex: 1;
+    overflow: hidden;
+  }
+
+  &-footer {
+    @include flexGap(column, 0px);
+    padding-top: 6px;
+    border-radius: 0px 0px 50px 50px;
+    background: #f6f6f6;
+    box-shadow: 0px -0.33px 0px 0px #a6a6aa;
+
+    .chat-bar {
+      @include flexGap(row, 12px);
+      padding: 0px 12px;
+      padding-bottom: 6px;
+      align-items: flex-end;
+
+      &-add {
+        margin-bottom: 10px;
+      }
+
+      &-input {
+        @include flexGap(row, 0px);
+        flex: 1;
+      }
+
+      &-send {
+        cursor: pointer;
+        margin-bottom: 8px;
+      }
+    }
+
+    .footer-navigation {
+      display: flex;
+      width: 100%;
+      height: 20px;
+      padding-bottom: 9px;
+      align-items: flex-end;
+      justify-content: center;
+
+      &-bar {
+        width: 150px;
+        height: 6px;
+        background-color: #000000;
+        border-radius: 50px;
+      }
+    }
+  }
+}
+
+.no-frame {
+  border: 0px !important;
+  border-radius: 0px !important;
+}

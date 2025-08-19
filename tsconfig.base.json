@@ -117,6 +117,8 @@
       ],
       "@zonofi/seller-erp-stack": ["libs/seller/erp-stack/src/index.ts"],
       "@zonofi/seller-hub": ["libs/seller-hub/src/index.ts"],
+      "@zonofi/seller-jtbd-stack": ["libs/seller/jtbd-stack/src/index.ts"],
+      "@zonofi/seller-jtbd-stack/*": ["libs/seller/jtbd-stack/src/lib/*"],
       "@zonofi/seller-onboarding-stack": [
         "libs/seller/onboarding-stack/src/index.ts"
       ],
