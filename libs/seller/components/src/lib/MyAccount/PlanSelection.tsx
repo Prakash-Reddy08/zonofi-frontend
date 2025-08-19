@@ -58,7 +58,7 @@ const features: Feature[] = [
   },
 ];
 
-const plans: Plan[] = [
+export const plans: Plan[] = [
   {
     id: 'entrepreneur',
     name: 'Entrepreneur',
