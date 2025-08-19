@@ -1,7 +1,17 @@
 import React from 'react';
 import './simulator-layout.scss';
-import { dispatch, updateInfoModal } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getChosenPlanInMyAccount,
+  updateChosenPlanInMyAccount,
+  updateInfoModal,
+  updateIsPaymentModalOpen,
+  updateOverlay,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { InfoModalEnum } from '@zonofi/seller-rtk-store';
+import { CustomRadio, plans } from '@zonofi/seller-components';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface BodyItem {
   title: string;
@@ -10,6 +20,7 @@ interface BodyItem {
 }
 
 interface SimulatorLayoutScreenProps {
+  contentIndex?: number;
   leftHeading: string;
   leftHeadingIcon: JSX.Element;
   leftBodyHeading: string;
@@ -19,6 +30,7 @@ interface SimulatorLayoutScreenProps {
 }
 
 export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
+  contentIndex = undefined,
   leftHeading,
   leftHeadingIcon,
   leftBodyHeading,
@@ -26,6 +38,8 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
   rightHeading,
   rightBody,
 }) => {
+  const chosenPlan = useAppSelector(getChosenPlanInMyAccount);
+
   return (
     <div className="simulator-layout primary-font-regular">
       <div className="simulator-layout-left">
@@ -42,23 +56,153 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
           <span className="simulator-layout-left-body-heading primary-font-bold">
             {leftBodyHeading}
           </span>
-          <div className="simulator-layout-left-body-description">
-            <div className="simulator-layout-left-body-description-items">
-              {leftBodyItems?.map((item: BodyItem) => {
+          {(!contentIndex || contentIndex !== 5) && (
+            <div className="simulator-layout-left-body-description">
+              <div className="simulator-layout-left-body-description-items">
+                {leftBodyItems?.map((item: BodyItem) => {
+                  return (
+                    <div className="body-description-item">
+                      {item?.image}
+                      <span className="body-description-item-heading primary-font-semibold">
+                        {item?.title}
+                      </span>
+                      <span className="body-description-item-content primary-font-regular">
+                        {item?.description}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {contentIndex && contentIndex === 5 && (
+            <div className="simulator-layout-left-body-plans">
+              {plans?.map((plan) => {
                 return (
-                  <div className="body-description-item">
-                    {item?.image}
-                    <span className="body-description-item-heading primary-font-semibold">
-                      {item?.title}
-                    </span>
-                    <span className="body-description-item-content primary-font-regular">
-                      {item?.description}
-                    </span>
+                  <div
+                    className={`simulator-layout-left-body-plans-plan ${
+                      chosenPlan?.id === plan?.id ? 'selected' : ''
+                    }`}
+                    key={plan?.id}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      dispatch(updateChosenPlanInMyAccount(plan));
+                    }}
+                  >
+                    {plan?.id === chosenPlan?.id && (
+                      <div className="simulator-layout-left-body-plans-plan-border" />
+                    )}
+                    {plan?.id === 'entrepreneur' && (
+                      <span className="simulator-layout-left-body-plans-plan-suggested">
+                        Suggested Plan
+                      </span>
+                    )}
+                    <div className="simulator-layout-left-body-plans-plan-content">
+                      <div className="simulator-layout-left-body-plans-plan-content-data">
+                        <img
+                          src={plan.icon}
+                          alt={`plan-${plan?.id}-icon`}
+                          width={43}
+                          height={38}
+                        />
+                        <div className="simulator-layout-left-body-plans-plan-content-data-text">
+                          <span className="simulator-layout-left-body-plans-plan-content-data-text-heading primary-font-semibold">
+                            {plan?.name}
+                          </span>
+                          <span className="simulator-layout-left-body-plans-plan-content-data-text-description primary-font-regular">
+                            {plan.description}
+                          </span>
+                          <span className="simulator-layout-left-body-plans-plan-content-data-text-pricing primary-font-regular">
+                            <span className="primary-font-semibold simulator-layout-left-body-plans-plan-content-data-text-pricing-value">
+                              {plan?.id === 'corporate'
+                                ? 'Set Up + Monthly Fee'
+                                : `₹${plan?.priceINR}`}
+                            </span>
+                            {plan?.id !== 'corporate' && '/month'}
+                          </span>
+                        </div>
+                      </div>
+                      <CustomRadio
+                        key={plan?.id}
+                        checked={plan?.id === chosenPlan?.id}
+                        onSelect={() => {
+                          dispatch(updateChosenPlanInMyAccount(plan));
+                        }}
+                        customRadioStyles={{
+                          outerBodyStyle: {
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            padding: '4px',
+                            boxSizing: 'border-box',
+                            borderRadius: '50%',
+                            border: '1px solid #32A7E8',
+                            backgroundColor: 'transparent',
+                          },
+                          innerBodyStyle: {
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderRadius: '50%',
+                            backgroundColor: '#32A7E8',
+                          },
+                        }}
+                      />
+                    </div>
+                    {plan?.id === 'entrepreneur' && (
+                      <>
+                        <div className="simulator-layout-left-body-plans-plan-divider" />
+                        <span className="simulator-layout-left-body-plans-plan-entrepreneur-description primary-font-regular">
+                          <span className="primary-font-semibold bullets">
+                            <span>✓</span>{' '}
+                            <span className="content">
+                              *Additional usage billed ₹10/ active
+                              customer/month.
+                              <span className="simulator-layout-left-body-plans-plan-entrepreneur-description-link primary-font-regular">
+                                {' '}
+                                Fair usage policy apply
+                              </span>
+                            </span>
+                          </span>
+                          <span className="primary-font-semibold bullets">
+                            <span>✓</span>{' '}
+                            <span className="content">
+                              WABA set up charges - zero. Facebook / Meta
+                              charges on Actuals.
+                            </span>
+                          </span>
+                          <span className="primary-font-semibold bullets">
+                            <span>✓</span>{' '}
+                            <span className="content">
+                              Monthly billing starts 15 day after payment.{' '}
+                              <span className="primary-font-semibold">
+                                No questions asked refund within this period.
+                              </span>
+                            </span>
+                          </span>
+                        </span>
+                      </>
+                    )}
                   </div>
                 );
               })}
             </div>
-          </div>
+          )}
+          {contentIndex && contentIndex === 5 && (
+            <div className="simulator-layout-left-body-footer">
+              <ZoButton
+                label={'Choose This Plan'}
+                onClick={() => {
+                  dispatch(updateOverlay(true));
+                  dispatch(updateIsPaymentModalOpen(true));
+                }}
+                className="simulator-layout-left-body-footer-btn primary-font-regular"
+              />
+            </div>
+          )}
         </div>
       </div>
       <div className="simulator-layout-right">

@@ -216,6 +216,10 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
         },
       ],
     },
+    {
+      bodyTitle: 'Simple pricing. Single product. Unlimited users',
+      bodyItems: [],
+    },
   ];
 
   const renderSimulator = () => {
@@ -244,7 +248,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
       case InfoModalEnum.ZO_SYNC_INFO_MODAL:
         return <ZoSyncInfoModal />;
       case InfoModalEnum.ZO_SYNC_PURCHACE_NUDGE_MODAL:
-        return <ZoSyncPaymentNudgeModal />;
+        return <ZoSyncPaymentNudgeModal setContentIndex={setContentIndex} />;
       default:
         return null;
     }
@@ -253,6 +257,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
   return (
     <>
       <SimulatorLayout
+        contentIndex={contentIndex}
         leftHeading={'Publish on WhatsApp'}
         leftHeadingIcon={
           <img
