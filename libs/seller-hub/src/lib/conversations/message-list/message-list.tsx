@@ -25,7 +25,7 @@ export const MessageList: React.FC<MessageListProps> = ({
       {isLoading ? (
         <ListSkeleton />
       ) : (
-        data.map(({ pubnubMessage, timetoken }) => (
+        data.map(({ pubnubMessage, timetoken, stats }) => (
           <MessageCard message={pubnubMessage} timetoken={timetoken} />
         ))
       )}
