@@ -1,8 +1,13 @@
 import {
   ConversationData,
   ConversationStatusGroup,
+  dispatch,
+  getSellerWorkspaceId,
+  updateWaConfig,
+  useAppSelector,
+  useLazyGetWhatsappConfigQuery,
 } from '@zonofi/zono-money-store';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ConversationCard } from '../conversation-card/conversation-card';
 import './conversation-list.scss';
 import { EmptyStateView, ListSkeleton, SpinnerLoader } from '../../components';
@@ -34,6 +39,19 @@ export const ConversationList: React.FC<ConversationListProps> = ({
   findStatusCategory,
   findTagType,
 }) => {
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
+
+  useEffect(() => {
+    getWaConfig({ sellerWorkspaceId });
+  }, []);
+
+  useEffect(() => {
+    if (getWaConfigResponse.isSuccess && getWaConfigResponse.data) {
+      dispatch(updateWaConfig(getWaConfigResponse.data));
+    }
+  }, [getWaConfigResponse]);
+
   return (
     <div className="conversation-list" onScroll={onScroll}>
       {isLoading ? (

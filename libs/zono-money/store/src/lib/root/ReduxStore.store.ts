@@ -12,6 +12,7 @@ import { productSlice } from '../product';
 import { paymentSlice } from '../payment/payment-slice';
 import { commonDataSlice } from '../common';
 import { tourSlice } from '../tour';
+import { conversationSlice } from '../conversations';
 
 const persistConfig = {
   key: 'root',
@@ -26,6 +27,7 @@ const persistConfig = {
     paymentSlice.name,
     commonDataSlice.name,
     tourSlice.name,
+    conversationSlice.name,
   ],
 };
 

@@ -372,64 +372,64 @@ export const LedgerScreen: React.FC = () => {
       color: theme.text.primary,
       isButton: false,
     },
-    {
-      heading: 'Credited',
-      value: summaryData?.creditAmount ?? 0,
-      color: colors.mariGold.color,
-      isButton: true,
-      buttonAction: () => {
-        setSelectedTab(0);
-        dispatch(
-          updateListInputItem({
-            value: [
-              {
-                id: 'PYMNT',
-                value: 'Payment Transaction',
-                selected: true,
-                eitherOr: false,
-              },
-            ],
-            key: ListInputItemOptions.ledgerTransactionType,
-          })
-        );
-        dispatch(updateAppliedFilters());
-      },
-    },
-    {
-      heading: 'Debited',
-      value: summaryData?.debitAmount ?? 0,
-      color: colors.middleGreen.color,
-      isButton: true,
-      buttonAction: () => {
-        dispatch(
-          updateListInputItem({
-            value: [
-              {
-                id: 'CN',
-                value: 'Credit Note',
-                selected: true,
-                eitherOr: false,
-              },
-              {
-                id: 'DN',
-                value: 'Debit Note',
-                selected: true,
-                eitherOr: false,
-              },
-              {
-                id: 'INV',
-                value: 'Purchase Invoice',
-                selected: true,
-                eitherOr: false,
-              },
-            ],
-            key: ListInputItemOptions.ledgerTransactionType,
-          })
-        );
+    // {
+    //   heading: 'Credited',
+    //   value: summaryData?.creditAmount ?? 0,
+    //   color: colors.mariGold.color,
+    //   isButton: true,
+    //   buttonAction: () => {
+    //     setSelectedTab(0);
+    //     dispatch(
+    //       updateListInputItem({
+    //         value: [
+    //           {
+    //             id: 'PYMNT',
+    //             value: 'Payment Transaction',
+    //             selected: true,
+    //             eitherOr: false,
+    //           },
+    //         ],
+    //         key: ListInputItemOptions.ledgerTransactionType,
+    //       })
+    //     );
+    //     dispatch(updateAppliedFilters());
+    //   },
+    // },
+    // {
+    //   heading: 'Debited',
+    //   value: summaryData?.debitAmount ?? 0,
+    //   color: colors.middleGreen.color,
+    //   isButton: true,
+    //   buttonAction: () => {
+    //     dispatch(
+    //       updateListInputItem({
+    //         value: [
+    //           {
+    //             id: 'CN',
+    //             value: 'Credit Note',
+    //             selected: true,
+    //             eitherOr: false,
+    //           },
+    //           {
+    //             id: 'DN',
+    //             value: 'Debit Note',
+    //             selected: true,
+    //             eitherOr: false,
+    //           },
+    //           {
+    //             id: 'INV',
+    //             value: 'Purchase Invoice',
+    //             selected: true,
+    //             eitherOr: false,
+    //           },
+    //         ],
+    //         key: ListInputItemOptions.ledgerTransactionType,
+    //       })
+    //     );
 
-        dispatch(updateAppliedFilters());
-      },
-    },
+    //     dispatch(updateAppliedFilters());
+    //   },
+    // },
     firstCardConfig,
   ];
 

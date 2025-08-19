@@ -100,9 +100,25 @@ export interface ConversationMessagesResponse {
   message: string;
 }
 
+export enum MsgError {
+  REENGAGEMENT_ERROR = 'REENGAGEMENT_ERROR',
+}
+
+export interface MsgStats {
+  REENGAGEMENT_ERROR: {
+    dateTime: string;
+    description: string;
+  };
+  error: {
+    dateTime: string;
+    type: MsgError;
+    description: 'Re-engagement message';
+  };
+}
+
 export interface ConversationMessage {
   entityType: string;
-  stats: Record<string, { datetime: string; description?: string }>;
+  stats: MsgStats;
   workspace_entityType_entityId: string;
   created_at: string;
   attemptId: string;
@@ -128,4 +144,12 @@ export interface MessageMediaRequest {
   messageId?: string;
   contentType: string;
   userId?: string;
+}
+
+export interface PublishMessagePayload {
+  sellerWorkspaceId: string;
+  conversationId?: string;
+  channelId?: string;
+  inviteIds?: string[];
+  message: MessagePayload;
 }

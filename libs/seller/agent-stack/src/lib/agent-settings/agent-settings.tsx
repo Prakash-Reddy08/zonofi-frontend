@@ -2,7 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { TaskItem } from '../task-item/task-item';
 import { useAgentSettings } from './use-agent-settings';
 
-export const AgentSettings: React.FC = () => {
+interface AgentSettingsProps {
+  showEnableDescription?: boolean;
+}
+export const AgentSettings: React.FC<AgentSettingsProps> = ({
+  showEnableDescription = false,
+}) => {
   const { getAgentSettings, updateAgentSettings, settingsResponse } =
     useAgentSettings();
 
@@ -50,6 +55,7 @@ export const AgentSettings: React.FC = () => {
         }
         state={!isBotEnabled}
         toggleState={toogleSetting}
+        showEnableDescription={showEnableDescription}
       />
     </div>
   );

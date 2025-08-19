@@ -1100,7 +1100,6 @@ export const TourTooltipData = (
         ),
         spotlightClicks: false,
         data: {
-          moduleStartTooltip: 7,
           step: 1,
           totalSteps: 3,
           buttonName: 'Start',

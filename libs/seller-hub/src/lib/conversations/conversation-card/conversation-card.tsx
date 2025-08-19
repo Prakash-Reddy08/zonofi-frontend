@@ -1,17 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SwipeableCard } from '../../components';
 import './conversation-card.scss';
 import {
+  ChannelDetails,
   ConversationData,
   ConversationStatusGroup,
   dispatch,
+  getSellerWorkspaceId,
+  updateChannel,
   updateCurrentConversation,
+  useAppSelector,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/zono-money-store';
 import { formatRelativeTime } from '@zonofi/common/functions/datetime-operations';
 import { SVGS } from '../../assets';
 import { camelCase, startCase } from 'lodash';
 import { OptionButtonsProps, SwipeOptionButtons } from './swipe-option-buttons';
-import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
+import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot-horizontal.svg';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { titleTruncate } from '@zonofi/common/functions/title-truncate';
 import { useNavigate } from 'react-router-dom';
@@ -41,25 +46,47 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     metadata: { assignedTo = [], tags = [], customerType },
     conversationId,
     summary,
+    customerId,
   } = item;
   const navigate = useNavigate();
 
+  const workspaceId = useAppSelector(getSellerWorkspaceId);
+
+  const [channelDetailsApi, channelDetailsResponse] =
+    useLazyGetChannelDetailsQuery();
+
   const options: OptionButtonsProps[] = [
     {
-      background: '#FFFFFF',
-      icon: <ThreeDot color="#000000" height={24} width={24} />,
+      background: '#8C8C8C',
+      icon: <ThreeDot color="#8C8C8C" height={24} width={24} />,
       onPress: onMoreAction,
       title: 'More',
     },
     {
       background: '#8C3CFF',
-      icon: <img src={SVGS.AssignMember} alt="assign" />,
+      icon: <UserFilled color="#8C3CFF" height={24} width={24} />,
       onPress: onAssignTeamMember,
-      title: 'Assign',
+      title: 'Assign Team Member',
     },
   ];
 
   const statusClassName = StatusClassMap[findStatusCategory(status)];
+
+  const handleChannelUpdate = () => {
+    if (customerId && workspaceId) {
+      const payload = {
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        customerId,
+        channelType: 'C',
+      };
+      channelDetailsApi(payload)?.then((res) => {
+        if (res?.data) {
+          dispatch(updateChannel(res.data));
+        }
+      });
+    }
+  };
 
   return (
     <SwipeableCard
@@ -74,6 +101,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       <div
         className="conversation-card"
         onClick={() => {
+          handleChannelUpdate();
           dispatch(updateCurrentConversation(item));
           navigate(
             `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
