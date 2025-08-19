@@ -76,7 +76,12 @@ export const useInvoicePDFViewer = () => {
   const [selectedHighlightData, setSelectedHighlightData] = useState<
     Record<string, ExtendedHighlightArea>
   >({});
-
+  const [toastMessage, setToastMessage] = useState<{
+    message: string | null;
+    type?: 'success' | 'failure';
+  }>({
+    message: null,
+  });
   const [editModeCategory, setEditModeCategory] = useState<string | null>(null);
   const [noOfMissingMandatoryFields, setNoOfMissingMandatoryFields] =
     useState<number>(0);
@@ -395,6 +400,33 @@ export const useInvoicePDFViewer = () => {
       extractTextAndHighlight();
     }
   }, [getCoordinatesAPIResponse]);
+  useEffect(() => {
+    if (
+      !updatePdfMappingAPIResponse?.isLoading &&
+      updatePdfMappingAPIResponse?.isSuccess
+    ) {
+      setToastMessage({
+        message: 'Invoice Field Mappings Updated Successfully',
+        type: 'success',
+      });
+    }
+  }, [updatePdfMappingAPIResponse]);
+
+  useEffect(() => {
+    let timeout: any = null;
+    if (toastMessage.message) {
+      timeout = setTimeout(() => {
+        setToastMessage({
+          message: null,
+        });
+      }, 3000);
+    }
+    return () => {
+      if (timeout) {
+        clearTimeout(timeout);
+      }
+    };
+  }, [toastMessage.message]);
 
   return {
     pdfUrl,
@@ -417,5 +449,6 @@ export const useInvoicePDFViewer = () => {
     onSave,
     noOfMissingMandatoryFields,
     updatePdfMappingAPIResponse,
+    toastMessage,
   };
 };

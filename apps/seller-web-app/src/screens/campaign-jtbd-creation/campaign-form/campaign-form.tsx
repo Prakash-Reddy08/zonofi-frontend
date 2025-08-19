@@ -91,8 +91,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       campaignData?.productView === 'LIST'
         ? 'Upload file here or Browse'
         : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
-        ? 'Click here to upload file'
-        : 'Click here to upload video';
+          ? 'Click here to upload file'
+          : 'Click here to upload video';
     const icon =
       campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
       campaignData?.productView === 'LIST' ? (
@@ -214,7 +214,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       newData
         ?.map((x: any) => x?.value)
         ?.map((y) =>
-          Object.values(CampaignMessage)?.includes(y) ? `{{${y}}}` : y
+          Object.values(CampaignMessage)?.includes(y) ? `{{${y}}}` : y,
         ) ?? [];
 
     const components = campaignData?.template?.components?.map((x) => {
@@ -287,14 +287,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               />
               <GetString
                 text="Or use this sample images. Click to select"
-                fontSize="12px"
-                fontColor="#8C8C8C"
+                fontSize="14px"
+                fontColor="#000000"
               />
               <div
                 style={{
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
-                  gap: 16,
+                  gap: 12,
                   ...globalStyles.mT12,
                   width: 'fit-content',
                 }}
@@ -324,7 +324,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         </div>
 
         {campaignData?.messages?.some((x) =>
-          x?.msgId?.includes('customTemplate')
+          x?.msgId?.includes('customTemplate'),
         ) ? (
           <div className="campaign-jtbd-form-card">
             <GetString
