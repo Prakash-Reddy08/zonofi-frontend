@@ -66,7 +66,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       background: '#8C3CFF',
       icon: <UserFilled color="#8C3CFF" height={24} width={24} />,
       onPress: onAssignTeamMember,
-      title: 'Assign Team Member',
+      title: 'Assign',
     },
   ];
 
