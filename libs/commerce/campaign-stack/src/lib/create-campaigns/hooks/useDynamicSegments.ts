@@ -151,14 +151,14 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   const checkboxData = {
     checkboxIcon: (() => {
       if (!dynamicSegmentIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       const currentPageSelectedCount = currentPageIds.filter((id) =>
         dynamicSegmentIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;

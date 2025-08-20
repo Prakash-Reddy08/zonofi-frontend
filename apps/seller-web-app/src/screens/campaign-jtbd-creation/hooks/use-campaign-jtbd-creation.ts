@@ -22,6 +22,7 @@ import {
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
   updateActiveTourTooltipIndex,
+  updateOverlay,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -651,6 +652,7 @@ export const useCampaignJtbdCreation = () => {
         updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
       );
       onClickPublish(false);
+      dispatch(updateOverlay(false));
       dispatch(updateIsPaymentModalOpen(true));
     }
   };
