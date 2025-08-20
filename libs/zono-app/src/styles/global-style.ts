@@ -1034,6 +1034,10 @@ export const globalStyles = StyleSheet.create({
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
   },
+  borderRdBottom24: {
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
   bottomBorderR8: {
     borderBottomLeftRadius: 8,
     borderBottomRightRadius: 8,
