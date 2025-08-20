@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import {
   POLineData,
   RecentSearchTypes,
@@ -71,5 +71,5 @@ export const SearchBottomSheetModal = forwardRef(
         />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

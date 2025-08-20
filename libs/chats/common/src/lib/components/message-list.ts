@@ -54,14 +54,14 @@ export const useMessageListCore = ({
   const goToBottom = useAppSelector(getIsScrollToBottom);
   const prevChannelId = usePrevious(channelId);
   const messages = useAppSelector(
-    getChannelMessages(channelId)
+    getChannelMessages(channelId),
   ) as MessageEnvelope[];
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const { sessionId, messageId, timestamp } = useAppSelector(getWaGroupDetails);
   const { topMessageTimestamp, bottomMessageTimestamp } = useAppSelector(
-    getWaGroupMessageBoundries
+    getWaGroupMessageBoundries,
   );
 
   const prevMessages = usePrevious(messages);
@@ -69,7 +69,7 @@ export const useMessageListCore = ({
     (messages: MessageEnvelope[]) => {
       dispatch(updateMessagesByChannelId({ channelId, messages }));
     },
-    [channelId]
+    [channelId],
   );
   const paginationEnd = useAppSelector(getCurrentChannelPagination(channelId));
   const setPaginationEnd = useCallback(
@@ -78,10 +78,10 @@ export const useMessageListCore = ({
         updateChannelPagination({
           channelId,
           pagination: value,
-        })
+        }),
       );
     },
-    [channelId]
+    [channelId],
   );
 
   const [scrolledBottom, setScrolledBottom] = useState(true);
@@ -100,8 +100,8 @@ export const useMessageListCore = ({
     const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
       .filter(([_, msgList]) =>
         msgList.some(({ actions }) =>
-          isEmpty(Object.keys(actions?.['deleted'] || {}))
-        )
+          isEmpty(Object.keys(actions?.['deleted'] || {})),
+        ),
       )
       .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
         acc.push(...v);
@@ -141,7 +141,7 @@ export const useMessageListCore = ({
             channelId,
             messageId,
             { name, cntType, type: file?.type, _id: file?._id },
-            'get'
+            'get',
           );
           return { ...file, cUrl: presignedUrl };
         });
@@ -167,13 +167,13 @@ export const useMessageListCore = ({
         includeMessageActions: true,
       };
       const response = (await pubnub.fetchMessages(
-        options
+        options,
       )) as ProperFetchMessagesResponse;
       const newMessages = await Promise.all(
         (response?.channels[channelId] || []).map((m) => {
           // setMessageDelivered(m);
           return updateMediaUrl(m);
-        }) as unknown as MessageEnvelope[]
+        }) as unknown as MessageEnvelope[],
       );
       const allMessages = [
         ...messages,
@@ -181,7 +181,7 @@ export const useMessageListCore = ({
       ].sort((a, b) => (a.timetoken as number) - (b.timetoken as number));
       setMessages(allMessages);
       setPaginationEnd(
-        !response.more && (!allMessages.length || newMessages.length !== 25)
+        !response.more && (!allMessages.length || newMessages.length !== 25),
       );
     } catch (error) {
       console.error(error);
@@ -215,8 +215,6 @@ export const useMessageListCore = ({
         sellerWorkspaceId: workspaceId,
       };
 
-      console.log('params', params);
-
       const response = await getWaGroupMessages(params).unwrap();
 
       if (response?.messages?.length) {
@@ -224,7 +222,7 @@ export const useMessageListCore = ({
           updateWaGroupMessagesInfo({
             ...response,
             isNewMessage: !scrolledTop,
-          })
+          }),
         );
       }
 
@@ -237,19 +235,6 @@ export const useMessageListCore = ({
       setFetchingGroupMessages(false);
     }
   };
-
-  useEffect(() => {
-    getWaGroupMessagesResponse &&
-      getWaGroupMessagesResponse?.isSuccess &&
-      getWaGroupMessagesResponse?.data &&
-      console.log(
-        'Api called with new-timestamp and data :',
-        { messageId, sessionId, bottomMessageTimestamp, topMessageTimestamp },
-        `with new response result : ${JSON.stringify(
-          getWaGroupMessagesResponse?.data
-        )}`
-      );
-  }, [getWaGroupMessagesResponse]);
 
   useEffect(() => {
     if (!pubnub || !channelId) return;
@@ -280,7 +265,7 @@ export const useMessageListCore = ({
 
   useEffect(() => {
     dispatch(
-      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading)
+      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading),
     );
   }, [getWaGroupMessagesResponse?.isLoading]);
 

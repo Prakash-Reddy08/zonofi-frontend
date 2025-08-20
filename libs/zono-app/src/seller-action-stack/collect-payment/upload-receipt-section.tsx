@@ -7,7 +7,7 @@ import {
 } from '../../types';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { SVGS } from '../../assets';
 import { MediaFileItem } from './media-file-item';
 
@@ -110,5 +110,5 @@ export const UploadReceiptSection: React.FC<UploadReceiptSectionProps> =
           </View>
         </View>
       );
-    }
+    },
   );

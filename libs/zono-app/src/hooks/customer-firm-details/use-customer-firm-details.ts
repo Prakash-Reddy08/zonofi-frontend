@@ -18,7 +18,7 @@ import {
   useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined } from 'lodash';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { useGetIsUserPermitted } from '../get-is-user-permitted';
 
 const firmList = [
@@ -56,7 +56,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
         updateSelectedCfaWithDivisions({
           cfaList: cfa,
           type: 'batch',
-        })
+        }),
       );
     }
   }, [cfa]);
@@ -83,7 +83,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
           message: Strings.CUSTOMER_EDITED,
           responseStatus: 'SUCCESS',
           type: ErrorVariants.SUCCESS,
-        })
+        }),
       );
       getCustomerDetailsApi();
     } else if (updateCustomerResponse.isError) {
@@ -94,7 +94,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
           message: Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   }, [updateCustomerResponse]);
@@ -119,8 +119,8 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
         ...(isValidValue(data?.companyPhone2)
           ? { phone2: '091' + data.companyPhone2 }
           : isValidValue(getCustomer?.invite?.phone2)
-          ? { phone2: getCustomer?.invite?.phone2 }
-          : {}),
+            ? { phone2: getCustomer?.invite?.phone2 }
+            : {}),
         inviteId: String(getCustomer?.inviteId) || String(customerId),
         customerDetails: {
           ...(isValidValue(data?.spaceName) && { name: data.spaceName }),
@@ -182,7 +182,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
         inviteId: String(getCustomer?.inviteId) || String(customerId),
       });
     },
-    [getCustomer]
+    [getCustomer],
   );
 
   return {

@@ -13,7 +13,7 @@ import { MODAL_TYPES } from '../types';
 import { colors, globalStyles } from '../styles';
 import { Avatar, Text } from '../common';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 interface CfaItemViewProps {
   item: any;
@@ -50,10 +50,10 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
   const { cfa } = getSellerCustomer ?? {};
 
   const isItemSelected = allSelectedItems?.some(
-    (selectedItem) => selectedItem.id === item.id
+    (selectedItem) => selectedItem.id === item.id,
   );
   const defaultCfaSelected = cfa?.some(
-    (selectedItem) => selectedItem.id === item.id
+    (selectedItem) => selectedItem.id === item.id,
   );
 
   return (
@@ -126,7 +126,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
                 : `${item?.userType}${
                     item?.userRole
                       ? ` ${Strings.DOT_SEPERATOR_M} ${startCase(
-                          camelCase(item?.userRole)
+                          camelCase(item?.userRole),
                         )}`
                       : ''
                   }`}
@@ -150,16 +150,16 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
               checDefaultCfa && defaultCfaSelected
                 ? 'checkbox-marked-circle'
                 : isItemSelected
-                ? 'checkbox-marked-circle'
-                : 'checkbox-blank-circle-outline'
+                  ? 'checkbox-marked-circle'
+                  : 'checkbox-blank-circle-outline'
             }
             size={20}
             color={
               checDefaultCfa && defaultCfaSelected
                 ? colors['lightTheme'].textSecondaryGRey
                 : isItemSelected
-                ? colors['lightTheme'].brandiesBlue
-                : colors['lightTheme'].textSecondaryGRey
+                  ? colors['lightTheme'].brandiesBlue
+                  : colors['lightTheme'].textSecondaryGRey
             }
           />
         )}

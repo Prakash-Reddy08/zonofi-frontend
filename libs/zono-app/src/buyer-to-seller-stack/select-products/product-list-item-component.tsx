@@ -3,8 +3,9 @@ import { InputKeyboardType } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ProductImageCard, TextInput, Text } from '../../common';
 import { formatToIndianCurrency } from '../../helpers';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
+import { Strings } from '../../locales';
 
 interface ProductListItemProps {
   item: ProductVariantStateData;
@@ -144,7 +145,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                   ]}
                   onChangeText={handlePriceChange}
                   value={formatToIndianCurrency(
-                    String(item?.productVariantPrice)
+                    String(item?.productVariantPrice),
                   )}
                   placeholder="000"
                   keyboardType={InputKeyboardType.NUMBER}
@@ -159,7 +160,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                   ]}
                 >
                   {`${Strings.RUPEE_SIGN}${formatToIndianCurrency(
-                    String(item?.productVariantPrice)
+                    String(item?.productVariantPrice),
                   )}`}
                 </Text>
               </View>

@@ -43,7 +43,10 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   loaderSize = 20,
   eventType,
 }) => {
-  const defaultGradient = ['#000000', '#333333'];
+  const defaultGradient = [
+    colors['lightTheme'].black,
+    colors['lightTheme'].black,
+  ];
 
   const safeGradientColor =
     Array.isArray(gradientColor) && gradientColor.every(Boolean)

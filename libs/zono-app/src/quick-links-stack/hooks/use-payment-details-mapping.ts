@@ -8,7 +8,7 @@ import {
   defaultPaymentDetails,
   paymentTypeFields,
 } from '../../seller-action-stack';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { formatTo12Hour, formatToIndianCurrency } from '../../helpers';
 
 interface ProcessedPaymentData {
@@ -51,13 +51,13 @@ export const usePaymentDetailsData = () => {
     // Process invoices
     if (paymentData.paymentInvoiceMap?.length) {
       updates.mappedPaymentInvoice = paymentData.paymentInvoiceMap.map(
-        (item) => item.invoice
+        (item) => item.invoice,
       ) as Invoice[];
     }
 
     // Process payment mode
     const modeKey = Object.keys(PaymentModeType).find(
-      (key) => key === paymentData.paymentMode.toUpperCase()
+      (key) => key === paymentData.paymentMode.toUpperCase(),
     ) as keyof typeof PaymentModeType;
     const mode = PaymentModeType[modeKey];
 
@@ -75,7 +75,7 @@ export const usePaymentDetailsData = () => {
       ...(paymentTypeFields[mode] || []),
     ].map((field) => {
       const responseKey = Object.keys(paymentData).find(
-        (key) => key.toLowerCase() === field.key.toLowerCase()
+        (key) => key.toLowerCase() === field.key.toLowerCase(),
       );
 
       // For paymentTime field, use our formatted time value
@@ -83,8 +83,8 @@ export const usePaymentDetailsData = () => {
         field.key === PaymentFieldKeys.PAYMENT_TIME
           ? paymentTime
           : responseKey
-          ? paymentData[responseKey as keyof OfflinePaymentDetails]
-          : 'N/A';
+            ? paymentData[responseKey as keyof OfflinePaymentDetails]
+            : 'N/A';
 
       switch (field.key) {
         case PaymentFieldKeys.PAYMENT_MODE:
@@ -92,7 +92,7 @@ export const usePaymentDetailsData = () => {
           break;
         case PaymentFieldKeys.AMOUNT_PAID:
           value = `${Strings.RUPEE_SIGN} ${formatToIndianCurrency(
-            String(value)
+            String(value),
           )}`;
           break;
         case PaymentFieldKeys.PAYMENT_DATE: {

@@ -3,7 +3,8 @@ import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { Strings } from '../locales';
+import { ACTUAL_WIDTH } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import { AddToCartVariant, SchemeTypes, Status } from '../types';
 import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';
@@ -25,11 +26,11 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
 }) => {
   const { dates } = getSchemeStartEndDates(
     schemeItem?.startsAt,
-    schemeItem?.endsAt
+    schemeItem?.endsAt,
   );
   const { status: statusText } = getSchemeStatusConfig(
     schemeItem?.startsAt,
-    schemeItem?.endsAt
+    schemeItem?.endsAt,
   );
 
   const promotionType = schemeItem.promotionType;
@@ -41,9 +42,9 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
     productVariantId: Number(
       JSON.parse(
         isBuyXGetY
-          ? schemeItem.variantIdsX ?? '[0]'
-          : schemeItem.productVariantIds ?? '[0]'
-      )[0]
+          ? (schemeItem.variantIdsX ?? '[0]')
+          : (schemeItem.productVariantIds ?? '[0]'),
+      )[0],
     ),
     baseUom: schemeItem.baseUom ? schemeItem.baseUom : '-',
     minOrderQty:
@@ -79,8 +80,8 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                 {isBuyXGetY
                   ? schemeItem?.skusX?.toString()
                   : isProductDiscount
-                  ? schemeItem?.sku?.toString()
-                  : '-'}
+                    ? schemeItem?.sku?.toString()
+                    : '-'}
               </Text>
             </View>
             {Status.ACTIVE === statusText ? (

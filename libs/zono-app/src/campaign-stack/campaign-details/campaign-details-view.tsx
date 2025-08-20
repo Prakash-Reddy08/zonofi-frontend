@@ -9,7 +9,7 @@ import moment from 'moment';
 import { upperCase } from 'lodash';
 import { colors, globalStyles } from '../../styles';
 import { CampaignInfoCard } from './campiagn-info-card';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { CampaignFunnelCard } from './campaign-funnel-card';
 import { CampaignMoreDataCard } from './campaign-more-data-card';
 import { AddItemsView, GradientButton, Text } from '../../common';
@@ -17,6 +17,7 @@ import {
   ReturnOnInvestmentsDetails,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
+import { Strings } from '../../locales';
 import { isIos } from '@zonofi/common';
 
 interface CampaignDetailsViewProps {
@@ -63,7 +64,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
       title: Strings.START_PERIOD,
       value: startDate
         ? `${moment(startDate, 'DD-MM-YYYY HH:mm:ss').format(
-            'DD MMM YYYY, hh:mm A'
+            'DD MMM YYYY, hh:mm A',
           )}`
         : Strings.NOT_SCHEDULED,
     },
@@ -72,7 +73,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
       title: Strings.END_PERIOD,
       value: endDate
         ? `${moment(endDate, 'DD-MM-YYYY HH:mm:ss').format(
-            'DD MMM YYYY, hh:mm A'
+            'DD MMM YYYY, hh:mm A',
           )}`
         : Strings.NOT_SCHEDULED,
     },
@@ -99,8 +100,8 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
               }
               maxNumber={Math.max(
                 ...(campaignDetails.funnelData?.funnelMetrics.map(
-                  (item) => item.number
-                ) || [0])
+                  (item) => item.number,
+                ) || [0]),
               )}
               isLoading={campaignDetails.isLoading}
             />
@@ -215,7 +216,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
             onPress={onCampaignPublishPress}
             text={
               campaignDetails.data?.publishedDate
-                ? `Re-${Strings.PUBLISH_CAMPAIGN}`
+                ? Strings.REPUBLISH_CAMPAIGN
                 : Strings.PUBLISH_CAMPAIGN
             }
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}

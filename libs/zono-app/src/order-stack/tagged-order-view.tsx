@@ -19,10 +19,12 @@ import { RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import { LatestOrderCard } from '../bottom-navigation-stack';
 import { EmptyStateView, ListShimmerLoader } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { getSelectedFilterIds } from '../smart-filter';
+import { Strings } from '../locales';
+
 interface TaggedOrderViewProps {
   navigate: (orderId: string, customerId?: string) => void;
   selectedIds?: string[];
@@ -40,7 +42,7 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
     }, 2000);
   }, []);
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS),
   );
 
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
@@ -60,13 +62,13 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
 
   const customerId = React.useMemo(
     () => (isDistributorFlow ? selectedPrincipal?.inviteId : ''),
-    [isDistributorFlow, selectedPrincipal]
+    [isDistributorFlow, selectedPrincipal],
   );
 
   const sellerWorkspaceId = React.useMemo(
     () =>
       isDistributorFlow ? selectedPrincipal?.principalWorkspaceId : workspaceId,
-    [isDistributorFlow, selectedPrincipal, workspaceId]
+    [isDistributorFlow, selectedPrincipal, workspaceId],
   );
 
   useEffect(() => {
@@ -114,11 +116,11 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
     getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
   const importSource = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.ImportSource
+    ListFilterKeys.ImportSource,
   )[0];
   const tagIds =
     getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
-      Number
+      Number,
     ) || [];
 
   React.useEffect(() => {
@@ -193,7 +195,7 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
         />
       );
     },
-    [selectedIds]
+    [selectedIds],
   );
 
   return pageNo === 1 && config?.loading ? (

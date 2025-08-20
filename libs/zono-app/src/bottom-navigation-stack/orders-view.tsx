@@ -34,13 +34,13 @@ import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   DEFAULT_DATE_RANGE_MAP,
-  Strings,
   ZONOAPPROUTES,
 } from '../constants';
 import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
 import { getSelectedFilterIds } from '../smart-filter';
+import { Strings } from '../locales';
 import { ActivityIndicator } from 'react-native-paper';
 
 interface OrdersViewProps {
@@ -87,25 +87,25 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 },
               },
             },
-          })
+          }),
         );
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.ORDERS,
-          })
+          }),
         );
       };
-    }, [])
+    }, []),
   );
 
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchOrderFilters] = useOrdersFiltersMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const mobileSearch = useAppSelector(
-    getMobileSearchByScreen(MobileSiftScreen.ORDERS)
+    getMobileSearchByScreen(MobileSiftScreen.ORDERS),
   );
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS),
   );
   const notifyOrderStatus = useAppSelector(getNotifyOrderStatus);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -125,7 +125,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
         ? ''
         : selectedPrincipal?.inviteId || workspaceId,
-    [routes, selectedPrincipal, workspaceId]
+    [routes, selectedPrincipal, workspaceId],
   );
 
   const sellerWorkspaceId = React.useMemo(
@@ -133,7 +133,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
         ? workspaceId
         : selectedPrincipal?.principalWorkspaceId || workspaceId,
-    [routes, selectedPrincipal, workspaceId]
+    [routes, selectedPrincipal, workspaceId],
   );
 
   const divisionIds =
@@ -145,15 +145,15 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
   const importSource = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.ImportSource
+    ListFilterKeys.ImportSource,
   )[0];
   const tagIds =
     getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
-      Number
+      Number,
     ) || [];
   const sourceFilter = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.OrderSource
+    ListFilterKeys.OrderSource,
   )[0];
 
   const getOrders = React.useCallback(
@@ -194,8 +194,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               status && status.length > 0
                 ? status
                 : ignoreDraftFilter
-                ? ['SubmittedByCustomer', 'Dispatched', 'Approved']
-                : [],
+                  ? ['SubmittedByCustomer', 'Dispatched', 'Approved']
+                  : [],
             divisionIds,
             customerIds,
             importSource,
@@ -214,7 +214,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       dateRange?.endDate,
       customerId,
       ignoreDraftFilter,
-    ]
+    ],
   );
 
   useEffect(() => {
@@ -281,7 +281,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         dispatch(
           updateMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.ORDERS,
-          })
+          }),
         );
       });
   }, [notifyOrderStatus, JSON.stringify(dateRange)]);
@@ -328,7 +328,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         });
       }
     },
-    [navigation]
+    [navigation],
   );
 
   useEffect(() => {
@@ -349,7 +349,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         />
       );
     },
-    [selectedIds]
+    [selectedIds],
   );
 
   return pageNo === 1 && config?.loading ? (

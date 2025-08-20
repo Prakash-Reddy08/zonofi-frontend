@@ -1,10 +1,12 @@
-import { ChatSVGS, CUSTOMER_OPTED_OUT_MESSAGE } from '@zonofi/chats-common';
+import { ChatSVGS } from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
 import React from 'react';
 import './extra-chat-info.scss';
+import i18next from 'i18next';
 
 export const CustomerOptedOut: React.FC = () => {
-  const parts = CUSTOMER_OPTED_OUT_MESSAGE.split(/(\*.*?\*)/g) || [];
+  const parts =
+    i18next.t('chats:CUSTOMER_OPTED_OUT_MESSAGE').split(/(\*.*?\*)/g) || [];
   return (
     <div className="extra-chat-info opted-out">
       <ChatSVGS.UnsubscribeBlack color="#ffffff" />
@@ -14,7 +16,7 @@ export const CustomerOptedOut: React.FC = () => {
             <b key={index}>{part.slice(1, -1)}</b>
           ) : (
             <span key={index}>{part}</span>
-          )
+          ),
         )}
       </span>
     </div>

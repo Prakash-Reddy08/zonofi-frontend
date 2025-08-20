@@ -3,7 +3,7 @@ import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper, Divider, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { BottomSheetModalHeader } from '../bottomsheet-modal-header';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { View } from 'react-native';
 import { TouchableOpacity } from 'react-native';
 import { useGetMediaActions } from '@zonofi/chats-native';
@@ -16,6 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
 import { getFileSize } from '../../helpers';
+import { Strings } from '../../locales';
 import { isIos } from '@zonofi/common';
 
 interface Props {
@@ -43,7 +44,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
           message: Strings.IMAGE_SIZE_LIMIT,
           responseStatus: '',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     } else {
       dispatch(
@@ -52,7 +53,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
           type: media.mime,
           width: media.width,
           height: media.height,
-        })
+        }),
       );
       setTimeout(onCloseHandler, 100);
     }
@@ -76,7 +77,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
         onPress: onGalleryOpen,
       },
     ],
-    []
+    [],
   );
 
   return (

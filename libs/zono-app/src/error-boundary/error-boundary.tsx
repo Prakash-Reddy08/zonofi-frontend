@@ -6,7 +6,7 @@ import {
 import NewRelic from 'newrelic-react-native-agent';
 import Bugsnag from '@bugsnag/react-native';
 
-export type Props = PropsWithChildren<{
+type Props = PropsWithChildren<{
   FallbackComponent: ComponentType<FallbackComponentProps>;
   onError?: (error: Error, stackTrace: string) => void;
 }>;
@@ -30,7 +30,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
     if (typeof this.props.onError === 'function') {
       NewRelic.logAll(
         error,
-        new Map([['componentStack', info.componentStack]])
+        new Map([['componentStack', info.componentStack]]),
       );
       Bugsnag.notify(error);
       this.props.onError(error, info.componentStack);

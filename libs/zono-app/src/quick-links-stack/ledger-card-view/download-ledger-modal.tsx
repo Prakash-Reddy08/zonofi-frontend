@@ -1,7 +1,7 @@
 import React, { Ref, forwardRef } from 'react';
 import { BottomSheetModalWrapper, DownloadView } from '../../common';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import { DEFAULT_DATE_RANGE_MAP, Strings } from '../../constants';
+import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 import { DownloadFileUrlData } from '../../hooks';
 import moment from 'moment';
 import {
@@ -12,6 +12,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { getQueryParams } from '@zonofi/common';
+import { Strings } from '../../locales';
 
 interface DownloadLedgerModalProps {}
 export const DownloadLedgerModal = forwardRef(
@@ -20,20 +21,20 @@ export const DownloadLedgerModal = forwardRef(
       ref?.current?.close();
     };
     const appliedFilters = useAppSelector(
-      getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
+      getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER),
     );
     const dateRange = React.useMemo(
       () =>
         appliedFilters?.dateRange ||
         DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.LEDGER],
-      [appliedFilters?.dateRange]
+      [appliedFilters?.dateRange],
     );
     const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
     const fileName = `ledger_${moment(dateRange?.startDate).format(
-      'DDMMYY'
+      'DDMMYY',
     )}_${moment(dateRange?.endDate).format('DDMMYY')}`;
     const subText = `${Strings.STATEMEMT_FROM} ${moment(
-      dateRange?.startDate
+      dateRange?.startDate,
     ).format('DD MMMM')} - ${moment(dateRange?.endDate).format('DD MMMM')}`;
     const params = {
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -46,11 +47,11 @@ export const DownloadLedgerModal = forwardRef(
     const generateDownloadPayload = (_: string) =>
       ({
         url: `invoiceservice/partyaccountbook/list/download?${getQueryParams(
-          params
+          params,
         )}`,
         filename: fileName,
         method: 'GET',
-      } as DownloadFileUrlData);
+      }) as DownloadFileUrlData;
 
     return (
       <BottomSheetModalWrapper
@@ -75,5 +76,5 @@ export const DownloadLedgerModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

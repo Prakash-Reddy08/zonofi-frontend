@@ -16,7 +16,7 @@ import {
   AuthErrorStateRefObject,
   InputKeyboardType,
 } from '../types';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { AnimatedTextInput, GradientButton, Text } from '../common';
@@ -31,6 +31,7 @@ import {
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Strings } from '../locales';
 
 const MAX_LEN = 10;
 
@@ -73,7 +74,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
 
   const onSendOtpSuccess = (
     otpResponse: SendOTPResponse | OTPResponseMobile,
-    notAvailableChannel?: AuthChannel
+    notAvailableChannel?: AuthChannel,
   ) => {
     if (otpResponse?.sendOtp) {
       const inputValue = inputRef?.current?.getTextValue();
@@ -335,7 +336,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                   >
                     <LinearGradient
                       colors={Object.values(
-                        colors['lightTheme'].errorButtonGradient
+                        colors['lightTheme'].errorButtonGradient,
                       )}
                       start={{ x: 0, y: 1 }}
                       end={{ x: 1, y: 1 }}

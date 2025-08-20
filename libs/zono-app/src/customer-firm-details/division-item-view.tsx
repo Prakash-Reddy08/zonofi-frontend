@@ -13,7 +13,7 @@ interface DivisionItemViewProps {
   item: DivisionDaum;
   cfaId?: string;
   isEdit?: boolean;
-  onPress: (item: DivisionDaum) => void;
+  onPress: () => void;
 }
 
 export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
@@ -28,7 +28,7 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
     return selectedCfaDivisions.some(
       (cfa) =>
         cfa.id === cfaId &&
-        cfa.division.some((division) => division.id === divisionId)
+        cfa.division.some((division) => division.id === divisionId),
     );
   };
 
@@ -39,7 +39,7 @@ export const DivisionItemView: React.FC<DivisionItemViewProps> = ({
       key={item?.name}
       activeOpacity={0.7}
       style={globalStyles.m4}
-      onPress={() => onPress(item)}
+      onPress={() => onPress()}
       disabled={!isEdit}
     >
       <View

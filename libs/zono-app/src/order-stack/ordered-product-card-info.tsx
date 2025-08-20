@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
@@ -17,7 +17,7 @@ import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
-
+import { Strings } from '../locales';
 interface OrderedProductInfoCardViewProps {
   item: ComOrderDataLine;
   index?: number;
@@ -48,7 +48,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
 
   useEffect(() => {
     const isItemIncludes = productsList?.filter(
-      (i) => i?.productVariantId === item?.productVariantId && i?.selected
+      (i) => i?.productVariantId === item?.productVariantId && i?.selected,
     );
     setItemSelected(isItemIncludes?.length > 0);
   }, [productsList]);

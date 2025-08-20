@@ -7,7 +7,7 @@ import {
 import React from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { GradientButton } from '../common';
 import { FilterCommonProps } from './interface';
 import { getCleanedFiltersData, getTotalSelectedFiltersCount } from './helper';
@@ -53,7 +53,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
             updateMobileAppliedFiltersByScreen({
               screen,
               customHandler: customAppliedFilter,
-            })
+            }),
           );
           handleCloseModalPress();
         }}

@@ -7,8 +7,8 @@ import {
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Strings } from '../../locales';
 import { LedgerSearchView } from './ledger-search-view';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -43,5 +43,5 @@ export const LedgerSearchModal = forwardRef(
         <LedgerSearchView />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

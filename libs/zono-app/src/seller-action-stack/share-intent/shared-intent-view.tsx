@@ -2,13 +2,14 @@ import { SharedIntent, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { Image, StyleSheet, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { TouchableOpacity } from 'react-native';
 import { Text } from '../../common';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { SharedIntentActionType } from '../../types';
 import { getDocTypeIcon, getFileExtension } from '@zonofi/chats-native';
+import { Strings } from '../../locales';
 
 interface SharedIntentViewProps {
   onClose: () => void;
@@ -107,7 +108,7 @@ export const SharedIntentView: React.FC<SharedIntentViewProps> = ({
           'X',
           isImage
             ? 'IMAGE'
-            : getFileExtension(sharedIntent?.type)?.toUpperCase()
+            : getFileExtension(sharedIntent?.type)?.toUpperCase(),
         )}
       </Text>
       <View

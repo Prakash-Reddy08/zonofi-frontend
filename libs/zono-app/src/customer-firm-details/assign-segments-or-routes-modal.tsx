@@ -3,7 +3,7 @@ import { forwardRef, Ref, useEffect, useMemo, useRef, useState } from 'react';
 import { BottomSheetModalWrapper } from '../common';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import { AssignSegmentsModalHeader } from './assign-segments-modal-header';
 import {
   CustomerSegment,
@@ -20,6 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AddSegmentsTreeFilter } from './add-segments-tree-filter';
 import { ActivityIndicator } from 'react-native-paper';
+import { Strings } from '../locales';
 
 export type TagGroup = {
   title: string;
@@ -59,19 +60,19 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
       setSelectedChannelIds(
         addedChannelData
           .filter((section) => section.title === title)
-          .flatMap((section) => section.data.map((item) => item.id))
+          .flatMap((section) => section.data.map((item) => item.id)),
       );
       setAlreadySelectedChannelIds(
         addedChannelData
           .filter((section) => section.title === title)
-          .flatMap((section) => section.data.map((item) => item.id))
+          .flatMap((section) => section.data.map((item) => item.id)),
       );
       if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
         const routesFolder = getChannelsAPIResponse.data.folders.find(
-          (f) => f.name === 'routes'
+          (f) => f.name === 'routes',
         );
         const customerSegmentFolder = getChannelsAPIResponse.data.folders.find(
-          (f) => f.name === 'customer_segment'
+          (f) => f.name === 'customer_segment',
         );
         if (routesFolder) {
           setRoutes(routesFolder);
@@ -92,18 +93,20 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
 
     const filterFolderByName = (
       folder: Folder,
-      searchString: string
+      searchString: string,
     ): Folder | undefined => {
       const filteredChannels =
         folder.channels?.filter((channel) =>
-          channel.channelName.toLowerCase().includes(searchString.toLowerCase())
+          channel.channelName
+            .toLowerCase()
+            .includes(searchString.toLowerCase()),
         ) || [];
 
       const filteredSubFolders =
         folder.subFolders
           ?.map((subFolder) => filterFolderByName(subFolder, searchString))
           .filter(
-            (subFolder): subFolder is Folder => subFolder !== undefined
+            (subFolder): subFolder is Folder => subFolder !== undefined,
           ) || [];
 
       if (
@@ -126,10 +129,10 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         isClearRef.current = false;
 
         const routesFolder = getChannelsAPIResponse.data?.folders.find(
-          (f) => f.name === 'routes'
+          (f) => f.name === 'routes',
         );
         const customerSegmentFolder = getChannelsAPIResponse.data?.folders.find(
-          (f) => f.name === 'customer_segment'
+          (f) => f.name === 'customer_segment',
         );
         if (!searchText) {
           if (routesFolder) {
@@ -146,7 +149,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           if (customerSegmentFolder) {
             const filteredSegments = filterFolderByName(
               customerSegmentFolder,
-              searchText
+              searchText,
             );
             setCustomerSegments(filteredSegments);
           }
@@ -156,10 +159,10 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
 
       const timeout = setTimeout(() => {
         const routesFolder = getChannelsAPIResponse.data?.folders.find(
-          (f) => f.name === 'routes'
+          (f) => f.name === 'routes',
         );
         const customerSegmentFolder = getChannelsAPIResponse.data?.folders.find(
-          (f) => f.name === 'customer_segment'
+          (f) => f.name === 'customer_segment',
         );
         if (!searchText) {
           if (routesFolder) {
@@ -176,7 +179,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           if (customerSegmentFolder) {
             const filteredSegments = filterFolderByName(
               customerSegmentFolder,
-              searchText
+              searchText,
             );
             setCustomerSegments(filteredSegments);
           }
@@ -196,7 +199,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
     useEffect(() => {
       if (addChannelMembersResponse.isSuccess) {
         const newChannelIds = selectedChannelIds.filter(
-          (id) => !alreadySelectedChannelIds.includes(id)
+          (id) => !alreadySelectedChannelIds.includes(id),
         );
         dispatch(
           showToast({
@@ -204,7 +207,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             type: ErrorVariants.SUCCESS,
             canDisplay: true,
             responseStatus: 'Success',
-          })
+          }),
         );
         setAlreadySelectedChannelIds((prev) => [...prev, ...newChannelIds]);
         onBackDropClick(true);
@@ -215,7 +218,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
     useEffect(() => {
       if (removeChannelMembersResponse.isSuccess) {
         const unselectedChannelIds = alreadySelectedChannelIds.filter(
-          (id) => !selectedChannelIds.includes(id)
+          (id) => !selectedChannelIds.includes(id),
         );
         dispatch(
           showToast({
@@ -223,10 +226,10 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             type: ErrorVariants.SUCCESS,
             canDisplay: true,
             responseStatus: 'Success',
-          })
+          }),
         );
         setAlreadySelectedChannelIds((prev) =>
-          prev.filter((id) => !unselectedChannelIds.includes(id))
+          prev.filter((id) => !unselectedChannelIds.includes(id)),
         );
         onBackDropClick(true);
         setLoading(false);
@@ -237,10 +240,10 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
       try {
         setLoading(true);
         const newChannelIds = selectedChannelIds.filter(
-          (id) => !alreadySelectedChannelIds.includes(id)
+          (id) => !alreadySelectedChannelIds.includes(id),
         );
         const unselectedChannelIds = alreadySelectedChannelIds.filter(
-          (id) => !selectedChannelIds.includes(id)
+          (id) => !selectedChannelIds.includes(id),
         );
         const addMemberPayload = newChannelIds.map((channelId) => ({
           channelId,
@@ -287,12 +290,12 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           setSelectedChannelIds(
             addedChannelData
               .filter((section) => section.title === title)
-              .flatMap((section) => section.data.map((item) => item.id))
+              .flatMap((section) => section.data.map((item) => item.id)),
           );
           setAlreadySelectedChannelIds(
             addedChannelData
               .filter((section) => section.title === title)
-              .flatMap((section) => section.data.map((item) => item.id))
+              .flatMap((section) => section.data.map((item) => item.id)),
           );
           onBackDropClick();
         }}
@@ -323,12 +326,12 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               setSelectedChannelIds(
                 addedChannelData
                   .filter((section) => section.title === title)
-                  .flatMap((section) => section.data.map((item) => item.id))
+                  .flatMap((section) => section.data.map((item) => item.id)),
               );
               setAlreadySelectedChannelIds(
                 addedChannelData
                   .filter((section) => section.title === title)
-                  .flatMap((section) => section.data.map((item) => item.id))
+                  .flatMap((section) => section.data.map((item) => item.id)),
               );
             }}
             headerText={
@@ -416,5 +419,5 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         )}
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

@@ -8,9 +8,9 @@ import {
 import { PromotionTag } from '../../cart-stack';
 import { colors, globalStyles } from '../../styles';
 import { formatToIndianCurrency } from '../../helpers';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { NewTag, ProductImageCard, Text } from '../../common';
-
+import { Strings } from '../../locales';
 type CampaignProductItemProps = {
   item: ProductVariants;
   onCampaignProductPress?: (id: number) => void;
@@ -34,7 +34,7 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
 }) => {
   const selectedIds = useAppSelector(getSelectedIds);
   const isSelected = selectedIds?.some(
-    (selectedItem) => selectedItem === item.productVariantId
+    (selectedItem) => selectedItem === item.productVariantId,
   );
 
   const ProductDetailsData = [
@@ -42,16 +42,16 @@ export const CampaignProductItem: React.FC<CampaignProductItemProps> = ({
       label: Strings.PTS,
       value: ` ${Strings.RUPEE_SIGN}${formatToIndianCurrency(
         (Number(item?.price) / 100).toFixed(
-          Number.isInteger(Number(item?.price) / 100) ? 0 : 2
-        )
+          Number.isInteger(Number(item?.price) / 100) ? 0 : 2,
+        ),
       )}`,
     },
     {
       label: Strings.PTR,
       value: ` ${Strings.RUPEE_SIGN}${formatToIndianCurrency(
         (Number(item?.PTR) / 100).toFixed(
-          Number.isInteger(Number(item?.PTR) / 100) ? 0 : 2
-        )
+          Number.isInteger(Number(item?.PTR) / 100) ? 0 : 2,
+        ),
       )}`,
     },
     {

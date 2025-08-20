@@ -21,7 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { EmptyStateView, ModalWrapper, Text } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { useGetProductsList } from '../../hooks';
 import { usePagination } from '../../helpers';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -110,7 +110,7 @@ export const CampaignProductModal = forwardRef(
     const onAddPress = () => {
       setAddLoader(true);
       const selectedProducts = productsList.filter((product) =>
-        selectedIds.some((id) => id === product.productVariantId)
+        selectedIds.some((id) => id === product.productVariantId),
       );
       dispatch(updateCampaignsProductData(selectedProducts));
       //@ts-ignore
@@ -201,5 +201,5 @@ export const CampaignProductModal = forwardRef(
         onBackAction={onClose}
       />
     );
-  }
+  },
 );

@@ -1,5 +1,5 @@
 import { NotificationPreferences } from '@zonofi/seller-rtk-store';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Switch } from 'react-native-paper';
@@ -48,7 +48,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
 }) => {
   const partyType = React.useMemo(
     () => (isSeller ? PartyType.SELLER : PartyType.BUYER),
-    [isSeller]
+    [isSeller],
   );
 
   const currentNotification = React.useMemo(() => {
@@ -56,7 +56,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
       (notification) =>
         notification.appId === appId &&
         notification.partyType ===
-          (isSeller ? PartyType.SELLER : PartyType.BUYER)
+          (isSeller ? PartyType.SELLER : PartyType.BUYER),
     );
   }, [allNotifications, isSeller]);
 
@@ -97,7 +97,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
         });
       }
     },
-    [appId]
+    [appId],
   );
 
   const notificationOptions = React.useMemo(
@@ -127,7 +127,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
         },
       ],
     ],
-    [currentNotification]
+    [currentNotification],
   );
 
   return (

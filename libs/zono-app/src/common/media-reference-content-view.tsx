@@ -2,12 +2,13 @@ import React from 'react';
 import { Image, TouchableOpacity, View } from 'react-native';
 import { OrderSourceFiles } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { SVGS } from '../assets';
 import { Text } from '../common';
 import { ActivityIndicator } from 'react-native-paper';
 import { getFileNameFromUrl } from '../helpers';
 import { MediaReferenceType } from '../types';
+import { Strings } from '../locales';
 import { isIos } from '@zonofi/common';
 
 interface MediaReferenceContentViewProps {

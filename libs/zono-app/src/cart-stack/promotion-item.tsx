@@ -1,7 +1,7 @@
 import { Scheme } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { SchemeTypes } from '../types';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors, globalStyles } from '../styles';
 import { Text } from '../common';
 
@@ -30,7 +30,7 @@ export const PromotionItem: React.FC<PromotionItemProps> = ({
           promotion = {
             offer: Strings.X_PERCENT_DISC.replace(
               'X',
-              discountPercentage.toString()
+              discountPercentage.toString(),
             ),
             order: Strings.EARNED_ON_ORDER_WRTH,
             savings: Strings.RUPEE_X.replace('X', savings.toLocaleString()),

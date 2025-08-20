@@ -23,12 +23,13 @@ import {
   ThreadMemberItem,
   ThreadMemberList,
 } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { RemoveThreadBottomSheet } from './remove-thread-modal';
 import { ThreadDetailSection } from './thread-detail-section';
 import { SVGS } from '../assets';
+import { Strings } from '../locales';
 import { isIos } from '@zonofi/common';
 
 interface ThreadDetailsModalGroupProps {
@@ -140,8 +141,8 @@ export const ThreadDetailsModalGroup = forwardRef(
             {leaveType === RemoveThreadAction.MAIN
               ? `${hasValue(channel?.channelName) ? channel?.channelName : ''} `
               : hasValue(customerSelected)
-              ? `${customerSelected?.companyName} (${Strings.CUSTOMER})`
-              : `${memberSelected?.employeeName} (${Strings.MEMBER})`}
+                ? `${customerSelected?.companyName} (${Strings.CUSTOMER})`
+                : `${memberSelected?.employeeName} (${Strings.MEMBER})`}
           </Text>
           {leaveType === RemoveThreadAction.MAIN ? (
             `${Strings.THREAD}? ${Strings.ACTION_UNDONE}`
@@ -195,7 +196,7 @@ export const ThreadDetailsModalGroup = forwardRef(
       React.useMemo(() => {
         const filteredMembers = !searchText
           ? membersList.filter((member) =>
-              member?.name?.toLowerCase()?.includes(searchText?.toLowerCase())
+              member?.name?.toLowerCase()?.includes(searchText?.toLowerCase()),
             )
           : membersList;
 
@@ -272,5 +273,5 @@ export const ThreadDetailsModalGroup = forwardRef(
         />
       </>
     );
-  }
+  },
 );

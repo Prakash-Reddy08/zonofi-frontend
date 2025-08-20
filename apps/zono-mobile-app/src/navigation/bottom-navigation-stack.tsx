@@ -28,69 +28,69 @@ interface TabBarItemProps {
   tabBarLabel: string;
 }
 
-const distributorStackList: TabBarItemProps[] = [
-  {
-    name: ZONOAPPROUTES.HOME_SCREEN,
-    component: HomeScreen,
-    tabBarLabel: Strings.HOME,
-  },
-  {
-    name: ZONOAPPROUTES.THREAD_SCREEN,
-    component: ThreadsScreen,
-    tabBarLabel: Strings.THREADS,
-  },
-  {
-    name: ZONOAPPROUTES.MORE_OPTIONS_SCREEN,
-    component: MoreOptionsScreen,
-    tabBarLabel: Strings.ACTIONS,
-  },
-  {
-    name: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-    component: PrincipalSelectionScreen,
-    tabBarLabel: Strings.BUY,
-  },
-  {
-    name: ZONOAPPROUTES.OFFERS_SCREEN,
-    component: OffersScreen,
-    tabBarLabel: Strings.OFFERS,
-  },
-];
-
-const sellerStackList: TabBarItemProps[] = [
-  {
-    name: ZONOAPPROUTES.HOME_SCREEN,
-    component: HomeScreen,
-    tabBarLabel: Strings.HOME,
-  },
-  {
-    name: ZONOAPPROUTES.THREAD_SCREEN,
-    component: ThreadsScreen,
-    tabBarLabel: Strings.THREADS,
-  },
-  {
-    name: ZONOAPPROUTES.MORE_OPTIONS_SCREEN,
-    component: MoreOptionsScreen,
-    tabBarLabel: Strings.ACTIONS,
-  },
-  {
-    name: ZONOAPPROUTES.DAYBOOK_SCREEN,
-    component: DayBookScreen,
-    tabBarLabel: Strings.DAYBOOK,
-  },
-  {
-    name: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
-    component: PromotionsListScreen,
-    tabBarLabel: Strings.PROMOTIONS,
-  },
-];
-
 export const BottomNavigationStack: React.FC = () => {
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
-    [bottomTabBarHeight]
+    [bottomTabBarHeight],
   );
   const loggedInUserType = useGetLoggedInUserType();
+
+  const distributorStackList: TabBarItemProps[] = [
+    {
+      name: ZONOAPPROUTES.HOME_SCREEN,
+      component: HomeScreen,
+      tabBarLabel: Strings.HOME,
+    },
+    {
+      name: ZONOAPPROUTES.THREAD_SCREEN,
+      component: ThreadsScreen,
+      tabBarLabel: Strings.THREADS,
+    },
+    {
+      name: ZONOAPPROUTES.MORE_OPTIONS_SCREEN,
+      component: MoreOptionsScreen,
+      tabBarLabel: Strings.ACTIONS,
+    },
+    {
+      name: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+      component: PrincipalSelectionScreen,
+      tabBarLabel: Strings.BUY,
+    },
+    {
+      name: ZONOAPPROUTES.OFFERS_SCREEN,
+      component: OffersScreen,
+      tabBarLabel: Strings.OFFERS,
+    },
+  ];
+
+  const sellerStackList: TabBarItemProps[] = [
+    {
+      name: ZONOAPPROUTES.HOME_SCREEN,
+      component: HomeScreen,
+      tabBarLabel: Strings.HOME,
+    },
+    {
+      name: ZONOAPPROUTES.THREAD_SCREEN,
+      component: ThreadsScreen,
+      tabBarLabel: Strings.THREADS,
+    },
+    {
+      name: ZONOAPPROUTES.MORE_OPTIONS_SCREEN,
+      component: MoreOptionsScreen,
+      tabBarLabel: Strings.ACTIONS,
+    },
+    {
+      name: ZONOAPPROUTES.DAYBOOK_SCREEN,
+      component: DayBookScreen,
+      tabBarLabel: Strings.DAYBOOK,
+    },
+    {
+      name: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
+      component: PromotionsListScreen,
+      tabBarLabel: Strings.PROMOTIONS,
+    },
+  ];
 
   const BottomNavigationStackRouteList: TabBarItemProps[] =
     loggedInUserType === 'distributor' ? distributorStackList : sellerStackList;
@@ -112,7 +112,7 @@ export const BottomNavigationStack: React.FC = () => {
               initialParams={{ bottomInsets: bottomInsets }}
               options={{ tabBarLabel }}
             />
-          )
+          ),
         )}
       </Tab.Navigator>
     </ErrorBoundary>

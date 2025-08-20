@@ -1,7 +1,7 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
 import { BackHandler, ToastAndroid } from 'react-native';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { isAndroid } from '@zonofi/common';
 
 export const useBackPressExitApp = () => {
@@ -33,10 +33,10 @@ export const useBackPressExitApp = () => {
 
       const backHandler = BackHandler.addEventListener(
         'hardwareBackPress',
-        backAction
+        backAction,
       );
 
       return () => backHandler.remove(); // Clean up the back handler on component unmount
-    }, [backPressCount])
+    }, [backPressCount]),
   );
 };

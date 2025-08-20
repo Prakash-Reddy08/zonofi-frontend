@@ -6,10 +6,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { ScrollView, View } from 'react-native';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { CumulativeSchemeCard } from './cumulative-scheme-card';
 import { Text } from '../common';
+import { Strings } from '../locales';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
@@ -39,7 +40,7 @@ export const OfferSchemesView: React.FC<Props> = ({ updateOffersCount }) => {
     () =>
       cumulativeSchemeRes.isLoading ||
       (cumulativeSchemeRes.isSuccess && cumulativeSchemeRes.data?.length > 0),
-    [cumulativeSchemeRes]
+    [cumulativeSchemeRes],
   );
 
   return isShowSchemes || cumulativeSchemeRes.data?.length > 0 ? (

@@ -6,8 +6,9 @@ import { BottomSheetModalWrapper, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { OrderLedgerDetails } from '../order-ledger-details';
 import { TouchableOpacity } from 'react-native';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { camelCase, startCase } from 'lodash';
+import { Strings } from '../../locales';
 
 interface Props {
   data: ComOrderData;
@@ -89,5 +90,5 @@ export const OrderSummaryModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

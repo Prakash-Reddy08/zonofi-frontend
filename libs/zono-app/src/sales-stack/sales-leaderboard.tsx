@@ -3,7 +3,7 @@ import { StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { SalesLeaderBoardRes } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { Avatar, EmptyStateView, Text } from '../common';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
@@ -12,6 +12,7 @@ import { DateRangeInString } from '../types';
 import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import { getFormattedName } from '../helpers';
+import { Strings } from '../locales';
 
 interface SalesLeaderBoardProps {
   dateRange: DateRangeInString;
@@ -27,7 +28,7 @@ export const SalesLeaderBoard: React.FC<SalesLeaderBoardProps> = ({
   const filteredData = React.useMemo(() => {
     return (
       salesLeaderBoard?.data?.filter(
-        (salesPerson) => Number(salesPerson?.totalValue) > 0
+        (salesPerson) => Number(salesPerson?.totalValue) > 0,
       ) || []
     );
   }, [salesLeaderBoard]);
@@ -122,7 +123,7 @@ export const SalesLeaderBoard: React.FC<SalesLeaderBoardProps> = ({
                       ]}
                     >
                       {getCalculatedAmount(
-                        String(Number(data.totalValue || '0') / 100)
+                        String(Number(data.totalValue || '0') / 100),
                       )}
                     </Text>
                   </View>
@@ -168,8 +169,8 @@ export const SalesLeaderBoard: React.FC<SalesLeaderBoardProps> = ({
                 {getCalculatedAmount(
                   String(
                     Number(salesLeaderBoard?.teamMember?.totalValue || '0') /
-                      100
-                  )
+                      100,
+                  ),
                 )}
               </Text>
             </View>

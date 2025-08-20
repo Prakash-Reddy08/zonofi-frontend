@@ -9,10 +9,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Image, TouchableOpacity, View } from 'react-native';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { Tag, Text } from '../../common';
 import { getFormattedName } from '../../helpers';
+import { Strings } from '../../locales';
 
 const IMAGE_SIZE = 50;
 
@@ -26,7 +27,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
   const navigation = useNavigation();
   const foundPrincipal = linkedWorkSpaces.find(
     (principalWorkspace) =>
-      principalWorkspace.principalWorkspaceId === product?.workspaceId
+      principalWorkspace.principalWorkspaceId === product?.workspaceId,
   );
 
   const viewDetailsHandler = () => {
@@ -41,7 +42,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
           workspaceId: foundPrincipal?.clientWorkspaceId,
           profilePic: foundPrincipal?.profilePic,
           customerCode: foundPrincipal?.customerCode,
-        })
+        }),
       );
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
@@ -179,8 +180,8 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
             >
               {getFormattedAmount(
                 Math.abs(
-                  ((productVariant?.PTR || 0) - productVariant?.price) / 100
-                )
+                  ((productVariant?.PTR || 0) - productVariant?.price) / 100,
+                ),
               ) || 0}
             </Text>
           </View>

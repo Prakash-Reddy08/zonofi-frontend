@@ -14,7 +14,7 @@ import {
 import { CustomerCard } from './customer-card';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { InviteUserType } from '../types';
 
 interface CustomersSearchViewProps {

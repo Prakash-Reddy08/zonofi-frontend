@@ -17,10 +17,11 @@ import {
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Avatar, Text } from '../common';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import { getFormattedName } from '../helpers';
 import { colors, fonts, globalStyles } from '../styles';
 import { getCalculatedAmount } from '@zonofi/common';
+import { Strings } from '../locales';
 
 const IMAGE_DIMENTION = 60;
 interface Props {
@@ -54,12 +55,12 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
 
   const ledgerOutStandingBalance = React.useMemo(
     () => ledgerDetailsResponse.data?.customers?.[0]?.outStandingBalance ?? 0,
-    [ledgerDetailsResponse]
+    [ledgerDetailsResponse],
   );
 
   const customerCode = React.useMemo(
     () => ledgerDetailsResponse.data?.customers?.[0]?.customerCode ?? '-',
-    [ledgerDetailsResponse]
+    [ledgerDetailsResponse],
   );
 
   const ledgerInfo = React.useMemo(
@@ -83,7 +84,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       {
         text: Strings.CREDIT_LIMIT,
         value: getCalculatedAmount(
-          String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0)
+          String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0),
         ),
         valueColor: colors['lightTheme'].limeGreen,
       },
@@ -92,7 +93,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       ledgerOutStandingBalance,
       orderSchemeSummaryResponse,
       ledgerDetailsResponse,
-    ]
+    ],
   );
 
   React.useEffect(() => {
@@ -303,8 +304,8 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
               onPress={() =>
                 Linking.openURL(
                   `whatsapp://send?phone=${item?.teamMember?.mobile?.slice(
-                    1
-                  )}&text=Hi`
+                    1,
+                  )}&text=Hi`,
                 )
               }
             >

@@ -1,7 +1,7 @@
 import { Ref, forwardRef } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { EmptyStateView, ModalWrapper } from '../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { getMetricValue } from '../../helpers';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import { FlatList, View } from 'react-native';
@@ -12,6 +12,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ProductCard } from '../../quick-links-stack';
 import { SVGS } from '../../assets';
 import { useAllPaginatedProductList } from '../campiagn-hooks';
+import { Strings } from '../../locales';
 
 interface AddCampaignProductsModalProps {
   closeModal: () => void;
@@ -122,5 +123,5 @@ export const AddCampaignProductsModal = forwardRef(
         onBottomButtonPress={() => onAddCampaignProuducts(toggleProductIds)}
       />
     );
-  }
+  },
 );

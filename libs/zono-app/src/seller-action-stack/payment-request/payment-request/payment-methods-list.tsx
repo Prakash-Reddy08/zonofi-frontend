@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
 import { EmptyStateView, Text } from '../../../common';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { SVGS } from '../../../assets';
 import { PaymentMethodType } from '@zonofi/seller-rtk-store';
 import { PaymentMethodCard } from './payment-method-card';
@@ -23,7 +23,7 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
 }) => {
   const isItemSelected = useCallback(
     (item: PaymentMethodType) => selectedMethods[item.type] === item.id,
-    [selectedMethods]
+    [selectedMethods],
   );
 
   return (

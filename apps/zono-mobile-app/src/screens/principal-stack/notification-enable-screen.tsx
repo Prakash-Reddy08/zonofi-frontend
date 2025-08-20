@@ -65,7 +65,7 @@ export const NotificationEnableScreen: React.FC<
           },
         },
       ],
-      { cancelable: false }
+      { cancelable: false },
     );
   };
 
@@ -130,7 +130,7 @@ export const NotificationEnableScreen: React.FC<
               },
             ]}
           >
-            {Strings[`NOTIFICATION_INFO`]}
+            {Strings.NOTIFICATION_INFO}
           </Text>
         </View>
       </View>

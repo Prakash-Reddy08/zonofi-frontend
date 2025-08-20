@@ -10,7 +10,8 @@ import { SVGS } from '../assets';
 import { Avatar, BlurBackground, Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { getFormattedName } from '../helpers';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
+import { Strings } from '../locales';
 
 interface PrincipalDetailsBottomSheetModalProps {
   onChange: (index: number) => void;
@@ -48,7 +49,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
 
     const openWhatsApp = () => {
       Linking.openURL(
-        `whatsapp://send?phone=${teamMember?.mobile || ''}&text=Hi`
+        `whatsapp://send?phone=${teamMember?.mobile || ''}&text=Hi`,
       );
     };
 
@@ -117,7 +118,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                 {companyName
                   ? `${getFormattedName(companyName)}`
                   : `${Strings.SALES_REP} · ${getFormattedName(
-                      selectedPrincipal?.spaceName || ''
+                      selectedPrincipal?.spaceName || '',
                     )}`}
               </Text>
             </View>
@@ -180,5 +181,5 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
         </BottomSheetView>
       </BottomSheet>
     );
-  }
+  },
 );

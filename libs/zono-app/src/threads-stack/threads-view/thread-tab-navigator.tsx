@@ -8,9 +8,10 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { TouchableEvent } from '../../common';
 import { ThreadsScreenTabs } from '../../types';
+import { Strings } from '../../locales';
 
 interface ThreadsTabNavigatorProps {
   selectedTab: number;
@@ -96,7 +97,7 @@ export const ThreadsTabNavigator = forwardRef(
         </ScrollView>
       </View>
     );
-  }
+  },
 );
 
 interface ThreadsTabProps extends ThreadsTabNavigatorProps {

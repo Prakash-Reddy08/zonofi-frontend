@@ -7,7 +7,7 @@ import {
   openSettings,
 } from 'react-native-permissions';
 import Geolocation from '@react-native-community/geolocation';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { dispatch, updateCurrentLocation } from '@zonofi/seller-rtk-store';
 
 interface Params {
@@ -22,7 +22,7 @@ export const useCheckLocation = ({ onSuccess }: Params) => {
           updateCurrentLocation({
             lat: position.coords.latitude,
             lng: position.coords.longitude,
-          })
+          }),
         );
         onSuccess?.();
       },
@@ -49,7 +49,7 @@ export const useCheckLocation = ({ onSuccess }: Params) => {
                 onPress: () => {},
               },
             ],
-            { cancelable: false }
+            { cancelable: false },
           );
         }
       },
@@ -59,7 +59,7 @@ export const useCheckLocation = ({ onSuccess }: Params) => {
         // maximumAge: 10000,
         //   @ts-ignore
         showLocationDialog: true,
-      }
+      },
     );
   };
 
@@ -132,6 +132,6 @@ const showSettingsAlert = () => {
         },
       },
     ],
-    { cancelable: false }
+    { cancelable: false },
   );
 };

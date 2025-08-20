@@ -10,8 +10,8 @@ import { MetricTimeCard } from './metric-time-card';
 import { colors, globalStyles } from '../../../styles';
 import { CampaignItem, TrackEventType } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../../constants';
-
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../../constants';
+import { Strings } from '../../../locales';
 interface CampaignItemProps {
   item: CampaignItem;
   index: number;
@@ -206,10 +206,10 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                       >
                         {`${moment(
                           item?.startDate,
-                          'DD-MM-YYYY HH:mm:ss'
+                          'DD-MM-YYYY HH:mm:ss',
                         ).format('MMM DD, hh:mm A')} - ${moment(
                           item?.endDate,
-                          'DD-MM-YYYY HH:mm:ss'
+                          'DD-MM-YYYY HH:mm:ss',
                         ).format('MMM DD, hh:mm A')}`}
                       </Text>
                       {showTargetCount && returnTargetCount()}

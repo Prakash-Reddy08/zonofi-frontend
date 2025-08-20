@@ -7,7 +7,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -18,6 +18,7 @@ import { SVGS } from '../../assets';
 import { Tag, Text } from '../../common';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
+import { Strings } from '../../locales';
 import { useDownloadFile } from '../../hooks';
 
 interface InvoiceInfoCardProps {
@@ -47,7 +48,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
 }) => {
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const isSelected = allSelectedItems.some(
-    (selectedItem) => selectedItem.id === item.id
+    (selectedItem) => selectedItem.id === item.id,
   );
 
   const invoiceStatus = {
@@ -271,7 +272,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
             <HeaderWithSub
               header={Strings.OUTSTANDING_AMOUNT}
               sub={getFormattedAmount(
-                (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
+                (item?.invoiceAmount || 0) - (item?.paidAmount || 0),
               )}
             />
           </View>

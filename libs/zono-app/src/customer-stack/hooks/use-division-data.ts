@@ -17,7 +17,7 @@ import {
   useCreateNewCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { handleCustomerCreation } from '../helper';
 import { ImportSourceEnum } from '../../types';
 
@@ -93,7 +93,7 @@ export const useDivisionData = (data: any) => {
           message: Strings.SELECT_CFAS_DIVISION,
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   };
@@ -106,7 +106,7 @@ export const useDivisionData = (data: any) => {
       handleCustomerCreation(
         createCustomersAPIResponse,
         navigation,
-        loggedInUserType
+        loggedInUserType,
       );
     }
   }, [createCustomersAPIResponse]);

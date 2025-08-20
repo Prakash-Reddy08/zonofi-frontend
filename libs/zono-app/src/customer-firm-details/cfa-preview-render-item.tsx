@@ -1,13 +1,5 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import {
-  DivisionItemView,
-  SVGS,
-  Strings,
-  Text,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import {
@@ -16,6 +8,11 @@ import {
   getShowDivisionIds,
   getSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
+import { globalStyles, colors } from '../styles';
+import { Text } from '../common';
+import { Strings } from '../locales';
+import { SVGS } from '../assets';
+import { DivisionItemView } from './division-item-view';
 
 interface CFAPreviewRenderItemProps {
   item: Location;
@@ -30,7 +27,7 @@ interface CFAPreviewRenderItemProps {
       id: string;
       name: string;
       code: string;
-    }
+    },
   ) => void;
   onRemovePress: (item: Location) => void;
   handleShowDivisionPress: (item: Location) => void;
@@ -46,7 +43,7 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
   const showDivision = showDivisionDataIds.includes(item?.id);
   const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
   const matchingItem = selectedCfaDivisions.find(
-    (cfaItem) => cfaItem.id === item.id
+    (cfaItem) => cfaItem.id === item.id,
   );
   const divisionLength = matchingItem ? matchingItem.division.length : 0;
 

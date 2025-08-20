@@ -1,5 +1,5 @@
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { useEffect, useMemo, useState } from 'react';
 import { Text } from '../common';
 
@@ -17,7 +17,7 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
 }) => {
   const reqTime = useMemo(
     () => (uom === 'minutes' ? timeLeft * 60 : timeLeft),
-    [timeLeft, uom]
+    [timeLeft, uom],
   );
 
   // time in seconds

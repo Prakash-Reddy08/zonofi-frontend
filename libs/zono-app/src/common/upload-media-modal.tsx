@@ -1,6 +1,6 @@
 import React, { Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SVGS } from '../assets';
 import { ThreadActionModal } from '../threads-stack';
 import { colors } from '../styles';
@@ -21,7 +21,7 @@ export const UploadMediaModal = React.forwardRef(
       onGalleryOpen,
       tittleText,
     }: UploadMediaModalProps,
-    ref: Ref<BottomSheetModal>
+    ref: Ref<BottomSheetModal>,
   ) => {
     const onClose = () => {
       // @ts-ignore
@@ -55,5 +55,5 @@ export const UploadMediaModal = React.forwardRef(
         threadActionData={uploadActions}
       />
     );
-  }
+  },
 );

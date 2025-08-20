@@ -17,10 +17,11 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { OrderedProductsInfoCard } from './ordered-product-card-info';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ViewCart } from '../common/bottom-view-cart-card';
 import { InviteUserType } from '../types';
+import { Strings } from '../locales';
 import { isIos } from '@zonofi/common';
 
 interface Props {
@@ -110,7 +111,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
-          })
+          }),
         );
       }
       dispatch(updateReOrderProductList([]));
@@ -143,7 +144,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
             ?.filter(
               (i) =>
                 i?.skuCode?.toString()?.includes(String(searchedKey)) ||
-                i?.title?.includes(String(searchedKey))
+                i?.title?.includes(String(searchedKey)),
             )
             ?.map((item, index) => {
               return <OrderedProductsInfoCard item={item} index={index} />;

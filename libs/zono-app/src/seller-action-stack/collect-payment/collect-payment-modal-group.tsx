@@ -10,8 +10,9 @@ import { PaymentFileAction } from './collect-payment-modals/payment-file-action-
 import { DeleteFileAction } from './collect-payment-modals/delete-action-modal';
 import { ViewImageModal } from './collect-payment-modals/view-image-modal';
 import { SuccessModal } from '../../modals';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../../locales';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { PendingInvoicesModal } from './pending-invoice-modal';
 
@@ -151,5 +152,5 @@ export const CollectPaymentModalGroup = forwardRef(
         />
       </>
     );
-  }
+  },
 );

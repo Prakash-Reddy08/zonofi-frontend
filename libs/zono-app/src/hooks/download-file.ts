@@ -10,7 +10,7 @@ import {
 import { isNull } from 'lodash';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Share from 'react-native-share';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 const MIMEMAP: Record<string, string> = {
   csv: 'text/csv',
@@ -153,7 +153,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
           message: errorMessage,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   };

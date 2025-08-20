@@ -6,8 +6,9 @@ import { FunnelMetrics } from '../../types';
 import { getMetricValue } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { Strings } from '../../locales';
 
 interface CampaignFunnelCardProps {
   campaignFunnelData: {
@@ -28,7 +29,7 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
   const renderShimmerPlaceholder = (
     height: number,
     width: number,
-    shimmerStyle: ViewStyle
+    shimmerStyle: ViewStyle,
   ) => (
     <ShimmerView
       height={height}
@@ -106,8 +107,8 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
               renderShimmerPlaceholder(
                 ACTUAL_HEIGHT * 0.018,
                 ACTUAL_WIDTH * 0.85,
-                { ...globalStyles.mB6, ...globalStyles.borderRd6 }
-              )
+                { ...globalStyles.mB6, ...globalStyles.borderRd6 },
+              ),
             )
         : campaignFunnelData?.funnelMetrics.map((item, index) => {
             let itemWidth = ACTUAL_WIDTH * 0.4;

@@ -11,9 +11,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { SVGS } from '../../assets';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { useGetCurrentTime, useGetSalesClockIn } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
+import { Strings } from '../../locales';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
@@ -92,7 +93,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
         title: Strings.DATE_TIME,
         isLoading: false,
         val: `${moment().format('dddd, DD MMM YYYY')} - ${formatTime(
-          currentTime
+          currentTime,
         )}`,
         valStyle: [globalStyles.ttHovesMedium14],
       },
@@ -254,7 +255,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 const styles = StyleSheet.create({

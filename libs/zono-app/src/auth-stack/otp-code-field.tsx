@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -23,6 +23,7 @@ import { Text } from '../common';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../navigation';
+import { Strings } from '../locales';
 
 interface OtpCodeFieldProps {
   mfaStatus: boolean;
@@ -47,7 +48,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
       return {
         sent_otp_on: `${Strings.WE_SENT_FOUR_DIGIT_VIA}`.replace(
           'X',
-          `${channel === 'mobile' ? 'phone' : 'email'}`
+          `${channel === 'mobile' ? 'phone' : 'email'}`,
         ),
         inputValue: maskText(inputValue, channel),
       };

@@ -6,7 +6,7 @@ import { Divider, EmptyStateView, Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { DivisionItemView } from './division-item-view';
 import { CFADivisonListItem } from './cfa-divisions-list-item';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SVGS } from '../assets';
 
 interface CustomerFirmCFAsDivisionViewProps {
@@ -49,35 +49,38 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            {(divisions ?? []).map((division: DivisionDaum) => (
-              <DivisionItemView
-                key={division.id}
-                item={division}
-                cfaId={item.id}
-                onPress={() => {
-                  const cfa = {
-                    id: item.id,
-                    supplierName: item.supplierName,
-                    fulfillmentLocationCode:
-                      item.fulfillmentLocationCode ?? item.cfaCode,
-                  };
+            {divisions?.map((dItem) => {
+              const division = dItem as DivisionDaum;
+              return (
+                <DivisionItemView
+                  key={division.id}
+                  item={division}
+                  cfaId={item.id}
+                  onPress={() => {
+                    const cfa = {
+                      id: item.id,
+                      supplierName: item.supplierName,
+                      fulfillmentLocationCode:
+                        item.fulfillmentLocationCode ?? item.cfaCode,
+                    };
 
-                  const selectedDivision = {
-                    id: division.id,
-                    name: division.name,
-                    code: division.code,
-                    isActive: division?.isActive ?? true,
-                  };
-                  onDivisionSelection?.(cfa, selectedDivision);
-                }}
-                isEdit={item.id === editCfaId}
-              />
-            ))}
+                    const selectedDivision = {
+                      id: division.id,
+                      name: division.name,
+                      code: division.code,
+                      isActive: division?.isActive ?? true,
+                    };
+                    onDivisionSelection?.(cfa, selectedDivision);
+                  }}
+                  isEdit={item.id === editCfaId}
+                />
+              );
+            })}
           </View>
         </>
       );
     },
-    [divisionData?.divisions, editCfaId, onDivisionSelection]
+    [divisionData?.divisions, editCfaId, onDivisionSelection],
   );
 
   const renderCFADivisonListItem = useCallback(
@@ -103,7 +106,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
       editCfaId,
       onSaveCfaDivisionsPress,
       onRemoveCfaPress,
-    ]
+    ],
   );
 
   return (

@@ -14,7 +14,7 @@ import {
   BottomSheetModalWrapper,
   Toast,
 } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors, globalStyles } from '../../styles';
 import { AddProductToOrderModalType } from '../../types';
 import { AddProductToOrderSearchView } from './add-product-to-order-search-view';
@@ -95,5 +95,5 @@ export const AddProductToOrderModal = forwardRef(
         <Toast />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

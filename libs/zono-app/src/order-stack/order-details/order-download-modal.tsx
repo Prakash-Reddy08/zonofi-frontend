@@ -2,7 +2,7 @@ import { forwardRef, Ref } from 'react';
 import { BottomSheetModalWrapper, DownloadView } from '../../common';
 import { BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -37,7 +37,7 @@ export const OrderDownloadModal = forwardRef(
         }&type=receipt&poFileId=${poFileId}`,
         filename: fileName,
         method: 'GET',
-      } as DownloadFileUrlData);
+      }) as DownloadFileUrlData;
 
     const data = [
       { id: orderId, itemName: refOrderNumber, downloadFormat: 'pdf' },
@@ -62,5 +62,5 @@ export const OrderDownloadModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

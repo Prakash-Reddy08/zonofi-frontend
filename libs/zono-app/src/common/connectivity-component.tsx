@@ -6,7 +6,7 @@ import { getTopHeaderHeight, useAppSelector } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInUp, SlideOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { navigationRef } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { Text } from './text';
@@ -29,7 +29,7 @@ export const ConnectivityComponent: React.FC<
             params: curr?.params,
           },
         ],
-      })
+      }),
     );
   };
 
