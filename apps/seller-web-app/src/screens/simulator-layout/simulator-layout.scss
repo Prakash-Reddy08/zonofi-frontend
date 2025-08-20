@@ -48,12 +48,12 @@
       &-heading {
         color: #000000;
         font-size: 24px;
-      }
 
-      &.heading-override {
-        font-size: 16px;
-        line-height: 22px;
-        color: #000000;
+        &.heading-override {
+          font-size: 16px;
+          line-height: 22px;
+          color: #000000;
+        }
       }
 
       &-description {
@@ -230,6 +230,7 @@
           &-entrepreneur-description {
             display: flex;
             flex-direction: column;
+            gap: 4px;
             align-items: flex-start;
             font-size: 14px;
             line-height: 20px;
@@ -238,7 +239,7 @@
             .bullets {
               display: flex;
               flex-direction: row;
-              gap: 2px;
+              gap: px;
               align-items: flex-start;
               justify-content: flex-start;
             }
