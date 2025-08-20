@@ -86,28 +86,28 @@ export const useSettings = () => {
   });
   const [isChanged, setChanged] = useState(false);
   const [startDate, setStartDate] = useState<Date | null>(
-    config?.salesOrderDate ? new Date(config.salesOrderDate) : null,
+    config?.salesOrderDate ? new Date(config.salesOrderDate) : null
   );
   const [voucherStartDate, setVoucherStartDate] = useState<Date | null>(
-    config?.voucherStartDate ? new Date(config.voucherStartDate) : null,
+    config?.voucherStartDate ? new Date(config.voucherStartDate) : null
   );
   const [productStartDate, setProductStartDate] = useState<Date | null>(
-    config?.productStartDate ? new Date(config.productStartDate) : null,
+    config?.productStartDate ? new Date(config.productStartDate) : null
   );
   const [voucherProductStartDate, setVoucherProductStartDate] =
     useState<Date | null>(
       config?.voucherProductStartDate
         ? new Date(config.voucherProductStartDate)
-        : null,
+        : null
     );
   const [customerStartDate, setCustomerStartDate] = useState<Date | null>(
-    config?.customerStartDate ? new Date(config.customerStartDate) : null,
+    config?.customerStartDate ? new Date(config.customerStartDate) : null
   );
   const [voucherCustomerStartDate, setVoucherCustomerStartDate] =
     useState<Date | null>(
       config?.voucherCustomerStartDate
         ? new Date(config.voucherCustomerStartDate)
-        : null,
+        : null
     );
 
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
@@ -130,38 +130,38 @@ export const useSettings = () => {
         Number(
           pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
             pref?.settings?.companyNamePrev
-          ],
-        ) || null,
+          ]
+        ) || null
       );
 
       setVoucherProductHideAlterId(
         Number(
           pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref]?.[
             pref?.settings?.companyNamePrev
-          ],
-        ) || null,
+          ]
+        ) || null
       );
 
       setCustomerHideAlterId(
         Number(
           pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
             pref?.settings?.companyNamePrev
-          ],
-        ) || null,
+          ]
+        ) || null
       );
       setVoucherCustomerHideAlterId(
         Number(
           pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
             pref?.settings?.companyNamePrev
-          ],
-        ) || null,
+          ]
+        ) || null
       );
       setVouchersAlterId(
         Number(
           pref?.VOUCHERS_ALTERID?.[workspaceIdPref]?.[
             pref?.settings?.companyNamePrev
-          ],
-        ) || null,
+          ]
+        ) || null
       );
 
       dispatch(
@@ -225,7 +225,7 @@ export const useSettings = () => {
             pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
               pref?.settings?.companyNamePrev
             ],
-        }),
+        })
       );
     });
   };
@@ -467,7 +467,7 @@ export const useSettings = () => {
         if (response?.success) {
           onChangeVal(
             'invoicedFolderPathCustom',
-            response?.invoicedFolderPathCustom,
+            response?.invoicedFolderPathCustom
           );
         } else {
           console.log('Folder selection was canceled.');
@@ -504,8 +504,8 @@ export const useSettings = () => {
             master,
             workspaceId,
           },
-        }).unwrap(),
-      ),
+        }).unwrap()
+      )
     )
       .then((responses) => {
         responses.forEach((response, index) => {
@@ -535,7 +535,7 @@ export const useSettings = () => {
 
         // Check if all masters are mapped
         const allMapped = responses.every(
-          (response) => response?.isMapped === true,
+          (response) => response?.isMapped === true
         );
         setIsAllMapped(allMapped);
       })
@@ -641,8 +641,8 @@ export const useSettings = () => {
                 master,
                 workspaceId,
               },
-            }).unwrap(),
-          ),
+            }).unwrap()
+          )
         );
 
         responses.forEach((response, index) => {
@@ -677,7 +677,7 @@ export const useSettings = () => {
         });
 
         const mappedMaster = responses.some(
-          (response) => response?.isMapped === true,
+          (response) => response?.isMapped === true
         );
         setIsAllMapped(mappedMaster);
         // handleCheckConfiguration();
@@ -743,7 +743,7 @@ export const useSettings = () => {
   useEffect(() => {
     if (config?.voucherProductStartDate) {
       setVoucherProductStartDate(
-        moment(config.voucherProductStartDate).toDate(),
+        moment(config.voucherProductStartDate).toDate()
       );
     }
   }, [config?.voucherProductStartDate]);
@@ -757,7 +757,7 @@ export const useSettings = () => {
   useEffect(() => {
     if (config?.voucherCustomerStartDate) {
       setVoucherCustomerStartDate(
-        moment(config.voucherCustomerStartDate).toDate(),
+        moment(config.voucherCustomerStartDate).toDate()
       );
     }
   }, [config?.voucherCustomerStartDate]);

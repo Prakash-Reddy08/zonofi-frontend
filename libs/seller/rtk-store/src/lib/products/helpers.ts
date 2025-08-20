@@ -19,42 +19,42 @@ import { ThunkDispatch } from '@reduxjs/toolkit';
 
 export const handleProductListFilters = (
   dispatch: ThunkDispatch<any, any, AnyAction>,
-  data: Products,
+  data: Products
 ) => {
   if (isWeb()) {
     const divisionInputItems = mapDataToInputItems(
       data?.divisionSummary,
       'divisionId',
-      'name',
+      'name'
     );
     dispatch(
       addListInputItems({
         inputItems: divisionInputItems,
         key: ListInputItemOptions.divisions,
-      }),
+      })
     );
     const cfaInputItems = mapDataToInputItems(
       data?.cfaSummary,
       'cfaId',
-      'supplierName',
+      'supplierName'
     );
     dispatch(
       addListInputItems({
         inputItems: cfaInputItems,
         key: ListInputItemOptions.cfa,
-      }),
+      })
     );
     const categories = data?.categoryCodes;
     const categoryInputItems = mapDataToInputItems(
       categories,
       'categoryCode',
-      'categoryName',
+      'categoryName'
     );
     dispatch(
       addListInputItems({
         inputItems: categoryInputItems,
         key: ListInputItemOptions.categories,
-      }),
+      })
     );
   } else {
     const mappings: Mappings<Products>[] = [
@@ -83,14 +83,14 @@ export const handleProductListFilters = (
       updateMobileFiltersByScreen({
         screen: MobileSiftScreen.PRODUCTS,
         filter: { listFilter, treeFilter },
-      }),
+      })
     );
   }
 };
 
 const convertToTreeInput = (
   input: CategoryTreeItem[],
-  root: string,
+  root: string
 ): TreeInputData[] => {
   const data: TreeInputData[] = [];
 

@@ -239,10 +239,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           actionType === CampaignActionType.CREATE_CAMPAIGN
             ? 'Discard Creating Campaign'
             : actionType === CampaignActionType.CAMPAIGN_EDIT
-              ? 'Discard Campaign Edit'
-              : actionType === CampaignActionType.CUSTOMER_EDIT
-                ? 'Discard Customer Edit'
-                : 'Discard Product Edit'
+            ? 'Discard Campaign Edit'
+            : actionType === CampaignActionType.CUSTOMER_EDIT
+            ? 'Discard Customer Edit'
+            : 'Discard Product Edit'
         }
         content={
           actionType === CampaignActionType.CREATE_CAMPAIGN
@@ -309,7 +309,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           onPress: () => {
             if (updatedCampaignId) {
               navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}/${updatedCampaignId}`,
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}/${updatedCampaignId}`
               );
             }
           },

@@ -4,7 +4,7 @@ export const getNoIntentTemplate = (
   url: string,
   type: 'document' | 'image',
   text: string,
-  filename?: string,
+  filename?: string
 ): MsgTemplate => {
   return {
     media: {
@@ -23,8 +23,8 @@ export const getNoIntentTemplate = (
             type === 'image'
               ? 'IMAGE'
               : type === 'document'
-                ? 'DOCUMENT'
-                : undefined,
+              ? 'DOCUMENT'
+              : undefined,
         },
         { type: 'BODY', text: text },
       ],

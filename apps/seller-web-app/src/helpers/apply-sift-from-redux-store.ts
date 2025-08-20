@@ -12,7 +12,7 @@ import { routeSiftMap } from '@zonofi/seller-utilities';
 
 export const useApplySiftFromReduxStore = (
   location: Location,
-  navigate: NavigateFunction,
+  navigate: NavigateFunction
 ) => {
   const toDynamicRoute = (pathname: string) => {
     const uuidRegex =
@@ -33,7 +33,7 @@ export const useApplySiftFromReduxStore = (
   const allSiftParams = useAppSelector((state) =>
     currentScreenShiftKey
       ? getAppliedFiltersByScreen(currentScreenShiftKey)(state)
-      : null,
+      : null
   );
 
   const siftParams = currentScreenShiftKey ? allSiftParams : null;
@@ -56,7 +56,7 @@ export const useApplySiftFromReduxStore = (
         updateAppliedFiltersByScreenAndValue({
           screen: currentScreenShiftKey,
           value: urlParamsObject,
-        }),
+        })
       );
     }
     if (

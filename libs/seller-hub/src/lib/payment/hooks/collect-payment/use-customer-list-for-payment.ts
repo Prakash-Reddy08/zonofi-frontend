@@ -27,7 +27,7 @@ export const useCustomerListForPayment = () => {
       debounce((value: string) => {
         setDebouncedSearchValue(value);
       }, 500),
-    [],
+    []
   );
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export const useCustomerListForPayment = () => {
         ...params,
       });
     },
-    [debouncedSearchValue],
+    [debouncedSearchValue]
   );
 
   const memoizedCustomerData = useMemo(() => {

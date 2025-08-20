@@ -26,7 +26,7 @@ export const useTourController = () => {
       activeTourTooltipIndex,
       activeChecklistItemIndex,
       tourDataFromFirebase,
-      navigate,
+      navigate
     )[activeTourModuleIndex];
   }, [
     activeTourTooltipIndex,
@@ -121,7 +121,7 @@ export const useTourController = () => {
         check();
       });
     },
-    [],
+    []
   );
 
   const selectors = useMemo(() => {
@@ -129,7 +129,7 @@ export const useTourController = () => {
       activeTourTooltipIndex,
       activeChecklistItemIndex,
       tourDataFromFirebase,
-      navigate,
+      navigate
     )[activeTourModuleIndex];
   }, [
     activeTourTooltipIndex,

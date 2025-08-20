@@ -107,14 +107,14 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   const consumptionAmountsList = useMemo(() => {
     const totalAmount = Number(messageConsumption?.total_charge);
     const utilityAmount = Number(
-      messageConsumption?.total_utility_conversation_charge,
+      messageConsumption?.total_utility_conversation_charge
     );
     const serviceAmount = Number(
-      messageConsumption?.total_service_conversation_charge,
+      messageConsumption?.total_service_conversation_charge
     );
     const orderAmount = -1 * Number(orderConsumption?.amountSpent);
     const marketingAmount = Number(
-      messageConsumption?.total_marketing_conversation_charge,
+      messageConsumption?.total_marketing_conversation_charge
     );
     return [
       { amount: utilityAmount, color: '#8C3CFF' },
@@ -137,21 +137,21 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   const subscribedPlanId =
     getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails?.planId;
   const subscribedPlan = plansAPIResponse.data?.plans.find(
-    (plan) => plan.plan_code === subscribedPlanId,
+    (plan) => plan.plan_code === subscribedPlanId
   );
   const subscribedPlanIdd = subscribedPlan?.name
     ?.trim()
     ?.toLowerCase()
     ?.replace(/ /g, '-');
   const subscribedPlanIcon = plans.find(
-    (plan) => plan.id === subscribedPlanIdd,
+    (plan) => plan.id === subscribedPlanIdd
   )?.icon;
 
   console.log(
     subscribedPlan,
     subscribedPlanId,
     subscribedPlanIdd,
-    'subscribedPlan ===================>',
+    'subscribedPlan ===================>'
   );
 
   return (
@@ -203,17 +203,17 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
 
               <span className="plan-description">
                 {getFormattedAmount(
-                  Number(planAndSubscriptionDetails?.subscription?.amount),
+                  Number(planAndSubscriptionDetails?.subscription?.amount)
                 )}{' '}
                 /Month • Valid till{' '}
                 {moment(
-                  planAndSubscriptionDetails?.subscription?.currentTermEndsAt,
+                  planAndSubscriptionDetails?.subscription?.currentTermEndsAt
                 ).format('DD MMM YYYY')}
               </span>
               <span className="plan-description">
                 {`Remaining   `}
                 {moment(
-                  planAndSubscriptionDetails?.subscription?.currentTermEndsAt,
+                  planAndSubscriptionDetails?.subscription?.currentTermEndsAt
                 ).diff(moment(), 'days')}
                 {`  days`}
               </span>
@@ -387,13 +387,13 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                   Used{' '}
                   {getFormattedAmount(
                     Number(messageConsumption?.total_charge) +
-                      Math.abs(Number(orderConsumption?.amountSpent)),
+                      Math.abs(Number(orderConsumption?.amountSpent))
                   )}
                   /
                   {getFormattedAmount(
                     Number(
-                      accountBalance + Number(messageConsumption?.total_charge),
-                    ),
+                      accountBalance + Number(messageConsumption?.total_charge)
+                    )
                   )}
                 </span>
               </div>
@@ -426,11 +426,11 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                   <Tooltip
                     title={`Utility: ${getFormattedAmount(
                       Number(
-                        messageConsumption?.total_utility_conversation_charge,
-                      ),
+                        messageConsumption?.total_utility_conversation_charge
+                      )
                     )} •  ${`${
                       planAndSubscriptionDetails?.addons?.find(
-                        (x) => x?.name === 'Utility Messages ',
+                        (x) => x?.name === 'Utility Messages '
                       )?.price ?? '₹0.12'
                     }/message`}`}
                     arrow
@@ -444,11 +444,11 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                   <Tooltip
                     title={`Marketing: ${getFormattedAmount(
                       Number(
-                        messageConsumption?.total_marketing_conversation_charge,
-                      ),
+                        messageConsumption?.total_marketing_conversation_charge
+                      )
                     )} •  ${`${
                       planAndSubscriptionDetails?.addons?.find(
-                        (x) => x?.name === 'Maketing Messages',
+                        (x) => x?.name === 'Maketing Messages'
                       )?.price ?? '₹0.88'
                     }/message`}`}
                     arrow
@@ -462,11 +462,11 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                   <Tooltip
                     title={`Service: ${getFormattedAmount(
                       Number(
-                        messageConsumption?.total_marketing_conversation_charge,
-                      ),
+                        messageConsumption?.total_marketing_conversation_charge
+                      )
                     )} •  ${`${
                       planAndSubscriptionDetails?.addons?.find(
-                        (x) => x?.name === 'Maketing Messages',
+                        (x) => x?.name === 'Maketing Messages'
                       )?.price ?? '₹4'
                     }/message`}`}
                     arrow

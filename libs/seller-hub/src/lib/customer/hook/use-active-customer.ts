@@ -34,12 +34,12 @@ export const useActiveCustomersList = () => {
         ...params,
       });
     },
-    [appliedDateRange],
+    [appliedDateRange]
   );
 
   const memoizedActiveCustomers = useMemo(
     () => activeCustomersApiResponse?.data?.activeUsers ?? [],
-    [activeCustomersApiResponse?.data?.activeUsers],
+    [activeCustomersApiResponse?.data?.activeUsers]
   );
 
   const {

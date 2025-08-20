@@ -9,7 +9,7 @@ import {
 export const getMediaTemplateFromObject = (
   media: Media[],
   text: string,
-  fileUrl?: string,
+  fileUrl?: string
 ): MsgTemplate => {
   const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
     type: 'header',
@@ -31,7 +31,7 @@ export const getMediaTemplateFromObject = (
           type: 'HEADER',
           format: 'IMAGE',
         }
-      : { type: 'HEADER', format: 'DOCUMENT' },
+      : { type: 'HEADER', format: 'DOCUMENT' }
   ) as TemplateComponents;
 
   const captionValue = (media: Media[]) => {

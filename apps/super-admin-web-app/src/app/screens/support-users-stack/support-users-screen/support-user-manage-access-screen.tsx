@@ -28,7 +28,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const columnConfig = useAppSelector(
-    getConfigByTableKey('supportUserManageAccess'),
+    getConfigByTableKey('supportUserManageAccess')
   );
   const location = useLocation();
   const headerText = location.state?.headerText;
@@ -106,14 +106,14 @@ export const SupportUserManageAccessScreen: React.FC = () => {
       selectedIds?.length === customersResponse?.data?.workspaces?.length
         ? SHARED_SVGS.CheckBoxBlueSVG
         : selectedIds?.length > 0
-          ? SHARED_SVGS.Neutral
-          : SHARED_SVGS.CheckBoxDefault,
+        ? SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
       if (selectedIds?.length > 0) {
         setSelectedIds([]);
       } else {
         setSelectedIds(
-          customersResponse?.data?.workspaces?.map(({ id }) => id) || [],
+          customersResponse?.data?.workspaces?.map(({ id }) => id) || []
         );
       }
     },
@@ -125,7 +125,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
     () => {},
     undefined,
     () => {},
-    checkboxData,
+    checkboxData
   );
   const handleSelect = (id: string) => {
     if (selectedIds.includes(id)) {

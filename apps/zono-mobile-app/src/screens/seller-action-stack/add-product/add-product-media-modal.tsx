@@ -27,7 +27,7 @@ interface Props {
   onMediaUpload: (
     imgs: UploadFile[],
     isAppend: boolean,
-    currentImgId: string | null,
+    currentImgId: string | null
   ) => void;
   galleryImgs: PhotoProps[];
 }
@@ -48,7 +48,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
 
     const galleryPhotosSelectedCount = React.useMemo(
       () => galleryPhotos.filter((item) => item.isSelected).length,
-      [galleryPhotos],
+      [galleryPhotos]
     );
 
     const onUpdateGalleryPhotos = (photos: PhotoProps[]) => {
@@ -82,7 +82,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
             },
           ],
           true,
-          null,
+          null
         );
       }
       onClose();
@@ -96,7 +96,7 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
           },
         ],
         true,
-        null,
+        null
       );
       onClose();
     };
@@ -276,5 +276,5 @@ export const AddProductMediaModal = React.forwardRef<BottomSheetModal, Props>(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

@@ -144,7 +144,7 @@ export const useAudienceList = (props: AudienceListProps) => {
         item?.dynamicSegmentId ??
         item?.customerGroupId ??
         item?.customerId ??
-        '',
+        ''
     ) || [];
 
   const checkboxData = {
@@ -157,7 +157,7 @@ export const useAudienceList = (props: AudienceListProps) => {
     handleCheckboxClick: () => {
       if (currentPageIds?.every((x) => selectedIds?.includes(x))) {
         setSelectedIds(
-          selectedIds?.filter((x) => !currentPageIds?.includes(x)),
+          selectedIds?.filter((x) => !currentPageIds?.includes(x))
         );
       } else {
         currentPageIds && setSelectedIds([...selectedIds, ...currentPageIds]);
@@ -169,13 +169,13 @@ export const useAudienceList = (props: AudienceListProps) => {
     campaignDetails?.audienceType === 'static'
       ? 'Customers'
       : !_.isUndefined(
-            campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId,
-          )
-        ? 'Dynamic Segments'
-        : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
-            'SEGMENT'
-          ? 'Segments'
-          : 'Routes';
+          campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
+        )
+      ? 'Dynamic Segments'
+      : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
+        'SEGMENT'
+      ? 'Segments'
+      : 'Routes';
 
   const getConfig = () => {
     switch (audienceType) {
@@ -201,7 +201,7 @@ export const useAudienceList = (props: AudienceListProps) => {
     () => {},
     '',
     () => {},
-    checkboxData,
+    checkboxData
   );
 
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
@@ -223,7 +223,7 @@ export const useAudienceList = (props: AudienceListProps) => {
       audienceIds?.map((id) => {
         formData.append(
           'customerGroups[]',
-          JSON.stringify({ id, type: 'segments' }),
+          JSON.stringify({ id, type: 'segments' })
         );
       });
     }
@@ -232,7 +232,7 @@ export const useAudienceList = (props: AudienceListProps) => {
       audienceIds?.map((id) => {
         formData.append(
           'customerGroups[]',
-          JSON.stringify({ id, type: 'routes' }),
+          JSON.stringify({ id, type: 'routes' })
         );
       });
     }
@@ -275,7 +275,7 @@ export const useAudienceList = (props: AudienceListProps) => {
           title: `${audienceType} Added Successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
-        }),
+        })
       );
     } else if (createCampaignResponse?.isError) {
       dispatch(
@@ -284,7 +284,7 @@ export const useAudienceList = (props: AudienceListProps) => {
           title: `Failed to add ${audienceType}`,
           description: '',
           type: MultiToastType.ERROR,
-        }),
+        })
       );
       setOpenAudienceDrawer(false);
     }
@@ -299,7 +299,7 @@ export const useAudienceList = (props: AudienceListProps) => {
           title: `${audienceType} Removed Successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
-        }),
+        })
       );
     } else if (deleteCampaignAudienceResponse?.isError) {
       dispatch(
@@ -308,7 +308,7 @@ export const useAudienceList = (props: AudienceListProps) => {
           title: `Failed to Removed ${audienceType}`,
           description: '',
           type: MultiToastType.ERROR,
-        }),
+        })
       );
     }
   }, [deleteCampaignAudienceResponse]);

@@ -59,7 +59,7 @@ interface TextActionButtons {
 
 const getMessageVariant = (
   uuid: string,
-  channelId?: string,
+  channelId?: string
 ): MessageVariant => {
   let isOwn = false;
   if (channelId) {
@@ -108,7 +108,7 @@ const processReactions = (reaction: MessageActionValue): ReactionList[] => {
       .slice()
       .sort(
         (a: ActionData, b: ActionData) =>
-          Number(b.actionTimetoken) - Number(a.actionTimetoken),
+          Number(b.actionTimetoken) - Number(a.actionTimetoken)
       );
 
     // Store only the latest reaction per user
@@ -170,7 +170,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const channelMessagesSelector = getChannelMessages(channel);
   const messages = channelMessagesSelector(store.getState());
   const repliedForMessage = messages?.find(
-    (x) => !isUndefined(rFor) && !isEmpty(rFor) && x.message._id === rFor,
+    (x) => !isUndefined(rFor) && !isEmpty(rFor) && x.message._id === rFor
   ) as MessageEnvelope;
   const repliedForMessageData = message?.replyData;
   const { msgActions, actionsLoading, messageTag } =
@@ -179,14 +179,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const actionsSection1 = Object.entries(msgActions)
     .filter(
       ([key, value]) =>
-        MSG_ACTIONS_QUICK.includes(key as MessageActionKeys) && value.condition,
+        MSG_ACTIONS_QUICK.includes(key as MessageActionKeys) && value.condition
     )
     .map(([_, v]) => v);
   const actionsSection2 = Object.entries(msgActions)
     .filter(
       ([key, value]) =>
-        !MSG_ACTIONS_QUICK.includes(key as MessageActionKeys) &&
-        value.condition,
+        !MSG_ACTIONS_QUICK.includes(key as MessageActionKeys) && value.condition
     )
     .map(([_, v]) => v);
 
@@ -195,7 +194,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       messageTag?.tag && messageTag?.tag !== 'personal'
         ? messageTag?.tag
         : undefined,
-    [messageTag?.tag],
+    [messageTag?.tag]
   );
 
   const subTagValue = useMemo(
@@ -205,7 +204,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       messageTag?.sub_tag !== 'null'
         ? messageTag?.sub_tag
         : undefined,
-    [messageTag?.sub_tag],
+    [messageTag?.sub_tag]
   );
 
   const {
@@ -273,14 +272,14 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       updateSelectedMessage({
         action: type as MessageActionType,
         envelope,
-      }),
+      })
     );
     dispatch(
       updateChatActionDrawer({
         open: true,
         type: type as ChatActionType,
         customerId,
-      }),
+      })
     );
   };
 
@@ -307,7 +306,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const bannerData = getCampaignStatus(templateName, statusMap);
 
   const waConfigName = startCase(
-    camelCase(waConfig?.displayName || waConfig?.whatsappPhoneNo || ''),
+    camelCase(waConfig?.displayName || waConfig?.whatsappPhoneNo || '')
   );
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -330,7 +329,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
         sessionId: params.sessionId,
         messageId: params.messageId,
         timestamp: params.timestamp,
-      }),
+      })
     );
 
     try {
@@ -356,7 +355,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   useEffect(() => {
     dispatch(
-      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading),
+      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading)
     );
   }, [getWaGroupMessagesResponse?.isLoading]);
 
@@ -372,7 +371,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   function getLatestActionTimetokenForTag(
     tags: Record<string, any>,
-    tagKey: string,
+    tagKey: string
   ): string | undefined {
     const tagActions = tags?.[tagKey] || [];
 
@@ -386,13 +385,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
           Number(action?.actionTimetoken) > Number(latest)
             ? action?.actionTimetoken?.toString()
             : latest,
-        '0',
+        '0'
       ) || undefined
     ); // Ensure we never return "0"
   }
 
   const generateFileUrlPayload = (
-    mimeType: 'image' | 'document',
+    mimeType: 'image' | 'document'
   ): GenerateLinkParams => {
     if (msgType === MessageType.MEDIA && media?.[0]?.provider === 'redington') {
       return {

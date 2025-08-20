@@ -13,7 +13,7 @@ import { Button } from '@mui/material';
 
 const Tabs = (
   isOpenDrawer?: boolean,
-  setIsOpenDrawer?: (val: boolean) => void,
+  setIsOpenDrawer?: (val: boolean) => void
 ) => [
   {
     tabName: 'Workflows',
@@ -61,7 +61,7 @@ export const AiAgentScreen: React.FC = () => {
   useEffect(() => {
     const currentPath = location.pathname;
     const currentTab = Tabs?.(isOpenDrawer, setIsOpenDrawer).findIndex(
-      ({ tabName }) => currentPath.includes(tabName.toLowerCase()),
+      ({ tabName }) => currentPath.includes(tabName.toLowerCase())
     );
     if (currentTab !== -1) {
       setSelectedTab(currentTab);

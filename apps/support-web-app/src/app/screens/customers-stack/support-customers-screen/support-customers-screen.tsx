@@ -183,7 +183,7 @@ const Customers: React.FC = () => {
             pageNo: pageNo,
             lastPage: Math.ceil(
               fetchSupportUserResponse?.data?.pagination?.totalCount /
-                fetchSupportUserResponse?.data?.pagination?.pageSize,
+                fetchSupportUserResponse?.data?.pagination?.pageSize
             ),
             pageSize: pageSize,
             setPageSize: setPageSize,

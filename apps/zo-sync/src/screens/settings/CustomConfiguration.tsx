@@ -87,7 +87,7 @@ const CustomConfiguration: React.FC<Props> = ({
           className="calendar-icon"
         />
       </div>
-    ),
+    )
   );
 
   const mastersData = [
@@ -442,7 +442,7 @@ const CustomConfiguration: React.FC<Props> = ({
                         setSalesOrderDate(date);
                         onChangeVal(
                           'salesOrderDate',
-                          selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS'),
+                          selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
                         );
                         setOpenSalesOrder(false);
                       }
@@ -452,7 +452,7 @@ const CustomConfiguration: React.FC<Props> = ({
                       const fullFormat = moment(
                         inputValue,
                         'YYYY-MM-DD HH:mm:ss.SSS',
-                        true,
+                        true
                       );
                       const partialFormats = [
                         'YYYY',
@@ -467,7 +467,7 @@ const CustomConfiguration: React.FC<Props> = ({
                         setSalesOrderDate(fullFormat.toDate());
                         onChangeVal(
                           'salesOrderDate',
-                          fullFormat.format('YYYY-MM-DD HH:mm:ss.SSS'),
+                          fullFormat.format('YYYY-MM-DD HH:mm:ss.SSS')
                         );
                       } else {
                         for (const format of partialFormats) {
@@ -476,7 +476,7 @@ const CustomConfiguration: React.FC<Props> = ({
                             setSalesOrderDate(parsed.toDate());
                             onChangeVal(
                               'salesOrderDate',
-                              parsed.format('YYYY-MM-DD HH:mm:ss.SSS'),
+                              parsed.format('YYYY-MM-DD HH:mm:ss.SSS')
                             );
                             break;
                           }

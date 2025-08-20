@@ -26,7 +26,7 @@ export const OrdersScreenSearchModal = forwardRef(
       placeholderText,
       parentScreenType,
     }: OrdersScreenSearchModalProps,
-    ref: Ref<FullScreenModalWrapperHandle>,
+    ref: Ref<FullScreenModalWrapperHandle>
   ) => {
     const closeModal = () => {
       dispatch(updateSearchKey(''));
@@ -54,5 +54,5 @@ export const OrdersScreenSearchModal = forwardRef(
         />
       </FullScreenModalWrapper>
     );
-  },
+  }
 );

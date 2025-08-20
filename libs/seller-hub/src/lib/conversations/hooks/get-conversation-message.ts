@@ -104,7 +104,7 @@ export const useGetConversationMessage = ({
         }
       }
     },
-    [msgId],
+    [msgId]
   );
 
   useEffect(() => {
@@ -127,7 +127,7 @@ export const useGetConversationMessage = ({
         }
       } else if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
         const currentTemplate = Object.entries(
-          originalTemplate as NoIntentTemplate,
+          originalTemplate as NoIntentTemplate
         )?.[0];
         const { caption, filename, url } = currentTemplate?.[1] || {};
         const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';

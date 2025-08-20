@@ -23,5 +23,5 @@ export const CustomerSearchModal = forwardRef(
         />
       </FullScreenModalWrapper>
     );
-  },
+  }
 );

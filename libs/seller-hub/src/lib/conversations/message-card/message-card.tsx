@@ -15,7 +15,7 @@ export const MessageCard: React.FC<ConversationMessageProps> = (props) => {
   const renderedComponents = useRenderTemplateUi(
     template,
     null,
-    TemplateComponents,
+    TemplateComponents
   );
   return (
     <div className="message-with-avatar">

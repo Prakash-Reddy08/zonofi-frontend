@@ -28,7 +28,7 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount,
+    getSelectedPrincipalAccount
   ).spaceName;
 
   const onItemPress = ({ path }: PrimarySidebarItem) => {

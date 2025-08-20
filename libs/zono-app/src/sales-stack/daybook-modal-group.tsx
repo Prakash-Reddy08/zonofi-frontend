@@ -30,12 +30,12 @@ const ScreenFiltersMap: Partial<Record<MobileSiftScreen, ListFilterKeys[]>> = {
 export const DaybookModalGroup = forwardRef(
   (
     { filterScreen, ...searchProps }: DaybookModalGroupProps,
-    ref: Ref<DaybookScreenModalRef>,
+    ref: Ref<DaybookScreenModalRef>
   ) => {
     const searchModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<SmartFilterRef>(null);
     const appliedFilters = useAppSelector(
-      getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen),
+      getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
     );
     const activityDownloadRef = React.useRef<BottomSheetModal>(null);
 
@@ -56,7 +56,7 @@ export const DaybookModalGroup = forwardRef(
         ListFilterKeys.InvoiceStatus,
         ListFilterKeys.PaymentStatus,
         ListFilterKeys.DispatchStatus,
-      ],
+      ]
     );
 
     return (
@@ -84,5 +84,5 @@ export const DaybookModalGroup = forwardRef(
         />
       </>
     );
-  },
+  }
 );

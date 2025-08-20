@@ -50,13 +50,13 @@ export const Slider: React.FC<SliderProps> = ({
   const [isDragging, setIsDragging] = useState(false);
 
   const [pinPosition, setPinPosition] = useState(
-    defaultValue ? defaultValue * ((width || 866) / maxValue) : 0,
+    defaultValue ? defaultValue * ((width || 866) / maxValue) : 0
   );
 
   const values = useMemo(() => {
     return Array.from(
       { length: divisions },
-      (_, i) => ((i + 1) * maxValue) / divisions,
+      (_, i) => ((i + 1) * maxValue) / divisions
     );
   }, [divisions, maxValue]);
 
@@ -73,7 +73,7 @@ export const Slider: React.FC<SliderProps> = ({
       const value = (maxValue / sliderWidth) * position;
       return disableFloat ? Math.round(value) : parseFloat(value.toFixed(2));
     },
-    [maxValue, disableFloat],
+    [maxValue, disableFloat]
   );
 
   // Mouse Move handler
@@ -90,7 +90,7 @@ export const Slider: React.FC<SliderProps> = ({
       setOrdersPerQuarter?.(value);
       onChange?.(value);
     },
-    [isDragging, calculateValue, setOrdersPerQuarter, onChange],
+    [isDragging, calculateValue, setOrdersPerQuarter, onChange]
   );
 
   // Mouse Up handler
@@ -112,7 +112,7 @@ export const Slider: React.FC<SliderProps> = ({
       // Clean up
       setIsDragging(false);
     },
-    [isDragging, calculateValue, setOrdersPerQuarter, onUpdatePlan],
+    [isDragging, calculateValue, setOrdersPerQuarter, onUpdatePlan]
   );
 
   // Mouse Down - Start dragging

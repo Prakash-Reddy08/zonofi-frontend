@@ -5,7 +5,7 @@ export const useCampaignJTBDWhatsappSimulator = () => {
   const [contentIndex, setContentIndex] = useState<number>(2);
   const [zonoMoneyUrl, setZonoMoneyUrl] = useState<string>('');
   const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
-    SimulatorScreenEnum.WHATSAPP,
+    SimulatorScreenEnum.WHATSAPP
   );
 
   const changeToZonoMoneySimulator = (url: string) => {

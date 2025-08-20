@@ -166,7 +166,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                     endAdornment={getImageIcon(
                       SHARED_SVGS.CalendarIcon,
                       '0px',
-                      '15px',
+                      '15px'
                     )}
                     height={38}
                     inputFieldProps={{ padding: '8px 10px' }}
@@ -228,7 +228,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
               onChange={() => {
                 onChange(
                   'campaignFrequencyEnable',
-                  !campaignData?.campaignFrequencyEnable,
+                  !campaignData?.campaignFrequencyEnable
                 );
                 onChange('scheduleEnable', false);
               }}
@@ -274,7 +274,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                     endAdornment={getImageIcon(
                       SHARED_SVGS.CalendarIcon,
                       '0px',
-                      '15px',
+                      '15px'
                     )}
                     height={38}
                     inputFieldProps={{ padding: '8px 10px' }}
@@ -388,13 +388,13 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                       onClick={() => {
                         const isIncludes =
                           campaignData?.campaignFrequency?.weekDays?.includes(
-                            item?.value,
+                            item?.value
                           );
 
                         const weekDays = isIncludes
                           ? campaignData?.campaignFrequency?.weekDays?.replace(
                               item?.value,
-                              '',
+                              ''
                             )
                           : campaignData?.campaignFrequency?.weekDays +
                             item?.value;
@@ -414,19 +414,19 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                         textAlign: 'center',
                         backgroundColor:
                           campaignData?.campaignFrequency?.weekDays?.includes(
-                            item?.value,
+                            item?.value
                           )
                             ? '#32A7E8'
                             : 'transparent',
                         ...(campaignData?.campaignFrequency?.weekDays?.includes(
-                          item?.value,
+                          item?.value
                         )
                           ? {}
                           : { border: '1px solid #D9D9D9' }),
                       }}
                       fontColor={
                         campaignData?.campaignFrequency?.weekDays?.includes(
-                          item?.value,
+                          item?.value
                         )
                           ? '#fff'
                           : '#000'
@@ -661,7 +661,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                     endAdornment={getImageIcon(
                       SHARED_SVGS.CalendarIcon,
                       '0px',
-                      '15px',
+                      '15px'
                     )}
                     inputFieldProps={{ padding: '8px 10px' }}
                     dateFeildStyleProps={{ padding: '8px 10px' }}

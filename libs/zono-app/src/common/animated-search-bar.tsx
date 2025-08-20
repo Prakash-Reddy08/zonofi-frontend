@@ -78,7 +78,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         updateRecentSearches({
           typed: recentSearchType as RecentSearchTypes,
           searchTerm: search,
-        }),
+        })
       );
     }
   }, [search]);

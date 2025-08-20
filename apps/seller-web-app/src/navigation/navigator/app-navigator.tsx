@@ -58,7 +58,7 @@ import { getConfigValue } from '@zonofi/common';
 const PageNotFoundLayout = lazy(() =>
   import('../../screens/PageNotFound/index').then(({ PageNotFoundLayout }) => ({
     default: PageNotFoundLayout,
-  })),
+  }))
 );
 
 const AppNavigator: React.FC = () => {
@@ -93,15 +93,15 @@ const AppNavigator: React.FC = () => {
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
-    location,
+    location
   );
   const shouldSupportAppBeRendered = determineShouldSupportAppBeRendered(
     loggedInUserType,
-    location,
+    location
   );
   const shouldSuperAdminAppBeRendered = determineShouldSuperAdminAppBeRendered(
     loggedInUserType,
-    location,
+    location
   );
 
   if (shouldCommerceAppBeRendered) {
@@ -129,7 +129,7 @@ const AppNavigator: React.FC = () => {
                 spaceName: foundPrincipal.spaceName,
                 workspaceId: foundPrincipal.clientWorkspaceId,
                 referenceNumber: 0,
-              }),
+              })
             );
           }
         }
@@ -221,7 +221,7 @@ const AppNavigator: React.FC = () => {
         channelId,
         principalWorkspaceId,
         modalOpen: true,
-      }),
+      })
     );
 
     return <Navigate to={ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path} replace />;
@@ -359,7 +359,7 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
 
 function determineShouldSupportAppBeRendered(
   loggedInUserType: LoggedInUserType,
-  location: Location,
+  location: Location
 ) {
   if (
     loggedInUserType === 'support' ||
@@ -378,7 +378,7 @@ function determineShouldSupportAppBeRendered(
 
 function determineShouldSuperAdminAppBeRendered(
   loggedInUserType: LoggedInUserType,
-  location: Location,
+  location: Location
 ) {
   if (
     loggedInUserType === 'super-admin' &&
@@ -393,7 +393,7 @@ function determineShouldSuperAdminAppBeRendered(
 const permissionWrapper = (
   hasPermission: boolean,
   Children: React.FC,
-  location: Location,
+  location: Location
 ) => {
   if (!hasPermission) {
     return (

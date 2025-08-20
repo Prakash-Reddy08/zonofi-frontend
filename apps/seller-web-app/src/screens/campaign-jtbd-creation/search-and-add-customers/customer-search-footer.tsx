@@ -27,7 +27,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
   const isTourActive = useAppSelector(getIsTourActive);
   const isContinueDisabled = _.isEmpty(selectedIds);
   const newCustomerIds = selectedIds?.filter(
-    (id) => !assignedCustomerIds?.includes(id),
+    (id) => !assignedCustomerIds?.includes(id)
   );
   return (
     <div className="search-select-customer-drawer-footer">

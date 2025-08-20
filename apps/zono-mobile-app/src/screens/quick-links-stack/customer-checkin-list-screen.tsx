@@ -70,7 +70,7 @@ export const CustomerCheckinListScreen: React.FC<
         endDate: endDate,
       });
     },
-    [setOpenDateRange, setDateRange],
+    [setOpenDateRange, setDateRange]
   );
 
   const onRefresh = () => {
@@ -142,7 +142,7 @@ export const CustomerCheckinListScreen: React.FC<
             ]}
           >
             {`${moment(dateRange.startDate).format('Do MMM YYYY')}  - ${moment(
-              dateRange.endDate,
+              dateRange.endDate
             ).format('Do MMM YYYY')}`}
           </Text>
         </TouchableOpacity>

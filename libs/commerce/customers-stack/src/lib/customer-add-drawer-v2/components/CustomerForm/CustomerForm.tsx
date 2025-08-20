@@ -49,7 +49,7 @@ interface CustomerFormProps {
   customFields: CustomerAttribute[];
   updateCustomFieldValue: (
     id: string,
-    value: string | AttributeOptionValue[],
+    value: string | AttributeOptionValue[]
   ) => void;
   openCustomFieldsDrawer: () => void;
 }
@@ -173,7 +173,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
         const value = formData[key as keyof CompleteCustomerFormData];
         const validationResult = validationRules[key](
           value,
-          customerDetailsValidation,
+          customerDetailsValidation
         );
         newValidationState[key as keyof CustomerDetailsValidation] =
           validationResult;
@@ -194,7 +194,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   const handleInputChange = (name: string, value: string) => {
     const validationResult = validationRules[name]?.(
       value,
-      customerDetailsValidation,
+      customerDetailsValidation
     ) || { error: false, message: '' };
     setCustomerDetailsValidation((prev) => ({
       ...prev,
@@ -256,7 +256,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                     });
                     if (isTourActive && currentTourStepIndex === 8) {
                       dispatch(
-                        updateActiveTourTooltipIndex(currentTourStepIndex + 1),
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
                       );
                     }
                   }
@@ -623,12 +623,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   if ([8, 9].includes(currentTourStepIndex)) {
                     onCancel();
                     dispatch(
-                      updateActiveTourTooltipIndex(currentTourStepIndex + 2),
+                      updateActiveTourTooltipIndex(currentTourStepIndex + 2)
                     );
                     dispatch(updateShowChecklistCompletionModal(1));
                   }
                   const checklistItemId = tourDataFromFirebase?.find(
-                    (tour) => tour.order === activeChecklistItemIndex,
+                    (tour) => tour.order === activeChecklistItemIndex
                   )?.id;
                   checklistItemId && updateTourProgress(checklistItemId);
                 } else {
@@ -645,8 +645,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 isLoading
                   ? 'Adding...'
                   : isEdit
-                    ? 'Update Customer'
-                    : 'Add Customer'
+                  ? 'Update Customer'
+                  : 'Add Customer'
               }
               variant="primary"
               size="medium"

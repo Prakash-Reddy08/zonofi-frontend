@@ -55,7 +55,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
 
   const onUpdateOrderNumber = (orderId: number) => {
     const foundOrderNumber = orderList.find(
-      (order) => order.orderId === orderId,
+      (order) => order.orderId === orderId
     );
     if (foundOrderNumber) {
       onUpdateInvoiceDetails('orderNumbers', foundOrderNumber);

@@ -97,7 +97,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         dispatch(updateSearchKey(''));
         dispatch(updateImageSearchKey({ path: '', type: '' }));
       };
-    }, []),
+    }, [])
   );
 
   const onChangeTextHandler = debounce((text) => {
@@ -109,7 +109,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
   const onClearImageSearch = React.useCallback(
     () => dispatch(updateImageSearchKey({ path: '', type: '' })),
-    [],
+    []
   );
 
   return (

@@ -109,7 +109,7 @@ export const CollectPaymentsScreen: React.FC = () => {
                   updatePaymentCustomerInfo({
                     customerName: selectedItems?.companyName,
                     inviteId: selectedItems?.id,
-                  }),
+                  })
                 );
                 dispatch(clearEditPaymentDetails());
                 navigate(SELLER_WEBAPP_ROUTES.COLLECT_PAYMENT);

@@ -205,7 +205,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     facets: {
       name: string;
       value: string;
-    }[],
+    }[]
   ) => {
     console.log('facets: ', facets);
     // if (
@@ -299,7 +299,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                           ?.find(
                             (category) =>
                               category.name === 'Trial' ||
-                              category.name === 'Trail',
+                              category.name === 'Trail'
                           )
                           ?.id?.toString()
                           ? [
@@ -307,7 +307,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                                 ?.find(
                                   (category) =>
                                     category.name === 'Trial' ||
-                                    category.name === 'Trail',
+                                    category.name === 'Trail'
                                 )
                                 ?.id?.toString() ?? '',
                             ]
@@ -315,9 +315,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       });
                       if (isTourActive && currentTourStepIndex === 9) {
                         dispatch(
-                          updateActiveTourTooltipIndex(
-                            currentTourStepIndex + 1,
-                          ),
+                          updateActiveTourTooltipIndex(currentTourStepIndex + 1)
                         );
                       }
                     }
@@ -342,10 +340,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     onCancel();
                     if (currentTourStepIndex === 6) {
                       dispatch(
-                        updateActiveTourTooltipIndex(currentTourStepIndex + 1),
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
                       );
                       const checklistItemId = tourDataFromFirebase?.find(
-                        (tour) => tour.order === activeChecklistItemIndex,
+                        (tour) => tour.order === activeChecklistItemIndex
                       )?.id;
                       checklistItemId && updateTourProgress(checklistItemId);
                     }
@@ -354,7 +352,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   updateTourItemsThroughNormalFlow(
                     false,
                     tourDataFromFirebase,
-                    isEdit ? 5 : 6,
+                    isEdit ? 5 : 6
                   );
                   onCancel();
                 }
@@ -438,7 +436,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                         .map(
                           (word) =>
                             word.charAt(0).toUpperCase() +
-                            word.slice(1).toLowerCase(),
+                            word.slice(1).toLowerCase()
                         )
                         .join(' ');
                       handleInputChange('title', formatted);
@@ -482,7 +480,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       .map(
                         (word) =>
                           word.charAt(0).toUpperCase() +
-                          word.slice(1).toLowerCase(),
+                          word.slice(1).toLowerCase()
                       )
                       .join(' ');
                     handleInputChange('description', formatted);
@@ -631,12 +629,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   facets={formData?.facets}
                   onFacetsChange={handleFacetsChange}
                   facetNames={getAllFacetsAPIResponse?.data?.items?.map(
-                    (i) => i?.name,
+                    (i) => i?.name
                   )}
                   facetValues={getAllFacetsAPIResponse?.data?.items?.flatMap(
                     (i) => {
                       return i?.values?.map((v) => v?.code);
-                    },
+                    }
                   )}
                 />
               ) : (
@@ -736,13 +734,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 if ([9, 10].includes(currentTourStepIndex)) {
                   onCancel();
                   dispatch(
-                    updateActiveTourTooltipIndex(currentTourStepIndex + 2),
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 2)
                   );
                   dispatch(updateShowChecklistCompletionModal(2));
                 }
                 if ([4, 9, 10].includes(currentTourStepIndex)) {
                   const checklistItemId = tourDataFromFirebase?.find(
-                    (tour) => tour.order === activeChecklistItemIndex,
+                    (tour) => tour.order === activeChecklistItemIndex
                   )?.id;
                   checklistItemId && updateTourProgress(checklistItemId);
                 }
@@ -750,7 +748,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 updateTourItemsThroughNormalFlow(
                   false,
                   tourDataFromFirebase,
-                  isEdit ? 5 : 6,
+                  isEdit ? 5 : 6
                 );
                 onCancel();
               }
@@ -763,8 +761,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 isLoading
                   ? 'Adding...'
                   : isEdit
-                    ? 'Update Product'
-                    : 'Add Product'
+                  ? 'Update Product'
+                  : 'Add Product'
               }
               variant="primary"
               size="medium"

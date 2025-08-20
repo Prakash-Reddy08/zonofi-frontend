@@ -10,7 +10,7 @@ import { OrderSubTag, PaymentSubTag, SupportSubTag } from '../types';
 export const generateMediaParams = (
   type: MessageType,
   data: any,
-  mimeType: 'image' | 'document',
+  mimeType: 'image' | 'document'
 ): GenerateLinkParams => {
   if (type === MessageType.INVOICE) {
     return {
@@ -46,7 +46,7 @@ export const generateMediaParams = (
 
 export const getMessageActionsData = (
   actions: MessageAction,
-  type: string,
+  type: string
 ): Record<string, string> => {
   const userActions = actions?.[type] || {};
 
@@ -60,7 +60,7 @@ export const getMessageActionsData = (
 
 export const getCampaignStatus = (
   type: TemplateKeys,
-  actions: Record<string, string>,
+  actions: Record<string, string>
 ): { type: BannerTypeKeys; timetoken: string; text: string } | null => {
   if (type === 'campaign') {
     if ('Approved' in actions) {

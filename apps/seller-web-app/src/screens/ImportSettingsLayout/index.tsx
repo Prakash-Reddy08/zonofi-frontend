@@ -37,7 +37,7 @@ export const ImportSettingsLayout: React.FC = () => {
   const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
   const [tabs, setTabs] = useState<any>(defaultTabs);
   const [integrations, setIntegrations] = useState<AvailableApps[]>(
-    availableIntegrationApps,
+    availableIntegrationApps
   );
   const navigateToDataSyncTab = () => {
     setSelectedTab(0);
@@ -69,7 +69,7 @@ export const ImportSettingsLayout: React.FC = () => {
             id: app.id,
           }));
         const nonDuplicateTabs = Array.from(
-          new Set(installedAppsCodes.map((app) => app.code)),
+          new Set(installedAppsCodes.map((app) => app.code))
         );
         const newTabs = availableIntegrationApps
           .filter((app) => nonDuplicateTabs.includes(app.id))
@@ -77,7 +77,7 @@ export const ImportSettingsLayout: React.FC = () => {
             return {
               tabName: app.title,
               id: installedAppsCodes?.find(
-                (installedApp) => installedApp.code === app.id,
+                (installedApp) => installedApp.code === app.id
               )?.id,
               code: app.id,
             };
@@ -87,7 +87,7 @@ export const ImportSettingsLayout: React.FC = () => {
         });
 
         const hasCustomApp = appsListAPTResponse?.data?.apps?.some(
-          (app) => app.code === AppListCodes.CUSTOM,
+          (app) => app.code === AppListCodes.CUSTOM
         );
         const integrations = availableIntegrationApps.map((integration) => {
           const code =

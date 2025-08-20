@@ -14,7 +14,7 @@ import moment from 'moment';
 
 export const getOrderTemplateParams = (
   data: OrderMessage,
-  sellerName: string,
+  sellerName: string
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
   return {
     new_order_created: [
@@ -68,7 +68,7 @@ export const getOrderTemplateParams = (
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
                 ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0,
+                    Number(data?.orderSaving) / 100 || 0
                   )}`
                 : ''
             } ${
@@ -107,7 +107,7 @@ export const getOrderTemplateParams = (
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
                 ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0,
+                    Number(data?.orderSaving) / 100 || 0
                   )}`
                 : ''
             } ${
@@ -146,7 +146,7 @@ export const getOrderTemplateParams = (
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
                 ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0,
+                    Number(data?.orderSaving) / 100 || 0
                   )}`
                 : ''
             } ${
@@ -168,7 +168,7 @@ export const getOrderTemplateParams = (
 
 export const getInvoiceTemplateParams = (
   data: InvoiceMessage,
-  sellerName: string,
+  sellerName: string
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
   return {
     invoice: [
@@ -215,7 +215,7 @@ export const getPaymentTemplateParams = (
   data: PaymentMessage,
   sellerName: string,
   customerName: string,
-  fileUrl: string = '',
+  fileUrl: string = ''
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
   const invoice = isArray(data?.invoice) ? data?.invoice : [];
   return {
@@ -346,7 +346,7 @@ export const getPaymentTemplateParams = (
 };
 
 export const getListTemplateParams = (
-  data: any,
+  data: any
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
   if (!isArray(data)) return { invoice_list: [] };
   return {
@@ -366,10 +366,10 @@ export const getListTemplateParams = (
                   `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
                     item.docNumber
                   } | Due Date: ${moment(item.dueDate).format(
-                    'Do MMM',
+                    'Do MMM'
                   )} | Amount: ${getFormattedAmount(
-                    Number(item.invoiceAmount),
-                  )}`,
+                    Number(item.invoiceAmount)
+                  )}`
               )
               .join('\n'),
           },
@@ -380,7 +380,7 @@ export const getListTemplateParams = (
 };
 
 export const getCampaignParams = (
-  data: CampaignMessage,
+  data: CampaignMessage
 ): Partial<Record<TemplateKeys, TemplateParams>> => {
   return {
     campaign: [
@@ -418,7 +418,7 @@ export const getCampaignParams = (
 
 export const getTemplateKey = (
   status: string,
-  templateName?: string,
+  templateName?: string
 ): TemplateKeys | undefined => {
   switch (status.toLowerCase()) {
     case 'addingitems':

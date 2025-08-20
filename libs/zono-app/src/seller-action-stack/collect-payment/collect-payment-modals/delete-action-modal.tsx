@@ -74,5 +74,5 @@ export const DeleteFileAction = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

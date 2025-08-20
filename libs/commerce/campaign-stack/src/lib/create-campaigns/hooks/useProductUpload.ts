@@ -140,7 +140,7 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
       ) {
         formData?.append(
           'campaign[id]',
-          campaignData?.selectedCampaignId || campaignId,
+          campaignData?.selectedCampaignId || campaignId
         );
       }
 
@@ -175,13 +175,10 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
         })) ?? [];
 
       const fileConfig = uploadProductResponse?.data?.excelColumns
-        ? uploadProductResponse?.data?.excelColumns.reduce(
-            (acc, item) => {
-              acc[item] = { name: item };
-              return acc;
-            },
-            {} as Record<string, { name: string }>,
-          )
+        ? uploadProductResponse?.data?.excelColumns.reduce((acc, item) => {
+            acc[item] = { name: item };
+            return acc;
+          }, {} as Record<string, { name: string }>)
         : {};
 
       setColumnData({
@@ -204,7 +201,7 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
           title: 'SUCCESS',
           description: `${mapProductResponse?.data?.previewData?.length} customers added to campaign successfully`,
           type: MultiToastType.SUCCESS,
-        }),
+        })
       );
     } else if (mapProductResponse?.isError) {
       dispatch(
@@ -213,7 +210,7 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
           title: 'ERROR',
           description: 'something went wrong',
           type: MultiToastType.ERROR,
-        }),
+        })
       );
     }
   }, [mapProductResponse]);
@@ -246,7 +243,7 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
     '',
     () => {},
     '',
-    () => {},
+    () => {}
   );
 
   return {

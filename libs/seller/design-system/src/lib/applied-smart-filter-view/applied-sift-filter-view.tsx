@@ -62,7 +62,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
   const getSelectedListItemFilters = () => {
     const selectedValues = Object.keys(
-      filterInputs.listInputItem as ListInputItem,
+      filterInputs.listInputItem as ListInputItem
     )
       ?.map((y) => {
         const inputs = filterInputs.listInputItem
@@ -94,14 +94,14 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         updateCalendarInputItem({
           value: '',
           key: '',
-        }),
+        })
       );
     } else {
       dispatch(
         updateStringInputItems({
           value: '',
           key: key,
-        }),
+        })
       );
     }
     dispatch(updateAppliedFilters());
@@ -125,7 +125,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       updateListInputItem({
         value: newValue,
         key: key,
-      }),
+      })
     );
     dispatch(updateAppliedFilters());
   };
@@ -254,7 +254,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       | ListInputItem
       | StringInputItem
       | BooleanInputItem
-      | CalendarInputItem,
+      | CalendarInputItem
   ) => {
     return (
       <>
@@ -409,7 +409,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
 
   const getSelectedStringInputFilters = () => {
     const selectedValues = Object.keys(
-      (filterInputs.stringInputItem as StringInputItem) || {},
+      (filterInputs.stringInputItem as StringInputItem) || {}
     )
       ?.map((y) => {
         const inputs = filterInputs.stringInputItem
@@ -423,7 +423,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
 
   const getSelectedCalendarInputFilters = () => {
     const selectedValues = Object.keys(
-      (filterInputs.calendarInputItem as CalendarInputItem) || {},
+      (filterInputs.calendarInputItem as CalendarInputItem) || {}
     )
       ?.map((y) => {
         const inputs = filterInputs.calendarInputItem
@@ -472,7 +472,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       | ListInputItem
       | StringInputItem
       | BooleanInputItem
-      | CalendarInputItem,
+      | CalendarInputItem
   ) => {
     if (filterInputs && isListInputItem(filterInputs)) {
       return getPopFilter(filterInputs);
@@ -502,7 +502,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   const appliedFilterValuesForCurrentScreen = useAppSelector(
     currentScreenShiftKey
       ? getAppliedFiltersByScreen(currentScreenShiftKey)
-      : () => false,
+      : () => false
   );
   const isFilterAppliedForCurrentScreen = React.useMemo(() => {
     if (!appliedFilterValuesForCurrentScreen) return false;
@@ -520,11 +520,11 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   console.log(
     isFilterAppliedForCurrentScreen,
     currentScreenShiftKey,
-    'isFilterAppliedForCurrentScreen',
+    'isFilterAppliedForCurrentScreen'
   );
 
   const siftValue = useAppSelector(
-    getSiftByScreen(currentScreenShiftKey as SiftScreenEnum),
+    getSiftByScreen(currentScreenShiftKey as SiftScreenEnum)
   );
   const getValueFromId = (id: string, filterKey: string) => {
     return siftValue?.[filterKey]?.find((item: any) => item.id === id)?.value;
@@ -701,9 +701,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                 ]}
               >
                 {`${moment(dateSelectionRange.startDate).format(
-                  'DD MMMM YYYY',
+                  'DD MMMM YYYY'
                 )} - ${moment(dateSelectionRange.endDate).format(
-                  'DD MMMM YYYY',
+                  'DD MMMM YYYY'
                 )} `}
               </Text>
             </View>
@@ -733,9 +733,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           >
             {dateSelectionRange
               ? `${moment(dateSelectionRange.startDate).format(
-                  'DD MMMM YYYY',
+                  'DD MMMM YYYY'
                 )} - ${moment(dateSelectionRange.endDate).format(
-                  'DD MMMM YYYY',
+                  'DD MMMM YYYY'
                 )} `
               : ''}
           </Text>
@@ -799,7 +799,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                 dispatch(
                   clearAppliedFiltersByScreen({
                     screen: currentScreenShiftKey,
-                  }),
+                  })
                 );
               }
               if (isAppliedDateSelection) {
@@ -808,7 +808,7 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                     startDate: defaultDates?.startDate,
                     endDate: defaultDates?.endDate,
                     screen: epochScreenType,
-                  }),
+                  })
                 );
               }
             }}
@@ -872,7 +872,7 @@ function isListInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-    | CalendarInputItem,
+    | CalendarInputItem
 ): value is ListInputItem {
   return (
     !_.isEmpty(value) &&
@@ -886,7 +886,7 @@ function isBooleanInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-    | CalendarInputItem,
+    | CalendarInputItem
 ): value is BooleanInputItem {
   return !_.isEmpty(value) && (value as BooleanInputItem) !== undefined;
 }
@@ -897,7 +897,7 @@ function isArithmeticOperatorInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-    | CalendarInputItem,
+    | CalendarInputItem
 ): value is ArithmeticOperatorInputItem {
   return (
     !_.isEmpty(value) && (value as ArithmeticOperatorInputItem) !== undefined
@@ -910,7 +910,7 @@ function isStringInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-    | CalendarInputItem,
+    | CalendarInputItem
 ): value is StringInputItem {
   return !_.isEmpty(value) && (value as StringInputItem) !== undefined;
 }
@@ -921,7 +921,7 @@ function isCalendarInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-    | CalendarInputItem,
+    | CalendarInputItem
 ): value is CalendarInputItem {
   return !_.isEmpty(value) && (value as CalendarInputItem) !== undefined;
 }

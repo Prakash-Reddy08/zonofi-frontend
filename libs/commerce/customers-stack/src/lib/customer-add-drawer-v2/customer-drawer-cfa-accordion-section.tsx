@@ -157,8 +157,8 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
                 acc[obj?.id] = obj;
                 return acc;
               },
-              {} as Record<string, DivisionDaum>,
-            ),
+              {} as Record<string, DivisionDaum>
+            )
           );
           return {
             ...location,
@@ -172,7 +172,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
   const renderCustomerCfa = (data: Location) => {
     const totalDivisionCount = data?.divisionData?.length;
     const assignedDivisionsCount = data?.divisionData?.filter(
-      (x) => x?.isAssignedToCustomer,
+      (x) => x?.isAssignedToCustomer
     )?.length;
     const isExtended = expandedCfaIds?.includes(data?.id);
 
@@ -358,7 +358,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
                           divisionData: x?.divisionData?.map((y) =>
                             y?.id === division?.id
                               ? { ...y, isAssignedToCustomer: false }
-                              : y,
+                              : y
                           ),
                         };
                       } else {
@@ -373,7 +373,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
                           divisionData: x?.divisionData?.map((y) =>
                             y?.id === division?.id
                               ? { ...y, isAssignedToCustomer: true }
-                              : y,
+                              : y
                           ),
                         };
                       } else {
@@ -396,7 +396,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
                             name: division?.name,
                             code: division?.code,
                             isActive: division?.isActive,
-                          }),
+                          })
                         );
                         return {
                           ...cfa,
@@ -565,7 +565,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
 
               <div>
                 {customerDetails?.cfa?.filter(
-                  (selectedCfa) => selectedCfa?.id === option?.value,
+                  (selectedCfa) => selectedCfa?.id === option?.value
                 )?.length !== 0 ? (
                   <span
                     style={{

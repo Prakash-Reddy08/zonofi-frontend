@@ -17,14 +17,14 @@ module.exports = composePlugins(withNx(), async (config) => {
         analyzerMode: 'server',
         analyzerPort: 8888,
         openAnalyzer: true,
-      }),
+      })
     );
   }
 
   config.plugins.push(
     new webpack.DefinePlugin({
       __DEV__: process.env.NODE_ENV !== 'production',
-    }),
+    })
   );
 
   config.resolve.extensions.unshift('.web.js');
@@ -138,7 +138,7 @@ module.exports = composePlugins(withNx(), async (config) => {
           },
         },
       ],
-    },
+    }
   );
 
   return config;

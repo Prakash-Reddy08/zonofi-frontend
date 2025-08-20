@@ -48,7 +48,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
 }) => {
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const isSelected = allSelectedItems.some(
-    (selectedItem) => selectedItem.id === item.id,
+    (selectedItem) => selectedItem.id === item.id
   );
 
   const invoiceStatus = {
@@ -271,7 +271,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
             <HeaderWithSub
               header={Strings.OUTSTANDING_AMOUNT}
               sub={getFormattedAmount(
-                (item?.invoiceAmount || 0) - (item?.paidAmount || 0),
+                (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
               )}
             />
           </View>

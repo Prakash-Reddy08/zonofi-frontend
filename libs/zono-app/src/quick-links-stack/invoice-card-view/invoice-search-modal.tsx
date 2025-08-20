@@ -45,5 +45,5 @@ export const InvoiceSearchModal = forwardRef(
         <InvoiceSearchView searchRef={ref} />
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

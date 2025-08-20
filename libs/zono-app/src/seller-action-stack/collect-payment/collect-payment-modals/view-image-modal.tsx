@@ -60,5 +60,5 @@ export const ViewImageModal = React.forwardRef(
         </BottomSheetView>
       </FullScreenModalWrapper>
     );
-  },
+  }
 );

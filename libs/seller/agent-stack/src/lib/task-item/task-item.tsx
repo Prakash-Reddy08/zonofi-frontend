@@ -58,7 +58,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 </span>
               ) : (
                 <span key={index}>{part}</span>
-              ),
+              )
             )}
           </div>
         </div>
@@ -77,7 +77,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 </span>
               ) : (
                 <span key={index}>{part}</span>
-              ),
+              )
             )}
           </div>
         </div>

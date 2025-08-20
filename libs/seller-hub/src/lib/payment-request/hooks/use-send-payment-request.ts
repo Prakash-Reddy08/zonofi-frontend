@@ -26,7 +26,7 @@ export const useSendPaymentRequest = () => {
   const getUpiDetails = (id: string) => {
     const item = paymentMethodData.find(
       (method): method is Extract<PaymentAccountsMethodType, { type: 'upi' }> =>
-        method?.id === id && method?.type === 'upi',
+        method?.id === id && method?.type === 'upi'
     );
     return {
       upiId: item?.upiId,
@@ -38,9 +38,9 @@ export const useSendPaymentRequest = () => {
   const getBankDetails = (id: string) => {
     const item = paymentMethodData.find(
       (
-        method,
+        method
       ): method is Extract<PaymentAccountsMethodType, { type: 'bank' }> =>
-        method?.id === id && method?.type === 'bank',
+        method?.id === id && method?.type === 'bank'
     );
     return {
       accountNumber: item?.accountNumber,
@@ -51,7 +51,7 @@ export const useSendPaymentRequest = () => {
   };
 
   const paymentRequestPayload = (
-    selectedMethods: Record<string, string | null>,
+    selectedMethods: Record<string, string | null>
   ) => {
     const sentPaymentRequestPayload =
       selectedInvoices?.map((item) => ({
@@ -90,7 +90,7 @@ export const useSendPaymentRequest = () => {
   };
 
   const onSendPaymentRequest = (
-    selectedMethods: Record<string, string | null>,
+    selectedMethods: Record<string, string | null>
   ) => {
     const formData = new FormData();
     const payload = paymentRequestPayload(selectedMethods);

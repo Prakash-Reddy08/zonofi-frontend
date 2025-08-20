@@ -201,7 +201,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
                 availableIntegrations.find(
                   (item) =>
                     item.id === AppListCodes.ZOSYNC ||
-                    item.id === AppListCodes.CUSTOM,
+                    item.id === AppListCodes.CUSTOM
                 )?.version
               }
               isUploadLoading={erpFileUploadAPIResponse?.isLoading}
@@ -289,7 +289,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
                       {isInvoiceUploaded
                         ? 'Last Upload on ' +
                           moment(invoiceLastUpdatedAt).format(
-                            'D MMMM YYYY, h:mm A',
+                            'D MMMM YYYY, h:mm A'
                           )
                         : 'Upload Pdf file to process.'}
                     </div>

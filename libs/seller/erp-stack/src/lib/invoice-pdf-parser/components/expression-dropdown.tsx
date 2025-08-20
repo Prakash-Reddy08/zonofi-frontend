@@ -25,7 +25,7 @@ const ExpressionDropdown: React.FC<ExpressionDropdownProps> = ({
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [customExpression, setCustomExpression] = useState('');
   const [selectedOption, setSelectedOption] = useState<ExpressionOption | null>(
-    null,
+    null
   );
   const dropdownRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.expression-dropdown')) return;

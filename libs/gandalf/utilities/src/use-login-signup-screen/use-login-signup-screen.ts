@@ -130,7 +130,7 @@ export const useLoginSignupScreen = () => {
         ? {
             gstValidityEndDate: moment(
               sellerDetails?.gstValidTill,
-              'DD/MM/YYYY',
+              'DD/MM/YYYY'
             ).format('YYYY-MM-DD'),
           }
         : {}),
@@ -209,7 +209,7 @@ export const useLoginSignupScreen = () => {
               medium_id: sellerDetails?.utmId,
             },
           }),
-        },
+        }
       );
 
       const text = await response.json();
@@ -275,7 +275,7 @@ export const useLoginSignupScreen = () => {
     };
     const tagIdsRes = getTagIds(
       sellerDetails?.utmMedium,
-      sellerDetails?.utmSource,
+      sellerDetails?.utmSource
     );
     setTagIds(tagIdsRes);
   }, [sellerDetails?.utmMedium, sellerDetails?.utmSource]);
@@ -303,7 +303,7 @@ export const useLoginSignupScreen = () => {
       };
       const fullMessage = error?.data?.message;
       const match = fullMessage?.match(
-        /(?:Error while creating workspace:\s*)+(.*)/,
+        /(?:Error while creating workspace:\s*)+(.*)/
       );
       const finalMessage = match ? match[1] : fullMessage;
       setErrorObj({

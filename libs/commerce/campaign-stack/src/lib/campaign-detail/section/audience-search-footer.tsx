@@ -22,7 +22,7 @@ export const AudienceSearchFooter: React.FC<AudienceSearchFooterProps> = ({
 }) => {
   const isContinueDisabled = _.isEmpty(selectedIds);
   const newAudienceIds = selectedIds?.filter(
-    (id) => !assignedAudienceIds?.includes(id),
+    (id) => !assignedAudienceIds?.includes(id)
   );
   return (
     <div className="search-select-audience-drawer-footer">

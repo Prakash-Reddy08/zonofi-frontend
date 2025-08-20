@@ -27,7 +27,7 @@ const checkPlayStoreAvailability = async (): Promise<boolean> => {
     const result = await Promise.race([
       inAppUpdates.checkNeedsUpdate(),
       new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Availability check timeout')), 5000),
+        setTimeout(() => reject(new Error('Availability check timeout')), 5000)
       ),
     ]);
     return true;
@@ -73,15 +73,17 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
 
   try {
     console.log(
-      `Checking for app updates (attempt ${retryCount + 1}/${maxRetries + 1})...`,
+      `Checking for app updates (attempt ${retryCount + 1}/${
+        maxRetries + 1
+      })...`
     );
 
     // Add timeout to prevent hanging
     const timeoutPromise = new Promise<never>((_, reject) =>
       setTimeout(
         () => reject(new Error('Update check timeout after 15 seconds')),
-        15000,
-      ),
+        15000
+      )
     );
 
     const result = await Promise.race([
@@ -132,8 +134,8 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
       const updateTimeoutPromise = new Promise<never>((_, reject) =>
         setTimeout(
           () => reject(new Error('Update start timeout after 30 seconds')),
-          30000,
-        ),
+          30000
+        )
       );
 
       await Promise.race([updatePromise, updateTimeoutPromise]);
@@ -148,7 +150,7 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
     const errorMessage = err?.message || 'Unknown error';
     console.error(
       `Error during update check (attempt ${retryCount + 1}):`,
-      errorMessage,
+      errorMessage
     );
 
     // Log specific error types for debugging
@@ -160,7 +162,7 @@ const checkForUpdate = async (retryCount = 0): Promise<boolean> => {
     ) {
       console.log(
         'Play Store service connection issue detected:',
-        errorMessage,
+        errorMessage
       );
     }
 
@@ -222,7 +224,7 @@ const getUpdateStatus = () => {
     timeSinceLastCheck: Date.now() - lastUpdateCheck,
     cooldownRemaining: Math.max(
       0,
-      UPDATE_CHECK_COOLDOWN - (Date.now() - lastUpdateCheck),
+      UPDATE_CHECK_COOLDOWN - (Date.now() - lastUpdateCheck)
     ),
   };
 };
@@ -272,7 +274,7 @@ const checkForUpdateUnified = async () => {
     // If in-app update fails, offer manual update
     if (!updateAvailable) {
       console.log(
-        'In-app update not available, consider manual Play Store update',
+        'In-app update not available, consider manual Play Store update'
       );
       // Optionally redirect to Play Store
       // redirectToPlayStore();
@@ -347,7 +349,7 @@ export const useInAppUpdates = (options?: {
     // You'll need to import AppState from react-native
     const subscription = AppState.addEventListener(
       'change',
-      handleAppStateChange,
+      handleAppStateChange
     );
 
     return () => {

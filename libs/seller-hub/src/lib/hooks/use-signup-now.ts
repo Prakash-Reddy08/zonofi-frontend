@@ -40,7 +40,7 @@ export const useSignUpNow = ({
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const location = useLocation();
   const [isLoginScreen, setIsLoginScreen] = useState<boolean>(
-    location.pathname === '/login',
+    location.pathname === '/login'
   );
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loginVal, setLoginVal] = useState<string>();
@@ -66,7 +66,7 @@ export const useSignUpNow = ({
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
     return `${String(minutes).padStart(2, '0')}:${String(
-      remainingSeconds,
+      remainingSeconds
     ).padStart(2, '0')}`;
   };
 
@@ -149,8 +149,8 @@ export const useSignUpNow = ({
         errorMsg: !isNumeric
           ? 'Only numbers allowed'
           : !isValid
-            ? 'Invalid Mobile Number'
-            : '',
+          ? 'Invalid Mobile Number'
+          : '',
       });
       return isValid;
     }
@@ -236,7 +236,7 @@ export const useSignUpNow = ({
           setTimer(120);
           setResendEnabled(false);
           dispatch(
-            OnGuestUserAuthenticated(sendOtpAPIResponse?.data?.temptoken),
+            OnGuestUserAuthenticated(sendOtpAPIResponse?.data?.temptoken)
           );
         } else if (sendOtpAPIResponse?.data?.email?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.email?.message);
@@ -249,7 +249,7 @@ export const useSignUpNow = ({
           setTimer(120);
           setResendEnabled(false);
           dispatch(
-            OnGuestUserAuthenticated(sendOtpAPIResponse?.data?.temptoken),
+            OnGuestUserAuthenticated(sendOtpAPIResponse?.data?.temptoken)
           );
         } else if (sendOtpAPIResponse?.data?.mobile?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.mobile?.message);
@@ -274,7 +274,7 @@ export const useSignUpNow = ({
         setErrorMessage(
           verifyOtpAPIResponse?.data?.alertMessage ||
             verifyOtpAPIResponse.data?.message ||
-            '',
+            ''
         );
       } else {
         // Encrypt sensitive data before redirect
@@ -285,7 +285,7 @@ export const useSignUpNow = ({
         // Update user roles
         !isEmpty(verifyOtpAPIResponse?.data?.workspaceRoles) &&
           dispatch(
-            updateUserRoles(verifyOtpAPIResponse?.data?.workspaceRoles ?? []),
+            updateUserRoles(verifyOtpAPIResponse?.data?.workspaceRoles ?? [])
           );
 
         const dataToTransfer = verifyOtpAPIResponse?.data;

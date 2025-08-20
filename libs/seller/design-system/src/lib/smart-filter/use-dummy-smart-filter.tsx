@@ -97,7 +97,7 @@ export const useDummySmartFilter = ({
     listInputItemOptionsWithSearch,
   ]);
   const [selectedFilterTab, setSelectedFilterTab] = useState(
-    tabs?.[0]?.props?.value,
+    tabs?.[0]?.props?.value
   );
 
   return {

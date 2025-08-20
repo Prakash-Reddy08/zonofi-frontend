@@ -56,7 +56,7 @@ module.exports = composePlugins(
     config.plugins.push(
       new webpack.DefinePlugin({
         __DEV__: process.env.NODE_ENV !== 'production',
-      }),
+      })
     );
 
     config.resolve.extensions.unshift('.web.js');
@@ -140,11 +140,11 @@ module.exports = composePlugins(
             },
           },
         ],
-      },
+      }
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
 
     return config;
-  },
+  }
 );

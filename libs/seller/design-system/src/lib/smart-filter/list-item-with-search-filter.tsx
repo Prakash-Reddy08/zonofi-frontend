@@ -44,7 +44,7 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
   const [searchThreadsAPI, searchThreadsAPIResponse] =
     useLazySearchThreadsQuery();
   const [options, setOptions] = useState<{ label: string; value: string }[]>(
-    [],
+    []
   );
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout> | null = null;
@@ -62,13 +62,13 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
           item?.value
             ?.toLowerCase()
             ?.replace(' ', '')
-            ?.includes(searchKey?.toLowerCase()?.replace(' ', '')),
+            ?.includes(searchKey?.toLowerCase()?.replace(' ', ''))
         );
         setOptions(
           filteredata?.map((item: any) => ({
             label: item?.value,
             value: item?.id,
-          })),
+          }))
         );
       }
     } else {
@@ -77,7 +77,7 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
           (item) => ({
             label: item?.companyName ?? '',
             value: item?.customer?.id ?? '',
-          }),
+          })
         );
         setOptions(options || []);
       }
@@ -95,7 +95,7 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
         (item) => ({
           label: item?.companyName ?? '',
           value: item?.customer?.id ?? '',
-        }),
+        })
       );
       setOptions(options || []);
     }
@@ -104,7 +104,7 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
   useEffect(() => {
     if (type !== ListInputItemOptionsWithSearch.customers) {
       setOptions(
-        filters?.map((item: any) => ({ label: item?.value, value: item?.id })),
+        filters?.map((item: any) => ({ label: item?.value, value: item?.id }))
       );
     }
   }, [filterKeyName]);
@@ -127,7 +127,7 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
       <div className="list-item-with-search-filter-options-section">
         {options?.map((item) => {
           const isSelected = filters?.find(
-            (filter: any) => filter.value === item.value,
+            (filter: any) => filter.value === item.value
           )?.selected;
           return (
             <div
@@ -147,7 +147,7 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
                       value: data,
                       key: filterKeyName ?? '',
                       screen: siftScreenType,
-                    }),
+                    })
                   );
                 }
               }}

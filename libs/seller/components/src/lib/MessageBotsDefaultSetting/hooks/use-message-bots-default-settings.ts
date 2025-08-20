@@ -122,7 +122,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   }, [getConnectedUsersDataResponse]);
   const formatDateTime = (
     value: Dayjs | string | null,
-    format: string,
+    format: string
   ): string => {
     if (!value) return '';
     if (typeof value === 'string') return value;
@@ -131,7 +131,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
 
   const formatRecurringStartDateTime = (
     date: Dayjs | string | null,
-    time: Dayjs | string | null,
+    time: Dayjs | string | null
   ): string => {
     if (!date || !time) return '';
 
@@ -158,10 +158,10 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     const { active, over } = event;
     if (active.id !== over?.id) {
       const oldIndex = settingsOptions?.findIndex(
-        (item) => item.id === active.id,
+        (item) => item.id === active.id
       );
       const newIndex = settingsOptions?.findIndex(
-        (item) => item.id === over?.id,
+        (item) => item.id === over?.id
       );
       setSettingsOptions(arrayMove(settingsOptions, oldIndex, newIndex));
     }
@@ -196,7 +196,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
 
   const handleUpdateComparisonOperator = (
     id: string,
-    condition: ComparisonOperators,
+    condition: ComparisonOperators
   ) => {
     setSettingsOptions((prev) => {
       return prev.map((item) => {
@@ -257,14 +257,14 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
     if (enableScheduling) {
       scheduleOptions.date = formatDateTime(
         scheduleData.startDate,
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       );
       scheduleOptions.time = formatDateTime(scheduleData.startTime, 'HH:mm');
     } else if (enableRecurrence) {
       // For recurrence, startDate should include time in IST format
       scheduleOptions.startDate = formatRecurringStartDateTime(
         recurringData.startDate,
-        recurringData.startTime,
+        recurringData.startTime
       );
       scheduleOptions.recurringType = 'cron';
       scheduleOptions.repeatFrequency = recurringData.repeatEvery;
@@ -459,7 +459,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
 
   const handleScheduleChange = (
     field: keyof ScheduleData,
-    value: Dayjs | string | null,
+    value: Dayjs | string | null
   ) => {
     setScheduleData((prev) => ({
       ...prev,
@@ -469,7 +469,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
 
   const handleRecurringChange = (
     field: keyof RecurringData,
-    value: Dayjs | string | number | null | boolean,
+    value: Dayjs | string | number | null | boolean
   ) => {
     setRecurringData((prev) => ({
       ...prev,
@@ -569,11 +569,11 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       setSettingsOptions(settingOptions);
       setEnableSettings(
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings.whatsApp
-          ?.isEnabled || false,
+          ?.isEnabled || false
       );
       setLogicalOperator(
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
-          ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND,
+          ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
       setBotName(fetchBotDetailsAPIResponse.data?.data?.[0]?.name);
       if (fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions) {
@@ -599,10 +599,10 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
             .utc(scheduleOptions.startDate)
             .tz('Asia/Kolkata');
           const formattedStartDate = moment(scheduleOptions.startDate).format(
-            'YYYY-MM-DD',
+            'YYYY-MM-DD'
           );
           const formattedEndDate = moment(scheduleOptions.endDate).format(
-            'YYYY-MM-DD',
+            'YYYY-MM-DD'
           );
           setRecurringData({
             startDate: formattedStartDate,
@@ -649,7 +649,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
             ?.settings;
         if (settings) {
           const surveyFormWelcome = settings?.salesParentMenuOptions?.filter(
-            (item) => item.id === 'survey_form',
+            (item) => item.id === 'survey_form'
           );
           if (surveyFormWelcome) {
             setSelectedSurveyFormsInWelcomeMenu(
@@ -658,12 +658,12 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
                   id: item.formId,
                   name: item?.name || '',
                 };
-              }),
+              })
             );
             setEnableSurveyFormInWelcomeMenu(true);
           }
           const surveyFormSupport = settings?.salesCheckInMenuOptions?.filter(
-            (item) => item.id === 'survey_form',
+            (item) => item.id === 'survey_form'
           );
           if (surveyFormSupport) {
             setSelectedSurveyFormsInSupportMenu(
@@ -672,7 +672,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
                   id: item.formId,
                   name: item?.name || '',
                 };
-              }),
+              })
             );
             setEnableSurveyFormInSupportMenu(true);
           }
@@ -689,7 +689,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
           message: updateBotDetailsAPIResponse?.data?.message,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
-        }),
+        })
       );
     } else if (updateBotDetailsAPIResponse?.isError) {
       dispatch(
@@ -698,7 +698,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
           message: 'Something Went Wrong, Please try again later.',
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        }),
+        })
       );
     }
   }, [updateBotDetailsAPIResponse]);

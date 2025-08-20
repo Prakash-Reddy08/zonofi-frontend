@@ -81,9 +81,9 @@ export const HomeLayout: React.FC = () => {
   const events = useMemo(
     () =>
       jtbdData?.groups?.flatMap((group) =>
-        group?.items?.map((item) => item?.event),
+        group?.items?.map((item) => item?.event)
       ),
-    [jtbdData],
+    [jtbdData]
   );
 
   const showHomeScreenTour = useMemo(() => {
@@ -104,7 +104,7 @@ export const HomeLayout: React.FC = () => {
 
   const updateToken = async () => {
     const clientToken = await getClientToken(
-      globalThis.sellerFirebaseMessaging,
+      globalThis.sellerFirebaseMessaging
     );
     if (clientToken !== null) {
       dispatch(updatePushNotificationToken(clientToken));

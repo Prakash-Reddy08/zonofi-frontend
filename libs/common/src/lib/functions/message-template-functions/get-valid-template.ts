@@ -12,7 +12,7 @@ import { replacePlaceholders } from '../replace-placeholders';
 
 export const getValidTemplate = (
   template: MsgTemplate,
-  templateName?: TemplateKeys,
+  templateName?: TemplateKeys
 ): MsgTemplate => {
   let result: MsgTemplate = template;
   if (messageTemplateSchema.safeParse(template).success) {
@@ -24,14 +24,14 @@ export const getValidTemplate = (
   }
   if (templateName) {
     result = Object.fromEntries(
-      Object.entries(result).map(([k, v]) => [templateName ?? k, v]),
+      Object.entries(result).map(([k, v]) => [templateName ?? k, v])
     );
   }
   return result;
 };
 
 export const getButtonsFromTemplate = (
-  msgTemplate: MsgTemplate,
+  msgTemplate: MsgTemplate
 ): TemplateButtons[] => {
   const template = Object.values(msgTemplate)?.[0] || {};
   const { components = [], params = [] } = template || {};
@@ -57,7 +57,7 @@ export const getButtonsFromTemplate = (
         disabled: btnType === TemplateButtonTypeEnum.QUICK_REPLY,
         navigateTo,
       } as TemplateButtons;
-    },
+    }
   );
   return buttons;
 };

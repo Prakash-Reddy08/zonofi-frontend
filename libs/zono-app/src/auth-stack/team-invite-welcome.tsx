@@ -97,5 +97,5 @@ export const TeamInviteWelcomeModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

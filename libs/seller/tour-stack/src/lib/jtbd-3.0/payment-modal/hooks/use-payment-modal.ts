@@ -223,7 +223,7 @@ export const usePaymentModal = () => {
     setSelectedPlan(plan);
     setCurrentScreen('userAgreement');
     const planCode = plansAPIResponse?.data?.plans?.find(
-      (x) => x?.name.trim() === plan?.name,
+      (x) => x?.name.trim() === plan?.name
     )?.plan_code;
     setSelectedPlanCode(planCode || '');
   };
@@ -246,7 +246,7 @@ export const usePaymentModal = () => {
           switch (plan.id) {
             case 'entrepreneur': {
               const currPlan = plansAPIResponse?.data?.plans?.find(
-                (x) => x?.name.trim() === 'Entrepreneur',
+                (x) => x?.name.trim() === 'Entrepreneur'
               );
               plan.planCode = currPlan?.plan_code;
               plan.priceINR = currPlan?.price_brackets?.[0]?.price || 0;
@@ -254,7 +254,7 @@ export const usePaymentModal = () => {
             }
             case 'small-business': {
               const currPlan = plansAPIResponse?.data?.plans?.find(
-                (x) => x?.name.trim() === 'Small Business',
+                (x) => x?.name.trim() === 'Small Business'
               );
               plan.planCode = currPlan?.plan_code;
               plan.priceINR = currPlan?.price_brackets?.[0]?.price || 0;
@@ -262,7 +262,7 @@ export const usePaymentModal = () => {
             }
             case 'mid-size': {
               const currPlan = plansAPIResponse?.data?.plans?.find(
-                (x) => x?.name.trim() === 'Mid Size Business',
+                (x) => x?.name.trim() === 'Mid Size Business'
               );
               plan.planCode = currPlan?.plan_code;
               plan.priceINR = currPlan?.price_brackets?.[0]?.price || 0;

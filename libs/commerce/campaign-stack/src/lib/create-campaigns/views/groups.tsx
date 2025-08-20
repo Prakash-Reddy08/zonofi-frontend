@@ -29,7 +29,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
   const { tabs, foldersData, onKeyEnter, onClearSearch, searchKey } = useGroups(
     {
       selectedTab,
-    },
+    }
   );
 
   const renderColseIcon = () => (

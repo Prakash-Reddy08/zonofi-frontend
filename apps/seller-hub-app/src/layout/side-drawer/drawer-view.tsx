@@ -117,12 +117,12 @@ export const DrawerView: React.FC<DrawerViewProps> = ({
                             {childLabel}
                           </div>
                         );
-                      },
+                      }
                     )}
                   </div>
                 )}
               </Fragment>
-            ),
+            )
           )}
         </div>
       </div>

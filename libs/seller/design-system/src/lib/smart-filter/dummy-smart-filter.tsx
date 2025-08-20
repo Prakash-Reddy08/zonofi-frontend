@@ -192,7 +192,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.outstandingTransactionType:
@@ -212,7 +212,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                   },
                 ],
-              }),
+              })
             );
             break;
 
@@ -234,7 +234,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.modifiedQty:
@@ -255,7 +255,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.importSource:
@@ -271,7 +271,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   },
                   ...importSource,
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.poImportSource:
@@ -279,7 +279,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.poImportSource,
                 inputItems: importSource,
-              }),
+              })
             );
             break;
           case ListInputItemOptions.status:
@@ -291,7 +291,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   { id: 'F', value: 'Failed', selected: false },
                   { id: 'N', value: 'Cancelled', selected: false },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.invoiceStatus:
@@ -331,7 +331,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.activeStatus:
@@ -353,7 +353,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                       eitherOr: true,
                     },
                   ],
-                }),
+                })
               );
             break;
           case ListInputItemOptions.cfaStatus:
@@ -374,7 +374,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.states:
@@ -404,7 +404,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.onboardingStatus:
@@ -419,7 +419,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.schemeActiveStatus:
@@ -446,7 +446,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.schemeType:
@@ -467,7 +467,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: false,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.mappingStatus:
@@ -488,7 +488,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.adminImportSource:
@@ -515,7 +515,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.adminOrderStatus:
@@ -554,7 +554,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.cfaInventory:
@@ -581,7 +581,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.stockLevel:
@@ -608,7 +608,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.teamMemberType:
@@ -620,7 +620,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   { id: 'sales', value: 'Sales', selected: false },
                   { id: 'member', value: 'Member', selected: false },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.poOrderStatus:
@@ -648,7 +648,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   },
                   { id: 'ORDER_CREATED', value: 'In Cart', selected: false },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.paymentStatus:
@@ -683,7 +683,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.view:
@@ -704,7 +704,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     eitherOr: true,
                   },
                 ],
-              }),
+              })
             );
             break;
           case ListInputItemOptions.alphabets:
@@ -721,7 +721,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   { id: 't-v', value: 'T-V', selected: false, eitherOr: true },
                   { id: 'w-z', value: 'W-Z', selected: false, eitherOr: true },
                 ],
-              }),
+              })
             );
             break;
 
@@ -735,7 +735,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           addBooleanInputItem({
             key: x,
             value: false,
-          }),
+          })
         );
       });
     stringInputItemOptions &&
@@ -744,7 +744,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           addStringInputItems({
             key: x,
             value: '',
-          }),
+          })
         );
       });
     arithmeticInputItemOptions &&
@@ -754,7 +754,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
             key: x,
             operator: Operator.less_than,
             value: 0,
-          }),
+          })
         );
       });
   }, [salesPage, selectedPrincipal, workspaceId, listInputItemOptions]);
@@ -781,7 +781,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 updateBooleanInputItem({
                   key: key,
                   value: value,
-                }),
+                })
               );
             }}
             value={inputitem}
@@ -797,7 +797,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
         SiftScreenType,
         filtersToRenderFromSift,
         Object?.keys(filtersToRenderFromSift),
-        'check4',
+        'check4'
       );
       return Object?.keys(filtersToRenderFromSift)?.map((key) => {
         const filterArr = filtersToRenderFromSift?.[key];
@@ -837,7 +837,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                             value: newValue,
                             key: key,
                             screen: SiftScreenType,
-                          }),
+                          })
                         );
                       }}
                       listItem={item}
@@ -963,7 +963,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                             updateListInputItem({
                               value: newValue,
                               key: key,
-                            }),
+                            })
                           );
                         }}
                         listItem={item}
@@ -1005,7 +1005,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                       updateStringInputItems({
                         key: key,
                         value: text,
-                      }),
+                      })
                     );
                   }
                 }}
@@ -1050,7 +1050,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                         key: key,
                         value: inputitem?.value || 0,
                         operator: itemValue,
-                      }),
+                      })
                     );
                   }}
                   mode="dropdown"
@@ -1077,7 +1077,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                             key: key,
                             value: value,
                             operator: inputitem?.operator,
-                          }),
+                          })
                         );
                       }
                     }}
@@ -1204,11 +1204,11 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
 
   function getEnumKeyByValue<T extends Record<string, string>>(
     enumObj: T,
-    value: string,
+    value: string
   ): keyof T | undefined {
     return (
       (Object.entries(enumObj).find(
-        ([_, val]) => val === value,
+        ([_, val]) => val === value
       )?.[0] as keyof T) || undefined
     );
   }
@@ -1227,7 +1227,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 siftScreenType={SiftScreenType}
                 filterKeyName={getEnumKeyByValue(
                   ListInputItemOptionsWithSearch,
-                  key,
+                  key
                 )}
               />
             ),
@@ -1272,7 +1272,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               item?.title as keyof typeof ListInputItemOptions
             ],
             item,
-            'item?.title === selectedFilterTab',
+            'item?.title === selectedFilterTab'
           );
           return (
             !_.isNull(item?.contents) &&
@@ -1284,13 +1284,13 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
         });
       } else {
         listArray = getListInputItem()?.filter(
-          (item) => !_.isNull(item?.contents),
+          (item) => !_.isNull(item?.contents)
         );
       }
       return [...listArray].length > 0 ? [...listArray] : [];
     } else if (
       arithmeticInputItemOptions?.includes(
-        selectedFilterTab as ArithmeticOperatorInputOptions,
+        selectedFilterTab as ArithmeticOperatorInputOptions
       )
     ) {
       return [...operationArray].length > 0 ? [...operationArray] : [];
@@ -1300,7 +1300,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
       return [...treeArray].length > 0 ? [...treeArray] : [];
     } else if (
       listInputItemOptionsWithSearch?.includes(
-        selectedFilterTab as ListInputItemOptionsWithSearch,
+        selectedFilterTab as ListInputItemOptionsWithSearch
       )
     ) {
       return listInputItemWithSearch.length > 0
@@ -1329,8 +1329,8 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               ...(highlight
                 ? theme.filterButton.selected
                 : baseColor
-                  ? { backgroundColor: baseColor, borderColor: baseColor }
-                  : theme.filterButton.unselected),
+                ? { backgroundColor: baseColor, borderColor: baseColor }
+                : theme.filterButton.unselected),
               paddingLeft: '5px',
               paddingRight: '5px',
               paddingTop: '5px',
@@ -1456,7 +1456,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     search: '',
                   });
                   dispatch(
-                    clearAppliedFiltersByScreen({ screen: SiftScreenType }),
+                    clearAppliedFiltersByScreen({ screen: SiftScreenType })
                   );
                 }
                 ref?.current?.close();
@@ -1472,7 +1472,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   dispatch(updateAppliedFilters());
                   if (SiftScreenType) {
                     dispatch(
-                      updateAppliedFiltersByScreen({ screen: SiftScreenType }),
+                      updateAppliedFiltersByScreen({ screen: SiftScreenType })
                     );
                   }
                   ref?.current?.close();

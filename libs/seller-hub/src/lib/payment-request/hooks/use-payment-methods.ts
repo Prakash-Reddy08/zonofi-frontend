@@ -49,12 +49,12 @@ export const usePaymentMethods = () => {
         [item.type]: prev[item.type] === item.id ? null : item.id,
       }));
     },
-    [],
+    []
   );
 
   const isPaymentAccountSelected = useCallback(
     (item: PaymentAccountsMethodType) => selectedMethods[item.type] === item.id,
-    [selectedMethods],
+    [selectedMethods]
   );
 
   return {

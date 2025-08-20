@@ -106,7 +106,7 @@ export const useAddPrincipalUser = ({
           'You sell products directly to end customers through a physical or online store.',
       },
     ],
-    [],
+    []
   );
 
   const accountStatusOption = useMemo(
@@ -124,7 +124,7 @@ export const useAddPrincipalUser = ({
         title: 'Hold',
       },
     ],
-    [],
+    []
   );
 
   const industries = useMemo(
@@ -170,7 +170,7 @@ export const useAddPrincipalUser = ({
         description: 'Any Industry',
       },
     ],
-    [],
+    []
   );
 
   const [showAddressFields, setShowAddressFields] = useState(false);
@@ -327,7 +327,7 @@ export const useAddPrincipalUser = ({
         if (formData.validTill) {
           payload.gstValidityEndDate = moment(
             formData.validTill,
-            'DD/MM/YYYY',
+            'DD/MM/YYYY'
           ).format('YYYY-MM-DD');
         }
       }
@@ -351,7 +351,7 @@ export const useAddPrincipalUser = ({
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        }),
+        })
       );
       onClose();
       setFormData(initialFormData);
@@ -363,7 +363,7 @@ export const useAddPrincipalUser = ({
           message: (updatePrincipalUserResponse?.error as any)?.data?.message,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        }),
+        })
       );
     }
   }, [updatePrincipalUserResponse]);
@@ -378,7 +378,7 @@ export const useAddPrincipalUser = ({
     if (fetchPrincipalUserResponse?.isSuccess) {
       const workspceDetails = fetchPrincipalUserResponse?.data?.workspace;
       const categoryList = categories.find(
-        (c) => c.id === workspceDetails?.businessCategory,
+        (c) => c.id === workspceDetails?.businessCategory
       )?.title;
       const statusMap = {
         IMP: 'Implementation',
@@ -427,7 +427,7 @@ export const useAddPrincipalUser = ({
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        }),
+        })
       );
     } else if (createPrincipalUserAPIResponse?.isError) {
       console.log(createPrincipalUserAPIResponse);
@@ -438,7 +438,7 @@ export const useAddPrincipalUser = ({
             ?.message,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        }),
+        })
       );
     }
   }, [createPrincipalUserAPIResponse]);

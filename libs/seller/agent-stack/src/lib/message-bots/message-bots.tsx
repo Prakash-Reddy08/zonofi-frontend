@@ -91,7 +91,7 @@ export const MessageBots: React.FC = () => {
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              listBotsAPIResponse?.data?.meta?.total / pageSize,
+              listBotsAPIResponse?.data?.meta?.total / pageSize
             ),
             pageSize: pageSize,
             setPageSize: setPageSize,

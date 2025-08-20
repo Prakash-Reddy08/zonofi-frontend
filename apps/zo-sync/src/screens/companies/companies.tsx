@@ -290,7 +290,7 @@ export const Companies: React.FC = () => {
                           value={
                             totalBatches
                               ? Math.round(
-                                  (uploadedBatches / totalBatches) * 100,
+                                  (uploadedBatches / totalBatches) * 100
                                 )
                               : 0
                           }
@@ -307,8 +307,8 @@ export const Companies: React.FC = () => {
                           company.status === 'Disconnected'
                             ? 'Company is disconnected'
                             : Syncing || orderLoading
-                              ? 'Sync operation in progress, please wait...'
-                              : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
+                            ? 'Sync operation in progress, please wait...'
+                            : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
                         }
                       >
                         <span
@@ -363,8 +363,8 @@ export const Companies: React.FC = () => {
                           company.status === 'Disconnected'
                             ? 'Company is disconnected'
                             : Syncing || orderLoading
-                              ? 'Sync operation in progress, please wait...'
-                              : 'Click to Export Sales Orders'
+                            ? 'Sync operation in progress, please wait...'
+                            : 'Click to Export Sales Orders'
                         }
                       >
                         <span
@@ -420,10 +420,10 @@ export const Companies: React.FC = () => {
                         company.status === 'Connected'
                           ? 'connected'
                           : company.status === 'Active'
-                            ? 'active'
-                            : company.status === 'Inactive'
-                              ? 'inactive'
-                              : 'disconnected'
+                          ? 'active'
+                          : company.status === 'Inactive'
+                          ? 'inactive'
+                          : 'disconnected'
                       }`}
                     >
                       <span className="statusicon">.</span>
@@ -431,10 +431,10 @@ export const Companies: React.FC = () => {
                         {company.status === 'Connected'
                           ? 'Connected'
                           : company.status === 'Active'
-                            ? 'Active in Tally'
-                            : company.status === 'Inactive'
-                              ? 'Inactive'
-                              : 'Disconnected'}
+                          ? 'Active in Tally'
+                          : company.status === 'Inactive'
+                          ? 'Inactive'
+                          : 'Disconnected'}
                       </span>
                     </div>
                   </li>

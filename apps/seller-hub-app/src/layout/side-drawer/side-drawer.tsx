@@ -58,10 +58,10 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       prevItems.map((item) => {
         if (!item.children) return item;
         const activeChild = item.children.some(
-          ({ route }) => route === currentPath,
+          ({ route }) => route === currentPath
         );
         return { ...item, isExpanded: activeChild };
-      }),
+      })
     );
   }, [currentPath, open]);
 
@@ -126,8 +126,8 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
             } else {
               setItems((prev) =>
                 prev.map((x) =>
-                  x.label === label ? { ...x, isExpanded: !x.isExpanded } : x,
-                ),
+                  x.label === label ? { ...x, isExpanded: !x.isExpanded } : x
+                )
               );
             }
           }}

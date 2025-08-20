@@ -35,7 +35,7 @@ export const ImageCropModal = React.forwardRef<
   const [localImages, setLocalImages] = React.useState<UploadFile[]>([]);
   const undeletedImgs = React.useMemo(
     () => localImages.filter((img) => !img?.isArchive) || [],
-    [localImages],
+    [localImages]
   );
 
   const [currentImageIndex, setCurrentImageIndex] = React.useState<number>(0);
@@ -150,7 +150,7 @@ export const ImageCropModal = React.forwardRef<
       onPress: () => {
         onCropPress(
           undeletedImgs?.[currentImageIndex]?.id,
-          undeletedImgs?.[currentImageIndex]?.path,
+          undeletedImgs?.[currentImageIndex]?.path
         );
       },
     },
