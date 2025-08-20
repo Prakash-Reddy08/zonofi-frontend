@@ -104,7 +104,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
           handleChannelUpdate();
           dispatch(updateCurrentConversation(item));
           navigate(
-            `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`,
+            `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
           );
         }}
       >

@@ -67,7 +67,7 @@ export const useJTBDScreen = () => {
 
   const orderManagementJtbdClick = () => {
     const allItems = jtbdDataFromFirebase?.[0]?.groups.flatMap(
-      (group) => group.items,
+      (group) => group.items
     );
     const item = allItems.find((item) => item.stepId === currentStepId);
     dispatch(updateCurrentTourId('order_management'));
@@ -94,8 +94,8 @@ export const useJTBDScreen = () => {
       status: tourData?.every((item) => item?.status === 'completed')
         ? 'completed'
         : tourData?.every((item) => item?.status === 'pending')
-          ? 'not-started'
-          : 'in-progress',
+        ? 'not-started'
+        : 'in-progress',
       onBtnClick: campaignJtbdClick,
     },
     {
@@ -110,10 +110,10 @@ export const useJTBDScreen = () => {
         ?.every((item) => item?.isCompleted)
         ? 'completed'
         : jtbdDataFromFirebase?.[0]?.groups
-              .flatMap((group) => group.items)
-              ?.every((item) => !item?.isCompleted)
-          ? 'not-started'
-          : 'in-progress',
+            .flatMap((group) => group.items)
+            ?.every((item) => !item?.isCompleted)
+        ? 'not-started'
+        : 'in-progress',
       onBtnClick: orderManagementJtbdClick,
     },
     {

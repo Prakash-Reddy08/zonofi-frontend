@@ -34,7 +34,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const { calculateCompletionPercentage } = useHomeScreenNew();
 
   const showSplashScreenWelcomeModal = useAppSelector(
-    getSpashScreenWelcomeModal,
+    getSpashScreenWelcomeModal
   );
 
   // const [showPopup, setShowPopup] = useState(() => {

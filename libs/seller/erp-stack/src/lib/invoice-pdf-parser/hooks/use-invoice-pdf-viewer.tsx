@@ -71,7 +71,7 @@ export const useInvoicePDFViewer = () => {
     InvoiceDetailsOptions[]
   >([]);
   const [highlightAreas, setHighlightAreas] = useState<ExtendedHighlightArea[]>(
-    [],
+    []
   );
   const [selectedHighlightData, setSelectedHighlightData] = useState<
     Record<string, ExtendedHighlightArea>
@@ -93,7 +93,7 @@ export const useInvoicePDFViewer = () => {
   const extractTextAndHighlight = async () => {
     const newHighlights: ExtendedHighlightArea[] = highlightAreas.filter(
       (area) =>
-        area.category !== getCoordinatesAPIResponse?.originalArgs?.category,
+        area.category !== getCoordinatesAPIResponse?.originalArgs?.category
     );
     getCoordinatesAPIResponse?.data?.matches?.forEach((data) => {
       newHighlights.push({
@@ -119,7 +119,7 @@ export const useInvoicePDFViewer = () => {
 
   const handleHighlightClick = (
     category: string,
-    data: ExtendedHighlightArea,
+    data: ExtendedHighlightArea
   ) => {
     setSelectedHighlightData((prev) => ({
       ...prev,
@@ -249,7 +249,7 @@ export const useInvoicePDFViewer = () => {
   };
   const validateMandatoryFields = () => {
     const missingMandatoryFields = invoiceDetailsOptions.filter(
-      (option) => option.required && option.extractedValue === '',
+      (option) => option.required && option.extractedValue === ''
     )?.length;
     setInvoiceDetailsOptions((prev) => {
       return prev.map((option) => {
@@ -326,13 +326,13 @@ export const useInvoicePDFViewer = () => {
     ) {
       setInvoiceDetailsOptions(
         Object.entries(
-          getInvoiceTemplateAPIResponse?.data?.pdfParsingFields,
+          getInvoiceTemplateAPIResponse?.data?.pdfParsingFields
         ).map(([key, value]) => ({
           label: key,
           color: detailsSectionToColorMap[key] || '#FFCA5E',
           extractedValue:
             getInvoiceTemplateAPIResponse?.data?.mappings?.find(
-              (mapping) => mapping.fieldName === key,
+              (mapping) => mapping.fieldName === key
             )?.value || '',
           options: (value || [])?.map((option) => ({
             label: option,
@@ -341,9 +341,9 @@ export const useInvoicePDFViewer = () => {
           required: key !== 'Due Date',
           selectedOption:
             getInvoiceTemplateAPIResponse?.data?.mappings?.find(
-              (mapping) => mapping.fieldName === key,
+              (mapping) => mapping.fieldName === key
             )?.regex || '',
-        })),
+        }))
       );
       if (getInvoiceTemplateAPIResponse?.data?.mappings) {
         setHighlightAreas(
@@ -363,8 +363,8 @@ export const useInvoicePDFViewer = () => {
                 top: mapping.percentages?.top,
                 left: mapping.percentages?.left,
               };
-            },
-          ),
+            }
+          )
         );
         setSelectedHighlightData(
           getInvoiceTemplateAPIResponse?.data?.mappings.reduce(
@@ -385,8 +385,8 @@ export const useInvoicePDFViewer = () => {
               };
               return acc;
             },
-            {} as Record<string, ExtendedHighlightArea>,
-          ),
+            {} as Record<string, ExtendedHighlightArea>
+          )
         );
       }
     }
