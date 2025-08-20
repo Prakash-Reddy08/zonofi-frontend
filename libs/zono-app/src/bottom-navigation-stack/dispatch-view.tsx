@@ -14,13 +14,9 @@ import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { useGetDispatchList } from '../hooks';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { DispatchNoteCard } from '../quick-links-stack';
+import { Strings } from '../locales';
 
 interface DispatchViewProps {
   paddingBottom?: number;
@@ -56,15 +52,15 @@ export const DispatchView: React.FC<DispatchViewProps> = (props) => {
                 },
               },
             },
-          })
+          }),
         );
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.DISPATCH,
-          })
+          }),
         );
       };
-    }, [])
+    }, []),
   );
 
   const onPress = (item: DispatchList) => {

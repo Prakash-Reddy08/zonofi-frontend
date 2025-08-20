@@ -12,7 +12,7 @@ import { RefreshControl } from 'react-native';
 import { RouteItem } from './route-item';
 import { ItemSeparator } from '../list-common/item-separator';
 import { ListEmptyComponent } from '../list-common/list-empty-component';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { ThreadsListLoader } from '../list-common/threads-list-loader';
 
 export const RoutesList: React.FC = () => {
@@ -31,7 +31,7 @@ export const RoutesList: React.FC = () => {
       if (teamMemberId) {
         fetch({ sellerWorkspaceId: workspaceId, teamMemberId });
       }
-    }, [])
+    }, []),
   );
 
   if (response.isUninitialized || response.isFetching || response.isLoading)
