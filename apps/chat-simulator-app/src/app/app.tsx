@@ -18,7 +18,7 @@ function AppContent() {
   return <CampaignJTBDWhatsappSimulatorScreen />;
 }
 
-export function App() {
+function App() {
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),

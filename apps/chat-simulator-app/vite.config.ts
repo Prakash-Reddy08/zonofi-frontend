@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
-import { federation } from '@module-federation/vite';
+import federation from '@originjs/vite-plugin-federation';
 import path from 'path';
 
 export default defineConfig({
@@ -30,11 +30,10 @@ export default defineConfig({
     federation({
       name: 'chat-simulator-app',
       filename: 'remoteEntry.js',
-      exposes: { './Module': './src/remote-entry.ts' },
-      shared: {
-        react: { singleton: true },
-        'react-dom': { singleton: true },
+      exposes: {
+        './Module': './src/remote-entry.ts',
       },
+      shared: ['react', 'react-dom'],
     }),
   ],
 

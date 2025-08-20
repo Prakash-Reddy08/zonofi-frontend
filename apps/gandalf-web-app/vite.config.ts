@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
-import { federation } from '@module-federation/vite';
+import federation from '@originjs/vite-plugin-federation';
 
 export default defineConfig({
   cacheDir: '../../node_modules/.vite/gandalf',
@@ -11,6 +11,7 @@ export default defineConfig({
   server: {
     port: 4201,
     host: 'localhost',
+    cors: true,
   },
 
   preview: {
@@ -29,12 +30,9 @@ export default defineConfig({
     federation({
       name: 'gandalf-web-app',
       remotes: {
-        'chat-simulator-app': 'http://localhost:4205/remoteEntry.js',
+        'chat-simulator-app': 'http://localhost:4205/assets/remoteEntry.js',
       },
-      shared: {
-        react: { singleton: true },
-        'react-dom': { singleton: true },
-      },
+      shared: ['react', 'react-dom'],
     }),
   ],
 
