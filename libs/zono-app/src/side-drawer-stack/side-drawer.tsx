@@ -174,7 +174,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
             profileUrl={workspace?.profilePic}
             size={56}
           />
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={[
               globalStyles.flexRowAlCenter,
               globalStyles.gap4,
@@ -191,7 +191,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
             >
               {Strings.LANGUAGE}
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
         <View style={[globalStyles.gap6, globalStyles.mL16]}>
           <View
