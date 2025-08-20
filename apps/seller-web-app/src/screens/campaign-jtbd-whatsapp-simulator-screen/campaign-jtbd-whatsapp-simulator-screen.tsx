@@ -10,6 +10,15 @@ import {
 } from '@zonofi/seller-tour-stack';
 import { useCampaignJTBDWhatsappSimulator } from './hooks/use-campaign-jtbd-whatsapp-simulator-screen';
 import { SimulatorScreenEnum } from './hooks/interface';
+import {
+  ZoSyncInfoModal,
+  ZoSyncPaymentNudgeModal,
+} from '@zonofi/seller-components';
+import {
+  getInfoModal,
+  useAppSelector,
+  InfoModalEnum,
+} from '@zonofi/seller-rtk-store';
 
 export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -20,6 +29,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
     simulatorScreen,
     zonoMoneyUrl,
   } = useCampaignJTBDWhatsappSimulator();
+
+  const infoModal = useAppSelector(getInfoModal);
 
   const leftBodyContent = [
     {
@@ -205,6 +216,10 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
         },
       ],
     },
+    {
+      bodyTitle: 'Simple pricing. Single product. Unlimited users',
+      bodyItems: [],
+    },
   ];
 
   const renderSimulator = () => {
@@ -227,24 +242,40 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
         );
     }
   };
+
+  const renderInfoModals = () => {
+    switch (infoModal) {
+      case InfoModalEnum.ZO_SYNC_INFO_MODAL:
+        return <ZoSyncInfoModal />;
+      case InfoModalEnum.ZO_SYNC_PURCHACE_NUDGE_MODAL:
+        return <ZoSyncPaymentNudgeModal setContentIndex={setContentIndex} />;
+      default:
+        return null;
+    }
+  };
+
   return (
-    <SimulatorLayout
-      leftHeading={'Publish on WhatsApp'}
-      leftHeadingIcon={
-        <img
-          src={SHARED_SVGS.LeftArrowBlack}
-          alt=""
-          onClick={() => {
-            navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
-          }}
-        />
-      }
-      leftBodyHeading={leftBodyContent[contentIndex].bodyTitle}
-      leftBodyItems={leftBodyContent[contentIndex].bodyItems}
-      rightHeading={'Your Buyers Journey on WhatsApp'}
-      rightBody={
-        <SimulatorMobileLayout>{renderSimulator()}</SimulatorMobileLayout>
-      }
-    />
+    <>
+      <SimulatorLayout
+        contentIndex={contentIndex}
+        leftHeading={'Publish on WhatsApp'}
+        leftHeadingIcon={
+          <img
+            src={SHARED_SVGS.LeftArrowBlack}
+            alt=""
+            onClick={() => {
+              navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
+            }}
+          />
+        }
+        leftBodyHeading={leftBodyContent[contentIndex].bodyTitle}
+        leftBodyItems={leftBodyContent[contentIndex].bodyItems}
+        rightHeading={'Your Buyers Journey on WhatsApp'}
+        rightBody={
+          <SimulatorMobileLayout>{renderSimulator()}</SimulatorMobileLayout>
+        }
+      />
+      {renderInfoModals()}
+    </>
   );
 };

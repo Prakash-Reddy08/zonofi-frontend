@@ -17,7 +17,7 @@ export const CustomerSuccessModal = forwardRef(
     { name, address, routeName }: CustomerSuccessProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const snapPoints = useMemo(() => ['72%'], []);
+    const snapPoints = useMemo(() => ['78%'], []);
 
     const onShare = async () => {
       ref?.current?.close();

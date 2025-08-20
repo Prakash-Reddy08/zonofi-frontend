@@ -4,6 +4,9 @@
   border: 1px solid #d9d9d9;
   border-radius: 6px;
   padding: 16px;
+  &.custom-select-error {
+    border-color: rgba(221, 54, 12, 1);
+  }
 }
 
 .custom-select-label {

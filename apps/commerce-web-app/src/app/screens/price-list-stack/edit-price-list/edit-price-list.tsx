@@ -24,6 +24,7 @@ import {
 import {
   dispatch,
   getConfigByTableKey,
+  getPaginationKey,
   getSearchKey,
   getWorkspaceId,
   updateMultipleColumnsState,
@@ -88,6 +89,10 @@ export const EditPriceList = () => {
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const pagination = useAppSelector(getPaginationKey);
+
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig2')
   );
@@ -122,6 +127,8 @@ export const EditPriceList = () => {
     priceListDetails({
       productPriceList: {
         sellerWorkspaceId: selectedPrincipal,
+        pageNo: pageNo,
+        pageSize: pageSize,
       },
       dispatchFilters: false,
       includeAllProducts: false,
@@ -131,8 +138,8 @@ export const EditPriceList = () => {
     return () => {
       abortController.abort();
     };
-  }, [selectedPrincipal, priceListId, priceListDetails]);
-  console.log(segments, 'segments');
+  }, [selectedPrincipal, priceListId, pageNo, pageSize]);
+
   useEffect(() => {
     if ((priceListDetailsResponse.isSuccess, priceListDetailsResponse?.data)) {
       const details = priceListDetailsResponse?.data?.priceList?.[0];
@@ -414,12 +421,25 @@ export const EditPriceList = () => {
         <div className="edit-column-header">
           <CustomHeader
             left={['heading']}
-            right={['search', 'other']}
+            right={['search', 'break', 'pagination']}
             heading={{ text: 'Price List' }}
+            pagination={{
+              startRecord: priceListDetailsResponse?.data?.startRecord || 0,
+              endRecord: priceListDetailsResponse?.data?.endRecord || 0,
+              totalRecords: priceListDetailsResponse?.data?.totalRecords || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage:
+                Math.ceil(
+                  (priceListDetailsResponse?.data?.totalRecords || 0) / pageSize
+                ) || 0,
+              setPageSize: setPageSize,
+              pageSize: pageSize,
+            }}
             subHeaderRight={true}
             subHeading={{
               text: `${countModifiedIndices} of ${
-                priceListDetailsResponse?.data?.products?.length || 0
+                priceListDetailsResponse?.data?.totalRecords || 0
               } showing modified`,
             }}
             search={{

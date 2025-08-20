@@ -85,15 +85,15 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
       const data_ = data.data;
       const campaign = data_?.template;
       const campaignBody = campaign?.components?.find(
-        (x) => x?.type === 'BODY',
+        (x) => x?.type === 'BODY'
       );
 
       const carouselBody = campaign?.components?.find(
-        (x) => x?.type === 'CAROUSEL',
+        (x) => x?.type === 'CAROUSEL'
       );
 
       const headerBody = campaign?.components?.find(
-        (x) => x?.type === 'HEADER',
+        (x) => x?.type === 'HEADER'
       );
 
       const headerDetails = {
@@ -116,7 +116,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
       const campaignDescription =
         campaignBody?.text.replace(
           /\*?\{\{(\d)\}\}\*?/g,
-          (_, index) => bodyTextValues[index - 1],
+          (_, index) => bodyTextValues[index - 1]
         ) ?? '';
 
       const productList =
@@ -147,17 +147,17 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
       const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
             id: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage,
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
             )
               ? value?.replace('{{', '')?.replace('}}', '')
               : CampaignMessage.CUSTOM_MESSAGE,
             value: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage,
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
             )
               ? value?.replace('{{', '')?.replace('}}', '')
               : value?.replace('{{', '')?.replace('}}', ''),
             msgId: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage,
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
             )
               ? value?.replace('{{', '')?.replace('}}', '')
               : `customTemplate${index}`,
@@ -189,9 +189,9 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-            campaign?.name?.includes('carousel')
-          ? 'GALLERY'
-          : 'LIST';
+          campaign?.name?.includes('carousel')
+        ? 'GALLERY'
+        : 'LIST';
 
       const imgUrl =
         campaign?.components?.find((y) => y?.type === 'HEADER')?.example
@@ -270,7 +270,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
               <td>
                 {!_.isUndefined(data?.data?.campaignFunnel?.MESSAGE_SENT) ||
                 !_.isUndefined(
-                  data?.data?.campaignFunnel?.MESSAGE_DELIVERED,
+                  data?.data?.campaignFunnel?.MESSAGE_DELIVERED
                 ) ? (
                   <CustomSvg
                     svg={SHARED_SVGS.RightIcon}
@@ -347,15 +347,15 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
                 ? data?.data?.productView === 'LIST'
                   ? '#8C3CFF'
                   : data?.data?.productView === 'CUSTOM'
-                    ? '#d9d9d9'
-                    : '#D99100'
+                  ? '#d9d9d9'
+                  : '#D99100'
                 : '-',
               color: data?.data?.productView
                 ? data?.data?.productView === 'LIST'
                   ? '#fff'
                   : data?.data?.productView === 'CUSTOM'
-                    ? '#000'
-                    : '#fff'
+                  ? '#000'
+                  : '#fff'
                 : '#fff',
             }}
           >
@@ -363,8 +363,8 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
               ? data?.data?.productView === 'LIST'
                 ? 'One Frame'
                 : data?.data?.productView === 'CUSTOM'
-                  ? 'Custom'
-                  : 'Carousel'
+                ? 'Custom'
+                : 'Carousel'
               : '-'}
           </div>
         </div>
@@ -395,13 +395,18 @@ const MobilePreview = ({
         id: string;
         value: string;
       }[];
-    },
+    }
   ) => {
     const product = item.productVariants?.[0];
     return (
       <div
         className="view-campaign-mobile-preview-msg-template"
-        style={{ ...globalStyles.mR8, minWidth: 210, marginLeft: 0 }}
+        style={{
+          ...globalStyles.mR8,
+          minWidth: 210,
+          marginLeft: 0,
+          width: '100%',
+        }}
       >
         <div
           className="campaign-analytics-mobile-preview-img"
@@ -453,7 +458,7 @@ const MobilePreview = ({
                 ],
                 productDescription: templateProduct?.productDescription ?? '',
               },
-              theme,
+              theme
             )}
           </div>
         </div>
@@ -535,7 +540,7 @@ const MobilePreview = ({
               templateDescription: campaignData?.templateDescription ?? '',
             },
             theme,
-            true,
+            true
           )}
         </div>
       </div>
@@ -703,7 +708,7 @@ const MobilePreview = ({
               templateDescription: campaignData?.templateDescription ?? '',
             },
             theme,
-            true,
+            true
           )}
         </div>
       </div>
@@ -751,9 +756,12 @@ const MobilePreview = ({
   ) : (
     <div
       className="view-campaign-mobile-preview-msg-template"
-      style={{ backgroundColor: 'transparent' }}
+      style={{ backgroundColor: 'transparent', width: '100%' }}
     >
-      <div className="campaign-mobile-preview-carousel-name">
+      <div
+        className="campaign-mobile-preview-carousel-name"
+        style={{ width: '56%', alignSelf: 'center', ...globalStyles.mR0 }}
+      >
         <div>
           {processText(
             {
@@ -761,12 +769,15 @@ const MobilePreview = ({
               templateDescription: campaignData?.templateDescription ?? '',
             },
             theme,
-            true,
+            true
           )}
         </div>
       </div>
 
-      <div className="campaign-mobile-preview-carousel-container">
+      <div
+        className="campaign-mobile-preview-carousel-container"
+        style={{ marginLeft: '20%', width: '80%' }}
+      >
         {productsData
           ?.slice(0, campaignData?.productList?.length)
           ?.map((product, index) => {

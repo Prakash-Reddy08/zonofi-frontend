@@ -82,7 +82,7 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
       const roleTitleRaw = item?.roletitle ?? '-';
 
       const isValidRole = (Object.values(TeamRole) as string[]).includes(
-        roleTitleRaw,
+        roleTitleRaw
       );
 
       const roleTitle = isValidRole ? (roleTitleRaw as TeamRole) : null;
@@ -144,8 +144,8 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
                   onChange(
                     'teamMembers',
                     campaignData?.teamMembers?.filter(
-                      (x) => x?.id !== item?.id,
-                    ) ?? [],
+                      (x) => x?.id !== item?.id
+                    ) ?? []
                   );
                 } else {
                   onChange('teamMembers', [
@@ -168,6 +168,16 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
           </span>
         ),
         type: item?.userType ?? '-',
+        action: (
+          <div
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              // removeProduct([item.productVariants[0]?.id]);
+            }}
+          >
+            <SHARED_SVGS.DeleteIcon color="#DD360C" height={20} width={20} />
+          </div>
+        ),
       };
     });
   };

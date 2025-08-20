@@ -7,6 +7,7 @@ import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import '../image-upload-modal-content/image-upload-modal-content.scss';
 import { ChatMobileLayout } from '@zonofi/seller-design-system';
 import { fileData } from '../hooks/use-campaign-jtbd-creation';
+import './campaign-mobile-preview.scss';
 
 interface MobilePreviewProps {
   campaignData: CampaignDataProps;
@@ -27,7 +28,7 @@ export const processText = (
     }[];
     templateDescription: string;
   },
-  heighlightText?: boolean,
+  heighlightText?: boolean
 ) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
@@ -39,16 +40,16 @@ export const processText = (
           // Find the corresponding message or fallback to [number] if message is empty
           const message = messages[parseInt(number) - 1]
             ? Object.values(CampaignMessage)?.includes(
-                messages[parseInt(number) - 1] as CampaignMessage,
+                messages[parseInt(number) - 1] as CampaignMessage
               )
               ? `<span style="color: #1E855A; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #EAF8F2; padding: 2px 6px; border-radius: 4px;">${`${
                   messages[parseInt(number) - 1]
                 }`}</span>`
               : heighlightText
-                ? `<span style="color: #0049B5; background-color: #E6F0FF; font-family: Segoe-UI-VF; font-size: 14px; padding: 2px 6px; border-radius: 4px;">${
-                    messages[parseInt(number) - 1]
-                  }</span>`
-                : messages[parseInt(number) - 1]
+              ? `<span style="color: #0049B5; background-color: #E6F0FF; font-family: Segoe-UI-VF; font-size: 14px; padding: 2px 6px; border-radius: 4px;">${
+                  messages[parseInt(number) - 1]
+                }</span>`
+              : messages[parseInt(number) - 1]
             : `<span style="color: #0049B5; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #E6F0FF; padding: 2px 6px; border-radius: 4px;">${`{{${number}}}_custom_message`}</span> `;
           return message.replace(/\n/g, '<br>');
         })
@@ -118,14 +119,14 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                   !_.isEmpty(selectedTrialImage)
                     ? selectedTrialImage
                     : fileData?.uri
-                      ? fileData?.uri
-                      : campaignData.imageUri
+                    ? fileData?.uri
+                    : campaignData.imageUri
                 }
                 alt="Uploaded"
                 style={{
                   width: '100%',
                   height: '100%',
-                  borderRadius: 16,
+                  borderRadius: 8,
                 }}
               />
             ) : (
@@ -149,7 +150,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                   messages: campaignData?.messages,
                   templateDescription: campaignData?.templateDescription ?? '',
                 },
-                true,
+                true
               )}
             </div>
           </div>

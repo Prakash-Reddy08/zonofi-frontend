@@ -16,21 +16,27 @@ import {
   dispatch,
   getAppliedFilters,
   getPaginationKey,
+  getSearchActive,
+  getSearchKey,
   getWorkspaceId,
   updateSearchActive,
   updateSearchKey,
   updateSelectedCustomerDetails,
   useAppSelector,
+  useLazyGetCustomerListSearchQuery,
   useLedgerCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
-import { isDate, isNaN } from 'lodash';
+import { isNaN } from 'lodash';
+import { LedgerCustomerSearchCard } from '@zonofi/commerce-ledger-stack';
 
 export const LedgerCustomerScreen: React.FC = () => {
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
+  const searchKey = useAppSelector(getSearchKey);
+  const searchActive = useAppSelector(getSearchActive);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [pageSize, setPageSize] = useState(pagination);
@@ -38,6 +44,10 @@ export const LedgerCustomerScreen: React.FC = () => {
 
   const [fetchLedgerCustomersAPI, fetchLedgerCustomersAPIResponse] =
     useLedgerCustomerMutation();
+  const [fetchLedgerCustomersSearchAPI, fetchLedgerCustomersSearchAPIResponse] =
+    useLedgerCustomerMutation();
+  const [fetchCustomerByKeyAPI, fetchCustomerByKeyAPIResponse] =
+    useLazyGetCustomerListSearchQuery();
 
   const isLoading = useMemo(() => {
     return fetchLedgerCustomersAPIResponse?.isLoading;
@@ -51,19 +61,28 @@ export const LedgerCustomerScreen: React.FC = () => {
     ''
   );
 
+  const onGoToLedger = (item: {
+    sNo: number;
+    inviteId: string;
+    customerName: string;
+    customerCode: string;
+    creditLimit: number;
+    outstandingAmount: number;
+    lastUpdatedDate: string;
+  }) => {
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: item?.inviteId,
+        name: item?.customerName ?? '',
+      })
+    );
+    navigate(`${location.pathname}/${item?.inviteId}`);
+  };
+
   const getData = () => {
     return fetchLedgerCustomersAPIResponse?.data?.data?.map((item, index) => {
-      const onGoToLedger = () => {
-        dispatch(updateSearchKey(''));
-        dispatch(updateSearchActive(false));
-        dispatch(
-          updateSelectedCustomerDetails({
-            id: item?.inviteId,
-            name: item?.customerName ?? '',
-          })
-        );
-        navigate(`${location.pathname}/${item?.inviteId}`);
-      };
       return {
         sNo: item?.sNo,
         customerName: (
@@ -87,7 +106,7 @@ export const LedgerCustomerScreen: React.FC = () => {
         actions: (
           <div
             className="ledger-customer-screen-table-action"
-            onClick={onGoToLedger}
+            onClick={() => onGoToLedger(item)}
           >
             <span className="seller-font-size-regular primary-font-semibold">
               Go to Ledger
@@ -108,6 +127,34 @@ export const LedgerCustomerScreen: React.FC = () => {
     });
   }, [pageNo, pageSize]);
 
+  useEffect(() => {
+    if (
+      searchKey?.length > 1 &&
+      searchActive &&
+      fetchCustomerByKeyAPIResponse?.isSuccess
+    ) {
+      fetchLedgerCustomersSearchAPI({
+        sellerWorkspaceId: workspaceId,
+        inviteIds: [
+          ...fetchCustomerByKeyAPIResponse?.data?.customers?.map((i) => i?.id),
+        ],
+        pageNo: 1,
+        pageSize: 20,
+      });
+    }
+  }, [searchKey, fetchCustomerByKeyAPIResponse]);
+
+  useEffect(() => {
+    if (searchKey?.length > 1) {
+      fetchCustomerByKeyAPI({
+        workspaceId: workspaceId,
+        searchKey: searchKey,
+        pageNo: 1,
+        pageSize: 20,
+      });
+    }
+  }, [searchKey]);
+
   return (
     <div className="ledger-customer-screen">
       <div className="ledger-customer-screen-header">
@@ -115,6 +162,21 @@ export const LedgerCustomerScreen: React.FC = () => {
           left={['heading']}
           right={['search', 'break', 'pagination']}
           heading={{ text: 'Ledgers' }}
+          search={{
+            renderSearchCard: (item, search) => (
+              <LedgerCustomerSearchCard
+                item={item}
+                onGoToLedger={onGoToLedger}
+              />
+            ),
+            searchData: fetchLedgerCustomersSearchAPIResponse?.data?.data || [],
+            handleKeyEnter: () => {},
+            showEnterIcon: true,
+            showSearchCard: searchActive,
+            isLoading: fetchLedgerCustomersSearchAPIResponse?.isLoading,
+            onCancelSearch: () => dispatch(updateSearchKey('')),
+            placeholderText: 'Search by SKU and Product Title',
+          }}
           pagination={{
             startRecord:
               fetchLedgerCustomersAPIResponse?.data?.startRecord || 0,

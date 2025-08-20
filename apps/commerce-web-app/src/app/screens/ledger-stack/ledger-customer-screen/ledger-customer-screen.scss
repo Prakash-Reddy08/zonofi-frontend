@@ -10,6 +10,21 @@
 
   &-header {
     padding: 0 20px;
+
+    &-search-card {
+      display: flex;
+      gap: 10px;
+
+      &-divider {
+        border-right: 1px solid #c6c6c6;
+      }
+
+      &-section {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+    }
   }
 
   &-table {

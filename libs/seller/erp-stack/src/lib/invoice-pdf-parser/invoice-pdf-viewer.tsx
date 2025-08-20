@@ -14,7 +14,7 @@ import './invoice-pdf-viewer.scss';
 import CustomSelect from './components/custom-select';
 import { useInvoicePDFViewer } from './hooks/use-invoice-pdf-viewer';
 import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import { Player } from '@lottiefiles/react-lottie-player';
 
 export const InvoicePdfViewer: React.FC<{
@@ -33,11 +33,13 @@ export const InvoicePdfViewer: React.FC<{
     zoomPluginInstance,
     pageNavigationPluginInstance,
     getCoordinatesAPIResponse,
-    editModeCategories,
+    editModeCategory,
     highlightAreas,
     rotatePluginInstance,
     onSave,
     updatePdfMappingAPIResponse,
+    noOfMissingMandatoryFields,
+    toastMessage,
   } = useInvoicePDFViewer();
 
   const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
@@ -60,6 +62,11 @@ export const InvoicePdfViewer: React.FC<{
           </div>
         </div>
         <div className="invoice-pdf-viewer-heading-right">
+          {noOfMissingMandatoryFields > 0 && (
+            <div className="invoice-pdf-viewer-heading-right-error-message primary-font-regular">
+              {noOfMissingMandatoryFields} Mandatory field missing
+            </div>
+          )}
           <ZoButton
             onClick={() => {
               if (!isPreview) {
@@ -251,14 +258,21 @@ export const InvoicePdfViewer: React.FC<{
                 extractedValue={option.extractedValue}
                 getCoordinatesAPIResponse={getCoordinatesAPIResponse}
                 onEditClick={() => handleEditClick(option.label)}
-                editModeCategories={editModeCategories}
+                editModeCategory={editModeCategory}
                 highlightAreas={highlightAreas}
                 isPreview={isPreview}
+                error={option.error}
               />
             ))}
           </div>
         </div>
       )}
+      <ZoToast
+        displayToast={toastMessage.message !== null}
+        toastMessage={toastMessage.message || ''}
+        type={toastMessage.type}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };

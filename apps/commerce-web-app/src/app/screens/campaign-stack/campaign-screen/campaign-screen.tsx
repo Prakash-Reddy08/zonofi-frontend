@@ -90,7 +90,7 @@ export const CampaignScreen: React.FC<{}> = () => {
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item, index) => {
       const format = item?.template?.components?.find(
-        (x) => x?.type === 'HEADER',
+        (x) => x?.type === 'HEADER'
       )?.format;
 
       console.log(item?.createdDate, 'return the createDate');
@@ -102,7 +102,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               navigate(`/admin/campaign/details/${item.id}`);
               if (isTourActive && activeTourTooltipIndex === 1) {
                 dispatch(
-                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1),
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
                 );
               }
             }}
@@ -165,11 +165,11 @@ export const CampaignScreen: React.FC<{}> = () => {
                       </span>
                       <span className="campaign-schedule-container-details-date primary-font-regular">
                         {moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-                          'DD MMM, hh:mm A',
+                          'DD MMM, hh:mm A'
                         )}
                         -{' '}
                         {moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-                          'DD MMM, hh:mm A',
+                          'DD MMM, hh:mm A'
                         )}
                       </span>
                     </div>
@@ -276,10 +276,10 @@ export const CampaignScreen: React.FC<{}> = () => {
         type: item?.isCTWAEnabled
           ? 'CTWA'
           : item?.audienceType === 'static'
-            ? 'Standard'
-            : item?.audienceType === 'dynamic'
-              ? 'Segments'
-              : '',
+          ? 'Standard'
+          : item?.audienceType === 'dynamic'
+          ? 'Segments'
+          : '',
 
         target: item?.customersCount || '-',
         sent: item?.metric.sent || '-',
@@ -300,19 +300,33 @@ export const CampaignScreen: React.FC<{}> = () => {
               options={
                 item?.status === PublishStatus.PUBLISHED
                   ? kebabMenuOptions(
-                      item?.customersCount ? item?.customersCount : 0,
+                      item?.customersCount ? item?.customersCount : 0
                     ).options.map((option) => ({
                       ...option,
+                      ...(option.text === 'Delete'
+                        ? { fontColor: '#DD360C' }
+                        : {}),
                       onClick: () => option.onClick(item.id, item?.name),
                     }))
                   : kebabMenuOptions(
-                      item?.customersCount ? item?.customersCount : 0,
+                      item?.customersCount ? item?.customersCount : 0
                     ).optionsForNotPublished.map((option) => ({
                       ...option,
+                      ...(option.text === 'Delete'
+                        ? { fontColor: '#DD360C' }
+                        : {}),
                       onClick: () => option.onClick(item.id, item?.name),
                     }))
               }
               CamId={item?.id}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
             />{' '}
           </div>
         ),
@@ -439,7 +453,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                   },
                   pageNo: pageNo,
                   lastPage: Math.ceil(
-                    (campaignListResponse?.data?.totalCount || 0) / pageSize,
+                    (campaignListResponse?.data?.totalCount || 0) / pageSize
                   ),
                   setPageSize: (val) => {
                     updatePreferences({ pageSize: val, pageNo: 1 });

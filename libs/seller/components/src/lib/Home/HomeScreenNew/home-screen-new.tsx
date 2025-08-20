@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './home-screen-new.scss';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -17,9 +17,9 @@ import {
   updateActiveTourTooltipIndex,
   updateIsTourActive,
   updateActiveChecklistItemIndex,
-  updateTourHomePageModal,
   useAppSelector,
   getSpashScreenWelcomeModal,
+  updateSpashScreenWelcomeModal,
 } from '@zonofi/seller-rtk-store';
 
 export interface HomeScreenNewProps {
@@ -34,7 +34,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const { calculateCompletionPercentage } = useHomeScreenNew();
 
   const showSplashScreenWelcomeModal = useAppSelector(
-    getSpashScreenWelcomeModal,
+    getSpashScreenWelcomeModal
   );
 
   // const [showPopup, setShowPopup] = useState(() => {
@@ -140,11 +140,11 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
         <WelcomeSplashScreenModal
           open={showSplashScreenWelcomeModal}
           onClose={() => {
-            dispatch(updateTourHomePageModal(false));
+            dispatch(updateSpashScreenWelcomeModal(false));
           }}
           secondaryButton={{
             onPress: () => {
-              dispatch(updateTourHomePageModal(false));
+              dispatch(updateSpashScreenWelcomeModal(false));
               dispatch(updateIsTourActive(true));
               dispatch(updateActiveTourTooltipIndex(0));
               dispatch(updateActiveTourModuleIndex(0));

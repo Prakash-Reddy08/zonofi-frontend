@@ -7,21 +7,22 @@ import {
   useAppSelector,
   usePublishMessageMutation,
 } from '@zonofi/zono-money-store';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { MessageType } from '../../constants';
 import moment from 'moment';
-import { isUndefined } from 'lodash';
 import { MessagePayload } from '@zonofi/common/schema/message/inferface';
 
 interface MessageInputCoreProps {
   channelId: string;
   conversationId: string;
+  handleSendMsg: () => void;
 }
 
 export const useMessageInput = ({
   channelId,
   conversationId,
+  handleSendMsg,
 }: MessageInputCoreProps) => {
   const workspace = useAppSelector(getWorkspace);
   const waConfig = useAppSelector(getWaConfig);
@@ -31,7 +32,7 @@ export const useMessageInput = ({
   const user = workspace?.user;
   const userId = user?.id;
 
-  const [publish] = usePublishMessageMutation();
+  const [publish, sendMsgRes] = usePublishMessageMutation();
 
   const [text, setText] = useState('');
   const [loader, setLoader] = useState(false);
@@ -47,7 +48,7 @@ export const useMessageInput = ({
 
   const inputDisabled = useMemo(
     () => loader || !isValidInputText(),
-    [isValidInputText, loader],
+    [isValidInputText, loader]
   );
 
   const clearInput = () => {
@@ -98,6 +99,13 @@ export const useMessageInput = ({
     setText('');
     setMessageType(MessageType.TEXT);
   };
+
+  useEffect(() => {
+    if (sendMsgRes && sendMsgRes?.isSuccess) {
+      handleSendMsg();
+    }
+  }, [sendMsgRes]);
+
   return {
     sendMessage,
     handleInputChange,
