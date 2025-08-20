@@ -556,6 +556,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       UploadFileToS3(createDraftCampaignResponse?.data?.id);
       onChange('selectedCampaignId', createDraftCampaignResponse?.data?.id);
       setCampaignId && setCampaignId(createDraftCampaignResponse?.data?.id);
+    } else if (createDraftCampaignResponse.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title:
+            //@ts-ignore
+            createDraftCampaignResponse?.error?.data?.message ??
+            'Failed to Send Campaign',
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createDraftCampaignResponse]);
 
@@ -842,6 +854,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
+      if (currentStep === 'Details') {
+        setCurrentStep('Products');
+      }
       if (actionType === CampaignActionType.CUSTOMER_EDIT) {
         setRecentAddedCustomerIds &&
           setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
@@ -1015,6 +1030,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
+
+  const isCampaignSuccess =
+    createCampaignResponse?.isSuccess || createDraftCampaignResponse?.isSuccess;
 
   return {
     steps,
