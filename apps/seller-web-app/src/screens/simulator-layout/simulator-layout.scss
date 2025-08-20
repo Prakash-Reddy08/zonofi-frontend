@@ -50,6 +50,12 @@
         font-size: 24px;
       }
 
+      &.heading-override {
+        font-size: 16px;
+        line-height: 22px;
+        color: #000000;
+      }
+
       &-description {
         @include flexGap(column, 12px);
         overflow: auto;
@@ -225,8 +231,8 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            font-size: 12px;
-            line-height: 16px;
+            font-size: 14px;
+            line-height: 20px;
             color: #8c8c8c;
 
             .bullets {
@@ -238,7 +244,7 @@
             }
 
             .content {
-              white-space: wrap;
+              white-space: pre-wrap;
             }
 
             &-link {
