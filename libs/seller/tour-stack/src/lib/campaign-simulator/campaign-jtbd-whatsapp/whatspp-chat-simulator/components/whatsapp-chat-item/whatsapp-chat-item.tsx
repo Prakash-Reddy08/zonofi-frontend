@@ -17,7 +17,9 @@ import { MenuItem } from '../../../../common/interface';
 import {
   dispatch,
   getIsTourActive,
+  InfoModalEnum,
   updateActiveTourTooltipIndex,
+  updateInfoModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -103,6 +105,36 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
         </span>
+        {envelope?.message?.type === MessageType.TEXT &&
+          envelope?.message?.text
+            ?.toLowerCase()
+            .includes('no ledger records found') && (
+            <div className="whatsapp-chat-item-erp">
+              <div className="whatsapp-chat-item-erp-warning">
+                <img
+                  src={SHARED_SVGS.ErrorInfo}
+                  alt="error info icon"
+                  width={12}
+                  height={12}
+                />
+                <span className="whatsapp-chat-item-erp-warning-text primary-font-regular">
+                  Ledger balance unavailable as it’s not integrated. Integrate
+                  your ERP to view it.
+                </span>
+              </div>
+              <div className="divider" />
+              <div className="whatsapp-chat-item-button-container">
+                <button
+                  className="whatsapp-chat-item-button-container-btn primary-font-regular"
+                  onClick={() => {
+                    dispatch(updateInfoModal(InfoModalEnum.ZO_SYNC_INFO_MODAL));
+                  }}
+                >
+                  Integrate Your ERP
+                </button>
+              </div>
+            </div>
+          )}
         <div className="button-container">
           {buttons?.map(
             (

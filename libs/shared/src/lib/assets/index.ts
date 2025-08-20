@@ -744,6 +744,7 @@ import NetworkDrive from './svgs/network-drive.svg';
 import SwitchHost from './svgs/switch-host.svg';
 import SupportUser from './svgs/support-user.svg';
 import KeyBlack from './svgs/key-black.svg';
+import ErrorInfo from './svgs/error-info.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1488,6 +1489,7 @@ export const SHARED_SVGS = {
   KeyBlack,
   PublishOnWhatsappNew,
   PublishOnCtwaNew,
+  ErrorInfo,
 };
 
 export * from './svgs/sidebar-icons';
