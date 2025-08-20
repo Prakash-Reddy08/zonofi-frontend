@@ -12,6 +12,8 @@ import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-d
 import { InvoicePdfViewer } from '../invoice-pdf-parser/invoice-pdf-viewer';
 import { ZoButton } from '@zonofi/zo-components';
 import moment from 'moment';
+import { ZoSyncInstallView } from '../zo-sync-install-view/zo-sync-install-view';
+import { SFTPCredentialsDrawer } from '../sftp-credentials-drawer/sftp-credentials-drawer';
 
 interface MetadataItemProps {
   label: string;
@@ -87,6 +89,9 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     setShowInvoicePdfParser,
     isPreview,
     setIsPreview,
+    onClickGenerateSftpCredentials,
+    showSFTPCredentialsDrawer,
+    setShowSFTPCredentialsDrawer,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -201,7 +206,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
                 availableIntegrations.find(
                   (item) =>
                     item.id === AppListCodes.ZOSYNC ||
-                    item.id === AppListCodes.CUSTOM
+                    item.id === AppListCodes.CUSTOM,
                 )?.version
               }
               isUploadLoading={erpFileUploadAPIResponse?.isLoading}
@@ -209,93 +214,20 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           )}
           {installed &&
             [AppListCodes.ZOSYNC, AppListCodes.CUSTOM].includes(id) && (
-              <>
-                <UploadWithZosyncDownload
-                  onFileUpload={onFileUpload}
-                  onZoSyncDownload={onDownloadZosync}
-                  header={'Choose how you want to sync your data.'}
-                  zoSyncVersion={integration?.version}
-                  uploadConfig={{
-                    acceptedFileTypes: [
-                      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                      'application/vnd.ms-excel',
-                      'text/csv',
-                    ],
-                    title: 'New Data Sync',
-                    description: 'Bulk upload the custom master files',
-                    hint: 'Upload CSV, XLS or XLXS file to process it.',
-                    showDropdown: true,
-                    dropdownOptions: [
-                      {
-                        value: MasterEnum.CUSTOMER_MASTER,
-                        label: 'Customer Master',
-                      },
-                      {
-                        value: MasterEnum.PRODUCT_MASTER,
-                        label: 'Product Master',
-                      },
-                      {
-                        value: MasterEnum.LEDGER_DETAILS,
-                        label: 'Ledger',
-                      },
-                      {
-                        value: MasterEnum.ORDER_INBOUND,
-                        label: 'Order',
-                      },
-                      {
-                        value: MasterEnum.INVOICE_INBOUND,
-                        label: 'Invoice',
-                      },
-                    ],
-                  }}
-                  isUploadLoading={erpFileUploadAPIResponse?.isLoading}
-                />
-                <div className="invoice-pdf-upload-container">
-                  <div className="invoice-pdf-upload-heading">
-                    <img src={SHARED_SVGS.InvoicePDF} alt="" />
-                    <div className="invoice-pdf-upload-heading-right">
-                      <div className="primary-font-semibold invoice-pdf-upload-title">
-                        Intelligent Invoice Processing (IIP)
-                      </div>
-                      <div className="primary-font-regular invoice-pdf-upload-subtitle">
-                        Automate Your Invoice Data Extraction
-                      </div>
-                    </div>
-                  </div>
-                  <div className="invoice-pdf-upload-body primary-font-regular">
-                    Upload your invoice documents to intelligently extract key
-                    information. Our system learns your unique invoice formats,
-                    enabling accurate and efficient parsing of all your uploaded
-                    documents, saving you time and reducing manual entry.
-                  </div>
-                  <div className="invoice-pdf-upload-footer">
-                    <ZoButton
-                      label={isInvoiceUploaded ? 'View Mapping' : 'Upload'}
-                      onClick={
-                        isInvoiceUploaded
-                          ? () => {
-                              setShowInvoicePdfParser(true);
-                              setIsPreview(true);
-                            }
-                          : openInvoicePdfUpload
+              <ZoSyncInstallView
+                onFileUpload={onFileUpload}
+                onZoSyncDownload={onDownloadZosync}
+                onClickInvoiceUpload={
+                  isInvoiceUploaded
+                    ? () => {
+                        setShowInvoicePdfParser(true);
+                        setIsPreview(true);
                       }
-                      startIcon={
-                        <img src={SHARED_SVGS.UploadWhiteIcon} alt="" />
-                      }
-                      style={{ width: 'max-content' }}
-                    />
-                    <div className="primary-font-regular invoice-pdf-upload-hint">
-                      {/*use moment to show like this 29 July 2025, 10:39 AM */}
-                      {isInvoiceUploaded
-                        ? 'Last Upload on ' +
-                          moment(invoiceLastUpdatedAt).format(
-                            'D MMMM YYYY, h:mm A'
-                          )
-                        : 'Upload Pdf file to process.'}
-                    </div>
-                  </div>
-                </div>
-              </>
+                    : openInvoicePdfUpload
+                }
+                isInvoiceUploaded={isInvoiceUploaded}
+                onClickGenerateSftpCredentials={onClickGenerateSftpCredentials}
+              />
             )}
           {installed && AppListCodes.ZOTOKAPIS === id && (
             <ZotokApisInstallView
@@ -328,6 +260,11 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
           open={openConfigSettings}
           onCloseDrawer={() => setOpenConfigSettings(false)}
           selectedMaster={selectedMaster}
+        />
+      )}
+      {showSFTPCredentialsDrawer && (
+        <SFTPCredentialsDrawer
+          onClose={() => setShowSFTPCredentialsDrawer(false)}
         />
       )}
     </>
