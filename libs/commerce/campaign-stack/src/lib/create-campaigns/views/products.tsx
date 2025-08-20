@@ -104,7 +104,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           <img
             src={
               assignedParsedProductIds?.includes(
-                item?.productVariants?.[0]?.id ?? 0,
+                item?.productVariants?.[0]?.id ?? 0
               )
                 ? SHARED_SVGS.CheckBoxBlueSVG
                 : SHARED_SVGS.UncheckedBox
@@ -118,13 +118,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             }}
             onClick={() => {
               assignedParsedProductIds?.some(
-                (id) => item?.productVariants?.[0]?.id === id,
+                (id) => item?.productVariants?.[0]?.id === id
               )
                 ? onChange(
                     'assignedParsedProductIds',
                     assignedParsedProductIds?.filter(
-                      (x) => x !== item?.productVariants?.[0]?.id,
-                    ),
+                      (x) => x !== item?.productVariants?.[0]?.id
+                    )
                   )
                 : onChange('assignedParsedProductIds', [
                     ...(assignedParsedProductIds
@@ -173,7 +173,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           setPageNo: setPageNo,
           pageNo: pageNo,
           lastPage: Math.ceil(
-            (campaignProductsResponse?.data?.data?.total || 0) / pageSize,
+            (campaignProductsResponse?.data?.data?.total || 0) / pageSize
           ),
           setPageSize: setPageSize,
           pageSize: pageSize,
@@ -242,6 +242,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               paddingRight: 16,
               paddingTop: 8,
               paddingBottom: 8,
+              width: '100%',
+            }}
+            customStyles={{
+              width: '101.5%',
+              position: 'relative',
+              left: '-1.5%',
             }}
             // position=''
             left={
@@ -284,7 +290,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     styles: { fontWeight: '600' },
                     onClick: () => {
                       removeProduct(
-                        campaignData?.assignedParsedProductIds ?? [],
+                        campaignData?.assignedParsedProductIds ?? []
                       );
                       onChange('assignedParsedProductIds', []);
                     },

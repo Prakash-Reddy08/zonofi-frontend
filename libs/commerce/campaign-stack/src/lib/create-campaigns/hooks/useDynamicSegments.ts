@@ -104,14 +104,14 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
       ...(dateRange?.startDate
         ? {
             startDate: `${moment(dateRange?.startDate).format(
-              'YYYY-MM-DD',
+              'YYYY-MM-DD'
             )} 00:00:00`,
           }
         : {}),
       ...(dateRange?.endDate
         ? {
             endDate: `${moment(dateRange?.endDate).format(
-              'YYYY-MM-DD',
+              'YYYY-MM-DD'
             )} 23:59:59`,
           }
         : {}),
@@ -151,14 +151,14 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   const checkboxData = {
     checkboxIcon: (() => {
       if (!dynamicSegmentIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        dynamicSegmentIds?.includes(id),
+        dynamicSegmentIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;
@@ -169,7 +169,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
       if (currentPageIds?.every((id) => dynamicSegmentIds?.includes(id))) {
         // Deselect only the products from current page
         const newSelectedIds = dynamicSegmentIds?.filter(
-          (id) => !currentPageIds?.includes(id),
+          (id) => !currentPageIds?.includes(id)
         );
         onChange('dynamicSegmentIds', newSelectedIds);
       } else {
@@ -200,14 +200,14 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   };
   const timeLeftforRefresh = useMemo(() => {
     const LastRefreshedAt = getAllSegmentsResponse?.data?.segments?.filter(
-      (x) => !_.isNull(x?.segmentLastRefreshedAt),
+      (x) => !_.isNull(x?.segmentLastRefreshedAt)
     )[0]?.segmentLastRefreshedAt;
     const currentDatewithTime = new Date();
     const lastRefreshedDate = new Date(
-      convertUTCtoISTISOString(LastRefreshedAt),
+      convertUTCtoISTISOString(LastRefreshedAt)
     );
     const nextRefreshedAt = new Date(
-      lastRefreshedDate.getTime() + 12 * 60 * 60 * 1000,
+      lastRefreshedDate.getTime() + 12 * 60 * 60 * 1000
     );
     const timeLeftForRefresh =
       nextRefreshedAt.getTime() - currentDatewithTime.getTime();
@@ -216,7 +216,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
     } else {
       const hours = Math.floor(timeLeftForRefresh / (1000 * 60 * 60));
       const minutes = Math.floor(
-        (timeLeftForRefresh % (1000 * 60 * 60)) / (1000 * 60),
+        (timeLeftForRefresh % (1000 * 60 * 60)) / (1000 * 60)
       );
       return `The next refresh is scheduled in ${hours} hours and ${minutes} minutes.`;
     }
@@ -238,7 +238,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
     () => {},
     '',
     () => {},
-    checkboxData,
+    checkboxData
   );
 
   return {
