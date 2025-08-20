@@ -1224,3 +1224,8 @@ export interface Percentages {
   width: number;
   height: number;
 }
+export interface GetSFTPCredentialsResponse {
+  host: string;
+  port: number;
+  username: string;
+}

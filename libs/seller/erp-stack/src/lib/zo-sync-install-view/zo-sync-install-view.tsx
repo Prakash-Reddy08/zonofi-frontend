@@ -7,7 +7,10 @@ import {
   getDocumentAsync,
   useOuterClick,
 } from '@zonofi/shared';
-import { MasterEnum } from '@zonofi/seller-rtk-store';
+import {
+  MasterEnum,
+  useLazyGetSFTPCredentialsQuery,
+} from '@zonofi/seller-rtk-store';
 const dropdownOptions = [
   {
     value: MasterEnum.CUSTOMER_MASTER,
@@ -42,6 +45,9 @@ interface ZoSyncInstallViewProps {
   isInvoiceUploaded?: boolean;
   onClickInvoiceUpload: () => void;
   onClickGenerateSftpCredentials: () => void;
+  getSFTPCredentialsAPIResponse?: ReturnType<
+    typeof useLazyGetSFTPCredentialsQuery
+  >[1];
 }
 export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
   onFileUpload,
@@ -49,6 +55,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
   isInvoiceUploaded,
   onClickInvoiceUpload,
   onClickGenerateSftpCredentials,
+  getSFTPCredentialsAPIResponse,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const [isInvalidFile, setIsInvalidFile] = useState<boolean>(false);
@@ -189,7 +196,12 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
           </div>
           <ZoButton
             onClick={onClickGenerateSftpCredentials}
-            label={'Generate'}
+            label={
+              getSFTPCredentialsAPIResponse?.isSuccess &&
+              getSFTPCredentialsAPIResponse?.data
+                ? 'View'
+                : 'Generate'
+            }
             startIcon={<img src={SHARED_SVGS.GenerateKey} alt="" />}
             style={{ width: '120px' }}
           />
