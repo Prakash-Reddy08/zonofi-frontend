@@ -455,6 +455,22 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    generateSFTPPassword: builder.mutation<
+      { password: string },
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/v1/api/auth/credentials/sftp-password`,
+          params: arg.params,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
@@ -483,4 +499,5 @@ export const {
   useLazyGetInvoicePdfTemplateQuery,
   useGetPdfCoordinatesMutation,
   useUpdateInvoicePdfTemplateMappingMutation,
+  useGenerateSFTPPasswordMutation,
 } = bulkImportApi;

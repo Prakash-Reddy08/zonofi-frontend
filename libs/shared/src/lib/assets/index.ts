@@ -24,6 +24,7 @@ import { ReactComponent as Notification } from './svgs/Notification.svg';
 import { ReactComponent as DeactivateIcon } from './svgs/deactivate.svg';
 import { ReactComponent as ExecuteIcon } from './svgs/execute.svg';
 import PhotoIcon from './svgs/photo.svg';
+import PhotoIconNew from './svgs/Photo_Icon_New.svg';
 import PlusIconBlack from './svgs/plusIconBlack.svg';
 import CaretDownIcon from './svgs/carretDownIcon.svg';
 import DocIcon from './svgs/doc-icon.svg';
@@ -567,6 +568,7 @@ import FailedImage from './pngs/failed-image.png';
 import ExternalLinkWhite from './svgs/external-link-white.svg';
 import ZoaiAnalysis from './pngs/zoai-analysis.png';
 import GenerateKey from './svgs/key-icon.svg';
+import GenerateKeyBlue from './svgs/key-icon-blue.svg';
 import ConnectIcon from './svgs/connect.svg';
 import CloseIconSmall from './svgs/close-small.svg';
 import ToggleOff from './svgs/toggle-off.svg';
@@ -733,6 +735,13 @@ import flowBotIcon from './svgs/flowBotIcon.svg';
 import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
 import DocumentScannLottie from './lotties/document-scan.json';
 import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
+import SFTPIcon from './pngs/sftp.png';
+import FileZillIcon from './svgs/filezilla.svg';
+import WinSEPIcon from './svgs/winsep.svg';
+import NetworkDrive from './svgs/network-drive.svg';
+import SwitchHost from './svgs/switch-host.svg';
+import SupportUser from './svgs/support-user.svg';
+import KeyBlack from './svgs/key-black.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -884,6 +893,7 @@ export const SHARED_PNGS = {
   ZonoMoneySimulatorHeader,
   ZonoMoneySimulatorFooter,
   WabaSetupNudgeIcon,
+  SFTPIcon,
 };
 
 export const SHARED_SVGS = {
@@ -1143,6 +1153,7 @@ export const SHARED_SVGS = {
   Popular,
   CloseIconOutline,
   PhotoIcon,
+  PhotoIconNew,
   Resize,
   WhatsApp,
   Instagram,
@@ -1466,6 +1477,13 @@ export const SHARED_SVGS = {
   AddCircleBlueOutlined,
   VerificationSuccessIcon,
   RotateAntiClockWhite,
+  GenerateKeyBlue,
+  FileZillIcon,
+  WinSEPIcon,
+  NetworkDrive,
+  SwitchHost,
+  SupportUser,
+  KeyBlack,
 };
 
 export * from './svgs/sidebar-icons';
