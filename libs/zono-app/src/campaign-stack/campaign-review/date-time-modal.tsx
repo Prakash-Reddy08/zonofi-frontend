@@ -34,7 +34,7 @@ export const DateTimeModal: React.FC<DateTimeModalProps> = ({
         onDismiss={() => toggleDateModal(false)}
         date={schedule[modalState.isStart ? 'startDate' : 'endDate']}
         onConfirm={onConfirmDate}
-        saveLabel="apply"
+        saveLabel="Apply"
         animationType="slide"
         validRange={{ startDate: new Date() }}
       />
@@ -48,7 +48,7 @@ export const DateTimeModal: React.FC<DateTimeModalProps> = ({
             : new Date().getHours()
         }
         minutes={new Date().getMinutes() > 30 ? 0 : 30}
-        confirmLabel="apply"
+        confirmLabel="Apply"
         animationType="slide"
         minutesInterval={30}
       />
