@@ -3,18 +3,22 @@ import { useOrderDetailsScreen } from './hooks/useOrderDetailsScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import {
   MoqErrorSnackBar,
+  onClickBackToWhatsapp,
   OrderDetailsEmptyCart,
   OrderDetailsList,
   OrderDetailsSummary,
   OrderStatusTag,
 } from '@zonofi/zono-money-whatsapp-stack';
 import './order-details-screen.scss';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { getIsSimulation, useAppSelector } from '@zonofi/zono-money-store';
+import { Button } from '@mui/material';
+import { sendWAEventToParent } from '@zonofi/zono-money-helpers';
 
 export const OrderDetailsScreenV2: React.FC = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const isCart = location.pathname?.includes('cart');
+  const isSimulation = useAppSelector(getIsSimulation);
   const {
     orderDetails,
     onChangeQuantity,
@@ -125,6 +129,21 @@ export const OrderDetailsScreenV2: React.FC = () => {
             orderDetails={orderDetails}
             showOrderEdit={showOrderEdit}
           />
+          {isSimulation && !showOrderEdit && (
+            <button
+              className="backto_whatsapp font-primary-semibold"
+              onClick={() =>
+                onClickBackToWhatsapp({
+                  isSimulation: isSimulation,
+                  sendEventToParent: () => {
+                    sendWAEventToParent({ orderSuccessful: true });
+                  },
+                })
+              }
+            >
+              Back to WhatsApp
+            </button>
+          )}
           {moqError.isError && (
             <div className="order-details-moq-error-container">
               <MoqErrorSnackBar number={moqError.quantity} />
@@ -135,10 +154,12 @@ export const OrderDetailsScreenV2: React.FC = () => {
 
       {!isLoading && showOrderEdit && (
         <div className="order-details-footer">
-          <span className="order-details-footer-warning">
-            Estimate for your requirement will be available after the
-            confirmation!
-          </span>
+          {!isSimulation && (
+            <span className="order-details-footer-warning">
+              Estimate for your requirement will be available after the
+              confirmation!
+            </span>
+          )}
           <div
             className="order-details-footer-btn  font-primary-semibold"
             onClick={isSubmitting ? () => {} : onConfirm}

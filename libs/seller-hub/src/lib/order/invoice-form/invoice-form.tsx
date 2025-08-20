@@ -236,7 +236,6 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
       ) {
         isValid = false;
         setErrorInput(key);
-        console.log(key, 'returnr the IgonreLeyws');
         break;
       }
     }
@@ -287,7 +286,6 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             type: item.file?.type,
           });
         } catch (e) {
-          console.log('error', e);
           errorOccured = true;
         }
       }
@@ -420,9 +418,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
   };
 
   const onCreateInvoiceBtnClick = async () => {
-    console.log('crrrrrr');
     const isValid = validateForm();
-    console.log(isValid, 'retutn is Valid');
     if (!isValid) {
       return;
     }
@@ -466,7 +462,6 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
 
   useEffect(() => {
     if (createInvoiceWithFileResponse?.isSuccess) {
-      console.log('Invoice Created Successfully !');
       setUploadedFiles([]);
       setErrorInput('');
 

@@ -24,6 +24,8 @@ import {
   updateCatalogPreference,
   CategoryTreeItem,
   useGetProductsByCustomerMutation,
+  useGetProductsMutation,
+  getIsSimulation,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -49,6 +51,7 @@ export const useCatalogScreen = () => {
   const queryPvIds = searchParams.get('pvIds');
   const pvIds = queryPvIds?.split(',');
   const inviteData = useAppSelector(getCustomerInvite);
+  const isSimulation = useAppSelector(getIsSimulation);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
 
@@ -113,10 +116,21 @@ export const useCatalogScreen = () => {
     useEditOrderMutation();
   const userCatalogueView = useAppSelector(getCatalogPreference);
 
+  const isParentView = useMemo(() => {
+    return (
+      listProductsAPIResponse?.originalArgs?.body?.groupByProduct ||
+      getCampaignProductsAPIResponse?.originalArgs?.groupByProduct
+    );
+  }, [listProductsAPIResponse, getCampaignProductsAPIResponse]);
+
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
   }, [sourceOrderId]);
+
   const catalogueView = useMemo(() => {
+    if (isSimulation) {
+      return CatalogueView.ListWithImagesView;
+    }
     if (userCatalogueView) return userCatalogueView;
     if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
       return getConfigAPIResponse?.data?.config?.catalogueView;
@@ -132,6 +146,7 @@ export const useCatalogScreen = () => {
     }
     return false;
   }, [getConfigAPIResponse]);
+
   const isCatalogueLoading = useMemo(() => {
     return (
       getCampaignDetailsResponse?.isLoading ||
@@ -299,9 +314,9 @@ export const useCatalogScreen = () => {
     listProductsAPI({
       workspaceId,
       params: {
-        customerId,
         pageNo: pageNo,
         pageSize: 20,
+        ...(inviteData?.isMember ? { customerId: customerId } : {}),
       },
       body: {
         sortBy: 'sortOrder',
@@ -346,6 +361,7 @@ export const useCatalogScreen = () => {
         pageSize: 20,
         includeCategoryTreeList: true,
         productVariantIds: pvIdsPayload,
+        ...(searchKey?.length !== 0 ? {} : { groupByProduct: true }),
         ...(searchKey?.length === 0
           ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
           : {}),
@@ -404,7 +420,8 @@ export const useCatalogScreen = () => {
         lines: [
           {
             productVariantId: item?.productVariantId,
-            quantity: item?.minOrderQty,
+            quantity:
+              isSimulation && item?.minOrderQty === 0 ? 1 : item?.minOrderQty,
             operator: 'add',
           },
         ],
@@ -479,6 +496,9 @@ export const useCatalogScreen = () => {
             productImage: product?.assets?.[0]?.redirectUrl || '',
             categories: product?.categories,
             productId: product?.productId,
+            facets: product?.facets,
+            pvIds: item?.productVariants?.map((i) => i?.productVariantId),
+            accQty: 0,
           };
         });
 
@@ -828,6 +848,9 @@ export const useCatalogScreen = () => {
             productImage: pv?.assets?.[0]?.redirectUrl || '',
             categories: pv?.categories,
             productId: pv?.productId,
+            facets: pv?.facets,
+            pvIds: item?.productVariants?.map((i) => i?.productVariantId),
+            accQty: 0,
           };
         }
       );
@@ -922,6 +945,9 @@ export const useCatalogScreen = () => {
             productImage: item?.assets?.[0]?.redirectUrl || '',
             categories: item?.categories,
             productId: item?.productId,
+            facets: item?.facets,
+            pvIds: [],
+            accQty: 0,
           };
         })
       );
@@ -972,33 +998,39 @@ export const useCatalogScreen = () => {
           );
         }
       });
-      setProductsList((prevState) => {
-        return prevState?.map((item) => {
-          let isAddedToCart = false;
-          let addedQty = 0;
-          let lineInOrder: LineInOrder = null;
-          let selectedOrder = linesInOrder?.filter(
-            (line) => item?.productVariantId === line?.productVariantId
-          )?.[0];
-          if (selectedOrder) {
-            isAddedToCart = true;
-            addedQty = selectedOrder?.quantity;
-            lineInOrder = {
-              quantity: selectedOrder?.quantity,
-              orderId: selectedOrder?.orderId,
-              productVariantId: selectedOrder?.productVariantId,
-              orderLineId: selectedOrder?.orderLineId,
-              poFileId: selectedOrder?.poFileId,
+      if (linesInOrder?.length !== 0) {
+        setProductsList((prevState) => {
+          return prevState?.map((item) => {
+            let isAddedToCart = false;
+            let addedQty = 0;
+            let lineInOrder: LineInOrder = null;
+            let selectedOrder = linesInOrder?.filter(
+              (line) => item?.productVariantId === line?.productVariantId
+            )?.[0];
+            let allVariantsQtyAddedToCart = linesInOrder
+              .filter((line) => item?.pvIds?.includes(line.productVariantId))
+              .reduce((sum, item) => sum + item?.quantity, 0);
+            if (selectedOrder) {
+              isAddedToCart = true;
+              addedQty = selectedOrder?.quantity;
+              lineInOrder = {
+                quantity: selectedOrder?.quantity,
+                orderId: selectedOrder?.orderId,
+                productVariantId: selectedOrder?.productVariantId,
+                orderLineId: selectedOrder?.orderLineId,
+                poFileId: selectedOrder?.poFileId,
+              };
+            }
+            return {
+              ...item,
+              isAddedToCart: isAddedToCart,
+              addedQty: addedQty,
+              lineInOrder: lineInOrder,
+              accQty: allVariantsQtyAddedToCart,
             };
-          }
-          return {
-            ...item,
-            isAddedToCart: isAddedToCart,
-            addedQty: addedQty,
-            lineInOrder: lineInOrder,
-          };
+          });
         });
-      });
+      }
     }
     if (cartSummaryAPIResponse?.isSuccess) {
       setOrderSummary({
@@ -1174,5 +1206,6 @@ export const useCatalogScreen = () => {
     isCatalogueViewToggleDisabled,
     toggleCatalogView,
     catalogueView,
+    isParentView,
   };
 };

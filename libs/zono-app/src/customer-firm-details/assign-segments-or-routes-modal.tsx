@@ -349,6 +349,11 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             subHeaderText={`${selectedChannelIds.length} ${Strings.SELECTED}`}
             onSearchTextChange={onSearchTextChange}
             searchText={searchText}
+            searchPlaceholder={
+              title === Strings.ROUTES
+                ? Strings.SEARCH_ROUTES
+                : Strings.SEARCH_SEGMENTS
+            }
             onPressRightBtn={addMembersAndCustomersToChannel}
           />
           <View

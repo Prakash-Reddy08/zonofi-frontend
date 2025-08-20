@@ -3,9 +3,11 @@ import ReactECharts from 'echarts-for-react';
 import './weekly-sales-trends.scss';
 import { useWeeklySalesTrends } from '../../hooks/use-weekly-sales-trends';
 import { Skeleton } from '@mui/material';
-import { SearchableDropdown } from '@zonofi/shared';
+import { CFA_COMMERCE_APP_ROUTES, SearchableDropdown } from '@zonofi/shared';
 import { MultiRouteSelect } from '@zonofi/beat-plans-stack';
 import { YearMonthDropdown } from './year-month-dropdown';
+import { EmptyViewMessage } from './empty-view-message';
+import { useNavigate } from 'react-router-dom';
 export const WeeklySalesTrends: React.FC = () => {
   const {
     option,
@@ -20,6 +22,7 @@ export const WeeklySalesTrends: React.FC = () => {
     setYearAndMonth,
     setSelectedFolderName,
   } = useWeeklySalesTrends();
+  const navigate = useNavigate();
 
   return (
     <div className="weekly-sales-trends">
@@ -68,16 +71,27 @@ export const WeeklySalesTrends: React.FC = () => {
           variant="text"
           sx={{ flex: '1 1 0', minHeight: '400px' }}
         />
-      ) : !getWeeklySalesReportAPIResponse?.data?.week ||
-        !getWeeklySalesReportAPIResponse?.data?.week?.length ? (
-        <div className="weekly-sales-empty-view primary-font-semibold">
-          No Data Found
-        </div>
       ) : (
-        <ReactECharts
-          option={option}
-          style={{ height: '400px', width: '100%' }}
-        />
+        <div className="weekly-sales-trends-chart">
+          <ReactECharts
+            option={option}
+            style={{
+              height: '400px',
+              width: '100%',
+              opacity: getWeeklySalesReportAPIResponse.data?.week?.length
+                ? 1
+                : 0.4,
+            }}
+          />
+          {!getWeeklySalesReportAPIResponse.data?.week?.length && (
+            <EmptyViewMessage
+              onClick={() => {
+                navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS);
+              }}
+              type="weekly"
+            />
+          )}
+        </div>
       )}
     </div>
   );

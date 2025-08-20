@@ -49,6 +49,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
     if (searchKey === '') {
       divisionsAPI({
         workspaceId: selectedPrincipal?.sellerId,
+        sortBy: 'createdDate',
       });
     }
   }, [searchKey]);

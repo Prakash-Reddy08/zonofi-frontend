@@ -1,5 +1,4 @@
 import {
-  BUILD_KNOWLEDGE_ROUTES,
   TEST_AGENT_ROUTES,
   updateAgentFlowProgress,
 } from '@zonofi/gandalf-utilities';
@@ -16,8 +15,8 @@ import {
   useGetIndexingStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { toast } from 'react-toastify';
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 
 export const useUploadKnowledge = ({
@@ -28,6 +27,11 @@ export const useUploadKnowledge = ({
   upgradeKnowledge: boolean;
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const searchParams = useMemo(
+    () => new URLSearchParams(location.search),
+    [location.search]
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -37,6 +41,7 @@ export const useUploadKnowledge = ({
   const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
   const [s3Keys, setS3Keys] = useState<string[]>([]);
   const [isFileUploading, setIsFileUploading] = useState<boolean>(false);
+  const [initialFileCount, setInitialFileCount] = useState<number | null>(null);
 
   // Training states
   const [isTraining, setIsTraining] = useState<boolean>(false);
@@ -71,6 +76,7 @@ export const useUploadKnowledge = ({
   }, []);
 
   const deleteKnowledgeFile = useCallback((suffix: string) => {
+    setFiles((prevFiles) => prevFiles.filter((file) => file.name !== suffix));
     performAction('delete', suffix);
   }, []);
 
@@ -100,7 +106,7 @@ export const useUploadKnowledge = ({
         documentType: 'knowledge',
       },
     });
-  }, []);
+  }, [workspaceId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const goBack = () => {
     navigate(-1);
@@ -164,21 +170,10 @@ export const useUploadKnowledge = ({
         setTrainingCompleted(true);
         toast.error('Training timeout - please try again');
       }, 60000);
+    } else {
+      setTrainingCompleted(true);
     }
   }, [s3Keys, workspaceId, getIndexingStatusReq]);
-
-  const closeTrainingDrawer = () => {
-    setIsTraining(false);
-    setTrainingCompleted(false);
-    if (intervalRef.current) clearInterval(intervalRef.current);
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-
-    // Navigate to the next screen based on upgrade knowledge flag
-    updateS3Keys(s3Keys);
-    upgradeKnowledge
-      ? navigate(TEST_AGENT_ROUTES.AGENT_TRAINING.path)
-      : navigate(BUILD_KNOWLEDGE_ROUTES.AGENT_READY.path);
-  };
 
   const uploadFilesToS3 = () => {
     const uploadReq = files.map((file) => {
@@ -252,6 +247,7 @@ export const useUploadKnowledge = ({
     if (embedFilesRes?.isSuccess) {
       // Start training polling instead of navigating
       startTrainingPolling();
+      console.log('test: api success');
     } else if (embedFilesRes?.isError) {
       setIsTraining(false);
       toast.error('Failed to start agent training');
@@ -285,7 +281,15 @@ export const useUploadKnowledge = ({
   }, []);
 
   useEffect(() => {
-    fetchFiles();
+    fetchFilesReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        documentType: 'knowledge',
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -294,7 +298,7 @@ export const useUploadKnowledge = ({
 
   const onUseSampleFile = async () => {
     try {
-      const fileName = `${workspaceData?.industry}.docx`;
+      const fileName = `${workspaceData?.industry}.txt`;
       const fileUrl = `https://zotok-marketing.s3.ap-south-1.amazonaws.com/bot-traning-files/${fileName}`;
 
       // Fetch the file from the URL
@@ -321,24 +325,18 @@ export const useUploadKnowledge = ({
         (item) => item?.name !== 'readMe.txt'
       );
 
-      if (filteredFiles && filteredFiles.length === 0) {
-        // Add hardcoded file when no files are present
-        // const industryFile = {
-        //   name: `${workspaceData?.industry}.docx`,
-        //   url: `https://zotok-marketing.s3.ap-south-1.amazonaws.com/bot-traning-files/${workspaceData?.industry}.docx`,
-        //   size: 0, // Default size since we don't know the actual size
-        //   type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        //   isUploaded: true,
-        //   id: `${workspaceData?.industry}-doc`,
-        //   isDir: false,
-        //   documentType: 'knowledge',
-        // };
-        // setKnowledgeFiles([industryFile]);
-      } else {
-        setKnowledgeFiles(filteredFiles);
+      // Set initial file count on first load when upgradeKnowledge is true
+      if (initialFileCount === null && searchParams.get('upgrade')) {
+        setInitialFileCount(filteredFiles?.length || 0);
       }
+
+      setKnowledgeFiles(filteredFiles);
     }
-  }, [fetchFilesRes]);
+  }, [
+    fetchFilesRes?.data,
+    fetchFilesRes?.isSuccess,
+    searchParams.get('upgrade'),
+  ]);
 
   useEffect(() => {
     if (fileActionRes?.isSuccess) {
@@ -352,7 +350,10 @@ export const useUploadKnowledge = ({
             break;
           case 'delete':
             toast.success('Deleted Successfully');
-            fetchFiles();
+            // Add a small delay to ensure server has processed the delete
+            setTimeout(() => {
+              fetchFiles();
+            }, 500);
             break;
           default:
             break;
@@ -360,6 +361,15 @@ export const useUploadKnowledge = ({
       }
     }
   }, [fileActionRes]);
+
+  let isUploadAndTrainAgentDisabled = false;
+
+  // Check if this is an upgrade flow and no new files have been added
+  if (searchParams.get('upgrade') && initialFileCount !== null) {
+    const currentFileCount = knowledgeFiles.length;
+    // Disable button if no new files have been added since initial load
+    isUploadAndTrainAgentDisabled = currentFileCount <= initialFileCount;
+  }
 
   return {
     areFilesBeingFetched: fetchFilesRes?.isLoading || isFileUploading,
@@ -376,6 +386,6 @@ export const useUploadKnowledge = ({
     onUseSampleFile,
     isTraining,
     trainingCompleted,
-    closeTrainingDrawer,
+    isUploadAndTrainAgentDisabled,
   };
 };

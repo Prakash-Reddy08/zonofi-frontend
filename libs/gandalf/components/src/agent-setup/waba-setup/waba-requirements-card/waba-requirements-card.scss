@@ -23,6 +23,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    &-icon {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+    }
   }
 
   &-right {

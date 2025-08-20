@@ -1,4 +1,9 @@
-import { Asset, LineDiscount, OrderDiscount } from '@zonofi/seller-rtk-store';
+import {
+  Asset,
+  FacetValues,
+  LineDiscount,
+  OrderDiscount,
+} from '@zonofi/seller-rtk-store';
 
 export interface OrderData {
   skuCount: string;
@@ -52,6 +57,7 @@ export interface OrderDataLine {
   lineDiscount?: LineDiscount;
   cfaId?: string;
   assets?: Asset[];
+  facetValues?: FacetValues[];
 }
 
 export type DiscountType = 'percent' | 'direct';

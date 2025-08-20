@@ -43,6 +43,9 @@ import {
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
+  WhatsappWebhookRequest,
+  SendWhatsappMessageResponse,
+  SendWhatsappMessageRequest,
 } from './model';
 import {
   commsSlice,
@@ -693,6 +696,16 @@ export const communicationApi = Api.injectEndpoints({
       },
     }),
 
+    cloneMessageBots: builder.query<ListMessageBotsResponse, any>({
+      query(args) {
+        return {
+          url: `hub/bot/api/v1/clone/${args?.templateId}`,
+          method: 'POST',
+          body: args?.params,
+        };
+      },
+    }),
+
     deleteMessageBot: builder.mutation<any, DeleteMessageBotRequest>({
       query(arg) {
         return {
@@ -748,6 +761,17 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    sendWhatsappMessage: builder.mutation<
+      SendWhatsappMessageResponse,
+      SendWhatsappMessageRequest
+    >({
+      query: (args) => ({
+        url: `hub/bot/api/v1/zotok-mock`,
+        method: 'POST',
+        params: args.params,
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -783,9 +807,11 @@ export const {
   useLazyGetChannelByFolderQuery,
   useGetCampaignCustomTemplatesMutation,
   useLazyListMessageBotsQuery,
+  useLazyCloneMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
   useDeleteMessageBotMutation,
   useLazyGetDynamicSegmentsQuery,
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
+  useSendWhatsappMessageMutation,
 } = communicationApi;

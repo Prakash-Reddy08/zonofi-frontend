@@ -1584,6 +1584,16 @@ export interface MonthlySalesReportRequest {
     routeId: string;
   };
 }
+
+export interface salesManReportRequest {
+  params?: {
+    sellerWorkspaceId: string;
+  };
+  payload: {
+    teamMemberId: string[];
+    period?: string;
+  };
+}
 export interface MonthlySalesReportResponse {
   route: MonthlySalesReportRoute;
 }
@@ -1619,4 +1629,26 @@ export interface MonthlySalesReportMetrics {
   prevTotalInvoiceValue: string;
   prevMeetingsPlanned: string;
   prevMeetingsAchieved: string;
+}
+
+export interface LedgerCustomerResponse {
+  startRecord: number;
+  endRecord: number;
+  totalRecord: number;
+  data: {
+    sNo: number;
+    inviteId: string;
+    customerName: string;
+    customerCode: string;
+    creditLimit: number;
+    outstandingAmount: number;
+    lastUpdatedDate: string;
+  }[];
+}
+
+export interface LedgerCustomerRequest {
+  sellerWorkspaceId: string;
+  inviteIds: string[];
+  pageNo: number;
+  pageSize: number;
 }

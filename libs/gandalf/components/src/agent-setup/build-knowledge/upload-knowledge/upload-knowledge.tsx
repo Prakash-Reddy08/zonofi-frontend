@@ -31,8 +31,8 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
     onUseSampleFile,
     isTraining,
     trainingCompleted,
-    closeTrainingDrawer,
     navigateToTestAgent,
+    isUploadAndTrainAgentDisabled,
   } = useUploadKnowledge({ upgradeKnowledge, updateS3Keys });
 
   return (
@@ -142,7 +142,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
                   return (
                     <FileCard
                       key={index}
-                      deleteFile={() => deleteKnowledgeFile(file?.id)}
+                      deleteFile={() => deleteKnowledgeFile(file?.name)}
                       downloadFile={() => downloadKnowledgeFile(file?.id)}
                       fileName={truncateFileName(file.name)}
                       viewFile={() => viewKnowledgeFile(file?.id)}
@@ -162,7 +162,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
           />
           <ZoButton
             onClick={startAgentTraining}
-            disabled={isEmpty(knowledgeFiles)}
+            disabled={isEmpty(knowledgeFiles) || isUploadAndTrainAgentDisabled}
             label={'Upload & Train the Agent'}
             endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
             className="upload-knowledge-footer-continue"

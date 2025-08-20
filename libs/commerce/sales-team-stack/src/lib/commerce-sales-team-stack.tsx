@@ -5,11 +5,7 @@ import { SalesTeamContainer } from './sales-team-container/sales-team-container'
 export interface CommerceSalesTeamStackProps {}
 
 export function CommerceSalesTeamStack(props: CommerceSalesTeamStackProps) {
-  return (
-    <div>
-      <SalesTeamContainer />
-    </div>
-  );
+  return <SalesTeamContainer />;
 }
 
 export default CommerceSalesTeamStack;

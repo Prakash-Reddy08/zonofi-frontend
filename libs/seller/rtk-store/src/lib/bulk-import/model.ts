@@ -286,6 +286,10 @@ export interface BulkImportDataRecord {
   teamMemberId?: string;
   beatType?: string;
   headDivisionCode?: string;
+  fromDate?: string;
+  toDate?: string;
+  openingBalance?: number;
+  closingBalance?: number;
 }
 
 export interface ERPMappingSuggested {
@@ -870,7 +874,7 @@ export interface GetErpColumnMappingResponse {
   workspaceId: string;
   master: string;
   erpSystemId: string;
-  masterColumnNames: string[];
+  masterColumnNames: Record<string, string>;
   columnMapping:
     | CustomerMasterColumnsForMapping
     | ProductMasterColumnsForMapping
@@ -905,6 +909,7 @@ export interface UpdateColumnMappingRequest {
       | LedgerMasterColumnsForMapping;
     companyCode: string;
     notMappedFields?: string[];
+    customAttributes?: Record<any, string>;
   };
   params: {
     erpSyncBatchId?: string;
@@ -924,6 +929,7 @@ export const codeToMaster = {
   Cfa: 'CFA_MASTER',
   BeatPlan: 'BEATPLAN_MASTER',
   Division: 'DIVISION_MASTER',
+  TrialBalance: 'TRIALBALANCE_MASTER',
 };
 
 export const mastersToCode = {
@@ -935,6 +941,7 @@ export const mastersToCode = {
   CFA_MASTER: 'Cfa',
   BEATPLAN_MASTER: 'BeatPlan',
   DIVISION_MASTER: 'Division',
+  TRIALBALANCE_MASTER: 'TrialBalance',
 };
 
 export interface ListData {
@@ -1016,6 +1023,8 @@ export enum AppListCodes {
 
 export interface GetAppsListResponse {
   apps: AppTabList[];
+  invoiceUploaded?: boolean;
+  lastUpdatedAt?: string;
 }
 
 export interface AppTabList {
@@ -1075,6 +1084,7 @@ export interface GetCredentialsResponse {
     createdAt: string;
     updatedAt: string;
     clientId: string;
+    clientSecret: string;
     userId: string;
     teamMember?: {
       employeeName: string;
@@ -1135,4 +1145,82 @@ export enum MasterEnum {
   'PRICE_LIST' = 'PRICE_LIST',
   'CART_INBOUND' = 'CART_INBOUND',
   'BEATPLAN_MASTER' = 'BEATPLAN_MASTER',
+  'TRIALBALANCE_MASTER' = 'TRIALBALANCE_MASTER',
+}
+
+export interface UploadInvoicePdfTemplateRequest {
+  sellerWorkspaceId: string;
+  body: FormData;
+  params: {
+    companyCode: string;
+  };
+}
+
+export interface GetInvoicePdfTemplateResponse {
+  workspaceId: string;
+  mappings: {
+    value: string;
+    regex: string;
+    coordinates: Coordinates;
+    percentages: Percentages;
+    page: number;
+    fieldName: string;
+  }[];
+  updatedAt: string;
+  fileUrl: string;
+  pdfParsingFields: {
+    'Customer Name': Array<string>;
+    'Invoice Date': Array<string>;
+    'Due Date': Array<string>;
+    'Invoice Amount': Array<string>;
+    'Invoice Number': Array<string>;
+  };
+}
+export interface GetInvoicePdfTemplateRequest {
+  sellerWorkspaceId: string;
+}
+export interface GetPdfCoordinatesRequest {
+  sellerWorkspaceId: string;
+  body: {
+    fieldName: string;
+    regex: string;
+  };
+  category?: string;
+}
+export interface GetPdfCoordinatesResponse {
+  matches: {
+    value: string;
+    regex: string;
+    coordinates: Coordinates;
+    percentages: Percentages;
+    page: number;
+  }[];
+}
+
+export interface UpdateInvoicePdfTemplateMappingRequest {
+  workspaceId: string;
+  body: {
+    fields: {
+      fieldName: string;
+      page: number;
+      value: string;
+      coordinates: Coordinates;
+      percentages: Percentages;
+      regex: string;
+    }[];
+  };
+}
+
+export interface Coordinates {
+  x0: number;
+  top: number;
+  x1: number;
+  bottom: number;
+}
+
+export interface Percentages {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }

@@ -41,6 +41,7 @@ interface CreateProductDropdownProps {
   setDisableProducts: (val: boolean) => void;
   goToUploadProductHistory: () => void;
   setIsOpenDownloads: (val: boolean) => void;
+  setShareCatalogueOpen?: (val: boolean) => void;
 }
 
 export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
@@ -56,6 +57,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   setDisableProducts,
   goToUploadProductHistory,
   setIsOpenDownloads,
+  setShareCatalogueOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -272,6 +274,25 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
             >
               Download History
+            </Text>
+          </div>
+          <div
+            className="primary-font-regular create-product-pop-up-item tour-product-dropdown-add-button"
+            onClick={() => {
+              setShareCatalogueOpen?.(true);
+              setPopup(false);
+            }}
+          >
+            <img src={SHARED_SVGS.ShareIcon} alt="" width={18} height={18} />
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
+                {
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Share Catalogue
             </Text>
           </div>
           <div

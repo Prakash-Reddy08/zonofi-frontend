@@ -69,7 +69,7 @@ jobs:
 
       - name: Install node modules
         run: |
-          yarn install --frozen-lockfile
+          yarn install
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
@@ -77,9 +77,9 @@ jobs:
         run: |
           yarn check-patches
 
-      - name: ADD project.json files
+      - name: Update remotes-map.json files
         run: |
-          node scripts/run-${{ github.event.inputs.env }}-project-configuration-script.js ${{ github.event.inputs.pod }}
+          node scripts/update-remotes.js --env=${{ github.event.inputs.env }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
@@ -90,22 +90,6 @@ jobs:
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
-      - name: Publish PharmConnect DEV
-        if: github.event.inputs.env == 'dev' && github.event.inputs.pod == 'pharmConnect'
-        run: |
-          yarn publish-seller-web-app-pharma:dev
-      - name: Publish PharmConnect QA
-        if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'pharmConnect'
-        run: |
-          yarn publish-seller-web-app-pharma:qa
-      - name: Publish PharmConnect UAT
-        if: github.event.inputs.env == 'uat' && github.event.inputs.pod == 'pharmConnect'
-        run: |
-          yarn publish-seller-web-app-pharma:uat
-      - name: Publish PharmConnect PROD
-        if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'pharmConnect'
-        run: |
-          yarn publish-seller-web-app-pharma:prod
       - name: Publish Zono Digital QA
         if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'zono-digital'
         run: |

@@ -11,6 +11,7 @@ export const SalesTeamScreen: React.FC = () => {
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
         flex: 1,
+        overflow: 'hidden',
       }}
     >
       <FieldsOpsHeader />

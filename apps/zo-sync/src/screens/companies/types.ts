@@ -25,6 +25,7 @@ export interface Preferences {
     isSalesOrder?: boolean;
     latestAuditLogDate?: number;
     salesOrderDate?: number;
+    disconnectedCompanies?: Company[];
   };
   userData?: {
     workspaceId?: string;
@@ -59,4 +60,5 @@ export interface SalesOrder {
   };
   status?: string;
   syncType?: string;
+  error?: string;
 }

@@ -78,6 +78,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
         closeOnDocumentClick
         contentStyle={{
           zIndex: 99999,
+          backgroundColor: '#fff',
         }}
         arrowStyle={{
           color: color,

@@ -23,6 +23,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AddToCartBtn } from '../components/add-to-cart-btn';
 import _ from 'lodash';
+import { Tooltip } from '@mui/material';
 
 interface ChatActionCreateOrderAllProductsProps {
   getCategoryStyles: any;
@@ -168,6 +169,26 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                             <div className="product-title primary-font-bold">
                               {product?.productVariants?.[0]?.name}
                             </div>
+                            <Tooltip
+                              title={(
+                                product?.productVariants?.[0]?.facets || []
+                              )
+                                ?.map(
+                                  (item) =>
+                                    `${item?.name}: ${item?.values?.[0]?.facetValue}`
+                                )
+                                .join(' • ')}
+                            >
+                              <span className="primary-font-regular product-title-with-image-facets">
+                                {(
+                                  product?.productVariants?.[0]?.facets || []
+                                )?.map((item, i, arr) => {
+                                  return `${item?.name}: ${
+                                    item?.values?.[0]?.facetValue
+                                  }${i < arr.length - 1 ? ' • ' : ''}`;
+                                })}
+                              </span>
+                            </Tooltip>
                             {categoryChips.length > 0 && (
                               <div className="product-category-section">
                                 <Chips tags={categoryChips} />

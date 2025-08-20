@@ -42,7 +42,14 @@ export const useLoginSignupScreen = () => {
     selectedPlan: '',
     utmSource: '',
     utmCampaign: '',
+    utmCampaignId: '',
+    x_ad_id: '',
+    x_fclid: '',
+    x_gclid: '',
     utmMedium: '',
+    utmContent: '',
+    utmId: '',
+    utmTerm: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -60,6 +67,7 @@ export const useLoginSignupScreen = () => {
 
   const [validateGSTAPI, validateGSTAPIResponse] =
     useLazyValidateGSTDetailsQuery();
+  const [tagIds, setTagIds] = useState([11, 13]);
 
   const [registerSellerAPI, registerSellerAPIResponse] =
     useCreateSellerMutation();
@@ -114,7 +122,7 @@ export const useLoginSignupScreen = () => {
   };
 
   const onRegister = () => {
-    registerSellerAPI({
+    const payload = {
       ...(sellerDetails?.gstin?.length !== 0
         ? { gstIn: sellerDetails?.gstin }
         : {}),
@@ -140,8 +148,13 @@ export const useLoginSignupScreen = () => {
       businessCategory: sellerDetails?.category,
       mobile: `091${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
-      planCode: 'OND001',
-    });
+      // planCode: 'OND001',
+    };
+
+    if (!payload.companyEmail) {
+      delete payload.companyEmail;
+    }
+    registerSellerAPI(payload);
     // if (planCode === 'custom') {
     //   goToStep(SignUpStepEnum.CONTACT_US);
     // }
@@ -185,6 +198,16 @@ export const useLoginSignupScreen = () => {
             utmSource: sellerDetails?.utmSource || '',
             utmMedium: sellerDetails?.utmMedium || '',
             utmCampaign: sellerDetails?.utmCampaign || '',
+            tagIds: tagIds,
+            extraFileds: {
+              x_gclid: sellerDetails?.x_gclid,
+              x_fclid: sellerDetails?.x_fclid,
+              x_ad_id: sellerDetails?.x_ad_id,
+              x_campaign_id: sellerDetails?.utmCampaignId,
+              x_content: sellerDetails?.utmContent,
+              x_term: sellerDetails?.utmTerm,
+              medium_id: sellerDetails?.utmId,
+            },
           }),
         }
       );
@@ -199,6 +222,63 @@ export const useLoginSignupScreen = () => {
   };
 
   const isProduction = getConfigValue('APP_ENV') === 'PROD';
+
+  useEffect(() => {
+    const tagMap: Record<string, number[]> = {
+      email: [11, 63], // Email Marketing
+      facebook: [11, 64], // Facebook / Meta
+      google: [65], // Google Ads
+      google_ads: [65], // Google Ads (alias)
+    };
+
+    const emailSources = new Set([
+      'email',
+      'e-mail',
+      'newsletter',
+      'mailchimp',
+      'constantcontact',
+    ]);
+
+    const facebookSources = new Set([
+      'facebook',
+      'instagram',
+      'ig',
+      'fb',
+      'an',
+      'messenger',
+      'mg',
+      'meta',
+      'fbads',
+      'insta',
+      'igads',
+    ]);
+
+    const googleSources = new Set([
+      'google',
+      'google_ads',
+      'gads',
+      'adwords',
+      'ga',
+      'gclid',
+    ]);
+    const getTagIds = (utm_medium?: string, utm_source?: string): number[] => {
+      const source = utm_source?.toLowerCase();
+      const medium = utm_medium?.toLowerCase();
+
+      if (source && emailSources.has(source)) return tagMap['email'];
+      if (source && facebookSources.has(source)) {
+        return tagMap['facebook'];
+      }
+      if (source && googleSources.has(source)) return tagMap['google'];
+
+      return tagMap[medium ?? ''] || tagMap[source ?? ''] || [11]; // Default fallback
+    };
+    const tagIdsRes = getTagIds(
+      sellerDetails?.utmMedium,
+      sellerDetails?.utmSource
+    );
+    setTagIds(tagIdsRes);
+  }, [sellerDetails?.utmMedium, sellerDetails?.utmSource]);
 
   useEffect(() => {
     if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
@@ -280,7 +360,7 @@ export const useLoginSignupScreen = () => {
             city: validateGSTAPIResponse?.data?.address?.dst,
             state: validateGSTAPIResponse?.data?.address?.stcd,
             pinCode: validateGSTAPIResponse?.data?.address?.pncd,
-            tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+            contactName: validateGSTAPIResponse?.data?.address?.bnm,
           };
         });
       }
@@ -294,7 +374,7 @@ export const useLoginSignupScreen = () => {
         city: validateGSTAPIResponse?.data?.address?.dst,
         state: validateGSTAPIResponse?.data?.address?.stcd,
         pinCode: validateGSTAPIResponse?.data?.address?.pncd,
-        tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+        contactName: validateGSTAPIResponse?.data?.address?.bnm,
       });
       navigate('/companyDetails');
     } else if (validateGSTAPIResponse?.isError) {

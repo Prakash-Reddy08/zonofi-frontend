@@ -16,7 +16,7 @@ export interface AvailableApps {
 export const availableIntegrationApps: AvailableApps[] = [
   {
     id: AppListCodes.ZOTOKAPIS,
-    title: "Zötok API's",
+    title: "ZoSync API's",
     subtitle: 'Zötok',
     description:
       'Securely connect your applications to Zötok with comprehensive API access for smooth data exchange.',
@@ -28,7 +28,7 @@ export const availableIntegrationApps: AvailableApps[] = [
   {
     id: AppListCodes.ZOSYNC,
     title: 'ZoSync',
-    subtitle: 'ZoSync',
+    subtitle: 'Zötok',
     description:
       'Download the ZoSync tool for seamless custom sync between your local files and the Zötok platform.',
     logoSrc: SHARED_SVGS.ZotokAppsLogo,

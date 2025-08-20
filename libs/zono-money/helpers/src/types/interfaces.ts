@@ -82,6 +82,11 @@ export interface OrderData {
   userType: string;
   totalQuantity: number;
   poFileIds?: string[];
+  facets?: {
+    facetName: string;
+    facetValue: string;
+    facetValueCode: string;
+  }[];
 }
 
 export interface OrderDataLine {
@@ -115,6 +120,11 @@ export interface OrderDataLine {
   moqError?: boolean;
   productImage?: string;
   isLoading?: boolean;
+  facets?: {
+    facetName: string;
+    facetValue: string;
+    facetValueCode: string;
+  }[];
 }
 export interface FallBackScreenProps {
   image: string;

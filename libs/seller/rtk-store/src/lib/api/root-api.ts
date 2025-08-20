@@ -55,12 +55,14 @@ export const baseQueryWithReauth: BaseQueryFn<
     store.getState()
   );
 
-  if (
+  const shouldAttemptRefresh =
     !isInvite &&
-    result.error &&
-    result.error.status === 401 &&
-    api.endpoint !== 'verifyOTP'
-  ) {
+    (result.error?.status === 401 ||
+      (result.error?.status === 'PARSING_ERROR' &&
+        result.error?.originalStatus === 401)) &&
+    api.endpoint !== 'verifyOTP';
+
+  if (shouldAttemptRefresh) {
     const refreshResult = await baseQuery(
       {
         url: isLoggedInOnBehalf
@@ -112,5 +114,6 @@ export const Api = createApi({
     'trip-clockout',
     'wabaUserData',
     'userViewPreference',
+    'FileList',
   ],
 });

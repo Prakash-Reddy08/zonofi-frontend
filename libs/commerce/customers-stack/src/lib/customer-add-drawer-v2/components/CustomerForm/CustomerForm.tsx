@@ -128,6 +128,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       listHeadDivisionAPI(selectedPrincipal.sellerId);
       listDivisionAPI({
         workspaceId: selectedPrincipal.sellerId,
+        sortBy: 'createdDate',
       });
     }
   }, [selectedPrincipal?.sellerId]);
@@ -264,7 +265,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 Auto Fill Data
               </div>
               {currentTourStepIndex === 8 && isTourActive && (
-                <CustomBeacon style={{ top: 0, left: '-25%' }} />
+                <CustomBeacon style={{ top: 0, left: '-20%' }} />
               )}
             </div>
           ) : null}

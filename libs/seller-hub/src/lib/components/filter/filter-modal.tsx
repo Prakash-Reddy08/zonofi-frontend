@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import './filter-modal.scss';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import Box from '@mui/system/Box';
@@ -21,16 +21,16 @@ interface FilterModalInterface {
   onClose: () => void;
   open: boolean;
   route: FilterRoute;
-  openAtIndex?: number;
+  filterPage?: string;
 }
 
 export const FilterModal: React.FC<FilterModalInterface> = ({
   open,
   onClose,
   route,
-  openAtIndex = 0,
+  filterPage,
 }) => {
-  const [currentIndex, setCurrentIndex] = useState(openAtIndex);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [dateRangeSelection, setDateRangeSelection] =
     useState<DateRangeState | null>(null);
 
@@ -38,11 +38,8 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
     route,
     open,
   });
-  const { updateRange } = useUrlDateRange();
 
-  useEffect(() => {
-    if (open) setCurrentIndex(openAtIndex);
-  }, [open]);
+  const { updateRange } = useUrlDateRange();
 
   return (
     <SwipeableDrawer
@@ -84,6 +81,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               setCurrentIndex={setCurrentIndex}
               filters={filters}
               route={route}
+              filterPage={filterPage}
             />
             {/* Divider */}
             <View className="filter-modal-left-box-divider" />
@@ -115,7 +113,12 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
             spinnerStyle="apply-button-view-spinner"
             loading={false}
             spinnerColor="white"
-            disabled={!hasSelectedFilters}
+            disabled={
+              !(
+                hasSelectedFilters ||
+                (dateRangeSelection?.startDate && dateRangeSelection?.endDate)
+              )
+            }
           />
         </View>
       </Box>

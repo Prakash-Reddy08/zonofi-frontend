@@ -6,6 +6,10 @@ export enum SortDirection {
 export enum FilterRoute {
   Order = 'Order',
   Product = 'Product',
+  Pricing = 'Pricing',
+  Payment = 'Payment',
+  Invoice = 'Invoice',
+  Conversation = 'Conversation',
 }
 
 export enum SortOptionKey {
@@ -19,6 +23,8 @@ export enum ListFilterKey {
   Cfa = 'CFAs',
   OrderTags = 'Order Tags',
   Schemes = 'Schemes',
+  PaymentType = 'Payment Type',
+  PaymentMode = 'Payment Mode',
 }
 
 export interface SortOption {

@@ -28,6 +28,7 @@ import {
   getConfigByTableKey,
   ModifiedList,
   getSearchActive,
+  Facet,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
@@ -62,6 +63,7 @@ interface ColumnData {
   price?: string;
   ptr?: string;
   isModified?: boolean;
+  facets?: Facet[];
 }
 interface InputSet {
   id: string;
@@ -641,6 +643,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
             price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
             ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
+            facets: pvItems.facets || [],
           };
         });
       setColumnData(data);
@@ -664,6 +667,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 PTR: any;
                 mPrice: any;
                 mPTR: any;
+                facets: any[];
               },
               index: number
             ) => ({
@@ -681,6 +685,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               price: ((items.mPrice || 0) / 100)?.toString() || '',
               ptr: ((items.mPTR || 0) / 100)?.toString() || '',
               isPreviouslyModified: true,
+              facets: items.facets || [],
             })
           );
 
@@ -725,6 +730,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
           price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
           ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
+          facets: pvItems.facets || [],
         };
       });
     setColumnData(data);
@@ -748,6 +754,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           price: ((items.mPrice || 0) / 100)?.toString() || '',
           ptr: ((items.mPTR || 0) / 100)?.toString() || '',
           isPreviouslyModified: true,
+          facets: items.facets || [],
         }));
 
       setModifiedData(previousModifiedData);

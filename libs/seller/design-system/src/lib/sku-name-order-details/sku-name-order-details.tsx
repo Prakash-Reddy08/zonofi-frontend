@@ -4,10 +4,11 @@ import {
   ProductImage,
   SHARED_SVGS,
   ThemeContext,
+  Tooltip,
   colors,
 } from '@zonofi/shared';
 import { DiscountDetailsBelowSKU } from '../discount-details-below-sku/discount-details-below-sku';
-import { Asset, LineDiscount } from '@zonofi/seller-rtk-store';
+import { Asset, FacetValues, LineDiscount } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { titleTruncate } from '@zonofi/common';
 
@@ -52,6 +53,7 @@ export interface SkuNameOrderDetailsProps {
   isEdit: boolean;
   discountDetails: DiscountDetails | undefined;
   assets?: Asset[];
+  facets?: FacetValues[];
 }
 
 export interface DiscountDetails {
@@ -78,6 +80,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
   isEdit,
   discountDetails,
   assets,
+  facets,
 }) => {
   const currentTheme = useContext(ThemeContext);
 
@@ -267,6 +270,19 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
       {productVariantId ? productName() : productNameUnmapped()}
 
       {uploadedProductName && parsedText()}
+      <Tooltip
+        title={facets
+          ?.map((item) => `${item?.facet?.name}: ${item?.name}`)
+          .join(' • ')}
+      >
+        <span className="primary-font-regular product-title-with-image-facets">
+          {facets?.map((item, i, arr) => {
+            return `${item?.facet?.name}: ${item?.name}${
+              i < arr.length - 1 ? ' • ' : ''
+            }`;
+          })}
+        </span>
+      </Tooltip>
       {promotionName && promotionNameRender()}
       {discountDetails && isUserAllowedToEditDiscount && (
         <DiscountDetailsBelowSKU

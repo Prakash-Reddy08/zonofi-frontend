@@ -1,48 +1,18 @@
 import {
-  MessageAction,
-  messageTemplateSchema,
-  MessageType,
-  MsgTemplate,
-  templateSchemaV2,
-  templateSchemaV3,
-  transformSchemaV2toV1,
-  transformSchemaV3toV1,
-} from '@zonofi/common';
-import {
   BannerTypeKeys,
-  OrderSubTag,
-  PaymentSubTag,
-  SupportSubTag,
+  GenerateLinkParams,
+  MessageAction,
+  MessageType,
   TemplateKeys,
-} from '../types';
-import { DocumentRequest } from '@zonofi/seller-rtk-store';
+} from '@zonofi/common';
+import { OrderSubTag, PaymentSubTag, SupportSubTag } from '../types';
 import i18next from 'i18next';
-
-export const getValidTemplate = (
-  template: MsgTemplate,
-  templateName?: TemplateKeys
-): MsgTemplate => {
-  let result: MsgTemplate = template;
-  if (messageTemplateSchema.safeParse(template).success) {
-    result = template;
-  } else if (templateSchemaV2.safeParse(template).success) {
-    result = transformSchemaV2toV1.parse(template) as MsgTemplate;
-  } else if (templateSchemaV3.safeParse(template).success) {
-    result = transformSchemaV3toV1.parse(template) as MsgTemplate;
-  }
-  if (templateName) {
-    result = Object.fromEntries(
-      Object.entries(result).map(([k, v]) => [templateName ?? k, v])
-    );
-  }
-  return result;
-};
 
 export const generateMediaParams = (
   type: MessageType,
   data: any,
   mimeType: 'image' | 'document'
-): Omit<DocumentRequest, 'workspaceId'> | undefined => {
+): GenerateLinkParams => {
   if (type === MessageType.INVOICE) {
     return {
       documentType: 'invoice',

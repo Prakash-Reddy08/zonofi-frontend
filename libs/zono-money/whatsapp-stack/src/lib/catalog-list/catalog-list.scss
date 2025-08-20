@@ -22,12 +22,11 @@
 
     @media (max-width: 768px) {
       // Mobile view breakpoint
-      grid-template-columns: repeat(
-        2,
-        minmax(0, 1fr)
-      ); // Fixed 2-column grid for mobile
+      grid-template-columns: repeat(2,
+          minmax(0, 1fr)); // Fixed 2-column grid for mobile
     }
   }
+
   scrollbar-width: none;
 }
 
@@ -155,11 +154,23 @@
     justify-content: center;
     align-self: center;
     background-color: #fff;
+    gap: 8px;
+
+    &-active {
+      border: 1px solid #32a7e8;
+      box-shadow: 0px 1px 0px #32a7e8;
+
+      svg {
+        fill: #32a7e8;
+      }
+    }
 
     span {
       user-select: none;
-      -webkit-user-select: none; /* Safari */
-      -ms-user-select: none; /* Internet Explorer/Edge */
+      -webkit-user-select: none;
+      /* Safari */
+      -ms-user-select: none;
+      /* Internet Explorer/Edge */
       color: #000;
     }
   }
@@ -237,6 +248,23 @@
       font-size: 9px;
     }
   }
+
+  &-facets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    span:not(:last-child)::after {
+      content: ' •';
+      color: #555;
+    }
+
+    &-facet {
+      white-space: nowrap;
+      color: #454545;
+      font-size: 11px;
+    }
+  }
 }
 
 .catalog-list-item-grid {
@@ -254,16 +282,20 @@
   }
 
   &-img-container {
-    height: 184px;
+    // height: 184px;
+    height: auto;
     box-sizing: border-box;
     position: relative;
   }
 
   &-img {
     width: 100%;
-    height: 184px;
+    // height: 184px;
+    height: auto;
     object-fit: cover;
     border-bottom: 1px solid #d9d9d9;
+    padding: 8px;
+    box-sizing: border-box;
   }
 
   &-info-container {
@@ -332,11 +364,23 @@
     position: absolute;
     right: 8px;
     bottom: 8px;
+    gap: 8px;
+
+    &-active {
+      border: 1px solid #32a7e8;
+      box-shadow: 0px 1px 0px #32a7e8;
+
+      svg {
+        fill: #32a7e8;
+      }
+    }
 
     span {
       user-select: none;
-      -webkit-user-select: none; /* Safari */
-      -ms-user-select: none; /* Internet Explorer/Edge */
+      -webkit-user-select: none;
+      /* Safari */
+      -ms-user-select: none;
+      /* Internet Explorer/Edge */
       color: #000;
     }
   }
@@ -438,7 +482,9 @@
   text-align: center;
   border-radius: 4px;
   width: auto;
-  padding: 2px 4px 2px 4px;
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
 
   &-text {
     white-space: nowrap;
@@ -447,6 +493,7 @@
     line-height: 14px;
   }
 }
+
 .catalog-list-moq-error-container {
   position: fixed;
   top: 110px;

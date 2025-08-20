@@ -107,6 +107,9 @@ import {
   WeeklySalesReportRequest,
   MonthlySalesReportResponse,
   MonthlySalesReportRequest,
+  salesManReportRequest,
+  LedgerCustomerResponse,
+  LedgerCustomerRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -1374,6 +1377,31 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    salesManReport: builder.mutation<any, salesManReportRequest>({
+      query(args) {
+        return {
+          url: `/hub/reports/api/v1/salesmen-metrics-report`,
+          method: 'POST',
+          params: args?.params,
+          body: args?.payload,
+        };
+      },
+    }),
+    ledgerCustomer: builder.mutation<
+      LedgerCustomerResponse,
+      LedgerCustomerRequest
+    >({
+      query(args) {
+        return {
+          url: `/hub/reports/api/v1/ledger`,
+          method: 'POST',
+          params: {
+            sellerWorkspaceId: args?.sellerWorkspaceId,
+          },
+          body: args,
+        };
+      },
+    }),
   }),
 });
 
@@ -1435,4 +1463,6 @@ export const {
   useDownloadDynamicSegmentsDetailsMutation,
   useGetWeeklySalesReportMutation,
   useGetMonthlySalesReportMutation,
+  useSalesManReportMutation,
+  useLedgerCustomerMutation,
 } = reportsApi;

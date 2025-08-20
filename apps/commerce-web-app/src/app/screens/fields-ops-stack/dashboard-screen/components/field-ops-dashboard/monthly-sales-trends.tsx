@@ -6,6 +6,9 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { Skeleton } from '@mui/material';
 import { MultiRouteSelect } from '@zonofi/beat-plans-stack';
 import { YearMonthDropdown } from './year-month-dropdown';
+import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import { EmptyViewMessage } from './empty-view-message';
+import { useNavigate } from 'react-router-dom';
 export const MonthlySalesTrends = () => {
   const {
     option,
@@ -18,7 +21,7 @@ export const MonthlySalesTrends = () => {
     yearAndMonth,
     setYearAndMonth,
   } = useMonthlySalesTrends();
-
+  const navigate = useNavigate();
   return (
     <div className="monthly-sales-trends">
       <div className="monthly-sales-trends-header">
@@ -51,19 +54,38 @@ export const MonthlySalesTrends = () => {
           variant="text"
           sx={{ flex: '1 1 0', minHeight: '500px' }}
         />
-      ) : !getMonthlySalesReportAPIResponse?.data?.route ||
-        !getMonthlySalesReportAPIResponse?.data?.route?.route?.length ? (
-        <div className="monthly-sales-empty-view primary-font-semibold">
-          No Data Found
-        </div>
       ) : (
-        <div style={{ height: '100%', minHeight: '500px' }}>
+        <div
+          style={{
+            height: '100%',
+            minHeight: '500px',
+            position: 'relative',
+          }}
+        >
           <ReactECharts
             option={option}
-            style={{ height: '100%', width: '100%' }}
+            style={{
+              height: '100%',
+              width: '100%',
+              opacity:
+                !getMonthlySalesReportAPIResponse?.data?.route ||
+                !getMonthlySalesReportAPIResponse?.data?.route?.route?.length
+                  ? 0.4
+                  : 1,
+            }}
             notMerge={true} // Ensures chart updates correctly with new data
             lazyUpdate={true} // Prevent unnecessary re-renders during minor state changes
           />
+          {(!getMonthlySalesReportAPIResponse?.data?.route?.route ||
+            getMonthlySalesReportAPIResponse?.data?.route?.route?.length ===
+              0) && (
+            <EmptyViewMessage
+              onClick={() => {
+                navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS);
+              }}
+              type="monthly"
+            />
+          )}
         </div>
       )}
       <div className="monthly-sales-trends-metric-chips">

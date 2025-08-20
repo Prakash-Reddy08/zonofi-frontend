@@ -126,6 +126,11 @@ export const useERPDataSyncSetup = (goToList) => {
       title: 'Route Beat Plan',
       onClick: () => onSelectAnyMaster('route beat plan'),
     },
+    {
+      id: 'trial balance',
+      title: 'Trial Balance',
+      onClick: () => onSelectAnyMaster('trial balance'),
+    },
   ];
 
   const openFileSelector = (selectedMaster?: string) => {

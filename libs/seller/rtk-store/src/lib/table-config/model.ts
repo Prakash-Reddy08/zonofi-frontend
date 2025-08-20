@@ -333,6 +333,7 @@ export type PrincipalUserColumnKey =
   | 'mobile'
   | 'email'
   | 'gst'
+  | 'accountStatus'
   | 'action';
 export type MappingReportColumnKey =
   | 'sellername'
@@ -1384,15 +1385,18 @@ export type UPIIdColumnKey =
   | 'settings';
 
 export type SupportCustomersColumnKey =
+  | 'action'
   | 'customerName'
   | 'customerCode'
   | 'select'
+  | 'accountStatus'
   | 'role';
 
 export type SupportUserManageAccessColumnKey =
   | 'access'
   | 'role'
   | 'expiryDate'
+  | 'accountStatus'
   | 'action';
 export type CommsCustomersColumnKey =
   | 'customerName'

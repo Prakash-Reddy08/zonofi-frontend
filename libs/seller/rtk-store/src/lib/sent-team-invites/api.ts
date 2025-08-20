@@ -25,6 +25,9 @@ import {
   GetTeamMemberDetailResponse,
   AddPrincipalUserRequest,
   AddPrincipalUserResponse,
+  DeleteTeaMemberRequest,
+  DeleteTeamMemberResponse,
+  GetPrincipalUserResponse,
 } from './model';
 import { sentTeamInvitesSlice } from './slice';
 
@@ -101,6 +104,18 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
       },
       invalidatesTags: ['TeamInvites'],
     }),
+    deleteTeamMember: builder.mutation<
+      DeleteTeamMemberResponse,
+      DeleteTeaMemberRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/orgs/api/team/${args.teamId}`,
+          method: 'DELETE',
+          params: args.params,
+        };
+      },
+    }),
     addSupportUser: builder.mutation<any, any>({
       query(params) {
         return {
@@ -110,6 +125,24 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    getSupportUser: builder.query<any, any>({
+      query(args) {
+        return {
+          url: `/admin/user/${args?.supportUserId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    updateSupportUser: builder.mutation<any, any>({
+      query(params) {
+        return {
+          url: `/admin/user/edit`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
+
     inactiveSupportUser: builder.mutation<any, any>({
       query(params) {
         return {
@@ -186,6 +219,23 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
           url: 'admin/workspaces',
           method: 'GET',
           params: args,
+        };
+      },
+    }),
+    getPrincipalUser: builder.query<GetPrincipalUserResponse, any>({
+      query(args) {
+        return {
+          url: `admin/workspace/details/${args?.principalUserId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    updatePrincipalUser: builder.mutation<any, any>({
+      query(args) {
+        return {
+          url: `admin/workspace/details/update`,
+          method: 'POST',
+          body: args?.payload,
         };
       },
     }),
@@ -279,4 +329,9 @@ export const {
   useLazyTeamsSearchQuery,
   useLazyGetTeamMemberDetailQuery,
   useCretePrincipalUserMutation,
+  useDeleteTeamMemberMutation,
+  useLazyGetPrincipalUserQuery,
+  useUpdatePrincipalUserMutation,
+  useLazyGetSupportUserQuery,
+  useUpdateSupportUserMutation,
 } = sentTeamsInvitesApi;

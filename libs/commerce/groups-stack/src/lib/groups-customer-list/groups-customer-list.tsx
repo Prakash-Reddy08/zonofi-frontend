@@ -301,7 +301,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
             width: '380px',
           }}
         />
-      ) : groupMembersData?.data?.length === 0 && groupMembersData?.isSucess ? (
+      ) : groupMembersData?.data?.length === 0 ? (
         selectedCustomerGroupType === 'ROUTE' ? (
           <EmptyViewNew
             imageUrl={

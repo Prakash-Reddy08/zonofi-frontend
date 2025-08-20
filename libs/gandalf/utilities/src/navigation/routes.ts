@@ -12,6 +12,11 @@ export const SIGNUP_ROUTES = {
   LAUNCH: { path: '/launch' },
 };
 
+export const SIGNUP_ONBOARDING = {
+  TEST_AGENT: { path: '/onboarding' },
+  RETRAIN_AGENT: { path: '/retrain' },
+};
+
 export const AGENT_SETUP_ROUTE = { path: '/agentSetup' };
 
 export const BUILD_KNOWLEDGE_ROUTES = {
@@ -40,4 +45,5 @@ export const WABA_SETUP_ROUTES = {
   WABA_GENERATE_LINK: { path: '/wabaSetup/generateLink' },
   WABA_COPY_SHORT_LINK: { path: '/wabaSetup/copyShortLink' },
   WABA_SKIP_LAUNCH: { path: '/wabaSetup/skipLaunch' },
+  DEPLOY_AGENT_BOT_ADVANTAGES: { path: '/wabaSetup/botAdvantages' },
 };

@@ -1,10 +1,8 @@
 import React, { useContext } from 'react';
-import { useTemplates } from '../hooks/useTemplates';
 import { TemplateHeader } from '../sections/template-header';
 import {
   getWorkspace,
   useAppSelector,
-  CampaignActionType,
   CampaignTemplate,
   SelectedTemplate,
 } from '@zonofi/seller-rtk-store';
@@ -13,14 +11,11 @@ import {
   globalStyles,
   SHARED_SVGS,
   SHARED_PNGS,
-  TableSkeleton,
   TexWithTruncate,
   ThemeContext,
-  ChartSkeleton,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import { processProductText, processText } from './mobile-preview';
-import { ChatSVGS } from '@zonofi/chats-common';
 import { Skeleton } from '@mui/material';
 
 interface TemplatesProps {
@@ -309,6 +304,7 @@ export const Templates: React.FC<TemplatesProps> = ({
               )}
             </div>
           </div>
+
           <div className="campaign-template-list-item-product-list">
             {template.productList?.map((product) => (
               <div className="campaign-template-list-item-product">
@@ -324,6 +320,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                     )}
                   </div>
                 </div>
+
                 <div
                   className="campaign-mobile-preview-hr-line"
                   style={globalStyles.mT12}
@@ -337,8 +334,13 @@ export const Templates: React.FC<TemplatesProps> = ({
                   }}
                 >
                   <img src={SHARED_SVGS.ArrowLeftIcon} />
-                  <span style={{ ...globalStyles.mL3 }}>Order Now</span>
+                  <span style={{ ...globalStyles.mL3 }}>
+                    {product?.carouselButtons?.[0]
+                      ? product?.carouselButtons?.[0]
+                      : 'Order Now'}
+                  </span>
                 </div>
+
                 <div className="campaign-mobile-preview-hr-line" />
                 <div
                   className="campaign-mobile-preview-bottom-button"
@@ -349,7 +351,11 @@ export const Templates: React.FC<TemplatesProps> = ({
                   }}
                 >
                   <img src={SHARED_SVGS.View} />
-                  <span style={{ ...globalStyles.mL3 }}>View Catalogue</span>
+                  <span style={{ ...globalStyles.mL3 }}>
+                    {product?.carouselButtons?.[1]
+                      ? product?.carouselButtons?.[1]
+                      : 'View Catalogue'}
+                  </span>
                 </div>
               </div>
             ))}

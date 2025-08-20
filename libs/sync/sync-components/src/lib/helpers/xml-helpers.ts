@@ -191,9 +191,11 @@ export const addTrialBalanceTags = (
         .slice(0, 10)
         .replace(/-/g, '');
 
+      const formattedDate = date.replace(/-/g, '');
+
       const tagsToInsert = `
         <TYPE>LEDGER_TRIAL_BALANCE</TYPE>
-        <FROMDATE>${date}</FROMDATE>
+        <FROMDATE>${formattedDate}</FROMDATE>
         <TODATE>${currentDate}</TODATE>`;
 
       return beforeData + tagsToInsert + afterData;
@@ -294,24 +296,24 @@ export const combineCustomerGroupsAndTrialBalance = (
     // Extract content from customer groups response
     if (customerGroupsResponse) {
       const dataMatch = customerGroupsResponse.match(
-        /<DATA[^>]*>([\s\S]*?)<\/DATA>/
+        /<DATA[^>]*>[\s\S]*?<\/DATA>/
       );
-      if (dataMatch && dataMatch[1]) {
-        combinedContent += dataMatch[1].trim();
+      if (dataMatch && dataMatch[0]) {
+        combinedContent += dataMatch[0].trim();
       }
     }
 
     // Extract content from trial balance response
     if (trialBalanceResponse) {
       const dataMatch = trialBalanceResponse.match(
-        /<DATA[^>]*>([\s\S]*?)<\/DATA>/
+        /<DATA[^>]*>[\s\S]*?<\/DATA>/
       );
-      if (dataMatch && dataMatch[1]) {
-        combinedContent += dataMatch[1].trim();
+      if (dataMatch && dataMatch[0]) {
+        combinedContent += dataMatch[0].trim();
       }
     }
 
-    return `<ENVELOPE><BODY><DATA>${combinedContent}</DATA></BODY></ENVELOPE>`;
+    return `<ENVELOPE><BODY>${combinedContent}</BODY></ENVELOPE>`;
   } catch (error) {
     console.error('Error combining responses:', error);
     return trialBalanceResponse || '';

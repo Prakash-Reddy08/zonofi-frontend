@@ -32,7 +32,6 @@ import {
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
 import { Spinner } from '@zonofi/commerce-common';
-import form from 'libs/seller/components/src/lib/FirmDetails/form';
 
 interface TostMsg {
   toast: boolean;
@@ -210,17 +209,20 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       );
       return;
     }
-    const updatedFacets = (formData?.facets || [])?.map((facet) => ({
-      name: facet?.name,
-      facetCode: `${facet?.name}Facet`,
-      facetValues: [
-        {
-          facetValue: facet?.value,
-          facetValueCode: facet?.value,
-        },
-      ],
-      facetValueCode: `${facet?.name}Value`,
-    }));
+
+    const updatedFacets = (formData?.facets || [])
+      ?.filter((f) => f?.name && f?.value)
+      ?.map((facet) => ({
+        name: facet?.name,
+        facetCode: `${facet?.name}Facet`,
+        facetValues: [
+          {
+            facetValue: facet?.value,
+            facetValueCode: facet?.value,
+          },
+        ],
+        facetValueCode: `${facet?.name}Value`,
+      }));
     try {
       // Create product variant with all fields
       let productVariant: ProductVariants = {
@@ -533,6 +535,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   return (
     <Drawer
       open={openAddDrawer}
+      transitionDuration={0}
       onClose={() => {
         onCloseAddProductDrawer(false);
         setOpenAddDrawer(false);

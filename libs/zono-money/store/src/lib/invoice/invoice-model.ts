@@ -24,7 +24,13 @@ export interface Invoice {
   narration?: string;
   workspaceId: string;
   inviteId: string;
-  docs?: string;
+  docs?: {
+    doctype: string;
+    filename: string;
+    mimetype: string;
+    subtype: string;
+    url: string;
+  }[];
   info?: string;
   url?: string;
   linkedWorkspacesId: string;
@@ -36,6 +42,7 @@ export interface Invoice {
   erpOrderNmber?: string;
   description?: string;
   dueInDays?: number;
+  messageStatus?: any;
 }
 
 export interface InvoiceLine {
@@ -52,6 +59,16 @@ export interface InvoiceLine {
   SGSTAmount: number;
   CGSTAmount: number;
   IGSTAmount: number;
+  CGSTRate: number;
+  GSTRate: number;
+  SGSTRate: number;
+  TCSAmount: number;
+  TCSRate: number;
+  TDSAmount: number;
+  TDSRate: number;
+  UTGSTAmount: number;
+  UTGSTRate: number;
+  IGSTRate: number;
   lineDiscount: number;
   batchId: string;
   name: string;
@@ -95,7 +112,23 @@ interface InvPayment {
 export interface InvoiceDetailsRequest {
   workspaceId: string;
   invoiceId: string;
-  customerId: string;
+  customerId?: string;
+}
+
+export interface InvoiceListRequest {
+  endDate?: string;
+  startDate?: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  workspaceId: string;
+  inviteId?: string;
+  invoiceStatus?: string[];
+  searchKey?: string;
+  dispatchFilter?: boolean;
+  body?: { invoiceIds?: string[]; docNumbers?: string[] };
+  filterPending?: boolean;
 }
 
 export interface InvoiceList {
@@ -122,7 +155,7 @@ export interface InvoiceRequest {
   sortDirection?: string;
   workspaceId: string;
   inviteId?: string;
-  invoiceStatus?: string;
+  invoiceStatus?: string[];
   searchKey?: string;
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
 }
@@ -404,3 +437,37 @@ export interface DispatchNoteParsedDataResponse {
   statusCode: number;
   responseStatus: string;
 }
+
+export interface InvoiceSearchParameter {
+  parameterId: string;
+  value: string;
+  updateSearchValue?: string | string[];
+}
+
+export interface SendInvoiceRequest {
+  body: {
+    inviteIds: string[];
+    sellerWorkspaceId: string;
+    message: {
+      type: string;
+      _id: string;
+      cAt: string;
+      chnType: string;
+      _v: number;
+      source: string;
+      data: {
+        id: string;
+        docNumber: string;
+        dueDate: string;
+        invoiceAmount: number;
+        docs: string[];
+        invoiceDate: string;
+      }[];
+    };
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface SendInvoiceResponse {}

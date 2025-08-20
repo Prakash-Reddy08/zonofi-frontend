@@ -335,11 +335,10 @@ export const ZoHubInputText: React.FC<HubInputTextProps> = ({
             paddingRight: 12,
             fontSize: 16,
             fontFamily: 'Segoe-UI-VF',
+            gap: 6,
           },
           startAdornment: startAdornment && (
-            <span className="custom-adornment-class-invoice">
-              {startAdornment}
-            </span>
+            <span className="input_text__adornment">{startAdornment}</span>
           ),
           endAdornment: endAdornment && endAdornment,
         }}

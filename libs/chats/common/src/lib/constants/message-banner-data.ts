@@ -1,5 +1,5 @@
-import { BannerData } from '../types';
 import i18next from 'i18next';
+import { BannerData } from '@zonofi/common';
 
 export const MESSAGE_BANNER_DATA: BannerData = {
   impression: {

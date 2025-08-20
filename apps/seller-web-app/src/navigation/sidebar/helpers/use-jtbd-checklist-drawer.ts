@@ -12,11 +12,16 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const useJTBDChecklistDrawer = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isPreviewFlowOpen = useMemo(
+    () => location.pathname.endsWith('preview'),
+    [location.pathname]
+  );
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
   const [expandedIndexes, setExpandedIndexes] = useState<Set<number>>(
     new Set()
@@ -24,8 +29,11 @@ export const useJTBDChecklistDrawer = () => {
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
 
   const goToHome = () => {
+    if (isPreviewFlowOpen) {
+      navigate(-1);
+    }
     dispatch(updateIsJTBDTourActive(false));
-    navigate(ALL_ROUTES.WELCOME_PAGE.path);
+    navigate(ALL_ROUTES.JTBD_PAGE.path);
   };
 
   const handleChange = (order: number) => (event: React.SyntheticEvent) => {
@@ -41,6 +49,9 @@ export const useJTBDChecklistDrawer = () => {
   };
 
   const handleClose = () => {
+    if (isPreviewFlowOpen) {
+      navigate(-1);
+    }
     dispatch(updateIsJTBDTourActive(false));
   };
 

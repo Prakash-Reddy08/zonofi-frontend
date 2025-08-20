@@ -85,6 +85,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
       includeInactive: false,
       includePendingInvites: false,
       includeTeamCustomersMapping: true,
+      userType: ['TeamOwner', 'CFA', 'M'],
     });
   };
   const [isHovered, setIsHovered] = React.useState(false);

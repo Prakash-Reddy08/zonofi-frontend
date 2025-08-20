@@ -1,0 +1,25 @@
+.purchase-plan-modal-content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  &-header {
+    display: flex;
+    align-items: center;
+    &-heading {
+      flex: 1;
+      font-size: 24px;
+      color: #000;
+      text-align: center;
+    }
+  }
+  .purchase-plan-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: scroll;
+    background-color: #589981;
+    align-items: center;
+  }
+}

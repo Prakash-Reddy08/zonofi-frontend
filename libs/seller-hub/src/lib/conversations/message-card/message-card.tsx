@@ -1,0 +1,45 @@
+import React from 'react';
+import { Avatar } from '../../components';
+import './message-card.scss';
+import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
+import {
+  ConversationMessageProps,
+  useGetConversationMessage,
+} from '../hooks/get-conversation-message';
+import { SVGS } from '../../assets';
+import { TemplateComponents } from './template-component-ui';
+
+export const MessageCard: React.FC<ConversationMessageProps> = (props) => {
+  const { userId, userName, msgTime, isWhatsapp, template } =
+    useGetConversationMessage(props);
+  const renderedComponents = useRenderTemplateUi(
+    template,
+    null,
+    TemplateComponents
+  );
+  return (
+    <div className="message-with-avatar">
+      <div className="message-card font-regular">
+        <div className="msg-avatar">
+          {isWhatsapp ? (
+            <img src={SVGS.Whatsapp} alt="wa-msg" height={40} width={40} />
+          ) : (
+            <Avatar id={userId} title={userName} />
+          )}
+        </div>
+        <div className="msg-contents">
+          <div className="msg-contents-header">
+            <span className="msg-contents-header-name font-semibold">
+              {userName}
+              {isWhatsapp && <div className="customer-tag">Customer</div>}
+            </span>
+            <span className="msg-contents-header-time font-regular">
+              {msgTime}
+            </span>
+          </div>
+          {renderedComponents}
+        </div>
+      </div>
+    </div>
+  );
+};

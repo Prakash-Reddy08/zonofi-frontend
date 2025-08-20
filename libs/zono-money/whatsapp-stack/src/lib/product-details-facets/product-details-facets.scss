@@ -12,6 +12,15 @@
     flex-direction: column;
     gap: 5px;
 
+    &-header {
+      display: flex;
+      gap: 4px;
+    }
+
+    &-name {
+      color: #454545;
+    }
+
     &-list {
       display: flex;
       overflow: auto;

@@ -413,6 +413,7 @@ export interface ProductVariant {
   languageCode: string;
   name: string;
   assetUrl: string;
+  facetValues: FacetValues[];
 }
 
 export interface ProductVariantPrice {
@@ -1198,6 +1199,16 @@ export interface cartSummary {
   totalOrderValue: number;
   grossOrderNumber: number;
 }
+export interface FacetValues {
+  id: number;
+  code: string;
+  name: string;
+  facet: {
+    id: number;
+    code: string;
+    name: string;
+  };
+}
 export interface POLines {
   poFileLinesId?: string;
   errorMessage?: string;
@@ -1235,6 +1246,7 @@ export interface POLines {
     packSize?: number;
     productVariantId?: number;
     assetUrl?: string;
+    facetValues?: FacetValues[];
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;

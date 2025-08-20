@@ -5,6 +5,7 @@ import {
   CustomPopUp,
   ProductImage,
   ThemeContext,
+  Tooltip,
   colors,
 } from '@zonofi/shared';
 import { DiscountDetailsBelowSKU } from '../discount-details-below-sku/discount-details-below-sku';
@@ -16,6 +17,7 @@ import { titleTruncate } from '@zonofi/common';
 import {
   CatalogueView,
   ConfigModule,
+  FacetValues,
   getWorkspaceId,
   useAppSelector,
   useLazyGetConfigDetailsQuery,
@@ -29,6 +31,7 @@ export interface TextWithOfferProps {
   updateDiscount?: (data: DiscountPayloadData) => void;
   discountDetails?: DiscountDetails | undefined;
   assetUrl?: string;
+  facets?: FacetValues[];
 }
 
 export const TextWithOffer: React.FC<TextWithOfferProps> = ({
@@ -38,6 +41,7 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
   updateDiscount,
   discountDetails,
   assetUrl,
+  facets,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -137,6 +141,19 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
           {text}
         </Text>
       )}
+      <Tooltip
+        title={facets
+          ?.map((item) => `${item?.facet?.name}: ${item?.name}`)
+          .join(' • ')}
+      >
+        <span className="primary-font-regular product-title-with-image-facets">
+          {facets?.map((item, i, arr) => {
+            return `${item?.facet?.name}: ${item?.name}${
+              i < arr.length - 1 ? ' • ' : ''
+            }`;
+          })}
+        </span>
+      </Tooltip>
       {promotionId !== 0 ? (
         <OfferTooltip variant={'Offer Applied'} promotionId={promotionId} />
       ) : null}

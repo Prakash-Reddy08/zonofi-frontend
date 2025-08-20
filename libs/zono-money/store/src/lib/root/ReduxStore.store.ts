@@ -9,7 +9,10 @@ import { TypedUseSelectorHook, useSelector } from 'react-redux';
 import { orderDataSlice } from '../order';
 import { dateStateSlice } from '../date/date-slice';
 import { productSlice } from '../product';
+import { paymentSlice } from '../payment/payment-slice';
 import { commonDataSlice } from '../common';
+import { tourSlice } from '../tour';
+import { conversationSlice } from '../conversations';
 
 const persistConfig = {
   key: 'root',
@@ -21,10 +24,17 @@ const persistConfig = {
     orderDataSlice.name,
     dateStateSlice.name,
     productSlice.name,
+    paymentSlice.name,
+    commonDataSlice.name,
+    tourSlice.name,
+    conversationSlice.name,
   ],
 };
 
 const rootReducer = (state: any, action: any) => {
+  if (action.type === 'userAuth/logOut') {
+    return appReducer(undefined, action);
+  }
   return appReducer(state, action);
 };
 

@@ -711,6 +711,7 @@ const extractDataFromOrder = (
       uploadedQuantity: uploadedQty,
       lineDiscount,
       assets,
+      facetValues: productVariant?.facetValues || [],
     };
   });
 
@@ -807,6 +808,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       lineDiscount,
       cfaId,
       assets,
+      facetValues: productVariant?.facetValues || [],
     };
   });
 

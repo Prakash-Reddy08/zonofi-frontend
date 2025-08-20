@@ -25,43 +25,58 @@ interface YourIndustryProps {
 const industry = [
   {
     id: SellerDetailsIndustry.AGRICULTURE,
-    title: 'Agricultural',
-    description: 'Fertilizers, Seeds, Pesticides.',
+    title: 'Agri & Rural',
+    description: 'Crops, Seeds, Farm Tools.',
   },
   {
     id: SellerDetailsIndustry.FMCG,
-    title: 'FMCG',
-    description: 'Diary, Food, Home Care.',
+    title: 'FMCG & CPG',
+    description: 'Food, Grocery and Dairy',
   },
   {
     id: SellerDetailsIndustry.CONSTRUCTION,
-    title: 'Construction',
-    description: 'Iron, Steel, Cement, Paints',
+    title: 'Construction & Hardware',
+    description: 'Steel, Cement, Plywood, Hardware Materials',
   },
-  {
-    id: SellerDetailsIndustry.PIPES,
-    title: 'Pipes',
-    description: 'Steel, PVC, Coper, CPVC',
-  },
-  {
-    id: SellerDetailsIndustry.OIL,
-    title: 'Oil',
-    description: 'Packaged Cooking Oil',
-  },
+  // {
+  //   id: SellerDetailsIndustry.PIPES,
+  //   title: 'Pipes',
+  //   description: 'Steel, PVC, Coper, CPVC',
+  // },
+  // {
+  //   id: SellerDetailsIndustry.OIL,
+  //   title: 'Oil',
+  //   description: 'Packaged Cooking Oil',
+  // },
   {
     id: SellerDetailsIndustry.ELECTRONICS,
-    title: 'Electronic',
-    description: 'Consumer Electrical Goods',
+    title: 'Electrical & Appliances',
+    description: '	Consumer Electricals, Durables, Fittings',
+  },
+  // {
+  //   id: SellerDetailsIndustry.SCENTS_AND_FRAGRANCES,
+  //   title: 'Scents & Fragrances',
+  //   description: 'Perfumes',
+  // },
+  {
+    id: SellerDetailsIndustry.FASHION_AND_RETAIL,
+    title: 'Apparel & Lifestyle',
+    description: 'Fashion, Footwear, Jewellery',
   },
   {
-    id: SellerDetailsIndustry.SCENTS_AND_FRAGRANCES,
-    title: 'Scents & Fragrances',
-    description: 'Perfumes',
+    id: SellerDetailsIndustry.HEALTHCARE,
+    title: 'Pharma & Wellness',
+    description: 'Medical Products, Ayurvedic, Health Equipment',
+  },
+  {
+    id: SellerDetailsIndustry.MANUFACTURING,
+    title: 'Auto & Industrial',
+    description: 'Auto Spares, Bearings, Lubricants',
   },
   {
     id: SellerDetailsIndustry.OTHERS,
-    title: 'Other',
-    description: 'Any Industry',
+    title: 'Commodities, Niche Trading and Others',
+    description: 'Stationery, Bakery, Religious, Miscellaneous Products',
   },
 ];
 
@@ -121,18 +136,34 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
                   }`}
                   onClick={() => onUpdateValue('industry', ind.id)}
                 >
-                  <span className="radio-icon">
-                    {sellerDetails?.industry === ind.id ? (
-                      <img src={SVGS.RadioCheckedIcon} width={24} height={24} />
-                    ) : (
-                      <img src={SVGS.RadioUncheckIcon} width={24} height={24} />
-                    )}
-                  </span>
                   <div>
                     <div className="industry_sec-title primary-font-semibold">
                       {ind.title}
                     </div>
-                    <p>{ind.description}</p>
+                    <p
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <span>{ind.description}</span>
+                      <span className="radio-icon">
+                        {sellerDetails?.industry === ind.id ? (
+                          <img
+                            src={SVGS.RadioCheckedIcon}
+                            width={24}
+                            height={24}
+                          />
+                        ) : (
+                          <img
+                            src={SVGS.RadioUncheckIcon}
+                            width={24}
+                            height={24}
+                          />
+                        )}
+                      </span>
+                    </p>
                   </div>
                 </div>
               ))}

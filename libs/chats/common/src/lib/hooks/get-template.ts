@@ -32,53 +32,31 @@ import {
   NoIntentTemplate,
   textSchema,
   interactiveSchema,
-  WhatsAppInteractive,
-  listActionSchema,
-  InteractiveListAction,
-  buttonsActionSchema,
-  InteractiveButtonAction,
-  ctaUrlSchema,
-  InteractiveCtaUrlAction,
-  flowActionSchema,
-  InteractiveFlowAction,
+  TemplateButtons,
+  TemplateButtonTypeEnum,
+  getInteractiveTemplateWithButtons,
+  getUnknownTemplate,
+  getTextTemplate,
+  TemplateKeys,
+  getNoIntentTemplate,
+  getValidTemplate,
+  getButtonsFromTemplate,
+  getMediaTemplateFromObject,
 } from '@zonofi/common';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
-import {
-  TemplateButtonKeys,
-  TemplateButtonTypeEnum,
-  TemplateKeys,
-} from '../types';
+import { TemplateButtonKeys } from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 import {
   getCampaignParams,
   getCampaignStatus,
-  getInteractiveTemplate,
   getInvoiceTemplateParams,
   getListTemplateParams,
-  getMediaTemplateFromObject,
   getMessageActionsData,
-  getNoIntentTemplate,
   getOrderTemplateParams,
   getPaymentTemplateParams,
   getTemplateKey,
-  getTextTemplate,
-  getUnknownTemplate,
-  getValidTemplate,
-  replacePlaceholders,
 } from '../functions';
 import i18next from 'i18next';
-
-interface TemplateButtons {
-  type: TemplateButtonTypeEnum;
-  text: string;
-  onPress: () => void;
-  color?: string;
-  condition: boolean;
-  isLoading?: boolean;
-  disabled?: boolean;
-  permissions: string[];
-  navigateTo?: string;
-}
 
 interface ButtonPayload {
   customerId: string;
@@ -86,6 +64,7 @@ interface ButtonPayload {
   suggestions?: string[];
   status?: string;
   orderType?: string;
+  formAnswerId?: string;
 }
 
 const onButtonPress = (
@@ -94,7 +73,7 @@ const onButtonPress = (
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
-    const { customerId, entityId, suggestions, status } = payload;
+    const { customerId, entityId, suggestions, status, formAnswerId } = payload;
     dispatch(
       updateChatActionDrawer({
         open: true,
@@ -103,6 +82,7 @@ const onButtonPress = (
         entityId,
         orderStatus: status,
         suggestions,
+        formAnswerId,
       })
     );
   }
@@ -199,6 +179,12 @@ const TemplateButtonsMap = (
     condition: true,
     permissions: [],
   },
+  view_survey_response: {
+    text: 'View Response',
+    onPress: () => onButtonPress(ChatActionType.SURVAY_FORM_ANSWERS, props),
+    condition: isWeb() && Object.values(props as ButtonPayload).every((x) => x),
+    permissions: [],
+  },
 });
 
 const updateTemplateTypeButtonsMap = (
@@ -208,95 +194,6 @@ const updateTemplateTypeButtonsMap = (
 ): Record<TemplateKeys, TemplateButtonKeys[]> => {
   map[type] = value;
   return map;
-};
-
-const getButtonsFromTemplate = (
-  msgTemplate: MsgTemplate
-): TemplateButtons[] => {
-  const template = Object.values(msgTemplate)?.[0] || {};
-  const { components = [], params = [] } = template || {};
-  const btnComponents =
-    components.find((x) => x.type.toLowerCase() === 'buttons')?.buttons || [];
-  const btnParams = params.filter((x) => x.type.toLowerCase() === 'button');
-  const buttons: TemplateButtons[] = btnComponents.map(
-    ({ text, url }, index) => {
-      const btnParameters = btnParams?.[index];
-      const btnType =
-        btnParameters?.sub_type === 'URL'
-          ? TemplateButtonTypeEnum.URL
-          : TemplateButtonTypeEnum.QUICK_REPLY;
-      const navigateTo = url
-        ? replacePlaceholders(url, [btnParameters?.parameters?.[0]?.text || ''])
-        : undefined;
-      return {
-        text: text,
-        type: btnType,
-        condition: true,
-        permissions: [],
-        onPress: () => {},
-        disabled: btnType === TemplateButtonTypeEnum.QUICK_REPLY,
-        navigateTo,
-      } as TemplateButtons;
-    }
-  );
-  return buttons;
-};
-
-const getButtonsFromInteractiveTemplate = (
-  template: WhatsAppInteractive
-): TemplateButtons[] => {
-  const { action, type } = template || {};
-  if (type === 'list' && listActionSchema.safeParse(action).success) {
-    const listAction = action as InteractiveListAction;
-    const button: TemplateButtons = {
-      text: listAction.button || '',
-      type: TemplateButtonTypeEnum.INTERACTIVE,
-      condition: true,
-      permissions: [],
-      onPress: () => {},
-      disabled: true,
-    };
-    return [button];
-  } else if (
-    type === 'button' &&
-    buttonsActionSchema.safeParse(action).success
-  ) {
-    const buttonAction = action as InteractiveButtonAction;
-    const buttons: TemplateButtons[] = buttonAction.buttons.map(
-      ({ reply }) => ({
-        text: reply.title || '',
-        type: TemplateButtonTypeEnum.QUICK_REPLY,
-        condition: true,
-        permissions: [],
-        onPress: () => {},
-        disabled: true,
-      })
-    );
-    return buttons;
-  } else if (type === 'cta_url' && ctaUrlSchema.safeParse(action).success) {
-    const ctaAction = action as InteractiveCtaUrlAction;
-    const button: TemplateButtons = {
-      text: ctaAction.parameters.display_text,
-      type: TemplateButtonTypeEnum.URL,
-      condition: true,
-      permissions: [],
-      onPress: () => {},
-      navigateTo: ctaAction.parameters.url,
-    };
-    return [button];
-  } else if (type === 'flow' && flowActionSchema.safeParse(action).success) {
-    const flowAction = action as InteractiveFlowAction;
-    const button: TemplateButtons = {
-      text: flowAction.parameters.flow_cta,
-      type: TemplateButtonTypeEnum.INTERACTIVE,
-      condition: true,
-      permissions: [],
-      onPress: () => {},
-      disabled: true,
-    };
-    return [button];
-  }
-  return [];
 };
 
 export const useGetTemplateFromData = (
@@ -318,6 +215,8 @@ export const useGetTemplateFromData = (
     sType,
     intent,
     fileUrl,
+    formAnswerId,
+    formId,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
@@ -392,6 +291,11 @@ export const useGetTemplateFromData = (
       customerId: msgCustomerId,
       entityId: msgData?.dispatchId,
     },
+    view_survey_response: {
+      customerId: msgCustomerId,
+      entityId: formId,
+      formAnswerId,
+    },
   };
 
   const sellerName = useMemo(() => {
@@ -436,7 +340,9 @@ export const useGetTemplateFromData = (
 
   const hasMsgData = !isUndefined(msgData) && !isNull(msgData);
 
-  const msgType = hasMsgData
+  const msgType = formId
+    ? 'survey-form'
+    : hasMsgData
     ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
       ? 'Modified'
       : msgData.status === 'sendPaymentRequest'
@@ -453,15 +359,15 @@ export const useGetTemplateFromData = (
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
-  // console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
+  console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [], systemButtons: [] };
   } else if (type === MessageType.INTERACTIVE) {
     if (interactiveSchema.safeParse(originalTemplate).success) {
+      const interactive = getInteractiveTemplateWithButtons(originalTemplate);
       return {
-        template: getInteractiveTemplate(originalTemplate),
-        buttons: getButtonsFromInteractiveTemplate(originalTemplate),
-        systemButtons: [],
+        ...interactive,
+        systemButtons: templateName ? getButtons(templateName) : [],
       };
     } else {
       return {
@@ -576,8 +482,12 @@ export const useGetTemplateFromData = (
     return {
       template: getMediaTemplateFromObject(media, text, fileUrl),
       buttons: [],
-      systemButtons: [],
+      systemButtons: templateName ? getButtons(templateName) : [],
     };
   }
-  return { template: getUnknownTemplate(text), buttons: [], systemButtons: [] };
+  return {
+    template: getUnknownTemplate(text),
+    buttons: [],
+    systemButtons: templateName ? getButtons(templateName) : [],
+  };
 };

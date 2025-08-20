@@ -18,7 +18,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
+import CategoriesModal from '../products-list/components/categories-modal';
 
 interface ProductTitleWithImageProps {
   product: ProductVariants;
@@ -135,6 +136,9 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
               item &&
               getTagItem(item['categoryName'], 20, false, false, () => null)
           )} */}
+          {isEmpty(visibleTags) && (
+            <CategoriesModal productId={product?.productId || 0} />
+          )}
           {visibleTags.map((item, index) =>
             item ? (
               <TagItem
@@ -150,7 +154,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         isTourActive &&
         productIndex === 0 &&
         variantIndex === 0 && (
-          <CustomBeacon style={{ top: '37%', left: '70%' }} />
+          <CustomBeacon style={{ top: '25%', left: '80%' }} />
         )}
     </div>
   );

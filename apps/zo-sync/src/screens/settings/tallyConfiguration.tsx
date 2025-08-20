@@ -463,7 +463,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="masterAlter">
+              {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
@@ -484,7 +484,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
                   }
                 />
-              </div>
+              </div> */}
             </div>
             <div
               className="line"
@@ -715,7 +715,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="masterAlter">
+              {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
@@ -736,7 +736,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
                   }
                 />
-              </div>
+              </div> */}
             </div>
             <div
               className="line"
@@ -933,14 +933,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   placeholder="Enter batch size"
                   value={config?.batchSize || ''}
                   onChange={(e) => {
-                    const numericValue = Math.min(
-                      parseInt(e.target.value) || 0,
-                      5000
-                    );
+                    const inputValue = parseInt(e.target.value) || 0;
+                    const numericValue = Math.min(inputValue, 2000);
                     setBatchSizeError(
-                      numericValue > 5000
-                        ? 'Batch size cannot exceed 5000.'
-                        : ''
+                      inputValue > 2000 ? 'Batch size cannot exceed 2500.' : ''
                     );
                     onChangeVal('batchSize', numericValue);
                   }}
@@ -1061,6 +1057,21 @@ const TallyConfiguration: React.FC<Props> = ({
               </div>
             </div>
           </div>
+        </div>
+      </div>
+      <div className="tallySettingTopSectioon">
+        <h3 className="head">Logs</h3>
+        <div className="form-group rotate arrow" style={{ width: '360px' }}>
+          <label htmlFor="logRotation">Log Rotation Policy:</label>
+          <select
+            id="logRotation"
+            value={config?.logRotation}
+            onChange={(e) => onChangeVal('logRotation', e.target.value)}
+          >
+            <option value="7">7 days</option>
+            <option value="15">15 days</option>
+            <option value="30">30 days</option>
+          </select>
         </div>
       </div>
       <div className="savebutton">

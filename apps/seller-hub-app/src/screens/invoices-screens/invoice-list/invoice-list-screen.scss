@@ -1,0 +1,47 @@
+.invoice-list-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  padding: 14px 16px 14px 16px;
+
+  &-selected {
+    padding-bottom: 100px
+  }
+
+  &-search-result {
+    align-self: flex-start;
+    font-size: 10px;
+    line-height: 14px;
+    color: #595959;
+  }
+}
+
+.tool-tip-trigger {
+  display: inline-block;
+  cursor: pointer;
+}
+
+.tool-tip-container {
+  box-shadow: 0px 0px 12px 0px #00000040;
+  border-radius: 6px;
+  background-color: #ffffff;
+  position: fixed;
+  padding: 16px 20px 16px 16px;
+  top: 55px;
+  right: 16px;
+  z-index: 99;
+  border: 1px solid #d9d9d9;
+  flex: 1;
+  gap: 16px;
+
+  &--content {
+    gap: 12px;
+  }
+
+  &--text {
+    font-size: 14px;
+    color: #262626;
+  }
+}

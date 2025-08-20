@@ -8,7 +8,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useDispatch } from 'react-redux';
-import { DEFINED_FILTERS, SORT_FILTERS } from '../components';
+import { SORT_FILTERS } from '../components';
 import { isAnyFilterSelected } from '../components/filter/helpers';
 
 export const useInitializeFilters = ({
@@ -24,11 +24,11 @@ export const useInitializeFilters = ({
 
   useEffect(() => {
     if (!open) return;
-    const { sortOptions = {}, listFilter = {} } = filters;
+    const { sortOptions = {} } = filters;
 
-    if (isEmpty(sortOptions) || isEmpty(listFilter)) {
+    if (isEmpty(sortOptions)) {
       const staticSortOptions = SORT_FILTERS[route];
-      const staticListFilter = DEFINED_FILTERS[route];
+      // const staticListFilter = DEFINED_FILTERS[route];
 
       dispatch(
         updateFiltersByRoute({
@@ -36,12 +36,11 @@ export const useInitializeFilters = ({
           route,
           filter: {
             sortOptions: staticSortOptions,
-            listFilter: staticListFilter,
           },
         })
       );
     }
-  }, [open, filters]);
+  }, [open, route]);
 
   const onUpdateFilter = (filter: FiltersPayload) => {
     dispatch(updateFiltersByRoute({ route, filter }));

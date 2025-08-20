@@ -9,12 +9,15 @@ import {
   AgentSetupScreen,
   BuildKnowledgeScreen,
   LoginSignupScreen,
+  RetrainAgentScreen,
+  SignupOnboardingScreen,
   TestAgentScreen,
   WabaSetupScreen,
 } from '../screens';
 import {
   AGENT_SETUP_ROUTE,
   BUILD_KNOWLEDGE_ROUTES,
+  SIGNUP_ONBOARDING,
   SIGNUP_ROUTES,
   TEST_AGENT_ROUTES,
   WABA_SETUP_ROUTES,
@@ -48,17 +51,22 @@ export const AppNavigator = () => {
     <div className="app-container">
       {isAuthenticated ? (
         <Routes>
-          <Route path={AGENT_SETUP_ROUTE.path} element={<AgentSetupScreen />} />
+          <Route
+            path={SIGNUP_ONBOARDING.TEST_AGENT.path}
+            element={<SignupOnboardingScreen />}
+          />
+          <Route
+            path={SIGNUP_ONBOARDING.RETRAIN_AGENT.path}
+            element={<RetrainAgentScreen />}
+          />
+          {/* <Route path={AGENT_SETUP_ROUTE.path} element={<AgentSetupScreen />} /> */}
+
           {Object.values(BUILD_KNOWLEDGE_ROUTES).map((route) => (
             <Route path={route.path} element={<BuildKnowledgeScreen />} />
           ))}
           {Object.values(WABA_SETUP_ROUTES).map((route) => (
             <Route path={route.path} element={<WabaSetupScreen />} />
           ))}
-          <Route
-            path={WABA_SETUP_ROUTES.WABA_LOADER.path}
-            element={<WabaSetupScreen />}
-          />
           {Object.values(TEST_AGENT_ROUTES).map((route) => (
             <Route path={route.path} element={<TestAgentScreen />} />
           ))}
@@ -68,7 +76,9 @@ export const AppNavigator = () => {
           />
           <Route
             path="*"
-            element={<Navigate to={AGENT_SETUP_ROUTE.path} replace />}
+            element={
+              <Navigate to={SIGNUP_ONBOARDING.TEST_AGENT.path} replace />
+            }
           />
         </Routes>
       ) : (

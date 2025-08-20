@@ -1,0 +1,88 @@
+.generating-success-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+
+  &-image {
+    width: 120px;
+    height: 120px;
+  }
+
+  &-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    &-heading {
+      color: #091e42;
+      font-size: 20px;
+    }
+
+    &-description {
+      color: #44546f;
+      font-size: 14px;
+    }
+  }
+
+  &-body {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+    justify-content: center;
+
+    &-link {
+      display: flex;
+      justify-content: space-between;
+      background-color: #ebf6fd;
+      border-radius: 6px;
+      color: #000000;
+      width: 100%;
+      padding: 4px 12px;
+      gap: 4px;
+      align-items: center;
+      height: 44px;
+      width: 300px;
+
+      .generated-link {
+        color: #000000;
+      }
+
+      .copy-icon {
+        cursor: pointer;
+      }
+
+      .copied-text {
+        font-size: 14px;
+      }
+    }
+
+    &-button {
+      background-color: transparent;
+      width: fit-content;
+      color: #000000;
+
+      &:hover {
+        background-color: #eff6fa;
+      }
+    }
+  }
+}
+
+.close-icon {
+  width: 18px;
+  height: 18px;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 4px;
+
+  &:hover {
+    background-color: #e8f4fb;
+  }
+}

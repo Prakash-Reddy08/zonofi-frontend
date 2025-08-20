@@ -5,16 +5,23 @@ export const getDocumentAsync = async ({
   type = '*/*',
   multiple = false,
   maxFileSize,
+  source = 'gallery',
 }: {
   type?: string;
   multiple?: boolean;
   maxFileSize?: number;
+  source?: 'gallery' | 'camera';
 }) => {
   const input = document.createElement('input');
   input.style.display = 'none';
   input.setAttribute('type', 'file');
   input.setAttribute('accept', type);
   input.setAttribute('id', uuidv4());
+
+  if (source === 'camera') {
+    input.setAttribute('capture', 'environment');
+  }
+
   if (multiple) {
     input.setAttribute('multiple', 'multiple');
   }
@@ -37,7 +44,7 @@ export const getDocumentAsync = async ({
     input.addEventListener('change', () => {
       const finalData: FileUploadOutput[] = [];
       if (input.files) {
-        const files = Array.from(input.files); // Convert FileList to array
+        const files = Array.from(input.files);
         if (maxFileSize !== undefined) {
           const oversizedFiles = files.filter(
             (file) => file.size > maxFileSize
@@ -57,6 +64,7 @@ export const getDocumentAsync = async ({
 
             reader.onerror = (error) => {
               console.error('Error reading file:', error);
+              alert('Failed to read file');
               reject(
                 new Error(
                   'Failed to read the selected media because the operation failed.'
@@ -73,7 +81,7 @@ export const getDocumentAsync = async ({
 
                 finalData[index] = {
                   uri,
-                  data: data,
+                  data,
                   name: targetFile.name,
                   file: targetFile,
                   lastModified: targetFile.lastModified,

@@ -91,6 +91,13 @@ export const extractDataFromOrder = (
       adjustedPrice,
       productImage: productVariant?.assetUrl,
       orderLineId,
+      facets: productVariant?.facetValues?.map((f) => {
+        return {
+          facetName: f?.facet?.name,
+          facetValue: f?.name,
+          facetValueCode: f?.code,
+        };
+      }),
     };
   });
 
@@ -198,6 +205,13 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       adjustedPrice,
       productImage: productVariant?.assetUrl,
       orderLineId,
+      facets: productVariant?.facetValues?.map((f) => {
+        return {
+          facetName: f?.facet?.name,
+          facetValue: f?.name,
+          facetValueCode: f?.code,
+        };
+      }),
     };
   });
 
@@ -348,6 +362,7 @@ export const extractDataFromCart = (
         promotions,
         freeQuantity,
         promotionName,
+        facets,
       } = line || {};
 
       polines?.push({
@@ -377,6 +392,7 @@ export const extractDataFromCart = (
         uploadedQuantity: 0,
         taxCategory: taxCategory,
         tax: 0,
+        facets,
       });
     });
   });

@@ -24,6 +24,9 @@ export const wabaConfig: Record<any, ColumnConfig> = {
     name: 'Status',
     field: 'component',
   },
+  wabaType: {
+    name: 'WABA Type',
+  },
   action: {
     name: 'Actions',
     alignment: 'flex-end',

@@ -32,6 +32,14 @@ import Offer3 from './pngs/offer3.png';
 import Offer4 from './pngs/offer4.png';
 import Gpay from './pngs/Gpay_icon.png';
 import Kyc from './pngs/kycImage.png';
+import PinkImage from './pngs/J-7120 - Pink_image.png';
+import RosePinkImage from './pngs/rosepink_image.png';
+import CamelImage from './pngs/camel_image.png';
+import SaheliGhera1 from './pngs/Saheli_Ghera1.jpeg';
+import SaheliGhera2 from './pngs/Saheli_Ghera2.jpeg';
+import TruptiFeedinggheraGrey from './pngs/Trupti_FeedinggheraGrey.jpeg';
+import TruptiFeedinggheraPurple from './pngs/Trupti_FeedinggheraPurple.jpeg';
+import TruptiFeedinggheraRed from './pngs/Trupti_FeedinggheraRed.jpeg';
 import UserLogin from './svgs/login_user.svg';
 import ZCoinBackground from './svgs/Zcoins.svg';
 import Promo from './svgs/promo.svg';
@@ -71,6 +79,7 @@ import DownloadInvoiceIcon from './svgs/download_icon.svg';
 import SearchIcon from './svgs/searchicon_order.svg';
 import CartIconOrder from './svgs/cart_icon_order.svg';
 import RightArrow from './svgs/right-arrow.svg';
+import RightArrowBlue from './svgs/right-arrow-blue.svg';
 import LeftArrowWhite from './svgs/left_arrow_white.svg';
 import OrderSuccess from './svgs/ordersuccess_icon.svg';
 import ZotokLogoGreen from './svgs/ZoTok_Logo_Green.svg';
@@ -87,6 +96,7 @@ import PlusPrimaryCyan from './svgs/plus_primary_cyan.svg';
 import MinusPrimaryCyan from './svgs/minus_primary_cyan.svg';
 import Camera from './svgs/camera.svg';
 import Cart from './svgs/cart.svg';
+import CartSmall from './svgs/cart-small.svg';
 import Search from './svgs/search.svg';
 import CameraBlue from './svgs/camera_cyan.svg';
 import DeleteRed from './svgs/delete.svg';
@@ -121,6 +131,11 @@ import VideoPlayIcon from './svgs/video-play.svg';
 import ESBG from './svgs/es-bg.svg';
 import ESBG1 from './pngs/es_bg.png';
 import Whatsapp3D from './pngs/whatsapp3d.png';
+import CalendarIcon from './svgs/calendarIcon.svg';
+import SuccessTick from './svgs/success-tick.svg';
+import WhatsAppIconWhite from './svgs/whatsapp-icon-white.svg';
+import AddedToCart from './svgs/added-to-cart.svg';
+
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -191,6 +206,7 @@ export const SVGS = {
   SearchIcon,
   CartIconOrder,
   RightArrow,
+  RightArrowBlue,
   OrderSuccess,
   LeftArrowWhite,
   ZotokLogoGreen,
@@ -207,6 +223,7 @@ export const SVGS = {
   MinusPrimaryCyan,
   Camera,
   Cart,
+  CartSmall,
   ListView: ListView,
   GridView: GridView,
   Search,
@@ -237,6 +254,10 @@ export const SVGS = {
   CloseIconBlack,
   VideoPlayIcon,
   ESBG,
+  CalendarIcon,
+  SuccessTick,
+  WhatsAppIconWhite,
+  AddedToCart,
 };
 
 export const PNGS = {
@@ -248,4 +269,12 @@ export const PNGS = {
   Kyc: Kyc,
   ESBG1: ESBG1,
   Whatsapp3D: Whatsapp3D,
+  PinkImage,
+  RosePinkImage,
+  CamelImage,
+  SaheliGhera1,
+  SaheliGhera2,
+  TruptiFeedinggheraGrey,
+  TruptiFeedinggheraPurple,
+  TruptiFeedinggheraRed,
 };

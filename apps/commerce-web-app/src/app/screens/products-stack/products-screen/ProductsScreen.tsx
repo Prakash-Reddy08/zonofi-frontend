@@ -8,6 +8,7 @@ import {
   KeyboardItemMetaData,
   SHARED_PNGS,
   EmptyViewNew,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import './product-screen.scss';
 import React, { useContext, useEffect } from 'react';
@@ -46,6 +47,10 @@ import {
   CreateProductDropdown,
   ProductSearchCard,
   ProductDetailsParentDrawer,
+  SelectTemplateDrawer,
+  GeneratingPDFModal,
+  GeneratingFailedModal,
+  GeneratingSuccessModal,
 } from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -144,6 +149,21 @@ export const ProductsScreen: React.FC = () => {
     onClickParentSKU,
     selectedVariantsIds,
     setSelectedVariantsIds,
+    shareCatalogueOpen,
+    setShareCatalogueOpen,
+    openTemplateDrawer,
+    onOpenTemplateDrawer,
+    onCloseTemplateDrawer,
+    generateCataloguePDF,
+    closeTemplateFooter,
+    selectedTemplate,
+    setSelectedTemplate,
+    generatedPdfLink,
+    isGeneratingPDF,
+    isGenerationSuccess,
+    isGenerationFailed,
+    setIsGenerationFailed,
+    setIsGenerationSuccess,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -216,8 +236,7 @@ export const ProductsScreen: React.FC = () => {
   useEffect(() => {
     if (
       isJTBDTourActive &&
-      (currentTooltipId === 'manage-prices' ||
-        currentTooltipId === 'assign-category') &&
+      currentTooltipId === 'manage-prices' &&
       currentTooltipIndex === 0
     ) {
       setPopup(true);
@@ -346,6 +365,7 @@ export const ProductsScreen: React.FC = () => {
                         setDisableProducts={setDisableProducts}
                         goToUploadProductHistory={goToUploadProductHistory}
                         setIsOpenDownloads={setIsOpenDownloads}
+                        setShareCatalogueOpen={setShareCatalogueOpen}
                       />,
                     ]
                   : []
@@ -403,6 +423,7 @@ export const ProductsScreen: React.FC = () => {
               setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
               productsResponse={productsResponse?.data?.products ?? []}
               onClickParentSKU={onClickParentSKU}
+              shareCatalogueOpen={shareCatalogueOpen}
             />
           ) : appliedFilters &&
             !isEmpty(
@@ -467,7 +488,8 @@ export const ProductsScreen: React.FC = () => {
         ) : null}
         {selectedTab === 0 && userType === 'principal' && categoryEdit ? (
           <ProductCategoryMap
-            selectedIds={selectedVariantsIds}
+            selectedIds={selectedIds}
+            selectedVariantIds={selectedVariantsIds}
             setSelectedIds={setSelectedIds}
             fetchProducts={getProducts}
             setCategoryEdit={setCategoryEdit}
@@ -481,6 +503,7 @@ export const ProductsScreen: React.FC = () => {
               )
               ?.map((y) => y?.categories)
               ?.flat()}
+            setSelectedVariantsIds={setSelectedVariantsIds}
           />
         ) : enableProducts || disableProducts ? (
           <SegmentActionsFooter
@@ -507,6 +530,39 @@ export const ProductsScreen: React.FC = () => {
             primaryBtnIconType={'antdesign'}
             bgColor="#132C45"
             selectedSegments={selectedIds.length}
+          />
+        ) : shareCatalogueOpen ? (
+          <CustomFooter
+            bgColor={'#132C45'}
+            left={
+              <div className="catalogue-footer-left primary-font-regular">
+                <span className="catalogue-footer-left-count">{`${selectedIds.length} Selected`}</span>
+                <span
+                  className="catalogue-footer-left-text-btn"
+                  onClick={() => {
+                    setSelectedIds([]);
+                  }}
+                >
+                  Clear Selection
+                </span>
+              </div>
+            }
+            right={
+              <div className="catalogue-footer-right">
+                <ZoButton
+                  onClick={onOpenTemplateDrawer}
+                  label={'Select Template'}
+                  endIcon={<img src={SHARED_SVGS.ArrowRightWhite} alt="" />}
+                  className="catalogue-footer-right-btn"
+                />
+                <ZoButton
+                  onClick={closeTemplateFooter}
+                  label={''}
+                  endIcon={<SHARED_SVGS.CloseRedIcon width={20} height={20} />}
+                  className="catalogue-footer-right-close"
+                />
+              </div>
+            }
           />
         ) : (
           selectedTab === 0 &&
@@ -612,6 +668,25 @@ export const ProductsScreen: React.FC = () => {
           onViewStatus={onViewUploadStatus}
         />
       )}
+      {openTemplateDrawer && (
+        <SelectTemplateDrawer
+          onClose={onCloseTemplateDrawer}
+          onSave={generateCataloguePDF}
+          selectedTemplate={selectedTemplate}
+          setSelectedTemplate={setSelectedTemplate}
+        />
+      )}
+      <GeneratingPDFModal open={isGeneratingPDF} />
+      <GeneratingFailedModal
+        open={isGenerationFailed}
+        onClose={() => setIsGenerationFailed(false)}
+        retry={generateCataloguePDF}
+      />
+      <GeneratingSuccessModal
+        open={isGenerationSuccess}
+        onClose={() => setIsGenerationSuccess(false)}
+        link={generatedPdfLink}
+      />
     </>
   );
 };

@@ -32,10 +32,3 @@ export enum PaymentSubTag {
   CREDIT_NOTE = 'credit_note',
   REFUND = 'refund',
 }
-
-export enum TemplateButtonTypeEnum {
-  SYSTEM = 'system',
-  URL = 'url',
-  QUICK_REPLY = 'quick_reply',
-  INTERACTIVE = 'interactive',
-}

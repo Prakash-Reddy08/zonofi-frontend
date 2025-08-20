@@ -18,6 +18,7 @@ interface Props {
   subHeaderText: string;
   onSearchTextChange: (text: string) => void;
   searchText: string;
+  searchPlaceholder: string;
 }
 
 const INPUT_HEIGHT = 36;
@@ -34,6 +35,7 @@ export const AssignSegmentsModalHeader: React.FC<Props> = ({
   subHeaderText,
   onSearchTextChange,
   searchText,
+  searchPlaceholder = '',
 }) => {
   return (
     <View
@@ -125,11 +127,11 @@ export const AssignSegmentsModalHeader: React.FC<Props> = ({
           <TextInput
             style={styles.input}
             onChangeText={onSearchTextChange}
-            placeholder={Strings.SEARCH_SEGMENTS}
+            placeholder={searchPlaceholder}
             value={searchText}
           />
           {searchText && (
-            <TouchableOpacity onPress={() => onSearchTextChange('', true)}>
+            <TouchableOpacity onPress={() => onSearchTextChange('')}>
               <SVGS.CrossBlack />
             </TouchableOpacity>
           )}

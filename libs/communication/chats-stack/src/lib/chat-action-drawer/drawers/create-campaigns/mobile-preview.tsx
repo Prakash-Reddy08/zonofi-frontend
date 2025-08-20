@@ -165,7 +165,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
         >
           {/* <img
             src={product?.imgUrl}
-            alt="Uploaded"
+            alt="Uploaded" 
             style={{
               width: '80%',
               height: '100%',
@@ -191,7 +191,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           }}
         >
           <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} />
-          {/* <div>
+          <div>
             {processProductText(
               {
                 messages: product?.messages?.map((x) => x?.value),
@@ -199,7 +199,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               },
               theme
             )}
-          </div> */}
+          </div>
         </div>
         <div
           className="campaign-mobile-preview-hr-line"
@@ -278,7 +278,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     templateDescription:
                       selectedTemplate?.templateDescription ?? '',
                   },
-                  theme
+                  theme,
+                  true
                 )}
               </div>
             </div>
@@ -466,7 +467,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     templateDescription:
                       selectedTemplate?.templateDescription ?? '',
                   },
-                  theme
+                  theme,
+                  true
                 )}
               </div>
             </div>
@@ -521,7 +523,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     templateDescription:
                       selectedTemplate?.templateDescription ?? '',
                   },
-                  theme
+                  theme,
+                  true
                 )}
               </div>
             </div>

@@ -34,7 +34,7 @@ export const Toast: React.FC = () => {
       const timer = setTimeout(() => {
         setShowToast(false);
         dispatch(hideToast());
-      }, 2000);
+      }, 3000);
 
       return () => clearTimeout(timer);
     } else {

@@ -398,6 +398,7 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
+  overflow: scroll;
   // margin: 8px;
   gap: 16px;
   // border: 1px solid #d9d9d9;
@@ -533,6 +534,4 @@
   justify-content: flex-end;
 }
 .allInclusive-templateDetails-screen {
-  height: 300px;
-  overflow-y: scroll;
 }

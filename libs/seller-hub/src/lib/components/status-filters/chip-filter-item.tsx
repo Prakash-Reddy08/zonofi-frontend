@@ -1,10 +1,5 @@
 import React from 'react';
-
-export interface ChipDataItem {
-  id: string;
-  value: string;
-  selected: boolean;
-}
+import { ChipDataItem } from '../../types';
 
 interface ChipFilterItemProps extends ChipDataItem {
   onPress: () => void;

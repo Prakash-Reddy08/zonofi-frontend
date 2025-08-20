@@ -17,7 +17,7 @@ export interface CustomerDetails {
   id: string;
   companyName: JSX.Element | string;
   customerName: string;
-  mobileNumber: string;
+  mobileNumber?: string;
   address?: string;
   invitationNotSent?: boolean;
   invitationSent?: boolean;
@@ -220,7 +220,7 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
         </div>
       </div>
       {isTourActive && activeTourTooltipIndex === 1 && index === 0 && (
-        <CustomBeacon style={{ top: '37%', left: '70%' }} />
+        <CustomBeacon style={{ top: '25%', left: '78%' }} />
       )}
     </div>
   );

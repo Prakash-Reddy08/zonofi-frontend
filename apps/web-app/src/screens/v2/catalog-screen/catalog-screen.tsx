@@ -10,9 +10,17 @@ import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useLocation } from 'react-router-dom';
 import { isUndefined } from 'lodash';
 import { FallBackScreen } from '@zonofi/zono-money-whatsapp-stack';
+import {
+  dispatch,
+  getIsSimulation,
+  updateCurrentTooltipIndex,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import { sendWAEventToParent } from '@zonofi/zono-money-helpers';
 
 export const CatalogScreen: React.FC = () => {
   const location = useLocation();
+  const isSimulation = useAppSelector(getIsSimulation);
 
   const isCatalogue = location?.pathname?.includes('catalogue');
   const isPriceList = location?.pathname?.includes('pricelist');
@@ -51,6 +59,7 @@ export const CatalogScreen: React.FC = () => {
     toggleCatalogView,
     isCatalogueViewToggleDisabled,
     catalogueView,
+    isParentView,
   } = useCatalogScreen();
 
   return (
@@ -90,51 +99,6 @@ export const CatalogScreen: React.FC = () => {
           <span className="font-primary-semibold">{error?.message}</span>
         </div>
       )}
-      {/* {!isCatalogueLoading && !error?.show && productsList?.length === 0 && (
-        // <span>No Result found</span>
-        <FallBackScreen
-          image={SVGS.EmptyCart}
-          message="Oops! No results found."
-          description="Try refining your search or explore other categories."
-        />
-      )} */}
-      {/* {isCatalogueLoading ? (
-        <div className="catalog-screen-v2-loading">
-          <LoadingSpinner />
-        </div>
-      ) : productsList?.length !== 0 ? (
-        <>
-          <div
-            className={`catalog-list${listView ? '-grid' : ''}`}
-            onTouchMove={onScroll}
-          >
-            <CatalogList
-              catalogueView={catalogueView}
-              products={productsList}
-              onIncrement={onIncrement}
-              onDecrement={onDecrement}
-              onAddToCart={onAddToCart}
-              onDelete={onDelete}
-              onChangeQuantity={onChangeQuantity}
-              showImage={showImage}
-              showPrice={showPrice}
-              listView={listView}
-            />
-            <div ref={lastItemRef} className="lastItemRef" />
-          </div>
-          {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
-            <div className="catalog-screen-v2-list-loading font-primary">
-              <LoadingSpinner size={'small'} />
-            </div>
-          )}
-        </>
-      ) : error?.show ? null : (
-        <FallBackScreen
-          image={SVGS.EmptySearch}
-          message="Oops! No results found."
-          description="Try refining your search or explore other categories."
-        />
-      )} */}
       {isCatalogueLoading ? (
         <div className="catalog-screen-v2-loading">
           <LoadingSpinner />
@@ -144,6 +108,13 @@ export const CatalogScreen: React.FC = () => {
           image={SVGS.EmptySearch}
           message="Oops! No products found."
           description=""
+          {...(isSimulation
+            ? {
+                buttonName: 'Back to Whatsapp Simulator',
+                onButtonClick: () =>
+                  sendWAEventToParent({ noProductsFound: true }),
+              }
+            : {})}
         />
       ) : productsList?.length > 0 ? (
         <>
@@ -194,7 +165,12 @@ export const CatalogScreen: React.FC = () => {
               </div>
               <div
                 className="catalog-screen-v2-footer-popup-right"
-                onClick={onSuccess}
+                onClick={() => {
+                  onSuccess();
+                  if (isSimulation) {
+                    dispatch(updateCurrentTooltipIndex(2));
+                  }
+                }}
               >
                 <span>Go To Cart</span>
                 <img

@@ -249,6 +249,9 @@ export interface CatalogListData {
   isLoading?: boolean;
   categories?: ProductVariantCategory[];
   productId: number;
+  pvIds: number[];
+  accQty: number;
+  facets: Facets[];
 }
 
 export interface ProductVariantCategory {
@@ -532,4 +535,16 @@ export interface GenerateProductCatalogPDFRequest {
     sellerWorkspaceId: string;
   };
   body: { templateName: SelectedTemplateType; productVariantIds: string[] };
+}
+
+export type GenerateCustomerPricingPDFResponse = string;
+export interface GenerateCustomerPricingPDFRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    templateName: SelectedTemplateType;
+    productVariantIds: string[];
+    customerId: string;
+  };
 }

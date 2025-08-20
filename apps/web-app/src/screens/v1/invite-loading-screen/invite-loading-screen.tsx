@@ -1,5 +1,4 @@
 import { getConfigValue } from '@zonofi/common';
-import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
@@ -7,10 +6,13 @@ import {
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
+  updateCurrentTooltipIndex,
+  updateisSimulation,
+  updateIsTourActive,
   useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -19,10 +21,8 @@ import {
 } from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
-  const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const params = useParams();
-  const location = useLocation();
   const { inviteId } = params;
   const [searchParams] = useSearchParams();
   const redirectUrl = searchParams.get('redirectUrl');
@@ -41,11 +41,14 @@ export const InviteLoadingScreen: React.FC = () => {
   const productId = searchParams.get('productId');
   const pvId = searchParams.get('pvId');
   const userId = searchParams.get('userId');
+  const isSimulation = searchParams.get('isSimulation');
+  const waSessionId = searchParams.get('sessionId');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
   ];
   const isMember = searchParams.get('isMember') === 'true';
+  console.log('test: zonoMoney isSimulation: ', isSimulation);
 
   const [error, setError] = useState({
     show: false,
@@ -62,11 +65,25 @@ export const InviteLoadingScreen: React.FC = () => {
     }
   }, [token]);
 
+  React.useEffect(() => {
+    console.log('targettttttttttttt', target, esLinkId, searchParams);
+    if (target === 'es') {
+      navigate(
+        `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`
+      );
+    }
+  }, [target]);
+
   useEffect(() => {
     console.log('2nd consle log');
+    if (isSimulation === 'true') {
+      dispatch(updateisSimulation(true));
+      dispatch(updateIsTourActive(true));
+      dispatch(updateCurrentTooltipIndex(0));
+    }
     if (redirectUrl) {
       getRedirectUrl();
-    } else if (inviteId) {
+    } else if (inviteId || target === 'es') {
       console.log('before fetching inviteId', inviteId);
       const baseUrl = getConfigValue('API_ENDPOINT');
       console.log('baseUrl: ', baseUrl);
@@ -107,6 +124,7 @@ export const InviteLoadingScreen: React.FC = () => {
               phone: responseData?.telephone,
               workspaceId: '',
               inviteType: responseData?.invite?.inviteType,
+              waSessionId,
             },
             isMember,
           };
@@ -142,15 +160,26 @@ export const InviteLoadingScreen: React.FC = () => {
                 pvIds ? `?pvIds=${pvIds}` : ``
               }`
             );
+          } else if (target === 'es') {
+            navigate(
+              `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`
+            );
           } else if (target === 'price-list' && pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
           } else if (target === 'survey' && surveyFormId) {
             navigate(`${WEBROUTES.SURVEY_FORM}/${surveyFormId}`);
           } else if (target === 'product') {
+            let params = [];
+            if (pvId) {
+              params?.push(`pvId=${pvId}`);
+            }
+            if (campaignId) {
+              params?.push(`campaignId=${campaignId}`);
+            }
             navigate(
               `${WEBROUTES.PRODUCT_DETAILS}${productId ? `/${productId}` : ``}${
-                pvId ? `?pvId=${pvId}` : ``
-              }${campaignId ? `?campaignId=${campaignId}` : ``}`
+                params?.length !== 0 ? '?' : ''
+              }${params?.join('&')}`
             );
           } else if (target) {
             if (target === 'catalog') {
@@ -184,15 +213,6 @@ export const InviteLoadingScreen: React.FC = () => {
       console.log('after fetching inviteId', inviteId);
     }
   }, [inviteId]);
-
-  React.useEffect(() => {
-    console.log('targettttttttttttt', target, esLinkId, searchParams);
-    if (target === 'es') {
-      navigate(
-        `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`
-      );
-    }
-  }, [target]);
 
   const getRedirectUrl = () => {
     const temp = new URLSearchParams(window.location.search);
@@ -297,7 +317,7 @@ export const InviteLoadingScreen: React.FC = () => {
       {error?.show ? (
         <>
           <h2>{error?.code}</h2>
-          <span style={{ ...theme.fontConfig.semiBold }}>{error?.details}</span>
+          <span className="font-primary-semibold">{error?.details}</span>
         </>
       ) : (
         <LoadingSpinner />

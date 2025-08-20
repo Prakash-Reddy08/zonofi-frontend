@@ -16,7 +16,11 @@ export const getActiveItemIndex = (
     itemOrderInFirebase + 1
   );
 
-  return itemOrderInFirebase + 1;
+  if (itemOrderInFirebase <= tourDataFromUpdateTourProgress?.length) {
+    return itemOrderInFirebase + 1;
+  } else {
+    return itemOrderInFirebase;
+  }
 };
 
 export const updateTourItemsThroughNormalFlow = (

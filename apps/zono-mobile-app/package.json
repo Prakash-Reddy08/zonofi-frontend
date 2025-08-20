@@ -97,6 +97,7 @@
     "@legendapp/list": "*",
     "dayjs": "*",
     "i18next": "*",
-    "react-i18next": "*"
+    "react-i18next": "*",
+    "react-native-video": "*"
   }
 }
