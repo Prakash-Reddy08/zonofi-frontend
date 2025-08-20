@@ -45,6 +45,7 @@ export const useChatActionViewIssueThread = ({
           ? IssueStatus.OPEN
           : IssueStatus.CLOSED,
       noChannelUpdate: true,
+      isActive: channelDetails?.issueStatus !== IssueStatus.CLOSED,
     });
   }, [
     sellerWorkspaceId,
