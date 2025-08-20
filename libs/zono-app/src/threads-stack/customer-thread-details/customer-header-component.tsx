@@ -13,6 +13,7 @@ import { CustomerActionsInfoScroll } from './customer-actions-info-component';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { isIos } from '@zonofi/common';
+import { Strings } from '../../locales';
 
 interface CustomerHeaderComponentInterface {
   isShowLoader: boolean;

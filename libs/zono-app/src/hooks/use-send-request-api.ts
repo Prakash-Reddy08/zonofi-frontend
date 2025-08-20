@@ -16,7 +16,7 @@ import {
 import { NavigationProp } from '@react-navigation/native';
 import { MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 interface UseSendActionParams {
   navigation: NavigationProp<any>;

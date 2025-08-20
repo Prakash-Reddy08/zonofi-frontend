@@ -6,7 +6,8 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
+import { Strings } from '../../locales';
 
 type Params = {
   onClose: () => void;
