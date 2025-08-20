@@ -1,0 +1,81 @@
+.zo-sync-install-view {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  &-upload-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    &-heading {
+      font-size: 16px;
+      color: #262626;
+    }
+  }
+  &-external-system-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    &-heading {
+      font-size: 16px;
+      color: #262626;
+    }
+  }
+}
+.zo-sync-install-view-card {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d9d9d9;
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  gap: 20px;
+  &-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 2px;
+    &-heading {
+      font-size: 14px;
+      color: #262626;
+    }
+    &-description {
+      font-size: 12px;
+      color: #595959;
+    }
+  }
+  &-button-with-dropdown {
+    position: relative;
+
+    &-options {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #ddd;
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+      z-index: 10;
+      max-height: 200px;
+      overflow-y: auto;
+      width: max-content;
+
+      .dropdown-option {
+        padding: 10px 16px;
+        cursor: pointer;
+        text-align: left;
+        &:hover {
+          background-color: #f5f7fa;
+        }
+      }
+    }
+  }
+}
+.invalid-file-message {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #dd360c;
+  font-size: 12px;
+}

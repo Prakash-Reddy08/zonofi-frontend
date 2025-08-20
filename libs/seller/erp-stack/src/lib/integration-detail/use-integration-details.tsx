@@ -72,6 +72,8 @@ export const useIntegrationDetail = ({
     useUploadInvoicePdfTemplateMutation();
   const [isPreview, setIsPreview] = useState(false);
   const [showInvoicePdfParser, setShowInvoicePdfParser] = useState(false);
+  const [showSFTPCredentialsDrawer, setShowSFTPCredentialsDrawer] =
+    useState(false);
   const integration = availableIntegrations.find((item) => item?.id === id);
 
   const metadata = useMemo(() => {
@@ -178,6 +180,10 @@ export const useIntegrationDetail = ({
         sellerWorkspaceId: workspaceId,
       },
     });
+  };
+
+  const onClickGenerateSftpCredentials = () => {
+    setShowSFTPCredentialsDrawer(true);
   };
   const getDescription = () => {
     switch (id) {
@@ -482,5 +488,8 @@ export const useIntegrationDetail = ({
     setShowInvoicePdfParser,
     isPreview,
     setIsPreview,
+    onClickGenerateSftpCredentials,
+    showSFTPCredentialsDrawer,
+    setShowSFTPCredentialsDrawer,
   };
 };
