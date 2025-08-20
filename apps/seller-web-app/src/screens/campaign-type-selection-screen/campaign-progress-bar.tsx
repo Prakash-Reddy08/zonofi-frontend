@@ -85,8 +85,8 @@ export const CampaignProgressBar: React.FC<CampaignProgressBarProps> = ({
               ? 'Publishing...'
               : 'Published'
             : stage === 'publish'
-              ? 'Publishing to Facebook...'
-              : 'Published'
+            ? 'Publishing to Facebook...'
+            : 'Published'
         }
         showLine={true}
       />
@@ -98,8 +98,8 @@ export const CampaignProgressBar: React.FC<CampaignProgressBarProps> = ({
               ? 'Sending...'
               : 'Sent to test customers'
             : stage === 'send'
-              ? 'Activating Ad...'
-              : 'Ad Is Activated'
+            ? 'Activating Ad...'
+            : 'Ad Is Activated'
         }
       />
     </div>

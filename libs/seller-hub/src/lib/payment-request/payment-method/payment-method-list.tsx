@@ -13,7 +13,7 @@ import { usePaymentMethods } from '../hooks';
 import { upperCase } from 'lodash';
 interface PaymentMethodsListProps {
   onSendPaymentRequest: (
-    selectedMethods: Record<string, string | null>,
+    selectedMethods: Record<string, string | null>
   ) => void;
   showLoading?: boolean;
 }

@@ -16,7 +16,7 @@ interface AddProductGroupModalProps {
   onMediaUpload: (
     imgs: UploadFile[],
     isAppend: boolean,
-    currentIndex: string | null,
+    currentIndex: string | null
   ) => void;
   galleryImgs: PhotoProps[];
   actionImgId: string;

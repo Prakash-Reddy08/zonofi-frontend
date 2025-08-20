@@ -3,7 +3,7 @@ import { lazy } from 'react';
 import { JTBDScreen } from '../../../screens';
 
 const HomeLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.HomeLayout })),
+  import('../../../screens').then((m) => ({ default: m.HomeLayout }))
 );
 
 const miscSellerAppRoutes = [

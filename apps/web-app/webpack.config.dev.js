@@ -18,14 +18,14 @@ module.exports = composePlugins(withNx(), async (config) => {
         analyzerMode: 'server',
         analyzerPort: 8888,
         openAnalyzer: false,
-      }),
+      })
     );
   }
 
   config.plugins.push(
     new webpack.DefinePlugin({
       __DEV__: process.env.NODE_ENV !== 'production',
-    }),
+    })
   );
 
   config.output.filename = '[name].[contenthash].js';
@@ -133,7 +133,7 @@ module.exports = composePlugins(withNx(), async (config) => {
           },
         },
       ],
-    },
+    }
   );
 
   return config;

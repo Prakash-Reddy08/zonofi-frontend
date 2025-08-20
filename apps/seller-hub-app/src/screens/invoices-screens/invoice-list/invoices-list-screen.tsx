@@ -86,7 +86,7 @@ export const InvoiceListScreen: React.FC = () => {
           setAppliedStatus(id ? [id as InvoiceStatusEnum] : []),
       },
     ],
-    [appliedDateRange, statusFilters],
+    [appliedDateRange, statusFilters]
   );
 
   const onInvoicePress = () => {
@@ -114,7 +114,7 @@ export const InvoiceListScreen: React.FC = () => {
         onPress: onInvoicePress,
       },
     ],
-    [onPaymentRequest, onInvoicePress],
+    [onPaymentRequest, onInvoicePress]
   );
 
   return (

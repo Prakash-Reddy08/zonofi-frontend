@@ -172,8 +172,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                   ? onChange(
                       'assignedParsedCustomerIds',
                       assignedParsedCustomerIds?.filter(
-                        (x) => x !== item?.inviteId,
-                      ),
+                        (x) => x !== item?.inviteId
+                      )
                     )
                   : onChange('assignedParsedCustomerIds', [
                       ...(assignedParsedCustomerIds
@@ -237,7 +237,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           setPageNo: setPageNo,
           pageNo: pageNo,
           lastPage: Math.ceil(
-            (campaignCustomersResponse?.data?.data?.totalItems || 0) / pageSize,
+            (campaignCustomersResponse?.data?.data?.totalItems || 0) / pageSize
           ),
           setPageSize: setPageSize,
           pageSize: pageSize,
@@ -295,8 +295,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
               customersData?.filter(
                 (invite, index, self) =>
                   index ===
-                  self.findIndex((i) => i.inviteId === invite.inviteId),
-              ) ?? [],
+                  self.findIndex((i) => i.inviteId === invite.inviteId)
+              ) ?? []
             ) || []
           }
           overrideCellWidth={true}
@@ -356,7 +356,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                     styles: { fontWeight: '600' },
                     onClick: () => {
                       removeCustomer(
-                        campaignData?.assignedParsedCustomerIds ?? [],
+                        campaignData?.assignedParsedCustomerIds ?? []
                       );
                       onChange('assignedParsedCustomerIds', []);
                     },

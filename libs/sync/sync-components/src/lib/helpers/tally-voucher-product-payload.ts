@@ -1,6 +1,6 @@
 export const getTallyVoucherProductsWithDateRange = (
   fromDate: string,
-  companyName?: string,
+  companyName?: string
 ) => {
   return `
      <ENVELOPE>
@@ -41,7 +41,7 @@ export const getTallyVoucherProductsWithDateRange = (
 
 export const getTallyVoucherProductsWithAlterId = (
   alterId: string,
-  companyName?: string,
+  companyName?: string
 ) => {
   return `
       <ENVELOPE>
@@ -82,7 +82,7 @@ export const getTallyVoucherProductsWithAlterId = (
 export const getTallyVoucherProducts = (
   fromDate: string,
   alterId?: string,
-  companyName?: string,
+  companyName?: string
 ) => {
   // const alterIdNumber = Number(alterId);
   // const alterIdCondition =

@@ -80,7 +80,7 @@ export const conversationApi = zonoApi.injectEndpoints({
             dispatch(loadConversationStatusMap(statusMap));
           })
           .catch((error) =>
-            console.log('getConversationStatuses error', error),
+            console.log('getConversationStatuses error', error)
           );
       },
     }),

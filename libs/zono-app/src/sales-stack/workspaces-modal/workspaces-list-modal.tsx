@@ -44,7 +44,7 @@ export const WorkspacesListModal = forwardRef(
 
     const filteredWorkspaces = useMemo(() => {
       return workspacesList?.filter(
-        (workspace) => workspace.id !== currentWorkspace?.id,
+        (workspace) => workspace.id !== currentWorkspace?.id
       );
     }, [currentWorkspace]);
 
@@ -125,5 +125,5 @@ export const WorkspacesListModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

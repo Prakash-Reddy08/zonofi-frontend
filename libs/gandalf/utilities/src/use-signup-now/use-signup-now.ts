@@ -69,7 +69,7 @@ export const useSignUpNow = ({
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const location = useLocation();
   const [isLoginScreen, setIsLoginScreen] = useState<boolean>(
-    location.pathname === '/login',
+    location.pathname === '/login'
   );
   const [getOrderConfigDetails] = useLazyGetConfigDetailsQuery();
   const [getUserPermissions, getUserPermissionsResponse] =
@@ -108,7 +108,7 @@ export const useSignUpNow = ({
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
     return `${String(minutes).padStart(2, '0')}:${String(
-      remainingSeconds,
+      remainingSeconds
     ).padStart(2, '0')}`;
   };
 
@@ -191,8 +191,8 @@ export const useSignUpNow = ({
         errorMsg: !isNumeric
           ? 'Only numbers allowed'
           : !isValid
-            ? 'Invalid Mobile Number'
-            : '',
+          ? 'Invalid Mobile Number'
+          : '',
       });
       return isValid;
     }

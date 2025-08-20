@@ -38,7 +38,7 @@ export const useTokenizedPaginatedList = <T>({
 
   const combinedDeps = useMemo(
     () => [sellerWorkspaceId, ...dependencies],
-    [sellerWorkspaceId, ...dependencies],
+    [sellerWorkspaceId, ...dependencies]
   );
 
   const onScroll = () => {

@@ -95,14 +95,14 @@ export const campaginsApi = Api.injectEndpoints({
           const statusList = mapDataToInputItems(
             statusArray,
             'id',
-            'name',
+            'name'
           ).filter((x: any) => x.value);
 
           dispatch(
             addListInputItems({
               inputItems: statusList,
               key: ListInputItemOptions.campaignStatus,
-            }),
+            })
           );
 
           if (
@@ -113,15 +113,15 @@ export const campaginsApi = Api.injectEndpoints({
               if (getActiveTourTooltipIndex(store.getState()) === 10) {
                 dispatch(
                   updateActiveTourTooltipIndex(
-                    getActiveTourTooltipIndex(store.getState()) + 1,
-                  ),
+                    getActiveTourTooltipIndex(store.getState()) + 1
+                  )
                 );
                 const checklistItemId = getTourDataFromFirbase(
-                  store.getState(),
+                  store.getState()
                 )?.find(
                   (item) =>
                     item?.order ===
-                    getActiveChecklistItemIndex(store.getState()),
+                    getActiveChecklistItemIndex(store.getState())
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
               }
@@ -129,7 +129,7 @@ export const campaginsApi = Api.injectEndpoints({
               updateTourItemsThroughNormalFlow(
                 false,
                 getTourDataFromFirbase(store.getState()),
-                9,
+                9
               );
             }
           }
@@ -138,7 +138,7 @@ export const campaginsApi = Api.injectEndpoints({
       transformResponse: (
         createResponse: CreateCampaignResponse,
         meta,
-        arg,
+        arg
       ) => {
         const startDate = arg?.body.get('startDate');
 
@@ -300,11 +300,11 @@ export const campaginsApi = Api.injectEndpoints({
               if (getActiveTourTooltipIndex(store.getState()) === 13) {
                 dispatch(updateActiveTourTooltipIndex(11));
                 const checklistItemId = getTourDataFromFirbase(
-                  store.getState(),
+                  store.getState()
                 )?.find(
                   (item) =>
                     item?.order ===
-                    getActiveChecklistItemIndex(store.getState()),
+                    getActiveChecklistItemIndex(store.getState())
                 )?.id;
                 checklistItemId && updateTourProgress(checklistItemId);
               }
@@ -312,7 +312,7 @@ export const campaginsApi = Api.injectEndpoints({
               updateTourItemsThroughNormalFlow(
                 false,
                 getTourDataFromFirbase(store.getState()),
-                8,
+                8
               );
             }
             dispatch(updateActiveChecklistItemIndex(8));
@@ -350,11 +350,11 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview === 'LIST'
                     ? 'One Frame'
                     : imagePreview === 'CUSTOM'
-                      ? 'Custom'
-                      : 'Carousel',
+                    ? 'Custom'
+                    : 'Carousel',
                 eitherOr: true,
                 selected: false,
-              }),
+              })
             );
             const typeArray = data?.type?.map((type) => ({
               id: type,
@@ -367,21 +367,21 @@ export const campaginsApi = Api.injectEndpoints({
               statusArray,
               'id',
               'name',
-              'false',
+              'false'
             )?.filter((x: any) => x.value);
 
             const imagePreviewList = mapDataToInputItems(
               imagePreviewArray,
               'id',
               'name',
-              'false',
+              'false'
             )?.filter((x: any) => x?.value);
 
             const typeList = mapDataToInputItems(
               typeArray,
               'id',
               'name',
-              'false',
+              'false'
             )?.filter((x: any) => x?.value);
 
             dispatch(
@@ -392,7 +392,7 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview: imagePreviewList,
                   type: typeList,
                 },
-              }),
+              })
             );
             dispatch(
               updateSiftByScreen({
@@ -402,7 +402,7 @@ export const campaginsApi = Api.injectEndpoints({
                   imagePreview: imagePreviewList,
                   type: typeList,
                 },
-              }),
+              })
             );
           } else {
             const mappings: Mappings<CampaignFiltersResponse>[] = [
@@ -431,7 +431,7 @@ export const campaginsApi = Api.injectEndpoints({
               updateMobileFiltersByScreen({
                 screen: MobileSiftScreen.CAMPAIGNS,
                 filter: { listFilter },
-              }),
+              })
             );
           }
         });
@@ -561,7 +561,7 @@ export const campaginsApi = Api.injectEndpoints({
               id: dynamic.id,
               name: dynamic.name,
               selected: false,
-            }),
+            })
           );
 
           const routesArray = data?.data?.filters?.routes?.map((route) => ({
@@ -575,7 +575,7 @@ export const campaginsApi = Api.injectEndpoints({
               id: segment?.id,
               name: segment?.name,
               selected: false,
-            }),
+            })
           );
 
           // const campaignStatusList = mapDataToInputItems(
@@ -589,28 +589,28 @@ export const campaginsApi = Api.injectEndpoints({
             campaignStatusArray,
             'id',
             'name',
-            ListInputItemOptions.campaignStatus,
+            ListInputItemOptions.campaignStatus
           )?.filter((x: any) => x.value);
 
           const dynamicSegments = mapDataToInputItemsFromAppliedFilter(
             dynamicSegmentsArray,
             'id',
             'name',
-            ListInputItemOptions.dynamicSegments,
+            ListInputItemOptions.dynamicSegments
           )?.filter((x: any) => x.value);
 
           const routes = mapDataToInputItemsFromAppliedFilter(
             routesArray,
             'id',
             'name',
-            ListInputItemOptions.routes,
+            ListInputItemOptions.routes
           )?.filter((x: any) => x.value);
 
           const segments = mapDataToInputItemsFromAppliedFilter(
             segmentsArray,
             'id',
             'name',
-            ListInputItemOptions.segments,
+            ListInputItemOptions.segments
           )?.filter((x: any) => x.value);
 
           dispatch(
@@ -622,7 +622,7 @@ export const campaginsApi = Api.injectEndpoints({
                 routes,
                 segments,
               },
-            }),
+            })
           );
         });
       },

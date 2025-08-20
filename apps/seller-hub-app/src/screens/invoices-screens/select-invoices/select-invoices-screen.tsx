@@ -67,7 +67,7 @@ export const SelectInvoicesScreen: React.FC = () => {
           setAppliedStatus(id ? [id as InvoiceStatusEnum] : []),
       },
     ],
-    [appliedDateRange, statusFilters],
+    [appliedDateRange, statusFilters]
   );
 
   const getTitle = () => {

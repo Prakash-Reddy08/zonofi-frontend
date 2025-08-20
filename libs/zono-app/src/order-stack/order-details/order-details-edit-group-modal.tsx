@@ -45,7 +45,7 @@ interface OrderDetailsEditModalGroupProps {
     line: ComOrderDataLine,
     discountType: DiscountType,
     discount: number,
-    orderDiscountType: OrderDiscountLevel,
+    orderDiscountType: OrderDiscountLevel
   ) => void;
   getOrder: () => void;
   orderId: string;
@@ -55,7 +55,7 @@ interface OrderDetailsEditModalGroupProps {
 export const OrderDetailsEditModalGroup = forwardRef(
   (
     props: OrderDetailsEditModalGroupProps,
-    ref: Ref<OrderDetailsEditModalGroupRefObject>,
+    ref: Ref<OrderDetailsEditModalGroupRefObject>
   ) => {
     const {
       status,
@@ -107,7 +107,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const showCancelOrderModal = () => cancelOrderRef?.current?.present();
     const hideCancelOrderModal = React.useCallback(
       () => cancelOrderRef?.current?.dismiss(),
-      [],
+      []
     );
 
     const {
@@ -129,7 +129,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
             data: {
               customerName: orderSummary?.customerName,
             },
-          }),
+          })
         );
       },
       onClose: hideCancelOrderModal,
@@ -145,7 +145,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
           updateSuccesOrderModal({
             isOpen: false,
             type: null,
-          }),
+          })
         ),
     });
 
@@ -233,5 +233,5 @@ export const OrderDetailsEditModalGroup = forwardRef(
         />
       </React.Fragment>
     );
-  },
+  }
 );

@@ -99,7 +99,7 @@ export const PrincipalUserScreen: React.FC = () => {
           title: ` Workspaces Deleted Successfully`,
           description: 'Workspaces Deleted Successfully',
           type: MultiToastType.SUCCESS,
-        }),
+        })
       );
       fetchPrincipals(payloadParams);
     }

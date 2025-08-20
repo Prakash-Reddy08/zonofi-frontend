@@ -142,7 +142,7 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
       ) {
         formData?.append(
           'campaign[id]',
-          campaignData?.selectedCampaignId || campaignId,
+          campaignData?.selectedCampaignId || campaignId
         );
       }
 
@@ -177,13 +177,10 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
         })) ?? [];
 
       const fileConfig = uploadCustomerResponse?.data?.excelColumns
-        ? uploadCustomerResponse?.data?.excelColumns.reduce(
-            (acc, item) => {
-              acc[item] = { name: item };
-              return acc;
-            },
-            {} as Record<string, { name: string }>,
-          )
+        ? uploadCustomerResponse?.data?.excelColumns.reduce((acc, item) => {
+            acc[item] = { name: item };
+            return acc;
+          }, {} as Record<string, { name: string }>)
         : {};
 
       setColumnData({
@@ -208,7 +205,7 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
             mapCustomerResponse?.data?.stats?.addedToCampaign ?? 0
           } customers added to campaign successfully`,
           type: MultiToastType.SUCCESS,
-        }),
+        })
       );
     } else if (mapCustomerResponse?.isError) {
       dispatch(
@@ -217,7 +214,7 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
           title: 'ERROR',
           description: 'something went wrong',
           type: MultiToastType.ERROR,
-        }),
+        })
       );
     }
   }, [mapCustomerResponse]);
@@ -250,7 +247,7 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
     '',
     () => {},
     '',
-    () => {},
+    () => {}
   );
 
   return {

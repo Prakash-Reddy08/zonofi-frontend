@@ -79,7 +79,7 @@ const TallyConfiguration: React.FC<Props> = ({
   const [batchSizeError, setBatchSizeError] = useState('');
   const [showAlterIdWarning, setShowAlterIdWarning] = useState(false);
   const [warningTimeout, setWarningTimeout] = useState<NodeJS.Timeout | null>(
-    null,
+    null
   );
 
   const lastYear = new Date();
@@ -111,22 +111,18 @@ const TallyConfiguration: React.FC<Props> = ({
           {displayValue
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
             : value
-              ? moment(value).format('YYYY-MM-DD')
-              : configKey === 'customerStartDate'
-                ? moment(config.customerStartDate).format('YYYY-MM-DD')
-                : configKey === 'productStartDate'
-                  ? moment(config.productStartDate).format('YYYY-MM-DD')
-                  : configKey === 'voucherStartDate'
-                    ? moment(config.voucherStartDate).format('YYYY-MM-DD')
-                    : configKey === 'voucherCustomerStartDate'
-                      ? moment(config.voucherCustomerStartDate).format(
-                          'YYYY-MM-DD',
-                        )
-                      : configKey === 'voucherProductStartDate'
-                        ? moment(config.voucherProductStartDate).format(
-                            'YYYY-MM-DD',
-                          )
-                        : 'YYYY-MM-DD'}
+            ? moment(value).format('YYYY-MM-DD')
+            : configKey === 'customerStartDate'
+            ? moment(config.customerStartDate).format('YYYY-MM-DD')
+            : configKey === 'productStartDate'
+            ? moment(config.productStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherStartDate'
+            ? moment(config.voucherStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherCustomerStartDate'
+            ? moment(config.voucherCustomerStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherProductStartDate'
+            ? moment(config.voucherProductStartDate).format('YYYY-MM-DD')
+            : 'YYYY-MM-DD'}
         </span>
         <img
           src={ZO_SVGS.Calendar}
@@ -134,7 +130,7 @@ const TallyConfiguration: React.FC<Props> = ({
           className="calendar-icon"
         />
       </div>
-    ),
+    )
   );
   const [openProduct, setOpenProduct] = useState(false);
   const [openVoucherProduct, setOpenVoucherProduct] = useState(false);
@@ -298,7 +294,7 @@ const TallyConfiguration: React.FC<Props> = ({
                           setProductStartDate(date);
                           onChangeVal(
                             'productStartDate',
-                            moment(date).format('YYYYMMDD'),
+                            moment(date).format('YYYYMMDD')
                           );
                           setOpenProduct(false);
                         }
@@ -308,7 +304,7 @@ const TallyConfiguration: React.FC<Props> = ({
                         const parsedDate = moment(
                           inputValue,
                           'YYYY-MM-DD',
-                          true,
+                          true
                         );
 
                         if (parsedDate.isValid()) {
@@ -316,7 +312,7 @@ const TallyConfiguration: React.FC<Props> = ({
                           setProductStartDate(dateObj);
                           onChangeVal(
                             'productStartDate',
-                            parsedDate.format('YYYYMMDD'),
+                            parsedDate.format('YYYYMMDD')
                           );
                         }
                       }}
@@ -423,7 +419,7 @@ const TallyConfiguration: React.FC<Props> = ({
                           setVoucherProductStartDate(date);
                           onChangeVal(
                             'voucherProductStartDate',
-                            moment(date).format('YYYYMMDD'),
+                            moment(date).format('YYYYMMDD')
                           );
                           setOpenVoucherProduct(false);
                         }
@@ -433,7 +429,7 @@ const TallyConfiguration: React.FC<Props> = ({
                         const parsedDate = moment(
                           inputValue,
                           'YYYY-MM-DD',
-                          true,
+                          true
                         );
 
                         if (parsedDate.isValid()) {
@@ -441,7 +437,7 @@ const TallyConfiguration: React.FC<Props> = ({
                           setVoucherProductStartDate(dateObj);
                           onChangeVal(
                             'voucherProductStartDate',
-                            parsedDate.format('YYYYMMDD'),
+                            parsedDate.format('YYYYMMDD')
                           );
                         }
                       }}
@@ -548,7 +544,7 @@ const TallyConfiguration: React.FC<Props> = ({
                           setCustomerStartDate(date);
                           onChangeVal(
                             'customerStartDate',
-                            moment(date).format('YYYYMMDD'),
+                            moment(date).format('YYYYMMDD')
                           );
                           setOpenCustomer(false);
                         }
@@ -558,7 +554,7 @@ const TallyConfiguration: React.FC<Props> = ({
                         const parsedDate = moment(
                           inputValue,
                           'YYYY-MM-DD',
-                          true,
+                          true
                         );
 
                         if (parsedDate.isValid()) {
@@ -566,7 +562,7 @@ const TallyConfiguration: React.FC<Props> = ({
                           setCustomerStartDate(dateObj);
                           onChangeVal(
                             'customerStartDate',
-                            parsedDate.format('YYYYMMDD'),
+                            parsedDate.format('YYYYMMDD')
                           );
                         }
                       }}
@@ -672,7 +668,7 @@ const TallyConfiguration: React.FC<Props> = ({
                           setVoucherCustomerStartDate(date);
                           onChangeVal(
                             'voucherCustomerStartDate',
-                            moment(date).format('YYYYMMDD'),
+                            moment(date).format('YYYYMMDD')
                           );
                           setOpenVoucherCustomer(false);
                         }
@@ -682,7 +678,7 @@ const TallyConfiguration: React.FC<Props> = ({
                         const parsedDate = moment(
                           inputValue,
                           'YYYY-MM-DD',
-                          true,
+                          true
                         );
 
                         if (parsedDate.isValid()) {
@@ -690,7 +686,7 @@ const TallyConfiguration: React.FC<Props> = ({
                           setVoucherCustomerStartDate(dateObj);
                           onChangeVal(
                             'voucherCustomerStartDate',
-                            parsedDate.format('YYYYMMDD'),
+                            parsedDate.format('YYYYMMDD')
                           );
                         }
                       }}
@@ -800,7 +796,7 @@ const TallyConfiguration: React.FC<Props> = ({
                           setVoucherStartDate(date);
                           onChangeVal(
                             'voucherStartDate',
-                            moment(date).format('YYYYMMDD'),
+                            moment(date).format('YYYYMMDD')
                           );
                           setOpenVoucher(false);
                         }
@@ -810,7 +806,7 @@ const TallyConfiguration: React.FC<Props> = ({
                         const parsedDate = moment(
                           inputValue,
                           'YYYY-MM-DD',
-                          true,
+                          true
                         );
 
                         if (parsedDate.isValid()) {
@@ -818,7 +814,7 @@ const TallyConfiguration: React.FC<Props> = ({
                           setVoucherStartDate(dateObj);
                           onChangeVal(
                             'voucherStartDate',
-                            parsedDate.format('YYYYMMDD'),
+                            parsedDate.format('YYYYMMDD')
                           );
                         }
                       }}
@@ -940,7 +936,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     const inputValue = parseInt(e.target.value) || 0;
                     const numericValue = Math.min(inputValue, 2000);
                     setBatchSizeError(
-                      inputValue > 2000 ? 'Batch size cannot exceed 2500.' : '',
+                      inputValue > 2000 ? 'Batch size cannot exceed 2500.' : ''
                     );
                     onChangeVal('batchSize', numericValue);
                   }}
@@ -1000,7 +996,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       setSalesOrderDate(date);
                       onChangeVal(
                         'salesOrderDate',
-                        selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS'),
+                        selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
                       );
                       setOpenSalesOrder(false);
                     }
@@ -1011,7 +1007,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     const fullDateFormat = moment(
                       inputValue,
                       'YYYY-MM-DD HH:mm:ss.SSS',
-                      true,
+                      true
                     );
                     const partialFormats = [
                       'YYYY',
@@ -1025,7 +1021,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       setSalesOrderDate(fullDateFormat.toDate());
                       onChangeVal(
                         'salesOrderDate',
-                        fullDateFormat.format('YYYY-MM-DD HH:mm:ss.SSS'),
+                        fullDateFormat.format('YYYY-MM-DD HH:mm:ss.SSS')
                       );
                     } else {
                       for (const format of partialFormats) {
@@ -1034,7 +1030,7 @@ const TallyConfiguration: React.FC<Props> = ({
                           setSalesOrderDate(parsed.toDate());
                           onChangeVal(
                             'salesOrderDate',
-                            parsed.format('YYYY-MM-DD HH:mm:ss.SSS'),
+                            parsed.format('YYYY-MM-DD HH:mm:ss.SSS')
                           );
                           break;
                         }

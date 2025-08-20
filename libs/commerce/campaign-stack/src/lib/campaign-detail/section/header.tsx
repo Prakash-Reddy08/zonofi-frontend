@@ -101,7 +101,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
             text={`Created on ${
               campaginDetails?.data?.createdDate
                 ? moment(campaginDetails?.data?.createdDate).format(
-                    'Do MMM, YYYY',
+                    'Do MMM, YYYY'
                   )
                 : '-'
             }`}
@@ -173,10 +173,10 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                   if (isTourActive) {
                     if (index === 0 && activeTourStepIndex === 10) {
                       dispatch(
-                        updateActiveTourTooltipIndex(activeTourStepIndex + 1),
+                        updateActiveTourTooltipIndex(activeTourStepIndex + 1)
                       );
                       const checklistItemId = tourDataFromFirebase?.find(
-                        (item) => item?.order === activeChecklistItemIndex,
+                        (item) => item?.order === activeChecklistItemIndex
                       )?.id;
                       checklistItemId && updateTourProgress(checklistItemId);
                       dispatch(updateShowChecklistCompletionModal(3));
@@ -186,7 +186,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                       updateTourItemsThroughNormalFlow(
                         false,
                         tourDataFromFirebase,
-                        9,
+                        9
                       );
                   }
                 }}

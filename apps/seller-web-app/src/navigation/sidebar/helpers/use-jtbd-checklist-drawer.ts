@@ -20,11 +20,11 @@ export const useJTBDChecklistDrawer = () => {
   const location = useLocation();
   const isPreviewFlowOpen = useMemo(
     () => location.pathname.endsWith('preview'),
-    [location.pathname],
+    [location.pathname]
   );
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
   const [expandedIndexes, setExpandedIndexes] = useState<Set<number>>(
-    new Set(),
+    new Set()
   );
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
 

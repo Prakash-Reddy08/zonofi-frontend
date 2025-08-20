@@ -83,7 +83,7 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
     folder: FolderItem,
     level: number,
     rootType?: CustomerGroupType,
-    isRoot?: boolean,
+    isRoot?: boolean
   ) => {
     const isExpanded = expanded.has(folder.id);
 
@@ -164,7 +164,7 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
                       if (selectedTab === 1) {
                         if (groupIds?.includes(cg?.id)) {
                           const newData = customerSegmentIds?.filter(
-                            (x) => x !== cg?.id,
+                            (x) => x !== cg?.id
                           );
                           onChange('customerSegmentIds', newData);
                         } else {
@@ -209,7 +209,7 @@ export const GroupsPanel: React.FC<GroupsSidebarPanelProps> = ({
             ))}
 
             {folder.subFolders.map((sub) =>
-              renderFolder(sub, level + 1, rootType),
+              renderFolder(sub, level + 1, rootType)
             )}
           </List>
         </Collapse>

@@ -57,14 +57,14 @@ export class SimpleLogManager {
         const oldestFilePath = path.join(this.logsFolder, oldestFile);
         const newFilePath = path.join(
           this.logsFolder,
-          `zosync_${this.lastDay}.log`,
+          `zosync_${this.lastDay}.log`
         );
 
         try {
           // Remove the oldest file and create a new one with current date
           fs.unlinkSync(oldestFilePath);
           console.log(
-            `Reused old log file: ${oldestFile} -> zosync_${this.lastDay}.log`,
+            `Reused old log file: ${oldestFile} -> zosync_${this.lastDay}.log`
           );
         } catch (error) {
           console.error(`Error reusing old log file ${oldestFile}:`, error);
@@ -133,7 +133,7 @@ let logManager: SimpleLogManager | null = null;
 
 export function initLogManager(
   userDataPath: string,
-  logRotationDays?: number,
+  logRotationDays?: number
 ): SimpleLogManager {
   if (!logManager) {
     logManager = new SimpleLogManager(userDataPath, logRotationDays);

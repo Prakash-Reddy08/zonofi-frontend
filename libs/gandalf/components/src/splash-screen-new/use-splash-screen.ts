@@ -48,13 +48,13 @@ export const useSplashScreen = ({
         errorMsg: !isNumeric
           ? 'Only numbers allowed'
           : !isValid
-            ? 'Invalid Mobile Number'
-            : '',
+          ? 'Invalid Mobile Number'
+          : '',
       });
 
       return isValid;
     },
-    [setInputErrors],
+    [setInputErrors]
   );
 
   const preloadMedia = (index: number) => {

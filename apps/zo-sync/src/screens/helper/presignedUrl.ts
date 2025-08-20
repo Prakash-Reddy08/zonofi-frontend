@@ -23,13 +23,13 @@ const getBaseFileName = (fileName: string): string =>
   fileName?.split('.').slice(0, -1).join('.') || 'unknown';
 
 const createPresignedUrlMap = (
-  presignedUrls: PresignedUrlResponse[],
+  presignedUrls: PresignedUrlResponse[]
 ): Map<string, string> =>
   new Map(
     presignedUrls.map((item) => {
       const fileName = item.fileName?.split('/').pop() || item.fileName;
       return [fileName, item.presignedUrl];
-    }),
+    })
   );
 
 const getFolderPath = (configData: ConfigData): string | undefined => {
@@ -61,7 +61,7 @@ export const useUploadFiles = () => {
   const uploadFileChunk = async (
     chunk: LocalFile[],
     presignedUrlMap: Map<string, string>,
-    folderPath: string,
+    folderPath: string
   ): Promise<UploadStatus[]> => {
     const uploadStatus: UploadStatus[] = [];
 
@@ -71,7 +71,7 @@ export const useUploadFiles = () => {
 
       if (!presignedUrl) {
         console.warn(
-          `No presigned URL found for file: ${file.fileName} (base: ${baseFileName})`,
+          `No presigned URL found for file: ${file.fileName} (base: ${baseFileName})`
         );
         uploadStatus.push({ fileName: file.fileName, status: 'notSynced' });
         continue;
@@ -129,7 +129,7 @@ export const useUploadFiles = () => {
 
       const fileChunks = Array.from(
         { length: Math.ceil(files.length / CHUNK_SIZE) },
-        (_, i) => files.slice(i * CHUNK_SIZE, i * CHUNK_SIZE + CHUNK_SIZE),
+        (_, i) => files.slice(i * CHUNK_SIZE, i * CHUNK_SIZE + CHUNK_SIZE)
       );
 
       const allUploadStatus: UploadStatus[] = [];
@@ -152,12 +152,12 @@ export const useUploadFiles = () => {
         })?.unwrap();
 
         const presignedUrlMap = createPresignedUrlMap(
-          uploadResponse?.presignedUrls ?? [],
+          uploadResponse?.presignedUrls ?? []
         );
         const chunkUploadStatus = await uploadFileChunk(
           chunk,
           presignedUrlMap,
-          folderPath!,
+          folderPath!
         );
         allUploadStatus.push(...chunkUploadStatus);
       }

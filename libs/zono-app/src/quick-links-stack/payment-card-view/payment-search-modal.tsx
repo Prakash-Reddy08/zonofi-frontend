@@ -59,5 +59,5 @@ export const PaymentSearchModal = forwardRef(
         <PaymentSearchView onPress={onPress} />
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

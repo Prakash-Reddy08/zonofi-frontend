@@ -290,7 +290,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                         onChange: (e: { target: { value: string } }) => {
                           const value = e.target.value.replace(
                             /[^a-zA-Z\s]/g,
-                            '',
+                            ''
                           );
                           onUpdateValue('city', value);
                         },

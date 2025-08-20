@@ -165,8 +165,8 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
         item?.accountStatus === 'IMP'
           ? 'Implementation'
           : item?.accountStatus === 'LIV'
-            ? 'Live'
-            : 'Hold',
+          ? 'Live'
+          : 'Hold',
       action: (
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <KebabMenu

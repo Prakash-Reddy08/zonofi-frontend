@@ -65,7 +65,7 @@ export const OrdersScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS),
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
   );
   const dateRange =
     appliedFilters?.dateRange ||
@@ -90,7 +90,7 @@ export const OrdersScreen: React.FC<
       {
         text: Strings.SHARE_ORDER_SUMMARY,
         extraText: `Date: ${moment(dateRange?.startDate).format(
-          'Do MMM',
+          'Do MMM'
         )} - ${moment(dateRange?.endDate).format('Do MMM')}`,
         extraTextStyle: [globalStyles.mL38],
         onPress: () => {
@@ -105,7 +105,7 @@ export const OrdersScreen: React.FC<
                   ? selectedPrincipal.principalWorkspaceId
                   : workspaceId,
               startDate: `${moment(dateRange?.startDate).format(
-                'YYYY-MM-DD',
+                'YYYY-MM-DD'
               )}T00:00:00.000Z`,
               endDate: moment(dateRange?.endDate).format().toString(),
               cfaIds: orderCfaIds,
@@ -151,7 +151,7 @@ export const OrdersScreen: React.FC<
       dateRange,
       orderStatus,
       orderCfaIds,
-    ],
+    ]
   );
 
   useFocusEffect(
@@ -159,7 +159,7 @@ export const OrdersScreen: React.FC<
       return () => {
         dispatch(updateSearchKey(''));
       };
-    }, []),
+    }, [])
   );
 
   const navigateToOrderDetails = (orderId: string, customerId?: string) => {

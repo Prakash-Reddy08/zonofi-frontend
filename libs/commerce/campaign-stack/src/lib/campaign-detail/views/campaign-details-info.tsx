@@ -49,10 +49,10 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
               campaginDetails?.data?.isCTWAEnabled
                 ? 'CTWA'
                 : campaginDetails?.data?.audienceType === 'static'
-                  ? 'Standard'
-                  : campaginDetails?.data?.audienceType === 'dynamic'
-                    ? 'Segments'
-                    : ''
+                ? 'Standard'
+                : campaginDetails?.data?.audienceType === 'dynamic'
+                ? 'Segments'
+                : ''
             }
           />
         )}
@@ -178,7 +178,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             text={
               campaginDetails?.data?.publishedDate
                 ? moment(campaginDetails?.data?.publishedDate).format(
-                    'Do MMM, YYYY',
+                    'Do MMM, YYYY'
                   )
                 : '-'
             }
@@ -199,7 +199,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             text={
               campaginDetails?.data?.updatedDate
                 ? moment(campaginDetails?.data?.updatedDate).format(
-                    'Do MMM, YYYY',
+                    'Do MMM, YYYY'
                   )
                 : '-'
             }
@@ -237,12 +237,12 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           <GetString
             text={`${moment(
               campaginDetails?.data?.startDate,
-              'DD-MM-YYYY HH:mm:ss',
+              'DD-MM-YYYY HH:mm:ss'
             ).format('DD MMM, hh:mm A')} - ${
               campaginDetails?.data?.endDate
                 ? moment(
                     campaginDetails?.data?.endDate,
-                    'DD-MM-YYYY HH:mm:ss',
+                    'DD-MM-YYYY HH:mm:ss'
                   ).format('DD MMM, hh:mm A')
                 : 'NA'
             }`}

@@ -228,7 +228,7 @@ export const filtersSlice = createSlice({
         inputItems: InputItem[];
         key: string;
         parentIdRequired?: boolean;
-      }>,
+      }>
     ) {
       const key = action.payload.key as ListInputItemOptions;
       if (state.filters) {
@@ -246,7 +246,7 @@ export const filtersSlice = createSlice({
         inputItems: InputItem[];
         key: string;
         parentIdRequired?: boolean;
-      }>,
+      }>
     ) {
       const key = action.payload.key as ListInputItemOptionsWithSearch;
       if (state.filters) {
@@ -267,7 +267,7 @@ export const filtersSlice = createSlice({
         inputItems: TreeInput[];
         key: string;
         parentIdRequired?: boolean;
-      }>,
+      }>
     ) {
       const key = action.payload.key as TreeInputItemOptions;
       if (state.filters) {
@@ -287,7 +287,7 @@ export const filtersSlice = createSlice({
           listInputItem: InputItem[];
         };
         key: string;
-      }>,
+      }>
     ) {
       const key = action.payload.key as ListInputItemOptions;
       if (state.filters) {
@@ -306,7 +306,7 @@ export const filtersSlice = createSlice({
       action: PayloadAction<{
         value: string;
         key: string;
-      }>,
+      }>
     ) {
       const key = action.payload.key as StringInputItemOptions;
       const data = action.payload.value;
@@ -321,7 +321,7 @@ export const filtersSlice = createSlice({
     },
     updateListInputItem(
       state,
-      action: PayloadAction<{ value: InputItem[]; key: string }>,
+      action: PayloadAction<{ value: InputItem[]; key: string }>
     ) {
       if (state.filters.listInputItem) {
         state.filters.listInputItem[
@@ -331,7 +331,7 @@ export const filtersSlice = createSlice({
     },
     updateListInputItemWithSearch(
       state,
-      action: PayloadAction<{ value: InputItem[]; key: string }>,
+      action: PayloadAction<{ value: InputItem[]; key: string }>
     ) {
       if (state.filters.listInputItemWithSearch) {
         state.filters.listInputItemWithSearch[
@@ -341,7 +341,7 @@ export const filtersSlice = createSlice({
     },
     updateTreeInputItem(
       state,
-      action: PayloadAction<{ value: TreeInput[]; key: string }>,
+      action: PayloadAction<{ value: TreeInput[]; key: string }>
     ) {
       if (state.filters.treeInputItem) {
         state.filters.treeInputItem[
@@ -352,7 +352,7 @@ export const filtersSlice = createSlice({
     deleteListInputItem(state, action: PayloadAction<{ key: string }>) {
       const newState: any = _.omit(
         state.filters.listInputItem,
-        action.payload.key,
+        action.payload.key
       );
       if (state.filters.listInputItem) {
         state.filters.listInputItem[
@@ -368,7 +368,7 @@ export const filtersSlice = createSlice({
           listInputItem: InputItem[];
         };
         key: string;
-      }>,
+      }>
     ) {
       if (state.filters.searchListInputItem) {
         state.filters.searchListInputItem[
@@ -381,7 +381,7 @@ export const filtersSlice = createSlice({
       action: PayloadAction<{
         value: string | number;
         key: string;
-      }>,
+      }>
     ) {
       if (state.filters.stringInputItem) {
         state.filters.stringInputItem[
@@ -394,7 +394,7 @@ export const filtersSlice = createSlice({
       action: PayloadAction<{
         value: string;
         key: string;
-      }>,
+      }>
     ) {
       if (state.filters.calendarInputItem) {
         state.filters.calendarInputItem[action.payload.key] =
@@ -409,14 +409,14 @@ export const filtersSlice = createSlice({
     },
     updateAppliedFiltersByScreenAndValue(
       state,
-      action: PayloadAction<{ screen: SiftScreenEnum; value: any }>,
+      action: PayloadAction<{ screen: SiftScreenEnum; value: any }>
     ) {
       state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
         action?.payload?.value;
     },
     clearAppliedFiltersByScreen(
       state,
-      action: PayloadAction<{ screen: SiftScreenEnum }>,
+      action: PayloadAction<{ screen: SiftScreenEnum }>
     ) {
       state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
         undefined;
@@ -434,12 +434,12 @@ export const filtersSlice = createSlice({
 
       // Call the function on the data object
       state.sift[action?.payload?.screen] = setSelectedToFalse(
-        state.sift[action?.payload?.screen],
+        state.sift[action?.payload?.screen]
       );
     },
     updateAppliedFiltersByScreen(
       state,
-      action: PayloadAction<{ screen: SiftScreenEnum }>,
+      action: PayloadAction<{ screen: SiftScreenEnum }>
     ) {
       const screenFilters = state.sift?.[action?.payload?.screen];
       if (screenFilters) {
@@ -455,7 +455,7 @@ export const filtersSlice = createSlice({
             }
             return acc;
           },
-          {} as Record<string, string[]>,
+          {} as Record<string, string[]>
         );
 
         state.sift[SiftScreenEnum.APPLIED_FILTERS][action?.payload?.screen] =
@@ -491,19 +491,19 @@ export const filtersSlice = createSlice({
               // selected: resetAllFilters && item?.id === 'all',
               selected: false,
             })) || [],
-          ]) || [],
+          ]) || []
         ) as ListInputItem;
       }
       if (!isUndefined(stringInputItem) && !isEmpty(stringInputItem)) {
         const stringInput = { ...stringInputItem };
         filters.stringInputItem = Object.fromEntries(
-          Object.entries(stringInput)?.map(([k, _v]) => [k, '']),
+          Object.entries(stringInput)?.map(([k, _v]) => [k, ''])
         ) as StringInputItem;
       }
       if (!isUndefined(booleanInputItem) && !isEmpty(booleanInputItem)) {
         const booleanInput = { ...booleanInputItem };
         filters.booleanInputItem = Object.fromEntries(
-          Object.entries(booleanInput)?.map(([k, _v]) => [k, false]),
+          Object.entries(booleanInput)?.map(([k, _v]) => [k, false])
         ) as BooleanInputItem;
       }
 
@@ -532,14 +532,14 @@ export const filtersSlice = createSlice({
       if (!isUndefined(calendarInputItem) && !isEmpty(calendarInputItem)) {
         const calendarInput = { ...calendarInputItem };
         filters.calendarInputItem = Object.fromEntries(
-          Object.entries(calendarInput)?.map(([k, _v]) => [k, '']),
+          Object.entries(calendarInput)?.map(([k, _v]) => [k, ''])
         ) as CalendarInputItem;
       }
       state.filters = filters;
     },
     addBooleanInputItem(
       state,
-      action: PayloadAction<{ key: string; value: boolean }>,
+      action: PayloadAction<{ key: string; value: boolean }>
     ) {
       const key = action.payload.key as BooleanInputItemOptions;
       const data = action.payload.value;
@@ -554,7 +554,7 @@ export const filtersSlice = createSlice({
     },
     updateBooleanInputItem(
       state,
-      action: PayloadAction<{ key: string; value: boolean }>,
+      action: PayloadAction<{ key: string; value: boolean }>
     ) {
       if (state.filters.booleanInputItem) {
         state.filters.booleanInputItem[
@@ -591,7 +591,7 @@ export const filtersSlice = createSlice({
     },
     updateRecentSearches(
       state,
-      action: PayloadAction<{ typed: RecentSearchTypes; searchTerm: string }>,
+      action: PayloadAction<{ typed: RecentSearchTypes; searchTerm: string }>
     ) {
       const { typed, searchTerm } = action.payload;
       if (!state.recentSearches[typed]?.includes(searchTerm)) {
@@ -607,7 +607,7 @@ export const filtersSlice = createSlice({
     },
     addOperationInputItem(
       state,
-      action: PayloadAction<{ key: string; operator: Operator; value: number }>,
+      action: PayloadAction<{ key: string; operator: Operator; value: number }>
     ) {
       // @ts-ignore
       state.filters.arithmeticOperatorInputItem[action.payload.key] = {
@@ -617,7 +617,7 @@ export const filtersSlice = createSlice({
     },
     updateOperationInputItem(
       state,
-      action: PayloadAction<{ key: string; operator: Operator; value: number }>,
+      action: PayloadAction<{ key: string; operator: Operator; value: number }>
     ) {
       const { key, operator, value } = action.payload;
       if (state.filters.arithmeticOperatorInputItem) {
@@ -632,7 +632,7 @@ export const filtersSlice = createSlice({
         screen: EpochScreenType;
         startDate: Date;
         endDate: Date;
-      }>,
+      }>
     ) {
       state.epoch[action.payload.screen] = {
         startDate: action?.payload?.startDate,
@@ -641,7 +641,7 @@ export const filtersSlice = createSlice({
     },
     updateSiftByScreen(
       state,
-      action: PayloadAction<{ screen: keyof Sift; filters: any }>,
+      action: PayloadAction<{ screen: keyof Sift; filters: any }>
     ) {
       state.sift = {
         ...state.sift,
@@ -654,7 +654,7 @@ export const filtersSlice = createSlice({
         value: InputItem[];
         key: string;
         screen: SiftScreenEnum;
-      }>,
+      }>
     ) {
       const currentSiftValue = state.sift[action.payload.screen];
       if (currentSiftValue) {
@@ -667,7 +667,7 @@ export const filtersSlice = createSlice({
     },
     updateAppliedThreadsFitler(
       state,
-      action: PayloadAction<{ threadsFilters: ThreadsFitlers }>,
+      action: PayloadAction<{ threadsFilters: ThreadsFitlers }>
     ) {
       state.threadsFilters = action?.payload?.threadsFilters;
     },
@@ -677,7 +677,7 @@ export const filtersSlice = createSlice({
         screen: MobileSiftScreen;
         filter: FiltersData;
         loading?: boolean;
-      }>,
+      }>
     ) {
       const { screen, filter, loading } = action.payload;
       const existingFilters = {
@@ -708,7 +708,7 @@ export const filtersSlice = createSlice({
         screen: MobileSiftScreen;
         active?: boolean;
         searchKey?: string;
-      }>,
+      }>
     ) {
       const { screen, active, searchKey } = action.payload;
       const searchFilter = state.mobileSearch?.[screen] || {
@@ -730,7 +730,7 @@ export const filtersSlice = createSlice({
       action: PayloadAction<{
         screen: MobileSiftScreen;
         customHandler?: AppliedFiltersData;
-      }>,
+      }>
     ) {
       const { screen, customHandler } = action.payload;
       const filters = { ...state.mobileFilters[screen]?.filters };
@@ -744,7 +744,7 @@ export const filtersSlice = createSlice({
       state,
       action: PayloadAction<{
         screen: MobileSiftScreen;
-      }>,
+      }>
     ) {
       const { screen } = action.payload;
       const { filters = {} } = { ...state.mobileFilters[screen] };
@@ -803,51 +803,51 @@ export const getFiltersSliceState = (rootState: RootState): FiltersState =>
 
 export const getFilters = createSelector(
   getFiltersSliceState,
-  (state) => state.filters,
+  (state) => state.filters
 );
 export const getAppliedFilters = createSelector(
   getFiltersSliceState,
-  (state) => state.appliedFilters as FilterInputs,
+  (state) => state.appliedFilters as FilterInputs
 );
 
 export const getSearchKey = createSelector(
   getFiltersSliceState,
-  (state) => state?.searchKey,
+  (state) => state?.searchKey
 );
 export const getImageSearchKey = createSelector(
   getFiltersSliceState,
-  (state) => state.imageSearchKey,
+  (state) => state.imageSearchKey
 );
 
 export const getSearchActive = createSelector(
   getFiltersSliceState,
-  (state) => state?.searchActive,
+  (state) => state?.searchActive
 );
 
 export const getSearchActiveScreen = createSelector(
   getFiltersSliceState,
-  (state) => state?.searchActiveScreen,
+  (state) => state?.searchActiveScreen
 );
 
 export const getPaginationKey = createSelector(
   getFiltersSliceState,
-  (state) => state?.pagination,
+  (state) => state?.pagination
 );
 
 export const getSearchKeyList = createSelector(
   getFiltersSliceState,
-  (state) => state?.searchKeyList,
+  (state) => state?.searchKeyList
 );
 
 export const getRecentSearches = createSelector(
   getFiltersSliceState,
-  (state) => state?.recentSearches,
+  (state) => state?.recentSearches
 );
 
 export const getEpochRangeWithScreen = (screen: EpochScreenType) => {
   return createSelector(
     getFiltersSliceState,
-    (state) => state?.epoch?.[screen],
+    (state) => state?.epoch?.[screen]
   );
 };
 
@@ -856,16 +856,16 @@ export const getSiftByScreen = (screen: SiftScreenEnum) => {
 };
 
 export const getAppliedFiltersByScreen = (
-  screen: SiftScreenEnum | undefined,
+  screen: SiftScreenEnum | undefined
 ) => {
   return createSelector(getFiltersSliceState, (state) =>
-    screen ? state?.sift[SiftScreenEnum.APPLIED_FILTERS][screen] : {},
+    screen ? state?.sift[SiftScreenEnum.APPLIED_FILTERS][screen] : {}
   );
 };
 
 export const getAppliedThreadsFilter = createSelector(
   getFiltersSliceState,
-  (state) => state?.threadsFilters,
+  (state) => state?.threadsFilters
 );
 
 export const getMobileFilterByScreen = (screen: MobileSiftScreen) =>
@@ -875,17 +875,17 @@ export const getMobileFilterByScreen = (screen: MobileSiftScreen) =>
       state.mobileFilters[screen] || {
         loading: false,
         filters: {},
-      },
+      }
   );
 
 export const getMobileAppliedFilterByScreen = (screen: MobileSiftScreen) =>
   createSelector(
     getFiltersSliceState,
-    (state) => state.appliedMobileFilters?.[screen],
+    (state) => state.appliedMobileFilters?.[screen]
   );
 
 export const getMobileSearchByScreen = (screen: MobileSiftScreen) =>
   createSelector(
     getFiltersSliceState,
-    (state) => state?.mobileSearch?.[screen],
+    (state) => state?.mobileSearch?.[screen]
   );

@@ -57,7 +57,7 @@ export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
                 }}
                 onInvoiceItemPress={(invoice) =>
                   navigate(
-                    `${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`,
+                    `${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`
                   )
                 }
                 isDisable={isDisable}

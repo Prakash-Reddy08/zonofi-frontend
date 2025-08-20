@@ -160,8 +160,8 @@ export const AppNavigator: React.FC = () => {
               .then((response) => {
                 dispatch(
                   updateCatalogConfig(
-                    response?.config.catalogueView ?? CatalogueView.ListView,
-                  ),
+                    response?.config.catalogueView ?? CatalogueView.ListView
+                  )
                 );
               });
           }

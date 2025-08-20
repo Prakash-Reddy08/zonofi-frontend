@@ -98,7 +98,7 @@ export const useAttempts = (props: AttemptsProps) => {
   const [attemptId, setAttemptId] = useState('');
 
   const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_ATTEMPTS),
+    getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_ATTEMPTS)
   );
 
   const dates = campaignAttemptResponse?.data?.data?.attemptsSummary
@@ -160,7 +160,7 @@ export const useAttempts = (props: AttemptsProps) => {
     ) {
       downloadXLSX(
         downloadCampaignCustomeResponse?.data,
-        `${campaginDetails?.campaignName ?? ''}`,
+        `${campaginDetails?.campaignName ?? ''}`
       );
     }
   }, [downloadCampaignCustomeResponse]);
@@ -177,7 +177,7 @@ export const useAttempts = (props: AttemptsProps) => {
           title: actionToastContentData.title,
           description: actionToastContentData.description,
           type: MultiToastType.SUCCESS,
-        }),
+        })
       );
       getAttemptsList();
     }
@@ -236,7 +236,7 @@ export const useAttempts = (props: AttemptsProps) => {
     '',
     () => {},
     '',
-    () => {},
+    () => {}
   );
 
   const handleKeyEnter = () => {};
@@ -260,7 +260,7 @@ export const useAttempts = (props: AttemptsProps) => {
       '',
       true,
       -60,
-      true,
+      true
     ),
     sent: renderFooterContentItem(
       {
@@ -270,7 +270,7 @@ export const useAttempts = (props: AttemptsProps) => {
       '',
       true,
       -60,
-      true,
+      true
     ),
     impressions: renderFooterContentItem(
       {
@@ -280,7 +280,7 @@ export const useAttempts = (props: AttemptsProps) => {
       '',
       true,
       -60,
-      true,
+      true
     ),
     engaged: renderFooterContentItem(
       {
@@ -290,7 +290,7 @@ export const useAttempts = (props: AttemptsProps) => {
       '',
       true,
       -60,
-      true,
+      true
     ),
     ordered: renderFooterContentItem(
       {
@@ -300,7 +300,7 @@ export const useAttempts = (props: AttemptsProps) => {
       '',
       true,
       -60,
-      true,
+      true
     ),
   };
 

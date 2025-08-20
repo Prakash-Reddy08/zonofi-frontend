@@ -62,11 +62,11 @@ export const useGetConversationList = () => {
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
-            ? { assignedToMe: true }
-            : { category: appliedStatus }),
+          ? { assignedToMe: true }
+          : { category: appliedStatus }),
       });
     },
-    [appliedDateRange, appliedStatus],
+    [appliedDateRange, appliedStatus]
   );
 
   useEffect(() => {
@@ -101,7 +101,7 @@ export const useGetConversationList = () => {
 
   const updateConversations = (data: ConversationData) => {
     const updated = conversations.map((item) =>
-      item.conversationId === data.conversationId ? data : item,
+      item.conversationId === data.conversationId ? data : item
     );
     setConversations(updated);
   };
@@ -116,7 +116,7 @@ export const useGetConversationList = () => {
         onItemPress: ({ id }: { id: string }) => setAppliedStatus(id),
       },
     ],
-    [appliedStatus],
+    [appliedStatus]
   );
 
   return {

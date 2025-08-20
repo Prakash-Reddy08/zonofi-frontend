@@ -88,7 +88,7 @@ const msgTemplateSchema = z
 
 const messagePayloadSchema = (
   dataSchema: z.ZodTypeAny,
-  template: z.ZodTypeAny = msgTemplateSchema,
+  template: z.ZodTypeAny = msgTemplateSchema
 ) =>
   z.object({
     medium: z.string().optional(),

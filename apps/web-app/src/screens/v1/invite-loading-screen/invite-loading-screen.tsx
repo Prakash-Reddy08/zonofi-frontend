@@ -69,7 +69,7 @@ export const InviteLoadingScreen: React.FC = () => {
     console.log('targettttttttttttt', target, esLinkId, searchParams);
     if (target === 'es') {
       navigate(
-        `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`,
+        `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`
       );
     }
   }, [target]);
@@ -144,7 +144,7 @@ export const InviteLoadingScreen: React.FC = () => {
             navigate(
               `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
                 .map((docNumber) => `docNumbers=${docNumber}`)
-                .join('&')}`,
+                .join('&')}`
             );
           else if (target === 'kyc') {
             navigate(`${WEBROUTES.GST_SCREEN}`);
@@ -158,11 +158,11 @@ export const InviteLoadingScreen: React.FC = () => {
             navigate(
               `${WEBROUTES.CAMPAIGN}/${campaignId}${
                 pvIds ? `?pvIds=${pvIds}` : ``
-              }`,
+              }`
             );
           } else if (target === 'es') {
             navigate(
-              `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`,
+              `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`
             );
           } else if (target === 'price-list' && pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
@@ -179,7 +179,7 @@ export const InviteLoadingScreen: React.FC = () => {
             navigate(
               `${WEBROUTES.PRODUCT_DETAILS}${productId ? `/${productId}` : ``}${
                 params?.length !== 0 ? '?' : ''
-              }${params?.join('&')}`,
+              }${params?.join('&')}`
             );
           } else if (target) {
             if (target === 'catalog') {

@@ -426,13 +426,16 @@
   box-sizing: border-box;
   font-size: 14px;
   line-height: 20px;
-  background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%) !important;
+  background: linear-gradient(
+    93.07deg,
+    #32a7e8 6.97%,
+    #8c3cff 113.11%
+  ) !important;
 
   color: white !important;
 
   &:disabled {
     background-color: gray !important;
-    
   }
 
   &:hover {
@@ -440,4 +443,3 @@
     color: white !important;
   }
 }
-

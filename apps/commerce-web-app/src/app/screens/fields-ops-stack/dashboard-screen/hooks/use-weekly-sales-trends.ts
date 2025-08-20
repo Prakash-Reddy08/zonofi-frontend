@@ -40,7 +40,7 @@ export const useWeeklySalesTrends = () => {
   const [getSegmentsAPI] = useLazyGetAllSegmentsQuery();
   const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
   const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
-    undefined,
+    undefined
   );
   const [selectedFolderName, setSelectedFolderName] = useState<
     string | undefined
@@ -58,7 +58,7 @@ export const useWeeklySalesTrends = () => {
       getWeeklySalesReportAPIResponse.data?.week?.length
         ? getWeeklySalesReportAPIResponse?.data
         : weeklySalesDummyData,
-    [getWeeklySalesReportAPIResponse],
+    [getWeeklySalesReportAPIResponse]
   );
 
   const weeks = useMemo(() => {
@@ -185,31 +185,31 @@ export const useWeeklySalesTrends = () => {
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #F9C543; border-radius: 50%;"></div>
               <span style="color: #000; font-size: 14px;">Meetings Planned - <span style="font-weight: 600;">${safe(
-                weekData.meetingsPlanned,
+                weekData.meetingsPlanned
               )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 6px solid #2C7BE5;"></div>
               <span style="color: #000; font-size: 14px;">Meetings Achieved - <span style="font-weight: 600;">${safe(
-                weekData.meetingsAchieved,
+                weekData.meetingsAchieved
               )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #00B96B; transform: rotate(45deg);"></div>
               <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">${formatIndianCurrency(
-                safe(weekData.totalSalesValue),
+                safe(weekData.totalSalesValue)
               )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #A0D911; border-radius: 1px;"></div>
               <span style="color: #000; font-size: 14px;">Total Field Sales - <span style="font-weight: 600;">${formatIndianCurrency(
-                safe(weekData.totalFieldSales),
+                safe(weekData.totalFieldSales)
               )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #F95F53; border-radius: 50%;"></div>
               <span style="color: #000; font-size: 14px;">Total Invoice Value - <span style="font-weight: 600;">${formatIndianCurrency(
-                safe(weekData.totalInvoiceValue),
+                safe(weekData.totalInvoiceValue)
               )}</span></span>
             </div>
           </div>

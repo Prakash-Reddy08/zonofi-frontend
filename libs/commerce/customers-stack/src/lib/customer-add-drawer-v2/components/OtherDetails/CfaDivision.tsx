@@ -114,10 +114,10 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
   const [localSelectDivision, setLocalSelectDivision] = useState<Division[]>(
-    [],
+    []
   );
   const [divisionsApiResponse, setDivisionApiResponse] = useState<Division[]>(
-    [],
+    []
   );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [suppliers, setSupplier] = useState<Supplier[]>([]);
@@ -169,7 +169,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
               code: eachDivision?.code,
               name: eachDivision?.name,
             };
-          },
+          }
         );
         const avatarColors = [
           '#F9D5FE',
@@ -193,7 +193,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
               divisions: divisionsRes,
               cfaCode: eachCfaRes?.fulfillmentLocationCode,
             };
-          },
+          }
         );
         setSupplier(cfaRes);
       }
@@ -211,7 +211,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   // Handle checkbox selection
   const handleSupplierSelect = (isSelected: boolean) => {
     setSelectedSuppliers((prevCount) =>
-      isSelected ? prevCount + 1 : prevCount - 1,
+      isSelected ? prevCount + 1 : prevCount - 1
     );
   };
 
@@ -229,7 +229,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   // Count suppliers based on the filter
   const allCount = suppliers.length;
   const unlockedCount = suppliers.filter(
-    (supplier) => !supplier.isLocked,
+    (supplier) => !supplier.isLocked
   ).length;
   const lockedCount = suppliers.filter((supplier) => supplier.isLocked).length;
 
@@ -253,7 +253,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
   const handleDivisionClick = (division: Division) => {
     const supplierSelections = localSelectDivision || [];
     const isSelected = supplierSelections?.some(
-      (item) => item.code === division.code,
+      (item) => item.code === division.code
     );
 
     const updatedSelections = isSelected
@@ -264,14 +264,14 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   useEffect(() => {
     const allDivisionCodes = new Set(
-      divisionsAPIResponse?.data?.divisions.map((division) => division.code),
+      divisionsAPIResponse?.data?.divisions.map((division) => division.code)
     );
 
     const filteredSelectedDivisions = Object.entries(selectedDivisions)
       .map(([supplierId, divisions]) => {
         // Find the supplier based on supplierId
         const supplier = suppliers.find(
-          (sup) => sup.id === parseInt(supplierId),
+          (sup) => sup.id === parseInt(supplierId)
         );
 
         return supplier
@@ -296,12 +296,12 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   const handleSelectAllClick = (
     supplierId: number,
-    allDivisions: Division[],
+    allDivisions: Division[]
   ) => {
     const supplierSelections = localSelectDivision || [];
 
     const allSelected = allDivisions.every((division) =>
-      supplierSelections.some((selected) => selected.code === division.code),
+      supplierSelections.some((selected) => selected.code === division.code)
     );
     setLocalSelectDivision(allSelected ? [] : divisionsApiResponse);
   };
@@ -313,7 +313,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
   const handleCheckboxClick = (
     supplierId: number,
-    allDivisions: Division[],
+    allDivisions: Division[]
   ) => {
     // Expand the dropdown if not already expanded
     if (expandedSupplier !== supplierId) {
@@ -321,7 +321,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
     }
     const supplierSelections = localSelectDivision || [];
     const allSelected = allDivisions.every((division) =>
-      supplierSelections.some((selected) => selected?.code === division.code),
+      supplierSelections.some((selected) => selected?.code === division.code)
     );
     const allSelectedSupplier = allSelected ? [] : allDivisions;
 
@@ -341,12 +341,12 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
         .filter(([_, divisions]) => divisions.length > 0)
         .map(([supplierId, divisions]) => {
           const supplier = suppliers.find(
-            (sup) => sup.id === parseInt(supplierId),
+            (sup) => sup.id === parseInt(supplierId)
           );
 
           return supplier;
         })
-    : (searchFilteredSuppliers ?? []);
+    : searchFilteredSuppliers ?? [];
   return (
     <div id="cfa_division">
       <div
@@ -600,7 +600,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                             supplier?.id &&
                             handleCheckboxClick(
                               supplier?.id,
-                              supplier?.divisions,
+                              supplier?.divisions
                             )
                           }
                           icon={
@@ -727,10 +727,10 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                           className="listItems-edit"
                           onClick={() => {
                             setSelectedDivisionsDrowAction(
-                              !selectDivisionsDrownAction,
+                              !selectDivisionsDrownAction
                             );
                             setLocalSelectDivision(
-                              selectedDivisions[supplier?.id],
+                              selectedDivisions[supplier?.id]
                             );
                           }}
                         >
@@ -880,7 +880,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                                 supplier?.id &&
                                 handleSelectAllClick(
                                   supplier?.id,
-                                  supplier?.divisions,
+                                  supplier?.divisions
                                 )
                               }
                             >
@@ -915,7 +915,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                               const isSelected = (
                                 localSelectDivision || []
                               ).some((div) =>
-                                division?.code?.includes(div.code),
+                                division?.code?.includes(div.code)
                               );
 
                               return (

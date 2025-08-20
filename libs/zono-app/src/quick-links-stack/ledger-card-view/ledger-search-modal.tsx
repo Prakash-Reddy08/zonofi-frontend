@@ -43,5 +43,5 @@ export const LedgerSearchModal = forwardRef(
         <LedgerSearchView />
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

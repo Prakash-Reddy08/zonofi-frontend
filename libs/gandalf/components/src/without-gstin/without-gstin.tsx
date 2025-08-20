@@ -215,7 +215,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                         .map(
                           (word) =>
                             word.charAt(0).toUpperCase() +
-                            word.slice(1).toLowerCase(),
+                            word.slice(1).toLowerCase()
                         )
                         .join(' ');
 

@@ -13,11 +13,11 @@ interface InputTextAreaProps {
   maxRows?: number;
   ref?: any;
   onBlur?: (
-    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>,
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
   ) => any;
   focusInput?: boolean;
   onFocus?: (
-    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>,
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
   ) => any;
   inputTextAreaStyle?: React.CSSProperties;
   containerStyles?: React.CSSProperties;
@@ -76,8 +76,8 @@ const AdornmentWrapper = styled('div')<{
     props.position === 'top'
       ? 'flex-start'
       : props.position === 'center'
-        ? 'center'
-        : 'flex-end'};
+      ? 'center'
+      : 'flex-end'};
   padding: 8px;
   flex-shrink: 0;
 `;

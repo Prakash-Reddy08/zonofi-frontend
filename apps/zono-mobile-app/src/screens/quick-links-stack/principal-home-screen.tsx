@@ -50,9 +50,9 @@ export const PrincipalHomeScreen: React.FC<
       allCampaigns.filter(
         (campaign) =>
           campaign?.principalWorkspaceId ===
-          selectedPrincipalAccount?.principalWorkspaceId,
+          selectedPrincipalAccount?.principalWorkspaceId
       ),
-    [allCampaigns, selectedPrincipalAccount],
+    [allCampaigns, selectedPrincipalAccount]
   );
 
   React.useEffect(() => {
@@ -167,7 +167,7 @@ export const PrincipalHomeScreen: React.FC<
 
   const onWhatsAppClick = () => {
     Linking.openURL(
-      `whatsapp://send?phone=${getConfigValue('WAPP_PLATFORM_NUMBER')}&text=Hi`,
+      `whatsapp://send?phone=${getConfigValue('WAPP_PLATFORM_NUMBER')}&text=Hi`
     );
   };
 

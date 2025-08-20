@@ -41,7 +41,7 @@ export const useCampaignDetail = ({
 
   const [popup, setPopup] = useState(false);
   const { startDate, endDate } = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL),
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
   );
   const isTourActive = useAppSelector(getIsTourActive);
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
@@ -50,7 +50,7 @@ export const useCampaignDetail = ({
   const [openCampaignDrawer, setOpenCampaignDrawer] = useState<boolean>(false);
   const [openAudienceDrawer, setOpenAudienceDrawer] = useState<boolean>(false);
   const [actionType, setActionType] = useState<CampaignActionType>(
-    CampaignActionType.CREATE_CAMPAIGN,
+    CampaignActionType.CREATE_CAMPAIGN
   );
   const [deleteCampaign, deleteCampaignResponse] = useDeleteCampaignMutation();
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
@@ -61,7 +61,7 @@ export const useCampaignDetail = ({
     string[]
   >([]);
   const [recentAddedProductIds, setRecentAddedProductIds] = useState<string[]>(
-    [],
+    []
   );
   const navigate = useNavigate();
   const [successModal, setSuccessModal] = useState(false);
@@ -113,7 +113,7 @@ export const useCampaignDetail = ({
         startDate: val?.startDate,
         endDate: val?.endDate,
         screen: EpochScreenType.CAMPAIGN_DETAIL,
-      }),
+      })
     );
   };
 
@@ -162,7 +162,7 @@ export const useCampaignDetail = ({
       updateCalendarInputItem({
         value: '',
         key: '',
-      }),
+      })
     );
   }, []);
 

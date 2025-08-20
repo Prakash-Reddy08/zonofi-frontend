@@ -193,10 +193,10 @@ export const userSlice = createSlice({
 
     updateUserPermissions(
       state,
-      action: PayloadAction<UserPermissionsResponse[]>,
+      action: PayloadAction<UserPermissionsResponse[]>
     ) {
       state.userPermissions = action?.payload?.flatMap((item) =>
-        item?.permissions?.map((permission) => permission.slug),
+        item?.permissions?.map((permission) => permission.slug)
       );
     },
 
@@ -216,13 +216,13 @@ export const userSlice = createSlice({
       userApi.endpoints.sendOTP.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.onSendOTPSuccess(state, action);
-      },
+      }
     );
     builder.addMatcher(
       userApi.endpoints.verifyOTP.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.onAuthSuccess(state, action);
-      },
+      }
     );
   },
 });
@@ -247,19 +247,19 @@ export const getUserAuthState = (rootState: RootState): UserAuthState =>
 
 export const getToken = createSelector(
   getUserAuthState,
-  (state) => state?.token,
+  (state) => state?.token
 );
 
 export const getUserData = createSelector(
   getUserAuthState,
-  (state) => state.userData,
+  (state) => state.userData
 );
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
 
 export const getIsAuthenticated = createSelector(
   getUserAuthState,
-  (state) => state.isAuthenticated,
+  (state) => state.isAuthenticated
 );
 
 // export const getWorkspaceId = createSelector(
@@ -269,15 +269,15 @@ export const getIsAuthenticated = createSelector(
 
 export const getSelectedErpType = createSelector(
   getUserAuthState,
-  (state) => state.selectedErpType,
+  (state) => state.selectedErpType
 );
 
 export const getSettingsPreference = createSelector(
   getUserAuthState,
-  (state) => state.preference,
+  (state) => state.preference
 );
 
 export const getRefreshToken = createSelector(
   getUserAuthState,
-  (state) => state.userData.refreshToken,
+  (state) => state.userData.refreshToken
 );

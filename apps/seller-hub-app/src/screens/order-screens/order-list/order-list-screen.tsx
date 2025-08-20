@@ -85,7 +85,7 @@ export const OrderListScreen: React.FC = () => {
         onItemPress: ({ id }: { id: string }) => updateStatusFilter(id),
       },
     ],
-    [appliedDateRange, statusFilters],
+    [appliedDateRange, statusFilters]
   );
 
   return (
@@ -184,7 +184,7 @@ export const OrderListScreen: React.FC = () => {
                     orderItem={orderItem}
                     onOrderItemPress={onOrderItemPress}
                   />
-                ),
+                )
               )}
 
               <View ref={lastItemRef} />

@@ -59,7 +59,7 @@ export const inviteApi = Api.injectEndpoints({
                   subType: 'passport_photo',
                   entityId: principal?.senderWorkspaceId,
                   documentType: 'customer',
-                }),
+                })
               );
               const updatedPrincipal: PrincipalInvite = {
                 ...principal,

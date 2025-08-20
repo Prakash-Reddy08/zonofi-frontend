@@ -1,15 +1,11 @@
 [
   {
-    "context": [
-      "/api"
-    ],
+    "context": ["/api"],
     "target": "http://localhost:3000",
     "secure": false
   },
   {
-    "context": [
-      "/zo-sync-electron-api"
-    ],
+    "context": ["/zo-sync-electron-api"],
     "target": "http://localhost:3000",
     "secure": false
   }

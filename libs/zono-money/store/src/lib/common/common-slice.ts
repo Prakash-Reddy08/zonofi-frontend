@@ -66,7 +66,7 @@ export const commonDataSlice = createSlice({
             acc[item.id] = item;
             return acc;
           },
-          {},
+          {}
         );
         return;
       }
@@ -78,7 +78,7 @@ export const commonDataSlice = createSlice({
 
       if (alreadySelected) {
         state.selectedItemIds = state.selectedItemIds.filter(
-          (id) => id !== itemId,
+          (id) => id !== itemId
         );
         delete state.selectedItemsMap[itemId];
       } else {
@@ -97,7 +97,7 @@ export const commonDataSlice = createSlice({
     },
     updateExtraDetails: (
       state,
-      action: PayloadAction<CommonDataState['extraDetails']>,
+      action: PayloadAction<CommonDataState['extraDetails']>
     ) => {
       state.extraDetails = action.payload;
     },
@@ -130,40 +130,40 @@ export const {
 } = commonDataSlice.actions;
 
 export const getCommonDataSliceState = (
-  rootState: ReturnType<typeof store.getState>,
+  rootState: ReturnType<typeof store.getState>
 ): CommonDataState => rootState[COMMON_FEATURE_KEY];
 
 export const getSearchKey = createSelector(
   getCommonDataSliceState,
-  (state) => state.searchKey,
+  (state) => state.searchKey
 );
 
 export const getSelectedItemIds = createSelector(
   getCommonDataSliceState,
-  (state) => state.selectedItemIds,
+  (state) => state.selectedItemIds
 );
 
 export const getSelectedItems = createSelector(
   getCommonDataSliceState,
-  (state) => Object.values(state.selectedItemsMap),
+  (state) => Object.values(state.selectedItemsMap)
 );
 
 export const getIsSimulation = createSelector(
   getCommonDataSliceState,
-  (state) => state.isSimulation,
+  (state) => state.isSimulation
 );
 
 export const getExtraDetails = createSelector(
   getCommonDataSliceState,
-  (state) => state.extraDetails,
+  (state) => state.extraDetails
 );
 
 export const getSendInvoiceType = createSelector(
   getCommonDataSliceState,
-  (state) => state.sendInvoiceType,
+  (state) => state.sendInvoiceType
 );
 
 export const getIsSelectedAll = createSelector(
   getCommonDataSliceState,
-  (state) => state.isSelectedAll,
+  (state) => state.isSelectedAll
 );

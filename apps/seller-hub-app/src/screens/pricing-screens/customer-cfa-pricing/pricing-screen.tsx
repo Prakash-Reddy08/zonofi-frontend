@@ -104,10 +104,10 @@ export const PricingScreen: React.FC = () => {
                   updateExtraDetails({
                     customerId: selectedItems.id,
                     customerName: selectedItems?.companyName,
-                  }),
+                  })
                 );
                 navigate(
-                  `${SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING_PRODUCTS}/${selectedItems?.id}`,
+                  `${SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING_PRODUCTS}/${selectedItems?.id}`
                 );
               }
             }}

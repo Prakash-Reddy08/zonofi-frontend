@@ -46,12 +46,12 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
 }) => {
   const { handleStart, handleEnd } = useInvoiceCard(
     invoiceItem,
-    setSelectInvoice,
+    setSelectInvoice
   );
 
   const selctedInvoiceItems = useAppSelector(getSelectedItems);
   const isSelected = selctedInvoiceItems.some(
-    (selected) => selected.id === invoiceItem.id,
+    (selected) => selected.id === invoiceItem.id
   );
 
   const statusPriority: {
@@ -65,8 +65,8 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   ];
 
   const messageStatus: MessageStatus | null = invoiceItem?.messageStatus
-    ? (statusPriority.find(({ field }) => field in invoiceItem.messageStatus)
-        ?.status ?? null)
+    ? statusPriority.find(({ field }) => field in invoiceItem.messageStatus)
+        ?.status ?? null
     : null;
 
   return (

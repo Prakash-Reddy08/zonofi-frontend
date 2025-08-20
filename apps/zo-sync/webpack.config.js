@@ -38,7 +38,7 @@ module.exports = composePlugins(withNx(), withReact(), (config) => {
       inject: 'body',
       template: 'src/index.html',
       // title: 'ZoSync',
-    }),
+    })
   );
 
   config.module.rules.push(
@@ -141,7 +141,7 @@ module.exports = composePlugins(withNx(), withReact(), (config) => {
           },
         },
       ],
-    },
+    }
   );
 
   if (config && config?.plugins?.[4]) {

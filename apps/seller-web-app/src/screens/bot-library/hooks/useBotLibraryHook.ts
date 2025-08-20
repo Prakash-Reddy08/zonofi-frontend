@@ -47,7 +47,7 @@ export const useBotLibraryHook = () => {
           title: `${selectedTemplate?.templateName} Bot Cloned Successfully`,
           description: 'Bot Clone has been successfully created',
           type: MultiToastType.SUCCESS,
-        }),
+        })
       );
     }
   }, [cloneMessageBotResponse]);
@@ -74,7 +74,7 @@ export const useBotLibraryHook = () => {
             tag: eachBot?.tags ?? [],
             clone: eachBot?.isClosed,
           };
-        },
+        }
       );
       setBotLibraryList(updateBotLibraryList);
     }

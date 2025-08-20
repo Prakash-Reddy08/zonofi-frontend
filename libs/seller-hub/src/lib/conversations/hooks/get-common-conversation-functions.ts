@@ -37,10 +37,10 @@ export const useGetCommonConverationFunctions = () => {
   const findStatusCategory = useCallback(
     (status: string): ConversationStatusGroup => {
       return (Object.entries(statusMap).find(([_, values]) =>
-        values.includes(status),
+        values.includes(status)
       )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;
     },
-    [statusMap],
+    [statusMap]
   );
 
   const onActionPress = ({
@@ -68,7 +68,7 @@ export const useGetCommonConverationFunctions = () => {
   const findTagType = (tag: string): TagsKey => {
     return (
       (Object.entries(TAGS_MAP).find(([_, values]) =>
-        values.includes(tag),
+        values.includes(tag)
       )?.[0] as TagsKey) ?? 'custom'
     );
   };

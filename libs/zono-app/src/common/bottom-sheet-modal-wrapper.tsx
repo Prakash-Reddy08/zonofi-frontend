@@ -22,7 +22,7 @@ export const BottomSheetModalWrapper = forwardRef(
 
     const blurBackdrop = React.useCallback(
       () => hasBlur && <BlurBackground onPress={onBackdropPress} />,
-      [hasBlur],
+      [hasBlur]
     );
 
     const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
@@ -45,7 +45,7 @@ export const BottomSheetModalWrapper = forwardRef(
 
       const backHandler = BackHandler.addEventListener(
         'hardwareBackPress',
-        backAction,
+        backAction
       );
 
       return () => backHandler.remove();
@@ -70,5 +70,5 @@ export const BottomSheetModalWrapper = forwardRef(
         {children}
       </BottomSheetModal>
     );
-  },
+  }
 );

@@ -3,17 +3,17 @@ import { updateTourProgress } from './firebase-controller';
 
 export const getActiveItemIndex = (
   itemIdFromUpdateTourProgress: string,
-  tourDataFromUpdateTourProgress: any[],
+  tourDataFromUpdateTourProgress: any[]
 ) => {
   const itemOrderInFirebase = tourDataFromUpdateTourProgress.find(
-    (item) => item.id === itemIdFromUpdateTourProgress,
+    (item) => item.id === itemIdFromUpdateTourProgress
   )?.order;
 
   console.log(
     'received itemOrderInFirebase: ',
     itemOrderInFirebase,
     'itemOrderInFirebase + 1: ',
-    itemOrderInFirebase + 1,
+    itemOrderInFirebase + 1
   );
 
   return itemOrderInFirebase + 1;
@@ -22,12 +22,12 @@ export const getActiveItemIndex = (
 export const updateTourItemsThroughNormalFlow = (
   isTourActive: boolean,
   tourDataFromFirebase: FirebaseTourProgress[],
-  order: number,
+  order: number
 ) => {
   if (!isTourActive && tourDataFromFirebase) {
     console.log('completing step 1 through normal flow');
     const reviewCustomerListItem = tourDataFromFirebase?.find(
-      (item) => item?.order === order,
+      (item) => item?.order === order
     );
     if (
       reviewCustomerListItem &&
@@ -37,7 +37,7 @@ export const updateTourItemsThroughNormalFlow = (
       updateTourProgress(reviewCustomerListItem?.id);
     } else {
       console.log(
-        'no need to update review customer list already completed through normal flow',
+        'no need to update review customer list already completed through normal flow'
       );
     }
   }

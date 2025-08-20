@@ -45,7 +45,7 @@ export const useHeader = (props: HeaderProps) => {
   const shareUrl = (campaignId: string) => {
     const baseUrl = getBaseUrl();
     const shareUrl = encodeURIComponent(
-      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa`,
+      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa`
     );
     if (navigator.share) {
       navigator
@@ -61,7 +61,7 @@ export const useHeader = (props: HeaderProps) => {
       window.open(
         facebookShareUrl,
         '_blank',
-        'width=600,height=400,noopener=yes,noreferrer=yes',
+        'width=600,height=400,noopener=yes,noreferrer=yes'
       );
     }
   };

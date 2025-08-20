@@ -38,7 +38,7 @@ export const useGroups = (props: GroupsProps) => {
   const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
 
   const [filteredFolders, setFilteredFolders] = useState<FolderItem[] | null>(
-    null,
+    null
   );
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -56,14 +56,14 @@ export const useGroups = (props: GroupsProps) => {
 
   const filterFolderTree = (
     nodes: FolderItem[],
-    term: string,
+    term: string
   ): FolderItem[] => {
     const lower = term.toLowerCase();
     return nodes
       .map((node) => {
         const folderMatches = node.name.toLowerCase().includes(lower);
         const matchedGroups = node.customerGroups.filter((g) =>
-          g.name.toLowerCase().includes(lower),
+          g.name.toLowerCase().includes(lower)
         );
         const childMatches = filterFolderTree(node.subFolders, term);
 

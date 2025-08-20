@@ -83,7 +83,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
         ) : (
           <>
             {['invoiceId', 'customerId'].includes(
-              searchParameter?.parameterId,
+              searchParameter?.parameterId
             ) &&
               searchParameter?.value.length > 0 &&
               searchResult && (

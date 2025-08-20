@@ -24,7 +24,7 @@ export const OrdersScreenSearchModal = forwardRef(
       placeholderText,
       parentScreenType,
     }: OrdersScreenSearchModalProps,
-    ref: Ref<BottomSheetModal>,
+    ref: Ref<BottomSheetModal>
   ) => {
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
@@ -66,5 +66,5 @@ export const OrdersScreenSearchModal = forwardRef(
         />
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );
