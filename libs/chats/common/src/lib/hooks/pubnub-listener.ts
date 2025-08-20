@@ -1,9 +1,8 @@
-import {
-  Media,
-  MessageEnvelope,
-  MessageType,
-  PnGcmMessageType,
-} from '@zonofi/common';
+import { Media } from '@zonofi/common/schema/message/inferface';
+import { MessageType } from '@zonofi/common/schema/message/enum';
+import { PnGcmMessageType } from '@zonofi/common/schema/message/enum';
+import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
+
 import {
   AddInfoChannelInfo,
   ChannelDetails,

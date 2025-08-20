@@ -1,13 +1,13 @@
 import { Button } from '@mui/material';
-import { chatStyles, useGetMessageData } from '@zonofi/chats-common';
+import { chatStyles } from '@zonofi/chats-common/styles';
+import { useGetMessageData } from '@zonofi/chats-common/hooks/get-message-data';
 import { MessageLabel, ReplyView, TemplateComponents } from '@zonofi/chats-web';
-import {
-  MessageEnvelope,
-  MessageType,
-  TemplateButtonTypeEnum,
-  theme,
-  useRenderTemplateUi,
-} from '@zonofi/common';
+import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
+import { MessageType } from '@zonofi/common/schema/message/enum';
+import { TemplateButtonTypeEnum } from '@zonofi/common/schema/message/enum';
+import { theme } from '@zonofi/common/theme';
+import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
+
 import React from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';

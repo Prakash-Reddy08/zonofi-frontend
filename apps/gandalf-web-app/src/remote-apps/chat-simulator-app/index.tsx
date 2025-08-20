@@ -1,13 +1,9 @@
 import React, { Suspense } from 'react';
 // import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 // import LinearGradient from 'react-native-linear-gradient';
-import { loadRemoteComponent } from '../utils/load-remote-component';
 
-const RemoteApp = React.lazy(() =>
-  loadRemoteComponent<React.ComponentType>({
-    remoteName: 'chat-simulator-app',
-  })
-);
+// @ts-expect-error - Module federation remote import
+const RemoteApp = React.lazy(() => import('chat-simulator-app/Module'));
 
 const ChatSimulatorApp: React.FC = () => {
   // const currentTheme = useContext(ThemeContext);
@@ -22,6 +18,7 @@ const ChatSimulatorApp: React.FC = () => {
       fallback={
         <div style={{ height: '100vh' }}>
           {/* <LoadingSpinner size={'large'} /> */}
+          <div>Loading Chat Simulator...</div>
         </div>
       }
     >

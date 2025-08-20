@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
-import federation from '@originjs/vite-plugin-federation';
+import { federation } from '@module-federation/vite';
 
 export default defineConfig({
   cacheDir: '../../node_modules/.vite/gandalf',
@@ -26,16 +26,16 @@ export default defineConfig({
     }),
     react(),
     nxViteTsPaths(),
-    // federation({
-    //   name: 'host',
-    //   remotes: {
-    //     child: 'http://localhost:4200/remoteEntry.js',
-    //   },
-    //   shared: {
-    //     react: { version: '^18.0.0', singleton: true, eager: false },
-    //     'react-dom': { version: '^18.0.0', singleton: true, eager: false },
-    //   },
-    // }),
+    federation({
+      name: 'gandalf-web-app',
+      remotes: {
+        'chat-simulator-app': 'http://localhost:4205/remoteEntry.js',
+      },
+      shared: {
+        react: { singleton: true },
+        'react-dom': { singleton: true },
+      },
+    }),
   ],
 
   // Uncomment this if you are using workers.
@@ -75,5 +75,14 @@ export default defineConfig({
       )
     ),
     __DEV__: process.env.NODE_ENV !== 'production',
+  },
+
+  build: {
+    target: 'esnext',
+    minify: false,
+    cssCodeSplit: false,
+    rollupOptions: {
+      external: [],
+    },
   },
 });

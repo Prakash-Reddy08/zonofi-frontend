@@ -1,6 +1,6 @@
 import React from 'react';
 import './mobile-whatsapp-simulator.scss';
-import { WhatsappChatSimulator } from '../whatspp-chat-simulator/whatsapp-chat-simulator';
+// import { WhatsappChatSimulator } from '../whatspp-chat-simulator/whatsapp-chat-simulator';
 import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
 import {
   CustomInputTextArea,
@@ -120,13 +120,13 @@ export const MobileWhatsappSimulator: React.FC<
             />
           </div>
         </div>
-        <WhatsappChatSimulator
+        {/* <WhatsappChatSimulator
           changeToZonoMoneySimulator={changeToZonoMoneySimulator}
           chatContainerRef={chatContainerRef}
           groupedMessages={groupedMessages}
           publishQuickReply={publishQuickReply}
           onMenuClick={onMenuClick}
-        />
+        /> */}
         <div className="signup-onboarding-screen-body-bottom-strip">
           <div className="signup-onboarding-screen-body-bottom-strip-left">
             <img

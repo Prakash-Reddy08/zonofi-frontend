@@ -1,7 +1,8 @@
 import React, { useCallback } from 'react';
-import { chatStyles } from '@zonofi/chats-common';
+import { chatStyles } from '@zonofi/chats-common/styles';
 import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
-import { colors, displayDateTime } from '@zonofi/common';
+import { displayDateTime } from '@zonofi/common/functions/datetime-operations';
+import { colors } from '@zonofi/common/theme';
 import { WhatsappChatItem } from './components';
 import './whatsapp-chat-simulator.scss';
 // import { MenuItem } from '../../common/interface';
