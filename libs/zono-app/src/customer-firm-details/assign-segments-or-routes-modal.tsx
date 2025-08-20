@@ -8,6 +8,8 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetAllGroupsQuery,
+  FolderItem,
+  CustomerGroupListItem,
 } from '@zonofi/seller-rtk-store';
 import { AssignRouteSegmentHeader } from './assign-route-segment-header';
 
@@ -19,7 +21,6 @@ interface AssignSegmentsOrRoutesModalProps {
 export const AssignSegmentsOrRoutesModal = forwardRef(
   (props: AssignSegmentsOrRoutesModalProps, ref: Ref<BottomSheetModal>) => {
     const { type, onClose } = props;
-    const { inviteId, id } = useAppSelector(getUserData);
     const workspaceId = useAppSelector(getWorkspaceId);
     const searchKey = useAppSelector(getSearchKey);
 
@@ -34,6 +35,35 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         customerGroupType: type === 'Route' ? 'ROUTE' : 'SEGMENT',
       });
     }, [type]);
+
+    const getAllListItems = (
+      folders: FolderItem[]
+    ): CustomerGroupListItem[] => {
+      let result: CustomerGroupListItem[] = [];
+
+      return result;
+    };
+
+    useEffect(() => {
+      if (
+        allRoutesSegmentsResponse.isSuccess &&
+        allRoutesSegmentsResponse.data
+      ) {
+        const allRoutes = getAllListItems(
+          allRoutesSegmentsResponse?.data?.folders
+        );
+
+        const routesData = allRoutes?.map((eachRoute) => {
+          return {
+            id: eachRoute?.id,
+            value: eachRoute?.customerCount?.toString(),
+            label: eachRoute?.name,
+          };
+        });
+
+        console.log('routesData=--==-=-=-<>>>', routesData);
+      }
+    }, [allRoutesSegmentsResponse]);
 
     return (
       <BottomSheetModalWrapper
