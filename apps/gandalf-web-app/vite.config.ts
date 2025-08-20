@@ -28,11 +28,10 @@ export default defineConfig({
     react(),
     nxViteTsPaths(),
     federation({
-      name: 'gandalf-web-app',
+      name: 'gandalf',
       remotes: {
-        'chat-simulator-app': 'http://localhost:4205/assets/remoteEntry.js',
+        'chat-simulator-app': 'http://localhost:4206/assets/remoteEntry.js',
       },
-      shared: ['react', 'react-dom'],
     }),
   ],
 
@@ -79,6 +78,7 @@ export default defineConfig({
     target: 'esnext',
     minify: false,
     cssCodeSplit: false,
+    sourcemap: true,
     rollupOptions: {
       external: [],
     },

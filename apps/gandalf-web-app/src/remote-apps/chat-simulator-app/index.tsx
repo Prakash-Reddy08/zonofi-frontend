@@ -2,7 +2,6 @@ import React, { Suspense } from 'react';
 // import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 // import LinearGradient from 'react-native-linear-gradient';
 
-// @ts-expect-error - Module federation remote import
 const RemoteApp = React.lazy(() => import('chat-simulator-app/Module'));
 
 const ChatSimulatorApp: React.FC = () => {

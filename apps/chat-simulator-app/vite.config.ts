@@ -15,7 +15,7 @@ export default defineConfig({
   },
 
   preview: {
-    port: 4305,
+    port: 4206,
     host: 'localhost',
   },
 
@@ -31,9 +31,8 @@ export default defineConfig({
       name: 'chat-simulator-app',
       filename: 'remoteEntry.js',
       exposes: {
-        './Module': './src/remote-entry.ts',
+        './Module': 'apps/chat-simulator-app/src/remote-entry.ts',
       },
-      shared: ['react', 'react-dom'],
     }),
   ],
 
@@ -157,6 +156,7 @@ export default defineConfig({
     target: 'esnext',
     minify: false,
     cssCodeSplit: false,
+    sourcemap: true,
     rollupOptions: {
       external: [],
     },
