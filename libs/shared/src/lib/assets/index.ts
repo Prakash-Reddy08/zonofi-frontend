@@ -736,6 +736,10 @@ import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
 import SFTPIcon from './pngs/sftp.png';
 import FileZillIcon from './svgs/filezilla.svg';
 import WinSEPIcon from './svgs/winsep.svg';
+import NetworkDrive from './svgs/network-drive.svg';
+import SwitchHost from './svgs/switch-host.svg';
+import SupportUser from './svgs/support-user.svg';
+import KeyBlack from './svgs/key-black.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1472,6 +1476,10 @@ export const SHARED_SVGS = {
   GenerateKeyBlue,
   FileZillIcon,
   WinSEPIcon,
+  NetworkDrive,
+  SwitchHost,
+  SupportUser,
+  KeyBlack,
 };
 
 export * from './svgs/sidebar-icons';

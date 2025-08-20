@@ -1,14 +1,40 @@
 import { Drawer } from '@mui/material';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './sftp-credentials-drawer.scss';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useGenerateSFTPPasswordMutation,
+} from '@zonofi/seller-rtk-store';
 interface SFTPCredentialsDrawerProps {
   onClose: () => void;
 }
 export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
   onClose,
 }) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [generateSFTPPasswordAPI, generateSFTPPasswordAPIResponse] =
+    useGenerateSFTPPasswordMutation();
+  const [copiedTextType, setCopiedTextType] = useState<string>('');
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+  };
+
+  useEffect(() => {
+    let timer: any;
+    if (copiedTextType) {
+      timer = setTimeout(() => {
+        setCopiedTextType('');
+      }, 2000);
+    }
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
+  }, [copiedTextType]);
   return (
     <Drawer
       open={true}
@@ -49,39 +75,69 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
           <div className="sftp-credentials-section-bottom">
             <div className="sftp-credentials-section-bottom-item">
               <div className="sftp-credentials-section-bottom-item-icon-left">
-                <img alt="" width={20} />
+                <img alt="" width={20} src={SHARED_SVGS.NetworkDrive} />
               </div>
               <div className="sftp-credentials-section-bottom-item-details primary-font-semibold">
                 <div className="sftp-credentials-section-bottom-item-details-top">
                   Host / Server Address
                 </div>
                 <div className="sftp-credentials-section-bottom-item-details-bottom">
-                  kasfdas
+                  sftp.qa.zotok.ai
                 </div>
               </div>
               <div className="sftp-credentials-section-bottom-item-icon-right">
-                <img alt="" src={SHARED_SVGS.CopyIcon} width={20} />
+                {copiedTextType === 'host' ? (
+                  <img alt="" width={16} src={SHARED_SVGS.AcceptTick} />
+                ) : (
+                  <Tooltip title="Copy">
+                    <img
+                      alt=""
+                      src={SHARED_SVGS.CopyIcon}
+                      width={20}
+                      onClick={() => {
+                        copyToClipboard('sftp.qa.zotok.ai');
+                        setCopiedTextType('host');
+                      }}
+                    />
+                  </Tooltip>
+                )}
               </div>
             </div>
             <div className="sftp-credentials-section-bottom-item">
               <div className="sftp-credentials-section-bottom-item-icon-left">
-                <img alt="" width={20} />
+                <img alt="" width={20} src={SHARED_SVGS.SwitchHost} />
               </div>
-              <div className="sftp-credentials-section-bottom-item-details primary-font-semibold">
+              <div className="sftp-credenti als-section-bottom-item-details primary-font-semibold">
                 <div className="sftp-credentials-section-bottom-item-details-top">
                   Port Number
                 </div>
                 <div className="sftp-credentials-section-bottom-item-details-bottom">
-                  kasfdas
+                  22
                 </div>
               </div>
               <div className="sftp-credentials-section-bottom-item-icon-right">
-                <img alt="" src={SHARED_SVGS.CopyIcon} width={20} />
+                <div className="sftp-credentials-section-bottom-item-icon-right">
+                  {copiedTextType === 'port' ? (
+                    <img alt="" width={16} src={SHARED_SVGS.AcceptTick} />
+                  ) : (
+                    <Tooltip title="Copy">
+                      <img
+                        alt=""
+                        src={SHARED_SVGS.CopyIcon}
+                        width={20}
+                        onClick={() => {
+                          copyToClipboard('22');
+                          setCopiedTextType('port');
+                        }}
+                      />
+                    </Tooltip>
+                  )}
+                </div>
               </div>
             </div>
             <div className="sftp-credentials-section-bottom-item">
               <div className="sftp-credentials-section-bottom-item-icon-left">
-                <img alt="" width={20} />
+                <img alt="" width={20} src={SHARED_SVGS.SupportUser} />
               </div>
               <div className="sftp-credentials-section-bottom-item-details primary-font-semibold">
                 <div className="sftp-credentials-section-bottom-item-details-top">
@@ -92,38 +148,88 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                 </div>
               </div>
               <div className="sftp-credentials-section-bottom-item-icon-right">
-                <img alt="" src={SHARED_SVGS.CopyIcon} width={20} />
+                <div className="sftp-credentials-section-bottom-item-icon-right">
+                  {copiedTextType === 'userName' ? (
+                    <img alt="" width={16} src={SHARED_SVGS.AcceptTick} />
+                  ) : (
+                    <Tooltip title="Copy">
+                      <img
+                        alt=""
+                        src={SHARED_SVGS.CopyIcon}
+                        width={20}
+                        onClick={() => {
+                          copyToClipboard('');
+                          setCopiedTextType('userName');
+                        }}
+                      />
+                    </Tooltip>
+                  )}
+                </div>
               </div>
             </div>
             <div className="sftp-credentials-section-bottom-item">
               <div className="sftp-credentials-section-bottom-item-icon-left">
-                <img alt="" width={20} />
+                <img alt="" width={20} src={SHARED_SVGS.KeyBlack} />
               </div>
               <div className="sftp-credentials-section-bottom-item-details primary-font-semibold">
                 <div className="sftp-credentials-section-bottom-item-details-top">
                   Password / Key
                 </div>
                 <div className="sftp-credentials-section-bottom-item-details-bottom">
-                  kasfdas
+                  {generateSFTPPasswordAPIResponse?.isSuccess
+                    ? generateSFTPPasswordAPIResponse?.data?.password
+                    : '**********'}
                 </div>
               </div>
-              <div className="sftp-credentials-section-bottom-item-icon-right">
-                <img alt="" src={SHARED_SVGS.CopyIcon} width={20} />
-              </div>
+              {generateSFTPPasswordAPIResponse?.isSuccess && (
+                <div className="sftp-credentials-section-bottom-item-icon-right">
+                  {copiedTextType === 'password' ? (
+                    <img alt="" width={16} src={SHARED_SVGS.AcceptTick} />
+                  ) : (
+                    <Tooltip title="Copy">
+                      <img
+                        alt=""
+                        src={SHARED_SVGS.CopyIcon}
+                        width={20}
+                        onClick={() => {
+                          copyToClipboard(
+                            generateSFTPPasswordAPIResponse?.data?.password
+                          );
+                          setCopiedTextType('password');
+                        }}
+                      />
+                    </Tooltip>
+                  )}
+                </div>
+              )}
             </div>
-            <ZoButton
-              label={'Reset Password'}
-              variant="secondary"
-              size="small"
-              onClick={() => {}}
-              style={{
-                width: 'max-content',
-                border: 'none',
-              }}
-              endIcon={
-                <img alt="" src={SHARED_SVGS.GenerateKeyBlue} width={16} />
-              }
-            />
+            {!generateSFTPPasswordAPIResponse?.isSuccess ? (
+              <ZoButton
+                label={'Reset Password'}
+                variant="secondary"
+                size="small"
+                onClick={() => {
+                  generateSFTPPasswordAPI({
+                    params: {
+                      sellerWorkspaceId: workspaceId,
+                    },
+                  });
+                }}
+                style={{
+                  width: 'max-content',
+                  border: 'none',
+                }}
+                isLoading={generateSFTPPasswordAPIResponse?.isLoading}
+                endIcon={
+                  <img alt="" src={SHARED_SVGS.GenerateKeyBlue} width={16} />
+                }
+              />
+            ) : (
+              <div className="sftp-credentials-copy-info-section primary-font-semibold">
+                Copy and save this password / key securely. Once this is closed
+                the password will disappear.
+              </div>
+            )}
           </div>
         </div>
         <div className="recommended-sftp-clients-section">
@@ -146,6 +252,13 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
               src={SHARED_SVGS.ExternalLinkBlueIcon}
               alt=""
               width={24}
+              onClick={() => {
+                window.open(
+                  'https://filezilla-project.org',
+                  '_blank',
+                  'noopener,noreferrer'
+                );
+              }}
               className="recommended-sftp-clients-section-item-external-icon"
             />
           </div>
@@ -166,6 +279,13 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
               alt=""
               width={24}
               className="recommended-sftp-clients-section-item-external-icon"
+              onClick={() => {
+                window.open(
+                  'https://winscp.net/eng',
+                  '_blank',
+                  'noopener,noreferrer'
+                );
+              }}
             />
           </div>
         </div>
