@@ -131,7 +131,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               />
             ) : (
               <img
-                src={SHARED_SVGS.PhotoIcon}
+                src={SHARED_SVGS.PhotoIconNew}
                 alt="Uploaded"
                 style={{
                   width: 50,
@@ -171,7 +171,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 }}
               >
                 <img src={SHARED_SVGS.ArrowLeftIcon} />
-                <span style={{ ...globalStyles.mL3 }}>{text}</span>
+                <span style={{ ...globalStyles.mL8 }}>{text}</span>
               </div>
               {campaignData?.buttons?.length === index + 1 ? null : (
                 <div className="campaign-mobile-preview-hr-line" />
