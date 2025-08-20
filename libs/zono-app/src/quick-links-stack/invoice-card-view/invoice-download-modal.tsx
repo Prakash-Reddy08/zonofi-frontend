@@ -1,4 +1,4 @@
-import { forwardRef, Ref } from 'react';
+import { forwardRef, Ref, useMemo } from 'react';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { Strings } from '../../constants';
 import { DownloadFileUrlData } from '../../hooks';
@@ -52,7 +52,7 @@ export const InvoiceDownloadModal = forwardRef(
           startDate: '',
           endDate: '',
         },
-      } as DownloadFileUrlData);
+      }) as DownloadFileUrlData;
 
     return (
       <BottomSheetModalWrapper
@@ -61,6 +61,7 @@ export const InvoiceDownloadModal = forwardRef(
         handleIndicatorStyle={{ height: 0 }}
         onBackdropPress={onClose}
         enablePanDownToClose={true}
+        enableDynamicSizing
       >
         <BottomSheetView>
           <DownloadView
@@ -72,5 +73,5 @@ export const InvoiceDownloadModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

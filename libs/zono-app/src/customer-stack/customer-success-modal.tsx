@@ -1,5 +1,5 @@
+import { forwardRef, Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { forwardRef, Ref, useMemo } from 'react';
 import { View, Text, Image, ImageSourcePropType, Share } from 'react-native';
 import { BottomSheetModalWrapper, Divider, GradientButton } from '../common';
 import { colors, globalStyles } from '../styles';
@@ -17,8 +17,6 @@ export const CustomerSuccessModal = forwardRef(
     { name, address, routeName }: CustomerSuccessProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const snapPoints = useMemo(() => ['78%'], []);
-
     const onShare = async () => {
       ref?.current?.close();
       const shareMessage = `New Customer Added!\nCustomer Firm Name: ${name}\n${
@@ -39,8 +37,8 @@ export const CustomerSuccessModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={snapPoints}
         enablePanDownToClose
+        enableDynamicSizing
         handleIndicatorStyle={{ height: 0 }}
       >
         <View style={[globalStyles.pH24, globalStyles.gap24]}>

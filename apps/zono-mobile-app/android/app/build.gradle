@@ -168,4 +168,10 @@ dependencies {
 
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 
-
+afterEvaluate {
+    tasks.matching { 
+        it.name.toLowerCase().contains("lint") 
+    }.all {
+        dependsOn(tasks.named("copyReactNativeVectorIconFonts"))
+    }
+}

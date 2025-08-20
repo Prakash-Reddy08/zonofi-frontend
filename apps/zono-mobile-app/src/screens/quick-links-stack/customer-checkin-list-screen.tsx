@@ -11,7 +11,6 @@ import {
   DatePickerModal,
   DateRangeInString,
   EmptyStateView,
-  FullScreenModalWrapperHandle,
   globalStyles,
   ScreenWrapper,
   Strings,
@@ -44,8 +43,7 @@ export const CustomerCheckinListScreen: React.FC<
   });
 
   // ref
-  const checkinSearchModalRef =
-    React.useRef<FullScreenModalWrapperHandle>(null);
+  const checkinSearchModalRef = React.useRef<BottomSheetModal>(null);
   // action handlers
   const onActionClick = (isBack = false) => {
     const action = isBack ? 'subtract' : 'add';

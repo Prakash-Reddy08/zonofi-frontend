@@ -61,7 +61,6 @@ export const OrderAssignTagModal = React.forwardRef(
       isFullView,
       onToggleFullView,
     } = props;
-    const snapPoints = React.useMemo(() => ['60%'], []);
     const onClose = () => {
       onToggleFullView();
       ref?.current?.close();
@@ -106,15 +105,15 @@ export const OrderAssignTagModal = React.forwardRef(
     React.useEffect(() => {
       if (searchKey) {
         const searchedSTags = selectedTags.filter((sTag) =>
-          sTag?.name?.toLowerCase()?.includes(searchKey?.toLowerCase())
+          sTag?.name?.toLowerCase()?.includes(searchKey?.toLowerCase()),
         );
 
         const searchedUnTags = unSelectedTags.filter((sTag) =>
-          sTag?.name?.toLowerCase()?.includes(searchKey?.toLowerCase())
+          sTag?.name?.toLowerCase()?.includes(searchKey?.toLowerCase()),
         );
 
         const searchedAllTags = allTags.filter((tag) =>
-          tag?.name?.toLowerCase()?.includes(searchKey?.toLowerCase())
+          tag?.name?.toLowerCase()?.includes(searchKey?.toLowerCase()),
         );
         setSearchedSelectedTags(searchedSTags);
         setSearchedUnSelectedTags(searchedUnTags);
@@ -130,7 +129,7 @@ export const OrderAssignTagModal = React.forwardRef(
       tag: Tags,
       isSelected: boolean,
       onPress: (tag: Tags) => void,
-      isDelete = false
+      isDelete = false,
     ) => {
       return (
         <TouchableOpacity
@@ -178,7 +177,7 @@ export const OrderAssignTagModal = React.forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPoints}
+        enableDynamicSizing
         onBackdropPress={onClose}
         activeOffsetY={[-300, 300]}
       >
@@ -315,7 +314,7 @@ export const OrderAssignTagModal = React.forwardRef(
                       Promise.all(
                         selectedTags.map((tag) => {
                           onSelectTagWithApi(tag);
-                        })
+                        }),
                       )
                         .then(() => {
                           setIsLoading(false);
@@ -328,7 +327,7 @@ export const OrderAssignTagModal = React.forwardRef(
                               message: Strings.FAILED_TO_ASSIGN_TAGS,
                               responseStatus: '',
                               type: ErrorVariants.DANGER,
-                            })
+                            }),
                           );
                         });
                     })
@@ -339,7 +338,7 @@ export const OrderAssignTagModal = React.forwardRef(
                           message: Strings.FAILED_TO_ASSIGN_TAGS,
                           responseStatus: '',
                           type: ErrorVariants.DANGER,
-                        })
+                        }),
                       );
                     })
                     .finally(() => {
@@ -348,7 +347,7 @@ export const OrderAssignTagModal = React.forwardRef(
                 }}
                 text={Strings.ASSIGN_TAGS}
                 gradientColor={Object.values(
-                  colors['lightTheme'].secondaryGradient
+                  colors['lightTheme'].secondaryGradient,
                 )}
                 disabled={!selectedTags.length || isLoading}
                 isLoading={isLoading}
@@ -359,7 +358,7 @@ export const OrderAssignTagModal = React.forwardRef(
         <Toast />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 interface EmptyTagViewProps {

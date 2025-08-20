@@ -37,7 +37,7 @@ export const OrderDownloadModal = forwardRef(
         }&type=receipt&poFileId=${poFileId}`,
         filename: fileName,
         method: 'GET',
-      } as DownloadFileUrlData);
+      }) as DownloadFileUrlData;
 
     const data = [
       { id: orderId, itemName: refOrderNumber, downloadFormat: 'pdf' },
@@ -50,6 +50,7 @@ export const OrderDownloadModal = forwardRef(
         handleIndicatorStyle={{ height: 0 }}
         enablePanDownToClose={true}
         onBackdropPress={onClose}
+        enableDynamicSizing
       >
         <BottomSheetView>
           <DownloadView
@@ -61,5 +62,5 @@ export const OrderDownloadModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

@@ -79,7 +79,7 @@ export const OrderedProductsListItem: React.FC<
   useEffect(() => {
     if (promotionId && !_.isEmpty(promotionId)) {
       fetchScheme({
-        principalWorkspaceId: sellerWorkspaceId,
+        principalWorkspaceId: sellerWorkspaceId as string,
         id: Number(promotionId[0]),
       });
     }
@@ -142,13 +142,15 @@ export const OrderedProductsListItem: React.FC<
                     </Text>
                   </View>
                 )}
-                <PromotionTag
-                  promotionType={schemeResponse?.data?.promotionType}
-                  baseQty={Number(schemeResponse?.data?.minimumQty)}
-                  freeQty={Number(schemeResponse?.data?.qtyY)}
-                  discount={Number(schemeResponse?.data?.discountPercentage)}
-                  containerStyle={[globalStyles.mL4]}
-                />
+                {schemeResponse?.data?.promotionType && (
+                  <PromotionTag
+                    promotionType={schemeResponse?.data?.promotionType}
+                    baseQty={Number(schemeResponse?.data?.minimumQty)}
+                    freeQty={Number(schemeResponse?.data?.qtyY)}
+                    discount={Number(schemeResponse?.data?.discountPercentage)}
+                    containerStyle={[globalStyles.mL4]}
+                  />
+                )}
               </View>
               <Text
                 style={[

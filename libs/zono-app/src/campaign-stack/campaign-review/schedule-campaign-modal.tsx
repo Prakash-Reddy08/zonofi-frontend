@@ -29,12 +29,8 @@ interface ScheduleCampaignModalProps {
 export const ScheduleCampaignModal = forwardRef(
   (
     { onClose, onSchedulePress, showLoader }: ScheduleCampaignModalProps,
-    ref: React.Ref<BottomSheetModal>
+    ref: React.Ref<BottomSheetModal>,
   ) => {
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
-
     const {
       schedule,
       modalState,
@@ -61,13 +57,12 @@ export const ScheduleCampaignModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         onBackdropPress={onBackdropPress}
-        topInset={statusBarHeight}
-        activeOffsetY={activeOffsetY}
         hasBlur
         handleIndicatorStyle={{
           width: 100,
           backgroundColor: colors['lightTheme'].silverSand,
         }}
+        enableDynamicSizing
       >
         <BottomSheetView
           style={{ backgroundColor: colors['lightTheme'].background }}
@@ -134,7 +129,7 @@ export const ScheduleCampaignModal = forwardRef(
                 onPress={() => onSchedulePress(schedule)}
                 text={Strings.SCHEDULE}
                 gradientColor={Object.values(
-                  colors.lightTheme.secondaryGradient
+                  colors.lightTheme.secondaryGradient,
                 )}
                 disabled={!!errorMessage}
                 isLoading={showLoader}
@@ -153,5 +148,5 @@ export const ScheduleCampaignModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

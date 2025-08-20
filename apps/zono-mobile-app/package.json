@@ -92,7 +92,8 @@
     "dayjs": "*",
     "@eslint/eslintrc": "*",
     "@eslint/js": "*",
-    "react-native-video": "*"
+    "react-native-video": "*",
+    "firebase": "*"
   },
   "devDependencies": {}
 }

@@ -27,7 +27,7 @@ export const TripConfirmModalWrapper = forwardRef(
       subText,
       onPanClose,
     }: TripConfirmModalWrapperProps,
-    ref: Ref<BottomSheetModal>
+    ref: Ref<BottomSheetModal>,
   ) => {
     const bottomInset = useSafeAreaInsets().bottom;
 
@@ -37,7 +37,7 @@ export const TripConfirmModalWrapper = forwardRef(
           onPanClose?.();
         }
       },
-      [onPanClose]
+      [onPanClose],
     );
 
     return (
@@ -46,6 +46,7 @@ export const TripConfirmModalWrapper = forwardRef(
         bottomInset={bottomInset}
         onBackdropPress={onClose}
         enablePanDownToClose
+        enableDynamicSizing
         onChange={handleSheetChange}
       >
         <BottomSheetView
@@ -99,5 +100,5 @@ export const TripConfirmModalWrapper = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

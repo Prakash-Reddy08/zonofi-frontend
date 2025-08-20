@@ -12,7 +12,6 @@ import {
   CampaignStackNavProps,
   colors,
   EmptyStateView,
-  FullScreenModalWrapperHandle,
   globalStyles,
   ListShimmerLoader,
   ProductCard,
@@ -42,8 +41,7 @@ export const CampaignOrderScreen: React.FC<
   // Destructuring route params
   const { id: campaignId } = route?.params || {};
   // Ref
-  const productSearchModalRef =
-    React.useRef<FullScreenModalWrapperHandle>(null);
+  const productSearchModalRef = React.useRef<BottomSheetModal>(null);
   const productSearchWithImageModalRef = React.useRef<BottomSheetModal>(null);
 
   // Rtk Query

@@ -40,6 +40,7 @@ export const ThreadActionModal = React.forwardRef(
           backgroundColor: colors['lightTheme'].background,
         }}
         onBackdropPress={onBackdropPress}
+        enableDynamicSizing
       >
         <BottomSheetView
           style={[{ backgroundColor: colors['lightTheme'].background }]}
@@ -138,5 +139,5 @@ export const ThreadActionModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

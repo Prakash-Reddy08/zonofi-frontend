@@ -29,7 +29,6 @@ import { OrderTagModal } from './order-tag-modal';
 import { Image, ImageSourcePropType } from 'react-native';
 import { PNGS } from '../../assets';
 import { Strings } from '../../constants';
-import { FullScreenModalWrapperHandle } from '../../common';
 
 interface OrderDetailsEditModalGroupProps {
   status?: string;
@@ -87,7 +86,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const orderSummaryModalRef = React.useRef<BottomSheetModal>(null);
     const orderTagModalRef = React.useRef<BottomSheetModal>(null);
     const cancelOrderRef = React.useRef<BottomSheetModal>(null);
-    const successOrderRef = React.useRef<FullScreenModalWrapperHandle>(null);
+    const successOrderRef = React.useRef<BottomSheetModal>(null);
 
     const showDownloadModal = () => downloadRef?.current?.present();
     const showStatusHistory = () => statusHistoryRef?.current?.present();

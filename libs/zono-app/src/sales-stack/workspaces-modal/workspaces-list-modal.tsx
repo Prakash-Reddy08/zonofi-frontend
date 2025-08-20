@@ -33,7 +33,6 @@ export const WorkspacesListModal = forwardRef(
     const { onBackdropPress } = props;
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const snapPoints = useMemo(() => [isIos() ? '65%' : '60%'], []);
 
     const workspacesList = useAppSelector(getWorkspaces);
     const currentWorkspace = useAppSelector(getWorkspace);
@@ -68,7 +67,7 @@ export const WorkspacesListModal = forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={snapPoints}
+        enableDynamicSizing
         backgroundStyle={{
           backgroundColor: colors['lightTheme'].white,
         }}

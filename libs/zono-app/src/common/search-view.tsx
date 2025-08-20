@@ -136,7 +136,7 @@ export const SearchView = <T,>({
                 >
                   {Strings.X_RECORDS_FOUND.replace(
                     'X',
-                    recordsFound?.toString()
+                    recordsFound?.toString(),
                   ).replace('Y', recentSearchType.toUpperCase())}
                 </Text>
                 <TouchableOpacity

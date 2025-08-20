@@ -85,13 +85,13 @@ export const CollectPaymentScreen: FC<
       'keyboardDidShow',
       () => {
         setKeyboardVisible(true);
-      }
+      },
     );
     const keyboardDidHideListener = Keyboard.addListener(
       'keyboardDidHide',
       () => {
         setKeyboardVisible(false);
-      }
+      },
     );
 
     return () => {
@@ -183,7 +183,7 @@ export const CollectPaymentScreen: FC<
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
-      onBackPress
+      onBackPress,
     );
 
     return () => backHandler.remove();
@@ -195,15 +195,6 @@ export const CollectPaymentScreen: FC<
       navigation.goBack();
       return true;
     }
-    return false;
-  };
-
-  const onSelectInvoicesPress = () => {
-    navigation.navigate(ZONOAPPROUTES.PENDING_INVOICES_SCREEN, {
-      isEdit: isEditMode,
-      paymentId: paymentId,
-      customerId: customerId,
-    });
   };
 
   return (
@@ -265,7 +256,11 @@ export const CollectPaymentScreen: FC<
             onConfirmDateTime={onConfirmDateTime}
           />
 
-          <InvoiceSelectionSection onPress={onSelectInvoicesPress} />
+          <InvoiceSelectionSection
+            onPress={() =>
+              collectPaymentModalRef.current?.viewPendingInvoicesModal()
+            }
+          />
         </View>
       </KeyboardAwareScrollView>
 
@@ -284,7 +279,7 @@ export const CollectPaymentScreen: FC<
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={isUploadButtonDisabled(
             paymentDetails,
-            paymentDetails?.paymentMode as PaymentModeType
+            paymentDetails?.paymentMode as PaymentModeType,
           )}
           isLoading={paymentState.uploadPaymentLoader}
         />
@@ -297,6 +292,10 @@ export const CollectPaymentScreen: FC<
         onViewImagePress={onViewImagePress}
         onParseImagePress={onParseImagePress}
         onConfirmDeletion={onConfirmImageDeletion}
+        handleContinueInvoicePress={() =>
+          collectPaymentModalRef.current?.closePendingInvoicesModal?.()
+        }
+        customer_Id={customerId}
       />
     </ScreenWrapper>
   );

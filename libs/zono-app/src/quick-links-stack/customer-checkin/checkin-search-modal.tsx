@@ -4,30 +4,40 @@ import {
   VisitResponse,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import {
-  FullScreenModalWrapper,
-  FullScreenModalWrapperHandle,
-} from '../../common';
+import { BottomSheetModalWrapper } from '../../common';
 import { CheckinSearchView } from './checkin-search-view';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface Props {
   filtertype?: string; // 'customer' | 'sales'
   data: VisitResponse[];
 }
 
-export const CheckinSearchModal = React.forwardRef<
-  FullScreenModalWrapperHandle,
-  Props
->((props, ref) => {
-  return (
-    <FullScreenModalWrapper ref={ref}>
-      <CheckinSearchView
-        {...props}
-        onClose={() => {
-          dispatch(updateSearchKey(''));
-          ref?.current?.close();
-        }}
-      />
-    </FullScreenModalWrapper>
-  );
-});
+export const CheckinSearchModal = React.forwardRef<BottomSheetModal, Props>(
+  (props, ref) => {
+    const snapPoints = React.useMemo(() => ['100%'], []);
+    const insets = useSafeAreaInsets();
+    const statusBarHeight = insets.top;
+
+    return (
+      <BottomSheetModalWrapper
+        ref={ref}
+        index={0}
+        snapPoints={snapPoints}
+        enablePanDownToClose={false}
+        handleComponent={null}
+        topInset={statusBarHeight}
+        activeOffsetY={[-300, 300]}
+      >
+        <CheckinSearchView
+          {...props}
+          onClose={() => {
+            dispatch(updateSearchKey(''));
+            ref?.current?.close();
+          }}
+        />
+      </BottomSheetModalWrapper>
+    );
+  },
+);

@@ -8,7 +8,6 @@ import {
   SmartFilterRef,
   DEFAULT_DATE_RANGE_MAP,
   ScreenWrapper,
-  FullScreenModalWrapperHandle,
 } from '@zonofi/zono-app';
 import {
   OrdersScreenSearchModal,
@@ -48,7 +47,7 @@ export const OrdersScreen: React.FC<
   // ref
   const filterRef = React.useRef<SmartFilterRef>(null);
   const ordersScreenSearchFilterBottomSheetModalRef =
-    React.useRef<FullScreenModalWrapperHandle>(null);
+    React.useRef<BottomSheetModal>(null);
 
   // callbacks
   const handlePresentModalPress = React.useCallback(() => {

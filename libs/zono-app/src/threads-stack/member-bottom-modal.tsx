@@ -29,6 +29,7 @@ export const MemberBottomSheetModal = forwardRef(
           { backgroundColor: colors['lightTheme'].cloudedPearl },
         ]}
         handleIndicatorStyle={{ width: 0 }}
+        enableDynamicSizing
       >
         <BottomSheetView>
           <View
@@ -44,5 +45,5 @@ export const MemberBottomSheetModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

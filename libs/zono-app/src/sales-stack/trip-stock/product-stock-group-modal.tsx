@@ -16,7 +16,7 @@ export const ProductStockGroupModal = React.forwardRef<
   ProductStockGroupModalProps
 >((_, ref) => {
   const stockConfirmModalRef = React.useRef<BottomSheetModal>(null);
-  const stockSuccessModalRef = React.useRef<FullScreenModalWrapperHandle>(null);
+  const stockSuccessModalRef = React.useRef<BottomSheetModal>(null);
   const navigation = useNavigation();
   const stockProductList = useAppSelector(getStockListWithQuantity);
 
