@@ -8,11 +8,13 @@ import { AnimatedSearchBar } from '../common';
 interface Props {
   type: string;
   onClose: () => void;
+  onAssignPress: () => void;
 }
 
 export const AssignRouteSegmentHeader: React.FC<Props> = ({
   type,
   onClose,
+  onAssignPress,
 }) => {
   return (
     <View
@@ -53,7 +55,7 @@ export const AssignRouteSegmentHeader: React.FC<Props> = ({
           >{`0 ${Strings.SELECTED}`}</Text>
         </View>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={onAssignPress}>
           <Text
             style={[
               globalStyles.ttHovesDemiBold16,

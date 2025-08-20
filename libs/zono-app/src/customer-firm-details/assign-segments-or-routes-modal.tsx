@@ -1,4 +1,4 @@
-import { forwardRef, Ref, useEffect, useMemo } from 'react';
+import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
 import { BottomSheetModalWrapper } from '../common';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
@@ -9,20 +9,51 @@ import {
   useAppSelector,
   useLazyGetAllGroupsQuery,
   FolderItem,
-  CustomerGroupListItem,
+  TreeFilterInputItem,
+  TreeFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import { AssignRouteSegmentHeader } from './assign-route-segment-header';
+import { TreeFilter } from '../smart-filter/tree-filter';
+import { View } from 'react-native';
 
 interface AssignSegmentsOrRoutesModalProps {
   type: string;
   onClose: () => void;
 }
 
+interface TreeNode {
+  id: string;
+  value: string;
+  selected: boolean;
+  data?: TreeNode[];
+}
+
+const buildTree = (folders: FolderItem[]): TreeNode[] =>
+  folders.map((folder) => {
+    const children: TreeNode[] = [
+      ...buildTree(folder.subFolders),
+      ...folder.customerGroups.map((cg) => ({
+        id: cg.id,
+        value: cg.name,
+        selected: false,
+      })),
+    ];
+
+    return {
+      id: folder.id,
+      value: folder.name,
+      selected: false,
+      ...(children.length > 0 ? { data: children } : {}),
+    };
+  });
+
 export const AssignSegmentsOrRoutesModal = forwardRef(
   (props: AssignSegmentsOrRoutesModalProps, ref: Ref<BottomSheetModal>) => {
     const { type, onClose } = props;
     const workspaceId = useAppSelector(getWorkspaceId);
     const searchKey = useAppSelector(getSearchKey);
+    const [routeSegmentList, setRouteSegmentList] =
+      useState<TreeFilterInputItem | null>(null);
 
     const snapPoints = useMemo(() => ['90%'], []);
 
@@ -36,34 +67,22 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
       });
     }, [type]);
 
-    const getAllListItems = (
-      folders: FolderItem[]
-    ): CustomerGroupListItem[] => {
-      let result: CustomerGroupListItem[] = [];
-
-      return result;
-    };
-
     useEffect(() => {
       if (
         allRoutesSegmentsResponse.isSuccess &&
         allRoutesSegmentsResponse.data
       ) {
-        const allRoutes = getAllListItems(
-          allRoutesSegmentsResponse?.data?.folders
-        );
+        const tree = buildTree(allRoutesSegmentsResponse.data.folders);
+        const finalData: TreeFilterInputItem = {
+          applyParent: false,
+          value: tree,
+        };
 
-        const routesData = allRoutes?.map((eachRoute) => {
-          return {
-            id: eachRoute?.id,
-            value: eachRoute?.customerCount?.toString(),
-            label: eachRoute?.name,
-          };
-        });
-
-        console.log('routesData=--==-=-=-<>>>', routesData);
+        setRouteSegmentList(finalData);
       }
     }, [allRoutesSegmentsResponse]);
+
+    const onAssignPress = () => {};
 
     return (
       <BottomSheetModalWrapper
@@ -87,7 +106,37 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             { backgroundColor: colors['lightTheme'].cloudedPearl },
           ]}
         >
-          <AssignRouteSegmentHeader type={type} onClose={onClose} />
+          <AssignRouteSegmentHeader
+            type={type}
+            onClose={onClose}
+            onAssignPress={onAssignPress}
+          />
+
+          <View
+            style={[
+              globalStyles.flex1,
+              globalStyles.m16,
+              globalStyles.pH16,
+              globalStyles.pV20,
+              globalStyles.borderRd12,
+              { backgroundColor: colors['lightTheme'].white },
+            ]}
+          >
+            <TreeFilter
+              filterKey={
+                type === 'Route'
+                  ? TreeFilterKeys.Routes
+                  : TreeFilterKeys.Segments
+              }
+              onItemPress={(_, updatedData) => {
+                setRouteSegmentList(updatedData);
+              }}
+              applyParent={false}
+              value={routeSegmentList?.value ?? []}
+              showTitle={false}
+              expandAll={true}
+            />
+          </View>
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
