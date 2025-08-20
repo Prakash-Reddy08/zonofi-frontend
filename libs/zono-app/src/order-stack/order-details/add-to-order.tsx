@@ -16,7 +16,7 @@ import {
   dispatch,
   showToast,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { InputKeyboardType, OrderEditActionType } from '../../types';
 import { isUndefined } from 'lodash';
 import { getFormattedAmount } from '@zonofi/common';

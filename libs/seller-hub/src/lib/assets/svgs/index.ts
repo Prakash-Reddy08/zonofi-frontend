@@ -99,6 +99,7 @@ import Synchronize from './synchronize.svg';
 import ArrowDown from './arrow-down.svg';
 import ArrowUp from './arrow-up.svg';
 import MessageInputRight from './message-input-right-icon.svg';
+import ErrorInfo from './error-info.svg';
 
 export const SVGS = {
   ArrowDown,
@@ -202,4 +203,5 @@ export const SVGS = {
   ChangeStatus,
   Whatsapp,
   MessageInputRight,
+  ErrorInfo,
 };

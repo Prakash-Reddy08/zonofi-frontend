@@ -28,7 +28,7 @@ import { OrderSummaryModal } from './order-summary-modal';
 import { OrderTagModal } from './order-tag-modal';
 import { Image, ImageSourcePropType } from 'react-native';
 import { PNGS } from '../../assets';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface OrderDetailsEditModalGroupProps {
   status?: string;
@@ -45,7 +45,7 @@ interface OrderDetailsEditModalGroupProps {
     line: ComOrderDataLine,
     discountType: DiscountType,
     discount: number,
-    orderDiscountType: OrderDiscountLevel
+    orderDiscountType: OrderDiscountLevel,
   ) => void;
   getOrder: () => void;
   orderId: string;
@@ -55,7 +55,7 @@ interface OrderDetailsEditModalGroupProps {
 export const OrderDetailsEditModalGroup = forwardRef(
   (
     props: OrderDetailsEditModalGroupProps,
-    ref: Ref<OrderDetailsEditModalGroupRefObject>
+    ref: Ref<OrderDetailsEditModalGroupRefObject>,
   ) => {
     const {
       status,
@@ -107,7 +107,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const showCancelOrderModal = () => cancelOrderRef?.current?.present();
     const hideCancelOrderModal = React.useCallback(
       () => cancelOrderRef?.current?.dismiss(),
-      []
+      [],
     );
 
     const {
@@ -129,7 +129,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
             data: {
               customerName: orderSummary?.customerName,
             },
-          })
+          }),
         );
       },
       onClose: hideCancelOrderModal,
@@ -145,7 +145,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
           updateSuccesOrderModal({
             isOpen: false,
             type: null,
-          })
+          }),
         ),
     });
 
@@ -233,5 +233,5 @@ export const OrderDetailsEditModalGroup = forwardRef(
         />
       </React.Fragment>
     );
-  }
+  },
 );

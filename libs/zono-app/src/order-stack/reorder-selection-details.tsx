@@ -17,10 +17,11 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { OrderedProductsInfoCard } from './ordered-product-card-info';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ViewCart } from '../common/bottom-view-cart-card';
 import { InviteUserType } from '../types';
+import { Strings } from '../locales';
 import { isIos } from '@zonofi/common';
 
 interface Props {

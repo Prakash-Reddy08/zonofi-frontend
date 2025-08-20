@@ -8,7 +8,7 @@ import {
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { LedgerSearchView } from './ledger-search-view';
 
 interface LedgerSearchModalProps {}

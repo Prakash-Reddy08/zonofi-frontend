@@ -1,5 +1,5 @@
 import { ConversationMessage } from '@zonofi/zono-money-store';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { MessageCard } from '../message-card/message-card';
 import './message-list.scss';
 import { ListSkeleton } from '../../components';
@@ -14,6 +14,12 @@ export const MessageList: React.FC<MessageListProps> = ({
   data,
   isLoading,
 }) => {
+  useEffect(() => {
+    if (data) {
+      console.log('messages list : ', data);
+    }
+  }, [data]);
+
   return (
     <div className="conversation-msg-list">
       <div className="conversation-msg-list-header font-semibold">
@@ -26,7 +32,12 @@ export const MessageList: React.FC<MessageListProps> = ({
         <ListSkeleton />
       ) : (
         data.map(({ pubnubMessage, timetoken, stats }) => (
-          <MessageCard message={pubnubMessage} timetoken={timetoken} />
+          <MessageCard
+            key={timetoken}
+            message={pubnubMessage}
+            timetoken={timetoken}
+            stats={stats}
+          />
         ))
       )}
     </div>

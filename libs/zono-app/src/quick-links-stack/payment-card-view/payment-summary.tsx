@@ -14,9 +14,10 @@ import {
 import moment from 'moment';
 import { SVGS } from '../../assets';
 import { IconInfoBox } from '../../bottom-navigation-stack';
-import { ACTUAL_WIDTH, DEFAULT_DATE_RANGE_MAP, Strings } from '../../constants';
+import { ACTUAL_WIDTH, DEFAULT_DATE_RANGE_MAP } from '../../constants';
 import { getSelectedFilterIds } from '../../smart-filter';
 import { colors, globalStyles } from '../../styles';
+import { Strings } from '../../locales';
 
 interface PaymentSummaryProps {}
 

@@ -1,6 +1,6 @@
 import { StyleSheet, TextStyle, TouchableOpacity } from 'react-native';
 import { Text } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors, globalStyles } from '../../styles';
 import { renderTextWithLinks } from '@zonofi/chats-native';
 import { getBodyPartKeysData, useAppSelector } from '@zonofi/seller-rtk-store';

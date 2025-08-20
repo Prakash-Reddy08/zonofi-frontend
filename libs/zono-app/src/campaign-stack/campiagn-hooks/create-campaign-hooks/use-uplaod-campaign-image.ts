@@ -6,7 +6,7 @@ import {
   dispatch,
   showToast,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import ImagePicker, { Options, Image } from 'react-native-image-crop-picker';
 import { isIos } from '@zonofi/common';
 

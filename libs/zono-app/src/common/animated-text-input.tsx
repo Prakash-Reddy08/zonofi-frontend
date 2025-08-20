@@ -33,7 +33,7 @@ import { isUndefined } from 'lodash';
 import { Text } from './text';
 import { ValidationRule, isAndroid, isIos, useInput } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -117,7 +117,7 @@ export const AnimatedTextInput = forwardRef(
     const { checkValue } = useInput();
     const [errors, setErrors] = useState('');
     const [inputHeight, setInputHeight] = useState<number | undefined>(
-      typeof textInputheight === 'number' ? textInputheight : undefined
+      typeof textInputheight === 'number' ? textInputheight : undefined,
     );
 
     const textRef = useRef<RNTextInput>(null);
@@ -380,5 +380,5 @@ export const AnimatedTextInput = forwardRef(
           )}
       </>
     );
-  }
+  },
 );

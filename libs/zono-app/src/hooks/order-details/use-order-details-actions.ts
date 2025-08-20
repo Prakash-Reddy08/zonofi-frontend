@@ -18,7 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isNull, isUndefined } from 'lodash';
 import { OrderDiscountLevel, OrderEditActionType } from '../../types';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface OrderDetailsActionsParams {
   sellerWorkspaceId: string;
@@ -65,7 +65,7 @@ export const useOrderDetailsActions = ({
   const onSaveChanges = (
     updatedLine: ComOrderDataLine,
     isPriceUpdated?: boolean,
-    type?: OrderEditActionType
+    type?: OrderEditActionType,
   ) => {
     const updateOrder = ['quantity', 'remap'].includes(type!)
       ? replaceOrderLine
@@ -160,19 +160,19 @@ export const useOrderDetailsActions = ({
             message: Strings.ERROR_TRY_AGAIN,
             canDisplay: true,
             responseStatus: '',
-          })
+          }),
         );
       } else {
         //success
 
         const formattedEditResponse = extractDataFromOrder(
           editOrderResponse?.data?.order,
-          editOrderResponse?.data?.orderLines
+          editOrderResponse?.data?.orderLines,
         );
         const replacedLine = formattedEditResponse?.lines?.[0];
         // update lines
         const foundIndex = editLines.findIndex(
-          (line) => line.poFileLineId === replacedLine?.poFileLineId
+          (line) => line.poFileLineId === replacedLine?.poFileLineId,
         );
 
         const newLines = [...editLines];
@@ -185,7 +185,7 @@ export const useOrderDetailsActions = ({
           ...orderDetailsSummary,
           total: Number(editOrderResponse?.data?.order?.total || '0'),
           totalWithTax: Number(
-            editOrderResponse?.data?.order?.totalWithTax || '0'
+            editOrderResponse?.data?.order?.totalWithTax || '0',
           ),
           tax: editOrderResponse?.data?.order?.taxAmount,
           discount: editOrderResponse?.data?.order?.discount,
@@ -199,7 +199,7 @@ export const useOrderDetailsActions = ({
             message: Strings.PRODUCT_REMAPPED_SUCCESS,
             canDisplay: true,
             responseStatus: '',
-          })
+          }),
         );
       }
 
@@ -211,7 +211,7 @@ export const useOrderDetailsActions = ({
     line: ComOrderDataLine,
     discountType: DiscountType,
     discount: number,
-    orderDiscountType: OrderDiscountLevel
+    orderDiscountType: OrderDiscountLevel,
   ) => {
     let body: any = {
       customerId: customerId,
@@ -251,7 +251,7 @@ export const useOrderDetailsActions = ({
             message: Strings.ERROR_TRY_AGAIN,
             canDisplay: true,
             responseStatus: '',
-          })
+          }),
         );
       } else {
         dispatch(
@@ -260,7 +260,7 @@ export const useOrderDetailsActions = ({
             message: `${orderDiscountType} level discount applied successfully!`,
             canDisplay: true,
             responseStatus: '',
-          })
+          }),
         );
       }
     });
@@ -290,7 +290,7 @@ export const useOrderDetailsActions = ({
             message: Strings.ERROR_TRY_AGAIN,
             canDisplay: true,
             responseStatus: '',
-          })
+          }),
         );
       } else {
         //success
@@ -299,7 +299,7 @@ export const useOrderDetailsActions = ({
         const filteredEditLines = editLines.filter((line) =>
           isUndefined(item?.productVariantId) || isNull(item?.productVariantId)
             ? line?.poFileLineId !== item?.poFileLineId
-            : line?.productVariantId !== item?.productVariantId
+            : line?.productVariantId !== item?.productVariantId,
         );
         setEditLines(filteredEditLines);
 
@@ -308,7 +308,7 @@ export const useOrderDetailsActions = ({
           ...orderDetailsSummary,
           total: Number(editOrderResponse?.data?.order?.total || '0'),
           totalWithTax: Number(
-            editOrderResponse?.data?.order?.totalWithTax || '0'
+            editOrderResponse?.data?.order?.totalWithTax || '0',
           ),
           tax: editOrderResponse?.data?.order?.taxAmount,
           discount: editOrderResponse?.data?.order?.discount,
@@ -322,7 +322,7 @@ export const useOrderDetailsActions = ({
             message: Strings.PRODUCT_DELETED_SUCCESS,
             canDisplay: true,
             responseStatus: '',
-          })
+          }),
         );
       }
     });

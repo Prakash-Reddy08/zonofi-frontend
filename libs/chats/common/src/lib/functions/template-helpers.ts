@@ -6,6 +6,7 @@ import {
   TemplateKeys,
 } from '@zonofi/common';
 import { OrderSubTag, PaymentSubTag, SupportSubTag } from '../types';
+import i18next from 'i18next';
 
 export const generateMediaParams = (
   type: MessageType,
@@ -67,35 +68,35 @@ export const getCampaignStatus = (
       return {
         type: 'order_approved',
         timetoken: actions['Approved'],
-        text: 'View Order',
+        text: i18next.t('chats:VIEW_ORDER'),
       };
     }
     if ('SubmittedByCustomer' in actions) {
       return {
         type: 'order_submitted',
         timetoken: actions['SubmittedByCustomer'],
-        text: 'Accept Order',
+        text: i18next.t('chats:ACCEPT_ORDER'),
       };
     }
     if ('AddingItems' in actions) {
       return {
         type: 'order_draft',
         timetoken: actions['AddingItems'],
-        text: 'Checkout Order',
+        text: i18next.t('chats:CHECKOUT_ORDER'),
       };
     }
     if ('EX_MESSAGE_ENGAGED' in actions || 'MESSAGE_ENGAGED' in actions) {
       return {
         type: 'engaged',
         timetoken: actions['EX_MESSAGE_ENGAGED'] || actions['MESSAGE_ENGAGED'],
-        text: 'Convert & Create Order',
+        text: i18next.t('chats:CONVERT_CREATE_ORDER'),
       };
     }
     if ('EX_MESSAGE_SEEN' in actions || 'MESSAGE_SEEN' in actions) {
       return {
         type: 'impression',
         timetoken: actions['EX_MESSAGE_SEEN'] || actions['MESSAGE_SEEN'],
-        text: 'Engage & Create Order',
+        text: i18next.t('chats:ENGAGE_CREATE_ORDER'),
       };
     }
   }

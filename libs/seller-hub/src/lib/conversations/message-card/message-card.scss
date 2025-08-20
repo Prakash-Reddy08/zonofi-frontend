@@ -10,6 +10,10 @@
     font-size: 14px;
     position: relative;
 
+    &.error {
+      background: #f7cfc5;
+    }
+
     .msg-avatar {
       position: absolute;
       left: -24px;
@@ -63,6 +67,20 @@
           height: auto;
           max-width: 300px; /* optional, to limit how big it can get */
           display: block;
+        }
+      }
+
+      &-error {
+        display: flex;
+        flex-direction: row;
+        gap: 4px;
+        align-items: center;
+
+        &-description {
+          font-size: 14px;
+          line-height: 20px;
+          color: #dd360c;
+          white-space: pre-wrap;
         }
       }
     }

@@ -21,7 +21,7 @@ import {
   useState,
 } from 'react';
 import { ModalWrapper, ThreadMemberItem, ThreadMemberList } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { usePagination } from '../../helpers';
 
 interface CreateIssueModalProps {
@@ -46,7 +46,7 @@ export const CreateIssueModal = forwardRef(
       setSelectedIds([]);
       setLoader(false);
       setSearchText('');
-      resetPage();
+      resetPageNo();
       closeModal();
       //@ts-ignore
       ref.current.dismiss();

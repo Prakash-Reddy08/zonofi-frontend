@@ -3,7 +3,7 @@ import { forwardRef, Ref, useEffect, useMemo, useRef, useState } from 'react';
 import { BottomSheetModalWrapper } from '../common';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import { AssignSegmentsModalHeader } from './assign-segments-modal-header';
 import {
   CustomerSegment,
@@ -20,6 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AddSegmentsTreeFilter } from './add-segments-tree-filter';
 import { ActivityIndicator } from 'react-native-paper';
+import { Strings } from '../locales';
 
 export type TagGroup = {
   title: string;

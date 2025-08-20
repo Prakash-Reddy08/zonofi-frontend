@@ -1,12 +1,11 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
   useCancelOrderMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useRef } from 'react';
-import { Strings } from '../../constants';
+import React, { useCallback } from 'react';
+import { Strings } from '../../locales';
 
 // Define the types for the modal props and button actions
 interface ModalButton {

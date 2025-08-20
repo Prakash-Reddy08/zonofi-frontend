@@ -22,10 +22,11 @@ import {
   EmptyStateView,
   ListShimmerLoader,
 } from '../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { usePagination } from '../../helpers';
 import { getSelectedFilterIds } from '../../smart-filter';
 import { LedgerInfoCard } from './ledger-info-card';
+import { Strings } from '../../locales';
 import { DateRangeInString } from '../../types';
 import { LedgerPaymentDetails } from './../ledger-payment-details';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';

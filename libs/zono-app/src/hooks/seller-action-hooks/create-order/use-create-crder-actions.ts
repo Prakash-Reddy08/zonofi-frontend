@@ -13,7 +13,8 @@ import {
   updatefromSellerAction,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
+import { Strings } from '../../../locales';
 import { Platform } from 'react-native';
 
 const imagePickerConfig = {

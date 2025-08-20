@@ -1,6 +1,6 @@
 import { View, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';

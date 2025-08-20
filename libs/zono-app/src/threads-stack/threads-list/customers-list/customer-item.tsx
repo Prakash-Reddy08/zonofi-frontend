@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Pressable } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
 import { isUndefined } from 'lodash';
 import {
   useGetChannelDetails,
@@ -27,6 +27,7 @@ import {
 import { AvatarWithStatus } from './avatar-with-status';
 import { CustomerVariantContents } from './customer-variant-contents';
 import { ThreadVarientContents } from './thread-variant-contents';
+import { Strings } from '../../../locales';
 
 interface CustomerItemProps {
   varient: 'customer' | 'thread';
@@ -81,7 +82,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
         inviteId: customerId,
         principalWorkspaceId: workspaceId,
         spaceName: companyName,
-      })
+      }),
     );
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
@@ -103,7 +104,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
           canDisplay: true,
           message: Strings.SOMETHING_WENT_WRONG,
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     },
   });
@@ -119,7 +120,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
       channelDetailsIsLoading,
       channelId,
       customerId,
-    ]
+    ],
   );
 
   const onCardPress = () => {
@@ -134,7 +135,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
           customerId,
           beatPlanScheduleRouteId,
           beatPlanScheduleCustomerId,
-        })
+        }),
       );
     } else {
       getChannelDetails(channelId);
