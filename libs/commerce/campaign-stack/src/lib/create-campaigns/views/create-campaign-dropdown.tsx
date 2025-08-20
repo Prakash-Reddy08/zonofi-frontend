@@ -24,7 +24,6 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
       icon={
         <div
           style={{
-            maxWidth: 90,
             maxHeight: 32,
             borderRadius: 4,
             border: '1px solid #32A7E8',
