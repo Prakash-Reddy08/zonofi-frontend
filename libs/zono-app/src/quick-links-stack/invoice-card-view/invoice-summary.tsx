@@ -15,8 +15,9 @@ import { colors, globalStyles } from '../../styles';
 import { ScrollView, View } from 'react-native';
 import { IconInfoBox } from '../../bottom-navigation-stack';
 import { SVGS } from '../../assets';
-import { DEFAULT_DATE_RANGE_MAP, Strings } from '../../constants';
+import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 import { getCalculatedAmount } from '@zonofi/common';
+import { Strings } from '../../locales';
 
 interface InvoiceSummaryProps {}
 
@@ -27,13 +28,13 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES),
   );
   const dateRange = useMemo(
     () =>
       appliedFilters?.dateRange ||
       DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.INVOICES],
-    [appliedFilters?.dateRange]
+    [appliedFilters?.dateRange],
   );
   useEffect(() => {
     fetch({

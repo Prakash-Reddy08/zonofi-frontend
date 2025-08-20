@@ -7,13 +7,14 @@ import {
   VictoryChart,
   VictoryLabel,
 } from 'victory-native';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { checkIfDateIsOfCurrentYear, getChartDateLabel } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { InvoiceChartData } from '../../types';
 import { Box } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { Text } from '../../common';
+import { Strings } from '../../locales';
 
 interface Props {
   data: InvoiceChartData;
@@ -26,7 +27,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ data }) => {
   const maxInvoice = isEmpty(data?.data)
     ? 0
     : Math.max(
-        ...(data?.data.map((item) => Math.abs(item.invoicesRaised)) || [])
+        ...(data?.data.map((item) => Math.abs(item.invoicesRaised)) || []),
       );
 
   const chartData = React.useMemo(
@@ -40,11 +41,11 @@ export const InvoicesBarChart: React.FC<Props> = ({ data }) => {
             dateRange[0],
             dateRange[1],
             'DD-MM-YYYY',
-            isAllDatesOfCurrentYear
+            isAllDatesOfCurrentYear,
           ),
         };
       }) || [],
-    [data?.data, isAllDatesOfCurrentYear]
+    [data?.data, isAllDatesOfCurrentYear],
   );
 
   React.useEffect(() => {
@@ -56,7 +57,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ data }) => {
             checkIfDateIsOfCurrentYear(dateRange[0]) ||
             checkIfDateIsOfCurrentYear(dateRange[1])
           );
-        })
+        }),
       );
     }
   }, [data?.data]);

@@ -12,12 +12,13 @@ import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Avatar, EmptyStateView, ListShimmerLoader, Text } from '../common';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { HeaderWithSub } from './header-with-sub';
 import { DateRangeInString, InviteUserType } from '../types';
 import { useCustomerCheckinList } from '../hooks';
 import { getCalculatedAmount } from '@zonofi/common';
+import { Strings } from '../locales';
 
 interface CheckInsListProps {
   paddingTop?: number;
@@ -89,7 +90,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
   const ordersCount = item?.activities?.orders?.length || 0;
   const paymentCollected = item?.activities?.payments?.reduce(
     (acc, value) => acc + (value?.amountPaid || 0),
-    0
+    0,
   );
   return (
     <Pressable
@@ -168,9 +169,9 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
                 ? startCase(
                     camelCase(
                       Object.values(
-                        item?.customerDetails?.physicalAddress
-                      ).join(' ')
-                    )
+                        item?.customerDetails?.physicalAddress,
+                      ).join(' '),
+                    ),
                   )
                 : '-'}
             </Text>

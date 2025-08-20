@@ -3,7 +3,6 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { BottomSheetModalWrapper, Text } from '../common';
 import {
@@ -12,6 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { isAndroid, isIos } from '@zonofi/common';
+import { Strings } from '../locales';
 
 interface CheckoutModalProps {
   variant?: 'success' | 'delete';
@@ -47,7 +47,7 @@ export const CheckoutModal = forwardRef(
         />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 interface CheckoutModalBottomSheetViewProps {
@@ -82,7 +82,7 @@ const CheckoutModalBottomSheetView: React.FC<
       cartData
         ?.map((val) => val?.lines?.length || 0)
         .reduce((prev, curr) => prev + curr, 0),
-    [cartData]
+    [cartData],
   );
 
   const subTexts = useMemo(() => {

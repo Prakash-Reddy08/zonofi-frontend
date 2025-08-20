@@ -26,6 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from '../touchable-event';
 import { isUndefined } from 'lodash';
+import i18next from 'i18next';
 
 interface ChatActionMenuProps {
   onClose: () => void;
@@ -72,7 +73,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
-        })
+        }),
       );
     }
 
@@ -97,7 +98,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   const onUploadPic = async (image: Image) => {
     const fileData = await ReactNativeBlobUtil.fs.readFile(
       image.path,
-      'base64'
+      'base64',
     );
     handleFileChange([
       {
@@ -131,7 +132,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   };
 
   const chatActions = useGetChatActions({ channelId, actionEvents }).filter(
-    ({ hideInMobile: hide = false }) => !hide
+    ({ hideInMobile: hide = false }) => !hide,
   );
 
   const segregatedChatActions = useMemo(() => {
@@ -141,23 +142,31 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
         .map((x) =>
           !isCustomerCheckedIn && x.id === 'checkout'
             ? { ...x, title: 'Check In' }
-            : x
+            : x,
         );
       const rest = chatActions.filter(
-        ({ id }) => !quickActionKeys.includes(id)
+        ({ id }) => !quickActionKeys.includes(id),
       );
       const sendActions = rest
-        .filter(({ title }) => title.includes('Send'))
-        .map((x) => ({ ...x, title: x.title.slice(5) }));
-      const otherActions = rest.filter(({ title }) => !title.includes('Send'));
+        .filter(({ title }) => title.includes(i18next.t('chats:SEND')))
+        .map((x) => ({
+          ...x,
+          title: x.title.replace(i18next.t('chats:SEND'), '').trim(),
+        }));
+      const otherActions = rest.filter(
+        ({ title }) => !title.includes(i18next.t('chats:SEND')),
+      );
       return { quickActions, sendActions, otherActions };
     }
     const sendActions = chatActions
-      .filter(({ title }) => title.includes('Send'))
-      .map((x) => ({ ...x, title: x.title.slice(5) }));
+      .filter(({ title }) => title.includes(i18next.t('chats:SEND')))
+      .map((x) => ({
+        ...x,
+        title: x.title.replace(i18next.t('chats:SEND'), '').trim(),
+      }));
 
     const otherActions = chatActions.filter(
-      ({ title }) => !title.includes('Send')
+      ({ title }) => !title.includes(i18next.t('chats:SEND')),
     );
     return { sendActions, otherActions };
   }, [chatActions, isCustomerCheckedIn, loggedInUser]);
@@ -185,7 +194,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
       {sendActions?.length > 0 && (
         <>
           <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
-            SEND
+            {i18next.t('chats:SEND')}
           </Text>
           <OptionsList options={sendActions} onClose={onClose} />
         </>

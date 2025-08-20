@@ -4,8 +4,9 @@ import { PaymentMethodType } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../../assets';
 import { colors, globalStyles } from '../../../styles';
 import { Divider, Text } from '../../../common';
-import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_WIDTH } from '../../../constants';
 import { upperCase } from 'lodash';
+import { Strings } from '../../../locales';
 
 export interface PaymentMethodCardInterface {
   item: PaymentMethodType;
@@ -15,7 +16,7 @@ export interface PaymentMethodCardInterface {
 }
 
 export const PaymentMethodCard: React.FC<PaymentMethodCardInterface> = (
-  props
+  props,
 ) => {
   const { item, isLast = false, onPress, isSelected } = props;
   const isUPI = useMemo(() => item?.type === 'upi', [item?.type]);
@@ -37,7 +38,7 @@ export const PaymentMethodCard: React.FC<PaymentMethodCardInterface> = (
         } ${item?.ifscCode}`,
       },
     }),
-    [item]
+    [item],
   );
 
   const { icon, title, name, subText } = paymentConfig[isUPI ? 'upi' : 'bank'];

@@ -3,10 +3,11 @@ import { View, Image } from 'react-native';
 import { CollectMediaItem } from '../../../types';
 import { colors, globalStyles } from '../../../styles';
 import { BottomSheetModalWrapper, TopHeader } from '../../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Strings } from '../../../locales';
 
 interface ViewImageModalProps {
   item: CollectMediaItem | null;
@@ -61,5 +62,5 @@ export const ViewImageModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

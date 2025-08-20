@@ -1,4 +1,4 @@
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { colors, globalStyles } from '../../../styles';
 import { Text, View } from 'react-native';
 import { OrderTagChip } from './order-tag-chip';
@@ -55,7 +55,7 @@ export const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
             {tags
               .slice(
                 0,
-                TAGS_SHOW_COUNT < tags.length ? TAGS_SHOW_COUNT : tags.length
+                TAGS_SHOW_COUNT < tags.length ? TAGS_SHOW_COUNT : tags.length,
               )
               .map((tag) => (
                 <OrderTagChip key={tag.id} tagName={tag.name} />

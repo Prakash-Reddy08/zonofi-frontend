@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ComOrderDataLine,
   ProductVariants,
@@ -14,6 +14,8 @@ import {
 import { SearchView } from '../../common';
 import { ProductCard } from '../../quick-links-stack';
 import { useGetProductsList } from '../../hooks';
+import { isEmpty } from 'lodash';
+import { usePagination } from '../../helpers';
 
 const defaultOrderLine: ComOrderDataLine = {
   sequence: 1,
@@ -41,7 +43,7 @@ interface AddProductToOrderSearchViewProps {
   onSave: (
     updatedLine: ComOrderDataLine,
     isPriceUpdated?: boolean,
-    type?: OrderEditActionType
+    type?: OrderEditActionType,
   ) => void;
   onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
@@ -63,23 +65,54 @@ export const AddProductToOrderSearchView: React.FC<
   customerId,
   cfaId,
 }) => {
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const searchKey = useAppSelector(getSearchKey);
+  const [productsList, setProductsList] = useState<ProductVariants[]>([]);
+  const [lastPageNo, setLastPageNo] = useState<number | null>(null);
 
   const { productsResponse } = useGetProductsList({
-    pageNo: 1,
+    pageNo: pageNo,
+    resetPageNo: resetPageNo,
     orderCfaId: cfaId ? [cfaId] : undefined,
     searchKey,
     customerId,
   });
 
-  const productsData = useMemo(
-    () => productsResponse?.data?.products,
-    [productsResponse]
-  );
+  useEffect(() => {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      productsResponse.data?.products
+    ) {
+      const currentPageNo = productsResponse?.originalArgs?.params?.pageNo;
+      setProductsList((prevData) => {
+        if (currentPageNo === 1) {
+          return productsResponse.data?.products || [];
+        } else {
+          if (currentPageNo !== lastPageNo) {
+            return [...prevData, ...(productsResponse.data?.products || [])];
+          } else {
+            return prevData;
+          }
+        }
+      });
+      setLastPageNo(Number(currentPageNo));
+    }
+  }, [productsResponse, config]);
+
+  useEffect(() => {
+    paginate(productsResponse, productsResponse?.data?.products, () => {});
+  }, [productsResponse]);
+
+  const handleEndReached = () => {
+    if (!isEmpty(productsResponse?.data?.products)) {
+      nextPage();
+    }
+  };
 
   const renderItem = (item: ProductVariants) => {
     const foundOrderLine = orderLines.find(
-      (line) => line?.productVariantId === item?.productVariantId
+      (line) => line?.productVariantId === item?.productVariantId,
     );
 
     return (
@@ -101,12 +134,15 @@ export const AddProductToOrderSearchView: React.FC<
   return (
     <SearchView<ProductVariants>
       recentSearchType={RecentSearchTypes.PRODUCTS}
-      searchedResponseItems={productsData as ProductVariants[]}
-      isLoading={productsResponse?.isLoading}
+      searchedResponseItems={productsList as ProductVariants[]}
+      isLoading={config?.loading}
+      isPaginatedLoading={pageNo !== 1 && config?.paginatedLoading}
       recordsFound={productsResponse?.data?.total}
       searchListElement={renderItem}
       extraData={orderLines}
       isShowInitialData={true}
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.2}
     />
   );
 };

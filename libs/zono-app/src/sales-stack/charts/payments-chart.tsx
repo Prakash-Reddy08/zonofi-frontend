@@ -7,13 +7,14 @@ import {
   VictoryChart,
   VictoryLabel,
 } from 'victory-native';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { checkIfDateIsOfCurrentYear, getChartDateLabel } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { PaymentsChartData } from '../../types';
 import { Box } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { Text } from '../../common';
+import { Strings } from '../../locales';
 interface Props {
   data: PaymentsChartData;
 }
@@ -25,7 +26,7 @@ function formatLargeNumber(num: number) {
   } else {
     const suffixNum = Math.floor(('' + num).length / 3);
     let shortValue: number | string = parseFloat(
-      (suffixNum !== 0 ? num / Math.pow(1000, suffixNum) : num).toPrecision(2)
+      (suffixNum !== 0 ? num / Math.pow(1000, suffixNum) : num).toPrecision(2),
     );
     if (shortValue % 1 !== 0) {
       shortValue = shortValue.toFixed(2).replace(/\.?0+$/, ''); // Remove trailing zeros
@@ -41,7 +42,7 @@ export const PaymentBarChart: React.FC<Props> = ({ data }) => {
   const maxPayment = isEmpty(data?.data)
     ? 0
     : Math.max(
-        ...(data?.data.map((item) => Math.abs(item.paymentsMade)) || [])
+        ...(data?.data.map((item) => Math.abs(item.paymentsMade)) || []),
       );
 
   const chartData = React.useMemo(
@@ -54,11 +55,11 @@ export const PaymentBarChart: React.FC<Props> = ({ data }) => {
             dateRange[0],
             dateRange[1],
             'DD-MM-YYYY',
-            isAllDatesOfCurrentYear
+            isAllDatesOfCurrentYear,
           ),
         };
       }) || [],
-    [data?.data, isAllDatesOfCurrentYear]
+    [data?.data, isAllDatesOfCurrentYear],
   );
 
   const yformatTick = (value) => {
@@ -74,7 +75,7 @@ export const PaymentBarChart: React.FC<Props> = ({ data }) => {
             checkIfDateIsOfCurrentYear(dateRange[0]) ||
             checkIfDateIsOfCurrentYear(dateRange[1])
           );
-        })
+        }),
       );
     }
   }, [data?.data]);

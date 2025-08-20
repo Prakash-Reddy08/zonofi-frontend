@@ -6,7 +6,7 @@ import { Avatar, Text } from '../common';
 import { titleTruncate } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { getFormattedName } from '../helpers';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SVGS } from '../assets';
 
 interface InviteItem extends PrincipalInvite {
@@ -64,9 +64,9 @@ export const PrincipalInviteCard: React.FC<InviteCardProps> = ({
             <Text style={{ color: colors['lightTheme'].textSecondary }}>
               {titleTruncate(
                 getFormattedName(
-                  String(item?.customerDetails?.distributorCode)
+                  String(item?.customerDetails?.distributorCode),
                 ),
-                30
+                30,
               )}
             </Text>
           </Text>

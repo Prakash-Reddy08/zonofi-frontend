@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors } from '../styles';
 
 export const getSchemeStatusConfig = (startsAt: string, endsAt: string) => {
@@ -13,20 +13,20 @@ export const getSchemeStatusConfig = (startsAt: string, endsAt: string) => {
   const status = isComingSoon
     ? Strings.COMING_SOON
     : isExpired
-    ? Strings.EXPIRED
-    : Strings.ACTIVE;
+      ? Strings.EXPIRED
+      : Strings.ACTIVE;
 
   const color = isComingSoon
     ? colors['lightTheme'].navyBlue
     : isExpired
-    ? colors['lightTheme'].cherryRed
-    : colors['lightTheme'].darkGreen;
+      ? colors['lightTheme'].cherryRed
+      : colors['lightTheme'].darkGreen;
 
   const backgroundColor = isComingSoon
     ? colors['lightTheme'].blue10Opacity
     : isExpired
-    ? colors['lightTheme'].cherryRedOpacity10
-    : colors['lightTheme'].lightMint;
+      ? colors['lightTheme'].cherryRedOpacity10
+      : colors['lightTheme'].lightMint;
 
   return { status, color, backgroundColor };
 };

@@ -9,7 +9,7 @@ import {
   ThreeVerticalSectionsCard,
 } from '../bottom-navigation-stack';
 import { Text } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import {
   useCheckLocation,
   useGetClockinTime,
@@ -41,7 +41,7 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
     clockinTime as string,
     clockoutTime as string,
     totalWorkingHours,
-    lastClockin as string
+    lastClockin as string,
   );
   const { checkLocationPermission } = useCheckLocation({
     onSuccess: () => {

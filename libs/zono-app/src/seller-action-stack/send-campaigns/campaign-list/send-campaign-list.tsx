@@ -15,7 +15,7 @@ import {
   ListFilterKeys,
   SortDirection,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ACTUAL_WIDTH, ACTUAL_HEIGHT } from '../../../constants';
+import { ACTUAL_WIDTH, ACTUAL_HEIGHT } from '../../../constants';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../../assets';
@@ -27,6 +27,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { EmptyStateView, ListShimmerLoader } from '../../../common';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 import { getSelectedFilterIds } from '../../../smart-filter';
+import { Strings } from '../../../locales';
 
 interface SendCampaignListProps {
   onCreateCampaign?: () => void;
@@ -49,7 +50,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGNS)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGNS),
   );
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
@@ -60,15 +61,15 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
 
   const status = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.CampaignStatus
+    ListFilterKeys.CampaignStatus,
   );
   const imagePreview = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.CampaignMode
+    ListFilterKeys.CampaignMode,
   );
   const type = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.CampaignType
+    ListFilterKeys.CampaignType,
   );
 
   const onRefresh = useCallback(() => {
@@ -122,10 +123,10 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
         ...(dateRange?.startDate && dateRange?.endDate
           ? {
               startDate: `${moment(dateRange?.startDate).format(
-                'YYYY-MM-DD'
+                'YYYY-MM-DD',
               )} 00:00:00`,
               endDate: `${moment(dateRange?.endDate).format(
-                'YYYY-MM-DD'
+                'YYYY-MM-DD',
               )} 23:59:59`,
             }
           : {}),
@@ -144,7 +145,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
   useFocusEffect(
     useCallback(() => {
       fetchCampaignsApiCall();
-    }, [pageNo, dateRange, appliedFilters])
+    }, [pageNo, dateRange, appliedFilters]),
   );
 
   useEffect(() => {

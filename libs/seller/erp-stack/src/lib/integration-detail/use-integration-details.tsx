@@ -72,6 +72,8 @@ export const useIntegrationDetail = ({
     useUploadInvoicePdfTemplateMutation();
   const [isPreview, setIsPreview] = useState(false);
   const [showInvoicePdfParser, setShowInvoicePdfParser] = useState(false);
+  const [showSFTPCredentialsDrawer, setShowSFTPCredentialsDrawer] =
+    useState(false);
   const integration = availableIntegrations.find((item) => item?.id === id);
 
   const metadata = useMemo(() => {
@@ -178,6 +180,10 @@ export const useIntegrationDetail = ({
         sellerWorkspaceId: workspaceId,
       },
     });
+  };
+
+  const onClickGenerateSftpCredentials = () => {
+    setShowSFTPCredentialsDrawer(true);
   };
   const getDescription = () => {
     switch (id) {
@@ -402,12 +408,12 @@ export const useIntegrationDetail = ({
       if (selectedMaster) {
         const isColumnMappingNotDone =
           erpFileUploadAPIResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping.includes(
-            selectedMaster
+            selectedMaster,
           );
         if (isColumnMappingNotDone) {
           const master = capitalize(selectedMaster?.split('_')?.[0] || '');
           navigate(
-            `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}/?masters=${master}&erpSyncBatchId=${erpFileUploadAPIResponse?.data?.id}`
+            `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}/?masters=${master}&erpSyncBatchId=${erpFileUploadAPIResponse?.data?.id}`,
           );
         } else {
           navigateToDataSyncTab?.();
@@ -482,5 +488,8 @@ export const useIntegrationDetail = ({
     setShowInvoicePdfParser,
     isPreview,
     setIsPreview,
+    onClickGenerateSftpCredentials,
+    showSFTPCredentialsDrawer,
+    setShowSFTPCredentialsDrawer,
   };
 };

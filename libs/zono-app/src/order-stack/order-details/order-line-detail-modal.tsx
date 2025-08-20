@@ -8,7 +8,7 @@ import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
 } from '../../bottom-navigation-stack';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { getFormattedAmount } from '@zonofi/common';
 import { SVGS } from '../../assets';
 import { isEmpty, uniq } from 'lodash';
@@ -116,7 +116,7 @@ export const OrderLineDetailModal = React.forwardRef(
                     header={Strings.GROSS_AMOUNT}
                     sub={getFormattedAmount(
                       Number(orderLine?.total || 0) -
-                        Number(orderLine?.lineTax || 0)
+                        Number(orderLine?.lineTax || 0),
                     )}
                   />
                 </View>
@@ -135,14 +135,14 @@ export const OrderLineDetailModal = React.forwardRef(
                   header={Strings.TAX}
                   subColor={colors['lightTheme'].danger}
                   sub={`+ ${getFormattedAmount(
-                    Number(orderLine?.lineTax || '0')
+                    Number(orderLine?.lineTax || '0'),
                   )}`}
                 />
                 <HeaderWithSub
                   containerStyle={globalStyles.flex1}
                   header={Strings.TOTAL_AMNT.slice(0, -2)}
                   sub={getFormattedAmount(
-                    orderLine?.discountedTotal || orderLine?.total || 0
+                    orderLine?.discountedTotal || orderLine?.total || 0,
                   )}
                 />
               </View>
@@ -161,5 +161,5 @@ export const OrderLineDetailModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

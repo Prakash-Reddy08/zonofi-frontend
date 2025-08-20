@@ -2,7 +2,7 @@ import { View, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { HeaderWithInfo } from './header-with-info';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { Divider } from 'react-native-paper';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
@@ -53,7 +53,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         ],
         {
           useNativeDriver: true,
-        }
+        },
       )}
     >
       <View
@@ -124,7 +124,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               'X',
               productDetails?.taxCategory?.name?.includes('-')
                 ? `${productDetails?.taxCategory?.name.split('-')[1]}%`
-                : ''
+                : '',
             )}
           />
           <HeaderWithInfo
@@ -142,7 +142,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             firstSub={Strings.CRR_STOCK}
             secondSub={Strings.PACK_SIZE_X.replace(
               'X',
-              productDetails?.packSize?.toString()
+              productDetails?.packSize?.toString(),
             )}
             stock={true}
           />
@@ -317,7 +317,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             header={Strings.PACK_SIZE.replace(':', '')}
             sub={Strings.PCS_X.replace(
               'X',
-              productDetails?.packSize?.toString()
+              productDetails?.packSize?.toString(),
             )}
             headerFontStyle={globalStyles.ttHovesMedium12}
             subFontStyle={globalStyles.ttHovesMedium14}

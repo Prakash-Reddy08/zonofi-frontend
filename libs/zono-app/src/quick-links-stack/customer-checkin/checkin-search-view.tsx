@@ -7,7 +7,7 @@ import {
 import React from 'react';
 import { View } from 'react-native';
 import { AnimatedSearchBar, SearchView } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors, globalStyles } from '../../styles';
 import { CustomerCheckinCard } from './customer-checkin-card';
 
@@ -31,7 +31,7 @@ export const CheckinSearchView: React.FC<Props> = ({ data, onClose }) => {
             .includes(searchTerm?.toLowerCase()) ||
           item?.teamMemberDetails?.employeeName
             ?.toLowerCase()
-            .includes(searchTerm?.toLowerCase())
+            .includes(searchTerm?.toLowerCase()),
       );
       setSearchData(filteredData);
     } else {

@@ -3,7 +3,7 @@ import { forwardRef, Ref } from 'react';
 import { TripConfirmModalWrapper } from './trip-confirm-modal-wrapper';
 import { useNavigation } from '@react-navigation/native';
 import { useGetChannelDetails } from '@zonofi/chats-common';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import {
   useAppSelector,
   getCurrentChannel,
@@ -12,6 +12,7 @@ import {
   dispatch,
   getIsFirstTimeHome,
 } from '@zonofi/seller-rtk-store';
+import { Strings } from '../../locales';
 
 interface ActiveCheckInModalProps {
   variant: 'home' | 'threads';
@@ -55,20 +56,20 @@ export const ActiveCheckInModal = forwardRef(
             ? isFirstTimeHome
               ? Strings.COMPLETE_TRIP_CHECKOUT_AT_X.replace(
                   'X',
-                  checkinCustomer?.name || 'current customer'
+                  checkinCustomer?.name || 'current customer',
                 )
               : Strings.CHECKOUT_BEFORE_CLOCKOUT_PROMPT_X.replace(
                   'X',
-                  checkinCustomer?.name || 'current customer'
+                  checkinCustomer?.name || 'current customer',
                 )
             : Strings.CHECKOUT_BEFORE_CHECKIN_PROMPT_X_Y.replace(
                 'Y',
-                `${currentChannel?.channelName || 'this customer'}`
+                `${currentChannel?.channelName || 'this customer'}`,
               ).replace('X', `${checkinCustomer?.name || 'previous customer'}`)
         }
         onPanClose={onPanClose}
         isLoading={channelDetailsIsLoading}
       />
     );
-  }
+  },
 );

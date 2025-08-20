@@ -26,9 +26,10 @@ import {
 import { Avatar, Tag, Text } from '../../common';
 import { IssueThreadAvatar } from '../issue-thread-avatar';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
 import { InviteUserType } from '../../types';
+import { Strings } from '../../locales';
 import { isUndefined } from 'lodash';
 
 interface ThreadItemProps {
@@ -77,7 +78,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
   const remainingTagsCount = React.useMemo(
     () => threadTags.length - 2,
-    [threadTags.length]
+    [threadTags.length],
   );
 
   const onHandleTagExpanded = React.useCallback(() => {
@@ -102,7 +103,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
           inviteId: customerId,
           principalWorkspaceId: sellerWorkspaceId,
           spaceName: channelName,
-        })
+        }),
       );
 
       // If it is a customer thread and sales user and disableRetailingWithoutCheckIn config is true, navigate to check-in screen
@@ -119,7 +120,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
     updateLastVisit({ channelId, isCustomerThread });
     navigateToScreen(
       ZONOAPPROUTES.THREADS_STACK,
-      ZONOAPPROUTES.CONVERSATION_SCREEN
+      ZONOAPPROUTES.CONVERSATION_SCREEN,
     );
   };
 

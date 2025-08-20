@@ -1,12 +1,12 @@
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import { Text } from './text';
 import Icon from 'react-native-easy-icon';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
-
+import { Strings } from '../locales';
 interface InputFieldProps {
   icon: any;
   label: string;
@@ -92,7 +92,7 @@ export const InputField: React.FC<InputFieldProps> = ({
         type: ErrorVariants.SUCCESS,
         canDisplay: true,
         responseStatus: 'Success',
-      })
+      }),
     );
   };
   return (

@@ -23,10 +23,11 @@ import {
   SceneRendererProps,
   TabView,
 } from 'react-native-tab-view';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { ACTUAL_HEIGHT } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
+import { Strings } from '../locales';
 
 interface AllCustomersChartCardProps {
   dateRange: DateRangeInString;
@@ -111,15 +112,15 @@ export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
 
   const FirstRoute = React.useCallback(
     () => <OrdersBarChart key="first" data={getOrderData()} />,
-    [getOrderData]
+    [getOrderData],
   );
   const SecondRoute = React.useCallback(
     () => <PaymentBarChart key="second" data={getPaymentData()} />,
-    [getPaymentData]
+    [getPaymentData],
   );
   const ThirdRoute = React.useCallback(
     () => <InvoicesBarChart key="third" data={getInvoiceData()} />,
-    [getInvoiceData]
+    [getInvoiceData],
   );
 
   const renderScene = SceneMap({

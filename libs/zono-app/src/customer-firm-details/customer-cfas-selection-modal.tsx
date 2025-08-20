@@ -17,7 +17,7 @@ import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../styles';
 import { AddCustomerHeader } from '../sales-stack';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { CfaItemView } from './cfa-item-view';
 import { isIos } from '@zonofi/common';
 
@@ -31,7 +31,7 @@ interface CustomerCFAsDivisionSelectionModalProps {
 export const CustomerCFAsDivisionSelectionModal = forwardRef(
   (
     props: CustomerCFAsDivisionSelectionModalProps,
-    ref: Ref<BottomSheetModal>
+    ref: Ref<BottomSheetModal>,
   ) => {
     const {
       onBackdropPress,
@@ -95,7 +95,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
             fulfillmentLocationCode: item.fulfillmentLocationCode,
             divisionData: divisionData.divisions,
           };
-        }
+        },
       );
       onPreviewButtonPress?.(processedData);
       dispatch(updateShowDivisionIdsData({ items: allSelectedItems }));
@@ -170,7 +170,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               onPress={onPreviewPress}
               text={Strings.PREVIEW}
               gradientColor={Object.values(
-                colors['lightTheme'].secondaryGradient
+                colors['lightTheme'].secondaryGradient,
               )}
               disabled={allSelectedItems?.length === 0}
             />
@@ -178,5 +178,5 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

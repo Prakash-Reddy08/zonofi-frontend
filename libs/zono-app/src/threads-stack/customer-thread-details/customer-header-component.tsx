@@ -4,12 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { Avatar, Divider, Text } from '../../common';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { formatAddress } from '../../helpers';
 import { CartCountButton } from '../../cart-stack';

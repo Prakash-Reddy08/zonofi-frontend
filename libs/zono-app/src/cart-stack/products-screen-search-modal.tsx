@@ -11,11 +11,12 @@ import {
   useAppSelector,
   RecentSearchTypes,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { ProductsScreenSearchView } from './products-screen-search-view';
 import { SchemesScreenSearchView } from './schemes-screen-search-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { Strings } from '../locales';
 
 interface Props {
   isShowInitialData?: boolean;
@@ -82,5 +83,5 @@ export const ProductsScreenSearchFilterModal = forwardRef(
         )}
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

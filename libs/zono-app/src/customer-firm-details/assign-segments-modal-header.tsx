@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, ViewStyle } from 'react-native';
 import { StyleProp, TextStyle, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from '../common/text';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SVGS } from '../assets';
 
 interface Props {
@@ -18,6 +18,7 @@ interface Props {
   subHeaderText: string;
   onSearchTextChange: (text: string) => void;
   searchText: string;
+  searchPlaceholder: string;
 }
 
 const INPUT_HEIGHT = 36;
@@ -34,6 +35,7 @@ export const AssignSegmentsModalHeader: React.FC<Props> = ({
   subHeaderText,
   onSearchTextChange,
   searchText,
+  searchPlaceholder = '',
 }) => {
   return (
     <View
@@ -125,11 +127,11 @@ export const AssignSegmentsModalHeader: React.FC<Props> = ({
           <TextInput
             style={styles.input}
             onChangeText={onSearchTextChange}
-            placeholder={Strings.SEARCH_SEGMENTS}
+            placeholder={searchPlaceholder}
             value={searchText}
           />
           {searchText && (
-            <TouchableOpacity onPress={() => onSearchTextChange('', true)}>
+            <TouchableOpacity onPress={() => onSearchTextChange('')}>
               <SVGS.CrossBlack />
             </TouchableOpacity>
           )}

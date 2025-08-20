@@ -14,7 +14,8 @@ import {
   useAssignTeamMemberOrCustomerMutation,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
+import { Strings } from '../../locales';
 import { uniqBy } from 'lodash';
 import { usePagination } from '../../helpers';
 
@@ -58,7 +59,7 @@ export const useAssignMember = (inviteId: string) => {
   const parseData = useCallback(() => {
     const teamMemberData =
       fetchTeamMembersResponse?.data?.data?.filter(
-        (item) => item.userType !== null && item.userId !== userData.id
+        (item) => item.userType !== null && item.userId !== userData.id,
       ) || [];
     setTeamMemberData((prevData) => {
       const mergedData =
@@ -73,7 +74,7 @@ export const useAssignMember = (inviteId: string) => {
     paginate(
       fetchTeamMembersResponse,
       fetchTeamMembersResponse?.data?.data ?? [],
-      parseData
+      parseData,
     );
   }, [fetchTeamMembersResponse]);
 
@@ -111,7 +112,7 @@ export const useAssignMember = (inviteId: string) => {
             message: Strings.MEMEBER_ASSIGNED,
             responseStatus: 'Success',
             type: ErrorVariants.SUCCESS,
-          })
+          }),
         );
       }, 100);
       //@ts-ignore
@@ -134,7 +135,7 @@ export const useAssignMember = (inviteId: string) => {
           message: errorMessage,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   }, [assignTeamMemberResponse, navigation]);

@@ -10,7 +10,7 @@ import {
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import { formatAddress } from '../helpers';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { FirmDetailsErrorKeys, InputKeyboardType } from '../types';
 import { pincodeValidate } from '@zonofi/common';
 import { SVGS } from '../assets';
@@ -259,10 +259,10 @@ export const CustomerFirmAddressView: React.FC<
         updateShowLoaderState({
           key: 'physicalLoader',
           value: true,
-        })
+        }),
       );
       const selectedState = statesList.find(
-        (state) => state.name === updatedData.state
+        (state) => state.name === updatedData.state,
       );
       const mainShippingAddress = {
         address1: getSellerCustomer?.shippingAddress?.shippingAddress1,
@@ -293,7 +293,7 @@ export const CustomerFirmAddressView: React.FC<
         updateShowLoaderState({
           key: 'shippingLoader',
           value: true,
-        })
+        }),
       );
       addressData = {
         physicalAddress: {

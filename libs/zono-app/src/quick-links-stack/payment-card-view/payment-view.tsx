@@ -15,7 +15,8 @@ import { EmptyStateView, ListShimmerLoader } from '../../common';
 import { useGetPayment } from '../../hooks';
 import { PaymentCard } from './payment-card';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { Strings, ZONOAPPROUTES, ACTUAL_HEIGHT } from '../../constants';
+import { ACTUAL_HEIGHT, ZONOAPPROUTES } from '../../constants';
+import { Strings } from '../../locales';
 
 interface PaymentViewProps {
   requireSelection?: boolean;
@@ -44,15 +45,15 @@ export const PaymentView: React.FC<PaymentViewProps> = (props) => {
                 },
               },
             },
-          })
+          }),
         );
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.PAYMENTS,
-          })
+          }),
         );
       };
-    }, [])
+    }, []),
   );
 
   const onPress = (item: PaymentList) => {

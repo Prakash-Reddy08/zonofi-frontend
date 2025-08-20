@@ -11,8 +11,9 @@ import { DocumentView } from '../upload-invoice';
 import { colors, globalStyles } from '../../styles';
 import { Text, TextInput, UploadFileView } from '../../common';
 import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { Strings } from '../../locales';
 
 interface CreateCampaignDetailsProps {
   userName: string;
@@ -64,7 +65,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
     if (inputs?.description.length > 0) {
       const defaultHeight = Math.max(
         38,
-        inputs?.description.split('\n').length * 22
+        inputs?.description.split('\n').length * 22,
       );
       setDescriptionHeight(defaultHeight);
     }
@@ -104,7 +105,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   ];
 
   const handleContentSizeChange = (
-    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>
+    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>,
   ) => {
     const contentHeight = Math.max(38, e.nativeEvent.contentSize.height);
     setDescriptionHeight(contentHeight);
@@ -235,7 +236,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                     editable={input.canEdit}
                     maxLength={input.maxLength}
                   />
-                )
+                ),
               )}
               <Text
                 style={[

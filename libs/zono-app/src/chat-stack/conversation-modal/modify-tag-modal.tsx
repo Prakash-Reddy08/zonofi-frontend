@@ -9,7 +9,7 @@ import {
   SelectionTabs,
   Text,
 } from '../../common';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { SVGS } from '../../assets';
 import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -19,6 +19,7 @@ import {
   useGetMessageActionsMap,
   useManageTags,
 } from '@zonofi/chats-common';
+import { Strings } from '../../locales';
 
 interface ModifyTagModal {
   onClose: () => void;
@@ -99,7 +100,7 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
           list.map((item) => ({
             title: item,
             isSelected: currentSubTag === item,
-          }))
+          })),
         );
       } else {
         setTagsList([]);
@@ -263,5 +264,5 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

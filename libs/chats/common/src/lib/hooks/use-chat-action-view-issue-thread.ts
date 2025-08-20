@@ -25,7 +25,7 @@ export const useChatActionViewIssueThread = ({
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const subChannelId = useMemo(
     () => channelId || actionDrawer?.channelId || '',
-    [channelId, actionDrawer?.channelId]
+    [channelId, actionDrawer?.channelId],
   );
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const channelDetails = getChannelById(subChannelId)(store.getState());
@@ -34,7 +34,7 @@ export const useChatActionViewIssueThread = ({
     useUpdateThreadStateMutation();
 
   const { getChannelDetails, channelDetailsIsLoading } = useGetChannelDetails(
-    {}
+    {},
   );
   const onUpdateThread = useCallback(() => {
     updateThreadAPI({
@@ -45,6 +45,7 @@ export const useChatActionViewIssueThread = ({
           ? IssueStatus.OPEN
           : IssueStatus.CLOSED,
       noChannelUpdate: true,
+      isActive: channelDetails?.issueStatus !== IssueStatus.CLOSED,
     });
   }, [
     sellerWorkspaceId,

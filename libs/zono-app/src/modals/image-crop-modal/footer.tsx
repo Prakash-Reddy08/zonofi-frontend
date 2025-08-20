@@ -4,7 +4,7 @@ import { colors, globalStyles } from '../../styles';
 import { ImageBox } from './image-box';
 import { Text } from '../../common';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { isIos } from '@zonofi/common';
 
 interface FooterProps {

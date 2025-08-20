@@ -7,7 +7,7 @@ import { ActivityIndicator, Divider } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { Text } from './text';
 
 interface WarningModalProps {
@@ -136,7 +136,7 @@ export const WarningModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 const styles = StyleSheet.create({

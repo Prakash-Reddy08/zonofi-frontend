@@ -9,7 +9,7 @@ import {
   Toast,
 } from '../common';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { DateRangeFilter } from '../smart-filter/date-range-filter';
 import {
   DateRangeFilterItem,
@@ -66,7 +66,7 @@ export const ActivityDownloadModal = React.forwardRef(
     useFocusEffect(
       useCallback(() => {
         initializeFilters({});
-      }, [])
+      }, []),
     );
 
     // Handlers
@@ -74,7 +74,7 @@ export const ActivityDownloadModal = React.forwardRef(
       (updateKey: FilterSelectionItemOptions, state: DateRangeFilterItem) => {
         updateFilterItem(screen, filters, updateKey, state);
       },
-      [filters]
+      [filters],
     );
 
     const onDownloadPress = useCallback(() => {
@@ -189,7 +189,7 @@ export const ActivityDownloadModal = React.forwardRef(
               onPress={onDownloadPress}
               text={Strings.DOWNLOAD}
               gradientColor={Object.values(
-                colors['lightTheme'].secondaryGradient
+                colors['lightTheme'].secondaryGradient,
               )}
               disabled={false}
               isLoading={isLoading}
@@ -198,5 +198,5 @@ export const ActivityDownloadModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

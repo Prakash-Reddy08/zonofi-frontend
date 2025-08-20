@@ -25,6 +25,7 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import { useParseFile } from './parse-file';
 import { MessageTagData } from '../types';
 import { isArray } from 'lodash';
+import i18next from 'i18next';
 
 const handleCopy = async (text: string) => {
   Clipboard.setString(text);
@@ -47,7 +48,7 @@ const showToastMessage = (toast: MsgActionToast) => {
         title: title,
         type:
           status === 'success' ? MultiToastType.SUCCESS : MultiToastType.ERROR,
-      })
+      }),
     );
   } else {
     dispatch(
@@ -57,7 +58,7 @@ const showToastMessage = (toast: MsgActionToast) => {
         responseStatus: status?.toUpperCase(),
         type:
           status === 'success' ? ErrorVariants.SUCCESS : ErrorVariants.DANGER,
-      })
+      }),
     );
   }
 };
@@ -67,7 +68,7 @@ export const EMOJI_LIST = isWeb()
   : ['1f44d', '2764-fe0f', '1f606', '1f62e', '1f632', '1f62f'];
 
 const getLatestTagForMessage = (
-  tags: MessageActionValue
+  tags: MessageActionValue,
 ): MessageTagData | undefined => {
   const latestTag = Object.entries(tags)
     .map(([key, action]) => ({
@@ -97,11 +98,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   const currentChannel = getChannelById(channel)(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
 
-  const {
-    type: channelType,
-    status = false,
-    sellerWorkspaceId,
-  } = currentChannel || {};
+  const { type: channelType, sellerWorkspaceId } = currentChannel || {};
 
   const isOwn = isOwnMessage(sId || uuid || publisher, currentChannel);
 
@@ -113,7 +110,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   const tags = actions?.['tags'] || {};
 
   const { onParseFile, fileParseLoading } = useParseFile(
-    sellerWorkspaceId || workspaceId
+    sellerWorkspaceId || workspaceId,
   );
 
   const fileSource = fileUrl || media[0]?.path || media[0]?.cUrl || '';
@@ -121,41 +118,42 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     ? media[0]?.cntType?.includes('/')
       ? media[0]?.cntType
       : media[0]?.cntType === 'pdf'
-      ? 'application/pdf'
-      : `image/${media[0]?.cntType}`
+        ? 'application/pdf'
+        : `image/${media[0]?.cntType}`
     : '';
 
   const onParseFileSuccess = (text: string) => {
     handleCopy(text);
     showToastMessage({
-      title: 'File parsed',
-      message: 'File has been successfully parsed',
+      title: i18next.t('chats:FILE_PARSED'),
+      message: i18next.t('chats:FILE_PARSED_SUCCESS'),
       status: 'success',
     });
   };
 
   const messageTag = getLatestTagForMessage(tags);
   const hasTags =
-    messageTag &&
-    (messageTag?.tag !== 'personal' || messageTag?.sub_tag !== 'null');
+    (messageTag &&
+      (messageTag?.tag !== 'personal' || messageTag?.sub_tag !== 'null')) ||
+    false;
 
   const msgActions: MessageActionsData = {
     reply: {
-      title: 'Reply',
+      title: i18next.t('chats:REPLY'),
       icon: 'Reply',
       condition: channelType !== ChannelTypeEnum.PRINCIPAL,
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'reply', envelope })),
     },
     forward: {
-      title: 'Forward',
+      title: i18next.t('chats:FORWARD'),
       icon: 'Forward',
       condition: messageType === MessageType.TEXT,
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'forward', envelope })),
     },
     addTag: {
-      title: 'Add Tag',
+      title: i18next.t('chats:ADD_TAG'),
       icon: 'Tag',
       condition: !messageTag && !isOwn && !isWeb(),
       onPress: () => {
@@ -165,7 +163,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
               open: true,
               type: ChatActionType.TAG_MANAGEMENT,
               msgEnvolope: envelope,
-            })
+            }),
           );
         } else {
           dispatch(updateSelectedMessage({ action: 'modify_tags', envelope }));
@@ -173,7 +171,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       },
     },
     modifyTag: {
-      title: 'Modify Tags',
+      title: i18next.t('chats:MODIFY_TAGS'),
       icon: 'Tag',
       condition: hasTags && !isOwn,
       onPress: () => {
@@ -183,7 +181,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
               open: true,
               type: ChatActionType.TAG_MANAGEMENT,
               msgEnvolope: envelope,
-            })
+            }),
           );
         } else {
           dispatch(updateSelectedMessage({ action: 'modify_tags', envelope }));
@@ -191,7 +189,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       },
     },
     issue: {
-      title: 'Issue',
+      title: i18next.t('chats:ISSUE'),
       icon: 'Issue',
       condition:
         channelType !== ChannelTypeEnum.ISSUETHREAD &&
@@ -201,21 +199,21 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
         dispatch(updateSelectedMessage({ action: 'issue', envelope })),
     },
     copy: {
-      title: 'Copy',
+      title: i18next.t('chats:COPY'),
       icon: 'Copy',
       condition:
         Boolean(editedText || text) && (editedText || text)?.length !== 0,
       onPress: () =>
         handleCopy(editedText || text || '').then(() => {
           showToastMessage({
-            title: 'Message copied',
-            message: 'Message has been successfully copied to clipboard',
+            title: i18next.t('chats:MESSAGE_COPIED'),
+            message: i18next.t('chats:MESSAGE_COPIED_SUCCESS'),
             status: 'success',
           });
         }),
     },
     parse: {
-      title: 'Parse',
+      title: i18next.t('chats:PARSE'),
       icon: fileParseLoading ? 'Spinner' : 'Copy',
       condition:
         isArray(media) &&
@@ -223,12 +221,12 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           (x) =>
             x.cntType?.includes('image') ||
             x.cntType?.includes('pdf') ||
-            ImageFileExtentions.includes(x.cntType)
+            ImageFileExtentions.includes(x.cntType),
         ),
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
     },
     info: {
-      title: 'Message Info',
+      title: i18next.t('chats:MESSAGE_INFO'),
       icon: 'InfoIcon',
       condition: isOwn,
       onPress: () =>
@@ -237,11 +235,11 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
             open: true,
             type: ChatActionType.MESSAGE_INFO,
             msgEnvolope: envelope,
-          })
+          }),
         ),
     },
     delete: {
-      title: 'Delete',
+      title: i18next.t('chats:DELETE'),
       icon: 'Delete',
       condition:
         isOwn &&

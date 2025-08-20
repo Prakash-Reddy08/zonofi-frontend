@@ -16,7 +16,7 @@ import {
 import _, { debounce } from 'lodash';
 import React, { useCallback, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { Tag } from './tag';
 import { Text } from './text';
@@ -97,7 +97,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         dispatch(updateSearchKey(''));
         dispatch(updateImageSearchKey({ path: '', type: '' }));
       };
-    }, [])
+    }, []),
   );
 
   const onChangeTextHandler = debounce((text) => {
@@ -109,7 +109,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
   const onClearImageSearch = React.useCallback(
     () => dispatch(updateImageSearchKey({ path: '', type: '' })),
-    []
+    [],
   );
 
   return (

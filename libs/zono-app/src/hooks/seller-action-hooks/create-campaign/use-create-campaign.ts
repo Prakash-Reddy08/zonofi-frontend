@@ -19,10 +19,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { lowerCase } from 'lodash';
 import { MediaFile } from '../../../types';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
 import { useNavigation } from '@react-navigation/native';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { transformProductVariants } from '../transform-products-variants';
+import { Strings } from '../../../locales';
 
 const imagePickerConfig = {
   cropping: true,
@@ -95,10 +96,10 @@ export const useCreateCampaign = ({
           message,
           canDisplay: true,
           responseStatus: 'error',
-        })
+        }),
       );
     },
-    []
+    [],
   );
 
   // Fetch Campaign Details
@@ -125,7 +126,7 @@ export const useCreateCampaign = ({
         });
 
         setMediafile(
-          source ? { path: String(source), type: 'image/jpg' } : null
+          source ? { path: String(source), type: 'image/jpg' } : null,
         );
 
         const updatedCampaignTypeData = campaignTypeData.map((item) => ({
@@ -136,7 +137,7 @@ export const useCreateCampaign = ({
 
         const selectedItems = transformProductVariants(productVariants || []);
         dispatch(
-          updateSelectedIds(selectedItems.map((item) => item.productVariantId))
+          updateSelectedIds(selectedItems.map((item) => item.productVariantId)),
         );
         dispatch(updateCampaignsProductData(selectedItems));
       })
@@ -155,7 +156,7 @@ export const useCreateCampaign = ({
 
   const onUpdateCampaign = () => {
     const selectedCampaignType = campaignTypeData.find(
-      (item) => item.selected
+      (item) => item.selected,
     )?.value;
 
     updateCampaign({
@@ -177,7 +178,7 @@ export const useCreateCampaign = ({
             message: Strings.CAMPAIGN_UPDATED,
             responseStatus: 'Success',
             type: ErrorVariants.SUCCESS,
-          })
+          }),
         );
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN);
@@ -214,7 +215,7 @@ export const useCreateCampaign = ({
               : Strings.CAMPAIGN_SENT,
             responseStatus: 'Success',
             type: ErrorVariants.SUCCESS,
-          })
+          }),
         );
         publishCampaignSuccess?.();
       } else {
@@ -236,7 +237,7 @@ export const useCreateCampaign = ({
   // Campaign Type Selection
   const onCampaignTypePress = (id: number) => {
     setCampaignTypeData((prev) =>
-      prev.map((item) => ({ ...item, selected: item.id === id }))
+      prev.map((item) => ({ ...item, selected: item.id === id })),
     );
   };
 
@@ -260,7 +261,7 @@ export const useCreateCampaign = ({
         message: `${channelName ?? 'customer'} is Locked`,
         responseStatus: 'Warning',
         type: ErrorVariants.WARNING,
-      })
+      }),
     );
   };
 

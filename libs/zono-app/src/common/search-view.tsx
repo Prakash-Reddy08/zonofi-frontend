@@ -3,7 +3,7 @@ import { TouchableOpacity, View } from 'react-native';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, Divider } from 'react-native-paper';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { ACTUAL_HEIGHT } from '../constants';
 import {
   RecentSearchTypes,
   clearRecentSearches,
@@ -19,7 +19,7 @@ import Icon from 'react-native-easy-icon';
 import { Text } from './text';
 import { SearchType } from '../types';
 import { ImageSearchLoader } from './image-search-loader';
-
+import { Strings } from '../locales';
 interface SearchViewProps<T> {
   recentSearchType: RecentSearchTypes;
   searchedResponseItems: T[];
@@ -136,7 +136,7 @@ export const SearchView = <T,>({
                 >
                   {Strings.X_RECORDS_FOUND.replace(
                     'X',
-                    recordsFound?.toString()
+                    recordsFound?.toString(),
                   ).replace('Y', recentSearchType.toUpperCase())}
                 </Text>
                 <TouchableOpacity

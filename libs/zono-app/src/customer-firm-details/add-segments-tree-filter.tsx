@@ -10,7 +10,7 @@ import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Channel, Folder } from '@zonofi/seller-rtk-store';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 interface SegmentGroupProps {
   folders?: Folder[];
@@ -37,7 +37,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
 
   const toggleExpand = (id: string) => {
     setExpandedFolderIds((prev) =>
-      prev.includes(id) ? prev.filter((fid) => fid !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((fid) => fid !== id) : [...prev, id],
     );
   };
 

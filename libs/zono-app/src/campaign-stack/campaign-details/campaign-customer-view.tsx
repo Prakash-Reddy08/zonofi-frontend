@@ -17,10 +17,11 @@ import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { useNavigation } from '@react-navigation/native';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { ChipFilter, getSelectedFilterValues } from '../../smart-filter';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
+import { Strings } from '../../locales';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../assets';
 
@@ -80,7 +81,7 @@ const CampaignCustomerViewComponent: React.FC<
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
-          })
+          }),
         );
       },
     });
@@ -93,12 +94,12 @@ const CampaignCustomerViewComponent: React.FC<
   };
 
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS),
   );
 
   const metricName = getSelectedFilterValues(
     appliedFilters,
-    ListFilterKeys.CampaignMetrics
+    ListFilterKeys.CampaignMetrics,
   )[0];
 
   return (
@@ -129,7 +130,7 @@ const CampaignCustomerViewComponent: React.FC<
                   Strings.CUSTOMERS
                 }`
               : `${getMetricValue(
-                  campaignCustomerData?.length
+                  campaignCustomerData?.length,
                 )}/${getMetricValue(Number(totalCustomer))} ${metricName}`
           }
           childStyle={{

@@ -1,8 +1,8 @@
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 export const getModifiedErrorMessage = (
   response: any,
-  defaultMsg = Strings.SOMETHING_WENT_WRONG
+  defaultMsg = Strings.SOMETHING_WENT_WRONG,
 ) => {
   let message = defaultMsg;
 

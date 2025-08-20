@@ -8,7 +8,7 @@ import {
 } from '../../common';
 import { BottomSheetView, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../../styles';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useScheduleDateTime } from '../campiagn-hooks';
 import { ScheduleDateTimePicker } from './schedule-date-time-picker';
@@ -29,7 +29,7 @@ interface ScheduleCampaignModalProps {
 export const ScheduleCampaignModal = forwardRef(
   (
     { onClose, onSchedulePress, showLoader }: ScheduleCampaignModalProps,
-    ref: React.Ref<BottomSheetModal>
+    ref: React.Ref<BottomSheetModal>,
   ) => {
     const {
       schedule,
@@ -129,7 +129,7 @@ export const ScheduleCampaignModal = forwardRef(
                 onPress={() => onSchedulePress(schedule)}
                 text={Strings.SCHEDULE}
                 gradientColor={Object.values(
-                  colors.lightTheme.secondaryGradient
+                  colors.lightTheme.secondaryGradient,
                 )}
                 disabled={!!errorMessage}
                 isLoading={showLoader}
@@ -148,5 +148,5 @@ export const ScheduleCampaignModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
