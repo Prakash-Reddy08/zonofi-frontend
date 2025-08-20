@@ -1,5 +1,5 @@
 import { NotificationPreferences } from '@zonofi/seller-rtk-store';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Switch } from 'react-native-paper';

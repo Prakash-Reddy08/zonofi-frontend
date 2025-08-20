@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { Text, TouchableEvent } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface CancelOrderButtonProps {

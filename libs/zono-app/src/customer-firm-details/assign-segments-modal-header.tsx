@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, ViewStyle } from 'react-native';
 import { StyleProp, TextStyle, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from '../common/text';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SVGS } from '../assets';
 
 interface Props {

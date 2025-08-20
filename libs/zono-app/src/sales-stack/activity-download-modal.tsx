@@ -9,7 +9,7 @@ import {
   Toast,
 } from '../common';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { DateRangeFilter } from '../smart-filter/date-range-filter';
 import {
   DateRangeFilterItem,

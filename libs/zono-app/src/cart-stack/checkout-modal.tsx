@@ -3,7 +3,6 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { BottomSheetModalWrapper, Text } from '../common';
 import {
@@ -15,6 +14,7 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
+import { Strings } from '../locales';
 import { isAndroid, isIos } from '@zonofi/common';
 
 interface CheckoutModalProps {

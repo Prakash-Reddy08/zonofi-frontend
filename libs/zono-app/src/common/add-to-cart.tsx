@@ -9,11 +9,12 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { flatMap, isUndefined } from 'lodash';
+import { colors, globalStyles } from '../styles';
+import { Strings } from '../locales';
+import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '../assets';
-import { ACTUAL_WIDTH, Strings } from '../constants';
 import { useCart } from '../hooks';
-import { colors, globalStyles } from '../styles';
 import {
   AddToCartVariant,
   ImportSourceEnum,
@@ -24,7 +25,6 @@ import {
 import { GradientButton } from './gradient-button';
 import { Text } from './text';
 import { TextInput } from './text-input';
-import Icon from 'react-native-easy-icon';
 
 interface AddToCartProps {
   selectedOrder: any;

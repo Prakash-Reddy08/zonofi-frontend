@@ -7,7 +7,7 @@ import {
 } from '../types';
 import { OrdersScreenSearchModal } from '../bottom-navigation-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { hasAppliedFilters, SmartFilter } from '../smart-filter';
 import {
@@ -17,6 +17,7 @@ import {
   getMobileAppliedFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { InvoiceSearchModal, PaymentSearchModal } from '../quick-links-stack';
+import { Strings } from '../locales';
 import { ActivityDownloadModal } from './activity-download-modal';
 
 interface DaybookModalGroupProps {

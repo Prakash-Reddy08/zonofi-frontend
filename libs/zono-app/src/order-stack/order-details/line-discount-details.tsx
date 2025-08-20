@@ -3,7 +3,7 @@ import { LineDiscount } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { Text, TouchableEvent } from '../../common';
 import { getCalculatedAmount } from '@zonofi/common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 type DiscountDetailsProps = {
   discount: LineDiscount;

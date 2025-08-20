@@ -17,8 +17,8 @@ import {
 } from 'react-native';
 import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
+import { Strings } from '../../locales';
 import { Tag, Text, TextInput, TouchableEvent } from '../../common';
-import { Strings } from '../../constants';
 import { useGetIsUserPermitted } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
