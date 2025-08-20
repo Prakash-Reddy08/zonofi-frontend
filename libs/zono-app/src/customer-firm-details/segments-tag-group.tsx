@@ -83,7 +83,7 @@ export const SegmentsTagGroup: React.FC<TagGroupCardProps> = ({
                 globalStyles.ttHovesRegular14,
               ]}
             >
-              {item.channelName}
+              {item?.channelName || item?.name || '-'}
             </Text>
           </View>
         ))}

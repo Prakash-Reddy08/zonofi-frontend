@@ -168,6 +168,16 @@ export const TeamMembers: React.FC<TeamMembersProps> = ({
           </span>
         ),
         type: item?.userType ?? '-',
+        action: (
+          <div
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              // removeProduct([item.productVariants[0]?.id]);
+            }}
+          >
+            <SHARED_SVGS.DeleteIcon color="#DD360C" height={20} width={20} />
+          </div>
+        ),
       };
     });
   };
