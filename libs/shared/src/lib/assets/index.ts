@@ -24,6 +24,7 @@ import { ReactComponent as Notification } from './svgs/Notification.svg';
 import { ReactComponent as DeactivateIcon } from './svgs/deactivate.svg';
 import { ReactComponent as ExecuteIcon } from './svgs/execute.svg';
 import PhotoIcon from './svgs/photo.svg';
+import PhotoIconNew from './svgs/Photo_Icon_New.svg';
 import PlusIconBlack from './svgs/plusIconBlack.svg';
 import CaretDownIcon from './svgs/carretDownIcon.svg';
 import DocIcon from './svgs/doc-icon.svg';
@@ -1143,6 +1144,7 @@ export const SHARED_SVGS = {
   Popular,
   CloseIconOutline,
   PhotoIcon,
+  PhotoIconNew,
   Resize,
   WhatsApp,
   Instagram,
