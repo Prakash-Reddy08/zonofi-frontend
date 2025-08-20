@@ -62,7 +62,7 @@ export const SalesLeaderboardScreen: React.FC<
   const filteredData = React.useMemo(() => {
     return (
       salesLeaderBoardRes.data?.data?.filter(
-        (salesPerson) => Number(salesPerson?.totalValue) > 0
+        (salesPerson) => Number(salesPerson?.totalValue) > 0,
       ) || []
     );
   }, [salesLeaderBoardRes.isSuccess]);
@@ -72,7 +72,7 @@ export const SalesLeaderboardScreen: React.FC<
       loggedInUser === InviteUserType.SALES_LOWER
         ? getFormattedName(userData?.firstName || '')
         : getFormattedName(workspaceName || ''),
-    [loggedInUser, workspaceName, userData?.firstName]
+    [loggedInUser, workspaceName, userData?.firstName],
   );
 
   const onDismiss = React.useCallback(() => {
@@ -88,7 +88,7 @@ export const SalesLeaderboardScreen: React.FC<
       setOpenDateRange(false);
       setDateRange({ startDate: startDate, endDate: endDate });
     },
-    [setOpenDateRange, setDateRange]
+    [setOpenDateRange, setDateRange],
   );
 
   const onRefresh = React.useCallback(() => {
@@ -127,12 +127,12 @@ export const SalesLeaderboardScreen: React.FC<
       salesLeaderBoardRes.isError ||
       (salesLeaderBoardRes.isSuccess &&
         !salesLeaderBoardRes.data?.data?.length),
-    [salesLeaderBoardRes]
+    [salesLeaderBoardRes],
   );
 
   const isLoading = React.useMemo(
     () => salesLeaderBoardRes.isUninitialized || salesLeaderBoardRes.isLoading,
-    [salesLeaderBoardRes]
+    [salesLeaderBoardRes],
   );
 
   return (
@@ -185,7 +185,7 @@ export const SalesLeaderboardScreen: React.FC<
               globalStyles.pT6,
             ]}
           >{`${moment(dateRange.startDate).format('MMM DD, YYYY')} - ${moment(
-            dateRange.endDate
+            dateRange.endDate,
           ).format('MMM DD, YYYY')}`}</Text>
           <View
             style={[
@@ -236,7 +236,7 @@ export const SalesLeaderboardScreen: React.FC<
                     ]}
                   >
                     {getCalculatedAmount(
-                      String(Number(data.totalValue || '0') / 100)
+                      String(Number(data.totalValue || '0') / 100),
                     )}
                   </Text>
                 </View>
@@ -281,7 +281,6 @@ export const SalesLeaderboardScreen: React.FC<
         startDate={moment(dateRange.startDate).toDate()}
         endDate={moment(dateRange.endDate).toDate()}
         onConfirm={onConfirm}
-        saveLabel="apply"
         label="Select Range"
       />
     </ScreenWrapper>

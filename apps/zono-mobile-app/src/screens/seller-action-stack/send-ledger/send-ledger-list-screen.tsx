@@ -64,7 +64,7 @@ export const SendLedgerScreen: React.FC<
       setOpenDateRange(false);
       setDateRange({ startDate: startDate, endDate: endDate });
     },
-    [setOpenDateRange, setDateRange]
+    [setOpenDateRange, setDateRange],
   );
 
   useEffect(() => {
@@ -106,7 +106,7 @@ export const SendLedgerScreen: React.FC<
         workspaceId || channel?.sellerWorkspaceId,
         body,
         onSuccess,
-        onError
+        onError,
       );
     } else {
       dispatch(
@@ -115,7 +115,7 @@ export const SendLedgerScreen: React.FC<
           message: `${channel?.channelName ?? 'customer'} is Locked`,
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
-        })
+        }),
       );
     }
   };
@@ -132,7 +132,7 @@ export const SendLedgerScreen: React.FC<
         message: 'Something went wrong',
         responseStatus: 'Warning',
         type: ErrorVariants.WARNING,
-      })
+      }),
     );
     setLoader(false);
   };
@@ -175,8 +175,8 @@ export const SendLedgerScreen: React.FC<
             {`  ${Strings.X.replace(
               'X',
               `${moment(dateRange.startDate).format('MMMM DD YYYY')} - ${moment(
-                dateRange.endDate
-              ).format('MMMM DD YYYY')}`
+                dateRange.endDate,
+              ).format('MMMM DD YYYY')}`,
             )}`}
           </Text>
         </View>
@@ -250,7 +250,6 @@ export const SendLedgerScreen: React.FC<
         startDate={moment(dateRange.startDate).toDate()}
         endDate={moment(dateRange.endDate).toDate()}
         onConfirm={onConfirm}
-        saveLabel="apply"
       />
     </ScreenWrapper>
   );

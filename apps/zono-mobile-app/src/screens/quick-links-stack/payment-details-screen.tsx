@@ -101,7 +101,7 @@ export const PaymentDetailsScreen: React.FC<
                 }
                 return acc;
               },
-              {} as Record<string, string | number>
+              {} as Record<string, string | number>,
             );
 
           const paramsData = {
@@ -123,7 +123,7 @@ export const PaymentDetailsScreen: React.FC<
         icon: <SVGS.EditBlack />,
       },
     ],
-    [paymentDetails]
+    [paymentDetails],
   );
 
   const onViewImagePress = useCallback(() => {
@@ -147,7 +147,13 @@ export const PaymentDetailsScreen: React.FC<
           selectedPrincipal?.spaceName || userData?.firstName || '-'
         }
         onGoBack={() => {
-          navigation?.canGoBack() && navigation?.goBack();
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+            screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+            params: {
+              id: 2,
+            },
+          });
         }}
         onMenuOptionClick={isPermittedToEdit && onMenuOptionClick}
       />
