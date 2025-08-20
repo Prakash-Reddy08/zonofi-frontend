@@ -1648,7 +1648,9 @@ export interface LedgerCustomerResponse {
 
 export interface LedgerCustomerRequest {
   sellerWorkspaceId: string;
-  inviteIds: string[];
   pageNo: number;
   pageSize: number;
+  filters: { inviteIds: string[] };
+  sortBy: string;
+  sortOrder: string;
 }
