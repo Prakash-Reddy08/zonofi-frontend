@@ -214,7 +214,8 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                 </div>
               )}
             </div>
-            {!generateSFTPPasswordAPIResponse?.isSuccess ? (
+            {!generateSFTPPasswordAPIResponse?.isSuccess &&
+            !generatedPassword ? (
               <ZoButton
                 label={'Reset Password'}
                 variant="secondary"
