@@ -32,6 +32,8 @@ import {
   EpochScreenType,
   getEpochRangeWithScreen,
   useTemplatListRefreshMutation,
+  WABACatalogueDetails,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
@@ -40,11 +42,13 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 
 export const useWhatsappTemplate = () => {
   const [selectedTab, setSelectedTab] = useState(0);
-  const pagination = useAppSelector(getPaginationKey);
-  const refreshTemplateList = useAppSelector(getRefreshTemplateList);
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
+  const pagination = useAppSelector(getPaginationKey);
+  const refreshTemplateList = useAppSelector(getRefreshTemplateList);
+  const workspace = useAppSelector(getWorkspace);
+
   const [initialJson, setinitialJson] = useState<any>({
     name: 'my_first_template',
     category: 'MARKETING',
@@ -138,6 +142,8 @@ export const useWhatsappTemplate = () => {
 
   const [wabaTemplateList, setWabaTemplateList] =
     useState<WabaTemplateResponse>(defaultWabaTemplateResponse);
+  const [catalogueDetails, setCatalogueDetails] =
+    useState<WABACatalogueDetails>({} as WABACatalogueDetails);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -477,6 +483,31 @@ export const useWhatsappTemplate = () => {
     setTableData(getRowData());
   }, [lastUpdated]);
 
+  useEffect(() => {
+    if (wabaTemplateList && wabaTemplateList?.wabaId) {
+      const waConfigId = workspace?.whatsappConfigs?.find(
+        (waConfig) => waConfig?.wabaId === wabaTemplateList?.wabaId
+      )?.id;
+      getTemplateListDataRefresh({
+        sellerWorkspaceId: workspaceId,
+        payload: {
+          waConfigId,
+        },
+      });
+    }
+  }, [wabaTemplateList?.wabaId]);
+
+  useEffect(() => {
+    if (
+      getTemplateListDataRefreshResponse &&
+      getTemplateListDataRefreshResponse?.isSuccess
+    ) {
+      setCatalogueDetails(
+        getTemplateListDataRefreshResponse?.data?.catalogDetails
+      );
+    }
+  }, [getTemplateListDataRefreshResponse]);
+
   console.log(
     wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
   );
@@ -704,5 +735,6 @@ export const useWhatsappTemplate = () => {
     metricSummary,
     consumptionMtricColors,
     onRefreshTemplate,
+    catalogueDetails,
   };
 };
