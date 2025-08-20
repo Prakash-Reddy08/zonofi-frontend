@@ -215,23 +215,6 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
         <div className="simulator-layout-right-header">
           <span className="simulator-layout-right-header-text primary-font-semibold">
             {rightHeading}{' '}
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                dispatch(updateInfoModal(InfoModalEnum.ZO_SYNC_INFO_MODAL));
-              }}
-              style={{
-                background: '#32A7E8',
-                color: '#ffffff',
-                fontSize: '14px',
-                lineHeight: '20px',
-                borderRadius: '4px',
-                padding: '4px 6px',
-                boxSizing: 'border-box',
-              }}
-            >
-              Open ZoSync Info Modal
-            </button>
           </span>
           <div className="simulator-layout-right-header-chip">
             Customer View
