@@ -98,6 +98,7 @@
     "dayjs": "*",
     "i18next": "*",
     "react-i18next": "*",
-    "react-native-video": "*"
+    "react-native-video": "*",
+    "firebase": "*"
   }
 }
