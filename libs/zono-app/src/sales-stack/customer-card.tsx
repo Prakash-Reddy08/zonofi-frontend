@@ -70,12 +70,12 @@ export const CustomerCard: React.FC<Props> = ({
       updateSelectedPrincipal({
         ...selectedPrincipal,
         customerName: startCase(
-          camelCase(isPrincipalOrIsCfa ? data?.companyName : data?.name),
+          camelCase(isPrincipalOrIsCfa ? data?.companyName : data?.name)
         ),
         inviteId: data?.id,
         principalWorkspaceId: workspaceId,
         spaceName: startCase(
-          camelCase(isPrincipalOrIsCfa ? data?.companyName : data?.name),
+          camelCase(isPrincipalOrIsCfa ? data?.companyName : data?.name)
         ),
         workspaceId: String(workspaceId),
         referenceNumber: 0,
@@ -86,7 +86,7 @@ export const CustomerCard: React.FC<Props> = ({
             formatAddress(JSON.parse(data?.physicalAddress), data.cityName)
           : formatAddress(data?.physicalAddress),
         phone: data?.phone ? `+91 ${data?.phone.slice(3)}` : '',
-      }),
+      })
     );
     fetchCartSummary({
       sellerWorkspaceId: workspaceId || '',
@@ -277,7 +277,7 @@ export const CustomerCard: React.FC<Props> = ({
                   ]}
                 >{`${Strings.RUPEE_X.replace(
                   'X',
-                  data?.DueAmount.toLocaleString(),
+                  data?.DueAmount.toLocaleString()
                 )} Outstanding`}</Text>
               )}
               {data?.latestOrderDate && (

@@ -66,7 +66,7 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
             type: ErrorVariants.SUCCESS,
             message: Strings.IMAGE_X_SUCCESS.replace('X', 'replaced'),
             responseStatus: 'success',
-          }),
+          })
         );
       }
     };
@@ -108,7 +108,7 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
             type: ErrorVariants.SUCCESS,
             message: Strings.IMAGE_X_SUCCESS.replace('X', 'deleted'),
             responseStatus: 'success',
-          }),
+          })
         );
       }
     };
@@ -215,7 +215,7 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );
 
 const styles = StyleSheet.create({

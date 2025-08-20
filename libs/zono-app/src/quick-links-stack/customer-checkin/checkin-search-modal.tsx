@@ -39,5 +39,5 @@ export const CheckinSearchModal = React.forwardRef<BottomSheetModal, Props>(
         />
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

@@ -35,14 +35,14 @@ export const useChecklistDrawer = () => {
 
     const totalSteps = dataFromFirebase.length; // Total number of main checklist items
     const completedSteps = dataFromFirebase.filter(
-      (value) => value.status === 'completed',
+      (value) => value.status === 'completed'
     ).length;
 
     return Math.floor((completedSteps / totalSteps) * 100);
   };
 
   const processChecklistItems = (
-    checklistData: any[],
+    checklistData: any[]
   ): ChecklistItemSidebar[] => {
     if (!checklistData) return [];
 
@@ -98,18 +98,18 @@ export const useChecklistDrawer = () => {
     console.log('checklist item clicked: ', item);
     const tourData = TourTooltipData(-1, -1, dataFromFirebase, navigate);
     const tourModuleDataIndex = tourChecklistToModuleMap.findIndex((i) =>
-      i?.includes(item?.order),
+      i?.includes(item?.order)
     );
     const tooltipIndex = tourData?.[tourModuleDataIndex]?.findIndex(
-      (i) => i?.data?.moduleStartTooltip === item?.order,
+      (i) => i?.data?.moduleStartTooltip === item?.order
     );
     console.log('tourindex to update : ', tooltipIndex);
     dispatch(updateActiveTourTooltipIndex(tooltipIndex || 0));
     dispatch(updateActiveChecklistItemIndex(item?.order));
     dispatch(
       updateActiveTourModuleIndex(
-        tourChecklistToModuleMap.findIndex((i) => i?.includes(item?.order)),
-      ),
+        tourChecklistToModuleMap.findIndex((i) => i?.includes(item?.order))
+      )
     );
     navigate(CHECKLIST_NAV_MAP[item?.title]?.route, {
       state: {

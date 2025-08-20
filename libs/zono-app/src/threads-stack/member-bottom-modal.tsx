@@ -45,5 +45,5 @@ export const MemberBottomSheetModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

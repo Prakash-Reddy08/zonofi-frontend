@@ -72,7 +72,7 @@ export const SegmentsScreen: React.FC<
       });
 
       tagGroupsRef.current = convertToTagGroups(
-        response.data as CustomerSearchResponse,
+        response.data as CustomerSearchResponse
       );
     } catch (error) {
       console.error('Failed to fetch customer details:', error);

@@ -60,7 +60,7 @@ export const AssignModal: React.FC<AssignModalProps> = ({
               ),
             },
           ],
-    [assignedTeamMembers],
+    [assignedTeamMembers]
   );
 
   const teamMembers: ModalContentItemData[] = useMemo(
@@ -72,15 +72,15 @@ export const AssignModal: React.FC<AssignModalProps> = ({
           userType === null
             ? 'Team Owner'
             : userType === 'M'
-              ? 'Member'
-              : userType
+            ? 'Member'
+            : userType
         } • ${teamMemberRole?.[0]?.title}`,
         onPress: () => {
           onUpdateAssignee({ conversationId, teamMemberId: id });
           onCloseModal();
         },
       })),
-    [teamMemberData, conversationId],
+    [teamMemberData, conversationId]
   );
 
   return (

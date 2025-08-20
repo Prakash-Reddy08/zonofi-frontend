@@ -89,5 +89,5 @@ export const OrderSummaryModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

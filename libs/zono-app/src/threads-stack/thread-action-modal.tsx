@@ -139,5 +139,5 @@ export const ThreadActionModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

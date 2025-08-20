@@ -47,7 +47,7 @@ export const CheckoutModal = forwardRef(
         />
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );
 
 interface CheckoutModalBottomSheetViewProps {
@@ -82,7 +82,7 @@ const CheckoutModalBottomSheetView: React.FC<
       cartData
         ?.map((val) => val?.lines?.length || 0)
         .reduce((prev, curr) => prev + curr, 0),
-    [cartData],
+    [cartData]
   );
 
   const subTexts = useMemo(() => {

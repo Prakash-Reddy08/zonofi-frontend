@@ -74,5 +74,5 @@ export const PaymentFileAction = React.forwardRef(
         threadActionData={paymentFileActions}
       />
     );
-  },
+  }
 );

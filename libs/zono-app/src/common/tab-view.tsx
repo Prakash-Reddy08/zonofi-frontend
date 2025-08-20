@@ -115,7 +115,7 @@ export const TabView: React.FC<TabViewProps> = ({
       setActiveTabIndex(index);
       isUpdatePageScrollPosition && pagerRef.current?.setPage(index);
     },
-    [],
+    []
   );
 
   useFocusEffect(
@@ -128,11 +128,11 @@ export const TabView: React.FC<TabViewProps> = ({
               screen: activeRoute.title as MobileSiftScreen,
               searchKey: '',
               active: false,
-            }),
+            })
           );
         }
       }
-    }, [SceneList, activeTabIndex]),
+    }, [SceneList, activeTabIndex])
   );
 
   const navigateToCart = () => {
@@ -154,7 +154,7 @@ export const TabView: React.FC<TabViewProps> = ({
         if (initialPagePosition !== activeTabIndex)
           activeTabHandle(initialPagePosition);
       };
-    }, [activeTabHandle, initialPagePosition]),
+    }, [activeTabHandle, initialPagePosition])
   );
 
   const goBack = () => {
@@ -184,7 +184,7 @@ export const TabView: React.FC<TabViewProps> = ({
     onWhatsAppClick: headerProps?.showWhatsapp
       ? () =>
           Linking.openURL(
-            `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`,
+            `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
           )
       : false,
     onCalendarClick: headerProps?.showCalender

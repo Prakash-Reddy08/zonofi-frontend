@@ -136,7 +136,7 @@ export const WarningModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );
 
 const styles = StyleSheet.create({

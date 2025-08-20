@@ -52,7 +52,7 @@ export const InvoiceDownloadModal = forwardRef(
           startDate: '',
           endDate: '',
         },
-      }) as DownloadFileUrlData;
+      } as DownloadFileUrlData);
 
     return (
       <BottomSheetModalWrapper
@@ -73,5 +73,5 @@ export const InvoiceDownloadModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

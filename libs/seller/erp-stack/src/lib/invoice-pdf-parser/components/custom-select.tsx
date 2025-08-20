@@ -45,7 +45,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   error,
 }) => {
   const noOfHighlightedAreas = highlightAreas.filter(
-    (area) => area.category === label,
+    (area) => area.category === label
   ).length;
   return (
     <div

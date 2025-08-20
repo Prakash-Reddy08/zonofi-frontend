@@ -24,7 +24,7 @@ export const useGetConversationMessageList = ({
     fetchMessages({ conversationId, sellerWorkspaceId: workspaceId })?.then(
       (res) => {
         res?.data?.data?.length === messages?.length && handleSendMsg();
-      },
+      }
     );
   };
 

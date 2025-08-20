@@ -99,7 +99,7 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
           list.map((item) => ({
             title: item,
             isSelected: currentSubTag === item,
-          })),
+          }))
         );
       } else {
         setTagsList([]);
@@ -263,5 +263,5 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
         </View>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

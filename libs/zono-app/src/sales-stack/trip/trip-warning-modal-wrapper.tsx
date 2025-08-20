@@ -30,7 +30,7 @@ export const TripWarningModalWrapper = forwardRef(
       onCloseModal = () => {},
       enablePanDownToClose = true,
     }: TripWarningModalWrapperProps,
-    ref: Ref<BottomSheetModal>,
+    ref: Ref<BottomSheetModal>
   ) => {
     return (
       <BottomSheetModalWrapper
@@ -98,5 +98,5 @@ export const TripWarningModalWrapper = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

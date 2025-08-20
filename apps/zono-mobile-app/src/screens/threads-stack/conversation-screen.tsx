@@ -95,19 +95,19 @@ export const ConversationScreen: React.FC<
       prevChannelIdRef.current = channelId;
       dispatch(updateCurrentChannel(id));
     },
-    [channelId],
+    [channelId]
   );
 
   const { issueByDistributor } = useCreateIssueThread(
     envelope as MessageEnvelope,
-    onIssueThreadCreateSuccess,
+    onIssueThreadCreateSuccess
   );
 
   const onCheckInOrOut = React.useCallback(
     (fromBack?: boolean, isDirect?: boolean) => {
       ref.current?.onCheckInOrOut(fromBack, isDirect);
     },
-    [],
+    []
   );
 
   const onGoBack = React.useCallback(() => {
@@ -129,7 +129,7 @@ export const ConversationScreen: React.FC<
             inviteId: '',
             principalWorkspaceId: '',
             spaceName: '',
-          }),
+          })
         );
       }
       dispatch(closeChatActionDrawer());
@@ -174,7 +174,7 @@ export const ConversationScreen: React.FC<
         principalWorkspaceId: sellerWorkspaceId || workspaceId,
         spaceName: customerDetails?.spaceName || customerName,
         workspaceId: sellerWorkspaceId || '',
-      }),
+      })
     );
   }, [
     customerId,
@@ -198,7 +198,7 @@ export const ConversationScreen: React.FC<
 
       action();
     },
-    [disableRetailingWithoutCheckIn, isCheckedIn, isSales, onCheckInOrOut],
+    [disableRetailingWithoutCheckIn, isCheckedIn, isSales, onCheckInOrOut]
   );
 
   const handleChatAction = useCallback(() => {
@@ -344,7 +344,7 @@ export const ConversationScreen: React.FC<
         !(
           disableRetailingWithoutCheckIn &&
           [ChatActionType.SEND_ORDERS, ChatActionType.UPLOAD_PAYMENT].includes(
-            actionType as ChatActionType,
+            actionType as ChatActionType
           )
         )
       )
@@ -398,7 +398,7 @@ export const ConversationScreen: React.FC<
         handleChatAction();
       }
       handleMessageAction();
-    }, [open, handleChatAction, handleMessageAction]),
+    }, [open, handleChatAction, handleMessageAction])
   );
 
   const getCart = useCallback(() => {
@@ -425,11 +425,11 @@ export const ConversationScreen: React.FC<
     useCallback(() => {
       const backHandler = BackHandler.addEventListener(
         'hardwareBackPress',
-        onGoBack,
+        onGoBack
       );
 
       return () => backHandler.remove();
-    }, [onGoBack]),
+    }, [onGoBack])
   );
 
   useEffect(() => {

@@ -38,7 +38,7 @@ export const OrderWarningModal = React.forwardRef<BottomSheetModal, Props>(
       bodyText,
       isError = false,
     },
-    ref,
+    ref
   ) => {
     return (
       <BottomSheetModalWrapper
@@ -140,7 +140,7 @@ export const OrderWarningModal = React.forwardRef<BottomSheetModal, Props>(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );
 
 const styles = StyleSheet.create({
