@@ -1049,6 +1049,7 @@
   "ASSIGN_SEGMENTS": "Assign Segments",
   "ASSIGN_ROUTES": "Assign Routes",
   "SEARCH_SEGMENTS": "Search Segments",
+  "SEARCH_ROUTES": "Search Routes",
   "PAYMENT_ACCEPTED": "Payment Accepted!",
   "SUCCESSFULLY_ACCEPTED_PAYMENT": "You have successfully accepted the payment.",
   "VIEW_PAYMENTS": "View Payments",
