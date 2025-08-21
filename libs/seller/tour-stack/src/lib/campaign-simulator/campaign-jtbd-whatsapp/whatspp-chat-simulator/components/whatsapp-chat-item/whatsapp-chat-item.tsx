@@ -17,9 +17,13 @@ import { MenuItem } from '../../../../common/interface';
 import {
   dispatch,
   getIsTourActive,
+  InfoModalEnum,
   updateActiveTourTooltipIndex,
+  updateInfoModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { isEmpty } from 'lodash';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator: (url: string) => void;
@@ -29,6 +33,25 @@ interface WhatsappChatItemProps {
   publishQuickReply: (contextId: string, text: string) => void;
   scrollToItem: (key: string) => void;
 }
+
+const erpPaymentNudgeWarningVars = [
+  'Ledger balance',
+  'Invoice records',
+  'Outstanding records',
+];
+
+export enum ERPMessageType {
+  LEDGER = 'no ledger records found',
+  INVOICE = 'no invoice records found',
+  OUTSTANDING_QA = 'i cannot find any outstanding information for your company',
+  OUTSTANDING_PROD = '📋 Outstanding Status\n\nI can not find any outstanding information for your company Shree Ram Traders\n\nTeam \nSuzuki\n',
+}
+
+// Then, use the enum value conditionally
+const outstandingMessage =
+  process.env.NX_APP_ENV === 'QA'
+    ? ERPMessageType.OUTSTANDING_QA
+    : ERPMessageType.OUTSTANDING_PROD;
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   changeToZonoMoneySimulator,
@@ -51,6 +74,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     repliedForMessageData,
     msgType,
     deleted,
+    getPaymentErpNudgeButtonWarningText,
+    getWarningVarName,
   } = useGetMessageData(envelope);
 
   const renderedComponents = useRenderTemplateUi(
@@ -97,6 +122,40 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
         </span>
+        {envelope?.message?.type === MessageType.TEXT &&
+          isEmpty(envelope?.message?.template) &&
+          Object.values(ERPMessageType).some((erpVal) =>
+            envelope?.message?.text
+              ?.toLowerCase()
+              .includes(erpVal?.toLowerCase())
+          ) && (
+            <div className="whatsapp-chat-item-erp">
+              <div className="whatsapp-chat-item-erp-warning">
+                <img
+                  src={SHARED_SVGS.ErrorInfo}
+                  alt="error info icon"
+                  width={12}
+                  height={12}
+                />
+                <span className="whatsapp-chat-item-erp-warning-text primary-font-regular">
+                  {getPaymentErpNudgeButtonWarningText(
+                    envelope?.message?.text?.toLowerCase() || ''
+                  )}
+                </span>
+              </div>
+              <div className="divider" />
+              <div className="whatsapp-chat-item-button-container">
+                <button
+                  className="whatsapp-chat-item-button-container-btn primary-font-regular"
+                  onClick={() => {
+                    dispatch(updateInfoModal(InfoModalEnum.ZO_SYNC_INFO_MODAL));
+                  }}
+                >
+                  Integrate Your ERP
+                </button>
+              </div>
+            </div>
+          )}
         <div className="button-container">
           {buttons?.map(
             (

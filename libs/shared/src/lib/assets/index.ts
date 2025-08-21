@@ -722,7 +722,7 @@ import { ReactComponent as Product } from './svgs/Product.svg';
 import { ReactComponent as Search } from './svgs/search.svg';
 import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
 import flowBotIcon from './svgs/flowBotIcon.svg';
-
+import ErrorInfo from './svgs/error-info.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1444,6 +1444,7 @@ export const SHARED_SVGS = {
   EnhanceLoyaltyIcon,
   AnalyzeGrowthIcon,
   WhatsAppOrderingIcon,
+  ErrorInfo,
 };
 
 export * from './svgs/sidebar-icons';
