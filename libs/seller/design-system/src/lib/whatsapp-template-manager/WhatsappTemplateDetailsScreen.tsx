@@ -82,6 +82,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     metricSummary,
     consumptionMtricColors,
     onRefreshTemplate,
+    catalogueDetails,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -441,6 +442,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           />
           <WabaTemplatesDetailsInformation
             wabaTemplateList={wabaTemplateList}
+            catalogueDetails={catalogueDetails}
           />
         </div>
         <LinearGradientCard

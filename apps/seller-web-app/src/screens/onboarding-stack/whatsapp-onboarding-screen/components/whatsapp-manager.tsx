@@ -93,6 +93,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   isDataLoading,
   isLinkWahaLoading,
   wabaColumns,
+  wabaCloudAccountCatalogColumn,
   wahaColumns,
   fetchDeletedUserEntry,
   makeWabaAsDefaultApi,
