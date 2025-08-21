@@ -124,6 +124,7 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
       <BottomSheetFlatList
         data={data}
         renderItem={renderItem}
+        keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         style={[globalStyles.mR8]}
       />

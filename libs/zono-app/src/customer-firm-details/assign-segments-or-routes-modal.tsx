@@ -125,7 +125,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           },
         ]}
       >
-        <BottomSheetView
+        <View
           style={[
             globalStyles.flex1,
             { backgroundColor: colors['lightTheme'].cloudedPearl },
@@ -193,7 +193,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               />
             )}
           </View>
-        </BottomSheetView>
+        </View>
       </BottomSheetModalWrapper>
     );
   },
