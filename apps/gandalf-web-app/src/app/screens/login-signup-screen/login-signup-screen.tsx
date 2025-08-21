@@ -202,7 +202,7 @@ const LoginSignupScreen: React.FC = () => {
         onLoad={() => setImageLoaded(true)}
       />
       {renderStep()}
-      <ChatSimulatorApp />
+      {/* <ChatSimulatorApp /> */}
     </div>
   );
 };

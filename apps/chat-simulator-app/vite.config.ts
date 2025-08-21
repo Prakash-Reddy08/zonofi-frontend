@@ -7,7 +7,7 @@ import federation from '@originjs/vite-plugin-federation';
 import path from 'path';
 
 export default defineConfig({
-  cacheDir: '../../node_modules/.vite/chat-simulator-app',
+  // cacheDir: '../../node_modules/.vite/chat-simulator-app',
 
   server: {
     port: 4205,
@@ -33,10 +33,18 @@ export default defineConfig({
       exposes: {
         './Module': 'apps/chat-simulator-app/src/remote-entry.ts',
       },
+      shared: {
+        react: { shareScope: 'default' },
+        'react-dom': { shareScope: 'default', requiredVersion: false },
+        'react-redux': { shareScope: 'default', requiredVersion: false },
+        '@reduxjs/toolkit': { shareScope: 'default', requiredVersion: false },
+      },
     }),
   ],
 
   resolve: {
+    dedupe: ['react', 'react-dom', 'react-redux', '@reduxjs/toolkit'],
+
     alias: [
       { find: /^react-native$/, replacement: 'react-native-web' },
       {
@@ -133,6 +141,10 @@ export default defineConfig({
       'react-redux',
       'use-sync-external-store/with-selector',
       'hoist-non-react-statics',
+      'react',
+      'react-dom',
+      'react/jsx-runtime',
+      '@reduxjs/toolkit',
     ],
     exclude: [
       'react-native',

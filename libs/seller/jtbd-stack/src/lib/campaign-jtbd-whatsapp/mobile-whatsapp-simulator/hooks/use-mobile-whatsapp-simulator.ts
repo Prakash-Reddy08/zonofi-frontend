@@ -9,6 +9,7 @@ import {
   getAllMessages,
   getChannelMessages,
   getCurrentChannelId,
+  getUser,
   getWorkspace,
   getWorkspaceId,
   updateCurrentChannel,
@@ -54,8 +55,14 @@ export const useMobileWhatsappSimulator = ({
     useCreateTrialCampaignMutation();
   const { publishWhatsappMessage } = usePublishMessage();
 
+  // const workspace = useAppSelector(getWorkspace);
+  const user = useAppSelector(getUser);
+
+  console.log('test: workspace: checking workspace data', workspace, user);
+
   const { channelDetails, getChannelDetailsByCustomer } = useGetChannelDetails({
     onSuccess: (data) => {
+      console.log('test: data: setting channelId  ', data);
       dispatch(updateCurrentChannel(data?.id || ''));
     },
   });
@@ -186,12 +193,13 @@ export const useMobileWhatsappSimulator = ({
   };
 
   useEffect(() => {
+    console.log('test: workspaceId: ', workspaceId);
     getCampaignsListReq({
       workspaceId: workspaceId,
       sellerWorkspaceId: workspaceId,
       body: {},
     });
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
     if (getCampaignsListRes?.isSuccess && getCampaignsListRes?.data) {

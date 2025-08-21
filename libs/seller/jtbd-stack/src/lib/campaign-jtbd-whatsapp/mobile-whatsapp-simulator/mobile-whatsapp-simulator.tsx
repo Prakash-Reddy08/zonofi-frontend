@@ -7,7 +7,7 @@ import {
   CustomSwipeableDrawer,
   WhatsappChatMenu,
 } from './components';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 
 interface MobileWhatsappSimulatorProps {

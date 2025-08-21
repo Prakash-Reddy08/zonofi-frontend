@@ -1,4 +1,4 @@
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import React from 'react';
 import './whatsapp-chat-menu.scss';
 import { MenuItem } from '../../../../common/interface';

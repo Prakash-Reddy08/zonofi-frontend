@@ -176,27 +176,27 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
     },
   ];
 
-  // const renderSimulator = () => {
-  //   switch (simulatorScreen) {
-  //     case SimulatorScreenEnum.WHATSAPP:
-  //       return (
-  //         <MobileWhatsappSimulator
-  //           changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-  //           noFrame={true}
-  //           setContentIndex={setContentIndex}
-  //         />
-  //       );
+  const renderSimulator = () => {
+    switch (simulatorScreen) {
+      case SimulatorScreenEnum.WHATSAPP:
+        return (
+          <MobileWhatsappSimulator
+            changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+            noFrame={true}
+            setContentIndex={setContentIndex}
+          />
+        );
 
-  //     default:
-  //       return (
-  //         <MobileWhatsappSimulator
-  //           changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-  //           noFrame={true}
-  //           setContentIndex={setContentIndex}
-  //         />
-  //       );
-  //   }
-  // };
+      default:
+        return (
+          <MobileWhatsappSimulator
+            changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+            noFrame={true}
+            setContentIndex={setContentIndex}
+          />
+        );
+    }
+  };
   return (
     <SimulatorLayout
       leftHeading={'Publish on WhatsApp'}
@@ -215,7 +215,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
       rightHeading={'Your Buyers Journey on WhatsApp'}
       rightBody={
         <SimulatorMobileLayout fullScreen={true} noFrame={true}>
-          {/* {renderSimulator()} */}
+          {renderSimulator()}
         </SimulatorMobileLayout>
       }
       showLeftSection={false}
