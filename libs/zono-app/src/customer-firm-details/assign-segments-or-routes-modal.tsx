@@ -1,5 +1,7 @@
 import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
-import { BottomSheetModalWrapper } from '../common';
+import { View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
+import { BottomSheetModalWrapper, Text } from '../common';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH } from '../constants';
@@ -15,12 +17,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AssignRouteSegmentHeader } from './assign-route-segment-header';
 import { TreeFilter } from '../smart-filter/tree-filter';
-import { View } from 'react-native';
 import {
   buildGroupTree,
   collectSelectedGroupChild,
   filterTreeBySearchKey,
 } from './helper';
+import { isEmpty } from 'lodash';
+import { SVGS } from '../assets';
+import { Strings } from '../locales';
 
 interface AssignSegmentsOrRoutesModalProps {
   type: string;
@@ -40,6 +44,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
     const [selectedItemsState, setSelectedItemsState] = useState<
       { id: string; value: string }[]
     >([]);
+    const [getAllRouteLoader, setGetAllRouteLoader] = useState(true);
     const [assignLoading, setAssignLoading] = useState(false);
 
     const snapPoints = useMemo(() => ['90%'], []);
@@ -67,6 +72,9 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         };
 
         setRouteSegmentList(finalData);
+        setTimeout(() => {
+          setGetAllRouteLoader(false);
+        }, 100);
       }
     }, [allRoutesSegmentsResponse]);
 
@@ -90,10 +98,15 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         );
       } finally {
         setAssignLoading(false);
-        onClose();
-        setSelectedItemsState([]);
+        handleClose();
         refetchData?.();
       }
+    };
+
+    const handleClose = () => {
+      setSelectedItemsState([]);
+      setRouteSegmentList(null);
+      onClose();
     };
 
     return (
@@ -102,7 +115,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         index={0}
         snapPoints={snapPoints}
         enableOverDrag={false}
-        onBackdropPress={onClose}
+        onBackdropPress={handleClose}
         enablePanDownToClose={false}
         handleIndicatorStyle={[
           globalStyles.mB12,
@@ -120,11 +133,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         >
           <AssignRouteSegmentHeader
             type={type}
-            onClose={() => {
-              setSelectedItemsState([]);
-              setRouteSegmentList(null);
-              onClose();
-            }}
+            onClose={handleClose}
             onAssignPress={onAssignPress}
             selectedItemsCount={selectedItemsState?.length}
             hideAssign={selectedItemsState.length === 0}
@@ -141,24 +150,48 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            <TreeFilter
-              filterKey={
-                type === 'Route'
-                  ? TreeFilterKeys.Routes
-                  : TreeFilterKeys.Segments
-              }
-              onItemPress={(_, updatedData) => {
-                setRouteSegmentList(updatedData);
-                const selectedItems = collectSelectedGroupChild(
-                  updatedData?.value
-                );
-                setSelectedItemsState(selectedItems);
-              }}
-              applyParent={false}
-              value={filteredRouteSegmentList}
-              showTitle={false}
-              expandAll={true}
-            />
+            {getAllRouteLoader ? (
+              <View style={[globalStyles.alignItemsCenter]}>
+                <ActivityIndicator
+                  color={colors['lightTheme'].textPrimaryGrey}
+                  size={'small'}
+                />
+              </View>
+            ) : isEmpty(filteredRouteSegmentList) ? (
+              <View style={[globalStyles.alignItemsCenter]}>
+                {type === 'Route' ? <SVGS.NoRoutes /> : <SVGS.NoSegments />}
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    globalStyles.mT16,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
+                >
+                  {type === 'Route'
+                    ? Strings.NO_ROUTES_FOUND
+                    : Strings.NO_SEGMENTS_FOUND}
+                </Text>
+              </View>
+            ) : (
+              <TreeFilter
+                filterKey={
+                  type === 'Route'
+                    ? TreeFilterKeys.Routes
+                    : TreeFilterKeys.Segments
+                }
+                onItemPress={(_, updatedData) => {
+                  setRouteSegmentList(updatedData);
+                  const selectedItems = collectSelectedGroupChild(
+                    updatedData?.value
+                  );
+                  setSelectedItemsState(selectedItems);
+                }}
+                applyParent={false}
+                value={filteredRouteSegmentList}
+                showTitle={false}
+                expandAll={true}
+              />
+            )}
           </View>
         </BottomSheetView>
       </BottomSheetModalWrapper>
