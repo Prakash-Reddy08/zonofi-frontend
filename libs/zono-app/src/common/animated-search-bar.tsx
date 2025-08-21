@@ -41,6 +41,7 @@ interface AnimatedSearchBarProps {
   needBottomSpace?: boolean;
   showFilter?: boolean;
   onShowFilterPress?: () => void;
+  searchBarHeight?: number;
 }
 
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -69,6 +70,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   needBottomSpace = false,
   showFilter = false,
   onShowFilterPress,
+  searchBarHeight,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -78,7 +80,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         updateRecentSearches({
           typed: recentSearchType as RecentSearchTypes,
           searchTerm: search,
-        })
+        }),
       );
     }
   }, [search]);
@@ -117,6 +119,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
           {
             backgroundColor:
               searchBarBackGroundColor || colors['lightTheme'].background,
+            height: searchBarHeight || 47,
           },
         ]}
         searchParentViewStyle={searchParentViewStyle}

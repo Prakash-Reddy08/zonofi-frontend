@@ -93,6 +93,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   isDataLoading,
   isLinkWahaLoading,
   wabaColumns,
+  wabaCloudAccountCatalogColumn,
   wahaColumns,
   fetchDeletedUserEntry,
   makeWabaAsDefaultApi,
@@ -246,7 +247,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   item?.id,
                   !isCatalogueSynced,
                   item?.provider,
-                  item?.wabaId
+                  item?.wabaId,
                 );
               },
             },
@@ -314,7 +315,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   const wahakebabMenuOptions = (
     status: ConnectedUsersStatusEnum,
     id: string,
-    phoneNumber: string
+    phoneNumber: string,
   ) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
@@ -367,7 +368,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           <div
             onClick={() =>
               navigate(
-                `${ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path}?id=${item.wabaId}`
+                `${ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path}?id=${item.wabaId}`,
               )
             }
             className="whataspp-manager-waba-id"
@@ -407,7 +408,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               options={wahakebabMenuOptions(
                 item?.status,
                 item?.id,
-                item?.whatsappPhoneNo
+                item?.whatsappPhoneNo,
               )}
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
@@ -919,8 +920,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                 data={
                   getWabaData(
                     connectedUserData?.filter(
-                      (x) => x?.provider === 'redington'
-                    ) ?? []
+                      (x) => x?.provider === 'redington',
+                    ) ?? [],
                   ) || []
                 }
                 customStyles={{
@@ -1007,7 +1008,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                 data={
                   getWahaData(
                     connectedUserData?.filter((x) => x?.provider === 'WAHA') ??
-                      []
+                      [],
                   ) || []
                 }
                 // overrideCellWidth={true}

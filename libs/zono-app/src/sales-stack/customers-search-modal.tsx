@@ -7,10 +7,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
 import { CustomersSearchView } from './customers-search-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { Strings } from '../locales';
 
 interface CustomerSearchModalProps {
   navigationScreen?: string;
@@ -53,5 +53,5 @@ export const CustomerSearchModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

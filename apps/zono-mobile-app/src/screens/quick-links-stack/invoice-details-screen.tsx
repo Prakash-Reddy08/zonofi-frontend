@@ -79,7 +79,7 @@ export const InvoiceDetailsScreen: React.FC<
       } catch (error) {
         console.error(
           'Error fetching invoice details or uploaded media: ',
-          error
+          error,
         );
       }
     };
@@ -89,7 +89,7 @@ export const InvoiceDetailsScreen: React.FC<
 
   const invoicedProducts = React.useMemo(
     () => invoiceDetailsRes.data?.lines || [],
-    [invoiceDetailsRes]
+    [invoiceDetailsRes],
   );
 
   return (
@@ -147,28 +147,25 @@ export const InvoiceDetailsScreen: React.FC<
                     ? padStart(
                         invoiceDetailsRes.data?.lines?.length?.toString(),
                         2,
-                        '0'
+                        '0',
                       )
-                    : 0
-                )
+                    : 0,
+                ),
               )}
             </Text>
           )}
           {invoicedProducts.map((item, index) => (
             <OrderedProductsListItem
               code={item.sku}
-              gstPercent={item?.GSTRate || 0}
-              index={index}
-              gstPrice={Number(item?.CGSTAmount)}
-              orderedAmt={Number(item?.lineTotalWithTax)}
-              invoicedAmt={Number(item?.lineTotalWithTax)}
               name={item?.productTitle || '-'}
               pts={Number(item?.PTR || '0')}
-              qty={item.orderedQuantity}
-              invoicedItems={item?.invoicedQuantity}
-              lineTax={String(item?.taxApplied)}
-              discountedLinePrice={String(item?.ptrDiscAmt || '0')}
+              qty={item.orderedQuantity || 0}
+              gstPercent={item?.GSTRate || 0}
               linePrice={String(item?.lineTotalWithTax)}
+              lineTax={String(item?.taxApplied)}
+              lineDiscount={item?.lineDiscount || 0}
+              invoicedItems={item?.invoicedQuantity}
+              invoicedAmt={Number(item?.lineTotalWithTax)}
             />
           ))}
         </View>

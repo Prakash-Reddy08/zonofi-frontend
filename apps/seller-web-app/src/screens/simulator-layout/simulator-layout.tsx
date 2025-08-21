@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './simulator-layout.scss';
 import {
   dispatch,
   getChosenPlanInMyAccount,
+  Plan,
   updateChosenPlanInMyAccount,
   updateInfoModal,
   updateIsPaymentModalOpen,
@@ -38,7 +39,7 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
   rightHeading,
   rightBody,
 }) => {
-  const chosenPlan = useAppSelector(getChosenPlanInMyAccount);
+  const [chosenPlan, setChosenPlan] = useState(plans[0]);
 
   return (
     <div className="simulator-layout primary-font-regular">
@@ -53,7 +54,11 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
         </div>
         <div className="simulator-layout-left-seperator" />
         <div className="simulator-layout-left-body">
-          <span className="simulator-layout-left-body-heading primary-font-bold">
+          <span
+            className={`simulator-layout-left-body-heading ${
+              contentIndex && contentIndex === 5 ? 'heading-override' : ''
+            } primary-font-bold`}
+          >
             {leftBodyHeading}
           </span>
           {(!contentIndex || contentIndex !== 5) && (
@@ -87,7 +92,7 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      dispatch(updateChosenPlanInMyAccount(plan));
+                      setChosenPlan(plan);
                     }}
                   >
                     {plan?.id === chosenPlan?.id && (
@@ -95,7 +100,7 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
                     )}
                     {plan?.id === 'entrepreneur' && (
                       <span className="simulator-layout-left-body-plans-plan-suggested">
-                        Suggested Plan
+                        Suggested
                       </span>
                     )}
                     <div className="simulator-layout-left-body-plans-plan-content">
@@ -127,7 +132,7 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
                         key={plan?.id}
                         checked={plan?.id === chosenPlan?.id}
                         onSelect={() => {
-                          dispatch(updateChosenPlanInMyAccount(plan));
+                          setChosenPlan(plan);
                         }}
                         customRadioStyles={{
                           outerBodyStyle: {
@@ -197,6 +202,7 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
                 label={'Choose This Plan'}
                 onClick={() => {
                   dispatch(updateOverlay(true));
+                  dispatch(updateChosenPlanInMyAccount(chosenPlan));
                   dispatch(updateIsPaymentModalOpen(true));
                 }}
                 className="simulator-layout-left-body-footer-btn primary-font-regular"
@@ -209,23 +215,6 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
         <div className="simulator-layout-right-header">
           <span className="simulator-layout-right-header-text primary-font-semibold">
             {rightHeading}{' '}
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                dispatch(updateInfoModal(InfoModalEnum.ZO_SYNC_INFO_MODAL));
-              }}
-              style={{
-                background: '#32A7E8',
-                color: '#ffffff',
-                fontSize: '14px',
-                lineHeight: '20px',
-                borderRadius: '4px',
-                padding: '4px 6px',
-                boxSizing: 'border-box',
-              }}
-            >
-              Open ZoSync Info Modal
-            </button>
           </span>
           <div className="simulator-layout-right-header-chip">
             Customer View

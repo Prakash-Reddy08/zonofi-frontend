@@ -134,7 +134,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
             <div className="campaign-type-selection-screen-body-cards">
               <div className="campaign-type-selection-screen-body-cards-card">
                 <img
-                  src={SHARED_PNGS.PublishOnWhatsapp}
+                  src={SHARED_SVGS.PublishOnWhatsappNew}
                   alt=""
                   className="card-image"
                 />
@@ -258,7 +258,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                         onClickPublish(
                           true,
                           campaignData?.selectedCampaignId,
-                          []
+                          [],
                         );
                         setSelectedCampaignAction('whatsApp');
                         setSuccessModal(true);
@@ -290,7 +290,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
               </div>
               <div className="campaign-type-selection-screen-body-cards-card">
                 <img
-                  src={SHARED_PNGS.PublishOnCtwa}
+                  src={SHARED_SVGS.PublishOnCtwaNew}
                   alt=""
                   className="card-image"
                 />
@@ -362,7 +362,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
             onClickPublish(
               true,
               campaignData?.selectedCampaignId,
-              campaignData?.customersIds
+              campaignData?.customersIds,
             );
             setSelectedCampaignAction('whatsApp');
             setSuccessModal(bool);

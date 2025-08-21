@@ -10,9 +10,17 @@ import {
 } from '@zonofi/seller-rtk-store';
 interface SFTPCredentialsDrawerProps {
   onClose: () => void;
+  generatedPassword?: string;
+  host: string;
+  port: number;
+  username: string;
 }
 export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
   onClose,
+  generatedPassword,
+  host,
+  port,
+  username,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [generateSFTPPasswordAPI, generateSFTPPasswordAPIResponse] =
@@ -35,6 +43,12 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
       }
     };
   }, [copiedTextType]);
+
+  const password = generatedPassword
+    ? generatedPassword
+    : generateSFTPPasswordAPIResponse?.isSuccess
+      ? generateSFTPPasswordAPIResponse?.data?.password
+      : '**********';
   return (
     <Drawer
       open={true}
@@ -82,7 +96,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                   Host / Server Address
                 </div>
                 <div className="sftp-credentials-section-bottom-item-details-bottom">
-                  sftp.qa.zotok.ai
+                  {host}
                 </div>
               </div>
               <div className="sftp-credentials-section-bottom-item-icon-right">
@@ -95,7 +109,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                       src={SHARED_SVGS.CopyIcon}
                       width={20}
                       onClick={() => {
-                        copyToClipboard('sftp.qa.zotok.ai');
+                        copyToClipboard(host || '');
                         setCopiedTextType('host');
                       }}
                     />
@@ -112,7 +126,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                   Port Number
                 </div>
                 <div className="sftp-credentials-section-bottom-item-details-bottom">
-                  22
+                  {port}
                 </div>
               </div>
               <div className="sftp-credentials-section-bottom-item-icon-right">
@@ -126,7 +140,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                         src={SHARED_SVGS.CopyIcon}
                         width={20}
                         onClick={() => {
-                          copyToClipboard('22');
+                          copyToClipboard(port?.toString() || '');
                           setCopiedTextType('port');
                         }}
                       />
@@ -144,7 +158,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                   User Name
                 </div>
                 <div className="sftp-credentials-section-bottom-item-details-bottom">
-                  kasfdas
+                  {username}
                 </div>
               </div>
               <div className="sftp-credentials-section-bottom-item-icon-right">
@@ -158,7 +172,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                         src={SHARED_SVGS.CopyIcon}
                         width={20}
                         onClick={() => {
-                          copyToClipboard('');
+                          copyToClipboard(username || '');
                           setCopiedTextType('userName');
                         }}
                       />
@@ -176,12 +190,11 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                   Password / Key
                 </div>
                 <div className="sftp-credentials-section-bottom-item-details-bottom">
-                  {generateSFTPPasswordAPIResponse?.isSuccess
-                    ? generateSFTPPasswordAPIResponse?.data?.password
-                    : '**********'}
+                  {password}
                 </div>
               </div>
-              {generateSFTPPasswordAPIResponse?.isSuccess && (
+              {(generateSFTPPasswordAPIResponse?.isSuccess ||
+                generatedPassword) && (
                 <div className="sftp-credentials-section-bottom-item-icon-right">
                   {copiedTextType === 'password' ? (
                     <img alt="" width={16} src={SHARED_SVGS.AcceptTick} />
@@ -192,9 +205,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                         src={SHARED_SVGS.CopyIcon}
                         width={20}
                         onClick={() => {
-                          copyToClipboard(
-                            generateSFTPPasswordAPIResponse?.data?.password,
-                          );
+                          copyToClipboard(password);
                           setCopiedTextType('password');
                         }}
                       />
@@ -203,7 +214,8 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                 </div>
               )}
             </div>
-            {!generateSFTPPasswordAPIResponse?.isSuccess ? (
+            {!generateSFTPPasswordAPIResponse?.isSuccess &&
+            !generatedPassword ? (
               <ZoButton
                 label={'Reset Password'}
                 variant="secondary"
@@ -266,7 +278,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
             <img alt="" src={SHARED_SVGS.WinSEPIcon} />
             <div className="recommended-sftp-clients-section-item-content">
               <div className="recommended-sftp-clients-section-item-content-header primary-font-semibold">
-                WinSEP
+                WinSCP
               </div>
               <div className="recommended-sftp-clients-section-item-content-subheader primary-font-regular">
                 WinSCP is a popular SFTP client and FTP client for Microsoft

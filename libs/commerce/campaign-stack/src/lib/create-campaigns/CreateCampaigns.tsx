@@ -153,7 +153,9 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           onButtonClick={() => {
             dispatch(updateSearchKey(''));
             dispatch(updateSearchActive(false));
-            setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+            if (currentStep !== 'Details') {
+              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+            }
           }}
           onCloseDrawer={onCloseActionDrawer}
           onClickPublish={async (publishedNow: boolean) => {
@@ -238,7 +240,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                       title: actionToastContentData.title,
                       description: actionToastContentData.description,
                       type: MultiToastType.SUCCESS,
-                    })
+                    }),
                   );
                 }}
                 getCampaignFrequencyText={getCampaignFrequencyText}
@@ -257,7 +259,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                       title: actionToastContentData.title,
                       description: actionToastContentData.description,
                       type: MultiToastType.SUCCESS,
-                    })
+                    }),
                   );
                 }}
               />
@@ -306,10 +308,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           actionType === CampaignActionType.TEMPLATE_VIEW
             ? 'Discard Creating Campaign'
             : actionType === CampaignActionType.CAMPAIGN_EDIT
-            ? 'Discard Campaign Edit'
-            : actionType === CampaignActionType.CUSTOMER_EDIT
-            ? 'Discard Customer Edit'
-            : 'Discard Product Edit'
+              ? 'Discard Campaign Edit'
+              : actionType === CampaignActionType.CUSTOMER_EDIT
+                ? 'Discard Customer Edit'
+                : 'Discard Product Edit'
         }
         content={
           actionType === CampaignActionType.CREATE_CAMPAIGN

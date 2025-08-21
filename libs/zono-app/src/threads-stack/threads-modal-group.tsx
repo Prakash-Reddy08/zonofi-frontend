@@ -22,6 +22,7 @@ import { useNavigation } from '@react-navigation/native';
 import { ActiveCheckInModal } from '../sales-stack';
 import { Toast } from '../common';
 import { CustomerSuccessModal } from '../customer-stack';
+import { FeedsModal } from '../bottom-navigation-stack/feeds-modal';
 
 interface ThreadsModalGroupProps {
   filterScreen?: MobileSiftScreen;
@@ -30,7 +31,7 @@ interface ThreadsModalGroupProps {
 export const ThreadsModalGroup = forwardRef(
   (
     { filterScreen }: ThreadsModalGroupProps,
-    ref: Ref<ThreadScreenModalRef>
+    ref: Ref<ThreadScreenModalRef>,
   ) => {
     const navigation = useNavigation();
     const filterRef = React.useRef<SmartFilterRef>(null);
@@ -39,8 +40,8 @@ export const ThreadsModalGroup = forwardRef(
     const { filters } =
       useAppSelector(
         getMobileFilterByScreen(
-          filterScreen || MobileSiftScreen.CUSTOMER_THREADS
-        )
+          filterScreen || MobileSiftScreen.CUSTOMER_THREADS,
+        ),
       ) || {};
 
     const [customer, setCustomer] = useState<{
@@ -60,7 +61,7 @@ export const ThreadsModalGroup = forwardRef(
             screen: filterScreen,
             loading: true,
             filter: {},
-          })
+          }),
         );
         const channelType =
           filterScreen === MobileSiftScreen.ISSUE_THREADS
@@ -129,7 +130,7 @@ export const ThreadsModalGroup = forwardRef(
         <Toast />
       </>
     );
-  }
+  },
 );
 
 const traverseForSelected = (data: TreeInputData[], path: string[] = []) => {

@@ -637,7 +637,9 @@ import ExcelView from './pngs/excel-view.png';
 import GenerationFailedImage from './pngs/generation-failed-image.png';
 import LoadingAnimationLottie from './lotties/loading_animation_lottie.json';
 import PublishOnWhatsapp from './pngs/publish-on-whatsapp.png';
+import PublishOnWhatsappNew from './svgs/publish-on-whatsappNew.svg';
 import PublishOnCtwa from './pngs/publish-on-ctwa.png';
+import PublishOnCtwaNew from './svgs/publish-on-ctwaNew.svg';
 import FacebookWhiteIcon from './svgs/facebook-icon.svg';
 import WhatsappBlackIcon from './svgs/whatsapp-black.svg';
 import WhatsappWhiteIcon from './svgs/Whatsapp_whiteFill.svg';
@@ -742,6 +744,7 @@ import NetworkDrive from './svgs/network-drive.svg';
 import SwitchHost from './svgs/switch-host.svg';
 import SupportUser from './svgs/support-user.svg';
 import KeyBlack from './svgs/key-black.svg';
+import ErrorInfo from './svgs/error-info.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1484,6 +1487,9 @@ export const SHARED_SVGS = {
   SwitchHost,
   SupportUser,
   KeyBlack,
+  PublishOnWhatsappNew,
+  PublishOnCtwaNew,
+  ErrorInfo,
 };
 
 export * from './svgs/sidebar-icons';

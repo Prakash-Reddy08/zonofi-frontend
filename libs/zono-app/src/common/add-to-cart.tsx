@@ -25,6 +25,7 @@ import {
 import { GradientButton } from './gradient-button';
 import { Text } from './text';
 import { TextInput } from './text-input';
+import { ACTUAL_WIDTH } from '../constants';
 
 interface AddToCartProps {
   selectedOrder: any;

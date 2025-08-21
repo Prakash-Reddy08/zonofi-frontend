@@ -1,281 +1,112 @@
-import { StyleSheet, View } from 'react-native';
-import { forwardRef, Ref, useEffect, useMemo, useRef, useState } from 'react';
-import { BottomSheetModalWrapper } from '../common';
+import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
+import { BottomSheetModalWrapper, Text } from '../common';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH } from '../constants';
-import { AssignSegmentsModalHeader } from './assign-segments-modal-header';
 import {
-  CustomerSegment,
-  dispatch,
-  ErrorVariants,
-  Folder,
-  getUserData,
+  getSearchKey,
   getWorkspaceId,
-  showToast,
-  useAddChannelMemberMutation,
   useAppSelector,
-  useLazyGetChannelsQuery,
-  useRemoveChannelMemberMutation,
+  useLazyGetAllGroupsQuery,
+  TreeFilterInputItem,
+  TreeFilterKeys,
+  useAddGroupMemberMutation,
+  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
-import { AddSegmentsTreeFilter } from './add-segments-tree-filter';
-import { ActivityIndicator } from 'react-native-paper';
+import { AssignRouteSegmentHeader } from './assign-route-segment-header';
+import { TreeFilter } from '../smart-filter/tree-filter';
+import {
+  buildGroupTree,
+  collectSelectedGroupChild,
+  filterTreeBySearchKey,
+} from './helper';
+import { isEmpty } from 'lodash';
+import { SVGS } from '../assets';
 import { Strings } from '../locales';
 
-export type TagGroup = {
-  title: string;
-  data: CustomerSegment[];
-};
-
 interface AssignSegmentsOrRoutesModalProps {
-  backdrop: boolean;
-  onBackDropClick: (isReFetch?: boolean) => void;
-  customerId: string;
-  title: string;
-  addedChannelData: TagGroup[];
+  type: string;
+  onClose: () => void;
+  refetchData?: () => void;
 }
 
 export const AssignSegmentsOrRoutesModal = forwardRef(
   (props: AssignSegmentsOrRoutesModalProps, ref: Ref<BottomSheetModal>) => {
-    const { onBackDropClick, customerId, title, addedChannelData } = props;
-    const { inviteId, id } = useAppSelector(getUserData);
+    const { type, onClose, refetchData } = props;
     const workspaceId = useAppSelector(getWorkspaceId);
-    const snapPoints = useMemo(() => ['90%'], []);
-    const [routes, setRoutes] = useState<Folder>();
-    const [customerSegments, setCustomerSegments] = useState<Folder>();
-    const [selectedChannelIds, setSelectedChannelIds] = useState<string[]>([]);
-    const [alreadySelectedChannelIds, setAlreadySelectedChannelIds] = useState<
-      string[]
+    const channel = useAppSelector(getCurrentChannel);
+    const searchKey = useAppSelector(getSearchKey);
+
+    const [routeSegmentList, setRouteSegmentList] =
+      useState<TreeFilterInputItem | null>(null);
+    const [selectedItemsState, setSelectedItemsState] = useState<
+      { id: string; value: string }[]
     >([]);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
-    const [addChannelMembers, addChannelMembersResponse] =
-      useAddChannelMemberMutation();
-    const [removeChannelMembers, removeChannelMembersResponse] =
-      useRemoveChannelMemberMutation();
-    const [searchText, setSearchText] = useState<string>('');
-    const isClearRef = useRef(false);
+    const [getAllRouteLoader, setGetAllRouteLoader] = useState(true);
+    const [assignLoading, setAssignLoading] = useState(false);
+
+    const snapPoints = useMemo(() => ['94%'], []);
+
+    const [getAllRouteSegments, allRoutesSegmentsResponse] =
+      useLazyGetAllGroupsQuery();
+    const [addGroupMember] = useAddGroupMemberMutation();
 
     useEffect(() => {
-      setSelectedChannelIds(
-        addedChannelData
-          .filter((section) => section.title === title)
-          .flatMap((section) => section.data.map((item) => item.id)),
-      );
-      setAlreadySelectedChannelIds(
-        addedChannelData
-          .filter((section) => section.title === title)
-          .flatMap((section) => section.data.map((item) => item.id)),
-      );
-      if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
-        const routesFolder = getChannelsAPIResponse.data.folders.find(
-          (f) => f.name === 'routes',
-        );
-        const customerSegmentFolder = getChannelsAPIResponse.data.folders.find(
-          (f) => f.name === 'customer_segment',
-        );
-        if (routesFolder) {
-          setRoutes(routesFolder);
-        }
-        if (customerSegmentFolder) {
-          setCustomerSegments(customerSegmentFolder);
-        }
-      }
-    }, [getChannelsAPIResponse]);
-
-    useEffect(() => {
-      getChannelsAPI({
-        inviteId,
-        workspaceId,
+      getAllRouteSegments({
         sellerWorkspaceId: workspaceId,
+        customerGroupType: type === 'Route' ? 'ROUTE' : 'SEGMENT',
       });
-    }, [title]);
+    }, [type]);
 
-    const filterFolderByName = (
-      folder: Folder,
-      searchString: string,
-    ): Folder | undefined => {
-      const filteredChannels =
-        folder.channels?.filter((channel) =>
-          channel.channelName
-            .toLowerCase()
-            .includes(searchString.toLowerCase()),
-        ) || [];
-
-      const filteredSubFolders =
-        folder.subFolders
-          ?.map((subFolder) => filterFolderByName(subFolder, searchString))
-          .filter(
-            (subFolder): subFolder is Folder => subFolder !== undefined,
-          ) || [];
-
+    useEffect(() => {
       if (
-        folder.name.toLowerCase().includes(searchString.toLowerCase()) ||
-        filteredChannels.length > 0 ||
-        filteredSubFolders.length > 0
+        allRoutesSegmentsResponse.isSuccess &&
+        allRoutesSegmentsResponse.data
       ) {
-        return {
-          ...folder,
-          channels: filteredChannels,
-          subFolders: filteredSubFolders,
+        const tree = buildGroupTree(allRoutesSegmentsResponse.data.folders);
+        const finalData: TreeFilterInputItem = {
+          applyParent: false,
+          value: tree,
         };
+
+        setRouteSegmentList(finalData);
+        setTimeout(() => {
+          setGetAllRouteLoader(false);
+        }, 100);
       }
+    }, [allRoutesSegmentsResponse]);
 
-      return undefined;
-    };
+    const filteredRouteSegmentList = useMemo(() => {
+      if (!routeSegmentList || !searchKey) return routeSegmentList?.value ?? [];
+      return filterTreeBySearchKey(routeSegmentList.value, searchKey);
+    }, [routeSegmentList, searchKey]);
 
-    useEffect(() => {
-      if (isClearRef.current) {
-        isClearRef.current = false;
+    const onAssignPress = async () => {
+      setAssignLoading(true);
 
-        const routesFolder = getChannelsAPIResponse.data?.folders.find(
-          (f) => f.name === 'routes',
-        );
-        const customerSegmentFolder = getChannelsAPIResponse.data?.folders.find(
-          (f) => f.name === 'customer_segment',
-        );
-        if (!searchText) {
-          if (routesFolder) {
-            setRoutes(routesFolder);
-          }
-          if (customerSegmentFolder) {
-            setCustomerSegments(customerSegmentFolder);
-          }
-        } else {
-          if (routesFolder) {
-            const filteredRoutes = filterFolderByName(routesFolder, searchText);
-            setRoutes(filteredRoutes);
-          }
-          if (customerSegmentFolder) {
-            const filteredSegments = filterFolderByName(
-              customerSegmentFolder,
-              searchText,
-            );
-            setCustomerSegments(filteredSegments);
-          }
-        }
-        return;
-      }
-
-      const timeout = setTimeout(() => {
-        const routesFolder = getChannelsAPIResponse.data?.folders.find(
-          (f) => f.name === 'routes',
-        );
-        const customerSegmentFolder = getChannelsAPIResponse.data?.folders.find(
-          (f) => f.name === 'customer_segment',
-        );
-        if (!searchText) {
-          if (routesFolder) {
-            setRoutes(routesFolder);
-          }
-          if (customerSegmentFolder) {
-            setCustomerSegments(customerSegmentFolder);
-          }
-        } else {
-          if (routesFolder) {
-            const filteredRoutes = filterFolderByName(routesFolder, searchText);
-            setRoutes(filteredRoutes);
-          }
-          if (customerSegmentFolder) {
-            const filteredSegments = filterFolderByName(
-              customerSegmentFolder,
-              searchText,
-            );
-            setCustomerSegments(filteredSegments);
-          }
-        }
-      }, 300);
-
-      return () => clearTimeout(timeout);
-    }, [searchText]);
-
-    const onSearchTextChange = (text: string, isClear: boolean = false) => {
-      if (isClear) {
-        isClearRef.current = true;
-      }
-      setSearchText(text);
-    };
-
-    useEffect(() => {
-      if (addChannelMembersResponse.isSuccess) {
-        const newChannelIds = selectedChannelIds.filter(
-          (id) => !alreadySelectedChannelIds.includes(id),
-        );
-        dispatch(
-          showToast({
-            message: `${newChannelIds.length} ${title} Assigned Successfully`,
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          }),
-        );
-        setAlreadySelectedChannelIds((prev) => [...prev, ...newChannelIds]);
-        onBackDropClick(true);
-        setLoading(false);
-      }
-    }, [addChannelMembersResponse]);
-
-    useEffect(() => {
-      if (removeChannelMembersResponse.isSuccess) {
-        const unselectedChannelIds = alreadySelectedChannelIds.filter(
-          (id) => !selectedChannelIds.includes(id),
-        );
-        dispatch(
-          showToast({
-            message: `${unselectedChannelIds.length} ${title} removed Successfully`,
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          }),
-        );
-        setAlreadySelectedChannelIds((prev) =>
-          prev.filter((id) => !unselectedChannelIds.includes(id)),
-        );
-        onBackDropClick(true);
-        setLoading(false);
-      }
-    }, [removeChannelMembersResponse]);
-
-    const addMembersAndCustomersToChannel = async () => {
       try {
-        setLoading(true);
-        const newChannelIds = selectedChannelIds.filter(
-          (id) => !alreadySelectedChannelIds.includes(id),
+        await Promise.allSettled(
+          selectedItemsState.map((item) =>
+            addGroupMember({
+              sellerWorkspaceId: workspaceId,
+              groupId: item.id,
+              body: { customerIds: [channel?.customerId as string] },
+            }).unwrap(),
+          ),
         );
-        const unselectedChannelIds = alreadySelectedChannelIds.filter(
-          (id) => !selectedChannelIds.includes(id),
-        );
-        const addMemberPayload = newChannelIds.map((channelId) => ({
-          channelId,
-          workspaceId,
-          inviteId,
-          customerIds: [customerId],
-          sellerWorkspaceId: workspaceId,
-          members: [],
-          userId: id,
-        }));
-
-        const removeMemberPayload = unselectedChannelIds.map((channelId) => ({
-          channelId,
-          workspaceId,
-          inviteId,
-          customerIds: [customerId],
-          sellerWorkspaceId: workspaceId,
-          memberIds: [],
-          userId: id,
-          showToast: false,
-        }));
-
-        await Promise.all([
-          ...addMemberPayload.map(addChannelMembers),
-          ...removeMemberPayload.map(removeChannelMembers),
-        ]);
-      } catch (error) {
-        console.error('Error updating channel members:', error);
-        // Optionally handle error state here
       } finally {
-        setLoading(false);
+        setAssignLoading(false);
+        handleClose();
+        refetchData?.();
       }
+    };
+
+    const handleClose = () => {
+      setSelectedItemsState([]);
+      setRouteSegmentList(null);
+      onClose();
     };
 
     return (
@@ -284,26 +115,8 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         index={0}
         snapPoints={snapPoints}
         enableOverDrag={false}
-        enableContentPanningGesture={false}
-        onBackdropPress={() => {
-          onSearchTextChange('', true);
-          setSelectedChannelIds(
-            addedChannelData
-              .filter((section) => section.title === title)
-              .flatMap((section) => section.data.map((item) => item.id)),
-          );
-          setAlreadySelectedChannelIds(
-            addedChannelData
-              .filter((section) => section.title === title)
-              .flatMap((section) => section.data.map((item) => item.id)),
-          );
-          onBackDropClick();
-        }}
+        onBackdropPress={handleClose}
         enablePanDownToClose={false}
-        onBackAction={() => {
-          onSearchTextChange('', true);
-          onBackDropClick();
-        }}
         handleIndicatorStyle={[
           globalStyles.mB12,
           {
@@ -318,105 +131,69 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             { backgroundColor: colors['lightTheme'].cloudedPearl },
           ]}
         >
-          <AssignSegmentsModalHeader
-            isContainerFlex={false}
-            onClose={() => {
-              onBackDropClick();
-              onSearchTextChange('', true);
-              setSelectedChannelIds(
-                addedChannelData
-                  .filter((section) => section.title === title)
-                  .flatMap((section) => section.data.map((item) => item.id)),
-              );
-              setAlreadySelectedChannelIds(
-                addedChannelData
-                  .filter((section) => section.title === title)
-                  .flatMap((section) => section.data.map((item) => item.id)),
-              );
-            }}
-            headerText={
-              title === Strings.ROUTES
-                ? Strings.ASSIGN_ROUTES
-                : Strings.ASSIGN_SEGMENTS
-            }
-            headerStyle={{ minWidth: ACTUAL_WIDTH * 0.4 }}
-            containerStyle={[
-              {
-                borderBottomWidth: 0,
-                paddingBottom: 0,
-              },
-            ]}
-            isRightBtn={true}
-            rightBtnText={Strings.SAVE}
-            subHeaderText={`${selectedChannelIds.length} ${Strings.SELECTED}`}
-            onSearchTextChange={onSearchTextChange}
-            searchText={searchText}
-            searchPlaceholder={
-              title === Strings.ROUTES
-                ? Strings.SEARCH_ROUTES
-                : Strings.SEARCH_SEGMENTS
-            }
-            onPressRightBtn={addMembersAndCustomersToChannel}
+          <AssignRouteSegmentHeader
+            type={type}
+            onClose={handleClose}
+            onAssignPress={onAssignPress}
+            selectedItemsCount={selectedItemsState?.length}
+            hideAssign={selectedItemsState.length === 0}
+            assignLoading={assignLoading}
           />
+
           <View
             style={[
               globalStyles.flex1,
-              globalStyles.mT16,
-              globalStyles.mH16,
-              globalStyles.borderRdTop12,
-              globalStyles.flexGrow1,
-              {
-                backgroundColor: colors['lightTheme'].white,
-              },
+              globalStyles.m16,
+              globalStyles.pH16,
+              globalStyles.pV20,
+              globalStyles.borderRd12,
+              { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            <AddSegmentsTreeFilter
-              folders={
-                title === Strings.ROUTES
-                  ? routes?.subFolders || []
-                  : customerSegments?.subFolders || []
-              }
-              channels={
-                title === Strings.ROUTES
-                  ? routes?.channels
-                  : customerSegments?.channels
-              }
-              selectedChannelIds={selectedChannelIds || []}
-              alreadySelectedChannelIds={alreadySelectedChannelIds}
-              toggleChecked={(id, value) => {
-                setSelectedChannelIds((prevSelected) => {
-                  if (value) {
-                    return [...prevSelected, id]; // Add to selection
-                  } else {
-                    return prevSelected.filter((channelId) => channelId !== id); // Remove from selection
-                  }
-                });
-              }}
-              title={title}
-              loading={loading}
-              isRoot={true}
-            />
+            {getAllRouteLoader ? (
+              <View style={[globalStyles.alignItemsCenter]}>
+                <ActivityIndicator
+                  color={colors['lightTheme'].textPrimaryGrey}
+                  size={'small'}
+                />
+              </View>
+            ) : isEmpty(filteredRouteSegmentList) ? (
+              <View style={[globalStyles.alignItemsCenter]}>
+                {type === 'Route' ? <SVGS.NoRoutes /> : <SVGS.NoSegments />}
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    globalStyles.mT16,
+                    { color: colors['lightTheme'].primaryTextBlack },
+                  ]}
+                >
+                  {type === 'Route'
+                    ? Strings.NO_ROUTES_FOUND
+                    : Strings.NO_SEGMENTS_FOUND}
+                </Text>
+              </View>
+            ) : (
+              <TreeFilter
+                filterKey={
+                  type === 'Route'
+                    ? TreeFilterKeys.Routes
+                    : TreeFilterKeys.Segments
+                }
+                onItemPress={(_, updatedData) => {
+                  setRouteSegmentList(updatedData);
+                  const selectedItems = collectSelectedGroupChild(
+                    updatedData?.value,
+                  );
+                  setSelectedItemsState(selectedItems);
+                }}
+                applyParent={false}
+                value={filteredRouteSegmentList}
+                showTitle={false}
+                expandAll={true}
+              />
+            )}
           </View>
         </BottomSheetView>
-        {loading && (
-          <View
-            style={[
-              {
-                ...StyleSheet.absoluteFillObject,
-              },
-              globalStyles.alCentJcCenter,
-              globalStyles.zIndex9999,
-            ]}
-            pointerEvents="auto" // ensures touches don’t pass through
-          >
-            <ActivityIndicator
-              color={colors['lightTheme'].brandiesBlue}
-              animating
-              size={'small'}
-              style={[globalStyles.flex1, globalStyles.alCentJcCenter]}
-            />
-          </View>
-        )}
       </BottomSheetModalWrapper>
     );
   },

@@ -35,7 +35,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
     const [localImages, setLocalImages] = React.useState<UploadFile[]>([]);
     const undeletedImgs = React.useMemo(
       () => localImages.filter((img) => !img?.isArchive) || [],
-      [localImages]
+      [localImages],
     );
 
     const [currentImageIndex, setCurrentImageIndex] = React.useState<number>(0);
@@ -65,7 +65,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
           .then((image: CropImage) => {
             const tempImages = [...localImages];
             const imageIndex = localImages?.findIndex(
-              (img) => img?.id === imgId
+              (img) => img?.id === imgId,
             );
             if (tempImages?.[imageIndex]) {
               if (tempImages[imageIndex]?.isNew) {
@@ -96,16 +96,31 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
       if (localImages.length <= 1) return;
       Vibration.vibrate(200);
       const curImgIndex = localImages.findIndex((img) => img?.id === id)!;
+      let updatedImages: UploadFile[];
+
       if (localImages[curImgIndex]?.isNew) {
-        const temp = localImages.filter((_, i) => i !== curImgIndex);
-        onUpdateImages(temp);
+        updatedImages = localImages.filter((_, i) => i !== curImgIndex);
       } else {
-        const temp = [...localImages];
-        temp[curImgIndex].isArchive = true;
-        onUpdateImages(temp);
+        updatedImages = [...localImages];
+        updatedImages[curImgIndex].isArchive = true;
       }
-      if (currentImageIndex >= undeletedImgs?.length)
-        onUpdateCurrentImgIndex?.(0);
+
+      const updatedUndeleted = updatedImages.filter((img) => !img?.isArchive);
+      onUpdateImages(updatedImages);
+
+      // Delay carousel scroll until after re-render
+      setTimeout(() => {
+        if (updatedUndeleted.length === 0) {
+          onUpdateCurrentImgIndex(0);
+          return;
+        }
+
+        if (curImgIndex >= updatedUndeleted.length) {
+          onUpdateCurrentImgIndex(0);
+        } else {
+          onUpdateCurrentImgIndex(curImgIndex);
+        }
+      }, 50);
     };
 
     const onSubmitPress = () => {
@@ -154,7 +169,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
         onPress: () => {
           onCropPress(
             undeletedImgs?.[currentImageIndex]?.id,
-            undeletedImgs?.[currentImageIndex]?.path
+            undeletedImgs?.[currentImageIndex]?.path,
           );
         },
       },
@@ -200,7 +215,6 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
             <Carousel
               {...styles.carousal}
               ref={carouselRef}
-              loop={undeletedImgs.length > 1}
               style={[globalStyles.width100]}
               autoPlay={false}
               data={undeletedImgs}
@@ -225,11 +239,12 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
             onUpdateCurrentImgIndex={onUpdateCurrentImgIndex}
             currentImgIndex={currentImageIndex}
             onRemoveImage={onRemoveImage}
+            showRemoveButton={localImages.length > 1}
           />
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 const styles = StyleSheet.create({
