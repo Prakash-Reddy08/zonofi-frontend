@@ -14,6 +14,7 @@ import {
   updateIsPaymentModalOpen,
   getWorkspace,
   updateIsWabaSetupDrawerOpen,
+  updateOverlay,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -75,6 +76,7 @@ export const PaymentNudge: React.FC = () => {
             fontSize: '14px',
           }}
           onClick={() => {
+            dispatch(updateOverlay(false));
             dispatch(updateIsPaymentModalOpen(true));
             // navigate(ALL_ROUTES.FIRM_DETAILS.path);
             // finService.trackEvent(TrackEventType.TOPUP_VIEW);

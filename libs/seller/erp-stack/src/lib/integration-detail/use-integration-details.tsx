@@ -15,8 +15,10 @@ import {
   useDeleteApiKeyMutation,
   useErpFileUploadMutation,
   useGenerateCredentialsMutation,
+  useGenerateSFTPPasswordMutation,
   useInstallAppMutation,
   useLazyGetCredentialsQuery,
+  useLazyGetSFTPCredentialsQuery,
   useUninstallAppMutation,
   useUploadInvoicePdfTemplateMutation,
 } from '@zonofi/seller-rtk-store';
@@ -72,6 +74,12 @@ export const useIntegrationDetail = ({
     useUploadInvoicePdfTemplateMutation();
   const [isPreview, setIsPreview] = useState(false);
   const [showInvoicePdfParser, setShowInvoicePdfParser] = useState(false);
+  const [showSFTPCredentialsDrawer, setShowSFTPCredentialsDrawer] =
+    useState(false);
+  const [getSFTPCredentialsAPI, getSFTPCredentialsAPIResponse] =
+    useLazyGetSFTPCredentialsQuery();
+  const [generateSFTPPasswordAPI, generateSFTPPasswordAPIResponse] =
+    useGenerateSFTPPasswordMutation();
   const integration = availableIntegrations.find((item) => item?.id === id);
 
   const metadata = useMemo(() => {
@@ -178,6 +186,21 @@ export const useIntegrationDetail = ({
         sellerWorkspaceId: workspaceId,
       },
     });
+  };
+
+  const onClickGenerateSftpCredentials = () => {
+    if (
+      getSFTPCredentialsAPIResponse?.isError ||
+      !getSFTPCredentialsAPIResponse?.data
+    ) {
+      generateSFTPPasswordAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    } else {
+      setShowSFTPCredentialsDrawer(true);
+    }
   };
   const getDescription = () => {
     switch (id) {
@@ -386,6 +409,13 @@ export const useIntegrationDetail = ({
     });
   };
   useEffect(() => {
+    getSFTPCredentialsAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
+  useEffect(() => {
     if (installAppAPIResponse?.isSuccess) {
       setIsInstallModalOpen(false);
       setIsSuccessModalOpen(true);
@@ -449,6 +479,16 @@ export const useIntegrationDetail = ({
       navigateToAppsTab?.();
     }
   }, [unInstallAppAPIResponse]);
+
+  useEffect(() => {
+    if (generateSFTPPasswordAPIResponse.isSuccess) {
+      getSFTPCredentialsAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [generateSFTPPasswordAPIResponse]);
   return {
     integration,
     metadata,
@@ -482,5 +522,10 @@ export const useIntegrationDetail = ({
     setShowInvoicePdfParser,
     isPreview,
     setIsPreview,
+    onClickGenerateSftpCredentials,
+    showSFTPCredentialsDrawer,
+    setShowSFTPCredentialsDrawer,
+    getSFTPCredentialsAPIResponse,
+    generateSFTPPasswordAPIResponse,
   };
 };

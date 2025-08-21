@@ -121,6 +121,7 @@ export enum AsyncStorageKeys {
   GUDIDEDTOURCOMPLETE = 'guidedTourComplete',
   GUIDEDTOURSKIPPED = 'guidedTourSkipped',
   MAYBELATERPRESSED = 'maybelaterpressed',
+  APPLANGUAGE = 'appLanguage',
 }
 
 export enum AddToCartVariant {
@@ -306,6 +307,11 @@ export enum ThreadsScreenTabs {
   Customers = 'Customers',
   Issues = 'Issues',
   Groups = 'Groups',
+}
+
+export enum LanguageCode {
+  ENGLISH = 'en',
+  HINDI = 'hi',
 }
 
 export enum CartSearchModalType {

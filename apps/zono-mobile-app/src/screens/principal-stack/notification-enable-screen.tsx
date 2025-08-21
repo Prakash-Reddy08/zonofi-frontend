@@ -130,7 +130,7 @@ export const NotificationEnableScreen: React.FC<
               },
             ]}
           >
-            {Strings[`NOTIFICATION_INFO`]}
+            {Strings.NOTIFICATION_INFO}
           </Text>
         </View>
       </View>

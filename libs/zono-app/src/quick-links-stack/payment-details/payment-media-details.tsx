@@ -5,8 +5,9 @@ import LinearGradient from 'react-native-linear-gradient';
 import { CollectMediaItem } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { MediaFileItem } from '../../seller-action-stack';
+import { Strings } from '../../locales';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 

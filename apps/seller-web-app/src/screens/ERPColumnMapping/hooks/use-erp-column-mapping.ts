@@ -236,10 +236,8 @@ export const useErpColumnMapping = () => {
               masterColumn: columnLabel,
               masterColumnLabel: columnLabel,
               selectedFileColumn: {
-                label:
-                  columnMapping?.['customAttributes']?.[columnDBName] || '',
-                value:
-                  columnMapping?.['customAttributes']?.[columnDBName] || '',
+                label: columnMapping[columnDBName] || '',
+                value: columnMapping[columnDBName] || '',
               },
               type: '',
               required: requiredColumnsSet.has(columnDBName),
@@ -280,8 +278,8 @@ export const useErpColumnMapping = () => {
               masterColumn: column,
               masterColumnLabel: column,
               selectedFileColumn: {
-                label: columnMapping[value] || '',
-                value: columnMapping[value] || '',
+                label: columnMapping?.['customAttributes']?.[value] || '',
+                value: columnMapping?.['customAttributes']?.[value] || '',
               },
               type: 'custom',
               required: requiredColumnsSet.has(value),

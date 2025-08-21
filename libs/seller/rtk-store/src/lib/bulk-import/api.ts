@@ -40,6 +40,7 @@ import {
   GetPdfCoordinatesRequest,
   GetPdfCoordinatesResponse,
   UpdateInvoicePdfTemplateMappingRequest,
+  GetSFTPCredentialsResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -455,6 +456,38 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    generateSFTPPassword: builder.mutation<
+      { password: string },
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/v1/api/auth/credentials/sftp-password`,
+          params: arg.params,
+          method: 'POST',
+        };
+      },
+    }),
+    getSFTPCredentials: builder.query<
+      GetSFTPCredentialsResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/v1/api/auth/sftp-credentials`,
+          params: arg?.params,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -483,4 +516,6 @@ export const {
   useLazyGetInvoicePdfTemplateQuery,
   useGetPdfCoordinatesMutation,
   useUpdateInvoicePdfTemplateMappingMutation,
+  useGenerateSFTPPasswordMutation,
+  useLazyGetSFTPCredentialsQuery,
 } = bulkImportApi;

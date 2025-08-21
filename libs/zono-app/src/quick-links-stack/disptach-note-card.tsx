@@ -11,10 +11,11 @@ import {
 } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { Divider, Text } from '../common';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import moment from 'moment';
 import { SVGS } from '../assets';
 import { getDispatchStatus, getMetricValue } from '../helpers';
+import { Strings } from '../locales';
 
 interface Props {
   item: DispatchList;

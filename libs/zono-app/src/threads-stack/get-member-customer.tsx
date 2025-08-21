@@ -1,7 +1,7 @@
 import { IssueRole } from '@zonofi/seller-rtk-store';
 import { camelCase, isUndefined, startCase } from 'lodash';
 import { Avatar } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 // Utility function to create contact detail objects
 export const createCustomerMemberList = (

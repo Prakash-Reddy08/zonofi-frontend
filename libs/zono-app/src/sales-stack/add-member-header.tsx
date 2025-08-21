@@ -7,7 +7,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar } from '../common';
 

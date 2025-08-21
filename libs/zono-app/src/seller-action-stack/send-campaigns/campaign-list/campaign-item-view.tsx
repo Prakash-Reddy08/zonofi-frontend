@@ -10,8 +10,8 @@ import { MetricTimeCard } from './metric-time-card';
 import { colors, globalStyles } from '../../../styles';
 import { CampaignItem, TrackEventType } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../../constants';
-
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../../constants';
+import { Strings } from '../../../locales';
 interface CampaignItemProps {
   item: CampaignItem;
   index: number;

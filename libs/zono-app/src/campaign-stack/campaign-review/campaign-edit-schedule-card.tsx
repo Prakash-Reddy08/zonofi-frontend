@@ -2,8 +2,9 @@ import { TouchableOpacity, View } from 'react-native';
 import { Switch, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { upperCase } from 'lodash';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { ScheduleDateTimePicker } from './schedule-date-time-picker';
+import { Strings } from '../../locales';
 
 interface CampaignEditScheduleCardProps {
   onScheduleToggle: () => void;

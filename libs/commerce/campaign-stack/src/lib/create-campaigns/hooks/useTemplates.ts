@@ -52,12 +52,16 @@ export const useTemplates = (actionType: CampaignActionType) => {
     selectedLanguage: string,
     searchKey: string
   ) => {
+    const approvedCampaigns =
+      getCustomTemplatesResponse?.data?.filter(
+        (x) => x?.status !== 'REJECTED'
+      ) ?? [];
     let dataToUse =
       templateType === SelectedTemplate.CUSTOM
-        ? getCustomTemplatesResponse?.data?.filter((x) => x?.isCustomized)
+        ? approvedCampaigns?.filter((x) => x?.isCustomized)
         : templateType === SelectedTemplate.ALL
-        ? getCustomTemplatesResponse?.data
-        : getCustomTemplatesResponse?.data?.filter((x) => !x?.isCustomized);
+        ? approvedCampaigns
+        : approvedCampaigns?.filter((x) => !x?.isCustomized);
 
     const data =
       dataToUse?.map((campaign) => {

@@ -38,10 +38,12 @@ import {
   ThreadMemberList,
   Toast,
 } from '../../common';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { SharedIntentActionType } from '../../types';
 import { SharedIntentView } from './shared-intent-view';
 import { colors, globalStyles } from '../../styles';
+import { Strings } from '../../locales';
+
 interface SharedIntentModalProps {}
 
 export const SharedIntentModal = forwardRef(

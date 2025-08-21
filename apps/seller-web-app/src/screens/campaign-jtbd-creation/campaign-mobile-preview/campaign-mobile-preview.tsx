@@ -7,6 +7,7 @@ import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import '../image-upload-modal-content/image-upload-modal-content.scss';
 import { ChatMobileLayout } from '@zonofi/seller-design-system';
 import { fileData } from '../hooks/use-campaign-jtbd-creation';
+import './campaign-mobile-preview.scss';
 
 interface MobilePreviewProps {
   campaignData: CampaignDataProps;
@@ -125,12 +126,12 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 style={{
                   width: '100%',
                   height: '100%',
-                  borderRadius: 16,
+                  borderRadius: 8,
                 }}
               />
             ) : (
               <img
-                src={SHARED_SVGS.PhotoIcon}
+                src={SHARED_SVGS.PhotoIconNew}
                 alt="Uploaded"
                 style={{
                   width: 50,
@@ -170,7 +171,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 }}
               >
                 <img src={SHARED_SVGS.ArrowLeftIcon} />
-                <span style={{ ...globalStyles.mL3 }}>{text}</span>
+                <span style={{ ...globalStyles.mL8 }}>{text}</span>
               </div>
               {campaignData?.buttons?.length === index + 1 ? null : (
                 <div className="campaign-mobile-preview-hr-line" />

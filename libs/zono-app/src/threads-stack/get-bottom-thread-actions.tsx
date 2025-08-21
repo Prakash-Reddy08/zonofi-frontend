@@ -1,5 +1,5 @@
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import {
   ChannelTypeEnum,
   IssueRole,

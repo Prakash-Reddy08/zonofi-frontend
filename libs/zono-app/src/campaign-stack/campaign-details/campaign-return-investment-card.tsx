@@ -6,8 +6,9 @@ import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
 import { formatToIndianCurrency, getMetricValue } from '../../helpers';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { Strings } from '../../locales';
 
 interface CampaignReturnOnInvestProps {
   ROIData: ReturnOnInvestmentsDetails;

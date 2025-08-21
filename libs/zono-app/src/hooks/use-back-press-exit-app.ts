@@ -1,7 +1,7 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
 import { BackHandler, ToastAndroid } from 'react-native';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { isAndroid } from '@zonofi/common';
 
 export const useBackPressExitApp = () => {

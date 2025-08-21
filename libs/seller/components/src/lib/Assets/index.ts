@@ -17,6 +17,7 @@ import ZonoLogo from './pngs/ZonoLogo.png';
 import ReturnIcon from './pngs/ReturnIcon.png';
 import HomeBannerPNG from './pngs/homeBannerImage.png';
 import PageNotFound from './pngs/pageNotFound.png';
+import MagicStar from './pngs/magic-star.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrowLT from './svgs/backArrowlight.svg';
 import BackArrowDT from './svgs/backArrowdark.svg';
@@ -254,6 +255,7 @@ export const PNGS = {
   ReportIcon3,
   ReportIcon4,
   TrashCan,
+  MagicStar,
 };
 
 export const SVGS = {

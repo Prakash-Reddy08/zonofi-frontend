@@ -83,8 +83,8 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
       <View
         onLayout={(event) => {
           setHeights({
-            containerHeight: event.nativeEvent.layout.height,
             ...heights,
+            containerHeight: event.nativeEvent.layout.height,
           });
         }}
         style={containerStyle}
@@ -127,8 +127,8 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
           ]}
           onLayout={(event) => {
             setHeights({
-              labelHeight: event.nativeEvent.layout.height,
               ...heights,
+              labelHeight: event.nativeEvent.layout.height,
             });
           }}
         >

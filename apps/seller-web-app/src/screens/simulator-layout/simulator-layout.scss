@@ -43,10 +43,17 @@
       @include flexGap(column, 12px);
       flex: 1;
       overflow: hidden;
+      position: relative;
 
       &-heading {
         color: #000000;
         font-size: 24px;
+
+        &.heading-override {
+          font-size: 16px;
+          line-height: 22px;
+          color: #000000;
+        }
       }
 
       &-description {
@@ -80,6 +87,189 @@
             }
           }
         }
+      }
+
+      &-plans {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 12px;
+        padding-top: 10px;
+        align-items: center;
+        overflow: auto;
+        scrollbar-width: none;
+
+        &-plan {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          width: 100%;
+          align-items: center;
+          padding: 12px 16px;
+          box-sizing: border-box;
+          gap: 12px;
+          background-color: #ffffff;
+          border: 1px solid #d9d9d9;
+          border-radius: 8px;
+          position: relative;
+
+          &-suggested {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4px 8px;
+            position: absolute;
+            right: 16px;
+            top: -8.5px;
+            background-color: #e3d0ff;
+            color: #3f1b73;
+            font-size: 12px;
+            line-height: 16px;
+            border-radius: 4px;
+            z-index: 99;
+          }
+
+          &-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 1px;
+            background-color: #d9d9d9;
+          }
+
+          &.selected {
+            border: none;
+            background-color: #ffffff;
+
+            &::after {
+              content: '';
+              position: absolute;
+              inset: 0;
+              padding: 2px; // Border thickness
+              background: linear-gradient(
+                90deg,
+                #8c3cff -0.88%,
+                #32a7e8 24.28%,
+                #2abb7f 49.35%,
+                #0067ff 74.08%,
+                #262626 99.16%
+              );
+              border-radius: 10px;
+              mask: linear-gradient(#fff 0 0) content-box,
+                linear-gradient(#fff 0 0);
+              mask-composite: xor;
+              -webkit-mask-composite: xor;
+              pointer-events: none;
+            }
+          }
+
+          &-border {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            border-radius: 10px;
+            background: linear-gradient(
+              90deg,
+              #8c3cff -0.88%,
+              #32a7e8 24.28%,
+              #2abb7f 49.35%,
+              #0067ff 74.08%,
+              #262626 99.16%
+            );
+          }
+
+          &-content {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+
+            &-data {
+              display: flex;
+              flex-direction: row;
+              gap: 16px;
+              align-items: center;
+
+              &-text {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+
+                &-heading {
+                  font-size: 14px;
+                  line-height: 20px;
+                  color: #262626;
+                }
+
+                &-description {
+                  font-size: 12px;
+                  line-height: 16px;
+                  color: #8c8c8c;
+                }
+
+                &-pricing {
+                  font-size: 10px;
+                  line-height: 14px;
+                  color: #8c8c8c;
+
+                  &-value {
+                    font-size: 14px;
+                    line-height: 20px;
+                    color: #262626;
+                  }
+                }
+              }
+            }
+          }
+
+          &-entrepreneur-description {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: flex-start;
+            font-size: 14px;
+            line-height: 20px;
+            color: #8c8c8c;
+
+            .bullets {
+              display: flex;
+              flex-direction: row;
+              gap: px;
+              align-items: flex-start;
+              justify-content: flex-start;
+            }
+
+            .content {
+              white-space: pre-wrap;
+            }
+
+            &-link {
+              font-size: 12px;
+              line-height: 16px;
+              text-decoration: underline;
+              color: #32a7e8;
+            }
+          }
+        }
+      }
+
+      &-footer-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px 16px;
+        width: 100%;
+        background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
+        background-color: #ffffff;
+        border-radius: 4px;
+        color: #ffffff;
+        position: sticky;
+        bottom: 0;
       }
     }
   }

@@ -19,7 +19,7 @@ import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { isAndroid, isIos, titleTruncate } from '@zonofi/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,7 +28,7 @@ import { getFormattedName } from '../helpers';
 import { Text } from './text';
 import { hasAppliedFilters } from '../smart-filter';
 import { TouchableEvent } from './touchable-event';
-
+import { Strings } from '../locales';
 export interface TopHeaderProps {
   // Navigation
   onNavigateToFeeds?: (() => void) | false;

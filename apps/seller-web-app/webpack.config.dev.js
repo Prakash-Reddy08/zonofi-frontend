@@ -31,9 +31,6 @@ module.exports = composePlugins(
       'react-native-localization': 'react-localization',
       'react-native-maps': 'react-native-web-maps',
       'victory-native': 'victory',
-      'pdfjs-dist/build/pdf.worker.min.js': require.resolve(
-        'pdfjs-dist/build/pdf.worker.min.js'
-      ),
     };
 
     config.watchOptions = {
@@ -83,12 +80,6 @@ module.exports = composePlugins(
     // );
 
     config.module.rules.push(
-      {
-        test: /\.m?js$/,
-        resolve: {
-          fullySpecified: false,
-        },
-      },
       {
         test: /\.(ttf|otf)$/i,
         loader: require.resolve('file-loader'),

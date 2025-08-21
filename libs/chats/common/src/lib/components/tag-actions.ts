@@ -4,6 +4,7 @@ import {
   ChatActions,
   useGetChatActions,
 } from './chat-action-menu';
+import i18next from 'i18next';
 
 interface TagsActionsProps {
   title?: string;
@@ -15,7 +16,7 @@ interface TagsActionsProps {
 const OrderTagActions: TagsActionsProps[] = [
   { icon: 'EditOutline', chatActionId: 'createOrder' },
   {
-    title: 'Send Order',
+    title: i18next.t('chats:SEND_ORDERS'),
     icon: 'Send',
     chatActionId: 'sendOrderReceipt',
   },
@@ -30,7 +31,7 @@ const OrderTagActions: TagsActionsProps[] = [
 
 const PaymentTagActions: TagsActionsProps[] = [
   {
-    title: 'Upload Payment',
+    title: i18next.t('chats:UPLOAD_PAYMENT'),
     icon: 'FileUpload',
     chatActionId: 'uploadPayment',
   },

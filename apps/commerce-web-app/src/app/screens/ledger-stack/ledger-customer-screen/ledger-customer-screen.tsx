@@ -41,6 +41,8 @@ export const LedgerCustomerScreen: React.FC = () => {
 
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
+  const [sortBy, setSortBy] = useState('updatedDate');
+  const [sortDirection, setSortDirection] = useState('DESC');
 
   const [fetchLedgerCustomersAPI, fetchLedgerCustomersAPIResponse] =
     useLedgerCustomerMutation();
@@ -55,10 +57,10 @@ export const LedgerCustomerScreen: React.FC = () => {
 
   const columns = useReactTableCell(
     LedgerCustomerConfig,
-    () => {},
-    '',
-    () => {},
-    ''
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon
   );
 
   const onGoToLedger = (item: {
@@ -121,11 +123,15 @@ export const LedgerCustomerScreen: React.FC = () => {
   useEffect(() => {
     fetchLedgerCustomersAPI({
       sellerWorkspaceId: workspaceId,
-      inviteIds: [],
+      filters: {
+        inviteIds: [],
+      },
       pageNo: pageNo,
       pageSize: pageSize,
+      sortBy: sortBy,
+      sortOrder: sortDirection,
     });
-  }, [pageNo, pageSize]);
+  }, [pageNo, pageSize, sortBy, sortDirection]);
 
   useEffect(() => {
     if (
@@ -135,11 +141,17 @@ export const LedgerCustomerScreen: React.FC = () => {
     ) {
       fetchLedgerCustomersSearchAPI({
         sellerWorkspaceId: workspaceId,
-        inviteIds: [
-          ...fetchCustomerByKeyAPIResponse?.data?.customers?.map((i) => i?.id),
-        ],
+        filters: {
+          inviteIds: [
+            ...fetchCustomerByKeyAPIResponse?.data?.customers?.map(
+              (i) => i?.id
+            ),
+          ],
+        },
         pageNo: 1,
         pageSize: 20,
+        sortBy: sortBy,
+        sortOrder: sortDirection,
       });
     }
   }, [searchKey, fetchCustomerByKeyAPIResponse]);
@@ -198,10 +210,11 @@ export const LedgerCustomerScreen: React.FC = () => {
       <div className="ledger-customer-screen-table">
         {isLoading ? (
           <TableSkeleton columnCount={5} />
-        ) : false ? (
+        ) : fetchLedgerCustomersAPIResponse?.data?.data?.length === 0 ||
+          fetchLedgerCustomersAPIResponse?.isError ? (
           <EmptyViewNew
             imageUrl={SHARED_PNGS.NoFormsImage}
-            heading="No Customers Found"
+            heading="No Ledgers Found"
             text=""
           />
         ) : (

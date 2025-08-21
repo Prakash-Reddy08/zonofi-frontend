@@ -20,13 +20,14 @@ import {
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Avatar, Text } from '../common';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../assets';
 import { formatAddress, getFormattedName } from '../helpers';
 import { InviteUserType } from '../types';
+import { Strings } from '../locales';
 
 interface Props {
   index?: number;
