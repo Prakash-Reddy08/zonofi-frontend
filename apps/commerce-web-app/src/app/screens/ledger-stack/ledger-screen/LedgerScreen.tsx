@@ -18,7 +18,6 @@ import {
   dispatch,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
-  PrincipalLedgerResponse,
   updateListLength,
   useAppSelector,
   useGetCustomerInvoicesMutation,
@@ -36,9 +35,10 @@ import {
   ConfigModule,
   CreditLimitStrategy,
   updateColumnToggleState,
-  updateAppliedFilters,
-  updateListInputItem,
   useGetLoggedInUserType,
+  PrincipalLedgerResponse,
+  useLazyGetLedgerTrailBalanceSummaryQuery,
+  getLedgerCreditLimit,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
@@ -49,7 +49,6 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { LedgerSearchCard } from './LedgerSearchCard';
 import { TouchableOpacity } from 'react-native';
 import { LedgerDownloadAction } from './LedgerDownloadAction';
@@ -70,6 +69,7 @@ export const LedgerScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const customerLedgerCreditLimit = useAppSelector(getLedgerCreditLimit);
   const [fetchLedgerTransaction, ledgerTransactionResponse] =
     useLazyGetLedgerTransactionsQuery();
   const [fetchCustomers, customersResponse] =
@@ -84,7 +84,8 @@ export const LedgerScreen: React.FC = () => {
   const [fetch, response] = useGetCustomerLedgerMutation();
   const [fetchDivisions, divisionsResponse] = useGetCustomerLedgerMutation();
   const [fetchSearch, searchResponse] = useGetCustomerLedgerMutation();
-  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+  const [fetchLedgerSummaryAPI, fetchLedgerSummaryAPIResponse] =
+    useLazyGetLedgerTrailBalanceSummaryQuery();
   const [summaryData, setSummaryData] = useState<PrincipalLedgerResponse>();
   const [toPaymentDetails, setToPaymentDetails] = useState(false);
   const [selectedFilter, setSelectedFilter] = React.useState<
@@ -186,7 +187,7 @@ export const LedgerScreen: React.FC = () => {
       params.id ||
       selectedCustomerDetails.id ||
       principalWorkspaceDetails?.inviteId;
-    const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
+    const sellerWorkspaceId = workspaceId;
     const getFilters = (additional: any) =>
       getSelectedIds(ListInputItemOptions.ledgerTransactionType).length > 0
         ? JSON.stringify({
@@ -337,22 +338,12 @@ export const LedgerScreen: React.FC = () => {
     };
   };
 
-  const loggedInUser = useGetLoggedInUserType();
   const firstCardConfig = useMemo(() => {
     let heading = summaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
-    if (loggedInUser === 'distributor') {
-      heading = summaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
-    }
     let color =
       heading === 'To Receive'
         ? colors.middleGreen.color
         : theme.orderStatusTags.cancelled.text;
-    if (loggedInUser === 'distributor') {
-      color =
-        heading !== 'To Receive'
-          ? colors.middleGreen.color
-          : theme.orderStatusTags.cancelled.text;
-    }
     return {
       heading,
       value: Math.abs(summaryData?.outStandingBalance ?? 0),
@@ -372,64 +363,6 @@ export const LedgerScreen: React.FC = () => {
       color: theme.text.primary,
       isButton: false,
     },
-    // {
-    //   heading: 'Credited',
-    //   value: summaryData?.creditAmount ?? 0,
-    //   color: colors.mariGold.color,
-    //   isButton: true,
-    //   buttonAction: () => {
-    //     setSelectedTab(0);
-    //     dispatch(
-    //       updateListInputItem({
-    //         value: [
-    //           {
-    //             id: 'PYMNT',
-    //             value: 'Payment Transaction',
-    //             selected: true,
-    //             eitherOr: false,
-    //           },
-    //         ],
-    //         key: ListInputItemOptions.ledgerTransactionType,
-    //       })
-    //     );
-    //     dispatch(updateAppliedFilters());
-    //   },
-    // },
-    // {
-    //   heading: 'Debited',
-    //   value: summaryData?.debitAmount ?? 0,
-    //   color: colors.middleGreen.color,
-    //   isButton: true,
-    //   buttonAction: () => {
-    //     dispatch(
-    //       updateListInputItem({
-    //         value: [
-    //           {
-    //             id: 'CN',
-    //             value: 'Credit Note',
-    //             selected: true,
-    //             eitherOr: false,
-    //           },
-    //           {
-    //             id: 'DN',
-    //             value: 'Debit Note',
-    //             selected: true,
-    //             eitherOr: false,
-    //           },
-    //           {
-    //             id: 'INV',
-    //             value: 'Purchase Invoice',
-    //             selected: true,
-    //             eitherOr: false,
-    //           },
-    //         ],
-    //         key: ListInputItemOptions.ledgerTransactionType,
-    //       })
-    //     );
-
-    //     dispatch(updateAppliedFilters());
-    //   },
-    // },
     firstCardConfig,
   ];
 
@@ -510,10 +443,6 @@ export const LedgerScreen: React.FC = () => {
       searchKey,
       sortDirection: sortDirection,
     };
-    const summaryPayload = {
-      ...commonPayload,
-      includeOpeningBalance: true,
-    };
 
     const payloadData =
       showCreditLimit && selectedDivisionId !== 'all'
@@ -522,31 +451,14 @@ export const LedgerScreen: React.FC = () => {
             divisionId: selectedDivisionId ?? '',
           }
         : payload;
-    const payloadSummaryData =
-      showCreditLimit && selectedDivisionId !== 'all'
-        ? {
-            ...summaryPayload,
-            divisionId: selectedDivisionId ?? '',
-          }
-        : summaryPayload;
 
-    // if (isZonoIndiaV1) {
-    //   fetchLedgerBalance({
-    //     workspaceId: workspaceId,
-    //     params: {
-    //       partyWorkspaceId: selectedPrincipal?.id,
-    //       fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
-    //       toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
-    //     },
-    //   });
-    //   fetchV1Ledger();
-    // } else {
     const fetchFunc =
       searchKey && eventType !== 'keyEnter' ? fetchSearch : fetch;
 
     fetchFunc(payloadData);
-    fetchSummary(payloadSummaryData);
-    // }
+    fetchLedgerSummaryAPI({
+      ...commonPayload,
+    });
   };
 
   useEffect(() => {
@@ -619,17 +531,10 @@ export const LedgerScreen: React.FC = () => {
     setSortDirection('DESC');
     (selected !== 'Credited' || selectedTab === 1) &&
       dispatch(clearAppliedFilter());
-    // console.log('selected', selected)
     let heading =
       summaryData?.outStandingBalance || summaryData?.outStandingBalance > 0
         ? 'To Receive'
         : 'To Pay';
-    if (loggedInUser === 'distributor') {
-      heading =
-        summaryData?.outStandingBalance || summaryData?.outStandingBalance > 0
-          ? 'To Pay'
-          : 'To Receive';
-    }
     (selected !== 'Credited' || selectedTab === 1) &&
       (selected !== heading || selectedTab === 0) &&
       setSelected('');
@@ -645,18 +550,15 @@ export const LedgerScreen: React.FC = () => {
   }, [appliedFilters?.calendarInputItem]);
 
   useEffect(() => {
-    if (summaryResponse?.isSuccess && summaryResponse?.data) {
-      const customer = summaryResponse?.data?.customers[0];
+    if (fetchLedgerSummaryAPIResponse?.isSuccess) {
       setSummaryData({
-        openingBalance: customer?.openingBalance,
-        creditAmount: customer?.totalCredit,
-        debitAmount: customer?.totalDebit,
-        closingBalance: customer?.closingBalance,
-        creditLimit: customer?.creditLimit,
-        outStandingBalance: customer?.outStandingBalance,
+        creditLimit: customerLedgerCreditLimit,
+        openingBalance: fetchLedgerSummaryAPIResponse?.data?.openingBalance,
+        closingBalance: fetchLedgerSummaryAPIResponse?.data?.closingBalance,
+        outStandingBalance: fetchLedgerSummaryAPIResponse?.data?.netBalance,
       });
     }
-  }, [summaryResponse]);
+  }, [fetchLedgerSummaryAPIResponse, customerLedgerCreditLimit]);
 
   const getModifiedConfig = (ledgerColumnConfig) => {
     const newLedgerConfig = cloneDeep(ledgerColumnConfig);
@@ -682,14 +584,13 @@ export const LedgerScreen: React.FC = () => {
 
       <LinearGradientCard
         cardStyle={{
-          marginTop: 0,
-          borderRadius: 4,
+          borderRadius: 8,
           flex: 1,
           zIndex: -1,
         }}
       >
         <>
-          <View style={{ paddingHorizontal: 20, marginVertical: 6.8 }}>
+          <View style={{ paddingHorizontal: 20 }}>
             <CustomHeader
               heading={{ text: '' }}
               left={showCreditLimit ? [`allDivisions`, 'tabs'] : ['tabs']}
@@ -777,9 +678,7 @@ export const LedgerScreen: React.FC = () => {
                 >
                   <LedgerDownloadAction
                     downLoadOptions={ledgerDownLoadOptions}
-                    companyName={
-                      summaryResponse?.data?.customers?.[0]?.companyName
-                    }
+                    companyName={selectedCustomerDetails?.name}
                     dateSelectionRange={dateSelectionRange}
                     isDisabled={isEmpty(response.data?.partyAccountBook)}
                   />
@@ -803,15 +702,9 @@ export const LedgerScreen: React.FC = () => {
           ledgerTransactionResponse.isFetching ||
           response?.isUninitialized ||
           response.isLoading ? (
-            <View
-              // @ts-ignore
-              style={{ height: '72vh' }}
-            >
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
-            </View>
+            <div style={{ display: 'flex', flex: 1 }}>
+              <TableSkeleton columnCount={5} />
+            </div>
           ) : !isEmpty(filteredLedgerData) ? (
             <LedgerList
               ledgers={filteredLedgerData}
