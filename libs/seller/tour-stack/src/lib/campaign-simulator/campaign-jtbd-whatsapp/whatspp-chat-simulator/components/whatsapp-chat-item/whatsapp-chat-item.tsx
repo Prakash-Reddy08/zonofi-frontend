@@ -43,8 +43,15 @@ const erpPaymentNudgeWarningVars = [
 export enum ERPMessageType {
   LEDGER = 'no ledger records found',
   INVOICE = 'no invoice records found',
-  OUTSTANDING = 'i cannot find any outstanding information for your company',
+  OUTSTANDING_QA = 'i cannot find any outstanding information for your company',
+  OUTSTANDING_PROD = '📋 Outstanding Status\n\nI can not find any outstanding information for your company Shree Ram Traders\n\nTeam \nSuzuki\n',
 }
+
+// Then, use the enum value conditionally
+const outstandingMessage =
+  process.env.NX_APP_ENV === 'QA'
+    ? ERPMessageType.OUTSTANDING_QA
+    : ERPMessageType.OUTSTANDING_PROD;
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   changeToZonoMoneySimulator,
