@@ -199,11 +199,8 @@ export const OrderDetailsEditModalGroup = forwardRef(
           customerId={orderSummary?.customerId}
           poFileId={orderSummary?.poFileId}
         />
-        <ReorderModal bottomSheetModalRef={reorderRef} />
-        <StatusHistoryModal
-          bottomSheetModalRef={statusHistoryRef}
-          status={status as string}
-        />
+        <ReorderModal ref={reorderRef} />
+        <StatusHistoryModal ref={statusHistoryRef} status={status as string} />
         <OrderLineDetailModal
           ref={orderLineDetailModalRef}
           orderLine={selectedLine}

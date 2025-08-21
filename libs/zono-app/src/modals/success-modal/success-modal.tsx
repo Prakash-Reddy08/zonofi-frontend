@@ -34,15 +34,14 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
         snapPoints={snapPoints}
         topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
+        handleComponent={null}
       >
         <View
           style={[
             globalStyles.flex1,
             globalStyles.flexColAlCenterJcCenter,
             globalStyles.gap60,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
+            { backgroundColor: colors['lightTheme'].white },
           ]}
         >
           <View style={globalStyles.alignItemsCenter}>
@@ -53,9 +52,7 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
                 globalStyles.textAlignCenter,
                 globalStyles.mT24,
                 globalStyles.mB8,
-                {
-                  color: colors['lightTheme'].primaryTextBlack,
-                },
+                { color: colors['lightTheme'].primaryTextBlack },
               ]}
             >
               {primaryText}
@@ -66,9 +63,7 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
                 globalStyles.lineHeight16,
                 globalStyles.textAlignCenter,
                 globalStyles.pH32,
-                {
-                  color: colors['lightTheme'].deepIndigo,
-                },
+                { color: colors['lightTheme'].deepIndigo },
               ]}
             >
               {secondaryText}
@@ -86,18 +81,14 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
                   globalStyles.pH60,
                   globalStyles.borderRd12,
                   globalStyles.pV18,
-                  {
-                    backgroundColor: colors['lightTheme'].black,
-                  },
+                  { backgroundColor: colors['lightTheme'].black },
                 ]}
               >
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold16,
                     globalStyles.textAlignCenter,
-                    {
-                      color: colors['lightTheme'].white,
-                    },
+                    { color: colors['lightTheme'].white },
                   ]}
                 >
                   {primaryBtn.text}
@@ -116,9 +107,7 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
                   style={[
                     globalStyles.ttHovesDemiBold16,
                     globalStyles.textAlignCenter,
-                    {
-                      color: colors['lightTheme'].black,
-                    },
+                    { color: colors['lightTheme'].black },
                   ]}
                 >
                   {secondaryBtn.text}
@@ -129,5 +118,5 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
