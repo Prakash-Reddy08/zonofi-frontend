@@ -722,6 +722,7 @@ import { ReactComponent as Product } from './svgs/Product.svg';
 import { ReactComponent as Search } from './svgs/search.svg';
 import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
 import flowBotIcon from './svgs/flowBotIcon.svg';
+import PlayButton from './svgs/play-button.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1444,6 +1445,7 @@ export const SHARED_SVGS = {
   EnhanceLoyaltyIcon,
   AnalyzeGrowthIcon,
   WhatsAppOrderingIcon,
+  PlayButton,
 };
 
 export * from './svgs/sidebar-icons';
