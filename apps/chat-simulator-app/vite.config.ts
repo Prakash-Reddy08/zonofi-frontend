@@ -22,9 +22,35 @@ export default defineConfig({
   plugins: [
     svgr({
       svgrOptions: {
+        plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
+        svgoConfig: {
+          plugins: [
+            {
+              name: 'removeViewBox',
+              active: false,
+            },
+          ],
+        },
         exportType: 'default',
+        namedExport: 'ReactComponent',
+        ref: true,
+        titleProp: true,
+        template: (variables, { tpl }) => {
+          return tpl`
+${variables.imports};
+${variables.interfaces};
+const ${variables.componentName} = (${variables.props}) => (
+  ${variables.jsx}
+);
+${variables.componentName}.displayName = "${variables.componentName}";
+export { ${variables.componentName} as ReactComponent };
+export default ${variables.componentName};
+`;
+        },
       },
+      include: '**/*.svg',
     }),
+
     react(),
     nxViteTsPaths(),
     federation({

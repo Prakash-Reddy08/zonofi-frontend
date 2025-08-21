@@ -165,6 +165,16 @@ export const useMobileWhatsappSimulator = ({
     });
   };
 
+  const publishReaction = (contextId: string, reaction: string) => {
+    publishWhatsappMessage({
+      name: customer?.name || '',
+      customerPhone: customer?.telephone?.slice(1) || '',
+      type: 'reaction',
+      contextId: contextId,
+      reaction: reaction,
+    });
+  };
+
   const sendWhatsappMessage = () => {
     if (!isEmpty(msgText.trim())) {
       publishWhatsappMessage({
@@ -281,6 +291,7 @@ export const useMobileWhatsappSimulator = ({
     onSendMenuClick,
     openMenu,
     publishQuickReply,
+    publishReaction,
     publishWhatsappMessage,
     scrollToBottom,
     sendWhatsappMessage,

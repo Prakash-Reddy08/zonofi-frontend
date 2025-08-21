@@ -14,11 +14,19 @@ interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator: (url: string) => void;
   noFrame?: boolean;
   setContentIndex: (val: number) => void;
+  showBottomStrip?: boolean;
+  showTopStrip?: boolean;
 }
 
 export const MobileWhatsappSimulator: React.FC<
   MobileWhatsappSimulatorProps
-> = ({ changeToZonoMoneySimulator, noFrame = false, setContentIndex }) => {
+> = ({
+  changeToZonoMoneySimulator,
+  noFrame = false,
+  setContentIndex,
+  showBottomStrip = false,
+  showTopStrip = false,
+}) => {
   const {
     chatContainerRef,
     chatInputBorderRadius,
@@ -34,6 +42,7 @@ export const MobileWhatsappSimulator: React.FC<
     onSendMenuClick,
     openMenu,
     publishQuickReply,
+    publishReaction,
     sendWhatsappMessage,
     setMsgText,
     quickReply,
@@ -98,51 +107,56 @@ export const MobileWhatsappSimulator: React.FC<
         }}
         ref={containerRef}
       >
-        <div className="signup-onboarding-screen-body-top-strip">
-          <div className="signup-onboarding-screen-body-top-strip-left">
-            <SHARED_SVGS.InfoFillIconComponent width={16} height={16} />
-            <span className="signup-onboarding-screen-body-top-strip-left-text primary-font-regular">
-              Agent is trained with sample file.
-            </span>
+        {showTopStrip && (
+          <div className="signup-onboarding-screen-body-top-strip">
+            <div className="signup-onboarding-screen-body-top-strip-left">
+              <SHARED_SVGS.InfoFillIconComponent width={16} height={16} />
+              <span className="signup-onboarding-screen-body-top-strip-left-text primary-font-regular">
+                Agent is trained with sample file.
+              </span>
+            </div>
+            <div className="signup-onboarding-screen-body-top-strip-right">
+              <ZoButton
+                onClick={() => {}}
+                label={'View'}
+                className="view-btn strip-btn"
+                size="small"
+              />
+              <ZoButton
+                onClick={() => {}}
+                label={'Retrain'}
+                className="retrain-btn strip-btn"
+                size="small"
+              />
+            </div>
           </div>
-          <div className="signup-onboarding-screen-body-top-strip-right">
-            <ZoButton
-              onClick={() => {}}
-              label={'View'}
-              className="view-btn strip-btn"
-              size="small"
-            />
-            <ZoButton
-              onClick={() => {}}
-              label={'Retrain'}
-              className="retrain-btn strip-btn"
-              size="small"
-            />
-          </div>
-        </div>
+        )}
         <WhatsappChatSimulator
           changeToZonoMoneySimulator={changeToZonoMoneySimulator}
           chatContainerRef={chatContainerRef}
           groupedMessages={groupedMessages}
-          publishQuickReply={publishQuickReply}
           onMenuClick={onMenuClick}
+          publishQuickReply={publishQuickReply}
+          publishReaction={publishReaction}
         />
-        <div className="signup-onboarding-screen-body-bottom-strip">
-          <div className="signup-onboarding-screen-body-bottom-strip-left">
-            <SHARED_SVGS.InfoFillWhiteIconComponent width={16} height={16} />
-            <span className="signup-onboarding-screen-body-bottom-strip-left-text primary-font-regular">
-              Your AI Agent is ready to deploy!
-            </span>
+        {showBottomStrip && (
+          <div className="signup-onboarding-screen-body-bottom-strip">
+            <div className="signup-onboarding-screen-body-bottom-strip-left">
+              <SHARED_SVGS.InfoFillWhiteIconComponent width={16} height={16} />
+              <span className="signup-onboarding-screen-body-bottom-strip-left-text primary-font-regular">
+                Your AI Agent is ready to deploy!
+              </span>
+            </div>
+            <div className="signup-onboarding-screen-body-bottom-strip-right">
+              <ZoButton
+                onClick={() => {}}
+                label={'Get it on Whatsapp'}
+                className="get-btn"
+                size="small"
+              />
+            </div>
           </div>
-          <div className="signup-onboarding-screen-body-bottom-strip-right">
-            <ZoButton
-              onClick={() => {}}
-              label={'Get it on Whatsapp'}
-              className="get-btn"
-              size="small"
-            />
-          </div>
-        </div>
+        )}
       </div>
       <div
         className={`mobile-whatsapp-simulator-footer ${

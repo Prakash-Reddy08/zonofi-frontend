@@ -5,7 +5,11 @@ const ShimmerPlaceholder = ({ children, ...props }) => {
   return React.createElement('div', props, children);
 };
 
-ShimmerPlaceholder.createShimmerPlaceholder = () => ShimmerPlaceholder;
+const createShimmerPlaceholder = () => ShimmerPlaceholder;
+
+ShimmerPlaceholder.createShimmerPlaceholder = createShimmerPlaceholder;
 
 export default ShimmerPlaceholder;
+export { createShimmerPlaceholder }; // Add this named export
 module.exports = ShimmerPlaceholder;
+module.exports.createShimmerPlaceholder = createShimmerPlaceholder;

@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { chatStyles } from '@zonofi/chats-common/styles';
 import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
 import { displayDateTime } from '@zonofi/common/functions/datetime-operations';
-import { colors } from '@zonofi/common/theme';
+import { colors } from '@zonofi/common/theme/colors';
 import { WhatsappChatItem } from './components';
 import './whatsapp-chat-simulator.scss';
 // import { MenuItem } from '../../common/interface';

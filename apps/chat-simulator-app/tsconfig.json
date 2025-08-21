@@ -8,7 +8,7 @@
     "types": ["vite/client", "vitest"]
   },
   "files": [],
-  "include": [],
+  "include": ["./src/vite-env.d.ts"],
   "references": [
     {
       "path": "./tsconfig.app.json"

@@ -24,7 +24,9 @@ import { updateChannelMetaData } from '../functions';
 interface PublishWhatsapp {
   name: string;
   customerPhone: string;
-  text: string;
+  text?: string;
+  type?: string;
+  reaction?: string;
   contextId?: string;
 }
 
@@ -114,6 +116,8 @@ export const usePublishMessage = () => {
     name,
     customerPhone,
     text,
+    type = 'text',
+    reaction,
     contextId,
   }: PublishWhatsapp) => {
     sendWhatsappMessage({
@@ -147,9 +151,17 @@ export const usePublishMessage = () => {
                       from: customerPhone,
                       id: `campaign-jtbd-${uuidv4()}`,
                       timestamp: `${Math.floor(Date.now() / 1000)}`,
-                      type: 'text',
+                      type: type,
                       ...(contextId ? { context: { id: contextId } } : {}),
-                      text: { body: text },
+                      ...(text ? { text: { body: text } } : {}),
+                      ...(type === 'reaction'
+                        ? {
+                            reaction: {
+                              message_id: contextId,
+                              emoji: reaction,
+                            },
+                          }
+                        : {}),
                     },
                   ],
                 },

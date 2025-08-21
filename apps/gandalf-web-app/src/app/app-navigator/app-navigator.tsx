@@ -29,6 +29,8 @@ import {
   onAuthSuccess,
   authenticate,
   dispatch,
+  useLazyGetUserChannelGroupsQuery,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 
 export const AppNavigator = () => {
@@ -36,6 +38,7 @@ export const AppNavigator = () => {
   const [searchParams] = useSearchParams();
   const encodedAuthData = searchParams.get('data');
   const navigate = useNavigate();
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   React.useEffect(() => {
     if (encodedAuthData) {
@@ -47,6 +50,14 @@ export const AppNavigator = () => {
       navigate(AGENT_SETUP_ROUTE.path);
     }
   }, [encodedAuthData]);
+
+  const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
+
+  React.useEffect(() => {
+    if (workspaceId) {
+      getUserChannelGroups({ sellerWorkspaceId: workspaceId });
+    }
+  }, [workspaceId]);
   return (
     <div className="app-container">
       {isAuthenticated ? (

@@ -10,16 +10,18 @@ interface WhatsappChatSimulatorProps {
   changeToZonoMoneySimulator: (url: string) => void;
   chatContainerRef: React.MutableRefObject<HTMLDivElement | null>;
   groupedMessages: any[];
-  publishQuickReply: (contextId: string, text: string) => void;
   onMenuClick: (val: any[], msgId: string) => void;
+  publishQuickReply: (contextId: string, text: string) => void;
+  publishReaction: (contextId: string, text: string) => void;
 }
 
 export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   changeToZonoMoneySimulator,
   chatContainerRef,
   groupedMessages,
-  publishQuickReply,
   onMenuClick,
+  publishQuickReply,
+  publishReaction,
 }) => {
   const scrollToItem = useCallback(
     (key: string) => {
@@ -80,6 +82,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
               key={index}
               onMenuClick={onMenuClick}
               publishQuickReply={publishQuickReply}
+              publishReaction={publishReaction}
               scrollToItem={scrollToItem}
             />
           );

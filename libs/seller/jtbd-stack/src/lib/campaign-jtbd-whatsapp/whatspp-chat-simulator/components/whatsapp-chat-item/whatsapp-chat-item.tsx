@@ -1,11 +1,11 @@
 import { Button } from '@mui/material';
 import { chatStyles } from '@zonofi/chats-common/styles';
 import { useGetMessageData } from '@zonofi/chats-common/hooks/get-message-data';
-import { MessageLabel, ReplyView, TemplateComponents } from '@zonofi/chats-web';
+import { TemplateComponents } from '@zonofi/chats-web/message-template/template-components';
 import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
 import { MessageType } from '@zonofi/common/schema/message/enum';
 import { TemplateButtonTypeEnum } from '@zonofi/common/schema/message/enum';
-import { theme } from '@zonofi/common/theme';
+import { theme } from '@zonofi/common/theme/theme';
 import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
 
 import React from 'react';
@@ -83,7 +83,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             Forwarded
           </div>
         )}
-        {(repliedForMessage || repliedForMessageData) && (
+        {/* {(repliedForMessage || repliedForMessageData) && (
           <ReplyView
             envelope={repliedForMessage}
             replyData={repliedForMessage}
@@ -91,8 +91,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             scrollToItem={scrollToItem}
             msgId={msgId}
           />
-        )}
-        <MessageLabel text={label} />
+        )} */}
+        {/* <MessageLabel text={label} /> */}
         {renderedComponents}
         <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}

@@ -184,6 +184,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             changeToZonoMoneySimulator={changeToZonoMoneySimulator}
             noFrame={true}
             setContentIndex={setContentIndex}
+            // showBottomStrip={true}
+            // showTopStrip={true}
           />
         );
 
@@ -193,6 +195,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             changeToZonoMoneySimulator={changeToZonoMoneySimulator}
             noFrame={true}
             setContentIndex={setContentIndex}
+            // showBottomStrip={true}
+            // showTopStrip={true}
           />
         );
     }

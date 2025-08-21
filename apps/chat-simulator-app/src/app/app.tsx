@@ -4,19 +4,11 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
-import {
-  PoFile,
-  useLazyGetUserChannelGroupsQuery,
-} from '@zonofi/seller-rtk-store';
 
 function AppContent() {
   const workspaceId = 'c788d34f-97ff-4420-a3da-89ce2b23f1ec';
-  // const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
-  // usePubnubListener();
+  usePubnubListener();
 
-  // useEffect(() => {
-  //   getUserChannelGroups({ sellerWorkspaceId: workspaceId });
-  // }, []);
   // return <h1>This is Chat Simulator App</h1>;
 
   return <CampaignJTBDWhatsappSimulatorScreen />;

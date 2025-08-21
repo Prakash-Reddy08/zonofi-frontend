@@ -996,10 +996,14 @@ export interface SendWhatsappMessageRequest {
             context?: {
               id?: string;
             };
-
-            text: {
-              body: string;
+            reaction?: {
+              message_id?: string;
+              emoji?: string;
             };
+            text?: {
+              body?: string;
+            };
+            intent?: string;
           }[];
         };
         field: string;
