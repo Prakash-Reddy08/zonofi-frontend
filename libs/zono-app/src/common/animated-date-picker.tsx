@@ -61,7 +61,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
   }, [visible, dateValue]);
 
   const animatedStyle = useAnimatedStyle(() => {
-    const topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 15;
+    const topVal = heights.containerHeight / 2 - heights.labelHeight / 2;
     return {
       top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
@@ -120,7 +120,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
             globalStyles.posAbsolute,
             animatedStyle,
             {
-              left: 12,
+              left: 10,
               backgroundColor: colors['lightTheme'].white,
               color: labeltextColor,
             },

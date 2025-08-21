@@ -664,6 +664,7 @@
   "SELECT_TEAM_MEMBER": "Select Team Member",
   "SHARE_ORDER_SUMMARY": "Share Order Summary",
   "SELECT_TO_ASSIGN_TAGS": "SELECT TO ASSIGN TAGS",
+  "CUSTOMER_ADD": "Add Customer",
   "CUSTOMER_ADDED": "Customer added successfully!",
   "USER_CREATED": "Customer created successfully!",
   "USER_UPDATED": "Existing customer details are updated",
