@@ -4,17 +4,24 @@ import { colors, globalStyles } from '../styles';
 import { Text } from '../common/text';
 import { Strings } from '../locales';
 import { AnimatedSearchBar } from '../common';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface Props {
   type: string;
   onClose: () => void;
   onAssignPress: () => void;
+  selectedItemsCount: number;
+  hideAssign?: boolean;
+  assignLoading?: boolean;
 }
 
 export const AssignRouteSegmentHeader: React.FC<Props> = ({
   type,
   onClose,
   onAssignPress,
+  selectedItemsCount = 0,
+  hideAssign = false,
+  assignLoading = false,
 }) => {
   return (
     <View
@@ -25,7 +32,9 @@ export const AssignRouteSegmentHeader: React.FC<Props> = ({
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+      <View
+        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.height40]}
+      >
         <TouchableOpacity onPress={onClose}>
           <Text
             style={[
@@ -37,7 +46,14 @@ export const AssignRouteSegmentHeader: React.FC<Props> = ({
           </Text>
         </TouchableOpacity>
 
-        <View style={[globalStyles.alignItemsCenter]}>
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft0,
+            globalStyles.posRight0,
+            globalStyles.alignItemsCenter,
+          ]}
+        >
           <Text
             style={[
               globalStyles.ttHovesDemiBold18,
@@ -52,19 +68,29 @@ export const AssignRouteSegmentHeader: React.FC<Props> = ({
               globalStyles.ttHovesRegular14,
               { color: colors['lightTheme'].black },
             ]}
-          >{`0 ${Strings.SELECTED}`}</Text>
+          >
+            {`${selectedItemsCount} ${Strings.SELECTED}`}
+          </Text>
         </View>
 
-        <TouchableOpacity onPress={onAssignPress}>
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold16,
-              { color: colors['lightTheme'].brandiesBlue },
-            ]}
-          >
-            {Strings.ASSIGN}
-          </Text>
-        </TouchableOpacity>
+        {!hideAssign &&
+          (assignLoading ? (
+            <ActivityIndicator
+              color={colors['lightTheme'].brandiesBlue}
+              size={20}
+            />
+          ) : (
+            <TouchableOpacity onPress={onAssignPress}>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  { color: colors['lightTheme'].brandiesBlue },
+                ]}
+              >
+                {Strings.ASSIGN}
+              </Text>
+            </TouchableOpacity>
+          ))}
       </View>
 
       <AnimatedSearchBar

@@ -8,57 +8,41 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetAllGroupsQuery,
-  FolderItem,
   TreeFilterInputItem,
   TreeFilterKeys,
+  useAddGroupMemberMutation,
+  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import { AssignRouteSegmentHeader } from './assign-route-segment-header';
 import { TreeFilter } from '../smart-filter/tree-filter';
 import { View } from 'react-native';
+import { buildGroupTree, collectSelectedGroupChild } from './helper';
 
 interface AssignSegmentsOrRoutesModalProps {
   type: string;
   onClose: () => void;
 }
 
-interface TreeNode {
-  id: string;
-  value: string;
-  selected: boolean;
-  data?: TreeNode[];
-}
-
-const buildTree = (folders: FolderItem[]): TreeNode[] =>
-  folders.map((folder) => {
-    const children: TreeNode[] = [
-      ...buildTree(folder.subFolders),
-      ...folder.customerGroups.map((cg) => ({
-        id: cg.id,
-        value: cg.name,
-        selected: false,
-      })),
-    ];
-
-    return {
-      id: folder.id,
-      value: folder.name,
-      selected: false,
-      ...(children.length > 0 ? { data: children } : {}),
-    };
-  });
-
 export const AssignSegmentsOrRoutesModal = forwardRef(
   (props: AssignSegmentsOrRoutesModalProps, ref: Ref<BottomSheetModal>) => {
     const { type, onClose } = props;
     const workspaceId = useAppSelector(getWorkspaceId);
+    const channel = useAppSelector(getCurrentChannel);
     const searchKey = useAppSelector(getSearchKey);
+
     const [routeSegmentList, setRouteSegmentList] =
       useState<TreeFilterInputItem | null>(null);
+    const [selectedItemsState, setSelectedItemsState] = useState<
+      { id: string; value: string }[]
+    >([]);
+
+    const [assignLoading, setAssignLoading] = useState(false);
 
     const snapPoints = useMemo(() => ['90%'], []);
 
     const [getAllRouteSegments, allRoutesSegmentsResponse] =
       useLazyGetAllGroupsQuery();
+    const [addGroupMember] = useAddGroupMemberMutation();
 
     useEffect(() => {
       getAllRouteSegments({
@@ -72,7 +56,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         allRoutesSegmentsResponse.isSuccess &&
         allRoutesSegmentsResponse.data
       ) {
-        const tree = buildTree(allRoutesSegmentsResponse.data.folders);
+        const tree = buildGroupTree(allRoutesSegmentsResponse.data.folders);
         const finalData: TreeFilterInputItem = {
           applyParent: false,
           value: tree,
@@ -82,7 +66,28 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
       }
     }, [allRoutesSegmentsResponse]);
 
-    const onAssignPress = () => {};
+    const onAssignPress = async () => {
+      setAssignLoading(true);
+
+      try {
+        await Promise.allSettled(
+          selectedItemsState.map((item) =>
+            addGroupMember({
+              sellerWorkspaceId: workspaceId,
+              groupId: item.id,
+              body: {
+                customerIds: [channel?.customerId as string],
+              },
+            }).unwrap()
+          )
+        );
+      } catch (error) {
+      } finally {
+        setAssignLoading(false);
+        onClose();
+        setSelectedItemsState([]);
+      }
+    };
 
     return (
       <BottomSheetModalWrapper
@@ -108,8 +113,15 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         >
           <AssignRouteSegmentHeader
             type={type}
-            onClose={onClose}
+            onClose={() => {
+              setSelectedItemsState([]);
+              setRouteSegmentList(null);
+              onClose();
+            }}
             onAssignPress={onAssignPress}
+            selectedItemsCount={selectedItemsState?.length}
+            hideAssign={selectedItemsState.length === 0}
+            assignLoading={assignLoading}
           />
 
           <View
@@ -130,6 +142,10 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               }
               onItemPress={(_, updatedData) => {
                 setRouteSegmentList(updatedData);
+                const selectedItems = collectSelectedGroupChild(
+                  updatedData?.value
+                );
+                setSelectedItemsState(selectedItems);
               }}
               applyParent={false}
               value={routeSegmentList?.value ?? []}
