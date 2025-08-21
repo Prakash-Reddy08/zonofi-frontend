@@ -2,6 +2,7 @@ import CustomColumns from './svgs/CustomColumns.svg';
 import { ReactComponent as CustomColumnsNew } from './svgs/customColumnNew.svg';
 
 import Email from './svgs/email.svg';
+import EmailBlack from './svgs/email_black.svg';
 import CampaginSuccessSvg from './svgs/campaignSuccessIcon.svg';
 import { ReactComponent as RejectCross } from './svgs/reject.svg';
 import languageIcon from './svgs/language-icon.svg';
@@ -1071,6 +1072,7 @@ export const SHARED_SVGS = {
   CustomColumns,
   CustomColumnsNew,
   Email,
+  EmailBlack,
   CampaginSuccessSvg,
   superAdminUpdateIcon,
   superAdminRewindIcon,
