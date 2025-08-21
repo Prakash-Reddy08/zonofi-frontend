@@ -22,6 +22,8 @@ import {
   updateInfoModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { isEmpty } from 'lodash';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator: (url: string) => void;
@@ -30,6 +32,18 @@ interface WhatsappChatItemProps {
   onMenuClick: (val: MenuItem[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
   scrollToItem: (key: string) => void;
+}
+
+const erpPaymentNudgeWarningVars = [
+  'Ledger balance',
+  'Invoice records',
+  'Outstanding records',
+];
+
+export enum ERPMessageType {
+  LEDGER = 'no ledger records found',
+  INVOICE = 'no invoice records found',
+  OUTSTANDING = 'i cannot find any outstanding information for your company',
 }
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
@@ -53,6 +67,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     repliedForMessageData,
     msgType,
     deleted,
+    getPaymentErpNudgeButtonWarningText,
+    getWarningVarName,
   } = useGetMessageData(envelope);
 
   const renderedComponents = useRenderTemplateUi(
@@ -100,9 +116,12 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           {msgTime}
         </span>
         {envelope?.message?.type === MessageType.TEXT &&
-          envelope?.message?.text
-            ?.toLowerCase()
-            .includes('no ledger records found') && (
+          isEmpty(envelope?.message?.template) &&
+          Object.values(ERPMessageType).some((erpVal) =>
+            envelope?.message?.text
+              ?.toLowerCase()
+              .includes(erpVal?.toLowerCase())
+          ) && (
             <div className="whatsapp-chat-item-erp">
               <div className="whatsapp-chat-item-erp-warning">
                 <img
@@ -112,8 +131,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                   height={12}
                 />
                 <span className="whatsapp-chat-item-erp-warning-text primary-font-regular">
-                  Ledger balance unavailable as it’s not integrated. Integrate
-                  your ERP to view it.
+                  {getPaymentErpNudgeButtonWarningText(
+                    envelope?.message?.text?.toLowerCase() || ''
+                  )}
                 </span>
               </div>
               <div className="divider" />
