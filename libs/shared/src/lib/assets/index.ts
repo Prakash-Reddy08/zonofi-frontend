@@ -745,6 +745,8 @@ import SwitchHost from './svgs/switch-host.svg';
 import SupportUser from './svgs/support-user.svg';
 import KeyBlack from './svgs/key-black.svg';
 import ErrorInfo from './svgs/error-info.svg';
+import PlayButton from './svgs/play-button.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1482,6 +1484,7 @@ export const SHARED_SVGS = {
   RotateAntiClockWhite,
   GenerateKeyBlue,
   FileZillIcon,
+  PlayButton,
   WinSEPIcon,
   NetworkDrive,
   SwitchHost,

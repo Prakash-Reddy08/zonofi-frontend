@@ -157,10 +157,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.ledgerTransactionType,
                 inputItems: [
-                  { id: 'INV', value: 'Purchase Invoice', selected: false },
+                  { id: 'INV', value: 'Sales Invoice', selected: false },
                   {
                     id: 'PYMNT',
-                    value: 'Payment Transaction',
+                    value: 'Receipt',
                     selected: false,
                   },
                   {

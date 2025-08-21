@@ -1,8 +1,7 @@
+import React from 'react';
+import { ScrollView, View } from 'react-native';
 import {
-  ImageZoomModal,
-  InvoiceDownloadModal,
   InvoiceInfoCard,
-  InvoiceMedia,
   MoreOptionTootlip,
   OrderedProductsListItem,
   SVGS,
@@ -12,85 +11,117 @@ import {
   TopHeader,
   colors,
   globalStyles,
+  useDownloadFile,
 } from '@zonofi/zono-app';
-import { ScrollView, View } from 'react-native';
 import { QuickLinksStackNavProps } from '@zonofi/zono-app';
-import React from 'react';
 import {
+  ErrorVariants,
   Invoice,
+  dispatch,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  showToast,
   useAppSelector,
-  useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ActivityIndicator } from 'react-native-paper';
 import { padStart } from 'lodash';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import moment from 'moment';
 
 export const InvoiceDetailsScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceDetailsScreen'>
 > = ({ navigation, route }) => {
   const [fetchInvoiceDetails, invoiceDetailsRes] =
     useLazyGetInvoiceDetailsQuery();
-  const [getUploadedMedia, getUploadedMediaResponse] =
-    useLazyGetDocumentsQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [selectedImageUrl, setSelectedImageUrl] = React.useState('');
-  const [isZoomModalOpen, setIsZoomModelOpen] = React.useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
-  const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
+  const [selectedDocUrl, setSelectedDocUrl] = React.useState<string>('');
+
+  const { downloadFile } = useDownloadFile({
+    downloadFormat: 'pdf',
+    onClose: () => {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    },
+    onSuccess: () => {
+      setMoreOptionsOpen(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SUCCESS_DOWNLOAD,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    },
+    skipFileCheck: true,
+  });
+
   const moreOptionActionItems = [
     {
       text: Strings.DOWNLOAD,
       onPress: () => {
-        setMoreOptionsOpen(false);
-        invoiceDownloadModalRef.current?.present();
+        const fileName = `invoice-${
+          invoiceDetailsRes?.data?.id
+        }-${moment().format('DD-YYYY-MM')}`;
+
+        downloadFile({
+          filename: fileName,
+          method: 'GET',
+          url: String(selectedDocUrl),
+          body: null,
+        });
       },
       icon: <SVGS.DownloadArrow />,
     },
   ];
 
-  const onCloseZoomModal = () => {
-    setIsZoomModelOpen(false);
-  };
-
-  const onZoomImage = (url: string) => {
-    setSelectedImageUrl(url);
-    setIsZoomModelOpen(true);
-  };
-
   React.useEffect(() => {
-    const fetchDetailsAndMedia = async () => {
+    const fetchDetails = async () => {
       const invoiceId = route.params?.id;
       try {
         await fetchInvoiceDetails({
           inviteId: invoiceId,
           workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         });
-
-        getUploadedMedia({
-          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          documentType: 'invoice',
-          entityId: invoiceId,
-          subType: 'invoice_copy',
-        });
       } catch (error) {
         console.error(
           'Error fetching invoice details or uploaded media: ',
-          error,
+          error
         );
       }
     };
 
-    fetchDetailsAndMedia();
-  }, [route.params.id, selectedPrincipal, workspaceId, fetchInvoiceDetails]);
+    fetchDetails();
+  }, [route.params.id, selectedPrincipal, workspaceId]);
 
   const invoicedProducts = React.useMemo(
     () => invoiceDetailsRes.data?.lines || [],
-    [invoiceDetailsRes],
+    [invoiceDetailsRes]
   );
+
+  React.useEffect(() => {
+    if (invoiceDetailsRes.isSuccess && invoiceDetailsRes.data?.docs) {
+      const { docs } = invoiceDetailsRes?.data;
+      if (docs && Array.isArray(docs) && docs.length > 0) {
+        const selectedDoc =
+          docs.length > 1
+            ? docs.find((doc) => doc?.subtype === 'official')
+            : docs[0];
+
+        if (selectedDoc?.url) {
+          setSelectedDocUrl(selectedDoc.url);
+        }
+      }
+    }
+  }, [invoiceDetailsRes]);
 
   return (
     <ScreenWrapper
@@ -123,12 +154,7 @@ export const InvoiceDetailsScreen: React.FC<
             <InvoiceInfoCard item={invoiceDetailsRes?.data as Invoice} />
           </View>
         )}
-        {Boolean(getUploadedMediaResponse?.data?.length) && (
-          <InvoiceMedia
-            docs={getUploadedMediaResponse?.data || []}
-            onZoomImage={onZoomImage}
-          />
-        )}
+
         <View style={[globalStyles.pH12]}>
           {invoicedProducts.length > 0 && (
             <Text
@@ -147,10 +173,10 @@ export const InvoiceDetailsScreen: React.FC<
                     ? padStart(
                         invoiceDetailsRes.data?.lines?.length?.toString(),
                         2,
-                        '0',
+                        '0'
                       )
-                    : 0,
-                ),
+                    : 0
+                )
               )}
             </Text>
           )}
@@ -170,26 +196,13 @@ export const InvoiceDetailsScreen: React.FC<
           ))}
         </View>
       </ScrollView>
-      <ImageZoomModal
-        isOpen={isZoomModalOpen}
-        onClose={onCloseZoomModal}
-        url={selectedImageUrl}
-      />
+
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}
         onClose={() => {
           setMoreOptionsOpen(false);
         }}
         tooltipItems={moreOptionActionItems}
-      />
-      <InvoiceDownloadModal
-        ref={invoiceDownloadModalRef}
-        invoices={[
-          {
-            invoiceId: invoiceDetailsRes.data?.id || '',
-            docNumber: invoiceDetailsRes.data?.docNumber || '',
-          },
-        ]}
       />
     </ScreenWrapper>
   );
