@@ -163,10 +163,6 @@ export const useERPDivisionPreview = () => {
         onClick: isAllChecked ? unselectAll : selectAll,
       },
     },
-    updateData: {
-      name: 'Update Data',
-      field: 'component',
-    },
     name: {
       name: 'Name',
     },
