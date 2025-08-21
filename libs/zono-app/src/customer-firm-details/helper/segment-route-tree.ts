@@ -1,4 +1,4 @@
-import { FolderItem } from '@zonofi/seller-rtk-store';
+import { FolderItem, TreeFilterInputItem } from '@zonofi/seller-rtk-store';
 
 interface TreeNode {
   id: string;
@@ -42,4 +42,26 @@ export const collectSelectedGroupChild = (
   }
 
   return result;
+};
+
+export const filterTreeBySearchKey = (
+  groups: TreeFilterInputItem['value'],
+  searchKey: string
+): TreeFilterInputItem['value'] => {
+  return groups
+    .map((item) => {
+      if (item?.value?.toLowerCase().includes(searchKey?.toLowerCase())) {
+        return item;
+      }
+
+      if (item?.data && item?.data?.length > 0) {
+        const filteredChildren = filterTreeBySearchKey(item?.data, searchKey);
+        if (filteredChildren?.length > 0) {
+          return { ...item, data: filteredChildren };
+        }
+      }
+
+      return null;
+    })
+    .filter(Boolean) as TreeFilterInputItem['value'];
 };

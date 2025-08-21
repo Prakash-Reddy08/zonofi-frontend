@@ -29,7 +29,7 @@ const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const SegmentsScreen: React.FC<
   CustomerStackNavProps<'SegmentsScreen'>
-> = ({ navigation, route }) => {
+> = ({ navigation }) => {
   const [type, setType] = useState<string>('');
   const [loading, setLoading] = useState(false);
 
@@ -54,6 +54,7 @@ export const SegmentsScreen: React.FC<
       includeCFA: true,
       includeAttributes: true,
       includeTeamMembers: true,
+      isNoCache: true,
     });
   };
 
@@ -134,6 +135,7 @@ export const SegmentsScreen: React.FC<
         ref={bottomSheetModalRef}
         type={type}
         onClose={() => bottomSheetModalRef.current?.close()}
+        refetchData={fetchData}
       />
     </ScreenWrapper>
   );

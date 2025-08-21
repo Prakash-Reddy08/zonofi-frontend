@@ -16,16 +16,21 @@ import {
 import { AssignRouteSegmentHeader } from './assign-route-segment-header';
 import { TreeFilter } from '../smart-filter/tree-filter';
 import { View } from 'react-native';
-import { buildGroupTree, collectSelectedGroupChild } from './helper';
+import {
+  buildGroupTree,
+  collectSelectedGroupChild,
+  filterTreeBySearchKey,
+} from './helper';
 
 interface AssignSegmentsOrRoutesModalProps {
   type: string;
   onClose: () => void;
+  refetchData?: () => void;
 }
 
 export const AssignSegmentsOrRoutesModal = forwardRef(
   (props: AssignSegmentsOrRoutesModalProps, ref: Ref<BottomSheetModal>) => {
-    const { type, onClose } = props;
+    const { type, onClose, refetchData } = props;
     const workspaceId = useAppSelector(getWorkspaceId);
     const channel = useAppSelector(getCurrentChannel);
     const searchKey = useAppSelector(getSearchKey);
@@ -35,7 +40,6 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
     const [selectedItemsState, setSelectedItemsState] = useState<
       { id: string; value: string }[]
     >([]);
-
     const [assignLoading, setAssignLoading] = useState(false);
 
     const snapPoints = useMemo(() => ['90%'], []);
@@ -66,6 +70,11 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
       }
     }, [allRoutesSegmentsResponse]);
 
+    const filteredRouteSegmentList = useMemo(() => {
+      if (!routeSegmentList || !searchKey) return routeSegmentList?.value ?? [];
+      return filterTreeBySearchKey(routeSegmentList.value, searchKey);
+    }, [routeSegmentList, searchKey]);
+
     const onAssignPress = async () => {
       setAssignLoading(true);
 
@@ -75,17 +84,15 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             addGroupMember({
               sellerWorkspaceId: workspaceId,
               groupId: item.id,
-              body: {
-                customerIds: [channel?.customerId as string],
-              },
+              body: { customerIds: [channel?.customerId as string] },
             }).unwrap()
           )
         );
-      } catch (error) {
       } finally {
         setAssignLoading(false);
         onClose();
         setSelectedItemsState([]);
+        refetchData?.();
       }
     };
 
@@ -148,7 +155,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
                 setSelectedItemsState(selectedItems);
               }}
               applyParent={false}
-              value={routeSegmentList?.value ?? []}
+              value={filteredRouteSegmentList}
               showTitle={false}
               expandAll={true}
             />
