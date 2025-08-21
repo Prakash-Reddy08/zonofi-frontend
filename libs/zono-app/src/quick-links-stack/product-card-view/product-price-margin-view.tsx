@@ -14,7 +14,7 @@ export const ProductPriceMarginView: React.FC<ProductPriceMarginViewProps> = ({
 }) => {
   const price = getFormattedAmount(item?.price / 100);
   const marginAmount = getFormattedAmount(
-    (Number(item?.PTR) - item?.price) / 100,
+    (Number(item?.PTR) - item?.price) / 100
   );
 
   return (
