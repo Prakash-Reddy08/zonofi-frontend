@@ -127,7 +127,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
             isOpen: true,
             type: SuccessOrderModalType.CANCELLED,
             data: {
-              customerName: orderSummary?.customerName,
+              orderNo: orderSummary?.orderNumber,
             },
           }),
         );

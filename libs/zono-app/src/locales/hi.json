@@ -1100,6 +1100,7 @@
   "PRODUCT_DELETED_SUCCESS": "उत्पाद सफलतापूर्वक हटाया गया!",
   "SUCCESSFULLY": "सफलतापूर्वक!",
   "ORDER_PLACED_SUCCESS": "X SKU के साथ ऑर्डर दिया गया है!\nऑर्डर संख्या: Y",
+  "ORDER_CANCELLED_SUCCESS": "ऑर्डर सफलतापूर्वक रद्द कर दिया गया है!\nऑर्डर संख्या: X",
   "BACK_TO_THREAD": "थ्रेड पर वापस जाएं",
   "BACK_TO_THREADS": "थ्रेड्स पर वापस जाएं",
   "BACK_TO_ORDERS": "ऑर्डर पर वापस जाएं",
