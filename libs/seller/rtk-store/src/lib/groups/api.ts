@@ -41,7 +41,10 @@ export const groupsApi = Api.injectEndpoints({
         return {
           url: `/hub/orgs/api/customer-group`,
           method: 'GET',
-          params: arg,
+          params: {
+            ...arg,
+            random: Math.random(),
+          },
         };
       },
     }),
