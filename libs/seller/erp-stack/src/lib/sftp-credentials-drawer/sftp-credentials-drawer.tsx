@@ -278,7 +278,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
             <img alt="" src={SHARED_SVGS.WinSEPIcon} />
             <div className="recommended-sftp-clients-section-item-content">
               <div className="recommended-sftp-clients-section-item-content-header primary-font-semibold">
-                WinSEP
+                WinSCP
               </div>
               <div className="recommended-sftp-clients-section-item-content-subheader primary-font-regular">
                 WinSCP is a popular SFTP client and FTP client for Microsoft
