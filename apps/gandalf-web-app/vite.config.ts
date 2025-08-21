@@ -46,21 +46,23 @@ export default defineConfig({
     nxViteTsPaths(),
     federation({
       name: 'gandalf',
+      filename: 'remoteEntry.js',
+      exposes: {
+        './Store': './src/shared-store.ts',
+      },
       remotes: {
         'chat-simulator-app': 'http://localhost:4206/assets/remoteEntry.js',
       },
       shared: {
-        react: { shareScope: 'default' },
+        react: { shareScope: 'default', requiredVersion: false },
         'react-dom': { shareScope: 'default', requiredVersion: false },
         'react-redux': { shareScope: 'default', requiredVersion: false },
         '@reduxjs/toolkit': { shareScope: 'default', requiredVersion: false },
+        '@zonofi/seller-rtk-store': {
+          shareScope: 'default',
+          requiredVersion: false,
+        },
       },
-      // shared: {
-      //   'react': { singleton: true, requiredVersion: false },
-      //   'react-dom': { singleton: true, requiredVersion: false },
-      //   'react-redux': { singleton: true, requiredVersion: false },
-      //   '@reduxjs/toolkit': { singleton: true, requiredVersion: false },
-      // },
     }),
   ],
 

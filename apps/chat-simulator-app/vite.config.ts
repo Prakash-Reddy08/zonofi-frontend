@@ -33,11 +33,18 @@ export default defineConfig({
       exposes: {
         './Module': 'apps/chat-simulator-app/src/remote-entry.ts',
       },
+      remotes: {
+        gandalf: 'http://localhost:4300/assets/remoteEntry.js',
+      },
       shared: {
-        react: { shareScope: 'default' },
+        react: { shareScope: 'default', requiredVersion: false },
         'react-dom': { shareScope: 'default', requiredVersion: false },
         'react-redux': { shareScope: 'default', requiredVersion: false },
         '@reduxjs/toolkit': { shareScope: 'default', requiredVersion: false },
+        '@zonofi/seller-rtk-store': {
+          shareScope: 'default',
+          requiredVersion: false,
+        },
       },
     }),
   ],
