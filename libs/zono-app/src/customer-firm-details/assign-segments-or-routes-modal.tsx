@@ -2,7 +2,7 @@ import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { BottomSheetModalWrapper, Text } from '../common';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH } from '../constants';
 import {
