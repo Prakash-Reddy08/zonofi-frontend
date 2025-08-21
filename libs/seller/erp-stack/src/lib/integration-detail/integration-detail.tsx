@@ -92,6 +92,8 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
     onClickGenerateSftpCredentials,
     showSFTPCredentialsDrawer,
     setShowSFTPCredentialsDrawer,
+    getSFTPCredentialsAPIResponse,
+    generateSFTPPasswordAPIResponse,
   } = useIntegrationDetail({
     availableIntegrations,
     id,
@@ -227,6 +229,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
                 }
                 isInvoiceUploaded={isInvoiceUploaded}
                 onClickGenerateSftpCredentials={onClickGenerateSftpCredentials}
+                getSFTPCredentialsAPIResponse={getSFTPCredentialsAPIResponse}
               />
             )}
           {installed && AppListCodes.ZOTOKAPIS === id && (
@@ -265,6 +268,12 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
       {showSFTPCredentialsDrawer && (
         <SFTPCredentialsDrawer
           onClose={() => setShowSFTPCredentialsDrawer(false)}
+          host={getSFTPCredentialsAPIResponse?.data?.host || ''}
+          port={getSFTPCredentialsAPIResponse?.data?.port || 0}
+          username={getSFTPCredentialsAPIResponse?.data?.username || ''}
+          generatedPassword={
+            generateSFTPPasswordAPIResponse?.data?.password || ''
+          }
         />
       )}
     </>

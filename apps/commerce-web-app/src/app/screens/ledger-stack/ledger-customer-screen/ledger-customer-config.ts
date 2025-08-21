@@ -7,6 +7,7 @@ export const LedgerCustomerConfig: Record<any, ColumnConfig> = {
   customerName: {
     name: 'Customer Name',
     field: 'component',
+    sortField: 'customerName',
   },
   customerCode: {
     name: 'Customer Code',
@@ -14,13 +15,16 @@ export const LedgerCustomerConfig: Record<any, ColumnConfig> = {
   creditLimit: {
     name: 'Credit Limit',
     alignment: 'flex-end',
+    sortField: 'creditLimit',
   },
   outstandingAmt: {
     name: 'Outstanding Amount',
     alignment: 'flex-end',
+    sortField: 'outstanding',
   },
   lastUpdatedDate: {
     name: 'Last Updated Date',
+    sortField: 'updatedDate',
   },
   actions: {
     name: '',

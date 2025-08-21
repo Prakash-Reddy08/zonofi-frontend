@@ -66,6 +66,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     connectedUserData,
     isDataLoading,
     wabaColumns,
+    wabaCloudAccountCatalogColumn,
     wahaColumns,
     wabaAccountDetails,
     onChange,
@@ -211,6 +212,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         isDataLoading={isDataLoading}
         wahaColumns={wahaColumns}
         wabaColumns={wabaColumns}
+        wabaCloudAccountCatalogColumn={wabaCloudAccountCatalogColumn}
         fetchDeletedUserEntry={fetchDeletedUserEntry}
         makeWabaAsDefaultApi={makeWabaAsDefaultApi}
         disconnectWahaUser={disconnectWahaUser}
