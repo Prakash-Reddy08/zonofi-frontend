@@ -192,6 +192,7 @@ export const useLoginSignupScreen = () => {
             firmName: sellerDetails?.companyName,
             vertical: 'Brand',
             city: sellerDetails?.city,
+            reference_link: sellerDetails?.referenceLink,
             phoneNumber: sellerDetails?.phoneNumber,
             emailAddress: sellerDetails?.emailId,
             stage: 'S3',
