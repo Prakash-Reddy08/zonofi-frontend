@@ -19,8 +19,9 @@ import {
 } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { SearchableHeader } from '../../customer-stack';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { PaymentInvoiceView } from '../payment-request';
+import { Strings } from '../../locales';
 
 interface PendingInvoicesModalProps {
   onClose: () => void;
@@ -102,7 +103,7 @@ export const PendingInvoicesModal = React.forwardRef(
               onPress={handleContinuePress}
               text={Strings.CONTINUE}
               gradientColor={Object.values(
-                colors['lightTheme'].secondaryGradient
+                colors['lightTheme'].secondaryGradient,
               )}
               disabled={isEmpty(allSelectedPendingInvoices)}
             />
@@ -110,5 +111,5 @@ export const PendingInvoicesModal = React.forwardRef(
         </ScreenWrapper>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
