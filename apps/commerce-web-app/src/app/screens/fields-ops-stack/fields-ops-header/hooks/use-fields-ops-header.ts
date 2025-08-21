@@ -1,4 +1,9 @@
 import {
+  SiftScreenEnum,
+  clearAppliedFiltersByScreen,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
+import {
   CFA_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   SidebarIcons,
@@ -32,21 +37,32 @@ export const useFiledsOpsHeader = () => {
     getSelectedTab(lastPath)
   );
 
+  const clearFilters = () => {
+    dispatch(
+      clearAppliedFiltersByScreen({ screen: SiftScreenEnum.BEAT_PLANS_SCREEN })
+    );
+  };
+
   useEffect(() => {
     switch (selectedTab) {
       case 0:
+        clearFilters();
         navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_DASHBOARD);
         break;
       case 1:
+        clearFilters();
         navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN);
         break;
       case 2:
+        clearFilters();
         navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS);
         break;
       case 3:
+        clearFilters();
         navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_ROUTES);
         break;
       case 4:
+        clearFilters();
         navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_SALES_TEAM);
         break;
       default:
