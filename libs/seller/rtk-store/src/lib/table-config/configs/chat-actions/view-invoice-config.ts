@@ -4,9 +4,6 @@ export const chatActionViewInvoiceConfig: Record<
   ChatActionViewInvoiceColumnKey,
   ColumnConfig
 > = {
-  skuCode: {
-    name: 'SKU Code',
-  },
   productTitle: {
     name: 'Product Title',
     isComponent: true,
@@ -19,18 +16,25 @@ export const chatActionViewInvoiceConfig: Record<
   //   name: 'PTS',
   //   alignment: 'flex-end',
   // },
-  orderedQuantity: {
-    name: 'Ordered Qty',
+  price: {
+    name: 'Price',
+    alignment: 'flex-end',
+  },
+  totalAmount: {
+    name: 'Total Amount',
     alignment: 'flex-end',
   },
   invoicedQuantity: {
     name: 'Invoiced Qty',
     alignment: 'flex-end',
   },
-  taxAmount: {
-    name: 'Tax Amt.',
+  discount: {
+    name: 'Discount',
     alignment: 'flex-end',
-    isVisible: false,
+  },
+  taxAmount: {
+    name: 'Total Tax',
+    alignment: 'flex-end',
   },
   invoicedAmount: {
     name: 'Invoiced Amt.',
