@@ -560,10 +560,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       dispatch(
         updateActionToastData({
           visibility: true,
-          title:
-            //@ts-ignore
-            createDraftCampaignResponse?.error?.data?.message ??
-            'Failed to Send Campaign',
+          title: 'Failed to Send Campaign',
           description: '',
           type: MultiToastType.ERROR,
         })
