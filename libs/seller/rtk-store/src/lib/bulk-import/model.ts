@@ -1229,3 +1229,17 @@ export interface GetSFTPCredentialsResponse {
   port: number;
   username: string;
 }
+
+export interface GetColumnMappingStatusResponse {
+  structuredColumnMappingStats: {
+    master: MasterEnum;
+    totalColumns: number;
+    mappedColumns: number;
+    unmappedColumns: number;
+    isMapped: boolean;
+  }[];
+  unstrucedColumnMappingStats: {
+    master: MasterEnum;
+    isMapped: boolean;
+  }[];
+}
