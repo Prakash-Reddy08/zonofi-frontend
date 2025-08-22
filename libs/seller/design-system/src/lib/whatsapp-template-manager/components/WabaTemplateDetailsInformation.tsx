@@ -95,7 +95,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
           />
         </div>
       </div>
-      <div className="waba-catalogue-info">
+      {/* <div className="waba-catalogue-info">
         <div className="waba-catalogue-info-desc">
           <GetString
             text="Catalogue Name"
@@ -150,7 +150,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
 
           <GetString text={''} fontSize="16px" />
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
