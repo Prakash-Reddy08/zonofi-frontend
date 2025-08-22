@@ -20,7 +20,7 @@ export const ChoosePlan: React.FC = () => {
 
   const [copied, setCopied] = useState<boolean>(false);
 
-  const handleCopyLink = async (e) => {
+  const handleCopyLink = async (e: React.MouseEvent) => {
     setCopied(true);
     setTimeout(async () => {
       if (navigator.clipboard)
