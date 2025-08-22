@@ -57,7 +57,7 @@ module.exports = composePlugins(
       new webpack.IgnorePlugin({
         resourceRegExp: /^\.\/locale$/,
         contextRegExp: /moment$/,
-      })
+      }),
     );
 
     // config.plugins.push(
@@ -70,7 +70,7 @@ module.exports = composePlugins(
     //   })
     // );
 
-    config.optimization.minimize = true;
+    config.optimization.minimize = false;
 
     // config.optimization.minimizer = [
     //   new TerserPlugin({
@@ -188,9 +188,9 @@ module.exports = composePlugins(
             },
           },
         ],
-      }
+      },
     );
 
     return config;
-  }
+  },
 );

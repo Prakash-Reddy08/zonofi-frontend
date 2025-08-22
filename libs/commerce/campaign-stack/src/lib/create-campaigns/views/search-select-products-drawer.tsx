@@ -74,7 +74,7 @@ export const SearchSelectProductsDrawer: React.FC<
     item: ProductVariants,
     key: string,
     truncate: number,
-    maxLimit: number
+    maxLimit: number,
   ) => {
     let limit = maxLimit;
     if (item?.id === selectedCategoryId) {
@@ -124,15 +124,15 @@ export const SearchSelectProductsDrawer: React.FC<
                             truncate,
                             false,
                             false,
-                            () => null
-                          )
+                            () => null,
+                          ),
                       )}
                   </div>
                   {itemsList?.length > maxLimit && (
                     <div
                       onClick={() => {
                         setSelectedCategoryId(
-                          selectedCategoryId === item?.id ? 0 : item?.id
+                          selectedCategoryId === item?.id ? 0 : item?.id,
                         );
                       }}
                       style={{
@@ -215,7 +215,7 @@ export const SearchSelectProductsDrawer: React.FC<
                   productIds?.some((id) => product.id === id)
                     ? onChange(
                         'draftProductIds',
-                        productIds?.filter((x) => x !== product?.id)
+                        productIds?.filter((x) => x !== product?.id),
                       )
                     : //@ts-ignore
                       onChange('draftProductIds', [...productIds, product?.id]);
@@ -232,10 +232,10 @@ export const SearchSelectProductsDrawer: React.FC<
                   assignedProductIds?.includes(product?.id?.toString())
                     ? SHARED_SVGS.ChechBoxGreySVG
                     : !product?.enabled
-                    ? SHARED_SVGS.NeutralGrey
-                    : productIds?.includes(product.id)
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.UncheckedBox
+                      ? SHARED_SVGS.NeutralGrey
+                      : productIds?.includes(product.id)
+                        ? SHARED_SVGS.CheckBoxBlueSVG
+                        : SHARED_SVGS.UncheckedBox
                 }
                 width={'15px'}
                 height={'15px'}
@@ -267,7 +267,7 @@ export const SearchSelectProductsDrawer: React.FC<
               product,
               'categoryName',
               20,
-              2
+              2,
             )}
           </div>
         ),
@@ -324,47 +324,41 @@ export const SearchSelectProductsDrawer: React.FC<
             position: 'relative',
           }}
         >
-          <div style={{ width: '97%' }}>
-            <CustomHeader
-              left={['heading']}
-              right={['search', 'filter', 'break', 'pagination']}
-              heading={{ text: 'Search and Select Products', fontSize: 14 }}
-              pagination={{
-                startRecord: productsListResponse?.data?.startRecord || 0,
-                endRecord: productsListResponse?.data?.endRecord || 0,
-                totalRecords: productsListResponse?.data?.total || 0,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(
-                  (productsListResponse?.data?.total || 0) / pageSize
-                ),
-                setPageSize: setPageSize,
-                pageSize: pageSize,
-              }}
-              search={{
-                placeholderText: 'Search by Product Name',
-                searchActiveScreen: 'addCampaignProducts',
-                handleKeyEnter: onSearchSelectEnter,
-                onCancelSearch: handleSearchSelectCancelSearch,
-              }}
-              filter={{
-                stringInputItemOptions: [StringInputItemOptions.skuCode],
-                listInputItemOptions: [
-                  ListInputItemOptions.activeStatus,
-                  ListInputItemOptions.divisions,
-                  ListInputItemOptions.categories,
-                  ListInputItemOptions.cfa,
-                  ListInputItemOptions.schemeType,
-                ],
-                sales: true,
-              }}
-            />
-          </div>
-          <div className="closeIcon">
-            <Tooltip title="Close" arrow>
-              <SHARED_SVGS.CloseIconNewComp onClick={onClose} />
-            </Tooltip>
-          </div>
+          <CustomHeader
+            left={['heading']}
+            right={['search', 'filter', 'break', 'pagination']}
+            heading={{ text: 'Select Products', fontSize: 14 }}
+            pagination={{
+              startRecord: productsListResponse?.data?.startRecord || 0,
+              endRecord: productsListResponse?.data?.endRecord || 0,
+              totalRecords: productsListResponse?.data?.total || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                (productsListResponse?.data?.total || 0) / pageSize,
+              ),
+              setPageSize: setPageSize,
+              pageSize: pageSize,
+            }}
+            search={{
+              placeholderText: 'Search by Product Name',
+              searchActiveScreen: 'campaignAddProducts',
+              handleKeyEnter: onSearchSelectEnter,
+              showEnterIcon: true,
+              onCancelSearch: handleSearchSelectCancelSearch,
+            }}
+            filter={{
+              stringInputItemOptions: [StringInputItemOptions.skuCode],
+              listInputItemOptions: [
+                ListInputItemOptions.activeStatus,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.categories,
+                ListInputItemOptions.cfa,
+                ListInputItemOptions.schemeType,
+              ],
+              sales: true,
+            }}
+          />
         </div>
         <AppliedSmartFilterView />
 

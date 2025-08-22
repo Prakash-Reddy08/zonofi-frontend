@@ -115,7 +115,7 @@ export const EmbeddedSignupScreen: React.FC<{
       'https://connect.facebook.net/en_US/fbevents.js',
       null,
       null,
-      null
+      null,
     );
     /* eslint-enable */
     if ((window as any).fbq) {
@@ -144,69 +144,69 @@ export const EmbeddedSignupScreen: React.FC<{
       fjs.parentNode.insertBefore(js, fjs);
     })(document, 'script', 'facebook-jssdk');
 
-    // window.addEventListener('message', async (event) => {
-    //   if (
-    //     event.origin !== 'https://www.facebook.com' &&
-    //     event.origin !== 'https://web.facebook.com'
-    //   ) {
-    //     console.log('event.origin: ', event);
-    //     return;
-    //   }
-    //   try {
-    //     console.log('event.data: ', event); // remove after testing
-    //     const data = JSON.parse(event.data);
-    //     console.log('message event: ', data); // remove after testing
+    window.addEventListener('message', async (event) => {
+      if (
+        event.origin !== 'https://www.facebook.com' &&
+        event.origin !== 'https://web.facebook.com'
+      ) {
+        console.log('event.origin: ', event);
+        return;
+      }
+      try {
+        console.log('event.data: ', event); // remove after testing
+        const data = JSON.parse(event.data);
+        console.log('message event: ', data); // remove after testing
 
-    //     console.log('data.event : ', data.event);
+        console.log('data.event : ', data.event);
 
-    //     if (data.event === 'FINISH') {
-    //       console.log('getting finish event');
-    //       setIsSuccess(true);
-    //     }
-    //     if (data.type === 'WA_EMBEDDED_SIGNUP') {
-    //       console.log('message event: ', data); // remove after testing
-    //       const payload: any = {
-    //         sellerWorkspaceId: sellerWorkspaceId,
-    //         event: data.event,
-    //         esLinkID: esLinkId,
-    //         data: {},
-    //       };
-    //       if (data.event === 'START') {
-    //         // No additional data needed for START
-    //       } else if (data.event === 'CANCEL') {
-    //         payload.data = {
-    //           current_step:
-    //             data.data.current_step ||
-    //             AbandonedFlowScreens.BUSINESS_ACCOUNT_SELECTION,
-    //         };
-    //       } else if (data.event === 'ERROR') {
-    //         payload.data = {
-    //           error_message: data.data.error_message || 'Unknown error',
-    //         };
-    //       } else if (
-    //         data.event === 'FINISH' ||
-    //         data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
-    //       ) {
-    //         console.log(userIdFromStore, 'userIdFromStore');
-    //         if (userId && userId?.length > 0) {
-    //           console.log('userId : ', userId);
-    //           //   await updateAgentFlowProgress(userId, 3);
-    //         }
-    //         if (data.data) {
-    //           payload.data = {
-    //             phone_number_id: data.data.phone_number_id,
-    //             waba_id: data.data.waba_id,
-    //           };
-    //         }
-    //       }
-    //       // your code goes here
-    //       embeddedSignupCallback(payload);
-    //     }
-    //   } catch {
-    //     console.log('message event: ', event.data); // remove after testing
-    //     // your code goes here
-    //   }
-    // });
+        if (data.event === 'FINISH') {
+          console.log('getting finish event');
+          setIsSuccess(true);
+        }
+        if (data.type === 'WA_EMBEDDED_SIGNUP') {
+          console.log('message event: ', data); // remove after testing
+          const payload: any = {
+            sellerWorkspaceId: sellerWorkspaceId,
+            event: data.event,
+            esLinkID: esLinkId,
+            data: {},
+          };
+          if (data.event === 'START') {
+            // No additional data needed for START
+          } else if (data.event === 'CANCEL') {
+            payload.data = {
+              current_step:
+                data.data.current_step ||
+                AbandonedFlowScreens.BUSINESS_ACCOUNT_SELECTION,
+            };
+          } else if (data.event === 'ERROR') {
+            payload.data = {
+              error_message: data.data.error_message || 'Unknown error',
+            };
+          } else if (
+            data.event === 'FINISH' ||
+            data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
+          ) {
+            console.log(userIdFromStore, 'userIdFromStore');
+            if (userId && userId?.length > 0) {
+              console.log('userId : ', userId);
+              //   await updateAgentFlowProgress(userId, 3);
+            }
+            if (data.data) {
+              payload.data = {
+                phone_number_id: data.data.phone_number_id,
+                waba_id: data.data.waba_id,
+              };
+            }
+          }
+          // your code goes here
+          embeddedSignupCallback(payload);
+        }
+      } catch {
+        console.log('message event: ', event.data); // remove after testing
+        // your code goes here
+      }
+    });
 
     return () => {
       // Clean up the event listener on component unmount
@@ -224,7 +224,7 @@ export const EmbeddedSignupScreen: React.FC<{
     console.log(
       'launchWhatsAppSignup called : ',
       typeof (window as any).FB,
-      facebookSDKLoaded
+      facebookSDKLoaded,
     );
     if (facebookSDKLoaded && typeof (window as any).FB !== 'undefined') {
       console.log('launchWhatsAppSignup');
@@ -282,7 +282,7 @@ export const EmbeddedSignupScreen: React.FC<{
             sessionInfoVersion: '3',
             setup: { solutionID: '973279847657464' },
           },
-        }
+        },
       );
     }
   };
@@ -453,7 +453,7 @@ complete the flow.`
                     window.open(appURL, '_blank');
                   } else {
                     console.log(
-                      'opening url : calling embeddedSignupCallback...'
+                      'opening url : calling embeddedSignupCallback...',
                     );
                     embeddedSignupCallback({
                       event: 'START',

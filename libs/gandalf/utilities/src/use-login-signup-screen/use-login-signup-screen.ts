@@ -50,6 +50,7 @@ export const useLoginSignupScreen = () => {
     utmContent: '',
     utmId: '',
     utmTerm: '',
+    referenceLink: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -130,7 +131,7 @@ export const useLoginSignupScreen = () => {
         ? {
             gstValidityEndDate: moment(
               sellerDetails?.gstValidTill,
-              'DD/MM/YYYY'
+              'DD/MM/YYYY',
             ).format('YYYY-MM-DD'),
           }
         : {}),
@@ -191,6 +192,7 @@ export const useLoginSignupScreen = () => {
             firmName: sellerDetails?.companyName,
             vertical: 'Brand',
             city: sellerDetails?.city,
+            reference_link: sellerDetails?.referenceLink,
             phoneNumber: sellerDetails?.phoneNumber,
             emailAddress: sellerDetails?.emailId,
             stage: 'S3',
@@ -203,13 +205,17 @@ export const useLoginSignupScreen = () => {
               x_gclid: sellerDetails?.x_gclid,
               x_fclid: sellerDetails?.x_fclid,
               x_ad_id: sellerDetails?.x_ad_id,
-              x_campaign_id: sellerDetails?.utmCampaignId,
+              x_campaign_id:
+                sellerDetails?.utmCampaign ||
+                sellerDetails?.utmCampaignId ||
+                '',
               x_content: sellerDetails?.utmContent,
               x_term: sellerDetails?.utmTerm,
               medium_id: sellerDetails?.utmId,
+              reference_link: sellerDetails?.referenceLink,
             },
           }),
-        }
+        },
       );
 
       const text = await response.json();
@@ -275,7 +281,7 @@ export const useLoginSignupScreen = () => {
     };
     const tagIdsRes = getTagIds(
       sellerDetails?.utmMedium,
-      sellerDetails?.utmSource
+      sellerDetails?.utmSource,
     );
     setTagIds(tagIdsRes);
   }, [sellerDetails?.utmMedium, sellerDetails?.utmSource]);
@@ -303,7 +309,7 @@ export const useLoginSignupScreen = () => {
       };
       const fullMessage = error?.data?.message;
       const match = fullMessage?.match(
-        /(?:Error while creating workspace:\s*)+(.*)/
+        /(?:Error while creating workspace:\s*)+(.*)/,
       );
       const finalMessage = match ? match[1] : fullMessage;
       setErrorObj({

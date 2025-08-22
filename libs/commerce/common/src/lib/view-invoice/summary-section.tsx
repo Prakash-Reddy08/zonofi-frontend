@@ -42,7 +42,7 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
     {
       header: 'Balance Amount',
       value: getFormattedAmount(
-        Number(data?.invoiceAmount) - Number(data?.paidAmount)
+        Number(data?.invoiceAmount) - Number(data?.paidAmount),
       ),
       color: '#6BBE4E',
     },
@@ -51,7 +51,7 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
       value: invoiceRaised,
     },
     {
-      header: 'LR Number',
+      header: 'Dispatch Doc Number',
       value: data?.LRNumber ?? '-',
     },
   ];
