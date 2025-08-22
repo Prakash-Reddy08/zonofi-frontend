@@ -19,6 +19,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { Strings } from '../locales';
 interface ProductsScreenSearchFilterModalProps {
   isShowInitialData?: boolean;
+  customerId?: string;
 }
 
 export const ProductsScreenSearchFilterModal = forwardRef(
@@ -26,7 +27,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const { isShowInitialData = true } = props;
+    const { isShowInitialData = true, customerId } = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
     const navigation = useNavigation();
     const route = useRoute();
@@ -81,6 +82,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
             route={route}
             closeSearch={onClose}
             isShowInitialData={isShowInitialData}
+            customerId={customerId}
           />
         )}
       </BottomSheetModalWrapper>
