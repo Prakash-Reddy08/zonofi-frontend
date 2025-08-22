@@ -560,10 +560,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       dispatch(
         updateActionToastData({
           visibility: true,
-          title:
-            //@ts-ignore
-            createDraftCampaignResponse?.error?.data?.message ??
-            'Failed to Send Campaign',
+          title: 'Failed to Send Campaign',
           description: '',
           type: MultiToastType.ERROR,
         })
@@ -643,6 +640,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
+      campId &&
+      !_.isEmpty(campId) &&
+      actionType !== CampaignActionType.CAMPAIGN_EDIT
+    ) {
+      formData.append('id', campId);
+    }
+
+    if (
       campaignData?.audienceType === 'ctwa' ||
       campaignData?.whatsAddEnabled
     ) {
@@ -684,14 +689,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
     if (s3Url && !_.isEmpty(s3Url)) {
       formData.append('urls[]', s3Url);
-    }
-
-    if (
-      campId &&
-      !_.isEmpty(campId) &&
-      actionType !== CampaignActionType.CAMPAIGN_EDIT
-    ) {
-      formData.append('id', campId);
     }
 
     if (
