@@ -137,6 +137,8 @@ export const NotificationCard: React.FC<NotificationCard> = ({
           isSelected: currentNotification?.isSms,
           onPress: () => onHandleNotification(NotificationPreference.IS_SMS),
         },
+      ],
+      [
         {
           label: Strings.WHATSAPP,
           isSelected: currentNotification?.isWhatsappNotificationEnabled,
@@ -179,7 +181,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
             setIsSwitchOn(value);
           }}
           value={isSwitchOn}
-          style={{ transform: [{ scaleX: 0.7 }, { scaleY: 0.7 }] }}
+          style={{ transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }] }}
         />
       </View>
       {infoMessage && (
