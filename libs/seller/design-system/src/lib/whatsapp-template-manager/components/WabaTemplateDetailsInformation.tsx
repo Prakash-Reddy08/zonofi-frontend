@@ -114,7 +114,12 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
             />
 
             <TexWithTruncate
-              title={catalogueDetails?.catalogName ?? '-'}
+              title={
+                catalogueDetails?.catalogName &&
+                catalogueDetails?.catalogName?.length > 0
+                  ? catalogueDetails?.catalogName
+                  : '-'
+              }
               truncateValue={20}
             />
           </div>
@@ -125,7 +130,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
               fontColor="#8C8C8C"
             />
             <GetString
-              text={catalogueDetails?.catalogId ?? '-'}
+              text={(catalogueDetails?.catalogId ?? '-') || '-'}
               fontSize="16px"
             />
           </div>
@@ -162,7 +167,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
           <div className="waba-catalogue-info-desc">
             <GetString text="" fontSize="14px" fontColor="#8C8C8C" />
 
-            <GetString text={''} fontSize="16px" />
+            <GetString text={'-'} fontSize="16px" />
           </div>
         </div>
       )}
