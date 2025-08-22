@@ -50,6 +50,7 @@ export const useLoginSignupScreen = () => {
     utmContent: '',
     utmId: '',
     utmTerm: '',
+    referenceLink: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -191,6 +192,7 @@ export const useLoginSignupScreen = () => {
             firmName: sellerDetails?.companyName,
             vertical: 'Brand',
             city: sellerDetails?.city,
+            reference_link: sellerDetails?.referenceLink,
             phoneNumber: sellerDetails?.phoneNumber,
             emailAddress: sellerDetails?.emailId,
             stage: 'S3',
@@ -203,10 +205,14 @@ export const useLoginSignupScreen = () => {
               x_gclid: sellerDetails?.x_gclid,
               x_fclid: sellerDetails?.x_fclid,
               x_ad_id: sellerDetails?.x_ad_id,
-              x_campaign_id: sellerDetails?.utmCampaignId,
+              x_campaign_id:
+                sellerDetails?.utmCampaign ||
+                sellerDetails?.utmCampaignId ||
+                '',
               x_content: sellerDetails?.utmContent,
               x_term: sellerDetails?.utmTerm,
               medium_id: sellerDetails?.utmId,
+              reference_link: sellerDetails?.referenceLink,
             },
           }),
         }
