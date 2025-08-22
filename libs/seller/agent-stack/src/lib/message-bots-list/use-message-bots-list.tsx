@@ -42,6 +42,10 @@ export const useMessageBotsList = ({
     lastUpdated: {
       name: 'Last Updated On',
     },
+    responses: {
+      name: 'Responses',
+      field: 'component',
+    },
     action: {
       name: 'Actions',
       field: 'component',
@@ -54,7 +58,7 @@ export const useMessageBotsList = ({
     () => {},
     '',
     () => {},
-    ''
+    '',
   );
 
   const getStatusTag = (status: boolean) => {
@@ -94,7 +98,7 @@ export const useMessageBotsList = ({
     window.open(
       `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${id}/edit?token=${token}`
+      }.zotok.ai/typebots/${id}/edit?token=${token}`,
     );
   };
 
@@ -114,6 +118,10 @@ export const useMessageBotsList = ({
           },
         },
       ];
+
+      const onViewResults = () => {
+        navigate(`${ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.method(item?.id)}`);
+      };
 
       return {
         botName: (
@@ -136,6 +144,14 @@ export const useMessageBotsList = ({
         completedSessions: item?.analytics?.completedSessions,
         status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
         lastUpdated: moment(item?.updatedAt).fromNow(),
+        responses: (
+          <span
+            className="message-bots-list-view-link primary-font-regular"
+            onClick={onViewResults}
+          >
+            View
+          </span>
+        ),
         action: <KebabMenu options={kebabOptions} />,
       };
     });
