@@ -15,7 +15,6 @@ if (isIos()) {
   appToken = getConfigValue('NEW_RELIC_ANDROID_TOKEN');
 }
 
-// Only run in dev mode
 if (__DEV__) {
   // Hook fetch to log requests
   global._fetch = global._fetch ?? fetch;
