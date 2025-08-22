@@ -30,6 +30,8 @@ import {
   GetBeatPlanCalenderResponse,
   GetBeatPlansFilterResponse,
   GetBeatPlansFilterRequest,
+  GetBeatPlanDayViewResponse,
+  GetBeatPlanDayViewRequest,
 } from './model';
 
 export const beatPlansApi = Api.injectEndpoints({
@@ -87,6 +89,21 @@ export const beatPlansApi = Api.injectEndpoints({
           url: `/hub/orgs/api/beat-plan/schedule-calendar-view`,
           method: 'POST',
           params: otherPramas,
+          body,
+        };
+      },
+    }),
+
+    getBeatPlanDayView: builder.mutation<
+      GetBeatPlanDayViewResponse,
+      GetBeatPlanDayViewRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/calendar/day-view`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
           body,
         };
       },
@@ -285,7 +302,8 @@ export const {
   useLazyGetRouteScheduleQuery,
   useUpdateBeatPlanMutation,
   useLazyGetBeatBlanByIdQuery,
-  useGetBeatPlansMutation,
-  useGetCalenderBeatPlansMutation,
+  useGetBeatPlanCalenderViewMutation,
+  useGetBeatPlanListViewMutation,
+  useGetBeatPlanDayViewMutation,
   useGetBeatPlansFiltersMutation,
 } = beatPlansApi;
