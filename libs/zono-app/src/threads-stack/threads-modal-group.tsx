@@ -16,13 +16,13 @@ import {
   useAppSelector,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import { FeedsModal } from '../bottom-navigation-stack';
 import { SmartFilter } from '../smart-filter';
 import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import { ActiveCheckInModal } from '../sales-stack';
 import { Toast } from '../common';
 import { CustomerSuccessModal } from '../customer-stack';
+import { FeedsModal } from '../bottom-navigation-stack/feeds-modal';
 
 interface ThreadsModalGroupProps {
   filterScreen?: MobileSiftScreen;

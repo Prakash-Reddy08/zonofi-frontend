@@ -12,6 +12,7 @@ interface ImageBoxProps {
   currentImageIndex: number;
   onLongPress: (id: string) => void;
   onUpdateCurrentImgIndex?: (index: number) => void;
+  showRemoveButton?: boolean;
 }
 
 export const ImageBox: React.FC<ImageBoxProps> = ({
@@ -20,6 +21,7 @@ export const ImageBox: React.FC<ImageBoxProps> = ({
   onLongPress,
   onUpdateCurrentImgIndex,
   currentImageIndex,
+  showRemoveButton,
 }) => {
   return (
     <TouchableOpacity
@@ -48,7 +50,7 @@ export const ImageBox: React.FC<ImageBoxProps> = ({
           },
         ]}
       />
-      {currentImageIndex === index && (
+      {showRemoveButton && currentImageIndex === index && (
         <View
           style={[StyleSheet.absoluteFillObject, globalStyles.alCentJcCenter]}
         >

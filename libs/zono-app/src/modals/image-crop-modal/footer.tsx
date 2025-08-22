@@ -13,6 +13,7 @@ interface FooterProps {
   currentImgIndex?: number;
   onUpdateCurrentImgIndex?: (index: number) => void;
   onRemoveImage: (id: string) => void;
+  showRemoveButton?: boolean;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -21,6 +22,7 @@ export const Footer: React.FC<FooterProps> = ({
   currentImgIndex,
   onUpdateCurrentImgIndex,
   onRemoveImage,
+  showRemoveButton,
 }) => {
   return (
     <View
@@ -52,6 +54,7 @@ export const Footer: React.FC<FooterProps> = ({
               currentImageIndex={currentImgIndex!}
               onUpdateCurrentImgIndex={onUpdateCurrentImgIndex}
               onLongPress={onRemoveImage}
+              showRemoveButton={showRemoveButton}
             />
           ))}
       </ScrollView>

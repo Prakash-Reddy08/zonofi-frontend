@@ -214,8 +214,8 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                   { color: colors['lightTheme'].textPrimary },
                 ]}
               >
-                {schemeItem.pts
-                  ? `₹${(Number(schemeItem.pts) / 100 ?? 0).toFixed(2)}`
+                {schemeItem?.pts
+                  ? `₹${(Number(schemeItem.pts) / 100 || 0).toFixed(2)}`
                   : '-'}
               </Text>
             </View>
