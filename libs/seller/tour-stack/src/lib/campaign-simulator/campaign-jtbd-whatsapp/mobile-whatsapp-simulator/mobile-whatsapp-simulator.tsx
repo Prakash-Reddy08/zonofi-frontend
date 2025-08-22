@@ -89,6 +89,7 @@ export const MobileWhatsappSimulator: React.FC<
           groupedMessages={groupedMessages}
           publishQuickReply={publishQuickReply}
           onMenuClick={onMenuClick}
+          firmName={firmName}
         />
       </div>
       <div className="mobile-whatsapp-simulator-footer">
