@@ -647,7 +647,13 @@ export interface BeatPlanCalenderItem {
 }
 
 export interface GetBeatPlanCalenderResponse {
-  data: BeatPlanCalenderItem[];
+  data: {
+    date: string;
+    teamMemberData: {
+      teamMemberName: string;
+      teamMemberPhone: string;
+    }[];
+  }[];
 }
 
 export interface GetBeatPlansFilterResponse {

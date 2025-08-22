@@ -62,18 +62,35 @@ export const beatPlansApi = Api.injectEndpoints({
       },
     }),
 
-    getBeatPlans: builder.mutation<GetBeatPlansResponse, GetBeatPlansRequest>({
+    getBeatPlanListView: builder.mutation<
+      GetBeatPlansResponse,
+      GetBeatPlansRequest
+    >({
       query(arg) {
         const { body, ...otherPramas } = arg;
         return {
-          url: `/hub/orgs/api/beat-plan/calendar/data`,
+          url: `/hub/orgs/api/beat-plan/schedule-list-view`,
           method: 'POST',
           params: otherPramas,
           body,
         };
       },
     }),
-    //
+
+    getBeatPlanCalenderView: builder.mutation<
+      GetBeatPlanCalenderResponse,
+      GetBeatPlansRequest
+    >({
+      query(arg) {
+        const { body, ...otherPramas } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/schedule-calendar-view`,
+          method: 'POST',
+          params: otherPramas,
+          body,
+        };
+      },
+    }),
 
     getBeatPlansFilters: builder.mutation<
       GetBeatPlansFilterResponse,
@@ -144,21 +161,6 @@ export const beatPlansApi = Api.injectEndpoints({
             })
           );
         });
-      },
-    }),
-
-    getCalenderBeatPlans: builder.mutation<
-      GetBeatPlanCalenderResponse,
-      GetBeatPlansRequest
-    >({
-      query(arg) {
-        const { body, ...otherPramas } = arg;
-        return {
-          url: `/hub/orgs/api/beat-plan/calendar/data`,
-          method: 'POST',
-          params: otherPramas,
-          body,
-        };
       },
     }),
 
