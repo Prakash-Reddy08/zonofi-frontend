@@ -449,18 +449,19 @@ export const useCampaignJtbdCreation = () => {
   }, [selectedTrialImage]);
 
   useEffect(() => {
-    if (
-      createTrialCampaignRes?.isSuccess &&
-      createTrialCampaignRes?.data?.statusCode === 201
-    ) {
-      getCampaignList({
-        sellerWorkspaceId: workspace.id,
-        workspaceId: workspace.id,
-        body: {
-          imagePreview: ['LIST'],
-        },
-        params: {},
-      });
+    if (createTrialCampaignRes?.isSuccess) {
+      if (createTrialCampaignRes?.data?.statusCode === 201) {
+        getCampaignList({
+          sellerWorkspaceId: workspace.id,
+          workspaceId: workspace.id,
+          body: {
+            imagePreview: ['LIST'],
+          },
+          params: {},
+        });
+      } else if (createTrialCampaignRes?.data?.statusCode === 500) {
+        createTrialCampaign();
+      }
     }
   }, [createTrialCampaignRes]);
 
