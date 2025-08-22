@@ -17,4 +17,4 @@ const Icon = ({ name, size = 20, color = '#000', ...props }) => {
 };
 
 export default Icon;
-module.exports = Icon;
+// module.exports = Icon;
