@@ -14,6 +14,7 @@ const trueNotification = {
   isNative: true,
   isSms: true,
   isWeb: true,
+  isWhatsappNotificationEnabled: true,
   partyType: PartyType.BUYER,
 };
 
@@ -22,12 +23,13 @@ const falseNotification = {
   isNative: false,
   isSms: false,
   isWeb: false,
+  isWhatsappNotificationEnabled: false,
   partyType: PartyType.BUYER,
 };
 
 interface NotificationCard {
   label: string;
-  infoMessage: string;
+  infoMessage?: string;
   appId: AppId;
   allNotifications: NotificationPreferences[];
   onUpdateNotification: (notification: NotificationPreferences) => void;
@@ -40,7 +42,7 @@ const isDefined = (value) => {
 
 export const NotificationCard: React.FC<NotificationCard> = ({
   label,
-  infoMessage,
+  infoMessage = '',
   appId,
   allNotifications,
   onUpdateNotification,
@@ -48,7 +50,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
 }) => {
   const partyType = React.useMemo(
     () => (isSeller ? PartyType.SELLER : PartyType.BUYER),
-    [isSeller],
+    [isSeller]
   );
 
   const currentNotification = React.useMemo(() => {
@@ -56,7 +58,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
       (notification) =>
         notification.appId === appId &&
         notification.partyType ===
-          (isSeller ? PartyType.SELLER : PartyType.BUYER),
+          (isSeller ? PartyType.SELLER : PartyType.BUYER)
     );
   }, [allNotifications, isSeller]);
 
@@ -65,7 +67,8 @@ export const NotificationCard: React.FC<NotificationCard> = ({
       currentNotification?.[NotificationPreference.IS_EMAIL] ||
       currentNotification?.[NotificationPreference.IS_NATIVE] ||
       currentNotification?.[NotificationPreference.IS_SMS] ||
-      currentNotification?.[NotificationPreference.IS_WEB]
+      currentNotification?.[NotificationPreference.IS_WEB] ||
+      currentNotification?.[NotificationPreference.IS_WHATSAPP]
     )
       return true;
     return false;
@@ -73,9 +76,18 @@ export const NotificationCard: React.FC<NotificationCard> = ({
 
   const [isSwitchOn, setIsSwitchOn] = React.useState(isAnyNotificationChecked);
 
-  const onHandleNotification = (key: string) => {
+  const onHandleNotification = (
+    key: keyof Pick<
+      NotificationPreferences,
+      | 'isEmail'
+      | 'isNative'
+      | 'isSms'
+      | 'isWeb'
+      | 'isWhatsappNotificationEnabled'
+    >
+  ) => {
     if (isDefined(currentNotification?.[key])) {
-      const value = currentNotification[key];
+      const value = currentNotification?.[key];
       const tempNotification = {
         ...currentNotification,
         [key]: !value,
@@ -97,7 +109,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
         });
       }
     },
-    [appId],
+    [appId]
   );
 
   const notificationOptions = React.useMemo(
@@ -126,8 +138,16 @@ export const NotificationCard: React.FC<NotificationCard> = ({
           onPress: () => onHandleNotification(NotificationPreference.IS_SMS),
         },
       ],
+      [
+        {
+          label: Strings.WHATSAPP,
+          isSelected: currentNotification?.isWhatsappNotificationEnabled,
+          onPress: () =>
+            onHandleNotification(NotificationPreference.IS_WHATSAPP),
+        },
+      ],
     ],
-    [currentNotification],
+    [currentNotification]
   );
 
   return (
@@ -161,24 +181,27 @@ export const NotificationCard: React.FC<NotificationCard> = ({
             setIsSwitchOn(value);
           }}
           value={isSwitchOn}
-          style={{ transform: [{ scaleX: 0.7 }, { scaleY: 0.7 }] }}
+          style={{ transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }] }}
         />
       </View>
-      <Text
-        style={[
-          globalStyles.ttHovesRegular10,
-          { color: colors['lightTheme'].spanishGray },
-        ]}
-      >
-        {infoMessage}
-      </Text>
+      {infoMessage && (
+        <Text
+          style={[
+            globalStyles.ttHovesRegular10,
+            { color: colors['lightTheme'].spanishGray },
+          ]}
+        >
+          {infoMessage}
+        </Text>
+      )}
+
       <View style={[globalStyles.gap12, globalStyles.m16]}>
         {notificationOptions.map((notification, index) => (
           <View key={index} style={[globalStyles.flexRow]}>
             {notification.map((item, index) => (
               <CheckBoxWithLabel
                 disabled={false}
-                key={`${index}${infoMessage}`}
+                key={index}
                 label={item.label}
                 isSelected={item.isSelected || false}
                 onPress={item.onPress}

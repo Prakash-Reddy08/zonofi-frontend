@@ -20,12 +20,15 @@ import { Strings } from '../locales';
 
 interface Props {
   isShowInitialData?: boolean;
+  customerId?: string;
 }
 
 export const ProductsScreenSearchFilterModal = forwardRef(
-  (props: Props, ref: Ref<BottomSheetModal>) => {
-    const { isShowInitialData = true } = props;
-
+  (props: ProductsScreenSearchFilterModalProps, ref: Ref<BottomSheetModal>) => {
+    const snapPoints = React.useMemo(() => ['100%'], []);
+    const insets = useSafeAreaInsets();
+    const statusBarHeight = insets.top;
+    const { isShowInitialData = true, customerId } = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
     const navigation = useNavigation();
@@ -79,9 +82,10 @@ export const ProductsScreenSearchFilterModal = forwardRef(
             route={route}
             closeSearch={handleClose}
             isShowInitialData={isShowInitialData}
+            customerId={customerId}
           />
         )}
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

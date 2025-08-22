@@ -34,6 +34,7 @@ import { TemplateSearchCard } from '../template-search-card/template-search-card
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 import { FileUploadOutput } from '@zonofi/common';
 import { CustomDateDropdown } from '../custom-date-dropdown/custom-date-dropdown';
+import { useSearchParams } from 'react-router-dom';
 
 export interface TostMsg {
   toast: boolean;
@@ -45,6 +46,7 @@ export interface TostMsg {
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const tabs = ['Default Templates', 'Custom Templates', 'Consumption Metrics'];
+
   const searchText = useAppSelector(getSearchKey);
 
   const updatedToast = useAppSelector(getUpdatedToast);
@@ -208,12 +210,12 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
         }
         bgColor={
           getColor(
-            getStatusLabel(item?.templateDetails?.status || item?.status),
+            getStatusLabel(item?.templateDetails?.status || item?.status)
           ).bgColor
         }
         fontColor={
           getColor(
-            getStatusLabel(item?.templateDetails?.status || item?.status),
+            getStatusLabel(item?.templateDetails?.status || item?.status)
           ).fontColor
         }
         enableDivider={true}
@@ -269,7 +271,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
         updatedToast?.toast,
         updatedToast?.toastType,
         updatedToast?.msg,
-        updatedToast?.title,
+        updatedToast?.title
       );
       setToastMsg({
         toast: updatedToast?.toast,
@@ -284,7 +286,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             toastType: ToastType.ERROR,
             msg: '',
             title: '',
-          }),
+          })
         );
         setToastMsg({
           toast: false,
@@ -302,7 +304,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     if (getTemplateListDataResponse?.error as FetchBaseQueryError) {
       handleError(
         getTemplateListDataResponse.error as FetchBaseQueryError,
-        'GET Request Error!',
+        'GET Request Error!'
       );
     }
   }, [getTemplateListDataResponse]);
@@ -311,7 +313,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     if (templateCustomResponse?.error as FetchBaseQueryError) {
       handleError(
         templateCustomResponse.error as FetchBaseQueryError,
-        'Update Error!',
+        'Update Error!'
       );
     }
   }, [templateCustomResponse]);
@@ -320,7 +322,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     if (searchTemplateApiResponse?.error as FetchBaseQueryError) {
       handleError(
         searchTemplateApiResponse.error as FetchBaseQueryError,
-        'Invalid SearchKey',
+        'Invalid SearchKey'
       );
     }
   }, [searchTemplateApiResponse]);
@@ -329,7 +331,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     if (deleteTemplateApiResponse?.error as FetchBaseQueryError) {
       handleError(
         deleteTemplateApiResponse.error as FetchBaseQueryError,
-        'Failed To Delete',
+        'Failed To Delete'
       );
     }
   }, [deleteTemplateApiResponse]);
@@ -370,10 +372,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   useEffect(() => {
     console.log('appliedFilters : ', appliedFilters);
     const getSelectedStatus = getSelectedIds(
-      ListInputItemOptions.TemplateStatus,
+      ListInputItemOptions.TemplateStatus
     );
     const getSelectedCategory = getSelectedIds(
-      ListInputItemOptions.TemplateCategory,
+      ListInputItemOptions.TemplateCategory
     );
     const getSelectedLanguage = getSelectedIds(ListInputItemOptions.Language);
     console.log('getSelectedStatus : ', getSelectedStatus);
@@ -414,21 +416,21 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
         date: item.date,
         AuthCount: displayRow(
           item?.auth_conversation_charge,
-          item?.auth_conversation_count,
+          item?.auth_conversation_count
         ),
         marketingCount: displayRow(
           item?.marketing_conversation_charge,
-          item?.marketing_conversation_count,
+          item?.marketing_conversation_count
         ),
         serviceCount: displayRow(
           item?.service_conversation_charge,
-          item?.service_conversation_count,
+          item?.service_conversation_count
         ),
         utilityCount: displayRow(
           item?.utility_conversation_charge,
-          item?.utility_conversation_count,
+          item?.utility_conversation_count
         ),
-      }),
+      })
     );
   }, [consumptionMetricsResponse]);
 
@@ -507,7 +509,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                 pageNo: pageNo,
                 lastPage: Math.ceil(
                   (getTemplateListDataResponse?.data?.pagination?.total || 0) /
-                    pageSize,
+                    pageSize
                 ),
                 setPageSize: setPageSize,
                 pageSize: pageSize,

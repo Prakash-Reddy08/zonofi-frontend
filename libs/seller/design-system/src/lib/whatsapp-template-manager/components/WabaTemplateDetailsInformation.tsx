@@ -1,7 +1,8 @@
 import { WABACatalogueDetails } from '@zonofi/seller-rtk-store';
 import { TexWithTruncate } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 export const WabaTemplatesDetailsInformation: React.FC<any> = ({
   wabaTemplateList,
@@ -10,9 +11,17 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
   wabaTemplateList: any;
   catalogueDetails: WABACatalogueDetails;
 }) => {
+  const [searchParams] = useSearchParams();
+  const isCoexistence = searchParams.get('isCoexistence');
+  useEffect(() => {
+    console.log('isCoexistence', isCoexistence);
+  }, [isCoexistence]);
+
   return (
     <div className="waba-templates-info-container">
-      <div className="waba-templates-info">
+      <div
+        className={`waba-templates-info ${isCoexistence ? 'coexistance' : ''}`}
+      >
         <div className="waba-templates-info-desc">
           <GetString text="WABA ID" fontSize="14px" fontColor="#8C8C8C" />
 
@@ -32,7 +41,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
               wabaTemplateList?.whatsappPhoneNo
                 ? `+${wabaTemplateList.whatsappPhoneNo.slice(
                     0,
-                    2,
+                    2
                   )} ${wabaTemplateList.whatsappPhoneNo.slice(2)}`
                 : '-'
             }
@@ -95,62 +104,73 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
           />
         </div>
       </div>
-      <div className="waba-catalogue-info">
-        <div className="waba-catalogue-info-desc">
-          <GetString
-            text="Catalogue Name"
-            fontSize="14px"
-            fontColor="#8C8C8C"
-          />
+      {isCoexistence === 'false' && (
+        <div className="waba-catalogue-info">
+          <div className="waba-catalogue-info-desc">
+            <GetString
+              text="Catalogue Name"
+              fontSize="14px"
+              fontColor="#8C8C8C"
+            />
 
-          <TexWithTruncate
-            title={catalogueDetails?.catalogName ?? '-'}
-            truncateValue={20}
-          />
-        </div>
-        <div className="waba-catalogue-info-desc">
-          <GetString text="Catalogue ID" fontSize="14px" fontColor="#8C8C8C" />
-          <GetString
-            text={catalogueDetails?.catalogId ?? '-'}
-            fontSize="16px"
-          />
-        </div>
-        <div className="waba-catalogue-info-desc">
-          <GetString
-            text="Products Synced"
-            fontSize="14px"
-            fontColor="#8C8C8C"
-          />
+            <TexWithTruncate
+              title={
+                catalogueDetails?.catalogName &&
+                catalogueDetails?.catalogName?.length > 0
+                  ? catalogueDetails?.catalogName
+                  : '-'
+              }
+              truncateValue={20}
+            />
+          </div>
+          <div className="waba-catalogue-info-desc">
+            <GetString
+              text="Catalogue ID"
+              fontSize="14px"
+              fontColor="#8C8C8C"
+            />
+            <GetString
+              text={(catalogueDetails?.catalogId ?? '-') || '-'}
+              fontSize="16px"
+            />
+          </div>
+          <div className="waba-catalogue-info-desc">
+            <GetString
+              text="Products Synced"
+              fontSize="14px"
+              fontColor="#8C8C8C"
+            />
 
-          <GetString
-            text={catalogueDetails?.productsCount?.toString() ?? '-'}
-            fontSize="16px"
-          />
-        </div>
-        <div className="waba-catalogue-info-desc">
-          <GetString
-            text="Last Synced Date"
-            fontSize="14px"
-            fontColor="#8C8C8C"
-          />
+            <GetString
+              text={catalogueDetails?.productsCount?.toString() ?? '-'}
+              fontSize="16px"
+            />
+          </div>
+          <div className="waba-catalogue-info-desc">
+            <GetString
+              text="Last Synced Date"
+              fontSize="14px"
+              fontColor="#8C8C8C"
+            />
 
-          <GetString text={'-'} fontSize="16px" />
-        </div>
-        <div className="waba-catalogue-info-desc">
-          <GetString
-            text="Catalogue Status"
-            fontSize="14px"
-            fontColor="#8C8C8C"
-          />
+            <GetString text={'-'} fontSize="16px" />
+          </div>
+          <div className="waba-catalogue-info-desc">
+            <GetString
+              text="Catalogue Status"
+              fontSize="14px"
+              fontColor="#8C8C8C"
+            />
 
-          <GetString text={'-'} fontSize="16px" />
-        </div>
-        <div className="waba-catalogue-info-desc">
-          <GetString text="" fontSize="14px" fontColor="#8C8C8C" />
+            <GetString text={'-'} fontSize="16px" />
+          </div>
+          <div className="waba-catalogue-info-desc">
+            <GetString text="" fontSize="14px" fontColor="#8C8C8C" />
 
-          <GetString text={''} fontSize="16px" />
+            <GetString text={'-'} fontSize="16px" />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
