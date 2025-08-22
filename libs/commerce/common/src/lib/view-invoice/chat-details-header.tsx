@@ -7,7 +7,7 @@ interface ChatDetailsHeaderProps {
   onClose?: (value: React.SetStateAction<boolean>) => void;
   goBack: () => void;
   isBackShow: boolean;
-  headerText: string;
+  headerText: string | React.ReactNode;
   showClose?: boolean;
 }
 export const ChatDetailsHeader: React.FC<ChatDetailsHeaderProps> = ({

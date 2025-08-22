@@ -410,6 +410,11 @@ export const ALL_ROUTES: any = {
     permissions: [],
   },
   AI_AGENT_WORKFLOWS: { path: '/admin/ai-agent/workflows', permissions: [] },
+  AI_AGENT_WORKFLOWS_RESPONSES: {
+    path: '/admin/ai-agent/workflows/response/:id',
+    permissions: [],
+    method: (id: string) => `/admin/ai-agent/workflows/response/${id}`,
+  },
   AI_AGENT_TASKS: { path: '/admin/ai-agent/tasks', permissions: [] },
   AI_AGENT_KNOWLEDGE: { path: '/admin/ai-agent/knowledge', permissions: [] },
   AI_AGENT_GUIDANCE: { path: '/admin/ai-agent/guidance', permissions: [] },

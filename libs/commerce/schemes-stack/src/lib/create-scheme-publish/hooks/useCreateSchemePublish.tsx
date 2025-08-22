@@ -1,4 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import React from 'react';
 import {
   useAppSelector,
   useLazyGetAllLocationsQuery,

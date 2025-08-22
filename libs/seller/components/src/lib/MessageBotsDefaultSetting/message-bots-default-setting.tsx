@@ -1181,6 +1181,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                   [...selectedSegments, ...selectedRoutes].length
                 } Segments added successfully`,
               });
+
               setSelectedSegments(
                 [...selectedSegments, ...selectedRoutes].map((item) => ({
                   id: item.id,

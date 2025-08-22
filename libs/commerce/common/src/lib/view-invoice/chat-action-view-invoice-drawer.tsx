@@ -10,6 +10,7 @@ import {
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
   downloadFile,
@@ -24,6 +25,8 @@ import { ChatDetailsHeader } from './chat-details-header';
 import { InvoiceDetails } from './invoice-details';
 import _ from 'lodash';
 import { InvoiceMediaWrapper } from './chat-action-view-invoice-media-wrapper';
+import moment from 'moment';
+import InvoiceStatusTags from '../invoice-status-tags/invoice-status-tags';
 
 export const ChatActionViewInvoiceDrawer: React.FC<{
   isWindowComponent?: boolean;
@@ -163,76 +166,113 @@ export const ChatActionViewInvoiceDrawer: React.FC<{
   const invoiceData = filteredData?.length > 0 ? filteredData : invoiceLines;
 
   const mainComponent = (
-    <>
-      <main className="invoice-container">
-        {actionDrawer?.onClickNavigation && (
-          <ChatDetailsHeader
-            goBack={() => {
-              actionDrawer?.onClickNavigation &&
-                actionDrawer?.onClickNavigation();
-            }}
-            isBackShow={true}
-            headerText={'Invoice Details'}
-            showClose={true}
-            onClose={onCloseActionDrawer}
-          />
-        )}
-        <DetailsHeader
-          data={response?.data}
-          onClose={onCloseActionDrawer}
-          hideCloseIcon={
-            hideCloseIcon || !_.isUndefined(actionDrawer?.onClickNavigation)
-          }
-        />
-        <SummarySection data={response?.data} />
-        <div
-          style={{
-            ...globalStyles.mL16,
-            ...globalStyles.mR16,
+    <main className="invoice-container">
+      {actionDrawer?.onClickNavigation && (
+        <ChatDetailsHeader
+          goBack={() => {
+            actionDrawer?.onClickNavigation &&
+              actionDrawer?.onClickNavigation();
           }}
-        >
-          {getUploadedMediaResponse?.data?.map((item, index) => {
-            return (
-              <InvoiceMediaWrapper
-                src={item?.url}
-                downloadInvoiceFile={(src, mediaType) =>
-                  downloadInvoiceFile(src, index, mediaType)
-                }
-                details={item}
-                key={index}
-                isDownloading={downloadingFileId === index}
-                index={index + 1}
-                docNumber={response?.data?.docNumber ?? ''}
-              />
-            );
-          })}
-        </div>
+          isBackShow={true}
+          headerText={
+            <div
+              className="sub-title primary-font-semibold"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+            >
+              <div
+                className="sub-title-item"
+                style={{ display: 'flex', gap: '8px', alignItems: 'center' }}
+              >
+                <SHARED_SVGS.DateIcon />
+                <span className="comms-font-size-regular">
+                  {moment(response?.data?.invoiceDate).format('MMM D, hh:mm')}
+                </span>
+              </div>
+              <div
+                className="sub-title-item"
+                style={{ display: 'flex', gap: '8px', alignItems: 'center' }}
+              >
+                <SHARED_SVGS.ThreadIcon />
+                {response?.data?.docNumber && (
+                  <span
+                    style={theme.fontConfig.semiBold}
+                    className="comms-font-size-regular"
+                  >
+                    {`Invoice No: ${response?.data?.docNumber || '-'}`}
+                  </span>
+                )}
+              </div>
+              {response?.data?.invoiceStatus && (
+                <InvoiceStatusTags
+                  invoiceStatus={response?.data?.invoiceStatus}
+                />
+              )}
+            </div>
+          }
+          showClose={true}
+          onClose={onCloseActionDrawer}
+        />
+      )}
+      <DetailsHeader
+        data={response?.data}
+        onClose={onCloseActionDrawer}
+        hideCloseIcon={
+          hideCloseIcon || !_.isUndefined(actionDrawer?.onClickNavigation)
+        }
+        hideSubtitle
+      />
+      <SummarySection data={response?.data} />
+      <div
+        style={{
+          ...globalStyles.mL16,
+          ...globalStyles.mR16,
+        }}
+      >
+        {getUploadedMediaResponse?.data?.map((item, index) => {
+          return (
+            <InvoiceMediaWrapper
+              src={item?.url}
+              downloadInvoiceFile={(src, mediaType) =>
+                downloadInvoiceFile(src, index, mediaType)
+              }
+              details={item}
+              key={index}
+              isDownloading={downloadingFileId === index}
+              index={index + 1}
+              docNumber={response?.data?.docNumber ?? ''}
+            />
+          );
+        })}
+      </div>
 
-        {response?.isLoading ? (
-          <TableSkeleton columnCount={3} />
-        ) : response?.isError ? (
-          <span
-            className="comms-font-size-medium"
-            style={{ ...theme.fontConfig.regular, padding: 16 }}
-          >
-            Something went wrong!
-          </span>
-        ) : (
-          <InvoiceDetails
-            filteredData={invoiceData}
-            setFilteredData={setFilteredData}
-            searchActive={searchActive}
-            setSearchActive={setSearchActive}
-            searchKey={searchKey}
-            setSearchKey={setSearchKey}
-            setSortBy={setSortBy}
-            sortDirection={sortDirection}
-            setSortDirection={setSortDirection}
-            data={response?.data?.lines ? response?.data?.lines : []}
-          />
-        )}
-      </main>
-    </>
+      {response?.isLoading ? (
+        <TableSkeleton columnCount={3} />
+      ) : response?.isError ? (
+        <span
+          className="comms-font-size-medium"
+          style={{ ...theme.fontConfig.regular, padding: 16 }}
+        >
+          Something went wrong!
+        </span>
+      ) : (
+        <InvoiceDetails
+          filteredData={invoiceData}
+          setFilteredData={setFilteredData}
+          searchActive={searchActive}
+          setSearchActive={setSearchActive}
+          searchKey={searchKey}
+          setSearchKey={setSearchKey}
+          setSortBy={setSortBy}
+          sortDirection={sortDirection}
+          setSortDirection={setSortDirection}
+          data={response?.data?.lines ? response?.data?.lines : []}
+        />
+      )}
+    </main>
   );
 
   if (isWindowComponent) {

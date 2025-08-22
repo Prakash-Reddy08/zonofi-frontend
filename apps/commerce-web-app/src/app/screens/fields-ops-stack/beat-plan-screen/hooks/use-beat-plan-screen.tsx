@@ -17,8 +17,9 @@ import {
   dispatch,
   MultiToastType,
   updateSearchActive,
-  useGetBeatPlansMutation,
-  useGetCalenderBeatPlansMutation,
+  useGetBeatPlanCalenderViewMutation,
+  useGetBeatPlanListViewMutation,
+  useGetBeatPlanDayViewMutation,
   ColumnConfig,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
@@ -42,9 +43,10 @@ export interface ListItemOptions {
 }
 
 export const useBeatPlan = () => {
-  const [getBeatPlans, beatPlansResponse] = useGetBeatPlansMutation();
+  const [getBeatPlans, beatPlansResponse] = useGetBeatPlanListViewMutation();
   const [getBeatPlanByRoute, beatPlanByRouteRes] =
-    useGetCalenderBeatPlansMutation();
+    useGetBeatPlanCalenderViewMutation();
+
   const searchText = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigate = useNavigate();

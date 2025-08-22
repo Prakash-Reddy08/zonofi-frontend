@@ -52,6 +52,11 @@ const ZoFileManager = lazy(() =>
 const AiAgentScreen = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.AiAgentScreen }))
 );
+const MessageBotsResponsesScreen = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.MessageBotsResponsesScreen,
+  }))
+);
 
 const BotLibrary = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.BotLibrary }))
@@ -100,6 +105,11 @@ const settingsRoutes = [
     value: ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
     element: AiAgentScreen,
     permissions: ALL_ROUTES.AI_AGENT_WORKFLOWS.permissions,
+  },
+  {
+    value: ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.path,
+    element: MessageBotsResponsesScreen,
+    permissions: ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.permissions,
   },
   {
     value: ALL_ROUTES.AI_AGENT_TASKS.path,

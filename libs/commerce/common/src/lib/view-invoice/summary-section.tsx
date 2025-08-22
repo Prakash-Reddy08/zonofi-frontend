@@ -51,7 +51,7 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
       value: invoiceRaised,
     },
     {
-      header: 'LR Number',
+      header: 'Dispatch Doc Number',
       value: data?.LRNumber ?? '-',
     },
   ];

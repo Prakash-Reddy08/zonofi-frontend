@@ -10,10 +10,9 @@ import {
   getWorkspaceId,
   useAppSelector,
   useCustomerLocationUpdateMutation,
+  useGetBeatPlanDayViewMutation,
   useLazyClockInHistoryQuery,
   useLazyGetWebVisitsQuery,
-  type GetBeatPlanByRouteResponse,
-  type GetBeatPlanByTeamMemberResponse,
 } from '@zonofi/seller-rtk-store';
 import type { option } from '@zonofi/zo-components';
 import type { ListItemOptions } from '../beat-plan-calendar-view';
@@ -26,16 +25,6 @@ export interface SimpleEvent {
   id: string;
   date: string;
   title: string;
-  resource: {
-    route: {
-      id: string;
-      name: string;
-      description: string;
-      customerGroupType: string;
-      emojiId: string;
-    }[];
-    member: BeatPlanCalenderTeamMember;
-  };
 }
 
 export enum BeatPlanTypeEnum {
@@ -44,7 +33,13 @@ export enum BeatPlanTypeEnum {
 }
 
 interface UseHookProps {
-  eventsByRoute: BeatPlanCalenderItem[];
+  eventsByRoute: {
+    date: string;
+    teamMemberData: {
+      teamMemberName: string;
+      teamMemberPhone: string;
+    }[];
+  }[];
   routesList: ListItemOptions[];
   onFetchByRoute: (
     routeIds: string[] | null,
@@ -52,6 +47,16 @@ interface UseHookProps {
     startDate?: string,
     endDate?: string
   ) => void;
+}
+
+export interface SelectedResource {
+  route: {
+    id: string;
+    name: string;
+    customerGroupType: string;
+    emojiId: string;
+  }[];
+  member: BeatPlanCalenderTeamMember;
 }
 
 export function useBeatPlanCalendar({
@@ -83,6 +88,11 @@ export function useBeatPlanCalendar({
   const [isOpenActivities, setIsOpenActivities] = useState(false);
   const [selectedRoute, setSelectedRoute] = useState('');
   const [selectedMember, setSelectedMember] = useState('');
+  const [getBeatPlanByDay, getBeatPlanByDayResponse] =
+    useGetBeatPlanDayViewMutation();
+
+  const [selectedDateResource, setSelectedDateResource] =
+    useState<SelectedResource[]>();
 
   const { getLocation } = useGoogleAddress();
 
@@ -152,10 +162,9 @@ export function useBeatPlanCalendar({
         const date = d?.date;
         map[date] = map[date] || [];
         map[date].push({
-          id: m.teamMemberId,
+          id: m.teamMemberName,
           date,
           title: m.teamMemberName,
-          resource: { route: m?.Routes, member: m },
         });
       })
     );
@@ -181,33 +190,65 @@ export function useBeatPlanCalendar({
   }, [currentMonth, selectedFolderId, selectedRouteIds]);
 
   useEffect(() => {
+    if (hoveredEvents) {
+      getBeatPlanByDay({
+        sellerWorkspaceId: workSpace.id,
+        startDate: monthStart,
+        endDate: monthEnd,
+        isSendListView: false,
+        ...(selectedRouteIds
+          ? { customerGroupRouteIds: selectedRouteIds }
+          : {}),
+        ...(selectedFolderId ? { folderId: selectedFolderId } : {}),
+        date: moment(hoveredEvents?.[0]?.date)
+          ?.format('YYYY-MM-DD')
+          ?.toString(),
+      });
+    }
+  }, [hoveredEvents]);
+
+  useEffect(() => {
     // getUserColckIn({
     //   sellerWorkspaceId: workSpace.id,
     //   teamMemberId: '',
-    //   startDate: moment(hoveredEvents?.[0]?.date)
-    //     ?.format('YYYY-MM-DD')
-    //     ?.toString(),
+    // startDate: moment(hoveredEvents?.[0]?.date)
+    //   ?.format('YYYY-MM-DD')
+    //   ?.toString(),
     //   endDate: moment(hoveredEvents?.[0]?.date)
     //     ?.format('YYYY-MM-DD')
     //     .toString(),
     // });
-    if (hoveredEvents?.[0]?.resource) {
+    if (selectedDateResource) {
       setSelectedMember(
-        hoveredEvents?.[0]?.resource?.member?.teamMemberName ?? ''
+        selectedDateResource?.[0]?.member?.teamMemberName ?? ''
       );
       setSelectedRoute(
-        `Routes: ${hoveredEvents?.[0]?.resource?.route
+        `Routes: ${selectedDateResource?.[0]?.route
           ?.slice(0, 3)
           ?.map((x) => x?.name)
           ?.join(',')} ${
-          hoveredEvents?.[0]?.resource?.route?.length > 3
-            ? `+ ${hoveredEvents?.[0]?.resource?.route?.length - 3}`
+          selectedDateResource?.[0]?.route?.length > 3
+            ? `+ ${selectedDateResource?.[0]?.route?.length - 3}`
             : ''
         }`
       );
-      getUserActivity(hoveredEvents?.[0]?.resource?.member?.teamMemberId);
+      getUserActivity(selectedDateResource?.[0]?.member?.teamMemberId);
     }
-  }, [hoveredEvents]);
+  }, [selectedDateResource]);
+
+  useEffect(() => {
+    if (
+      getBeatPlanByDayResponse?.isSuccess &&
+      getBeatPlanByDayResponse?.data?.data
+    ) {
+      const data =
+        getBeatPlanByDayResponse?.data?.data?.[0]?.teamMemberData?.map((x) => ({
+          route: x?.Routes,
+          member: x,
+        }));
+      setSelectedDateResource(data);
+    }
+  }, [getBeatPlanByDayResponse]);
 
   const getLocationStatus = (locationStatus: any) => {
     switch (locationStatus) {
@@ -252,16 +293,14 @@ export function useBeatPlanCalendar({
   }, [useActivityRes]);
 
   const getUserActivity = (teamMemberId?: string) => {
-    const data = hoveredEvents?.find(
-      (x) => x?.resource?.member?.teamMemberId === teamMemberId
+    const data = selectedDateResource?.find(
+      (x) => x?.member?.teamMemberId === teamMemberId
     );
-    const route = `Routes: ${data?.resource?.route
+    const route = `Routes: ${data?.route
       ?.slice(0, 3)
       ?.map((x) => x?.name)
       ?.join(',')} ${
-      data && data?.resource?.route?.length > 3
-        ? `+ ${data?.resource?.route?.length - 3}`
-        : ''
+      data && data?.route?.length > 3 ? `+ ${data?.route?.length - 3}` : ''
     }`;
 
     setSelectedRoute(route);
@@ -333,10 +372,11 @@ export function useBeatPlanCalendar({
   //   fetchLocation();
   // }, [updateCustomer]);
 
-  const selectedTeamMembers = hoveredEvents?.map((x) => ({
-    value: x?.resource?.member?.teamMemberId,
-    label: x?.resource?.member?.teamMemberName,
-  }));
+  const selectedTeamMembers =
+    selectedDateResource?.map((x) => ({
+      value: x?.member?.teamMemberId,
+      label: x?.member?.teamMemberName,
+    })) ?? [];
 
   return {
     currentMonth,
@@ -378,5 +418,6 @@ export function useBeatPlanCalendar({
     selectedRoute,
     selectedMember,
     setSelectedMember,
+    selectedDateResource,
   };
 }
