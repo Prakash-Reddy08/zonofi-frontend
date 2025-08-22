@@ -1101,6 +1101,7 @@
   "PRODUCT_DELETED_SUCCESS": "Product deleted successfully!",
   "SUCCESSFULLY": "Successfully!",
   "ORDER_PLACED_SUCCESS": "Order with X SKU's has been placed!\nOrder Number: Y",
+  "ORDER_CANCELLED_SUCCESS": "Order has been cancelled successfully!\nOrder Number: X",
   "BACK_TO_THREAD": "Back to thread",
   "BACK_TO_THREADS": "Back to Threads",
   "BACK_TO_ORDERS": "Back to orders",
