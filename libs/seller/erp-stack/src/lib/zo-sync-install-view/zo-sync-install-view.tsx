@@ -70,7 +70,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
       (item) => item.isMapped
     ).length || 0;
   const noOfMappedUnstructuredColumns =
-    getColumnMappingStatusAPIResponse?.data?.unstrucedColumnMappingStats?.filter(
+    getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats?.filter(
       (item) => item.isMapped
     ).length || 0;
   const openFileSelector = (value: MasterEnum) => {
@@ -251,7 +251,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
               <img src={SHARED_SVGS.ScannIcon} alt="" />
               Scanning done for:
               <div className="mapping-status-tags">
-                {getColumnMappingStatusAPIResponse?.data?.unstrucedColumnMappingStats
+                {getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats
                   ?.filter((data) => data?.isMapped)
                   ?.map((data) => (
                     <div className="mapping-status-tag primary-font-semibold">

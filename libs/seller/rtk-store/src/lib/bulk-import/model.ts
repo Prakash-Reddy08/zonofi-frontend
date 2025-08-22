@@ -1238,7 +1238,7 @@ export interface GetColumnMappingStatusResponse {
     unmappedColumns: number;
     isMapped: boolean;
   }[];
-  unstrucedColumnMappingStats: {
+  unstructuredColumnMappingStats: {
     master: MasterEnum;
     isMapped: boolean;
   }[];
