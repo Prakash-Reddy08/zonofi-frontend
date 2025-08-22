@@ -41,6 +41,7 @@ import {
   GetPdfCoordinatesResponse,
   UpdateInvoicePdfTemplateMappingRequest,
   GetSFTPCredentialsResponse,
+  GetColumnMappingStatusResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -488,6 +489,22 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    getColumnMappingStatus: builder.query<
+      GetColumnMappingStatusResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/erp-sync/column-mapping/status`,
+          params: arg?.params,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -518,4 +535,5 @@ export const {
   useUpdateInvoicePdfTemplateMappingMutation,
   useGenerateSFTPPasswordMutation,
   useLazyGetSFTPCredentialsQuery,
+  useLazyGetColumnMappingStatusQuery,
 } = bulkImportApi;

@@ -746,6 +746,8 @@ import SwitchHost from './svgs/switch-host.svg';
 import SupportUser from './svgs/support-user.svg';
 import KeyBlack from './svgs/key-black.svg';
 import ErrorInfo from './svgs/error-info.svg';
+import EditMapping from './svgs/edit-mapping.svg';
+import ScannIcon from './svgs/scan-icon.svg';
 import PlayButton from './svgs/play-button.svg';
 
 export const SHARED_LOTTIES = {
@@ -1495,6 +1497,8 @@ export const SHARED_SVGS = {
   PublishOnWhatsappNew,
   PublishOnCtwaNew,
   ErrorInfo,
+  EditMapping,
+  ScannIcon,
 };
 
 export * from './svgs/sidebar-icons';
