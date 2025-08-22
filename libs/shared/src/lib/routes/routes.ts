@@ -353,6 +353,14 @@ export const ALL_ROUTES: any = {
     path: '/admin/customers/upload',
     permissions: [],
   },
+  CFA_UPLOAD: {
+    path: '/admin/cfa/upload',
+    permissions: [],
+  },
+  DIVISION_UPLOAD: {
+    path: '/admin/division/upload',
+    permissions: [],
+  },
   SYNC_CUSTOMERS: {
     path: '/admin/customers/sync',
     permissions: ['customer_read'],

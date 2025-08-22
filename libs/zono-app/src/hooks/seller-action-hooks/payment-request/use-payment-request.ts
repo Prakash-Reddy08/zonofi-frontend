@@ -9,6 +9,7 @@ import {
   dispatch,
   showToast,
   ErrorVariants,
+  updateAllSelectedItem,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { isEmpty } from 'lodash';
@@ -89,6 +90,7 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
   const onSuccess = () => {
     setPublishMessageLoading(false);
     navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN as never);
+    dispatch(updateAllSelectedItem({}));
     setTimeout(() => {
       dispatch(
         showToast({

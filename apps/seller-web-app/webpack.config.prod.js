@@ -40,14 +40,14 @@ module.exports = composePlugins(
     config.plugins.push(
       new webpack.DefinePlugin({
         'process.env.NODE_ENV': JSON.stringify(
-          process.env.NODE_ENV || 'development'
+          process.env.NODE_ENV || 'development',
         ),
         __DEV__: process.env.NODE_ENV !== 'production',
         'process.env.VERSION': JSON.stringify(packageJson.version),
         'process.env.GTM_CONTAINER_ID': JSON.stringify(
-          process.env.GTM_CONTAINER_ID || 'GTM-TJWGDL6N'
+          process.env.GTM_CONTAINER_ID || 'GTM-TJWGDL6N',
         ),
-      })
+      }),
     );
 
     // Add HTML replacement plugin for GTM container ID
@@ -55,14 +55,14 @@ module.exports = composePlugins(
     config.plugins.push(
       new HtmlReplacementPlugin({
         gtmContainerId: gtmContainerId,
-      })
+      }),
     );
 
     config.plugins.push(
       new webpack.IgnorePlugin({
         resourceRegExp: /^\.\/locale$/,
         contextRegExp: /moment$/,
-      })
+      }),
     );
 
     // config.plugins.push(
@@ -85,7 +85,7 @@ module.exports = composePlugins(
     //   })
     // );
 
-    config.optimization.minimize = true;
+    config.optimization.minimize = false;
 
     config.module.rules.push(
       {
@@ -192,11 +192,11 @@ module.exports = composePlugins(
             },
           },
         ],
-      }
+      },
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
 
     return config;
-  }
+  },
 );

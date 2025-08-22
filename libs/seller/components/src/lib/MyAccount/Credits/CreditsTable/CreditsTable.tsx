@@ -64,7 +64,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
     '',
     () => {},
     '',
-    () => {}
+    () => {},
   );
 
   const typeObject = {
@@ -81,7 +81,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
     PAID_FOR_SERVICE: 'Paid For Service',
     PAID_FOR_PLATFORM: 'Paid For Platform',
     SPENT_ON_DAU: 'Spent on Daily Active Users',
-    SPENT_ON_DAU_RECON: 'Spent on Daily Active Users Recon',
+    SPENT_ON_DAU_RECON: 'Spent on Monthly Active Users',
     SPEND_ON_SUBSCRIPTION: 'Spent on Subscription',
   };
 
@@ -177,12 +177,12 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
         type: typeObject[item?.transactionType],
         count:
           item?.transactionType === 'SPENT_ON_WHATSAPP'
-            ? item?.additionalTransactionDetails?.total_conversation_count ??
-              '-'
+            ? (item?.additionalTransactionDetails?.total_conversation_count ??
+              '-')
             : item?.transactionType === 'SPENT_ON_DAU' ||
-              item?.transactionType === 'SPENT_ON_DAU_RECON'
-            ? item?.additionalTransactionDetails?.count ?? '-'
-            : item?.additionalTransactionDetails?.ordersCount ?? '-',
+                item?.transactionType === 'SPENT_ON_DAU_RECON'
+              ? (item?.additionalTransactionDetails?.count ?? '-')
+              : (item?.additionalTransactionDetails?.ordersCount ?? '-'),
         credit: (
           <div
             style={{ textAlign: 'right', color: '#2ABB7F' }}

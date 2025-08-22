@@ -41,6 +41,7 @@ export const useInvoiceDetails = () => {
   useEffect(() => {
     if (fetchInvoiceApiResponse?.data && fetchInvoiceApiResponse?.data?.docs) {
       const { docs } = fetchInvoiceApiResponse?.data;
+
       if (docs && Array.isArray(docs) && docs.length > 0) {
         const selectedDoc =
           docs.length > 1
@@ -60,7 +61,7 @@ export const useInvoiceDetails = () => {
     handleDownload(
       invoiceDocBlob,
       `invoice-${fetchInvoiceApiResponse?.data?.id}-${moment(Date.now()).format(
-        'DD-MM-YYYY'
+        'DD-MM-YYYY',
       )}.pdf`,
       [
         () =>
@@ -70,9 +71,9 @@ export const useInvoiceDetails = () => {
               type: ErrorVariants.SUCCESS,
               canDisplay: true,
               responseStatus: 'Success',
-            })
+            }),
           ),
-      ]
+      ],
     );
   };
 

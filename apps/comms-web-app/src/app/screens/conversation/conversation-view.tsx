@@ -44,6 +44,7 @@ import {
   TostMsg,
   WarningModal,
   ResizeImages,
+  useHandleInvoiceDownload,
 } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
@@ -87,8 +88,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
     channelName,
     customerDetails,
   } = useGetCurrentChannelData();
-  const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
-    useDownloadOrderInvoiceMutation();
   const [fetchOrderAPI, fetchOrderAPIResponse] = useGetOrderDetailsMutation();
   const [fetchPOFileAPI, fetchPOFileAPIResponse] =
     useGetTrackPODetailsMutation();
@@ -98,8 +97,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const { channel, timetoken, message } = envelope || {};
   const { _id: messageId, data } = message || {};
+  const { handleInvoiceDownload, invoiceDetailsRes } = useHandleInvoiceDownload(
+    {
+      invoiceId: (data as InvoiceMessage)?.invoiceId ?? '',
+    },
+  );
   const unReadMessagesCount = useAppSelector(
-    getChannelUnreadMesssageCount(channel)
+    getChannelUnreadMesssageCount(channel),
   );
   const loggedInUser = useGetLoggedInUserType();
   const showIdentify = useMemo(() => {
@@ -113,7 +117,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         action: null,
         envelope: undefined,
         isLoading: false,
-      })
+      }),
     );
     dispatch(closeChatActionDrawer());
   };
@@ -130,7 +134,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
             [channel]: {
               count: unReadMessagesCount - 1,
             },
-          })
+          }),
         );
       }
       const actionsContent = actionToastContent({
@@ -158,18 +162,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
       if (loggedInUser === 'distributor' && action === 'issue') {
         issueByDistributor();
       } else if (action === 'download_invoice') {
-        downloadInvoiceAPI({
-          workspaceId: sellerWorkspaceId,
-          body: {
-            invoiceIds: [(data as InvoiceMessage)?.invoiceId],
-            downloadFormat: 'text/csv',
-            includePayment: true,
-            includeHeaders: true,
-            startDate: '',
-            endDate: '',
-            downloadType: 'AIOCD',
-          },
-        });
+        handleInvoiceDownload();
       } else if (action === 'view_order') {
         if (
           (envelope?.message?.data as OrderMessage)?.orderType !==
@@ -206,23 +199,10 @@ export const ConversationView: React.FC<ConversationProps> = ({
   }, [action, loggedInUser, envelope, sellerWorkspaceId]);
 
   useEffect(() => {
-    if (
-      downloadInvoiceAPIResponse?.isSuccess &&
-      downloadInvoiceAPIResponse?.data
-    ) {
-      const blob = new Blob([downloadInvoiceAPIResponse?.data], {
-        type: `text/csv`,
-      });
-      const filename = `${(data as InvoiceMessage)?.invoiceNumber}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
+    if (invoiceDetailsRes?.isSuccess && invoiceDetailsRes?.data) {
       onCloseModal();
     }
-  }, [downloadInvoiceAPIResponse]);
+  }, [invoiceDetailsRes]);
 
   const navigateToIssueThread = (threadId: string) => {
     dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));
@@ -231,7 +211,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   const handleUploadMedia = async (
-    onSuccess: (files: FileUploadOutput[]) => void
+    onSuccess: (files: FileUploadOutput[]) => void,
   ) => {
     const result = await getDocumentAsync({
       type: '*',
@@ -248,7 +228,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
               f.uri = resizedPics[0].path;
             }
             return f;
-          })
+          }),
         );
         onSuccess(files);
       }
@@ -278,7 +258,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         },
         function (status, response) {
           console.log(status, response);
-        }
+        },
       );
     };
     await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
@@ -340,7 +320,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   const isActiveActivities = useMemo(
     () => actionDrawer.subType === SelectedTabEnum.ACTIVITIES,
-    [actionDrawer.subType]
+    [actionDrawer.subType],
   );
 
   useEffect(() => {
@@ -361,7 +341,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
             orderStatus: fetchPOFileAPIResponse?.data?.orderState,
-          })
+          }),
         );
       } else {
         dispatch(
@@ -373,7 +353,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
             orderStatus: fetchPOFileAPIResponse?.data?.orderState,
-          })
+          }),
         );
       }
     }
@@ -389,7 +369,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           entityId: (
             envelope?.message?.data as OrderMessage
           )?.orderId?.toString(),
-        })
+        }),
       );
     }
   }, [fetchOrderAPIResponse]);
