@@ -352,6 +352,7 @@
   "DRUG_LICENSE_NO": "Drug License Number",
   "ORDER_UPDATES": "Order Updates",
   "RETURNS_UPDATES": "Returns Updates",
+  "ZOAI_UPDATES": "ZoAi Updates",
   "ORDER_UPDATES_INFO": "Stay informed with real-time updates on your orders. Set up your notification preferences now!",
   "RETURNS_UPDATES_INFO": "Make your returns easy and stress-free by getting instant updates. Set up your notification preferences now!",
   "WEB": "Web",

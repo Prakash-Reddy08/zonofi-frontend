@@ -145,6 +145,7 @@ export enum PartyType {
 export enum AppId {
   order = 'ORDAPP01',
   claim = 'CLMAPP01',
+  zoai = 'zo-ai',
 }
 
 export enum NotificationPreference {
@@ -152,6 +153,7 @@ export enum NotificationPreference {
   IS_NATIVE = 'isNative',
   IS_WEB = 'isWeb',
   IS_SMS = 'isSms',
+  IS_WHATSAPP = 'isWhatsappNotificationEnabled',
 }
 
 export enum AppName {
