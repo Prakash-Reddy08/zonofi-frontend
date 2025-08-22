@@ -33,6 +33,7 @@ export const SELLER_WEBAPP_ROUTES = {
   LOADING_SCREEN: '/loading',
   SEND_INVOICES: '/invoices/send',
   SEND_PAYMENT_REQUEST: '/invoices/payment-request',
+  CHOOSE_PLAN: '/choose-plan',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {
