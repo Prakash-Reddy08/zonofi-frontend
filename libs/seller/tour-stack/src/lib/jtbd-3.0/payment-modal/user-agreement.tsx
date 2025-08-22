@@ -1,4 +1,5 @@
-import * as React from 'react';
+// import * as React from 'react';
+import React, { useEffect } from 'react';
 import './user-agreement.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { SelectedScreen } from './hooks/use-payment-modal';
@@ -7,6 +8,7 @@ import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { Checkbox } from '@mui/material';
 import { useState } from 'react';
+import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface IUserAgreementProps {
   setCurrentScreen: React.Dispatch<React.SetStateAction<SelectedScreen>>;
@@ -62,6 +64,12 @@ const UserAgreement: React.FunctionComponent<IUserAgreementProps> = (props) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [isAgreed, setIsAgreed] = useState(false);
+  const workspace = useAppSelector(getWorkspace);
+  useEffect(() => {
+    if (workspace?.spaceName) {
+      setName(workspace.spaceName);
+    }
+  }, [workspace]);
 
   const isDisabled = !name || !email || !isAgreed;
   return (
@@ -72,6 +80,7 @@ const UserAgreement: React.FunctionComponent<IUserAgreementProps> = (props) => {
         flexDirection: 'column',
         height: '100%',
         position: 'relative',
+        padding: '32px',
       }}
     >
       <div className="purchase-plan-modal-content-header">
@@ -81,7 +90,7 @@ const UserAgreement: React.FunctionComponent<IUserAgreementProps> = (props) => {
           alt=""
           width={20}
         />
-        <div className="primary-font-bold purchase-plan-modal-content-header-heading">
+        <div className="primary-font-semibold purchase-plan-modal-content-header-heading">
           ZöTok's Terms & Conditions{' '}
         </div>
       </div>
@@ -108,11 +117,12 @@ const UserAgreement: React.FunctionComponent<IUserAgreementProps> = (props) => {
         className="trial-section"
         style={{
           position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
+          bottom: '4px',
+          left: '4px',
+          right: '4px',
           zIndex: 10,
-          padding: '24px',
+          padding: '6px 24px 12px 24px',
+          borderRadius: '12px',
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -124,7 +134,10 @@ const UserAgreement: React.FunctionComponent<IUserAgreementProps> = (props) => {
               checked={isAgreed}
               onChange={() => setIsAgreed(!isAgreed)}
               color="default"
-              sx={{ color: '#FFF', paddingLeft: 0 }}
+              sx={{
+                color: '#FFF',
+                paddingLeft: 0,
+              }}
             />{' '}
             <div
               style={{
@@ -169,7 +182,7 @@ const UserAgreement: React.FunctionComponent<IUserAgreementProps> = (props) => {
               <ZoInputText
                 startAdornment={
                   <img
-                    src={SHARED_SVGS.Email}
+                    src={SHARED_SVGS.EmailBlack}
                     alt="Email"
                     style={{ color: '#000' }}
                   />
@@ -200,6 +213,10 @@ const UserAgreement: React.FunctionComponent<IUserAgreementProps> = (props) => {
               style={{
                 cursor: isDisabled ? 'not-allowed' : 'pointer',
                 width: 200,
+                color: '#fff',
+                fontWeight: 600,
+                minWidth: '132px',
+                padding: 0,
               }}
               className="sign-agreement-btn"
               disabled={isDisabled}
