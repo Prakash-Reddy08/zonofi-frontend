@@ -125,10 +125,6 @@ export const useMobileWhatsappSimulator = ({
     }
   };
 
-  const navigateToRetrainScreen = () => {
-    navigate(SIGNUP_ONBOARDING.RETRAIN_AGENT.path);
-  };
-
   const onOpenMenu = () => {
     setOpenMenu(true);
   };

@@ -1,15 +1,15 @@
 import { CampaignJTBDWhatsappSimulatorScreen } from '../screens/campaign-simulator/campaign-simulator';
 import React, { useEffect, useState } from 'react';
 import PubNub from 'pubnub';
-import { PubNubProvider } from 'pubnub-react';
+// import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
-import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
+// import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 
 function AppContent() {
   const workspaceId = 'c788d34f-97ff-4420-a3da-89ce2b23f1ec';
-  usePubnubListener();
+  // usePubnubListener();
 
-  // return <h1>This is Chat Simulator App</h1>;
+  return <h1>This is Chat Simulator App</h1>;
 
   return <CampaignJTBDWhatsappSimulatorScreen />;
 }
@@ -24,11 +24,9 @@ function App() {
     // logVerbosity: true,
   });
 
-  return (
-    <PubNubProvider client={pubnub}>
-      <AppContent />
-    </PubNubProvider>
-  );
+  // const [count, setCount] = useState(1);
+
+  return <AppContent />;
 }
 
 export default App;

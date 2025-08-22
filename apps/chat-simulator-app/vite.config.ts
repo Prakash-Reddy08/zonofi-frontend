@@ -3,19 +3,19 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
-import federation from '@originjs/vite-plugin-federation';
+import { federation } from '@module-federation/vite';
 import path from 'path';
 
 export default defineConfig({
   // cacheDir: '../../node_modules/.vite/chat-simulator-app',
 
   server: {
-    port: 4205,
+    port: 4201,
     host: 'localhost',
   },
 
   preview: {
-    port: 4206,
+    port: 4205,
     host: 'localhost',
   },
 
@@ -52,27 +52,15 @@ export default ${variables.componentName};
     }),
 
     react(),
-    nxViteTsPaths(),
     federation({
+      dev: true,
       name: 'chat-simulator-app',
       filename: 'remoteEntry.js',
       exposes: {
         './Module': 'apps/chat-simulator-app/src/remote-entry.ts',
       },
-      remotes: {
-        gandalf: 'http://localhost:4300/assets/remoteEntry.js',
-      },
-      shared: {
-        react: { shareScope: 'default', requiredVersion: false },
-        'react-dom': { shareScope: 'default', requiredVersion: false },
-        'react-redux': { shareScope: 'default', requiredVersion: false },
-        '@reduxjs/toolkit': { shareScope: 'default', requiredVersion: false },
-        '@zonofi/seller-rtk-store': {
-          shareScope: 'default',
-          requiredVersion: false,
-        },
-      },
     }),
+    nxViteTsPaths(),
   ],
 
   resolve: {

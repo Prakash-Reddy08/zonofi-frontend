@@ -11,9 +11,8 @@ async function initializeApp() {
   let store;
 
   try {
-    // @ts-expect-error - Dynamic import for module federation
-    const gandalfModule = await import('gandalf/Store');
-    store = gandalfModule.sharedStore || gandalfModule.default;
+    const rtkStore = await import('@zonofi/seller-rtk-store');
+    store = rtkStore.store;
     console.log('Using shared store from host');
   } catch (error) {
     console.warn(

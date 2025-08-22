@@ -3,7 +3,8 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
-import federation from '@originjs/vite-plugin-federation';
+// import federation from '@originjs/vite-plugin-federation';
+import { federation } from '@module-federation/vite';
 
 function stripVQueryForDeps(): Plugin {
   return {
@@ -25,13 +26,17 @@ export default defineConfig({
   // cacheDir: '../../node_modules/.vite/gandalf',
 
   server: {
-    port: 4201,
+    port: 4200,
     host: 'localhost',
     cors: true,
+    hmr: true,
+    watch: {
+      usePolling: true,
+    },
   },
 
   preview: {
-    port: 4300,
+    port: 4200,
     host: 'localhost',
   },
 
@@ -43,27 +48,18 @@ export default defineConfig({
       },
     }),
     react(),
-    nxViteTsPaths(),
     federation({
+      dev: true,
       name: 'gandalf',
-      filename: 'remoteEntry.js',
-      exposes: {
-        './Store': './src/shared-store.ts',
-      },
       remotes: {
-        'chat-simulator-app': 'http://localhost:4206/assets/remoteEntry.js',
-      },
-      shared: {
-        react: { shareScope: 'default', requiredVersion: false },
-        'react-dom': { shareScope: 'default', requiredVersion: false },
-        'react-redux': { shareScope: 'default', requiredVersion: false },
-        '@reduxjs/toolkit': { shareScope: 'default', requiredVersion: false },
-        '@zonofi/seller-rtk-store': {
-          shareScope: 'default',
-          requiredVersion: false,
+        'chat-simulator-app': {
+          type: 'module',
+          name: 'chat-simulator-app',
+          entry: 'http://localhost:4201/remoteEntry.js',
         },
       },
     }),
+    nxViteTsPaths(),
   ],
 
   // Uncomment this if you are using workers.
