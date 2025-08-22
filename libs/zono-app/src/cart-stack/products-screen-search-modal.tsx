@@ -25,16 +25,13 @@ interface Props {
 
 export const ProductsScreenSearchFilterModal = forwardRef(
   (props: ProductsScreenSearchFilterModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = React.useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
     const { isShowInitialData = true, customerId } = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
+    const insets = useSafeAreaInsets();
+    const snapPoints = React.useMemo(() => ['100%'], []);
     const navigation = useNavigation();
     const route = useRoute();
-    const snapPoints = useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY: [number, number] = [-300, 300];
 
@@ -87,5 +84,5 @@ export const ProductsScreenSearchFilterModal = forwardRef(
         )}
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
