@@ -14,11 +14,19 @@ interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator: (url: string) => void;
   noFrame?: boolean;
   setContentIndex: (val: number) => void;
+  showBottomStrip?: boolean;
+  showTopStrip?: boolean;
 }
 
 export const MobileWhatsappSimulator: React.FC<
   MobileWhatsappSimulatorProps
-> = ({ changeToZonoMoneySimulator, noFrame = false, setContentIndex }) => {
+> = ({
+  changeToZonoMoneySimulator,
+  noFrame = false,
+  setContentIndex,
+  showBottomStrip = false,
+  showTopStrip = false,
+}) => {
   const {
     chatContainerRef,
     chatInputBorderRadius,
@@ -34,6 +42,7 @@ export const MobileWhatsappSimulator: React.FC<
     onSendMenuClick,
     openMenu,
     publishQuickReply,
+    publishReaction,
     sendWhatsappMessage,
     setMsgText,
     quickReply,
@@ -124,30 +133,33 @@ export const MobileWhatsappSimulator: React.FC<
           changeToZonoMoneySimulator={changeToZonoMoneySimulator}
           chatContainerRef={chatContainerRef}
           groupedMessages={groupedMessages}
-          publishQuickReply={publishQuickReply}
           onMenuClick={onMenuClick}
+          publishQuickReply={publishQuickReply}
+          publishReaction={publishReaction}
         />
-        <div className="signup-onboarding-screen-body-bottom-strip">
-          <div className="signup-onboarding-screen-body-bottom-strip-left">
-            <img
-              src={JTBD_SVGS.InfoFillWhiteIcon}
-              alt=""
-              width={16}
-              height={16}
-            />
-            <span className="signup-onboarding-screen-body-bottom-strip-left-text primary-font-regular">
-              Your AI Agent is ready to deploy!
-            </span>
+        {showBottomStrip && (
+          <div className="signup-onboarding-screen-body-bottom-strip">
+            <div className="signup-onboarding-screen-body-bottom-strip-left">
+              <img
+                src={JTBD_SVGS.InfoFillWhiteIcon}
+                alt=""
+                width={16}
+                height={16}
+              />
+              <span className="signup-onboarding-screen-body-bottom-strip-left-text primary-font-regular">
+                Your AI Agent is ready to deploy!
+              </span>
+            </div>
+            <div className="signup-onboarding-screen-body-bottom-strip-right">
+              <ZoButton
+                onClick={() => {}}
+                label={'Get it on Whatsapp'}
+                className="get-btn"
+                size="small"
+              />
+            </div>
           </div>
-          <div className="signup-onboarding-screen-body-bottom-strip-right">
-            <ZoButton
-              onClick={() => {}}
-              label={'Get it on Whatsapp'}
-              className="get-btn"
-              size="small"
-            />
-          </div>
-        </div>
+        )}
       </div>
       <div
         className={`mobile-whatsapp-simulator-footer ${

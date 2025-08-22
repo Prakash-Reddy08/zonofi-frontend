@@ -8,7 +8,7 @@ import { TemplateButtonTypeEnum } from '@zonofi/common/schema/message/enum';
 import { theme } from '@zonofi/common/theme/theme';
 import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
 
-import React from 'react';
+import React, { useState } from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
@@ -27,6 +27,7 @@ interface WhatsappChatItemProps {
   key: number;
   onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
+  publishReaction: (contextId: string, text: string) => void;
   scrollToItem: (key: string) => void;
 }
 
@@ -36,6 +37,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   key,
   onMenuClick,
   publishQuickReply,
+  publishReaction,
   scrollToItem,
 }) => {
   const {
@@ -53,12 +55,14 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     deleted,
   } = useGetMessageData(envelope);
 
-  // const renderedComponents = useRenderTemplateUi(
-  //   template,
-  //   bannerData,
-  //   TemplateComponents(variant)
-  // );
+  const renderedComponents = useRenderTemplateUi(
+    template,
+    bannerData,
+    TemplateComponents(variant)
+  );
   const isTourActive = useAppSelector(getIsTourActive);
+  const [feedback, setFeedback] = useState<'good' | 'bad'>();
+  const [showFeedbackButtons, setShowFeedbackButtons] = useState<boolean>(true);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
 
@@ -66,10 +70,14 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     <div
       className={`whatsapp-chat-item ${
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
-      }`}
+      } primary-font-regular`}
       data-key={msgId}
     >
-      <div className="message-template tertiary-font-regular">
+      <div
+        className={`message-template tertiary-font-regular whatsapp-chat-item-body ${
+          variant === 'sender' ? 'sender-chat-item' : 'receiver-chat-item'
+        }`}
+      >
         {isForwarded && (
           <div
             className="forwarded-msg comms-font-size-small"
@@ -93,7 +101,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           />
         )} */}
         {/* <MessageLabel text={label} /> */}
-        {/* {renderedComponents} */}
+        {renderedComponents}
         <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
         </span>
@@ -157,6 +165,62 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           )}
         </div>
       </div>
+      {variant === 'sender' && showFeedbackButtons && (
+        <div className="whatsapp-chat-item-feedback">
+          <div
+            className="feedback-button"
+            style={
+              feedback === 'bad'
+                ? { display: 'none' }
+                : feedback === 'good'
+                ? { backgroundColor: '#2ABB7F', color: '#ffffff' }
+                : {}
+            }
+            onClick={() => {
+              if (!feedback) {
+                console.log('test: msgId: ', msgId);
+                setFeedback('good');
+                publishReaction(msgId, '👍');
+              }
+            }}
+          >
+            <span
+              className="feedback-button-emoji"
+              role="img"
+              aria-label="thumbs-up"
+            >
+              👍
+            </span>
+            <span className="feedback-button-text">Good</span>
+          </div>
+          <div
+            className="feedback-button"
+            style={
+              feedback === 'good'
+                ? { display: 'none' }
+                : feedback === 'bad'
+                ? { backgroundColor: '#E35A38', color: '#ffffff' }
+                : {}
+            }
+            onClick={() => {
+              if (!feedback) {
+                console.log('test: msgId: ', msgId);
+                setFeedback('bad');
+                publishReaction(msgId, '👎');
+              }
+            }}
+          >
+            <span
+              className="feedback-button-emoji thumbs-down"
+              role="img"
+              aria-label="thumbs-down"
+            >
+              👎
+            </span>
+            <span className="feedback-button-text">Poor</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
