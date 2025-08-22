@@ -409,6 +409,10 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.CONVERSATION_MESSAGES}
             element={<ConversationMessagesScreen />}
           />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CHOOSE_PLAN}
+            element={<ChoosePlan />}
+          />
         </>
       )}
       {/* Extra/No route */}
