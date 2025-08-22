@@ -514,24 +514,26 @@ export const CampaignScreen: React.FC<{}> = () => {
                         width: '730px',
                       }}
                       button={
-                        <ZoButton
-                          onClick={() => {
-                            setOpenCreateCampaign(true);
-                          }}
-                          label={'Create'}
-                          startIcon={
-                            <img
-                              src={SHARED_SVGS.IconPlus}
-                              width={20}
-                              height={20}
-                            />
-                          }
-                          style={{
-                            width: '100px',
-                            color: '#ffffff',
-                            fontSize: '14px',
-                          }}
-                        />
+                        isUserPermittedToCreateCampaign ? (
+                          <ZoButton
+                            onClick={() => {
+                              setOpenCreateCampaign(true);
+                            }}
+                            label={'Create'}
+                            startIcon={
+                              <img
+                                src={SHARED_SVGS.IconPlus}
+                                width={20}
+                                height={20}
+                              />
+                            }
+                            style={{
+                              width: '100px',
+                              color: '#ffffff',
+                              fontSize: '14px',
+                            }}
+                          />
+                        ) : null
                       }
                     />
                   )
