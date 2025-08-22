@@ -15,6 +15,36 @@ if (isIos()) {
   appToken = getConfigValue('NEW_RELIC_ANDROID_TOKEN');
 }
 
+// Only run in dev mode
+if (__DEV__) {
+  // Hook fetch to log requests
+  global._fetch = global._fetch ?? fetch;
+  global.fetch = async (uri, options, ...args) => {
+    const response = await global._fetch!(uri, options, ...args);
+
+    const clonedResponse = response.clone();
+    let parsedBody: any;
+    try {
+      parsedBody = await clonedResponse.json();
+    } catch (e) {
+      try {
+        parsedBody = await clonedResponse.text();
+      } catch {
+        parsedBody = '<unreadable>';
+      }
+    }
+
+    console.log(`Fetch ${uri?.url} `, {
+      request: { uri, options, ...args },
+      status: response.status,
+      ok: response.ok,
+      response: parsedBody,
+    });
+
+    return response;
+  };
+}
+
 const agentConfiguration = {
   //Android Specific
   // Optional:Enable or disable collection of event data.
