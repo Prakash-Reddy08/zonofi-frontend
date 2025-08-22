@@ -22,7 +22,7 @@ export const CustomCarousal: React.FC<CustomCarousalProps> = ({
         }}
       >
         {carousalItems.map((item, index) => (
-          <View className="custom-carousal-items-item">
+          <View className="custom-carousal-items-item" key={index}>
             <img
               className="custom-carousal-items-item-img"
               src={item}
