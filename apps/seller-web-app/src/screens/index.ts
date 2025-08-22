@@ -26,3 +26,4 @@ export * from './campaign-jtbd-facebook-simulator-screen/campaign-jtbd-facebook-
 export * from './campaign-jtbd-creation/campaign-jtbd-creation/campaign-jtbd-creation';
 export * from './cfa-upload/cfa-upload';
 export * from './divisions-upload/divisions-upload';
+export * from './message-bots-responses-screen/message-bots-responses-screen';
