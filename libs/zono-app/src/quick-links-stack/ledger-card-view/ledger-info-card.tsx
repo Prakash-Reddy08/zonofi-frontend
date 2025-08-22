@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { getDocType } from '../../helpers';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
@@ -10,6 +10,7 @@ import { TransactionTypes } from '../../types';
 import { getFormattedAmount } from '@zonofi/common';
 import { Text } from '../../common';
 import { Divider } from 'react-native-paper';
+import { Strings } from '../../locales';
 
 interface LedgerInfoCardProps {
   item: PartyAccountBook;

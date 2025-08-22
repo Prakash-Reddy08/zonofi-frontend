@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { valueRequired } from '@zonofi/common';
 import { InputKeyboardType } from '../../../types';
 import { CampaignDetails } from '@zonofi/seller-rtk-store';

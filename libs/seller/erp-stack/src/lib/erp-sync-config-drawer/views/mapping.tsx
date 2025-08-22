@@ -110,7 +110,11 @@ export const Mapping: React.FC<MappingProps> = ({
         sNo: index + 1,
         masterColumns: (
           <div className="erp-mapping-master-column">
-            <TextPair firstText={firstText} secondText={item?.type} />
+            <TextPair
+              firstText={firstText}
+              secondText={item?.type}
+              style={{ display: 'flex', flexDirection: 'column' }}
+            />
           </div>
         ),
         arrow: <img src={Z_SVGS.RightArrow} />,
@@ -222,6 +226,17 @@ export const Mapping: React.FC<MappingProps> = ({
       }
     });
 
+    const customAttributes: Record<string, any> = {};
+    listData
+      ?.filter((i) => {
+        return i?.type === 'custom';
+      })
+      ?.forEach((i) => {
+        if (i?.selectedFileColumn?.value) {
+          customAttributes[i?.masterColumn] = i?.selectedFileColumn?.value;
+        }
+      });
+
     updateColumnMappingAPI({
       params: {
         master: selectedMaster.endsWith('Beat Plan')
@@ -235,6 +250,7 @@ export const Mapping: React.FC<MappingProps> = ({
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
+        customAttributes: customAttributes,
       },
     });
   };
@@ -325,18 +341,64 @@ export const Mapping: React.FC<MappingProps> = ({
       const requiredColumnsSet = new Set(
         mandatoryColumns?.mandatoryColumns || []
       );
-      const newListData = Object.entries(masterColumnNames)?.map(
-        ([column, value], index) => {
+
+      const newListData = Object.entries(masterColumnNames)
+        ?.filter(([i, value]) => {
+          return i !== 'customAttributes';
+        })
+        ?.map(([columnLabel, columnDBName], index) => {
+          if (columnMapping) {
+            return {
+              id: index,
+              masterColumn: columnLabel,
+              masterColumnLabel: columnLabel,
+              selectedFileColumn: {
+                label: columnMapping[columnDBName] || '',
+                value: columnMapping[columnDBName] || '',
+              },
+              type: '',
+              required: requiredColumnsSet.has(columnDBName),
+              error: false,
+            };
+          }
+          return {
+            id: index,
+            masterColumn: columnLabel,
+            masterColumnLabel: columnLabel,
+            selectedFileColumn: {
+              label: '',
+              value: '',
+            },
+            type: '',
+            required: requiredColumnsSet.has(columnDBName),
+            error: false,
+          };
+        });
+
+      let customAttributesFields: {
+        id: number;
+        masterColumn: string;
+        masterColumnLabel: string;
+        selectedFileColumn: { label: any; value: any };
+        type: string;
+        required: boolean;
+        error: boolean;
+      }[] = [];
+
+      if (masterColumnNames['customAttributes']) {
+        customAttributesFields = Object?.entries?.(
+          masterColumnNames['customAttributes']
+        )?.map(([column, value], index) => {
           if (columnMapping) {
             return {
               id: index,
               masterColumn: column,
               masterColumnLabel: column,
               selectedFileColumn: {
-                label: columnMapping[value] || '',
-                value: columnMapping[value] || '',
+                label: columnMapping?.['customAttributes']?.[value] || '',
+                value: columnMapping?.['customAttributes']?.[value] || '',
               },
-              type: '',
+              type: 'custom',
               required: requiredColumnsSet.has(value),
               error: false,
             };
@@ -349,14 +411,13 @@ export const Mapping: React.FC<MappingProps> = ({
               label: '',
               value: '',
             },
-            type: '',
+            type: 'custom',
             required: requiredColumnsSet.has(value),
             error: false,
           };
-        }
-      );
-
-      setListData(newListData);
+        });
+      }
+      setListData([...newListData, ...customAttributesFields]);
     }
   }, [getErpColumnMappingResponse]);
 

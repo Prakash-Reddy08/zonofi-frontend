@@ -12,8 +12,9 @@ import {
 import { colors, globalStyles } from '../../styles';
 import { PaymentStatusCode, getCalculatedAmount } from '@zonofi/common';
 import { Divider, Text } from '../../common';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import moment from 'moment';
+import { Strings } from '../../locales';
 import { SVGS } from '../../assets';
 
 interface Props {

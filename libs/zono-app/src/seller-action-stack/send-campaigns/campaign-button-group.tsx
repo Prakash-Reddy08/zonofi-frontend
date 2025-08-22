@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { GradientButton } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface CampaignButtonGroupProps {
   isNewCampaign: boolean;

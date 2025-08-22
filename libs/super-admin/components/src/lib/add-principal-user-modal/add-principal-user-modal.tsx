@@ -65,7 +65,8 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
     >
       <div className="add-principal-modal-header">
         <div className="add-principal-modal-header-left primary-font-semibold">
-          {isOpen?.text === 'New' ? 'Add' : 'Edit'} Principal User
+          {isOpen?.text === 'New' ? 'Add' : 'Edit'} Principal User (
+          {isOpen?.text !== 'New' && formData.companyName})
         </div>
         <div className="add-principal-modal-header-right">
           <SHARED_SVGS.CloseGrey onClick={onClose} />
@@ -334,8 +335,8 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             title="Mobile Number"
             placeholder="Enter Mobile Number"
             value={formData.mobileNumber}
-            required={true}
             onBlur={() => {}}
+            required={true}
             startAdornment={'+91'}
             inputFieldProps={{
               required: true,
@@ -366,7 +367,6 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             title="Email"
             placeholder="Enter Email"
             value={formData.email}
-            required={true}
             onBlur={() => {}}
             inputFieldProps={{
               required: true,

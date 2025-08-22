@@ -96,6 +96,33 @@ import BotAdvantage2 from './pngs/bot-advantage-2.png';
 import BotAdvantage3 from './pngs/bot-advantage-3.png';
 import VerticalDivider from './svgs/vertical-divider.svg';
 import HorizontalDivider from './svgs/horizontal-divider.svg';
+import ProfileIcon from './svgs/profile-icon.svg';
+import VideoCallIcon from './svgs/video-call-icon.svg?react';
+import AudioCallIcon from './svgs/audio-call-icon.svg?react';
+import InfoFillIcon from './svgs/info-fill-icon.svg';
+import InfoFillIconComponent from './svgs/info-fill-icon.svg?react';
+import InfoFillWhiteIcon from './svgs/info-fill-white-icon.svg';
+import InfoFillWhiteIconComponent from './svgs/info-fill-white-icon.svg?react';
+import AddGreenIcon from './svgs/add-green-icon.svg';
+import StickerGreenIcon from './svgs/sticker-green-icon.svg';
+import WhatsappSendIcon from './svgs/whatsapp-send-icon.svg';
+import MonitorImage from './pngs/monitor-image.png';
+import SendOutlinedIcon from './svgs/send-outlined-icon.svg';
+import MobileWhatsappBackground from './pngs/mobile-whatsapp-background.png';
+import BackIcon from './svgs/back-icon.svg';
+import AddBlueIcon from './svgs/add-blue.svg';
+import WelcomeModalImage from './pngs/welcome-modal-image.png';
+
+import DesktopSplashScreen1 from './gifs/desktop-splash-screen-1.gif';
+import DesktopSplashScreen2 from './gifs/desktop-splash-screen-2.gif';
+import DesktopSplashScreen3 from './gifs/desktop-splash-screen-3.gif';
+import DesktopSplashScreen4 from './gifs/desktop-splash-screen-4.gif';
+import DesktopSplashScreen5 from './gifs/desktop-splash-screen-5.gif';
+import MobileSplashScreen1 from './gifs/mobile-splash-screen-1.gif';
+import MobileSplashScreen2 from './gifs/mobile-splash-screen-2.gif';
+import MobileSplashScreen3 from './gifs/mobile-splash-screen-3.gif';
+import MobileSplashScreen4 from './gifs/mobile-splash-screen-4.gif';
+import MobileSplashScreen5 from './gifs/mobile-splash-screen-5.gif';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -168,6 +195,19 @@ export const SVGS = {
   NotAccessible,
   VerticalDivider,
   HorizontalDivider,
+  ProfileIcon,
+  AudioCallIcon,
+  VideoCallIcon,
+  InfoFillIcon,
+  InfoFillIconComponent,
+  InfoFillWhiteIcon,
+  InfoFillWhiteIconComponent,
+  AddGreenIcon,
+  StickerGreenIcon,
+  WhatsappSendIcon,
+  SendOutlinedIcon,
+  BackIcon,
+  AddBlueIcon,
 };
 export const PNGS = {
   Loader,
@@ -195,10 +235,23 @@ export const PNGS = {
   BotAdvantage1,
   BotAdvantage2,
   BotAdvantage3,
+  MonitorImage,
+  MobileWhatsappBackground,
+  WelcomeModalImage,
 };
 export const GIFS = {
   DeployAgent,
+  DesktopSplashScreen1,
+  DesktopSplashScreen2,
+  DesktopSplashScreen3,
+  DesktopSplashScreen4,
+  DesktopSplashScreen5,
   EducationalRobot,
   ExcitedRobot,
   LoaderGif,
+  MobileSplashScreen1,
+  MobileSplashScreen2,
+  MobileSplashScreen3,
+  MobileSplashScreen4,
+  MobileSplashScreen5,
 };

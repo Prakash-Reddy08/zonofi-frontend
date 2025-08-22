@@ -18,7 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isNull, isUndefined } from 'lodash';
 import { OrderDiscountLevel, OrderEditActionType } from '../../types';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface OrderDetailsActionsParams {
   sellerWorkspaceId: string;

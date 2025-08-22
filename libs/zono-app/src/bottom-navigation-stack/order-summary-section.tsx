@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { colors, globalStyles } from '../styles';
 import { ScrollView } from 'react-native';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,

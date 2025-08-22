@@ -257,7 +257,9 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           }}
           estimatedItemSize={130}
           ListEmptyComponent={() => (
-            <EmptyStateView headerText={Strings.EMPTY_CART.replace('X', '')} />
+            <EmptyStateView
+              headerText={Strings.EMPTY_CART.replace(' X ', ' ')}
+            />
           )}
           ListHeaderComponent={() => (
             <Text

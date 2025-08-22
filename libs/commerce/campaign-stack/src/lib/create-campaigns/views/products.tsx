@@ -242,6 +242,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               paddingRight: 16,
               paddingTop: 8,
               paddingBottom: 8,
+              width: '100%',
+            }}
+            customStyles={{
+              width: '101.5%',
+              position: 'relative',
+              left: '-1.5%',
             }}
             // position=''
             left={

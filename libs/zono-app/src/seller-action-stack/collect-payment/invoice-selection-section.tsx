@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { InvoiceInfoCard } from '../../quick-links-stack';
 import { upperCase } from 'lodash';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface InvoiceSelectionSectionProps {
   onPress: () => void;

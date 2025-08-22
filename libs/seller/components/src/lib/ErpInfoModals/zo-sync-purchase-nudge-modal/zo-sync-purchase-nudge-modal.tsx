@@ -3,6 +3,7 @@ import './zo-sync-purchase-nudge-modal.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import {
   dispatch,
+  updateChosenPlanInMyAccount,
   updateInfoModal,
   updateIsPaymentModalOpen,
   updateOverlay,

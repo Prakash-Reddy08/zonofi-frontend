@@ -141,9 +141,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           >
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.TrashIcon}
+                src={SHARED_SVGS.TrashIconNew}
                 onClick={cancelUpload}
-                style={{ cursor: 'pointer', height: 18, width: 18 }}
+                style={{ cursor: 'pointer', height: 16, width: 16 }}
               />
             </div>
           </div>
@@ -160,7 +160,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </video>
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.TrashIcon}
+                src={SHARED_SVGS.TrashIconNew}
                 onClick={cancelUpload}
                 style={{
                   cursor: 'pointer',

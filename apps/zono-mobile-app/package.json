@@ -96,6 +96,9 @@
     "react-native-element-dropdown": "*",
     "@legendapp/list": "*",
     "dayjs": "*",
-    "react-native-video": "*"
+    "i18next": "*",
+    "react-i18next": "*",
+    "react-native-video": "*",
+    "firebase": "*"
   }
 }

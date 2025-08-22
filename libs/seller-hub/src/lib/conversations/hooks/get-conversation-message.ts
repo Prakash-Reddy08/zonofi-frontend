@@ -19,6 +19,7 @@ import { textSchema } from '@zonofi/common/schema/message/message-schema';
 import { noIntentTemplateSchema } from '@zonofi/common/schema/message/template-schema';
 import {
   getUserAuthId,
+  MsgStats,
   useAppSelector,
   useGetMessageMediaUrlMutation,
 } from '@zonofi/zono-money-store';
@@ -29,6 +30,7 @@ import { MessageType } from '@zonofi/common/schema/message/enum';
 export interface ConversationMessageProps {
   message: MessagePayload;
   timetoken: string;
+  stats?: MsgStats;
 }
 
 export const useGetConversationMessage = ({
@@ -115,7 +117,10 @@ export const useGetConversationMessage = ({
   const text = textSchema.safeParse(msgText).success ? msgText : undefined;
 
   const template = useMemo(() => {
-    let result: { template: MsgTemplate; buttons: TemplateButtons[] } = {
+    let result: {
+      template: MsgTemplate;
+      buttons: TemplateButtons[];
+    } = {
       template: getUnknownTemplateV2(text ?? ''),
       buttons: [],
     };

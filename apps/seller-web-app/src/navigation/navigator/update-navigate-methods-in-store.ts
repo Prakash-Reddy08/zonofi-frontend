@@ -117,7 +117,7 @@ export const useUpdateNavigateMethodsInStore = () => {
       navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
     },
     navigateToUploadDivisions: () => {
-      navigate(ALL_ROUTES.DIVISIONS_BULK_FILE_UPLOAD.path);
+      navigate(ALL_ROUTES.DIVISION_UPLOAD.path);
     },
 
     navigateToUploadHeadDivisions: () => {
@@ -133,7 +133,7 @@ export const useUpdateNavigateMethodsInStore = () => {
     },
 
     navigateToUploadCfa: () => {
-      navigate(ALL_ROUTES.CFA_BULK_FILE_UPLOAD.path);
+      navigate(ALL_ROUTES.CFA_UPLOAD.path);
     },
 
     navigateToCreateManualReturn: () => {

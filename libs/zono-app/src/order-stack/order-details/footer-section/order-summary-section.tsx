@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
+import { Strings } from '../../../locales';
+import { View, StyleSheet } from 'react-native';
 import { Text, TouchableEvent } from '../../../common';
-import { Strings } from '../../../constants';
 import { Divider } from 'react-native-paper';
 import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { OrderDiscountLevel } from '../../../types';

@@ -1,4 +1,4 @@
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { colors, globalStyles } from '../../../styles';
 import { Text, View } from 'react-native';
 import { OrderTagChip } from './order-tag-chip';

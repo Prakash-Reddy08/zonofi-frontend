@@ -7,8 +7,9 @@ import {
   updateAllSelectedItem,
   updateNewCustomerData,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { InviteUserType } from '../../types';
+import { Strings } from '../../locales';
 import { isEmpty } from 'lodash';
 import { formatAddress, getModifiedErrorMessage } from '../../helpers';
 
