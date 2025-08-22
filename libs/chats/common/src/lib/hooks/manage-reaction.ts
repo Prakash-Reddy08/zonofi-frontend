@@ -32,14 +32,13 @@ export const useManageReaction = (envelope: MessageEnvelope) => {
       const actions = reactions?.[emojiId];
       if (!actions?.length) return undefined;
 
-      // Sort by timetoken in descending order and get the latest
-      return actions
+      return [...actions]
         .sort(
           (a, b) => Number(b.actionTimetoken) - Number(a.actionTimetoken)
         )[0]
         ?.actionTimetoken?.toString();
     },
-    []
+    [reactions]
   );
 
   // Update token history when envelope reactions change
