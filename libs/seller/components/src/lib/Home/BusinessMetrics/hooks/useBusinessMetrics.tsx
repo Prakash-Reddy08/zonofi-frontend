@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -36,6 +36,7 @@ export const useBusinessMetrics = ({
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const dateRange = useMemo(() => selectedDate?.range(), [selectedDate]);
+  const isInitial = useRef(true);
   const dropDownOptions = useMemo(
     () => [
       {
@@ -218,6 +219,17 @@ export const useBusinessMetrics = ({
     compare,
     workspaceId,
   ]);
+
+  useEffect(() => {
+    if (
+      isInitial.current &&
+      totalInvoicesAmountResponse?.isSuccess &&
+      totalInvoicesAmountResponse?.data?.percentageIncrease === null
+    ) {
+      onToggleTransactionType('order');
+      isInitial.current = false;
+    }
+  }, [totalInvoicesAmountResponse]);
 
   return {
     businesMetricsData: businesMetricsData,
