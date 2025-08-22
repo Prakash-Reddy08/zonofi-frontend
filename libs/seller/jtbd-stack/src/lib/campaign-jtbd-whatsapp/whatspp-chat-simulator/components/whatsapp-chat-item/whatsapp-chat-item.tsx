@@ -53,11 +53,11 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     deleted,
   } = useGetMessageData(envelope);
 
-  const renderedComponents = useRenderTemplateUi(
-    template,
-    bannerData,
-    TemplateComponents(variant)
-  );
+  // const renderedComponents = useRenderTemplateUi(
+  //   template,
+  //   bannerData,
+  //   TemplateComponents(variant)
+  // );
   const isTourActive = useAppSelector(getIsTourActive);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
@@ -93,7 +93,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           />
         )} */}
         {/* <MessageLabel text={label} /> */}
-        {renderedComponents}
+        {/* {renderedComponents} */}
         <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
         </span>

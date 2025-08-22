@@ -1,6 +1,9 @@
 import { Button } from '@mui/material';
 import { chatStyles, useGetMessageData } from '@zonofi/chats-common';
-import { MessageLabel, ReplyView, TemplateComponents } from '@zonofi/chats-web';
+import { MessageLabel } from '@zonofi/chats-web/message-template/message-label';
+import { ReplyView } from '@zonofi/chats-web/message-template/reply-view';
+import { TemplateComponents } from '@zonofi/chats-web/message-template/template-components';
+// import { MessageLabel, ReplyView, TemplateComponents } from '@zonofi/chats-web';
 import {
   MessageEnvelope,
   MessageType,

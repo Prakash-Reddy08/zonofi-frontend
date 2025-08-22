@@ -7,7 +7,7 @@ import {
 import { theme } from '@zonofi/common';
 import { useFileDownloader } from '../helpers';
 import { ActivityIndicator } from 'react-native';
-import { SHARED_SVGS } from '@zonofi/shared';
+// import { SHARED_SVGS } from '@zonofi/shared';
 import {
   dispatch,
   MultiToastType,
@@ -72,7 +72,8 @@ export const ImageView: React.FC<ImageViewProps> = ({
           {isLoading || loading ? (
             <ActivityIndicator size={20} color={theme.text.secondary} />
           ) : (
-            <SHARED_SVGS.DownloadComponent className="custom-download-icon" />
+            // <SHARED_SVGS.DownloadComponent className="custom-download-icon" />
+            <></>
           )}
         </button>
       )}

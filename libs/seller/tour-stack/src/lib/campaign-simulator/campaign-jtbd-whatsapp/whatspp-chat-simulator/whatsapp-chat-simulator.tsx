@@ -76,15 +76,16 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
           );
         } else {
           return (
-            <WhatsappChatItem
-              changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-              envelope={item}
-              key={index}
-              onMenuClick={onMenuClick}
-              publishQuickReply={publishQuickReply}
-              publishReaction={publishReaction}
-              scrollToItem={scrollToItem}
-            />
+            <></>
+            // <WhatsappChatItem
+            //   changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+            //   envelope={item}
+            //   key={index}
+            //   onMenuClick={onMenuClick}
+            //   publishQuickReply={publishQuickReply}
+            //   publishReaction={publishReaction}
+            //   scrollToItem={scrollToItem}
+            // />
           );
         }
       })}
