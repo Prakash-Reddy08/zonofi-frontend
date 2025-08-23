@@ -44,6 +44,7 @@ import {
   SendInvoicesScreen,
   SendPaymentRequestScreen,
   SelectInvoicesScreen,
+  ChoosePlan,
 } from '../../screens';
 import {
   dispatch,
@@ -408,6 +409,10 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.CONVERSATION_MESSAGES}
             element={<ConversationMessagesScreen />}
           />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CHOOSE_PLAN}
+            element={<ChoosePlan />}
+          />
         </>
       )}
       {/* Extra/No route */}
@@ -430,6 +435,10 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.LOGIN}
             element={<LoginSignupScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CHOOSE_PLAN}
+            element={<ChoosePlan />}
           />
           <Route
             path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}

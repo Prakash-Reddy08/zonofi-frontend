@@ -29,3 +29,4 @@ export * from './media-item';
 export * from './swipeable-card';
 export * from './header-card';
 export * from './customer-skeleton';
+export * from './custom-carousal';
