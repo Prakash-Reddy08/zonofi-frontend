@@ -34,6 +34,7 @@ import { TemplateSearchCard } from '../template-search-card/template-search-card
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 import { FileUploadOutput } from '@zonofi/common';
 import { CustomDateDropdown } from '../custom-date-dropdown/custom-date-dropdown';
+import { useSearchParams } from 'react-router-dom';
 
 export interface TostMsg {
   toast: boolean;
@@ -45,6 +46,7 @@ export interface TostMsg {
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const tabs = ['Default Templates', 'Custom Templates', 'Consumption Metrics'];
+
   const searchText = useAppSelector(getSearchKey);
 
   const updatedToast = useAppSelector(getUpdatedToast);
