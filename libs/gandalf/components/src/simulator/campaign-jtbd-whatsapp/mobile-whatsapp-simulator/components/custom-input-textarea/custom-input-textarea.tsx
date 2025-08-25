@@ -85,7 +85,7 @@ const AdornmentWrapper = styled('div')<{
 export const CustomInputTextArea = ({
   title,
   placeholder = '',
-  value,
+  value, // Use this directly
   minRows,
   maxRows,
   ref,
@@ -105,7 +105,7 @@ export const CustomInputTextArea = ({
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
   }
-  const [val, setVal] = useState('');
+
   const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
@@ -115,10 +115,6 @@ export const CustomInputTextArea = ({
       ref?.current?.blur();
     }
   }, [focusInput]);
-
-  useEffect(() => {
-    setVal(value);
-  }, [value]);
 
   return (
     <div
@@ -146,7 +142,7 @@ export const CustomInputTextArea = ({
         <Textarea
           className="font-regular"
           style={inputTextAreaStyle}
-          value={val}
+          value={value || ''} // Use prop directly
           required={required}
           disabled={disabled}
           minRows={minRows}

@@ -13,8 +13,9 @@ export const SIGNUP_ROUTES = {
 };
 
 export const SIGNUP_ONBOARDING = {
-  TEST_AGENT: { path: '/onboarding' },
   RETRAIN_AGENT: { path: '/retrain' },
+  TEST_AGENT: { path: '/onboarding' },
+  VIEW_SAMPLE_FILE: { path: '/view-sample-file' },
 };
 
 export const AGENT_SETUP_ROUTE = { path: '/agentSetup' };

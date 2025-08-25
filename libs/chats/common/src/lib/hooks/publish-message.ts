@@ -28,6 +28,7 @@ interface PublishWhatsapp {
   type?: string;
   reaction?: string;
   contextId?: string;
+  passContextId?: boolean;
 }
 
 export const usePublishMessage = () => {
@@ -119,6 +120,7 @@ export const usePublishMessage = () => {
     type = 'text',
     reaction,
     contextId,
+    passContextId = true,
   }: PublishWhatsapp) => {
     sendWhatsappMessage({
       params: {
@@ -152,7 +154,9 @@ export const usePublishMessage = () => {
                       id: `campaign-jtbd-${uuidv4()}`,
                       timestamp: `${Math.floor(Date.now() / 1000)}`,
                       type: type,
-                      ...(contextId ? { context: { id: contextId } } : {}),
+                      ...(contextId && passContextId
+                        ? { context: { id: contextId } }
+                        : {}),
                       ...(text ? { text: { body: text } } : {}),
                       ...(type === 'reaction'
                         ? {
@@ -160,6 +164,7 @@ export const usePublishMessage = () => {
                               message_id: contextId,
                               emoji: reaction,
                             },
+                            intent: 'trial',
                           }
                         : {}),
                     },

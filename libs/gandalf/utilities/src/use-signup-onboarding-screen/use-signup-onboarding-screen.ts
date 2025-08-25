@@ -1,10 +1,10 @@
 import {
   dispatch,
   embedFiles,
-  getShouldTrainAgent,
+  getShowOnboardingModalSignup,
   getWorkspace,
   logOut,
-  updateShouldTrainAgent,
+  updateShowOnboardingDialogSignup,
   useAppSelector,
   useCreateZoFileObjectsMutation,
   useEmbedFileMutation,
@@ -21,13 +21,12 @@ export const useSignupOnboardingScreen = () => {
   usePubnubListener();
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
-  const shouldTrainAgent = useAppSelector(getShouldTrainAgent);
+  const showOnboardingDialog = useAppSelector(getShowOnboardingModalSignup);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isPollingRef = useRef<boolean>(false);
 
   const [files, setFiles] = useState<File[]>([]);
-  const [fileContent, setFileContent] = useState<string>('');
   const [viewFile, setViewFile] = useState<boolean>(false);
   const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
   const [msgText, setMsgText] = useState<string>('');
@@ -65,6 +64,7 @@ export const useSignupOnboardingScreen = () => {
 
   const testAIAgent = () => {
     setShowAgentReadyModal(false);
+    dispatch(updateShowOnboardingDialogSignup(false));
   };
 
   const extractS3Info = (presignedUrl: string) => {
@@ -90,17 +90,14 @@ export const useSignupOnboardingScreen = () => {
     }
   };
 
-  const handleViewClick = () => {
-    if (!files) {
-      alert('Please select a file first');
-      return;
-    }
-
+  const viewSampleFile = () => {
     const reader = new FileReader();
 
     reader.onload = (e) => {
       const content = e.target?.result as string;
-      setFileContent(content);
+      navigate(SIGNUP_ONBOARDING.VIEW_SAMPLE_FILE.path, {
+        state: { fileContent: content },
+      });
     };
 
     reader.onerror = () => {
@@ -195,11 +192,6 @@ export const useSignupOnboardingScreen = () => {
       .catch((err) => console.error('Error loading sample file:', err));
   };
 
-  const viewSampleFile = () => {
-    setViewFile(true);
-    handleViewClick();
-  };
-
   useEffect(() => {
     return () => {
       cleanupPolling();
@@ -213,7 +205,7 @@ export const useSignupOnboardingScreen = () => {
   useEffect(() => {
     if (fetchWorkspacesRes?.isSuccess) {
       if (workspace?.id) {
-        if (shouldTrainAgent) {
+        if (showOnboardingDialog) {
           trainWithSampleFile();
         }
       }
@@ -286,7 +278,6 @@ export const useSignupOnboardingScreen = () => {
   }, [getIndexingStatusRes, cleanupPolling]);
 
   return {
-    fileContent,
     handleKeyDown,
     logoutUser,
     msgText,
@@ -294,8 +285,8 @@ export const useSignupOnboardingScreen = () => {
     sendWhatsappMessage,
     setMsgText,
     setViewFile,
-    shouldTrainAgent,
     showAgentReadyModal,
+    showOnboardingDialog,
     showWelcomeModal,
     testAIAgent,
     viewFile,

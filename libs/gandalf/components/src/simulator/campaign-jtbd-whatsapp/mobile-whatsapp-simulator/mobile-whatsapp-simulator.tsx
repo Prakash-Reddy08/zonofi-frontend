@@ -9,23 +9,29 @@ import {
 } from './components';
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
+import { isEmpty } from 'lodash';
+import { EmptyTestAgentView } from '../../../signup-jtbd';
 
 interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator?: (url: string) => void;
+  navigateToRetrainScreen?: () => void;
   noFrame?: boolean;
   setContentIndex?: (val: number) => void;
   showBottomStrip?: boolean;
   showTopStrip?: boolean;
+  viewSampleFile?: () => void;
 }
 
 export const MobileWhatsappSimulator: React.FC<
   MobileWhatsappSimulatorProps
 > = ({
   changeToZonoMoneySimulator,
+  navigateToRetrainScreen,
   noFrame = false,
   setContentIndex,
   showBottomStrip = false,
   showTopStrip = false,
+  viewSampleFile,
 }) => {
   const {
     chatContainerRef,
@@ -116,27 +122,35 @@ export const MobileWhatsappSimulator: React.FC<
           </div>
           <div className="signup-onboarding-screen-body-top-strip-right">
             <ZoButton
-              onClick={() => {}}
+              onClick={() => {
+                viewSampleFile?.();
+              }}
               label={'View'}
               className="view-btn strip-btn"
               size="small"
             />
             <ZoButton
-              onClick={() => {}}
+              onClick={() => {
+                navigateToRetrainScreen?.();
+              }}
               label={'Retrain'}
               className="retrain-btn strip-btn"
               size="small"
             />
           </div>
         </div>
-        <WhatsappChatSimulator
-          changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-          chatContainerRef={chatContainerRef}
-          groupedMessages={groupedMessages}
-          onMenuClick={onMenuClick}
-          publishQuickReply={publishQuickReply}
-          publishReaction={publishReaction}
-        />
+        {isEmpty(groupedMessages) ? (
+          <EmptyTestAgentView setMsgText={setMsgText} />
+        ) : (
+          <WhatsappChatSimulator
+            changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+            chatContainerRef={chatContainerRef}
+            groupedMessages={groupedMessages}
+            onMenuClick={onMenuClick}
+            publishQuickReply={publishQuickReply}
+            publishReaction={publishReaction}
+          />
+        )}
         {showBottomStrip && (
           <div className="signup-onboarding-screen-body-bottom-strip">
             <div className="signup-onboarding-screen-body-bottom-strip-left">

@@ -53,6 +53,7 @@ export interface UserAuthState {
   bookSlotDrawerOpen: boolean;
   isEmbeddedSignupScreenOpen: boolean;
   chosenPlanInMyAccount: Plan | null;
+  showOnboardingDialogSignup?: boolean;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -124,6 +125,7 @@ export const initialUserAuthState: UserAuthState = {
     },
   },
   chosenPlanInMyAccount: null,
+  showOnboardingDialogSignup: true,
 };
 
 export const userSlice = createSlice({
@@ -294,6 +296,9 @@ export const userSlice = createSlice({
     updateChosenPlanInMyAccount(state, action: PayloadAction<Plan | null>) {
       state.chosenPlanInMyAccount = action.payload;
     },
+    updateShowOnboardingDialogSignup(state, action: PayloadAction<boolean>) {
+      state.showOnboardingDialogSignup = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -371,6 +376,7 @@ export const {
   updateIsWabaSetupDrawerOpen,
   updateBookSlotDrawerOpen,
   updateIsEmbeddedSignupScreenOpen,
+  updateShowOnboardingDialogSignup,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -494,4 +500,9 @@ export const getIsEmbeddedSignupScreenOpen = createSelector(
 export const getChosenPlanInMyAccount = createSelector(
   getUserAuthState,
   (state) => state.chosenPlanInMyAccount
+);
+
+export const getShowOnboardingModalSignup = createSelector(
+  getUserAuthState,
+  (state) => state.showOnboardingDialogSignup
 );

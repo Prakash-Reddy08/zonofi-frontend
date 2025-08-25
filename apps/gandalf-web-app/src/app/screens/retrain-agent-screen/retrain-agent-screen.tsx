@@ -7,14 +7,18 @@ import { useRetrainAgentScreen } from '@zonofi/gandalf-utilities';
 export const RetrainAgentScreen: React.FC = () => {
   const {
     areFilesBeingFetched,
+    deleteKnowledgeFile,
+    downloadKnowledgeFile,
     handleFileChange,
     handleSelect,
     inputRef,
     isTraining,
     knowledgeFiles,
     navigateBackToAgentScreen,
+    startAgentTraining,
     trainingCompleted,
     uploadFilesToS3,
+    viewKnowledgeFile,
   } = useRetrainAgentScreen();
   return (
     <div className="retrain-agent-screen">
@@ -55,10 +59,10 @@ export const RetrainAgentScreen: React.FC = () => {
             return (
               <FileCard
                 key={index}
-                deleteFile={() => {}}
-                downloadFile={() => {}}
+                deleteFile={() => deleteKnowledgeFile(file?.id)}
+                downloadFile={() => downloadKnowledgeFile(file?.id)}
                 fileName={truncateFileName(file.name)}
-                viewFile={() => {}}
+                viewFile={() => viewKnowledgeFile(file?.id)}
               />
             );
           })
@@ -91,7 +95,7 @@ export const RetrainAgentScreen: React.FC = () => {
       <div className="retrain-agent-screen-footer">
         <ZoButton
           label={'Upload & Train Agent'}
-          onClick={uploadFilesToS3}
+          onClick={startAgentTraining}
           className="retrain-agent-screen-footer-btn"
         />
       </div>
@@ -122,7 +126,7 @@ export const RetrainAgentScreen: React.FC = () => {
                   </span>
                 </div>
                 <ZoButton
-                  onClick={() => {}}
+                  onClick={navigateBackToAgentScreen}
                   label="Test Your Agent"
                   endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
                   className="retrain-agent-screen-training-test-button"

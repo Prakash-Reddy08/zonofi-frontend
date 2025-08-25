@@ -36,6 +36,7 @@ import {
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { ViewSampleFileScreen } from '../screens/view-sample-file-screen/view-sample-file-screen';
 
 export const AppNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -84,6 +85,10 @@ export const AppNavigator = () => {
             <Route
               path={SIGNUP_ONBOARDING.RETRAIN_AGENT.path}
               element={<RetrainAgentScreen />}
+            />
+            <Route
+              path={SIGNUP_ONBOARDING.VIEW_SAMPLE_FILE.path}
+              element={<ViewSampleFileScreen />}
             />
             {/* <Route path={AGENT_SETUP_ROUTE.path} element={<AgentSetupScreen />} /> */}
 

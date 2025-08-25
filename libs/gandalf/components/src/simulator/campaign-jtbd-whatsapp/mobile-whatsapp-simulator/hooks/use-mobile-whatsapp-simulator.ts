@@ -20,6 +20,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { SIGNUP_ONBOARDING } from '@zonofi/gandalf-utilities';
 // import { MenuItem } from '../../../common/interface';
 
 interface useMobileWhatsappSimulatorProps {
@@ -29,6 +31,7 @@ interface useMobileWhatsappSimulatorProps {
 export const useMobileWhatsappSimulator = ({
   setContentIndex,
 }: useMobileWhatsappSimulatorProps) => {
+  const navigate = useNavigate();
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [customer, setCustomer] = useState<CustomerSearchResponse | null>(null);
@@ -171,6 +174,7 @@ export const useMobileWhatsappSimulator = ({
       type: 'reaction',
       contextId: contextId,
       reaction: reaction,
+      passContextId: false,
     });
   };
 

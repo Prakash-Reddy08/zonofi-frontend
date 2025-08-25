@@ -80,7 +80,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
             <WhatsappChatItem
               changeToZonoMoneySimulator={changeToZonoMoneySimulator}
               envelope={item}
-              key={index}
+              key={item?.uuid || `msg-${index}`}
               onMenuClick={onMenuClick}
               publishQuickReply={publishQuickReply}
               publishReaction={publishReaction}

@@ -1,16 +1,13 @@
 import { SVGS } from '@zonofi/gandalf-components';
 import React from 'react';
 import './view-sample-file-screen.scss';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-interface ViewSampleFileScreenProps {
-  fileContent: string;
-  onBackClick: () => void;
-}
+export const ViewSampleFileScreen: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const fileContent = location.state?.fileContent ?? '';
 
-export const ViewSampleFileScreen: React.FC<ViewSampleFileScreenProps> = ({
-  fileContent,
-  onBackClick,
-}) => {
   return (
     <div className="view-sample-file-screen">
       <div className="view-sample-file-screen-header">
@@ -18,7 +15,9 @@ export const ViewSampleFileScreen: React.FC<ViewSampleFileScreenProps> = ({
           src={SVGS.BackIcon}
           alt=""
           className="view-sample-file-screen-header-icon"
-          onClick={onBackClick}
+          onClick={() => {
+            navigate('/onboarding');
+          }}
         />
         <span className="view-sample-file-screen-header-text primary-font-regular">
           Sample Document

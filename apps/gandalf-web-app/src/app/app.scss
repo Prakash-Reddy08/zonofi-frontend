@@ -40,6 +40,22 @@
   font-family: 'IBMPlexSans-Italic';
 }
 
+.tertiary-font-regular {
+  font-family: 'SF-Pro-Display-Regular' !important;
+}
+
+.tertiary-font-medium {
+  font-family: 'SF-Pro-Display-Medium' !important;
+}
+
+.tertiary-font-semibold {
+  font-family: 'SF-Pro-Display-Semibold' !important;
+}
+
+.tertiary-font-bold {
+  font-family: 'SF-Pro-Display-Bold' !important;
+}
+
 @media screen and (max-width: 1366px) {
   .seller-font-size-mini {
     font-size: 7px !important;

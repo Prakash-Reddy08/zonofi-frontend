@@ -24,7 +24,7 @@ import {
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator?: (url: string) => void;
   envelope: MessageEnvelope;
-  key: number;
+  key: string;
   onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
   publishReaction: (contextId: string, text: string) => void;
