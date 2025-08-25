@@ -26,7 +26,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
     (key: string) => {
       if (
         !groupedMessages.some(
-          (msg) => typeof msg === 'object' && msg?.message?._id === key
+          (msg) => typeof msg === 'object' && msg?.message?._id === key,
         )
       ) {
         console.warn('Message not found in allMessages, skipping scroll');
@@ -35,7 +35,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
 
       const ref = chatContainerRef;
       const item = ref?.current?.querySelector(
-        `[data-key="${key}"]`
+        `[data-key="${key}"]`,
       ) as HTMLElement | null;
 
       if (item && ref?.current) {
@@ -55,7 +55,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
         console.warn('Message element not found in DOM, skipping scroll');
       }
     },
-    [groupedMessages]
+    [groupedMessages],
   );
 
   return (

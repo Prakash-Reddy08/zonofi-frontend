@@ -58,7 +58,7 @@ export const useMessageBotsList = ({
     () => {},
     '',
     () => {},
-    ''
+    '',
   );
 
   const getStatusTag = (status: boolean) => {
@@ -98,7 +98,7 @@ export const useMessageBotsList = ({
     window.open(
       `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${id}/edit?token=${token}`
+      }.zotok.ai/typebots/${id}/edit?token=${token}`,
     );
   };
 

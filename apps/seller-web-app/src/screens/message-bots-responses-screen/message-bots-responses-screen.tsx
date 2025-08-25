@@ -21,7 +21,7 @@ export const MessageBotsResponsesScreen: React.FC = () => {
     () => {},
     '',
     () => {},
-    ''
+    '',
   );
 
   const summary = useMemo(
@@ -43,7 +43,7 @@ export const MessageBotsResponsesScreen: React.FC = () => {
         value: '' ?? '-',
       },
     ],
-    []
+    [],
   );
   const getData = () => {
     return [];

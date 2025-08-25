@@ -74,7 +74,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
 
   console.log(
     'envelope?.message?.sellerDetails?.spaceName : ',
-    envelope?.message?.sellerDetails?.spaceName
+    envelope?.message?.sellerDetails?.spaceName,
   );
 
   const ERPMessageType = {
@@ -95,7 +95,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   const renderedComponents = useRenderTemplateUi(
     template,
     bannerData,
-    TemplateComponents(variant)
+    TemplateComponents(variant),
   );
   const isTourActive = useAppSelector(getIsTourActive);
 
@@ -146,7 +146,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           Object.values(ERPMessageType).some((erpVal) =>
             envelope?.message?.text
               ?.toLowerCase()
-              .includes(erpVal?.toLowerCase())
+              .includes(erpVal?.toLowerCase()),
           ) && (
             <div className="whatsapp-chat-item-erp">
               <div className="whatsapp-chat-item-erp-warning">
@@ -158,7 +158,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                 />
                 <span className="whatsapp-chat-item-erp-warning-text primary-font-regular">
                   {getPaymentErpNudgeButtonWarningText(
-                    envelope?.message?.text?.toLowerCase() || ''
+                    envelope?.message?.text?.toLowerCase() || '',
                   )}
                 </span>
               </div>
@@ -179,7 +179,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           {buttons?.map(
             (
               { text, color, isLoading = false, navigateTo, type, menuItems },
-              index
+              index,
             ) => {
               let isDisabled = !(
                 type === TemplateButtonTypeEnum.QUICK_REPLY ||
@@ -232,7 +232,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                   {isLoading ? 'Please Wait...' : text}
                 </Button>
               );
-            }
+            },
           )}
         </div>
       </div>

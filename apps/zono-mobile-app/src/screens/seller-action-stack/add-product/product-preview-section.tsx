@@ -1,3 +1,4 @@
+import { Image, StyleSheet, Text, View, ScrollView } from 'react-native';
 import { getBackgroundColor } from '@zonofi/chats-common';
 import {
   ACTUAL_HEIGHT,
@@ -9,13 +10,13 @@ import {
   useAddProductContext,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { OtherDetailPreviewSection } from './other-detail-preview-section';
 import { CfaPreviewSection } from './cfa-preview-section';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
 interface Props {
   isShowLoader?: boolean;
 }
@@ -28,9 +29,10 @@ export const ProductPreviewSection: React.FC<Props> = ({
   const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
 
   const baseOptions = {
-    width: 174,
-    height: 174,
+    width: ACTUAL_WIDTH,
+    height: ACTUAL_HEIGHT * 0.2,
   } as const;
+
   return (
     <View style={[globalStyles.gap24, globalStyles.mB24]}>
       <View
@@ -59,34 +61,35 @@ export const ProductPreviewSection: React.FC<Props> = ({
                   baseOptions,
                 ]}
               >
-                <Carousel
-                  {...baseOptions}
-                  ref={ref}
-                  loop={images.length > 1}
-                  style={[globalStyles.width100]}
-                  autoPlay={false}
-                  data={images}
-                  pagingEnabled={true}
-                  //   onScrollBegin={onScrollBegin}
-                  onSnapToItem={(index) => setCurrentImageIndex(index)}
-                  renderItem={({ item, index }) => {
-                    return (
-                      <Image
-                        key={index}
-                        source={{ uri: item.path }}
-                        style={{
-                          height: '100%',
-                          width: '100%',
-                        }}
-                      />
+                <ScrollView
+                  horizontal
+                  pagingEnabled
+                  showsHorizontalScrollIndicator={false}
+                  onScroll={(e) => {
+                    const index = Math.round(
+                      e.nativeEvent.contentOffset.x / baseOptions.width,
                     );
+                    setCurrentImageIndex(index);
                   }}
-                />
+                  scrollEventThrottle={16}
+                >
+                  {images.map((item, index) => (
+                    <Image
+                      key={index}
+                      source={{ uri: item.path }}
+                      style={{
+                        width: baseOptions.width,
+                        height: baseOptions.height,
+                      }}
+                      resizeMode="contain"
+                    />
+                  ))}
+                </ScrollView>
 
                 <View style={[defaultStyles.pagination]}>
                   {Array(images.length > 5 ? 5 : images.length)
                     .fill(0)
-                    .map((_, index: React.Key) => {
+                    .map((_, index: number) => {
                       const isActive = index === currentImageIndex % 5;
                       return (
                         <View
@@ -242,8 +245,9 @@ const defaultStyles = StyleSheet.create({
   dot: {
     width: 6,
     height: 6,
-    borderRadius: 20,
+    borderRadius: 50,
     marginHorizontal: 5,
+    alignSelf: 'center',
     backgroundColor: '#00000029',
   },
   activeDot: {

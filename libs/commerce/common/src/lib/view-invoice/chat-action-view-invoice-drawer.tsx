@@ -108,7 +108,7 @@ export const ChatActionViewInvoiceDrawer: React.FC<{
   const downloadInvoiceFile = (
     src: string,
     fileIndex: number,
-    mediaType: 'image' | 'file'
+    mediaType: 'image' | 'file',
   ) => {
     setDownloadingFileId(fileIndex);
     const fileName = src.substring(src.lastIndexOf('/') + 1, src.indexOf('?'));

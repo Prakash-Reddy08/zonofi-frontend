@@ -53,11 +53,15 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
       useLazyGetAllGroupsQuery();
     const [addGroupMember] = useAddGroupMemberMutation();
 
-    useEffect(() => {
+    const fetchRouteSegments = () => {
       getAllRouteSegments({
         sellerWorkspaceId: workspaceId,
         customerGroupType: type === 'Route' ? 'ROUTE' : 'SEGMENT',
       });
+    };
+
+    useEffect(() => {
+      fetchRouteSegments();
     }, [type]);
 
     useEffect(() => {
@@ -106,6 +110,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
     const handleClose = () => {
       setSelectedItemsState([]);
       setRouteSegmentList(null);
+      fetchRouteSegments();
       onClose();
     };
 

@@ -11,58 +11,58 @@ import {
 const SentTeamInviteListLayout = lazy(() =>
   import('../../../screens').then((m) => ({
     default: m.SentTeamInviteListLayout,
-  }))
+  })),
 );
 const SettingsLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.SettingsLayout }))
+  import('../../../screens').then((m) => ({ default: m.SettingsLayout })),
 );
 const ImportSettingsLayout = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.ImportSettingsLayout }))
+  import('../../../screens').then((m) => ({ default: m.ImportSettingsLayout })),
 );
 const WhatsAppOnboardingScreen = lazy(() =>
   import(
     '../../../screens/onboarding-stack/whatsapp-onboarding-screen/WhatsAppOnboardingScreen'
   ).then((m) => ({
     default: m.WhatsAppOnboardingScreen,
-  }))
+  })),
 );
 const WhatsappTemplateScreen = lazy(() =>
   import(
     '../../../screens/onboarding-stack/whatsapp-template-screen/WhatsappTemplateScreen'
   ).then((m) => ({
     default: m.WhatsappTemplateScreen,
-  }))
+  })),
 );
 const BankDetailsScreen = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.BankDetailsScreen }))
+  import('../../../screens').then((m) => ({ default: m.BankDetailsScreen })),
 );
 const WhatsappTemplateManagerScreen = lazy(() =>
   import('../../../screens').then((m) => ({
     default: m.WhatsappTemplateManagerScreen,
-  }))
+  })),
 );
 const MessageBotsSetting = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.MessageBotsSetting }))
+  import('../../../screens').then((m) => ({ default: m.MessageBotsSetting })),
 );
 const ZoFileManager = lazy(() =>
   import('../../../screens/seller-file-manager/seller-file-manager').then(
-    (m) => ({ default: m.ZoFileManager })
-  )
+    (m) => ({ default: m.ZoFileManager }),
+  ),
 );
 const AiAgentScreen = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.AiAgentScreen }))
+  import('../../../screens').then((m) => ({ default: m.AiAgentScreen })),
 );
 const MessageBotsResponsesScreen = lazy(() =>
   import('../../../screens').then((m) => ({
     default: m.MessageBotsResponsesScreen,
-  }))
+  })),
 );
 
 const BotLibrary = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.BotLibrary }))
+  import('../../../screens').then((m) => ({ default: m.BotLibrary })),
 );
 const PreviewFlowScreen = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.PreviewFlowScreen }))
+  import('../../../screens').then((m) => ({ default: m.PreviewFlowScreen })),
 );
 
 const settingsRoutes = [

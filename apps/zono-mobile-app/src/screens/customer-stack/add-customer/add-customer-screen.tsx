@@ -87,7 +87,7 @@ export const AddCustomerScreen: React.FC<
         multiline: true,
       },
     ],
-    []
+    [],
   );
 
   const {
@@ -145,7 +145,6 @@ export const AddCustomerScreen: React.FC<
           extraScrollHeight={20}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          // contentContainerStyle={[globalStyles.flexGrow1, globalStyles.p16]}
         >
           <View
             style={[
@@ -242,7 +241,7 @@ export const AddCustomerScreen: React.FC<
                 : Strings.SAVE
             }
             gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient
+              colors['lightTheme'].secondaryGradient,
             )}
             disabled={validateCustomerForm()}
             isLoading={hasBothDefaultCfasAndDivision && isLoading}
