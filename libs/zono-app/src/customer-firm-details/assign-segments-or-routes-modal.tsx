@@ -105,7 +105,6 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
 
     const handleClose = () => {
       setSelectedItemsState([]);
-      setRouteSegmentList(null);
       onClose();
     };
 
