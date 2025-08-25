@@ -714,6 +714,8 @@ import ExploreCatalogueIcon from './svgs/explore-catalogue-icon.svg';
 import SpecificOffersIcon from './svgs/specific-offers-icon.svg';
 import CatalogExperienceIcon from './svgs/catalog-experience-icon.svg';
 import OrderFormatIcon from './svgs/order-format-icon.svg';
+import WhatsappOutlinedIcon from './svgs/whatsapp-outlined-icon.svg';
+import NotifyCustomersIcon from './svgs/notify-customers-icon.svg';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
@@ -1499,6 +1501,8 @@ export const SHARED_SVGS = {
   ErrorInfo,
   EditMapping,
   ScannIcon,
+  WhatsappOutlinedIcon,
+  NotifyCustomersIcon,
 };
 
 export * from './svgs/sidebar-icons';

@@ -56,8 +56,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             <img
               src={SHARED_SVGS.InfrequentCustomersIcon}
               alt=""
-              width={55}
-              height={55}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -68,8 +68,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             <img
               src={SHARED_SVGS.DormantCustomersIcon}
               alt=""
-              width={55}
-              height={55}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -81,8 +81,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             <img
               src={SHARED_SVGS.PotentialCustomersIcon}
               alt=""
-              width={55}
-              height={55}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -98,8 +98,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             <img
               src={SHARED_SVGS.NudgeCustomersIcon}
               alt=""
-              width={85}
-              height={85}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -110,8 +110,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             <img
               src={SHARED_SVGS.MeaningfulConversationsIcon}
               alt=""
-              width={85}
-              height={85}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -122,8 +122,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             <img
               src={SHARED_SVGS.TargetCampaignsIcon}
               alt=""
-              width={85}
-              height={85}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -140,8 +140,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             <img
               src={SHARED_SVGS.PersonalizeCatalogueIcon}
               alt=""
-              width={136}
-              height={136}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -152,8 +152,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             <img
               src={SHARED_SVGS.ExploreCatalogueIcon}
               alt=""
-              width={136}
-              height={136}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -170,8 +170,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             <img
               src={SHARED_SVGS.SpecificOffersIcon}
               alt=""
-              width={80}
-              height={80}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -183,8 +183,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             <img
               src={SHARED_SVGS.CatalogExperienceIcon}
               alt=""
-              width={80}
-              height={80}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -196,8 +196,8 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             <img
               src={SHARED_SVGS.OrderFormatIcon}
               alt=""
-              width={80}
-              height={80}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -211,7 +211,25 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           description:
             'Automatically respond to every order or enquiry with relevant pricing, discounts, and order details via WhatsApp.',
           image: (
-            <img src={SHARED_SVGS.WhatsAppIcon} alt="" width={55} height={55} />
+            <img
+              src={SHARED_SVGS.WhatsappOutlinedIcon}
+              alt=""
+              width={32}
+              height={32}
+            />
+          ),
+        },
+        {
+          title: 'Auto-Notify Your Team',
+          description:
+            'Orders are instantly routed to the assigned distributor, salesperson, or operations team for swift confirmation and fulfillment.',
+          image: (
+            <img
+              src={SHARED_SVGS.NotifyCustomersIcon}
+              alt=""
+              width={32}
+              height={32}
+            />
           ),
         },
       ],
