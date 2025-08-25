@@ -24,7 +24,6 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
       icon={
         <div
           style={{
-            maxWidth: 90,
             maxHeight: 32,
             borderRadius: 4,
             border: '1px solid #32A7E8',
@@ -96,7 +95,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
               }}
               className="primary-font-regular"
             >
-              Search and Add {type}s
+              Search and Select {type}s
             </div>
           </div>
           {type === 'Customer' ? (

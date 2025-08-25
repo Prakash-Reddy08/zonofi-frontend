@@ -17,7 +17,7 @@ import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../styles';
 import { AddCustomerHeader } from '../sales-stack';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { CfaItemView } from './cfa-item-view';
 import { isIos } from '@zonofi/common';
 

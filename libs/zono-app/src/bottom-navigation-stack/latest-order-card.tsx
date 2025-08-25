@@ -16,7 +16,7 @@ import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import { SVGS } from '../assets';
 import { Divider, getOrderSvg, ListShimmerLoader, Text } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import {
   FileTypeEnum,
   getImportSource,
@@ -27,6 +27,7 @@ import { colors, globalStyles } from '../styles';
 import { OrderTagChip } from '../order-stack';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
+import { Strings } from '../locales';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;

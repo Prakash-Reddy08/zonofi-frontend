@@ -1,64 +1,16 @@
 import {
   CampaignMessage,
   getFormattedAmount,
-  ImageFileExtentions,
   InvoiceListItem,
   InvoiceMessage,
-  Media,
   MessageType,
-  MsgTemplate,
   OrderMessage,
   PaymentMessage,
-  TemplateComponents,
   TemplateKeys,
   TemplateParams,
 } from '@zonofi/common';
 import { isArray } from 'lodash';
 import moment from 'moment';
-
-export const getMediaTemplateFromObject = (
-  media: Media[],
-  text: string,
-  fileUrl?: string
-): MsgTemplate => {
-  const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
-    type: 'header',
-    parameters: [
-      cntType?.includes('image') || ImageFileExtentions.includes(cntType)
-        ? {
-            type: 'image',
-            image: { link: path || cUrl || fileUrl, filename: name },
-          }
-        : {
-            type: 'document',
-            document: { link: path || cUrl || fileUrl, filename: name },
-          },
-    ],
-  })) as TemplateParams;
-  const mediaComponents = media.map(({ cntType }) =>
-    cntType?.includes('image')
-      ? {
-          type: 'HEADER',
-          format: 'IMAGE',
-        }
-      : { type: 'HEADER', format: 'DOCUMENT' }
-  ) as TemplateComponents;
-
-  const captionValue = (media: Media[]) => {
-    const caption = media.find(({ caption }) => caption)?.caption;
-    return caption;
-  };
-
-  return {
-    media: {
-      params: mediaParams,
-      components: [
-        ...mediaComponents,
-        { type: 'BODY', text: captionValue(media) || text },
-      ],
-    },
-  };
-};
 
 export const getOrderTemplateParams = (
   data: OrderMessage,

@@ -21,8 +21,9 @@ import {
   paymentTypeFields,
 } from './constants';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { AnimatedPaymentInput } from './animated-payment-input';
+import { Strings } from '../../locales';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 

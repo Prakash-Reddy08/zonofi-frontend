@@ -18,9 +18,12 @@ export * from './erp-customers-upload-batch-details/erp-customers-upload-batch-d
 export * from './ai-agent/ai-agent';
 export * from './bot-library/bot-library';
 export * from './beat-upload/beat-upload';
-export * from './welcome-screen/welcome-screen';
+export * from './jtbd-screen/jtbd-screen';
 export * from './preview-flow-screen/preview-flow-screen';
 export * from './campaign-type-selection-screen/campaign-type-selection-screen';
 export * from './campaign-jtbd-whatsapp-simulator-screen/campaign-jtbd-whatsapp-simulator-screen';
 export * from './campaign-jtbd-facebook-simulator-screen/campaign-jtbd-facebook-simulator-screen';
 export * from './campaign-jtbd-creation/campaign-jtbd-creation/campaign-jtbd-creation';
+export * from './cfa-upload/cfa-upload';
+export * from './divisions-upload/divisions-upload';
+export * from './message-bots-responses-screen/message-bots-responses-screen';

@@ -18,7 +18,7 @@ export const CheckBoxWithLabel: React.FC<CheckBoxWithLabelProps> = ({
 }) => {
   return (
     <View
-      style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap12]}
+      style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap10]}
     >
       <CheckBox isSelected={isSelected} onPress={onPress} disabled={disabled} />
       <Text

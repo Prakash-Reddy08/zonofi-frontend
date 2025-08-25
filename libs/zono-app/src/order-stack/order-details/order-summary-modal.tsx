@@ -10,8 +10,9 @@ import { colors, globalStyles } from '../../styles';
 import { OrderLedgerDetails } from '../order-ledger-details';
 import { View } from 'react-native';
 import { TouchableOpacity } from 'react-native';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { camelCase, startCase } from 'lodash';
+import { Strings } from '../../locales';
 
 interface Props {
   data: ComOrderData;

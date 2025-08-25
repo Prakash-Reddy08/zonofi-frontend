@@ -109,7 +109,7 @@ export const onboardingApi = Api.injectEndpoints({
     sendAgreementDetails: builder.query<any, SendAgreementDetailsRequest>({
       query(args) {
         return {
-          url: `/hub/rewards-vault/api/billing/agreement-acceptance/${args.params.sellerWorkspaceId}`,
+          url: `/hub/rewards-vault/api/billing/agreement-acceptance/${args.params.sellerWorkspaceId}?sellerWorkspaceId=${args.params.sellerWorkspaceId}`,
           body: args.body,
           method: 'POST',
         };

@@ -118,3 +118,40 @@
   align-items: center;
   gap: 8px;
 }
+.invoice-pdf-upload-container {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  border: 1px solid #d9d9d9;
+  gap: 20px;
+  padding: 24px 20px;
+  background-color: #fff;
+  width: 45%;
+  margin-top: 12px;
+}
+.invoice-pdf-upload-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.invoice-pdf-upload-title {
+  color: #262626;
+  font-size: 14px;
+}
+.invoice-pdf-upload-subtitle {
+  color: #595959;
+  font-size: 12px;
+}
+.invoice-pdf-upload-body {
+  color: #595959;
+  font-size: 14px;
+}
+.invoice-pdf-upload-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  .invoice-pdf-upload-hint {
+    color: #595959;
+    font-size: 12px;
+  }
+}

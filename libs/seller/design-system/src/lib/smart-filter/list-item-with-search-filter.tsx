@@ -23,16 +23,22 @@ import { SHARED_SVGS } from '@zonofi/shared';
 interface ListItemWithSearchFilterProps {
   type: ListInputItemOptionsWithSearch;
   siftScreenType?: SiftScreenEnum;
+  filterKeyName?: string;
 }
 export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
   type,
   siftScreenType,
+  filterKeyName,
 }) => {
   let allFilters: any = {};
   if (siftScreenType) {
     allFilters = useAppSelector(getSiftByScreen(siftScreenType));
   }
-  const filters = allFilters?.customer || [];
+
+  const filters =
+    filterKeyName && allFilters ? allFilters?.[filterKeyName] : [];
+
+  console.log('filters47', allFilters, filters, filterKeyName);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [searchKey, setSearchKey] = useState<string>('');
   const [searchThreadsAPI, searchThreadsAPIResponse] =
@@ -42,7 +48,8 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
   );
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout> | null = null;
-    if (searchKey.length >= 3) {
+
+    if (searchKey.length >= 2) {
       if (type === ListInputItemOptionsWithSearch.customers) {
         timeout = setTimeout(() => {
           searchThreadsAPI({
@@ -50,9 +57,30 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
             searchKey,
           });
         }, 500);
+      } else {
+        const filteredata = filters?.filter((item: any) =>
+          item?.value
+            ?.toLowerCase()
+            ?.replace(' ', '')
+            ?.includes(searchKey?.toLowerCase()?.replace(' ', ''))
+        );
+        setOptions(
+          filteredata?.map((item: any) => ({
+            label: item?.value,
+            value: item?.id,
+          }))
+        );
       }
     } else {
-      setOptions([]);
+      if (type !== ListInputItemOptionsWithSearch.customers) {
+        const options = searchThreadsAPIResponse?.data?.customerThreads?.map(
+          (item) => ({
+            label: item?.companyName ?? '',
+            value: item?.customer?.id ?? '',
+          })
+        );
+        setOptions(options || []);
+      }
     }
     return () => {
       if (timeout) {
@@ -73,7 +101,14 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
     }
   }, [searchThreadsAPIResponse]);
 
-  useEffect(() => {});
+  useEffect(() => {
+    if (type !== ListInputItemOptionsWithSearch.customers) {
+      setOptions(
+        filters?.map((item: any) => ({ label: item?.value, value: item?.id }))
+      );
+    }
+  }, [filterKeyName]);
+
   return (
     <div className="list-item-with-search-filter">
       <div className="list-item-with-search-filter-search-section">
@@ -110,7 +145,7 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
                   dispatch(
                     updateIndividualSiftByKeyAndScreen({
                       value: data,
-                      key: 'customer',
+                      key: filterKeyName ?? '',
                       screen: siftScreenType,
                     })
                   );

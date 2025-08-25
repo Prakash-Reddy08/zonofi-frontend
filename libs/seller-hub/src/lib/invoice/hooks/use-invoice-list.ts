@@ -12,7 +12,6 @@ import {
   Invoice,
   useSendInvoiceMutation,
   getSelectedItems,
-  MessageType,
   updateSelectedItemsMap,
 } from '@zonofi/zono-money-store';
 import {
@@ -28,6 +27,7 @@ import { SendInvoiceRequest } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import { getInvoiceStatus, invoiceStatusList } from '../../helper';
+import { MessageType } from '@zonofi/common/schema/message/enum';
 
 export const useInvoiceList = () => {
   const navigate = useNavigate();
@@ -100,52 +100,55 @@ export const useInvoiceList = () => {
   };
 
   const handleSendBulkInvoice = async () => {
-    if (selectedInvoicesMap?.length > 0) {
-      try {
-        const payload: SendInvoiceRequest[] = selectedInvoicesMap?.map(
-          (invoice: Invoice) => {
-            const messageId = uuidv4() as string;
-            const inviteIds = [invoice?.inviteId];
-            const newData = [
-              {
-                id: invoice.id,
-                docNumber: invoice?.docNumber,
-                dueDate: invoice?.dueDate,
-                invoiceAmount: Number(invoice?.invoiceAmount),
-                docs:
-                  invoice.docs?.map((doc: any) => doc.url).filter(Boolean) ||
-                  [],
-                invoiceDate: invoice.invoiceDate,
-              },
-            ];
+    if (!selectedInvoicesMap?.length) return;
 
-            const body = {
-              inviteIds,
-              sellerWorkspaceId,
-              message: {
-                type: MessageType.INVOICE_LIST,
-                _id: messageId,
-                cAt: moment().valueOf().toString(),
-                chnType: 'C',
-                _v: 2,
-                source: 'system',
-                data: newData,
-              },
-            };
-            const params = { sellerWorkspaceId };
-            return { body, params };
-          }
-        );
-        const results = await Promise.all(
-          payload.map((request) => sendInvoiceApi(request))
-        );
-        setSelectInvoice(false);
-        setShowSendInvoiceSuccessModal(true);
-      } catch (error) {
-        console.error('Failed to send some invoices:', error);
+    const payload: SendInvoiceRequest[] = selectedInvoicesMap.map(
+      (invoice: Invoice) => {
+        const messageId = uuidv4();
+        const inviteIds = [invoice.inviteId];
+        const newData = [
+          {
+            id: invoice.id,
+            docNumber: invoice.docNumber,
+            dueDate: invoice.dueDate,
+            invoiceAmount: Number(invoice.invoiceAmount),
+            docs:
+              invoice.docs?.map((doc: any) => doc.url).filter(Boolean) || [],
+            invoiceDate: invoice.invoiceDate,
+          },
+        ];
+
+        return {
+          body: {
+            inviteIds,
+            sellerWorkspaceId,
+            message: {
+              type: MessageType.INVOICE_LIST,
+              _id: messageId,
+              cAt: moment().valueOf().toString(),
+              chnType: 'C',
+              _v: 2,
+              source: 'system',
+              data: newData,
+            },
+          },
+          params: { sellerWorkspaceId },
+        };
       }
+    );
+
+    try {
+      const results = await Promise.all(
+        payload.map((request) => sendInvoiceApi(request))
+      );
+      setShowSendInvoiceSuccessModal(true);
+    } catch (error) {
+      console.error('Failed to send some invoices:', error);
+    } finally {
+      setSelectInvoice(false);
     }
   };
+
   const onSearchCancel = () => {
     setSearchParameter({ parameterId: '', value: '' });
   };
@@ -172,7 +175,6 @@ export const useInvoiceList = () => {
       case 'customerId':
       case 'invoiceId':
         return invoicesSearchApiResponse?.data?.invoices ?? [];
-      // return customerSearchApiResponse?.data?.customers ?? [];
       default:
         return [];
     }
@@ -209,7 +211,7 @@ export const useInvoiceList = () => {
         endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 23:59:59`,
-        sortBy: 'invoiceDate',
+        sortBy: 'createdDate',
         sortDirection: SortDirection.DESCENDING,
         ...(appliedStatus &&
           appliedStatus?.length > 0 && { invoiceStatus: appliedStatus }),
@@ -251,7 +253,7 @@ export const useInvoiceList = () => {
       !isEmpty(searchParameter.value)
     ) {
       fetchSearchListApi({
-        paramId: 'invoiceId' /*searchParameter.parameterId*/,
+        paramId: 'invoiceId',
         value: searchKey,
         appliedDateRange: appliedDateRange,
       });
@@ -277,7 +279,6 @@ export const useInvoiceList = () => {
     searchCriterias,
     selectedCriteria,
     setSelectedCriteria,
-    fetchSearchListApi,
     statusFilters,
     searchResult,
     searchParameter,

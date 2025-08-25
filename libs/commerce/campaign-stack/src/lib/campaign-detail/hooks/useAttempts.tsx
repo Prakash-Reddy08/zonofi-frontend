@@ -26,9 +26,11 @@ import {
   CampaignDetails,
   CampaignAttemptCustomer,
   getCustomerThreads,
+  SiftScreenEnum,
+  getAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   ALL_ROUTES,
   SHARED_SVGS,
@@ -73,7 +75,6 @@ export const useAttempts = (props: AttemptsProps) => {
       data?.id && getChannelDetails(data?.id);
     },
   });
-  const [attemptId, setAttemptId] = useState('');
 
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
@@ -86,22 +87,46 @@ export const useAttempts = (props: AttemptsProps) => {
     useRemoveCustomerFromCampaignMutation();
   const [downloadCampaignCustomerApi, downloadCampaignCustomeResponse] =
     useCampaignCustomerReportDownloadMutation();
-  const [params] = useSearchParams();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
-  const campaignId = params?.get('id') || '';
+  const location = useLocation();
+
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
   const [filterTab, setFilterTab] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [activeItem, setActiveItem] = useState([{ id: '' }]);
+  const [attemptId, setAttemptId] = useState('');
+
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_ATTEMPTS)
+  );
+
+  const dates = campaignAttemptResponse?.data?.data?.attemptsSummary
+    ? campaignAttemptResponse?.data?.data?.attemptsSummary?.map((x) => ({
+        id: x?.id,
+        attemptDate: moment(x?.attemptDate).isSame(moment(), 'day')
+          ? moment(x?.attemptDate).format('[Today] D MMMM h:mma')
+          : moment(x?.attemptDate).format('D MMMM h:mma'),
+      }))
+    : [];
 
   const getAttemptsList = (searchKey?: string) => {
+    const campaignStatusList = appliedSiftFilters?.campaignStatus ?? [];
+    const dynamicSegmentsList = appliedSiftFilters?.dynamicSegments ?? [];
+    const routesList = appliedSiftFilters?.routes ?? [];
+    const segmentsList = appliedSiftFilters?.segments ?? [];
+
     fetchCampaignAttempt({
       campaignId: campaignId,
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
       pageNo,
       pageSize,
-      ...(attemptId ? { attemptId } : {}),
+      campaignStatusList,
+      dynamicSegmentsList,
+      routesList,
+      segmentsList,
+      ...(attemptId ? { attemptId } : { attemptId: dates[0]?.id }),
     });
   };
 
@@ -121,12 +146,12 @@ export const useAttempts = (props: AttemptsProps) => {
     pageNo,
     pageSize,
     attemptId,
-    !_.isUndefined(appliedFilters) ? appliedFilters : null,
+    !_.isUndefined(appliedSiftFilters) ? appliedSiftFilters : null,
   ]);
 
   useEffect(() => {
     setPageNo(1);
-  }, [appliedFilters]);
+  }, [appliedSiftFilters]);
 
   useEffect(() => {
     if (
@@ -167,9 +192,10 @@ export const useAttempts = (props: AttemptsProps) => {
   };
 
   const downloadCampaignCustomer = () => {
-    const channelId =
-      getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
-    const stats = getSelectedIds(ListInputItemOptions.messageStatus);
+    const stats = appliedSiftFilters?.campaignStatus ?? [];
+    const dynamicSegmentsList = appliedSiftFilters?.dynamicSegments ?? [];
+    const routesList = appliedSiftFilters?.routes ?? [];
+    const segmentsList = appliedSiftFilters?.segments ?? [];
     downloadCampaignCustomerApi({
       sellerWorkspaceId: workspace.id,
       pageNo: pageNo,
@@ -178,8 +204,10 @@ export const useAttempts = (props: AttemptsProps) => {
       ...(searchKey ? { searchKey } : {}),
       filters: {
         ...(stats && !_.isEmpty(stats) ? { campaignStatus: stats } : {}),
-        ...(channelId && !_.isEmpty(channelId)
-          ? { segments: [channelId] }
+        ...(!_.isEmpty(segmentsList) ? { segments: segmentsList } : {}),
+        ...(!_.isEmpty(routesList) ? { routes: routesList } : {}),
+        ...(!_.isEmpty(dynamicSegmentsList)
+          ? { dynamicSegments: dynamicSegmentsList }
           : {}),
       },
     });
@@ -193,6 +221,11 @@ export const useAttempts = (props: AttemptsProps) => {
     const filteredList = { ...attemptsList };
     if (!isUserPermittedToEditCampaign) {
       delete filteredList.actions;
+    }
+    if (campaginDetails?.isCTWAEnabled) {
+      delete filteredList.customerCode;
+    } else {
+      delete filteredList.addedDate;
     }
     return filteredList;
   };
@@ -279,12 +312,13 @@ export const useAttempts = (props: AttemptsProps) => {
           footerData,
         ]
       : [];
-  const dates = campaignAttemptResponse?.data?.data?.attemptsSummary
-    ? campaignAttemptResponse?.data?.data?.attemptsSummary?.map((x) => ({
-        id: x?.id,
-        attemptDate: moment(x?.attemptDate).format('DD/MM/YYYY HH:mm:ss'),
-      }))
-    : [];
+
+  // useEffect(() => {
+  //    if (dates?.length > 0) {
+  //     setAttemptId(dates?.[0]?.id)
+  //    }
+  // },[campaignAttemptResponse])
+
   const data_ = {
     columns,
     pageNo,

@@ -43,6 +43,7 @@ import {
   updateShowChecklistCompletionModal,
   updateActiveTourTooltipIndex,
   useDeleteCampaignMutation,
+  getUserPermissions,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -65,6 +66,7 @@ export const useCampaingScreen = () => {
     getUserViewPreferenceResponse,
     pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.CAMPAIGN_LIST);
+  const userPermissions = useAppSelector(getUserPermissions);
 
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
@@ -250,7 +252,6 @@ export const useCampaingScreen = () => {
                         (item) => item?.order === activeChecklistItemIndex
                       )?.id;
                       checklistItemId && updateTourProgress(checklistItemId);
-                      dispatch(updateShowChecklistCompletionModal(3));
                     }
                   } else {
                     updateTourItemsThroughNormalFlow(
@@ -288,7 +289,7 @@ export const useCampaingScreen = () => {
               varient: 'delete',
             });
           },
-          icon: SHARED_SVGS.DeleteIcon,
+          icon: SHARED_SVGS.DeleteNewIcon,
         },
       ],
       optionsForNotPublished: [
@@ -306,7 +307,6 @@ export const useCampaingScreen = () => {
                         (item) => item?.order === activeChecklistItemIndex
                       )?.id;
                       checklistItemId && updateTourProgress(checklistItemId);
-                      dispatch(updateShowChecklistCompletionModal(3));
                     }
                   } else {
                     updateTourItemsThroughNormalFlow(
@@ -345,7 +345,7 @@ export const useCampaingScreen = () => {
               varient: 'delete',
             });
           },
-          icon: SHARED_SVGS.DeleteIcon,
+          icon: SHARED_SVGS.DeleteNewIcon,
         },
       ],
     };

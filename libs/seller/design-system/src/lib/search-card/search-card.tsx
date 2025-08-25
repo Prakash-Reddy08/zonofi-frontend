@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     minWidth: '100%',
     height: '100%',
     paddingHorizontal: 15,
-    paddingVertical: 20,
+    paddingVertical: 10,
     borderRadius: 6,
     elevation: 2,
   },

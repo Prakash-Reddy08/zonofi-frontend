@@ -1,0 +1,59 @@
+.message-bots-responses-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px;
+  overflow: hidden;
+  flex: 1;
+
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px;
+    background-color: #fff;
+    border-radius: 6px;
+
+    &-left {
+      display: flex;
+      gap: 5px;
+      cursor: pointer;
+    }
+  }
+
+  &-summary {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 25px;
+    background-color: #fff;
+    border-radius: 6px;
+
+    &-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+
+      span:nth-child(1) {
+        color: #8c8c8c;
+      }
+    }
+  }
+
+  &-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+    background-color: #fff;
+    border-radius: 6px;
+
+    &-header {
+      padding: 0 20px;
+    }
+
+    &-table {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+  }
+}

@@ -6,7 +6,7 @@ import {
 import NewRelic from 'newrelic-react-native-agent';
 import Bugsnag from '@bugsnag/react-native';
 
-export type Props = PropsWithChildren<{
+type Props = PropsWithChildren<{
   FallbackComponent: ComponentType<FallbackComponentProps>;
   onError?: (error: Error, stackTrace: string) => void;
 }>;

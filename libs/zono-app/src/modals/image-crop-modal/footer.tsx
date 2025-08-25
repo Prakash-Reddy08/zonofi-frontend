@@ -4,7 +4,7 @@ import { colors, globalStyles } from '../../styles';
 import { ImageBox } from './image-box';
 import { Text } from '../../common';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { isIos } from '@zonofi/common';
 
 interface FooterProps {
@@ -13,6 +13,7 @@ interface FooterProps {
   currentImgIndex?: number;
   onUpdateCurrentImgIndex?: (index: number) => void;
   onRemoveImage: (id: string) => void;
+  showRemoveButton?: boolean;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -21,6 +22,7 @@ export const Footer: React.FC<FooterProps> = ({
   currentImgIndex,
   onUpdateCurrentImgIndex,
   onRemoveImage,
+  showRemoveButton,
 }) => {
   return (
     <View
@@ -52,6 +54,7 @@ export const Footer: React.FC<FooterProps> = ({
               currentImageIndex={currentImgIndex!}
               onUpdateCurrentImgIndex={onUpdateCurrentImgIndex}
               onLongPress={onRemoveImage}
+              showRemoveButton={showRemoveButton}
             />
           ))}
       </ScrollView>

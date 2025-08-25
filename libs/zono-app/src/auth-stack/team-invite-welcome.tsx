@@ -2,7 +2,7 @@ import React, { forwardRef, Ref } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors, globalStyles } from '../styles';
 import { BottomSheetModalWrapper, Text } from '../common';
 import { SVGS } from '../assets';

@@ -45,7 +45,7 @@ export const SendInvoiceSuccessDrawer: React.FC<
           </View>
           <View className="send-invoice-success-drawer-content-wrapper-text">
             <Text className="send-invoice-success-drawer-content-wrapper-text-title font-semibold">
-              Invoice Send Successfully
+              {'Invoice Sent Successfully!'}
             </Text>
             <Text className="send-invoice-success-drawer-content-wrapper-text-description font-regular">
               {sentInvoices?.length} Invoices been sent successfully

@@ -3,7 +3,7 @@ import { Image } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { PNGS } from '../assets';
 import { GradientButton, Text } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 const WIDTH = 282;
 const HEIGHT = 211;

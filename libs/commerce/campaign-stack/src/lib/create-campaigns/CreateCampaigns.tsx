@@ -153,7 +153,9 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           onButtonClick={() => {
             dispatch(updateSearchKey(''));
             dispatch(updateSearchActive(false));
-            setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+            if (currentStep !== 'Details') {
+              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+            }
           }}
           onCloseDrawer={onCloseActionDrawer}
           onClickPublish={async (publishedNow: boolean) => {
@@ -242,9 +244,9 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                   );
                 }}
                 getCampaignFrequencyText={getCampaignFrequencyText}
-                addCustomerSuccess={() => {
+                addCustomerSuccess={(newIds) => {
                   setRecentAddedCustomerIds &&
-                    setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
+                    setRecentAddedCustomerIds(newIds ?? []);
                   setRecentAddedProductIds && setRecentAddedProductIds([]);
                   setIsDetailsUpdated && setIsDetailsUpdated(false);
                   const actionToastContentData = actionToastContent({

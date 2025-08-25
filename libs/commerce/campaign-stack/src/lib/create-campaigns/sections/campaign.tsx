@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CampaignForm } from '../views/campaign-form';
 import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
@@ -17,7 +17,13 @@ import _ from 'lodash';
 import { DynamicSegmentsScreen } from '../views/dynamic-segments';
 import { GroupsScreen } from '../views/groups';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
-import { SHARED_SVGS, Tooltip, globalStyles } from '@zonofi/shared';
+import {
+  Modal,
+  SHARED_SVGS,
+  Tooltip,
+  VideoThumbnail,
+  globalStyles,
+} from '@zonofi/shared';
 import Switch from 'react-js-switch';
 import { TemMemberListState } from '../hooks/useTeamMembers';
 
@@ -45,7 +51,7 @@ interface CampaignProps {
   setOpenProductUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
-  addCustomerSuccess: () => void;
+  addCustomerSuccess: (newIds: any) => void;
   setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openProductsDrawer: boolean;
   setOpenTeamMemberDrawer: React.Dispatch<React.SetStateAction<boolean>>;
@@ -84,6 +90,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   setTeamMembers,
   teamMembers,
 }) => {
+  const [openModal, setOpenModal] = useState(false);
   return (
     <div className="create-campaign-campaign-page">
       <div className="create-campaign-title">
@@ -223,78 +230,157 @@ export const Campaign: React.FC<CampaignProps> = ({
 
           {campaignData?.audienceType === 'ctwa' && (
             <div
-              className="campaign-ctwa-view"
               style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
                 height: 'max-content',
-                padding: 16,
-                boxSizing: 'border-box',
+                flex: 1,
               }}
             >
-              <GetString
-                text="Associate to Facebook Ad and Post"
-                fontSize="16px"
-                fontStyle="semibold"
-              />
-              <GetString
-                text="Pick from manual selection, Facebook ad data, or smart segmentation to reach the right customers effectively."
-                fontSize="12px"
-                fontColor="#8C8C8C"
-              />
-
               <div
+                className="campaign-ctwa-view"
                 style={{
-                  ...globalStyles.mT10,
-                  width: '100%',
+                  height: 'max-content',
+                  padding: 16,
+                  boxSizing: 'border-box',
                 }}
               >
-                <ZoInputText
-                  name="Facebook Ad ID"
-                  title="Facebook Ad ID"
-                  value={campaignData.campaignName}
-                  inputFieldProps={{
-                    name: 'Facebook Ad ID',
-                    placeholder: 'Enter your Facebook Ad ID',
-                    value: campaignData.AddId,
-                    onChange: (e) => onChange('AddId', e.target.value),
-                    type: 'text',
-                  }}
-                  placeholder="Enter"
-                  required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                  extraTitle={
-                    <div>
-                      <Tooltip title="Add ID">
-                        <img src={SHARED_SVGS?.InfoIconBlack} />
-                      </Tooltip>
-                    </div>
-                  }
+                <GetString
+                  text="Associate to Facebook Ad and Post"
+                  fontSize="16px"
+                  fontStyle="semibold"
                 />
+                <GetString
+                  text="Pick from manual selection, Facebook ad data, or smart segmentation to reach the right customers effectively."
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+
+                <div
+                  style={{
+                    ...globalStyles.mT10,
+                    width: '100%',
+                  }}
+                >
+                  <ZoInputText
+                    name="Facebook Ad ID"
+                    title="Facebook Ad ID"
+                    value={campaignData.campaignName}
+                    inputFieldProps={{
+                      name: 'Facebook Ad ID',
+                      placeholder: 'Enter your Facebook Ad ID',
+                      value: campaignData.AddId,
+                      onChange: (e) => onChange('AddId', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={true}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                    extraTitle={
+                      <div>
+                        <Tooltip title="Add ID">
+                          <img src={SHARED_SVGS?.InfoIconBlack} />
+                        </Tooltip>
+                      </div>
+                    }
+                  />
+                </div>
+                <div style={{ ...globalStyles.mT10, width: '100%' }}>
+                  <ZoInputText
+                    name="Facebook Post ID"
+                    title="Facebook Post ID"
+                    value={campaignData.campaignName}
+                    inputFieldProps={{
+                      name: 'Facebook Post ID',
+                      value: campaignData.postId,
+                      placeholder: 'Enter your Facebook Post ID',
+                      onChange: (e) => onChange('postId', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={false}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                    extraTitle={
+                      <div>
+                        <Tooltip title="Post ID">
+                          <img src={SHARED_SVGS?.InfoIconBlack} />
+                        </Tooltip>
+                      </div>
+                    }
+                  />
+                </div>
               </div>
-              <div style={{ ...globalStyles.mT10, width: '100%' }}>
-                <ZoInputText
-                  name="Facebook Post ID"
-                  title="Facebook Post ID"
-                  value={campaignData.campaignName}
-                  inputFieldProps={{
-                    name: 'Facebook Post ID',
-                    value: campaignData.postId,
-                    placeholder: 'Enter your Facebook Post ID',
-                    onChange: (e) => onChange('postId', e.target.value),
-                    type: 'text',
-                  }}
-                  placeholder="Enter"
-                  required={false}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                  extraTitle={
-                    <div>
-                      <Tooltip title="Post ID">
-                        <img src={SHARED_SVGS?.InfoIconBlack} />
-                      </Tooltip>
-                    </div>
-                  }
+
+              <div
+                className="campaign-ctwa-view"
+                style={{
+                  height: 'max-content',
+                  padding: 16,
+                  boxSizing: 'border-box',
+                  ...globalStyles.mT16,
+                }}
+              >
+                <GetString
+                  text="Resources"
+                  fontSize="16px"
+                  fontStyle="semibold"
+                  fontColor="#262626"
                 />
+                <div className="campaign-ctwa-video-content">
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                    }}
+                  >
+                    <VideoThumbnail
+                      src={
+                        'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-videos/ctwa+video+edit+final.mp4'
+                      }
+                      height={72}
+                      width={95}
+                      isHover
+                    />
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexColumn,
+                        ...globalStyles.mL16,
+                      }}
+                    >
+                      <GetString
+                        text="What is CTWA Ads & How does it help?"
+                        fontSize="16px"
+                        fontStyle="semibold"
+                      />
+                      <GetString
+                        text="Watch this short video to quickly find your Ad ID for campaign setup."
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                      />
+                      <GetString
+                        text="00:56"
+                        fontSize="12px"
+                        fontColor="#8C8C8C"
+                      />
+                    </div>
+                  </div>
+                  <GetString
+                    text="Watch Video →"
+                    fontSize="14px"
+                    fontColor="#32A7E8"
+                    style={{
+                      cursor: 'pointer',
+                      margin: '6px, 12px',
+                      minWidth: '102px',
+                    }}
+                    onClick={() => {
+                      setOpenModal(true);
+                    }}
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -305,15 +391,36 @@ export const Campaign: React.FC<CampaignProps> = ({
             actionType={actionType}
           />
 
-          {/* 
-          <CampaignMobilePreview
-            campaignData={campaignData}
-            fileData={fileData}
-            error={error}
-            fileUploaded={fileUploaded}
-            openUploadModal={openUploadModal}
-            uploadedFileDetails={uploadedFileDetails}
-          /> */}
+          <Modal
+            open={openModal}
+            onClickClose={() => {
+              setOpenModal(false);
+            }}
+            customModalCloseButtonStyle={{ display: 'none' }}
+            //@ts-ignore
+            customModalStyle={{
+              width: '78%',
+              padding: 42,
+            }}
+            modalContent={
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexColumn,
+                }}
+              >
+                <video
+                  controls
+                  src={
+                    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-videos/ctwa+video+edit+final.mp4'
+                  }
+                  style={{ width: '100%', height: '100%', borderRadius: 12 }}
+                >
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+            }
+          />
         </div>
       )}
     </div>

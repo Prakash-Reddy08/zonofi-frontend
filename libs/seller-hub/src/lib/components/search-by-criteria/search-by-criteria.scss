@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  width: 100%;
   flex: 1;
   font-size: 12px;
   color: #ffffff;
@@ -12,7 +11,6 @@
     flex-direction: row;
     align-items: center;
     gap: 4px;
-    width: 100%;
 
     .search-by-criteria-search-bar {
       display: flex;
@@ -41,6 +39,7 @@
       }
 
       .search-bar {
+        flex: 1;
         display: flex;
         align-items: center;
         flex-direction: row;
@@ -50,7 +49,8 @@
         box-sizing: border-box;
 
         input.search-input {
-          flex-shrink: 1;
+          flex: 1;
+          width: 100%; 
           border: none;
           outline: none;
           font-size: 16px;
@@ -59,7 +59,7 @@
         }
 
         .cross-icon {
-          padding-right: 8px;
+          padding: 0 8px;
           flex-shrink: 0;
         }
       }

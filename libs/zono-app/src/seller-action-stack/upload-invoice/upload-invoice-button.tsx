@@ -3,7 +3,7 @@ import { TouchableOpacity } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../../styles';
 import { Text } from 'react-native';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { isIos } from '@zonofi/common';
 
 interface UploadInvoiceButtonProps {

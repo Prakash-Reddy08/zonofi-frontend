@@ -25,9 +25,10 @@ import { isEmpty, isUndefined, upperCase } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { ProductListItem } from './product-list-item-component';
 import { transformProducts } from './transform-product-response';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { transformNewProductVariants } from './transform-new-product-variants';
+import { Strings } from '../../locales';
 
 interface SelectProductListComponentProps {
   productVariantsData: ProductVariantStateData[];

@@ -18,6 +18,8 @@ import {
   dispatch,
   updateIsWabaSetupDrawerOpen,
   updateActiveTourTooltipIndex,
+  updateIsPaymentModalOpen,
+  updateOverlay,
 } from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useCampaignTypeSelection } from './hooks/use-campaign-type-selection-screen';
@@ -75,17 +77,22 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 <span className="line1-text primary-font-bold">
                   Seems no plan is active.{' '}
                 </span>
-                <span className="line1-text-btn primary-font-semibold">
+                <span
+                  className="line1-text-btn primary-font-semibold"
+                  onClick={() => {
+                    dispatch(updateOverlay(false));
+                    dispatch(updateIsPaymentModalOpen(true));
+                  }}
+                >
                   Select your plan
                 </span>
               </div>
               <div className="campaign-type-selection-screen-header-line2">
                 <span className="line2-text primary-font-bold">
-                  Let us still publish the test campaign and review the customer
-                  experience here{' '}
-                  <span role="img" aria-label="rocket">
+                  You can still publish a test campaign and see how it works.
+                  {/* <span role="img" aria-label="rocket">
                     🚀
-                  </span>
+                  </span> */}
                 </span>
               </div>
             </div>
@@ -115,17 +122,19 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
             // </div>
           )}
           <div className="campaign-type-selection-screen-body">
-            <span className="campaign-type-selection-screen-body-header primary-font-bold">
-              How would you want to publish the campaign?
-            </span>
-            <span className="campaign-type-selection-screen-body-header primary-font-regular">
-              Campaign • GenAI Conversations • Contextual Engagement • Enquiry /
-              Orders{' '}
-            </span>
+            <div className="campaign-type-selection-screen-body-text">
+              <span className="campaign-type-selection-screen-body-text-heading primary-font-bold">
+                How would you want to publish the campaign?
+              </span>
+              <span className="campaign-type-selection-screen-body-text-subheading primary-font-regular">
+                Campaign • GenAI Conversations • Contextual Engagement • Enquiry
+                / Orders{' '}
+              </span>
+            </div>
             <div className="campaign-type-selection-screen-body-cards">
               <div className="campaign-type-selection-screen-body-cards-card">
                 <img
-                  src={SHARED_PNGS.PublishOnWhatsapp}
+                  src={SHARED_SVGS.PublishOnWhatsappNew}
                   alt=""
                   className="card-image"
                 />
@@ -134,9 +143,10 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                     WhatsApp
                   </span>
                   <span className="card-text-description primary-font-regular">
-                    Upsell/ Increase Basket Size to existing customers •
-                    Reactivate dormant customers • Engage with inactive/ new
-                    customers.
+                    • Upsell/ Increase Basket Size to existing customers
+                    <br />
+                    • Reactivate dormant customers <br />• Engage with inactive/
+                    new customers.
                   </span>
                 </div>
                 {campaignData?.isSubscribed ? (
@@ -233,7 +243,9 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                 ) : (
                   <span
                     style={{
-                      ...globalStyles.flexColumnAlFlexStart,
+                      display: 'flex',
+                      width: '100%',
+                      ...globalStyles.flexColumnAlCenter,
                       gap: 4,
                     }}
                   >
@@ -253,7 +265,7 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                       }}
                       className="card-button whatsapp-btn"
                       startIcon={
-                        <img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />
+                        <img src={SHARED_SVGS.WhatsappWhiteIcon} alt="" />
                       }
                     />
                     <span
@@ -265,17 +277,20 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                         fontFamily: 'Segoe-UI-VF',
                         textAlign: 'center',
                         fontVariantNumeric: 'lining-nums proportional-nums',
+                        display: 'block',
+                        padding: '8px 12px',
+                        margin: '0 auto',
                       }}
                     >
                       Conversation/ engagement Messaging • Known customer list.
-                      • ~₹0.90 / delivered message
+                      <br />• ~₹0.90 / delivered message
                     </span>
                   </span>
                 )}
               </div>
               <div className="campaign-type-selection-screen-body-cards-card">
                 <img
-                  src={SHARED_PNGS.PublishOnCtwa}
+                  src={SHARED_SVGS.PublishOnCtwaNew}
                   alt=""
                   className="card-image"
                 />
@@ -284,14 +299,18 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                     Click to WhatsApp (CTWA) on Facebook/ Insta
                   </span>
                   <span className="card-text-description primary-font-regular">
-                    Upsell/ Increase Basket Size to existing customers •
-                    Reactivate dormant customers • Engage with inactive/ new
-                    customers.
+                    • Get new 'look alike' customers with sharp filters
+                    <br />
+                    • Direct them to WhatsApp to answer business queries
+                    <br />• Drive conversations, engagement and enquiries/
+                    orders.
                   </span>
                 </div>
                 <span
                   style={{
-                    ...globalStyles.flexColumnAlFlexStart,
+                    display: 'flex',
+                    width: '100%',
+                    ...globalStyles.flexColumnAlCenter,
                     gap: 4,
                   }}
                 >
@@ -316,10 +335,13 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
                       fontFamily: 'Segoe-UI-VF',
                       textAlign: 'center',
                       fontVariantNumeric: 'lining-nums proportional-nums',
+                      display: 'block',
+                      padding: '8px 12px',
+                      margin: '0 auto',
                     }}
                   >
-                    Upper Funnel Messaging • Heuristic Targeting • ~₹0.1 - ₹0.3/
-                    impression
+                    Upper Funnel Messaging • Heuristic Targeting • <br /> ~₹0.1
+                    - ₹0.3/ impression
                   </span>
                 </span>
               </div>

@@ -273,8 +273,8 @@ export const Analytics: React.FC<AnalyticsProps> = ({
             { name: 'Error', value: funnel?.error?.number ?? 0 },
           ]}
           navigateToCampaignCustomers={(status: string) => {
-            setSelectedTab && setSelectedTab('Customers');
-            setSelectedStatusFilter && setSelectedStatusFilter(status);
+            // setSelectedTab && setSelectedTab('Customers Stats');
+            // setSelectedStatusFilter && setSelectedStatusFilter(status);
           }}
           isDataLoading={data?.isLoading}
         />
@@ -348,7 +348,12 @@ const MobilePreview = ({
     return (
       <div
         className="campaign-mobile-preview-msg-template"
-        style={{ ...globalStyles.mR8, minWidth: 210, marginLeft: 0 }}
+        style={{
+          ...globalStyles.mR8,
+          minWidth: 210,
+          marginLeft: 0,
+          width: '100%',
+        }}
       >
         <div
           className="campaign-analytics-mobile-preview-img"
@@ -397,7 +402,7 @@ const MobilePreview = ({
               {
                 messages: [
                   titleTruncate(product?.name, 28),
-                  product?.price?.toString(),
+                  (Number(product?.price) / 100)?.toString(),
                 ],
                 productDescription: templateProduct?.productDescription ?? '',
               },
@@ -696,9 +701,12 @@ const MobilePreview = ({
   ) : (
     <div
       className="campaign-mobile-preview-msg-template"
-      style={{ backgroundColor: 'transparent' }}
+      style={{ backgroundColor: 'transparent', width: '100%' }}
     >
-      <div className="campaign-mobile-preview-carousel-name">
+      <div
+        className="campaign-mobile-preview-carousel-name"
+        style={{ width: '56%', alignSelf: 'center', ...globalStyles.mR0 }}
+      >
         <div>
           {processText(
             {
@@ -710,7 +718,10 @@ const MobilePreview = ({
           )}
         </div>
       </div>
-      <div className="campaign-mobile-preview-carousel-container">
+      <div
+        className="campaign-mobile-preview-carousel-container"
+        style={{ marginLeft: '20%', width: '80%' }}
+      >
         {productsData
           ?.slice(0, campaignData?.productList?.length)
           ?.map((product, index) => {

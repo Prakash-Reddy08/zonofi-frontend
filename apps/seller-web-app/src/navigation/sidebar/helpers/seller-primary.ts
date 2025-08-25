@@ -36,6 +36,7 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
       ALL_ROUTES.SURVEYS_DETAILS_SCREEN.path,
       ALL_ROUTES.SURVEYS_CREATOR_SCREEN.path,
       ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
+      ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.path,
       ALL_ROUTES.AI_AGENT_TASKS.path,
       ALL_ROUTES.AI_AGENT_KNOWLEDGE.path,
       ALL_ROUTES.AI_AGENT_GUIDANCE.path,

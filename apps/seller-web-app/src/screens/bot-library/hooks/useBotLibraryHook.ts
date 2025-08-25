@@ -70,7 +70,7 @@ export const useBotLibraryHook = () => {
             id: eachBot?.id,
             icon: eachBot?.icon ?? '',
             header: eachBot?.name ?? '',
-            description: eachBot?.name ?? '',
+            description: eachBot?.description ?? '',
             tag: eachBot?.tags ?? [],
             clone: eachBot?.isClosed,
           };

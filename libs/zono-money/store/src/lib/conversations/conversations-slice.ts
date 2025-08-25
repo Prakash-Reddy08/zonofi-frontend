@@ -4,12 +4,15 @@ import {
   ConversationStatusGroup,
 } from './conversations-model';
 import { RootState } from '../root/ReduxStore.store';
+import { ChannelDetails } from '../invoice';
 
 export const CONVERSATION_FETAURE_KEY = 'conversations';
 
 export interface ConversationSliceState {
   conversationStatusMap: Record<ConversationStatusGroup, string[]>;
   currentConversation: ConversationData | null;
+  channel: ChannelDetails;
+  waConfig: any;
 }
 
 export const initialConversationDataState: ConversationSliceState = {
@@ -19,6 +22,8 @@ export const initialConversationDataState: ConversationSliceState = {
     [ConversationStatusGroup.CLOSED]: [],
   },
   currentConversation: null,
+  channel: {} as ChannelDetails,
+  waConfig: {},
 };
 
 export const conversationSlice = createSlice({
@@ -37,11 +42,21 @@ export const conversationSlice = createSlice({
     ) {
       state.currentConversation = action.payload;
     },
+    updateChannel(state, action: PayloadAction<ChannelDetails>) {
+      state.channel = action.payload;
+    },
+    updateWaConfig(state, action: PayloadAction<string>) {
+      state.waConfig = action.payload;
+    },
   },
 });
 
-export const { loadConversationStatusMap, updateCurrentConversation } =
-  conversationSlice.actions;
+export const {
+  loadConversationStatusMap,
+  updateCurrentConversation,
+  updateChannel,
+  updateWaConfig,
+} = conversationSlice.actions;
 
 export const getConversationSliceState = (
   rootState: RootState
@@ -55,4 +70,14 @@ export const getConversationStatusMap = createSelector(
 export const getCurrentConversation = createSelector(
   getConversationSliceState,
   (state) => state.currentConversation
+);
+
+export const getChannel = createSelector(
+  getConversationSliceState,
+  (state) => state.channel
+);
+
+export const getWaConfig = createSelector(
+  getConversationSliceState,
+  (state) => state.waConfig
 );
