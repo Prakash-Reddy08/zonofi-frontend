@@ -294,6 +294,9 @@ export const useInvoicePDFViewer = () => {
       },
     });
   };
+  const clearAllSelections = () => {
+    setSelectedHighlightData({});
+  };
   useEffect(() => {
     getInvoiceTemplateAPI({
       sellerWorkspaceId: workspaceId,
@@ -450,5 +453,6 @@ export const useInvoicePDFViewer = () => {
     noOfMissingMandatoryFields,
     updatePdfMappingAPIResponse,
     toastMessage,
+    clearAllSelections,
   };
 };

@@ -107,34 +107,24 @@
 
     .custom-input-container {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 4px;
       padding: 8px 16px;
       background-color: #f8f9ff;
 
-      .custom-input {
-        width: 100%;
-        padding: 8px 12px;
-        border: 1px solid #ddd;
-        border-radius: 4px;
-        font-size: 14px;
-        outline: none;
-        margin-bottom: 8px;
-
-        &:focus {
-          border-color: #007bff;
-          box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
-        }
-
-        &::placeholder {
-          color: #999;
+      &-top {
+        display: flex;
+        gap: 10px;
+        align-self: stretch;
+        .custom-actions {
+          display: flex;
+          justify-content: flex-end;
+          gap: 10px;
         }
       }
-
-      .custom-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
+      &-error-message {
+        color: rgba(221, 54, 12, 1);
+        font-size: 14px;
       }
     }
   }
