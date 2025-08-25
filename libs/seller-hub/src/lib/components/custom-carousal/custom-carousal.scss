@@ -53,6 +53,7 @@
       flex: 1;
       padding-inline: 16px;
       box-sizing: border-box;
+      transition: all 0.3s ease-in-out;
 
       &-dots {
         display: flex;

@@ -17,6 +17,16 @@ export const CustomCarousal: React.FC<CustomCarousalProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    const handleCaraousalImagesAutoIncrement = () => {
+      setCurrentImgInCarousal((prev) => (prev + 1) % carousalItems.length);
+    };
+
+    const interval = setInterval(handleCaraousalImagesAutoIncrement, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
     console.log('currentImgInCarousal : ', currentImgInCarousal);
   }, [currentImgInCarousal]);
 
