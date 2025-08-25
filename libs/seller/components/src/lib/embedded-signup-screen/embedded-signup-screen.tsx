@@ -6,6 +6,7 @@ import {
   dispatch,
   getWorkspace,
   getUser,
+  useApiLogsWhatsappMutation,
   //   updateUserId,
   // getUserId,
 } from '@zonofi/seller-rtk-store';
@@ -74,6 +75,7 @@ export const EmbeddedSignupScreen: React.FC<{
   const [facebookSDKLoaded, setFacebookSDKLoaded] =
     React.useState<boolean>(true);
   const [embeddedSignupCallback] = useEmbeddedSignupCallbackMutation();
+  const [ApiLogs] = useApiLogsWhatsappMutation();
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
   const firmName = workspaceData?.spaceName;
@@ -145,6 +147,39 @@ export const EmbeddedSignupScreen: React.FC<{
     })(document, 'script', 'facebook-jssdk');
 
     window.addEventListener('message', async (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        const logPayload = {
+          logs: [
+            {
+              level: 'INFO',
+              message: 'Page loaded successfully',
+              metadata: data,
+              source: 'page-tracker',
+              userId: userId,
+              sessionId: '',
+              timestamp: Date.now(),
+            },
+          ],
+        };
+        ApiLogs(logPayload);
+      } catch (err) {
+        const logPayload = {
+          logs: [
+            {
+              level: 'INFO',
+              message: 'Page loaded successfully',
+              metadata: event,
+              source: 'page-tracker',
+              userId: userId,
+              sessionId: '',
+              timestamp: Date.now(),
+            },
+          ],
+        };
+        ApiLogs(logPayload);
+      }
+
       if (
         event.origin !== 'https://www.facebook.com' &&
         event.origin !== 'https://web.facebook.com'
