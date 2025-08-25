@@ -20,12 +20,12 @@ export const chatActionViewInvoiceConfig: Record<
     name: 'Price',
     alignment: 'flex-end',
   },
-  totalAmount: {
-    name: 'Total Amount',
-    alignment: 'flex-end',
-  },
   invoicedQuantity: {
     name: 'Invoiced Qty',
+    alignment: 'flex-end',
+  },
+  totalAmount: {
+    name: 'Total Amount',
     alignment: 'flex-end',
   },
   discount: {
