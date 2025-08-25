@@ -441,6 +441,7 @@ export interface WABACatalogueDetails {
   catalogId: string;
   catalogName: string;
   wabaId: string;
+  lastSyncedAt: string;
   productsCount: number;
   message: string;
 }

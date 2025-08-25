@@ -17,6 +17,32 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
     console.log('isCoexistence', isCoexistence);
   }, [isCoexistence]);
 
+  const getLastSyncedAtDateInFormat = (
+    lastSyncedAt: string | null | undefined
+  ) => {
+    if (!lastSyncedAt) {
+      return '-'; // or return "", or whatever fallback you want
+    }
+
+    const date = new Date(lastSyncedAt);
+
+    if (isNaN(date.getTime())) {
+      console.warn('Invalid date value:', lastSyncedAt);
+      return 'Invalid Date';
+    }
+
+    const options: Intl.DateTimeFormatOptions = {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    };
+
+    return new Intl.DateTimeFormat('en-GB', options).format(date);
+  };
+
   return (
     <div className="waba-templates-info-container">
       <div
@@ -130,7 +156,12 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
               fontColor="#8C8C8C"
             />
             <GetString
-              text={(catalogueDetails?.catalogId ?? '-') || '-'}
+              text={
+                catalogueDetails?.catalogId &&
+                catalogueDetails?.catalogId?.length > 0
+                  ? catalogueDetails?.catalogId
+                  : '-'
+              }
               fontSize="16px"
             />
           </div>
@@ -142,7 +173,11 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
             />
 
             <GetString
-              text={catalogueDetails?.productsCount?.toString() ?? '-'}
+              text={
+                catalogueDetails?.productsCount
+                  ? catalogueDetails?.productsCount?.toString()
+                  : '-'
+              }
               fontSize="16px"
             />
           </div>
@@ -153,7 +188,10 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
               fontColor="#8C8C8C"
             />
 
-            <GetString text={'-'} fontSize="16px" />
+            <GetString
+              text={getLastSyncedAtDateInFormat(catalogueDetails?.lastSyncedAt)}
+              fontSize="16px"
+            />
           </div>
           <div className="waba-catalogue-info-desc">
             <GetString
@@ -167,7 +205,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
           <div className="waba-catalogue-info-desc">
             <GetString text="" fontSize="14px" fontColor="#8C8C8C" />
 
-            <GetString text={'-'} fontSize="16px" />
+            <GetString text={''} fontSize="16px" />
           </div>
         </div>
       )}
