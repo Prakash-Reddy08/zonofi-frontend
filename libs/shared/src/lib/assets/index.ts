@@ -725,6 +725,7 @@ import SpecificOffersIconNew from './svgs/specific-offers-iconNew.svg';
 import CatalogExperienceIcon from './svgs/catalog-experience-icon.svg';
 import CatalogExperienceIconNew from './svgs/catalog-experience-iconNew.svg';
 import OrderFormatIcon from './svgs/order-format-icon.svg';
+import OrderFormatIconNew from './svgs/order-format-iconNew.svg';
 import WhatsappOutlinedIcon from './svgs/whatsapp-outlined-icon.svg';
 import NotifyCustomersIcon from './svgs/notify-customers-icon.svg';
 
@@ -1495,6 +1496,7 @@ export const SHARED_SVGS = {
   CatalogExperienceIcon,
   CatalogExperienceIconNew,
   OrderFormatIcon,
+  OrderFormatIconNew,
   AiDrivenRepliesIcon,
   AutoSendInvoicesIcon,
   AutoSendLedgersIcon,
