@@ -211,7 +211,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             'Automatically respond to every order or enquiry with relevant pricing, discounts, and order details via WhatsApp.',
           image: (
             <img
-              src={SHARED_SVGS.OrderReceivedWhatsappIcon}
+              src={SHARED_SVGS.WhatsappOutlinedIcon}
               alt=""
               width={32}
               height={32}
@@ -224,7 +224,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             'Orders are instantly routed to the assigned distributor, salesperson, or operations team for swift confirmation and fulfillment.',
           image: (
             <img
-              src={SHARED_SVGS.OrderReceivedAutoNotifyIcon}
+              src={SHARED_SVGS.NotifyCustomersIcon}
               alt=""
               width={32}
               height={32}
