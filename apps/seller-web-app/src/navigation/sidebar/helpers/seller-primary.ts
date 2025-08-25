@@ -120,7 +120,7 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
 };
 
 const getRequiredSidebarItems = (
-  keys: SellerPrimarySidebarKeys[]
+  keys: SellerPrimarySidebarKeys[],
 ): PrimarySidebarItem[] => {
   return keys.map((key) => PrimarySidebar[key]);
 };

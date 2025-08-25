@@ -1,9 +1,6 @@
 import React, { Ref, forwardRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import BottomSheet, {
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import {
   getBottomTabBarHeight,
   useAppSelector,
@@ -31,8 +28,9 @@ export const MoreOptionBottomSheetModal = forwardRef(
     const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
     const bottomInsets = React.useMemo(
       () => bottomTabBarHeight,
-      [bottomTabBarHeight]
+      [bottomTabBarHeight],
     );
+
     const {
       onChange,
       navigation,
@@ -40,13 +38,6 @@ export const MoreOptionBottomSheetModal = forwardRef(
       onBackDropClick,
       onAddCustomerModal,
     } = props;
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     const Blur = React.useCallback(() => {
       return backdrop && <BlurBackground onPress={onBackDropClick} />;
@@ -118,17 +109,13 @@ export const MoreOptionBottomSheetModal = forwardRef(
       ?.filter((item) =>
         isNotDistributor
           ? item.key.includes('sales')
-          : item.key.includes('distributor')
+          : item.key.includes('distributor'),
       );
 
     return (
       <BottomSheet
         ref={ref}
         index={-1}
-        //@ts-ignore
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         style={[globalStyles.shadowEffect]}
         bottomInset={bottomInsets}
         onChange={onChange}
@@ -139,7 +126,6 @@ export const MoreOptionBottomSheetModal = forwardRef(
         backgroundStyle={{ backgroundColor: colors['lightTheme'].transparent }}
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
           style={[globalStyles.mB100, globalStyles.alignItemsCenter]}
         >
           <View
@@ -185,7 +171,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
         </BottomSheetView>
       </BottomSheet>
     );
-  }
+  },
 );
 
 const styles = StyleSheet.create({

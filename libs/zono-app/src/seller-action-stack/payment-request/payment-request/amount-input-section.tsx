@@ -19,7 +19,7 @@ interface AmountInputSectionProps {
 }
 
 export const AmountInputSection: React.FC<AmountInputSectionProps> = (
-  props
+  props,
 ) => {
   const { onChangeText, state, isLoading = false } = props;
   const amountRef = React.useRef<AnimatedTextInputRef>(null);

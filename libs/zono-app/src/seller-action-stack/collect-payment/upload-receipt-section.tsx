@@ -110,5 +110,5 @@ export const UploadReceiptSection: React.FC<UploadReceiptSectionProps> =
           </View>
         </View>
       );
-    }
+    },
   );

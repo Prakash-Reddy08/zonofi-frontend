@@ -16,7 +16,7 @@ export const CustomerOptedOut: React.FC = () => {
             <b key={index}>{part.slice(1, -1)}</b>
           ) : (
             <span key={index}>{part}</span>
-          )
+          ),
         )}
       </span>
     </div>

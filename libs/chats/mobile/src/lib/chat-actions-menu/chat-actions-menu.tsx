@@ -73,7 +73,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
-        })
+        }),
       );
     }
 
@@ -98,7 +98,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   const onUploadPic = async (image: Image) => {
     const fileData = await ReactNativeBlobUtil.fs.readFile(
       image.path,
-      'base64'
+      'base64',
     );
     handleFileChange([
       {
@@ -132,7 +132,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   };
 
   const chatActions = useGetChatActions({ channelId, actionEvents }).filter(
-    ({ hideInMobile: hide = false }) => !hide
+    ({ hideInMobile: hide = false }) => !hide,
   );
 
   const segregatedChatActions = useMemo(() => {
@@ -142,10 +142,10 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
         .map((x) =>
           !isCustomerCheckedIn && x.id === 'checkout'
             ? { ...x, title: 'Check In' }
-            : x
+            : x,
         );
       const rest = chatActions.filter(
-        ({ id }) => !quickActionKeys.includes(id)
+        ({ id }) => !quickActionKeys.includes(id),
       );
       const sendActions = rest
         .filter(({ title }) => title.includes(i18next.t('chats:SEND')))
@@ -154,7 +154,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
           title: x.title.replace(i18next.t('chats:SEND'), '').trim(),
         }));
       const otherActions = rest.filter(
-        ({ title }) => !title.includes(i18next.t('chats:SEND'))
+        ({ title }) => !title.includes(i18next.t('chats:SEND')),
       );
       return { quickActions, sendActions, otherActions };
     }
@@ -166,7 +166,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
       }));
 
     const otherActions = chatActions.filter(
-      ({ title }) => !title.includes(i18next.t('chats:SEND'))
+      ({ title }) => !title.includes(i18next.t('chats:SEND')),
     );
     return { sendActions, otherActions };
   }, [chatActions, isCustomerCheckedIn, loggedInUser]);

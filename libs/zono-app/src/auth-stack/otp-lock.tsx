@@ -17,7 +17,7 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
 }) => {
   const reqTime = useMemo(
     () => (uom === 'minutes' ? timeLeft * 60 : timeLeft),
-    [timeLeft, uom]
+    [timeLeft, uom],
   );
 
   // time in seconds

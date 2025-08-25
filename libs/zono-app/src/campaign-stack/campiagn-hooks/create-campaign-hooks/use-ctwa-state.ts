@@ -46,7 +46,7 @@ export const useCTWAState = (campaignDetails?: CampaignDetails) => {
         validationRules: [valueRequired],
       },
     ],
-    []
+    [],
   );
 
   const onCTWASwitch = () => setIsEnabled((prev) => !prev);

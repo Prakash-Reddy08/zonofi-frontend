@@ -37,7 +37,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS),
   );
 
   const loggedInUserType = useGetLoggedInUserType();
@@ -46,7 +46,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa);
   const status = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.OrderStatus
+    ListFilterKeys.OrderStatus,
   );
 
   const dateRange: { startDate: string; endDate: string } = {
@@ -59,7 +59,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
       isNotDistributor
         ? Strings.SALES_PLACE_FIRST_ODR
         : Strings.PLACE_FIRST_ODR,
-    [isNotDistributor]
+    [isNotDistributor],
   );
 
   useFocusEffect(
@@ -105,7 +105,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
           filterModel: { cfaIds, status },
         },
       });
-    }, [selectedPrincipal, workspaceId])
+    }, [selectedPrincipal, workspaceId]),
   );
 
   return (

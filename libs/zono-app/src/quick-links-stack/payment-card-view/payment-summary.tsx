@@ -26,7 +26,7 @@ export const PaymentSummary: React.FC<PaymentSummaryProps> = () => {
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.PAYMENTS)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.PAYMENTS),
   );
 
   const isLoading = response?.isLoading || response?.isFetching;
@@ -38,12 +38,12 @@ export const PaymentSummary: React.FC<PaymentSummaryProps> = () => {
 
     const status = getSelectedFilterIds(
       appliedFilters,
-      ListFilterKeys.PaymentStatus
+      ListFilterKeys.PaymentStatus,
     )[0];
     const requestObj = {
       endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
       startDate: `${moment(dateRange?.startDate).format(
-        'YYYY-MM-DD'
+        'YYYY-MM-DD',
       )} 00:00:00`,
 
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
@@ -81,7 +81,7 @@ export const PaymentSummary: React.FC<PaymentSummaryProps> = () => {
           headerText={Strings.TOTAL_SUCCESS_PAYMENTS}
           headerTextStyle={[{ maxWidth: ACTUAL_WIDTH * 0.3 }]}
           subText={getCalculatedAmount(
-            String(summaryData?.successfulPaymentAmount ?? 0)
+            String(summaryData?.successfulPaymentAmount ?? 0),
           )}
           subTextColor={colors['lightTheme'].limeGreen}
           isLoading={isLoading}
@@ -91,7 +91,7 @@ export const PaymentSummary: React.FC<PaymentSummaryProps> = () => {
           headerText={Strings.TOTAL_PENDING_PAYMENTS}
           headerTextStyle={[{ maxWidth: ACTUAL_WIDTH * 0.3 }]}
           subText={getCalculatedAmount(
-            String(summaryData?.pendingPaymentAmount)
+            String(summaryData?.pendingPaymentAmount),
           )}
           subTextColor={colors['lightTheme'].orange}
           isLoading={isLoading}
@@ -101,7 +101,7 @@ export const PaymentSummary: React.FC<PaymentSummaryProps> = () => {
           headerText={Strings.TOTAL_FAILED_PAYMENTS}
           headerTextStyle={[{ maxWidth: ACTUAL_WIDTH * 0.3 }]}
           subText={getCalculatedAmount(
-            String(summaryData?.failedPaymentAmount)
+            String(summaryData?.failedPaymentAmount),
           )}
           subTextColor={colors['lightTheme'].cherryRed}
           isLoading={isLoading}

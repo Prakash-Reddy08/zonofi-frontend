@@ -137,7 +137,7 @@ export const LedgerPaymentDetails: React.FC<props> = ({
                   sub={
                     paymentDetailsResponse?.paymentDate
                       ? moment(paymentDetailsResponse?.paymentDate).format(
-                          'MMMM D, YYYY'
+                          'MMMM D, YYYY',
                         )
                       : '-'
                   }
@@ -155,7 +155,7 @@ export const LedgerPaymentDetails: React.FC<props> = ({
                   sub={
                     paymentDetailsResponse?.clearingDate
                       ? moment(paymentDetailsResponse?.clearingDate).format(
-                          'MMMM D, YYYY'
+                          'MMMM D, YYYY',
                         )
                       : '-'
                   }
@@ -299,7 +299,7 @@ export const LedgerPaymentDetails: React.FC<props> = ({
                             sub={
                               i?.invoice?.invoiceDate
                                 ? moment(i?.invoice?.invoiceDate).format(
-                                    'MMMM D, YYYY'
+                                    'MMMM D, YYYY',
                                   )
                                 : '-'
                             }
@@ -310,7 +310,7 @@ export const LedgerPaymentDetails: React.FC<props> = ({
                             sub={
                               i?.invoice?.amountCleared
                                 ? moment(i?.invoice?.amountCleared).format(
-                                    'MMMM D, YYYY'
+                                    'MMMM D, YYYY',
                                   )
                                 : '-'
                             }
@@ -325,7 +325,7 @@ export const LedgerPaymentDetails: React.FC<props> = ({
                             sub={
                               i?.invoice?.dueDate
                                 ? moment(i?.invoice?.dueDate).format(
-                                    'MMMM D, YYYY'
+                                    'MMMM D, YYYY',
                                   )
                                 : '-'
                             }
@@ -337,7 +337,7 @@ export const LedgerPaymentDetails: React.FC<props> = ({
                               i?.invoice?.invoiceAmount
                                 ? getFormattedAmount(
                                     i?.invoice?.invoiceAmount -
-                                      i?.invoice?.paidAmount
+                                      i?.invoice?.paidAmount,
                                   )
                                 : '-'
                             }

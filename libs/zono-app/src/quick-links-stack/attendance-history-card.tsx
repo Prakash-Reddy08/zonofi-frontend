@@ -33,7 +33,7 @@ export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
       hours: 0,
       minutes: 0,
     },
-    date
+    date,
   );
 
   return (

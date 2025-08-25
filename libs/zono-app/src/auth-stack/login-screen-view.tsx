@@ -74,7 +74,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
 
   const onSendOtpSuccess = (
     otpResponse: SendOTPResponse | OTPResponseMobile,
-    notAvailableChannel?: AuthChannel
+    notAvailableChannel?: AuthChannel,
   ) => {
     if (otpResponse?.sendOtp) {
       const inputValue = inputRef?.current?.getTextValue();
@@ -336,7 +336,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                   >
                     <LinearGradient
                       colors={Object.values(
-                        colors['lightTheme'].errorButtonGradient
+                        colors['lightTheme'].errorButtonGradient,
                       )}
                       start={{ x: 0, y: 1 }}
                       end={{ x: 1, y: 1 }}

@@ -112,15 +112,15 @@ export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
 
   const FirstRoute = React.useCallback(
     () => <OrdersBarChart key="first" data={getOrderData()} />,
-    [getOrderData]
+    [getOrderData],
   );
   const SecondRoute = React.useCallback(
     () => <PaymentBarChart key="second" data={getPaymentData()} />,
-    [getPaymentData]
+    [getPaymentData],
   );
   const ThirdRoute = React.useCallback(
     () => <InvoicesBarChart key="third" data={getInvoiceData()} />,
-    [getInvoiceData]
+    [getInvoiceData],
   );
 
   const renderScene = SceneMap({

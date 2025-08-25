@@ -56,7 +56,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
       ? getImportSource(Strings.UPC_SALES, FileTypeEnum.ORDER)
       : getImportSource(
           orderItem?.poFile?.importSource || '',
-          FileTypeEnum.ORDER
+          FileTypeEnum.ORDER,
         );
 
   const orderStyle = getOrderStyle(orderItem?.status || '');
@@ -82,7 +82,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           orderItem?.poFile?.importSource !== OrderImportSourceEnum.MANUAL
             ? orderItem?.poFile?.id
             : String(orderItem?.id)) || '',
-          orderItem?.customerId
+          orderItem?.customerId,
         )
       }
       firstSection={
@@ -184,8 +184,8 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                       camelCase(
                         orderItem?.customerFirmName ||
                           orderItem?.customerName ||
-                          Strings.NOT_AVAILABLE
-                      )
+                          Strings.NOT_AVAILABLE,
+                      ),
                     )}
                   </Text>
 
@@ -267,7 +267,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                     0,
                     TAGS_SHOW_COUNT < orderItem?.tags?.length
                       ? TAGS_SHOW_COUNT
-                      : orderItem?.tags?.length
+                      : orderItem?.tags?.length,
                   )
                   .map((tag: unknown) => (
                     <OrderTagChip key={tag?.id} tagName={tag?.name} />

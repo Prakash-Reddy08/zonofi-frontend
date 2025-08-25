@@ -69,7 +69,7 @@ export const useCampaingScreen = () => {
   const userPermissions = useAppSelector(getUserPermissions);
 
   const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
+    getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN),
   );
   const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
   const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
@@ -82,11 +82,11 @@ export const useCampaingScreen = () => {
   const selectedDateFilters = calendarInputItem
     ? Object.values(calendarInputItem).reduce(
         (acc, curr) => acc.concat(curr),
-        []
+        [],
       )
     : [];
   const dateSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST),
   );
   const { pageSize, dateRange } = useMemo(() => {
     const { pageNo, pageSize, dateRange } = userViewPreference;
@@ -104,15 +104,15 @@ export const useCampaingScreen = () => {
     };
   }, [userViewPreference, dateSelectionRange]);
   const campaignRevenuDateSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_REVENUE)
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_REVENUE),
   );
 
   const revenuBreakdownDateSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.REVENUE_BREAKDOWN)
+    getEpochRangeWithScreen(EpochScreenType.REVENUE_BREAKDOWN),
   );
 
   const campaignDayWiseReportSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DAY_WISE)
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DAY_WISE),
   );
 
   const isTourActive = useAppSelector(getIsTourActive);
@@ -132,7 +132,7 @@ export const useCampaingScreen = () => {
   const [getRevenueReport, revenueReportResponse] =
     useGetRevenueReportMutation();
   const [actionType, setActionType] = useState<CampaignActionType>(
-    CampaignActionType.TEMPLATE_VIEW
+    CampaignActionType.TEMPLATE_VIEW,
   );
 
   const [warningModal, setWarningModal] = useState({
@@ -150,7 +150,7 @@ export const useCampaingScreen = () => {
     () => {},
     '',
     () => {},
-    ''
+    '',
   );
   const [campaignId, setCampaignId] = useState<string>();
   // const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -167,10 +167,10 @@ export const useCampaingScreen = () => {
   const shareUrll = (campaignId: string, name: string) => {
     const baseUrl = getBaseUrl();
     const wabaNumber = connectedWabaAccounts?.find(
-      (x) => x.isDefault
+      (x) => x.isDefault,
     )?.whatsappPhoneNo;
     const shareUrl = encodeURIComponent(
-      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}&wabaNumber=${wabaNumber}`
+      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}&wabaNumber=${wabaNumber}`,
     );
     if (navigator.share) {
       navigator
@@ -186,7 +186,7 @@ export const useCampaingScreen = () => {
       window.open(
         facebookShareUrl,
         '_blank',
-        'width=600,height=400,noopener=yes,noreferrer=yes'
+        'width=600,height=400,noopener=yes,noreferrer=yes',
       );
     }
   };
@@ -246,10 +246,10 @@ export const useCampaingScreen = () => {
                   if (isTourActive) {
                     if (activeTourStepIndex === 10) {
                       dispatch(
-                        updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                        updateActiveTourTooltipIndex(activeTourStepIndex + 1),
                       );
                       const checklistItemId = tourDataFromFirebase?.find(
-                        (item) => item?.order === activeChecklistItemIndex
+                        (item) => item?.order === activeChecklistItemIndex,
                       )?.id;
                       checklistItemId && updateTourProgress(checklistItemId);
                     }
@@ -257,7 +257,7 @@ export const useCampaingScreen = () => {
                     updateTourItemsThroughNormalFlow(
                       false,
                       tourDataFromFirebase,
-                      9
+                      9,
                     );
                   }
                   setCampaignId(campaignId);
@@ -301,10 +301,10 @@ export const useCampaingScreen = () => {
                   if (isTourActive) {
                     if (activeTourStepIndex === 10) {
                       dispatch(
-                        updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                        updateActiveTourTooltipIndex(activeTourStepIndex + 1),
                       );
                       const checklistItemId = tourDataFromFirebase?.find(
-                        (item) => item?.order === activeChecklistItemIndex
+                        (item) => item?.order === activeChecklistItemIndex,
                       )?.id;
                       checklistItemId && updateTourProgress(checklistItemId);
                     }
@@ -312,7 +312,7 @@ export const useCampaingScreen = () => {
                     updateTourItemsThroughNormalFlow(
                       false,
                       tourDataFromFirebase,
-                      9
+                      9,
                     );
                   }
                   setCampaignId(campaignId);
@@ -364,7 +364,7 @@ export const useCampaingScreen = () => {
 
   const getAllCampaignList = () => {
     const customerId = getSelectedIds(
-      ListInputItemOptions.campaignCustomers
+      ListInputItemOptions.campaignCustomers,
     )[0];
     const status = appliedSiftFilters?.campaignStatus;
     const imagePreview = appliedSiftFilters?.imagePreview;
@@ -385,7 +385,7 @@ export const useCampaingScreen = () => {
         pageSize: pageSize,
 
         startDate: `${moment(dateRange?.startDate).format(
-          'YYYY-MM-DD'
+          'YYYY-MM-DD',
         )} 00:00:00`,
         endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
 
@@ -409,7 +409,7 @@ export const useCampaingScreen = () => {
         });
       }
     }, 1000),
-    [searchKey]
+    [searchKey],
   );
 
   useEffect(() => {
@@ -425,10 +425,10 @@ export const useCampaingScreen = () => {
     getRevenueReport({
       sellerWorkspaceId: workspaceId,
       startDate: `${moment(campaignRevenuDateSelectionRange?.startDate).format(
-        'YYYY-MM-DD'
+        'YYYY-MM-DD',
       )} 00:00:00`,
       endDate: `${moment(campaignRevenuDateSelectionRange?.endDate).format(
-        'YYYY-MM-DD'
+        'YYYY-MM-DD',
       )} 23:59:59`,
     });
   }, [campaignRevenuDateSelectionRange]);
@@ -437,10 +437,10 @@ export const useCampaingScreen = () => {
     overAllCampaignReport({
       sellerWorkspaceId: workspaceId,
       startDate: `${moment(revenuBreakdownDateSelectionRange?.startDate).format(
-        'YYYY-MM-DD'
+        'YYYY-MM-DD',
       )} 00:00:00`,
       endDate: `${moment(revenuBreakdownDateSelectionRange?.endDate).format(
-        'YYYY-MM-DD'
+        'YYYY-MM-DD',
       )} 23:59:59`,
       groupBy: 'overall',
     });
@@ -450,10 +450,10 @@ export const useCampaingScreen = () => {
     campaignReportDayWise({
       sellerWorkspaceId: workspaceId,
       startDate: `${moment(
-        campaignDayWiseReportSelectionRange?.startDate
+        campaignDayWiseReportSelectionRange?.startDate,
       ).format('YYYY-MM-DD')} 00:00:00`,
       endDate: `${moment(campaignDayWiseReportSelectionRange?.endDate).format(
-        'YYYY-MM-DD'
+        'YYYY-MM-DD',
       )} 23:59:59`,
       groupBy: 'dateRange',
     });

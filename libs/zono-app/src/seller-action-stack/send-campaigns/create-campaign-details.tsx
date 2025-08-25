@@ -65,7 +65,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
     if (inputs?.description.length > 0) {
       const defaultHeight = Math.max(
         38,
-        inputs?.description.split('\n').length * 22
+        inputs?.description.split('\n').length * 22,
       );
       setDescriptionHeight(defaultHeight);
     }
@@ -105,7 +105,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
   ];
 
   const handleContentSizeChange = (
-    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>
+    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>,
   ) => {
     const contentHeight = Math.max(38, e.nativeEvent.contentSize.height);
     setDescriptionHeight(contentHeight);
@@ -236,7 +236,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                     editable={input.canEdit}
                     maxLength={input.maxLength}
                   />
-                )
+                ),
               )}
               <Text
                 style={[

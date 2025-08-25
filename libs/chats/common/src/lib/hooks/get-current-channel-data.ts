@@ -46,7 +46,7 @@ export const useGetCurrentChannelData = () => {
   const customer = customers.find((x) => x.inviteId === customerId);
   const customerNames = customers.map((x) => x.name);
   const customerTeamMemberNames = customerTeamMembers.map(
-    (x) => x?.employeeName
+    (x) => x?.employeeName,
   );
   const teamMemberNames = teamMembers.map((x) => x.employeeName);
   const companyTeamMemberNames = companyTeamMembers.map((x) => x.employeeName);
@@ -78,9 +78,9 @@ export const useGetCurrentChannelData = () => {
       isEmpty(channelId) ||
       isClosedThread ||
       ([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[]).includes(
-        type || ''
+        type || '',
       ),
-    [channelId, isClosedThread, type]
+    [channelId, isClosedThread, type],
   );
 
   return {
@@ -106,10 +106,10 @@ export const useGetCurrentChannelData = () => {
     emptyChannelMessage: isChannel
       ? i18next.t('chats:EMPTY_CHANNEL_MESSAGE')
       : isCustomerThread
-      ? i18next.t('chats:EMPTY_CUSTOMER_THREAD_MESSAGE')
-      : i18next
-          .t('chats:EMPTY_THREAD_MESSAGE')
-          .replace('X', channelMembersCount.toString()),
+        ? i18next.t('chats:EMPTY_CUSTOMER_THREAD_MESSAGE')
+        : i18next
+            .t('chats:EMPTY_THREAD_MESSAGE')
+            .replace('X', channelMembersCount.toString()),
     issueStatus,
     transactionType,
     optedOut,

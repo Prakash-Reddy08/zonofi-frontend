@@ -83,7 +83,7 @@ public class QRCodeScannerModule extends ReactContextBaseJavaModule {
                 bitmap = rotateImageIfRequired(bitmap, imgFile.getAbsolutePath());
 
                 // Resize the image to improve performance
-                bitmap = resizeImage(bitmap, 1080, 1080);  // Resize to a max of 1080x1080 pixels
+                bitmap = resizeImage(bitmap, 1080, 1080); // Resize to a max of 1080x1080 pixels
 
                 InputImage image = InputImage.fromBitmap(bitmap, 0);
 

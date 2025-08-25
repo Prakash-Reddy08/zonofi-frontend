@@ -17,7 +17,7 @@ export const handleCustomerCreation = (
   createCustomersAPIResponse: any,
   navigation: any,
   loggedInUserType: string,
-  route?: { id: string; name: string }
+  route?: { id: string; name: string },
 ) => {
   if (createCustomersAPIResponse.isSuccess && createCustomersAPIResponse.data) {
     dispatch(
@@ -26,7 +26,7 @@ export const handleCustomerCreation = (
         message: Strings.USER_CREATED,
         responseStatus: 'Success',
         type: ErrorVariants.SUCCESS,
-      })
+      }),
     );
 
     const customerData =
@@ -42,7 +42,7 @@ export const handleCustomerCreation = (
           newCustomer: {
             name: customerData.data.customerDetails.companyName,
             address: Object.values(
-              customerData.data.customerDetails.physicalAddress || {}
+              customerData.data.customerDetails.physicalAddress || {},
             ).join(','),
           },
         });
@@ -53,7 +53,7 @@ export const handleCustomerCreation = (
             newCustomer: {
               name: customerData.data.customerDetails.companyName,
               address: formatAddress(
-                customerData.data.customerDetails?.physicalAddress || {}
+                customerData.data.customerDetails?.physicalAddress || {},
               ),
               routeName: route?.name,
             },
@@ -74,11 +74,11 @@ export const handleCustomerCreation = (
       showToast({
         canDisplay: true,
         message: getModifiedErrorMessage(
-          createCustomersAPIResponse?.error?.data
+          createCustomersAPIResponse?.error?.data,
         ),
         responseStatus: 'ERROR',
         type: ErrorVariants.DANGER,
-      })
+      }),
     );
   }
 };

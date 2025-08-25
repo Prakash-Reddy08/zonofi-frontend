@@ -30,7 +30,7 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
       totalOrdersBySalesman: sumBy(data.data, 'salesmenOrdersCount') || 0,
       totalOrderByCustomer: sumBy(data.data, 'customerOrderCount') || 0,
     }),
-    [data]
+    [data],
   );
   const chartData = React.useMemo(
     () =>
@@ -44,19 +44,19 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
             dateRange[0],
             dateRange[1],
             'DD-MM-YYYY',
-            isAllDatesOfCurrentYear
+            isAllDatesOfCurrentYear,
           ),
         };
       }) || [],
-    [data, isAllDatesOfCurrentYear]
+    [data, isAllDatesOfCurrentYear],
   );
 
   const maxOrders = isEmpty(chartData)
     ? 0
     : Math.max(
         ...chartData.map((item) =>
-          Math.max(item.totalOrdersBySalesman, item.totalOrderByCustomer)
-        )
+          Math.max(item.totalOrdersBySalesman, item.totalOrderByCustomer),
+        ),
       );
 
   const headingData = React.useMemo(
@@ -64,7 +64,7 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
       {
         label: Strings.TOTAL_X_ORDERS.replace(
           'X',
-          loggedInUser === 'sales' ? Strings.YOUR : Strings.SALESMEN
+          loggedInUser === 'sales' ? Strings.YOUR : Strings.SALESMEN,
         ),
         value: orderSummary.totalOrdersBySalesman,
         boxFillColor: colors['lightTheme'].brandiesBlue,
@@ -75,7 +75,7 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
         boxFillColor: colors['lightTheme'].limeGreen,
       },
     ],
-    [data]
+    [data],
   );
 
   React.useEffect(() => {
@@ -87,7 +87,7 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
             checkIfDateIsOfCurrentYear(dateRange[0]) ||
             checkIfDateIsOfCurrentYear(dateRange[1])
           );
-        })
+        }),
       );
     }
   }, [data]);

@@ -23,6 +23,7 @@ import {
   MobileSiftScreen,
   store,
   updateAllSelectedItem,
+  updateMobileSearchByScreen,
 } from '@zonofi/seller-rtk-store';
 import {
   CHIP_FILTER_MAP,
@@ -115,6 +116,23 @@ export const TabView: React.FC<TabViewProps> = ({
       isUpdatePageScrollPosition && pagerRef.current?.setPage(index);
     },
     []
+  );
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (SceneList?.length > 0) {
+        const activeRoute = SceneList[activeTabIndex];
+        if (activeRoute?.title) {
+          dispatch(
+            updateMobileSearchByScreen({
+              screen: activeRoute.title as MobileSiftScreen,
+              searchKey: '',
+              active: false,
+            })
+          );
+        }
+      }
+    }, [SceneList, activeTabIndex])
   );
 
   const navigateToCart = () => {

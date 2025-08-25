@@ -31,7 +31,7 @@ export const RoutesList: React.FC = () => {
       if (teamMemberId) {
         fetch({ sellerWorkspaceId: workspaceId, teamMemberId });
       }
-    }, [])
+    }, []),
   );
 
   if (response.isUninitialized || response.isFetching || response.isLoading)

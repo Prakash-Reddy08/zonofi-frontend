@@ -19,7 +19,7 @@ import { Strings } from '../../locales';
 
 export const useCampaignDetails = (
   campaignId: string,
-  selectedHeaderOptionId: number
+  selectedHeaderOptionId: number,
 ) => {
   const workspaceId: string = useAppSelector(getWorkspaceId) ?? '';
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -128,7 +128,7 @@ export const useCampaignDetails = (
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
-        })
+        }),
       );
       setCampaignDetails((prev) => ({ ...prev, isLoading: false }));
     }

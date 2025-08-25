@@ -29,7 +29,7 @@ interface UseCustomerModalResult {
   onDivisionPress: (
     item: DivisionItem,
     index: number,
-    cfaIndex: number
+    cfaIndex: number,
   ) => void;
   onRemovePress: (item: any) => void;
   onShowDivisionPress: (index: number) => void;
@@ -61,7 +61,7 @@ export const useCustomerModal = (): UseCustomerModalResult => {
 
   const isFormValid = useMemo(
     () => !Object.values(errors).some((error) => error === true),
-    [errors]
+    [errors],
   );
 
   const [cfaDivisionData, setCfaDivisionData] = useState<CfaData[]>([]);
@@ -104,7 +104,7 @@ export const useCustomerModal = (): UseCustomerModalResult => {
   const onDivisionPress = (
     item: DivisionItem,
     index: number,
-    cfaIndex: number
+    cfaIndex: number,
   ) => {
     setCfaDivisionData((prevData) =>
       prevData.map((cfa, prevCfaIndex) => {
@@ -120,13 +120,13 @@ export const useCustomerModal = (): UseCustomerModalResult => {
               (division: { isSelected: any }, divIndex: number) =>
                 divIndex === index
                   ? { ...division, isSelected: !division.isSelected }
-                  : division
+                  : division,
             );
             return { ...cfa, divisionData: updatedDivisions };
           }
         }
         return cfa;
-      })
+      }),
     );
   };
 
@@ -141,7 +141,7 @@ export const useCustomerModal = (): UseCustomerModalResult => {
       prevCfaData.map((cfa, idx) => ({
         ...cfa,
         showDivision: idx === index ? !cfa.showDivision : false,
-      }))
+      })),
     );
   };
 

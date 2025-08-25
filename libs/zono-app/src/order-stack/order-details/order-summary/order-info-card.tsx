@@ -32,7 +32,7 @@ export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
         data?.orderNumber || Strings.NOT_AVAILABLE
       } • ${Strings.X_SKUS.replace(
         'X',
-        data?.skuCount || '0'
+        data?.skuCount || '0',
       )} • ${getCalculatedAmount(data?.totalWithTax?.toString() || '0')}`,
     },
     ...(data?.orderedBy
@@ -87,8 +87,9 @@ export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
         }`}
       </Text>
       <View style={[globalStyles.gap8]}>
-        {infoLines.map((line) => (
+        {infoLines.map((line, index) => (
           <OrderInfoLine
+            key={index}
             icon={line.icon}
             name={line.name}
             value={line.value}

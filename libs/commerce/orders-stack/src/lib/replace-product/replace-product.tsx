@@ -688,9 +688,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                         item?.productVariants[0]?.sku,
                         searchedValue
                       )}
-                      pts={(
-                        item?.productVariants[0]?.price / 100 ?? 0
-                      )?.toFixed(2)}
+                      pts={(item?.productVariants[0]?.price / 100)?.toFixed(2)}
                       currentStock={item?.productVariants[0]?.stock}
                       moq={item?.productVariants[0]?.minOrderQty}
                       collections={[

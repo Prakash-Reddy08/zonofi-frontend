@@ -30,7 +30,7 @@ export const PromotionItem: React.FC<PromotionItemProps> = ({
           promotion = {
             offer: Strings.X_PERCENT_DISC.replace(
               'X',
-              discountPercentage.toString()
+              discountPercentage.toString(),
             ),
             order: Strings.EARNED_ON_ORDER_WRTH,
             savings: Strings.RUPEE_X.replace('X', savings.toLocaleString()),

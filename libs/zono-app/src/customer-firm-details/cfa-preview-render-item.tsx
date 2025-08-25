@@ -27,7 +27,7 @@ interface CFAPreviewRenderItemProps {
       id: string;
       name: string;
       code: string;
-    }
+    },
   ) => void;
   onRemovePress: (item: Location) => void;
   handleShowDivisionPress: (item: Location) => void;
@@ -43,7 +43,7 @@ export const CFAPreviewItem: React.FC<CFAPreviewRenderItemProps> = ({
   const showDivision = showDivisionDataIds.includes(item?.id);
   const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
   const matchingItem = selectedCfaDivisions.find(
-    (cfaItem) => cfaItem.id === item.id
+    (cfaItem) => cfaItem.id === item.id,
   );
   const divisionLength = matchingItem ? matchingItem.division.length : 0;
 

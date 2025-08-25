@@ -141,8 +141,8 @@ export const ThreadDetailsModalGroup = forwardRef(
             {leaveType === RemoveThreadAction.MAIN
               ? `${hasValue(channel?.channelName) ? channel?.channelName : ''} `
               : hasValue(customerSelected)
-              ? `${customerSelected?.companyName} (${Strings.CUSTOMER})`
-              : `${memberSelected?.employeeName} (${Strings.MEMBER})`}
+                ? `${customerSelected?.companyName} (${Strings.CUSTOMER})`
+                : `${memberSelected?.employeeName} (${Strings.MEMBER})`}
           </Text>
           {leaveType === RemoveThreadAction.MAIN ? (
             `${Strings.THREAD}? ${Strings.ACTION_UNDONE}`
@@ -196,7 +196,7 @@ export const ThreadDetailsModalGroup = forwardRef(
       React.useMemo(() => {
         const filteredMembers = !searchText
           ? membersList.filter((member) =>
-              member?.name?.toLowerCase()?.includes(searchText?.toLowerCase())
+              member?.name?.toLowerCase()?.includes(searchText?.toLowerCase()),
             )
           : membersList;
 
@@ -273,5 +273,5 @@ export const ThreadDetailsModalGroup = forwardRef(
         />
       </>
     );
-  }
+  },
 );

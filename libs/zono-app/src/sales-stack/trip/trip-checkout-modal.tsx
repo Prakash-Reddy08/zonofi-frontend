@@ -54,7 +54,7 @@ export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
         checkoutResponse.data.customerId === customerId
       ) {
         dispatch(
-          updateOngoingTrip({ visitId: null, activeCustomer: undefined })
+          updateOngoingTrip({ visitId: null, activeCustomer: undefined }),
         );
         dispatch(
           showToast({
@@ -62,7 +62,7 @@ export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
             message: Strings.CHECKOUT_SUCCESS,
             responseStatus: '',
             type: ErrorVariants.SUCCESS,
-          })
+          }),
         );
         setTimeout(onSuccess, 1000);
         checkoutResponse.reset();
@@ -76,7 +76,7 @@ export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
               Strings.SOMETHING_WENT_WRONG,
             responseStatus: '',
             type: ErrorVariants.DANGER,
-          })
+          }),
         );
         checkoutResponse.reset();
       }
@@ -93,5 +93,5 @@ export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
         isLoading={checkoutResponse.isLoading}
       />
     );
-  }
+  },
 );

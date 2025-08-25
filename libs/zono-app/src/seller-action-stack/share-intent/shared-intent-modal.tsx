@@ -56,7 +56,7 @@ export const SharedIntentModal = forwardRef(
     const { publishMessage } = usePublishMessage();
     const isDistributor = useGetLoggedInUserType() === 'distributor';
     const [actionType, setActionType] = React.useState<SharedIntentActionType>(
-      SharedIntentActionType.SEND_IMAGE
+      SharedIntentActionType.SEND_IMAGE,
     );
 
     const navigation = useNavigation();
@@ -69,7 +69,6 @@ export const SharedIntentModal = forwardRef(
         : sharedIntent?.type;
     }, [sharedIntent]);
 
-    const activeOffsetY = [-300, 300];
     const onClose = async () => {
       //@ts-ignore
       await ref.current?.close();
@@ -79,7 +78,7 @@ export const SharedIntentModal = forwardRef(
     };
     const snapPoints = useMemo(
       () => [selectedTab === 0 ? (isDistributor ? '44' : '62%') : '90%'],
-      [selectedTab, isDistributor]
+      [selectedTab, isDistributor],
     );
 
     const pagerViewRef = React.useRef<PagerView>();
@@ -97,7 +96,7 @@ export const SharedIntentModal = forwardRef(
               responseStatus: 'Error',
               message: 'Something went wrong!',
               type: ErrorVariants.DANGER,
-            })
+            }),
           );
           onClose();
         },
@@ -105,7 +104,7 @@ export const SharedIntentModal = forwardRef(
 
     const customerThread = React.useMemo(
       () => sortThreads(customerThreads),
-      [customerThreads]
+      [customerThreads],
     );
 
     const onUploadInvoice = async () => {
@@ -156,7 +155,7 @@ export const SharedIntentModal = forwardRef(
               message: 'Something went wrong please try again!',
               canDisplay: true,
               responseStatus: '',
-            })
+            }),
           );
         });
     };
@@ -169,7 +168,7 @@ export const SharedIntentModal = forwardRef(
         const fileName = fileStats.filename || uuidv4();
         const fileType = await getSharedFileType();
         const channel = customerThread?.find(
-          (thread) => thread.id === selectedIds?.[0]
+          (thread) => thread.id === selectedIds?.[0],
         );
 
         const messageId = uuidv4() as string;
@@ -184,11 +183,11 @@ export const SharedIntentModal = forwardRef(
           channel.id,
           messageId,
           fileInfo,
-          'put'
+          'put',
         );
         const fileData = await ReactNativeBlobUtil.fs.readFile(
           fileUri,
-          'base64'
+          'base64',
         );
         await UploadToS3(presignedUrl, {
           uri: fileData,
@@ -228,7 +227,7 @@ export const SharedIntentModal = forwardRef(
                 responseStatus: 'Error',
                 message: 'Image send successfully',
                 type: ErrorVariants.SUCCESS,
-              })
+              }),
             );
           })
           .catch(() => {
@@ -239,7 +238,7 @@ export const SharedIntentModal = forwardRef(
                 responseStatus: 'Error',
                 message: 'Something went wrong!',
                 type: ErrorVariants.DANGER,
-              })
+              }),
             );
             setIsRightPressLoading(false);
           });
@@ -251,7 +250,7 @@ export const SharedIntentModal = forwardRef(
             responseStatus: 'Error',
             message: 'Something went wrong!',
             type: ErrorVariants.DANGER,
-          })
+          }),
         );
         setSelectedIds([]);
         setIsRightPressLoading(false);
@@ -265,7 +264,7 @@ export const SharedIntentModal = forwardRef(
             title: Strings.CREATE_ORDER,
             subtitle: Strings.CUSTOMER_THREAD_SELECT_TEXT_X.replace(
               'X',
-              'create order'
+              'create order',
             ),
             onAction: onCreateOrder,
           };
@@ -274,7 +273,7 @@ export const SharedIntentModal = forwardRef(
             title: Strings.UPLOAD_INVOICE,
             subtitle: Strings.CUSTOMER_THREAD_SELECT_TEXT_X.replace(
               'X',
-              'upload invoce'
+              'upload invoce',
             ),
             onAction: onUploadInvoice,
           };
@@ -283,7 +282,7 @@ export const SharedIntentModal = forwardRef(
             title: Strings.SEND_AS_IMAGE,
             subtitle: Strings.CUSTOMER_THREAD_SELECT_TEXT_X.replace(
               'X',
-              'send image'
+              'send image',
             ),
             onAction: onSendAsImage,
           };
@@ -296,7 +295,7 @@ export const SharedIntentModal = forwardRef(
           ? customerThread.filter((item) =>
               item?.channelName
                 ?.toLowerCase()
-                ?.includes(searchTerm?.toLowerCase())
+                ?.includes(searchTerm?.toLowerCase()),
             )
           : customerThread;
 
@@ -374,7 +373,7 @@ export const SharedIntentModal = forwardRef(
     const onRightPress = () => {
       if (selectedIds.length) {
         const selectedThread = customerThread?.find(
-          (thread) => thread.id === selectedIds?.[0]
+          (thread) => thread.id === selectedIds?.[0],
         );
         getChannelDetails(selectedThread?.id || '');
       }
@@ -387,7 +386,7 @@ export const SharedIntentModal = forwardRef(
         topInset={statusBarHeight}
         onDismiss={onClose}
         onBackdropPress={onClose}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-300, 300]}
         backgroundStyle={{
           backgroundColor:
             selectedTab === 0
@@ -439,5 +438,5 @@ export const SharedIntentModal = forwardRef(
         <Toast />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

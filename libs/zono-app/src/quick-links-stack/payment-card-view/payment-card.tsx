@@ -35,7 +35,7 @@ export const PaymentCard: React.FC<Props> = ({
   const paymentStatusObj = getPaymentStatus(item?.status);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const isSelected = allSelectedItems?.some(
-    (selectedItem) => selectedItem.id === item.id
+    (selectedItem) => selectedItem.id === item.id,
   );
 
   return (

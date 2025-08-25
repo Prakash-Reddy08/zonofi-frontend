@@ -21,7 +21,7 @@ const languageData: LanguageItemData[] = Object.entries(LanguageCode).map(
     name: key,
     icon: LanguageIcons[value],
     code: value,
-  })
+  }),
 );
 
 export const LanguageSelectionModal = forwardRef(
@@ -115,5 +115,5 @@ export const LanguageSelectionModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

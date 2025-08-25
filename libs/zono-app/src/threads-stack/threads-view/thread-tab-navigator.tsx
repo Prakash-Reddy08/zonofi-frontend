@@ -97,7 +97,7 @@ export const ThreadsTabNavigator = forwardRef(
         </ScrollView>
       </View>
     );
-  }
+  },
 );
 
 interface ThreadsTabProps extends ThreadsTabNavigatorProps {

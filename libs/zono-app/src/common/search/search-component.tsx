@@ -21,7 +21,7 @@ interface SearchComponentProps {
 
 const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
   const { active = false, searchKey = '' } = useAppSelector(
-    getMobileSearchByScreen(screen)
+    getMobileSearchByScreen(screen),
   );
   const [query, setQuery] = React.useState<string>(searchKey);
 
@@ -32,10 +32,10 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
           screen,
           active,
           searchKey: searchQuery,
-        })
+        }),
       );
     }, 300),
-    [dispatch, screen, active]
+    [dispatch, screen, active],
   );
 
   const handleInputChange = React.useCallback(
@@ -43,7 +43,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
       setQuery(text);
       debouncedSearch(text);
     },
-    [debouncedSearch]
+    [debouncedSearch],
   );
 
   const onCancel = React.useCallback(() => {
@@ -51,7 +51,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
       updateMobileSearchByScreen({
         screen,
         active: false,
-      })
+      }),
     );
   }, [screen]);
 
@@ -61,9 +61,10 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
       updateMobileSearchByScreen({
         screen,
         searchKey: '',
-      })
+      }),
     );
   }, [screen]);
+
   return (
     <View style={styles.container}>
       <View style={styles.searchBar}>
@@ -73,7 +74,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
           value={query}
           onChangeText={handleInputChange}
           placeholder={Strings.SEARCH_PLACEHOLDER}
-          placeholderTextColor={colors['lightTheme'].mistGray}
+          placeholderTextColor={colors['lightTheme'].romanSilver}
         />
         {!!query && (
           <TouchableOpacity activeOpacity={0.8} onPress={onClearSearch}>

@@ -147,7 +147,6 @@ export interface AssignSegmentsOrRoutesModalRef {
 }
 
 export interface ThreadScreenModalRef {
-  onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
   onOpenActiveCheckInModal: () => void;
   onCustomerSuccessModal: (val: {
@@ -373,6 +372,8 @@ export interface CollectPaymentModalRef {
   closeDeleteActionModal: () => void;
   viewImageModal: (item: CollectMediaItem) => void;
   viewSuccessModal: (type?: string) => void;
+  viewPendingInvoicesModal: () => void;
+  closePendingInvoicesModal: () => void;
 }
 
 export type PaymentDetailValue = string | number | undefined;

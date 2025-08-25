@@ -54,9 +54,11 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
 };
 
 export default defineConfig({
+  root: __dirname,
+  cacheDir: '../../node_modules/.vite/seller-hub',
   base: '/seller/',
   server: {
-    host: '0.0.0.0',
+    host: true,
     port: 4200,
     fs: {
       allow: [

@@ -120,5 +120,5 @@ export const AddCampaignCustomerModal = forwardRef(
         onBottomButtonPress={() => onAddCampaignCustomer(selectedCustomerIds)}
       />
     );
-  }
+  },
 );

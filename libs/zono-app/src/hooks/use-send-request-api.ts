@@ -79,7 +79,7 @@ export const useSendAction = ({
           message: Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
-        })
+        }),
       );
     } finally {
       dispatch(updateAllSelectedItem({}));

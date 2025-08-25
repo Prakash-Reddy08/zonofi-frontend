@@ -1,9 +1,5 @@
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import React from 'react';
+import React, { useMemo } from 'react';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper, Divider, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { BottomSheetModalHeader } from '../bottomsheet-modal-header';
@@ -32,14 +28,6 @@ export const ProductSearchWithImageModal = React.forwardRef<
 >((props, ref) => {
   // props
   const { onCloseHandler } = props;
-  // modal wrapper props,
-  const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-  const {
-    animatedHandleHeight,
-    animatedSnapPoints,
-    animatedContentHeight,
-    handleContentLayout,
-  } = useBottomSheetDynamicSnapPoints(snapPoints);
 
   // handler
   const onClose = () => {
@@ -56,7 +44,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
           message: Strings.IMAGE_SIZE_LIMIT,
           responseStatus: '',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     } else {
       dispatch(
@@ -65,7 +53,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
           type: media.mime,
           width: media.width,
           height: media.height,
-        })
+        }),
       );
       setTimeout(onCloseHandler, 100);
     }
@@ -89,16 +77,14 @@ export const ProductSearchWithImageModal = React.forwardRef<
         onPress: onGalleryOpen,
       },
     ],
-    []
+    [],
   );
 
   return (
     <BottomSheetModalWrapper
       ref={ref}
       index={0}
-      snapPoints={animatedSnapPoints}
-      handleHeight={animatedHandleHeight}
-      contentHeight={animatedContentHeight}
+      enableDynamicSizing
       enableOverDrag={false}
       enableContentPanningGesture={false}
       handleIndicatorStyle={[
@@ -112,11 +98,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
       }}
     >
       <BottomSheetView
-        onLayout={handleContentLayout}
-        style={[
-          globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].cloudedPearl },
-        ]}
+        style={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
       >
         <BottomSheetModalHeader
           onClose={onClose}

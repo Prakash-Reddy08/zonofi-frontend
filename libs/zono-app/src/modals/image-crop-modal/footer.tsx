@@ -49,6 +49,7 @@ export const Footer: React.FC<FooterProps> = ({
           ?.filter((item) => !item.isArchive)
           ?.map((item, index) => (
             <ImageBox
+              key={index}
               item={item}
               index={index}
               currentImageIndex={currentImgIndex!}

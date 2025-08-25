@@ -1,38 +1,36 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import React, { Ref, forwardRef } from 'react';
+import { Ref, forwardRef, useMemo } from 'react';
 import { AnimatedSearchBar, BottomSheetModalWrapper } from '../../common';
 import { View } from 'react-native';
-import { colors, globalStyles } from '../../styles';
+import { colors } from '../../styles';
 import {
   RecentSearchTypes,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Strings } from '../../locales';
 import { LedgerSearchView } from './ledger-search-view';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface LedgerSearchModalProps {}
 
 export const LedgerSearchModal = forwardRef(
   (props: LedgerSearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = React.useMemo(() => ['93%'], []);
-    const activeOffsetY = [-250, 250];
+    const snapPoints = useMemo(() => ['100%'], []);
+    const insets = useSafeAreaInsets();
+    const statusBarHeight = insets.top;
+    const activeOffsetY: [number, number] = [-300, 300];
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        index={0}
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
+        topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
       >
-        <View
-          style={[
-            { backgroundColor: colors['lightTheme'].white },
-            globalStyles.borderRdTop12,
-          ]}
-        >
+        <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
           <AnimatedSearchBar
             onPress={() => {
               dispatch(updateSearchKey(''));
@@ -45,5 +43,5 @@ export const LedgerSearchModal = forwardRef(
         <LedgerSearchView />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

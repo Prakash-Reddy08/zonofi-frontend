@@ -45,7 +45,7 @@ interface UseHookProps {
     routeIds: string[] | null,
     folderIds: string | null,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ) => void;
 }
 
@@ -66,7 +66,7 @@ export function useBeatPlanCalendar({
 }: UseHookProps) {
   const [currentMonth, setCurrentMonth] = useState<Moment>(moment());
   const [sortBy, setSortBy] = useState<BeatPlanTypeEnum>(
-    BeatPlanTypeEnum.Routes
+    BeatPlanTypeEnum.Routes,
   );
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
   const [modifyLocation, setModifyLocation] = useState('');
@@ -82,7 +82,7 @@ export function useBeatPlanCalendar({
   const [hoveredDate, setHoveredDate] = useState<string>('');
 
   const [selectedRouteIds, setSelectedRouteIds] = useState<string[] | null>(
-    null
+    null,
   );
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
   const [isOpenActivities, setIsOpenActivities] = useState(false);
@@ -166,7 +166,7 @@ export function useBeatPlanCalendar({
           date,
           title: m.teamMemberName,
         });
-      })
+      }),
     );
     return map;
   }, [eventsByRoute]);
@@ -220,7 +220,7 @@ export function useBeatPlanCalendar({
     // });
     if (selectedDateResource) {
       setSelectedMember(
-        selectedDateResource?.[0]?.member?.teamMemberName ?? ''
+        selectedDateResource?.[0]?.member?.teamMemberName ?? '',
       );
       setSelectedRoute(
         `Routes: ${selectedDateResource?.[0]?.route
@@ -230,7 +230,7 @@ export function useBeatPlanCalendar({
           selectedDateResource?.[0]?.route?.length > 3
             ? `+ ${selectedDateResource?.[0]?.route?.length - 3}`
             : ''
-        }`
+        }`,
       );
       getUserActivity(selectedDateResource?.[0]?.member?.teamMemberId);
     }
@@ -294,7 +294,7 @@ export function useBeatPlanCalendar({
 
   const getUserActivity = (teamMemberId?: string) => {
     const data = selectedDateResource?.find(
-      (x) => x?.member?.teamMemberId === teamMemberId
+      (x) => x?.member?.teamMemberId === teamMemberId,
     );
     const route = `Routes: ${data?.route
       ?.slice(0, 3)

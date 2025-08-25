@@ -16,7 +16,6 @@ interface InvoiceSearchModalProps {}
 export const InvoiceSearchModal = forwardRef(
   (props: InvoiceSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const snapPoints = React.useMemo(() => ['93%'], []);
-    const activeOffsetY = [-250, 250];
 
     return (
       <BottomSheetModalWrapper
@@ -25,7 +24,7 @@ export const InvoiceSearchModal = forwardRef(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-250, 250]}
       >
         <View
           style={[
@@ -46,5 +45,5 @@ export const InvoiceSearchModal = forwardRef(
         <InvoiceSearchView searchRef={ref} />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

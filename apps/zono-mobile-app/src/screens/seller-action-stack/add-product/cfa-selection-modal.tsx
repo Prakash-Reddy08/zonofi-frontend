@@ -33,7 +33,6 @@ export const CfaSelectionModal = React.forwardRef<
 >((props, ref) => {
   const insets = useSafeAreaInsets();
   const statusBarHeight = insets.top;
-  const activeOffsetY = [-300, 300];
   const snapPoints = React.useMemo(() => ['90%'], []);
   const searchKey = useAppSelector(getSearchKey);
   const { cfaWithMOQ, selectedCfaWithMOQ, setSelectedCfaWithMOQ } =
@@ -94,7 +93,7 @@ export const CfaSelectionModal = React.forwardRef<
       ref={ref}
       snapPoints={snapPoints}
       topInset={statusBarHeight}
-      activeOffsetY={activeOffsetY}
+      activeOffsetY={[-300, 300]}
       hasBlur={true}
       enablePanDownToClose={false}
       onBackAction={() => {}}

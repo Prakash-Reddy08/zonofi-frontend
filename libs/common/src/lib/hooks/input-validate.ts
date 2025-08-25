@@ -7,7 +7,7 @@ export const useInput = () => {
     setValue: (value: React.SetStateAction<string>) => void,
     validationRules: ValidationRule[],
     setError: React.Dispatch<React.SetStateAction<string>>,
-    onValidate: ((isValid: boolean, text: string) => void) | undefined
+    onValidate: ((isValid: boolean, text: string) => void) | undefined,
   ) => {
     setValue(text);
     const result: ValidationResult[] = [];
@@ -20,7 +20,7 @@ export const useInput = () => {
           result.push(checkResult);
           if (checkResult.error) {
             errorString.push(
-              [checkResult.error].toString() || checkResult.error
+              [checkResult.error].toString() || checkResult.error,
             );
           }
         }

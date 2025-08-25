@@ -27,4 +27,4 @@ export const i18nNamespaces = [
   'chats',
   'errors',
 ] as const;
-export type I18nNamespace = typeof i18nNamespaces[number];
+export type I18nNamespace = (typeof i18nNamespaces)[number];

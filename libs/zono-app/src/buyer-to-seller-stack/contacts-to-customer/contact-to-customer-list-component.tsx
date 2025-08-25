@@ -47,7 +47,7 @@ export const ContactToCustomerListComponent: React.FC<
             ...item.customerDetails,
             email: String(item.customerDetails?.email),
           },
-        }))
+        })),
     );
 
     const payload = {
@@ -77,7 +77,7 @@ export const ContactToCustomerListComponent: React.FC<
           message: bulkCustomersUploadApiResponse.data.message,
           responseStatus: 'WARNING',
           type: ErrorVariants.WARNING,
-        })
+        }),
       );
     }
   }, [bulkCustomersUploadApiResponse]);

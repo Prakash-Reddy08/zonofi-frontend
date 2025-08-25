@@ -65,10 +65,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.PRODUCTS,
-          })
+          }),
         );
       };
-    }, [])
+    }, []),
   );
 
   useEffect(() => {
@@ -120,16 +120,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   const renderItem = useMemo(
     () =>
-      ({ item, index }: { item: ProductVariants; index: number }) =>
-        (
-          <ProductCard
-            key={item?.productVariantId}
-            item={item}
-            onProductCardPress={(id) => onProductCardPress(id)}
-            isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
-          />
-        ),
-    [route?.params?.isHideAddToCartOrOrder]
+      ({ item, index }: { item: ProductVariants; index: number }) => (
+        <ProductCard
+          key={item?.productVariantId}
+          item={item}
+          onProductCardPress={(id) => onProductCardPress(id)}
+          isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
+        />
+      ),
+    [route?.params?.isHideAddToCartOrOrder],
   );
 
   return pageNo === 1 && config.loading ? (

@@ -21,7 +21,7 @@ export const Header: React.FC<HeaderProps> = ({ actions }) => {
         globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].black,
-          paddingTop: topInsets,
+          paddingTop: topInsets + 5,
         },
       ]}
     >

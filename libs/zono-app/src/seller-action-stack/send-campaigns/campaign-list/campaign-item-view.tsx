@@ -206,10 +206,10 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                       >
                         {`${moment(
                           item?.startDate,
-                          'DD-MM-YYYY HH:mm:ss'
+                          'DD-MM-YYYY HH:mm:ss',
                         ).format('MMM DD, hh:mm A')} - ${moment(
                           item?.endDate,
-                          'DD-MM-YYYY HH:mm:ss'
+                          'DD-MM-YYYY HH:mm:ss',
                         ).format('MMM DD, hh:mm A')}`}
                       </Text>
                       {showTargetCount && returnTargetCount()}

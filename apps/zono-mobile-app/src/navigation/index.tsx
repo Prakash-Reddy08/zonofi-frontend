@@ -198,6 +198,7 @@ export const RootNavigator = () => {
         onStateChange={(state) => {
           if (isNewrelicStarted) NewRelic.onStateChange(state);
         }}
+        navigationInChildEnabled
       >
         <PubNubProvider client={pubnub}>
           <BottomSheetModalProvider>

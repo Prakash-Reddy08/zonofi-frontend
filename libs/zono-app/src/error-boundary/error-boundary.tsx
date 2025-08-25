@@ -30,7 +30,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
     if (typeof this.props.onError === 'function') {
       NewRelic.logAll(
         error,
-        new Map([['componentStack', info.componentStack]])
+        new Map([['componentStack', info.componentStack]]),
       );
       Bugsnag.notify(error);
       this.props.onError(error, info.componentStack);

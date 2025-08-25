@@ -59,7 +59,7 @@ export const createBottomThreadOptions = ({
     textColor: string,
     showRightIcon: boolean,
     isloading?: boolean,
-    loaderColor?: string
+    loaderColor?: string,
   ) => {
     bottomOptions.push({
       leftIcon,
@@ -78,7 +78,7 @@ export const createBottomThreadOptions = ({
     handleViewInfo,
     colors['lightTheme'].secondaryBlack,
     false,
-    infoLoader
+    infoLoader,
   );
 
   const isRoleAdmin =
@@ -97,7 +97,7 @@ export const createBottomThreadOptions = ({
       Strings.REMOVE_THREAD,
       () => dispatch(updateModalNumber(2)),
       colors['lightTheme'].red70Opacity,
-      false
+      false,
     );
   };
 
@@ -113,7 +113,7 @@ export const createBottomThreadOptions = ({
       isLoading,
       isRoleAdmin
         ? colors['lightTheme'].red70Opacity
-        : colors['lightTheme'].secondaryBlack
+        : colors['lightTheme'].secondaryBlack,
     );
     handleRemoveThread();
   };
@@ -139,7 +139,7 @@ export const createBottomThreadOptions = ({
       () => {
         handleIssueThreadRole?.(
           memberSelected?.issueRole,
-          memberSelected?.inviteId
+          memberSelected?.inviteId,
         );
       },
       isIssueRoleAssigned
@@ -149,7 +149,7 @@ export const createBottomThreadOptions = ({
       issueRoleLoading,
       isIssueRoleAssigned
         ? colors['lightTheme'].red70Opacity
-        : colors['lightTheme'].secondaryBlack
+        : colors['lightTheme'].secondaryBlack,
     );
   }
 

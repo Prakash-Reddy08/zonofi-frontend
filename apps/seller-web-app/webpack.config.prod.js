@@ -2,7 +2,7 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const webpack = require('webpack');
-const withModuleFederation = require('@nx/react/module-federation');
+const withModuleFederation = require('@nx/module-federation/webpack');
 const moduleFederationConfig = require('./module-federation.config');
 const packageJson = require('../../package.json');
 const WebpackObfuscator = require('webpack-obfuscator');
@@ -40,14 +40,14 @@ module.exports = composePlugins(
     config.plugins.push(
       new webpack.DefinePlugin({
         'process.env.NODE_ENV': JSON.stringify(
-          process.env.NODE_ENV || 'development'
+          process.env.NODE_ENV || 'development',
         ),
         __DEV__: process.env.NODE_ENV !== 'production',
         'process.env.VERSION': JSON.stringify(packageJson.version),
         'process.env.GTM_CONTAINER_ID': JSON.stringify(
-          process.env.GTM_CONTAINER_ID || 'GTM-TJWGDL6N'
+          process.env.GTM_CONTAINER_ID || 'GTM-TJWGDL6N',
         ),
-      })
+      }),
     );
 
     // Add HTML replacement plugin for GTM container ID
@@ -55,14 +55,14 @@ module.exports = composePlugins(
     config.plugins.push(
       new HtmlReplacementPlugin({
         gtmContainerId: gtmContainerId,
-      })
+      }),
     );
 
     config.plugins.push(
       new webpack.IgnorePlugin({
         resourceRegExp: /^\.\/locale$/,
         contextRegExp: /moment$/,
-      })
+      }),
     );
 
     // config.plugins.push(
@@ -90,10 +90,9 @@ module.exports = composePlugins(
     config.module.rules.push(
       {
         test: /\.(ttf|otf)$/i,
-        loader: require.resolve('file-loader'),
-        options: {
-          esModule: false,
-          name: 'static/media/[path][name].[ext]',
+        type: 'asset/resource',
+        generator: {
+          filename: 'static/media/[path][name][ext]',
         },
       },
       {
@@ -105,9 +104,6 @@ module.exports = composePlugins(
             !/\/react-native-animatable\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
             !/\/react-native-shimmer-placeholder\//.test(content) &&
-            !/\/react-native-floating-action\//.test(content) &&
-            !/\/react-native-parsed-text\//.test(content) &&
-            !/\/react-native-floating-action\//.test(content) &&
             !/\/react-native-countdown-component\//.test(content) &&
             !/\/react-native-confirmation-code-field\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&
@@ -196,11 +192,11 @@ module.exports = composePlugins(
             },
           },
         ],
-      }
+      },
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
 
     return config;
-  }
+  },
 );

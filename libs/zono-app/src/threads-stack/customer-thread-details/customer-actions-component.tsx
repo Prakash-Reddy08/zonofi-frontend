@@ -31,7 +31,7 @@ export const CustomerActionsComponent: React.FC = () => {
         inviteId: customerId,
         principalWorkspaceId: sId || (!isDistributor && workspaceId),
         spaceName: companyName || channelName,
-      })
+      }),
     );
   };
 

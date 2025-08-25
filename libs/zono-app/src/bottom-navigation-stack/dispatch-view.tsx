@@ -52,15 +52,15 @@ export const DispatchView: React.FC<DispatchViewProps> = (props) => {
                 },
               },
             },
-          })
+          }),
         );
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.DISPATCH,
-          })
+          }),
         );
       };
-    }, [])
+    }, []),
   );
 
   const onPress = (item: DispatchList) => {

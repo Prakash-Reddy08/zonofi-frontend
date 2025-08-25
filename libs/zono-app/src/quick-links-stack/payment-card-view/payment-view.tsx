@@ -45,15 +45,15 @@ export const PaymentView: React.FC<PaymentViewProps> = (props) => {
                 },
               },
             },
-          })
+          }),
         );
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.PAYMENTS,
-          })
+          }),
         );
       };
-    }, [])
+    }, []),
   );
 
   const onPress = (item: PaymentList) => {

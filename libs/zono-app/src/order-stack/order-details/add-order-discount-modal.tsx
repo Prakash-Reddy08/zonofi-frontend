@@ -1,7 +1,7 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { amountValidate, getCalculatedAmount } from '@zonofi/common';
 import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
-import React, { Ref, useCallback, useEffect, useMemo } from 'react';
+import React, { Ref, useCallback, useEffect, useMemo, Fragment } from 'react';
 import {
   Keyboard,
   KeyboardEventListener,
@@ -9,9 +9,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Divider } from 'react-native-paper';
-import { BottomSheetModalWrapper, Text, TextInput } from '../../common';
-import { Strings } from '../../locales';
+import {
+  BottomSheetModalWrapper,
+  Divider,
+  Text,
+  TextInput,
+} from '../../common';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { DiscountType, OrderDiscountLevel } from '../../types';
@@ -21,6 +24,7 @@ import {
   OrderDiscount,
 } from '@zonofi/seller-rtk-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Strings } from '../../locales';
 
 interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
@@ -31,7 +35,7 @@ interface AddOrderDiscountModalProps {
     line: ComOrderDataLine,
     discountType: DiscountType,
     discount: number,
-    orderDiscountType: OrderDiscountLevel
+    orderDiscountType: OrderDiscountLevel,
   ) => void;
   orderLevelDiscount?: OrderDiscount;
 }
@@ -53,10 +57,10 @@ export const AddOrderDiscountModal = React.forwardRef(
       orderDiscountType,
       orderLevelDiscount,
     }: AddOrderDiscountModalProps,
-    ref: Ref<BottomSheetModal>
+    ref: Ref<BottomSheetModal>,
   ) => {
     const [discountType, setDiscountType] = React.useState<DiscountType>(
-      DiscountType.PERCENT
+      DiscountType.PERCENT,
     );
     const [discountValue, setDiscountValue] = React.useState('');
     const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
@@ -98,11 +102,11 @@ export const AddOrderDiscountModal = React.forwardRef(
 
     const discountPerQnty = React.useMemo(
       () => Number(discountValue) / (data?.newQty || 1),
-      [discountValue, data?.newQty]
+      [discountValue, data?.newQty],
     );
     const snapPoints = useMemo(
       () => (isKeyboardVisible ? ['100%'] : ['75%']),
-      [isKeyboardVisible, orderDiscountType]
+      [isKeyboardVisible, orderDiscountType],
     );
 
     const onChangeDiscountType = (discountType: DiscountType) => {
@@ -120,7 +124,7 @@ export const AddOrderDiscountModal = React.forwardRef(
         orderline,
         discountType,
         Number(discountValue),
-        orderDiscountType
+        orderDiscountType,
       );
 
       handleClosePress();
@@ -192,8 +196,8 @@ export const AddOrderDiscountModal = React.forwardRef(
                     Number(discountValue)) / 100
               ).toFixed(2)}`
             : orderDiscountType === OrderDiscountLevel.ITEM
-            ? `₹${discountPerQnty.toFixed(2)}`
-            : `₹${discountValue}`
+              ? `₹${discountPerQnty.toFixed(2)}`
+              : `₹${discountValue}`
         }`,
         valColor: colors['lightTheme'].limeGreen,
         textColor: colors['lightTheme'].limeGreen,
@@ -215,7 +219,7 @@ export const AddOrderDiscountModal = React.forwardRef(
       {
         text: Strings.INLINE_PRICE,
         value: `₹${formatNumberWithCommas(
-          Number(((data?.newQty || 0) * newPrice).toFixed(2))
+          Number(((data?.newQty || 0) * newPrice).toFixed(2)),
         )}`,
         sign: '= ',
         color: colors['lightTheme'].primaryTextBlack,
@@ -231,11 +235,11 @@ export const AddOrderDiscountModal = React.forwardRef(
 
       const showListener = Keyboard.addListener(
         'keyboardDidShow',
-        onKeyboardShow
+        onKeyboardShow,
       );
       const hideListener = Keyboard.addListener(
         'keyboardDidHide',
-        onKeyboardHide
+        onKeyboardHide,
       );
 
       return () => {
@@ -263,10 +267,10 @@ export const AddOrderDiscountModal = React.forwardRef(
               .filter((_) =>
                 orderDiscountType === OrderDiscountLevel.ORDER
                   ? _.level !== 'item'
-                  : true
+                  : true,
               )
-              .map((item) => (
-                <>
+              .map((item, idx) => (
+                <Fragment key={idx}>
                   <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
                     <Text
                       style={[
@@ -293,7 +297,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                     </Text>
                   </View>
                   {item.isDivider && <Divider style={globalStyles.divider} />}
-                </>
+                </Fragment>
               ))}
           </View>
         </View>
@@ -302,7 +306,7 @@ export const AddOrderDiscountModal = React.forwardRef(
 
     React.useEffect(() => {
       if (amountValidate(discountValue).error) {
-        setError(amountValidate(discountValue).error);
+        setError(amountValidate(discountValue).error as string);
       } else if (discountType === DiscountType.PERCENT) {
         if (Number(discountValue) > 100) {
           setError(Strings.PERCENT_DISCOUNT_MAX);
@@ -314,8 +318,8 @@ export const AddOrderDiscountModal = React.forwardRef(
           setError(
             Strings.DISCOUNT_VALUE_MAX.replace(
               'X',
-              maxDiscountValue?.toString()
-            )
+              maxDiscountValue?.toString(),
+            ),
           );
         } else {
           setError('');
@@ -514,7 +518,7 @@ export const AddOrderDiscountModal = React.forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 interface ItemLevelDiscountSummaryProps {

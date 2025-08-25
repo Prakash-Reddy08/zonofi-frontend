@@ -93,7 +93,7 @@ export const useDivisionData = (data: any) => {
           message: Strings.SELECT_CFAS_DIVISION,
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   };
@@ -106,7 +106,7 @@ export const useDivisionData = (data: any) => {
       handleCustomerCreation(
         createCustomersAPIResponse,
         navigation,
-        loggedInUserType
+        loggedInUserType,
       );
     }
   }, [createCustomersAPIResponse]);

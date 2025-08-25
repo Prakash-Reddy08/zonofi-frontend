@@ -39,7 +39,7 @@ export interface WhatsAppAccountManagerProps {
     waconfigId: string,
     enable: boolean,
     provider: string,
-    wabaId: string
+    wabaId: string,
   ) => void;
 }
 

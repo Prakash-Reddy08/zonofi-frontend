@@ -49,23 +49,22 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     screen,
     onTotalInvoicesUpdate,
     filterPending,
-    customer_Id
+    customer_Id,
   );
 
   const renderItem = useMemo(
     () =>
-      ({ item }: { item: Invoice }) =>
-        (
-          <InvoiceInfoCard
-            key={item.id}
-            item={item}
-            screen={'payment'}
-            onPaymentInvoicePress={(item: Invoice) => {
-              dispatch(updateAllSelectedItem(item));
-            }}
-          />
-        ),
-    [screen]
+      ({ item }: { item: Invoice }) => (
+        <InvoiceInfoCard
+          key={item.id}
+          item={item}
+          screen={'payment'}
+          onPaymentInvoicePress={(item: Invoice) => {
+            dispatch(updateAllSelectedItem(item));
+          }}
+        />
+      ),
+    [screen],
   );
 
   return (

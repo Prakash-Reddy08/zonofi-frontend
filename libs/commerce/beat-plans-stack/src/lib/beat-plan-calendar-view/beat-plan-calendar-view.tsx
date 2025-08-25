@@ -50,7 +50,7 @@ interface BeatPlanCalendarViewProps {
     routeIds: string[] | null,
     folderIds: string | null,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ) => void;
   routesData: FolderItem[];
   beatPlanViewType: BeatPlanViewType;
@@ -317,7 +317,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                     >
                       <GetString
                         text={moment(hoveredEvents?.[0]?.date).format(
-                          'dddd, DD MMM YYYY'
+                          'dddd, DD MMM YYYY',
                         )}
                         fontColor="#595959"
                       />
@@ -349,7 +349,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                     style={{ cursor: 'pointer' }}
                     onClick={() => {
                       getUserActivity(
-                        selectedDateResource?.[0]?.member?.teamMemberId ?? ''
+                        selectedDateResource?.[0]?.member?.teamMemberId ?? '',
                       );
                       setIsOpenActivities(true);
                       setAnchorEl(null);

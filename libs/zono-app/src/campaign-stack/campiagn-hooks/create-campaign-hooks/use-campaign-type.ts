@@ -25,11 +25,11 @@ export const useCampaignType = (campaignDetails?: CampaignDetails) => {
         value: 'enquiry',
       },
     ],
-    [campaignDetails]
+    [campaignDetails],
   );
 
   const [campaignTypeData, setCampaignTypeData] = useState(
-    initialCampaignTypeData
+    initialCampaignTypeData,
   );
 
   useEffect(() => {
@@ -38,14 +38,14 @@ export const useCampaignType = (campaignDetails?: CampaignDetails) => {
         prev.map((item) => ({
           ...item,
           selected: item.value === editCampaignType,
-        }))
+        })),
       );
     }
   }, [editCampaignType, type]);
 
   const onCampaignTypePress = (id: number) => {
     setCampaignTypeData((prev) =>
-      prev.map((item) => ({ ...item, selected: item.id === id }))
+      prev.map((item) => ({ ...item, selected: item.id === id })),
     );
   };
 

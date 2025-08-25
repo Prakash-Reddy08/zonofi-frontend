@@ -110,7 +110,7 @@ export const CampaignProductModal = forwardRef(
     const onAddPress = () => {
       setAddLoader(true);
       const selectedProducts = productsList.filter((product) =>
-        selectedIds.some((id) => id === product.productVariantId)
+        selectedIds.some((id) => id === product.productVariantId),
       );
       dispatch(updateCampaignsProductData(selectedProducts));
       //@ts-ignore
@@ -201,5 +201,5 @@ export const CampaignProductModal = forwardRef(
         onBackAction={onClose}
       />
     );
-  }
+  },
 );

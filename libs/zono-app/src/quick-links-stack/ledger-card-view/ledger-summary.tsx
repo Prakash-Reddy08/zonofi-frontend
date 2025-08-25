@@ -15,6 +15,7 @@ import {
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,
   ListFilterKeys,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { InviteUserType } from '../../types';
@@ -27,6 +28,7 @@ interface LedgerSummaryProps {}
 export const LedgerSummary: React.FC<LedgerSummaryProps> = () => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const workspaceId = getWorkspaceId(store.getState());
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const loggedInUserType = useGetLoggedInUserType();
   const isPrincipalOrIsCfa =
@@ -34,22 +36,24 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = () => {
     loggedInUserType === InviteUserType.CFA_LOWER;
   const isConditionTrue = isDistributorFlow && isPrincipalOrIsCfa;
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER),
   );
   useEffect(() => {
     const transactionIds = getSelectedFilterIds(
       appliedFilters,
-      ListFilterKeys.LedgerTransaction
+      ListFilterKeys.LedgerTransaction,
     );
 
     const dateRange =
       appliedFilters?.dateRange ||
       DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.LEDGER];
     fetchSummary({
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? workspaceId,
       inviteId: selectedPrincipal?.inviteId,
-      startDate: moment(dateRange?.startDate?.toString()).format('YYYY-MM-DD'),
-      endDate: moment(dateRange?.endDate?.toString()).format('YYYY-MM-DD'),
+      startDate: moment(dateRange?.startDate?.toISOString()).format(
+        'YYYY-MM-DD',
+      ),
+      endDate: moment(dateRange?.endDate?.toISOString()).format('YYYY-MM-DD'),
       filter: !isEmpty(transactionIds)
         ? JSON.stringify({
             transactionType: transactionIds,
@@ -75,7 +79,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = () => {
           Icon={<SVGS.SpeedoMeter />}
           headerText={Strings.CREDIT_LIMIT}
           subText={getCalculatedAmount(
-            summaryData?.creditLimit?.toString() || '0'
+            summaryData?.creditLimit?.toString() || '0',
           )}
           subTextColor={colors['lightTheme'].textPrimary}
           isLoading={summaryResponse?.isLoading}
@@ -84,7 +88,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = () => {
           Icon={<SVGS.OpeningBalance />}
           headerText={Strings.OPEN_BALN}
           subText={getCalculatedAmount(
-            summaryData?.openingBalance?.toString() || '0'
+            summaryData?.openingBalance?.toString() || '0',
           )}
           subTextColor={colors['lightTheme'].textPrimary}
           isLoading={summaryResponse?.isLoading}
@@ -95,7 +99,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = () => {
           subText={getCalculatedAmount(
             (isConditionTrue
               ? summaryData?.totalDebit?.toString()
-              : summaryData?.totalCredit?.toString()) || '0'
+              : summaryData?.totalCredit?.toString()) || '0',
           )}
           subTextColor={colors['lightTheme'].textPrimary}
           isLoading={summaryResponse?.isLoading}
@@ -106,7 +110,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = () => {
           subText={getCalculatedAmount(
             (isConditionTrue
               ? summaryData?.totalCredit?.toString()
-              : summaryData?.totalDebit?.toString()) || '0'
+              : summaryData?.totalDebit?.toString()) || '0',
           )}
           subTextColor={colors['lightTheme'].cashyGreen}
           isLoading={summaryResponse?.isLoading}
@@ -119,7 +123,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = () => {
               : Strings.TO_RECEIVE
           }
           subText={getCalculatedAmount(
-            summaryData?.outStandingBalance?.toString() || '0'
+            summaryData?.outStandingBalance?.toString() || '0',
           )}
           subTextColor={
             summaryData?.outStandingBalance <= 0 || isConditionTrue

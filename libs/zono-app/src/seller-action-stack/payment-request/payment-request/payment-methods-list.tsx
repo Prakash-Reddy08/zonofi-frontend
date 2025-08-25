@@ -23,7 +23,7 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
 }) => {
   const isItemSelected = useCallback(
     (item: PaymentMethodType) => selectedMethods[item.type] === item.id,
-    [selectedMethods]
+    [selectedMethods],
   );
 
   return (

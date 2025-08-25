@@ -32,7 +32,7 @@ const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({
 
   const formattedTransaction = useMemo(() => {
     const transactionTime = moment(item?.transactionDate).format(
-      'DD MMMM h:mm A'
+      'DD MMMM h:mm A',
     );
     return {
       leftText: isCredit

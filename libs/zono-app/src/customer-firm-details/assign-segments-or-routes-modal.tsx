@@ -2,7 +2,7 @@ import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { BottomSheetModalWrapper, Text } from '../common';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH } from '../constants';
 import {
@@ -47,17 +47,21 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
     const [getAllRouteLoader, setGetAllRouteLoader] = useState(true);
     const [assignLoading, setAssignLoading] = useState(false);
 
-    const snapPoints = useMemo(() => ['90%'], []);
+    const snapPoints = useMemo(() => ['94%'], []);
 
     const [getAllRouteSegments, allRoutesSegmentsResponse] =
       useLazyGetAllGroupsQuery();
     const [addGroupMember] = useAddGroupMemberMutation();
 
-    useEffect(() => {
+    const fetchRouteSegments = () => {
       getAllRouteSegments({
         sellerWorkspaceId: workspaceId,
         customerGroupType: type === 'Route' ? 'ROUTE' : 'SEGMENT',
       });
+    };
+
+    useEffect(() => {
+      fetchRouteSegments();
     }, [type]);
 
     useEffect(() => {
@@ -93,8 +97,8 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               sellerWorkspaceId: workspaceId,
               groupId: item.id,
               body: { customerIds: [channel?.customerId as string] },
-            }).unwrap()
-          )
+            }).unwrap(),
+          ),
         );
       } finally {
         setAssignLoading(false);
@@ -106,6 +110,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
     const handleClose = () => {
       setSelectedItemsState([]);
       setRouteSegmentList(null);
+      fetchRouteSegments();
       onClose();
     };
 
@@ -125,7 +130,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           },
         ]}
       >
-        <BottomSheetView
+        <View
           style={[
             globalStyles.flex1,
             { backgroundColor: colors['lightTheme'].cloudedPearl },
@@ -182,7 +187,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
                 onItemPress={(_, updatedData) => {
                   setRouteSegmentList(updatedData);
                   const selectedItems = collectSelectedGroupChild(
-                    updatedData?.value
+                    updatedData?.value,
                   );
                   setSelectedItemsState(selectedItems);
                 }}
@@ -193,8 +198,8 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               />
             )}
           </View>
-        </BottomSheetView>
+        </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

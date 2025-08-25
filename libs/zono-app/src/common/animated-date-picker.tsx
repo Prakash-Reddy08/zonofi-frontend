@@ -143,7 +143,6 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
         onDismiss={onDismissSingle}
         date={date}
         onConfirm={onConfirmSingle}
-        saveLabel="apply"
       />
     </>
   );

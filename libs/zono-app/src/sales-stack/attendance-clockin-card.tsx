@@ -41,7 +41,7 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
     clockinTime as string,
     clockoutTime as string,
     totalWorkingHours,
-    lastClockin as string
+    lastClockin as string,
   );
   const { checkLocationPermission } = useCheckLocation({
     onSuccess: () => {

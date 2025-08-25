@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { TextInput as RNTextInput, TextInputProps } from 'react-native';
 
-export const TextInput: React.FC<TextInputProps> = (props) => {
-  return <RNTextInput allowFontScaling={false} {...props} />;
-};
+export const TextInput = forwardRef<RNTextInput, TextInputProps>(
+  (props, ref) => {
+    return <RNTextInput ref={ref} allowFontScaling={false} {...props} />;
+  }
+);

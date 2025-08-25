@@ -64,7 +64,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
       title: Strings.START_PERIOD,
       value: startDate
         ? `${moment(startDate, 'DD-MM-YYYY HH:mm:ss').format(
-            'DD MMM YYYY, hh:mm A'
+            'DD MMM YYYY, hh:mm A',
           )}`
         : Strings.NOT_SCHEDULED,
     },
@@ -73,7 +73,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
       title: Strings.END_PERIOD,
       value: endDate
         ? `${moment(endDate, 'DD-MM-YYYY HH:mm:ss').format(
-            'DD MMM YYYY, hh:mm A'
+            'DD MMM YYYY, hh:mm A',
           )}`
         : Strings.NOT_SCHEDULED,
     },
@@ -100,8 +100,8 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
               }
               maxNumber={Math.max(
                 ...(campaignDetails.funnelData?.funnelMetrics.map(
-                  (item) => item.number
-                ) || [0])
+                  (item) => item.number,
+                ) || [0]),
               )}
               isLoading={campaignDetails.isLoading}
             />

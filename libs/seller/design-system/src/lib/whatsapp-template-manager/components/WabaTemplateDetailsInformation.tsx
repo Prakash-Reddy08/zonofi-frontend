@@ -18,7 +18,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
   }, [isCoexistence]);
 
   const getLastSyncedAtDateInFormat = (
-    lastSyncedAt: string | null | undefined
+    lastSyncedAt: string | null | undefined,
   ) => {
     if (!lastSyncedAt) {
       return '-'; // or return "", or whatever fallback you want
@@ -67,7 +67,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
               wabaTemplateList?.whatsappPhoneNo
                 ? `+${wabaTemplateList.whatsappPhoneNo.slice(
                     0,
-                    2
+                    2,
                   )} ${wabaTemplateList.whatsappPhoneNo.slice(2)}`
                 : '-'
             }

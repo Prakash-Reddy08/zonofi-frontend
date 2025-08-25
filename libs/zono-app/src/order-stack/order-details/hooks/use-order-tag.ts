@@ -109,7 +109,7 @@ export const useOrderTag = ({ orderTags = [], orderIds }) => {
     return Promise.all(
       tags.map((tag) => {
         onUnSelectTag(tag);
-      })
+      }),
     );
   };
 
@@ -130,21 +130,21 @@ export const useOrderTag = ({ orderTags = [], orderIds }) => {
         fetchTagRes.data.map((tag) => ({
           id: tag.id,
           name: tag.name,
-        }))
+        })),
       );
     }
   }, [fetchTagRes]);
 
   React.useEffect(() => {
     const tempSelectedTags = tags.filter((tag) =>
-      selectedTags.find((stag) => stag.id === tag.id)
+      selectedTags.find((stag) => stag.id === tag.id),
     );
     setSelectedTags(tempSelectedTags);
   }, [tags]);
 
   React.useEffect(() => {
     const unSelectedTags = tags.filter(
-      (tag) => !selectedTags.find((sTag) => sTag.id === tag.id)
+      (tag) => !selectedTags.find((sTag) => sTag.id === tag.id),
     );
     setUnSelectedTags(unSelectedTags);
   }, [selectedTags, tags]);
@@ -154,13 +154,13 @@ export const useOrderTag = ({ orderTags = [], orderIds }) => {
       const searchedSTags = selectedTags.filter((sTag) =>
         sTag?.name
           ?.toLocaleLowerCase()
-          ?.includes(searchKey?.toLocaleLowerCase())
+          ?.includes(searchKey?.toLocaleLowerCase()),
       );
 
       const searchedUnTags = unSelectedTags.filter((sTag) =>
         sTag?.name
           ?.toLocaleLowerCase()
-          ?.includes(searchKey?.toLocaleLowerCase())
+          ?.includes(searchKey?.toLocaleLowerCase()),
       );
 
       setSearchedSelectedTags(searchedSTags);

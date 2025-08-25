@@ -66,13 +66,13 @@ export const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
   [PaymentModeType.CASH]: commonFields.filter(
     (field) =>
       field.key !== PaymentFieldKeys.BANK_NAME &&
-      field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
+      field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER,
   ),
   [PaymentModeType.UPI]: [
     ...commonFields.filter(
       (field) =>
         field.key !== PaymentFieldKeys.BANK_NAME &&
-        field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
+        field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER,
     ),
     { key: PaymentFieldKeys.UPI_ID, label: Strings.UPI_ID, required: true },
     {
@@ -85,7 +85,7 @@ export const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
     ...commonFields.filter(
       (field) =>
         field.key !== PaymentFieldKeys.BANK_NAME &&
-        field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
+        field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER,
     ),
     {
       key: PaymentFieldKeys.CARD_NUMBER,
@@ -99,7 +99,7 @@ export const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
     ...commonFields.map((field) =>
       field.key === PaymentFieldKeys.BANK_ACCOUNT_NUMBER
         ? { ...field, required: true }
-        : field
+        : field,
     ),
     {
       key: PaymentFieldKeys.BANK_REFERENCE,
@@ -124,7 +124,7 @@ export const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
     ...commonFields.map((field) =>
       field.key === PaymentFieldKeys.BANK_ACCOUNT_NUMBER
         ? { ...field, required: true }
-        : field
+        : field,
     ),
   ],
 };

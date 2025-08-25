@@ -82,7 +82,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
         inviteId: customerId,
         principalWorkspaceId: workspaceId,
         spaceName: companyName,
-      })
+      }),
     );
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
@@ -104,7 +104,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
           canDisplay: true,
           message: Strings.SOMETHING_WENT_WRONG,
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     },
   });
@@ -120,7 +120,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
       channelDetailsIsLoading,
       channelId,
       customerId,
-    ]
+    ],
   );
 
   const onCardPress = () => {
@@ -135,7 +135,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
           customerId,
           beatPlanScheduleRouteId,
           beatPlanScheduleCustomerId,
-        })
+        }),
       );
     } else {
       getChannelDetails(channelId);

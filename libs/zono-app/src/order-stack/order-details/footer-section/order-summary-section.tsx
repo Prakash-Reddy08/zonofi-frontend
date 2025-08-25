@@ -12,7 +12,7 @@ interface OrderSummarySectionProps {
   isUserPermittedToEditPrice: boolean;
   onOpenDiscountModal: (
     line: ComOrderDataLine | undefined,
-    discountType: OrderDiscountLevel
+    discountType: OrderDiscountLevel,
   ) => void;
 }
 

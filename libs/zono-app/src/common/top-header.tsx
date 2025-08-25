@@ -114,11 +114,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onHeaderTextPress,
 }) => {
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
+    getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen),
   );
   const hasAppliedFilter = hasAppliedFilters(
     filterScreen as MobileSiftScreen,
-    appliedFilters
+    appliedFilters,
   );
 
   const insets = useSafeAreaInsets();

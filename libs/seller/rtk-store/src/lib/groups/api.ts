@@ -180,7 +180,7 @@ export const groupsApi = Api.injectEndpoints({
             groupsApi.endpoints.getGroupCustomerListFilters.initiate({
               groupId: request?.groupId,
               sellerWorkspaceId: request?.sellerWorkspaceId,
-            })
+            }),
           );
         });
       },
@@ -219,7 +219,6 @@ export const groupsApi = Api.injectEndpoints({
     getGroupCustomerListFilters: builder.query<GroupMembersFilterResponse, any>(
       {
         query(arg) {
-          console.log('arg : ', arg);
           return {
             url: `/hub/orgs/api/customer-group/filters/${arg?.groupId}`,
             method: 'GET',
@@ -233,12 +232,12 @@ export const groupsApi = Api.injectEndpoints({
             const cfaInputItems = mapDataToInputItems(
               res?.data?.cfas,
               'id',
-              'name'
+              'name',
             );
             const divisionInputItems = mapDataToInputItems(
               res?.data?.divisions,
               'id',
-              'name'
+              'name',
             )?.filter((i: any) => i?.id && i?.value);
             // dispatch(
             //   updateSiftByScreen({
@@ -253,17 +252,17 @@ export const groupsApi = Api.injectEndpoints({
               addListInputItems({
                 inputItems: divisionInputItems,
                 key: ListInputItemOptions.divisions,
-              })
+              }),
             );
             dispatch(
               addListInputItems({
                 inputItems: cfaInputItems,
                 key: ListInputItemOptions.cfa,
-              })
+              }),
             );
           });
         },
-      }
+      },
     ),
   }),
 });

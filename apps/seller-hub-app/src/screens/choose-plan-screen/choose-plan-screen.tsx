@@ -27,7 +27,7 @@ export const ChoosePlan: React.FC = () => {
         await navigator.clipboard.writeText(
           `https://app-${
             process.env.NX_APP_ENV === 'PROD' ? 'prod' : 'qa'
-          }.zono.digital/login`
+          }.zono.digital/login`,
         );
       setCopied(false);
     }, 1500);
@@ -50,7 +50,7 @@ export const ChoosePlan: React.FC = () => {
     } else {
       // Fallback for browsers that don't support Web Share API
       alert(
-        'Share functionality is not supported in this browser. You can copy the link manually.'
+        'Share functionality is not supported in this browser. You can copy the link manually.',
       );
     }
   };

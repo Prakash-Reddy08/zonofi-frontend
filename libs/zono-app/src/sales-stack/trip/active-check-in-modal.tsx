@@ -56,20 +56,20 @@ export const ActiveCheckInModal = forwardRef(
             ? isFirstTimeHome
               ? Strings.COMPLETE_TRIP_CHECKOUT_AT_X.replace(
                   'X',
-                  checkinCustomer?.name || 'current customer'
+                  checkinCustomer?.name || 'current customer',
                 )
               : Strings.CHECKOUT_BEFORE_CLOCKOUT_PROMPT_X.replace(
                   'X',
-                  checkinCustomer?.name || 'current customer'
+                  checkinCustomer?.name || 'current customer',
                 )
             : Strings.CHECKOUT_BEFORE_CHECKIN_PROMPT_X_Y.replace(
                 'Y',
-                `${currentChannel?.channelName || 'this customer'}`
+                `${currentChannel?.channelName || 'this customer'}`,
               ).replace('X', `${checkinCustomer?.name || 'previous customer'}`)
         }
         onPanClose={onPanClose}
         isLoading={channelDetailsIsLoading}
       />
     );
-  }
+  },
 );

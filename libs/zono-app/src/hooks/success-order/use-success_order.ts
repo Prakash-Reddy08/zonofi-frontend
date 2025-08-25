@@ -36,16 +36,19 @@ export const useSuccessOrder = ({ onClose }: Params) => {
     primaryText: `${Strings.ORDER} ${type} ${
       type !== SuccessOrderModalType.CANCELLED ? Strings.SUCCESSFULLY : ''
     }`,
-    secondaryText: Strings.ORDER_PLACED_SUCCESS.replace(
-      'X',
-      (data?.skuCount || 0)?.toString()
-    ).replace('Y', String(data?.orderNo)),
+    secondaryText:
+      type === SuccessOrderModalType.CANCELLED
+        ? Strings.ORDER_CANCELLED_SUCCESS.replace('X', String(data?.orderNo))
+        : Strings.ORDER_PLACED_SUCCESS.replace(
+            'X',
+            (data?.skuCount || 0)?.toString(),
+          ).replace('Y', String(data?.orderNo)),
     primaryBtn: {
       text: currentChannelId
         ? Strings.BACK_TO_THREAD
         : isOnlyNavigateToThreads
-        ? Strings.BACK_TO_THREADS
-        : Strings.BACK_TO_ORDERS,
+          ? Strings.BACK_TO_THREADS
+          : Strings.BACK_TO_ORDERS,
       onPress: primaryBtnPress,
     },
   };

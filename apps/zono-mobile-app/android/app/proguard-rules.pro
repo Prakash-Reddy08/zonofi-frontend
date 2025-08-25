@@ -9,26 +9,33 @@
 
 # Add any project specific keep options here:
 
--keep public class com.horcrux.svg.** {*;}
--keep class com.swmansion.reanimated.** { *; }
--keep class com.facebook.react.turbomodule.** { *; }
--keep class com.zotok.BuildConfig { *; }
--keepclassmembers class com.android.installreferrer.api.** { *; }
--keepclassmembers class com.zotok.BuildConfig {
-   public static <fields>;
+# Minimal ProGuard rules for React Native 0.76 (Old Architecture)
+
+# Keep React Native core
+-keep class com.facebook.react.** { *; }
+-keep class com.facebook.jni.** { *; }
+
+# Keep React Native bridge and modules
+-keep class * extends com.facebook.react.ReactPackage { *; }
+-keep class * implements com.facebook.react.bridge.NativeModule { *; }
+-keepclassmembers class * {
+    @com.facebook.react.bridge.ReactMethod <methods>;
 }
 
+# Keep your app classes
+-keep class com.zotok.BuildConfig { *; }
+
+# Keep your third-party libraries
+-keep class com.horcrux.svg.** { *; }
+-keep class com.swmansion.reanimated.** { *; }
+
+# NewRelic
 -keep class com.newrelic.** { *; }
 -dontwarn com.newrelic.**
--keepattributes Exceptions, Signature, InnerClasses, LineNumberTable, SourceFile, EnclosingMethod
 
-##
-## NewRelic Gradle plugin 7.x may require the following additions:
-##
-# Retain generic signatures of TypeToken and its subclasses if R8 version 3.0 full-mode is enabled.
-# https://r8.googlesource.com/r8/+/refs/heads/master/compatibility-faq.md#r8-full-mode
+# Essential attributes
 -keepattributes Signature
--keep class com.newrelic.com.google.gson.reflect.TypeToken { *; }
--keep class * extends com.newrelic.com.google.gson.reflect.TypeToken
-# For using GSON @Expose annotation
 -keepattributes *Annotation*
+
+# Suppress common warnings
+-dontwarn com.facebook.react.**

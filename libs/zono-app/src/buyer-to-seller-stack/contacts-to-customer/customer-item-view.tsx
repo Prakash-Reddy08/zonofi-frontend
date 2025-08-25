@@ -64,7 +64,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
 
   const isSingleAndSelected = useMemo(
     () => selectionMode === 'single' && isSelected,
-    [selectionMode, isSelected]
+    [selectionMode, isSelected],
   );
 
   const messageStatusComponents: Record<

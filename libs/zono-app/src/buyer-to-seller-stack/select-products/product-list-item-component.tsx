@@ -145,7 +145,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                   ]}
                   onChangeText={handlePriceChange}
                   value={formatToIndianCurrency(
-                    String(item?.productVariantPrice)
+                    String(item?.productVariantPrice),
                   )}
                   placeholder="000"
                   keyboardType={InputKeyboardType.NUMBER}
@@ -160,7 +160,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
                   ]}
                 >
                   {`${Strings.RUPEE_SIGN}${formatToIndianCurrency(
-                    String(item?.productVariantPrice)
+                    String(item?.productVariantPrice),
                   )}`}
                 </Text>
               </View>

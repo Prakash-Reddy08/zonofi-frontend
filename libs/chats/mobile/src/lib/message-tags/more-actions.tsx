@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useMemo } from 'react';
+import React, { forwardRef, Fragment, useCallback, useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ChatActionItems, chatStyles } from '@zonofi/chats-common';
@@ -63,14 +63,14 @@ export const MoreActions = forwardRef<BottomSheetModal, MoreActionsProps>(
           </View>
           <View style={styles.actionContainer}>
             {actions.map((item, index) => (
-              <>
+              <Fragment key={index}>
                 <MoreActionsItem {...item} onClose={onClose} key={item.id} />
                 {index !== actions.length - 1 && (
                   <View
                     style={{ height: 1, backgroundColor: colors.mistGray }}
                   />
                 )}
-              </>
+              </Fragment>
             ))}
           </View>
         </View>

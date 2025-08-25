@@ -65,15 +65,15 @@ const NotificationSettingView: React.FC<
   const availableAppIds = React.useMemo(
     () =>
       notificationsResponse.data?.NotificationPreferences?.map(
-        (n) => n.appId
+        (n) => n.appId,
       ) ?? [],
-    [notificationsResponse.data?.NotificationPreferences]
+    [notificationsResponse.data?.NotificationPreferences],
   );
 
   const filteredCardOptions = React.useMemo(
     () =>
       cardOptions.filter((option) => availableAppIds.includes(option.appId)),
-    [availableAppIds, cardOptions]
+    [availableAppIds, cardOptions],
   );
 
   return (

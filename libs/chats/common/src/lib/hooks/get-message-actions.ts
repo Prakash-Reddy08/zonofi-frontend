@@ -48,7 +48,7 @@ const showToastMessage = (toast: MsgActionToast) => {
         title: title,
         type:
           status === 'success' ? MultiToastType.SUCCESS : MultiToastType.ERROR,
-      })
+      }),
     );
   } else {
     dispatch(
@@ -58,7 +58,7 @@ const showToastMessage = (toast: MsgActionToast) => {
         responseStatus: status?.toUpperCase(),
         type:
           status === 'success' ? ErrorVariants.SUCCESS : ErrorVariants.DANGER,
-      })
+      }),
     );
   }
 };
@@ -68,7 +68,7 @@ export const EMOJI_LIST = isWeb()
   : ['1f44d', '2764-fe0f', '1f606', '1f62e', '1f632', '1f62f'];
 
 const getLatestTagForMessage = (
-  tags: MessageActionValue
+  tags: MessageActionValue,
 ): MessageTagData | undefined => {
   const latestTag = Object.entries(tags)
     .map(([key, action]) => ({
@@ -110,7 +110,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   const tags = actions?.['tags'] || {};
 
   const { onParseFile, fileParseLoading } = useParseFile(
-    sellerWorkspaceId || workspaceId
+    sellerWorkspaceId || workspaceId,
   );
 
   const fileSource = fileUrl || media[0]?.path || media[0]?.cUrl || '';
@@ -118,8 +118,8 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     ? media[0]?.cntType?.includes('/')
       ? media[0]?.cntType
       : media[0]?.cntType === 'pdf'
-      ? 'application/pdf'
-      : `image/${media[0]?.cntType}`
+        ? 'application/pdf'
+        : `image/${media[0]?.cntType}`
     : '';
 
   const onParseFileSuccess = (text: string) => {
@@ -163,7 +163,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
               open: true,
               type: ChatActionType.TAG_MANAGEMENT,
               msgEnvolope: envelope,
-            })
+            }),
           );
         } else {
           dispatch(updateSelectedMessage({ action: 'modify_tags', envelope }));
@@ -181,7 +181,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
               open: true,
               type: ChatActionType.TAG_MANAGEMENT,
               msgEnvolope: envelope,
-            })
+            }),
           );
         } else {
           dispatch(updateSelectedMessage({ action: 'modify_tags', envelope }));
@@ -221,7 +221,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           (x) =>
             x.cntType?.includes('image') ||
             x.cntType?.includes('pdf') ||
-            ImageFileExtentions.includes(x.cntType)
+            ImageFileExtentions.includes(x.cntType),
         ),
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
     },
@@ -235,7 +235,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
             open: true,
             type: ChatActionType.MESSAGE_INFO,
             msgEnvolope: envelope,
-          })
+          }),
         ),
     },
     delete: {

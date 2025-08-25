@@ -23,7 +23,7 @@ type LanguageContextType = {
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(
-  undefined
+  undefined,
 );
 
 interface LanguageProviderProps {
@@ -34,14 +34,14 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({
   children,
 }) => {
   const [language, setLanguage] = useState<LanguageCode>(
-    Strings.getLanguage() as LanguageCode
+    Strings.getLanguage() as LanguageCode,
   );
 
   useEffect(() => {
     const loadLanguage = async () => {
       const savedLanguage =
         ((await getDataFromAsyncStorage(
-          AsyncStorageKeys.APPLANGUAGE
+          AsyncStorageKeys.APPLANGUAGE,
         )) as LanguageCode) || LanguageCode.ENGLISH;
       setLanguage(savedLanguage);
       Strings.setLanguage(savedLanguage);

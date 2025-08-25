@@ -123,5 +123,5 @@ export const AddCampaignProductsModal = forwardRef(
         onBottomButtonPress={() => onAddCampaignProuducts(toggleProductIds)}
       />
     );
-  }
+  },
 );

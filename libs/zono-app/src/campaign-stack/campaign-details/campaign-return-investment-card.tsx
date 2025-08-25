@@ -29,7 +29,7 @@ export const CampaignReturnOnInvest: React.FC<CampaignReturnOnInvestProps> = ({
     },
     {
       value: `${Strings.RUPEE_SIGN}${formatToIndianCurrency(
-        getMetricValue(ROIData?.totalReturn)
+        getMetricValue(ROIData?.totalReturn),
       )}`,
       label: Strings.TOTAL_RETURN,
     },

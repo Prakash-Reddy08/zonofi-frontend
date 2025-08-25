@@ -28,7 +28,7 @@ interface Props {
   onSave: (
     updatedLine: ComOrderDataLine,
     isPriceUpdated?: boolean,
-    type?: OrderEditActionType
+    type?: OrderEditActionType,
   ) => void;
   onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct?: (product: ProductVariants) => void;
@@ -55,7 +55,7 @@ export const AddToOrder = React.forwardRef(
       isRemap,
       isDelete = false,
     }: Props,
-    ref: ForwardedRef<RNTextInput>
+    ref: ForwardedRef<RNTextInput>,
   ) => {
     const [isEdit, setIsEdit] = React.useState(false);
     const [quantity, setQuantity] = React.useState(data?.quantity);
@@ -70,13 +70,13 @@ export const AddToOrder = React.forwardRef(
               type: ErrorVariants.DANGER,
               canDisplay: true,
               responseStatus: 'Error',
-            })
+            }),
           );
         } else {
           onSave(
             { ...data, newQty: quantity },
             false,
-            OrderEditActionType.QUANTITY
+            OrderEditActionType.QUANTITY,
           );
         }
       } else {
@@ -89,7 +89,7 @@ export const AddToOrder = React.forwardRef(
       onSave(
         { ...data, newQty: data?.quantity + productMOQ },
         false,
-        OrderEditActionType.QUANTITY
+        OrderEditActionType.QUANTITY,
       );
     };
 
@@ -98,7 +98,7 @@ export const AddToOrder = React.forwardRef(
         onSave(
           { ...data, newQty: data?.quantity - productMOQ },
           false,
-          OrderEditActionType.QUANTITY
+          OrderEditActionType.QUANTITY,
         );
       }
     };
@@ -185,7 +185,7 @@ export const AddToOrder = React.forwardRef(
         {!isUndefined(data?.newPrice) && (
           <Text style={[styles.linePrice, globalStyles.alignSelfFlexEnd]}>
             {getFormattedAmount(
-              (isEdit ? quantity : data?.quantity) * data?.newPrice
+              (isEdit ? quantity : data?.quantity) * data?.newPrice,
             )}
           </Text>
         )}
@@ -253,7 +253,7 @@ export const AddToOrder = React.forwardRef(
         />
       </View>
     );
-  }
+  },
 );
 
 interface QuantityButtonProps {

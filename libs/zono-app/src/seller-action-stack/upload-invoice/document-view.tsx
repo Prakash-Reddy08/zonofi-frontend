@@ -153,7 +153,7 @@ export const DocumentView: React.FC<{
             ]}
           >
             {`${titleTruncate(String(item?.name), 20)}.${getFileExtension(
-              item?.type
+              item?.type,
             )}`}
           </Text>
           {showViewText && (

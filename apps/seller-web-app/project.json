@@ -3,6 +3,8 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/seller-web-app/src",
   "projectType": "application",
+  "tags": [],
+  "implicitDependencies": [],
   "targets": {
     "build": {
       "executor": "@nx/webpack:webpack",
@@ -71,11 +73,7 @@
       "defaultConfiguration": "development"
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/seller-web-app/**/*.{ts,tsx,js,jsx}"]
-      }
+      "executor": "@nx/eslint:lint"
     },
     "test": {
       "executor": "@nx/jest:jest",
@@ -105,6 +103,5 @@
         "command": "node scripts/compress-build-files.js seller && node scripts/rename-build-files.js seller"
       }
     }
-  },
-  "tags": []
+  }
 }

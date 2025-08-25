@@ -53,7 +53,7 @@ export const ScheduleDateTimePicker = ({
               value={
                 schedule[`${type.toLowerCase()}Date`]
                   ? moment(schedule[`${type.toLowerCase()}Date`]).format(
-                      'DD MMM YYYY'
+                      'DD MMM YYYY',
                     )
                   : undefined
               }

@@ -36,7 +36,7 @@ export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
 
   const visitsData = useMemo(
     () => salesMetricsCard?.flatMap(({ visits }) => visits),
-    [salesMetricsCard]
+    [salesMetricsCard],
   );
 
   const salesMatrics = [
@@ -52,8 +52,8 @@ export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
         visitsData?.reduce(
           (totaOrdersCnt, visit) =>
             totaOrdersCnt + (visit.activities?.orders?.length || 0),
-          0
-        ) || 0
+          0,
+        ) || 0,
       ),
       textColor: colors['lightTheme'].textFour,
       icon: <SVGS.OrdersPlaced />,
@@ -69,12 +69,12 @@ export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
                 visit?.activities?.payments?.reduce(
                   (totalCurPaymntAmt, curPaymnt) =>
                     totalCurPaymntAmt + (curPaymnt?.amountPaid || 0),
-                  0
+                  0,
                 ) || 0;
             }
             return currTotalAmt + totalCollectAmt;
           }, 0)
-          ?.toString() || '0'
+          ?.toString() || '0',
       ),
       textColor: colors['lightTheme'].limeGreen,
       icon: <SVGS.AmountCollected />,

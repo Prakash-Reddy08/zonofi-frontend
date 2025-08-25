@@ -27,7 +27,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ data }) => {
   const maxInvoice = isEmpty(data?.data)
     ? 0
     : Math.max(
-        ...(data?.data.map((item) => Math.abs(item.invoicesRaised)) || [])
+        ...(data?.data.map((item) => Math.abs(item.invoicesRaised)) || []),
       );
 
   const chartData = React.useMemo(
@@ -41,11 +41,11 @@ export const InvoicesBarChart: React.FC<Props> = ({ data }) => {
             dateRange[0],
             dateRange[1],
             'DD-MM-YYYY',
-            isAllDatesOfCurrentYear
+            isAllDatesOfCurrentYear,
           ),
         };
       }) || [],
-    [data?.data, isAllDatesOfCurrentYear]
+    [data?.data, isAllDatesOfCurrentYear],
   );
 
   React.useEffect(() => {
@@ -57,7 +57,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ data }) => {
             checkIfDateIsOfCurrentYear(dateRange[0]) ||
             checkIfDateIsOfCurrentYear(dateRange[1])
           );
-        })
+        }),
       );
     }
   }, [data?.data]);

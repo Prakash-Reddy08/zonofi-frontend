@@ -61,21 +61,21 @@ export const useGetTagActions = ({
     actionEvents: actionEvents || {},
   });
   const chatActionsMap = Object.fromEntries(
-    chatActions.map((action) => [action.id, action])
+    chatActions.map((action) => [action.id, action]),
   );
   const actions =
     tagType === 'order'
       ? OrderTagActions
       : tagType === 'payment'
-      ? PaymentTagActions
-      : [];
+        ? PaymentTagActions
+        : [];
   const allActions = actions
     .map((item) => ({
       ...chatActionsMap[item.chatActionId],
       ...item,
     }))
     .filter(({ hideInWeb = false, hideInMobile = false }) =>
-      isWeb() ? !hideInWeb : !hideInMobile
+      isWeb() ? !hideInWeb : !hideInMobile,
     );
 
   const quick = allActions.length > 0 ? allActions.slice(0, 2) : [];

@@ -111,7 +111,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
-          })
+          }),
         );
       }
       dispatch(updateReOrderProductList([]));
@@ -144,7 +144,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
             ?.filter(
               (i) =>
                 i?.skuCode?.toString()?.includes(String(searchedKey)) ||
-                i?.title?.includes(String(searchedKey))
+                i?.title?.includes(String(searchedKey)),
             )
             ?.map((item, index) => {
               return <OrderedProductsInfoCard item={item} index={index} />;

@@ -74,7 +74,7 @@ export const SearchSelectProductsDrawer: React.FC<
     item: ProductVariants,
     key: string,
     truncate: number,
-    maxLimit: number
+    maxLimit: number,
   ) => {
     let limit = maxLimit;
     if (item?.id === selectedCategoryId) {
@@ -124,15 +124,15 @@ export const SearchSelectProductsDrawer: React.FC<
                             truncate,
                             false,
                             false,
-                            () => null
-                          )
+                            () => null,
+                          ),
                       )}
                   </div>
                   {itemsList?.length > maxLimit && (
                     <div
                       onClick={() => {
                         setSelectedCategoryId(
-                          selectedCategoryId === item?.id ? 0 : item?.id
+                          selectedCategoryId === item?.id ? 0 : item?.id,
                         );
                       }}
                       style={{
@@ -215,7 +215,7 @@ export const SearchSelectProductsDrawer: React.FC<
                   productIds?.some((id) => product.id === id)
                     ? onChange(
                         'draftProductIds',
-                        productIds?.filter((x) => x !== product?.id)
+                        productIds?.filter((x) => x !== product?.id),
                       )
                     : //@ts-ignore
                       onChange('draftProductIds', [...productIds, product?.id]);
@@ -232,10 +232,10 @@ export const SearchSelectProductsDrawer: React.FC<
                   assignedProductIds?.includes(product?.id?.toString())
                     ? SHARED_SVGS.ChechBoxGreySVG
                     : !product?.enabled
-                    ? SHARED_SVGS.NeutralGrey
-                    : productIds?.includes(product.id)
-                    ? SHARED_SVGS.CheckBoxBlueSVG
-                    : SHARED_SVGS.UncheckedBox
+                      ? SHARED_SVGS.NeutralGrey
+                      : productIds?.includes(product.id)
+                        ? SHARED_SVGS.CheckBoxBlueSVG
+                        : SHARED_SVGS.UncheckedBox
                 }
                 width={'15px'}
                 height={'15px'}
@@ -267,7 +267,7 @@ export const SearchSelectProductsDrawer: React.FC<
               product,
               'categoryName',
               20,
-              2
+              2,
             )}
           </div>
         ),
@@ -335,7 +335,7 @@ export const SearchSelectProductsDrawer: React.FC<
               setPageNo: setPageNo,
               pageNo: pageNo,
               lastPage: Math.ceil(
-                (productsListResponse?.data?.total || 0) / pageSize
+                (productsListResponse?.data?.total || 0) / pageSize,
               ),
               setPageSize: setPageSize,
               pageSize: pageSize,

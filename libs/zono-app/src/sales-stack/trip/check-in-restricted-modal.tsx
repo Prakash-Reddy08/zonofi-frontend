@@ -48,12 +48,12 @@ export const CheckinRestrictedModal = forwardRef(
           },
         },
       }),
-      [navigation]
+      [navigation],
     );
 
     const { heading, buttonText, onPress, prompt } = useMemo(
       () => data[variant],
-      [data, variant]
+      [data, variant],
     );
 
     return (
@@ -73,5 +73,5 @@ export const CheckinRestrictedModal = forwardRef(
         enablePanDownToClose={false}
       />
     );
-  }
+  },
 );

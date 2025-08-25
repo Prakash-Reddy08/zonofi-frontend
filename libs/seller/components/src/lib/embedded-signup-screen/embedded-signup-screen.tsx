@@ -117,7 +117,7 @@ export const EmbeddedSignupScreen: React.FC<{
       'https://connect.facebook.net/en_US/fbevents.js',
       null,
       null,
-      null
+      null,
     );
     /* eslint-enable */
     if ((window as any).fbq) {
@@ -259,7 +259,7 @@ export const EmbeddedSignupScreen: React.FC<{
     console.log(
       'launchWhatsAppSignup called : ',
       typeof (window as any).FB,
-      facebookSDKLoaded
+      facebookSDKLoaded,
     );
     if (facebookSDKLoaded && typeof (window as any).FB !== 'undefined') {
       console.log('launchWhatsAppSignup');
@@ -317,7 +317,7 @@ export const EmbeddedSignupScreen: React.FC<{
             sessionInfoVersion: '3',
             setup: { solutionID: '973279847657464' },
           },
-        }
+        },
       );
     }
   };
@@ -488,7 +488,7 @@ complete the flow.`
                     window.open(appURL, '_blank');
                   } else {
                     console.log(
-                      'opening url : calling embeddedSignupCallback...'
+                      'opening url : calling embeddedSignupCallback...',
                     );
                     embeddedSignupCallback({
                       event: 'START',

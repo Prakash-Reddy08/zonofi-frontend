@@ -22,7 +22,7 @@ export const CustomerLockComponent: React.FC = () => {
       dispatch(
         upsertChannel({
           [channelId]: { ...channel, isLockedCustomer: !isLockedCustomer },
-        })
+        }),
       );
     }
   }, [fetchCustomerStatusRes]);

@@ -53,7 +53,7 @@ export const checkPhotoPermission = ({ onSuccess }: Params) => {
 
 const requestPermission = async (
   permissionType: Permission,
-  onSuccess: () => void
+  onSuccess: () => void,
 ) => {
   try {
     const result = await request(permissionType);
@@ -84,6 +84,6 @@ const showSettingsAlert = () => {
         },
       },
     ],
-    { cancelable: false }
+    { cancelable: false },
   );
 };

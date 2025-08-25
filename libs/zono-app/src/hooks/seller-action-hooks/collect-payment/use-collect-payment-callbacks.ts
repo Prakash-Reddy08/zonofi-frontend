@@ -80,7 +80,7 @@ export const useCollectPaymentCallabcks = ({
         }));
       }
     },
-    [paymentDetails?.paymentRefCode]
+    [paymentDetails?.paymentRefCode],
   );
 
   const handleUploadPic = useCallback((files: CollectMediaItem[]) => {
@@ -122,13 +122,13 @@ export const useCollectPaymentCallabcks = ({
 
       handleValueChange(key, value);
     },
-    [onDismissDateTime, handleValueChange]
+    [onDismissDateTime, handleValueChange],
   );
   const onViewImagePress = useCallback(() => {
     if (mediaFileState.selectedFile) {
       collectPaymentModalRef.current?.closeThreeDotModal();
       collectPaymentModalRef.current?.viewImageModal(
-        mediaFileState.selectedFile
+        mediaFileState.selectedFile,
       );
     }
   }, [mediaFileState.selectedFile]);
@@ -167,7 +167,7 @@ export const useCollectPaymentCallabcks = ({
           message: Strings.ATTACHMENT_DELETED,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
-        })
+        }),
       );
     };
 
@@ -200,7 +200,7 @@ export const useCollectPaymentCallabcks = ({
         defaultPaymentDetails?.reduce((acc, field) => {
           acc[field.key] = '';
           return acc;
-        }, {} as PaymentDetailsState)
+        }, {} as PaymentDetailsState),
       );
     }
     cleanupFunc();

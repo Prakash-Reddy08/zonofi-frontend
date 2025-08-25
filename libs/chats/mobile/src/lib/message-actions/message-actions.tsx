@@ -73,6 +73,7 @@ export const MessageActions = forwardRef<
           <View style={[conversationStyles.flexRowAlCenterJcSpaceBetn]}>
             {EMOJI_LIST.map((emoji) => (
               <Pressable
+                key={emoji}
                 style={styles.emojiItem}
                 onPress={() => handleEmojiPress(emoji)}
               >

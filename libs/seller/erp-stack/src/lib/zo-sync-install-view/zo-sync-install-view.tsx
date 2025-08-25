@@ -67,11 +67,11 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
     useLazyGetColumnMappingStatusQuery();
   const noOfMappedStructuredColumns =
     getColumnMappingStatusAPIResponse?.data?.structuredColumnMappingStats?.filter(
-      (item) => item.isMapped
+      (item) => item.isMapped,
     ).length || 0;
   const noOfMappedUnstructuredColumns =
     getColumnMappingStatusAPIResponse?.data?.unstructuredColumnMappingStats?.filter(
-      (item) => item.isMapped
+      (item) => item.isMapped,
     ).length || 0;
   const openFileSelector = (value: MasterEnum) => {
     getDocumentAsync({
@@ -101,7 +101,7 @@ export const ZoSyncInstallView: React.FC<ZoSyncInstallViewProps> = ({
   const uploadStructuredColumMappingRef = useOuterClick((event) => {
     if (
       (event.target as Element).closest(
-        '.zo-sync-install-view-card-button-with-dropdown'
+        '.zo-sync-install-view-card-button-with-dropdown',
       )
     )
       return;

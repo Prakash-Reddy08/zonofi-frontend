@@ -93,7 +93,7 @@ export const useChatActionCreateOrder = () => {
     useState(false);
   const [footerFocusedAction, setFooterFocusedAction] =
     useState<FooterFocusedAction | null>(null);
-  const campaignId = null || '';
+  const campaignId = '';
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
     useCheckoutOrdersMutation();

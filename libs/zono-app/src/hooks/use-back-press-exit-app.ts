@@ -33,10 +33,10 @@ export const useBackPressExitApp = () => {
 
       const backHandler = BackHandler.addEventListener(
         'hardwareBackPress',
-        backAction
+        backAction,
       );
 
       return () => backHandler.remove(); // Clean up the back handler on component unmount
-    }, [backPressCount])
+    }, [backPressCount]),
   );
 };

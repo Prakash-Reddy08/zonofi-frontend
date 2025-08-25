@@ -99,10 +99,10 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         } `,
         percentView: getPercentage(
           Number(revenueMetricsData?.revenueFY?.percentIncrease),
-          'Year'
+          'Year',
         ),
         subText: getCalculatedAmount(
-          String((revenueMetricsData?.revenueFY?.totalValue || 0) / 100)
+          String((revenueMetricsData?.revenueFY?.totalValue || 0) / 100),
         ),
       },
       {
@@ -116,12 +116,12 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         subHeaderText: `${Strings.CURRENT_MONTH} (${moment().format('MMM')})`,
         subText: getCalculatedAmount(
           String(
-            (revenueMetricsData?.revenueCurrentMonth?.totalValue || 0) / 100
-          )
+            (revenueMetricsData?.revenueCurrentMonth?.totalValue || 0) / 100,
+          ),
         ),
         percentView: getPercentage(
           Number(revenueMetricsData?.revenueCurrentMonth?.percentIncrease),
-          'Month'
+          'Month',
         ),
       },
       {
@@ -129,11 +129,11 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         headerText: Strings.AOV,
         subHeaderText: `FY ${revenueMetricsData?.financialYear}`,
         subText: getCalculatedAmount(
-          String((revenueMetricsData?.aovFY?.avgTotalValue || 0) / 100)
+          String((revenueMetricsData?.aovFY?.avgTotalValue || 0) / 100),
         ),
         percentView: getPercentage(
           Number(revenueMetricsData?.aovFY?.percentIncrease),
-          'Year'
+          'Year',
         ),
       },
       {
@@ -142,16 +142,16 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         subHeaderText: `${Strings.CURRENT_MONTH} (${moment().format('MMM')})`,
         subText: getCalculatedAmount(
           String(
-            (revenueMetricsData?.aovCurrentMonth?.avgOrderValue || 0) / 100
-          )
+            (revenueMetricsData?.aovCurrentMonth?.avgOrderValue || 0) / 100,
+          ),
         ),
         percentView: getPercentage(
           Number(revenueMetricsData?.aovCurrentMonth?.percentIncrease),
-          'Month'
+          'Month',
         ),
       },
     ],
-    [revenueMetricsData]
+    [revenueMetricsData],
   );
 
   return (

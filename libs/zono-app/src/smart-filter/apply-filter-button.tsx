@@ -53,7 +53,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
             updateMobileAppliedFiltersByScreen({
               screen,
               customHandler: customAppliedFilter,
-            })
+            }),
           );
           handleCloseModalPress();
         }}

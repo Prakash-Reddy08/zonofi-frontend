@@ -60,7 +60,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   placeHolderStyle,
   iconColor,
   ICON_SIZE,
-  autoFocus,
+  autoFocus = false,
   addHorizontalPadding = true,
   searchParentViewStyle,
   hideVerticalSpace = false,
@@ -80,7 +80,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         updateRecentSearches({
           typed: recentSearchType as RecentSearchTypes,
           searchTerm: search,
-        })
+        }),
       );
     }
   }, [search]);

@@ -31,7 +31,7 @@ export const CheckinSearchView: React.FC<Props> = ({ data, onClose }) => {
             .includes(searchTerm?.toLowerCase()) ||
           item?.teamMemberDetails?.employeeName
             ?.toLowerCase()
-            .includes(searchTerm?.toLowerCase())
+            .includes(searchTerm?.toLowerCase()),
       );
       setSearchData(filteredData);
     } else {

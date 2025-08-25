@@ -92,7 +92,7 @@ export const InputField: React.FC<InputFieldProps> = ({
         type: ErrorVariants.SUCCESS,
         canDisplay: true,
         responseStatus: 'Success',
-      })
+      }),
     );
   };
   return (

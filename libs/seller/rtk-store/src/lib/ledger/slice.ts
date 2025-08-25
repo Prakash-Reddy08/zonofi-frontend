@@ -61,7 +61,7 @@ export const ledgerSlice = createSlice({
       action: PayloadAction<{
         startDate: Date;
         endDate: Date;
-      }>
+      }>,
     ) {
       state.dateRange = action.payload;
     },
@@ -92,40 +92,40 @@ export const getLedgerSliceState = (rootState: RootState): LedgerState =>
 
 export const getLedgerSearchView = createSelector(
   getLedgerSliceState,
-  (state) => state.searchView
+  (state) => state.searchView,
 );
 
 export const getLedgerSearchKey = createSelector(
   getLedgerSliceState,
-  (state) => state.searchKey
+  (state) => state.searchKey,
 );
 
 export const getLedgerFilters = createSelector(
   getLedgerSliceState,
-  (state) => state.filter
+  (state) => state.filter,
 );
 
 export const getCustomerLedgerSearchKey = createSelector(
   getLedgerSliceState,
-  (state) => state.customerLedgerSearchKey
+  (state) => state.customerLedgerSearchKey,
 );
 
 export const getLedgerDateRange = createSelector(
   getLedgerSliceState,
-  (state) => state.dateRange
+  (state) => state.dateRange,
 );
 
 export const getListLength = createSelector(
   getLedgerSliceState,
-  (state) => state.listLength
+  (state) => state.listLength,
 );
 
 export const getSelectedTransactionType = createSelector(
   getLedgerSliceState,
-  (state) => state.selectedTransactionType
+  (state) => state.selectedTransactionType,
 );
 
 export const getLedgerCreditLimit = createSelector(
   getLedgerSliceState,
-  (state) => state.creditLimit
+  (state) => state.creditLimit,
 );

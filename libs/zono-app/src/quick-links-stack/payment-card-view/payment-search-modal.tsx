@@ -18,7 +18,6 @@ interface PaymentSearchModalProps {}
 export const PaymentSearchModal = forwardRef(
   (props: PaymentSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const snapPoints = React.useMemo(() => ['97%'], []);
-    const activeOffsetY = [-250, 250];
     const navigation = useNavigation();
     const onPress = (id: string) => {
       // @ts-ignore
@@ -39,7 +38,7 @@ export const PaymentSearchModal = forwardRef(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-250, 250]}
       >
         <View
           style={[
@@ -61,5 +60,5 @@ export const PaymentSearchModal = forwardRef(
         <PaymentSearchView onPress={onPress} />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

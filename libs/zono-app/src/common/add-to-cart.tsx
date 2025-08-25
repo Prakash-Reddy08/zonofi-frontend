@@ -147,14 +147,14 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
 
   const getDefaultValueIfNotExists = (
     value: number | undefined,
-    defaultValue: number
+    defaultValue: number,
   ) => {
     return isUndefined(value) || value === 0 ? defaultValue : value;
   };
 
   const minOrderQty = useMemo(
     () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty, defaultMOQ),
-    [selectedOrder, defaultMOQ]
+    [selectedOrder, defaultMOQ],
   );
 
   const DeleteButton = () => {
@@ -165,7 +165,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             selectedOrder,
             String(selectedPrincipal?.principalWorkspaceId),
             String(selectedPrincipal?.inviteId),
-            !selectedOrder?.productVariantId
+            !selectedOrder?.productVariantId,
           )
         }
         style={[globalStyles.padding7, styles(variant).deleteIcon]}
@@ -206,13 +206,13 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
                 {
                   productVariantId: selectedOrder?.productVariantId,
                   moq: selectedOrder?.minOrderQty,
-                }
+                },
               );
             } else if (selectedOrder?.productVariantId) {
               onAddToCart(
                 { ...(selectedOrder || {}), moq: minOrderQty },
                 String(selectedPrincipal?.principalWorkspaceId),
-                String(selectedPrincipal?.inviteId)
+                String(selectedPrincipal?.inviteId),
               );
             } else {
               onOpenRemapModal?.(selectedOrder);
@@ -222,8 +222,8 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             remapLine
               ? remapType?.toUpperCase() || ''
               : selectedOrder?.productVariantId
-              ? Strings.ADD_TO_CART
-              : Strings.MAP_PRODUCT
+                ? Strings.ADD_TO_CART
+                : Strings.MAP_PRODUCT
           }
           loaderColor={colors['lightTheme'].black}
           isLoading={isLoading}
@@ -288,7 +288,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               onDecrement(
                 product,
                 selectedPrincipal?.principalWorkspaceId,
-                selectedPrincipal?.inviteId
+                selectedPrincipal?.inviteId,
               )
             }
             eventType={TrackEventType.CLICKS_SUB_PRODUCT}
@@ -321,7 +321,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
                   product,
                   quantity,
                   selectedPrincipal?.principalWorkspaceId,
-                  selectedPrincipal?.inviteId
+                  selectedPrincipal?.inviteId,
                 );
                 setIsEdit(false);
               }}
@@ -350,7 +350,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               onIncrement(
                 product,
                 selectedPrincipal?.principalWorkspaceId,
-                selectedPrincipal?.inviteId
+                selectedPrincipal?.inviteId,
               )
             }
             eventType={TrackEventType.CLICKS_ADD_PRODUCT}
@@ -361,7 +361,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       {!isUndefined(product?.price) && isShowTotalAmount && (
         <Text style={styles(variant).linePrice}>
           {getFormattedAmount(
-            (isEdit ? quantity : product.quantity) * product?.price
+            (isEdit ? quantity : product.quantity) * product?.price,
           )}
         </Text>
       )}

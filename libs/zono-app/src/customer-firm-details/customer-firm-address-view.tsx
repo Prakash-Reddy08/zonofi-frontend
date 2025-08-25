@@ -259,10 +259,10 @@ export const CustomerFirmAddressView: React.FC<
         updateShowLoaderState({
           key: 'physicalLoader',
           value: true,
-        })
+        }),
       );
       const selectedState = statesList.find(
-        (state) => state.name === updatedData.state
+        (state) => state.name === updatedData.state,
       );
       const mainShippingAddress = {
         address1: getSellerCustomer?.shippingAddress?.shippingAddress1,
@@ -293,7 +293,7 @@ export const CustomerFirmAddressView: React.FC<
         updateShowLoaderState({
           key: 'shippingLoader',
           value: true,
-        })
+        }),
       );
       addressData = {
         physicalAddress: {

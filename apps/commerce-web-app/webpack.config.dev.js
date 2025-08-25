@@ -1,6 +1,6 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
-const { withModuleFederation } = require('@nx/react/module-federation');
+const { withModuleFederation } = require('@nx/module-federation/webpack');
 const webpack = require('webpack');
 
 const moduleFederationConfig = require('./module-federation.config');
@@ -44,10 +44,9 @@ module.exports = composePlugins(
     config.module.rules.push(
       {
         test: /\.(ttf|otf)$/i,
-        loader: require.resolve('file-loader'),
-        options: {
-          esModule: false,
-          name: 'static/media/[path][name].[ext]',
+        type: 'asset/resource',
+        generator: {
+          filename: 'static/media/[path][name][ext]',
         },
       },
       {
@@ -60,12 +59,9 @@ module.exports = composePlugins(
             !/\/react-native-countdown-component\//.test(content) &&
             !/\/react-native-confirmation-code-field\//.test(content) &&
             !/\/react-native-shimmer-placeholder\//.test(content) &&
-            !/\/react-native-pg-react-native-sdk\//.test(content) &&
             !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
             !/\/react-native-animatable\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
-            !/\/react-native-floating-action\//.test(content) &&
-            !/\/react-native-parsed-text\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&
             !/\/react-native-lightbox-v2\//.test(content) &&
             !/\/react-native-easy-icon\//.test(content) &&

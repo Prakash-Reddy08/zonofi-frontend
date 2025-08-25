@@ -94,7 +94,7 @@ export const CheckinInfo: React.FC<CheckinInfoProps> = ({
             ]}
           >
             {`${Strings.LAT_LONG}: ${Number(location?.lat)?.toFixed?.(
-              4
+              4,
             )}, ${Number(location?.lng)?.toFixed?.(4)}`}
           </Text>
         </View>

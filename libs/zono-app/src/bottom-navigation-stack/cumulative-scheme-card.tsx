@@ -29,7 +29,7 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
   const linkedWorkSpaces = getLinkedWorkspaces(store.getState());
   const foundPrincipal = linkedWorkSpaces.find(
     (linkedWorkSpace) =>
-      linkedWorkSpace.principalWorkspaceId === scheme.workspaceId
+      linkedWorkSpace.principalWorkspaceId === scheme.workspaceId,
   );
   const navigation = useNavigation();
 
@@ -46,7 +46,7 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
           workspaceId: linkedWorkSpaces?.[0]?.clientWorkspaceId,
           profilePic: linkedWorkSpaces?.[0]?.profilePic,
           customerCode: linkedWorkSpaces?.[0]?.customerCode,
-        })
+        }),
       );
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -210,7 +210,7 @@ export const CumulativeSchemeCard: React.FC<Props> = ({ scheme }) => {
           ]}
         >
           {getFormattedAmount(
-            scheme?.promotionMetaData?.productVariant?.priceWithTax || 0
+            scheme?.promotionMetaData?.productVariant?.priceWithTax || 0,
           )}
         </Text>
       </View>

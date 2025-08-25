@@ -53,7 +53,7 @@ export const AttendanceScreen: React.FC<
         endDate: endDate,
       });
     },
-    [setOpenDateRange, setDateRange]
+    [setOpenDateRange, setDateRange],
   );
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -146,7 +146,6 @@ export const AttendanceScreen: React.FC<
             : moment(dateRange.startDate).toDate()
         }
         onConfirm={onConfirm}
-        saveLabel="apply"
         label="Select Range"
       />
       <SalesClockInNOutModal

@@ -32,7 +32,7 @@ export const BottomNavigationStack: React.FC = () => {
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
-    [bottomTabBarHeight]
+    [bottomTabBarHeight],
   );
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -112,7 +112,7 @@ export const BottomNavigationStack: React.FC = () => {
               initialParams={{ bottomInsets: bottomInsets }}
               options={{ tabBarLabel }}
             />
-          )
+          ),
         )}
       </Tab.Navigator>
     </ErrorBoundary>

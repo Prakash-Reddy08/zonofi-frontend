@@ -37,7 +37,7 @@ export const CustomCarousal: React.FC<CustomCarousalProps> = ({
           className="custom-carousal-controlls-arrows"
           onPress={() => {
             setCurrentImgInCarousal((prev) =>
-              prev === 0 ? carousalItems.length - 1 : prev - 1
+              prev === 0 ? carousalItems.length - 1 : prev - 1,
             );
           }}
         >
@@ -67,7 +67,7 @@ export const CustomCarousal: React.FC<CustomCarousalProps> = ({
           className="custom-carousal-controlls-arrows"
           onPress={() => {
             setCurrentImgInCarousal((prev) =>
-              prev === carousalItems.length - 1 ? 0 : prev + 1
+              prev === carousalItems.length - 1 ? 0 : prev + 1,
             );
           }}
         >
