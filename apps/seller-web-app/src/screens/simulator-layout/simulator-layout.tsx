@@ -67,14 +67,14 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
                 {leftBodyItems?.map((item: BodyItem) => {
                   return (
                     <div className="body-description-item">
-                      <div className="body-description-item-leftIcon">
+                      <div className="body-description-item-left">
                         {item?.image}
                       </div>
-                      <div className="body-description-item-rightData">
-                        <span className="body-description-item-heading primary-font-semibold">
+                      <div className="body-description-item-right">
+                        <span className="body-description-item-right-heading primary-font-semibold">
                           {item?.title}
                         </span>
-                        <span className="body-description-item-content primary-font-regular">
+                        <span className="body-description-item-right-content primary-font-regular">
                           {item?.description}
                         </span>
                       </div>
