@@ -54,7 +54,7 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
       getAccountsReq({
         params: { sellerWorkspaceId: workspaceId, workspaceId },
       });
-    }, [])
+    }, []),
   );
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
       setPaymentMethodData((prev) =>
         JSON.stringify(prev) !== JSON.stringify(newPaymentData)
           ? newPaymentData
-          : prev
+          : prev,
       );
     }
   }, [getAccountsRes.data, getAccountsRes.isSuccess]);
@@ -98,7 +98,7 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
           message: Strings.PAYMENT_SENT_SUCCESSFULLY,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
-        })
+        }),
       );
     }, 100);
   };
@@ -110,7 +110,7 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
         message: Strings.SOMETHING_WENT_WRONG,
         responseStatus: 'Warning',
         type: ErrorVariants.WARNING,
-      })
+      }),
     );
     setPublishMessageLoading(false);
   };
@@ -192,11 +192,11 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
           canDisplay: true,
           message: Strings.X_LOCKED.replace(
             'X',
-            currentChannel?.channelName ?? Strings.CUSTOMER
+            currentChannel?.channelName ?? Strings.CUSTOMER,
           ),
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
-        })
+        }),
       );
     }
   };

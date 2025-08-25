@@ -109,7 +109,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {getFormattedAmount(item?.PTS) ?? '-'}
+            {getFormattedAmount(item?.listPrice) ?? '-'}
           </div>
         ),
 
@@ -120,7 +120,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {getFormattedAmount(item?.listPrice) ?? '-'}
+            {getFormattedAmount(item?.lineTotal) ?? '-'}
           </div>
         ),
         invoicedQuantity: (

@@ -19,43 +19,181 @@ interface IUserAgreementProps {
 const TERMS_AND_CONDITIONS = [
   {
     heading: '1. General Acceptance',
-    content:
-      'By using the ZoTok platform, you agree to abide by the General Terms & Conditions and Privacy Policy available at: 🔗 https://www.zotok.ai/termsandconditions. These terms are subject to updates, and continued usage of the platform implies acceptance of any modifications. The Terms and Conditions supersede any other communication or agreement, verbal or otherwise. Some of the key terms and conditions are explained below - however, kindly review the entire document for detailed interpretation of the Terms of Use.',
+    content: (
+      <ul style={{ margin: 0, padding: '5px 30px' }}>
+        <li>
+          By using the ZoTok platform, you agree to abide by the General Terms &
+          Conditions and Privacy Policy available at: 🔗
+          https://www.zotok.ai/termsandconditions. These terms are subject to
+          updates, and continued usage of the platform implies acceptance of any
+          modifications. The Terms and Conditions supersede any other
+          communication or agreement, verbal or otherwise. Some of the key terms
+          and conditions are explained below - however, kindly review the entire
+          document for detailed interpretation of the Terms of Use.
+        </li>
+      </ul>
+    ),
   },
   {
     heading: '2. Licensing and Usage',
-    content:
-      'The product is available for unlimited number of users, unlimited number of customers with unlimited upgrades, modules and features, available at any point of time during the period of paid product usage. ZoTok reserves the right to add, improve or remove features depending on the product roadmap with sufficient communication regarding the same.',
+    content: (
+      <ul style={{ margin: 0, padding: '5px 30px' }}>
+        <li>
+          The product is available for unlimited number of users, unlimited
+          number of customers with unlimited upgrades, modules and features,
+          available at any point of time during the period of paid product
+          usage. ZoTok reserves the right to add, improve or remove features
+          depending on the product roadmap with sufficient communication
+          regarding the same.
+        </li>
+      </ul>
+    ),
   },
   {
     heading: '3. Definitions',
-    content:
-      'Monthly platform fee comprises the minimum monthly fee applicable for the product. The monthly platform fee includes unlimited license to the product together a maximum number of monthly active customers. An Monthly Active Customer is anyone where the ZoTok- registered WABA number has sent any automated message or who has sent an inbound message to the WABA number and falls under the fair use policy. In an event the number of monthly active customers exceeds the monthly plan, you can top up your account with additional credits at ₹10/ active customer. A Conversation is considered any WhatsApp inbound or outbound communication with a customer within a 24 hour window, including but not limited to automatic bot responses, order confirmations, invoice sharing, customer queries, payment reminders etc. A marketing broadcast message is not counted as a Conversation. As a fair use policy, an average of 5 conversations per Monthly Active Customer is allowed, after which additional Active Customer is billed for. An Order is defined as any order received in the platform through any of the ordering sources, including salesman orders, campaign orders, customers self order etc. Each order can have unlimited customer conversations, invoices, payments, ERP communications and associated transactions. WhatsApp Messaging Charges includes communication expenses related to the Order-to-Cash process and business reports paid to Meta for Service Messages, Utility Messages and Marketing Messages. These charges vary as per Meta policies and can be viewed directly on the Online Account and are paid on actuals.',
+    content: (
+      <ul style={{ margin: 0, padding: '5px 30px' }}>
+        <li>
+          Monthly platform fee comprises the minimum monthly fee applicable for
+          the product. The monthly platform fee includes unlimited license to
+          the product together a maximum number of monthly active customers.
+        </li>
+        <li>
+          An Monthly Active Customer is anyone where the ZoTok- registered WABA
+          number has sent any automated message or who has sent an inbound
+          message to the WABA number and falls under the fair use policy. In an
+          event the number of monthly active customers exceeds the monthly plan,
+          you can top up your account with additional credits at ₹10/ active
+          customer.
+        </li>
+        <li>
+          A Conversation is considered any WhatsApp inbound or outbound
+          communication with a customer within a 24 hour window, including but
+          not limited to automatic bot responses, order confirmations, invoice
+          sharing, customer queries, payment reminders etc. A marketing
+          broadcast message is not counted as a Conversation. As a fair use
+          policy, an average of 5 conversations per Monthly Active Customer is
+          allowed, after which additional Active Customer is billed for.
+        </li>
+        <li>
+          An Order is defined as any order received in the platform through any
+          of the ordering sources, including salesman orders, campaign orders,
+          customers self order etc. Each order can have unlimited customer
+          conversations, invoices, payments, ERP communications and associated
+          transactions.
+        </li>
+        <li>
+          WhatsApp Messaging Charges includes communication expenses related to
+          the Order-to-Cash process and business reports paid to Meta for
+          Service Messages, Utility Messages and Marketing Messages. These
+          charges vary as per Meta policies and can be viewed directly on the
+          Online Account and are paid on actuals.
+        </li>
+      </ul>
+    ),
   },
   {
     heading: '4. Payment Terms',
-    content:
-      'Billing Commencement: Monthly Charges begin from the 15 th day of purchase of Subscription and are paid quarterly in advance. The billing is done on pre-paid basis through online payment in the account directly. You can view the account usage and credits availability in the product. All monthly payments, per conversation payments, WhatsApp messaging charges etc. are prepaid as Credits in the Online Account and are debited based on actual usage. In case of the total usage exceeding the limits, you shall need to top-up the credits in the online account for continued usage. For all monthly payments and top up credits etc. the invoice shall be raised on the first Monday of the month . You can view your actual usage and account statement anytime in the online account All One Time Set up, Customization and Integration costs must be paid in advance before the commencement of work. You can avail of a 15% discount on the total amount in lieu of an advance payment of 12 month of monthly charges',
+    content: (
+      <ul style={{ margin: 0, padding: '5px 30px' }}>
+        <li>
+          Billing Commencement: Monthly Charges begin from the 15 th day of
+          purchase of Subscription and are paid quarterly in advance. The
+          billing is done on pre-paid basis through online payment in the
+          account directly. You can view the account usage and credits
+          availability in the product.{' '}
+        </li>
+        <li>
+          All monthly payments, per conversation payments, WhatsApp messaging
+          charges etc. are prepaid as Credits in the Online Account and are
+          debited based on actual usage. In case of the total usage exceeding
+          the limits, you shall need to top-up the credits in the online account
+          for continued usage.{' '}
+        </li>
+        <li>
+          For all monthly payments and top up credits etc. the invoice shall be
+          raised on the first Monday of the month . You can view your actual
+          usage and account statement anytime in the online account{' '}
+        </li>
+        <li>
+          All One Time Set up, Customization and Integration costs must be paid
+          in advance before the commencement of work. You can avail of a 15%
+          discount on the total amount in lieu of an advance payment of 12 month
+          of monthly charges
+        </li>
+      </ul>
+    ),
   },
   {
     heading: '5. Service Availability & Responsibility',
-    content:
-      'While we strive for consistent uptime, 100% availability is not being herewith guaranteed. Planned interruptions for product updates will be communicated in advance. ZoTok does not undertake upon the accuracy of the information disseminated by the GenAI Bot and shall not take any responsibility of consequent business impact due to inaccurate information or responses.',
+    content: (
+      <ul style={{ margin: 0, padding: '5px 30px' }}>
+        <li>
+          While we strive for consistent uptime, 100% availability is not being
+          herewith guaranteed. Planned interruptions for product updates will be
+          communicated in advance.{' '}
+        </li>
+        <li>
+          ZoTok does not undertake upon the accuracy of the information
+          disseminated by the GenAI Bot and shall not take any responsibility of
+          consequent business impact due to inaccurate information or responses.
+        </li>
+      </ul>
+    ),
   },
   {
     heading: '6. Data & Marketing Access',
-    content:
-      'The data generated by your customers and your teams - including but not limited to product information, pricing, orders, payments etc.- are exclusively owned by you and ZoTok shall not claim any rights on any of the transactional data. ZoTok shall never provide access to this data to any third party. ZoTok may access this transactional data from time to time to provide continued services, program enhancement and additional services. ZoTok Bot and Data Engine shall use the aggregated data, deidentified from the actual transaction to improve the platform and provide additional ML/ analytics services. ZoTok shall never share your customer information or their data to any third party. However, ZoTok shall be free to use your logo and testimonials for offering ZoTok services to your customers.',
+    content: (
+      <ul style={{ margin: 0, padding: '5px 30px' }}>
+        <li>
+          The data generated by your customers and your teams - including but
+          not limited to product information, pricing, orders, payments etc.-
+          are exclusively owned by you and ZoTok shall not claim any rights on
+          any of the transactional data.{' '}
+        </li>
+        <li>
+          ZoTok shall never provide access to this data to any third party.
+          ZoTok may access this transactional data from time to time to provide
+          continued services, program enhancement and additional services.{' '}
+        </li>
+        <li>
+          ZoTok Bot and Data Engine shall use the aggregated data, deidentified
+          from the actual transaction to improve the platform and provide
+          additional ML/ analytics services.{' '}
+        </li>
+        <li>
+          ZoTok shall never share your customer information or their data to any
+          third party. However, ZoTok shall be free to use your logo and
+          testimonials for offering ZoTok services to your customers.
+        </li>
+      </ul>
+    ),
   },
   {
     heading: '7. Usage Limit Revision',
-    content:
-      'Your current product may be subject to future limits such as additional feature access, customizations, data storage, API calls & integrations. Exceeding usage limits may result in additional charges or service restrictions.',
+    content: (
+      <ul style={{ margin: 0, padding: '5px 30px' }}>
+        <li>
+          Your current product may be subject to future limits such as
+          additional feature access, customizations, data storage, API calls &
+          integrations. Exceeding usage limits may result in additional charges
+          or service restrictions.
+        </li>
+      </ul>
+    ),
   },
   {
     heading: '8. Termination of Service',
-    content:
-      'We reserve the right to suspend or terminate the product access if the terms of use are violated, the quarterly advance payment is due past 30 days or the available prepaid credits are zero. You may also terminate services with a 30-day written notice.',
+    content: (
+      <ul style={{ margin: 0, padding: '5px 30px' }}>
+        <li>
+          We reserve the right to suspend or terminate the product access if the
+          terms of use are violated, the quarterly advance payment is due past
+          30 days or the available prepaid credits are zero. You may also
+          terminate services with a 30-day written notice.
+        </li>
+      </ul>
+    ),
   },
 ];
 
@@ -88,7 +226,7 @@ const UserAgreement: React.FunctionComponent<IUserAgreementProps> = (props) => {
           src={SHARED_SVGS.LeftArrowBlack}
           onClick={() => props.setCurrentScreen('planSelection')}
           alt=""
-          width={20}
+          width={24}
         />
         <div className="primary-font-semibold purchase-plan-modal-content-header-heading">
           ZöTok's Terms & Conditions{' '}

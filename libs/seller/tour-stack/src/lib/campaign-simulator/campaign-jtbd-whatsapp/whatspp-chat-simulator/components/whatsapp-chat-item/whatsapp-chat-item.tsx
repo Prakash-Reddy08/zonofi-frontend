@@ -17,6 +17,7 @@ import { MenuItem } from '../../../../common/interface';
 import {
   dispatch,
   getIsTourActive,
+  getWorkspace,
   InfoModalEnum,
   updateActiveTourTooltipIndex,
   updateInfoModal,
@@ -32,6 +33,7 @@ interface WhatsappChatItemProps {
   onMenuClick: (val: MenuItem[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
   scrollToItem: (key: string) => void;
+  firmName: string;
 }
 
 const erpPaymentNudgeWarningVars = [
@@ -40,18 +42,7 @@ const erpPaymentNudgeWarningVars = [
   'Outstanding records',
 ];
 
-export enum ERPMessageType {
-  LEDGER = 'no ledger records found',
-  INVOICE = 'no invoice records found',
-  OUTSTANDING_QA = 'i cannot find any outstanding information for your company',
-  OUTSTANDING_PROD = '📋 Outstanding Status\n\nI can not find any outstanding information for your company Shree Ram Traders\n\nTeam \nSuzuki\n',
-}
-
 // Then, use the enum value conditionally
-const outstandingMessage =
-  process.env.NX_APP_ENV === 'QA'
-    ? ERPMessageType.OUTSTANDING_QA
-    : ERPMessageType.OUTSTANDING_PROD;
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   changeToZonoMoneySimulator,
@@ -60,7 +51,10 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   onMenuClick,
   publishQuickReply,
   scrollToItem,
+  firmName,
 }) => {
+  const workspace = useAppSelector(getWorkspace);
+
   const {
     variant,
     msgTime,
@@ -77,6 +71,26 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     getPaymentErpNudgeButtonWarningText,
     getWarningVarName,
   } = useGetMessageData(envelope);
+
+  console.log(
+    'envelope?.message?.sellerDetails?.spaceName : ',
+    envelope?.message?.sellerDetails?.spaceName,
+  );
+
+  const ERPMessageType = {
+    ledger: 'no ledger records found',
+    invoice: 'no invoice records found',
+    outstanding_qa:
+      'i cannot find any outstanding information for your company',
+    outstanding_prod: `📋 Outstanding Status\n\nI can not find any outstanding information for your company Shree Ram Traders\n\nTeam \n${
+      envelope?.message?.sellerDetails?.spaceName || ''
+    }\n`,
+  };
+
+  const outstandingMessage =
+    process.env.NX_APP_ENV === 'QA'
+      ? ERPMessageType.outstanding_qa
+      : ERPMessageType.outstanding_prod;
 
   const renderedComponents = useRenderTemplateUi(
     template,

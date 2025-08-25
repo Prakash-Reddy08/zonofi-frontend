@@ -31,6 +31,7 @@ const NotificationSettingView: React.FC<
   const [updateNotifications] = useUpdateNotificationsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspace = useAppSelector(getWorkspace);
+
   const onUpdateNotification = (notification: NotificationPreferences) => {
     updateNotifications({
       workspaceId,
@@ -50,11 +51,30 @@ const NotificationSettingView: React.FC<
       label: Strings.RETURNS_UPDATES,
       infoMessage: Strings.RETURNS_UPDATES_INFO,
     },
+    {
+      appId: AppId.zoai,
+      label: Strings.ZOAI_UPDATES,
+    },
   ];
 
   React.useEffect(() => {
     getNotifications({ workspaceId });
   }, []);
+
+  // ✅ filter only those appIds which are in API response
+  const availableAppIds = React.useMemo(
+    () =>
+      notificationsResponse.data?.NotificationPreferences?.map(
+        (n) => n.appId,
+      ) ?? [],
+    [notificationsResponse.data?.NotificationPreferences],
+  );
+
+  const filteredCardOptions = React.useMemo(
+    () =>
+      cardOptions.filter((option) => availableAppIds.includes(option.appId)),
+    [availableAppIds, cardOptions],
+  );
 
   return (
     <ScreenWrapper
@@ -74,7 +94,7 @@ const NotificationSettingView: React.FC<
           <ActivityIndicator size={'large'} />
         </View>
       ) : (
-        cardOptions.map((option) => (
+        filteredCardOptions?.map((option) => (
           <NotificationCard
             key={option.label}
             appId={option.appId}
@@ -84,7 +104,7 @@ const NotificationSettingView: React.FC<
               notificationsResponse.data?.NotificationPreferences ?? []
             }
             onUpdateNotification={onUpdateNotification}
-            isSeller={workspace?.isSeller}
+            isSeller={Boolean(workspace?.isSeller)}
           />
         ))
       )}

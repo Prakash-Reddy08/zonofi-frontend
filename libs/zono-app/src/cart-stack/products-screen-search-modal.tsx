@@ -18,20 +18,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Strings } from '../locales';
 
-interface Props {
+interface ProductsScreenSearchFilterModalProps {
   isShowInitialData?: boolean;
+  customerId?: string;
 }
 
 export const ProductsScreenSearchFilterModal = forwardRef(
-  (props: Props, ref: Ref<BottomSheetModal>) => {
-    const { isShowInitialData = true } = props;
-
+  (props: ProductsScreenSearchFilterModalProps, ref: Ref<BottomSheetModal>) => {
+    const { isShowInitialData = true, customerId } = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
+    const insets = useSafeAreaInsets();
+    const snapPoints = useMemo(() => ['100%'], []);
     const navigation = useNavigation();
     const route = useRoute();
-    const snapPoints = useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY: [number, number] = [-300, 300];
 
@@ -79,6 +79,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
             route={route}
             closeSearch={handleClose}
             isShowInitialData={isShowInitialData}
+            customerId={customerId}
           />
         )}
       </BottomSheetModalWrapper>

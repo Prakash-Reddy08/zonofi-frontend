@@ -255,6 +255,7 @@ export const CampaignOrderScreen: React.FC<
       <ProductsScreenSearchFilterModal
         ref={productSearchModalRef}
         isShowInitialData={true}
+        customerId={currentChannel?.customerId}
       />
       <ProductSearchWithImageModal
         ref={productSearchWithImageModalRef}

@@ -52,7 +52,7 @@ export const ERPDivisionPreview: React.FC<ERPCustomersPreviewProps> = ({
           setPageNo: setPageNo,
           pageNo: pageNo,
           lastPage: Math.ceil(
-            uploadBatchDetailsAPIResponse?.data?.totalRecords ?? 0 / pageSize
+            uploadBatchDetailsAPIResponse?.data?.totalRecords ?? 0 / pageSize,
           ),
           setPageSize: onSelectPage,
           pageSize: pageSize,

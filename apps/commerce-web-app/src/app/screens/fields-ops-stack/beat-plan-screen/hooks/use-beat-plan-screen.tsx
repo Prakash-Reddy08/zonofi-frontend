@@ -17,8 +17,9 @@ import {
   dispatch,
   MultiToastType,
   updateSearchActive,
-  useGetBeatPlansMutation,
-  useGetCalenderBeatPlansMutation,
+  useGetBeatPlanCalenderViewMutation,
+  useGetBeatPlanListViewMutation,
+  useGetBeatPlanDayViewMutation,
   ColumnConfig,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
@@ -42,9 +43,10 @@ export interface ListItemOptions {
 }
 
 export const useBeatPlan = () => {
-  const [getBeatPlans, beatPlansResponse] = useGetBeatPlansMutation();
+  const [getBeatPlans, beatPlansResponse] = useGetBeatPlanListViewMutation();
   const [getBeatPlanByRoute, beatPlanByRouteRes] =
-    useGetCalenderBeatPlansMutation();
+    useGetBeatPlanCalenderViewMutation();
+
   const searchText = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigate = useNavigate();
@@ -53,17 +55,17 @@ export const useBeatPlan = () => {
   const [currentMonth, setCurrentMonth] = useState<Moment>(moment());
   const actionToastData = useAppSelector(getActionToastData);
   const [selectedRouteIds, setSelectedRouteIds] = useState<string[] | null>(
-    null
+    null,
   );
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
 
   const [beatPlanViewType, setBeatPlanViewType] = useState<BeatPlanViewType>(
-    BeatPlanViewType.CALENDAR_VIEW
+    BeatPlanViewType.CALENDAR_VIEW,
   );
   const [fetchBeatPlansFilters] = useGetBeatPlansFiltersMutation();
 
   const dateSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS)
+    getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS),
   );
   const [isPeriodic, setIsPeriodic] = useState(true);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -85,7 +87,7 @@ export const useBeatPlan = () => {
   });
 
   const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.BEAT_PLANS_SCREEN)
+    getAppliedFiltersByScreen(SiftScreenEnum.BEAT_PLANS_SCREEN),
   );
 
   const [warningModal, setWarningModal] = useState({
@@ -226,7 +228,7 @@ export const useBeatPlan = () => {
     routeIds: string[] | null,
     folderIds: string | null,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ) => {
     getBeatPlanByRoute({
       sellerWorkspaceId: workspaceId,
@@ -274,7 +276,7 @@ export const useBeatPlan = () => {
     '',
     () => {},
     '',
-    () => {}
+    () => {},
   );
 
   const handleKeyEnter = () => {
@@ -324,7 +326,7 @@ export const useBeatPlan = () => {
           title: `Beat plan deleted successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
-        })
+        }),
       );
       fetchBeatPlanFilter();
     } else if (deleteBeatPlanRes?.isError) {
@@ -334,7 +336,7 @@ export const useBeatPlan = () => {
           title: `Failed to delete Beat plan`,
           description: '',
           type: MultiToastType.ERROR,
-        })
+        }),
       );
     }
   }, [deleteBeatPlanRes]);
