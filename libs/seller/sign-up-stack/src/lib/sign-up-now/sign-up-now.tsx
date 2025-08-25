@@ -60,7 +60,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading heading">
-            {isLoginScreen ? 'Login to Zötok!' : 'Join Zötok in Seconds'}
+            {isLoginScreen ? 'Login to ZöTok!' : 'Join ZöTok in Seconds'}
           </span>
           <span className="primary-font-regular seller-font-size-medium sub-heading">
             {isLoginScreen
