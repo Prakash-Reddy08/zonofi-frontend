@@ -15,8 +15,10 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SIGNUP_ONBOARDING } from '../navigation';
 import { useNavigate } from 'react-router-dom';
+import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 
 export const useSignupOnboardingScreen = () => {
+  usePubnubListener();
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const shouldTrainAgent = useAppSelector(getShouldTrainAgent);
