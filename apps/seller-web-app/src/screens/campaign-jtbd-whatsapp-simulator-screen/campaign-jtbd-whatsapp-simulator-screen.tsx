@@ -34,18 +34,17 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
 
   const leftBodyContent = [
     {
-      bodyTitle:
-        'Use this channel to talk to your customers and send targeted campaigns',
+      bodyTitle: 'Use this channel to talk to your',
       bodyItems: [
         {
           title: 'Loyal Customers',
           description: 'Upsell SKU/ grow basket size',
           image: (
             <img
-              src={SHARED_SVGS.LoyalCustomersIcon}
+              src={SHARED_SVGS.LoyalCustomersIconNew}
               alt=""
-              width={55}
-              height={55}
+              width={32}
+              height={32}
             />
           ),
         },
@@ -54,7 +53,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           description: 'Nudge & remind them with time-bound offers',
           image: (
             <img
-              src={SHARED_SVGS.InfrequentCustomersIcon}
+              src={SHARED_SVGS.InfrequentCustomersIconNew}
               alt=""
               width={32}
               height={32}
@@ -66,7 +65,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           description: 'Target and engage offers on past purchases',
           image: (
             <img
-              src={SHARED_SVGS.DormantCustomersIcon}
+              src={SHARED_SVGS.DormantCustomersIconNew}
               alt=""
               width={32}
               height={32}
@@ -79,7 +78,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             'Drive catalog conversation, use Bot to answer questions',
           image: (
             <img
-              src={SHARED_SVGS.PotentialCustomersIcon}
+              src={SHARED_SVGS.PotentialCustomersIconNew}
               alt=""
               width={32}
               height={32}
@@ -93,10 +92,10 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
       bodyItems: [
         {
           title: 'Nudge Customers',
-          description: 'to ask questions on product/catalog/offers etc',
+          description: 'To ask questions on product/catalog/offers etc',
           image: (
             <img
-              src={SHARED_SVGS.NudgeCustomersIcon}
+              src={SHARED_SVGS.NudgeCustomersIconNew}
               alt=""
               width={32}
               height={32}
@@ -108,7 +107,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           description: 'Start Meaningful conversations....',
           image: (
             <img
-              src={SHARED_SVGS.MeaningfulConversationsIcon}
+              src={SHARED_SVGS.MeaningfulConversationsIconNew}
               alt=""
               width={32}
               height={32}
@@ -120,7 +119,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           description: 'Targeted campaigns to get enquiries/ orders',
           image: (
             <img
-              src={SHARED_SVGS.TargetCampaignsIcon}
+              src={SHARED_SVGS.TargetCampaignsIconNew}
               alt=""
               width={32}
               height={32}
@@ -133,12 +132,12 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
       bodyTitle: 'View Catalogue',
       bodyItems: [
         {
-          title: 'Personalize Catalogue ',
+          title: 'Personalize Catalogue',
           description:
             'to customer-specific products basis past purchase/ conversations',
           image: (
             <img
-              src={SHARED_SVGS.PersonalizeCatalogueIcon}
+              src={SHARED_SVGS.PersonalizeCatalogueIconNew}
               alt=""
               width={32}
               height={32}
@@ -150,7 +149,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           description: 'Offer option to explore entire 2000+ item catalog',
           image: (
             <img
-              src={SHARED_SVGS.ExploreCatalogueIcon}
+              src={SHARED_SVGS.ExploreCatalogueIconNew}
               alt=""
               width={32}
               height={32}
@@ -168,7 +167,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             'Automate limited-time schemes and pricing tailored to each customer',
           image: (
             <img
-              src={SHARED_SVGS.SpecificOffersIcon}
+              src={SHARED_SVGS.SpecificOffersIconNew}
               alt=""
               width={32}
               height={32}
@@ -181,7 +180,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             'Dynamically customize the full product catalog for individual users',
           image: (
             <img
-              src={SHARED_SVGS.CatalogExperienceIcon}
+              src={SHARED_SVGS.CatalogExperienceIconNew}
               alt=""
               width={32}
               height={32}
@@ -194,7 +193,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
             'Place orders through text messages, handwritten notes, or cart-based workflows.',
           image: (
             <img
-              src={SHARED_SVGS.OrderFormatIcon}
+              src={SHARED_SVGS.OrderFormatIconNew}
               alt=""
               width={32}
               height={32}

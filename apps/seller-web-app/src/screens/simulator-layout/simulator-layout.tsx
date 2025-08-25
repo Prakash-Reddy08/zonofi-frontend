@@ -57,7 +57,7 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
           <span
             className={`simulator-layout-left-body-heading ${
               contentIndex && contentIndex === 5 ? 'heading-override' : ''
-            } primary-font-bold`}
+            } primary-font-semibold`}
           >
             {leftBodyHeading}
           </span>

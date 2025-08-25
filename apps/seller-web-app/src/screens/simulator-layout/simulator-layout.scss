@@ -7,8 +7,18 @@
 .simulator-layout {
   @include flexGap(row, 12px);
   padding: 24px 40px;
-  flex: 1;
+  // flex: 1;
   overflow: hidden;
+  align-items: flex-start;
+  min-height: 100%;
+  box-sizing: border-box;
+  background-image: radial-gradient(
+      510px at 20% 63%,
+      #ddcafc,
+      #ddd3f8,
+      transparent 70%
+    ),
+    radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%);
 
   &-left {
     @include flexGap(column, 16px);
@@ -16,20 +26,25 @@
     background-color: #ffffff;
     border-radius: 16px;
     width: 342px;
+    height: auto;
+    flex: 0 0 auto;
+    border: 1px solid #d9d9d9;
 
     &-header {
       @include flexGap(row, 16px);
       align-items: center;
 
       &-text {
-        font-size: 14px;
-        line-height: 20px;
+        font-size: 16px;
+        line-height: 22px;
         color: #000000;
       }
 
       &-icon {
         padding: 8px;
         cursor: pointer;
+        display: flex;
+        align-items: center;
       }
     }
 
@@ -41,13 +56,15 @@
 
     &-body {
       @include flexGap(column, 12px);
-      flex: 1;
-      overflow: hidden;
+      // flex: 1;
+      // overflow: hidden;
+      overflow: visible;
       position: relative;
 
       &-heading {
-        color: #000000;
-        font-size: 24px;
+        color: #262626;
+        font-size: 14px;
+        line-height: 20px;
 
         &.heading-override {
           font-size: 16px;
@@ -294,6 +311,9 @@
     padding: 24px;
     background-color: #ffffff;
     flex: 1;
+    height: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d9d9d9;
 
     &-header {
       @include flexGap(row, 0px);
