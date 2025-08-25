@@ -1,0 +1,79 @@
+.threads-dashboard-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &-title {
+    font-size: 18px;
+  }
+
+  &-options {
+    display: flex;
+    justify-content: space-between;
+
+    &-tabs {
+      display: flex;
+      background-color: #efefef;
+      border-radius: 5px;
+    }
+
+    &-tab {
+      padding: 6px 2px;
+      width: 100px;
+      font-size: 14px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 5px;
+
+      &-active {
+        color: #fff;
+        background-color: #34a7e8;
+      }
+    }
+    &-filters {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      &-search,
+      &-download,
+      &-info-keyboard,
+      &-info-help {
+        display: flex;
+        align-items: center;
+        padding: 8px;
+      }
+      &-calender {
+        display: flex;
+        width: 230px;
+        align-items: center;
+        padding: 8px;
+        gap: 8px;
+        border-radius: 6px;
+        border: 1px solid #d9d9d9;
+        background: #fff;
+      }
+      &-info {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: #fff;
+      }
+      &-view-mode {
+        display: flex;
+        padding: 4px 8px;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+      }
+    }
+  }
+  .vertical-divider {
+    width: 1px;
+    align-self: stretch;
+    background: #bfbfbf;
+  }
+}
