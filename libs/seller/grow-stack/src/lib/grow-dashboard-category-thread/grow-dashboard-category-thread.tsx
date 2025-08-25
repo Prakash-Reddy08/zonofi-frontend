@@ -1,16 +1,15 @@
-import React, { useMemo } from 'react';
-import './threads-dashboard-category-thread.scss';
-import { ThreadsDashboardChannelItem } from '../thread-dashboard-channel-item/thread-dashboard-channel-item';
+import React from 'react';
+import './grow-dashboard-category-thread.scss';
+import { GrowDashboardChannelItem } from '../grow-dashboard-channel-item/grow-dashboard-channel-item';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-import { FilterCustomerData } from '../threads-dashboard-views/model';
+import { FilterCustomerData } from '../grow-dashboard-views/model';
 import { SHARED_SVGS } from '@zonofi/shared';
-interface ThreadsDashboardCategoryThreadProps {
+interface GrowDashboardCategoryThreadProps {
   data: FilterCustomerData;
   categoryType: 'Order' | 'Campaign' | 'All';
 }
-export const ThreadsDashboardCategoryThread: React.FC<
-  ThreadsDashboardCategoryThreadProps
+export const GrowDashboardCategoryThread: React.FC<
+  GrowDashboardCategoryThreadProps
 > = ({ data }) => {
   const iconToShow = () => {
     switch (data.lifeCycleState) {
@@ -40,25 +39,25 @@ export const ThreadsDashboardCategoryThread: React.FC<
   };
 
   return (
-    <div className="threads-dashboard-category-thread">
-      <div className="threads-dashboard-category-thread-top">
-        <div className="threads-dashboard-category-thread-top-channel-details">
+    <div className="grow-dashboard-category-thread">
+      <div className="grow-dashboard-category-thread-top">
+        <div className="grow-dashboard-category-thread-top-channel-details">
           <ZoAvatar
             title={data.customerName}
             variant={AvatarSizeVariants.SMALL}
           />
-          <div className="threads-dashboard-category-thread-top-channel-details-name primary-font-semibold">
+          <div className="grow-dashboard-category-thread-top-channel-details-name primary-font-semibold">
             {data.customerName}
           </div>
         </div>
-        <ThreadsDashboardChannelItem
+        <GrowDashboardChannelItem
           img={iconToShow()}
           leftText={data.text}
           rightText="12 Jan, 10:28 Am  •  ₹24,433  •  Qty:239"
           onClick={() => {}}
         />
       </div>
-      <div className="threads-dashboard-category-thread-bottom"></div>
+      <div className="grow-dashboard-category-thread-bottom"></div>
     </div>
   );
 };

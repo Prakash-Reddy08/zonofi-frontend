@@ -1,6 +1,6 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import { lazy } from 'react';
-import { JTBDScreen } from '../../../screens';
+import { GrowDashboard, JTBDScreen } from '../../../screens';
 
 const HomeLayout = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.HomeLayout }))
@@ -21,6 +21,11 @@ const miscSellerAppRoutes = [
     value: ALL_ROUTES.JTBD_PAGE.path,
     element: JTBDScreen,
     permissions: ALL_ROUTES.JTBD_PAGE.permissions,
+  },
+  {
+    value: ALL_ROUTES.GROW_DASHBOARD.path,
+    element: GrowDashboard,
+    permissions: ALL_ROUTES.GROW_DASHBOARD.permissions,
   },
   {
     value: '/authenticate',

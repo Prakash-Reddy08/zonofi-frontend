@@ -4,7 +4,7 @@ import {
   FilterCategoryData,
   OrderCategoryColumns,
   TabsCategories,
-} from '@zonofi/comms-threads-stack';
+} from '@zonofi/grow-stack';
 import { useState } from 'react';
 
 const initializeFilterCategoryData = (): FilterCategoryData => ({
@@ -112,7 +112,7 @@ const initializeFilterCategoryData = (): FilterCategoryData => ({
   },
 });
 
-export const useThreadsDashboard = () => {
+export const useGrowDashboard = () => {
   const [activeTab, setActiveTab] = useState(1);
   const [filterCategoryData, setFilterCategoryData] =
     useState<FilterCategoryData>(initializeFilterCategoryData());
