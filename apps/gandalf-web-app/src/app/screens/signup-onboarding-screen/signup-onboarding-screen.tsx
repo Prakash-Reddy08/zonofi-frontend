@@ -4,6 +4,7 @@ import {
   AgentReadyModal,
   CustomInputTextArea,
   EmptyTestAgentView,
+  MobileWhatsappSimulator,
   PNGS,
   SVGS,
   WelcomeModal,
@@ -32,7 +33,7 @@ export const SignupOnboardingScreen: React.FC = () => {
   return (
     <>
       <div className="signup-onboarding-screen">
-        <ChatSimulatorApp />
+        <MobileWhatsappSimulator />
         {shouldTrainAgent && <WelcomeModal open={showWelcomeModal} />}
         {shouldTrainAgent && (
           <AgentReadyModal onClose={testAIAgent} open={showAgentReadyModal} />

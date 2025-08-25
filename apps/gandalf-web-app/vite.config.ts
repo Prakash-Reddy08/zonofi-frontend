@@ -5,6 +5,7 @@ import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
 // import federation from '@originjs/vite-plugin-federation';
 import { federation } from '@module-federation/vite';
+import path from 'path';
 
 function stripVQueryForDeps(): Plugin {
   return {
@@ -44,8 +45,33 @@ export default defineConfig({
     stripVQueryForDeps(),
     svgr({
       svgrOptions: {
+        plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
+        svgoConfig: {
+          plugins: [
+            {
+              name: 'removeViewBox',
+              active: false,
+            },
+          ],
+        },
         exportType: 'default',
+        namedExport: 'ReactComponent',
+        ref: false,
+        titleProp: true,
+        template: (variables, { tpl }) => {
+          return tpl`
+${variables.imports};
+${variables.interfaces};
+const ${variables.componentName} = (${variables.props}) => (
+  ${variables.jsx}
+);
+${variables.componentName}.displayName = "${variables.componentName}";
+export { ${variables.componentName} as ReactComponent };
+export default ${variables.componentName};
+`;
+        },
       },
+      include: '**/*.svg',
     }),
     react(),
     federation({
@@ -55,7 +81,7 @@ export default defineConfig({
         'chat-simulator-app': {
           type: 'module',
           name: 'chat-simulator-app',
-          entry: 'http://localhost:4201/remoteEntry.js',
+          entry: 'http://localhost:4205/remoteEntry.js',
         },
       },
     }),
@@ -68,6 +94,7 @@ export default defineConfig({
   // },
   resolve: {
     dedupe: ['react', 'react-dom', 'react-redux', '@reduxjs/toolkit'],
+
     alias: [
       { find: /^react-native$/, replacement: 'react-native-web' },
       {
@@ -77,6 +104,82 @@ export default defineConfig({
       { find: 'react-native-localization', replacement: 'react-localization' },
       { find: 'react-native-maps', replacement: 'react-native-web-maps' },
       { find: 'victory-native', replacement: 'victory' },
+      // React Native mocks
+      {
+        find: 'react-native-fast-image',
+        replacement: path.resolve(
+          __dirname,
+          '../../mocks/react-native-fast-image.js'
+        ),
+      },
+      {
+        find: 'react-native-svg',
+        replacement: path.resolve(__dirname, '../../mocks/react-native-svg.js'),
+      },
+      {
+        find: 'react-native-gesture-handler',
+        replacement: path.resolve(
+          __dirname,
+          '../../mocks/react-native-gesture-handler.js'
+        ),
+      },
+      {
+        find: 'react-native-reanimated',
+        replacement: path.resolve(
+          __dirname,
+          '../../mocks/react-native-reanimated.js'
+        ),
+      },
+      {
+        find: 'react-native-safe-area-context',
+        replacement: path.resolve(
+          __dirname,
+          '../../mocks/react-native-safe-area-context.js'
+        ),
+      },
+      {
+        find: '@react-native-async-storage/async-storage',
+        replacement: path.resolve(__dirname, '../../mocks/async-storage.js'),
+      },
+      {
+        find: '@react-native-community/netinfo',
+        replacement: path.resolve(__dirname, '../../mocks/netinfo.js'),
+      },
+      {
+        find: 'react-native-device-info',
+        replacement: path.resolve(
+          __dirname,
+          '../../mocks/react-native-device-info.js'
+        ),
+      },
+      {
+        find: 'react-native-permissions',
+        replacement: path.resolve(
+          __dirname,
+          '../../mocks/react-native-permissions.js'
+        ),
+      },
+      {
+        find: 'react-native-blob-util',
+        replacement: path.resolve(
+          __dirname,
+          '../../mocks/react-native-blob-util.js'
+        ),
+      },
+      {
+        find: 'react-native-shimmer-placeholder',
+        replacement: path.resolve(
+          __dirname,
+          '../../mocks/react-native-shimmer-placeholder.js'
+        ),
+      },
+      {
+        find: 'react-native-vector-icons',
+        replacement: path.resolve(
+          __dirname,
+          '../../mocks/react-native-vector-icons'
+        ),
+      },
     ],
   },
 

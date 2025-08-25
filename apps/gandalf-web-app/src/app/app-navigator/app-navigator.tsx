@@ -32,8 +32,10 @@ import {
   useLazyGetUserChannelGroupsQuery,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
+import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 
 export const AppNavigator = () => {
+  usePubnubListener();
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [searchParams] = useSearchParams();
   const encodedAuthData = searchParams.get('data');
