@@ -55,6 +55,9 @@ const agentConfiguration = {
 
 const env = getConfigValue('ENV');
 
+if (__DEV__) {
+  require('../../../tools/reactotron-config');
+}
 if (!__DEV__) {
   try {
     NewRelic.startAgent(appToken, agentConfiguration);
