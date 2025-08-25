@@ -277,6 +277,7 @@ export function PriceListTable(props: PriceListStackProps) {
             navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
               state: {
                 id: item.priceListId,
+                totalProducts: item.noOfProducts,
               },
             }),
         },
@@ -288,6 +289,7 @@ export function PriceListTable(props: PriceListStackProps) {
             navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
               state: {
                 id: item.priceListId,
+                totalProducts: item.noOfProducts,
               },
             }),
         },

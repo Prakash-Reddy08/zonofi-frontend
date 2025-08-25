@@ -61,6 +61,7 @@ interface EditColumnData {
 
 export const EditPriceList = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [cfaNames, setCfaNames] = useState([]);
   const [segments, setSegments] = useState([]);
   const [tableData, setTableData] = useState<EditColumnData[]>([]);
@@ -120,6 +121,7 @@ export const EditPriceList = () => {
   }, [searchKey, tableData]);
 
   const priceListId = useLocation().state.id;
+  const totalProducts = location?.state?.totalProducts || 20;
 
   useEffect(() => {
     if (!selectedPrincipal && !priceListId) return;
@@ -375,7 +377,12 @@ export const EditPriceList = () => {
               onClick={() => {
                 !disableEdit &&
                   navigate(
-                    `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`
+                    `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`,
+                    {
+                      state: {
+                        totalProducts: totalProducts,
+                      },
+                    }
                   );
                 removeSearchKey();
               }}
