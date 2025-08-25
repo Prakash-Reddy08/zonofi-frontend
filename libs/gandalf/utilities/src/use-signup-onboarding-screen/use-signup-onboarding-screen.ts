@@ -159,37 +159,45 @@ export const useSignupOnboardingScreen = () => {
     }
   }, [s3Keys, workspace?.id, getIndexingStatusReq, cleanupPolling]);
 
-  const trainWithSampleFile = () => {
+  const fetchSampleFile = async (): Promise<File> => {
     const fileName = `${workspace?.industry}.txt`;
-    console.log('test: workspace: ', workspace);
-    console.log('test: industry: ', workspace?.industry);
+    const response = await fetch(fileUrl);
+    if (!response.ok) throw new Error('Failed to fetch sample file');
+    const blob = await response.blob();
 
-    fetch(fileUrl)
-      .then((response) => {
-        if (!response.ok) throw new Error('Failed to fetch sample file');
-        return response.blob();
-      })
-      .then((blob) => {
-        const file = new File([blob], fileName, {
-          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        });
-        setFiles([file]);
+    return new File([blob], fileName, { type: 'text/plain' });
+  };
 
-        const uploadReq = [
-          {
-            name: file.name,
-            suffix: file.name,
-            documentType: 'knowledge',
-            type: 'file',
-          },
-        ];
+  const getSampleFile = async () => {
+    try {
+      const file = await fetchSampleFile();
+      setFiles([file]);
+    } catch (err) {
+      console.error('Error loading sample file:', err);
+    }
+  };
 
-        uploadFilesReq({
-          params: { sellerWorkspaceId: workspace?.id },
-          body: { uploadReq },
-        });
-      })
-      .catch((err) => console.error('Error loading sample file:', err));
+  const trainWithSampleFile = async () => {
+    try {
+      const file = await fetchSampleFile();
+      setFiles([file]);
+
+      const uploadReq = [
+        {
+          name: file.name,
+          suffix: file.name,
+          documentType: 'knowledge',
+          type: 'file',
+        },
+      ];
+
+      uploadFilesReq({
+        params: { sellerWorkspaceId: workspace?.id },
+        body: { uploadReq },
+      });
+    } catch (err) {
+      console.error('Error loading sample file:', err);
+    }
   };
 
   useEffect(() => {
@@ -205,6 +213,7 @@ export const useSignupOnboardingScreen = () => {
   useEffect(() => {
     if (fetchWorkspacesRes?.isSuccess) {
       if (workspace?.id) {
+        getSampleFile();
         if (showOnboardingDialog) {
           trainWithSampleFile();
         }
