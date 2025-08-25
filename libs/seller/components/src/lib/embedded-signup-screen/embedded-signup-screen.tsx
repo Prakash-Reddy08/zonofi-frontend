@@ -6,6 +6,7 @@ import {
   dispatch,
   getWorkspace,
   getUser,
+  useApiLogsWhatsappMutation,
   //   updateUserId,
   // getUserId,
 } from '@zonofi/seller-rtk-store';
@@ -74,6 +75,7 @@ export const EmbeddedSignupScreen: React.FC<{
   const [facebookSDKLoaded, setFacebookSDKLoaded] =
     React.useState<boolean>(true);
   const [embeddedSignupCallback] = useEmbeddedSignupCallbackMutation();
+  const [ApiLogs] = useApiLogsWhatsappMutation();
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
   const firmName = workspaceData?.spaceName;
@@ -144,70 +146,100 @@ export const EmbeddedSignupScreen: React.FC<{
       fjs.parentNode.insertBefore(js, fjs);
     })(document, 'script', 'facebook-jssdk');
 
-    // window.addEventListener('message', async (event) => {
-    //   if (
-    //     event.origin !== 'https://www.facebook.com' &&
-    //     event.origin !== 'https://web.facebook.com'
-    //   ) {
-    //     console.log('event.origin: ', event);
-    //     return;
-    //   }
-    //   try {
-    //     console.log('event.data: ', event); // remove after testing
-    //     const data = JSON.parse(event.data);
-    //     console.log('message event: ', data); // remove after testing
+    window.addEventListener('message', async (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        const logPayload = {
+          logs: [
+            {
+              level: 'INFO',
+              message: 'Page loaded successfully',
+              metadata: data,
+              source: 'page-tracker',
+              userId: userId,
+              sessionId: '',
+              timestamp: Date.now(),
+            },
+          ],
+        };
+        ApiLogs(logPayload);
+      } catch (err) {
+        const logPayload = {
+          logs: [
+            {
+              level: 'INFO',
+              message: 'Page loaded successfully',
+              metadata: event,
+              source: 'page-tracker',
+              userId: userId,
+              sessionId: '',
+              timestamp: Date.now(),
+            },
+          ],
+        };
+        ApiLogs(logPayload);
+      }
 
-    //     console.log('data.event : ', data.event);
-
-    //     if (data.event === 'FINISH') {
-    //       console.log('getting finish event');
-    //       setIsSuccess(true);
-    //     }
-    //     if (data.type === 'WA_EMBEDDED_SIGNUP') {
-    //       console.log('message event: ', data); // remove after testing
-    //       const payload: any = {
-    //         sellerWorkspaceId: sellerWorkspaceId,
-    //         event: data.event,
-    //         esLinkID: esLinkId,
-    //         data: {},
-    //       };
-    //       if (data.event === 'START') {
-    //         // No additional data needed for START
-    //       } else if (data.event === 'CANCEL') {
-    //         payload.data = {
-    //           current_step:
-    //             data.data.current_step ||
-    //             AbandonedFlowScreens.BUSINESS_ACCOUNT_SELECTION,
-    //         };
-    //       } else if (data.event === 'ERROR') {
-    //         payload.data = {
-    //           error_message: data.data.error_message || 'Unknown error',
-    //         };
-    //       } else if (
-    //         data.event === 'FINISH' ||
-    //         data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
-    //       ) {
-    //         console.log(userIdFromStore, 'userIdFromStore');
-    //         if (userId && userId?.length > 0) {
-    //           console.log('userId : ', userId);
-    //           //   await updateAgentFlowProgress(userId, 3);
-    //         }
-    //         if (data.data) {
-    //           payload.data = {
-    //             phone_number_id: data.data.phone_number_id,
-    //             waba_id: data.data.waba_id,
-    //           };
-    //         }
-    //       }
-    //       // your code goes here
-    //       embeddedSignupCallback(payload);
-    //     }
-    //   } catch {
-    //     console.log('message event: ', event.data); // remove after testing
-    //     // your code goes here
-    //   }
-    // });
-
+      if (
+        event.origin !== 'https://www.facebook.com' &&
+        event.origin !== 'https://web.facebook.com'
+      ) {
+        console.log('event.origin: ', event);
+        return;
+      }
+      try {
+        console.log('event.data: ', event); // remove after testing
+        const data = JSON.parse(event.data);
+        console.log('message event: ', data); // remove after testing
+        console.log('data.event : ', data.event);
+        if (data.event === 'FINISH') {
+          console.log('getting finish event');
+          setIsSuccess(true);
+        }
+        if (data.type === 'WA_EMBEDDED_SIGNUP') {
+          console.log('message event: ', data); // remove after testing
+          const payload: any = {
+            sellerWorkspaceId: sellerWorkspaceId,
+            event: data.event,
+            esLinkID: esLinkId,
+            data: {},
+          };
+          if (data.event === 'START') {
+            // No additional data needed for START
+          } else if (data.event === 'CANCEL') {
+            payload.data = {
+              current_step:
+                data.data.current_step ||
+                AbandonedFlowScreens.BUSINESS_ACCOUNT_SELECTION,
+            };
+          } else if (data.event === 'ERROR') {
+            payload.data = {
+              error_message: data.data.error_message || 'Unknown error',
+            };
+          } else if (
+            data.event === 'FINISH' ||
+            data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
+          ) {
+            console.log(userIdFromStore, 'userIdFromStore');
+            if (userId && userId?.length > 0) {
+              console.log('userId : ', userId);
+              //   await updateAgentFlowProgress(userId, 3);
+            }
+            if (data.data) {
+              payload.data = {
+                phone_number_id: data.data.phone_number_id,
+                waba_id: data.data.waba_id,
+              };
+            }
+          }
+          // your code goes here
+          embeddedSignupCallback(payload);
+        }
+      } catch {
+        console.log('message event: ', event.data); // remove after testing
+        // your code goes here
+      }
+    });
     return () => {
       // Clean up the event listener on component unmount
       window.removeEventListener('message', () => {});
