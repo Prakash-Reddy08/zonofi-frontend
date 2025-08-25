@@ -4,13 +4,33 @@ import react from '@vitejs/plugin-react';
 import dts from 'vite-plugin-dts';
 import * as path from 'path';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
+import svgr from 'vite-plugin-svgr';
 
 export default defineConfig({
   cacheDir: '../../../node_modules/.vite/gandalf-components',
 
   plugins: [
+    svgr({
+      svgrOptions: {
+        plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
+        svgoConfig: {
+          plugins: [
+            {
+              name: 'removeViewBox',
+              active: false,
+            },
+          ],
+        },
+        exportType: 'named',
+        namedExport: 'ReactComponent',
+        ref: true,
+        titleProp: true,
+      },
+      include: '**/*.svg',
+    }),
     react(),
     nxViteTsPaths(),
+
     dts({
       entryRoot: 'src',
       tsConfigFilePath: path.join(__dirname, 'tsconfig.lib.json'),
