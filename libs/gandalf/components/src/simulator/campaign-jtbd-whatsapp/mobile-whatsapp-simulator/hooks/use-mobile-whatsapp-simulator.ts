@@ -200,7 +200,7 @@ export const useMobileWhatsappSimulator = ({
       sellerWorkspaceId: workspaceId,
       body: {},
     });
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
     if (getCampaignsListRes?.isSuccess && getCampaignsListRes?.data) {

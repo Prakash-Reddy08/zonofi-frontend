@@ -294,7 +294,7 @@ export const useLoginSignupScreen = () => {
         // });
         trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails });
         // goToStep(SignUpStepEnum.LAUNCH);
-        navigate('/launch');
+        handleLaunchApp();
         if (isProduction) regenerateTokenAPIFn();
       }
     } else if (registerSellerAPIResponse.isError) {
