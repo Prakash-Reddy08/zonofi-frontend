@@ -2,8 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 
-const BUILD_DIR = 'dist/apps/zo-sync-electron'; // Your build folder
-const PACKAGE_JSON_PATH = 'package.json'; // Existing package.json
+const BUILD_DIR = '../dist/apps/zo-sync-electron'; // Your build folder
+const PACKAGE_JSON_PATH = '../package.json'; // Existing package.json
 
 // Recursively get all .js files
 function getJsFiles(dir) {
