@@ -38,7 +38,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   const restrictCheckin = useMemo(
     () => !trip.tripId || (enableTripStockEntry && !trip.stock.length),
-    [enableTripStockEntry, trip.stock.length, trip.tripId]
+    [enableTripStockEntry, trip.stock.length, trip.tripId],
   );
 
   const handleGoBack = () => {
@@ -50,7 +50,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
     navigation.canGoBack() && navigation.goBack();
     if (route.params?.isOpenChatAction)
       dispatch(
-        updateChatActionDrawer({ open: true, type: chatActionDrawer?.type })
+        updateChatActionDrawer({ open: true, type: chatActionDrawer?.type }),
       );
   };
 
@@ -59,7 +59,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
       if (restrictCheckin) {
         restrictCheckinRef.current?.present();
       }
-    }, [restrictCheckin])
+    }, [restrictCheckin]),
   );
 
   return (

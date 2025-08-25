@@ -379,8 +379,10 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
             width: ACTUAL_WIDTH * 0.28,
           },
         ]}
+        enableDynamicSizing={false}
+        snapPoints={['44%']}
       >
-        <View>
+        <View style={[globalStyles.flex1, globalStyles.justifyContentSpcbtwn]}>
           <View
             style={[
               globalStyles.alignSelfFlexStart,
@@ -433,25 +435,27 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
               </View>
             ))}
           </View>
-          <GradientButton
-            onPress={onCheckin}
-            isLoading={checkinResponse.isLoading}
-            disabled={checkinResponse.isLoading}
-            containerStyle={[
-              globalStyles.alignItemsCenter,
-              globalStyles.borderRd12,
-              globalStyles.pV16,
-              globalStyles.mH16,
-              globalStyles.mT30,
-              globalStyles.mB8,
-            ]}
-            gradientColor={Array(2).fill(
-              colors['lightTheme'][
-                checkinResponse.isLoading ? 'grey' : 'black'
-              ],
-            )}
-            text={Strings.YES_CHECK_IN}
-          />
+          <View>
+            <GradientButton
+              onPress={onCheckin}
+              isLoading={checkinResponse.isLoading}
+              disabled={checkinResponse.isLoading}
+              containerStyle={[
+                globalStyles.alignItemsCenter,
+                globalStyles.borderRd12,
+                globalStyles.pV16,
+                globalStyles.mH16,
+                globalStyles.mT30,
+                globalStyles.mB16,
+              ]}
+              gradientColor={Array(2).fill(
+                colors['lightTheme'][
+                  checkinResponse.isLoading ? 'grey' : 'black'
+                ],
+              )}
+              text={Strings.YES_CHECK_IN}
+            />
+          </View>
         </View>
       </BottomSheet>
     </>
