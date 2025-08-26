@@ -6,3 +6,4 @@ export * from './test-agent-screen/test-agent-screen';
 export * from './signup-splash-screen/signup-splash-screen';
 export * from './signup-onboarding-screen/signup-onboarding-screen';
 export * from './retrain-agent-screen/retrain-agent-screen';
+export * from './signup-launch-screen/signup-launch-screen';

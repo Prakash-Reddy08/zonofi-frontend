@@ -14,6 +14,7 @@ import { EmptyTestAgentView } from '../../../signup-jtbd';
 
 interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator?: (url: string) => void;
+  navigateToLaunchScreen?: () => void;
   navigateToRetrainScreen?: () => void;
   noFrame?: boolean;
   setContentIndex?: (val: number) => void;
@@ -26,10 +27,11 @@ export const MobileWhatsappSimulator: React.FC<
   MobileWhatsappSimulatorProps
 > = ({
   changeToZonoMoneySimulator,
+  navigateToLaunchScreen,
   navigateToRetrainScreen,
   noFrame = false,
   setContentIndex,
-  showBottomStrip = false,
+  showBottomStrip = true,
   showTopStrip = false,
   viewSampleFile,
 }) => {
@@ -37,6 +39,7 @@ export const MobileWhatsappSimulator: React.FC<
     chatContainerRef,
     chatInputBorderRadius,
     containerRef,
+    feedbackCount,
     firmName,
     groupedMessages,
     handleKeyDown,
@@ -50,6 +53,7 @@ export const MobileWhatsappSimulator: React.FC<
     publishQuickReply,
     publishReaction,
     sendWhatsappMessage,
+    setFeedbackCount,
     setMsgText,
     quickReply,
   } = useMobileWhatsappSimulator({ setContentIndex });
@@ -149,9 +153,10 @@ export const MobileWhatsappSimulator: React.FC<
             onMenuClick={onMenuClick}
             publishQuickReply={publishQuickReply}
             publishReaction={publishReaction}
+            setFeedbackCount={setFeedbackCount}
           />
         )}
-        {showBottomStrip && (
+        {feedbackCount.good > 1 && (
           <div className="signup-onboarding-screen-body-bottom-strip">
             <div className="signup-onboarding-screen-body-bottom-strip-left">
               <img
@@ -166,7 +171,9 @@ export const MobileWhatsappSimulator: React.FC<
             </div>
             <div className="signup-onboarding-screen-body-bottom-strip-right">
               <ZoButton
-                onClick={() => {}}
+                onClick={() => {
+                  navigateToLaunchScreen?.();
+                }}
                 label={'Get it on Whatsapp'}
                 className="get-btn"
                 size="small"

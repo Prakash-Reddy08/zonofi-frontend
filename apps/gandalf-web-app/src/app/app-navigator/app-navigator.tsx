@@ -10,6 +10,7 @@ import {
   BuildKnowledgeScreen,
   LoginSignupScreen,
   RetrainAgentScreen,
+  SignupLaunchScreen,
   SignupOnboardingScreen,
   TestAgentScreen,
   WabaSetupScreen,
@@ -89,6 +90,10 @@ export const AppNavigator = () => {
             <Route
               path={SIGNUP_ONBOARDING.VIEW_SAMPLE_FILE.path}
               element={<ViewSampleFileScreen />}
+            />
+            <Route
+              path={SIGNUP_ONBOARDING.SIGNUP_LAUNCH.path}
+              element={<SignupLaunchScreen />}
             />
             {/* <Route path={AGENT_SETUP_ROUTE.path} element={<AgentSetupScreen />} /> */}
 

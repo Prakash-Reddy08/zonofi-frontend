@@ -40,6 +40,10 @@ export const useMobileWhatsappSimulator = ({
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [msgId, setMsgId] = useState<string>('');
+  const [feedbackCount, setFeedbackCount] = useState<{
+    good: number;
+    bad: number;
+  }>({ good: 0, bad: 0 });
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(
     getChannelMessages(channelId)
@@ -282,6 +286,7 @@ export const useMobileWhatsappSimulator = ({
     chatInputBorderRadius,
     containerRef,
     customer,
+    feedbackCount,
     firmName: workspace?.spaceName || '',
     groupedMessages,
     handleKeyDown,
@@ -298,6 +303,7 @@ export const useMobileWhatsappSimulator = ({
     publishWhatsappMessage,
     scrollToBottom,
     sendWhatsappMessage,
+    setFeedbackCount,
     setMenuItems,
     setMsgText,
     quickReply,

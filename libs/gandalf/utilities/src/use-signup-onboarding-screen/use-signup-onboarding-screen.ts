@@ -117,6 +117,10 @@ export const useSignupOnboardingScreen = () => {
     navigate(SIGNUP_ONBOARDING.RETRAIN_AGENT.path);
   };
 
+  const navigateToLaunchScreen = () => {
+    navigate(SIGNUP_ONBOARDING.SIGNUP_LAUNCH.path);
+  };
+
   const sendWhatsappMessage = () => {
     //write logic to send whatsapp message through mock api
   };
@@ -290,6 +294,7 @@ export const useSignupOnboardingScreen = () => {
     handleKeyDown,
     logoutUser,
     msgText,
+    navigateToLaunchScreen,
     navigateToRetrainScreen,
     sendWhatsappMessage,
     setMsgText,

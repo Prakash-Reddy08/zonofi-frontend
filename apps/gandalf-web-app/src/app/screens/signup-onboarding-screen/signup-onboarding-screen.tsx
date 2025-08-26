@@ -9,6 +9,7 @@ import { useSignupOnboardingScreen } from '@zonofi/gandalf-utilities';
 
 export const SignupOnboardingScreen: React.FC = () => {
   const {
+    navigateToLaunchScreen,
     navigateToRetrainScreen,
     showAgentReadyModal,
     showOnboardingDialog,
@@ -20,6 +21,7 @@ export const SignupOnboardingScreen: React.FC = () => {
   return (
     <div className="signup-onboarding-screen">
       <MobileWhatsappSimulator
+        navigateToLaunchScreen={navigateToLaunchScreen}
         navigateToRetrainScreen={navigateToRetrainScreen}
         noFrame={true}
         viewSampleFile={viewSampleFile}

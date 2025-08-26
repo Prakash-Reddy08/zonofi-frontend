@@ -127,6 +127,13 @@ import MobileWhatsappBackground from './pngs/mobile-whatsapp-background.png';
 import BackIcon from './svgs/back-icon.svg?url';
 import AddBlueIcon from './svgs/add-blue.svg?url';
 import WelcomeModalImage from './pngs/welcome-modal-image.png';
+import CampaignImage1 from './pngs/campaign-image-1.png';
+import CampaignImage2 from './pngs/campaign-image-2.png';
+import CampaignImage3 from './pngs/campaign-image-3.png';
+import CampaignImage4 from './pngs/campaign-image-4.png';
+import CampaignImage5 from './pngs/campaign-image-5.png';
+import CopyBlueIcon from './svgs/copy-blue.svg?url';
+import ShareBlueIcon from './svgs/share-blue.svg?url';
 
 import DesktopSplashScreen1 from './gifs/desktop-splash-screen-1.gif';
 import DesktopSplashScreen2 from './gifs/desktop-splash-screen-2.gif';
@@ -223,7 +230,10 @@ export const SVGS = {
   SendOutlinedIcon,
   BackIcon,
   AddBlueIcon,
+  CopyBlueIcon,
+  ShareBlueIcon,
 };
+
 export const PNGS = {
   Loader,
   Announce,
@@ -253,6 +263,11 @@ export const PNGS = {
   MonitorImage,
   MobileWhatsappBackground,
   WelcomeModalImage,
+  CampaignImage1,
+  CampaignImage2,
+  CampaignImage3,
+  CampaignImage4,
+  CampaignImage5,
 };
 export const GIFS = {
   DeployAgent,
