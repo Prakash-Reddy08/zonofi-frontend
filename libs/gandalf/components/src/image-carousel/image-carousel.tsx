@@ -55,6 +55,8 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({ images }) => {
         setIsAnimating(false);
       }, 500);
       return () => clearTimeout(timer);
+    } else {
+      return () => {};
     }
   }, [isAnimating]);
 
