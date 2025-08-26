@@ -97,7 +97,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedTab = location.state && location.state.selectedTab;
   const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails
+    getPrincipalWorkspaceDetails,
   );
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
@@ -322,7 +322,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName),
         {
           state: location.state,
-        }
+        },
       );
     } else {
       navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, { state: location.state });
@@ -568,13 +568,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
       addListInputItems({
         inputItems: invoiceFilterItems,
         key: ListInputItemOptions.invoice,
-      })
+      }),
     );
     dispatch(
       addListInputItems({
         inputItems: schemeFilterItems,
         key: ListInputItemOptions.scheme,
-      })
+      }),
     );
   }, []);
 
@@ -598,9 +598,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
       navigate(
         CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
           id,
-          selectedPrincipalName
+          selectedPrincipalName,
         ),
-        { state: location.state }
+        { state: location.state },
       );
     } else if (loggedInUserType === 'principal') {
       navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
@@ -611,7 +611,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id)}?customerId=${
           location.state?.customerId
         }`,
-        { state: location.state }
+        { state: location.state },
       );
     }
 
@@ -679,7 +679,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             item?.refOrderNumberL?.toLowerCase().includes(searchTerm) ||
             item?.erpOrderNumber?.toLowerCase().includes(searchTerm)
           );
-        })
+        }),
       );
     } else {
       setFilteredData(response?.data?.lines);
@@ -709,7 +709,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const isDownLoading = useMemo(
     () => downloadResponse.isLoading || downloadResponse.isFetching,
-    [downloadResponse]
+    [downloadResponse],
   );
 
   const unconfirmedLines = useMemo(() => {
@@ -728,7 +728,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     const orderLines = [];
     selectedIds?.forEach((item: string) => {
       const selectedLine = response?.data?.lines?.find(
-        (line) => line?.poFileLineId === item
+        (line) => line?.poFileLineId === item,
       );
       orderLines?.push({
         sku: selectedLine?.productVariant?.sku,
@@ -759,7 +759,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     discountType: DiscountType;
   }) => {
     const oldLineData = filteredData?.find(
-      (line) => line?.productVariantId === updatedLineData?.productVariantId
+      (line) => line?.productVariantId === updatedLineData?.productVariantId,
     );
     setEditingLineId(updatedLineData?.poFileLineId);
     let lines: UpdatedLine = {
@@ -932,7 +932,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
-          })
+          }),
         );
       } else {
         dispatch(
@@ -941,7 +941,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
-          })
+          }),
         );
       }
     }
@@ -975,7 +975,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           filteredData?.find(
             (line) =>
               editingLineId === line?.poFileLineId ||
-              editingLineId === line?.productVariantId?.toString()
+              editingLineId === line?.productVariantId?.toString(),
           )
         ) {
           // Update case
@@ -1002,7 +1002,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         } else if (
           replacingLine &&
           filteredData?.find(
-            (line) => line?.poFileLineId === replacingLine?.poFileLineId
+            (line) => line?.poFileLineId === replacingLine?.poFileLineId,
           )
         ) {
           // Replace case
@@ -1040,7 +1040,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         // Delete case
         setFilteredData([
           ...filteredData?.filter(
-            (line) => line?.productVariantId !== deletingLine?.productVariantId
+            (line) => line?.productVariantId !== deletingLine?.productVariantId,
           ),
         ]);
       }
@@ -1081,7 +1081,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             canDisplay: true,
             responseStatus: 'Error',
             position: 'left',
-          })
+          }),
         );
       } else if (
         (editOrderResponse?.error as any)?.data?.message?.message ===
@@ -1096,7 +1096,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             canDisplay: true,
             responseStatus: 'Error',
             position: 'left',
-          })
+          }),
         );
       } else {
         dispatch(
@@ -1106,7 +1106,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             canDisplay: true,
             responseStatus: 'Error',
             position: 'left',
-          })
+          }),
         );
       }
     }
@@ -1124,7 +1124,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             canDisplay: true,
             responseStatus: 'Error',
             position: 'left',
-          })
+          }),
         );
       }
     }
@@ -1138,7 +1138,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        })
+        }),
       );
       goBack();
     } else if (notifyToBuyerResponse.isError) {
@@ -1148,7 +1148,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
-        })
+        }),
       );
     }
   }, [notifyToBuyerResponse]);
@@ -1161,7 +1161,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        })
+        }),
       );
       goBack();
     } else if (submitResponse.isError) {
@@ -1171,7 +1171,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
-        })
+        }),
       );
     }
   }, [submitResponse]);
@@ -1189,7 +1189,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        })
+        }),
       );
     }
   }, [updateCoNumberResponse]);
@@ -1240,7 +1240,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               console.log('event: ', event);
               if (event?.data !== '') {
                 const eventResponse: MappingEventResponse = JSON.parse(
-                  event?.data
+                  event?.data,
                 );
                 const eventData = eventResponse?.data;
                 if (isArray(eventData)) {
@@ -1314,7 +1314,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               console.log('err', err);
               throw new Error(err);
             },
-          }
+          },
         );
       } catch (error) {
         console.log('error: ', error);
@@ -1366,7 +1366,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           (curInvoice) => ({
             id: curInvoice.invoiceId,
             invoiceNumber: curInvoice.invoiceNumber,
-          })
+          }),
         )}
         onDownload={(type: string, downloadtype: string) => {
           onDownloadOrder && onDownloadOrder(type, downloadtype);
@@ -1463,7 +1463,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                   updateColumnToggleState({
                     key: columnKey,
                     toggleColumn: val.key,
-                  })
+                  }),
                 );
               },
             }}
@@ -1569,7 +1569,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           updatedLineData,
           poFileLineId,
           addMultipleLines,
-          fromAddProduct
+          fromAddProduct,
         ) => {
           if (actionType === 'addLine') {
             onAddNewProduct(updatedLineData);
@@ -1677,7 +1677,7 @@ const styles = StyleSheet.create({
     width: '48%',
     marginRight: '1%',
     paddingVertical: '1%',
-    border: '1px solid #5281B0',
+    // border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
   },

@@ -51,14 +51,14 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
   const [downloadInvoice, downloadInvoiceResponse] =
     useDownloadOrderInvoiceMutation();
   const [selectedId, setSelectedIds] = useState(
-    InvoiceSelectedType.WITHOUT_HEADER
+    InvoiceSelectedType.WITHOUT_HEADER,
   );
   const { handleInvoiceDownload } = useHandleInvoiceDownload({
     invoiceId: downLoadOptions?.invoiceIds[0] ?? '',
   });
 
   const isDisable = selectedInvoiceIds?.some(
-    (x) => x?.id === downLoadOptions?.invoiceIds[0]
+    (x) => x?.id === downLoadOptions?.invoiceIds[0],
   );
 
   useEffect(() => {
@@ -259,12 +259,14 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
                     alignSelf: 'flex-start',
                     marginLeft: 5,
                   }}
-                  textStyle={{
-                    ...globalStyles.font12,
-                    textAlign: 'center',
-                    ...theme.fontConfig.semiBold,
-                    color: colors.white.color,
-                  }}
+                  textStyle={[
+                    {
+                      textAlign: 'center',
+                      fontSize: 12,
+                      color: colors.white.color,
+                    },
+                    theme.fontConfig.semiBold,
+                  ]}
                 />
               </>
             )}

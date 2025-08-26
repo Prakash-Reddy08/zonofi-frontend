@@ -99,7 +99,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const cartSummary = useAppSelector(getCartSummary);
 
   const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails
+    getPrincipalWorkspaceDetails,
   );
   useEffect(() => {
     fetch({
@@ -168,7 +168,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
 
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       const findInventories = selectedFilters.find(
-        (x) => x[0] === 'CFA Inventory'
+        (x) => x[0] === 'CFA Inventory',
       );
       const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
@@ -189,7 +189,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
             'Status ' &&
             'Category' &&
             'CFA Inventory' &&
-            'Stock Level'
+            'Stock Level',
         )
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const collections = selectedCollections
@@ -300,7 +300,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         name={highlight(item?.productVariants[0]?.name, searchKey)}
         sku={highlight(item?.productVariants[0]?.sku, searchKey)}
         item={item?.productVariants[0]}
-        pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
+        pts={((item?.productVariants[0]?.price ?? 0) / 100)?.toFixed(2)}
         moq={item?.productVariants[0]?.minOrderQty}
         currentStock={item?.productVariants[0]?.stock}
         collections={[
@@ -365,7 +365,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         const productInCart =
           orderLines.find(
             (x: POLineData) =>
-              x?.productVariantId === (object?.id || object?.productVariantId)
+              x?.productVariantId === (object?.id || object?.productVariantId),
           )?.quantity || 0;
         return { ...object, id: object.id, productInCart };
       });

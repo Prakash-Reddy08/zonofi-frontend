@@ -108,7 +108,8 @@ module.exports = composePlugins(
             !/\/react-native-confirmation-code-field\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&
             !/\/react-native-lightbox-v2\//.test(content) &&
-            !/\/react-native-easy-icon\//.test(content)
+            !/\/react-native-easy-icon\//.test(content) &&
+            !/\/@react-native\/assets-registry\//.test(content)
           );
         },
         use: [

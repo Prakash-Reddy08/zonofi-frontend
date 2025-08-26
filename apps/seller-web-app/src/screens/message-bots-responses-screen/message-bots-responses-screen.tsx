@@ -32,15 +32,15 @@ export const MessageBotsResponsesScreen: React.FC = () => {
       },
       {
         title: 'Created by',
-        value: '' ?? '-',
+        value: '-',
       },
       {
         title: 'Created on',
-        value: '' ?? '-',
+        value: '-',
       },
       {
         title: 'Total Responses',
-        value: '' ?? '-',
+        value: '-',
       },
     ],
     [],

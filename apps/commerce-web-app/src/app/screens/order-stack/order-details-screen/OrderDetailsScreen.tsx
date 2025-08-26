@@ -148,7 +148,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails
+    getPrincipalWorkspaceDetails,
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const [fetch, response] = useGetOrderDetailsMutation();
@@ -202,10 +202,10 @@ export const OrderDetailsScreen: React.FC = () => {
         Number(
           summaryResponse?.data?.customers?.length > 0
             ? summaryResponse?.data?.customers[0]?.creditLimit
-            : 0
-        )
+            : 0,
+        ),
       ),
-    [summaryResponse]
+    [summaryResponse],
   );
 
   const onSave = (updatedLineData: {
@@ -219,7 +219,7 @@ export const OrderDetailsScreen: React.FC = () => {
     discountType?: DiscountType;
   }) => {
     const oldLineData = filteredData?.find(
-      (line) => line?.productVariant?.id === updatedLineData?.productVariantId
+      (line) => line?.productVariant?.id === updatedLineData?.productVariantId,
     );
     setEditingLineId(updatedLineData?.productVariantId);
     let lines: UpdatedLine = {
@@ -327,10 +327,10 @@ export const OrderDetailsScreen: React.FC = () => {
         sellerWorkspaceId: workspaceId,
         inviteId: response?.data?.customerId,
         startDate: moment(
-          new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+          new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         ).format('YYYY-MM-DD'),
         endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
-          'YYYY-MM-DD'
+          'YYYY-MM-DD',
         ),
         divisionId: !_.isEmpty(response?.data?.divisions)
           ? response?.data?.divisions[0]?.divisionId
@@ -363,7 +363,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
 
   const [sortBy, setSortBy] = useState(
-    location?.state?.importSource === 'manual' ? 'pts' : ''
+    location?.state?.importSource === 'manual' ? 'pts' : '',
   );
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [showWarningModal, setShowWarningModal] = useState(false);
@@ -422,7 +422,7 @@ export const OrderDetailsScreen: React.FC = () => {
     loggedInUserType !== 'distributor' &&
     isUserPermittedToAcceptOrder &&
     BeforeConfirmedOrderStatuses.includes(
-      orderDetailsSummary?.status as OrderStatusEnum
+      orderDetailsSummary?.status as OrderStatusEnum,
     );
 
   const showCancelOrderBtn = useMemo(() => {
@@ -447,7 +447,7 @@ export const OrderDetailsScreen: React.FC = () => {
     loggedInUserType !== 'distributor' &&
     isUserPermittedToEditOrder &&
     BeforeConfirmedOrderStatuses.includes(
-      orderDetailsSummary?.status as OrderStatusEnum
+      orderDetailsSummary?.status as OrderStatusEnum,
     );
 
   const invoiceFilterItems = [
@@ -528,11 +528,11 @@ export const OrderDetailsScreen: React.FC = () => {
         date={moment(item?.createdAt).format('DD/MM/YYYY')}
         title={highlight(
           item?.productVariant?.translations[0]?.name?.toString() ?? '',
-          searchKey
+          searchKey,
         )}
         pts={getFormattedAmount(Number(item?.unitPrice))}
         tax={`${getFormattedAmount(
-          Number(item.linePriceWithTax) - Number(item.linePrice)
+          Number(item.linePriceWithTax) - Number(item.linePrice),
         )} ${
           item.taxLines && !_.isEmpty(item.taxLines)
             ? `(${item.taxLines[0]?.taxCategory})`
@@ -551,11 +551,11 @@ export const OrderDetailsScreen: React.FC = () => {
     if (loggedInUserType === 'distributor') {
       navigate(
         CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(
-          selectedPrincipal.spaceName
+          selectedPrincipal.spaceName,
         ),
         {
           state: location.state,
-        }
+        },
       );
     } else {
       navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, { state: location.state });
@@ -621,14 +621,14 @@ export const OrderDetailsScreen: React.FC = () => {
       if (isTrue) {
         setFilteredData(
           response?.data?.lines?.filter(
-            (item) => item?.isMultiMappingAvailable?.toString() === 'true'
-          )
+            (item) => item?.isMultiMappingAvailable?.toString() === 'true',
+          ),
         );
       } else {
         setFilteredData(
           response?.data?.lines?.filter(
-            (item) => item?.isMultiMappingAvailable?.toString() === 'false'
-          )
+            (item) => item?.isMultiMappingAvailable?.toString() === 'false',
+          ),
         );
       }
     }
@@ -662,18 +662,18 @@ export const OrderDetailsScreen: React.FC = () => {
       if (sortDirection === 'ASC') {
         tempData = tempData?.sort(
           (a, b) =>
-            Number(a?.discountedUnitPrice) - Number(b?.discountedUnitPrice)
+            Number(a?.discountedUnitPrice) - Number(b?.discountedUnitPrice),
         );
       } else {
         tempData = tempData?.sort(
           (a, b) =>
-            Number(b?.discountedUnitPrice) - Number(a?.discountedUnitPrice)
+            Number(b?.discountedUnitPrice) - Number(a?.discountedUnitPrice),
         );
       }
     }
     if (!_.isUndefined(divisionIds) && divisionIds?.length) {
       tempData = tempData?.filter((item) =>
-        divisionIds?.includes(item?.divisionId)
+        divisionIds?.includes(item?.divisionId),
       );
     }
 
@@ -711,19 +711,19 @@ export const OrderDetailsScreen: React.FC = () => {
       addListInputItems({
         inputItems: invoiceFilterItems,
         key: ListInputItemOptions.invoice,
-      })
+      }),
     );
     dispatch(
       addListInputItems({
         inputItems: schemeFilterItems,
         key: ListInputItemOptions.scheme,
-      })
+      }),
     );
     dispatch(
       addListInputItems({
         inputItems: divisionFilterItems,
         key: ListInputItemOptions.divisions,
-      })
+      }),
     );
   }, [filteredData]);
 
@@ -760,7 +760,7 @@ export const OrderDetailsScreen: React.FC = () => {
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        })
+        }),
       );
       goBack();
     } else if (submitResponse.isError) {
@@ -770,7 +770,7 @@ export const OrderDetailsScreen: React.FC = () => {
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
-        })
+        }),
       );
     }
   }, [submitResponse]);
@@ -821,7 +821,7 @@ export const OrderDetailsScreen: React.FC = () => {
               ?.toLowerCase()
               .includes(searchTerm?.toLowerCase())
           );
-        })
+        }),
       );
     } else {
       setFilteredData(filteredData);
@@ -858,7 +858,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (response?.data?.lines?.length > 0) {
       selectedIds.forEach((id) => {
         const selectedLine = response?.data?.lines.find(
-          (line) => line.id === id
+          (line) => line.id === id,
         );
         if (selectedLine) {
           lines.push({
@@ -930,7 +930,7 @@ export const OrderDetailsScreen: React.FC = () => {
         updateSelectedCustomerDetails({
           id: response?.data?.customerId,
           name: response?.data?.distributorName,
-        })
+        }),
       );
     }
   }, [response]);
@@ -1166,7 +1166,7 @@ export const OrderDetailsScreen: React.FC = () => {
     const orderLines = [];
     selectedIds?.forEach((item: number) => {
       const selectedLine = response?.data?.lines?.find(
-        (line) => line?.id === item
+        (line) => line?.id === item,
       );
       orderLines?.push({
         sku: selectedLine?.productVariant?.sku,
@@ -1199,7 +1199,7 @@ export const OrderDetailsScreen: React.FC = () => {
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        })
+        }),
       );
     }
   }, [updateCoNumberResponse]);
@@ -1283,11 +1283,11 @@ export const OrderDetailsScreen: React.FC = () => {
           ...filteredData
             ?.filter(
               (line) =>
-                line?.productVariant?.id !== deletingLine?.productVariantId
+                line?.productVariant?.id !== deletingLine?.productVariantId,
             )
             ?.filter(
               (line) =>
-                line?.productVariant?.id !== deletingLine?.productVariant?.id
+                line?.productVariant?.id !== deletingLine?.productVariant?.id,
             ),
         ]);
       }
@@ -1318,7 +1318,7 @@ export const OrderDetailsScreen: React.FC = () => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
-          })
+          }),
         );
       } else {
         dispatch(
@@ -1327,7 +1327,7 @@ export const OrderDetailsScreen: React.FC = () => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
-          })
+          }),
         );
       }
     }
@@ -1345,7 +1345,7 @@ export const OrderDetailsScreen: React.FC = () => {
             canDisplay: true,
             responseStatus: 'Error',
             position: 'left',
-          })
+          }),
         );
       }
     }
@@ -1531,7 +1531,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   updateColumnToggleState({
                     key: columnConfigKey,
                     toggleColumn: val.key,
-                  })
+                  }),
                 );
               },
             }}
@@ -1599,7 +1599,7 @@ export const OrderDetailsScreen: React.FC = () => {
           updatedLineData,
           poFileLineId,
           addMultipleLines,
-          fromAddProduct
+          fromAddProduct,
         ) => {
           if (actionType === 'addLine') {
             onAddNewProduct(updatedLineData);
@@ -1710,7 +1710,7 @@ const styles = StyleSheet.create({
     width: '48%',
     marginRight: '1%',
     paddingVertical: '1%',
-    border: '1px solid #5281B0',
+    // border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
   },

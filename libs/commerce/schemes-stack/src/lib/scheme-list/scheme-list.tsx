@@ -86,7 +86,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         if (keyboardItemMetaData.keyboardActiveIndex !== 0) {
           newCurrentIndex = Math.max(
             keyboardItemMetaData.keyboardActiveIndex - 1,
-            -1
+            -1,
           );
           setKeyboardItemMetaData((prevState) => {
             return {
@@ -101,7 +101,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         event.preventDefault();
         newCurrentIndex = Math.min(
           keyboardItemMetaData.keyboardActiveIndex + 1,
-          (schemes?.length ?? 0) - 1
+          (schemes?.length ?? 0) - 1,
         );
         setKeyboardItemMetaData((prevState) => {
           return {
@@ -152,7 +152,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     scrollToItem(
       containerRef,
       listItemRefs,
-      keyboardItemMetaData.keyboardActiveIndex
+      keyboardItemMetaData.keyboardActiveIndex,
     );
   };
 
@@ -248,14 +248,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             schemeItem={item}
           />
         ),
-        pts: item.pts ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}` : '-',
+        pts: item.pts ? `₹${(Number(item.pts ?? 0) / 100).toFixed(2)}` : '-',
         minQty: item?.minimumQty,
         freeQty: isBuyXGetY ? item.qtyY : '-',
         discount: isBuyXGetY
           ? '-'
           : item.discountPercentage
-          ? `${item.discountPercentage}%`
-          : '-',
+            ? `${item.discountPercentage}%`
+            : '-',
         addToCart: {
           keyboardItemMetaData: { ...keyboardItemMetaData, itemIndex: index },
           enabled:
@@ -264,17 +264,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           id: Number(
             JSON.parse(
               isBuyXGetY
-                ? item.variantIdsX ?? '[0]'
-                : item.productVariantIds ?? '[0]'
-            )[0]
+                ? (item.variantIdsX ?? '[0]')
+                : (item.productVariantIds ?? '[0]'),
+            )[0],
           ),
           baseUom: item.baseUom ? item.baseUom : '-',
           minOrderQty: isBuyXGetY
             ? Number(item.qtyXFrom)
-            : item.minimumQty ?? 1,
+            : (item.minimumQty ?? 1),
           maxOrderQty: isBuyXGetY
             ? Number(item.qtyXTo)
-            : item.maximumQty ?? 100,
+            : (item.maximumQty ?? 100),
           packSize: item?.packSize ?? '1',
         },
         action: (
@@ -356,7 +356,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         ?.filter((x: any) => x?.productInCart === 0 && x?.id)
         ?.map((x: any) => x?.id);
       const tempRow = schemes?.filter(
-        (x: any) => x?.productInCart === 0 && x?.id
+        (x: any) => x?.productInCart === 0 && x?.id,
       );
       if (selectedIds?.length !== 0) {
         setSelectedIds([]);
@@ -384,7 +384,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     setSortDirection,
     SHARED_SVGS.SortIcon,
     onOpenDrawer,
-    checkboxData
+    checkboxData,
   );
 
   const tableParams = useMemo(() => {
@@ -425,16 +425,16 @@ export const getToolTipMap = (scheme: Scheme) => {
   const image = isComingSoon
     ? SVGS.CommingSoon
     : isExpired
-    ? SVGS.Expired
-    : SVGS.Active;
+      ? SVGS.Expired
+      : SVGS.Active;
   const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
-    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
-        'Do MMMM YYYY'
-      )}`;
+      ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+          'Do MMMM YYYY',
+        )}`;
   const className = 'primary-font-regular';
 
   const styles = {

@@ -31,6 +31,9 @@ module.exports = composePlugins(
       'react-native-localization': 'react-localization',
       'react-native-maps': 'react-native-web-maps',
       'victory-native': 'victory',
+      'pdfjs-dist/build/pdf.worker.min.js': require.resolve(
+        'pdfjs-dist/build/pdf.worker.min.js',
+      ),
     };
 
     config.watchOptions = {
@@ -100,7 +103,8 @@ module.exports = composePlugins(
             !/\/react-native-confirmation-code-field\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&
             !/\/react-native-lightbox-v2\//.test(content) &&
-            !/\/react-native-easy-icon\//.test(content)
+            !/\/react-native-easy-icon\//.test(content) &&
+            !/\/@react-native\/assets-registry\//.test(content)
           );
         },
         // include: function (content) {

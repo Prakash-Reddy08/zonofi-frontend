@@ -3,22 +3,14 @@ import './embedded-signup-screen.scss';
 import {
   useAppSelector,
   useEmbeddedSignupCallbackMutation,
-  dispatch,
   getWorkspace,
-  getUser,
+  getUserId,
   useApiLogsWhatsappMutation,
-  //   updateUserId,
-  // getUserId,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { PNGS, SVGS } from '@zonofi/zono-money-design-system';
 import { getConfigValue } from '@zonofi/common';
 import { DrawerWrapperNew, ZoButton } from '@zonofi/zo-components';
-// import { dispatch, updateUserId, getUserId } from '@zonofi/zono-money-store';
-// import {
-//   getAgentFlowProgress,
-//   updateAgentFlowProgress,
-// } from '@zonofi/zono-money-helpers';
 
 export enum AbandonedFlowScreens {
   BUSINESS_ACCOUNT_SELECTION = 'BUSINESS_ACCOUNT_SELECTION',
@@ -68,7 +60,7 @@ export const EmbeddedSignupScreen: React.FC<{
   isEmbeddedSignupScreenOpen: boolean;
   onClose: () => void;
 }> = ({ isEmbeddedSignupScreenOpen, onClose }) => {
-  const userIdFromStore = useAppSelector(getUser)?.id;
+  const userIdFromStore = useAppSelector(getUserId);
   const appURL = getConfigValue('LOGIN');
   const [isSuccess, setIsSuccess] = React.useState(false);
   const workspaceData = useAppSelector(getWorkspace);

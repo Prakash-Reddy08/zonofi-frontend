@@ -129,14 +129,14 @@ const Item = (props: any) => {
         'SUCCESS',
         `${groupName} has been removed Sucessfully from ${name}`,
         true,
-        5000
+        5000,
       );
       setShowModal(false);
     } else {
       setShowModal(false);
       AlertMessage(
         'ERROR',
-        'Something went wrong, Please try after some time.'
+        'Something went wrong, Please try after some time.',
       );
     }
   };
@@ -294,8 +294,8 @@ const Item = (props: any) => {
             ? theme.drawer.background
             : theme.primary
           : theme.enableEdit
-          ? theme.drawer.background
-          : theme.primary,
+            ? theme.drawer.background
+            : theme.primary,
         paddingBottom: 10,
       }}
     >
@@ -334,7 +334,7 @@ const Item = (props: any) => {
                     }
                   >
                     {x.breadcrum?.map((x, index) =>
-                      getBreadCrumb(x, index, limit)
+                      getBreadCrumb(x, index, limit),
                     )}
                   </View>
                   {x.childItem?.map((x) => {
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginLeft: '2.4%',
     fontSize: 12,
-    font: 'normal normal normal 12px/16px Fira Sans',
+    // font: 'normal normal normal 12px/16px Fira Sans',
   },
   row: {
     flexDirection: 'row',

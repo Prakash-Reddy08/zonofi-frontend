@@ -13,7 +13,7 @@ const DateInput = (props) => {
     <div style={{ marginTop: 20, display: 'flex', alignItems: 'center' }}>
       <Text
         style={[
-          fonts.regular,
+          // fonts.regular,
           fontSize.p2,
           //@ts-ignore
 
@@ -34,7 +34,7 @@ const DateInput = (props) => {
       </div>
       <Text
         style={[
-          fonts.regular,
+          // fonts.regular,
           fontSize.p2,
           //@ts-ignore
           { color: colors.white, marginHorizontal: 14 },

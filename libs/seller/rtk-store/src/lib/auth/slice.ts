@@ -241,10 +241,10 @@ export const userSlice = createSlice({
 
     updateUserPermissions(
       state,
-      action: PayloadAction<UserPermissionsResponse[]>
+      action: PayloadAction<UserPermissionsResponse[]>,
     ) {
       state.userPermissions = action?.payload?.flatMap((item) =>
-        item?.permissions?.map((permission) => permission.slug)
+        item?.permissions?.map((permission) => permission.slug),
       );
     },
     updateMappingDataForSupportUser(state, action: any) {
@@ -300,41 +300,41 @@ export const userSlice = createSlice({
       userApi.endpoints.sendOTP.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.onSendOTPSuccess(state, action);
-      }
+      },
     );
     builder.addMatcher(
       userApi.endpoints.resendOTP.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.onResendOTPSuccess(state, action);
-      }
+      },
     );
     builder.addMatcher(
       userApi.endpoints.verifyOTP.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.onAuthSuccess(state, action);
-      }
+      },
     );
     builder.addMatcher(
       userApi.endpoints.regenerateToken.matchFulfilled,
-      (state, action) => userSlice.caseReducers.onRefreshToken(state, action)
+      (state, action) => userSlice.caseReducers.onRefreshToken(state, action),
     );
     builder.addMatcher(
       userApi.endpoints.getUserPermissions.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.updateUserPermissions(state, action);
-      }
+      },
     );
     builder.addMatcher(
       userApi.endpoints.getUser.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.updateUser(state, action);
-      }
+      },
     );
     builder.addMatcher(
       userApi.endpoints.getMappedWorkspacesForSupportUser.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.updateMappingDataForSupportUser(state, action);
-      }
+      },
     );
   },
 });
@@ -378,120 +378,130 @@ export const getUserAuthState = (rootState: RootState): UserAuthState =>
 
 export const getToken = createSelector(
   getUserAuthState,
-  (state) => state?.token
+  (state) => state?.token,
 );
 
 export const getRefreshToken = createSelector(
   getUserAuthState,
-  (state) => state.refreshToken
+  (state) => state.refreshToken,
 );
 
 export const getUserData = createSelector(
   getUserAuthState,
-  (state) => state.userData
+  (state) => state.userData,
 );
 
 export const getUserId = createSelector(
   getUserAuthState,
-  (state) => state.userData?.id
+  (state) => state.userData?.id,
 );
 
 export const getLastMessageTimeToken = createSelector(
   getUserAuthState,
-  (state) => state.lastMessageTimeToken
+  (state) => state.lastMessageTimeToken,
 );
 
 export const getFCMToken = createSelector(
   getUserAuthState,
-  (state) => state.fcmToken
+  (state) => state.fcmToken,
 );
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
 
 export const getEmailOtp = createSelector(
   getUserAuthState,
-  (state) => state.emailOtp
+  (state) => state.emailOtp,
 );
 
 export const getResendOtp = createSelector(
   getUserAuthState,
-  (state) => state.resendOtp
+  (state) => state.resendOtp,
 );
 
 export const getIsAuthenticated = createSelector(
   getUserAuthState,
-  (state) => state.isAuthenticated
+  (state) => state.isAuthenticated,
 );
 
 export const getIsInvite = createSelector(
   getUserAuthState,
-  (state) => state.isInvite
+  (state) => state.isInvite,
 );
 
 export const getUserRoles = createSelector(
   getUserAuthState,
-  (state) => state.userRoles
+  (state) => state.userRoles,
 );
 export const getOtpPayloadValue = createSelector(
   getUserAuthState,
-  (state) => state.otpPayloadValue
+  (state) => state.otpPayloadValue,
 );
 
 export const getMappingDataForSupportUser = createSelector(
   getUserAuthState,
-  (state) => state.mappingDataForSupportUser
+  (state) => state.mappingDataForSupportUser,
 );
 export const getLoginTime = createSelector(
   getUserAuthState,
-  (state) => state.loginTime
+  (state) => state.loginTime,
 );
 
 export const getIsLoggedInOnBehalf = createSelector(
   getUserAuthState,
-  (state) => state.userData?.loggedInOnBehalfData?.isLoggedInOnBehalf || false
+  (state) => state.userData?.loggedInOnBehalfData?.isLoggedInOnBehalf || false,
 );
 
 export const getLoggedInOnBehalfWorkspaceId = createSelector(
   getUserAuthState,
-  (state) => state.userData?.loggedInOnBehalfData?.workspaceId
+  (state) => state.userData?.loggedInOnBehalfData?.workspaceId,
 );
 
 export const getPushNotificationToken = createSelector(
   getUserAuthState,
-  (state) => state.pushNotificationToken
+  (state) => state.pushNotificationToken,
 );
 
 export const getfeedsScreenLastVisitedTime = createSelector(
   getUserAuthState,
-  (state) => state.feedsScreenLastVisitedTime
+  (state) => state.feedsScreenLastVisitedTime,
 );
 
 export const getUserInviteId = createSelector(
   getUserAuthState,
-  (state) => state.userData?.inviteId
+  (state) => state.userData?.inviteId,
 );
 
 export const getIsPaymentModalOpen = createSelector(
   getUserAuthState,
-  (state) => state.isPaymentModalOpen
+  (state) => state.isPaymentModalOpen,
 );
 
 export const getIsWabaSetupDrawerOpen = createSelector(
   getUserAuthState,
-  (state) => state.isWabaSetupDrawerOpen
+  (state) => state.isWabaSetupDrawerOpen,
 );
 
 export const getBookSlotDrawerOpen = createSelector(
   getUserAuthState,
-  (state) => state.bookSlotDrawerOpen
+  (state) => state.bookSlotDrawerOpen,
 );
 
 export const getIsEmbeddedSignupScreenOpen = createSelector(
   getUserAuthState,
-  (state) => state.isEmbeddedSignupScreenOpen
+  (state) => state.isEmbeddedSignupScreenOpen,
 );
 
 export const getChosenPlanInMyAccount = createSelector(
   getUserAuthState,
-  (state) => state.chosenPlanInMyAccount
+  (state) => state.chosenPlanInMyAccount,
+);
+
+export const findCfaId = createSelector(
+  getUserAuthState,
+  (state) => state.userData.cfaIDs,
+);
+
+export const getUserPermissions = createSelector(
+  getUserAuthState,
+  (state) => state.userPermissions,
 );

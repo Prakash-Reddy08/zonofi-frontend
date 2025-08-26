@@ -68,10 +68,10 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
       orderLines?.find(
         (x: POLineData) =>
           schemeDetails?.productVariantId &&
-          x?.productVariantId === schemeDetails?.productVariantId
+          x?.productVariantId === schemeDetails?.productVariantId,
       )?.quantity || 0,
 
-    [orderLines, schemeDetails]
+    [orderLines, schemeDetails],
   );
 
   const offer_details = schemeDetails?.slabs?.map((slab) => {
@@ -234,7 +234,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 ]}
               >
                 {`${getSelectedDay(schemeDetails?.startsAt)} - ${getSelectedDay(
-                  schemeDetails?.endsAt
+                  schemeDetails?.endsAt,
                 )}`}
               </Text>
             </View>
@@ -264,7 +264,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 heading={isPharmConnect ? 'PTS' : 'Buying Price'}
                 value={
                   schemeDetails?.pts.toString()
-                    ? `₹ ${(Number(schemeDetails?.pts) / 100 ?? 0).toFixed(2)}`
+                    ? `₹ ${(Number(schemeDetails?.pts ?? 0) / 100).toFixed(2)}`
                     : `-`
                 }
               />
@@ -276,7 +276,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 heading={isPharmConnect ? 'PTR' : 'Selling Price'}
                 value={
                   schemeDetails?.ptr
-                    ? `₹ ${(Number(schemeDetails?.ptr) / 100 ?? 0).toFixed(2)}`
+                    ? `₹ ${(Number(schemeDetails?.ptr ?? 0) / 100).toFixed(2)}`
                     : '-'
                 }
               />
@@ -286,7 +286,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 heading={'MRP'}
                 value={
                   schemeDetails?.mrp !== '-'
-                    ? `₹ ${(Number(schemeDetails?.mrp) / 100 ?? 0).toFixed(2)}`
+                    ? `₹ ${(Number(schemeDetails?.mrp ?? 0) / 100).toFixed(2)}`
                     : `-`
                 }
               />

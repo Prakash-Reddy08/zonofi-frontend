@@ -57,7 +57,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         promotionIds: [],
         promotionNames: [],
       },
-    [lines, product]
+    [lines, product],
   );
 
   const [value, setValue] = useState(orderline?.quantity?.toString() || '0');
@@ -159,7 +159,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 onBlur={(e) => {
                   const qty = Number(e?.target.value);
                   onEdit(
-                    !isNaN(qty) ? qty.toString() : orderline.quantity.toString()
+                    !isNaN(qty)
+                      ? qty.toString()
+                      : orderline.quantity.toString(),
                   );
                 }}
               />
@@ -189,7 +191,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               type="font-awesome5"
               color={theme.secondary}
               size={14}
-              style={globalStyles.mL4}
+              style={{ marginLeft: 4 }}
             />
           </span>
         )}

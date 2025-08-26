@@ -14,7 +14,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import { ChannelCustomType, ChannelMetaData } from '../types';
 import { formatChannelMetaData } from '../functions';
 import { usePubNub } from 'pubnub-react';
-import Pubnub from 'pubnub';
+import Pubnub, { AppContext } from 'pubnub';
 
 const BATCH_SIZE = 100;
 type ChannelDataEntry = Record<string, Partial<ChannelDetails>>;
@@ -46,13 +46,13 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
 
   const nextPageTokenRef = useRef<NextPageToken>(
     Object.fromEntries(
-      Object.values(ChannelCustomType).map((x) => [x, undefined])
-    ) as NextPageToken
+      Object.values(ChannelCustomType).map((x) => [x, undefined]),
+    ) as NextPageToken,
   );
   const hasNextPageRef = useRef<HasNextPage>(
     Object.fromEntries(
-      Object.values(ChannelCustomType).map((x) => [x, true])
-    ) as HasNextPage
+      Object.values(ChannelCustomType).map((x) => [x, true]),
+    ) as HasNextPage,
   );
   const channelDataRef = useRef<ChannelDataEntry>({});
   const unreadCountInputDataRef = useRef<ChannelUnreadCountEntry>({
@@ -70,8 +70,8 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
       type === ChannelCustomType.All
         ? `channel.custom.type LIKE "*thread"`
         : type === ChannelCustomType.Zoai
-        ? `channel.custom.title == "zo.ai"`
-        : `channel.custom.type == "${type}"`;
+          ? `channel.custom.title == "zo.ai"`
+          : `channel.custom.type == "${type}"`;
     return `(${filterType}) && ${constantFilter}`;
   }, [sIds, type]);
 
@@ -104,7 +104,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
         unreadCountInputDataRef.current.metadata[channelId] = metadata;
       }
     },
-    []
+    [],
   );
 
   const fetchUnreadMessageCount = useCallback(async () => {
@@ -139,16 +139,16 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const handleFetchChannelMetadataApi = useCallback(
     async (
       filter: string,
-      nextPageToken: string | undefined
+      nextPageToken: string | undefined,
     ): Promise<{
       hasNextPage: boolean;
       next: string | undefined;
     } | null> => {
       if (!pubnub) return null;
 
-      const response: Pubnub.ManageMembershipsResponse<
-        Pubnub.ObjectCustom,
-        Pubnub.ObjectCustom
+      const response: AppContext.GetMembershipsResponse<
+        AppContext.CustomData,
+        AppContext.CustomData
       > = await pubnub.objects.getMemberships({
         uuid,
         include: {
@@ -186,7 +186,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
 
       return { hasNextPage: true, next: response.next };
     },
-    [fetchUnreadMessageCount, processChannelData, pubnub, uuid]
+    [fetchUnreadMessageCount, processChannelData, pubnub, uuid],
   );
 
   const fetchDataWithoutPagination = useCallback(
@@ -194,7 +194,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
       while (hasNextPageAllRef.current) {
         const response = await handleFetchChannelMetadataApi(
           filter,
-          nextPageTokenAllRef.current
+          nextPageTokenAllRef.current,
         );
 
         if (!response) return;
@@ -208,7 +208,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
         }
       }
     },
-    [handleFetchChannelMetadataApi]
+    [handleFetchChannelMetadataApi],
   );
 
   const fetchChannelMetadata = useCallback(
@@ -217,7 +217,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
       const nextPageToken = nextPageTokenRef.current[type];
       const response = await handleFetchChannelMetadataApi(
         filter,
-        nextPageToken
+        nextPageToken,
       );
       if (!response) return;
       hasNextPageRef.current[type] = response.hasNextPage;
@@ -227,7 +227,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
         hasNextPageRef.current[type] = false;
       }
     },
-    [filter, handleFetchChannelMetadataApi, type]
+    [filter, handleFetchChannelMetadataApi, type],
   );
 
   const fetchChannelMetadataByIds = useCallback(
@@ -238,7 +238,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
         .join(' || ');
       await fetchDataWithoutPagination(`(${filter}) && (${channelIdFilter})`);
     },
-    [fetchDataWithoutPagination, filter]
+    [fetchDataWithoutPagination, filter],
   );
 
   const fetchChannelMetadataByCustomerIds = useCallback(
@@ -249,7 +249,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
         .join(' || ');
       await fetchDataWithoutPagination(`(${filter}) && (${customerIdFilter})`);
     },
-    [fetchDataWithoutPagination, filter]
+    [fetchDataWithoutPagination, filter],
   );
 
   const fetchChannelMetadataByUpdatedTimeGreaterThan = useCallback(
@@ -257,14 +257,14 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
       const updatedTimeFilter = `channel.updated >= "${updatedTime}"`;
       await handleFetchChannelMetadataApi(
         `${filter} && ${updatedTimeFilter}`,
-        undefined
+        undefined,
       ).then((res) => {
         if (res) {
           dispatch(updateGreaterThanChannelsFetchedForNotFoundChannel(true));
         }
       });
     },
-    [filter, handleFetchChannelMetadataApi]
+    [filter, handleFetchChannelMetadataApi],
   );
 
   const fetchChannelMetadataByUpdatedTimeLessThan = useCallback(
@@ -272,14 +272,14 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
       const updatedTimeFilter = `channel.updated <= "${updatedTime}"`;
       await handleFetchChannelMetadataApi(
         `${filter} && ${updatedTimeFilter}`,
-        undefined
+        undefined,
       ).then((res) => {
         if (res) {
           dispatch(updateLessThanChannelsFetchedForNotFoundChannel(true));
         }
       });
     },
-    [filter, handleFetchChannelMetadataApi]
+    [filter, handleFetchChannelMetadataApi],
   );
 
   return {

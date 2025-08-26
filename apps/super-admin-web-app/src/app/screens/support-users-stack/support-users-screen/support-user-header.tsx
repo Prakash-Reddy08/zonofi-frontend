@@ -170,7 +170,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             mainText: role?.title,
             id: role?.id,
           };
-        })
+        }),
       );
     }
   }, [rolesResponse]);
@@ -218,7 +218,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           mainText: i?.spaceName,
           id: { id: i?.id, isSeller: i?.isSeller, isBuyer: i?.isBuyer },
         };
-      })
+      }),
     );
   }, [customersResponse]);
 
@@ -431,12 +431,12 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
         {renderContent(
           'Mobile Number (Login Id)',
           userCreatedResponse?.data?.user?.mobile?.slice(3),
-          true
+          true,
         )}
         {renderContent(
           'Email Address (Login Id)',
           userCreatedResponse?.data?.user?.email,
-          true
+          true,
         )}
         {renderContent('Role', userCreatedResponse?.data?.user?.role, false)}
       </View>
@@ -459,13 +459,13 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
         title: 'Hold',
       },
     ],
-    []
+    [],
   );
 
   useEffect(() => {
     const filteredCustomerList = customersList.filter((cli) => {
       const listOfSelectedCustomerWorkspaceIds = customerRoleMapping.map(
-        (crmi) => crmi.workspaceId
+        (crmi) => crmi.workspaceId,
       );
       return !listOfSelectedCustomerWorkspaceIds.includes(cli.id);
     });
@@ -687,17 +687,17 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                         handleCustomerRoleMappingChange(
                           index,
                           customerData.id,
-                          'workspaceId'
+                          'workspaceId',
                         );
                         handleCustomerRoleMappingChange(
                           index,
                           customerData.isBuyer,
-                          'isBuyer'
+                          'isBuyer',
                         );
                         handleCustomerRoleMappingChange(
                           index,
                           customerData.isSeller,
-                          'isSeller'
+                          'isSeller',
                         );
                         fetchCFA({ workspaceId: customerData.id });
                         setSelectedWorkspaceId(customerData.id);
@@ -742,7 +742,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                               handleCustomerRoleMappingChange(
                                 index,
                                 'member',
-                                'type'
+                                'type',
                               );
                             }
                             // handleCustomerRoleMappingChange(
@@ -762,7 +762,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                             handleCustomerRoleMappingChange(
                               index,
                               'cfa',
-                              'type'
+                              'type',
                             );
                           }
                           handleCustomerRoleMappingChange(index, item, 'role');
@@ -819,7 +819,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                       <LocalizationProvider dateAdapter={AdapterDayjs}>
                         <DatePicker
                           label={'Expiry Date*'}
-                          value={null ? dayjs(null) : null}
+                          value={null}
                           // maxDate={dayjs(new Date())}
                           // onError={(newError) => setError(newError)}
                           // slotProps={{
@@ -839,7 +839,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                             handleCustomerRoleMappingChange(
                               index,
                               newValue,
-                              'expiryDate'
+                              'expiryDate',
                             );
                           }}
                           format="DD/MM/YYYY"
@@ -918,7 +918,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                         handleCustomerRoleMappingChange(
                           index,
                           item,
-                          'cfaLocationId'
+                          'cfaLocationId',
                         );
                       }}
                     />
@@ -926,7 +926,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                       <LocalizationProvider dateAdapter={AdapterDayjs}>
                         <DatePicker
                           label={'Expiry Date'}
-                          value={null ? dayjs(null) : null}
+                          value={null}
                           // maxDate={dayjs(new Date())}
                           // onError={(newError) => setError(newError)}
                           // slotProps={{

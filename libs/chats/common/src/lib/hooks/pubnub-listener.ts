@@ -25,7 +25,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { cloneDeep, isString, set as setDeep } from 'lodash';
-import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
+import { Subscription } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
 import { formatChannelMetaData, getPresignedUrl } from '../functions';
@@ -55,7 +55,7 @@ export const usePubnubListener = () => {
       }
       return ChannelTypeEnum.ISSUETHREAD;
     },
-    [loggedInUserType]
+    [loggedInUserType],
   );
 
   // Process media files in parallel
@@ -69,17 +69,17 @@ export const usePubnubListener = () => {
               channelId,
               messageId,
               f,
-              'get'
+              'get',
             );
             return { ...file, cUrl: presignedUrl };
-          })
+          }),
         );
       } catch (error) {
         console.error('Error processing media files:', error);
         return media;
       }
     },
-    []
+    [],
   );
 
   // Batch process messages
@@ -94,11 +94,8 @@ export const usePubnubListener = () => {
 
   // Handle PubNub messages
   const handleMessage = useCallback(
-    async (
-      envelope: Required<
-        Pick<MessageEnvelope, 'channel' | 'message' | 'timetoken' | 'publisher'>
-      >
-    ) => {
+    async (m: Subscription.Message) => {
+      const envelope = m as unknown as MessageEnvelope;
       console.log('pubnub-listener Debug: handleMessage function: ', envelope);
       try {
         const { message, channel, timetoken } = envelope;
@@ -129,7 +126,7 @@ export const usePubnubListener = () => {
                   latestMessageTimeToken: Date.now() + '0000',
                   type: getChannelType(chnType),
                 },
-              })
+              }),
             );
           } else if (messageType === PnGcmMessageType.CHANNEL_MEMBER_REMOVED) {
             dispatch(removeChannel(cId));
@@ -140,12 +137,12 @@ export const usePubnubListener = () => {
         // Process media if present
         if (media.length > 0) {
           const channelId = [MessageType.FORWARD, MessageType.ISSUE].includes(
-            type
+            type,
           )
             ? data?.channel
             : channel;
           const messageId = [MessageType.FORWARD, MessageType.ISSUE].includes(
-            type
+            type,
           )
             ? data?.messageId
             : msgId;
@@ -165,7 +162,7 @@ export const usePubnubListener = () => {
               [channel]: {
                 count: (unReadMessagesCount[channel]?.count || 0) + 1,
               },
-            })
+            }),
           );
         }
 
@@ -182,7 +179,7 @@ export const usePubnubListener = () => {
                   }
                 : {}),
             },
-          })
+          }),
         );
       } catch (error) {
         console.error('Error handling message:', error);
@@ -196,12 +193,12 @@ export const usePubnubListener = () => {
       processMessage,
       pubnub,
       unReadMessagesCount,
-    ]
+    ],
   );
 
   // Handle message actions
   const handleAction = useCallback(
-    (action: MessageActionEvent) => {
+    (action: Subscription.MessageAction) => {
       console.log('pubnub-listener Debug: handleAction function: ', action);
       try {
         const { channel, event, data } = action;
@@ -211,7 +208,7 @@ export const usePubnubListener = () => {
         const channelMessages = channelMessagesSelector(store.getState());
         const messagesClone = cloneDeep(channelMessages);
         const message = messagesClone?.find(
-          (m) => m.timetoken === messageTimetoken
+          (m) => m.timetoken === messageTimetoken,
         );
 
         if (!message) return;
@@ -223,7 +220,7 @@ export const usePubnubListener = () => {
           setDeep(message, ['actions', type, value], newActions);
         } else if (event === 'removed') {
           const newActions = actions.filter(
-            (a) => a.actionTimetoken !== actionTimetoken
+            (a) => a.actionTimetoken !== actionTimetoken,
           );
           if (newActions.length) {
             setDeep(message, ['actions', type, value], newActions);
@@ -238,7 +235,7 @@ export const usePubnubListener = () => {
               [channel]: {
                 count: unReadMessagesCount[channel].count - 1,
               },
-            })
+            }),
           );
         }
 
@@ -247,7 +244,7 @@ export const usePubnubListener = () => {
         console.error('Error handling action:', error);
       }
     },
-    [unReadMessagesCount]
+    [unReadMessagesCount],
   );
 
   // const handleSignalEvent = useCallback((signal: SignalEvent) => {}, []);
@@ -256,10 +253,10 @@ export const usePubnubListener = () => {
 
   // Handle objects events
   const handleObjectsEvent = useCallback(
-    (event: BaseObjectsEvent) => {
+    (event: Subscription.AppContextObject) => {
       console.log(
         'pubnub-listener Debug: handleObjectsEvent function: ',
-        event
+        event,
       );
       try {
         const { channel, message } = event;
@@ -276,14 +273,14 @@ export const usePubnubListener = () => {
           dispatch(
             upsertChannel({
               [channel]: { ...channelObj, id: channel },
-            })
+            }),
           );
         }
       } catch (error) {
         console.error('Error handling objects event:', error);
       }
     },
-    [loggedInUserType]
+    [loggedInUserType],
   );
 
   // const handleStatusEvent = useCallback((event: StatusEvent) => {}, []);
@@ -291,21 +288,14 @@ export const usePubnubListener = () => {
   // Memoize listener object
   const listener = useMemo(
     () => ({
-      message: (
-        m: Required<
-          Pick<
-            MessageEnvelope,
-            'channel' | 'message' | 'timetoken' | 'publisher'
-          >
-        >
-      ) => handleMessage(m),
-      messageAction: (m: MessageActionEvent) => handleAction(m),
-      objects: (e: BaseObjectsEvent) => handleObjectsEvent(e),
+      message: (m: Subscription.Message) => handleMessage(m),
+      messageAction: (m: Subscription.MessageAction) => handleAction(m),
+      objects: (e: Subscription.AppContextObject) => handleObjectsEvent(e),
       // presence: (e: PresenceEvent) => handlePresenceEvent(e),
       // signal: (e: SignalEvent) => handleSignalEvent(e),
       // status: (e: StatusEvent) => handleStatusEvent(e),
     }),
-    [handleMessage, handleAction, handleObjectsEvent]
+    [handleMessage, handleAction, handleObjectsEvent],
   );
 
   // Setup and cleanup listeners

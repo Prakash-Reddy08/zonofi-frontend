@@ -107,7 +107,8 @@ module.exports = composePlugins(
             !/\/react-native-blob-util\//.test(content) &&
             !/\/react-native-lightbox-v2\//.test(content) &&
             !/\/react-native-easy-icon\//.test(content) &&
-            !/\/react-native-community\//.test(content)
+            !/\/react-native-community\//.test(content) &&
+            !/\/@react-native\/assets-registry\//.test(content)
           );
         },
         use: [

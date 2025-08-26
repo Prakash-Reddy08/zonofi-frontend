@@ -11,9 +11,7 @@ import {
   useLazyGetPaymentStatusQuery,
   BillingAndPlanDetailsResponse,
   useLazyGetWorkspaceQuery,
-  useLazyGetHierarchyListQuery,
   TrackEventType,
-  useLazyGetBillingAndPlanDetailsQuery,
   updateAccountBalance,
   finService,
 } from '@zonofi/seller-rtk-store';
@@ -50,7 +48,7 @@ export const MyAccount: React.FC = () => {
   const { user } = workspaceData;
   const userData = useAppSelector(getUserData);
   const [screenWidth, setScreenWidth] = useState(
-    Dimensions.get('window').width
+    Dimensions.get('window').width,
   );
   const {
     tabs,
@@ -100,10 +98,9 @@ export const MyAccount: React.FC = () => {
   const [paymentSuccess, setPaymentSuccess] = useState<boolean>(false);
   const [paymentStatusModal, setPaymentStatusModal] = useState<boolean>(false);
   const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
-    null
+    null,
   );
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
-  const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const [selectedMessageAmount, setSelectedMessageAmount] = useState<
     string | null
   >(null);
@@ -249,8 +246,10 @@ export const MyAccount: React.FC = () => {
     ) {
       dispatch(
         updateAccountBalance(
-          Number(getCreditAndBillilngAPIResponse?.data?.accountBalance?.balance)
-        )
+          Number(
+            getCreditAndBillilngAPIResponse?.data?.accountBalance?.balance,
+          ),
+        ),
       );
     }
   }, [getCreditAndBillilngAPIResponse]);
@@ -409,7 +408,7 @@ export const MyAccount: React.FC = () => {
           message: 'Details updated successfully',
           responseStatus: 'SUCCESS',
           type: ErrorVariants.SUCCESS,
-        })
+        }),
       );
       onCloseModal();
       // setIsworkspaceUpdated(false);
@@ -421,7 +420,7 @@ export const MyAccount: React.FC = () => {
           message: 'Please try again!',
           responseStatus: 'SOMETHING WENT WRONG',
           type: ErrorVariants.WARNING,
-        })
+        }),
       );
     }
   }, [updateWorkspaceDetailsResponse]);
@@ -434,7 +433,7 @@ export const MyAccount: React.FC = () => {
           message: 'Details updated successfully',
           responseStatus: 'SUCCESS',
           type: ErrorVariants.SUCCESS,
-        })
+        }),
       );
       onCloseModal();
     } else if (updateUserResponse?.isError) {
@@ -444,7 +443,7 @@ export const MyAccount: React.FC = () => {
           message: 'Please try again!',
           responseStatus: 'SOMETHING WENT WRONG',
           type: ErrorVariants.WARNING,
-        })
+        }),
       );
     }
   }, [updateUserResponse]);
@@ -495,7 +494,7 @@ export const MyAccount: React.FC = () => {
                     workspaceData?.businessDetails?.mobile
                       ? `+${workspaceData?.businessDetails?.mobile?.slice(
                           1,
-                          workspaceData?.businessDetails?.mobile?.length - 10
+                          workspaceData?.businessDetails?.mobile?.length - 10,
                         )} ${workspaceData?.businessDetails?.mobile?.slice(3)}`
                       : ''
                   }
@@ -506,7 +505,7 @@ export const MyAccount: React.FC = () => {
                   name={user?.firstName || '-'}
                   phoneNumber={`+${user?.mobile?.slice(
                     1,
-                    user?.mobile?.length - 10
+                    user?.mobile?.length - 10,
                   )} ${user?.mobile?.slice(3)}`}
                   email={user?.email}
                   isVerified={true}

@@ -56,7 +56,7 @@ module.exports = composePlugins(
     config.plugins.push(
       new webpack.DefinePlugin({
         __DEV__: process.env.NODE_ENV !== 'production',
-      })
+      }),
     );
 
     config.resolve.extensions.unshift('.web.js');
@@ -84,7 +84,8 @@ module.exports = composePlugins(
             !/\/react-native-confirmation-code-field\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&
             !/\/react-native-lightbox-v2\//.test(content) &&
-            !/\/react-native-easy-icon\//.test(content)
+            !/\/react-native-easy-icon\//.test(content) &&
+            !/\/@react-native\/assets-registry\//.test(content)
           );
         },
         // include: function (content) {
@@ -140,11 +141,11 @@ module.exports = composePlugins(
             },
           },
         ],
-      }
+      },
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
 
     return config;
-  }
+  },
 );

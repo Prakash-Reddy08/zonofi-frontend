@@ -185,14 +185,14 @@ export const ProductsScreen: React.FC = () => {
   const renderSearchCard = (
     item: any,
     searchKey: string,
-    keyboardItemMetaData?: KeyboardItemMetaData
+    keyboardItemMetaData?: KeyboardItemMetaData,
   ) => {
     return (
       <ProductSearchCard
         name={highlight(item?.productVariants[0]?.name, searchKey)}
         sku={highlight(item?.productVariants[0]?.sku, searchKey)}
         item={item?.productVariants[0]}
-        pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
+        pts={((item?.productVariants[0]?.price ?? 0) / 100)?.toFixed(2)}
         moq={item?.productVariants[0]?.minOrderQty}
         currentStock={item?.productVariants[0]?.stock}
         collections={[
@@ -252,8 +252,8 @@ export const ProductsScreen: React.FC = () => {
               getProductStatus && getProductStatus.length > 0
                 ? ''
                 : searchActive
-                ? 'products-screen-header-padded'
-                : ''
+                  ? 'products-screen-header-padded'
+                  : ''
             } `}
           >
             <CustomHeader
@@ -428,8 +428,8 @@ export const ProductsScreen: React.FC = () => {
           ) : appliedFilters &&
             !isEmpty(
               Object.entries(appliedFilters).filter(
-                ([key]) => key !== 'sortField'
-              )
+                ([key]) => key !== 'sortField',
+              ),
             ) ? (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoFilteredResults}
@@ -499,7 +499,7 @@ export const ProductsScreen: React.FC = () => {
               ?.filter(
                 (x) =>
                   selectedIds?.includes(x?.productVariantId) ||
-                  selectedIds?.includes(x?.productId)
+                  selectedIds?.includes(x?.productId),
               )
               ?.map((y) => y?.categories)
               ?.flat()}

@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     left: 0,
     bottom: 0,
     right: 0,
-    backdropFilter: 'saturate(180%) blur(10px)',
+    // backdropFilter: 'saturate(180%) blur(10px)',
     backgroundColor: 'rgba(255, 255, 255, 0.18)',
   },
   modalContainer: {

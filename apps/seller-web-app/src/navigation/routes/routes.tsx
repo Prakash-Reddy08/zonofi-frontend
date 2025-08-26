@@ -6,7 +6,6 @@ import {
   getIsAuthenticated,
   getIsSessionStarted,
   getLogInTracked,
-  getUser,
   getUserId,
   getWorkspaceId,
   getWorkspaceTimezone,
@@ -24,6 +23,7 @@ import {
   updateIsEmbeddedSignupScreenOpen,
   getWorkspace,
   getOverlay,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
@@ -51,7 +51,7 @@ function Routes() {
   const isWabaSetupDrawerOpen = useAppSelector(getIsWabaSetupDrawerOpen);
   const bookSlotDrawerOpen = useAppSelector(getBookSlotDrawerOpen);
   const isEmbeddedSignupScreenOpen = useAppSelector(
-    getIsEmbeddedSignupScreenOpen
+    getIsEmbeddedSignupScreenOpen,
   );
 
   const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');
@@ -65,7 +65,7 @@ function Routes() {
   const loginTracked = useAppSelector(getLogInTracked);
   const isSessionStarted = useAppSelector(getIsSessionStarted);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const userData = useAppSelector(getUser);
+  const userData = useAppSelector(getUserData);
   const dontShowOverlay = useAppSelector(getOverlay);
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
   const intercomAppId = getConfigValue('INTERCOM_APP_ID');

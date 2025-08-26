@@ -142,7 +142,7 @@ export interface CustomHeaderProps {
     renderSearchCard?: (
       item: any,
       search: string,
-      keyboardItemMetaData?: KeyboardItemMetaData
+      keyboardItemMetaData?: KeyboardItemMetaData,
     ) => JSX.Element;
     showSearchCard?: boolean;
     onCancelSearch?: () => void;
@@ -321,19 +321,17 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
             {heading?.text}
           </div>
           {subHeading?.text && (
-            <Text
-              style={[
-                styles.subHeading,
-                theme.fontConfig.regular,
-                {
-                  color: subHeading?.textColor || theme.text.primary,
-                  fontSize: subHeading?.fontSize ? subHeading?.fontSize : 14,
-                  ...globalStyles.mT3,
-                },
-              ]}
+            <span
+              style={{
+                ...theme.fontConfig.regular,
+                color: subHeading?.textColor || theme.text.primary,
+                fontSize: subHeading?.fontSize ? subHeading?.fontSize : 14,
+                ...globalStyles.mT3,
+                ...globalStyles.mR10,
+              }}
             >
               {subHeading?.text}
-            </Text>
+            </span>
           )}
         </View>
       ) : null,
@@ -611,7 +609,7 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
             width={25}
           />
         </div>,
-        'Edit Categories'
+        'Edit Categories',
       ),
     },
     {
@@ -732,7 +730,7 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
   ];
 
   const containerHeight =
-    subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
+    subHeading && !subHeaderRight ? (customHeight ?? 100) : 50;
 
   useEffect(() => {
     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);

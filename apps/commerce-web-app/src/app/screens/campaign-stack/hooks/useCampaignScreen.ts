@@ -519,8 +519,8 @@ export const useCampaingScreen = () => {
   const revenueBreakdownData = {
     isLoading: overAllCampaignReportResponse?.isLoading,
     totalOrderValue:
-      overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue / 100 ??
-      0,
+      (overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue ?? 0) /
+      100,
     data: [
       {
         name: 'Self Service',

@@ -15,7 +15,6 @@ import { divisionSlice } from '../division/slice';
 import { configSlice } from '../config';
 import { tripSlice } from '../trip';
 import { tourSlice } from '../tour';
-import { store as signupStore } from './signupStore';
 import { jtbdTourSlice } from '../jtbd-3.0';
 import { isWeb } from '@zonofi/common';
 
@@ -94,7 +93,5 @@ export const persistor = persistStore(reduxStore);
 export const dispatch = reduxStore?.dispatch;
 
 // ✅ Typed Selector Hook
-export type RootState = ReturnType<
-  typeof store.getState | typeof signupStore.getState
->;
+export type RootState = ReturnType<typeof store.getState>;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

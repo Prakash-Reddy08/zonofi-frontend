@@ -203,7 +203,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 setValue,
                 validationRules,
                 setErrors,
-                validate
+                validate,
               );
             }}
             autoCapitalize="none"
@@ -213,7 +213,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 ? prefixIcon.length > 0 &&
                   focus && (
                     <TextInput.Icon
-                      name={prefixIcon}
+                      icon={prefixIcon}
                       animated
                       color={prefixIconColor}
                       size={22}

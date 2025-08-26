@@ -117,6 +117,7 @@ export const SchemesScreen: React.FC = () => {
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const loggedInUserType = useGetLoggedInUserType();
+  const cfaId = useAppSelector(findCfaId);
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
@@ -140,7 +141,7 @@ export const SchemesScreen: React.FC = () => {
 
   const columnConfig = UseTableConfigSelector('Schemes');
   const principalColumnConfig = useAppSelector(
-    getConfigByTableKey('principalSchemes')
+    getConfigByTableKey('principalSchemes'),
   );
   const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
   const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
@@ -150,7 +151,7 @@ export const SchemesScreen: React.FC = () => {
 
   const onClickEdit = (selectedSchemeId: number) => {
     navigate(
-      `${CFA_COMMERCE_ROUTES_VARIABLES.SCHEME_VIEW_DETAILS(selectedSchemeId)}`
+      `${CFA_COMMERCE_ROUTES_VARIABLES.SCHEME_VIEW_DETAILS(selectedSchemeId)}`,
     );
   };
 
@@ -194,7 +195,7 @@ export const SchemesScreen: React.FC = () => {
     cfaFilter: string[],
     dispatchFilters?: boolean,
     startDate?: Date,
-    endDate?: Date
+    endDate?: Date,
   ) => {
     if (sortBy === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
@@ -216,7 +217,7 @@ export const SchemesScreen: React.FC = () => {
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
-          cfaFilter: findCfaId(),
+          cfaFilter: cfaId,
           divisionFilter: divisionFilter,
         },
         ...filter,
@@ -232,7 +233,7 @@ export const SchemesScreen: React.FC = () => {
     const selectedDateFilters = calendarInputItem
       ? Object.values(calendarInputItem).reduce(
           (acc, curr) => acc.concat(curr),
-          []
+          [],
         )
       : [];
     const startDate = selectedDateFilters?.[0]
@@ -245,7 +246,7 @@ export const SchemesScreen: React.FC = () => {
     const selectedDivisions = getSelectedIds(ListInputItemOptions.divisions);
     const selectedCFAs = getSelectedIds(ListInputItemOptions.cfa);
     const selectedStatus = getSelectedIds(
-      ListInputItemOptions.schemeActiveStatus
+      ListInputItemOptions.schemeActiveStatus,
     );
     const selectedSchemeType = getSelectedIds(ListInputItemOptions.schemeType);
 
@@ -262,7 +263,7 @@ export const SchemesScreen: React.FC = () => {
         selectedCFAs || [],
         true,
         startDate,
-        endDate
+        endDate,
       );
     }
 
@@ -297,7 +298,7 @@ export const SchemesScreen: React.FC = () => {
       editIcon,
       tokenValue,
       searchTerm,
-    ] // dependencies
+    ], // dependencies
   );
 
   const handleSearch = async (eventType: string) => {
@@ -305,7 +306,7 @@ export const SchemesScreen: React.FC = () => {
     const selectedDateFilters = calendarInputItem
       ? Object.values(calendarInputItem).reduce(
           (acc, curr) => acc.concat(curr),
-          []
+          [],
         )
       : [];
     const params = {
@@ -353,7 +354,7 @@ export const SchemesScreen: React.FC = () => {
   const renderSearchCard = (
     item: any,
     searchKey: string,
-    keyboardItemMetaData?: KeyboardItemMetaData
+    keyboardItemMetaData?: KeyboardItemMetaData,
   ) => {
     return (
       <SchemesSearchCard
@@ -412,13 +413,13 @@ export const SchemesScreen: React.FC = () => {
     }
     const tempSelectedIds = selectedIds.filter((promotionId) => {
       const productInCart = orderLines.find(
-        (x: POLineData) => Number(x?.promotionId) === promotionId
+        (x: POLineData) => Number(x?.promotionId) === promotionId,
       )?.quantity;
       return !productInCart;
     });
 
     const tempSelectedRows = selectedRows.filter((row) =>
-      tempSelectedIds.includes(row.id)
+      tempSelectedIds.includes(row.id),
     );
     setSelectedIds(tempSelectedIds);
     setSelectedRows(tempSelectedRows);
@@ -434,9 +435,9 @@ export const SchemesScreen: React.FC = () => {
         productVariantId: Number(
           JSON.parse(
             isBuyXGetY
-              ? item.variantIdsX ?? '[0]'
-              : item.productVariantIds ?? '[0]'
-          )[0]
+              ? (item.variantIdsX ?? '[0]')
+              : (item.productVariantIds ?? '[0]'),
+          )[0],
         ),
         quantity: item?.minimumQty,
       };
@@ -762,8 +763,8 @@ export const SchemesScreen: React.FC = () => {
             />
           ) : !isEmpty(
               Object.entries(appliedFilters).filter(
-                ([key]) => key !== 'sortField'
-              )
+                ([key]) => key !== 'sortField',
+              ),
             ) ? (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoFilteredResults}
