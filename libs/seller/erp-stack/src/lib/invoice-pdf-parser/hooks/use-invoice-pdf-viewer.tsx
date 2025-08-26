@@ -294,6 +294,21 @@ export const useInvoicePDFViewer = () => {
       },
     });
   };
+  const clearAllSelections = () => {
+    setSelectedHighlightData({});
+    setInvoiceDetailsOptions((prev) => {
+      return prev.map((option) => {
+        return {
+          ...option,
+          selectedOption: '',
+          extractedValue: '',
+          error: false,
+        };
+      });
+    });
+    setHighlightAreas([]);
+    setEditModeCategory(null);
+  };
   useEffect(() => {
     getInvoiceTemplateAPI({
       sellerWorkspaceId: workspaceId,
@@ -450,5 +465,6 @@ export const useInvoicePDFViewer = () => {
     noOfMissingMandatoryFields,
     updatePdfMappingAPIResponse,
     toastMessage,
+    clearAllSelections,
   };
 };

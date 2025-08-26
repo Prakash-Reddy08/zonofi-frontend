@@ -130,8 +130,13 @@
     .invoice-details-heading {
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 14px;
+      justify-content: space-between;
+      &-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+      }
     }
     .pdf-right-horizontal-line {
       border-top: 1px solid #d9d9d9;
