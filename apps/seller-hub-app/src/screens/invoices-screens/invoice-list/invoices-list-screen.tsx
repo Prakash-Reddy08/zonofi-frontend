@@ -176,12 +176,13 @@ export const InvoiceListScreen: React.FC = () => {
         headerProps={{
           title: getTitle(),
           leftIcon: <ArrowLeft color="#ffffff" />,
-          onLeftPress: () => {
-            sendInvoicesType?.length !== 0 &&
+          ...(sendInvoicesType?.length !== 0 && {
+            onLeftPress: () => {
               dispatch(updateSendInvoiceType(''));
-            dispatch(clearSelectedItemIds());
-            dispatch(clearSelectedItemsMap());
-          },
+              dispatch(clearSelectedItemIds());
+              dispatch(clearSelectedItemsMap());
+            },
+          }),
           usingBaseLayout: sendInvoicesType?.length === 0,
           rightIcons: [
             {
