@@ -8,7 +8,6 @@ import {
   useGetCampaignProductsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  ACTUAL_WIDTH,
   CampaignStackNavProps,
   colors,
   EmptyStateView,
@@ -33,7 +32,6 @@ import {
 import { camelCase, isEmpty, startCase } from 'lodash';
 import React, { useEffect } from 'react';
 import { ActivityIndicator } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CampaignOrderScreen: React.FC<
   CampaignStackNavProps<'CampaignOrderScreen'>
@@ -68,7 +66,6 @@ export const CampaignOrderScreen: React.FC<
     resetPageNo: resetPageNo,
     customerId: currentChannel?.customerId,
   });
-  const bottomInsets = useSafeAreaInsets().bottom;
 
   // data manipulation
   const subHeaderText = React.useMemo(

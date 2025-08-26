@@ -25,7 +25,6 @@ import { cloneDeep, groupBy, isEmpty } from 'lodash';
 import React from 'react';
 import { FlatList, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Checkbox } from './check-box';
 import { isIos } from '@zonofi/common';
 
@@ -50,8 +49,6 @@ export const HeadDivisionSelectionModal = React.forwardRef<
   const [tempSelectedDiv, setTempSelectedDiv] =
     React.useState<Division>(selectedDivision);
 
-  const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
-
   const isLoading = React.useMemo(() => {
     const res = searchKey ? divisionSearchApiRes : divisionApiRes;
     return res.isLoading || res.isFetching || res.isUninitialized;
@@ -62,10 +59,10 @@ export const HeadDivisionSelectionModal = React.forwardRef<
       Object.values(
         groupBy(
           searchKey ? searchDivList : divList,
-          (div: Division) => div.headDivision?.id
-        )
+          (div: Division) => div.headDivision?.id,
+        ),
       ),
-    [searchKey, divList, searchDivList]
+    [searchKey, divList, searchDivList],
   );
   // handler
   const onClose = () => {
@@ -76,7 +73,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
     (item: Division) => {
       if (tempSelectedDiv.id !== item.id) setTempSelectedDiv(item);
     },
-    [tempSelectedDiv.id]
+    [tempSelectedDiv.id],
   );
 
   const onSubmit = () => {
@@ -210,7 +207,6 @@ export const HeadDivisionSelectionModal = React.forwardRef<
       snapPoints={snapPoints}
       enableOverDrag={false}
       enableContentPanningGesture={false}
-      topInset={topInset}
       handleIndicatorStyle={[
         globalStyles.mB12,
         {

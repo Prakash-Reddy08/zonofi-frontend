@@ -14,7 +14,6 @@ import {
   Text,
   useAddProductContext,
 } from '@zonofi/zono-app';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AssignCfaItem } from './assigned-cfa-item';
 import {
   dispatch,
@@ -31,8 +30,6 @@ export const CfaSelectionModal = React.forwardRef<
   BottomSheetModal,
   CfaSelectionModalProps
 >((props, ref) => {
-  const insets = useSafeAreaInsets();
-  const statusBarHeight = insets.top;
   const snapPoints = React.useMemo(() => ['90%'], []);
   const searchKey = useAppSelector(getSearchKey);
   const { cfaWithMOQ, selectedCfaWithMOQ, setSelectedCfaWithMOQ } =
@@ -46,7 +43,7 @@ export const CfaSelectionModal = React.forwardRef<
     (item: CFAWithMOQ) => {
       setSelectedCfaWithMOQ((prev) => {
         const selectedCfa = prev?.find(
-          (prevItem) => prevItem?.cfaId === item.cfaId
+          (prevItem) => prevItem?.cfaId === item.cfaId,
         );
         if (selectedCfa) {
           if (!item?.isDefault)
@@ -57,7 +54,7 @@ export const CfaSelectionModal = React.forwardRef<
         }
       });
     },
-    [setSelectedCfaWithMOQ]
+    [setSelectedCfaWithMOQ],
   );
 
   const onUpdateMOQ = React.useCallback(
@@ -71,16 +68,16 @@ export const CfaSelectionModal = React.forwardRef<
             };
           }
           return item;
-        })
+        }),
       );
     },
-    [setSelectedCfaWithMOQ]
+    [setSelectedCfaWithMOQ],
   );
 
   React.useEffect(() => {
     if (searchKey) {
       const searchDataTemp = cfaWithMOQ.filter((cfa) =>
-        cfa?.name?.toLowerCase().includes(searchKey?.toLowerCase())
+        cfa?.name?.toLowerCase().includes(searchKey?.toLowerCase()),
       );
       setSearchData(searchDataTemp);
     } else {
@@ -92,7 +89,6 @@ export const CfaSelectionModal = React.forwardRef<
     <BottomSheetModalWrapper
       ref={ref}
       snapPoints={snapPoints}
-      topInset={statusBarHeight}
       activeOffsetY={[-300, 300]}
       hasBlur={true}
       enablePanDownToClose={false}
@@ -124,79 +120,82 @@ export const CfaSelectionModal = React.forwardRef<
         <View
           style={[
             globalStyles.flex1,
+            globalStyles.justifyContentSpcbtwn,
             globalStyles.pH12,
             { backgroundColor: colors['lightTheme'].cloudedPearl },
           ]}
         >
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold10,
-              globalStyles.letterSpaceOne,
-              globalStyles.mB12,
-              globalStyles.mT24,
-              { color: colors['lightTheme'].secondaryBlack },
-            ]}
-          >{`${cfaWithMOQ?.length} ${Strings.CFAS}`}</Text>
+          <View>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOne,
+                globalStyles.mB12,
+                globalStyles.mT24,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >{`${cfaWithMOQ?.length} ${Strings.CFAS}`}</Text>
 
-          <FlashList
-            data={searchData}
-            renderItem={({ item, index }) => {
-              const foundItem = selectedCfaWithMOQ.find(
-                (cfa) => cfa?.cfaId === item?.cfaId
-              );
-              return (
-                <AssignCfaItem
-                  key={index}
-                  id={item.cfaId}
-                  name={item.name}
-                  index={index}
-                  item={item}
-                  moq={foundItem?.moq || item.moq}
-                  onCheckboxPress={onCheckboxPress}
-                  onUpdateMOQ={onUpdateMOQ}
-                  totalCfaCount={selectedCfaWithMOQ.length}
-                  containerLength={searchData.length}
-                  isSelected={!!foundItem}
-                  isDefault={!!foundItem?.isDefault}
-                  isEditFlow={false}
-                  containerStyle={[
-                    {
-                      borderRadius: 0,
-                      padding: 0,
-                    },
-                    index === 0 && globalStyles.borderRdTop12,
-                    index + 1 === searchData.length &&
-                      globalStyles.borderRdBottom12,
-                    index + 1 === searchData.length && globalStyles.pB16,
-                    globalStyles.pT16,
-                    globalStyles.pL16,
-                  ]}
-                />
-              );
-            }}
-            keyExtractor={(item) => item?.cfaId?.toString()}
-            extraData={selectedCfaWithMOQ}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ paddingBottom: 100 }}
-          />
-        </View>
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            isIos() ? globalStyles.posBottom20 : globalStyles.posBottom12,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-          ]}
-        >
-          <GradientButton
-            onPress={onClose}
-            text={Strings.NEXT}
-            gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient
-            )}
-            disabled={selectedCfaWithMOQ?.length === 0}
-          />
+            <FlashList
+              data={searchData}
+              renderItem={({ item, index }) => {
+                const foundItem = selectedCfaWithMOQ.find(
+                  (cfa) => cfa?.cfaId === item?.cfaId,
+                );
+                return (
+                  <AssignCfaItem
+                    key={index}
+                    id={item.cfaId}
+                    name={item.name}
+                    index={index}
+                    item={item}
+                    moq={foundItem?.moq || item.moq}
+                    onCheckboxPress={onCheckboxPress}
+                    onUpdateMOQ={onUpdateMOQ}
+                    totalCfaCount={selectedCfaWithMOQ.length}
+                    containerLength={searchData.length}
+                    isSelected={!!foundItem}
+                    isDefault={!!foundItem?.isDefault}
+                    isEditFlow={false}
+                    containerStyle={[
+                      {
+                        borderRadius: 0,
+                        padding: 0,
+                      },
+                      index === 0 && globalStyles.borderRdTop12,
+                      index + 1 === searchData.length &&
+                        globalStyles.borderRdBottom12,
+                      index + 1 === searchData.length && globalStyles.pB16,
+                      globalStyles.pT16,
+                      globalStyles.pL16,
+                    ]}
+                  />
+                );
+              }}
+              keyExtractor={(item) => item?.cfaId?.toString()}
+              extraData={selectedCfaWithMOQ}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ paddingBottom: 100 }}
+            />
+          </View>
+          <View
+            style={[
+              globalStyles.posAbsolute,
+              isIos() ? globalStyles.posBottom20 : globalStyles.posBottom12,
+              globalStyles.posLeft16,
+              globalStyles.posRight16,
+            ]}
+          >
+            <GradientButton
+              onPress={onClose}
+              text={Strings.NEXT}
+              gradientColor={Object.values(
+                colors['lightTheme'].secondaryGradient,
+              )}
+              disabled={selectedCfaWithMOQ?.length === 0}
+            />
+          </View>
         </View>
       </BottomSheetView>
     </BottomSheetModalWrapper>

@@ -14,7 +14,6 @@ import {
 import { ZONOAPPROUTES } from '../constants';
 import { ProductsScreenSearchView } from './products-screen-search-view';
 import { SchemesScreenSearchView } from './schemes-screen-search-view';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Strings } from '../locales';
 
@@ -28,11 +27,9 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     const { isShowInitialData = true, customerId } = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
-    const insets = useSafeAreaInsets();
     const snapPoints = useMemo(() => ['100%'], []);
     const navigation = useNavigation();
     const route = useRoute();
-    const statusBarHeight = insets.top;
     const activeOffsetY: [number, number] = [-300, 300];
 
     const handleClose = () => {
@@ -51,7 +48,6 @@ export const ProductsScreenSearchFilterModal = forwardRef(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
       >
         <View style={{ backgroundColor: colors.lightTheme.white }}>
