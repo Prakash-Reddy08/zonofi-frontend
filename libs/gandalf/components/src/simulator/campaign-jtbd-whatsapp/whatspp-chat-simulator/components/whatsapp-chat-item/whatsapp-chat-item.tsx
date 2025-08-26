@@ -101,6 +101,11 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           />
         )} */}
         {/* <MessageLabel text={label} /> */}
+        {variant === 'sender' && (
+          <span className="whatsapp-chat-item-name tertiary-font-semibold">
+            {envelope?.message?.actionBy?.firstName || ''}
+          </span>
+        )}
         {renderedComponents}
         <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
