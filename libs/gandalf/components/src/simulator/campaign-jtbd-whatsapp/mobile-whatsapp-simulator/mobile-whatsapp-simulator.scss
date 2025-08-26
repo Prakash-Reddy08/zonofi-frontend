@@ -89,8 +89,9 @@
   &-body {
     @include flexGap(column, 0px);
     // flex: 1;
-    height: 84vh;
+    // height: 84vh;
     overflow: hidden;
+    flex: 1;
   }
 
   &-footer {
