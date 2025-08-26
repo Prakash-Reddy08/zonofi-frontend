@@ -141,7 +141,10 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
   return (
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
       <div className="add-waba-account-drawer tour-waba-drawer">
-        <div className="add-waba-account-drawer-header">
+        <div
+          className="add-waba-account-drawer-header"
+          style={{ position: 'sticky', top: 0 }}
+        >
           <span className="add-waba-account-drawer-header-name font-16-bold-tertiary">
             Setup WABA Account
           </span>
@@ -223,6 +226,10 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
             gap: 16,
             backgroundColor: '#132C45',
             height: 80,
+            padding: '12px 24px',
+            boxSizing: 'border-box',
+            position: 'sticky',
+            bottom: 0,
           }}
         >
           <ZoButton
@@ -233,7 +240,7 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
               onClose();
             }}
             label={'Need Help in Sign up Book Slot'}
-            style={{ border: '1px solid #32A7E8' }}
+            style={{ border: '1px solid #32A7E8', width: '50%' }}
             className=""
           />
           <ZoButton
@@ -246,6 +253,7 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
             }}
             label={'I’ll Sign up on My Own'}
             style={{
+              width: '50%',
               borderRadius: 4,
               color: '#ffffff',
               background:
