@@ -161,6 +161,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     waConfig,
     waGroup,
     media = [],
+    actionBy,
   } = message || {};
 
   const type =
@@ -212,7 +213,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     fName,
     firstName,
     mobile,
-  } = user || userDetails || data?.user || data?.userDetails || {};
+  } = actionBy || user || userDetails || data?.user || data?.userDetails || {};
   const userNameColor = getUserNameColor(userId);
   const userName = fName || firstName || mobile?.slice(3) || '-';
   const isBot = userName === 'bot';

@@ -7,6 +7,7 @@ import { MessageType } from '@zonofi/common/schema/message/enum';
 import { TemplateButtonTypeEnum } from '@zonofi/common/schema/message/enum';
 import { theme } from '@zonofi/common/theme/theme';
 import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
+import { getEmojiFromUnicode } from '@zonofi/chats-common/functions/emoji-handler';
 
 import React, { useState } from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
@@ -47,12 +48,14 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     template,
     isForwarded,
     repliedForMessage,
+    userName,
     label,
     msgId,
     bannerData,
     repliedForMessageData,
     msgType,
     deleted,
+    reactions,
   } = useGetMessageData(envelope);
 
   const renderedComponents = useRenderTemplateUi(
@@ -61,7 +64,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     TemplateComponents(variant)
   );
   const isTourActive = useAppSelector(getIsTourActive);
-  const [feedback, setFeedback] = useState<'good' | 'bad'>();
+  const feedback = getEmojiFromUnicode(reactions?.[0]?.emoji);
+
   const [showFeedbackButtons, setShowFeedbackButtons] = useState<boolean>(true);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
@@ -103,7 +107,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         {/* <MessageLabel text={label} /> */}
         {variant === 'sender' && (
           <span className="whatsapp-chat-item-name tertiary-font-semibold">
-            {envelope?.message?.actionBy?.firstName || ''}
+            {userName}
           </span>
         )}
         {renderedComponents}
@@ -175,16 +179,14 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           <div
             className="feedback-button"
             style={
-              feedback === 'bad'
+              feedback === '👎'
                 ? { display: 'none' }
-                : feedback === 'good'
+                : feedback === '👍'
                 ? { backgroundColor: '#2ABB7F', color: '#ffffff' }
                 : {}
             }
             onClick={() => {
               if (!feedback) {
-                console.log('test: msgId: ', msgId);
-                setFeedback('good');
                 publishReaction(msgId, '👍');
               }
             }}
@@ -201,16 +203,14 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           <div
             className="feedback-button"
             style={
-              feedback === 'good'
+              feedback === '👍'
                 ? { display: 'none' }
-                : feedback === 'bad'
+                : feedback === '👎'
                 ? { backgroundColor: '#E35A38', color: '#ffffff' }
                 : {}
             }
             onClick={() => {
               if (!feedback) {
-                console.log('test: msgId: ', msgId);
-                setFeedback('bad');
                 publishReaction(msgId, '👎');
               }
             }}
