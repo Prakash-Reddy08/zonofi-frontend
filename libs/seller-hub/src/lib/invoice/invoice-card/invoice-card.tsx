@@ -78,9 +78,9 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
           : onInvoiceItemPress(invoiceItem)
       }
       disabled={isDisable}
-      onTouchStart={handleStart}
-      onTouchEnd={handleEnd}
-      onTouchCancel={handleEnd}
+      // onTouchStart={handleStart}
+      // onTouchEnd={handleEnd}
+      // onTouchCancel={handleEnd}
     >
       {/* {false && (
         <View className="invoice-card-issue">
