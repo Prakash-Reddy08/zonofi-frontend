@@ -1,19 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import './choose-plan-screen.scss';
-import { CustomCarousal, PNGS, Text, View } from '@zonofi/seller-hub';
+import {
+  choosePlanCarousalImages,
+  CustomCarousal,
+  PNGS,
+  Text,
+  View,
+} from '@zonofi/seller-hub';
 import ZotokLogo from '@zonofi/svg-kit/zotok-logo.svg';
 import { ReactComponent as WhatsappIcon } from '@zonofi/svg-icons/whatsapp-icon.svg';
 import { ReactComponent as CopyIcon } from '@zonofi/svg-icons/copy.svg';
 import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 import { useNavigate } from 'react-router-dom';
-
-const choosePlanCarousalImages = [
-  PNGS.ChoosePlanCarousalImg1,
-  PNGS.ChoosePlanCarousalImg1,
-  PNGS.ChoosePlanCarousalImg1,
-  PNGS.ChoosePlanCarousalImg1,
-  PNGS.ChoosePlanCarousalImg1,
-];
 
 export const ChoosePlan: React.FC = () => {
   const navigate = useNavigate();
