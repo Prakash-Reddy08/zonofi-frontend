@@ -284,7 +284,7 @@ export const useGroups = () => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-      customerGroupType: lastPath === 'routes' ? 'ROUTE' : 'SEGMENT',
+      customerGroupTypes: lastPath === 'routes' ? ['ROUTE'] : ['SEGMENT'],
     });
   };
 
@@ -374,6 +374,10 @@ export const useGroups = () => {
     createGroup({
       sellerWorkspaceId: workspaceId,
       body: {
+        isActive: true,
+        isAutomatic: false,
+        isDefaultLifeCycle: false,
+        customerGroupRule: [],
         name: payload.name,
         parentId: selectedGroupId,
         emojiId: payload.emojiId,
@@ -382,7 +386,7 @@ export const useGroups = () => {
     });
   };
 
-  const data = allGroupsResponse?.data?.folders?.filter(
+  const data = allGroupsResponse?.data?.[0]?.folders?.filter(
     (x) => x?.name === 'Routes' || x?.name === 'Segments'
   );
 

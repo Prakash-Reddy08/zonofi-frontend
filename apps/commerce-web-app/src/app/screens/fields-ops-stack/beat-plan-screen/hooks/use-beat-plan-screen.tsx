@@ -182,7 +182,7 @@ export const useBeatPlan = () => {
   useEffect(() => {
     getAllRoutes({
       sellerWorkspaceId: workspaceId,
-      customerGroupType: 'ROUTE',
+      customerGroupTypes: ['ROUTE'],
     });
   }, []);
 
@@ -211,7 +211,7 @@ export const useBeatPlan = () => {
 
   useEffect(() => {
     if (allRoutesResponse?.data && allRoutesResponse?.isSuccess) {
-      const allRoutes = getAllRoutesList(allRoutesResponse?.data?.folders);
+      const allRoutes = getAllRoutesList(allRoutesResponse?.data?.[0]?.folders);
 
       const routesData = allRoutes?.map((eachRoute) => {
         return {
@@ -374,7 +374,7 @@ export const useBeatPlan = () => {
     nextMonth,
     goToCustomers,
     isSearchEntered: searchText?.length > 0,
-    routesData: allRoutesResponse?.data?.folders,
+    routesData: allRoutesResponse?.data?.[0]?.folders ?? [],
     getRange,
     navigateToBeatPlanDetails,
     actionToastData,

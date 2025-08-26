@@ -38,8 +38,6 @@ import {
   ListMessageBotsResponse,
   UpdateMessageBotSettingRequest,
   DeleteMessageBotRequest,
-  GetDynamicSegmentsResponse,
-  GetDynamicSegmentsRequest,
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
@@ -727,18 +725,7 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    getDynamicSegments: builder.query<
-      GetDynamicSegmentsResponse,
-      GetDynamicSegmentsRequest
-    >({
-      query(arg) {
-        return {
-          url: `hub/orgs/api/segment`,
-          method: 'GET',
-          params: arg?.params,
-        };
-      },
-    }),
+
     getMediaFromRedington: builder.query<
       { url: string },
       RedingtonMediaRequest
@@ -810,7 +797,6 @@ export const {
   useLazyCloneMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
   useDeleteMessageBotMutation,
-  useLazyGetDynamicSegmentsQuery,
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
   useSendWhatsappMessageMutation,

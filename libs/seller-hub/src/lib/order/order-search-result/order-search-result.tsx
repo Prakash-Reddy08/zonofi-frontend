@@ -69,7 +69,7 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
           {searchResults.map((teamMember, idx, teamMembersArr) => (
             <>
               <View
-                className="order-search-result-teamMembers-teamMember"
+                className="order-search-result-teamMembers-teamMember width-100"
                 key={teamMember?.userId}
                 onPress={() => {
                   onUpdateSearchParameter?.(
@@ -113,7 +113,7 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
           {(searchResults as Product[]).map((product, idx, productsArr) => (
             <>
               <View
-                className="order-search-result-products-product"
+                className="order-search-result-products-product width-100"
                 key={product?.id}
                 onPress={() => {
                   onUpdateSearchParameter?.(parameterId, searchKey, [
@@ -185,7 +185,7 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
           {searchResults.map((customer, idx, customersArr) => (
             <>
               <View
-                className="order-search-result-customers-customer"
+                className="order-search-result-customers-customer width-100"
                 key={customer?.id}
                 onPress={() => {
                   onUpdateSearchParameter?.(

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './invoice-list-screen.scss';
 import {
   getTextFromRange,
@@ -16,20 +16,40 @@ import {
   TouchableOpacity,
   Text,
   SELLER_WEBAPP_ROUTES,
+  CommonButton,
 } from '@zonofi/seller-hub';
 import {
+  clearSelectedItemIds,
+  clearSelectedItemsMap,
   DateRangeState,
   dispatch,
   FilterRoute,
+  getIsSelectedAll,
+  getSelectedItemIds,
+  getSendInvoiceType,
+  Invoice,
+  updateIsSelectedAll,
   updateSendInvoiceType,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+
 import Popup from 'reactjs-popup';
 
+import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
+import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
+import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
+
 export const InvoiceListScreen: React.FC = () => {
+  const navigate = useNavigate();
+
+  const sendInvoicesType = useAppSelector(getSendInvoiceType);
+  const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
+  const isSelectedAll = useAppSelector(getIsSelectedAll);
+
   const {
     invoiceData,
     pageNo,
@@ -57,6 +77,7 @@ export const InvoiceListScreen: React.FC = () => {
     setSelectInvoice,
     handleSendBulkInvoice,
     setAppliedStatus,
+    handleSelectAll,
   } = useInvoiceList();
 
   const location = useLocation();
@@ -64,6 +85,8 @@ export const InvoiceListScreen: React.FC = () => {
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
+
+  const [popupOpen, setPopupOpen] = useState(false);
 
   const dataToRender =
     ['invoiceId', 'customerId'].includes(searchParameter?.parameterId) &&
@@ -91,12 +114,14 @@ export const InvoiceListScreen: React.FC = () => {
 
   const onInvoicePress = () => {
     dispatch(updateSendInvoiceType('sendInvoices'));
-    updateRange(appliedDateRange, SELLER_WEBAPP_ROUTES.SELECT_INVOICES);
+    updateRange(appliedDateRange);
+    setPopupOpen(false);
   };
 
   const onPaymentRequest = () => {
     dispatch(updateSendInvoiceType('paymentRequest'));
-    updateRange(appliedDateRange, SELLER_WEBAPP_ROUTES.SELECT_INVOICES);
+    updateRange(appliedDateRange);
+    setPopupOpen(false);
   };
 
   const toolTipAction = useMemo(
@@ -117,11 +142,48 @@ export const InvoiceListScreen: React.FC = () => {
     [onPaymentRequest, onInvoicePress]
   );
 
+  const getTitle = () => {
+    if (sendInvoicesType === 'paymentRequest') return 'Send Payment Request';
+    else if (sendInvoicesType === 'sendInvoices') return 'Send Invoices';
+    else return 'Invoices';
+  };
+
+  const handleToggleSelectAll = () => {
+    const nextValue = !isSelectedAll;
+    dispatch(updateIsSelectedAll(nextValue));
+
+    if (nextValue) {
+      // Selecting all
+      handleSelectAll(invoiceData as Invoice[]);
+    } else {
+      // Unselecting all
+      dispatch(clearSelectedItemIds());
+      dispatch(clearSelectedItemsMap());
+    }
+  };
+
+  const onContinuePress = () => {
+    navigate(SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES);
+  };
+
+  useEffect(() => {
+    console.log('sendInvoicesType : ', sendInvoicesType);
+  }, [sendInvoicesType]);
+
   return (
     <>
       <BaseLayout
         headerProps={{
-          title: 'Invoices',
+          title: getTitle(),
+          leftIcon: <ArrowLeft color="#ffffff" />,
+          ...(sendInvoicesType?.length !== 0 && {
+            onLeftPress: () => {
+              dispatch(updateSendInvoiceType(''));
+              dispatch(clearSelectedItemIds());
+              dispatch(clearSelectedItemsMap());
+            },
+          }),
+          usingBaseLayout: sendInvoicesType?.length === 0,
           rightIcons: [
             {
               icon: <SearchIcon color="#ffffff" />,
@@ -146,7 +208,12 @@ export const InvoiceListScreen: React.FC = () => {
               icon: (
                 <Popup
                   trigger={
-                    <div className="tool-tip-trigger">
+                    <div
+                      className="tool-tip-trigger"
+                      onClick={() => {
+                        setPopupOpen(true);
+                      }}
+                    >
                       <ThreeDot color="#ffffff" />
                     </div>
                   }
@@ -154,6 +221,7 @@ export const InvoiceListScreen: React.FC = () => {
                   closeOnDocumentClick
                   nested
                   arrow={false}
+                  open={popupOpen}
                 >
                   <View className="tool-tip-container">
                     {toolTipAction.map((item, index) => (
@@ -191,6 +259,29 @@ export const InvoiceListScreen: React.FC = () => {
         }}
         screenProps={{ onScroll }}
       >
+        {sendInvoicesType?.length !== 0 && (
+          <View className="select-option-container">
+            <TouchableOpacity
+              className="select-option-container--left"
+              onPress={handleToggleSelectAll}
+            >
+              {isSelectedAll ? (
+                <Checked color="#0067FF" width={20} height={20} />
+              ) : (
+                <Checkbox color="#8C8C8C" width={20} height={20} />
+              )}
+              <Text className="select-option-container--left-text font-semibold">
+                {isSelectedAll ? 'Unselect All' : 'Select All'}
+              </Text>
+            </TouchableOpacity>
+
+            {selectedInvoiceIds?.length > 0 && (
+              <Text className="select-option-container--right-text font-semibold">
+                {`${selectedInvoiceIds.length} Selected`}
+              </Text>
+            )}
+          </View>
+        )}
         <InvoiceList
           isLoading={isLoading}
           invoiceData={invoiceData}
@@ -205,7 +296,14 @@ export const InvoiceListScreen: React.FC = () => {
           isPageLoading={isPageLoading}
           setSelectInvoice={setSelectInvoice}
           handleSendBulkInvoice={handleSendBulkInvoice}
+          showSelection={sendInvoicesType.length !== 0}
+          selectionModeEnabled={sendInvoicesType.length !== 0}
         />
+        {selectedInvoiceIds?.length > 0 && (
+          <View className="continue-bottom-button">
+            <CommonButton text="Continue" onPress={onContinuePress} />
+          </View>
+        )}
       </BaseLayout>
       <FilterModal
         route={FilterRoute.Invoice}
