@@ -6,6 +6,7 @@
   padding-bottom: 0px;
   flex: 1;
   align-items: center;
+  overflow: hidden;
 
   &-text {
     @include flexGap(column, 0px);
@@ -29,6 +30,8 @@
   &-questions {
     @include flexGap(column, 12px);
     align-items: center;
+    overflow: auto;
+    padding-bottom: 10px;
 
     .agent-sample-question {
       @include flexGap(row, 8px);
