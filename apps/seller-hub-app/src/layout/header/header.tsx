@@ -76,7 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
   );
 
   return (
-    <React.Fragment>
+    <View className="header">
       <View className="header-container">
         {showSearch ? (
           SearchCompoment
@@ -137,6 +137,6 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </View>
       {showSearchWindow && searchResults}
-    </React.Fragment>
+    </View>
   );
 };
