@@ -6,14 +6,14 @@ import ZonoMoneySimulatorFooter from './pngs/zono-money-footer.png';
 import ZonoMoneySimulatorHeader from './pngs/zono-money-header.png';
 
 /* SVGS */
-import AddBlueIcon from './svgs/add-blue-icon.svg';
-import BackBlueIcon from './svgs/back-blue-icon.svg';
-import InfoFillIcon from './svgs/info-fill-icon.svg';
-import InfoFillWhiteIcon from './svgs/info-fill-white-icon.svg';
-import RadioSelected from './svgs/radio-selected.svg';
-import RadioUnSelected from './svgs/radio-unselected.svg';
-import SendBlueIcon from './svgs/send-blue-icon.svg';
-import StickersBlueIcon from './svgs/stickers-blue-icon.svg';
+import AddBlueIcon from './svgs/add-blue-icon.svg?url';
+import BackBlueIcon from './svgs/back-blue-icon.svg?url';
+import InfoFillIcon from './svgs/info-fill-icon.svg?url';
+import InfoFillWhiteIcon from './svgs/info-fill-white-icon.svg?url';
+import RadioSelected from './svgs/radio-selected.svg?url';
+import RadioUnSelected from './svgs/radio-unselected.svg?url';
+import SendBlueIcon from './svgs/send-blue-icon.svg?url';
+import StickersBlueIcon from './svgs/stickers-blue-icon.svg?url';
 
 export const JTBD_PNGS = {
   MobileWhatsappBackground,

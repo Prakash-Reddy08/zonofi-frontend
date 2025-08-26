@@ -1,6 +1,6 @@
 import React from 'react';
 import './sign-up-container.scss';
-import ZotokLogoComponent from '@zonofi/svg-kit/zotok-logo.svg';
+import { SVGS } from '../assets';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 interface SignUpContainerProps {
@@ -28,7 +28,7 @@ export const SignUpContainer: React.FC<SignUpContainerProps> = ({
   return (
     <div className={`sign-up-container primary-font-regular ${customClass}`}>
       <img
-        src={ZotokLogoComponent}
+        src={SVGS.ZotokLogo}
         className="sign-up-container-img"
         alt="Zotok Logo"
       />

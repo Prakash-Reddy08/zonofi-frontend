@@ -153,8 +153,8 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
               <div className="splash-screen-phone-footer-error">
                 <img
                   src={SVGS.InputInfoError}
-                  alt=""
                   className="splash-screen-phone-footer-error-icon"
+                  alt="Error icon"
                 />
                 <span className="splash-screen-phone-footer-error-text primary-font-regular">
                   {inputErrors?.errorMsg}

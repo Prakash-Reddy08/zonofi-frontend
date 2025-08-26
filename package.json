@@ -13,7 +13,7 @@
     "check-patches": "node scripts/check-patches.js",
     "clean:android": "./gradlew clean",
     "start-gandalf-web-app:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve gandalf",
-    "build-gandalf-web-app:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build gandalf",
+    "build-gandalf-web-app:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build gandalf ",
     "start-gandalf-web-app:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve gandalf",
     "build-gandalf-web-app:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build gandalf",
     "publish-gandalf-web-app-zono-digital:qa": "nx run gandalf:compress-before-publish && node scripts/copy-files-to-s3.js qa gandalf zono-digital",
