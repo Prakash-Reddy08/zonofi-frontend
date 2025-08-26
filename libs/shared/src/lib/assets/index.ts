@@ -218,6 +218,7 @@ import LeftArrowNew from './svgs/left_arrow_new.svg';
 import RightArrowNew from './svgs/right_arrow_new.svg';
 import MinusIcon from './svgs/minus-icon.svg';
 import IconPlus from './svgs/plus-icon.svg';
+import CloseBlueRound from './svgs/CloseBlueRound.svg';
 import ReturnIcon from './svgs/return.svg';
 import ZotokIcon from './svgs/brand-logos/zotok.svg';
 import DownloadIcon from './svgs/icon-download.svg';
@@ -1255,6 +1256,7 @@ export const SHARED_SVGS = {
   UploadFileIcon,
   MinusIcon,
   IconPlus,
+  CloseBlueRound,
   CloseCross,
   ReturnIcon,
   ZotokIcon,
