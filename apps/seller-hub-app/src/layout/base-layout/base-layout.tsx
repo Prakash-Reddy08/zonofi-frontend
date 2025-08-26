@@ -19,10 +19,10 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  let usingBaseLayout = true;
   const props = {
     ...screenProps,
     headerProps: {
+      onLeftPress: () => setDrawerOpen(true),
       usingBaseLayout: true,
       workspaceInfo: {
         id: workspace?.id,
@@ -30,12 +30,6 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
         profilePic: workspace?.profilePic,
       },
       ...headerProps,
-      onLeftPress: () => {
-        headerProps?.usingBaseLayout && !headerProps?.usingBaseLayout
-          ? (() => {})()
-          : setDrawerOpen(true);
-        headerProps?.onLeftPress?.();
-      },
     },
   };
   return (
