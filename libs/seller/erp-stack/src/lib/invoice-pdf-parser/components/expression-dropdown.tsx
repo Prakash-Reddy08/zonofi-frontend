@@ -63,7 +63,7 @@ const ExpressionDropdown: React.FC<ExpressionDropdownProps> = ({
   const validateIfStringIsValidRegex = (pattern: string) => {
     try {
       new RegExp(pattern);
-      const isValid = /[.^$*+?()[{|\\]/.test(pattern);
+      const isValid = /(\\.|[\^\$\*\+\?\[\]\(\)\{\}\|])/.test(pattern);
       setIsInValidRegex(!isValid);
       return isValid;
     } catch {
@@ -155,7 +155,7 @@ const ExpressionDropdown: React.FC<ExpressionDropdownProps> = ({
               </div>
               {isInValidRegex && (
                 <div className="custom-input-container-error-message primary-font-regular">
-                  Invalid Regex
+                  Invalid RegularExpression Pattern
                 </div>
               )}
             </div>
