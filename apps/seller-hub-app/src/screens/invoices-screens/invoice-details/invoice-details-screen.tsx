@@ -30,11 +30,13 @@ export const InvoiceDetailsScreen: React.FC = () => {
   const onInvoicePress = () => {
     dispatch(updateSendInvoiceType('sendInvoices'));
     updateRange(appliedDateRange);
+    navigate(SELLER_WEBAPP_ROUTES.SEND_INVOICES);
   };
 
   const onPaymentRequest = () => {
     dispatch(updateSendInvoiceType('paymentRequest'));
     updateRange(appliedDateRange);
+    navigate(SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST);
   };
 
   const toolTipAction = useMemo(
