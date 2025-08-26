@@ -38,12 +38,12 @@ export const MobileWhatsappSimulator: React.FC<
 }) => {
   const {
     chatContainerRef,
-    chatInputBorderRadius,
     containerRef,
     feedbackCount,
     firmName,
     groupedMessages,
     handleKeyDown,
+    inputRef,
     menuItems,
     msgText,
     onCloseMenu,
@@ -53,6 +53,7 @@ export const MobileWhatsappSimulator: React.FC<
     openMenu,
     publishQuickReply,
     publishReaction,
+    sendSampleQuestion,
     sendWhatsappMessage,
     setFeedbackCount,
     setMsgText,
@@ -147,7 +148,7 @@ export const MobileWhatsappSimulator: React.FC<
           </div>
         </div>
         {isEmpty(groupedMessages) ? (
-          <EmptyTestAgentView setMsgText={setMsgText} />
+          <EmptyTestAgentView setMsgText={sendSampleQuestion} />
         ) : (
           <WhatsappChatSimulator
             changeToZonoMoneySimulator={changeToZonoMoneySimulator}
@@ -203,7 +204,6 @@ export const MobileWhatsappSimulator: React.FC<
               adornmentPosition="bottom"
               inputTextAreaStyle={{
                 fontSize: '14px',
-                borderRadius: chatInputBorderRadius,
                 resize: 'none',
                 overflow: 'hidden',
                 outline: 'none',
@@ -215,6 +215,7 @@ export const MobileWhatsappSimulator: React.FC<
                 onKeyDown: handleKeyDown,
               }}
               placeholder="Message"
+              ref={inputRef}
             />
           </div>
           <img

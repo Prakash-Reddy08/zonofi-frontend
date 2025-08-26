@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, forwardRef } from 'react';
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
 import { styled } from '@mui/system';
 import './custom-input-textarea.scss';
@@ -8,14 +8,13 @@ interface InputTextAreaProps {
   required?: boolean;
   disabled?: boolean;
   placeholder?: string;
-  value?: string | any;
+  value?: string;
   minRows?: number;
   maxRows?: number;
-  ref?: any;
+  focusInput?: boolean;
   onBlur?: (
     e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
   ) => any;
-  focusInput?: boolean;
   onFocus?: (
     e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
   ) => any;
@@ -82,90 +81,94 @@ const AdornmentWrapper = styled('div')<{
   flex-shrink: 0;
 `;
 
-export const CustomInputTextArea = ({
-  title,
-  placeholder = '',
-  value, // Use this directly
-  minRows,
-  maxRows,
-  ref,
-  onBlur,
-  focusInput = false,
-  required = false,
-  disabled = false,
-  onFocus,
-  inputTextAreaStyle,
-  containerStyles,
-  inputFieldProps,
-  onChange = () => {},
-  startAdornment,
-  endAdornment,
-  adornmentPosition = 'center',
-}: InputTextAreaProps) => {
-  if (!ref) {
-    ref = useRef<HTMLInputElement>(null);
+export const CustomInputTextArea = forwardRef<
+  HTMLTextAreaElement,
+  InputTextAreaProps
+>(
+  (
+    {
+      title,
+      placeholder = '',
+      value,
+      minRows,
+      maxRows,
+      onBlur,
+      focusInput = false,
+      required = false,
+      disabled = false,
+      onFocus,
+      inputTextAreaStyle,
+      containerStyles,
+      inputFieldProps,
+      onChange = () => {},
+      startAdornment,
+      endAdornment,
+      adornmentPosition = 'center',
+    },
+    ref
+  ) => {
+    const [isFocused, setIsFocused] = useState(false);
+
+    useEffect(() => {
+      if (focusInput && ref && typeof ref !== 'function') {
+        ref.current?.focus();
+      } else if (!focusInput && ref && typeof ref !== 'function') {
+        ref.current?.blur();
+      }
+    }, [focusInput, ref]);
+
+    return (
+      <div
+        className="input_text_area tertiary-font-regular"
+        style={containerStyles}
+      >
+        {title && (
+          <span
+            className={`input_text_area__title ${
+              isFocused ? 'input_text_area__focused' : ''
+            }`}
+          >
+            {title}
+            {required && <span className="input_text__asterisk">*</span>}
+          </span>
+        )}
+
+        <TextareaContainer>
+          {startAdornment && (
+            <AdornmentWrapper position={adornmentPosition}>
+              {startAdornment}
+            </AdornmentWrapper>
+          )}
+
+          <Textarea
+            className="font-regular"
+            style={inputTextAreaStyle}
+            value={value || ''} // Use prop directly
+            required={required}
+            disabled={disabled}
+            minRows={minRows}
+            maxRows={maxRows}
+            ref={ref}
+            onFocus={(e) => {
+              setIsFocused(true);
+              onFocus && onFocus(e);
+            }}
+            onBlur={(e) => {
+              setIsFocused(false);
+              onBlur && onBlur(e);
+            }}
+            onChange={(e) => onChange(e)}
+            placeholder={placeholder}
+            {...inputFieldProps}
+          />
+
+          {endAdornment && (
+            <AdornmentWrapper position={adornmentPosition}>
+              {endAdornment}
+            </AdornmentWrapper>
+          )}
+        </TextareaContainer>
+      </div>
+    );
   }
-
-  const [isFocused, setIsFocused] = useState(false);
-
-  useEffect(() => {
-    if (focusInput) {
-      ref?.current?.focus();
-    } else {
-      ref?.current?.blur();
-    }
-  }, [focusInput]);
-
-  return (
-    <div
-      className="input_text_area tertiary-font-regular"
-      style={containerStyles}
-    >
-      {title && (
-        <span
-          className={`input_text_area__title ${
-            isFocused ? 'input_text_area__focused' : ''
-          }`}
-        >
-          {title}
-          {required && <span className="input_text__asterisk">*</span>}
-        </span>
-      )}
-
-      <TextareaContainer>
-        {startAdornment && (
-          <AdornmentWrapper position={adornmentPosition}>
-            {startAdornment}
-          </AdornmentWrapper>
-        )}
-
-        <Textarea
-          className="font-regular"
-          style={inputTextAreaStyle}
-          value={value || ''} // Use prop directly
-          required={required}
-          disabled={disabled}
-          minRows={minRows}
-          maxRows={maxRows}
-          onFocus={(e) => {
-            setIsFocused(true);
-            onFocus && onFocus(e);
-          }}
-          onBlur={(e) => {
-            setIsFocused(false);
-            onBlur && onBlur(e);
-          }}
-          onChange={(e) => onChange(e)}
-          placeholder={placeholder}
-          {...inputFieldProps}
-        />
-
-        {endAdornment && (
-          <AdornmentWrapper position={adornmentPosition}>
-            {endAdornment}
-          </AdornmentWrapper>
-        )}
-      </TextareaContainer>
-    </div>
-  );
-};
+);

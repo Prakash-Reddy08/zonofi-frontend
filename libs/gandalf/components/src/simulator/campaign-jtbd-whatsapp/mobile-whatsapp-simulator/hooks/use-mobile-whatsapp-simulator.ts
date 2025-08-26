@@ -6,7 +6,6 @@ import { MessageType } from '@zonofi/common/schema/message/enum';
 import {
   CustomerSearchResponse,
   dispatch,
-  getAllMessages,
   getChannelMessages,
   getCurrentChannelId,
   getWorkspace,
@@ -20,8 +19,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { SIGNUP_ONBOARDING } from '@zonofi/gandalf-utilities';
 // import { MenuItem } from '../../../common/interface';
 
 interface useMobileWhatsappSimulatorProps {
@@ -31,9 +28,9 @@ interface useMobileWhatsappSimulatorProps {
 export const useMobileWhatsappSimulator = ({
   setContentIndex,
 }: useMobileWhatsappSimulatorProps) => {
-  const navigate = useNavigate();
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const [customer, setCustomer] = useState<CustomerSearchResponse | null>(null);
   const [msgText, setMsgText] = useState<string>('');
   const [quickReply, setQuickReply] = useState<string>('');
@@ -67,20 +64,6 @@ export const useMobileWhatsappSimulator = ({
       dispatch(updateCurrentChannel(data?.id || ''));
     },
   });
-
-  const messagesData = useAppSelector(getAllMessages);
-
-  console.log('test: allMessages: ', messagesData);
-
-  const textLines = useMemo(() => {
-    if (!msgText) return false;
-    return msgText.includes('\n') || msgText.length > 35;
-  }, [msgText]);
-
-  const chatInputBorderRadius = useMemo(
-    () => (textLines ? '12px' : '50px'),
-    [textLines]
-  );
 
   const createTrialCampaign = () => {
     createTrialCampaignReq({
@@ -204,6 +187,11 @@ export const useMobileWhatsappSimulator = ({
     }
   };
 
+  const sendSampleQuestion = (val: string) => {
+    setMsgText(val);
+    inputRef?.current?.focus();
+  };
+
   useEffect(() => {
     getCampaignsListReq({
       workspaceId: workspaceId,
@@ -285,13 +273,13 @@ export const useMobileWhatsappSimulator = ({
 
   return {
     chatContainerRef,
-    chatInputBorderRadius,
     containerRef,
     customer,
     feedbackCount,
     firmName: workspace?.spaceName || '',
     groupedMessages,
     handleKeyDown,
+    inputRef,
     menuItems,
     msgText,
     onCloseMenu,
@@ -304,6 +292,7 @@ export const useMobileWhatsappSimulator = ({
     publishReaction,
     publishWhatsappMessage,
     scrollToBottom,
+    sendSampleQuestion,
     sendWhatsappMessage,
     setFeedbackCount,
     setMenuItems,
