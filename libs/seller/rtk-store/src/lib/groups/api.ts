@@ -36,13 +36,17 @@ import {
 
 export const groupsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getAllGroups: builder.query<GetAllGroupsResponse, GetAllGroupsRequest>({
+    getAllGroups: builder.query<GetAllGroupsResponse[], GetAllGroupsRequest>({
       query(arg) {
+        const { customerGroupTypes, ...otherParams } = arg;
+        const params = customerGroupTypes
+          ?.map((item) => `customerGroupTypes[]=${item}`)
+          ?.join('&');
         return {
-          url: `/hub/orgs/api/customer-group`,
+          url: `/hub/orgs/api/customer-group?${params}`,
           method: 'GET',
           params: {
-            ...arg,
+            ...otherParams,
             random: Math.random(),
           },
         };
@@ -72,6 +76,7 @@ export const groupsApi = Api.injectEndpoints({
         };
       },
     }),
+
     moveGroup: builder.mutation<MoveGroupsResponse, MoveGroupsRequest>({
       query(arg) {
         const { groupId, body, ...params } = arg;

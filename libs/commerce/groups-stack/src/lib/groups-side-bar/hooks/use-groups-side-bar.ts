@@ -68,7 +68,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-      customerGroupType: lastPath === 'routes' ? 'ROUTE' : 'SEGMENT',
+      customerGroupTypes: lastPath === 'routes' ? ['ROUTE'] : ['SEGMENT'],
     });
   };
 
@@ -334,7 +334,10 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   useEffect(() => {
     if (searchText.trim()) {
       setFilteredFolders(
-        filterFolderTree(allGroupsResponse?.data?.folders ?? [], searchText)
+        filterFolderTree(
+          allGroupsResponse?.data?.[0]?.folders ?? [],
+          searchText
+        )
       );
     } else {
       setFilteredFolders(null);
@@ -342,7 +345,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   }, [searchText]);
 
   const foldersData = {
-    data: filteredFolders ?? (allGroupsResponse?.data?.folders || []),
+    data: filteredFolders ?? (allGroupsResponse?.data?.[0]?.folders || []),
     isLoading: allGroupsResponse?.isLoading,
     isError: allGroupsResponse?.isError,
   };

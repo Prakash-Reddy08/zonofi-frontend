@@ -521,12 +521,12 @@ export const useMonthlySalesTrends = () => {
   useEffect(() => {
     getAllRoutes({
       sellerWorkspaceId: workspaceId,
-      customerGroupType: 'ROUTE',
+      customerGroupTypes: ['ROUTE'],
     });
   }, []);
   useEffect(() => {
     if (allRoutesResponse.isSuccess) {
-      setSelectedFolderId(allRoutesResponse?.data?.folders?.[0]?.id);
+      setSelectedFolderId(allRoutesResponse?.data?.[0]?.folders?.[0]?.id);
     }
   }, [allRoutesResponse]);
   return {

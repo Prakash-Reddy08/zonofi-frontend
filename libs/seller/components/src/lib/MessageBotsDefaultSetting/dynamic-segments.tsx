@@ -3,10 +3,10 @@ import './dynamic-segments.scss';
 import { SegmentActionsFooter } from '@zonofi/seller-design-system';
 import { SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import {
-  GetDynamicSegmentsResponse,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetDynamicSegmentsQuery,
+  GetAllGroupsResponse,
+  useLazyGetAllGroupsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ZoInputText } from '@zonofi/zo-components';
 import { CircularProgress } from '@mui/material';
@@ -34,21 +34,20 @@ export const DynamicSegments: React.FC<DynamicSegmentsProps> = ({
   >([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [dynamicSegmentsDataAPI, dynamicSegmentsDataAPIResponse] =
-    useLazyGetDynamicSegmentsQuery();
+    useLazyGetAllGroupsQuery();
   const [searchText, setSearchText] = useState('');
   const lastItemRef = React.useRef<HTMLDivElement>(null);
   const [pageNo, setPageNo] = useState(1);
   const [dynamicSegmentsData, setDynamicSegmentsData] = useState<
-    GetDynamicSegmentsResponse | undefined
+    GetAllGroupsResponse | undefined
   >();
   useEffect(() => {
     if (searchText) return;
     dynamicSegmentsDataAPI({
-      params: {
-        sellerWorkspaceId: workspaceId,
-        pageNo,
-        pageSize: 20,
-      },
+      sellerWorkspaceId: workspaceId,
+      customerGroupTypes: ['DYNAMIC_SEGMENT'],
+      pageNo,
+      pageSize: 20,
     });
   }, [searchText, pageNo]);
   useEffect(() => {
@@ -59,12 +58,11 @@ export const DynamicSegments: React.FC<DynamicSegmentsProps> = ({
     setPageNo(1);
     const timer = setTimeout(() => {
       dynamicSegmentsDataAPI({
-        params: {
-          sellerWorkspaceId: workspaceId,
-          searchKey: searchText,
-          pageNo: 1,
-          pageSize: 20,
-        },
+        sellerWorkspaceId: workspaceId,
+        searchKey: searchText,
+        pageNo: 1,
+        pageSize: 20,
+        customerGroupTypes: ['DYNAMIC_SEGMENT'],
       });
     }, 400);
     return () => clearTimeout(timer);
@@ -76,8 +74,8 @@ export const DynamicSegments: React.FC<DynamicSegmentsProps> = ({
         if (
           !dynamicSegmentsDataAPIResponse.isLoading &&
           !dynamicSegmentsDataAPIResponse.isFetching &&
-          dynamicSegmentsDataAPIResponse?.data?.endRecord <
-            dynamicSegmentsDataAPIResponse?.data?.totalCount
+          dynamicSegmentsDataAPIResponse?.data?.[0]?.endRecord <
+            dynamicSegmentsDataAPIResponse?.data?.[0]?.totalCount
         ) {
           setPageNo((prev) => prev + 1);
         }
@@ -103,12 +101,13 @@ export const DynamicSegments: React.FC<DynamicSegmentsProps> = ({
       dynamicSegmentsDataAPIResponse?.data
     ) {
       setDynamicSegmentsData((prevData) => ({
-        ...dynamicSegmentsDataAPIResponse?.data,
-        segments: [
-          ...(dynamicSegmentsDataAPIResponse?.originalArgs?.params?.pageNo === 1
+        ...dynamicSegmentsDataAPIResponse?.data?.[0],
+        rootCustomerGroups: [
+          ...(dynamicSegmentsDataAPIResponse?.originalArgs?.pageNo === 1
             ? []
-            : prevData?.segments || []),
-          ...(dynamicSegmentsDataAPIResponse.data?.segments || []),
+            : prevData?.rootCustomerGroups || []),
+          ...(dynamicSegmentsDataAPIResponse.data?.[0]?.rootCustomerGroups ||
+            []),
         ],
       }));
     }
@@ -139,7 +138,7 @@ export const DynamicSegments: React.FC<DynamicSegmentsProps> = ({
             <TableSkeleton columnCount={3} />
           ) : (
             <>
-              {dynamicSegmentsData?.segments?.map((item) => {
+              {dynamicSegmentsData?.[0]?.segments?.map((item) => {
                 const isSelected = selectedData.find(
                   (segment) => segment.id === item?.id
                 );

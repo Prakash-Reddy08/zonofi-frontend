@@ -113,7 +113,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     if (!isCfaUser) {
       getSegementReq({
         sellerWorkspaceId: selectedPrincipal,
-        customerGroupType: 'SEGMENT',
+        customerGroupTypes: ['SEGMENT'],
       });
     }
 
@@ -192,7 +192,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
       };
 
       const allCustomerGroups = getAllCustomerGroups(
-        segementRes?.data?.folders
+        segementRes?.data?.[0]?.folders
       );
       setSegmentOptions(
         allCustomerGroups?.map((segment) => {

@@ -284,7 +284,7 @@ export const useGroups = () => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-      customerGroupType: lastPath === 'routes' ? 'ROUTE' : 'SEGMENT',
+      customerGroupTypes: lastPath === 'routes' ? ['ROUTE'] : ['SEGMENT'],
     });
   };
 
@@ -382,7 +382,7 @@ export const useGroups = () => {
     });
   };
 
-  const data = allGroupsResponse?.data?.folders?.filter(
+  const data = allGroupsResponse?.data?.[0]?.folders?.filter(
     (x) => x?.name === 'Routes' || x?.name === 'Segments'
   );
 
