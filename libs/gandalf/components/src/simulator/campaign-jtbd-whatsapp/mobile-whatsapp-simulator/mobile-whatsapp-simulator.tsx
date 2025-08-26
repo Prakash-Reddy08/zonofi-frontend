@@ -159,7 +159,7 @@ export const MobileWhatsappSimulator: React.FC<
             setFeedbackCount={setFeedbackCount}
           />
         )}
-        {feedbackCount.good > 1 && (
+        {feedbackCount.good >= 1 && (
           <div className="signup-onboarding-screen-body-bottom-strip">
             <div className="signup-onboarding-screen-body-bottom-strip-left">
               <img
@@ -191,12 +191,7 @@ export const MobileWhatsappSimulator: React.FC<
         }`}
       >
         <div className="chat-bar">
-          <img
-            // src={''}
-            src={JTBD_SVGS.AddBlueIcon}
-            alt=""
-            className="chat-bar-add"
-          />
+          <img src={JTBD_SVGS.AddBlueIcon} alt="" className="chat-bar-add" />
           <div className="chat-bar-input">
             <CustomInputTextArea
               value={msgText}
@@ -214,12 +209,7 @@ export const MobileWhatsappSimulator: React.FC<
                 outline: 'none',
               }}
               endAdornment={
-                <img
-                  // src={''}
-                  src={JTBD_SVGS.StickersBlueIcon}
-                  alt=""
-                  className=""
-                />
+                <img src={JTBD_SVGS.StickersBlueIcon} alt="" className="" />
               }
               inputFieldProps={{
                 onKeyDown: handleKeyDown,
