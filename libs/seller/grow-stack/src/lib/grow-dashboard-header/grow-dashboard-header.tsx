@@ -24,7 +24,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
             }`}
             onClick={() => setActiveTab(1)}
           >
-            All
+            Sales
           </div>
           <div
             className={`grow-dashboard-header-options-tab ${
@@ -33,7 +33,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
             }`}
             onClick={() => setActiveTab(2)}
           >
-            Campaign
+            Marketing
           </div>
           <div
             className={`grow-dashboard-header-options-tab ${
@@ -42,7 +42,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
             }`}
             onClick={() => setActiveTab(3)}
           >
-            Order
+            Conversation
           </div>
         </div>
 

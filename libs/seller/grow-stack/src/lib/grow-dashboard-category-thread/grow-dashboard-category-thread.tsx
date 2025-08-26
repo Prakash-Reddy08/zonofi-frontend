@@ -1,6 +1,5 @@
 import React from 'react';
 import './grow-dashboard-category-thread.scss';
-import { GrowDashboardChannelItem } from '../grow-dashboard-channel-item/grow-dashboard-channel-item';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import { FilterCustomerData } from '../grow-dashboard-views/model';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -50,12 +49,6 @@ export const GrowDashboardCategoryThread: React.FC<
             {data.customerName}
           </div>
         </div>
-        <GrowDashboardChannelItem
-          img={iconToShow()}
-          leftText={data.text}
-          rightText="12 Jan, 10:28 Am  •  ₹24,433  •  Qty:239"
-          onClick={() => {}}
-        />
       </div>
       <div className="grow-dashboard-category-thread-bottom"></div>
     </div>

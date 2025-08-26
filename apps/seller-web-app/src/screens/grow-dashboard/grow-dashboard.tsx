@@ -2,10 +2,10 @@ import React from 'react';
 import './grow-dashboard.scss';
 import {
   TabsCategories,
-  GrowDashboardAllView,
-  GrowDashboardCampaignView,
   GrowDashboardHeader,
-  GrowDashboardOrderView,
+  GrowDashboardSalesView,
+  GrowDashboardConversationView,
+  GrowDashboardMarketingView,
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
 
@@ -17,14 +17,16 @@ export const GrowDashboard: React.FC = () => {
       <div className="divider" />
       <div className="threads-dashboard-categories-container">
         {activeTab === 1 ? (
-          <GrowDashboardAllView data={filterCategoryData[TabsCategories.All]} />
+          <GrowDashboardSalesView
+            data={filterCategoryData[TabsCategories.Sales]}
+          />
         ) : activeTab === 2 ? (
-          <GrowDashboardCampaignView
-            data={filterCategoryData[TabsCategories.Campaign]}
+          <GrowDashboardMarketingView
+            data={filterCategoryData[TabsCategories.Marketing]}
           />
         ) : (
-          <GrowDashboardOrderView
-            data={filterCategoryData[TabsCategories.Order]}
+          <GrowDashboardConversationView
+            data={filterCategoryData[TabsCategories.Conversation]}
           />
         )}
       </div>

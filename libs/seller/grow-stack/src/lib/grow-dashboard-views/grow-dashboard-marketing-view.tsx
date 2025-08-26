@@ -1,51 +1,51 @@
 import React from 'react';
-import { GrowDashboardFilterCategory } from '../grow-dashboard-filter-category/grow-dashboard-filter-category';
+import { GrowDashboardCategoryContainer } from '../grow-dashboard-filter-category/grow-dashboard-category-container';
 import { GrowDashboardCategoryThread } from '../grow-dashboard-category-thread/grow-dashboard-category-thread';
 import { FilterCategoryData, TabsCategories } from './model';
 
-interface GrowDashboardCampaignViewProps {
-  data: FilterCategoryData[TabsCategories.Campaign];
+interface GrowDashboardMarketingViewProps {
+  data: FilterCategoryData[TabsCategories.Marketing];
 }
-export const GrowDashboardCampaignView: React.FC<
-  GrowDashboardCampaignViewProps
+export const GrowDashboardMarketingView: React.FC<
+  GrowDashboardMarketingViewProps
 > = ({ data }) => {
   const { engaged, impression, ordered, seen, sent } = data;
   return (
     <>
-      <GrowDashboardFilterCategory categoryName="Sent" count={sent.length}>
+      <GrowDashboardCategoryContainer categoryName="Sent" count={sent.length}>
         {sent.map((data) => (
           <GrowDashboardCategoryThread data={data} categoryType="Campaign" />
         ))}
-      </GrowDashboardFilterCategory>
-      <GrowDashboardFilterCategory categoryName="Seen" count={seen.length}>
+      </GrowDashboardCategoryContainer>
+      <GrowDashboardCategoryContainer categoryName="Seen" count={seen.length}>
         {seen.map((data) => (
           <GrowDashboardCategoryThread categoryType="Campaign" data={data} />
         ))}
-      </GrowDashboardFilterCategory>
-      <GrowDashboardFilterCategory
+      </GrowDashboardCategoryContainer>
+      <GrowDashboardCategoryContainer
         categoryName="Engaged"
         count={engaged.length}
       >
         {engaged.map((data) => (
           <GrowDashboardCategoryThread categoryType="Campaign" data={data} />
         ))}
-      </GrowDashboardFilterCategory>
-      <GrowDashboardFilterCategory
+      </GrowDashboardCategoryContainer>
+      <GrowDashboardCategoryContainer
         categoryName="Impression"
         count={impression.length}
       >
         {impression.map((data) => (
           <GrowDashboardCategoryThread categoryType="Campaign" data={data} />
         ))}
-      </GrowDashboardFilterCategory>
-      <GrowDashboardFilterCategory
+      </GrowDashboardCategoryContainer>
+      <GrowDashboardCategoryContainer
         categoryName="Ordered"
         count={ordered.length}
       >
         {ordered.map((data) => (
           <GrowDashboardCategoryThread categoryType="Campaign" data={data} />
         ))}
-      </GrowDashboardFilterCategory>
+      </GrowDashboardCategoryContainer>
     </>
   );
 };

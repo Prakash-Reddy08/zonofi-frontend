@@ -1,9 +1,9 @@
 import { ThreadTagListItem } from '@zonofi/seller-rtk-store';
 
 export enum TabsCategories {
-  Campaign = 'campaign',
-  Order = 'order',
-  All = 'all',
+  Conversation = 'conversation',
+  Sales = 'sales',
+  Marketing = 'marketing',
 }
 
 export enum AllCategoryColumns {
@@ -48,22 +48,7 @@ export interface FilterCustomerData {
   text: string;
 }
 export interface FilterCategoryData {
-  [TabsCategories.All]: {
-    [AllCategoryColumns.Campaign]: FilterCustomerData[];
-    [AllCategoryColumns.Order]: FilterCustomerData[];
-  };
-  [TabsCategories.Campaign]: {
-    [CampaignCategoryColumns.Sent]: FilterCustomerData[];
-    [CampaignCategoryColumns.Seen]: FilterCustomerData[];
-    [CampaignCategoryColumns.Engaged]: FilterCustomerData[];
-    [CampaignCategoryColumns.Impression]: FilterCustomerData[];
-    [CampaignCategoryColumns.Ordered]: FilterCustomerData[];
-  };
-  [TabsCategories.Order]: {
-    [OrderCategoryColumns.Draft]: FilterCustomerData[];
-    [OrderCategoryColumns.Submitted]: FilterCustomerData[];
-    [OrderCategoryColumns.Accepted]: FilterCustomerData[];
-    [OrderCategoryColumns.Billed]: FilterCustomerData[];
-    [OrderCategoryColumns.Dispatched]: FilterCustomerData[];
-  };
+  [TabsCategories.Sales]: Record<string, any>;
+  [TabsCategories.Marketing]: Record<string, any>;
+  [TabsCategories.Conversation]: Record<string, any>;
 }

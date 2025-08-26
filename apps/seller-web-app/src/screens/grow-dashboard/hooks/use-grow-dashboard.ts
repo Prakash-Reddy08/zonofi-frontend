@@ -8,7 +8,7 @@ import {
 import { useState } from 'react';
 
 const initializeFilterCategoryData = (): FilterCategoryData => ({
-  [TabsCategories.All]: {
+  [TabsCategories.Sales]: {
     [AllCategoryColumns.Campaign]: [
       {
         customerName: 'John Doe',
@@ -36,7 +36,7 @@ const initializeFilterCategoryData = (): FilterCategoryData => ({
       },
     ],
   },
-  [TabsCategories.Campaign]: {
+  [TabsCategories.Marketing]: {
     [CampaignCategoryColumns.Sent]: [
       {
         customerName: 'Alice Johnson',
@@ -79,7 +79,7 @@ const initializeFilterCategoryData = (): FilterCategoryData => ({
     ],
     [CampaignCategoryColumns.Ordered]: [],
   },
-  [TabsCategories.Order]: {
+  [TabsCategories.Conversation]: {
     [OrderCategoryColumns.Draft]: [
       {
         customerName: 'Charlie White',
