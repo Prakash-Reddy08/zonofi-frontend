@@ -7,6 +7,7 @@ import {
   getActionToastData,
   ScreenNameEnums,
   CampaignDataProps,
+  useLazyGetAllGroupsQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -65,7 +66,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const navigate = useNavigate();
 
-  const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllSegmentsQuery();
+  const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllGroupsQuery();
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const actionToastData = useAppSelector(getActionToastData);
 
@@ -101,6 +102,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
       sellerWorkspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: pageSize,
+      customerGroupTypes: ['DYNAMIC_SEGMENT'],
       ...(dateRange?.startDate
         ? {
             startDate: `${moment(dateRange?.startDate).format(
