@@ -148,7 +148,9 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   };
 
   const currentPageIds =
-    getAllSegmentsResponse?.data?.segments?.map((item) => item?.id) || [];
+    getAllSegmentsResponse?.data?.[0]?.rootCustomerGroups?.map(
+      (item) => item?.id
+    ) || [];
 
   const checkboxData = {
     checkboxIcon: (() => {
@@ -188,22 +190,23 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
 
   useEffect(() => {
     if (getAllSegmentsResponse?.isSuccess && getAllSegmentsResponse?.data) {
-      setStartRecord(getAllSegmentsResponse?.data?.startRecord);
-      setEndRecord(getAllSegmentsResponse?.data?.endRecord);
-      setTotalCount(getAllSegmentsResponse?.data?.totalCount);
+      setStartRecord(getAllSegmentsResponse?.data?.[0]?.startRecord);
+      setEndRecord(getAllSegmentsResponse?.data?.[0]?.endRecord);
+      setTotalCount(getAllSegmentsResponse?.data?.[0]?.totalCount);
     }
   }, [getAllSegmentsResponse]);
 
   const segementsData = {
-    data: getAllSegmentsResponse?.data?.segments,
+    data: getAllSegmentsResponse?.data?.[0]?.rootCustomerGroups,
     isLoading:
       getAllSegmentsResponse?.isFetching || getAllSegmentsResponse?.isLoading,
     isError: getAllSegmentsResponse?.isError,
   };
   const timeLeftforRefresh = useMemo(() => {
-    const LastRefreshedAt = getAllSegmentsResponse?.data?.segments?.filter(
-      (x) => !_.isNull(x?.segmentLastRefreshedAt)
-    )[0]?.segmentLastRefreshedAt;
+    const LastRefreshedAt =
+      getAllSegmentsResponse?.data?.[0]?.rootCustomerGroups?.filter(
+        (x) => !_.isNull(x?.segmentLastRefreshedAt)
+      )[0]?.segmentLastRefreshedAt ?? '';
     const currentDatewithTime = new Date();
     const lastRefreshedDate = new Date(
       convertUTCtoISTISOString(LastRefreshedAt)
