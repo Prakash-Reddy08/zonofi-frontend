@@ -1,29 +1,22 @@
 import React from 'react';
 import { GrowDashboardCategoryContainer } from '../grow-dashboard-filter-category/grow-dashboard-category-container';
-import { GrowDashboardCategoryThread } from '../grow-dashboard-category-thread/grow-dashboard-category-thread';
-import { FilterCategoryData, TabsCategories } from './model';
+import { useGrowDashboardSalesView } from '../hooks/use-grow-dashboard-sales-view';
+import { GrowDashboardCategoryItem } from '../grow-dashboard-category-thread/grow-dashboard-category-item';
 
-interface GrowDashboardSalesViewProps {
-  data: FilterCategoryData[TabsCategories.Sales];
-}
-export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
-  data,
-}) => {
-  const { campaign, order } = data;
+interface GrowDashboardSalesViewProps {}
+export const GrowDashboardSalesView: React.FC<
+  GrowDashboardSalesViewProps
+> = () => {
+  const {} = useGrowDashboardSalesView();
   return (
     <>
-      <GrowDashboardCategoryContainer
-        categoryName="Campaign"
-        count={campaign.length}
-      >
-        {campaign.map((data) => (
-          <GrowDashboardCategoryThread data={data} categoryType="Campaign" />
-        ))}
+      <GrowDashboardCategoryContainer categoryName="Campaign" count={0}>
+        <GrowDashboardCategoryItem />
       </GrowDashboardCategoryContainer>
-      <GrowDashboardCategoryContainer categoryName="Order" count={order.length}>
-        {order.map((data) => (
-          <GrowDashboardCategoryThread categoryType="Order" data={data} />
-        ))}
+      <GrowDashboardCategoryContainer categoryName="Order" count={0}>
+        {/* {order.map((data) => (
+          <GrowDashboardCategoryItem data={data} />
+        ))} */}
       </GrowDashboardCategoryContainer>
     </>
   );

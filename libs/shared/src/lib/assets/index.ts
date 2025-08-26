@@ -762,6 +762,7 @@ import AcceptedOrder from './svgs/accepted-order.svg';
 import BilledOrder from './svgs/billed-order.svg';
 import DispatchedOrder from './svgs/dispatched-order.svg';
 import OrderIconBlack from './svgs/order-new.svg';
+import ChatGrey from './svgs/chat-grey.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1521,6 +1522,7 @@ export const SHARED_SVGS = {
   AcceptedOrder,
   BilledOrder,
   DispatchedOrder,
+  ChatGrey,
 };
 
 export * from './svgs/sidebar-icons';

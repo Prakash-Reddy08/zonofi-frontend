@@ -1,53 +1,38 @@
 import React from 'react';
 import { GrowDashboardCategoryContainer } from '../grow-dashboard-filter-category/grow-dashboard-category-container';
-import { GrowDashboardCategoryThread } from '../grow-dashboard-category-thread/grow-dashboard-category-thread';
+import { GrowDashboardCategoryItem } from '../grow-dashboard-category-thread/grow-dashboard-category-item';
 import { FilterCategoryData, TabsCategories } from './model';
 
-interface GrowDashboardConversationViewProps {
-  data: FilterCategoryData[TabsCategories.Conversation];
-}
+interface GrowDashboardConversationViewProps {}
 export const GrowDashboardConversationView: React.FC<
   GrowDashboardConversationViewProps
-> = ({ data }) => {
-  const { accepted, billed, dispatched, draft, submitted } = data;
+> = () => {
   return (
     <>
-      <GrowDashboardCategoryContainer categoryName="Draft" count={draft.length}>
-        {draft.map((data) => (
-          <GrowDashboardCategoryThread categoryType="Order" data={data} />
-        ))}
+      <GrowDashboardCategoryContainer categoryName="Draft" count={0}>
+        {/* {draft.map((data) => (
+          <GrowDashboardCategoryItem data={data} />
+        ))} */}
       </GrowDashboardCategoryContainer>
-      <GrowDashboardCategoryContainer
-        categoryName="Submitted"
-        count={submitted.length}
-      >
-        {submitted.map((data) => (
-          <GrowDashboardCategoryThread categoryType="Order" data={data} />
-        ))}
+      <GrowDashboardCategoryContainer categoryName="Submitted" count={0}>
+        {/* {submitted.map((data) => (
+          <GrowDashboardCategoryItem data={data} />
+        ))} */}
       </GrowDashboardCategoryContainer>
-      <GrowDashboardCategoryContainer
-        categoryName="Accepted"
-        count={accepted.length}
-      >
-        {accepted.map((data) => (
-          <GrowDashboardCategoryThread categoryType="Order" data={data} />
-        ))}
+      <GrowDashboardCategoryContainer categoryName="Accepted" count={0}>
+        {/* {accepted.map((data) => (
+          <GrowDashboardCategoryItem data={data} />
+        ))} */}
       </GrowDashboardCategoryContainer>
-      <GrowDashboardCategoryContainer
-        categoryName="Dispatched"
-        count={dispatched.length}
-      >
-        {dispatched.map((data) => (
-          <GrowDashboardCategoryThread categoryType="Order" data={data} />
-        ))}
+      <GrowDashboardCategoryContainer categoryName="Dispatched" count={0}>
+        {/* {dispatched.map((data) => (
+          <GrowDashboardCategoryItem data={data} />
+        ))} */}
       </GrowDashboardCategoryContainer>
-      <GrowDashboardCategoryContainer
-        categoryName="Billed"
-        count={billed.length}
-      >
-        {billed.map((data) => (
-          <GrowDashboardCategoryThread categoryType="Order" data={data} />
-        ))}
+      <GrowDashboardCategoryContainer categoryName="Billed" count={0}>
+        {/* {billed.map((data) => (
+          <GrowDashboardCategoryItem data={data} />
+        ))} */}
       </GrowDashboardCategoryContainer>
     </>
   );

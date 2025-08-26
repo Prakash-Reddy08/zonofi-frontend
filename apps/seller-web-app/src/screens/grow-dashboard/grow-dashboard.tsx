@@ -1,7 +1,6 @@
 import React from 'react';
 import './grow-dashboard.scss';
 import {
-  TabsCategories,
   GrowDashboardHeader,
   GrowDashboardSalesView,
   GrowDashboardConversationView,
@@ -10,24 +9,18 @@ import {
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
 
 export const GrowDashboard: React.FC = () => {
-  const { activeTab, setActiveTab, filterCategoryData } = useGrowDashboard();
+  const { activeTab, setActiveTab } = useGrowDashboard();
   return (
     <div className="threads-dashboard primary-font-regular">
       <GrowDashboardHeader activeTab={activeTab} setActiveTab={setActiveTab} />
       <div className="divider" />
       <div className="threads-dashboard-categories-container">
         {activeTab === 1 ? (
-          <GrowDashboardSalesView
-            data={filterCategoryData[TabsCategories.Sales]}
-          />
+          <GrowDashboardSalesView />
         ) : activeTab === 2 ? (
-          <GrowDashboardMarketingView
-            data={filterCategoryData[TabsCategories.Marketing]}
-          />
+          <GrowDashboardMarketingView />
         ) : (
-          <GrowDashboardConversationView
-            data={filterCategoryData[TabsCategories.Conversation]}
-          />
+          <GrowDashboardConversationView />
         )}
       </div>
     </div>
