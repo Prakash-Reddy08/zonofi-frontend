@@ -49,9 +49,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
       );
       if (current) {
         filterItems.push({
-          text: `Sort ${current[0]} : ${
-            current[1].display[sortFilter.direction]
-          }`,
+          text: `Sort ${current[0]} : ${current[1].display[sortFilter.direction]}`,
           onOpen: () => openFilters('Sort'),
           onClear: () => clearAppliedFiltersByType(screen, filters, 'Sort'),
         });

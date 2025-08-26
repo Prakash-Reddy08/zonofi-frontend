@@ -202,11 +202,11 @@ export const ZonoDigitalCFA: React.FC<CFAProps> = ({
               cfaSearchAPIResponse?.isFetching
                 ? [{ label: '', value: '' }]
                 : !isEmpty(cfaSearchList)
-                ? cfaSearchList.map((cfa) => ({
-                    label: cfa.supplierName,
-                    value: cfa.id,
-                  }))
-                : [{ label: '', value: '' }]
+                  ? cfaSearchList.map((cfa) => ({
+                      label: cfa.supplierName,
+                      value: cfa.id,
+                    }))
+                  : [{ label: '', value: '' }]
             }
             style={{
               marginBottom: 5,

@@ -71,11 +71,7 @@ export function getTallyCustomerRequestPayload(
             <DESC>
                 <STATICVARIABLES>
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                    ${
-                      companyName
-                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                        : ''
-                    }
+                    ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
@@ -175,11 +171,7 @@ export function getCustomerDataPayload(
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                     <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                     <SVTODATE Type="DATE">${toDate}</SVTODATE>
-                    ${
-                      companyName
-                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                        : ''
-                    }
+                    ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
@@ -288,11 +280,7 @@ export const tallyInvoicesGroupRequestPayload = (companyName?: string) => `
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                    ${
-                      companyName
-                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                        : ''
-                    }
+                    ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -347,11 +335,7 @@ export const tallyCustomersGroupRequestPayload = (companyName?: string) => `
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                    ${
-                      companyName
-                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                        : ''
-                    }
+                    ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -388,11 +372,7 @@ export const getTallySalesOrderInsert = (
                         <REQUESTDESC>
                             <REPORTNAME>Vouchers</REPORTNAME>
                             <STATICVARIABLES>
-                      ${
-                        companyName
-                          ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                          : ''
-                      }
+                      ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
                 </STATICVARIABLES>
                         </REQUESTDESC>
                         <REQUESTDATA>
@@ -416,9 +396,7 @@ export const getTallySalesOrderInsert = (
                                     <PARTYLEDGERNAME>${escapeXml(
                                       order?.customerFirmName || ''
                                     )}</PARTYLEDGERNAME>
-                                    <REFERENCE>${
-                                      order?.refOrderNumber
-                                    }</REFERENCE>
+                                    <REFERENCE>${order?.refOrderNumber}</REFERENCE>
       
                                     ${order.lines
                                       .map(
@@ -427,27 +405,19 @@ export const getTallySalesOrderInsert = (
                                         <STOCKITEMNAME>${escapeXml(
                                           item?.name || ''
                                         )}</STOCKITEMNAME>
-                                        <RATE>${item?.listPrice}${
-                                          item?.uom || ''
-                                        }</RATE>
+                                        <RATE>${item?.listPrice}${item?.uom || ''}</RATE>
                                         <AMOUNT>-${item?.linePrice}</AMOUNT>
-                                        <ACTUALQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</ACTUALQTY>
-                                        <BILLEDQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</BILLEDQTY>
+                                        <ACTUALQTY>${item?.quantity}${item?.uom || ''}</ACTUALQTY>
+                                        <BILLEDQTY>${item?.quantity}${item?.uom || ''}</BILLEDQTY>
                                         <BATCHALLOCATIONS.LIST> 
-                                            <GODOWNNAME>${
-                                              order?.cfaCode
-                                            }</GODOWNNAME>
+                                            <GODOWNNAME>${order?.cfaCode}</GODOWNNAME>
                                             <AMOUNT>-${item?.linePrice}</AMOUNT>
                                             <ACTUALQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</ACTUALQTY>
+                                              item?.uom || ''
+                                            }</ACTUALQTY>
                                             <BILLEDQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</BILLEDQTY>
+                                              item?.uom || ''
+                                            }</BILLEDQTY>
                                             <ORDERDUEDATE JD="45626" P="${
                                               order?.date
                                             }">${order?.date}</ORDERDUEDATE>
@@ -494,11 +464,7 @@ export const getTallySalesOrderVoucher = (
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                 <SVFROMDATE Type="DATE">${date}</SVFROMDATE>
                 <SVTODATE Type="DATE">${date}</SVTODATE>
-                ${
-                  companyName
-                    ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                    : ''
-                }
+                ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
             </STATICVARIABLES>
         </DESC>
     </BODY>

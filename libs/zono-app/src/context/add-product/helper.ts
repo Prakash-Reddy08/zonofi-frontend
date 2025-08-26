@@ -17,7 +17,7 @@ const getFilePathWithExt = (filePath: string, mimeType: string) => {
    */
 const getValidateProductPayload = (
   payload: IAddProduct,
-  excludeValidation?: (keyof IAddProduct)[],
+  excludeValidation?: (keyof IAddProduct)[]
 ) => {
   const errors = [];
   if (!payload.title && !excludeValidation?.includes('title')) {
@@ -41,7 +41,7 @@ const getValidateProductPayload = (
  * @returns {AddProductCategory[]} -  selected categories,
  */
 export const modifiedCategoryPayload = (
-  categoryInput: CategoryTreeItem | undefined,
+  categoryInput: CategoryTreeItem | undefined
 ): AddProductCategory[] => {
   const categoryOutput: AddProductCategory[] = [];
   if (categoryInput) {
@@ -52,7 +52,7 @@ export const modifiedCategoryPayload = (
 
 const recurseCategory = (
   categoryInput: CategoryTreeItem,
-  categoryOutput: AddProductCategory[],
+  categoryOutput: AddProductCategory[]
 ) => {
   if (categoryInput.children.length) {
     for (let i = 0; i < categoryInput.children.length; i++) {

@@ -306,9 +306,7 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}api/reports/get-invoice-aging-report`,
+          url: `${getConfigValue('API_ENDPOINT')}api/reports/get-invoice-aging-report`,
           method: 'GET',
           params: params,
         };
@@ -320,9 +318,7 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}api/reports/get-daily-invoice-reports`,
+          url: `${getConfigValue('API_ENDPOINT')}api/reports/get-daily-invoice-reports`,
           method: 'GET',
           params: params,
         };
@@ -373,9 +369,7 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(args) {
         return {
-          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(
-            args.body
-          )}`,
+          url: `/invoiceservice/dispatch/${args.workspaceId}?${getQueryParams(args.body)}`,
           method: 'get',
         };
       },

@@ -158,11 +158,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                 <div
                   key={plan.id}
                   className={`plan-card 
-                  ${
-                    (plan.suggested && !currentPlan) || isCurrentPlanSelected
-                      ? 'suggested'
-                      : ''
-                  }`}
+                  ${(plan.suggested && !currentPlan) || isCurrentPlanSelected ? 'suggested' : ''}`}
                 >
                   {plan.suggested && !currentPlan && !isCurrentPlanSelected && (
                     <div className="suggested-badge primary-font-regular">
@@ -213,9 +209,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                         }
                         onClick={() => handlePlanSelect(plan)}
                         variant="primary"
-                        className={`plan-btn ${
-                          plan.suggested ? 'btn-suggested' : ''
-                        }`}
+                        className={`plan-btn ${plan.suggested ? 'btn-suggested' : ''}`}
                         isLoading={isLoading && selectedPlan?.id === plan.id}
                       />
                     )}

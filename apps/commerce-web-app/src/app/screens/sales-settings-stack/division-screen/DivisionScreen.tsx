@@ -579,8 +579,8 @@ export const DivisionScreen: React.FC = () => {
             <DivisionList
               data={
                 isSearchShow
-                  ? searchEnterResponse?.data?.divisions ?? []
-                  : listDivisionAPIResponse?.data?.divisions ?? []
+                  ? (searchEnterResponse?.data?.divisions ?? [])
+                  : (listDivisionAPIResponse?.data?.divisions ?? [])
               }
               setSortBy={setSortBy}
               sortDirection={sortDirection}

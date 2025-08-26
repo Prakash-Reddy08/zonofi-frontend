@@ -36,7 +36,7 @@ export const useCreateOrderActions = (onModalClose?: () => void) => {
         message: Strings.SOMETHING_WENT_WRONG,
         canDisplay: true,
         responseStatus: 'error',
-      }),
+      })
     );
   };
 
@@ -113,7 +113,7 @@ export const useCreateOrderActions = (onModalClose?: () => void) => {
           workspaceId: String(channel?.workspaceId),
           profilePic: channel?.customerInfo?.profilePic,
           customerCode: channel?.customerInfo?.customerCode,
-        }),
+        })
       );
       dispatch(updateIsDistributorFlow(true));
       onModalClose?.();

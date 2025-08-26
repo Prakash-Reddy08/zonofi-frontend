@@ -55,7 +55,7 @@ export const usePubnubListener = () => {
       }
       return ChannelTypeEnum.ISSUETHREAD;
     },
-    [loggedInUserType],
+    [loggedInUserType]
   );
 
   // Process media files in parallel
@@ -69,17 +69,17 @@ export const usePubnubListener = () => {
               channelId,
               messageId,
               f,
-              'get',
+              'get'
             );
             return { ...file, cUrl: presignedUrl };
-          }),
+          })
         );
       } catch (error) {
         console.error('Error processing media files:', error);
         return media;
       }
     },
-    [],
+    []
   );
 
   // Batch process messages
@@ -126,7 +126,7 @@ export const usePubnubListener = () => {
                   latestMessageTimeToken: Date.now() + '0000',
                   type: getChannelType(chnType),
                 },
-              }),
+              })
             );
           } else if (messageType === PnGcmMessageType.CHANNEL_MEMBER_REMOVED) {
             dispatch(removeChannel(cId));
@@ -137,12 +137,12 @@ export const usePubnubListener = () => {
         // Process media if present
         if (media.length > 0) {
           const channelId = [MessageType.FORWARD, MessageType.ISSUE].includes(
-            type,
+            type
           )
             ? data?.channel
             : channel;
           const messageId = [MessageType.FORWARD, MessageType.ISSUE].includes(
-            type,
+            type
           )
             ? data?.messageId
             : msgId;
@@ -162,7 +162,7 @@ export const usePubnubListener = () => {
               [channel]: {
                 count: (unReadMessagesCount[channel]?.count || 0) + 1,
               },
-            }),
+            })
           );
         }
 
@@ -179,7 +179,7 @@ export const usePubnubListener = () => {
                   }
                 : {}),
             },
-          }),
+          })
         );
       } catch (error) {
         console.error('Error handling message:', error);
@@ -193,7 +193,7 @@ export const usePubnubListener = () => {
       processMessage,
       pubnub,
       unReadMessagesCount,
-    ],
+    ]
   );
 
   // Handle message actions
@@ -208,7 +208,7 @@ export const usePubnubListener = () => {
         const channelMessages = channelMessagesSelector(store.getState());
         const messagesClone = cloneDeep(channelMessages);
         const message = messagesClone?.find(
-          (m) => m.timetoken === messageTimetoken,
+          (m) => m.timetoken === messageTimetoken
         );
 
         if (!message) return;
@@ -220,7 +220,7 @@ export const usePubnubListener = () => {
           setDeep(message, ['actions', type, value], newActions);
         } else if (event === 'removed') {
           const newActions = actions.filter(
-            (a) => a.actionTimetoken !== actionTimetoken,
+            (a) => a.actionTimetoken !== actionTimetoken
           );
           if (newActions.length) {
             setDeep(message, ['actions', type, value], newActions);
@@ -235,7 +235,7 @@ export const usePubnubListener = () => {
               [channel]: {
                 count: unReadMessagesCount[channel].count - 1,
               },
-            }),
+            })
           );
         }
 
@@ -244,7 +244,7 @@ export const usePubnubListener = () => {
         console.error('Error handling action:', error);
       }
     },
-    [unReadMessagesCount],
+    [unReadMessagesCount]
   );
 
   // const handleSignalEvent = useCallback((signal: SignalEvent) => {}, []);
@@ -256,7 +256,7 @@ export const usePubnubListener = () => {
     (event: Subscription.AppContextObject) => {
       console.log(
         'pubnub-listener Debug: handleObjectsEvent function: ',
-        event,
+        event
       );
       try {
         const { channel, message } = event;
@@ -273,14 +273,14 @@ export const usePubnubListener = () => {
           dispatch(
             upsertChannel({
               [channel]: { ...channelObj, id: channel },
-            }),
+            })
           );
         }
       } catch (error) {
         console.error('Error handling objects event:', error);
       }
     },
-    [loggedInUserType],
+    [loggedInUserType]
   );
 
   // const handleStatusEvent = useCallback((event: StatusEvent) => {}, []);
@@ -295,7 +295,7 @@ export const usePubnubListener = () => {
       // signal: (e: SignalEvent) => handleSignalEvent(e),
       // status: (e: StatusEvent) => handleStatusEvent(e),
     }),
-    [handleMessage, handleAction, handleObjectsEvent],
+    [handleMessage, handleAction, handleObjectsEvent]
   );
 
   // Setup and cleanup listeners

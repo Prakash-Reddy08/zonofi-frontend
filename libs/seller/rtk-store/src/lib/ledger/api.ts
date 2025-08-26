@@ -37,7 +37,7 @@ export const ledgerApi = Api.injectEndpoints({
       CustomerDivisionCreditLimitRequest
     >({
       query(
-        CustomerDivisionCreditLimitRequest: CustomerDivisionCreditLimitRequest,
+        CustomerDivisionCreditLimitRequest: CustomerDivisionCreditLimitRequest
       ) {
         const { sellerWorkspaceId, ...otherParams } =
           CustomerDivisionCreditLimitRequest;

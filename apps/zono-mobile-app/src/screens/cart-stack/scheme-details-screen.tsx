@@ -99,17 +99,17 @@ export const SchemeDetailsScreen: React.FC<
     productVariantId: Number(
       JSON.parse(
         isBuyXGetY
-          ? schemeDetails?.variantIdsX ?? '[0]'
-          : schemeDetails?.productVariantIds ?? '[0]'
+          ? (schemeDetails?.variantIdsX ?? '[0]')
+          : (schemeDetails?.productVariantIds ?? '[0]')
       )[0]
     ),
     baseUom: schemeDetails?.baseUom ? schemeDetails?.baseUom : '-',
     minOrderQty: isBuyXGetY
       ? Number(schemeDetails?.qtyXFrom)
-      : schemeDetails?.minimumQty ?? 1,
+      : (schemeDetails?.minimumQty ?? 1),
     maxOrderQty: isBuyXGetY
       ? Number(schemeDetails?.qtyXTo)
-      : schemeDetails?.maximumQty ?? 100,
+      : (schemeDetails?.maximumQty ?? 100),
     packSize: schemeDetails?.packSize ?? '1',
   };
 

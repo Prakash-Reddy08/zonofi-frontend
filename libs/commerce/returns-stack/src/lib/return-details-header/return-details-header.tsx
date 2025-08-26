@@ -213,8 +213,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           status: ['ACCEPTED', 'REJECTED'].includes(item.status || '')
             ? item.status || ''
             : item.selectedBatch.category === 'Expired'
-            ? 'ACCEPTED'
-            : 'REJECTED',
+              ? 'ACCEPTED'
+              : 'REJECTED',
           category:
             item?.selectedBatch?.category === 'Expired'
               ? CategoryEnum.Expired
@@ -254,8 +254,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           status === 'APPROVED'
             ? lines
             : allEditedLines.length > 0
-            ? allEditedLines
-            : [],
+              ? allEditedLines
+              : [],
         lrNumber: lrNumber,
         lrDate: lrDate,
         noOfBoxes: noOfBoxes,
@@ -443,9 +443,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         );
       } else if (loggedInUserType === 'principal') {
         navigate(
-          `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
-            id
-          )}?customerId=${customerId}`
+          `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)}?customerId=${customerId}`
         );
       } else {
         navigate(

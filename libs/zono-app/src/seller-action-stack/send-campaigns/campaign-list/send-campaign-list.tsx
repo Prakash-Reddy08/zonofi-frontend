@@ -50,7 +50,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGNS),
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGNS)
   );
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
@@ -61,15 +61,15 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
 
   const status = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.CampaignStatus,
+    ListFilterKeys.CampaignStatus
   );
   const imagePreview = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.CampaignMode,
+    ListFilterKeys.CampaignMode
   );
   const type = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.CampaignType,
+    ListFilterKeys.CampaignType
   );
 
   const onRefresh = useCallback(() => {
@@ -122,12 +122,8 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
         order: sortField?.direction,
         ...(dateRange?.startDate && dateRange?.endDate
           ? {
-              startDate: `${moment(dateRange?.startDate).format(
-                'YYYY-MM-DD',
-              )} 00:00:00`,
-              endDate: `${moment(dateRange?.endDate).format(
-                'YYYY-MM-DD',
-              )} 23:59:59`,
+              startDate: `${moment(dateRange?.startDate).format('YYYY-MM-DD')} 00:00:00`,
+              endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
             }
           : {}),
         ...(customerId ? { customerId } : {}),
@@ -145,7 +141,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
   useFocusEffect(
     useCallback(() => {
       fetchCampaignsApiCall();
-    }, [pageNo, dateRange, appliedFilters]),
+    }, [pageNo, dateRange, appliedFilters])
   );
 
   useEffect(() => {

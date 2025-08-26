@@ -285,9 +285,7 @@ export const useERPDataSyncSetup = (goToList) => {
         console.log('masters: ', masters);
 
         navigate(
-          `${
-            ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
-          }?${params?.toString()}`
+          `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}?${params?.toString()}`
         );
       } else {
         goToList();

@@ -76,12 +76,8 @@ export const FeedsItemContent: React.FC<FeedsItemContentProps> = ({
     distributor: {
       [OrderStatus.SUBMITTED_BY_CUSTOMER]: `Your order of ₹${formatToIndianCurrency(
         orderValue
-      )} has been placed.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(
-        orderDate
-      )}`,
-      [OrderStatus.ADDING_ITEMS]: `A item has been added at ${formatOrderDate(
-        orderDate
-      )}`,
+      )} has been placed.\nOrder Number: #${refOrderNumber}#\n${formatOrderDate(orderDate)}`,
+      [OrderStatus.ADDING_ITEMS]: `A item has been added at ${formatOrderDate(orderDate)}`,
       [OrderStatus.BILLED]: `A new invoice for Order #${refOrderNumber}# has been generated at ${formatOrderDate(
         orderDate
       )}.`,

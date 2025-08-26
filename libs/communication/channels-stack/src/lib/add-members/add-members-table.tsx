@@ -104,7 +104,7 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
     () => {},
     '',
     () => {},
-    checkboxData,
+    checkboxData
   );
 
   const renderCheckBoxNavigate = (item: CustomerData | TeamMember) => {

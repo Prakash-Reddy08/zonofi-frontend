@@ -101,7 +101,7 @@ export const PaymentDetailsScreen: React.FC<
                 }
                 return acc;
               },
-              {} as Record<string, string | number>,
+              {} as Record<string, string | number>
             );
 
           const paramsData = {
@@ -123,7 +123,7 @@ export const PaymentDetailsScreen: React.FC<
         icon: <SVGS.EditBlack />,
       },
     ],
-    [paymentDetails],
+    [paymentDetails]
   );
 
   const onViewImagePress = useCallback(() => {

@@ -182,10 +182,10 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                       }
                     }
                   : option?.disabled
-                  ? () => {}
-                  : () => {
-                      option?.onClick!();
-                    }
+                    ? () => {}
+                    : () => {
+                        option?.onClick!();
+                      }
               }
             >
               <GetString

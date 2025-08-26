@@ -110,7 +110,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [isAddNewWabaDrawerOpen, setIsAddNewWabaDrawerOpen] =
     useState<boolean>(false);
   const shouldChecklistSidebarBeRendered = useAppSelector(
-    getShowChecklistSidebar,
+    getShowChecklistSidebar
   );
 
   // const handleError = () => {

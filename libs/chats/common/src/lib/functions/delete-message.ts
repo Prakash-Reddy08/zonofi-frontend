@@ -7,7 +7,7 @@ export const deleteMessage = (
   pubnub: Pubnub,
   envelope: MessageEnvelope,
   onSuccess: () => void,
-  onError: () => void,
+  onError: () => void
 ) => {
   const { channel, timetoken } = envelope;
   const channelMessagesSelector = getChannelMessages(channel);
@@ -32,7 +32,7 @@ export const deleteMessage = (
         } else {
           onError();
         }
-      },
+      }
     );
   } catch (error) {
     onError();

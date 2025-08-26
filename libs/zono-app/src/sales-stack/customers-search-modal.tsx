@@ -53,5 +53,5 @@ export const CustomerSearchModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

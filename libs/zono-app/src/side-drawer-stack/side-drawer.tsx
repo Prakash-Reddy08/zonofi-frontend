@@ -364,7 +364,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
               >
                 {`${Strings.POWERED_BY_ZOTOK.replace(
                   'X',
-                  `${DeviceInfo.getVersion()}-${DeviceInfo.getBuildNumber()}`,
+                  `${DeviceInfo.getVersion()}-${DeviceInfo.getBuildNumber()}`
                 )}`}
               </Text>
             )}

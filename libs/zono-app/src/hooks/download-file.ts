@@ -153,7 +153,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
           message: errorMessage,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        }),
+        })
       );
     }
   };

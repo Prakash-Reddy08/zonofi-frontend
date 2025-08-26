@@ -49,9 +49,12 @@ export const ZoToast: React.FC<ToastMessageProps> = ({
     if (displayToast) {
       setShowToast(true);
     }
-    const timer = setTimeout(() => {
-      setShowToast(false);
-    }, (toastTime + 0.2) * 1000);
+    const timer = setTimeout(
+      () => {
+        setShowToast(false);
+      },
+      (toastTime + 0.2) * 1000
+    );
 
     return () => clearTimeout(timer);
   }, [displayToast]);

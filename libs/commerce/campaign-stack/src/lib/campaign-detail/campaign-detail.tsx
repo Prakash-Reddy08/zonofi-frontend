@@ -240,16 +240,8 @@ export const CampaignDetail = () => {
                   className={`campaign-analytics-tabs-view ${
                     tab.tabName === selectedTab ? 'selected' : ' '
                   } 
-                        ${
-                          tab.tabName === 'Customers Stats'
-                            ? ' tour-campaign-customer-tab '
-                            : ''
-                        }
-                        ${
-                          tab.tabName === 'Products'
-                            ? ' tour-campaign-product-tab '
-                            : ''
-                        }
+                        ${tab.tabName === 'Customers Stats' ? ' tour-campaign-customer-tab ' : ''}
+                        ${tab.tabName === 'Products' ? ' tour-campaign-product-tab ' : ''}
                         `}
                   onClick={() => {
                     setSelectedTab(tab.tabName);
@@ -333,45 +325,48 @@ export const CampaignDetail = () => {
               </div>
             </div>
           </div>
-          {selectedTab === 'Products' && productsdata?.selectedIds?.length > 0 && (
-            <CustomFooter
-              customInnerStyles={{
-                paddingLeft: 16,
-                paddingRight: 16,
-                paddingTop: 8,
-                paddingBottom: 8,
-              }}
-              // position=''
-              left={
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <GetString
-                    text={`${productsdata?.selectedIds?.length} Products Selected`}
-                    fontColor="#FFFFFF"
-                    fontSize="14px"
-                    fontStyle="regular"
-                    style={{ marginRight: 6 }}
-                  />
+          {selectedTab === 'Products' &&
+            productsdata?.selectedIds?.length > 0 && (
+              <CustomFooter
+                customInnerStyles={{
+                  paddingLeft: 16,
+                  paddingRight: 16,
+                  paddingTop: 8,
+                  paddingBottom: 8,
+                }}
+                // position=''
+                left={
                   <div
-                    onClick={() => {
-                      productsdata?.setSelectedIds([]);
-                    }}
-                    style={{ cursor: 'ponter' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 4 }}
                   >
                     <GetString
-                      text={'Clear Selection'}
-                      fontColor="#DD360C"
+                      text={`${productsdata?.selectedIds?.length} Products Selected`}
+                      fontColor="#FFFFFF"
                       fontSize="14px"
                       fontStyle="regular"
-                      style={{
-                        cursor: 'pointer',
-                      }}
+                      style={{ marginRight: 6 }}
                     />
+                    <div
+                      onClick={() => {
+                        productsdata?.setSelectedIds([]);
+                      }}
+                      style={{ cursor: 'ponter' }}
+                    >
+                      <GetString
+                        text={'Clear Selection'}
+                        fontColor="#DD360C"
+                        fontSize="14px"
+                        fontStyle="regular"
+                        style={{
+                          cursor: 'pointer',
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
-              }
-              right={
-                <div className="custom-footer-container">
-                  {/* {selectedTab === 'Customers Stats' && (
+                }
+                right={
+                  <div className="custom-footer-container">
+                    {/* {selectedTab === 'Customers Stats' && (
                     <button
                       onClick={handleCustomersObj}
                       className="custom-footer-assign-button"
@@ -386,86 +381,88 @@ export const CampaignDetail = () => {
                     </button>
                   )} */}
 
-                  <DualButton
-                    primary={{
-                      text: `${
-                        productsdata?.selectedIds?.length ===
-                        productsdata?.productIds?.length
-                          ? ' Remove All'
-                          : ' Remove'
-                      }`,
-                      styles: { fontWeight: '600' },
-                      onClick: () => {
-                        setWarningModal({
-                          open: true,
-                          heading: `${
-                            productsdata?.selectedIds?.length ===
-                            productsdata?.productIds?.length
-                              ? `“All” Delete ${selectedTab}`
-                              : `Delete ${selectedTab}`
-                          }`,
-                          description: `${
-                            productsdata?.selectedIds?.every((x) =>
-                              productsdata?.productIds?.includes(x?.toString())
-                            )
-                              ? `${productsdata?.selectedIds?.length}`
-                              : `${productsdata?.selectedIds?.length}`
-                          }  ${selectedTab} will be removed from the campaign`,
-                          onClick: () => {
-                            productsdata?.removeProduct(
-                              productsdata?.selectedIds
-                            );
-                            productsdata?.setSelectedIds([]);
-                          },
-                        });
-                      },
-                      disabled: false,
-                      backgroundColor: '#DD360C',
-                      width: '122px',
-                      fontColor: 'white',
-                      border: '1px solid #DD360C',
-                      borderRadius: '4px',
-                      height: '44px',
+                    <DualButton
+                      primary={{
+                        text: `${
+                          productsdata?.selectedIds?.length ===
+                          productsdata?.productIds?.length
+                            ? ' Remove All'
+                            : ' Remove'
+                        }`,
+                        styles: { fontWeight: '600' },
+                        onClick: () => {
+                          setWarningModal({
+                            open: true,
+                            heading: `${
+                              productsdata?.selectedIds?.length ===
+                              productsdata?.productIds?.length
+                                ? `“All” Delete ${selectedTab}`
+                                : `Delete ${selectedTab}`
+                            }`,
+                            description: `${
+                              productsdata?.selectedIds?.every((x) =>
+                                productsdata?.productIds?.includes(
+                                  x?.toString()
+                                )
+                              )
+                                ? `${productsdata?.selectedIds?.length}`
+                                : `${productsdata?.selectedIds?.length}`
+                            }  ${selectedTab} will be removed from the campaign`,
+                            onClick: () => {
+                              productsdata?.removeProduct(
+                                productsdata?.selectedIds
+                              );
+                              productsdata?.setSelectedIds([]);
+                            },
+                          });
+                        },
+                        disabled: false,
+                        backgroundColor: '#DD360C',
+                        width: '122px',
+                        fontColor: 'white',
+                        border: '1px solid #DD360C',
+                        borderRadius: '4px',
+                        height: '44px',
 
-                      icon: (
-                        <SHARED_SVGS.MinusComponent
-                          color={'white'}
-                          height={20}
-                          width={20}
-                        />
-                      ),
-                    }}
-                    secondary={
-                      undefined
-                      // selectedTab === 'Customers Stats' &&
-                      // campaginDetails?.data?.status !==
-                      //   PublishStatus.NOT_PUBLISHED
-                      //   ? {
-                      //       text: 'Resend Campaign',
-                      //       onClick: () => {
-                      //         // onClickPublish(false, customersData?.selectedIds);
-                      //         // customersData?.setSelectedIds([]);
-                      //       },
-                      //       disabled: false,
-                      //       backgroundColor: '#32A7E8',
-                      //       width: '183px',
-                      //       height: '44px',
-                      //       borderRadius: '4px',
-                      //       icon: (
-                      //         <img
-                      //           src={SHARED_SVGS?.VectorIcon}
-                      //           alt="vectorIcon"
-                      //           style={{ marginRight: '4px' }}
-                      //         />
-                      //       ),
-                      //     }
-                      //   : undefined
-                    }
-                  />
-                </div>
-              }
-            />
-          )}
+                        icon: (
+                          <SHARED_SVGS.MinusComponent
+                            color={'white'}
+                            height={20}
+                            width={20}
+                          />
+                        ),
+                      }}
+                      secondary={
+                        undefined
+                        // selectedTab === 'Customers Stats' &&
+                        // campaginDetails?.data?.status !==
+                        //   PublishStatus.NOT_PUBLISHED
+                        //   ? {
+                        //       text: 'Resend Campaign',
+                        //       onClick: () => {
+                        //         // onClickPublish(false, customersData?.selectedIds);
+                        //         // customersData?.setSelectedIds([]);
+                        //       },
+                        //       disabled: false,
+                        //       backgroundColor: '#32A7E8',
+                        //       width: '183px',
+                        //       height: '44px',
+                        //       borderRadius: '4px',
+                        //       icon: (
+                        //         <img
+                        //           src={SHARED_SVGS?.VectorIcon}
+                        //           alt="vectorIcon"
+                        //           style={{ marginRight: '4px' }}
+                        //         />
+                        //       ),
+                        //     }
+                        //   : undefined
+                      }
+                    />
+                  </div>
+                }
+              />
+            )}
         </>
       ) : null}
 

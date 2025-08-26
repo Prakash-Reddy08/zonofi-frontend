@@ -51,10 +51,10 @@ const shouldUpdate =
 // 1. Update remotes-map.ts
 try {
   execSync(
-    `node scripts/update-remotes.js ${envArgs} ${
-      devRemotesArg ? devRemotesArg : ''
-    }`,
-    { stdio: 'inherit' }
+    `node scripts/update-remotes.js ${envArgs} ${devRemotesArg ? devRemotesArg : ''}`,
+    {
+      stdio: 'inherit',
+    }
   );
   console.log('Updated remotes-map.json');
 } catch (error) {

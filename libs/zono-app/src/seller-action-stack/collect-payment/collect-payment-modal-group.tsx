@@ -152,5 +152,5 @@ export const CollectPaymentModalGroup = forwardRef(
         />
       </>
     );
-  },
+  }
 );

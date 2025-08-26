@@ -114,8 +114,8 @@ export const OrderProcessScreen: React.FC<
           {orderProcessState.isLoading
             ? Strings.ORDER_PROCESSING
             : orderProcessState.isSuccess
-            ? Strings.ORDER_PROCESSED_SUCCESS
-            : Strings.ORDER_PROCESSED_FAILED}
+              ? Strings.ORDER_PROCESSED_SUCCESS
+              : Strings.ORDER_PROCESSED_FAILED}
         </Text>
       </View>
     </ScreenWrapper>

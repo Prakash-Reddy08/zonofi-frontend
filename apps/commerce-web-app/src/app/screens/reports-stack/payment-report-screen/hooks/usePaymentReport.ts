@@ -65,8 +65,8 @@ export const usePaymentReport = () => {
       type === 'search'
         ? paymentSearchReq
         : type === 'enter'
-        ? paymentEnterReq
-        : paymentReq;
+          ? paymentEnterReq
+          : paymentReq;
     apiRequest &&
       apiRequest({
         startDate: moment(startDate).format('YYYY-MM-DD').toString(),

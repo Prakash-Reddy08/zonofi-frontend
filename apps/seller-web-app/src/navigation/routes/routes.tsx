@@ -51,7 +51,7 @@ function Routes() {
   const isWabaSetupDrawerOpen = useAppSelector(getIsWabaSetupDrawerOpen);
   const bookSlotDrawerOpen = useAppSelector(getBookSlotDrawerOpen);
   const isEmbeddedSignupScreenOpen = useAppSelector(
-    getIsEmbeddedSignupScreenOpen,
+    getIsEmbeddedSignupScreenOpen
   );
 
   const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');

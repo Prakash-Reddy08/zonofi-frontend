@@ -472,8 +472,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 disable: !item.productVariant?.id,
               }
             : item.productVariant?.id
-            ? item.quantity
-            : '-',
+              ? item.quantity
+              : '-',
           categoryExpiry: [
             item.productVariant?.id && item.selectedBatch?.id !== '' ? (
               item.selectedBatch?.category === 'Expired' ? (

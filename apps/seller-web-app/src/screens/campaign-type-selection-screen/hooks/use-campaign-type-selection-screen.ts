@@ -60,8 +60,8 @@ const getCampaignTemplateResponse = (
     templateType === SelectedTemplate.CUSTOM
       ? responseData?.filter((x) => x?.isCustomized)
       : templateType === SelectedTemplate.ALL
-      ? responseData
-      : responseData?.filter((x) => !x?.isCustomized);
+        ? responseData
+        : responseData?.filter((x) => !x?.isCustomized);
 
   // Process each template
   const data =
@@ -109,9 +109,9 @@ const getCampaignTemplateResponse = (
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-        ? 'GALLERY'
-        : 'LIST';
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
 
       // Process product list for carousel
       const productList =

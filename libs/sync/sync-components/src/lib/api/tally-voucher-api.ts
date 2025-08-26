@@ -206,9 +206,8 @@ export const TallyVoucherAPI = async ({
                 companyGuid || preferences?.settings?.companyGuidPrev,
             });
             if (vouchersResponse) {
-              vouchersResponse = await replaceXmlSpecialCharacters(
-                vouchersResponse
-              );
+              vouchersResponse =
+                await replaceXmlSpecialCharacters(vouchersResponse);
               vouchersResponse = addVoucherTags(vouchersResponse);
             }
             console.log('vouchersResponse: ', vouchersResponse);
@@ -235,9 +234,7 @@ export const TallyVoucherAPI = async ({
                     .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
                     ?.trim();
                   if (dataContent && dataContent.length > 0) {
-                    combinedXmlData += `<DATA_${
-                      index + 1
-                    }>${dataContent}</DATA_${index + 1}>`;
+                    combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
                   }
                 }
               });
@@ -430,9 +427,7 @@ export const TallyVoucherAPI = async ({
                     .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
                     .trim();
                   if (dataContent && dataContent.length > 0) {
-                    combinedXmlData += `<DATA_${
-                      index + 1
-                    }>${dataContent}</DATA_${index + 1}>`;
+                    combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
                   }
                 }
               });
@@ -576,9 +571,8 @@ export const TallyVoucherAPI = async ({
       console.log('trialBalanceResponse: ', trialBalanceResponse);
 
       if (trialBalanceResponse) {
-        trialBalanceResponse = await replaceSpecialCharsForNameTags(
-          trialBalanceResponse
-        );
+        trialBalanceResponse =
+          await replaceSpecialCharsForNameTags(trialBalanceResponse);
         console.log(
           'trialBalanceResponseAfterReplacement',
           trialBalanceResponse

@@ -63,8 +63,8 @@ export const useSalesLeaderboardReport = () => {
       type === 'search'
         ? salesLeaderboardSearchReq
         : type === 'enter'
-        ? salesLeaderboardEnterReq
-        : salesLeaderboardReq;
+          ? salesLeaderboardEnterReq
+          : salesLeaderboardReq;
     apiRequest && apiRequest(payload);
   };
 

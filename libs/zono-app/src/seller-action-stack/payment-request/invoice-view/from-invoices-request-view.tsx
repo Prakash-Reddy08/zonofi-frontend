@@ -18,7 +18,7 @@ interface FromInvoicesRequestViewProps {
 }
 
 export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
-  props,
+  props
 ) => {
   const { handleContinuePress } = props;
 

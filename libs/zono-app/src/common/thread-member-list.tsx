@@ -115,8 +115,8 @@ const RenderItem: React.FC<RenderItemProps> = ({
                 disabled
                   ? colors['lightTheme'].textSecondaryGRey
                   : selected
-                  ? colors['lightTheme'].black
-                  : colors['lightTheme'].textSecondaryGRey
+                    ? colors['lightTheme'].black
+                    : colors['lightTheme'].textSecondaryGRey
               }
             />
           </View>

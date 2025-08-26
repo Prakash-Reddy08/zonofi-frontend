@@ -12,16 +12,14 @@ export const getToolTipMap = (scheme: any) => {
   const image = isComingSoon
     ? SVGS.CommingSoon
     : isExpired
-    ? SVGS.Expired
-    : SVGS.Active;
+      ? SVGS.Expired
+      : SVGS.Active;
   const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
-    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
-        'Do MMMM YYYY'
-      )}`;
+      ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format('Do MMMM YYYY')}`;
 
   return {
     text,

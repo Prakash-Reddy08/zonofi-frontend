@@ -109,9 +109,8 @@ export const useSyncData = () => {
         return;
       }
 
-      const finalSelectedCompany = await handleCompanySelection(
-        selectedCompany
-      );
+      const finalSelectedCompany =
+        await handleCompanySelection(selectedCompany);
 
       // Check if the selected company is disconnected
       const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
@@ -231,9 +230,8 @@ export const useSyncData = () => {
 
       validateSalesOrderSettings(configOrder);
 
-      const finalSelectedCompany = await handleCompanySelection(
-        selectedCompany
-      );
+      const finalSelectedCompany =
+        await handleCompanySelection(selectedCompany);
 
       // Check if the selected company is disconnected
       const disconnectedCompanies =

@@ -82,9 +82,7 @@ export const MediaReferenceScreen: React.FC<
   });
 
   const onDownloadPress = () => {
-    const fileName = `order-source-${fileExtension}-${moment().format(
-      'DD-YYYY-MM'
-    )}`;
+    const fileName = `order-source-${fileExtension}-${moment().format('DD-YYYY-MM')}`;
     downloadFile({
       filename: fileName,
       method: 'GET',

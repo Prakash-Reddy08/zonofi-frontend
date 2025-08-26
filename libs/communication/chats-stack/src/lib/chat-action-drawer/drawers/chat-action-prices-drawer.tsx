@@ -620,8 +620,8 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       selectedInCurrentPage === 0
         ? COMMS_SVGS.CheckboxUncheckedSVG
         : selectedInCurrentPage === 1
-        ? COMMS_SVGS.CheckboxCheckedSVG
-        : COMMS_SVGS.CheckboxNeutralSVG,
+          ? COMMS_SVGS.CheckboxCheckedSVG
+          : COMMS_SVGS.CheckboxNeutralSVG,
     handleCheckboxClick: () => {
       if (selectedInCurrentPage === 0) {
         setSelectedOptions([...selectedOptions, ...listOptions]);

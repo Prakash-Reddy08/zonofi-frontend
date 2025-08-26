@@ -4,12 +4,8 @@
   margin-bottom: 0px;
   padding-right: 0px;
   flex: 1;
-  background-image: radial-gradient(
-      510px at 20% 63%,
-      #ddcafc,
-      #ddd3f8,
-      transparent 70%
-    ),
+  background-image:
+    radial-gradient(510px at 20% 63%, #ddcafc, #ddd3f8, transparent 70%),
     radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%);
   border-radius: 8px;
   display: flex;

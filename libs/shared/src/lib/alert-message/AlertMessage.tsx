@@ -18,8 +18,8 @@ export const AlertMessage = (
   const isSucessOrError = isSuccess
     ? '#00b778'
     : warning
-    ? '#DBA800'
-    : '#ce4837';
+      ? '#DBA800'
+      : '#ce4837';
   const colorCode = notify ? '#34353e' : isSucessOrError;
 
   // dispatch(

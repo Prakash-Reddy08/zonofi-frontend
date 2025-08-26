@@ -169,13 +169,13 @@ export const useAudienceList = (props: AudienceListProps) => {
     campaignDetails?.audienceType === 'static'
       ? 'Customers'
       : !_.isUndefined(
-          campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
-        )
-      ? 'Dynamic Segments'
-      : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
-        'SEGMENT'
-      ? 'Segments'
-      : 'Routes';
+            campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
+          )
+        ? 'Dynamic Segments'
+        : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
+            'SEGMENT'
+          ? 'Segments'
+          : 'Routes';
 
   const getConfig = () => {
     switch (audienceType) {

@@ -57,7 +57,7 @@ module.exports = composePlugins(
       new webpack.IgnorePlugin({
         resourceRegExp: /^\.\/locale$/,
         contextRegExp: /moment$/,
-      }),
+      })
     );
 
     // config.plugins.push(
@@ -189,9 +189,9 @@ module.exports = composePlugins(
             },
           },
         ],
-      },
+      }
     );
 
     return config;
-  },
+  }
 );

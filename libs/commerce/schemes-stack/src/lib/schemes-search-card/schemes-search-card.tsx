@@ -126,12 +126,12 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
                 `Date: ${value?.title} | Scheme Code: ${item?.id} | PTS: ₹${(
                   (pts ?? 0) / 100
                 ).toFixed(
-                  2,
+                  2
                 )} | Minimum Qty: ${minQty} | Maximum Qty: ${maxQty} | ${
                   isBuyXGetY
                     ? `Free Qty: ${item?.qtyY}`
                     : `Discount: upto ${item?.discountPercentageUpto}%`
-                }`,
+                }`
               )}
             </Text>
           </View>
@@ -145,8 +145,8 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
                 JSON.parse(
                   isBuyXGetY
                     ? (item?.variantIdsX ?? '[0]')
-                    : (item?.productVariantIds ?? '[0]'),
-                )[0],
+                    : (item?.productVariantIds ?? '[0]')
+                )[0]
               ),
               baseUom: item?.baseUom ? item?.baseUom : '-',
               minOrderQty: isBuyXGetY

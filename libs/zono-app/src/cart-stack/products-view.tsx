@@ -65,10 +65,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.PRODUCTS,
-          }),
+          })
         );
       };
-    }, []),
+    }, [])
   );
 
   useEffect(() => {
@@ -128,7 +128,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
         />
       ),
-    [route?.params?.isHideAddToCartOrOrder],
+    [route?.params?.isHideAddToCartOrOrder]
   );
 
   return pageNo === 1 && config.loading ? (

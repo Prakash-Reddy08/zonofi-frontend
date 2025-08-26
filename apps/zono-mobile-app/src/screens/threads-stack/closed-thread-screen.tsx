@@ -36,9 +36,7 @@ export const ClosedThreadScreen: React.FC<
     >
       <TopHeader
         headerText={Strings.X_THREADS.replace('X', 'Closed')}
-        subHeaderText={`${closedIssueThreads.length || 0} ${
-          Strings.ISSUE_CLOSED
-        }`}
+        subHeaderText={`${closedIssueThreads.length || 0} ${Strings.ISSUE_CLOSED}`}
         onGoBack={onGoBack}
       />
       <Divider style={globalStyles.divider} />

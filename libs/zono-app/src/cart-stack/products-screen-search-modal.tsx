@@ -84,5 +84,5 @@ export const ProductsScreenSearchFilterModal = forwardRef(
         )}
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

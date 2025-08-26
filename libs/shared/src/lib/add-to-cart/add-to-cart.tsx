@@ -520,8 +520,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 color: isKeyboardActiveRow
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
-                  ? '#808285'
-                  : theme?.table.underline,
+                    ? '#808285'
+                    : theme?.table.underline,
               },
             ]}
           >
@@ -533,8 +533,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 isKeyboardActiveRow
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
-                  ? '#808285'
-                  : theme?.table.underline
+                    ? '#808285'
+                    : theme?.table.underline
               }
               size={12}
               style={styles.addToCartIcon}
@@ -578,8 +578,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 moqError
                   ? theme.status.danger
                   : isLoading
-                  ? colors.cadetGrey.color
-                  : theme?.table.underline
+                    ? colors.cadetGrey.color
+                    : theme?.table.underline
               }
               size={20}
               style={[

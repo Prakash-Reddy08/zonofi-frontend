@@ -195,7 +195,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     const validationResult = validationRules[name]?.(
       value,
       customerDetailsValidation
-    ) || { error: false, message: '' };
+    ) || {
+      error: false,
+      message: '',
+    };
     setCustomerDetailsValidation((prev) => ({
       ...prev,
       [name]: validationResult,
@@ -645,8 +648,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 isLoading
                   ? 'Adding...'
                   : isEdit
-                  ? 'Update Customer'
-                  : 'Add Customer'
+                    ? 'Update Customer'
+                    : 'Add Customer'
               }
               variant="primary"
               size="medium"

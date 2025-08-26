@@ -86,7 +86,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         if (keyboardItemMetaData.keyboardActiveIndex !== 0) {
           newCurrentIndex = Math.max(
             keyboardItemMetaData.keyboardActiveIndex - 1,
-            -1,
+            -1
           );
           setKeyboardItemMetaData((prevState) => {
             return {
@@ -101,7 +101,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         event.preventDefault();
         newCurrentIndex = Math.min(
           keyboardItemMetaData.keyboardActiveIndex + 1,
-          (schemes?.length ?? 0) - 1,
+          (schemes?.length ?? 0) - 1
         );
         setKeyboardItemMetaData((prevState) => {
           return {
@@ -152,7 +152,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     scrollToItem(
       containerRef,
       listItemRefs,
-      keyboardItemMetaData.keyboardActiveIndex,
+      keyboardItemMetaData.keyboardActiveIndex
     );
   };
 
@@ -265,8 +265,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             JSON.parse(
               isBuyXGetY
                 ? (item.variantIdsX ?? '[0]')
-                : (item.productVariantIds ?? '[0]'),
-            )[0],
+                : (item.productVariantIds ?? '[0]')
+            )[0]
           ),
           baseUom: item.baseUom ? item.baseUom : '-',
           minOrderQty: isBuyXGetY
@@ -356,7 +356,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         ?.filter((x: any) => x?.productInCart === 0 && x?.id)
         ?.map((x: any) => x?.id);
       const tempRow = schemes?.filter(
-        (x: any) => x?.productInCart === 0 && x?.id,
+        (x: any) => x?.productInCart === 0 && x?.id
       );
       if (selectedIds?.length !== 0) {
         setSelectedIds([]);
@@ -384,7 +384,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     setSortDirection,
     SHARED_SVGS.SortIcon,
     onOpenDrawer,
-    checkboxData,
+    checkboxData
   );
 
   const tableParams = useMemo(() => {
@@ -432,9 +432,7 @@ export const getToolTipMap = (scheme: Scheme) => {
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
       ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
-          'Do MMMM YYYY',
-        )}`;
+      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format('Do MMMM YYYY')}`;
   const className = 'primary-font-regular';
 
   const styles = {

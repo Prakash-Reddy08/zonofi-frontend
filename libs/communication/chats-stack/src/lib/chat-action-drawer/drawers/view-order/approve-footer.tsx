@@ -445,9 +445,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                     marginRight: '8px',
                   }}
                 >
-                  {` Scheme Savings ₹${
-                    orderSummaryDetails?.schemeSavings?.toLocaleString() || 0
-                  } `}
+                  {` Scheme Savings ₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} `}
                 </span>
                 <span>|&nbsp;&nbsp;</span>
               </div>

@@ -289,11 +289,11 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
 
   const customerDetails = useMemo(() => {
     return {
-      name: channel?.customerIsLoading ? '-----' : customer?.name ?? 'N/A',
+      name: channel?.customerIsLoading ? '-----' : (customer?.name ?? 'N/A'),
       mobile: channel?.customerIsLoading
         ? '-----'
         : customer?.phone || customer?.mobile || customer?.telephone,
-      email: channel?.customerIsLoading ? '-----' : customer?.email ?? 'N/A',
+      email: channel?.customerIsLoading ? '-----' : (customer?.email ?? 'N/A'),
     };
   }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);
 
@@ -414,8 +414,8 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
                 channel?.customerIsLoading
                   ? '-----'
                   : customerDetails?.mobile
-                  ? formatPhoneNumber(customerDetails?.mobile)
-                  : 'N/A',
+                    ? formatPhoneNumber(customerDetails?.mobile)
+                    : 'N/A',
                 SHARED_SVGS.PhoneIcon,
                 0,
                 4,
@@ -589,9 +589,7 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
           }}
         >
           {summaryData?.updatedAt &&
-            `Last updated at ${moment(new Date(summaryData?.updatedAt)).format(
-              'Do MMM, YYYY'
-            )}`}
+            `Last updated at ${moment(new Date(summaryData?.updatedAt)).format('Do MMM, YYYY')}`}
         </div>
         <div className="thread-summary-cards">
           {cards?.map?.((x) =>

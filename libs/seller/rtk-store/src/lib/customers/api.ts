@@ -106,9 +106,7 @@ export const customersApi = Api.injectEndpoints({
               }
               return qString.join('&');
             }
-            return `${encodeURIComponent(key)}=${encodeURIComponent(
-              param[key]
-            )}`;
+            return `${encodeURIComponent(key)}=${encodeURIComponent(param[key])}`;
           })
           .join('&');
         return {
@@ -218,9 +216,7 @@ export const customersApi = Api.injectEndpoints({
               }
               return qString.join('&');
             }
-            return `${encodeURIComponent(key)}=${encodeURIComponent(
-              param[key]
-            )}`;
+            return `${encodeURIComponent(key)}=${encodeURIComponent(param[key])}`;
           })
           .join('&');
         return {

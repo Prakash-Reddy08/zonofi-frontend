@@ -21,7 +21,7 @@ interface SearchComponentProps {
 
 const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
   const { active = false, searchKey = '' } = useAppSelector(
-    getMobileSearchByScreen(screen),
+    getMobileSearchByScreen(screen)
   );
   const [query, setQuery] = React.useState<string>(searchKey);
 
@@ -32,10 +32,10 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
           screen,
           active,
           searchKey: searchQuery,
-        }),
+        })
       );
     }, 300),
-    [dispatch, screen, active],
+    [dispatch, screen, active]
   );
 
   const handleInputChange = React.useCallback(
@@ -43,7 +43,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
       setQuery(text);
       debouncedSearch(text);
     },
-    [debouncedSearch],
+    [debouncedSearch]
   );
 
   const onCancel = React.useCallback(() => {
@@ -51,7 +51,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
       updateMobileSearchByScreen({
         screen,
         active: false,
-      }),
+      })
     );
   }, [screen]);
 
@@ -61,7 +61,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
       updateMobileSearchByScreen({
         screen,
         searchKey: '',
-      }),
+      })
     );
   }, [screen]);
 

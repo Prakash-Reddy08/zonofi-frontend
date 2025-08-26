@@ -158,8 +158,8 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
         backgroundColor: isCfa
           ? colors.steelBlue.color
           : headerOpened
-          ? theme.dropDown.primary
-          : 'inherit',
+            ? theme.dropDown.primary
+            : 'inherit',
         borderRadius: 4,
       }}
       event="click"

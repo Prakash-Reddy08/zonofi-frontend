@@ -36,7 +36,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
 
   const [anchorEl, setAnchorEl] = useState<
     Record<AnchorType, null | HTMLElement>
-  >({ help: null, profile: null });
+  >({
+    help: null,
+    profile: null,
+  });
   const workspace = useAppSelector(getWorkspace);
   const user = useAppSelector(getUserData);
   const loggedInUserType = useGetLoggedInUserType();
@@ -65,10 +68,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
         ? `Admin/${user.workspaceRoles[1]}`
         : user.workspaceRoles[1]
       : user?.workspaceRoles?.length > 0 && user?.workspaceRoles[0] === 'adm'
-      ? 'ADMIN'
-      : !isEmpty(user?.workspaceRoles)
-      ? user?.workspaceRoles[0]
-      : '';
+        ? 'ADMIN'
+        : !isEmpty(user?.workspaceRoles)
+          ? user?.workspaceRoles[0]
+          : '';
 
   const onProfileClick = () => {
     handleClose('profile');

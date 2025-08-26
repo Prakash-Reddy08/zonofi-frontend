@@ -75,7 +75,7 @@ export const LedgerScreen: React.FC = () => {
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerSearchRecordsQuery();
   const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails,
+    getPrincipalWorkspaceDetails
   );
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -115,15 +115,15 @@ export const LedgerScreen: React.FC = () => {
   const [selected, setSelected] = useState('');
 
   const [dateSelectionRange, setDateSelectionRange] = useState(
-    location.state?.dateSelectionRange ?? defaultDateRange,
+    location.state?.dateSelectionRange ?? defaultDateRange
   );
   const loggedInUserType = useGetLoggedInUserType();
   const [selectedTab, setSelectedTab] = useState(0);
   const startDate = moment(
-    new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString(),
+    new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
   ).format('YYYY-MM-DD');
   const endDate = moment(
-    new Date(moment().format('YYYY-MM-DD')).toString(),
+    new Date(moment().format('YYYY-MM-DD')).toString()
   ).format('YYYY-MM-DD');
 
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
@@ -192,7 +192,7 @@ export const LedgerScreen: React.FC = () => {
       getSelectedIds(ListInputItemOptions.ledgerTransactionType).length > 0
         ? JSON.stringify({
             transactionType: getSelectedIds(
-              ListInputItemOptions.ledgerTransactionType,
+              ListInputItemOptions.ledgerTransactionType
             ),
           })
         : additional;
@@ -206,7 +206,7 @@ export const LedgerScreen: React.FC = () => {
         selectedTab == 0
           ? getFilters('')
           : getFilters(
-              JSON.stringify({ transactionType: ['INV', 'CN', 'DN'] }),
+              JSON.stringify({ transactionType: ['INV', 'CN', 'DN'] })
             ),
     };
   }, [
@@ -261,7 +261,7 @@ export const LedgerScreen: React.FC = () => {
       ledgerTransactionResponse?.data?.records
     ) {
       setFilteredLedgerData(
-        ledgerListData || ledgerTransactionResponse?.data?.records,
+        ledgerListData || ledgerTransactionResponse?.data?.records
       );
     }
   }, [response || ledgerTransactionResponse]);
@@ -273,7 +273,7 @@ export const LedgerScreen: React.FC = () => {
       pageNo,
       pageSize,
     }),
-    [commonPayload, searchKey, pageNo, pageSize],
+    [commonPayload, searchKey, pageNo, pageSize]
   );
 
   const onSelectPage = (pageSize: number) => {
@@ -289,7 +289,7 @@ export const LedgerScreen: React.FC = () => {
 
   const onSelectCustomer = (id: string) => {
     setSelectedCustomer(
-      customersResponse.data?.customers?.find((x) => x.id === id),
+      customersResponse.data?.customers?.find((x) => x.id === id)
     );
     setOpenModal(false);
   };
@@ -298,7 +298,7 @@ export const LedgerScreen: React.FC = () => {
 
   const isZonoIndiaV1 = useMemo(
     () => connectedPOD.pod === 'zono-india',
-    [connectedPOD],
+    [connectedPOD]
   );
 
   const fetchV1Ledger = () => {
@@ -423,10 +423,10 @@ export const LedgerScreen: React.FC = () => {
       const payloadData = {
         ...commonPayload,
         startDate: moment(
-          new Date(moment().subtract(365, 'days').format('YYYY-MM-DD')),
+          new Date(moment().subtract(365, 'days').format('YYYY-MM-DD'))
         ).format('YYYY-MM-DD'),
         endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
-          'YYYY-MM-DD',
+          'YYYY-MM-DD'
         ),
         searchKey: '',
         sortDirection: sortDirection,
@@ -486,7 +486,7 @@ export const LedgerScreen: React.FC = () => {
       ledgerTransactionResponse?.data?.records
     ) {
       dispatch(
-        updateListLength(ledgerTransactionResponse?.data?.records?.length),
+        updateListLength(ledgerTransactionResponse?.data?.records?.length)
       );
     }
   }, [response, ledgerTransactionResponse]);
@@ -621,7 +621,7 @@ export const LedgerScreen: React.FC = () => {
                 lastPage: Math.ceil(
                   isZonoIndiaV1
                     ? ledgerTransactionResponse?.data?.totalCount
-                    : response?.data?.totalPartyAccountBook / pageSize,
+                    : response?.data?.totalPartyAccountBook / pageSize
                 ),
                 pageSize: pageSize,
                 setPageSize: onSelectPage,
@@ -642,7 +642,7 @@ export const LedgerScreen: React.FC = () => {
                 setSelectedId: (id: string) => {
                   setSelectedDivisionId(id);
                   setSelectedDivisionName(
-                    divisions?.find((x) => x?.id === id).name,
+                    divisions?.find((x) => x?.id === id).name
                   );
                 },
                 listItems: divisions,
@@ -691,7 +691,7 @@ export const LedgerScreen: React.FC = () => {
                     updateColumnToggleState({
                       key: columnKey,
                       toggleColumn: val.key,
-                    }),
+                    })
                   );
                 },
               }}
@@ -732,8 +732,8 @@ export const LedgerScreen: React.FC = () => {
             />
           ) : !isEmpty(
               Object.entries(appliedFilters).filter(
-                ([key]) => key !== 'sortField',
-              ),
+                ([key]) => key !== 'sortField'
+              )
             ) ? (
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoFilteredResults}

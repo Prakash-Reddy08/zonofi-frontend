@@ -82,9 +82,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
   if (parentInfo?.isParent) {
     return parentInfo?.isAddedToCart ? (
       <button
-        className={`catalog-list-item${
-          listView ? '-grid-' : '-'
-        }add-to-cart catalog-list-item${
+        className={`catalog-list-item${listView ? '-grid-' : '-'}add-to-cart catalog-list-item${
           listView ? '-grid-' : '-'
         }add-to-cart-active font-primary-semibold`}
         onClick={(e) => onClickAddBtn(e)}
@@ -95,9 +93,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
       </button>
     ) : (
       <button
-        className={`catalog-list-item${
-          listView ? '-grid-' : '-'
-        }add-to-cart font-primary-semibold`}
+        className={`catalog-list-item${listView ? '-grid-' : '-'}add-to-cart font-primary-semibold`}
         onClick={(e) => {
           if (isSimulation) {
             dispatch(updateCurrentTooltipIndex(1));
@@ -112,9 +108,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
 
   return item?.isAddedToCart ? (
     <div
-      className={`catalog-list-item${
-        listView ? '-grid-' : '-'
-      }qty-selector-container`}
+      className={`catalog-list-item${listView ? '-grid-' : '-'}qty-selector-container`}
     >
       <div className={`catalog-list-item${listView ? '-grid-' : '-'}delete`}>
         <img
@@ -201,9 +195,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
     </div>
   ) : (
     <button
-      className={`catalog-list-item${
-        listView ? '-grid-' : '-'
-      }add-to-cart font-primary-semibold`}
+      className={`catalog-list-item${listView ? '-grid-' : '-'}add-to-cart font-primary-semibold`}
       onClick={(e) => {
         onClickAddBtn(e);
         if (isSimulation) {

@@ -46,7 +46,7 @@ export const useDivisionUpload = () => {
     () => {},
     '',
     () => {},
-    '',
+    ''
   );
 
   const steps: Steps[] = useMemo(() => {
@@ -91,7 +91,7 @@ export const useDivisionUpload = () => {
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
       return Object.entries(
-        getErpColumnMappingResponse?.data?.masterColumnNames,
+        getErpColumnMappingResponse?.data?.masterColumnNames
       )?.length;
     }
     return 0;
@@ -322,7 +322,7 @@ export const useDivisionUpload = () => {
 
         if (masterColumnNames['customAttributes']) {
           customAttributesFields = Object?.entries?.(
-            masterColumnNames['customAttributes'],
+            masterColumnNames['customAttributes']
           )?.map(([column, value], index) => {
             if (columnMapping) {
               return {

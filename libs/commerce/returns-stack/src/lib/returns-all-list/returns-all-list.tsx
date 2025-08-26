@@ -78,36 +78,36 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
                 />,
               ]
             : item?.freshdeskTicketId
-            ? [
-                <OrderStatusTags
-                  orderStatus={getStatus(item?.status)}
-                  inList={true}
-                />,
-                <>
+              ? [
                   <OrderStatusTags
-                    orderStatus={OrderStatusEnum.TICKET_RESOLVED}
+                    orderStatus={getStatus(item?.status)}
                     inList={true}
-                    outerStyle={{
-                      marginRight: 5,
-                    }}
-                  />
+                  />,
+                  <>
+                    <OrderStatusTags
+                      orderStatus={OrderStatusEnum.TICKET_RESOLVED}
+                      inList={true}
+                      outerStyle={{
+                        marginRight: 5,
+                      }}
+                    />
+                    <OrderStatusTags
+                      orderStatus={getStatus(
+                        `TICKET ID: #${item?.freshdeskTicketId}`
+                      )}
+                      inList={true}
+                      outerStyle={{
+                        marginTop: 5,
+                      }}
+                    />
+                  </>,
+                ]
+              : [
                   <OrderStatusTags
-                    orderStatus={getStatus(
-                      `TICKET ID: #${item?.freshdeskTicketId}`
-                    )}
+                    orderStatus={getStatus(item?.status)}
                     inList={true}
-                    outerStyle={{
-                      marginTop: 5,
-                    }}
-                  />
-                </>,
-              ]
-            : [
-                <OrderStatusTags
-                  orderStatus={getStatus(item?.status)}
-                  inList={true}
-                />,
-              ],
+                  />,
+                ],
         headDivisionName: (
           <HeaddivisionsTags
             headDivisionName={item?.headDivisionName ?? '-'}

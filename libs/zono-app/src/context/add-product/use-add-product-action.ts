@@ -91,11 +91,11 @@ export const useAddProductAction = () => {
   const isProductDetail = React.useMemo(() => Boolean(params?.id), [params]);
   const isPriceListFlow = React.useMemo(
     () => !!params?.isForCurrentCustomer,
-    [params],
+    [params]
   );
   const isCampaignFlow = React.useMemo(
     () => !!params?.isCampaignFlow,
-    [params],
+    [params]
   );
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -142,7 +142,7 @@ export const useAddProductAction = () => {
         message: Strings.PARSING_FAILED,
         canDisplay: true,
         responseStatus: 'Error',
-      }),
+      })
     );
     onPushScreen(AddProductScreenEnum.PRODUCT_INFO);
   };
@@ -199,7 +199,7 @@ export const useAddProductAction = () => {
       file,
       activity,
       onParseSuccess,
-      onParseError,
+      onParseError
     );
   };
 
@@ -227,7 +227,7 @@ export const useAddProductAction = () => {
         try {
           const file = await ReactNativeBlobUtil.fs.readFile(
             item.path,
-            Encoding.BASE_64,
+            Encoding.BASE_64
           );
 
           await UploadToS3(presignedUrlRes?.presignedUrl, {
@@ -253,7 +253,7 @@ export const useAddProductAction = () => {
           message: Strings.FAILED_TO_UPLOAD,
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
-        }),
+        })
       );
     }
   };
@@ -268,7 +268,7 @@ export const useAddProductAction = () => {
         message: errors.join('\n'),
         canDisplay: true,
         responseStatus: 'error',
-      }),
+      })
     );
   };
 
@@ -280,10 +280,10 @@ export const useAddProductAction = () => {
           type: ErrorVariants.SUCCESS,
           message: Strings.PRODUCT_X_SUCCESS.replace(
             'X',
-            isProductDetail ? Strings.UPDATE : Strings.CREATE,
+            isProductDetail ? Strings.UPDATE : Strings.CREATE
           ),
           responseStatus: 'Success!',
-        }),
+        })
       );
       setTimeout(() => {
         setIsLoading(false);
@@ -337,10 +337,10 @@ export const useAddProductAction = () => {
           type: ErrorVariants.DANGER,
           message: Strings.PRODUCT_X_FAIL.replace(
             'X',
-            isProductDetail ? Strings.UPDATE : Strings.CREATE,
+            isProductDetail ? Strings.UPDATE : Strings.CREATE
           ),
           responseStatus: 'Error!',
-        }),
+        })
       );
     }
   }, [isCampaignFlow, isProductDetail, createProductResponse]);
@@ -350,7 +350,7 @@ export const useAddProductAction = () => {
       showErrorToast([
         Strings.ATLEAST_ONE_PRODUCT_IMAGE_REQUIRED.replace(
           'X',
-          isProductDetail ? Strings.UPDATE : Strings.CREATE,
+          isProductDetail ? Strings.UPDATE : Strings.CREATE
         ),
       ]);
       return;

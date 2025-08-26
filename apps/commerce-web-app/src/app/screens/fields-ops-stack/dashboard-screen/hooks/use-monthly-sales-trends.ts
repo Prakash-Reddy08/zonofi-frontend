@@ -285,17 +285,11 @@ export const useMonthlySalesTrends = () => {
       <div class="monthly-sales-trends-tooltip-header">
         <div>
           <div class="monthly-sales-trends-primary-value">${primaryValue}</div>
-          <div class="monthly-sales-trends-metric-label">${
-            primaryMetricData.label
-          }</div>
+          <div class="monthly-sales-trends-metric-label">${primaryMetricData.label}</div>
         </div>
         <div class="monthly-sales-trends-secondary-column">
-          <div class="monthly-sales-trends-primary-value">${
-            primaryMetricData.volume
-          }</div>
-          <div class="monthly-sales-trends-metric-label">${
-            primaryMetricData.volumeLabel
-          }</div>
+          <div class="monthly-sales-trends-primary-value">${primaryMetricData.volume}</div>
+          <div class="monthly-sales-trends-metric-label">${primaryMetricData.volumeLabel}</div>
         </div>
       </div>
       <div class="monthly-sales-trends-change-percent ${percentColor}">

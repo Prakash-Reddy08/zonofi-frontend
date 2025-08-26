@@ -128,7 +128,6 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
-
                 { borderColor: theme.input.border },
               ]}
               placeholderTextstyle={[{ color: theme.input.placeHolder }]}

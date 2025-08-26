@@ -391,7 +391,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         header={
           module === 'Mfa' ? Strings.USER_SETTINGS : Strings.MANAGE_SETTINGS
         }
-        subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
+        subHeader={!_.isEmpty(selectedId) ? (details?.title ?? '') : ''}
         onClose={() => {
           setUpdatedSettings([]);
           onClose();

@@ -142,7 +142,7 @@ export interface CustomHeaderProps {
     renderSearchCard?: (
       item: any,
       search: string,
-      keyboardItemMetaData?: KeyboardItemMetaData,
+      keyboardItemMetaData?: KeyboardItemMetaData
     ) => JSX.Element;
     showSearchCard?: boolean;
     onCancelSearch?: () => void;
@@ -289,9 +289,7 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
           ]}
         >
           <div
-            className={`heading ${
-              heading?.fontSize ? '' : 'custom-header-heading'
-            }`}
+            className={`heading ${heading?.fontSize ? '' : 'custom-header-heading'}`}
             id={heading?.fontSize ? undefined : 'custom-header-heading'}
             style={{
               fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -609,7 +607,7 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
             width={25}
           />
         </div>,
-        'Edit Categories',
+        'Edit Categories'
       ),
     },
     {

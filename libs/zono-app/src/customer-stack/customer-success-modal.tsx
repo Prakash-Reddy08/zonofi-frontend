@@ -16,7 +16,7 @@ interface CustomerSuccessProps {
 export const CustomerSuccessModal = forwardRef(
   (
     { name, address, routeName }: CustomerSuccessProps,
-    ref: Ref<BottomSheetModal>,
+    ref: Ref<BottomSheetModal>
   ) => {
     const snapPoints = useMemo(() => ['80%'], []);
 
@@ -178,7 +178,7 @@ export const CustomerSuccessModal = forwardRef(
           <GradientButton
             onPress={onShare}
             gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient,
+              colors['lightTheme'].secondaryGradient
             )}
             text={Strings.SHARE_DETAILS}
             icon={<SVGS.Share />}
@@ -198,5 +198,5 @@ export const CustomerSuccessModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

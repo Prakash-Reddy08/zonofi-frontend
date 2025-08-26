@@ -32,7 +32,7 @@ module.exports = composePlugins(
       'react-native-maps': 'react-native-web-maps',
       'victory-native': 'victory',
       'pdfjs-dist/build/pdf.worker.min.js': require.resolve(
-        'pdfjs-dist/build/pdf.worker.min.js',
+        'pdfjs-dist/build/pdf.worker.min.js'
       ),
     };
 
@@ -46,9 +46,9 @@ module.exports = composePlugins(
       new webpack.DefinePlugin({
         __DEV__: process.env.NODE_ENV !== 'production',
         'process.env.GTM_CONTAINER_ID': JSON.stringify(
-          process.env.GTM_CONTAINER_ID,
+          process.env.GTM_CONTAINER_ID
         ),
-      }),
+      })
     );
 
     // config.plugins.push(
@@ -65,7 +65,7 @@ module.exports = composePlugins(
     config.plugins.push(
       new HtmlReplacementPlugin({
         gtmContainerId: gtmContainerId,
-      }),
+      })
     );
 
     config.resolve.extensions.unshift('.web.js');
@@ -183,11 +183,11 @@ module.exports = composePlugins(
             },
           },
         ],
-      },
+      }
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
 
     return config;
-  },
+  }
 );

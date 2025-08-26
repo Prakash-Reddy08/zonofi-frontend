@@ -467,8 +467,8 @@ export const CfaScreen: React.FC = () => {
           onOpenDrawer={onOpenDrawer}
           data={
             isSearchShow
-              ? searchEnterResponse?.data?.cfas ?? []
-              : response?.data?.cfas ?? []
+              ? (searchEnterResponse?.data?.cfas ?? [])
+              : (response?.data?.cfas ?? [])
           }
           columnConfig={cfaListColumnConfig}
           setSortBy={setSortBy}

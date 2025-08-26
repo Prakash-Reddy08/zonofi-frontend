@@ -69,11 +69,11 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER),
+    getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
   );
   const dateRange = useMemo(
     () => externalDateRange ?? appliedFilters?.dateRange,
-    [appliedFilters?.dateRange, externalDateRange],
+    [appliedFilters?.dateRange, externalDateRange]
   );
   const sortField = appliedFilters?.sortFilter;
 
@@ -120,7 +120,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
     const processLedgerList = (
       list: PartyAccountBook[],
-      previousList: any[],
+      previousList: any[]
     ) => {
       let result = [...previousList];
       let currentMonth = '';
@@ -174,7 +174,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     const sortFunctions = {
       date: (
         a: { transactionDate: string | number | Date },
-        b: { transactionDate: string | number | Date },
+        b: { transactionDate: string | number | Date }
       ) =>
         new Date(a?.transactionDate)?.getTime() -
         new Date(b?.transactionDate)?.getTime(),
@@ -209,7 +209,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     paginate(
       fetchLedgerResponse,
       fetchLedgerResponse?.data?.partyAccountBook,
-      () => {},
+      () => {}
     );
   }, [fetchLedgerResponse]);
 
@@ -234,7 +234,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
         />
       );
     },
-    [listLength],
+    [listLength]
   );
 
   const getPaymentDetails = (id: string) => {

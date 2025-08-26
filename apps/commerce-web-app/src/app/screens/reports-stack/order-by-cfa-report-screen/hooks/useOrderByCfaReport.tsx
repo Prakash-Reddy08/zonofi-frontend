@@ -74,8 +74,8 @@ export const useOrderByCfaReport = () => {
       type === 'search'
         ? reportSearchReq
         : type === 'enter'
-        ? reportEnterhReq
-        : reportReq;
+          ? reportEnterhReq
+          : reportReq;
     apiRequest &&
       apiRequest({
         startDate: moment(startDate).format('YYYY-MM-DD').toString(),

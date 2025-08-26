@@ -280,13 +280,13 @@ export const DATE_RANGE_FILTER_STATES: Record<DateRangeKeys, DateRangeItem> = {
   },
   [DateRangeKeys.ThisMonth]: {
     startDate: formatDate(
-      new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+      new Date(new Date().getFullYear(), new Date().getMonth(), 1)
     ),
     endDate: formatDate(getDate(-1)),
   },
   [DateRangeKeys.Last3Months]: {
     startDate: formatDate(
-      new Date(new Date().getFullYear(), new Date().getMonth() - 3, 1),
+      new Date(new Date().getFullYear(), new Date().getMonth() - 3, 1)
     ),
     endDate: formatDate(getDate(-1)),
   },

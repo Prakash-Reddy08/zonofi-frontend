@@ -196,7 +196,7 @@ export const ThreadDetailsModalGroup = forwardRef(
       React.useMemo(() => {
         const filteredMembers = !searchText
           ? membersList.filter((member) =>
-              member?.name?.toLowerCase()?.includes(searchText?.toLowerCase()),
+              member?.name?.toLowerCase()?.includes(searchText?.toLowerCase())
             )
           : membersList;
 
@@ -273,5 +273,5 @@ export const ThreadDetailsModalGroup = forwardRef(
         />
       </>
     );
-  },
+  }
 );

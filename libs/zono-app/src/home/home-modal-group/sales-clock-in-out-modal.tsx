@@ -92,9 +92,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
         icon: <SVGS.TimeWithCalender style={globalStyles.mT16} />,
         title: Strings.DATE_TIME,
         isLoading: false,
-        val: `${moment().format('dddd, DD MMM YYYY')} - ${formatTime(
-          currentTime,
-        )}`,
+        val: `${moment().format('dddd, DD MMM YYYY')} - ${formatTime(currentTime)}`,
         valStyle: [globalStyles.ttHovesMedium14],
       },
     ];
@@ -255,7 +253,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );
 
 const styles = StyleSheet.create({

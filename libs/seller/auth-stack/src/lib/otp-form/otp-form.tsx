@@ -161,7 +161,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       const uom = verifyUserResponse.data.uom ?? 'minutes';
       if (message) {
         setError(
-          `${message}\n${verifyUserResponse.data.loginAttemptsLeftmessage}`,
+          `${message}\n${verifyUserResponse.data.loginAttemptsLeftmessage}`
         );
         if (attemptsLeft === 0 && timeLeft) {
           setOtp('');
@@ -179,7 +179,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         // Update user roles
         !_.isEmpty(verifyUserResponse?.data?.workspaceRoles) &&
           dispatch(
-            updateUserRoles(verifyUserResponse?.data?.workspaceRoles ?? []),
+            updateUserRoles(verifyUserResponse?.data?.workspaceRoles ?? [])
           );
         dispatch(updateLoginTime(moment().valueOf()));
 
@@ -191,10 +191,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           ?.unwrap()
           ?.then((res) => {
             const isOrderSplitByIncludes = Object.keys(
-              res?.config ?? {},
+              res?.config ?? {}
             )?.includes('orderSplitBy');
             const cfaApprovalRequiredIncludes = Object.keys(
-              res?.config ?? {},
+              res?.config ?? {}
             )?.includes('cfaApprovalRequired');
 
             if (!isOrderSplitByIncludes || !cfaApprovalRequiredIncludes) {
@@ -554,10 +554,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <View style={styles.rowCenter}>
             <Text style={[styles.regular24, { paddingVertical: 10 }]}>
               {isMobile === true
-                ? `${Strings.MOBILE_PREFIX} ${value?.slice(
-                    0,
-                    5,
-                  )} ${value?.slice(5)}`
+                ? `${Strings.MOBILE_PREFIX} ${value?.slice(0, 5)} ${value?.slice(5)}`
                 : value}
             </Text>
             {isMobile && !customerMobile && (
@@ -577,7 +574,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <Text style={styles.regular14Light}>
             {Strings.FOUR_DIGIT_BELOW.replace(
               'X',
-              isMobile ? 'mobile number' : 'email',
+              isMobile ? 'mobile number' : 'email'
             )}
           </Text>
         </View>
@@ -672,7 +669,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               setResendCodeEnabled(false);
               resendOTPInput();
               setError(
-                verifyUserResponse?.data?.loginAttemptsLeftmessage ?? '',
+                verifyUserResponse?.data?.loginAttemptsLeftmessage ?? ''
               );
             }}
             style={styles.resendCodeAlignment}

@@ -63,19 +63,19 @@ export const CustomerItemActions: React.FC<CustomerItemActionsProps> = ({
                     ? 'check-circle'
                     : 'radio-button-unchecked'
                   : isSelected || localSelected
-                  ? 'check-circle'
-                  : 'radio-button-unchecked'
+                    ? 'check-circle'
+                    : 'radio-button-unchecked'
               }
               color={
                 isDisabled && isSelected
                   ? colors['lightTheme'].ashGray
                   : checkMode === 'both'
-                  ? isSelected && localSelected
-                    ? colors['lightTheme'].black
-                    : colors['lightTheme'].ashGray
-                  : isSelected || localSelected
-                  ? colors['lightTheme'].black
-                  : colors['lightTheme'].ashGray
+                    ? isSelected && localSelected
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].ashGray
+                    : isSelected || localSelected
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].ashGray
               }
               size={20}
             />

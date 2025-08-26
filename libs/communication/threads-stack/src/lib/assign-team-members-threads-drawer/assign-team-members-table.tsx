@@ -197,8 +197,8 @@ export const AssignTeamMembersTable: React.FC<{
       selectedCustomers?.length === customersList?.length
         ? COMMS_SVGS.CheckboxCheckedSVG
         : selectedCustomers?.length > 0
-        ? COMMS_SVGS.CheckboxNeutralSVG
-        : COMMS_SVGS.CheckboxUncheckedSVG,
+          ? COMMS_SVGS.CheckboxNeutralSVG
+          : COMMS_SVGS.CheckboxUncheckedSVG,
     handleCheckboxClick: () => {
       if (selectedCustomers?.length > 0) {
         tabValue === 'unassigned' && setSelectedCustomers([]);
@@ -558,8 +558,8 @@ export const AssignTeamMembersTable: React.FC<{
                     ?.toLowerCase()
                     .includes(customerSearchText.toLowerCase())
                 : !_.isEmpty(customerSearchText)
-                ? false
-                : true
+                  ? false
+                  : true
             ) ?? []
           )}
         />
@@ -574,8 +574,8 @@ export const AssignTeamMembersTable: React.FC<{
                       ?.toLowerCase()
                       .includes(customerSearchText.toLowerCase())
                   : !_.isEmpty(customerSearchText)
-                  ? false
-                  : true
+                    ? false
+                    : true
               ) ?? []
             )}
           />

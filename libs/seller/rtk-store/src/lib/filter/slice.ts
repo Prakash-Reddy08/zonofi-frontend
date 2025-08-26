@@ -623,7 +623,10 @@ export const filtersSlice = createSlice({
       if (state.filters.arithmeticOperatorInputItem) {
         state.filters.arithmeticOperatorInputItem[
           key as ArithmeticOperatorInputOptions
-        ] = { operator, value };
+        ] = {
+          operator,
+          value,
+        };
       }
     },
     updateEpochTimeWithScreen(

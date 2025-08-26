@@ -152,9 +152,7 @@ export const DocumentView: React.FC<{
               { color: colors['lightTheme'].black },
             ]}
           >
-            {`${titleTruncate(String(item?.name), 20)}.${getFileExtension(
-              item?.type,
-            )}`}
+            {`${titleTruncate(String(item?.name), 20)}.${getFileExtension(item?.type)}`}
           </Text>
           {showViewText && (
             <Text

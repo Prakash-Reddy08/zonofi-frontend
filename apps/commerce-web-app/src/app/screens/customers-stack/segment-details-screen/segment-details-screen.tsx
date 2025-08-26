@@ -477,7 +477,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                               (x) => ({
                                                 label: x?.label,
                                                 value: x?.label,
-                                              }),
+                                              })
                                             )}
                                             placeholder="Select Filter"
                                             onSelectValue={(selctedValue) => {
@@ -491,7 +491,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                                           metricOptions?.metricNames?.find(
                                                             (x) =>
                                                               x?.label ===
-                                                              selctedValue,
+                                                              selctedValue
                                                           )?.value,
                                                         metricName:
                                                           selctedValue,
@@ -499,11 +499,11 @@ export const SegmentDetailsScreen: React.FC = () => {
                                                     } else {
                                                       return item;
                                                     }
-                                                  },
+                                                  }
                                                 );
                                               onChange(
                                                 'segmentRules',
-                                                filteredSegments,
+                                                filteredSegments
                                               );
                                             }}
                                             customInputStyle={{
@@ -548,17 +548,17 @@ export const SegmentDetailsScreen: React.FC = () => {
                                                             ]?.metricDays?.find(
                                                               (x) =>
                                                                 x?.label ===
-                                                                selctedValue,
+                                                                selctedValue
                                                             )?.value,
                                                         };
                                                       } else {
                                                         return item;
                                                       }
-                                                    },
+                                                    }
                                                   );
                                                 onChange(
                                                   'segmentRules',
-                                                  filteredSegments,
+                                                  filteredSegments
                                                 );
                                               }}
                                               customInputStyle={{
@@ -581,7 +581,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                                 rules?.operator &&
                                                 !_.isEmpty(rules?.operator)
                                                   ? getMetricOperator(
-                                                      rules?.operator,
+                                                      rules?.operator
                                                     )
                                                   : ''
                                               }
@@ -595,7 +595,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                                       (x) => ({
                                                         label: x?.label,
                                                         value: x?.label,
-                                                      }),
+                                                      })
                                                     )
                                                   : []
                                               }
@@ -613,7 +613,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                                             ]?.metricOperator?.find(
                                                               (x) =>
                                                                 x?.label ===
-                                                                selctedValue,
+                                                                selctedValue
                                                             )?.value,
                                                           ...(selctedValue ===
                                                           'In Between (-)'
@@ -628,11 +628,11 @@ export const SegmentDetailsScreen: React.FC = () => {
                                                       } else {
                                                         return item;
                                                       }
-                                                    },
+                                                    }
                                                   );
                                                 onChange(
                                                   'segmentRules',
-                                                  filteredSegments,
+                                                  filteredSegments
                                                 );
                                               }}
                                               customInputStyle={{
@@ -676,12 +676,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                                                               } else {
                                                                 return item;
                                                               }
-                                                            },
+                                                            }
                                                           );
 
                                                         onChange(
                                                           'segmentRules',
-                                                          filteredSegments,
+                                                          filteredSegments
                                                         );
                                                       },
 
@@ -732,12 +732,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                                                               } else {
                                                                 return item;
                                                               }
-                                                            },
+                                                            }
                                                           );
 
                                                         onChange(
                                                           'segmentRules',
-                                                          filteredSegments,
+                                                          filteredSegments
                                                         );
                                                       },
 
@@ -787,12 +787,12 @@ export const SegmentDetailsScreen: React.FC = () => {
                                                             } else {
                                                               return item;
                                                             }
-                                                          },
+                                                          }
                                                         );
 
                                                       onChange(
                                                         'segmentRules',
-                                                        filteredSegments,
+                                                        filteredSegments
                                                       );
                                                     },
 
@@ -830,11 +830,11 @@ export const SegmentDetailsScreen: React.FC = () => {
                                             onClick={() => {
                                               const newSegmentRules =
                                                 segmentDetailsState?.segmentRules?.filter(
-                                                  (item, ind) => index !== ind,
+                                                  (item, ind) => index !== ind
                                                 );
                                               onChange(
                                                 'segmentRules',
-                                                newSegmentRules,
+                                                newSegmentRules
                                               );
                                             }}
                                           />
@@ -885,11 +885,11 @@ export const SegmentDetailsScreen: React.FC = () => {
                                                   } else {
                                                     return item;
                                                   }
-                                                },
+                                                }
                                               );
                                             onChange(
                                               'segmentRules',
-                                              filteredSegments,
+                                              filteredSegments
                                             );
                                           }}
                                           customInputStyle={{
@@ -930,7 +930,7 @@ export const SegmentDetailsScreen: React.FC = () => {
                                   )}
                                 </>
                               );
-                            },
+                            }
                           )}
                           {provided.placeholder}
                         </div>
@@ -1020,11 +1020,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                       <GetString
                         text={`${
                           metricOptions?.metricNames?.find(
-                            (x) => x?.value === rules?.metricId,
+                            (x) => x?.value === rules?.metricId
                           )?.label
-                        } ${getMetricOperator(rules.operator)} ${
-                          rules.metricValue
-                        }${
+                        } ${getMetricOperator(rules.operator)} ${rules.metricValue}${
                           rules?.metricName ===
                           'Number of days since last order'
                             ? ''

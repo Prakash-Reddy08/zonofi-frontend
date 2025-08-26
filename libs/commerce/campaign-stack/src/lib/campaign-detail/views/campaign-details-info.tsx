@@ -49,10 +49,10 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
               campaginDetails?.data?.isCTWAEnabled
                 ? 'CTWA'
                 : campaginDetails?.data?.audienceType === 'static'
-                ? 'Standard'
-                : campaginDetails?.data?.audienceType === 'dynamic'
-                ? 'Segments'
-                : ''
+                  ? 'Standard'
+                  : campaginDetails?.data?.audienceType === 'dynamic'
+                    ? 'Segments'
+                    : ''
             }
           />
         )}

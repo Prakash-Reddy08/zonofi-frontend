@@ -50,9 +50,7 @@ export const IconSelector: React.FC<EditableComponentProps> = ({
             src={
               IssueAvatarMap?.[transactionType || IssueTransactionType.UNKNOWN]
             }
-            alt={`${
-              transactionType || transactionType || IssueTransactionType.UNKNOWN
-            } avatar`}
+            alt={`${transactionType || transactionType || IssueTransactionType.UNKNOWN} avatar`}
             width={'44px'}
           />
         )}

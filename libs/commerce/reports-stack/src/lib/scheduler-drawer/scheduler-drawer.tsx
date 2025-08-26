@@ -97,14 +97,14 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
     useCreateSchedulerMutation();
 
   const [filteredTeamMember, setFilteredTeamMembers] = useState<TeamMember[]>(
-    [],
+    []
   );
   const [frequency, setFrequency] = useState<FrequencyEnum>(
-    FrequencyEnum.SELECT,
+    FrequencyEnum.SELECT
   );
 
   const [selectedTeamMembers, setSelectedTeamMembers] = useState<TeamMember[]>(
-    [],
+    []
   );
 
   const [searchInput, setSearchInput] = useState('');
@@ -122,7 +122,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
           .includes(searchInput.toLowerCase().replace(' ', '')) ||
         x.mobile
           .toLowerCase()
-          .includes(searchInput.toLowerCase().replace(' ', '')),
+          .includes(searchInput.toLowerCase().replace(' ', ''))
     );
     if (_.isEmpty(searchInput)) {
       setFilteredTeamMembers([]);
@@ -153,7 +153,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
       setFrequency(selectedSchedule?.frequency ?? FrequencyEnum.SELECT);
       const teamMemberIds = selectedSchedule?.recepientIds?.map((x) => x?.id);
       const selectedTeamMembers = teamMembers?.filter((x) =>
-        teamMemberIds?.includes(x?.id),
+        teamMemberIds?.includes(x?.id)
       );
       setSelectedTeamMembers(selectedTeamMembers ?? []);
     } else {
@@ -172,7 +172,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   };
 
   const dates = Array.from({ length: 30 }, (_, i) =>
-    String(i + 1).padStart(2, '0'),
+    String(i + 1).padStart(2, '0')
   );
   const times = [
     '00',
@@ -409,7 +409,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             }}
             onClick={() => {
               setSelectedTeamMembers(
-                selectedTeamMembers?.filter((y) => y.id !== x?.id),
+                selectedTeamMembers?.filter((y) => y.id !== x?.id)
               );
             }}
           />
@@ -556,7 +556,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
               ? 'Report Scheduled Successfully!'
               : 'Report Schedule Updated Successfully!',
             successMsg: `The ${reportType} Order Report has been successfully scheduled, and ${renderScheduledString_(
-              frequency,
+              frequency
             )}`,
           });
       }
@@ -564,14 +564,14 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   }, [createScedulersResponse]);
 
   const selectedCfa = selectedSchedule?.filters?.find(
-    (x) => x?.filter === 'cfaIds',
+    (x) => x?.filter === 'cfaIds'
   );
   const selectedTag = selectedSchedule?.filters?.find(
-    (x) => x?.filter === 'slot',
+    (x) => x?.filter === 'slot'
   );
 
   const selectedCustomer = selectedSchedule?.filters?.find(
-    (x) => x?.filter === 'customer',
+    (x) => x?.filter === 'customer'
   );
 
   const renderSchedulerView = () => (
@@ -913,7 +913,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                   onOpen={() => {}}
                   onChange={(e) => {
                     setInputItem[item.id as Frequencykeys](
-                      e?.target?.value as any,
+                      e?.target?.value as any
                     );
                   }}
                   input={
@@ -1100,7 +1100,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                     ...globalStyles.mB8,
                     cursor: 'pointer',
                     backgroundColor: selectedTeamMembers?.some(
-                      (y) => y?.id === x?.id,
+                      (y) => y?.id === x?.id
                     )
                       ? '#e8f4fb'
                       : 'transparent',
@@ -1108,7 +1108,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                   onClick={() => {
                     if (selectedTeamMembers?.some((y) => y?.id === x?.id)) {
                       setSelectedTeamMembers(
-                        selectedTeamMembers?.filter((z) => z?.id !== x?.id),
+                        selectedTeamMembers?.filter((z) => z?.id !== x?.id)
                       );
                       setSearchInput('');
                     } else {

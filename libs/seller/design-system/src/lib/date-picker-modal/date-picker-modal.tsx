@@ -257,12 +257,8 @@ export const getSelectedDates = (
       };
     case FilterType.THIS_FINANCIAL_YEAR:
       return {
-        startDate: `${
-          getCurrentFinancialYearDates('YYYY-MM-DD').fiscalStart
-        } 00:00:00`,
-        endDate: `${
-          getCurrentFinancialYearDates('YYYY-MM-DD').fiscalEnd
-        } 23:59:59`,
+        startDate: `${getCurrentFinancialYearDates('YYYY-MM-DD').fiscalStart} 00:00:00`,
+        endDate: `${getCurrentFinancialYearDates('YYYY-MM-DD').fiscalEnd} 23:59:59`,
       };
     default:
       return {

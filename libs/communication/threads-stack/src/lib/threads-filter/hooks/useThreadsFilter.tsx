@@ -162,7 +162,8 @@ export const useThreadsFilter = () => {
                   {tab.appliedText
                     ? localAppliedFilters[tab.appliedText]?.length > 0 && (
                         <span className="tab-label-badge">
-                          {localAppliedFilters[tab.appliedText]?.length || 0}{' '}
+                          {localAppliedFilters[tab.appliedText]?.length ||
+                            0}{' '}
                         </span>
                       )
                     : // Calculate the total and render only if greater than 0
@@ -782,8 +783,8 @@ export const useThreadsFilter = () => {
       threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
         ? 'C'
         : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-        ? 'THT'
-        : 'THG';
+          ? 'THT'
+          : 'THG';
 
     applyThreadFilter({
       workspaceId,
@@ -817,8 +818,8 @@ export const useThreadsFilter = () => {
         threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
           ? 'C'
           : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
-          ? 'THT'
-          : 'THG';
+            ? 'THT'
+            : 'THG';
       listThreadFilters({
         workspaceId,
         body: {

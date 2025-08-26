@@ -52,7 +52,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
     useOrderSchemeSummaryMutation();
   const ledgerClosingBalance = useMemo(
     () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
-    [ledgerDetailsResponse],
+    [ledgerDetailsResponse]
   );
   const [isAvatarTextHover, setIsAvatarTextHover] = useState(false);
 
@@ -92,7 +92,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
           ledgerDetailsResponse?.data?.customers?.[0]?.creaditNoteCount ?? 0,
       },
     ],
-    [orderSchemeSummaryResponse, ledgerDetailsResponse],
+    [orderSchemeSummaryResponse, ledgerDetailsResponse]
   );
 
   const fetchProfile = () => {
@@ -140,7 +140,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         principalWorkspaceId: principal?.principalWorkspaceId,
         spaceName: principal?.spaceName,
         workspaceId: principal?.clientWorkspaceId,
-      }),
+      })
     );
   };
 
@@ -152,71 +152,71 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
           CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(principal?.spaceName),
           {
             state,
-          },
+          }
         );
         break;
       case 'Schemes':
         navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.method(
-            principal?.spaceName,
+            principal?.spaceName
           ),
-          state,
+          state
         );
         break;
       case 'Ledgers':
         navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method(
-            principal?.spaceName,
+            principal?.spaceName
           ),
-          state,
+          state
         );
         break;
       case 'Products':
         navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(
-            principal?.spaceName,
+            principal?.spaceName
           ),
-          state,
+          state
         );
         break;
       case 'Returns':
         navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(
-            principal?.spaceName,
+            principal?.spaceName
           ),
-          state,
+          state
         );
         break;
       case 'Manual Order':
         navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
-            principal?.spaceName,
+            principal?.spaceName
           ),
-          state,
+          state
         );
         break;
       case 'Upload Order':
         navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
-            principal?.spaceName,
+            principal?.spaceName
           ),
-          state,
+          state
         );
         break;
       case 'Recommended Order':
         navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(
-            principal?.spaceName,
+            principal?.spaceName
           ),
-          state,
+          state
         );
         break;
       case 'Invoices':
         navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_LIST.method(
-            principal?.spaceName,
+            principal?.spaceName
           ),
-          state,
+          state
         );
         break;
       default:

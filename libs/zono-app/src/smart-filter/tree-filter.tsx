@@ -34,11 +34,11 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
     (dataId: string) => {
       const updatedData = handleSelectTreeInput(
         { applyParent, value: data },
-        dataId,
+        dataId
       );
       onItemPress(filterKey, updatedData);
     },
-    [data, filterKey, applyParent, onItemPress],
+    [data, filterKey, applyParent, onItemPress]
   );
 
   const renderItem = useCallback(
@@ -115,7 +115,7 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
         </View>
       );
     },
-    [applyParent, filterKey, onPress, expandAll],
+    [applyParent, filterKey, onPress, expandAll]
   );
 
   return (

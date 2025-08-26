@@ -41,8 +41,8 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
                   ? '#33A7E8'
                   : '#ca3530'
                 : modal
-                ? colors.vividSkyBlue.color
-                : '#707D92'
+                  ? colors.vividSkyBlue.color
+                  : '#707D92'
             }
           />
         </View>

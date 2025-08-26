@@ -277,8 +277,8 @@ export const useProductsList = (props: ProductListHookProps) => {
           ...(!_.isUndefined(searchText)
             ? {}
             : !_.isEmpty(searchKey)
-            ? { searchKey }
-            : {}),
+              ? { searchKey }
+              : {}),
           includeFacets: true,
           includeDivisions: true,
           includeCategoryCodesList: true,

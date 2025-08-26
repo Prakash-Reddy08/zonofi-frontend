@@ -132,17 +132,14 @@ export const useSalesHomeData = (
         pageSize: 3,
       }).unwrap();
 
-      const salesOrderReportData = await fetchSalesOrderReport(
-        payload
-      ).unwrap();
+      const salesOrderReportData =
+        await fetchSalesOrderReport(payload).unwrap();
 
-      const salesInvoicesReportData = await fetchSalesInvoicesReport(
-        payload
-      ).unwrap();
+      const salesInvoicesReportData =
+        await fetchSalesInvoicesReport(payload).unwrap();
 
-      const paymentsOrderReportData = await fetchPaymentsOrderReport(
-        payload
-      ).unwrap();
+      const paymentsOrderReportData =
+        await fetchPaymentsOrderReport(payload).unwrap();
 
       const customerByTopOrderValue = await fetchCustomerByTopOrderValue({
         ...payload,

@@ -14,8 +14,8 @@ export const AlertMessage = (
   let isSucessOrError = isSuccess
     ? ErrorVariants.SUCCESS
     : warning
-    ? ErrorVariants.WARNING
-    : ErrorVariants.DANGER;
+      ? ErrorVariants.WARNING
+      : ErrorVariants.DANGER;
   let colorCode = notify ? ErrorVariants.NEUTRAL : isSucessOrError;
 
   dispatch(

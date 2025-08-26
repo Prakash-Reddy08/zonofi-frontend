@@ -213,9 +213,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         status: ['DRAFT', 'SUBMITTED'].includes(status || '')
           ? '-'
           : ['IN_REVIEW'].includes(status || '') &&
-            item?.selectedBatch?.id === ''
-          ? '-'
-          : getLineStatus(item?.status || ''),
+              item?.selectedBatch?.id === ''
+            ? '-'
+            : getLineStatus(item?.status || ''),
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,

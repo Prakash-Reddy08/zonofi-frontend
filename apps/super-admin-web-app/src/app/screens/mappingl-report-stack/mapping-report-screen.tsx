@@ -89,9 +89,8 @@ export const MappingReportScreen: React.FC = () => {
     {
       heading: 'Mapping',
       value:
-        `${Math.round(
-          postMappingReportResponse?.data?.summary?.mappingPercentage ?? 0
-        )}%` || '0%',
+        `${Math.round(postMappingReportResponse?.data?.summary?.mappingPercentage ?? 0)}%` ||
+        '0%',
       color: colors.middleGreen.color,
       isButton: true,
       buttonAction: () => {
@@ -124,9 +123,8 @@ export const MappingReportScreen: React.FC = () => {
     {
       heading: 'Auto Mapping',
       value:
-        `${Math.round(
-          postMappingReportResponse?.data?.summary?.autoPercentage ?? 0
-        )}%` || '0%',
+        `${Math.round(postMappingReportResponse?.data?.summary?.autoPercentage ?? 0)}%` ||
+        '0%',
       color: colors.mariGold.color,
       isButton: true,
       buttonAction: () => {
@@ -150,9 +148,8 @@ export const MappingReportScreen: React.FC = () => {
     {
       heading: 'Manual Mapping',
       value:
-        `${Math.round(
-          postMappingReportResponse?.data?.summary?.manualPercentage ?? 0
-        )}%` || '0%',
+        `${Math.round(postMappingReportResponse?.data?.summary?.manualPercentage ?? 0)}%` ||
+        '0%',
       color: theme.text.primary,
       isButton: true,
       buttonAction: () => {

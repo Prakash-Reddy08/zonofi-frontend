@@ -56,8 +56,8 @@ export const useSegmentDetails = () => {
   const segmentId = location?.pathname?.includes('segments/')
     ? location?.pathname?.split('segments/')?.[1]
     : location?.pathname?.includes('create')
-    ? ''
-    : location?.pathname?.split('segment/')?.[1];
+      ? ''
+      : location?.pathname?.split('segment/')?.[1];
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigateFunctions = useAppSelector(getNavigateFunctions);

@@ -95,7 +95,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
             text={`Published on: ${
               campaginDetails?.data?.publishedDate
                 ? moment(campaginDetails?.data?.publishedDate).format(
-                    'DD MMM YYYY',
+                    'DD MMM YYYY'
                   )
                 : ''
             } | ${campaginDetails?.data?.customerCount ?? 0} Customers | ${
@@ -187,7 +187,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                     tab: 0,
                     customerId: '',
                     timetoken: '',
-                  }),
+                  })
                 );
               }}
               style={{ cursor: 'pointer' }}

@@ -62,8 +62,8 @@ export const FirmStepHeader: React.FC<FirmStepHeaderProps> = ({
       stepStatus === 'current'
         ? colors.eerieBlack.teritiary
         : stepStatus === 'unfinished'
-        ? colors.manatee.color
-        : colors.apple.color;
+          ? colors.manatee.color
+          : colors.apple.color;
 
     return (
       <View style={styles.stepContainer}>

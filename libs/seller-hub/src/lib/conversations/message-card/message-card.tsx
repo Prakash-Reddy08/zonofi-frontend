@@ -18,14 +18,12 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
   const renderedComponents = useRenderTemplateUi(
     template,
     null,
-    TemplateComponents,
+    TemplateComponents
   );
   return (
     <div className="message-with-avatar">
       <div
-        className={`message-card font-regular ${
-          stats && stats?.error ? 'error' : ''
-        }`}
+        className={`message-card font-regular ${stats && stats?.error ? 'error' : ''}`}
       >
         <div className="msg-avatar">
           {isWhatsapp ? (

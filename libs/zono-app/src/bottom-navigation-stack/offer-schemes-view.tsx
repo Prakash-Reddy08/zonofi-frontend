@@ -40,7 +40,7 @@ export const OfferSchemesView: React.FC<Props> = ({ updateOffersCount }) => {
     () =>
       cumulativeSchemeRes.isLoading ||
       (cumulativeSchemeRes.isSuccess && cumulativeSchemeRes.data?.length > 0),
-    [cumulativeSchemeRes],
+    [cumulativeSchemeRes]
   );
 
   return isShowSchemes || cumulativeSchemeRes.data?.length > 0 ? (

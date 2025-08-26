@@ -394,7 +394,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                   pageNo: pageNo,
                   lastPage:
                     activeResponse?.total && pageSize
-                      ? Math.ceil(activeResponse?.total / pageSize) ?? 0
+                      ? (Math.ceil(activeResponse?.total / pageSize) ?? 0)
                       : 0,
                   setPageSize: onSelectPage,
                   pageSize: pageSize,

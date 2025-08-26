@@ -291,9 +291,7 @@ export const OrderDetailsScreen: React.FC = () => {
                         poDetailsData?.customerName || 'N/A'
                       }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
                         poDetailsData?.customerId
-                      }&refOrderNo=${
-                        poDetailsData?.refOrderNumber
-                      }&orderNumId=${orderNumId}`
+                      }&refOrderNo=${poDetailsData?.refOrderNumber}&orderNumId=${orderNumId}`
                     );
                   }}
                 />

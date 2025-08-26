@@ -82,9 +82,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
     >
       <div className="create-group-form-header">
         <GetString
-          text={`Create ${
-            selectedCustomerGroupType === 'ROUTE' ? 'Route' : 'Segment'
-          }`}
+          text={`Create ${selectedCustomerGroupType === 'ROUTE' ? 'Route' : 'Segment'}`}
           fontStyle="semibold"
           fontSize="14px"
         />

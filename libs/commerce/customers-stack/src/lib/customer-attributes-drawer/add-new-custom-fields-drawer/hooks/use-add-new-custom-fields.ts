@@ -600,8 +600,8 @@ export const useAddNewCustomFields = ({
             timeFormat === TimeFormatEnum.TWELVE_HOUR
               ? TimeFormatEnum.TWELVE_HOUR
               : timeFormat === TimeFormatEnum.TWENTY_FOUR_HOUR
-              ? TimeFormatEnum.TWENTY_FOUR_HOUR
-              : '',
+                ? TimeFormatEnum.TWENTY_FOUR_HOUR
+                : '',
         };
       }
       const formData: CustomFieldsForm = {

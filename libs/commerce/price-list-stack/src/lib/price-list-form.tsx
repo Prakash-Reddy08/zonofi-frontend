@@ -447,11 +447,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               style={{
                 padding: '0px',
                 paddingRight: '12px',
-                color: `${
-                  priceListData?.dateSelected !== 'activateToday'
-                    ? '#758195'
-                    : '#32A7E8'
-                }`,
+                color: `${priceListData?.dateSelected !== 'activateToday' ? '#758195' : '#32A7E8'}`,
               }}
             />
             <span

@@ -951,9 +951,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
 
   return (
     <div
-      className={`price-product-list ${
-        page === 3 && 'price-product-list-page-3'
-      }`}
+      className={`price-product-list ${page === 3 && 'price-product-list-page-3'}`}
     >
       <CustomHeader
         left={['heading']}

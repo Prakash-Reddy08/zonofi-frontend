@@ -105,10 +105,10 @@ export const PrincipalOrderScreen: React.FC = () => {
     selectedTab === 0
       ? ScreenNameEnums.ORDER_LIST
       : selectedTab === 1
-      ? ScreenNameEnums.ORDERS_WAITING_FOR_APPROVAL_LIST
-      : selectedTab === 2
-      ? ScreenNameEnums.DRAFT_ORDERS_LIST
-      : ScreenNameEnums.IMPORTED_ORDERS_LIST
+        ? ScreenNameEnums.ORDERS_WAITING_FOR_APPROVAL_LIST
+        : selectedTab === 2
+          ? ScreenNameEnums.DRAFT_ORDERS_LIST
+          : ScreenNameEnums.IMPORTED_ORDERS_LIST
   );
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
@@ -185,9 +185,7 @@ export const PrincipalOrderScreen: React.FC = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     navigate(
-      `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
-        orderId
-      )}?customerId=${customerId}`,
+      `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(orderId)}?customerId=${customerId}`,
       {
         state: { selectedTab, pageNo, pageSize, importSource },
       }
@@ -748,8 +746,8 @@ export const PrincipalOrderScreen: React.FC = () => {
                   ? selectedTab === 0
                     ? fetchCfaOrdersList('enter')
                     : selectedTab === 1
-                    ? getWFCOrders('enter')
-                    : getDraftOrders('enter')
+                      ? getWFCOrders('enter')
+                      : getDraftOrders('enter')
                   : () => {},
               isLoading: responseSearch?.isLoading,
               onCancelSearch: () => {

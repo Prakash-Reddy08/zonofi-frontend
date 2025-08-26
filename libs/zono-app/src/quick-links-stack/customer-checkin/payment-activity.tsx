@@ -40,9 +40,7 @@ export const PaymentActivityItem: React.FC<PaymentActivities> = ({
           },
         ]}
       >
-        {`${moment(date).format('Do MMM, hh:mm A')} •  ${
-          VisitActivity.PAYMENT
-        }`}
+        {`${moment(date).format('Do MMM, hh:mm A')} •  ${VisitActivity.PAYMENT}`}
       </Text>
       <View style={[globalStyles.flexRow, globalStyles.flexWrap]}>
         <Text style={[styles.textGrey]}>

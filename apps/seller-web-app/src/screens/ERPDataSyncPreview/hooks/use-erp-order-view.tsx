@@ -169,8 +169,8 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
           ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
             ? 'Morning'
             : item?.tag === 'PM' || item?.tag?.toLocaleLowerCase() === 'evening'
-            ? 'Evening'
-            : item?.tag
+              ? 'Evening'
+              : item?.tag
           : '-',
       };
     });

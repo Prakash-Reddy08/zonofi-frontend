@@ -156,9 +156,7 @@ export const InviteLoadingScreen: React.FC = () => {
               workspaceId: sellerWorkspaceId,
             });
             navigate(
-              `${WEBROUTES.CAMPAIGN}/${campaignId}${
-                pvIds ? `?pvIds=${pvIds}` : ``
-              }`
+              `${WEBROUTES.CAMPAIGN}/${campaignId}${pvIds ? `?pvIds=${pvIds}` : ``}`
             );
           } else if (target === 'es') {
             navigate(
@@ -246,9 +244,7 @@ export const InviteLoadingScreen: React.FC = () => {
     }
 
     // Construct the final URL
-    const newUrl = `${redirectBaseUrl}${
-      allParams.toString() ? `?${allParams.toString()}` : ''
-    }`;
+    const newUrl = `${redirectBaseUrl}${allParams.toString() ? `?${allParams.toString()}` : ''}`;
 
     console.log('Redirecting to:', newUrl);
     window.location.assign(newUrl);

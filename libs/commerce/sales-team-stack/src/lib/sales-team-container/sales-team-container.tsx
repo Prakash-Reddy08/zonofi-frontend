@@ -131,7 +131,7 @@ export const SalesTeamContainer: React.FC = () => {
           </span>
         ),
         beatPlan:
-          eachSales?.beatPlanning ?? 0 > 0 ? (
+          (eachSales?.beatPlanning ?? 0 > 0) ? (
             <span className="sales-team-beat-plan primary-font-semibold">
               {eachSales?.beatPlanning ?? '-'}
             </span>

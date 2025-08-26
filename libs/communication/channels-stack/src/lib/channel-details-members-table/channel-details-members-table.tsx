@@ -176,13 +176,13 @@ export const ChannelDetailsMembersTable: React.FC<
           [channel.id]: {
             ...channel,
             customers: customers?.filter(
-              (x) => x.inviteId !== selectedMember.id,
+              (x) => x.inviteId !== selectedMember.id
             ),
             teamMembers: teamMembers?.filter(
-              (x) => x.inviteId !== selectedMember.id,
+              (x) => x.inviteId !== selectedMember.id
             ),
           },
-        }),
+        })
       );
       setOpenWarningModal(false);
     } else {

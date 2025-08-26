@@ -118,5 +118,5 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
         </View>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

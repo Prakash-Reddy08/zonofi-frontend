@@ -259,10 +259,10 @@ const InvoiceRegister = (props) => {
           status === 'U'
             ? 'Success'
             : status === 'F'
-            ? 'Failed'
-            : status === 'C'
-            ? 'Cancelled'
-            : 'Pending';
+              ? 'Failed'
+              : status === 'C'
+                ? 'Cancelled'
+                : 'Pending';
         return (
           <View style={[styles.rowStyle]}>
             <Text style={[fonts.regular, fontSize.p1, { color: colors.white }]}>

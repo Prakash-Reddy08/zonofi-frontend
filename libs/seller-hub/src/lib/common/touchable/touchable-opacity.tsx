@@ -35,12 +35,8 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
     const radius = diameter / 2;
 
     circle.style.width = circle.style.height = `${diameter}px`;
-    circle.style.left = `${
-      event.clientX - container.getBoundingClientRect().left - radius
-    }px`;
-    circle.style.top = `${
-      event.clientY - container.getBoundingClientRect().top - radius
-    }px`;
+    circle.style.left = `${event.clientX - container.getBoundingClientRect().left - radius}px`;
+    circle.style.top = `${event.clientY - container.getBoundingClientRect().top - radius}px`;
     circle.className = 'ripple';
 
     const existingRipple = container.getElementsByClassName('ripple')[0];

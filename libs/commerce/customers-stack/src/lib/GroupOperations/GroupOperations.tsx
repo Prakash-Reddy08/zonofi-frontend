@@ -82,8 +82,8 @@ const GroupOperations = (props: any) => {
     setGroupData(
       //@ts-ignore
       groupData.map((v) =>
-        v?.id === id ? { ...v, isShow: !v.isShow } : { ...v },
-      ),
+        v?.id === id ? { ...v, isShow: !v.isShow } : { ...v }
+      )
     );
   };
 

@@ -387,10 +387,10 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
             (item) => item.name !== 'Delete Folder'
           )
         : level >= 4
-        ? popupItemContentForSubFolder.filter(
-            (i) => i.name !== 'Create New Sub-folder'
-          )
-        : popupItemContentForSubFolder
+          ? popupItemContentForSubFolder.filter(
+              (i) => i.name !== 'Create New Sub-folder'
+            )
+          : popupItemContentForSubFolder
       ).map((item) => (
         <PopupItem
           name={item.name}
@@ -760,14 +760,14 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                   ...theme.fontConfig.bold,
                 }
               : !isChannel
-              ? {
-                  ...listItemTextStyleForChildFolder,
-                  ...theme.fontConfig.semiBold,
-                }
-              : {
-                  ...listItemTextStyle,
-                  ...theme.fontConfig.regular,
-                }
+                ? {
+                    ...listItemTextStyleForChildFolder,
+                    ...theme.fontConfig.semiBold,
+                  }
+                : {
+                    ...listItemTextStyle,
+                    ...theme.fontConfig.regular,
+                  }
           }
           className="comms-font-size-regular"
           primary={

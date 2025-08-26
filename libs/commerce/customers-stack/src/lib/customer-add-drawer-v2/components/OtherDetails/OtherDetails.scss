@@ -1132,7 +1132,9 @@ input[type='number'] {
     gap: 8px;
     align-self: stretch;
     border-radius: 6px;
-    border: 1px solid, #d9d9d9;
+    border:
+      1px solid,
+      #d9d9d9;
     background: #fff;
     justify-content: space-between;
     &-text {
@@ -1156,7 +1158,9 @@ input[type='number'] {
   align-items: flex-start;
   gap: 4px;
   border-radius: var(--Radious-md1, 6px);
-  border: 1px solid, #d9d9d9;
+  border:
+    1px solid,
+    #d9d9d9;
   background: #fff;
   box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
   &-title {

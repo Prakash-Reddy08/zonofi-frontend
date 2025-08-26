@@ -43,8 +43,8 @@ export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = ({
       status:
         kycStatus === KYCStatus.SUBMIT
           ? KYCStepStatus.PENDING
-          : kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.PAN)
-              ?.kycStepStatus ?? KYCStepStatus.PENDING,
+          : (kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.PAN)
+              ?.kycStepStatus ?? KYCStepStatus.PENDING),
     },
     {
       heading: 'Aadhar card number',
@@ -54,9 +54,9 @@ export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = ({
       status:
         kycStatus === KYCStatus.SUBMIT
           ? KYCStepStatus.PENDING
-          : kycDetails?.kycSteps?.find(
+          : (kycDetails?.kycSteps?.find(
               (x) => x.kycStepType === KYCStatus.AADHAR
-            )?.kycStepStatus ?? KYCStepStatus.PENDING,
+            )?.kycStepStatus ?? KYCStepStatus.PENDING),
     },
     {
       heading: 'Account number',
@@ -66,8 +66,8 @@ export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = ({
       status:
         kycStatus === KYCStatus.SUBMIT
           ? KYCStepStatus.PENDING
-          : kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
-              ?.kycStepStatus ?? KYCStepStatus.PENDING,
+          : (kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
+              ?.kycStepStatus ?? KYCStepStatus.PENDING),
     },
   ];
 

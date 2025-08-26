@@ -61,7 +61,7 @@ export const CustomCarousal: React.FC<CustomCarousalProps> = ({
           className="custom-carousal-controlls-arrows"
           onPress={() => {
             setCurrentImgInCarousal((prev) =>
-              prev === 0 ? carousalItems.length - 1 : prev - 1,
+              prev === 0 ? carousalItems.length - 1 : prev - 1
             );
           }}
         >
@@ -91,18 +91,14 @@ export const CustomCarousal: React.FC<CustomCarousalProps> = ({
           className="custom-carousal-controlls-arrows"
           onPress={() => {
             setCurrentImgInCarousal((prev) =>
-              prev === carousalItems.length - 1 ? 0 : prev + 1,
+              prev === carousalItems.length - 1 ? 0 : prev + 1
             );
           }}
         >
           <ArrowRight
             width={16}
             height={16}
-            color={`${
-              currentImgInCarousal > carousalItems.length - 2
-                ? '#8C8C8C'
-                : '#000000'
-            }`}
+            color={`${currentImgInCarousal > carousalItems.length - 2 ? '#8C8C8C' : '#000000'}`}
           />
         </View>
       </View>

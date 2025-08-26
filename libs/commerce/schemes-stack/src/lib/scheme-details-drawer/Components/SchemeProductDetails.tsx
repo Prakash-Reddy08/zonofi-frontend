@@ -19,10 +19,7 @@ export const SchemeProductDetails: React.FC<SchemeProductDetailsProps> = ({
     {
       label: 'Price with Margin',
       amount: schemeDetails?.pts
-        ? `₹ ${(
-            (Number(schemeDetails?.pts) - Number(schemeDetails?.ptr)) /
-            100
-          ).toFixed(2)}`
+        ? `₹ ${((Number(schemeDetails?.pts) - Number(schemeDetails?.ptr)) / 100).toFixed(2)}`
         : '',
     },
     {

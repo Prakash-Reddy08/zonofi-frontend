@@ -288,7 +288,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
             onSavePress={handleSave}
             loader={loading}
             isDisabled={Object.values(validationStatus)?.some(
-              (value) => value === false,
+              (value) => value === false
             )}
           />
         )}

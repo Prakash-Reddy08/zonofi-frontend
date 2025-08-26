@@ -7,7 +7,7 @@ import {
 
 interface RouteSiftMap {
   [
-    key: typeof PRINCIPAL_COMMERCE_APP_ROUTES[keyof typeof PRINCIPAL_COMMERCE_APP_ROUTES]
+    key: (typeof PRINCIPAL_COMMERCE_APP_ROUTES)[keyof typeof PRINCIPAL_COMMERCE_APP_ROUTES]
   ]: SiftScreenEnum;
 }
 

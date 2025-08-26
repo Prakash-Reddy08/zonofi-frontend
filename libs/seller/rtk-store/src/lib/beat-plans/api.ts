@@ -150,21 +150,21 @@ export const beatPlansApi = Api.injectEndpoints({
             customerGroupsArray,
             'id',
             'name',
-            'false',
+            'false'
           )?.filter((x: any) => x.value);
 
           const customersList = mapDataToInputItems(
             customersArray,
             'id',
             'name',
-            'false',
+            'false'
           )?.filter((x: any) => x?.value);
 
           const teamMembersList = mapDataToInputItems(
             teamMembersArray,
             'id',
             'name',
-            'false',
+            'false'
           )?.filter((x: any) => x?.value);
 
           dispatch(
@@ -175,7 +175,7 @@ export const beatPlansApi = Api.injectEndpoints({
                 customers: customersList,
                 teamMembers: teamMembersList,
               },
-            }),
+            })
           );
         });
       },

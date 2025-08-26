@@ -340,9 +340,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
                     setToastMsg({
                       toast: true,
                       toastType: ToastType.ERROR,
-                      msg: `${
-                        currentChannel?.channelName ?? 'customer'
-                      } is Locked`,
+                      msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
                       title: `Error`,
                     });
                   }

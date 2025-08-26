@@ -442,9 +442,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
             {tabs.map((tab, index) => (
               <span
                 key={index}
-                className={`tab ${
-                  selectedTab === tab ? 'selected' : ''
-                } comms-font-size-regular`}
+                className={`tab ${selectedTab === tab ? 'selected' : ''} comms-font-size-regular`}
                 onClick={() => setSelectedTab(tab)}
                 style={{
                   ...theme.fontConfig.semiBold,

@@ -608,9 +608,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     const setErrorMesssage = (error?: DateValidationError) => {
       switch (error) {
         case 'disableFuture': {
-          return `Please select a date before ${moment()
-            .add(1, 'days')
-            .format('DD/MM/YYYY')}`;
+          return `Please select a date before ${moment().add(1, 'days').format('DD/MM/YYYY')}`;
         }
         case 'invalidDate': {
           return 'Your date is not valid';

@@ -62,5 +62,5 @@ export const OrderDownloadModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

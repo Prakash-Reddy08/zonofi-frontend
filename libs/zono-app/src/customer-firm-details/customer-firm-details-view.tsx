@@ -117,7 +117,7 @@ export const CustomerFirmDetailsView: React.FC<
         },
         () => {
           setIsScrolling(false);
-        },
+        }
       );
     }, 0);
   };
@@ -232,7 +232,7 @@ export const CustomerFirmDetailsView: React.FC<
         updateShowLoaderState({
           key: 'firmLoader',
           value: true,
-        }),
+        })
       );
       setFirmdetails((prevState) => ({
         ...prevState,
@@ -248,7 +248,7 @@ export const CustomerFirmDetailsView: React.FC<
         updateShowLoaderState({
           key: 'licenseLoader',
           value: true,
-        }),
+        })
       );
       setFirmLicense((prevState) => ({
         ...prevState,

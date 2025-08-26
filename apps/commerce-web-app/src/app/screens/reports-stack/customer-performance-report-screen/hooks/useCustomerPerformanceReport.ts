@@ -59,8 +59,8 @@ export const useCustomerPerformanceReport = () => {
       type === 'search'
         ? customerPerformanceReportSearchAPI
         : type === 'enter'
-        ? customerPerformanceReportEnterAPI
-        : customerPerformanceReportAPI;
+          ? customerPerformanceReportEnterAPI
+          : customerPerformanceReportAPI;
 
     const payload = {
       sellerWorkspaceId: workspaceId,
@@ -122,9 +122,7 @@ export const useCustomerPerformanceReport = () => {
       data?.totalOrders
     } | Order Value: ${getFormattedAmount(
       data?.totalValue ? Number(data?.totalValue) / 100 : 0
-    )} | No of Invoices: ${
-      data?.totalInvoices
-    } | Invoices Value : ${getFormattedAmount(
+    )} | No of Invoices: ${data?.totalInvoices} | Invoices Value : ${getFormattedAmount(
       data?.totalInvoicesValue ? Number(data?.totalInvoicesValue) / 100 : 0
     )} | Total Pending Invoices: ${
       data?.totalPendingInvoices

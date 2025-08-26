@@ -72,8 +72,8 @@ export const AssignModal: React.FC<AssignModalProps> = ({
           userType === null
             ? 'Team Owner'
             : userType === 'M'
-            ? 'Member'
-            : userType
+              ? 'Member'
+              : userType
         } • ${teamMemberRole?.[0]?.title}`,
         onPress: () => {
           onUpdateAssignee({ conversationId, teamMemberId: id });

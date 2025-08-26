@@ -72,14 +72,14 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         updateCalendarInputItem({
           value: '',
           key: '',
-        }),
+        })
       );
     } else {
       dispatch(
         updateStringInputItems({
           value: '',
           key: key,
-        }),
+        })
       );
     }
     dispatch(updateAppliedFilters());
@@ -148,7 +148,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         updateTreeInputItem({
           value: treeNewValue,
           key: key,
-        }),
+        })
       );
     }
     if (inputItem) {
@@ -156,7 +156,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         updateListInputItem({
           value: newValue,
           key: key,
-        }),
+        })
       );
     }
     dispatch(updateAppliedFilters());
@@ -287,7 +287,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       | StringInputItem
       | BooleanInputItem
       | CalendarInputItem
-      | TreeInputItem,
+      | TreeInputItem
   ) => {
     return (
       <>
@@ -309,7 +309,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
               // Recurse into nested TreeData if present
               if (treeItem?.TreeData) {
                 selectedItems.push(
-                  ...collectSelectedTreeData(treeItem.TreeData, treeItem.id),
+                  ...collectSelectedTreeData(treeItem.TreeData, treeItem.id)
                 );
               }
             }
@@ -324,7 +324,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
               if (item?.TreeData) {
                 const selectedTreeData = collectSelectedTreeData(
                   item.TreeData,
-                  item.id,
+                  item.id
                 );
                 acc.push(...selectedTreeData);
               }
@@ -674,7 +674,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       | StringInputItem
       | BooleanInputItem
       | CalendarInputItem
-      | TreeInputItem,
+      | TreeInputItem
   ) => {
     if (filterInputs && isListInputItem(filterInputs)) {
       return getPopFilter(filterInputs);
@@ -801,7 +801,7 @@ export function isListInputItem(
     | StringInputItem
     | BooleanInputItem
     | CalendarInputItem
-    | TreeInputItem,
+    | TreeInputItem
 ): value is ListInputItem {
   return (
     !_.isEmpty(value) &&
@@ -815,7 +815,7 @@ export function isBooleanInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-    | CalendarInputItem,
+    | CalendarInputItem
 ): value is BooleanInputItem {
   return !_.isEmpty(value) && (value as BooleanInputItem) !== undefined;
 }
@@ -826,7 +826,7 @@ export function isArithmeticOperatorInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-    | CalendarInputItem,
+    | CalendarInputItem
 ): value is ArithmeticOperatorInputItem {
   return (
     !_.isEmpty(value) && (value as ArithmeticOperatorInputItem) !== undefined
@@ -840,7 +840,7 @@ export function isStringInputItem(
     | StringInputItem
     | BooleanInputItem
     | CalendarInputItem
-    | TreeInputItem,
+    | TreeInputItem
 ): value is StringInputItem {
   return !_.isEmpty(value) && (value as StringInputItem) !== undefined;
 }
@@ -851,7 +851,7 @@ export function isTreeInputItem(
     | StringInputItem
     | BooleanInputItem
     | CalendarInputItem
-    | TreeInputItem,
+    | TreeInputItem
 ): value is StringInputItem {
   return !_.isEmpty(value) && (value as StringInputItem) !== undefined;
 }
@@ -862,7 +862,7 @@ export function isCalendarInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-    | CalendarInputItem,
+    | CalendarInputItem
 ): value is CalendarInputItem {
   return !_.isEmpty(value) && (value as CalendarInputItem) !== undefined;
 }

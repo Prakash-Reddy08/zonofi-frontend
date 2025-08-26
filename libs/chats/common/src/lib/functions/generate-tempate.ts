@@ -67,15 +67,9 @@ export const getOrderTemplateParams = (
             type: 'text',
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
-                ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
-                  )}`
+                ? `| Discount: ${getFormattedAmount(Number(data?.orderSaving) / 100 || 0)}`
                 : ''
-            } ${
-              Number(data?.tax)
-                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                : ''
-            }`,
+            } ${Number(data?.tax) ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}` : ''}`,
           },
           {
             type: 'text',
@@ -106,15 +100,9 @@ export const getOrderTemplateParams = (
             type: 'text',
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
-                ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
-                  )}`
+                ? `| Discount: ${getFormattedAmount(Number(data?.orderSaving) / 100 || 0)}`
                 : ''
-            } ${
-              Number(data?.tax)
-                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                : ''
-            }`,
+            } ${Number(data?.tax) ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}` : ''}`,
           },
           {
             type: 'text',
@@ -145,15 +133,9 @@ export const getOrderTemplateParams = (
             type: 'text',
             text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
               Number(data?.orderSaving)
-                ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
-                  )}`
+                ? `| Discount: ${getFormattedAmount(Number(data?.orderSaving) / 100 || 0)}`
                 : ''
-            } ${
-              Number(data?.tax)
-                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                : ''
-            }`,
+            } ${Number(data?.tax) ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}` : ''}`,
           },
           {
             type: 'text',
@@ -367,9 +349,7 @@ export const getListTemplateParams = (
                     item.docNumber
                   } | Due Date: ${moment(item.dueDate).format(
                     'Do MMM'
-                  )} | Amount: ${getFormattedAmount(
-                    Number(item.invoiceAmount)
-                  )}`
+                  )} | Amount: ${getFormattedAmount(Number(item.invoiceAmount))}`
               )
               .join('\n'),
           },

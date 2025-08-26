@@ -299,9 +299,7 @@ export const paymentApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT'
-          )}api/reports/get-daily-transanctions-by-customer`,
+          url: `${getConfigValue('API_ENDPOINT')}api/reports/get-daily-transanctions-by-customer`,
           method: 'GET',
           params: params,
         };

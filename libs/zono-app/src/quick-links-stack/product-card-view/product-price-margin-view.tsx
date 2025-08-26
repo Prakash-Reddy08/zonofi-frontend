@@ -14,14 +14,14 @@ export const ProductPriceMarginView: React.FC<ProductPriceMarginViewProps> = ({
 }) => {
   const price = getFormattedAmount(item?.price / 100);
   const marginAmount = getFormattedAmount(
-    (Number(item?.PTR) - item?.price) / 100,
+    (Number(item?.PTR) - item?.price) / 100
   );
 
   return (
     <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
-      <StyledText color={colors['lightTheme'].dimGray}>
-        {`${Strings.PRICE}: `}
-      </StyledText>
+      <StyledText
+        color={colors['lightTheme'].dimGray}
+      >{`${Strings.PRICE}: `}</StyledText>
 
       <StyledText color={colors['lightTheme'].black}>{price}</StyledText>
 
@@ -33,9 +33,9 @@ export const ProductPriceMarginView: React.FC<ProductPriceMarginViewProps> = ({
           >
             {Strings.DOT_SEPERATOR_M}
           </StyledText>
-          <StyledText color={colors['lightTheme'].dimGray}>
-            {`${Strings.MARGIN} `}
-          </StyledText>
+          <StyledText
+            color={colors['lightTheme'].dimGray}
+          >{`${Strings.MARGIN} `}</StyledText>
           <StyledText color={colors['lightTheme'].lightPurple}>
             {marginAmount}
           </StyledText>

@@ -301,9 +301,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           ]}
         >
           <div
-            className={`heading ${
-              heading?.fontSize ? '' : 'custom-header-heading'
-            }`}
+            className={`heading ${heading?.fontSize ? '' : 'custom-header-heading'}`}
             id={heading?.fontSize ? undefined : 'custom-header-heading'}
             style={{
               fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -849,7 +847,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   ];
 
   const containerHeight =
-    subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
+    subHeading && !subHeaderRight ? (customHeight ?? 100) : 60;
 
   //   useEffect(() => {
   //     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);

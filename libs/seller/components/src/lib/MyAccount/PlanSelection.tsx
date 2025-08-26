@@ -120,9 +120,7 @@ const PlanSelection: React.FunctionComponent<IPlanSelectionProps> = ({
         {plans.map((plan, index) => (
           <div
             key={plan.id}
-            className={`plan-card-in-my-account ${
-              index === 0 ? 'suggested' : ''
-            }`}
+            className={`plan-card-in-my-account ${index === 0 ? 'suggested' : ''}`}
           >
             {index === 0 && (
               <div className="suggested-badge primary-font-regular">

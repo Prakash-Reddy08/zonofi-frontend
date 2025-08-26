@@ -34,7 +34,7 @@ export const useGetThreadsListFromPubnub = () => {
       const filter = `${filterType} && ${constantFilter}`;
       return channelIdFilter ? `(${filter}) && (${channelIdFilter})` : filter;
     },
-    [],
+    []
   );
 
   const fetchChannelDataFromPubnub = useCallback(
@@ -76,7 +76,7 @@ export const useGetThreadsListFromPubnub = () => {
 
       return { data: response.data, nextPage: response.next };
     },
-    [getFilter, pubnub, uuid],
+    [getFilter, pubnub, uuid]
   );
 
   const processChannelMetaData = useCallback(
@@ -84,7 +84,7 @@ export const useGetThreadsListFromPubnub = () => {
       item: AppContext.MembershipsObject<
         AppContext.CustomData,
         AppContext.CustomData
-      >,
+      >
     ): Partial<ChannelDetails> | undefined => {
       const channel =
         item.channel as AppContext.ChannelMetadataObject<AppContext.CustomData>;
@@ -106,7 +106,7 @@ export const useGetThreadsListFromPubnub = () => {
 
       return formatChannelMetaData(channelCustom);
     },
-    [],
+    []
   );
 
   return { fetchChannelDataFromPubnub, processChannelMetaData };

@@ -391,9 +391,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
       updateMobile({
         workspaceId,
         inviteId: teamMember?.id,
-        newMobile: `${teamMember?.mobile?.slice(0, 3)}${
-          teamDetails?.mobileNumber
-        }`,
+        newMobile: `${teamMember?.mobile?.slice(0, 3)}${teamDetails?.mobileNumber}`,
       });
     } else {
       setPhoneStatus({

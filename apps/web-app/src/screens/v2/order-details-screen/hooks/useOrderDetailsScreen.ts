@@ -289,15 +289,11 @@ export const useOrderDetailsScreen = () => {
   const onAddMore = () => {
     if (fromScreen === 'campaign') {
       navigate(
-        `${WEBROUTES.CATALOGUE}?source=cart&type=campaign${
-          showPrice ? '' : '&hp=true'
-        }`
+        `${WEBROUTES.CATALOGUE}?source=cart&type=campaign${showPrice ? '' : '&hp=true'}`
       );
     } else if (orderId) {
       navigate(
-        `${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}${
-          showPrice ? '' : '&hp=true'
-        }`
+        `${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}${showPrice ? '' : '&hp=true'}`
       );
     } else {
       navigate(

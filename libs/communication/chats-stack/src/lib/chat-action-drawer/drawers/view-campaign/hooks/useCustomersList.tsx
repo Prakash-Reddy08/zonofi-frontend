@@ -434,10 +434,10 @@ export const useCustomersList = (props: CustomersListProps) => {
               'DD/MM/YYYY'
             )
           : item?.metrics?.[0]?.ERROR?.dateTime
-          ? moment(item?.metrics?.[0]?.ERROR?.dateTime).format('DD/MM/YYYY')
-          : item?.metrics?.[0]?.error?.dateTime
-          ? moment(item?.metrics?.[0]?.error?.dateTime).format('DD/MM/YYYY')
-          : '-',
+            ? moment(item?.metrics?.[0]?.ERROR?.dateTime).format('DD/MM/YYYY')
+            : item?.metrics?.[0]?.error?.dateTime
+              ? moment(item?.metrics?.[0]?.error?.dateTime).format('DD/MM/YYYY')
+              : '-',
         sent:
           item?.metrics?.[0]?.MESSAGE_SENT ||
           item?.metrics?.[0]?.MESSAGE_DELIVERED ? (
@@ -493,10 +493,12 @@ export const useCustomersList = (props: CustomersListProps) => {
                 'DD/MM/YYYY'
               )
             : item?.metrics?.[i]?.ERROR?.dateTime
-            ? moment(item?.metrics?.[i]?.ERROR?.dateTime).format('DD/MM/YYYY')
-            : item?.metrics?.[i]?.error?.dateTime
-            ? moment(item?.metrics?.[i]?.error?.dateTime).format('DD/MM/YYYY')
-            : '-',
+              ? moment(item?.metrics?.[i]?.ERROR?.dateTime).format('DD/MM/YYYY')
+              : item?.metrics?.[i]?.error?.dateTime
+                ? moment(item?.metrics?.[i]?.error?.dateTime).format(
+                    'DD/MM/YYYY'
+                  )
+                : '-',
           sent:
             item?.metrics?.[i]?.MESSAGE_SENT ||
             item?.metrics?.[i]?.MESSAGE_DELIVERED ? (

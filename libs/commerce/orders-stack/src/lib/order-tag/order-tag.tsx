@@ -86,7 +86,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
   });
 
   const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails,
+    getPrincipalWorkspaceDetails
   );
   const [newTag, setNewTag] = useState<string>('');
   const [isAddingNewTag, setIsAddingNewTag] = useState<boolean>(false);

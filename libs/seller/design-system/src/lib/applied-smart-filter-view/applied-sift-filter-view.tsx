@@ -700,11 +700,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                   { color: theme.text.primary, ...theme.fontConfig.regular },
                 ]}
               >
-                {`${moment(dateSelectionRange.startDate).format(
-                  'DD MMMM YYYY'
-                )} - ${moment(dateSelectionRange.endDate).format(
-                  'DD MMMM YYYY'
-                )} `}
+                {`${moment(dateSelectionRange.startDate).format('DD MMMM YYYY')} - ${moment(
+                  dateSelectionRange.endDate
+                ).format('DD MMMM YYYY')} `}
               </Text>
             </View>
           ) : (
@@ -732,11 +730,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
             ]}
           >
             {dateSelectionRange
-              ? `${moment(dateSelectionRange.startDate).format(
-                  'DD MMMM YYYY'
-                )} - ${moment(dateSelectionRange.endDate).format(
-                  'DD MMMM YYYY'
-                )} `
+              ? `${moment(dateSelectionRange.startDate).format('DD MMMM YYYY')} - ${moment(
+                  dateSelectionRange.endDate
+                ).format('DD MMMM YYYY')} `
               : ''}
           </Text>
         </View>

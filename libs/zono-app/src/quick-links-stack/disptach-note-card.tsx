@@ -35,7 +35,7 @@ export const DispatchNoteCard: React.FC<Props> = ({
   const dispatchStatusObj = getDispatchStatus(item?.status);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const isSelected = allSelectedItems?.some(
-    (selectedItem) => selectedItem.id === item.id,
+    (selectedItem) => selectedItem.id === item.id
   );
 
   return (
@@ -78,7 +78,7 @@ export const DispatchNoteCard: React.FC<Props> = ({
                 {`${moment(item?.dispatchDate).format('DD/MM/YYYY')}${
                   item?.numOfBoxes
                     ? ` ${Strings.DOT_SEPERATOR_M} ${getMetricValue(
-                        item.numOfBoxes,
+                        item.numOfBoxes
                       )} ${Strings.BOXES}`
                     : item?.totalWeightINKg
                       ? ` ${Strings.DOT_SEPERATOR_M} ${item.totalWeightINKg} ${Strings.KG}`

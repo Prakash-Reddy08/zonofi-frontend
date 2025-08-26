@@ -203,7 +203,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 setValue,
                 validationRules,
                 setErrors,
-                validate,
+                validate
               );
             }}
             autoCapitalize="none"

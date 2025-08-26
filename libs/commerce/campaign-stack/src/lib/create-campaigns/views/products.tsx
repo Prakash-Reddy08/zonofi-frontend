@@ -161,9 +161,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             : ['search', 'pagination', 'break', 'other']
         }
         heading={{
-          text: `${
-            campaignProductsResponse?.data?.data?.total ?? 0
-          } Products Added`,
+          text: `${campaignProductsResponse?.data?.data?.total ?? 0} Products Added`,
           fontSize: 14,
         }}
         pagination={{
