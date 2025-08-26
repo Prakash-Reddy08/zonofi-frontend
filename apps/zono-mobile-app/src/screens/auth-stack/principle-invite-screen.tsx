@@ -12,7 +12,6 @@ import {
   Toast,
   ScreenWrapper,
 } from '@zonofi/zono-app';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AppName,
   DevicePlatform,
@@ -44,7 +43,6 @@ import { upperCase } from 'lodash';
 export const PrincipleInviteScreen: React.FC<
   AuthStackNavProps<'PrincipleInviteScreen'>
 > = () => {
-  const insets = useSafeAreaInsets();
   const [customerDetails, setCustomerDetails] =
     useState<PrincipalInvite | null>(null);
 
@@ -146,7 +144,7 @@ export const PrincipleInviteScreen: React.FC<
             updateUser({
               ...user,
               firstName: String(customerDetails?.customerDetails?.name),
-            })
+            }),
           );
         })
         .finally(() => setLoader(false));
@@ -196,7 +194,7 @@ export const PrincipleInviteScreen: React.FC<
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
-        })
+        }),
       );
     }
   }, [createWorkspaceResponse, acceptPrincipalInviteResponse]);
@@ -215,7 +213,7 @@ export const PrincipleInviteScreen: React.FC<
   };
 
   return (
-    <ScreenWrapper containerStyle={{ marginTop: insets.top }}>
+    <ScreenWrapper>
       <Toast />
       <View style={[globalStyles.mT46, globalStyles.pH32, globalStyles.mB20]}>
         <Text
@@ -236,7 +234,7 @@ export const PrincipleInviteScreen: React.FC<
           <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
             {`${principalInvites?.length} ${Strings.INVITES.replace(
               's',
-              principalInvites?.length < 2 ? '' : 's'
+              principalInvites?.length < 2 ? '' : 's',
             ).toLocaleLowerCase()},`}
           </Text>
           {Strings.CONNECT_MSG}

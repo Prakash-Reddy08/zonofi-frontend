@@ -6,6 +6,7 @@ import {
   Strings,
   TaggedOrderView,
   Text,
+  TopHeader,
   colors,
   globalStyles,
   useOrderTag,
@@ -13,7 +14,6 @@ import {
 import React from 'react';
 import { OrderStackNavProps } from '@zonofi/zono-app';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -28,7 +28,6 @@ import { useFocusEffect } from '@react-navigation/native';
 export const OrderTagAssignScreen: React.FC<
   OrderStackNavProps<'OrderTagAssignScreen'>
 > = ({ navigation, route }) => {
-  const topInsets = useSafeAreaInsets().top;
   const [selectedOrderIds, setOrderSelectedIds] = React.useState<string[]>([]);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const tagAssignModalRef = React.useRef<BottomSheetModal>();
@@ -37,14 +36,14 @@ export const OrderTagAssignScreen: React.FC<
       const foundId = selectedOrderIds.find((orderId) => orderId === id);
       if (foundId) {
         const filteredIds = selectedOrderIds.filter(
-          (orderId) => orderId !== id
+          (orderId) => orderId !== id,
         );
         setOrderSelectedIds(filteredIds);
       } else {
         setOrderSelectedIds((prev) => [...prev, id]);
       }
     },
-    [selectedOrderIds]
+    [selectedOrderIds],
   );
   const [isTagsFooterFullView, setIsTagsFooterFullView] = React.useState(false);
   const {
@@ -76,49 +75,35 @@ export const OrderTagAssignScreen: React.FC<
       return () => {
         dispatch(updateIsAssignTags(false));
       };
-    }, [])
+    }, []),
   );
 
   return (
     <ScreenWrapper
       containerStyle={[
         {
-          marginTop: topInsets,
           paddingBottom: selectedOrderIds.length && 16,
           backgroundColor: colors['lightTheme'].white,
         },
       ]}
     >
-      <View style={[globalStyles.mL16, globalStyles.mT24]}>
-        <View style={[globalStyles.gap36, globalStyles.mB16]}>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
-            <TouchableOpacity onPress={() => navigation?.goBack()}>
-              <SVGS.CrossBlack color={colors['lightTheme'].black} />
-            </TouchableOpacity>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                {
-                  color: colors['lightTheme'].primaryTextBlack,
-                },
-              ]}
-            >
-              {Strings.ASSIGN_TAGS}
-            </Text>
-          </View>
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              {
-                color: colors['lightTheme'].primaryTextBlack,
-              },
-            ]}
-          >
-            {`${selectedOrderIds.length
-              .toString()
-              .padStart(selectedOrderIds?.length === 0 ? 1 : 2, '0')} Selected`}
-          </Text>
-        </View>
+      <TopHeader
+        headerText={Strings.ASSIGN_TAGS}
+        onGoBack={() => navigation.goBack()}
+      />
+      <View style={[globalStyles.mL16, globalStyles.mV10]}>
+        <Text
+          style={[
+            globalStyles.ttHovesMedium16,
+            {
+              color: colors['lightTheme'].primaryTextBlack,
+            },
+          ]}
+        >
+          {`${selectedOrderIds.length
+            .toString()
+            .padStart(selectedOrderIds?.length === 0 ? 1 : 2, '0')} Selected`}
+        </Text>
       </View>
       <TaggedOrderView
         navigate={onSelectOrder}
@@ -247,7 +232,7 @@ export const OrderTagAssignScreen: React.FC<
                 onUnSelectAllTags()
                   .then(() => {
                     Promise.all(
-                      selectedTags.map((tag) => onSelectTagWithApi(tag))
+                      selectedTags.map((tag) => onSelectTagWithApi(tag)),
                     )
                       .then((res) => {
                         setIsLoading(false);
@@ -260,7 +245,7 @@ export const OrderTagAssignScreen: React.FC<
                             message: 'Failed to assign tags',
                             responseStatus: '',
                             type: ErrorVariants.DANGER,
-                          })
+                          }),
                         );
                       });
                   })
@@ -271,7 +256,7 @@ export const OrderTagAssignScreen: React.FC<
                         message: 'Failed to assign tags',
                         responseStatus: '',
                         type: ErrorVariants.DANGER,
-                      })
+                      }),
                     );
                   })
                   .finally(() => {
@@ -280,7 +265,7 @@ export const OrderTagAssignScreen: React.FC<
               }}
               text={'Assign Tags'}
               gradientColor={Object.values(
-                colors['lightTheme'].secondaryGradient
+                colors['lightTheme'].secondaryGradient,
               )}
               disabled={!selectedTags.length || isLoading}
               isLoading={isLoading}

@@ -1,6 +1,5 @@
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface IHeaderAction {
   icon: React.JSX.Element;
@@ -12,7 +11,6 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ actions }) => {
-  const { top: topInsets } = useSafeAreaInsets();
   return (
     <View
       style={[
@@ -21,7 +19,6 @@ export const Header: React.FC<HeaderProps> = ({ actions }) => {
         globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].black,
-          paddingTop: topInsets + 5,
         },
       ]}
     >

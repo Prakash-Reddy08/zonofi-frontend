@@ -70,6 +70,13 @@
         <data android:mimeType="image/*"/>
       </intent-filter>
     </activity>
+
+    <activity
+      android:name="com.yalantis.ucrop.UCropActivity"
+      android:theme="@style/UCropActivityTheme"
+      android:exported="false"
+      tools:replace="android:theme"
+    />
   </application>
   <queries>
     <intent>

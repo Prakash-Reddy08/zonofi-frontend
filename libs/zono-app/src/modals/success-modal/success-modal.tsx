@@ -4,7 +4,6 @@ import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Props = {
   primaryText: string;
@@ -22,8 +21,6 @@ type Props = {
 export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
   ({ primaryBtn, secondaryBtn, primaryText, secondaryText }, ref) => {
     const snapPoints = React.useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
 
     const onClose = () => {
       ref?.current?.close();
@@ -32,7 +29,6 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
       <BottomSheetModalWrapper
         ref={ref}
         snapPoints={snapPoints}
-        topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
         handleComponent={null}
       >

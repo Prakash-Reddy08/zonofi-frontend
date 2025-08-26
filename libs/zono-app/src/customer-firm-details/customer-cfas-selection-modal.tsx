@@ -14,7 +14,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../styles';
 import { AddCustomerHeader } from '../sales-stack';
 import { Strings } from '../locales';
@@ -42,8 +41,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
 
     const [cfasData, setCfasData] = useState<Location[]>([]);
 
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
     const snapPoints = useMemo(() => ['90%'], []);
 
     const workspaceData = useAppSelector(getWorkspace);
@@ -107,7 +104,6 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         ref={ref}
         snapPoints={snapPoints}
         onBackdropPress={onBackdropPress}
-        topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
         hasBlur={true}
         enablePanDownToClose={false}

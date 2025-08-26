@@ -6,7 +6,7 @@ import {
   ChatSVGS,
   useGetCurrentChannelData,
 } from '@zonofi/chats-common';
-import { colors, isIos, theme, titleTruncate } from '@zonofi/common';
+import { colors, theme, titleTruncate } from '@zonofi/common';
 import {
   ChannelTypeEnum,
   getActiveVisitCustomer,
@@ -18,7 +18,7 @@ import {
 import { isUndefined } from 'lodash';
 import { conversationStyles } from '../styles';
 import { Text } from '../text';
-import { CheckinTooltipContent, Tooltip, useTooltip } from '../tooltip';
+import { useTooltip } from '../tooltip';
 import { IssueStatus } from './issue-status';
 import { TouchableEvent } from '../touchable-event';
 
@@ -180,7 +180,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: isIos() ? 0 : 40,
+    paddingTop: 12,
     paddingHorizontal: 16,
     paddingBottom: 16,
     backgroundColor: theme.chat.header,

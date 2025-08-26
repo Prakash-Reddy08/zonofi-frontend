@@ -70,11 +70,11 @@ export const CreateCampaignViaTemplate: React.FC<
     useCallback(() => {
       const backHandler = BackHandler.addEventListener(
         'hardwareBackPress',
-        onGoBack
+        onGoBack,
       );
 
       return () => backHandler.remove();
-    }, [onGoBack])
+    }, [onGoBack]),
   );
 
   const { campaignDetails } = useFetchCampaignDetails(campaignId);
@@ -128,7 +128,7 @@ export const CreateCampaignViaTemplate: React.FC<
             templateBodyPart.value === 'custom_message' &&
             templateBodyPart.label === '';
           return !ignoreEmptyCustom && templateBodyPart.value === data.label;
-        })
+        }),
     );
 
     setHighlightedMessageData(updatedHighlightedMessageData);
@@ -142,12 +142,12 @@ export const CreateCampaignViaTemplate: React.FC<
     const updatedBodyPartKeysData = bodyPartKeysData?.map((templateBodyPart) =>
       templateBodyPart.key === states.selectedHighlightedKey
         ? { ...templateBodyPart, label: item.value, value: item.label }
-        : templateBodyPart
+        : templateBodyPart,
     );
     dispatch(
       updateTemplateCampaignData({
         bodyPartKeysData: updatedBodyPartKeysData,
-      })
+      }),
     );
     closeModal();
 
@@ -160,7 +160,7 @@ export const CreateCampaignViaTemplate: React.FC<
             customMessageModal: true,
           }));
         },
-        isIos() ? 500 : 0
+        isIos() ? 500 : 0,
       );
     }
   };
@@ -176,14 +176,14 @@ export const CreateCampaignViaTemplate: React.FC<
       dispatch(
         updateTemplateCampaignData({
           bodyPartKeysData: updatedData,
-        })
+        }),
       );
     }
   };
 
   const onContinuePress = () => {
     const selectedCampaignType = campaignTypeData.find(
-      (item) => item.selected
+      (item) => item.selected,
     )?.value;
 
     dispatch(
@@ -193,7 +193,7 @@ export const CreateCampaignViaTemplate: React.FC<
         mediafile: mediaFile,
         campaignType: selectedCampaignType,
         campaignName,
-      })
+      }),
     );
     if (isEdit) {
       dispatch(updateTemplateData(JSON.parse(template as string)));
@@ -237,7 +237,7 @@ export const CreateCampaignViaTemplate: React.FC<
         <View
           style={[
             globalStyles.pH16,
-            globalStyles.pT14,
+            globalStyles.pV14,
             !states.isKeyboardShow && globalStyles.pB100,
           ]}
         >

@@ -9,7 +9,6 @@ import {
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModalWrapper } from './bottom-sheet-modal-wrapper';
 import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar } from './animated-search-bar';
@@ -68,8 +67,6 @@ export const ModalWrapper = forwardRef(
       bottomLeftTitle = '',
     } = props;
     const { width } = useWindowDimensions();
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
     const bottomViewHeight = 80;
     const snapPoints = React.useMemo(() => ['95%'], []);
 
@@ -126,7 +123,6 @@ export const ModalWrapper = forwardRef(
         ref={ref}
         snapPoints={snapPoints}
         onBackdropPress={onBackdropPress}
-        topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
         hasBlur={true}
         enablePanDownToClose={false}

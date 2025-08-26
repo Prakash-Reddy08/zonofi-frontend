@@ -15,7 +15,6 @@ import { Footer } from './footer';
 import { Header } from './header';
 import { IHeaderAction } from './type';
 import { v4 as uuidv4 } from 'uuid';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface Props {
   media: UploadFile[];
@@ -27,8 +26,6 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const { media, currentMediaId, onSubmit } = props;
     const snapPoints = useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
     const activeOffsetY: [number, number] = [-300, 300];
 
     const carouselRef = React.useRef<ICarouselInstance>(null);
@@ -196,7 +193,6 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
       >
         <StatusBar
