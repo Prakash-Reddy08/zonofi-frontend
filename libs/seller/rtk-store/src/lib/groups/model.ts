@@ -88,11 +88,13 @@ export interface CreateGroupsResponse {
 }
 
 export interface SegmentRule {
-  metricId: string;
-  metricPeriod: string;
+  id?: string;
+  metricId?: string;
+  metricPeriod?: string;
   operator: string;
   metricValue: string;
   sequence: number;
+  valueFrom?: string;
   groupOperator: string;
 }
 
@@ -100,13 +102,14 @@ export interface CreateGroupsRequest {
   sellerWorkspaceId: string;
   body: {
     name: string;
-    parentId: string;
+    parentId?: string | null;
+    description?: string;
     isActive?: boolean;
     emojiId?: string;
     customerGroupType: CustomerGroupType;
     isAutomatic?: boolean;
     isDefaultLifeCycle?: boolean;
-    segmentRules?: SegmentRule;
+    customerGroupRule?: SegmentRule[];
   };
 }
 
@@ -116,21 +119,16 @@ export interface UpdateGroupsRequest {
   groupId: string;
   sellerWorkspaceId: string;
   body: {
+    id?: string;
     name: string;
+    description?: string;
     parentId?: string | null;
     isActive?: boolean;
     emojiId?: string;
     customerGroupType: CustomerGroupType;
     isAutomatic?: boolean;
     isDefaultLifeCycle?: boolean;
-    segmentRules?: {
-      metricId: string;
-      metricPeriod: string;
-      operator: string;
-      metricValue: string;
-      sequence: number;
-      groupOperator: string;
-    };
+    customerGroupRule?: SegmentRule[];
   };
 }
 

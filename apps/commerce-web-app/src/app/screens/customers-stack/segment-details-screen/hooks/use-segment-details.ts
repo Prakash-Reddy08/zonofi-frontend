@@ -2,10 +2,10 @@ import {
   DynamicSegmentState,
   getWorkspaceId,
   useAppSelector,
-  useCreateSegmentMutation,
   useLazyGetAllMetricsQuery,
   useLazyGetSegmentByIdQuery,
-  useUpdateSegmentMutation,
+  useCreateGroupMutation,
+  useUpdateGroupMutation,
   getNavigateFunctions,
   useGetSegmentCustomersMutation,
   getSearchKey,
@@ -48,8 +48,9 @@ export const useSegmentDetails = () => {
   const [segmentDetailsState, setSegmentDetailsState] =
     useState<DynamicSegmentState>(segmentDetailsInitialState);
 
-  const [createSegment, createSegmentResponse] = useCreateSegmentMutation();
-  const [updateSegment, updateSegmentResponse] = useUpdateSegmentMutation();
+  const [createSegment, createSegmentResponse] = useCreateGroupMutation();
+  const [updateSegment, updateSegmentResponse] = useUpdateGroupMutation();
+
   const [getSegmentCustomer, getSegmentCustomerResponse] =
     useGetSegmentCustomersMutation();
   const location = useLocation();
@@ -227,6 +228,7 @@ export const useSegmentDetails = () => {
         ...(routes ? { routes: routes } : {}),
         ...(segments ? { segments: segments } : {}),
       },
+
       rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
         ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
         sourceColumn: getAllMetricsReponse?.data?.find(
@@ -312,10 +314,13 @@ export const useSegmentDetails = () => {
     createSegment({
       sellerWorkspaceId: workspaceId,
       body: {
+        isActive: true,
+        isDefaultLifeCycle: false,
+        isAutomatic: false,
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
-        workspaceId,
-        segmentRules: segmentDetailsState?.segmentRules?.map((item) => ({
+        customerGroupType: 'DYNAMIC_SEGMENT',
+        customerGroupRule: segmentDetailsState?.segmentRules?.map((item) => ({
           id: item.id,
           metricId: item.metricId,
           ...(item?.metricName !== 'Number of days since last order'
@@ -339,7 +344,7 @@ export const useSegmentDetails = () => {
   const onUpdateSegment = () => {
     updateSegment({
       sellerWorkspaceId: workspaceId,
-      segmentId: segmentId,
+      groupId: segmentId,
       body: {
         id: segmentId,
         // createdDate: '',
@@ -347,9 +352,10 @@ export const useSegmentDetails = () => {
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
         isActive: true,
-        workspaceId,
-        customerCount: 0,
-        segmentRules: segmentDetailsState?.segmentRules?.map((item) => ({
+        isDefaultLifeCycle: false,
+        isAutomatic: false,
+        customerGroupType: 'DYNAMIC_SEGMENT',
+        customerGroupRule: segmentDetailsState?.segmentRules?.map((item) => ({
           id: item?.id,
           segmentId,
           ...(item?.metricName !== 'Number of days since last order'
