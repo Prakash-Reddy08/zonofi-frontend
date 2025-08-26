@@ -831,24 +831,6 @@ export interface GetDynamicSegmentsRequest {
   };
 }
 
-export interface GetDynamicSegmentsResponse {
-  segments: {
-    id: string;
-    createdDate: string;
-    updatedDate: string;
-    name: string;
-    description: string;
-    isActive: boolean;
-    workspaceId: string;
-    customerCount: string;
-    segmentLastRefreshedAt: string;
-  }[];
-  totalCount: number;
-  startRecord: number;
-  endRecord: number;
-  totalPages: number;
-}
-
 export const WeekDayTriggerOn = [
   {
     label: 'First',

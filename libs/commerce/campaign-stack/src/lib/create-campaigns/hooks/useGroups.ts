@@ -46,7 +46,7 @@ export const useGroups = (props: GroupsProps) => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-      customerGroupType: selectedTab === 1 ? 'SEGMENT' : 'ROUTE',
+      customerGroupTypes: selectedTab === 1 ? ['SEGMENT'] : ['ROUTE'],
     });
   };
 
@@ -84,13 +84,16 @@ export const useGroups = (props: GroupsProps) => {
   };
 
   const foldersData = {
-    data: filteredFolders ?? (allGroupsResponse?.data?.folders || []),
+    data: filteredFolders ?? (allGroupsResponse?.data?.[0]?.folders || []),
     isLoading: allGroupsResponse?.isLoading,
     isError: allGroupsResponse?.isError,
   };
 
   const onKeyEnter = () => {
-    filterFolderTree(allGroupsResponse?.data?.folders ?? [], searchKey || '');
+    filterFolderTree(
+      allGroupsResponse?.data?.[0]?.folders ?? [],
+      searchKey || ''
+    );
   };
 
   const onClearSearch = () => {

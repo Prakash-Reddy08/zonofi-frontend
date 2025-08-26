@@ -1,14 +1,24 @@
-export type CustomerGroupType = 'ROUTE' | 'SEGMENT';
+export type CustomerGroupType =
+  | 'ROUTE'
+  | 'SEGMENT'
+  | 'DYNAMIC_SEGMENT'
+  | 'CUSTOMER_LIFE_CYCLE';
 
 export interface CustomerGroupListItem {
   id: string;
+  createdDate: string;
+  updatedDate: string;
   name: string;
   description: string;
   workspaceId: string;
-  customerGroupType: CustomerGroupType;
-  parentId: string;
+  customerGroupType: string;
+  parentId: null;
   emojiId: string;
+  isActive: boolean;
+  isAutomatic: boolean;
+  isDefaultLifeCycle: boolean;
   customerCount: number;
+  segmentLastRefreshedAt: string;
 }
 
 interface CustomerGroupItem {
@@ -47,13 +57,24 @@ interface CustomerGroupMemberItem {
 }
 
 export interface GetAllGroupsResponse {
+  groupType: CustomerGroupType;
   folders: FolderItem[];
   rootCustomerGroups: CustomerGroupListItem[];
+  supportsHierarchy: boolean;
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
 }
 
 export interface GetAllGroupsRequest {
   sellerWorkspaceId: string;
-  customerGroupType?: CustomerGroupType;
+  customerGroupTypes: CustomerGroupType[];
+  searchKey?: string;
+  pageSize?: number;
+  pageNo?: number;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface CreateGroupsResponse {
@@ -66,13 +87,29 @@ export interface CreateGroupsResponse {
   updatedDate: string;
 }
 
+export interface SegmentRule {
+  id?: string;
+  metricId?: string;
+  metricPeriod?: string;
+  operator: string;
+  metricValue: string;
+  sequence: number;
+  valueFrom?: string;
+  groupOperator: string;
+}
+
 export interface CreateGroupsRequest {
   sellerWorkspaceId: string;
   body: {
     name: string;
-    parentId: string;
-    emojiId: string;
+    parentId?: string | null;
+    description?: string;
+    isActive?: boolean;
+    emojiId?: string;
     customerGroupType: CustomerGroupType;
+    isAutomatic?: boolean;
+    isDefaultLifeCycle?: boolean;
+    customerGroupRule?: SegmentRule[];
   };
 }
 
@@ -82,10 +119,16 @@ export interface UpdateGroupsRequest {
   groupId: string;
   sellerWorkspaceId: string;
   body: {
+    id?: string;
     name: string;
     description?: string;
-    emojiId: string;
+    parentId?: string | null;
+    isActive?: boolean;
+    emojiId?: string;
     customerGroupType: CustomerGroupType;
+    isAutomatic?: boolean;
+    isDefaultLifeCycle?: boolean;
+    customerGroupRule?: SegmentRule[];
   };
 }
 
