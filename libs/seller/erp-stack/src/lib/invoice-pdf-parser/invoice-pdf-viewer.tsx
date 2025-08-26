@@ -238,14 +238,16 @@ export const InvoicePdfViewer: React.FC<{
               <div className="invoice-details-heading-left">
                 <img src={SHARED_SVGS.InvoicePDF} alt="" /> Invoice Details
               </div>
-              <div className="invoice-details-heading-right">
-                <ZoButton
-                  onClick={clearAllSelections}
-                  label={'Clear All'}
-                  variant="secondaryDanger"
-                  style={{ width: 'max-content', border: 'none' }}
-                />
-              </div>
+              {!isPreview && (
+                <div className="invoice-details-heading-right">
+                  <ZoButton
+                    onClick={clearAllSelections}
+                    label={'Clear All'}
+                    variant="secondaryDanger"
+                    style={{ width: 'max-content', border: 'none' }}
+                  />
+                </div>
+              )}
             </div>
             <div className="pdf-right-horizontal-line"></div>
             {!isPreview && (
