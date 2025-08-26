@@ -11,6 +11,7 @@ import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { isEmpty } from 'lodash';
 import { EmptyTestAgentView } from '../../../signup-jtbd';
+import { GIFS } from '../../../assets';
 
 interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator?: (url: string) => void;
@@ -55,6 +56,8 @@ export const MobileWhatsappSimulator: React.FC<
     sendWhatsappMessage,
     setFeedbackCount,
     setMsgText,
+    showAgentWorkingModal,
+    setShowAgentWorkingModal,
     quickReply,
   } = useMobileWhatsappSimulator({ setContentIndex });
 
@@ -156,7 +159,7 @@ export const MobileWhatsappSimulator: React.FC<
             setFeedbackCount={setFeedbackCount}
           />
         )}
-        {feedbackCount.good > 1 && (
+        {feedbackCount.good >= 1 && (
           <div className="signup-onboarding-screen-body-bottom-strip">
             <div className="signup-onboarding-screen-body-bottom-strip-left">
               <img
@@ -188,12 +191,7 @@ export const MobileWhatsappSimulator: React.FC<
         }`}
       >
         <div className="chat-bar">
-          <img
-            // src={''}
-            src={JTBD_SVGS.AddBlueIcon}
-            alt=""
-            className="chat-bar-add"
-          />
+          <img src={JTBD_SVGS.AddBlueIcon} alt="" className="chat-bar-add" />
           <div className="chat-bar-input">
             <CustomInputTextArea
               value={msgText}
@@ -211,12 +209,7 @@ export const MobileWhatsappSimulator: React.FC<
                 outline: 'none',
               }}
               endAdornment={
-                <img
-                  // src={''}
-                  src={JTBD_SVGS.StickersBlueIcon}
-                  alt=""
-                  className=""
-                />
+                <img src={JTBD_SVGS.StickersBlueIcon} alt="" className="" />
               }
               inputFieldProps={{
                 onKeyDown: handleKeyDown,
@@ -251,6 +244,44 @@ export const MobileWhatsappSimulator: React.FC<
             quickReply={quickReply}
           />
         </CustomSwipeableDrawer>
+      )}
+      {showAgentWorkingModal && feedbackCount.good > 3 && (
+        <div className="mobile-whatsapp-simulator-overlay">
+          <div className="mobile-whatsapp-simulator-drawer">
+            <div className="mobile-whatsapp-simulator-content">
+              <img
+                src={GIFS.WorkingAwesome}
+                alt=""
+                className="mobile-whatsapp-simulator-image"
+              />
+              <div className="mobile-whatsapp-simulator-content-text">
+                <span className="mobile-whatsapp-simulator-content-text-heading primary-font-bold">
+                  Your Agent is Working Awesome!
+                </span>
+                <span className="mobile-whatsapp-simulator-content-text-description primary-font-regular">
+                  Customers will love this. Want to take it live?
+                </span>
+              </div>
+            </div>
+            <div className="mobile-whatsapp-simulator-buttons">
+              <ZoButton
+                label={'Get it on WhatsApp'}
+                onClick={() => {
+                  navigateToLaunchScreen?.();
+                  setShowAgentWorkingModal(false);
+                }}
+                className="whatsapp-btn"
+              />
+              <ZoButton
+                label={'I Want to Try More'}
+                onClick={() => {
+                  setShowAgentWorkingModal(false);
+                }}
+                className="more-btn"
+              />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

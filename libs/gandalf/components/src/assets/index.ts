@@ -145,6 +145,7 @@ import MobileSplashScreen2 from './gifs/mobile-splash-screen-2.gif';
 import MobileSplashScreen3 from './gifs/mobile-splash-screen-3.gif';
 import MobileSplashScreen4 from './gifs/mobile-splash-screen-4.gif';
 import MobileSplashScreen5 from './gifs/mobile-splash-screen-5.gif';
+import WorkingAwesome from './gifs/working-awesome.gif';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -278,6 +279,7 @@ export const GIFS = {
   DesktopSplashScreen5,
   EducationalRobot,
   ExcitedRobot,
+  WorkingAwesome,
   LoaderGif,
   MobileSplashScreen1,
   MobileSplashScreen2,

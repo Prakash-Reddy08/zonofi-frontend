@@ -44,6 +44,8 @@ export const useMobileWhatsappSimulator = ({
     good: number;
     bad: number;
   }>({ good: 0, bad: 0 });
+  const [showAgentWorkingModal, setShowAgentWorkingModal] =
+    useState<boolean>(true);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(
     getChannelMessages(channelId)
@@ -306,6 +308,8 @@ export const useMobileWhatsappSimulator = ({
     setFeedbackCount,
     setMenuItems,
     setMsgText,
+    showAgentWorkingModal,
+    setShowAgentWorkingModal,
     quickReply,
   };
 };

@@ -33,6 +33,22 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({ images }) => {
     [isAnimating, currentSlide]
   );
 
+  const handleTouchStart = (e) => {
+    e.currentTarget.touchStartX = e.touches[0].clientX;
+  };
+  const handleTouchEnd = (e) => {
+    const touchStartX = e.currentTarget.touchStartX;
+    const touchEndX = e.changedTouches[0].clientX;
+    const difference = touchStartX - touchEndX;
+    if (Math.abs(difference) > 50) {
+      if (difference > 0) {
+        goToNext();
+      } else {
+        goToPrevious();
+      }
+    }
+  };
+
   useEffect(() => {
     if (isAnimating) {
       const timer = setTimeout(() => {
@@ -41,6 +57,15 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({ images }) => {
       return () => clearTimeout(timer);
     }
   }, [isAnimating]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowLeft') goToPrevious();
+      if (e.key === 'ArrowRight') goToNext();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [goToNext, goToPrevious]);
 
   return (
     <div className="image-carousel">
@@ -51,6 +76,8 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({ images }) => {
             transform: `translateX(-${currentSlide * 100}%)`,
             transition: isAnimating ? 'transform 0.5s ease' : 'none',
           }}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         >
           {images.map((image, index) => (
             <div key={index} className="carousel-slide">
