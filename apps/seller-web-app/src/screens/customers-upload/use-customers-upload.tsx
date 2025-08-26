@@ -11,7 +11,7 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { camelCase, isNull, isUndefined, startCase } from 'lodash';
+import { camelCase, isEmpty, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncColumnMappingConfig } from '../ERPColumnMapping/hooks/column-mapping';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
@@ -80,17 +80,26 @@ export const useCustomersUpload = () => {
 
   const mappedValue = useMemo(() => {
     if (listData?.length !== 0) {
-      return listData?.filter((i) => !isUndefined(i?.selectedFileColumn?.value))
+      return listData?.filter((i) => !isEmpty(i?.selectedFileColumn?.value))
         ?.length;
     }
     return 0;
   }, [JSON.stringify(listData)]);
-
+  console.log(listData, 'listData');
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return Object.entries(
-        getErpColumnMappingResponse?.data?.masterColumnNames
-      )?.length;
+      const { masterColumnNames } = getErpColumnMappingResponse.data || {};
+      let count = 0;
+      if (masterColumnNames) {
+        Object.entries(masterColumnNames).forEach(([key, value]) => {
+          if (key === 'customAttributes') {
+            count += Object.entries(value).length;
+          } else {
+            count += 1;
+          }
+        });
+      }
+      return count;
     }
     return 0;
   }, [getErpColumnMappingResponse]);
@@ -322,7 +331,7 @@ export const useCustomersUpload = () => {
           )?.map(([column, value], index) => {
             if (columnMapping) {
               return {
-                id: index,
+                id: index + newListData?.length,
                 masterColumn: column,
                 masterColumnLabel: column,
                 selectedFileColumn: {
@@ -335,7 +344,7 @@ export const useCustomersUpload = () => {
               };
             }
             return {
-              id: index,
+              id: index + newListData?.length,
               masterColumn: column,
               masterColumnLabel: column,
               selectedFileColumn: {

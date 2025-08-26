@@ -72,15 +72,14 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   return (
     <TouchableOpacity
       className="invoice-card"
-      onPress={() =>
-        selectionModeEnabled
-          ? dispatch(updateSelectedItemsMap(invoiceItem))
-          : onInvoiceItemPress(invoiceItem)
-      }
+      onPress={() => {
+        dispatch(updateSelectedItemsMap(invoiceItem));
+        onInvoiceItemPress(invoiceItem);
+      }}
       disabled={isDisable}
-      onTouchStart={handleStart}
-      onTouchEnd={handleEnd}
-      onTouchCancel={handleEnd}
+      // onTouchStart={handleStart}
+      // onTouchEnd={handleEnd}
+      // onTouchCancel={handleEnd}
     >
       {/* {false && (
         <View className="invoice-card-issue">

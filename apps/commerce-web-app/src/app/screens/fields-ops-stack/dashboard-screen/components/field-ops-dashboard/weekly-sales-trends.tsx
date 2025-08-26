@@ -32,7 +32,7 @@ export const WeeklySalesTrends: React.FC = () => {
         </div>
         <div className="weekly-sales-trends-header-right">
           <MultiRouteSelect
-            options={allRoutesResponse?.data?.folders || []}
+            options={allRoutesResponse?.data?.[0]?.folders || []}
             selectedFolderId={selectedFolderId}
             showRoutes={false}
             setSelectedFolderId={setSelectedFolderId}

@@ -703,17 +703,31 @@ import ZoomOut from './svgs/zoom-out.svg';
 import AiIcon from './svgs/ai-icon.svg';
 import FunnelIcon from './svgs/funnel-icon.svg';
 import LoyalCustomersIcon from './svgs/loyal-customers-icon.svg';
+import LoyalCustomersIconNew from './svgs/loyal-customers-iconNew.svg';
 import InfrequentCustomersIcon from './svgs/infrequent-customers-icon.svg';
+import InfrequentCustomersIconNew from './svgs/infrequent-customers-iconNew.svg';
 import DormantCustomersIcon from './svgs/dormant-customers-icon.svg';
+import DormantCustomersIconNew from './svgs/dormant-customers-iconNew.svg';
 import PotentialCustomersIcon from './svgs/potential-customers-icon.svg';
+import PotentialCustomersIconNew from './svgs/potential-customers-iconNew.svg';
 import NudgeCustomersIcon from './svgs/nudge-customers-icon.svg';
+import NudgeCustomersIconNew from './svgs/nudge-customers-iconNew.svg';
 import MeaningfulConversationsIcon from './svgs/meaningful-conversations-icon.svg';
+import MeaningfulConversationsIconNew from './svgs/meaningful-conversations-iconNew.svg';
 import TargetCampaignsIcon from './svgs/target-campaigns-icon.svg';
+import TargetCampaignsIconNew from './svgs/target-campaigns-iconNew.svg';
 import PersonalizeCatalogueIcon from './svgs/personalize-catalogue-icon.svg';
+import PersonalizeCatalogueIconNew from './svgs/personalize-catalogue-iconNew.svg';
 import ExploreCatalogueIcon from './svgs/explore-catalogue-icon.svg';
+import ExploreCatalogueIconNew from './svgs/explore-catalogue-iconNew.svg';
 import SpecificOffersIcon from './svgs/specific-offers-icon.svg';
+import SpecificOffersIconNew from './svgs/specific-offers-iconNew.svg';
 import CatalogExperienceIcon from './svgs/catalog-experience-icon.svg';
+import CatalogExperienceIconNew from './svgs/catalog-experience-iconNew.svg';
 import OrderFormatIcon from './svgs/order-format-icon.svg';
+import OrderFormatIconNew from './svgs/order-format-iconNew.svg';
+import WhatsappOutlinedIcon from './svgs/whatsapp-outlined-icon.svg';
+import NotifyCustomersIcon from './svgs/notify-customers-icon.svg';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
@@ -1474,17 +1488,29 @@ export const SHARED_SVGS = {
   AiIcon,
   FunnelIcon,
   LoyalCustomersIcon,
+  LoyalCustomersIconNew,
   InfrequentCustomersIcon,
+  InfrequentCustomersIconNew,
   DormantCustomersIcon,
+  DormantCustomersIconNew,
   PotentialCustomersIcon,
+  PotentialCustomersIconNew,
   NudgeCustomersIcon,
+  NudgeCustomersIconNew,
   MeaningfulConversationsIcon,
+  MeaningfulConversationsIconNew,
   TargetCampaignsIcon,
+  TargetCampaignsIconNew,
   PersonalizeCatalogueIcon,
+  PersonalizeCatalogueIconNew,
   ExploreCatalogueIcon,
+  ExploreCatalogueIconNew,
   SpecificOffersIcon,
+  SpecificOffersIconNew,
   CatalogExperienceIcon,
+  CatalogExperienceIconNew,
   OrderFormatIcon,
+  OrderFormatIconNew,
   AiDrivenRepliesIcon,
   AutoSendInvoicesIcon,
   AutoSendLedgersIcon,
@@ -1523,6 +1549,8 @@ export const SHARED_SVGS = {
   BilledOrder,
   DispatchedOrder,
   ChatGrey,
+  WhatsappOutlinedIcon,
+  NotifyCustomersIcon,
 };
 
 export * from './svgs/sidebar-icons';

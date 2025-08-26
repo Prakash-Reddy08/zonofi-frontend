@@ -11,7 +11,7 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { camelCase, isNull, isUndefined, startCase } from 'lodash';
+import { camelCase, isEmpty, isNull, isUndefined, startCase } from 'lodash';
 import { ALL_ROUTES } from '@zonofi/shared';
 
 export const useErpColumnMapping = () => {
@@ -106,7 +106,7 @@ export const useErpColumnMapping = () => {
 
   const mappedValue = useMemo(() => {
     if (listData?.length !== 0) {
-      return listData?.filter((i) => !isUndefined(i?.selectedFileColumn?.value))
+      return listData?.filter((i) => !isEmpty(i?.selectedFileColumn?.value))
         ?.length;
     }
     return 0;
@@ -114,9 +114,18 @@ export const useErpColumnMapping = () => {
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return Object.keys(
-        getErpColumnMappingResponse?.data?.masterColumnNames || {}
-      )?.length;
+      const { masterColumnNames } = getErpColumnMappingResponse.data || {};
+      let count = 0;
+      if (masterColumnNames) {
+        Object.entries(masterColumnNames).forEach(([key, value]) => {
+          if (key === 'customAttributes') {
+            count += Object.entries(value).length;
+          } else {
+            count += 1;
+          }
+        });
+      }
+      return count;
     }
     return 0;
   }, [getErpColumnMappingResponse]);
@@ -274,7 +283,7 @@ export const useErpColumnMapping = () => {
         )?.map(([column, value], index) => {
           if (columnMapping) {
             return {
-              id: index,
+              id: index + newListData?.length,
               masterColumn: column,
               masterColumnLabel: column,
               selectedFileColumn: {
@@ -287,7 +296,7 @@ export const useErpColumnMapping = () => {
             };
           }
           return {
-            id: index,
+            id: index + newListData?.length,
             masterColumn: column,
             masterColumnLabel: column,
             selectedFileColumn: {
