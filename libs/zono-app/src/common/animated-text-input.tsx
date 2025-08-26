@@ -178,7 +178,7 @@ export const AnimatedTextInput = forwardRef(
     const animatedStyle = {
       animatedText: useAnimatedStyle(() => {
         const topVal =
-          heights.containerHeight / 2 - heights.labelHeight / 2 + 15;
+          heights.containerHeight / 2 - heights.labelHeight / 2 + 14;
         return {
           top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
           fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),

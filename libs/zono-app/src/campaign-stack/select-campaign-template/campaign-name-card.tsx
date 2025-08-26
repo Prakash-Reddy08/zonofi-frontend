@@ -1,11 +1,12 @@
 import React from 'react';
-import { TextInput as RNTextInput, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
-import { Text, TextInput } from '../../common';
+import { AnimatedTextInput, Text } from '../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { AnimatedTextInputRef, InputKeyboardType } from '../../types';
 
 interface CampaignNameCardProps {
   title: string;
@@ -14,7 +15,7 @@ interface CampaignNameCardProps {
   onChangeText: (text: string) => void;
   errorMessage?: string;
   showError?: boolean;
-  inputRef: React.Ref<RNTextInput>;
+  inputRef: React.Ref<AnimatedTextInputRef>;
   showLoader?: boolean;
 }
 
@@ -35,7 +36,7 @@ export const CampaignNameCard: React.FC<CampaignNameCardProps> = ({
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,
-          globalStyles.mB12,
+          globalStyles.mB8,
           globalStyles.letterSpaceOneAndtwoTenth,
           { color: colors['lightTheme'].secondaryBlack },
         ]}
@@ -46,9 +47,7 @@ export const CampaignNameCard: React.FC<CampaignNameCardProps> = ({
         style={[
           globalStyles.p16,
           globalStyles.borderRd12,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
+          { backgroundColor: colors['lightTheme'].white },
         ]}
       >
         {showLoader ? (
@@ -60,25 +59,22 @@ export const CampaignNameCard: React.FC<CampaignNameCardProps> = ({
           />
         ) : (
           <>
-            <TextInput
+            <AnimatedTextInput
               ref={inputRef}
               value={value}
-              placeholder={placeholderName}
-              placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
+              label={placeholderName}
               onChangeText={onChangeText}
-              style={[
-                globalStyles.ttHovesMedium16,
-                globalStyles.pH12,
-                globalStyles.pV0,
-                globalStyles.borderRd6,
-                globalStyles.borderWidth1,
+              containerStyle={[
+                globalStyles.width100,
+                globalStyles.alignSelfCenter,
                 globalStyles.height47,
-                {
-                  color: colors['lightTheme'].primaryTextBlack,
-                  borderColor: colors['lightTheme'].textSecondaryGRey,
-                },
               ]}
-              autoFocus
+              keyboardType={InputKeyboardType.TEXT}
+              labelText={globalStyles.ttHovesMedium14.fontFamily}
+              bordercolor={colors['lightTheme'].dimGray}
+              labeltextColor={colors['lightTheme'].dimGray}
+              textFontStyle={globalStyles.ttHovesMedium16}
+              autofocus={false}
               maxLength={50}
             />
             {showError && (

@@ -1,10 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  BackHandler,
-  TextInput,
-  View,
-  KeyboardAvoidingView,
-} from 'react-native';
+import { BackHandler, View, KeyboardAvoidingView } from 'react-native';
 import {
   dispatch,
   useAppSelector,
@@ -17,7 +12,6 @@ import {
   colors,
   Strings,
   globalStyles,
-  useCTWAState,
   ZONOAPPROUTES,
   GradientButton,
   HeaderWithSteps,
@@ -28,9 +22,7 @@ import {
   useGetHeaderText,
   CustomMessageCard,
   useCampaignStates,
-  CreateCampaignType,
   AnimatedTextInputRef,
-  CampaignTrackingCTWA,
   CampaignStackNavProps,
   useUploadCampaignImage,
   useContinueButtonState,
@@ -53,7 +45,7 @@ export const CreateCampaignViaTemplate: React.FC<
   const { channelName } = channel || {};
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
   const customInputRef = useRef<AnimatedTextInputRef>(null);
-  const textInputRef = useRef<TextInput>(null);
+  const textInputRef = useRef<AnimatedTextInputRef>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
 
   const [showLoader, setShowLoader] = useState(isEdit);
@@ -85,18 +77,7 @@ export const CreateCampaignViaTemplate: React.FC<
     isEdit: !!campaignId,
   });
 
-  const {
-    ctwaInfo,
-    setCtwaInfo,
-    errors,
-    setErrors,
-    ctwaInputs,
-    isEnabled,
-    onCTWASwitch,
-  } = useCTWAState(campaignDetails);
-
-  const { campaignTypeData, onCampaignTypePress } =
-    useCampaignType(campaignDetails);
+  const { campaignTypeData } = useCampaignType(campaignDetails);
 
   const { mediaFile, setMediaFile, onUploadImagePress } =
     useUploadCampaignImage(campaignDetails);
@@ -116,8 +97,6 @@ export const CreateCampaignViaTemplate: React.FC<
     campaignName,
     mediaFile,
     bodyPartKeysData,
-    ctwaInfo,
-    isCTWAEnabled: isEnabled,
   });
 
   useEffect(() => {
@@ -160,7 +139,7 @@ export const CreateCampaignViaTemplate: React.FC<
             customMessageModal: true,
           }));
         },
-        isIos() ? 500 : 0,
+        isIos() ? 300 : 0,
       );
     }
   };
@@ -189,14 +168,13 @@ export const CreateCampaignViaTemplate: React.FC<
     dispatch(
       updateTemplateCampaignData({
         bodyPartKeysData,
-        ctwaInfo,
         mediafile: mediaFile,
         campaignType: selectedCampaignType,
         campaignName,
       }),
     );
     if (isEdit) {
-      dispatch(updateTemplateData(JSON.parse(template as string)));
+      dispatch(updateTemplateData(JSON.parse(template)));
     }
 
     //@ts-ignore
@@ -226,84 +204,53 @@ export const CreateCampaignViaTemplate: React.FC<
           channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
         }
       />
+
+      <View style={[globalStyles.pH16, globalStyles.pT14]}>
+        {/* Campaign Name */}
+        <CampaignNameCard
+          title={`${upperCase(Strings.CAMPAIGN_NAME)}*`}
+          inputRef={textInputRef}
+          value={campaignName}
+          placeholderName={`${Strings.CAMPAIGN_NAME}*`}
+          onChangeText={(text) => setCampaignName(text)}
+          showError={campaignName.length >= 1 && campaignName.length < 3}
+          errorMessage={Strings.CAMPAIGN_NAME_ERROR}
+          showLoader={showLoader}
+        />
+      </View>
+
       <KeyboardAwareScrollView
         ref={scrollViewRef}
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         showsVerticalScrollIndicator={false}
-        extraScrollHeight={isEnabled ? 200 : 5}
         enableAutomaticScroll={true}
       >
         <View
           style={[
             globalStyles.pH16,
-            globalStyles.pV14,
             !states.isKeyboardShow && globalStyles.pB100,
           ]}
         >
-          {/* Campaign Name */}
-          <CampaignNameCard
-            title={`${upperCase(Strings.CAMPAIGN_NAME)}*`}
-            inputRef={textInputRef}
-            value={campaignName}
-            placeholderName={Strings.CAMPAIGN_NAME}
-            onChangeText={(text) => setCampaignName(text)}
-            showError={campaignName.length >= 1 && campaignName.length < 3}
-            errorMessage={Strings.CAMPAIGN_NAME_ERROR}
-            showLoader={showLoader}
-          />
-
           {/* Campaign details */}
           <CampaignTemplateBuilder
-            mediafile={mediaFile}
-            onCrossPress={() => setMediaFile(null)}
-            onUploadImagePress={onUploadImagePress}
             bodyPart={templateBodyPart}
             onMessagePartPress={onHighlightedMessagePress}
             showLoader={showLoader}
-          />
-
-          {/* Campaign ctwa */}
-          <CampaignTrackingCTWA
-            onCTWASwitch={onCTWASwitch}
-            isEnabled={isEnabled}
-            ctwaInputs={ctwaInputs}
-            ctwaInfo={ctwaInfo}
-            onCtwaInfoChangeText={(key, text) =>
-              setCtwaInfo((prev) => ({
-                ...prev,
-                [key]: text,
-              }))
-            }
-            onValidate={(key, isValid) => {
-              if (isValid === errors[key]) {
-                setErrors((prev) => ({
-                  ...prev,
-                  [key]: !isValid,
-                }));
-              }
-            }}
-            showLoader={showLoader}
-          />
-
-          {/* Campaign Type */}
-          <CreateCampaignType
-            campaignTypeData={campaignTypeData}
-            onCampaignTypePress={onCampaignTypePress}
           />
         </View>
       </KeyboardAwareScrollView>
 
       {states.customMessageModal && (
         <KeyboardAvoidingView
-          style={{ justifyContent: 'flex-end' }}
+          style={[globalStyles.justifyContentFlexEnd]}
           behavior={isIos() ? 'padding' : 'height'}
           keyboardVerticalOffset={60}
         >
           <CustomMessageCard
             inputRef={customInputRef}
             value={''}
-            label={` Custom Message * `}
+            label={` ${Strings.CUSTOM_MESSAGE}* `}
             onChangeText={onCustomMessageChange}
             prefix={states.selectedHighlightedKey}
             onSubmitEditing={() => {
