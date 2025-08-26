@@ -1,13 +1,7 @@
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 import React from 'react';
 import './retrain-agent-screen.scss';
-import {
-  FileCard,
-  GIFS,
-  ImageCarousel,
-  PNGS,
-  SVGS,
-} from '@zonofi/gandalf-components';
+import { FileCard, GIFS, SVGS } from '@zonofi/gandalf-components';
 import { useRetrainAgentScreen } from '@zonofi/gandalf-utilities';
 
 export const RetrainAgentScreen: React.FC = () => {
@@ -142,14 +136,6 @@ export const RetrainAgentScreen: React.FC = () => {
           </div>
         </div>
       )}
-      <ImageCarousel
-        images={[
-          PNGS.TestAndDeploy,
-          PNGS.AgentTraining,
-          PNGS.AnnounceYourBusiness,
-          PNGS.WelcomeModalImage,
-        ]}
-      />
     </div>
   );
 };
