@@ -3,6 +3,7 @@ import {
   tallyInvoicesGroupRequestPayload,
   tallyCustomersGroupRequestPayload,
   replaceSpecialCharsForNameTags,
+  extractVoucherTypesForParents,
 } from '../helpers/constants';
 import {
   getTallyVoucherAlterIdsWithinDateRange,
@@ -632,74 +633,4 @@ const generateRanges = (start: number, end: number, interval: number) => {
   }
 
   return ranges;
-};
-
-export const extractVoucherTypesForParents = (xmlData: string): string[] => {
-  try {
-    const parser = new DOMParser();
-    const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
-    const voucherTypeElements = Array.from(
-      xmlDoc.getElementsByTagName('VOUCHERTYPE')
-    );
-
-    const allowedParents = new Set([
-      'SALES',
-      'CREDIT NOTE',
-      'DEBIT NOTE',
-      'RECEIPT',
-      'Sales',
-      'Credit Note',
-      'Debit Note',
-      'Receipt',
-    ]);
-
-    const voucherTypeNames: string[] = [];
-    const parentChildMap = new Map<string, string[]>();
-
-    // Build the parent-child map
-    voucherTypeElements.forEach((element) => {
-      const name = element.getAttribute('NAME');
-      const parent =
-        element.getElementsByTagName('PARENT')[0]?.textContent?.trim() ?? '';
-
-      if (name) {
-        if (!parentChildMap.has(parent)) {
-          parentChildMap.set(parent, []);
-        }
-        parentChildMap.get(parent)!.push(name);
-      }
-    });
-
-    console.log('Parent-Child Map:', Array.from(parentChildMap.entries()));
-
-    const visitedParents = new Set<string>();
-
-    const collectVoucherTypes = (parent: string) => {
-      console.log('parent', parent);
-      if (visitedParents.has(parent)) {
-        return;
-      }
-      console.log(`Processing Parent: ${parent}`);
-      visitedParents.add(parent);
-
-      const children = parentChildMap.get(parent) || [];
-      children.forEach((child) => {
-        console.log(`Processing Child: ${child} of Parent: ${parent}`);
-        voucherTypeNames.push(child);
-        collectVoucherTypes(child);
-      });
-    };
-
-    allowedParents.forEach((parent) => {
-      console.log(`Adding Parent: ${parent}`);
-      voucherTypeNames.push(parent);
-      collectVoucherTypes(parent);
-    });
-
-    console.log('Final Voucher Type Names:', voucherTypeNames);
-    return voucherTypeNames;
-  } catch (error) {
-    console.error('Error parsing XML with DOMParser:', error);
-    return [];
-  }
 };
