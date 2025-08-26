@@ -374,6 +374,10 @@ export const useGroups = () => {
     createGroup({
       sellerWorkspaceId: workspaceId,
       body: {
+        isActive: true,
+        isAutomatic: false,
+        isDefaultLifeCycle: false,
+        customerGroupRule: [],
         name: payload.name,
         parentId: selectedGroupId,
         emojiId: payload.emojiId,
