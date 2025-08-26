@@ -2,8 +2,14 @@ import { ImageCarousel, PNGS, SVGS } from '@zonofi/gandalf-components';
 import React from 'react';
 import './signup-launch-screen.scss';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
+import { getConfigValue } from '@zonofi/common';
 
 export const SignupLaunchScreen: React.FC = () => {
+  const encodedData = localStorage.getItem('encodedData');
+  const baseUrl = getConfigValue('APP_ENDPOINT');
+  // const decodedData = encodedData ? JSON.parse(atob(encodedData)) : null;
+  // const data = decodedData ? btoa(JSON.stringify(decodedData)) : null;
+
   return (
     <div className="signup-launch-screen">
       <div className="signup-launch-screen-header">
@@ -52,17 +58,23 @@ export const SignupLaunchScreen: React.FC = () => {
         <div className="signup-launch-screen-link-section-body">
           <div className="signup-launch-screen-link-section-body-box">
             <a
-              href="https://app-prod.zono.digital/login"
+              href={`${baseUrl}/login?data=${encodedData}`}
               target="_blank"
               rel="noreferrer"
             >
-              https://app-prod.zono.digital/login
+              {`${baseUrl}/login`}
             </a>
           </div>
           <div className="signup-launch-screen-link-section-body-buttons">
             <ZoButton
               label="Copy Link"
-              onClick={() => {}}
+              onClick={() => {
+                if (encodedData) {
+                  navigator.clipboard.writeText(
+                    `${baseUrl}/login?data=${encodedData}`
+                  );
+                }
+              }}
               startIcon={<img src={SVGS.CopyBlueIcon} alt="" />}
               className="link-btn"
             />
