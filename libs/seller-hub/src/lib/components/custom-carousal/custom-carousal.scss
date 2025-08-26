@@ -6,6 +6,7 @@
   width: 100%;
   overflow-x: hidden;
   min-height: fit-content;
+  position: relative;
 
   &-items {
     display: flex;
@@ -13,6 +14,7 @@
     justify-content: flex-start;
     width: 100%;
     transition: all 0.3s ease-in-out;
+    position: relative;
 
     &-item {
       display: flex;
@@ -21,6 +23,7 @@
       width: 100%;
 
       &-img {
+        height: auto;
         object-fit: cover;
       }
     }
@@ -50,6 +53,7 @@
       flex: 1;
       padding-inline: 16px;
       box-sizing: border-box;
+      transition: all 0.3s ease-in-out;
 
       &-dots {
         display: flex;
