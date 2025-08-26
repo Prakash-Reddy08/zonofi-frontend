@@ -1,8 +1,7 @@
-import React, { forwardRef, Ref, useCallback } from 'react';
+import { forwardRef, Ref, useCallback } from 'react';
 import { View, Text, Image, ImageSourcePropType } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper, GradientButton } from '../../common';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { globalStyles, colors } from '../../styles';
 import { PNGS } from '../../assets';
 
@@ -27,23 +26,20 @@ export const TripConfirmModalWrapper = forwardRef(
       subText,
       onPanClose,
     }: TripConfirmModalWrapperProps,
-    ref: Ref<BottomSheetModal>
+    ref: Ref<BottomSheetModal>,
   ) => {
-    const bottomInset = useSafeAreaInsets().bottom;
-
     const handleSheetChange = useCallback(
       (index: number) => {
         if (index === -1) {
           onPanClose?.();
         }
       },
-      [onPanClose]
+      [onPanClose],
     );
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        bottomInset={bottomInset}
         onBackdropPress={onClose}
         enablePanDownToClose
         enableDynamicSizing
@@ -100,5 +96,5 @@ export const TripConfirmModalWrapper = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

@@ -5,7 +5,6 @@ import { CommonActions, useNavigation } from '@react-navigation/native';
 import { getTopHeaderHeight, useAppSelector } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInUp, SlideOutDown } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Strings } from '../locales';
 import { navigationRef } from '../helpers';
 import { colors, globalStyles } from '../styles';
@@ -47,7 +46,6 @@ export const ConnectivityComponent: React.FC<
     }
   }, [isOffline]);
 
-  const topInsets = useSafeAreaInsets().top;
   const topHeaderHeight = useAppSelector(getTopHeaderHeight);
 
   return (
@@ -62,7 +60,7 @@ export const ConnectivityComponent: React.FC<
           globalStyles.gap16,
           {
             backgroundColor: colors['lightTheme'].grey25Opacity,
-            marginTop: topHeaderHeight + topInsets,
+            marginTop: topHeaderHeight,
           },
         ]}
       >

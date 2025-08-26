@@ -1,7 +1,6 @@
 import { ReactNode, Ref, forwardRef } from 'react';
 import { View, ViewStyle } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModalWrapper } from '../common';
 import { colors, globalStyles } from '../styles';
 
@@ -14,13 +13,10 @@ interface MemberBottomSheetModalProps {
 export const MemberBottomSheetModal = forwardRef(
   (props: MemberBottomSheetModalProps, ref: Ref<BottomSheetModal>) => {
     const { onBackdropPress, content, containerStyle } = props;
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        topInset={statusBarHeight}
         hasBlur={true}
         enablePanDownToClose={false}
         onBackdropPress={onBackdropPress}
@@ -45,5 +41,5 @@ export const MemberBottomSheetModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

@@ -1,7 +1,6 @@
 import React, { Ref, useCallback, useMemo } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BottomSheetModalWrapper,
   GradientButton,
@@ -26,7 +25,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import { FilterSelectionItemOptions, InviteUserType } from '../types';
 import { updateFilterItem } from '../smart-filter';
 import { DownloadFileUrlData, useDownloadFile } from '../hooks';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import moment from 'moment';
 
 interface ActivityDownloadModalProps {
@@ -49,8 +47,6 @@ export const ActivityDownloadModal = React.forwardRef(
 
     // Hooks and Constants
     const loggedInUserType = useGetLoggedInUserType();
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
     const snapPoints = useMemo(() => ['90%'], []);
 
     // File Download Hook
@@ -107,7 +103,6 @@ export const ActivityDownloadModal = React.forwardRef(
         ref={ref}
         snapPoints={snapPoints}
         onBackdropPress={onBackdropPress}
-        topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
         hasBlur={true}
         enablePanDownToClose={false}

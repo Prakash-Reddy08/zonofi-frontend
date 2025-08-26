@@ -8,7 +8,6 @@ import {
 import { OrdersSearchView } from './orders-search-view';
 import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { colors, globalStyles } from '../styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface OrdersScreenSearchModalProps {
@@ -24,11 +23,9 @@ export const OrdersScreenSearchModal = forwardRef(
       placeholderText,
       parentScreenType,
     }: OrdersScreenSearchModalProps,
-    ref: Ref<BottomSheetModal>
+    ref: Ref<BottomSheetModal>,
   ) => {
     const snapPoints = React.useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
 
     const closeModal = () => {
       dispatch(updateSearchKey(''));
@@ -42,7 +39,6 @@ export const OrdersScreenSearchModal = forwardRef(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
       >
         <View
@@ -66,5 +62,5 @@ export const OrdersScreenSearchModal = forwardRef(
         />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

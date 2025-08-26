@@ -7,7 +7,6 @@ import moment from 'moment';
 import Geocoder from 'react-native-geocoding';
 import LinearGradient from 'react-native-linear-gradient';
 import MapView, { MapPressEvent, Marker } from 'react-native-maps';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { SVGS } from '../../assets';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../../common';
@@ -28,12 +27,10 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const { isClockOutType, clockInHeadingTxt = Strings.CONFIRM_CLOCK_IN } =
       props;
-    const bottomInsets = useSafeAreaInsets().bottom;
 
     const onClose = React.useCallback(() => ref?.current?.close(), []);
     const { currentTime } = useGetCurrentTime();
     const onSuccessHandler = React.useCallback(() => {
-      // onSuccess?.();
       onClose();
     }, []);
 
@@ -126,7 +123,6 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        bottomInset={bottomInsets}
         onBackdropPress={onClose}
         onDismiss={onClose}
         handleIndicatorStyle={[

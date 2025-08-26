@@ -7,7 +7,6 @@ import {
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Strings } from '../../locales';
 import { LedgerSearchView } from './ledger-search-view';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -17,8 +16,6 @@ interface LedgerSearchModalProps {}
 export const LedgerSearchModal = forwardRef(
   (props: LedgerSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const snapPoints = useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
     const activeOffsetY: [number, number] = [-300, 300];
 
     return (
@@ -27,7 +24,6 @@ export const LedgerSearchModal = forwardRef(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
       >
         <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
