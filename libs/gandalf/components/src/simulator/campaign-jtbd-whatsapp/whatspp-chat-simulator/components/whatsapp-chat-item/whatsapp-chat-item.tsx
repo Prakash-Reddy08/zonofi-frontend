@@ -139,7 +139,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         )}
         {renderedComponents}
         {intent?.endsWith('agent') ||
-          (intent === 'unknown' && (
+          (intent === 'unknown' && variant === 'sender' && (
             <>
               <span className="whatsapp-chat-item-extra primary-font-regular">
                 -----------------------------------

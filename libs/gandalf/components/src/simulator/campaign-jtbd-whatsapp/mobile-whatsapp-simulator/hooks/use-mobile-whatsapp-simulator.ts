@@ -1,3 +1,4 @@
+import { v4 as uuidv4 } from 'uuid';
 import { groupMessagesByDay } from '@zonofi/chats-common/functions/group-messages-by-day';
 import { useGetChannelDetails } from '@zonofi/chats-common/hooks/get-channel-details';
 import { usePublishMessage } from '@zonofi/chats-common/hooks/publish-message';
@@ -19,6 +20,8 @@ import {
   useLazySearchCustomerQuery,
   useLogoutMutation,
   updateShowTypingIndicator,
+  updateMessagesByChannelId,
+  upsertMessage,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -188,8 +191,59 @@ export const useMobileWhatsappSimulator = ({
     });
   };
 
+  const updateReduxStateForMessage = () => {
+    const msgUUID = uuidv4();
+    const msg = {
+      channel: channelId,
+      message: {
+        waConfigId: 'zotok-mock',
+        waConfig: {
+          id: 'zotok-mock',
+          displayName: 'ZoTok Mock',
+          whatsappPhoneNo: workspace?.user?.mobile?.slice(1),
+          provider: 'zotok',
+          wabaId: 'zotokmockwabaid',
+        },
+        type: 'text',
+        text: msgText?.trim(),
+        cAt: Date.now() + '0000',
+        user: {
+          fName: workspace?.spaceName || '',
+        },
+        chnType: 'C',
+        _v: 2,
+        source: 'whatsapp',
+        intent: '',
+      },
+      messageType: null,
+      uuid: msgUUID,
+      actions: {
+        tags: {
+          '{"tag":"personal","sub_tag":"null"}': [
+            {
+              uuid: msgUUID,
+              actionTimetoken: Date.now() + '0000',
+            },
+          ],
+        },
+      },
+      data: {
+        tags: {
+          '{"tag":"personal","sub_tag":"null"}': [
+            {
+              uuid: msgUUID,
+              actionTimetoken: Date.now() + '0000',
+            },
+          ],
+        },
+      },
+    };
+    dispatch(upsertMessage({ msg }));
+  };
+
   const sendWhatsappMessage = () => {
     if (!isEmpty(msgText.trim())) {
+      updateReduxStateForMessage();
       publishWhatsappMessage({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',

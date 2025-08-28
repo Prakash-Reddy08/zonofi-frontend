@@ -23,6 +23,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   updateShowTypingIndicator,
+  updateMessagesByChannelId,
 } from '@zonofi/seller-rtk-store';
 import { cloneDeep, isString, set as setDeep } from 'lodash';
 import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
@@ -173,6 +174,13 @@ export const usePubnubListener = () => {
             })
           );
         } else if (isMyMessage) {
+          const messages = getChannelMessages(channel)(store.getState());
+          dispatch(
+            updateMessagesByChannelId({
+              channelId: channel,
+              messages: messages.slice(1),
+            })
+          );
           dispatch(updateShowTypingIndicator(false));
         }
 

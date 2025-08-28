@@ -95,7 +95,12 @@ export const msgSlice = createSlice({
       const { channelId, pagination } = action.payload;
       state.msgPagination[channelId] = pagination;
     },
-    upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
+    upsertMessage(
+      state,
+      action: PayloadAction<
+        Partial<MessageEnvelope & { insertAtTop?: boolean }>
+      >
+    ) {
       const message = action.payload;
       if (!message || !message.channel || !message.message) {
         return;
@@ -138,7 +143,9 @@ export const msgSlice = createSlice({
             };
           } else {
             // Insert new message
-            existingChannel.push(message as MessageEnvelope);
+            action.payload.insertAtTop
+              ? existingChannel.unshift(message as MessageEnvelope)
+              : existingChannel.push(message as MessageEnvelope);
           }
         } else {
           // Insert new message without _id

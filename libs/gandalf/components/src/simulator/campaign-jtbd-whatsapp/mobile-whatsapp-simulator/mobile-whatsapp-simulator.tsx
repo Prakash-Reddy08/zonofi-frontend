@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './mobile-whatsapp-simulator.scss';
 import { WhatsappChatSimulator } from '../whatspp-chat-simulator/whatsapp-chat-simulator';
 import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
@@ -62,6 +62,13 @@ export const MobileWhatsappSimulator: React.FC<
     setShowAgentWorkingModal,
     quickReply,
   } = useMobileWhatsappSimulator({ setContentIndex });
+
+  useEffect(() => {
+    console.log(
+      'groupedMessages from mobile-whatsapp-simulator : ',
+      groupedMessages
+    );
+  }, [groupedMessages]);
 
   return (
     <div
