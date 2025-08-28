@@ -112,16 +112,19 @@ export const useGroups = () => {
       })) ?? [];
 
   const segments =
-    allGroupsResponse?.data?.find((x) => x?.groupType === 'SEGMENT')?.folders ??
-    [];
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'SEGMENT')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'SEGMENT' as CustomerGroupType,
+      })) ?? [];
   const routes =
-    allGroupsResponse?.data?.find((x) => x?.groupType === 'ROUTE')?.folders ??
-    [];
-  const folders_ =
-    [...segments, ...routes]?.map((data) => ({
-      ...data,
-      customerGroupType: 'SEGMENT' as CustomerGroupType,
-    })) ?? [];
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'ROUTE')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'ROUTE' as CustomerGroupType,
+      })) ?? [];
 
   const flattenSelectedTreeData = (treeData: any, parentId = null) => {
     const selectedItems = [];
@@ -407,14 +410,7 @@ export const useGroups = () => {
     });
   };
 
-  const data = folders_?.filter(
-    (x) => x?.name === 'Routes' || x?.name === 'Segments'
-  );
-
-  const folders =
-    selectedCustomerGroupType === 'ROUTE'
-      ? data?.filter((x) => x?.name === 'Routes')
-      : data?.filter((x) => x?.name === 'Segments');
+  const folders = selectedCustomerGroupType === 'ROUTE' ? routes : segments;
 
   const checkboxData = {
     checkboxIcon: (() => {
