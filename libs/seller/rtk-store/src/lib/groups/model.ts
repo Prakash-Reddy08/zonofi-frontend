@@ -110,7 +110,7 @@ export interface CreateGroupsRequest {
     customerGroupType: CustomerGroupType;
     isAutomatic?: boolean;
     isDefaultLifeCycle?: boolean;
-    customerGroupRule?: SegmentRule[];
+    customerGroupRules?: SegmentRule[];
   };
 }
 
@@ -129,7 +129,7 @@ export interface UpdateGroupsRequest {
     customerGroupType: CustomerGroupType;
     isAutomatic?: boolean;
     isDefaultLifeCycle?: boolean;
-    customerGroupRule?: SegmentRule[];
+    customerGroupRules?: SegmentRule[];
   };
 }
 
