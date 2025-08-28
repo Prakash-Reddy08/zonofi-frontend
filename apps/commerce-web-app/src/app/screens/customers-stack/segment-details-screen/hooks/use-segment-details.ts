@@ -350,9 +350,6 @@ export const useSegmentDetails = () => {
       sellerWorkspaceId: workspaceId,
       groupId: segmentId,
       body: {
-        id: segmentId,
-        // createdDate: '',
-        // updatedDate: '',
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
         isActive: true,

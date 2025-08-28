@@ -15,6 +15,8 @@ interface GroupsSideBarProps {
     React.SetStateAction<{
       open: boolean;
       type: CustomerGroupType;
+      groupId: string;
+      isEdit: boolean;
     }>
   >;
   setSelectedGroupId: React.Dispatch<React.SetStateAction<string>>;

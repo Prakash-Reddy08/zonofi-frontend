@@ -62,6 +62,8 @@ interface GroupsSidebarPanelProps {
     React.SetStateAction<{
       open: boolean;
       type: CustomerGroupType;
+      groupId: string;
+      isEdit: boolean;
     }>
   >;
   selectedCustomerGroupType: CustomerGroupType;
@@ -258,7 +260,10 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   setCreateGroupDrawerState({
                     open: true,
                     type: rootType,
+                    groupId: '',
+                    isEdit: true,
                   });
+                  setSelectedGroupId('');
                   setSelectedCustomerGroupType(rootType);
                   closeMenu();
                 }}
@@ -291,6 +296,8 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     // setCreateGroupDrawerState({
                     //   open: true,
                     //   type: rootType,
+                    //   groupId: '',
+                    //   isEdit: false,
                     // });
                     // setSelectedCustomerGroupType(rootType);
                     closeMenu();
@@ -320,9 +327,12 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   setCreateGroupDrawerState({
                     open: true,
                     type: rootType,
+                    groupId: '',
+                    isEdit: true,
                   });
                   setSelectedCustomerGroupType(rootType);
                   closeMenu();
+                  setSelectedGroupId('');
                 }}
               >
                 <img src={SHARED_SVGS.PlusOutline} alt="" />
@@ -510,9 +520,18 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   },
                 }}
                 onClick={(e) => {
-                  // setSelectedCustomerGroupType(type);
+                  setSelectedCustomerGroupType(type);
                   // setOnMove({ isFolder: false, id: id });
                   // onMoveClick(e);
+
+                  setCreateGroupDrawerState({
+                    open: true,
+                    type: type,
+                    groupId: id,
+                    isEdit: false,
+                  });
+                  setSelectedCustomerGroupType(type);
+                  setSelectedGroupId(id);
                   closeMenu();
                 }}
               >
@@ -534,9 +553,14 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   },
                 }}
                 onClick={(e) => {
+                  setCreateGroupDrawerState({
+                    open: true,
+                    type: type,
+                    groupId: id,
+                    isEdit: true,
+                  });
                   setSelectedCustomerGroupType(type);
-                  setOnMove({ isFolder: false, id: id });
-                  onMoveClick(e);
+                  setSelectedGroupId(id);
                   closeMenu();
                 }}
               >
@@ -562,7 +586,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 closeMenu();
               }}
             >
-              <img src={SHARED_SVGS.Rename} alt="" />
+              <img src={SHARED_SVGS.MoveChannelIcon} alt="" />
               <GetString
                 text={`Move ${type_}`}
                 style={{ ...globalStyles.mL10 }}
@@ -587,7 +611,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
           >
             <img src={SHARED_SVGS.TrashIcon} alt="" />
             <GetString
-              text={`Delete ${type_}`}
+              text={
+                type === 'CUSTOMER_LIFE_CYCLE' ? 'Delete' : `Delete ${type_}`
+              }
               fontColor="#D32F2F"
               style={{ ...globalStyles.mL10 }}
             />
@@ -631,11 +657,12 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
             {(folder?.subFolders?.length > 0 ||
               folder?.customerGroups?.length > 0) &&
               (isExpanded ? (
-                <img src={SHARED_SVGS.FolderMaximize} />
+                <img src={SHARED_SVGS.FolderMaximize} alt="" />
               ) : (
                 <img
                   src={SHARED_SVGS.FolderMinimise}
                   style={globalStyles.mR2}
+                  alt=""
                 />
               ))}
           </ListItemIcon>
@@ -654,6 +681,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   ? {}
                   : { marginLeft: 9.8 }),
               }}
+              alt=""
             />
           </ListItemIcon>
           <ListItemText

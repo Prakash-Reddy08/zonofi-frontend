@@ -40,6 +40,8 @@ interface GroupsCustomerListProps {
     React.SetStateAction<{
       open: boolean;
       type: CustomerGroupType;
+      groupId: string;
+      isEdit: boolean;
     }>
   >;
   setSearchSelectCustomerDrawer: React.Dispatch<React.SetStateAction<boolean>>;
@@ -333,7 +335,12 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                   }
                   onClick={() => {
                     if (_.isUndefined(selectedMember)) {
-                      setCreateGroupDrawerState({ open: true, type: 'ROUTE' });
+                      setCreateGroupDrawerState({
+                        open: true,
+                        type: 'ROUTE',
+                        groupId: '',
+                        isEdit: true,
+                      });
                     } else {
                       setSearchSelectCustomerDrawer(true);
                     }
@@ -403,6 +410,8 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                       setCreateGroupDrawerState({
                         open: true,
                         type: 'SEGMENT',
+                        groupId: '',
+                        isEdit: true,
                       });
                     } else {
                       setSearchSelectCustomerDrawer(true);
