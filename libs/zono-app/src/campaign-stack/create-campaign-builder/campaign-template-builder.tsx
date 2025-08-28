@@ -25,7 +25,6 @@ export const CampaignTemplateBuilder: React.FC<
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,
-          globalStyles.mT12,
           globalStyles.letterSpaceOneAndtwoTenth,
           { color: colors['lightTheme'].secondaryBlack },
         ]}
@@ -38,7 +37,7 @@ export const CampaignTemplateBuilder: React.FC<
           globalStyles.lineHeight14,
           globalStyles.mT4,
           globalStyles.mB8,
-          { color: colors['lightTheme'].dimGray },
+          { color: colors['lightTheme'].dimGray, lineHeight: 16 },
         ]}
       >
         {Strings.USE_VARIABLE}

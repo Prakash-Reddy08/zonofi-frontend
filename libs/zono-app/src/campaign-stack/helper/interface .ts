@@ -3,6 +3,7 @@ export enum TemplateComponentTypeEnum {
   body = 'BODY',
   carousel = 'CAROUSEL',
   buttons = 'BUTTONS',
+  image = 'IMAGE',
 }
 
 export const highlightedMessageOptions = [

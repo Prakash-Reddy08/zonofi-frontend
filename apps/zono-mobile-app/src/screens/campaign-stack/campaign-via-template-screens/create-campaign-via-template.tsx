@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { BackHandler, View, KeyboardAvoidingView } from 'react-native';
 import {
   dispatch,
@@ -7,6 +13,8 @@ import {
   TemplateComponent,
   updateTemplateCampaignData,
   updateTemplateData,
+  getTemplateData,
+  getTemplateCampaignType,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -31,6 +39,9 @@ import {
   highlightedMessageOptions,
   CampaignHighlightOptionModal,
   ScreenWrapper,
+  CampaignMediaHeader,
+  TemplateTypeEnum,
+  TemplateComponentTypeEnum,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
@@ -71,11 +82,23 @@ export const CreateCampaignViaTemplate: React.FC<
 
   const { campaignDetails } = useFetchCampaignDetails(campaignId);
   const { template, templateBodyPart } = useTemplateBody(campaignDetails);
+  const templateData = useAppSelector(getTemplateData);
+  const templateCampaignType = useAppSelector(getTemplateCampaignType);
 
   const bodyPartKeysData = useBodyPartKeys({
     bodyPartText: templateBodyPart as TemplateComponent,
     isEdit: !!campaignId,
   });
+
+  const showImage = useMemo(() => {
+    return (
+      templateData?.components?.some(
+        (item) =>
+          upperCase(item.type) === TemplateComponentTypeEnum.header &&
+          upperCase(item.format) === TemplateComponentTypeEnum.image,
+      ) ?? false
+    );
+  }, [templateData]);
 
   const { campaignTypeData } = useCampaignType(campaignDetails);
 
@@ -217,6 +240,14 @@ export const CreateCampaignViaTemplate: React.FC<
           errorMessage={Strings.CAMPAIGN_NAME_ERROR}
           showLoader={showLoader}
         />
+
+        {showImage && templateCampaignType === TemplateTypeEnum.ONE_FORM && (
+          <CampaignMediaHeader
+            mediaFile={mediaFile}
+            onCrossPress={() => setMediaFile(null)}
+            onUploadImagePress={onUploadImagePress}
+          />
+        )}
       </View>
 
       <KeyboardAwareScrollView

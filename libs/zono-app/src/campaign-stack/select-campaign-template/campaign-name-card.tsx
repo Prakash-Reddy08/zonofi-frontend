@@ -47,6 +47,7 @@ export const CampaignNameCard: React.FC<CampaignNameCardProps> = ({
         style={[
           globalStyles.p16,
           globalStyles.borderRd12,
+          globalStyles.mB16,
           { backgroundColor: colors['lightTheme'].white },
         ]}
       >

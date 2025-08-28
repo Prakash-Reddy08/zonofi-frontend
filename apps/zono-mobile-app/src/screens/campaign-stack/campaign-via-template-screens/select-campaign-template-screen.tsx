@@ -9,10 +9,11 @@ import {
   updateTemplateData,
   WhatsappTemplateData,
   updateTemplateCampaignType,
-  useGetWhatsappTemplatesMutation,
   MobileSiftScreen,
   ListFilterKeys,
   getMobileAppliedFilterByScreen,
+  useGetCampaignCustomTemplatesMutation,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -65,6 +66,10 @@ export const SelectCampaignTemplateScreen: React.FC<
 
   // redux state
   const workspaceId: string = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const sellerWorkspaceId =
+    selectedPrincipal.principalWorkspaceId || workspaceId;
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const appliedFilters = useAppSelector(
@@ -72,7 +77,7 @@ export const SelectCampaignTemplateScreen: React.FC<
   );
   // api
   const [getTemplatesAPI, templatesResponse] =
-    useGetWhatsappTemplatesMutation();
+    useGetCampaignCustomTemplatesMutation();
 
   // local state
   const [templates, setTemplates] = React.useState<WhatsappTemplateData[]>([]);
@@ -87,6 +92,7 @@ export const SelectCampaignTemplateScreen: React.FC<
     const oneFormTemplates: WhatsappTemplateData[] = [],
       carousalTemplates: WhatsappTemplateData[] = [];
 
+    console.log('templates=-=-=-=->', templates);
     templates?.forEach((template) => {
       if (
         template.components.find(
@@ -115,7 +121,13 @@ export const SelectCampaignTemplateScreen: React.FC<
   //effects
   React.useEffect(() => {
     dispatch(updateHeaderSteps(steps));
-    getTemplatesAPI({ sellerWorkspaceId: workspaceId, name: 'campaign' });
+    getTemplatesAPI({
+      sellerWorkspaceId,
+      searchName:
+        fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN
+          ? 'custom'
+          : 'campaign',
+    });
   }, []);
 
   React.useEffect(() => {
