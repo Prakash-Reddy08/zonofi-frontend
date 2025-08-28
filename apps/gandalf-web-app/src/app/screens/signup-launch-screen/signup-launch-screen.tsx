@@ -5,7 +5,7 @@ import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 import { getConfigValue } from '@zonofi/common';
 
 export const SignupLaunchScreen: React.FC = () => {
-  const encodedData = localStorage.getItem('encodedData');
+  const encodedData = localStorage.getItem('authData');
   const baseUrl = getConfigValue('APP_ENDPOINT');
   // const decodedData = encodedData ? JSON.parse(atob(encodedData)) : null;
   // const data = decodedData ? btoa(JSON.stringify(decodedData)) : null;
