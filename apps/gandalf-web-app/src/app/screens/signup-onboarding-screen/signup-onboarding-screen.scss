@@ -51,6 +51,7 @@
       width: 100%;
       box-sizing: border-box;
       top: 48px;
+      z-index: 999999;
 
       &-left {
         @include flexGap(row, 8px);
