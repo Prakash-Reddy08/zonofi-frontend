@@ -863,6 +863,7 @@ export interface GetErpColumnMappingRequest {
     workspaceId: string;
     master: string;
     beatPlanType?: string;
+    headerRowNumber?: number;
   };
 }
 
@@ -910,6 +911,7 @@ export interface UpdateColumnMappingRequest {
     companyCode: string;
     notMappedFields?: string[];
     customAttributes?: Record<any, string>;
+    headerRowNumber?: number;
   };
   params: {
     erpSyncBatchId?: string;

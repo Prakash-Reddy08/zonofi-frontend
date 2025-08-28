@@ -1,11 +1,12 @@
 import React, { useContext } from 'react';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { ERPGridView } from './grid-view';
 import { ListData } from '@zonofi/seller-rtk-store';
 import { LinearProgress } from '@mui/material';
 import './column-mapping.scss';
 import { ColumnMappingDropDown, TextPair } from '../helpers';
+import { ZoInputText } from '@zonofi/zo-components';
 
 interface ColumnMappingProps {
   onSubmit: () => any;
@@ -21,6 +22,8 @@ interface ColumnMappingProps {
   mappedValue: number;
   totalValue: number;
   percentage: number;
+  rowNumber: number;
+  setRowNumber: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
@@ -37,6 +40,8 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   mappedValue = 0,
   totalValue = 0,
   percentage = 0,
+  rowNumber,
+  setRowNumber,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -73,14 +78,49 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
           <CustomHeader
             customHeight={50}
             left={['heading']}
-            right={[]}
+            right={['other']}
             heading={{
               text: `${activeMaster} Column Mapping`,
             }}
             subHeading={{
               text: 'Map Zotok master data columns with uploaded file columns',
             }}
+            extraJSXElements={[
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '8px',
+                  alignItems: 'center',
+                  color: '#44546F',
+                  fontSize: '12px',
+                }}
+                className="primary-font-regular"
+              >
+                Column mapping starts from
+                <ZoInputText
+                  name=""
+                  onBlur={() => {}}
+                  inputFieldProps={{
+                    name: '',
+                    value: rowNumber,
+                    onChange: (e) => {
+                      setRowNumber?.(e.target.valueAsNumber);
+                    },
+                    type: 'number',
+                  }}
+                  customZoInputContainerStyle={{
+                    width: '40px',
+                  }}
+                />
+                row
+              </div>,
+            ]}
           />
+        </div>
+        <div className="row-number-info-warning primary-font-regular">
+          <img src={SHARED_SVGS.InfoIconBlack} width={16} height={16} alt="" />{' '}
+          Enter the row number on the top right from where column mapping should
+          begin
         </div>
         <div className="column-mapping-body">
           <AllInclusiveTable

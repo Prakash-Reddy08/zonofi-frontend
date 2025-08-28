@@ -31,6 +31,8 @@ export const BeatUpload: React.FC = () => {
     onUpdateColumnMapping,
     showWarning,
     setShowWarning,
+    rowNumber,
+    setRowNumber,
   } = useBeatUpload();
 
   return (
@@ -70,6 +72,8 @@ export const BeatUpload: React.FC = () => {
             mappedValue={mappedValue}
             totalValue={totalValue}
             percentage={percentage}
+            rowNumber={rowNumber}
+            setRowNumber={setRowNumber}
           />
         ) : activeStep === 'Preview' ? (
           <ERPBeatPreview erpBatchId={uploadFileResponse?.data?.id} />
