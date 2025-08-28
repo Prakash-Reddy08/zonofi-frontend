@@ -3,6 +3,17 @@
   min-width: 50px;
   position: relative;
 
+  &-extra {
+    font-size: 14px;
+    line-height: 28px;
+    padding: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: none;
+    display: block;
+    max-width: 100%;
+    height: 20px;
+  }
 
   .sender-chat-item {
     background-color: #ffffff;

@@ -126,6 +126,16 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           </span>
         )}
         {renderedComponents}
+        {!intent?.endsWith('agent') && (
+          <>
+            <span className="whatsapp-chat-item-extra primary-font-regular">
+              -----------------------------------
+            </span>
+            <span className="whatsapp-chat-item-extra primary-font-regular">
+              Rate AI Agent Response
+            </span>
+          </>
+        )}
         <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
         </span>
