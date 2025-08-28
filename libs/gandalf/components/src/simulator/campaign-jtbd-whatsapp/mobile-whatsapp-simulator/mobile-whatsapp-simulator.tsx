@@ -44,6 +44,7 @@ export const MobileWhatsappSimulator: React.FC<
     groupedMessages,
     handleKeyDown,
     inputRef,
+    logoutUser,
     menuItems,
     msgText,
     onCloseMenu,
@@ -94,9 +95,10 @@ export const MobileWhatsappSimulator: React.FC<
           <div className="profile-bar-left">
             <img
               // src={''}
-              src={JTBD_SVGS.BackBlueIcon}
+              src={JTBD_SVGS.BackBlackIcon}
               alt=""
               className="profile-bar-left-back"
+              onClick={logoutUser}
             />
             <div className="profile-bar-left-data">
               <img
@@ -160,7 +162,7 @@ export const MobileWhatsappSimulator: React.FC<
             setFeedbackCount={setFeedbackCount}
           />
         )}
-        {feedbackCount.good >= 1 && (
+        {feedbackCount.good > 1 && (
           <div className="signup-onboarding-screen-body-bottom-strip">
             <div className="signup-onboarding-screen-body-bottom-strip-left">
               <img
@@ -192,7 +194,7 @@ export const MobileWhatsappSimulator: React.FC<
         }`}
       >
         <div className="chat-bar">
-          <img src={JTBD_SVGS.AddBlueIcon} alt="" className="chat-bar-add" />
+          <img src={JTBD_SVGS.AddBlackIcon} alt="" className="chat-bar-add" />
           <div className="chat-bar-input">
             <CustomInputTextArea
               value={msgText}
@@ -209,7 +211,7 @@ export const MobileWhatsappSimulator: React.FC<
                 outline: 'none',
               }}
               endAdornment={
-                <img src={JTBD_SVGS.StickersBlueIcon} alt="" className="" />
+                <img src={JTBD_SVGS.StickersBlackIcon} alt="" className="" />
               }
               inputFieldProps={{
                 onKeyDown: handleKeyDown,
@@ -220,7 +222,7 @@ export const MobileWhatsappSimulator: React.FC<
           </div>
           <img
             // src={''}
-            src={JTBD_SVGS.SendBlueIcon}
+            src={JTBD_SVGS.SendGreenIcon}
             alt=""
             className="chat-bar-send"
             onClick={sendWhatsappMessage}

@@ -6,13 +6,17 @@ import ZonoMoneySimulatorFooter from './pngs/zono-money-footer.png';
 import ZonoMoneySimulatorHeader from './pngs/zono-money-header.png';
 
 /* SVGS */
+import AddBlackIcon from './svgs/add-black-icon.svg?url';
 import AddBlueIcon from './svgs/add-blue-icon.svg?url';
+import BackBlackIcon from './svgs/back-black-icon.svg?url';
 import BackBlueIcon from './svgs/back-blue-icon.svg?url';
 import InfoFillIcon from './svgs/info-fill-icon.svg?url';
 import InfoFillWhiteIcon from './svgs/info-fill-white-icon.svg?url';
 import RadioSelected from './svgs/radio-selected.svg?url';
 import RadioUnSelected from './svgs/radio-unselected.svg?url';
 import SendBlueIcon from './svgs/send-blue-icon.svg?url';
+import SendGreenIcon from './svgs/send-green-icon.svg?url';
+import StickersBlackIcon from './svgs/stickers-black-icon.svg?url';
 import StickersBlueIcon from './svgs/stickers-blue-icon.svg?url';
 
 export const JTBD_PNGS = {
@@ -24,12 +28,16 @@ export const JTBD_PNGS = {
 };
 
 export const JTBD_SVGS = {
+  AddBlackIcon,
   AddBlueIcon,
+  BackBlackIcon,
   BackBlueIcon,
   InfoFillIcon,
   InfoFillWhiteIcon,
   RadioSelected,
   RadioUnSelected,
   SendBlueIcon,
+  SendGreenIcon,
+  StickersBlackIcon,
   StickersBlueIcon,
 };

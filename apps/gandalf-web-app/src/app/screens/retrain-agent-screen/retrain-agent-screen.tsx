@@ -17,7 +17,6 @@ export const RetrainAgentScreen: React.FC = () => {
     navigateBackToAgentScreen,
     startAgentTraining,
     trainingCompleted,
-    uploadFilesToS3,
     viewKnowledgeFile,
   } = useRetrainAgentScreen();
   return (
@@ -29,12 +28,12 @@ export const RetrainAgentScreen: React.FC = () => {
           className="retrain-agent-screen-header-icon"
           onClick={navigateBackToAgentScreen}
         />
-        <span className="retrain-agent-screen-header-text primary-font-regular">
+        <span className="retrain-agent-screen-header-text primary-font-semibold">
           Retrain ZöAI Agent
         </span>
       </div>
       <div className="retrain-agent-screen-body">
-        <span className="retrain-agent-screen-body-text primary-font-regular">
+        <span className="retrain-agent-screen-body-text primary-font-semibold">
           Uploaded files
         </span>
         {areFilesBeingFetched ? (

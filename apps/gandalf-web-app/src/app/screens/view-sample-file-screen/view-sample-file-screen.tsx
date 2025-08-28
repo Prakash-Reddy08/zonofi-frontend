@@ -19,7 +19,7 @@ export const ViewSampleFileScreen: React.FC = () => {
             navigate('/onboarding');
           }}
         />
-        <span className="view-sample-file-screen-header-text primary-font-regular">
+        <span className="view-sample-file-screen-header-text primary-font-semibold">
           Sample Document
         </span>
       </div>

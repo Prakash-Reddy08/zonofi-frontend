@@ -19,6 +19,9 @@
 
     &-text {
       flex: 1;
+      font-size: 16px;
+      color: #262626;
+      line-height: 22px;
     }
   }
 
@@ -27,6 +30,12 @@
     padding: 16px;
     flex: 1;
     overflow-y: auto;
+
+    &-text {
+      font-size: 14px;
+      color: #262626;
+      line-height: 20px;
+    }
 
     &-upload-section {
       @include flexGap(row, 12px);

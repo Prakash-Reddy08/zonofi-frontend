@@ -43,6 +43,7 @@
       align-items: center;
       width: 100%;
       box-sizing: border-box;
+      background-color: #f5f1eb;
 
       &-left {
         @include flexGap(row, 16px);
@@ -118,7 +119,6 @@
 
       &-send {
         cursor: pointer;
-        margin-bottom: 8px;
       }
     }
 
