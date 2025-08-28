@@ -9,7 +9,7 @@ import { theme } from '@zonofi/common/theme/theme';
 import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
 import { getEmojiFromUnicode } from '@zonofi/chats-common/functions/emoji-handler';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
@@ -75,9 +75,14 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   const isTourActive = useAppSelector(getIsTourActive);
   const feedback = getEmojiFromUnicode(reactions?.[0]?.emoji);
 
-  const [showFeedbackButtons, setShowFeedbackButtons] = useState<boolean>(
-    intent?.endsWith('agent') || intent === 'unknown' || false
-  );
+  const [showFeedbackButtons, setShowFeedbackButtons] =
+    useState<boolean>(false);
+
+  useEffect(() => {
+    if (intent) {
+      setShowFeedbackButtons(intent === 'unknown' || intent?.endsWith('agent'));
+    }
+  }, [intent]);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
 
