@@ -5,6 +5,10 @@ import { displayDateTime } from '@zonofi/common/functions/datetime-operations';
 import { colors } from '@zonofi/common/theme/colors';
 import { WhatsappChatItem } from './components';
 import './whatsapp-chat-simulator.scss';
+import {
+  getShowTypingIndicator,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 // import { MenuItem } from '../../common/interface';
 
 interface WhatsappChatSimulatorProps {
@@ -67,8 +71,30 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
     [groupedMessages]
   );
 
+  const isTyping = useAppSelector(getShowTypingIndicator);
+
+  const typingIndicatorBubble = () => {
+    return (
+      <div
+        className={`whatsapp-chat-item flexColumnAlStart sender primary-font-regular`}
+        data-key={''}
+      >
+        <div
+          className={`message-template tertiary-font-regular whatsapp-chat-item-body ${'sender-chat-item'}`}
+        >
+          <div className="bouncing-loader">
+            <div></div>
+            <div></div>
+            <div></div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="whatsapp-chat-simulator" ref={chatContainerRef}>
+      {isTyping && typingIndicatorBubble()}
       {groupedMessages.map((item: MessageEnvelope, index) => {
         if (typeof item === 'string') {
           return (
