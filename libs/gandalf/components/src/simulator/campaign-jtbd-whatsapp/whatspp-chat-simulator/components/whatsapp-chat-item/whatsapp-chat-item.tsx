@@ -138,7 +138,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           </span>
         )}
         {renderedComponents}
-        {intent?.endsWith('agent') && (
+        {intent?.endsWith('agent') && intent === 'unknown' && (
           <>
             <span className="whatsapp-chat-item-extra primary-font-regular">
               -----------------------------------
@@ -188,7 +188,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                 </div>
                 <div
                   className="sample-questions-container-item"
-                  onClick={() => sendSampleQuestion('Try a different question')}
+                  onClick={() => sendSampleQuestion('')}
                 >
                   <img
                     src={JTBD_SVGS.QuestionBlueIcon}
