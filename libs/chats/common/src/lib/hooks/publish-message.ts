@@ -17,6 +17,7 @@ import {
   usePublishMessageMutation,
   usePublishToBotMutation,
   useSendWhatsappMessageMutation,
+  updateShowTypingIndicator,
 } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { updateChannelMetaData } from '../functions';
@@ -187,10 +188,15 @@ export const usePublishMessage = () => {
     });
   };
 
+  const activateTypingIndicator = (showTypingIndicator: boolean) => {
+    dispatch(updateShowTypingIndicator(showTypingIndicator));
+  };
+
   return {
     publishMessage,
     publishBotMessage,
     publishToBotRes,
     publishWhatsappMessage,
+    activateTypingIndicator,
   };
 };

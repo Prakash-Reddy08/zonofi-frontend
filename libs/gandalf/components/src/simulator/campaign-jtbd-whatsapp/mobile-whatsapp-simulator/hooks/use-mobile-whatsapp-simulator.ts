@@ -18,6 +18,7 @@ import {
   useLazyGetCampaignCustomersQuery,
   useLazySearchCustomerQuery,
   useLogoutMutation,
+  updateShowTypingIndicator,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -189,6 +190,7 @@ export const useMobileWhatsappSimulator = ({
         text: msgText.trim(),
       });
       setMsgText('');
+      dispatch(updateShowTypingIndicator(true));
     }
   };
 

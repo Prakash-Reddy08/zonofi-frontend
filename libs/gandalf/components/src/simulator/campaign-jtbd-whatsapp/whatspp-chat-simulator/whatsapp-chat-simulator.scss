@@ -18,3 +18,34 @@
     box-shadow: 0px 1px 0.5px #0b141a21;
   }
 }
+
+.bouncing-loader {
+  display: flex;
+  justify-content: center;
+  margin: 4px auto;
+}
+
+.bouncing-loader > div {
+  width: 4px;
+  height: 4px;
+  margin: 3px 6px;
+  border-radius: 50%;
+  background-color: #000000;
+  opacity: 1;
+  animation: bouncing-loader 0.6s infinite alternate;
+}
+
+@keyframes bouncing-loader {
+  to {
+    opacity: 0.1;
+    transform: translateY(-4px);
+  }
+}
+
+.bouncing-loader > div:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.bouncing-loader > div:nth-child(3) {
+  animation-delay: 0.4s;
+}
