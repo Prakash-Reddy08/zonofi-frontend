@@ -35,7 +35,7 @@ export const useInvoiceList = () => {
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
   const [fetchInvoicesApi, invoicesApiResponse] = useLazyGetInvoiceListQuery();
-  const [sendInvoiceApi] = useSendInvoiceMutation();
+  const [sendInvoiceApi, sendInvoiceApiResponse] = useSendInvoiceMutation();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
@@ -44,6 +44,9 @@ export const useInvoiceList = () => {
   const [showFilter, setShowFilter] = useState(false);
   const [filterPage, setFilterPage] = useState<string>();
   const [showSearch, setShowSearch] = useState<boolean>(false);
+
+  const [showSendInvoiceSuccessModal, setShowSendInvoiceSuccessModal] =
+    useState<boolean>(false);
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
@@ -125,7 +128,11 @@ export const useInvoiceList = () => {
     );
 
     try {
-      await Promise.all(payload.map((request) => sendInvoiceApi(request)));
+      await Promise.all(payload.map((request) => sendInvoiceApi(request))).then(
+        () => {
+          setShowSendInvoiceSuccessModal(true);
+        }
+      );
     } catch (error) {
       console.error('Failed to send some invoices:', error);
     } finally {
@@ -199,16 +206,19 @@ export const useInvoiceList = () => {
     setShowFilter,
     showSearch,
     setShowSearch,
+    isLoading:
+      pageNo === 1 &&
+      (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isFetching),
     filterPage,
     setFilterPage,
     setSelectInvoice,
     handleSendBulkInvoice,
+    showSendInvoiceSuccessModal,
+    setShowSendInvoiceSuccessModal,
     setAppliedStatus,
     handleSelectAll,
+    sendInvoiceLoading: sendInvoiceApiResponse.isLoading,
     searchKey,
-    isLoading:
-      pageNo === 1 &&
-      (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isFetching),
     onSearchCancel,
   };
 };
