@@ -157,10 +157,10 @@ export const SegmentDetailsScreen: React.FC = () => {
               customerName: item?.customerName || 'N/A',
               mobileNumber: item?.mobileNumber || '+91 XXXXX XXXXX',
               address: '',
-              invitationNotSent: item?.status === 'N' ?? false,
-              invitationSent: item?.status === 'P' ?? false,
+              invitationNotSent: false,
+              invitationSent: false,
               newEntry: false,
-              isLocked: item?.isActive === 0 ?? false,
+              isLocked: false,
             }}
             index={index}
             onClick={() => {}}
