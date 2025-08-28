@@ -227,30 +227,6 @@ export const CreateCampaignViaTemplate: React.FC<
           channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
         }
       />
-
-      <View style={[globalStyles.pH16, globalStyles.pT14]}>
-        {/* Campaign Name */}
-        <CampaignNameCard
-          title={`${upperCase(Strings.CAMPAIGN_NAME)}*`}
-          inputRef={textInputRef}
-          value={campaignName}
-          placeholderName={`${Strings.CAMPAIGN_NAME}*`}
-          onChangeText={(text) => setCampaignName(text)}
-          showError={campaignName.length >= 1 && campaignName.length < 3}
-          errorMessage={Strings.CAMPAIGN_NAME_ERROR}
-          showLoader={showLoader}
-        />
-
-        {showImageForTemplate &&
-          templateCampaignType === TemplateTypeEnum.ONE_FORM && (
-            <CampaignMediaHeader
-              mediaFile={mediaFile}
-              onCrossPress={() => setMediaFile(null)}
-              onUploadImagePress={onUploadImagePress}
-            />
-          )}
-      </View>
-
       <KeyboardAwareScrollView
         ref={scrollViewRef}
         keyboardShouldPersistTaps={'handled'}
@@ -258,6 +234,28 @@ export const CreateCampaignViaTemplate: React.FC<
         showsVerticalScrollIndicator={false}
         enableAutomaticScroll={true}
       >
+        <View style={[globalStyles.pH16, globalStyles.pT14]}>
+          {/* Campaign Name */}
+          <CampaignNameCard
+            title={`${upperCase(Strings.CAMPAIGN_NAME)}*`}
+            inputRef={textInputRef}
+            value={campaignName}
+            placeholderName={`${Strings.CAMPAIGN_NAME}*`}
+            onChangeText={(text) => setCampaignName(text)}
+            showError={campaignName.length >= 1 && campaignName.length < 3}
+            errorMessage={Strings.CAMPAIGN_NAME_ERROR}
+            showLoader={showLoader}
+          />
+
+          {showImageForTemplate &&
+            templateCampaignType === TemplateTypeEnum.ONE_FORM && (
+              <CampaignMediaHeader
+                mediaFile={mediaFile}
+                onCrossPress={() => setMediaFile(null)}
+                onUploadImagePress={onUploadImagePress}
+              />
+            )}
+        </View>
         <View
           style={[
             globalStyles.pH16,
