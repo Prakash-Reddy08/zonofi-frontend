@@ -134,6 +134,8 @@ import CampaignImage4 from './pngs/campaign-image-4.png';
 import CampaignImage5 from './pngs/campaign-image-5.png';
 import CopyBlueIcon from './svgs/copy-blue.svg?url';
 import ShareBlueIcon from './svgs/share-blue.svg?url';
+import PlayIcon from './svgs/play-icon.svg?url';
+import NewTabIcon from './svgs/new-tab-icon.svg?url';
 
 import WorkingAwesome from './gifs/working-awesome.gif';
 
@@ -223,6 +225,8 @@ export const SVGS = {
   AddBlueIcon,
   CopyBlueIcon,
   ShareBlueIcon,
+  PlayIcon,
+  NewTabIcon,
 };
 
 export const PNGS = {

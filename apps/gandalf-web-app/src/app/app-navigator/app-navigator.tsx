@@ -6,10 +6,10 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import {
-  AgentSetupScreen,
   BuildKnowledgeScreen,
   LoginSignupScreen,
   RetrainAgentScreen,
+  SignupHomeScreen,
   SignupLaunchScreen,
   SignupOnboardingScreen,
   TestAgentScreen,
@@ -94,6 +94,10 @@ export const AppNavigator = () => {
             <Route
               path={SIGNUP_ONBOARDING.SIGNUP_LAUNCH.path}
               element={<SignupLaunchScreen />}
+            />
+            <Route
+              path={SIGNUP_ONBOARDING.SIGNUP_HOME.path}
+              element={<SignupHomeScreen />}
             />
             {/* <Route path={AGENT_SETUP_ROUTE.path} element={<AgentSetupScreen />} /> */}
 

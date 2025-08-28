@@ -44,9 +44,9 @@ export const MobileWhatsappSimulator: React.FC<
     groupedMessages,
     handleKeyDown,
     inputRef,
-    logoutUser,
     menuItems,
     msgText,
+    navigateToSignupHome,
     onCloseMenu,
     onMenuClick,
     onMenuItemClick,
@@ -98,7 +98,7 @@ export const MobileWhatsappSimulator: React.FC<
               src={JTBD_SVGS.BackBlackIcon}
               alt=""
               className="profile-bar-left-back"
-              onClick={logoutUser}
+              onClick={navigateToSignupHome}
             />
             <div className="profile-bar-left-data">
               <img

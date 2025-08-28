@@ -10,20 +10,19 @@ import {
   getCurrentChannelId,
   getWorkspace,
   getWorkspaceId,
-  logOut,
   updateCurrentChannel,
   useAppSelector,
   useCreateTrialCampaignMutation,
   useGetAllCampaignsMutation,
   useLazyGetCampaignCustomersQuery,
   useLazySearchCustomerQuery,
-  useLogoutMutation,
   updateShowTypingIndicator,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMessageListCore } from '@zonofi/chats-common/components/message-list';
+import { SIGNUP_ONBOARDING } from '@zonofi/gandalf-utilities';
 // import { MenuItem } from '../../../common/interface';
 
 interface useMobileWhatsappSimulatorProps {
@@ -54,7 +53,6 @@ export const useMobileWhatsappSimulator = ({
   const messages = useAppSelector(
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
-  const [logoutApiReq] = useLogoutMutation();
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCampaignsListReq, getCampaignsListRes] =
@@ -127,10 +125,8 @@ export const useMobileWhatsappSimulator = ({
     }
   };
 
-  const logoutUser = () => {
-    navigate('/login');
-    logoutApiReq();
-    dispatch(logOut());
+  const navigateToSignupHome = () => {
+    navigate(SIGNUP_ONBOARDING.SIGNUP_HOME.path);
   };
 
   const onOpenMenu = () => {
@@ -324,9 +320,9 @@ export const useMobileWhatsappSimulator = ({
     groupedMessages,
     handleKeyDown,
     inputRef,
-    logoutUser,
     menuItems,
     msgText,
+    navigateToSignupHome,
     onCloseMenu,
     onMenuClick,
     onMenuItemClick,

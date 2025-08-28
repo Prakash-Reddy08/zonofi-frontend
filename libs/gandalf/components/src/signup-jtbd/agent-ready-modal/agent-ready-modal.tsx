@@ -38,7 +38,7 @@ export const AgentReadyModal: React.FC<{
             Your AI Agent is ready to test!
           </span>
           <span className="agent-ready-modal-content-description primary-font-regular">
-            We have trained the AI Agent to answer you customer on the sample
+            We have trained the AI Agent to answer your customer on the sample
             content. You can test it on our WhatsApp Simulator.
           </span>
         </div>
