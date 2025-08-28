@@ -67,7 +67,7 @@ export const useMobileWhatsappSimulator = ({
     useCreateTrialCampaignMutation();
   const { publishWhatsappMessage } = usePublishMessage();
 
-  // useMessageListCore({ channelId });
+  useMessageListCore({ channelId });
 
   const { getChannelDetailsByCustomer } = useGetChannelDetails({
     onSuccess: (data) => {

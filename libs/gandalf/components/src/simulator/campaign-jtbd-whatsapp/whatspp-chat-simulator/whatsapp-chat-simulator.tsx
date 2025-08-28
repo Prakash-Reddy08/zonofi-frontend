@@ -113,7 +113,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
             <WhatsappChatItem
               changeToZonoMoneySimulator={changeToZonoMoneySimulator}
               envelope={item}
-              key={item?.uuid || `msg-${index}`}
+              key={item.timetoken as string}
               onMenuClick={onMenuClick}
               publishQuickReply={publishQuickReply}
               publishReaction={publishReaction}

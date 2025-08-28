@@ -1,5 +1,5 @@
 import { ImageCarousel, PNGS, SVGS } from '@zonofi/gandalf-components';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import './signup-launch-screen.scss';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 import { getConfigValue } from '@zonofi/common';
