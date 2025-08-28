@@ -28,7 +28,7 @@ interface WhatsappChatItemProps {
   key: string;
   onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
-  publishReaction: (contextId: string, text: string) => void;
+  publishReaction: (contextId: string, text: string, replyText: string) => void;
   scrollToItem: (key: string) => void;
   setFeedbackCount: React.Dispatch<
     React.SetStateAction<{
@@ -64,6 +64,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     deleted,
     reactions,
     intent,
+    reply,
   } = useGetMessageData(envelope);
 
   const renderedComponents = useRenderTemplateUi(
@@ -75,7 +76,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   const feedback = getEmojiFromUnicode(reactions?.[0]?.emoji);
 
   const [showFeedbackButtons, setShowFeedbackButtons] = useState<boolean>(
-    intent?.endsWith('agent') || false
+    intent?.endsWith('agent') || intent === 'unknown' || false
   );
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
@@ -212,7 +213,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             }
             onClick={() => {
               if (!feedback) {
-                publishReaction(msgId, '👍');
+                publishReaction(msgId, '👍', reply?.text || '');
                 setFeedbackCount((prev: { good: number; bad: number }) => ({
                   ...prev,
                   good: prev.good + 1,
@@ -240,7 +241,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             }
             onClick={() => {
               if (!feedback) {
-                publishReaction(msgId, '👎');
+                publishReaction(msgId, '👎', reply?.text || '');
                 setFeedbackCount((prev: { good: number; bad: number }) => ({
                   ...prev,
                   bad: prev.bad + 1,

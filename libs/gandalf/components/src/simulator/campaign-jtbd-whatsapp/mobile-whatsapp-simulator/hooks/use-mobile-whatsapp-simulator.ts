@@ -22,6 +22,7 @@ import {
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useMessageListCore } from '@zonofi/chats-common/components/message-list';
 // import { MenuItem } from '../../../common/interface';
 
 interface useMobileWhatsappSimulatorProps {
@@ -63,6 +64,8 @@ export const useMobileWhatsappSimulator = ({
   const [createTrialCampaignReq, createTrialCampaignRes] =
     useCreateTrialCampaignMutation();
   const { publishWhatsappMessage } = usePublishMessage();
+
+  useMessageListCore({ channelId });
 
   const { getChannelDetailsByCustomer } = useGetChannelDetails({
     onSuccess: (data) => {

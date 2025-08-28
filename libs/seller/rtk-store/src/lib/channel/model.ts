@@ -995,6 +995,7 @@ export interface SendWhatsappMessageRequest {
             type: string;
             context?: {
               id?: string;
+              text?: string;
             };
             reaction?: {
               message_id?: string;

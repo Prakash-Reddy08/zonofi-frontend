@@ -147,6 +147,9 @@ const messagePayloadSchema = (
         name: z.string(),
       })
       .optional(),
+    reply: z.object({
+      text: z.string(),
+    }),
     formAnswerId: z.string().optional(),
     formId: z.string().optional(),
     actionBy: userSchema.optional(),

@@ -13,7 +13,7 @@ interface WhatsappChatSimulatorProps {
   groupedMessages: any[];
   onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
-  publishReaction: (contextId: string, text: string) => void;
+  publishReaction: (contextId: string, text: string, replyText: string) => void;
   setFeedbackCount: React.Dispatch<
     React.SetStateAction<{
       good: number;

@@ -162,6 +162,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     waGroup,
     media = [],
     actionBy,
+    reply,
   } = message || {};
 
   const type =
@@ -452,5 +453,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     generateFileUrlPayload,
     customerId,
     intent,
+    reply,
   };
 };
