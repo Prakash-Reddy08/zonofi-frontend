@@ -401,7 +401,7 @@ export const useGroups = () => {
         isActive: true,
         isAutomatic: false,
         isDefaultLifeCycle: false,
-        customerGroupRule: [],
+        customerGroupRules: [],
         name: payload.name,
         parentId: selectedGroupId,
         emojiId: payload.emojiId,

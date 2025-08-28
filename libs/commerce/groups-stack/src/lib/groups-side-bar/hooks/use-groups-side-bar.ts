@@ -175,6 +175,10 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         name: payload.name,
         emojiId: payload.emojiId,
         customerGroupType: payload.type,
+        isActive: true,
+        isDefaultLifeCycle: false,
+        isAutomatic: false,
+        customerGroupRules: [],
       },
     });
     setToastType('renameGroup');
