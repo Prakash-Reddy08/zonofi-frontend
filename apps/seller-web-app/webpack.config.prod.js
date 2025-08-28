@@ -10,9 +10,10 @@ module.exports = composePlugins(
   withNx(),
   withReact(),
   async (config, { options, context }) => {
-    const fromModuleFederation = await withModuleFederation({
-      ...moduleFederationConfig,
-    });
+    const fromModuleFederation = await withModuleFederation(
+      { ...moduleFederationConfig },
+      { dts: false }
+    );
 
     config = fromModuleFederation(config, { options, context });
 
