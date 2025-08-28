@@ -37,6 +37,8 @@ export const ERPColumnMapping: React.FC = () => {
     mappedValue,
     totalValue,
     percentage,
+    rowNumber,
+    setRowNumber,
   } = useErpColumnMapping();
 
   return (
@@ -86,6 +88,8 @@ export const ERPColumnMapping: React.FC = () => {
             mappedValue={mappedValue}
             totalValue={totalValue}
             percentage={percentage}
+            rowNumber={rowNumber}
+            setRowNumber={setRowNumber}
           />
         )}
       </div>

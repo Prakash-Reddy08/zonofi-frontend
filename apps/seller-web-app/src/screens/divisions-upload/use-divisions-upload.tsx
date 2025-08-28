@@ -34,7 +34,7 @@ export const useDivisionUpload = () => {
       value: string;
     }[]
   >([]);
-
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
@@ -244,16 +244,17 @@ export const useDivisionUpload = () => {
   }, [uploadFileResponse]);
 
   useEffect(() => {
-    if (activeStep === 'Column Mapping') {
+    if (activeStep === 'Column Mapping' && rowNumber && rowNumber > 0) {
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: params.get('erpSyncBatchId') || '',
           master: MasterEnum.DIVISION_MASTER,
           workspaceId,
+          headerRowNumber: rowNumber,
         },
       });
     }
-  }, [activeStep, workspaceId]);
+  }, [activeStep, workspaceId, rowNumber]);
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
@@ -382,5 +383,7 @@ export const useDivisionUpload = () => {
     showWarning,
     setShowWarning,
     onUpdateColumnMapping,
+    rowNumber,
+    setRowNumber,
   };
 };

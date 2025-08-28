@@ -45,6 +45,7 @@ export const useUploadOrderFlow = () => {
       value: string;
     }[]
   >([]);
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
@@ -284,6 +285,7 @@ export const useUploadOrderFlow = () => {
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
+        headerRowNumber: rowNumber,
       },
     });
   };
@@ -338,12 +340,13 @@ export const useUploadOrderFlow = () => {
   }, [uploadFileResponse]);
 
   useEffect(() => {
-    if (activeStep === 'Column Mapping') {
+    if (activeStep === 'Column Mapping' && rowNumber && rowNumber > 0) {
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: params.get('erpSyncBatchId') || '',
           master: MasterEnum.CART_INBOUND,
           workspaceId,
+          headerRowNumber: rowNumber,
         },
       });
     } else if (activeStep === 'Customer Product Mapping') {
@@ -355,7 +358,7 @@ export const useUploadOrderFlow = () => {
         },
       });
     }
-  }, [activeStep, workspaceId]);
+  }, [activeStep, workspaceId, rowNumber]);
   useEffect(() => {
     if (
       erpBatchDetailsAPIResponse?.isSuccess &&
@@ -467,5 +470,7 @@ export const useUploadOrderFlow = () => {
     createBulkOrder,
     updateRecordAPIResponse,
     erpBatchDetailsAPIResponse,
+    rowNumber,
+    setRowNumber,
   };
 };
