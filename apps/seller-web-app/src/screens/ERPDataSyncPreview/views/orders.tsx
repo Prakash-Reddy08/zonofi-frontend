@@ -75,7 +75,7 @@ export const Orders: React.FC<OrdersProps> = ({
           customHeight={50}
           heading={{ text: 'Orders', fontSize: 16 }}
           subHeading={{
-            text: 'Below are the invoices from the file.',
+            text: 'Below are the orders from the file.',
             textColor: '#44546F',
             fontSize: 16,
           }}
