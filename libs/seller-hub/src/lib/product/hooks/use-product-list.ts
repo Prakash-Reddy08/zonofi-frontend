@@ -10,6 +10,7 @@ import {
   getSellerWorkspaceId,
   ProductVariant,
   showToast,
+  updateSearchKey,
   updateSelectedProducts,
   useAppSelector,
   useBulkUpdateProductsMutation,
@@ -152,9 +153,8 @@ export const useProductList = () => {
 
   useEffect(() => {
     if (
-      totalRef.current === null &&
-      productsResponse?.data &&
-      productsResponse?.data?.total > 0
+      productsResponse?.data?.total &&
+      totalRef.current !== productsResponse?.data?.total
     ) {
       totalRef.current = productsResponse.data.total;
     }
@@ -184,6 +184,7 @@ export const useProductList = () => {
 
   const onSearchCancel = () => {
     setDebouncedSearchValue('');
+    dispatch(updateSearchKey(''));
   };
 
   useEffect(() => {
