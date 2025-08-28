@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import {
   dispatch,
   getWorkspaceId,
@@ -14,6 +14,7 @@ import {
   getMobileAppliedFilterByScreen,
   useGetCampaignCustomTemplatesMutation,
   getSelectedPrincipalAccount,
+  getMobileFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -31,6 +32,7 @@ import {
   ChipFilter,
   getSelectedFilterIds,
   ScreenWrapper,
+  clearAppliedFiltersByType,
 } from '@zonofi/zono-app';
 import { getConfigValue } from '@zonofi/common';
 import { FlashList } from '@shopify/flash-list/src';
@@ -88,6 +90,10 @@ export const SelectCampaignTemplateScreen: React.FC<
     [appliedFilters],
   );
 
+  const { filters } = useAppSelector(
+    getMobileFilterByScreen(MobileSiftScreen.CAMPAIGN_TEMPLATES),
+  );
+
   // derived state
   const filteredTemplates = React.useMemo(() => {
     const oneFormTemplates: WhatsappTemplateData[] = [],
@@ -116,7 +122,13 @@ export const SelectCampaignTemplateScreen: React.FC<
 
   // handler
   const onGoBack = () => {
+    clearAppliedFiltersByType(
+      MobileSiftScreen.CAMPAIGN_TEMPLATES,
+      filters,
+      ListFilterKeys.TemplateType,
+    );
     navigation.goBack();
+    return true;
   };
 
   //effects
@@ -143,6 +155,15 @@ export const SelectCampaignTemplateScreen: React.FC<
       setTemplates(templatesToUse);
     }
   }, [envType, templatesResponse]);
+
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onGoBack,
+    );
+
+    return () => backHandler.remove();
+  }, [filters]);
 
   const onTemplatePress = (template: WhatsappTemplateData) => {
     dispatch(updateTemplateData(template));
