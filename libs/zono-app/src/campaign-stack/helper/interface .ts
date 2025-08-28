@@ -4,6 +4,7 @@ export enum TemplateComponentTypeEnum {
   carousel = 'CAROUSEL',
   buttons = 'BUTTONS',
   image = 'IMAGE',
+  reject = 'REJECTED',
 }
 
 export const highlightedMessageOptions = [

@@ -90,7 +90,7 @@ export const CreateCampaignViaTemplate: React.FC<
     isEdit: !!campaignId,
   });
 
-  const showImage = useMemo(() => {
+  const showImageForTemplate = useMemo(() => {
     return (
       templateData?.components?.some(
         (item) =>
@@ -241,13 +241,14 @@ export const CreateCampaignViaTemplate: React.FC<
           showLoader={showLoader}
         />
 
-        {showImage && templateCampaignType === TemplateTypeEnum.ONE_FORM && (
-          <CampaignMediaHeader
-            mediaFile={mediaFile}
-            onCrossPress={() => setMediaFile(null)}
-            onUploadImagePress={onUploadImagePress}
-          />
-        )}
+        {showImageForTemplate &&
+          templateCampaignType === TemplateTypeEnum.ONE_FORM && (
+            <CampaignMediaHeader
+              mediaFile={mediaFile}
+              onCrossPress={() => setMediaFile(null)}
+              onUploadImagePress={onUploadImagePress}
+            />
+          )}
       </View>
 
       <KeyboardAwareScrollView

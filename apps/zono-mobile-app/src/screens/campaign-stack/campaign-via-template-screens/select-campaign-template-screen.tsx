@@ -36,6 +36,7 @@ import { getConfigValue } from '@zonofi/common';
 import { FlashList } from '@shopify/flash-list/src';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { lowerCase } from 'lodash';
 
 export const SelectCampaignTemplateScreen: React.FC<
   CampaignStackNavProps<'SelectCampaignTemplateScreen'>
@@ -92,15 +93,15 @@ export const SelectCampaignTemplateScreen: React.FC<
     const oneFormTemplates: WhatsappTemplateData[] = [],
       carousalTemplates: WhatsappTemplateData[] = [];
 
-    console.log('templates=-=-=-=->', templates);
     templates?.forEach((template) => {
       if (
         template.components.find(
           (item) => item.type === TemplateComponentTypeEnum.carousel,
-        )
-      )
+        ) ||
+        lowerCase(template?.name)?.includes('carousel')
+      ) {
         carousalTemplates.push(template);
-      else oneFormTemplates.push(template);
+      } else oneFormTemplates.push(template);
     });
 
     switch (templateType) {
@@ -123,22 +124,23 @@ export const SelectCampaignTemplateScreen: React.FC<
     dispatch(updateHeaderSteps(steps));
     getTemplatesAPI({
       sellerWorkspaceId,
-      searchName:
-        fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN
-          ? 'custom'
-          : 'campaign',
+      searchName: 'campaign',
     });
   }, []);
 
   React.useEffect(() => {
-    if (templatesResponse.isSuccess && !templatesResponse.isLoading) {
-      const filteredByEnv = templatesResponse.data?.filter((template) => {
-        return (
-          template.name.includes(envType) ||
-          (!template.name.includes('prod') && !template.name.includes('qa'))
-        );
-      });
-      setTemplates(filteredByEnv);
+    if (
+      templatesResponse.isSuccess &&
+      !templatesResponse.isLoading &&
+      templatesResponse.data
+    ) {
+      const { data: templates } = templatesResponse;
+      const approvedCampaigns =
+        templates?.filter(
+          (x) => x?.status !== TemplateComponentTypeEnum.reject,
+        ) ?? [];
+      const templatesToUse = approvedCampaigns?.filter((x) => !x?.isCustomized);
+      setTemplates(templatesToUse);
     }
   }, [envType, templatesResponse]);
 
