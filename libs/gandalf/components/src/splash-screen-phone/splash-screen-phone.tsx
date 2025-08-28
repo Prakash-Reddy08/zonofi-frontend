@@ -5,7 +5,7 @@ import './splash-screen-phone.scss';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
 import { SellerDetails } from '@zonofi/zo-types';
 import { useSplashScreenPhone } from './hooks/use-splash-screen-phone';
-import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
+import { CustomSvg } from '@zonofi/gandalf-utilities';
 
 interface SplashScreenProps {
   description: JSX.Element;
