@@ -29,6 +29,7 @@ export const GroupsScreen: React.FC = () => {
     selectedCustomerGroupType,
     setSelectedCustomerGroupType,
     onCreateGroup,
+    onUpdateGroup,
     createGroupResponse,
     folders,
     onCreateFolder,
@@ -54,7 +55,6 @@ export const GroupsScreen: React.FC = () => {
     actionToastData,
     fetchAllGroups,
     lastPath,
-    customerLifeCycleFolders,
   } = useGroups();
 
   return (
@@ -111,10 +111,10 @@ export const GroupsScreen: React.FC = () => {
           createGroupDrawerState={createGroupDrawerState}
           setCreateGroupDrawerState={setCreateGroupDrawerState}
           onCreateGroup={onCreateGroup}
+          onUpdateGroup={onUpdateGroup}
           selectedGroupId={selectedGroupId}
           setSelectedGroupId={setSelectedGroupId}
           folders={folders}
-          customerLifeCycleFolders={customerLifeCycleFolders}
           onCreateFolder={onCreateFolder}
         />
 

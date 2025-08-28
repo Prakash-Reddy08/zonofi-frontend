@@ -731,6 +731,8 @@ import WhatsappOutlinedIcon from './svgs/whatsapp-outlined-icon.svg';
 import NotifyCustomersIcon from './svgs/notify-customers-icon.svg';
 import FolderGrey from './svgs/folder-grey.svg';
 import WorkFlow from './svgs/work-flow.svg';
+import Manual from './svgs/manual.svg';
+import Automatic from './svgs/automatic.svg';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
@@ -1478,6 +1480,8 @@ export const SHARED_SVGS = {
   MappingArrow,
   KnowledgeAgent,
   AiIcon,
+  Manual,
+  Automatic,
   FunnelIcon,
   LoyalCustomersIcon,
   LoyalCustomersIconNew,
