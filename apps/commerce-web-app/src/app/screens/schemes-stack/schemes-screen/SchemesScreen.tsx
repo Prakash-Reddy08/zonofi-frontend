@@ -198,6 +198,7 @@ export const SchemesScreen: React.FC = () => {
     };
     if (shouldDelete) {
       schemeObj['isDeleted'] = true;
+      schemeObj['enabled'] = isActive;
     } else {
       schemeObj['enabled'] = !isActive;
     }
@@ -215,8 +216,8 @@ export const SchemesScreen: React.FC = () => {
     divisionFilter: string[],
     cfaFilter: string[],
     dispatchFilters?: boolean,
-    startDate?: Date,
-    endDate?: Date
+    startDate?: Date | string,
+    endDate?: Date | string
   ) => {
     if (sortBy === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
@@ -259,10 +260,8 @@ export const SchemesScreen: React.FC = () => {
       : [];
     const startDate = selectedDateFilters?.[0]
       ? dateSelectionRange?.startDate
-      : moment().subtract(30, 'days').toDate();
-    const endDate = selectedDateFilters?.[0]
-      ? dateSelectionRange?.endDate
-      : moment().toDate();
+      : '';
+    const endDate = selectedDateFilters?.[0] ? dateSelectionRange?.endDate : '';
 
     const selectedDivisions = getSelectedIds(ListInputItemOptions.divisions);
     const selectedCFAs = getSelectedIds(ListInputItemOptions.cfa);
