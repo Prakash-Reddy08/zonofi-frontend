@@ -95,24 +95,31 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
       icon: SHARED_PNGS.MetaIcon,
       heading: 'Facebook Business Manager Account',
       description:
-        'You need a Facebook Business Manager (FBM) account to create or link your WhatsApp Business profile. Make sure you have admin access.',
+        'Must be verified (Business Verification complete). Admin access required to configure WhatsApp settings.',
     },
     {
       icon: SHARED_SVGS.WhatsAppIcon,
       heading: 'WhatsApp Business Phone Number',
       description:
-        'Use a number already logged into the WhatsApp Business App. You’ll be asked to scan a QR code during setup to link it without losing chat history (coexistence mode)',
+        'A dedicated phone number not already registered on WhatsApp (Consumer or Business). Can receive international SMS or voice calls (used during verification).',
     },
     {
       icon: SHARED_SVGS.WebsiteEmail,
       heading: 'Business Website & Email',
       description:
-        'A valid website and business email help Meta verify your business faster and improve approval chances.',
+        'Publicly accessible website representing the business. Business info (email, address, phone) should match Facebook Business details.',
     },
     {
-      icon: SHARED_PNGS.LegalDocuments,
+      icon: SHARED_PNGS.FacebookSystemAccessToken,
+      heading: 'Facebook System User & Access Token',
+      description:
+        'If you are hosting WABA yourself, create a Facebook App and System User. You’ll also need a Long-Lived Access Token for secure API access.',
+    },
+    {
+      icon: SHARED_PNGS.AgentKnowledge2,
       heading: 'Legal Business Documents (if needed)',
-      description: '',
+      description:
+        'Meta may ask for legal documents like GST, PAN, or Incorporation proof. All details must match your Facebook Business profile.',
     },
   ];
 
@@ -158,10 +165,7 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
         </div>
         <div className="waba-setup-content">
           <div className="waba-pre-requirements-container">
-            <div
-              className="waba-pre-requirements-container-header"
-              style={{ marginBottom: 12 }}
-            >
+            <div className="waba-pre-requirements-container-header">
               <img
                 src={SHARED_PNGS.WabaSetupIcon}
                 alt=""
@@ -174,11 +178,12 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
                   flexDirection: 'column',
                   alignItems: 'flex-start',
                   justifyContent: 'flex-start',
+                  marginTop: 10,
                   marginBottom: 32,
                 }}
               >
                 <span
-                  style={{ fontSize: 20 }}
+                  style={{ fontSize: 20, paddingBottom: 2 }}
                   className="waba-pre-requirements-container-header-text-heading primary-font-bold"
                 >
                   WABA Setup Pre-requirements

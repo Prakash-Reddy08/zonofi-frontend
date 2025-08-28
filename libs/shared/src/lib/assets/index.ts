@@ -601,6 +601,7 @@ import AgentTasksPlaceholder from './pngs/agent-tasks-placeholder.png';
 import AgentKnowledge1 from './pngs/agent-knowledge-placeholder-1.png';
 import AgentKnowledge2 from './pngs/agent-knowledge-placeholder-2.png';
 import AgentKnowledge3 from './pngs/agent-knowledge-placeholder-3.png';
+import FacebookSystemAccessToken from './pngs/Facebook-System-AccessToken.png';
 import PdfIcon from './svgs/pdf.svg';
 import CSVIcon from './svgs/CSV.svg';
 import CloseRedIconRounded from './svgs/CloseRed.svg';
@@ -872,6 +873,7 @@ export const SHARED_PNGS = {
   AgentKnowledge1,
   AgentKnowledge2,
   AgentKnowledge3,
+  FacebookSystemAccessToken,
   WelcomeCup,
   WelcomeCard1,
   WelcomeLayer1,
