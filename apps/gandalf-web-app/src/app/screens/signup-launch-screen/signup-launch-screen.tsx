@@ -11,13 +11,6 @@ export const SignupLaunchScreen: React.FC = () => {
   // const data = decodedData ? btoa(JSON.stringify(decodedData)) : null;
 
   const [copied, setCopied] = useState<boolean>(false);
-  const [timeLeft, setTimeLeft] = useState<number>(600);
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  };
 
   const handleCopy = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -57,16 +50,6 @@ export const SignupLaunchScreen: React.FC = () => {
       );
     }
   };
-
-  useEffect(() => {
-    if (timeLeft <= 0) return () => {};
-
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [timeLeft]);
 
   return (
     <div className="signup-launch-screen">
@@ -137,11 +120,6 @@ export const SignupLaunchScreen: React.FC = () => {
               className="link-btn"
             />
           </div>
-          <span className="signup-launch-screen-link-section-expire-text primary-font-regular">
-            {timeLeft > 0
-              ? `Link expires in ${formatTime(timeLeft)} Mins`
-              : 'Link expired'}
-          </span>
         </div>
       </div>
     </div>
