@@ -135,7 +135,13 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
       ? 'Route'
       : 'Segment';
 
-  console.log('selectedGroupId', createGroupDrawerState?.groupId);
+  console.log(
+    'selectedGroupId',
+    createGroupDrawerState?.groupId,
+    extractGroupIds(folders)?.includes(createGroupDrawerState?.groupId)
+      ? createGroupDrawerState?.groupId
+      : ''
+  );
 
   return (
     <Drawer

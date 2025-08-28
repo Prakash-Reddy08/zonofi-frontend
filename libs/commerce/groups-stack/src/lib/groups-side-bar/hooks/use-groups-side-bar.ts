@@ -138,7 +138,11 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       open: true,
       heading: `Delete Folder`,
       description: `Are you sure you want to delete this  folder & added ${
-        payload.type === 'ROUTE' ? 'Routes' : 'Segments'
+        payload.type === 'ROUTE'
+          ? 'Routes'
+          : payload.type === 'CUSTOMER_LIFE_CYCLE'
+          ? 'Group'
+          : 'Segments'
       }?`,
       onClick: () => {
         deleteFolder({
@@ -190,9 +194,19 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   }) => {
     setWarningModal({
       open: true,
-      heading: `Delete ${payload.type === 'ROUTE' ? 'Route' : 'Segment'}`,
+      heading: `Delete ${
+        payload.type === 'ROUTE'
+          ? 'Route'
+          : payload.type === 'CUSTOMER_LIFE_CYCLE'
+          ? 'Group'
+          : 'Segment'
+      }`,
       description: `Are you sure you want to delete this added ${
-        payload.type === 'ROUTE' ? 'Route' : 'Segment'
+        payload.type === 'ROUTE'
+          ? 'Route'
+          : payload.type === 'CUSTOMER_LIFE_CYCLE'
+          ? 'Group'
+          : 'Segment'
       }?`,
       onClick: () => {
         deleteGroup({
