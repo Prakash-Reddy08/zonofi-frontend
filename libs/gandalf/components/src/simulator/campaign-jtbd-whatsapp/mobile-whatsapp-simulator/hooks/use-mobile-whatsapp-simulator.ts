@@ -36,6 +36,7 @@ export const useMobileWhatsappSimulator = ({
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [customer, setCustomer] = useState<CustomerSearchResponse | null>(null);
   const [msgText, setMsgText] = useState<string>('');
   const [quickReply, setQuickReply] = useState<string>('');
@@ -187,7 +188,20 @@ export const useMobileWhatsappSimulator = ({
         text: msgText.trim(),
       });
       setMsgText('');
+
+      // Clear any existing timeout
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+
+      // Set typing indicator to true
       dispatch(updateShowTypingIndicator(true));
+
+      // Set timeout to reset typing indicator after 15 seconds
+      typingTimeoutRef.current = setTimeout(() => {
+        dispatch(updateShowTypingIndicator(false));
+        typingTimeoutRef.current = null;
+      }, 15000);
     }
   };
 
@@ -283,6 +297,15 @@ export const useMobileWhatsappSimulator = ({
     }
     console.log('test: messages: ', messages);
   }, [messages]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+    };
+  }, []);
 
   return {
     chatContainerRef,
