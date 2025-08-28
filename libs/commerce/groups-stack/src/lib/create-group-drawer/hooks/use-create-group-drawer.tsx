@@ -153,19 +153,22 @@ export const useCreateGroup = ({
   React.useEffect(() => {
     setGroupName('');
     setGroupDescription('');
-    setEmoji('👉');
-    setSegmentDetailsState(segmentDetailsInitialState);
+    setEmoji('😊');
+    // setSegmentDetailsState(segmentDetailsInitialState);
   }, [createGroupDrawerState]);
 
   React.useEffect(() => {
     if (createGroupDrawerState?.type === 'CUSTOMER_LIFE_CYCLE') {
-      console.log('groupId', groupId);
       if (groupId && !_.isEmpty(groupId)) {
+        console.log('groupId', groupId);
         getGroupById({
           sellerWorkspaceId: workspaceId,
           groupId,
         });
-      } else if (_.isEmpty(segmentDetailsState?.segmentRules)) {
+      } else {
+        setGroupName('');
+        setGroupDescription('');
+        setEmoji('😊');
         onChange('segmentRules', [
           {
             id: uuidv4(),
@@ -215,7 +218,12 @@ export const useCreateGroup = ({
   }, [getAllMetricsReponse]);
 
   React.useEffect(() => {
-    if (getGroupByIdReponse?.data && getGroupByIdReponse?.isSuccess) {
+    if (
+      getGroupByIdReponse?.data &&
+      getGroupByIdReponse?.isSuccess &&
+      groupId &&
+      !_.isEmpty(groupId)
+    ) {
       const segmentRules = getGroupByIdReponse?.data?.customerGroupRules?.map(
         (item) => ({
           metricId: item?.metricId,
