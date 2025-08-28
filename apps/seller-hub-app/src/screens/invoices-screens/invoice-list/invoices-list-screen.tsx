@@ -114,13 +114,13 @@ export const InvoiceListScreen: React.FC = () => {
 
   const onInvoicePress = () => {
     dispatch(updateSendInvoiceType('sendInvoices'));
-    updateRange(appliedDateRange);
+    // updateRange(appliedDateRange);
     setPopupOpen(false);
   };
 
   const onPaymentRequest = () => {
     dispatch(updateSendInvoiceType('paymentRequest'));
-    updateRange(appliedDateRange);
+    // updateRange(appliedDateRange);
     setPopupOpen(false);
   };
 
