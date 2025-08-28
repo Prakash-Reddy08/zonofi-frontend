@@ -115,20 +115,23 @@ export const CustomerFirmCFAsDivisionView: React.FC<
       contentContainerStyle={{ paddingBottom: 30 }}
       showsVerticalScrollIndicator={false}
     >
-      <Text
-        style={[
-          { color: colors['lightTheme'].secondaryBlack },
-          globalStyles.ttHovesDemiBold10,
-          globalStyles.mH16,
-          globalStyles.mT20,
-          globalStyles.mB12,
-          globalStyles.letterSpaceOneAndtwoTenth,
-        ]}
-      >
-        {`${totalCFAs} ${Strings.CFAS} ${
-          Strings.DOT_SEPERATOR_M
-        } ${totalDivisions} ${Strings.DIVISION.toUpperCase()}`}
-      </Text>
+      {totalCFAs && totalDivisions && (
+        <Text
+          style={[
+            { color: colors['lightTheme'].secondaryBlack },
+            globalStyles.ttHovesDemiBold10,
+            globalStyles.mH16,
+            globalStyles.mT20,
+            globalStyles.mB12,
+            globalStyles.letterSpaceOneAndtwoTenth,
+          ]}
+        >
+          {`${totalCFAs} ${Strings.CFAS} ${
+            Strings.DOT_SEPERATOR_M
+          } ${totalDivisions} ${Strings.DIVISION.toUpperCase()}`}
+        </Text>
+      )}
+
       <View style={[globalStyles.pH12, globalStyles.flex1]}>
         <FlatList
           data={cfaData}
