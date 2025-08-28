@@ -520,10 +520,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   },
                 }}
                 onClick={(e) => {
-                  setSelectedCustomerGroupType(type);
-                  // setOnMove({ isFolder: false, id: id });
-                  // onMoveClick(e);
-
                   setCreateGroupDrawerState({
                     open: true,
                     type: type,

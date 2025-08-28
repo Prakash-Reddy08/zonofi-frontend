@@ -135,14 +135,6 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
       ? 'Route'
       : 'Segment';
 
-  console.log(
-    'selectedGroupId',
-    createGroupDrawerState?.groupId,
-    extractGroupIds(folders)?.includes(createGroupDrawerState?.groupId)
-      ? createGroupDrawerState?.groupId
-      : ''
-  );
-
   return (
     <Drawer
       open={createGroupDrawerState.open}
@@ -171,55 +163,64 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
           fontStyle="semibold"
           fontSize="14px"
         />
-        <CustomSvg
-          svg={SHARED_SVGS.CloseIconNewComp}
-          colors={{
-            fill: '#262626',
-          }}
-          className={`create-group-drawer-close-button`}
-          onClick={() => {
-            setCreateGroupDrawerState({
-              open: false,
-              type: 'ROUTE',
-              groupId: '',
-              isEdit: true,
-            });
-          }}
-        />
-        {!createGroupDrawerState?.isEdit && (
-          <Button
-            variant="outlined"
-            startIcon={
-              <div style={{ color: '#32A7E8' }}>
-                <SHARED_SVGS.EditIcon />
-              </div>
-            }
+
+        <div>
+          {!createGroupDrawerState?.isEdit && (
+            <Button
+              variant="outlined"
+              startIcon={
+                <CustomSvg
+                  svg={SHARED_SVGS.EditIcon}
+                  colors={{
+                    fill: '#32A7E8',
+                  }}
+                  height={20}
+                  width={20}
+                />
+              }
+              onClick={() => {
+                setCreateGroupDrawerState({
+                  open: true,
+                  type: selectedCustomerGroupType,
+                  groupId: createGroupDrawerState?.groupId,
+                  isEdit: true,
+                });
+              }}
+              sx={{
+                color: '#33A7E8',
+                textTransform: 'none',
+                borderColor: '#33A7E8',
+                width: '129px',
+                height: '36px',
+                marginRight: '16px',
+                fontSize: {
+                  xs: 14,
+                  sm: 14,
+                  md: 14,
+                  lg: 14,
+                  xl: 16,
+                },
+              }}
+            >
+              <span className="primary-font-semibold">Edit</span>
+            </Button>
+          )}
+          <CustomSvg
+            svg={SHARED_SVGS.CloseIconNewComp}
+            colors={{
+              fill: '#262626',
+            }}
+            className={`create-group-drawer-close-button`}
             onClick={() => {
               setCreateGroupDrawerState({
-                open: true,
-                type: selectedCustomerGroupType,
-                groupId: createGroupDrawerState?.groupId,
+                open: false,
+                type: 'ROUTE',
+                groupId: '',
                 isEdit: true,
               });
             }}
-            sx={{
-              color: '#33A7E8',
-              textTransform: 'none',
-              borderColor: '#33A7E8',
-              width: '129px',
-              height: '36px',
-              fontSize: {
-                xs: 14,
-                sm: 14,
-                md: 14,
-                lg: 14,
-                xl: 16,
-              },
-            }}
-          >
-            <span className="primary-font-semibold">Edit</span>
-          </Button>
-        )}
+          />
+        </div>
       </div>
 
       <div style={{ overflowY: 'scroll', maxHeight: '82%' }}>
@@ -318,7 +319,13 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
               </div>
             </>
           ) : (
-            <div style={{ gap: 16 }}>
+            <div
+              style={{
+                gap: 16,
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+              }}
+            >
               <div>
                 <GetString
                   text={'Group Name*'}
@@ -1037,6 +1044,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                 style={{
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
+                  ...globalStyles.mT16,
                   gap: 4,
                 }}
               >

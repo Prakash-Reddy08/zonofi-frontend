@@ -160,7 +160,6 @@ export const useCreateGroup = ({
   React.useEffect(() => {
     if (createGroupDrawerState?.type === 'CUSTOMER_LIFE_CYCLE') {
       if (groupId && !_.isEmpty(groupId)) {
-        console.log('groupId', groupId);
         getGroupById({
           sellerWorkspaceId: workspaceId,
           groupId,
@@ -251,7 +250,23 @@ export const useCreateGroup = ({
       setSegmentDetailsState({
         name: getGroupByIdReponse?.data?.name,
         description: getGroupByIdReponse?.data?.description,
-        segmentRules: segmentRules,
+        segmentRules:
+          segmentRules?.length > 0
+            ? segmentRules
+            : [
+                {
+                  id: uuidv4(),
+                  metricId: '',
+                  metricPeriod: '',
+                  operator: '',
+                  metricValue: '',
+                  metricName: '',
+                  valueFrom: '',
+                  valueTo: '',
+                  sequence: 1,
+                  groupOperator: 'AND',
+                },
+              ],
       });
     }
   }, [getGroupByIdReponse, metricOptions]);

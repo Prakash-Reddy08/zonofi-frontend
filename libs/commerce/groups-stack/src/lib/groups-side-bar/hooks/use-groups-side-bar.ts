@@ -279,11 +279,15 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       successMsg: `${
         renameGroupRes?.data?.customerGroupType === 'ROUTE'
           ? 'Route'
+          : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+          ? 'Group'
           : 'Segment'
       } renamed successfully`,
       errorMsg: `Failed to rename ${
         renameGroupRes?.data?.customerGroupType === 'ROUTE'
           ? 'Route'
+          : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+          ? 'Group'
           : 'Segment'
       }`,
     },
@@ -292,6 +296,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         deleteGroupRes?.data?.customerGroupType
           ? deleteGroupRes?.data?.customerGroupType === 'ROUTE'
             ? 'Route'
+            : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+            ? 'Group'
             : 'Segment'
           : 'Group'
       } deleted successfully`,
@@ -299,6 +305,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         deleteGroupRes?.data?.customerGroupType
           ? deleteGroupRes?.data?.customerGroupType === 'ROUTE'
             ? 'Route'
+            : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+            ? 'Group'
             : 'Segment'
           : 'Group'
       }`,
