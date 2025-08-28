@@ -69,7 +69,7 @@ export const CampaignDetailsScreen: React.FC<
   // API Hooks
   const { fetchCampaignByIdApiCall, campaignDetails } = useCampaignDetails(
     campaignId,
-    selectedHeaderOptionId
+    selectedHeaderOptionId,
   );
 
   const {
@@ -144,12 +144,12 @@ export const CampaignDetailsScreen: React.FC<
                 },
               },
             },
-          })
+          }),
         );
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
-          })
+          }),
         );
 
         dispatch(
@@ -163,15 +163,15 @@ export const CampaignDetailsScreen: React.FC<
                 },
               },
             },
-          })
+          }),
         );
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
-          })
+          }),
         );
       };
-    }, [])
+    }, []),
   );
 
   // Handlers
@@ -196,7 +196,7 @@ export const CampaignDetailsScreen: React.FC<
       prevTabs.map((tab) => ({
         ...tab,
         isSelected: tab.id === item.id,
-      }))
+      })),
     );
   }, []);
 
@@ -221,8 +221,8 @@ export const CampaignDetailsScreen: React.FC<
               updateHeaderSteps(
                 fromScreen === ZONOAPPROUTES.THREAD_SCREEN
                   ? fromThreadsteps
-                  : fromPromotionsteps
-              )
+                  : fromPromotionsteps,
+              ),
             );
             //@ts-ignore
             navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
@@ -233,7 +233,7 @@ export const CampaignDetailsScreen: React.FC<
         },
       },
     ],
-    [campaignId, fromScreen]
+    [campaignId, fromScreen],
   );
 
   const subHeaderText = useMemo(
@@ -241,9 +241,9 @@ export const CampaignDetailsScreen: React.FC<
       campaignDetails?.isLoading
         ? '....'
         : moment(campaignDetails.data?.createdDate).format(
-            'MMMM D, YYYY h:mm A'
+            'MMMM D, YYYY h:mm A',
           ),
-    [campaignDetails]
+    [campaignDetails],
   );
 
   const tabViews = useMemo(
@@ -291,7 +291,7 @@ export const CampaignDetailsScreen: React.FC<
       productCount,
       productConfig,
       allSendCampaignApiLoading,
-    ]
+    ],
   );
 
   return (
@@ -303,7 +303,7 @@ export const CampaignDetailsScreen: React.FC<
         onGoBack={handleGoBack}
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        onMenuOptionClick={campaignWrite && handleMenuToggle}
+        // onMenuOptionClick={campaignWrite && handleMenuToggle}
       />
       <SelectionTabs
         selectionTabs={headerTabs as SelectedTabData[]}
