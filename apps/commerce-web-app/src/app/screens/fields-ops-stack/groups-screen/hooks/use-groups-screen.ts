@@ -110,13 +110,18 @@ export const useGroups = () => {
         ...data,
         customerGroupType: 'CUSTOMER_LIFE_CYCLE' as CustomerGroupType,
       })) ?? [];
+
+  const segments =
+    allGroupsResponse?.data?.find((x) => x?.groupType === 'SEGMENT')?.folders ??
+    [];
+  const routes =
+    allGroupsResponse?.data?.find((x) => x?.groupType === 'ROUTE')?.folders ??
+    [];
   const folders_ =
-    allGroupsResponse?.data
-      ?.find((x) => x?.groupType === 'SEGMENT' || x?.groupType === 'ROUTE')
-      ?.folders?.map((data) => ({
-        ...data,
-        customerGroupType: 'SEGMENT' as CustomerGroupType,
-      })) ?? [];
+    [...segments, ...routes]?.map((data) => ({
+      ...data,
+      customerGroupType: 'SEGMENT' as CustomerGroupType,
+    })) ?? [];
 
   const flattenSelectedTreeData = (treeData: any, parentId = null) => {
     const selectedItems = [];
