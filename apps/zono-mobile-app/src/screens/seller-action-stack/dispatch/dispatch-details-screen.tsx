@@ -61,7 +61,7 @@ export const DispatchDetailsScreen: React.FC<
       dispatchDetailsRes.isUninitialized ||
       dispatchDetailsRes.isFetching ||
       dispatchDetailsRes.isLoading,
-    [dispatchDetailsRes]
+    [dispatchDetailsRes],
   );
 
   const { downloadFile, isFileExists } = useDownloadFile({
@@ -77,7 +77,7 @@ export const DispatchDetailsScreen: React.FC<
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
-        })
+        }),
       );
     },
   });
@@ -111,7 +111,7 @@ export const DispatchDetailsScreen: React.FC<
   }, [getDocumentsRes, fileExtensionState]);
 
   const dispatchStatusObj = getDispatchStatus(
-    String(dispatchDetailsRes.data?.status)
+    String(dispatchDetailsRes.data?.status),
   );
 
   const dispatchInfo = {
@@ -236,7 +236,9 @@ export const DispatchDetailsScreen: React.FC<
     >
       <TopHeader
         headerText={
-          loading ? '....' : dispatchDetailsRes.data?.dispatchDocNumber
+          loading
+            ? '....'
+            : (dispatchDetailsRes.data?.dispatchDocNumber ?? '....')
         }
         subHeaderText={Strings.DISPATCH_NOTE}
         onGoBack={() => {

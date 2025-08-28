@@ -87,7 +87,7 @@ export const DispatchSectionCard: React.FC<DispatchSectionCardProps> = ({
                       globalStyles.ttHovesMedium14,
                       {
                         color: colors['lightTheme'].black,
-                        maxWidth: ACTUAL_WIDTH * 0.7,
+                        maxWidth: ACTUAL_WIDTH * 0.65,
                       },
                     ]}
                   >
@@ -97,7 +97,7 @@ export const DispatchSectionCard: React.FC<DispatchSectionCardProps> = ({
                   </Text>
                 </View>
               </View>
-            )
+            ),
           )}
         </View>
       ) : (

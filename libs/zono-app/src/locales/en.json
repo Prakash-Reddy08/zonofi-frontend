@@ -124,6 +124,7 @@
   "QUANTITY": "Quantity",
   "PCS_X": "X Pcs",
   "BOX_X": "X Box",
+  "BOX": "Box",
   "STOCK_SALES": "Stock And Sales",
   "SALES_30_DAYS": "Sales (Last 30 days)",
   "INV_DAYS": "Inventory Days",
