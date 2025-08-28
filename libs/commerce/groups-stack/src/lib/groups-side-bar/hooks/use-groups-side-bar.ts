@@ -54,13 +54,23 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         ...data,
         customerGroupType: 'CUSTOMER_LIFE_CYCLE' as CustomerGroupType,
       })) ?? [];
-  const segmentFolders =
+
+  const segments =
     allGroupsResponse?.data
       ?.find((x) => x?.groupType === 'SEGMENT')
       ?.folders?.map((data) => ({
         ...data,
         customerGroupType: 'SEGMENT' as CustomerGroupType,
       })) ?? [];
+  const routes =
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'ROUTE')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'ROUTE' as CustomerGroupType,
+      })) ?? [];
+
+  const folders = lastPath === 'routes' ? routes : segments;
 
   const [searchText, setSearchText] = useState('');
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false);
@@ -361,7 +371,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   }, [searchText]);
 
   const foldersData = {
-    data: filteredFolders ?? segmentFolders,
+    data: filteredFolders ?? folders,
     customerLifeCycleFolders,
     isLoading: allGroupsResponse?.isLoading,
     isError: allGroupsResponse?.isError,
