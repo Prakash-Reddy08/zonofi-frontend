@@ -280,6 +280,7 @@ export const MobileWhatsappSimulator: React.FC<
                 label={'I Want to Try More'}
                 onClick={() => {
                   setShowAgentWorkingModal(false);
+                  sendSampleQuestion('');
                 }}
                 className="more-btn"
               />
