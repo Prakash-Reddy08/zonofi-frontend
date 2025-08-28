@@ -27,6 +27,7 @@ interface PublishWhatsapp {
   customerPhone: string;
   text?: string;
   type?: string;
+  intent?: string;
   reaction?: string;
   replyText?: string;
   contextId?: string;
@@ -120,6 +121,7 @@ export const usePublishMessage = () => {
     customerPhone,
     text,
     type = 'text',
+    intent,
     reaction,
     replyText,
     contextId,
@@ -174,9 +176,9 @@ export const usePublishMessage = () => {
                               message_id: contextId,
                               emoji: reaction,
                             },
-                            intent: 'trial',
                           }
                         : {}),
+                      ...(intent ? { intent: intent } : {}),
                     },
                   ],
                 },
