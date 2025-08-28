@@ -1,5 +1,11 @@
 import React from 'react';
-import { TouchableOpacity, View, TextStyle, ViewStyle } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  TextStyle,
+  ViewStyle,
+  TouchableOpacityProps,
+} from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH } from '../constants';
@@ -9,26 +15,31 @@ interface DualButtonRowProps {
   leftButtonText: string;
   leftButtonStyle?: ViewStyle;
   leftTextStyle?: TextStyle;
-  leftOnPress: () => void;
+  leftOnPress?: () => void;
   leftButtonLoader?: boolean;
+  leftProps?: TouchableOpacityProps;
+
   rightButtonText: string;
   rightButtonStyle?: ViewStyle;
   rightTextStyle?: TextStyle;
-  rightOnPress: () => void;
+  rightOnPress?: () => void;
   rightButtonLoader?: boolean;
+  rightProps?: TouchableOpacityProps;
 }
-
 export const DualButtonRow: React.FC<DualButtonRowProps> = ({
   leftButtonText = '',
   leftButtonStyle,
   leftTextStyle,
   leftOnPress = () => {},
   leftButtonLoader = false,
+  leftProps,
+
   rightButtonText = '',
   rightButtonStyle,
   rightTextStyle,
   rightOnPress = () => {},
   rightButtonLoader = false,
+  rightProps,
 }) => {
   return (
     <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
@@ -46,6 +57,7 @@ export const DualButtonRow: React.FC<DualButtonRowProps> = ({
           },
         ]}
         onPress={leftOnPress}
+        {...leftProps}
       >
         {leftButtonLoader ? (
           <ActivityIndicator
@@ -78,6 +90,7 @@ export const DualButtonRow: React.FC<DualButtonRowProps> = ({
           },
         ]}
         onPress={rightOnPress}
+        {...rightProps}
       >
         {rightButtonLoader ? (
           <ActivityIndicator
