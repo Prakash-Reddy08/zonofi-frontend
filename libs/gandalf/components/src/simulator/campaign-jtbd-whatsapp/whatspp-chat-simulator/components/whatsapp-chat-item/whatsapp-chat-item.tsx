@@ -126,7 +126,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           </span>
         )}
         {renderedComponents}
-        {!intent?.endsWith('agent') && (
+        {intent?.endsWith('agent') && (
           <>
             <span className="whatsapp-chat-item-extra primary-font-regular">
               -----------------------------------
