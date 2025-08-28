@@ -63,6 +63,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     msgType,
     deleted,
     reactions,
+    intent,
   } = useGetMessageData(envelope);
 
   const renderedComponents = useRenderTemplateUi(
@@ -73,7 +74,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   const isTourActive = useAppSelector(getIsTourActive);
   const feedback = getEmojiFromUnicode(reactions?.[0]?.emoji);
 
-  const [showFeedbackButtons, setShowFeedbackButtons] = useState<boolean>(true);
+  const [showFeedbackButtons, setShowFeedbackButtons] = useState<boolean>(
+    intent?.endsWith('agent') || false
+  );
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
 
@@ -83,6 +86,11 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
       } primary-font-regular`}
       data-key={msgId}
+      style={
+        variant === 'sender' && showFeedbackButtons
+          ? { paddingBottom: '30px' }
+          : {}
+      }
     >
       <div
         className={`message-template tertiary-font-regular whatsapp-chat-item-body ${

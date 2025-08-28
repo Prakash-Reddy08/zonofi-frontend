@@ -451,5 +451,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     channelId: channel,
     generateFileUrlPayload,
     customerId,
+    intent,
   };
 };
