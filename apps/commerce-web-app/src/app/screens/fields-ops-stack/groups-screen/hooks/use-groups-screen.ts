@@ -103,6 +103,21 @@ export const useGroups = () => {
     return navigateFunctions.navigateToSegments();
   };
 
+  const customerLifeCycleFolders =
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'CUSTOMER_LIFE_CYCLE' as CustomerGroupType,
+      })) ?? [];
+  const segmentFolders =
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'SEGMENT')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'SEGMENT' as CustomerGroupType,
+      })) ?? [];
+
   const flattenSelectedTreeData = (treeData: any, parentId = null) => {
     const selectedItems = [];
 
@@ -284,7 +299,8 @@ export const useGroups = () => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-      customerGroupTypes: lastPath === 'routes' ? ['ROUTE'] : ['SEGMENT'],
+      customerGroupTypes:
+        lastPath === 'routes' ? ['ROUTE'] : ['CUSTOMER_LIFE_CYCLE', 'SEGMENT'],
     });
   };
 
@@ -386,7 +402,7 @@ export const useGroups = () => {
     });
   };
 
-  const data = allGroupsResponse?.data?.[0]?.folders?.filter(
+  const data = segmentFolders?.filter(
     (x) => x?.name === 'Routes' || x?.name === 'Segments'
   );
 
@@ -543,5 +559,6 @@ export const useGroups = () => {
     actionToastData,
     fetchAllGroups,
     lastPath,
+    customerLifeCycleFolders,
   };
 };
