@@ -660,6 +660,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
       campaignData?.audienceType &&
         formData.append('audienceType', campaignData?.audienceType);
+
       if (campaignData?.audienceType === 'dynamic') {
         if (campaignData?.selectedTab === 0) {
           campaignData?.dynamicSegmentIds?.map((id) => {

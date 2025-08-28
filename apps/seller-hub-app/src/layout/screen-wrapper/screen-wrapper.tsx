@@ -23,7 +23,9 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
       {headerProps && <Header {...headerProps} />}
       <View
         onScroll={onScroll}
-        className={`screen-children ${childrenClassName}`}
+        className={`screen-children ${childrenClassName} ${
+          headerProps?.showSearchWindow ? 'extra-padding' : ''
+        }`}
       >
         {children}
       </View>
