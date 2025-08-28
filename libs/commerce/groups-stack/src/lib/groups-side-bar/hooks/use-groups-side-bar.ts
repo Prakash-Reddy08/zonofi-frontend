@@ -47,6 +47,21 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     null
   );
 
+  const customerLifeCycleFolders =
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'CUSTOMER_LIFE_CYCLE' as CustomerGroupType,
+      })) ?? [];
+  const segmentFolders =
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'SEGMENT')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'SEGMENT' as CustomerGroupType,
+      })) ?? [];
+
   const [searchText, setSearchText] = useState('');
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false);
   type ToastType =
@@ -68,7 +83,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-      customerGroupTypes: lastPath === 'routes' ? ['ROUTE'] : ['SEGMENT'],
+      customerGroupTypes:
+        lastPath === 'routes' ? ['ROUTE'] : ['CUSTOMER_LIFE_CYCLE', 'SEGMENT'],
     });
   };
 
@@ -345,7 +361,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   }, [searchText]);
 
   const foldersData = {
-    data: filteredFolders ?? (allGroupsResponse?.data?.[0]?.folders || []),
+    data: filteredFolders ?? segmentFolders,
+    customerLifeCycleFolders,
     isLoading: allGroupsResponse?.isLoading,
     isError: allGroupsResponse?.isError,
   };

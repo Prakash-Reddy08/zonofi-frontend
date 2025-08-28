@@ -34,6 +34,7 @@ interface CustomerGroupItem {
 export interface FolderItem {
   id: string;
   name: string;
+  customerGroupType?: CustomerGroupType;
   customerGroups: CustomerGroupListItem[];
   subFolders: FolderItem[];
 }
@@ -247,6 +248,7 @@ export interface GetGroupMembersResponse {
   startRecord: number;
   endRecord: number;
   totalPages: number;
+  totalRecords: number;
 }
 
 export interface CustomerGroupMember {
@@ -255,9 +257,25 @@ export interface CustomerGroupMember {
   companyName: string;
   phone: string;
   address: string;
-  customerId: string;
   divisionIds: string[];
   cfaIds: string[];
+  customerId: string;
+  customerName: string;
+  customerFirmName: string;
+  distributorCode: string;
+  totalOrders: string;
+  totalOrderValue: string;
+  totalPayments: string;
+  totalInvoiceValue: string;
+  outstandingAmount: string;
+  averageItemsPerOrder: string;
+  averageOrderValue: string;
+  averageInvoiceValue: string;
+  routes: string;
+  segments: string;
+  mobileNumber: string;
+  totalPaymentValue: string;
+  daysSinceLastOrder: string;
 }
 export interface GetGroupMembersRequest {
   groupId: string;
@@ -310,4 +328,35 @@ export interface GroupMembersFilterResponse {
     id: string;
     code: string;
   }[];
+}
+
+export interface GetGroupByIdResponse {
+  name: string;
+  description: string;
+  id: string;
+  customerGroupType: string;
+  parentId: null;
+  sellerWorkspaceId: string;
+  emojiId: string;
+  isActive: boolean;
+  isAutomatic: boolean;
+  isDefaultLifeCycle: boolean;
+  customerGroupRules: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    segmentId: string;
+    groupId: string;
+    metricPeriod: string;
+    operator: string;
+    metricValue: string;
+    sequence: number;
+    groupOperator: string;
+    metricId: string;
+    query: string;
+  }[];
+}
+export interface GetGroupByIdRequest {
+  sellerWorkspaceId: string;
+  groupId: string;
 }

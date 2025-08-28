@@ -9,9 +9,6 @@ import {
   Popover,
   MenuList,
   MenuItem,
-  TextField,
-  CircularProgress,
-  Typography,
   Skeleton,
 } from '@mui/material';
 import {
@@ -21,13 +18,7 @@ import {
 } from '@mui/icons-material';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
 import './groups-side-bar.scss';
-import {
-  CustomerGroupType,
-  FolderItem,
-  SiftScreenEnum,
-  clearAppliedFiltersByScreen,
-  dispatch,
-} from '@zonofi/seller-rtk-store';
+import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
   EmptyViewNew,
@@ -35,13 +26,12 @@ import {
   SHARED_SVGS,
   globalStyles,
 } from '@zonofi/shared';
-import { Emoji } from 'emoji-picker-react';
-import { getEmojiFromUnicode } from '@zonofi/chats-common';
 import MoveFolderPopover from '../move-folder/move-folder';
 
 interface GroupsSidebarPanelProps {
   foldersData: {
     data: FolderItem[];
+    customerLifeCycleFolders: FolderItem[];
     isLoading: boolean;
     isError: boolean;
   };
@@ -129,16 +119,22 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   selectedMember,
   selectedGroupId,
 }) => {
-  const { data: folders, isLoading, isError } = foldersData;
+  const { data, customerLifeCycleFolders } = foldersData;
 
-  // only first two are roots
+  const folders = [...customerLifeCycleFolders, ...data];
+
+  // only first three are roots
   const segRoot = folders?.find((x) => x?.name === 'Segments');
   const routeRoot = folders?.find((x) => x?.name === 'Routes');
+  const LifeCycleRoot = folders?.find(
+    (x) => x?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+  );
   const roots: Array<{ node: FolderItem; type: CustomerGroupType }> = [];
   if (segRoot) roots.push({ node: segRoot, type: 'SEGMENT' });
   if (routeRoot) roots.push({ node: routeRoot, type: 'ROUTE' });
+  if (LifeCycleRoot)
+    roots.push({ node: LifeCycleRoot, type: 'CUSTOMER_LIFE_CYCLE' });
   const seeded = useRef(false);
-  const [processedData, setProcessedData] = useState(null);
   const hasUpdatedRef = useRef(false);
 
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -535,6 +531,8 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   rootType && level === 0
                     ? rootType === 'SEGMENT'
                       ? 'Segments'
+                      : rootType === 'CUSTOMER_LIFE_CYCLE'
+                      ? 'Customer Life Cycle'
                       : 'Routes'
                     : folder.name
                 }

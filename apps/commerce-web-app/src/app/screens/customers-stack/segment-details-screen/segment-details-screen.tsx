@@ -157,19 +157,19 @@ export const SegmentDetailsScreen: React.FC = () => {
           />
         ),
         customerCode: (
-          <Tooltip
-            title={item?.customerCode}
-            componentsProps={{
-              tooltip: {
-                sx: {
-                  fontSize: '12px',
-                  padding: '5px 10px',
-                },
-              },
-            }}
-          >
-            <GetString text={titleTruncate(item?.customerCode, 24)} />
-          </Tooltip>
+          // <Tooltip
+          //   title={item?.customerCode}
+          //   componentsProps={{
+          //     tooltip: {
+          //       sx: {
+          //         fontSize: '12px',
+          //         padding: '5px 10px',
+          //       },
+          //     },
+          //   }}
+          // >
+          <GetString text={titleTruncate(item?.customerCode, 24)} />
+          // </Tooltip>
         ),
         routes: <Chips tags={routeChips} />,
         segments: <Chips tags={segmentsChips} />,
