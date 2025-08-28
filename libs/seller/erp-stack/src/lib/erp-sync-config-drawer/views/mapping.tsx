@@ -18,12 +18,13 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
 import { useLocation } from 'react-router-dom';
 import { ColumnMappingDropDown, TextPair } from '../../helpers';
+import { ZoInputText } from '@zonofi/zo-components';
 
 interface MappingProps {
   onMappingComplete: () => any;
@@ -47,7 +48,7 @@ export const Mapping: React.FC<MappingProps> = ({
       value: string;
     }[]
   >([]);
-
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
   const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
@@ -251,11 +252,12 @@ export const Mapping: React.FC<MappingProps> = ({
         companyCode: workspaceCode,
         columnMapping: columnMapping,
         customAttributes: customAttributes,
+        headerRowNumber: rowNumber,
       },
     });
   };
 
-  useEffect(() => {
+  const getColumnMapping = (headerRowNumber: number) => {
     const params = new URLSearchParams(location.search);
     const latestErpId = params.get('id');
     let master = selectedMaster?.split(' ')?.[0];
@@ -274,8 +276,12 @@ export const Mapping: React.FC<MappingProps> = ({
         workspaceId,
         ...(beatType ? { beatPlanType: beatType } : {}),
         ...(latestErpId ? { erpSyncBatchId: latestErpId } : {}),
+        headerRowNumber,
       },
     });
+  };
+  useEffect(() => {
+    getColumnMapping(rowNumber);
   }, [selectedMaster]);
 
   useEffect(() => {
@@ -579,6 +585,28 @@ export const Mapping: React.FC<MappingProps> = ({
               />
             </div>
           </div> */}
+          <div className="column-mapping-row-input primary-font-regular">
+            <img src={SHARED_SVGS.InfoIconBlack} alt="" />
+            Column mapping should start from
+            <ZoInputText
+              customZoInputContainerStyle={{
+                width: '44px',
+              }}
+              name=""
+              onBlur={() => {}}
+              inputFieldProps={{
+                onChange: (e) => {
+                  setRowNumber(e.target.valueAsNumber);
+                  if (e.target.valueAsNumber && e.target.valueAsNumber > 0) {
+                    getColumnMapping(e.target.valueAsNumber);
+                  }
+                },
+                type: 'number',
+                value: rowNumber,
+              }}
+            />
+            row
+          </div>
           <div className="erp-config-mapping-table">
             <AllInclusiveTable
               columns={columns}

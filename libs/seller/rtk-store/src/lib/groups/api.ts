@@ -25,6 +25,8 @@ import {
   MoveGroupsResponse,
   MoveGroupsRequest,
   GroupMembersFilterResponse,
+  GetGroupByIdResponse,
+  GetGroupByIdRequest,
 } from './model';
 import {
   ListInputItemOptions,
@@ -49,6 +51,17 @@ export const groupsApi = Api.injectEndpoints({
             ...otherParams,
             random: Math.random(),
           },
+        };
+      },
+    }),
+    //
+    getGroupById: builder.query<GetGroupByIdResponse, GetGroupByIdRequest>({
+      query(arg) {
+        const { groupId, ...otherParams } = arg;
+        return {
+          url: `hub/orgs/api/customer-group/${groupId}`,
+          method: 'GET',
+          params: otherParams,
         };
       },
     }),
@@ -286,4 +299,5 @@ export const {
   useCreateGroupFolderMutation,
   useDeleteGroupFolderMutation,
   useRenameGroupFolderMutation,
+  useLazyGetGroupByIdQuery,
 } = groupsApi;

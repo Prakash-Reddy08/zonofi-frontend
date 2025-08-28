@@ -195,6 +195,7 @@ import { ReactComponent as TagIcon } from './svgs/orderTag-icon.svg';
 import iconInfo from './svgs/icon-info.svg';
 import Rupee from './svgs/rupee.svg';
 import ColumnIcon from './svgs/column-icon.svg';
+import Rename from './svgs/rename.svg';
 
 import CloseBlueIcon from './svgs/close_blue.svg';
 import CloseWhiteIcon from './svgs/close_white.svg';
@@ -601,6 +602,7 @@ import AgentTasksPlaceholder from './pngs/agent-tasks-placeholder.png';
 import AgentKnowledge1 from './pngs/agent-knowledge-placeholder-1.png';
 import AgentKnowledge2 from './pngs/agent-knowledge-placeholder-2.png';
 import AgentKnowledge3 from './pngs/agent-knowledge-placeholder-3.png';
+import FacebookSystemAccessToken from './pngs/Facebook-System-AccessToken.png';
 import PdfIcon from './svgs/pdf.svg';
 import CSVIcon from './svgs/CSV.svg';
 import CloseRedIconRounded from './svgs/CloseRed.svg';
@@ -729,6 +731,8 @@ import OrderFormatIcon from './svgs/order-format-icon.svg';
 import OrderFormatIconNew from './svgs/order-format-iconNew.svg';
 import WhatsappOutlinedIcon from './svgs/whatsapp-outlined-icon.svg';
 import NotifyCustomersIcon from './svgs/notify-customers-icon.svg';
+import FolderGrey from './svgs/folder-grey.svg';
+import WorkFlow from './svgs/work-flow.svg';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
@@ -872,6 +876,7 @@ export const SHARED_PNGS = {
   AgentKnowledge1,
   AgentKnowledge2,
   AgentKnowledge3,
+  FacebookSystemAccessToken,
   WelcomeCup,
   WelcomeCard1,
   WelcomeLayer1,
@@ -1461,6 +1466,9 @@ export const SHARED_SVGS = {
   Chat,
   Esacalate,
   Ledger,
+  FolderGrey,
+  Rename,
+  WorkFlow,
   OrderAgent: Order_,
   Parse,
   PaymentAgent: Payment_,

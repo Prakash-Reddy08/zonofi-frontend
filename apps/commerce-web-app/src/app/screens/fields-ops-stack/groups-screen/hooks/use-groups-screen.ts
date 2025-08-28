@@ -103,6 +103,29 @@ export const useGroups = () => {
     return navigateFunctions.navigateToSegments();
   };
 
+  const customerLifeCycleFolders =
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'CUSTOMER_LIFE_CYCLE' as CustomerGroupType,
+      })) ?? [];
+
+  const segments =
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'SEGMENT')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'SEGMENT' as CustomerGroupType,
+      })) ?? [];
+  const routes =
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'ROUTE')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'ROUTE' as CustomerGroupType,
+      })) ?? [];
+
   const flattenSelectedTreeData = (treeData: any, parentId = null) => {
     const selectedItems = [];
 
@@ -284,7 +307,8 @@ export const useGroups = () => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-      customerGroupTypes: lastPath === 'routes' ? ['ROUTE'] : ['SEGMENT'],
+      customerGroupTypes:
+        lastPath === 'routes' ? ['ROUTE'] : ['CUSTOMER_LIFE_CYCLE', 'SEGMENT'],
     });
   };
 
@@ -377,7 +401,7 @@ export const useGroups = () => {
         isActive: true,
         isAutomatic: false,
         isDefaultLifeCycle: false,
-        customerGroupRule: [],
+        customerGroupRules: [],
         name: payload.name,
         parentId: selectedGroupId,
         emojiId: payload.emojiId,
@@ -386,14 +410,7 @@ export const useGroups = () => {
     });
   };
 
-  const data = allGroupsResponse?.data?.[0]?.folders?.filter(
-    (x) => x?.name === 'Routes' || x?.name === 'Segments'
-  );
-
-  const folders =
-    selectedCustomerGroupType === 'ROUTE'
-      ? data?.filter((x) => x?.name === 'Routes')
-      : data?.filter((x) => x?.name === 'Segments');
+  const folders = selectedCustomerGroupType === 'ROUTE' ? routes : segments;
 
   const checkboxData = {
     checkboxIcon: (() => {
@@ -543,5 +560,6 @@ export const useGroups = () => {
     actionToastData,
     fetchAllGroups,
     lastPath,
+    customerLifeCycleFolders,
   };
 };

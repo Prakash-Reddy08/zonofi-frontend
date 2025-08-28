@@ -32,7 +32,7 @@ export const useErpColumnMapping = () => {
       value: string;
     }[]
   >([]);
-
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
   const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
@@ -185,17 +185,19 @@ export const useErpColumnMapping = () => {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
         customAttributes: customAttributes,
+        headerRowNumber: rowNumber,
       },
     });
   };
 
   useEffect(() => {
-    if (activeStep && activeStep !== 'ERROR') {
+    if (activeStep && activeStep !== 'ERROR' && rowNumber && rowNumber > 0) {
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: erpSyncBatchId,
           master: codeToMaster[activeStep],
           workspaceId,
+          headerRowNumber: rowNumber,
         },
       });
     }
@@ -357,5 +359,7 @@ export const useErpColumnMapping = () => {
     mappedValue,
     totalValue,
     percentage,
+    rowNumber,
+    setRowNumber,
   };
 };

@@ -1,22 +1,20 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import './invoice-list-screen.scss';
 import {
   getTextFromRange,
   useInvoiceList,
-  SearchByCriteria,
   useUrlDateRange,
   DateRangeFilter,
   useCustomDateRange,
-  getSearchCriterias,
   InvoiceList,
   FilterModal,
   InvoiceStatusEnum,
-  SVGS,
   View,
   TouchableOpacity,
   Text,
   SELLER_WEBAPP_ROUTES,
   CommonButton,
+  InvoiceActions,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
@@ -34,11 +32,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
-import { useLocation, useNavigate } from 'react-router-dom';
-
-import Popup from 'reactjs-popup';
-
+import { useNavigate } from 'react-router-dom';
 import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
 import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
@@ -58,14 +52,6 @@ export const InvoiceListScreen: React.FC = () => {
     lastPath,
     onInvoiceItemPress,
     onScroll,
-    onSearchCancel,
-    selectedCriteria,
-    setSelectedCriteria,
-    updateSearchParameter,
-    searchResult,
-    searchParameter,
-    searchFilterKey,
-    setSearchFilterKey,
     statusFilters,
     showFilter,
     setShowFilter,
@@ -78,22 +64,12 @@ export const InvoiceListScreen: React.FC = () => {
     handleSendBulkInvoice,
     setAppliedStatus,
     handleSelectAll,
+    searchKey,
+    onSearchCancel,
   } = useInvoiceList();
-
-  const location = useLocation();
-  const path = location.pathname.split('/').pop();
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
-
-  const [popupOpen, setPopupOpen] = useState(false);
-
-  const dataToRender =
-    ['invoiceId', 'customerId'].includes(searchParameter?.parameterId) &&
-    searchResult &&
-    searchResult?.length > 0
-      ? searchResult
-      : invoiceData;
 
   const chips = useMemo(
     () => [
@@ -112,35 +88,15 @@ export const InvoiceListScreen: React.FC = () => {
     [appliedDateRange, statusFilters]
   );
 
-  const onInvoicePress = () => {
+  const onInvoicePress = useCallback(() => {
     dispatch(updateSendInvoiceType('sendInvoices'));
-    // updateRange(appliedDateRange);
-    setPopupOpen(false);
-  };
+    updateRange(appliedDateRange);
+  }, []);
 
-  const onPaymentRequest = () => {
+  const onPaymentRequest = useCallback(() => {
     dispatch(updateSendInvoiceType('paymentRequest'));
-    // updateRange(appliedDateRange);
-    setPopupOpen(false);
-  };
-
-  const toolTipAction = useMemo(
-    () => [
-      {
-        key: 'paymentRequest',
-        icon: SVGS.SendPayment,
-        text: 'Send Payment Request',
-        onPress: onPaymentRequest,
-      },
-      {
-        key: 'sendInvoices',
-        icon: SVGS.SendInvoice,
-        text: 'Send Invoices',
-        onPress: onInvoicePress,
-      },
-    ],
-    [onPaymentRequest, onInvoicePress]
-  );
+    updateRange(appliedDateRange);
+  }, []);
 
   const getTitle = () => {
     if (sendInvoicesType === 'paymentRequest') return 'Send Payment Request';
@@ -166,9 +122,7 @@ export const InvoiceListScreen: React.FC = () => {
     navigate(SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES);
   };
 
-  useEffect(() => {
-    console.log('sendInvoicesType : ', sendInvoicesType);
-  }, [sendInvoicesType]);
+  console.log({ showSearch, searchKey });
 
   return (
     <>
@@ -206,56 +160,15 @@ export const InvoiceListScreen: React.FC = () => {
             },
             {
               icon: (
-                <Popup
-                  trigger={
-                    <div
-                      className="tool-tip-trigger"
-                      onClick={() => {
-                        setPopupOpen(true);
-                      }}
-                    >
-                      <ThreeDot color="#ffffff" />
-                    </div>
-                  }
-                  position="bottom right"
-                  closeOnDocumentClick
-                  nested
-                  arrow={false}
-                  open={popupOpen}
-                >
-                  <View className="tool-tip-container">
-                    {toolTipAction.map((item, index) => (
-                      <TouchableOpacity
-                        key={index}
-                        className="tool-tip-container--content"
-                        onPress={item.onPress}
-                      >
-                        <img src={item.icon} />
-                        <Text className="tool-tip-container--text font-regular">
-                          {item.text}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </Popup>
+                <InvoiceActions
+                  onInvoicePress={onInvoicePress}
+                  onPaymentRequest={onPaymentRequest}
+                />
               ),
             },
           ],
           showSearch,
-          searchElement: (
-            <SearchByCriteria
-              criterias={getSearchCriterias(path || 'invoices')}
-              onSelectCriteria={setSelectedCriteria}
-              selectedCriteria={selectedCriteria}
-              onUpdateSearchParameter={updateSearchParameter}
-              searchKey={searchFilterKey}
-              setSearchKey={setSearchFilterKey}
-              onSearchCancel={() => {
-                setShowSearch(false);
-                onSearchCancel();
-              }}
-            />
-          ),
+          onSearchLeft: () => setShowSearch(false),
         }}
         screenProps={{ onScroll }}
       >
@@ -287,17 +200,17 @@ export const InvoiceListScreen: React.FC = () => {
           invoiceData={invoiceData}
           chips={chips}
           lastPath={lastPath}
-          searchParameter={searchParameter}
-          searchResult={searchResult}
-          dataToRender={dataToRender}
           onInvoiceItemPress={onInvoiceItemPress}
           lastItemRef={lastItemRef}
           pageNo={pageNo}
           isPageLoading={isPageLoading}
           setSelectInvoice={setSelectInvoice}
           handleSendBulkInvoice={handleSendBulkInvoice}
-          showSelection={sendInvoicesType.length !== 0}
-          selectionModeEnabled={sendInvoicesType.length !== 0}
+          showSelection={sendInvoicesType?.length !== 0}
+          selectionModeEnabled={sendInvoicesType?.length !== 0}
+          searchKey={searchKey}
+          showSearch={showSearch}
+          onSearchCancel={onSearchCancel}
         />
         {selectedInvoiceIds?.length > 0 && (
           <View className="continue-bottom-button">

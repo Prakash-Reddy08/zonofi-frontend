@@ -54,6 +54,7 @@ export const GroupsScreen: React.FC = () => {
     actionToastData,
     fetchAllGroups,
     lastPath,
+    customerLifeCycleFolders,
   } = useGroups();
 
   return (
@@ -113,6 +114,7 @@ export const GroupsScreen: React.FC = () => {
           selectedGroupId={selectedGroupId}
           setSelectedGroupId={setSelectedGroupId}
           folders={folders}
+          customerLifeCycleFolders={customerLifeCycleFolders}
           onCreateFolder={onCreateFolder}
         />
 

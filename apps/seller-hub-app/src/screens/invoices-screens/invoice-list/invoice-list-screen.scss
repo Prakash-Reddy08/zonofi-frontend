@@ -89,3 +89,15 @@
   box-shadow: 0px -2px 6px 0px var(--black-20);
   background-color: var(--white);
 }
+
+.invoice-search-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px 0 16px;
+  font-size: 12px;
+
+  .clear-btn {
+    color: #dd360c;
+  }
+}
