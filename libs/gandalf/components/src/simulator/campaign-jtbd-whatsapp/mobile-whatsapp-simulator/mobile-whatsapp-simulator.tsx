@@ -206,7 +206,7 @@ export const MobileWhatsappSimulator: React.FC<
               maxRows={4}
               adornmentPosition="bottom"
               inputTextAreaStyle={{
-                fontSize: '14px',
+                fontSize: '16px',
                 resize: 'none',
                 overflow: 'hidden',
                 outline: 'none',
