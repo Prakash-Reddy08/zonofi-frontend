@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import './invoice-list-screen.scss';
 import {
   getTextFromRange,
@@ -9,12 +9,12 @@ import {
   InvoiceList,
   FilterModal,
   InvoiceStatusEnum,
-  SVGS,
   View,
   TouchableOpacity,
   Text,
   SELLER_WEBAPP_ROUTES,
   CommonButton,
+  InvoiceActions,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
@@ -32,9 +32,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 import { useNavigate } from 'react-router-dom';
-import Popup from 'reactjs-popup';
 import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
 import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 import { ReactComponent as ArrowLeft } from '@zonofi/svg-icons/arrow_left.svg';
@@ -73,8 +71,6 @@ export const InvoiceListScreen: React.FC = () => {
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
   const { applyNewDateRange } = useCustomDateRange();
 
-  const [popupOpen, setPopupOpen] = useState(false);
-
   const chips = useMemo(
     () => [
       {
@@ -95,32 +91,12 @@ export const InvoiceListScreen: React.FC = () => {
   const onInvoicePress = useCallback(() => {
     dispatch(updateSendInvoiceType('sendInvoices'));
     updateRange(appliedDateRange);
-    setPopupOpen(false);
   }, []);
 
   const onPaymentRequest = useCallback(() => {
     dispatch(updateSendInvoiceType('paymentRequest'));
     updateRange(appliedDateRange);
-    setPopupOpen(false);
   }, []);
-
-  const toolTipAction = useMemo(
-    () => [
-      {
-        key: 'paymentRequest',
-        icon: SVGS.SendPayment,
-        text: 'Send Payment Request',
-        onPress: onPaymentRequest,
-      },
-      {
-        key: 'sendInvoices',
-        icon: SVGS.SendInvoice,
-        text: 'Send Invoices',
-        onPress: onInvoicePress,
-      },
-    ],
-    [onPaymentRequest, onInvoicePress]
-  );
 
   const getTitle = () => {
     if (sendInvoicesType === 'paymentRequest') return 'Send Payment Request';
@@ -184,38 +160,10 @@ export const InvoiceListScreen: React.FC = () => {
             },
             {
               icon: (
-                <Popup
-                  trigger={
-                    <div
-                      className="tool-tip-trigger"
-                      onClick={() => {
-                        setPopupOpen(true);
-                      }}
-                    >
-                      <ThreeDot color="#ffffff" />
-                    </div>
-                  }
-                  position="bottom right"
-                  closeOnDocumentClick
-                  nested
-                  arrow={false}
-                  open={popupOpen}
-                >
-                  <View className="tool-tip-container">
-                    {toolTipAction.map((item, index) => (
-                      <TouchableOpacity
-                        key={index}
-                        className="tool-tip-container--content"
-                        onPress={item.onPress}
-                      >
-                        <img src={item.icon} alt="" />
-                        <Text className="tool-tip-container--text font-regular">
-                          {item.text}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </Popup>
+                <InvoiceActions
+                  onInvoicePress={onInvoicePress}
+                  onPaymentRequest={onPaymentRequest}
+                />
               ),
             },
           ],
