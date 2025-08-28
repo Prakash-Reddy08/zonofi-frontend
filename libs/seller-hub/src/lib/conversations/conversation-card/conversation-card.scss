@@ -22,6 +22,7 @@
         flex-direction: row;
         border-radius: 0 6px 6px 0;
         align-items: flex-start;
+        height: 100%;
 
         .option-button {
           display: flex;
@@ -139,4 +140,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
