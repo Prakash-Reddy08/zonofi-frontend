@@ -138,16 +138,17 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           </span>
         )}
         {renderedComponents}
-        {intent?.endsWith('agent') && (
-          <>
-            <span className="whatsapp-chat-item-extra primary-font-regular">
-              -----------------------------------
-            </span>
-            <span className="whatsapp-chat-item-extra primary-font-regular">
-              Rate AI Agent Response
-            </span>
-          </>
-        )}
+        {intent?.endsWith('agent') ||
+          (intent === 'unknown' && (
+            <>
+              <span className="whatsapp-chat-item-extra primary-font-regular">
+                -----------------------------------
+              </span>
+              <span className="whatsapp-chat-item-extra primary-font-regular">
+                Rate AI Agent Response
+              </span>
+            </>
+          ))}
         {intent === MessageType?.TRIAL && (
           <div className="sample-questions-container">
             {reply?.text === '👍' ? (
@@ -188,7 +189,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                 </div>
                 <div
                   className="sample-questions-container-item"
-                  onClick={() => sendSampleQuestion('Try a different question')}
+                  onClick={() => sendSampleQuestion('')}
                 >
                   <img
                     src={JTBD_SVGS.QuestionBlueIcon}
