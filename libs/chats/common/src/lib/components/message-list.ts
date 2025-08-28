@@ -1,4 +1,8 @@
-import { MessageEnvelope, MessagePayload, MessageType } from '@zonofi/common';
+import {
+  MessageEnvelope,
+  MessagePayload,
+} from '@zonofi/common/schema/message/inferface';
+import { MessageType } from '@zonofi/common/schema/message/enum';
 import {
   getChannelMessages,
   useAppSelector,
@@ -19,9 +23,12 @@ import {
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getPresignedUrl, groupMessagesByDay } from '../functions';
-import { usePrevious, useSetMessageStatus } from '../hooks';
+// import { getPresignedUrl, groupMessagesByDay } from '../functions';
+// import { usePrevious, useSetMessageStatus } from '../hooks';
 import { isEmpty } from 'lodash';
+import { usePrevious } from '../hooks/previous';
+import { groupMessagesByDay } from '../functions/group-messages-by-day';
+import { getPresignedUrl } from '../functions/get-presigned-url';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
