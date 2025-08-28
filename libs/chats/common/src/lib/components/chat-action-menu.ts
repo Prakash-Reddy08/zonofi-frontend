@@ -56,7 +56,7 @@ interface ChatActionsProps {
 }
 
 export const useGetChatActions = (
-  props: ChatActionsProps
+  props: ChatActionsProps,
 ): ChatActionItems[] => {
   const {
     channelId,
@@ -85,7 +85,7 @@ export const useGetChatActions = (
           title: 'Error',
           description: `${channelName} is Locked`,
           type: MultiToastType.ERROR,
-        })
+        }),
       );
       return;
     }
@@ -94,7 +94,7 @@ export const useGetChatActions = (
         open: true,
         type,
         customerId,
-      })
+      }),
     );
   };
 
@@ -141,7 +141,7 @@ export const useGetChatActions = (
         actionEvents?.createOrder ||
         (() =>
           actionPress(
-            isWeb() ? ChatActionType.CREATE_ORDER : ChatActionType.SEND_ORDERS
+            isWeb() ? ChatActionType.CREATE_ORDER : ChatActionType.SEND_ORDERS,
           )),
       color: colors.azureishWhite,
       disabled: isMember,
@@ -232,7 +232,7 @@ export const useGetChatActions = (
     },
     uploadPayment: {
       title: isWeb()
-        ? i18next.t('chats:UPLOAD_PAYMENT ')
+        ? i18next.t('chats:UPLOAD_PAYMENT')
         : i18next.t('chats:COLLECT_PAYMENT'),
       icon: isWeb() ? 'Payment' : 'CollectPayment',
       onPress: () => actionPress(ChatActionType.UPLOAD_PAYMENT),
@@ -244,7 +244,7 @@ export const useGetChatActions = (
 
   const MEDIA_ACTIONS = Object.entries(CHAT_ACTION_BUTTONS)
     .filter(([k]) =>
-      (isWeb() ? ['media'] : ['image', 'camera', 'file']).includes(k)
+      (isWeb() ? ['media'] : ['image', 'camera', 'file']).includes(k),
     )
     .map(([k, v]) => ({ ...v, id: k as ChatActions }));
 
@@ -271,7 +271,7 @@ export const useGetChatActions = (
           'sendDispatch',
           'sendOrderReceipt',
           'sendPaymentReceipt',
-        ].includes(k)
+        ].includes(k),
       )
       .map(([k, v]) => ({ ...v, id: k as ChatActions }));
     return isWeb() ? [...reqActions] : [...MEDIA_ACTIONS, ...reqActions];
@@ -285,7 +285,7 @@ export const useGetChatActions = (
           'sendDispatch',
           'sendOrderReceipt',
           'sendPaymentReceipt',
-        ].includes(k)
+        ].includes(k),
       )
       .map(([k, v]) => ({ ...v, id: k as ChatActions }));
     return [...reqIssueAction, ...MEDIA_ACTIONS];
