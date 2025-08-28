@@ -159,6 +159,7 @@ export const MobileWhatsappSimulator: React.FC<
             onMenuClick={onMenuClick}
             publishQuickReply={publishQuickReply}
             publishReaction={publishReaction}
+            sendSampleQuestion={sendSampleQuestion}
             setFeedbackCount={setFeedbackCount}
           />
         )}

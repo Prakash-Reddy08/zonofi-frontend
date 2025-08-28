@@ -16,6 +16,7 @@ import RadioSelected from './svgs/radio-selected.svg?url';
 import RadioUnSelected from './svgs/radio-unselected.svg?url';
 import SendBlueIcon from './svgs/send-blue-icon.svg?url';
 import SendGreenIcon from './svgs/send-green-icon.svg?url';
+import SendOutlinedIcon from './svgs/send-outlined-icon.svg?url';
 import StickersBlackIcon from './svgs/stickers-black-icon.svg?url';
 import StickersBlueIcon from './svgs/stickers-blue-icon.svg?url';
 
@@ -38,6 +39,7 @@ export const JTBD_SVGS = {
   RadioUnSelected,
   SendBlueIcon,
   SendGreenIcon,
+  SendOutlinedIcon,
   StickersBlackIcon,
   StickersBlueIcon,
 };

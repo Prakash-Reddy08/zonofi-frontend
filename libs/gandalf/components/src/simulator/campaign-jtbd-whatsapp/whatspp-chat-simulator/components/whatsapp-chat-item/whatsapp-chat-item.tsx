@@ -21,6 +21,7 @@ import {
   updateActiveTourTooltipIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { JTBD_SVGS } from '../../../../assets';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator?: (url: string) => void;
@@ -30,6 +31,7 @@ interface WhatsappChatItemProps {
   publishQuickReply: (contextId: string, text: string) => void;
   publishReaction: (contextId: string, text: string, replyText: string) => void;
   scrollToItem: (key: string) => void;
+  sendSampleQuestion: (val: string) => void;
   setFeedbackCount: React.Dispatch<
     React.SetStateAction<{
       good: number;
@@ -46,6 +48,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   publishQuickReply,
   publishReaction,
   scrollToItem,
+  sendSampleQuestion,
   setFeedbackCount,
 }) => {
   const {
@@ -142,6 +145,31 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             </span>
           </>
         )}
+        {intent === MessageType?.TRIAL && (
+          <div className="sample-questions-container">
+            {buttons[0]?.menuItems?.slice(0, 3)?.map((item) => {
+              return (
+                <div
+                  className="sample-questions-container-item"
+                  onClick={() => {
+                    sendSampleQuestion(item?.description);
+                  }}
+                >
+                  <span className="sample-question-text">
+                    {item?.description}
+                  </span>
+                  <img
+                    src={JTBD_SVGS.SendOutlinedIcon}
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="sample-question-icon"
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
         <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
         </span>
@@ -156,6 +184,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                 type === TemplateButtonTypeEnum.URL ||
                 type === TemplateButtonTypeEnum.INTERACTIVE
               );
+              if (intent === MessageType.TRIAL) return null;
               return (
                 <Button
                   variant="text"

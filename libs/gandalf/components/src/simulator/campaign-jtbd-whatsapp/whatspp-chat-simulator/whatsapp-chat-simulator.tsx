@@ -18,6 +18,7 @@ interface WhatsappChatSimulatorProps {
   onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
   publishReaction: (contextId: string, text: string, replyText: string) => void;
+  sendSampleQuestion: (val: string) => void;
   setFeedbackCount: React.Dispatch<
     React.SetStateAction<{
       good: number;
@@ -33,6 +34,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   onMenuClick,
   publishQuickReply,
   publishReaction,
+  sendSampleQuestion,
   setFeedbackCount,
 }) => {
   const scrollToItem = useCallback(
@@ -118,6 +120,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
               publishQuickReply={publishQuickReply}
               publishReaction={publishReaction}
               scrollToItem={scrollToItem}
+              sendSampleQuestion={sendSampleQuestion}
               setFeedbackCount={setFeedbackCount}
             />
           );

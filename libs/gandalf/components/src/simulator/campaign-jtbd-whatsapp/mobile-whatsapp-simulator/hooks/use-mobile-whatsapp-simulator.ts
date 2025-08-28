@@ -172,13 +172,18 @@ export const useMobileWhatsappSimulator = ({
     });
   };
 
-  const publishReaction = (contextId: string, reaction: string) => {
+  const publishReaction = (
+    contextId: string,
+    reaction: string,
+    replyText: string
+  ) => {
     publishWhatsappMessage({
       name: customer?.name || '',
       customerPhone: customer?.telephone?.slice(1) || '',
       type: 'reaction',
       contextId: contextId,
       reaction: reaction,
+      replyText: replyText,
       passContextId: false,
     });
   };
