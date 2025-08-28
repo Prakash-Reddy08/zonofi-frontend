@@ -19,6 +19,8 @@ import SendGreenIcon from './svgs/send-green-icon.svg?url';
 import SendOutlinedIcon from './svgs/send-outlined-icon.svg?url';
 import StickersBlackIcon from './svgs/stickers-black-icon.svg?url';
 import StickersBlueIcon from './svgs/stickers-blue-icon.svg?url';
+import UploadColorIcon from './svgs/upload-color-icon.svg?url';
+import QuestionBlueIcon from './svgs/question-blue-icon.svg?url';
 
 export const JTBD_PNGS = {
   MobileWhatsappBackground,
@@ -42,4 +44,6 @@ export const JTBD_SVGS = {
   SendOutlinedIcon,
   StickersBlackIcon,
   StickersBlueIcon,
+  UploadColorIcon,
+  QuestionBlueIcon,
 };
