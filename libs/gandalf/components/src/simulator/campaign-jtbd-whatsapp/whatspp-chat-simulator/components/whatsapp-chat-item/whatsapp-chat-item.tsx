@@ -22,6 +22,8 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { JTBD_SVGS } from '../../../../assets';
+import { SIGNUP_ONBOARDING } from '@zonofi/gandalf-utilities';
+import { useNavigate } from 'react-router-dom';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator?: (url: string) => void;
@@ -75,6 +77,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     bannerData,
     TemplateComponents(variant)
   );
+  const navigate = useNavigate();
   const isTourActive = useAppSelector(getIsTourActive);
   const feedback = getEmojiFromUnicode(reactions?.[0]?.emoji);
 
@@ -147,13 +150,12 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         )}
         {intent === MessageType?.TRIAL && (
           <div className="sample-questions-container">
-            {buttons[0]?.menuItems?.slice(0, 3)?.map((item) => {
-              return (
+            {reply?.text === '👍' ? (
+              buttons[0]?.menuItems?.slice(0, 3)?.map((item, index) => (
                 <div
+                  key={index}
                   className="sample-questions-container-item"
-                  onClick={() => {
-                    sendSampleQuestion(item?.description);
-                  }}
+                  onClick={() => sendSampleQuestion(item?.description)}
                 >
                   <span className="sample-question-text">
                     {item?.description}
@@ -166,8 +168,41 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                     className="sample-question-icon"
                   />
                 </div>
-              );
-            })}
+              ))
+            ) : (
+              <>
+                <div
+                  className="sample-questions-container-item"
+                  onClick={() => navigate(SIGNUP_ONBOARDING.RETRAIN_AGENT.path)}
+                >
+                  <img
+                    src={JTBD_SVGS.UploadColorIcon}
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="sample-question-icon"
+                  />
+                  <span className="sample-question-text">
+                    Retrain the AI Agent
+                  </span>
+                </div>
+                <div
+                  className="sample-questions-container-item"
+                  onClick={() => sendSampleQuestion('Try a different question')}
+                >
+                  <img
+                    src={JTBD_SVGS.QuestionBlueIcon}
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="sample-question-icon"
+                  />
+                  <span className="sample-question-text">
+                    Try a different question
+                  </span>
+                </div>
+              </>
+            )}
           </div>
         )}
         <span className="whatsapp-chat-item-time tertiary-font-regular">
