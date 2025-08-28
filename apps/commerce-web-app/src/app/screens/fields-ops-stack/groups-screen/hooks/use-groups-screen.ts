@@ -110,9 +110,9 @@ export const useGroups = () => {
         ...data,
         customerGroupType: 'CUSTOMER_LIFE_CYCLE' as CustomerGroupType,
       })) ?? [];
-  const segmentFolders =
+  const folders_ =
     allGroupsResponse?.data
-      ?.find((x) => x?.groupType === 'SEGMENT')
+      ?.find((x) => x?.groupType === 'SEGMENT' || x?.groupType === 'ROUTE')
       ?.folders?.map((data) => ({
         ...data,
         customerGroupType: 'SEGMENT' as CustomerGroupType,
@@ -402,7 +402,7 @@ export const useGroups = () => {
     });
   };
 
-  const data = segmentFolders?.filter(
+  const data = folders_?.filter(
     (x) => x?.name === 'Routes' || x?.name === 'Segments'
   );
 

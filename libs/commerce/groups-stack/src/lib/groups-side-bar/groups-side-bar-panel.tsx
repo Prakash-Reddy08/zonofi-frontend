@@ -130,10 +130,11 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
     (x) => x?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
   );
   const roots: Array<{ node: FolderItem; type: CustomerGroupType }> = [];
-  if (segRoot) roots.push({ node: segRoot, type: 'SEGMENT' });
-  if (routeRoot) roots.push({ node: routeRoot, type: 'ROUTE' });
   if (LifeCycleRoot)
     roots.push({ node: LifeCycleRoot, type: 'CUSTOMER_LIFE_CYCLE' });
+  if (segRoot) roots.push({ node: segRoot, type: 'SEGMENT' });
+  if (routeRoot) roots.push({ node: routeRoot, type: 'ROUTE' });
+
   const seeded = useRef(false);
   const hasUpdatedRef = useRef(false);
 
