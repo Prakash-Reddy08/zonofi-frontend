@@ -36,6 +36,7 @@ interface CreateGroupDrawerProps {
     parentId: string;
     type: CustomerGroupType;
   }) => void;
+  customerLifeCycleFolders: FolderItem[];
 }
 
 export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
