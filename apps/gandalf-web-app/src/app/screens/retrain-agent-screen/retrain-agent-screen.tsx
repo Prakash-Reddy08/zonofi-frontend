@@ -78,7 +78,7 @@ export const RetrainAgentScreen: React.FC = () => {
               Upload Knowledge Files
             </span>
             <span className="section-description primary-font-regular">
-              File format are text .pfd and .docx up to 45 MB size.
+              File format are text .pdf and .docx up to 45 MB size.
             </span>
           </div>
         </div>
