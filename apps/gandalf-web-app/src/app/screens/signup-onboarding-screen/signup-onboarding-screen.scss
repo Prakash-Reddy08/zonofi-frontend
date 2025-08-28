@@ -47,6 +47,10 @@
       padding: 8px 12px;
       background-color: #ffefd1;
       justify-content: space-between;
+      position: fixed;
+      width: 100%;
+      box-sizing: border-box;
+      top: 48px;
 
       &-left {
         @include flexGap(row, 8px);
