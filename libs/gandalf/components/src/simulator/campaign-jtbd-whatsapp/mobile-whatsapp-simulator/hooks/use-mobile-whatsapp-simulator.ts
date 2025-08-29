@@ -11,14 +11,12 @@ import {
   getCurrentChannelId,
   getWorkspace,
   getWorkspaceId,
-  logOut,
   updateCurrentChannel,
   useAppSelector,
   useCreateTrialCampaignMutation,
   useGetAllCampaignsMutation,
   useLazyGetCampaignCustomersQuery,
   useLazySearchCustomerQuery,
-  useLogoutMutation,
   updateShowTypingIndicator,
   updateMessagesByChannelId,
   upsertMessage,
@@ -27,6 +25,7 @@ import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMessageListCore } from '@zonofi/chats-common/components/message-list';
+import { SIGNUP_ONBOARDING } from '@zonofi/gandalf-utilities';
 // import { MenuItem } from '../../../common/interface';
 
 interface useMobileWhatsappSimulatorProps {
@@ -57,7 +56,6 @@ export const useMobileWhatsappSimulator = ({
   const messages = useAppSelector(
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
-  const [logoutApiReq] = useLogoutMutation();
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCampaignsListReq, getCampaignsListRes] =
@@ -130,10 +128,8 @@ export const useMobileWhatsappSimulator = ({
     }
   };
 
-  const logoutUser = () => {
-    navigate('/login');
-    logoutApiReq();
-    dispatch(logOut());
+  const navigateToSignupHome = () => {
+    navigate(SIGNUP_ONBOARDING.SIGNUP_HOME.path);
   };
 
   const onOpenMenu = () => {
@@ -160,6 +156,7 @@ export const useMobileWhatsappSimulator = ({
       customerPhone: customer?.telephone?.slice(1) || '',
       text: quickReply,
       contextId: msgId,
+      intent: 'trial',
     });
     setMsgId('');
     setQuickReply('');
@@ -172,6 +169,7 @@ export const useMobileWhatsappSimulator = ({
       customerPhone: customer?.telephone?.slice(1) || '',
       text: text,
       contextId: contextId,
+      intent: 'trial',
     });
   };
 
@@ -184,6 +182,7 @@ export const useMobileWhatsappSimulator = ({
       name: customer?.name || '',
       customerPhone: customer?.telephone?.slice(1) || '',
       type: 'reaction',
+      intent: 'trial',
       contextId: contextId,
       reaction: reaction,
       replyText: replyText,
@@ -248,6 +247,7 @@ export const useMobileWhatsappSimulator = ({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
         text: msgText.trim(),
+        intent: 'trial',
       });
       setMsgText('');
 
@@ -281,12 +281,16 @@ export const useMobileWhatsappSimulator = ({
     inputRef?.current?.focus();
   };
 
-  useEffect(() => {
+  const getCampaignsList = () => {
     getCampaignsListReq({
       workspaceId: workspaceId,
       sellerWorkspaceId: workspaceId,
       body: {},
     });
+  };
+
+  useEffect(() => {
+    getCampaignsList();
   }, [workspaceId]);
 
   useEffect(() => {
@@ -304,7 +308,19 @@ export const useMobileWhatsappSimulator = ({
   }, [getCampaignsListRes]);
 
   useEffect(() => {
-    if (getCampaignCustomersRes?.isSuccess && getCampaignCustomersRes?.data) {
+    if (
+      getCampaignCustomersRes?.isSuccess &&
+      getCampaignCustomersRes?.data?.data?.customers?.length === 0
+    ) {
+      const data = getCampaignCustomersRes?.data?.data;
+      const isCustomerExists = data?.customers?.length > 0;
+      if (!isCustomerExists) {
+        createTrialCampaign();
+      }
+    } else if (
+      getCampaignCustomersRes?.isSuccess &&
+      getCampaignCustomersRes?.data
+    ) {
       const data = getCampaignCustomersRes?.data?.data;
       const customerId = data?.customers?.[0]?.inviteId ?? '';
 
@@ -378,9 +394,9 @@ export const useMobileWhatsappSimulator = ({
     groupedMessages,
     handleKeyDown,
     inputRef,
-    logoutUser,
     menuItems,
     msgText,
+    navigateToSignupHome,
     onCloseMenu,
     onMenuClick,
     onMenuItemClick,

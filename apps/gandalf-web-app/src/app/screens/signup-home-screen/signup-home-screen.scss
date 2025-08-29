@@ -1,0 +1,198 @@
+@use '../../../styles.scss' as *;
+
+.signup-home-screen {
+  @include flexGap(column, 24px);
+  padding: 20px 16px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  background-color: #ecf0f5;
+
+  &-header {
+    @include flexGap(row, 24px);
+
+    &-left {
+      @include flexGap(row, 12px);
+      align-items: center;
+      flex: 1;
+
+      &-icon {
+        width: 38px;
+        height: 38px;
+      }
+
+      &-text {
+        @include flexGap(column, -4px);
+
+        &-greeting {
+          font-size: 14px;
+          line-height: 20px;
+          color: #262626;
+        }
+
+        &-company {
+          font-size: 16px;
+          line-height: 22px;
+          color: #262626;
+        }
+      }
+    }
+
+    &-right {
+      @include flexGap(row, 0px);
+      @extend %center-element;
+      padding: 8px;
+      background-color: #ffffff;
+      border-radius: 50px;
+      cursor: pointer;
+
+      &-icon {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+
+  &-agent {
+    @include flexGap(column, 0px);
+    border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
+
+    &-strip {
+      height: 8px;
+      width: 100%;
+      border-radius: 8px 8px 0px 0px;
+      background: linear-gradient(
+        90deg,
+        #8c3cff -0.88%,
+        #32a7e8 24.28%,
+        #2abb7f 49.35%,
+        #0067ff 74.08%,
+        #262626 99.16%
+      );
+    }
+
+    &-content {
+      @include flexGap(column, 24px);
+      @extend %center-element;
+      padding: 16px;
+      border-radius: 0px 0px 8px 8px;
+      background-color: #002e73;
+
+      &-gif {
+        width: 130px;
+        height: 138px;
+      }
+
+      &-text {
+        @include flexGap(column, 0px);
+        align-items: center;
+        text-align: center;
+
+        &-heading {
+          font-size: 20px;
+          line-height: 28px;
+          color: #ffffff;
+        }
+
+        &-description {
+          font-size: 14px;
+          line-height: 20px;
+          color: #bfbfbf;
+        }
+      }
+
+      &-buttons {
+        @include flexGap(row, 12px);
+        width: 100%;
+        box-sizing: border-box;
+
+        .train-agent-btn {
+          background-color: transparent;
+          border: 1px solid #32a7e8;
+          color: #32a7e8;
+          flex: 1;
+          width: fit-content;
+        }
+
+        .test-agent-btn {
+          color: #ffffff;
+          background: linear-gradient(93deg, #32a7e8 6.97%, #8c3cff 113.11%);
+          color: #ffffff;
+          flex: 1;
+          width: fit-content;
+          border: none;
+        }
+      }
+    }
+  }
+
+  &-why {
+    @include flexGap(column, 12px);
+
+    &-heading {
+      font-size: 12px;
+      line-height: 16px;
+      color: #8c8c8c;
+    }
+
+    &-body {
+      @include flexGap(row, 12px);
+
+      &-item {
+        @include flexGap(column, 2px);
+        padding: 16px;
+        background-color: #ffffff;
+        border-radius: 8px;
+        flex: 1;
+
+        &-heading {
+          color: #595959;
+          font-size: 20px;
+          line-height: 28px;
+        }
+      }
+    }
+  }
+
+  &-zoknow {
+    @include flexGap(column, 16px);
+    padding: 16px;
+    background-color: #ceeaf9;
+    border-radius: 8px;
+
+    &-text {
+      @include flexGap(column, 8px);
+
+      &-heading {
+        @include flexGap(row, 8px);
+        align-items: center;
+        font-size: 16px;
+        line-height: 22px;
+        color: #262626;
+      }
+
+      &-description {
+        font-size: 14px;
+        line-height: 20px;
+        color: #595959;
+      }
+    }
+
+    &-link {
+      @include flexGap(row, 0px);
+      background-color: #ffffff;
+      border: 1px solid #32a7e8;
+      padding: 12px;
+      border-radius: 6px;
+      align-items: center;
+
+      a {
+        font-size: 14px;
+        color: #000000;
+        flex: 1;
+      }
+    }
+  }
+}

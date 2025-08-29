@@ -17,6 +17,7 @@ export const SIGNUP_ONBOARDING = {
   TEST_AGENT: { path: '/onboarding' },
   VIEW_SAMPLE_FILE: { path: '/onboarding/view-sample-file' },
   SIGNUP_LAUNCH: { path: '/onboarding/launch' },
+  SIGNUP_HOME: { path: '/home' },
 };
 
 export const AGENT_SETUP_ROUTE = { path: '/agentSetup' };

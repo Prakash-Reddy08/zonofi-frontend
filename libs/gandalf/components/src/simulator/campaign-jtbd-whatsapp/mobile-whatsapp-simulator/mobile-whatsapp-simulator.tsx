@@ -12,6 +12,7 @@ import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { isEmpty } from 'lodash';
 import { EmptyTestAgentView } from '../../../signup-jtbd';
 import { GIFS } from '../../../assets';
+import { finService, TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator?: (url: string) => void;
@@ -44,9 +45,9 @@ export const MobileWhatsappSimulator: React.FC<
     groupedMessages,
     handleKeyDown,
     inputRef,
-    logoutUser,
     menuItems,
     msgText,
+    navigateToSignupHome,
     onCloseMenu,
     onMenuClick,
     onMenuItemClick,
@@ -105,7 +106,7 @@ export const MobileWhatsappSimulator: React.FC<
               src={JTBD_SVGS.BackBlackIcon}
               alt=""
               className="profile-bar-left-back"
-              onClick={logoutUser}
+              onClick={navigateToSignupHome}
             />
             <div className="profile-bar-left-data">
               <img
@@ -186,6 +187,9 @@ export const MobileWhatsappSimulator: React.FC<
             <div className="signup-onboarding-screen-body-bottom-strip-right">
               <ZoButton
                 onClick={() => {
+                  finService.trackEvent(
+                    TrackEventType.SIGNUP_DEPLOYMENT_STARTED
+                  );
                   navigateToLaunchScreen?.();
                 }}
                 label={'Get it on Whatsapp'}
