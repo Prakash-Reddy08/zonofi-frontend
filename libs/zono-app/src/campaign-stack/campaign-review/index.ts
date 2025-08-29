@@ -3,3 +3,4 @@ export * from './date-time-picker-component';
 export * from './date-time-modal';
 export * from './campaign-review-switch-card';
 export * from './campaign-review-option-picker';
+export * from './campaign-review-reccurence-card';

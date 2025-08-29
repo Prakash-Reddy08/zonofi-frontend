@@ -1,4 +1,5 @@
-import { ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   Text,
   colors,
@@ -11,9 +12,8 @@ import {
   CampaignReviewSwitchCard,
   SVGS,
   CampaignReviewOptionPicker,
-  ACTUAL_WIDTH,
   DatePickerModal,
-  InputKeyboardType,
+  CampaignReviewReccurenceCard,
 } from '@zonofi/zono-app';
 import {
   useAppSelector,
@@ -23,13 +23,10 @@ import {
   RecurrenceTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
-import React, { useEffect, useState } from 'react';
-import { format } from 'date-fns';
 import moment from 'moment';
 import { TimePickerModal } from 'react-native-paper-dates';
-import { Dropdown } from 'react-native-element-dropdown';
 
-const recurrenceTypes = [
+const recurrenceTypesData = [
   { label: 'Day', value: RecurrenceTypeEnum.DAY },
   { label: 'Week', value: RecurrenceTypeEnum.WEEK },
   { label: 'Month', value: RecurrenceTypeEnum.MONTH },
@@ -69,12 +66,16 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const [repeatCount, setRepeatCount] = useState<string>('1');
 
   // 🔹 Add state for recurrence type
-  const [recurrenceType, setRecurrenceType] = useState<string>('day');
+  const [recurrenceType, setRecurrenceType] = useState<string>(
+    RecurrenceTypeEnum.DAY,
+  );
 
   useEffect(() => {
     setStartDate(null);
     setEndDate(null);
     setTime(null);
+    setRecurrenceType(RecurrenceTypeEnum.DAY);
+    setRepeatCount('1');
   }, [campaignTiming]);
 
   // 🔹 Date confirm
@@ -132,9 +133,11 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           <CampaignReviewOptionPicker
             title={'Activating on'}
             leftText={
-              startDate ? format(startDate, 'dd MMM yyyy') : 'Select date'
+              startDate
+                ? moment(startDate).format('DD MMM YYYY')
+                : 'Select date'
             }
-            rightText={time ? format(time, 'hh:mm a') : 'Select time'}
+            rightText={time ? moment(time).format('hh:mm A') : 'Select time'}
             leftIcon={<SVGS.CalendarIcon />}
             rightIcon={<SVGS.ClockBlack width={16} height={16} />}
             onLeftPress={() => {
@@ -178,9 +181,11 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           <CampaignReviewOptionPicker
             title={'Start Date & Time'}
             leftText={
-              startDate ? format(startDate, 'dd MMM yyyy') : 'Select date'
+              startDate
+                ? moment(startDate).format('DD MMM YYYY')
+                : 'Select date'
             }
-            rightText={time ? format(time, 'hh:mm a') : 'Select time'}
+            rightText={time ? moment(time).format('hh:mm A') : 'Select time'}
             leftIcon={<SVGS.CalendarIcon />}
             rightIcon={<SVGS.ClockBlack width={16} height={16} />}
             onLeftPress={() => {
@@ -192,78 +197,20 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             rightTextStyle={{ opacity: time ? 1 : 0.4 }}
           />
 
-          <View>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                globalStyles.mB4,
-                { color: colors['lightTheme'].textSecondary },
-              ]}
-            >
-              {'Repeat Every'}
-            </Text>
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.gap16,
-              ]}
-            >
-              <TextInput
-                style={[
-                  globalStyles.height50,
-                  globalStyles.borderWidth1,
-                  globalStyles.borderRd8,
-                  globalStyles.pH12,
-                  globalStyles.ttHovesMedium16,
-                  {
-                    borderColor: colors['lightTheme'].textSecondary,
-                    color: colors['lightTheme'].black,
-                    width: ACTUAL_WIDTH * 0.48,
-                  },
-                ]}
-                placeholder="Enter count"
-                placeholderTextColor={'#00000066'}
-                value={repeatCount}
-                onChangeText={(text) => setRepeatCount(text)}
-                keyboardType={InputKeyboardType.NUMBER}
-              />
-
-              <View
-                style={[
-                  globalStyles.borderRd8,
-                  globalStyles.borderWidth1,
-                  globalStyles.flex1,
-                  { borderColor: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                <Dropdown
-                  data={recurrenceTypes}
-                  labelField="label"
-                  valueField="value"
-                  value={recurrenceType}
-                  onChange={(item) => setRecurrenceType(item.value)}
-                  style={[globalStyles.height47, globalStyles.pH12]}
-                  itemTextStyle={{
-                    fontFamily: globalStyles.ttHovesMedium16.fontFamily,
-                    color: colors['lightTheme'].black,
-                  }}
-                  selectedTextStyle={{
-                    fontFamily: globalStyles.ttHovesMedium16.fontFamily,
-                    color: colors['lightTheme'].black,
-                  }}
-                  activeColor={colors['lightTheme'].snowColor}
-                  containerStyle={{
-                    borderRadius: 8,
-                    backgroundColor: colors['lightTheme'].white,
-                  }}
-                />
-              </View>
-            </View>
-          </View>
+          <CampaignReviewReccurenceCard
+            title={'Repeat Every'}
+            repeatCount={repeatCount}
+            onChangeCount={(text) => setRepeatCount(text)}
+            recurrenceType={recurrenceType}
+            onChangeRecurrence={(text) => setRecurrenceType(text)}
+            recurrenceTypesData={recurrenceTypesData}
+          />
 
           <CampaignReviewOptionPicker
             title={'End Date'}
-            leftText={endDate ? format(endDate, 'dd MMM yyyy') : 'Select date'}
+            leftText={
+              endDate ? moment(endDate).format('DD MMM YYYY') : 'Select date'
+            }
             leftIcon={<SVGS.CalendarIcon />}
             onLeftPress={() => {
               setActiveDateField(ActiveDateFieldEnum.END);
