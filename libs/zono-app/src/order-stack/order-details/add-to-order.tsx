@@ -117,6 +117,7 @@ export const AddToOrder = React.forwardRef(
         </TouchableOpacity>
       );
     };
+
     return data?.quantity ? (
       <View style={[globalStyles.alignSelfFlexEnd, { gap: 6.5 }]}>
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
