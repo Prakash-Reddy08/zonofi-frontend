@@ -1259,3 +1259,14 @@ export enum CampaignTimingEnum {
   SCHEDULE = 'schedule',
   RECURRENCE = 'recurrence',
 }
+
+export enum ActiveDateFieldEnum {
+  START = 'start',
+  END = 'end',
+}
+
+export enum RecurrenceTypeEnum {
+  DAY = 'day',
+  WEEK = 'week',
+  MONTH = 'month',
+}

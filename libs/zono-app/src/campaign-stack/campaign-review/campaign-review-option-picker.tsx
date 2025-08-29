@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, ViewStyle } from 'react-native';
+import { View, TouchableOpacity, ViewStyle, TextStyle } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../../common';
 import { ACTUAL_WIDTH } from '../../constants';
@@ -13,7 +13,10 @@ interface CampaignReviewOptionPickerProps {
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   containerStyle?: ViewStyle;
-  leftTextStyle?: ViewStyle;
+  leftViewStyle?: ViewStyle;
+  rightViewStyle?: ViewStyle;
+  leftTextStyle?: TextStyle;
+  rightTextStyle?: TextStyle;
 }
 
 export const CampaignReviewOptionPicker: React.FC<
@@ -27,7 +30,10 @@ export const CampaignReviewOptionPicker: React.FC<
   leftIcon,
   rightIcon,
   containerStyle,
+  leftViewStyle,
+  rightViewStyle,
   leftTextStyle,
+  rightTextStyle,
 }) => {
   return (
     <View style={[globalStyles.mV20, containerStyle]}>
@@ -56,9 +62,9 @@ export const CampaignReviewOptionPicker: React.FC<
             globalStyles.gap10,
             {
               borderColor: colors['lightTheme'].textSecondary,
-              width: ACTUAL_WIDTH * 0.5,
+              width: ACTUAL_WIDTH * 0.48,
             },
-            leftTextStyle,
+            leftViewStyle,
           ]}
           onPress={onLeftPress}
         >
@@ -67,6 +73,7 @@ export const CampaignReviewOptionPicker: React.FC<
             style={[
               globalStyles.ttHovesMedium16,
               { color: colors['lightTheme'].black },
+              leftTextStyle,
             ]}
           >
             {leftText}
@@ -85,6 +92,7 @@ export const CampaignReviewOptionPicker: React.FC<
               globalStyles.flexRowAlCenter,
               globalStyles.gap10,
               { borderColor: colors['lightTheme'].textSecondary },
+              rightViewStyle,
             ]}
             onPress={onRightPress}
           >
@@ -93,6 +101,7 @@ export const CampaignReviewOptionPicker: React.FC<
               style={[
                 globalStyles.ttHovesMedium16,
                 { color: colors['lightTheme'].black },
+                rightTextStyle,
               ]}
             >
               {rightText}

@@ -13,17 +13,27 @@ import {
   CampaignReviewOptionPicker,
   ACTUAL_WIDTH,
   DatePickerModal,
+  InputKeyboardType,
 } from '@zonofi/zono-app';
 import {
   useAppSelector,
   getCurrentChannel,
   CampaignTimingEnum,
+  ActiveDateFieldEnum,
+  RecurrenceTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import React, { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import moment from 'moment';
 import { TimePickerModal } from 'react-native-paper-dates';
+import { Dropdown } from 'react-native-element-dropdown';
+
+const recurrenceTypes = [
+  { label: 'Day', value: RecurrenceTypeEnum.DAY },
+  { label: 'Week', value: RecurrenceTypeEnum.WEEK },
+  { label: 'Month', value: RecurrenceTypeEnum.MONTH },
+];
 
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
@@ -42,42 +52,59 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   );
   const [assignMember, setAssignMember] = useState<boolean>(false);
 
-  const [open, setOpen] = React.useState(false);
-  const [date, setDate] = React.useState<Date>(new Date());
-  const [visible, setVisible] = React.useState(false);
-  const [time, setTime] = React.useState<Date | null>(null);
+  // 🔹 Start & End Dates
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
 
-  const onDismissDate = React.useCallback(() => {
-    setOpen(false);
-  }, [setOpen]);
+  // 🔹 Active date type (start or end)
+  const [openDate, setOpenDate] = useState(false);
+  const [activeDateField, setActiveDateField] =
+    useState<ActiveDateFieldEnum | null>(null);
 
+  // 🔹 Time Picker
+  const [openTime, setOpenTime] = useState(false);
+  const [time, setTime] = useState<Date | null>(null);
+
+  // 🔹 Repeat Count
+  const [repeatCount, setRepeatCount] = useState<string>('1');
+
+  // 🔹 Add state for recurrence type
+  const [recurrenceType, setRecurrenceType] = useState<string>('day');
+
+  useEffect(() => {
+    setStartDate(null);
+    setEndDate(null);
+    setTime(null);
+  }, [campaignTiming]);
+
+  // 🔹 Date confirm
   const onConfirmDate = React.useCallback(
-    (params) => {
-      setOpen(false);
-      setDate(params.date);
+    (params: any) => {
+      setOpenDate(false);
+      if (activeDateField === ActiveDateFieldEnum.START) {
+        setStartDate(params.date);
+        if (endDate && params.date > endDate) {
+          setEndDate(null);
+        }
+      } else if (activeDateField === ActiveDateFieldEnum.END) {
+        setEndDate(params.date);
+      }
+      setActiveDateField(null);
     },
-    [setOpen, setDate],
+    [activeDateField, endDate],
   );
 
-  const onDismissTime = React.useCallback(() => {
-    setVisible(false);
-  }, [setVisible]);
-
+  // 🔹 Time confirm
   const onConfirmTime = React.useCallback(
-    ({ hours, minutes }) => {
-      setVisible(false);
+    ({ hours }: any) => {
+      setOpenTime(false);
       const selected = new Date();
       selected.setHours(hours);
       selected.setMinutes(0);
       setTime(selected);
     },
-    [setVisible],
+    [setOpenTime],
   );
-
-  useEffect(() => {
-    setDate(new Date());
-    setTime(null);
-  }, [campaignTiming]);
 
   return (
     <ScreenWrapper
@@ -104,16 +131,19 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         >
           <CampaignReviewOptionPicker
             title={'Activating on'}
-            leftText={format(date ?? new Date(), 'dd MMM yyyy')}
-            rightText={
-              time
-                ? format(time, 'hh:mm a')
-                : format(new Date(new Date().setMinutes(0)), 'hh:mm a')
+            leftText={
+              startDate ? format(startDate, 'dd MMM yyyy') : 'Select date'
             }
+            rightText={time ? format(time, 'hh:mm a') : 'Select time'}
             leftIcon={<SVGS.CalendarIcon />}
             rightIcon={<SVGS.ClockBlack width={16} height={16} />}
-            onLeftPress={() => setOpen(true)}
-            onRightPress={() => setVisible(true)}
+            onLeftPress={() => {
+              setActiveDateField(ActiveDateFieldEnum.START);
+              setOpenDate(true);
+            }}
+            onRightPress={() => setOpenTime(true)}
+            leftTextStyle={{ opacity: startDate ? 1 : 0.4 }}
+            rightTextStyle={{ opacity: time ? 1 : 0.4 }}
           />
           <View
             style={[
@@ -147,17 +177,21 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         >
           <CampaignReviewOptionPicker
             title={'Start Date & Time'}
-            leftText={format(date ?? new Date(), 'dd MMM yyyy')}
-            rightText={
-              time
-                ? format(time, 'hh:mm a')
-                : format(new Date(new Date().setMinutes(0)), 'hh:mm a')
+            leftText={
+              startDate ? format(startDate, 'dd MMM yyyy') : 'Select date'
             }
+            rightText={time ? format(time, 'hh:mm a') : 'Select time'}
             leftIcon={<SVGS.CalendarIcon />}
             rightIcon={<SVGS.ClockBlack width={16} height={16} />}
-            onLeftPress={() => setOpen(true)}
-            onRightPress={() => setVisible(true)}
+            onLeftPress={() => {
+              setActiveDateField(ActiveDateFieldEnum.START);
+              setOpenDate(true);
+            }}
+            onRightPress={() => setOpenTime(true)}
+            leftTextStyle={{ opacity: startDate ? 1 : 0.4 }}
+            rightTextStyle={{ opacity: time ? 1 : 0.4 }}
           />
+
           <View>
             <Text
               style={[
@@ -171,7 +205,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             <View
               style={[
                 globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.gap20,
+                globalStyles.gap16,
               ]}
             >
               <TextInput
@@ -184,50 +218,59 @@ export const CampaignReviewScreenViaTemplate: React.FC<
                   {
                     borderColor: colors['lightTheme'].textSecondary,
                     color: colors['lightTheme'].black,
-                    width: ACTUAL_WIDTH * 0.5,
+                    width: ACTUAL_WIDTH * 0.48,
                   },
                 ]}
-                placeholder="Enter..."
-                placeholderTextColor="#999"
-                // value={''}
-                onChangeText={() => {}}
+                placeholder="Enter count"
+                placeholderTextColor={'#00000066'}
+                value={repeatCount}
+                onChangeText={(text) => setRepeatCount(text)}
+                keyboardType={InputKeyboardType.NUMBER}
               />
 
-              <TouchableOpacity
-                activeOpacity={0.7}
+              <View
                 style={[
-                  globalStyles.pV14,
-                  globalStyles.pH12,
                   globalStyles.borderRd8,
                   globalStyles.borderWidth1,
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
                   globalStyles.flex1,
                   { borderColor: colors['lightTheme'].textSecondary },
                 ]}
-                onPress={() => {}}
               >
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    { color: colors['lightTheme'].black },
-                  ]}
-                >
-                  {'Day'}
-                </Text>
-                <Icon
-                  type={'simple-line-icon'}
-                  name={'arrow-down'}
-                  color={colors['lightTheme'].black}
-                  size={16}
+                <Dropdown
+                  data={recurrenceTypes}
+                  labelField="label"
+                  valueField="value"
+                  value={recurrenceType}
+                  onChange={(item) => setRecurrenceType(item.value)}
+                  style={[globalStyles.height47, globalStyles.pH12]}
+                  itemTextStyle={{
+                    fontFamily: globalStyles.ttHovesMedium16.fontFamily,
+                    color: colors['lightTheme'].black,
+                  }}
+                  selectedTextStyle={{
+                    fontFamily: globalStyles.ttHovesMedium16.fontFamily,
+                    color: colors['lightTheme'].black,
+                  }}
+                  activeColor={colors['lightTheme'].snowColor}
+                  containerStyle={{
+                    borderRadius: 8,
+                    backgroundColor: colors['lightTheme'].white,
+                  }}
                 />
-              </TouchableOpacity>
+              </View>
             </View>
           </View>
+
           <CampaignReviewOptionPicker
             title={'End Date'}
-            leftText={'11 Dec 2024'}
+            leftText={endDate ? format(endDate, 'dd MMM yyyy') : 'Select date'}
             leftIcon={<SVGS.CalendarIcon />}
-            onLeftPress={() => {}}
+            onLeftPress={() => {
+              setActiveDateField(ActiveDateFieldEnum.END);
+              setOpenDate(true);
+            }}
+            leftTextStyle={{ opacity: startDate ? 1 : 0.4 }}
+            rightTextStyle={{ opacity: time ? 1 : 0.4 }}
           />
         </CampaignReviewSwitchCard>
 
@@ -269,19 +312,33 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         </CampaignReviewSwitchCard>
       </ScrollView>
 
+      {/* 🔹 Single DatePickerModal for both Start/End */}
       <DatePickerModal
         locale="en"
         mode="single"
-        visible={open}
-        onDismiss={onDismissDate}
-        date={date}
+        visible={openDate}
+        onDismiss={() => {
+          setOpenDate(false);
+          setActiveDateField(null);
+        }}
+        date={
+          activeDateField === ActiveDateFieldEnum.START
+            ? (startDate ?? new Date())
+            : (endDate ?? new Date())
+        }
         onConfirm={onConfirmDate}
-        validRange={{ startDate: moment().subtract(1, 'day').toDate() }}
+        validRange={{
+          startDate:
+            activeDateField === ActiveDateFieldEnum.START
+              ? moment().subtract(1, 'day').toDate()
+              : (startDate ?? moment().subtract(1, 'day').toDate()),
+        }}
       />
 
+      {/* 🔹 TimePickerModal */}
       <TimePickerModal
-        visible={visible}
-        onDismiss={onDismissTime}
+        visible={openTime}
+        onDismiss={() => setOpenTime(false)}
         onConfirm={onConfirmTime}
         hours={new Date().getHours()}
         minutes={0}
