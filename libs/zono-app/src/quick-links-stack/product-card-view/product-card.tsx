@@ -173,15 +173,13 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
             ]}
           >{`${startCase(camelCase(item?.name))}`}</Text>
 
-          {lineData?.productVariantId && (
-            <TouchableEvent
-              onPress={() => {
-                onOpenRemapModal?.(lineData);
-              }}
-            >
-              <SVGS.Replace />
-            </TouchableEvent>
-          )}
+          <TouchableEvent
+            onPress={() => {
+              onOpenRemapModal?.(lineData as POLineData);
+            }}
+          >
+            <SVGS.Replace />
+          </TouchableEvent>
 
           {item?.isLocked && <SVGS.LockIcon width={12} height={12} />}
 
