@@ -60,6 +60,8 @@ export const GroupsScreen: React.FC = () => {
     setOpenWorkflowDrawer,
   } = useGroups();
 
+  console.log(selectedCustomerGroupType, 'selectedCustomerGroupType');
+
   return (
     <div
       style={{
@@ -103,11 +105,13 @@ export const GroupsScreen: React.FC = () => {
           <GroupsCustomerList
             selectedGroupId={selectedGroupId}
             selectedMember={selectedMember}
+            createGroupDrawerState={createGroupDrawerState}
             setCreateGroupDrawerState={setCreateGroupDrawerState}
             selectedCustomerGroupType={selectedCustomerGroupType}
             setSearchSelectCustomerDrawer={setSearchSelectCustomerDrawer}
             addGroupMemberResponse={addGroupMemberResponse}
             fetchAllGroups={fetchAllGroups}
+            folders={folders}
           />
         </div>
         <CreateGroupDrawer

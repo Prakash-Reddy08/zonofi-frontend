@@ -171,6 +171,10 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                       borderRadius: '50px',
                       width: '63px',
                       height: '28px',
+                      '&:hover': {
+                        backgroundColor: '#32A7E8',
+                        borderColor: '#A7D9F5',
+                      },
                       fontSize: {
                         xs: 14,
                         sm: 14,
@@ -196,6 +200,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                 content={
                   <GroupSelect
                     options={folders}
+                    existedIds={item?.toGroups?.map((x) => x?.id) ?? []}
                     selectedId={item?.toGroups?.[0]?.id}
                     onSelect={(groupId: string, groupName: string) => {
                       const groupIds = item?.toGroups?.map((x) => x?.id) ?? [];

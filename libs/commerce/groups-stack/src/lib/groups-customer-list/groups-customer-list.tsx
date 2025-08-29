@@ -22,6 +22,7 @@ import { titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
 import {
   CustomerGroupType,
+  FolderItem,
   ListInputItemOptions,
   SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
@@ -44,9 +45,16 @@ interface GroupsCustomerListProps {
       isEdit: boolean;
     }>
   >;
+  createGroupDrawerState: {
+    open: boolean;
+    type: CustomerGroupType;
+    groupId: string;
+    isEdit: boolean;
+  };
   setSearchSelectCustomerDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addGroupMemberResponse: any;
   fetchAllGroups: any;
+  folders: FolderItem[];
 }
 
 export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
@@ -57,6 +65,8 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
   selectedMember,
   addGroupMemberResponse,
   fetchAllGroups,
+  folders,
+  createGroupDrawerState,
 }) => {
   const {
     onDeleteGroupMembers,
@@ -74,11 +84,17 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
     pageNo,
     pageSize,
     isSearchEntered,
+    onMoveGroupMembers,
+    toGroupId,
+    setToGroupId,
   } = useGroupCustomerList({
     selectedMember,
     addGroupMemberResponse,
     fetchAllGroups,
+    selectedGroupId,
   });
+
+  console.log('selectedCustomerGroupType27', selectedCustomerGroupType);
 
   const getGroupsCustomerData = () => {
     return groupMembersData?.data?.map((item, index) => {
@@ -474,6 +490,11 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               customerIds: selectedIds,
             });
           }}
+          options={folders}
+          onMoveGroupMembers={onMoveGroupMembers}
+          toGroupId={toGroupId}
+          setToGroupId={setToGroupId}
+          showMoveAction={selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'}
         />
       ) : null}
     </div>
