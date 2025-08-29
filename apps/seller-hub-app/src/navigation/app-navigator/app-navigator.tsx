@@ -167,15 +167,13 @@ export const AppNavigator: React.FC = () => {
           }
         }
       })();
-      if (isEmpty(userPermissions)) {
-        getUserPermissionsReq()
-          ?.unwrap()
-          ?.then((response) => {
-            if (!isEmpty(response)) {
-              dispatch(updateUserPermissions(response || []));
-            }
-          });
-      }
+      getUserPermissionsReq()
+        ?.unwrap()
+        ?.then((response) => {
+          if (!isEmpty(response)) {
+            dispatch(updateUserPermissions(response || []));
+          }
+        });
     }
   }, [sellerWorkspaceId, token, userPermissions, workspace, isAuthenticated]);
 
