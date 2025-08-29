@@ -125,8 +125,6 @@ export const InvoiceListScreen: React.FC = () => {
     navigate(SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES);
   };
 
-  console.log({ showSearch, searchKey });
-
   return (
     <>
       <BaseLayout
