@@ -74,35 +74,35 @@ export const SendCampaignListScreen: React.FC<
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
-        extraAction={
-          campaignWrite && (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={onCreateNewCampaign}
-              style={[
-                globalStyles.pH12,
-                globalStyles.pV8,
-                globalStyles.borderRd24,
-                globalStyles.borderWidth1,
-                { borderColor: colors['lightTheme'].black },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold14,
-                  { color: colors['lightTheme'].black },
-                ]}
-              >
-                {Strings.CREATE_NEW}
-              </Text>
-            </TouchableOpacity>
-          )
-        }
+        // extraAction={
+        //   campaignWrite && (
+        //     <TouchableOpacity
+        //       activeOpacity={0.7}
+        //       onPress={onCreateNewCampaign}
+        //       style={[
+        //         globalStyles.pH12,
+        //         globalStyles.pV8,
+        //         globalStyles.borderRd24,
+        //         globalStyles.borderWidth1,
+        //         { borderColor: colors['lightTheme'].black },
+        //       ]}
+        //     >
+        //       <Text
+        //         style={[
+        //           globalStyles.ttHovesDemiBold14,
+        //           { color: colors['lightTheme'].black },
+        //         ]}
+        //       >
+        //         {Strings.CREATE_NEW}
+        //       </Text>
+        //     </TouchableOpacity>
+        //   )
+        // }
       />
       <SendCampaignList
         onCreateCampaign={onCreateNewCampaign}
         onCampaignItemPress={onCampaignItemPress}
-        showCreateCampaign={campaignWrite}
+        showCreateCampaign={false}
         customerId={customerId}
         showTargetCount={false}
       />

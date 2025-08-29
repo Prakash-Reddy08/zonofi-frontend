@@ -59,6 +59,7 @@ interface ProductCardProps {
   needToEditCount?: boolean;
   hidePriceView?: boolean;
   hideActiveView?: boolean;
+  showRemap?: boolean;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = (props) => {
@@ -91,6 +92,7 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
     needToEditCount,
     hidePriceView = false,
     hideActiveView = false,
+    showRemap = false,
   } = props;
 
   const {
@@ -173,10 +175,10 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
             ]}
           >{`${startCase(camelCase(item?.name))}`}</Text>
 
-          {lineData?.productVariantId && (
+          {showRemap && (
             <TouchableEvent
               onPress={() => {
-                onOpenRemapModal?.(lineData);
+                onOpenRemapModal?.(lineData as POLineData);
               }}
             >
               <SVGS.Replace />
