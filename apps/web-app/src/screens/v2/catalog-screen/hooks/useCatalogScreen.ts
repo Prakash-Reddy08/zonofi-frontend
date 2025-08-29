@@ -24,7 +24,6 @@ import {
   updateCatalogPreference,
   CategoryTreeItem,
   useGetProductsByCustomerMutation,
-  useGetProductsMutation,
   getIsSimulation,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -50,10 +49,14 @@ export const useCatalogScreen = () => {
   const hidePrice = searchParams.get('hp');
   const queryPvIds = searchParams.get('pvIds');
   const pvIds = queryPvIds?.split(',');
+  let categoryId = searchParams.get('categoryId');
+  const queryCategoryIds = categoryId?.split(',');
   const inviteData = useAppSelector(getCustomerInvite);
   const isSimulation = useAppSelector(getIsSimulation);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
+
+  console.log('queryCategoryIds: ', queryCategoryIds);
 
   const { campaignId, pricelistId } = params;
 
@@ -1160,6 +1163,18 @@ export const useCatalogScreen = () => {
       });
     }
   }, [addItemToSubmittedOrderAPIResponse]);
+
+  useEffect(() => {
+    if (queryCategoryIds) {
+      setSelectedCategories(
+        queryCategoryIds?.map((i) => {
+          return {
+            categoryCode: i,
+          };
+        })
+      );
+    }
+  }, []);
 
   return {
     showSearch,
