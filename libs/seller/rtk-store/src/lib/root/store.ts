@@ -66,7 +66,7 @@ const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
 const middlewares: Middleware[] = [Api.middleware, checkVersionMiddleware];
 
 const createEnhancers = (getDefaultEnhancers: any) => {
-  if (__DEV__) {
+  if (__DEV__ && !isWeb()) {
     const reactotron =
       require('../../../../../../tools/reactotron-config').default;
     return getDefaultEnhancers().concat(reactotron.createEnhancer());
