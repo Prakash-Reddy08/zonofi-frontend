@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
-import { ZoSelect } from '../zo-select-temp/zo-select-temp';
-import { ZoTooltip } from '../zo-tooltip-temp/zo-tooltip-temp';
 import './without-gstin.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
@@ -128,15 +126,15 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
           <h2 className="primary-font-semibold seller-font-size-heading">
             Company Details
           </h2>
-          <span className="primary-font-regular seller-font-size-medium sub-heading sub-heading">
-            Provide your registered company information.
+          <span className="primary-font-regular seller-font-size-sub-heading sub-heading sub-heading">
+            Your registered company information as per GST records.
           </span>
         </div>
         <div
           style={{
             display: 'flex',
             flexDirection: horizontalLayout ? 'row' : 'column',
-            gap: 16,
+            gap: 32,
           }}
         >
           <div
@@ -254,10 +252,11 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                     {sellerDetails?.emailId}{' '}
                     <span className="icon" style={{ marginLeft: '2px' }}>
                       <img
-                        src={SVGS.SuccessTick}
+                        src={SVGS.SuccessTickDark}
                         width={20}
                         height={20}
                         className="SuccessTick"
+                        alt=""
                       />
                     </span>
                   </p>
@@ -280,12 +279,16 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                   <label>Mobile Number</label>
                   <p className="primary-font-regular">
                     +91 {sellerDetails?.phoneNumber}{' '}
-                    <span className="icon" style={{ marginLeft: '2px' }}>
+                    <span
+                      className="icon"
+                      style={{ marginLeft: '2px', lineHeight: '28px' }}
+                    >
                       <img
-                        src={SVGS.SuccessTick}
-                        width={20}
-                        height={20}
+                        src={SVGS.SuccessTickDark}
+                        width={16}
+                        height={16}
                         className="SuccessTick"
+                        alt=""
                       />
                     </span>
                   </p>
@@ -293,19 +296,18 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               </div>
             )}
 
-            {!horizontalLayout && <img src={SVGS.VerticalDivider} />}
+            {!horizontalLayout && <img src={SVGS.VerticalDivider} alt="" />}
 
             {!horizontalLayout && (
               <div
                 style={{
                   borderRadius: '8px',
-                  background:
-                    'linear-gradient(213deg, #CEEAF9 12.4%, #FFF 61.95%)',
+                  background: '#CEEAF9',
                   display: 'flex',
                   padding: '16px',
                   marginTop: 16,
                   flexDirection: 'column',
-                  alignItems: 'center',
+                  alignItems: 'flex-start',
                   gap: '8px',
                   alignSelf: 'stretch',
                 }}
@@ -324,7 +326,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 <div
                   style={{
                     color: '#595959',
-                    textAlign: 'center',
+                    textAlign: 'left',
                     fontWeight: 400,
                     fontSize: '14px',
                     lineHeight: '20px',
@@ -511,13 +513,12 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
             <div
               style={{
                 borderRadius: '8px',
-                background:
-                  'linear-gradient(213deg, #CEEAF9 12.4%, #FFF 61.95%)',
+                background: '#CEEAF9',
                 display: 'flex',
                 padding: '16px',
                 marginTop: 16,
                 flexDirection: 'column',
-                alignItems: 'center',
+                alignItems: 'flex-start',
                 gap: '8px',
                 alignSelf: 'stretch',
                 flex: horizontalLayout ? 1 : 'auto',
@@ -537,7 +538,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               <div
                 style={{
                   color: '#595959',
-                  textAlign: 'center',
+                  textAlign: 'left',
                   fontWeight: 400,
                   fontSize: '14px',
                   lineHeight: '20px',
@@ -619,36 +620,18 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
           )}
         </div>
         <div className="details_bottomSec">
-          <Button className="backbutton" variant="text" onClick={goBack}>
-            <span>
-              <img
-                src={SVGS.ArrowLeft}
-                width={20}
-                height={20}
-                className="ArrowLeft"
-              />
-            </span>{' '}
-            Back
-          </Button>
           <ZoButton
             label="Continue"
+            style={{
+              color: '#ffffff',
+            }}
             endIcon={
               <span style={{ display: 'flex', alignItems: 'center' }}>
                 <SVGS.RightArrowComponent
                   // height={20}
                   // width={20}
-                  fill={
-                    isEmpty(sellerDetails?.companyName) ||
-                    isEmpty(sellerDetails?.contactName)
-                      ? '#454545'
-                      : '#FFFFFF'
-                  }
-                  stroke={
-                    isEmpty(sellerDetails?.companyName) ||
-                    isEmpty(sellerDetails?.contactName)
-                      ? '#454545'
-                      : '#FFFFFF'
-                  }
+                  fill={'#FFFFFF'}
+                  stroke={'#FFFFFF'}
                   // colors={{
                   //   stroke:
                   //     isEmpty(sellerDetails?.companyName) ||
@@ -684,10 +667,6 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                   className="ArrowRight"
                 /> */}
               </span>
-            }
-            disabled={
-              isEmpty(sellerDetails?.companyName) ||
-              isEmpty(sellerDetails?.contactName)
             }
             // onClick={() => console.log('Continue with company details')}
             onClick={() => {
