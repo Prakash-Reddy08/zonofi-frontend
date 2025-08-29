@@ -512,6 +512,7 @@ export enum TrackEventType {
   SIGNUP_ONBOARDING_STARTED = 'signup-onboarding-started',
   SIGNUP_BUILD_KNOWLEDGE = 'signup-build-knowledge',
   SIGNUP_TESTED_KNOWLEDGE = 'signup-tested-knowledge',
+  SIGNUP_TEST_STARTED = 'signup-test-started',
   SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED = 'signup-waba-embedded-signup-started',
   SIGNUP_WABA_SETUP_COMPLETE = 'signup-waba-setup-complete',
   SIGNUP_DEPLOYMENT_STARTED = 'signup-deployment-started',

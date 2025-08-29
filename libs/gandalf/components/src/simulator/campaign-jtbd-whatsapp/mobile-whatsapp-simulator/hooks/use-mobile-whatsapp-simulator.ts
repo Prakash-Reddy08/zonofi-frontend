@@ -227,12 +227,16 @@ export const useMobileWhatsappSimulator = ({
     inputRef?.current?.focus();
   };
 
-  useEffect(() => {
+  const getCampaignsList = () => {
     getCampaignsListReq({
       workspaceId: workspaceId,
       sellerWorkspaceId: workspaceId,
       body: {},
     });
+  };
+
+  useEffect(() => {
+    getCampaignsList();
   }, [workspaceId]);
 
   useEffect(() => {
@@ -250,7 +254,19 @@ export const useMobileWhatsappSimulator = ({
   }, [getCampaignsListRes]);
 
   useEffect(() => {
-    if (getCampaignCustomersRes?.isSuccess && getCampaignCustomersRes?.data) {
+    if (
+      getCampaignCustomersRes?.isSuccess &&
+      getCampaignCustomersRes?.data?.data?.customers?.length === 0
+    ) {
+      const data = getCampaignCustomersRes?.data?.data;
+      const isCustomerExists = data?.customers?.length > 0;
+      if (!isCustomerExists) {
+        createTrialCampaign();
+      }
+    } else if (
+      getCampaignCustomersRes?.isSuccess &&
+      getCampaignCustomersRes?.data
+    ) {
       const data = getCampaignCustomersRes?.data?.data;
       const customerId = data?.customers?.[0]?.inviteId ?? '';
 
