@@ -74,6 +74,8 @@ export const GroupSelect: React.FC<GroupSelectProps> = ({
     const isExp = expanded.has(node.id);
     const hasChildren = node.subFolders.length + node.customerGroups.length > 0;
 
+    console.log('options47', options);
+
     return (
       <Box key={node.id} className={`fs-node level-${level}`}>
         <ListItem className="fs-list-item">
@@ -144,6 +146,8 @@ export const GroupSelect: React.FC<GroupSelectProps> = ({
       </Box>
     );
   };
+
+  console.log('options47', options, filtered);
 
   return (
     <Box

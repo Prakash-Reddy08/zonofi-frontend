@@ -878,6 +878,10 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                       name: cg.name,
                       emojiId: cg.emojiId,
                     });
+                    setSelectedCustomerGroupType(
+                      cg.customerGroupType as CustomerGroupType
+                    );
+                    setSelectedGroupId(cg.id);
                   }}
                 >
                   <ListItemIcon

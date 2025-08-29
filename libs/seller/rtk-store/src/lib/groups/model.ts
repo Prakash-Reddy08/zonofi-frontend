@@ -393,3 +393,32 @@ export interface UpdateGroupTransitionsRequest {
     toGroupIds: string[];
   };
 }
+
+export interface MoveGroupMembersResponse {
+  customerGroup: {
+    customerGroup: {
+      id: string;
+      createdDate: string;
+      updatedDate: string;
+      name: string;
+      description: string;
+      workspaceId: string;
+      customerGroupType: string;
+      parentId: string;
+      emojiId: string;
+      isActive: boolean;
+      isAutomatic: boolean;
+      isDefaultLifeCycle: boolean;
+      customerGroupMembers: CustomerGroupMember[];
+    };
+    errorCustomers: any[];
+  };
+}
+export interface MoveGroupMembersRequest {
+  sellerWorkspaceId: string;
+  body: {
+    fromGroupId: string;
+    toGroupId: string;
+    customerIds: string[];
+  };
+}
