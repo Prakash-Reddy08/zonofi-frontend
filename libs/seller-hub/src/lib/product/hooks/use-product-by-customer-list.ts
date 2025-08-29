@@ -20,6 +20,7 @@ import {
   CriteriaEnum,
   CreatePriceListRequest,
   updateSelectedProducts,
+  updateSearchKey,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -169,9 +170,8 @@ export const useProductByCustomerList = () => {
 
   useEffect(() => {
     if (
-      totalRef.current === null &&
-      getProductsListApiResponse?.data &&
-      getProductsListApiResponse?.data?.total > 0
+      getProductsListApiResponse?.data?.total &&
+      totalRef.current !== getProductsListApiResponse?.data?.total
     ) {
       totalRef.current = getProductsListApiResponse.data.total;
     }
@@ -304,6 +304,7 @@ export const useProductByCustomerList = () => {
 
   const onSearchCancel = () => {
     debouncedFunction('');
+    dispatch(updateSearchKey(''));
   };
 
   const onUpdatePrice = (item: PriceUpdatedProduct) => {

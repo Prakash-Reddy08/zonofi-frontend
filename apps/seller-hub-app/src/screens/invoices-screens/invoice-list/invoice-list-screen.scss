@@ -18,6 +18,38 @@
   }
 }
 
+.select-option-container {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #132c45;
+  padding: 12px 16px 16px 16px;
+
+  &--left {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+
+    &-text {
+      font-size: 14px;
+      color: #0067ff;
+    }
+  }
+
+  &--right {
+    &-text {
+      font-size: 14px;
+      color: #ffffff;
+    }
+  }
+}
+
+.scrollable-content {
+  overflow-y: auto;
+  flex: 1;
+}
+
 .tool-tip-trigger {
   display: inline-block;
   cursor: pointer;
@@ -43,5 +75,29 @@
   &--text {
     font-size: 14px;
     color: #262626;
+  }
+}
+
+.continue-bottom-button {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 12px;
+  box-shadow: 0px -2px 6px 0px var(--black-20);
+  background-color: var(--white);
+}
+
+.invoice-search-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px 0 16px;
+  font-size: 12px;
+
+  .clear-btn {
+    color: #dd360c;
   }
 }

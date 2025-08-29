@@ -65,22 +65,21 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   ];
 
   const messageStatus: MessageStatus | null = invoiceItem?.messageStatus
-    ? (statusPriority.find(({ field }) => field in invoiceItem.messageStatus)
-        ?.status ?? null)
+    ? statusPriority.find(({ field }) => field in invoiceItem.messageStatus)
+        ?.status ?? null
     : null;
 
   return (
     <TouchableOpacity
       className="invoice-card"
-      onPress={() =>
-        selectionModeEnabled
-          ? dispatch(updateSelectedItemsMap(invoiceItem))
-          : onInvoiceItemPress(invoiceItem)
-      }
+      onPress={() => {
+        dispatch(updateSelectedItemsMap(invoiceItem));
+        onInvoiceItemPress(invoiceItem);
+      }}
       disabled={isDisable}
-      onTouchStart={handleStart}
-      onTouchEnd={handleEnd}
-      onTouchCancel={handleEnd}
+      // onTouchStart={handleStart}
+      // onTouchEnd={handleEnd}
+      // onTouchCancel={handleEnd}
     >
       {/* {false && (
         <View className="invoice-card-issue">

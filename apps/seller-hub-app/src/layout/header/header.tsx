@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
   subtitle = '',
   rightIcons = [],
   showSearch = false,
-  placeholderText = '',
+  placeholderText = 'Search',
   onSearchLeft,
   searchElement,
   searchResults,
@@ -72,11 +72,16 @@ export const Header: React.FC<HeaderProps> = ({
         dispatch(updateSearchKey(''));
         setShowSearchWindow?.(true);
       }}
+      handleEnterPress={(e) => {
+        if (e.key === 'Enter') {
+          onSearchLeft?.();
+        }
+      }}
     />
   );
 
   return (
-    <React.Fragment>
+    <View className="header">
       <View className="header-container">
         {showSearch ? (
           SearchCompoment
@@ -137,6 +142,6 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </View>
       {showSearchWindow && searchResults}
-    </React.Fragment>
+    </View>
   );
 };

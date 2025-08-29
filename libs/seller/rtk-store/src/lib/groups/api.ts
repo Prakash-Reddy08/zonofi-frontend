@@ -25,6 +25,12 @@ import {
   MoveGroupsResponse,
   MoveGroupsRequest,
   GroupMembersFilterResponse,
+  GetGroupByIdResponse,
+  GetGroupByIdRequest,
+  GetGroupTransitionsResponse,
+  GetGroupTransitionsRequest,
+  UpdateGroupTransitionsResponse,
+  UpdateGroupTransitionsRequest,
 } from './model';
 import {
   ListInputItemOptions,
@@ -36,15 +42,30 @@ import {
 
 export const groupsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getAllGroups: builder.query<GetAllGroupsResponse, GetAllGroupsRequest>({
+    getAllGroups: builder.query<GetAllGroupsResponse[], GetAllGroupsRequest>({
       query(arg) {
+        const { customerGroupTypes, ...otherParams } = arg;
+        const params = customerGroupTypes
+          ?.map((item) => `customerGroupTypes[]=${item}`)
+          ?.join('&');
         return {
-          url: `/hub/orgs/api/customer-group`,
+          url: `/hub/orgs/api/customer-group?${params}`,
           method: 'GET',
           params: {
-            ...arg,
+            ...otherParams,
             random: Math.random(),
           },
+        };
+      },
+    }),
+    //
+    getGroupById: builder.query<GetGroupByIdResponse, GetGroupByIdRequest>({
+      query(arg) {
+        const { groupId, ...otherParams } = arg;
+        return {
+          url: `hub/orgs/api/customer-group/${groupId}`,
+          method: 'GET',
+          params: otherParams,
         };
       },
     }),
@@ -72,6 +93,7 @@ export const groupsApi = Api.injectEndpoints({
         };
       },
     }),
+
     moveGroup: builder.mutation<MoveGroupsResponse, MoveGroupsRequest>({
       query(arg) {
         const { groupId, body, ...params } = arg;
@@ -146,6 +168,34 @@ export const groupsApi = Api.injectEndpoints({
           url: `/hub/orgs/api/folders/${folderId}/move`,
           method: 'PUT',
           params: { sellerWorkspaceId },
+          body,
+        };
+      },
+    }),
+
+    getGroupTransitions: builder.query<
+      GetGroupTransitionsResponse[],
+      GetGroupTransitionsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/customer-group/life-cycle-transitions`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+
+    updateGroupTransitions: builder.mutation<
+      UpdateGroupTransitionsResponse[],
+      UpdateGroupTransitionsRequest
+    >({
+      query(arg) {
+        const { transitionId, body, ...otherParams } = arg;
+        return {
+          url: `/hub/orgs/api/customer-group/life-cycle-transitions/${transitionId}`,
+          method: 'POST',
+          params: otherParams,
           body,
         };
       },
@@ -280,4 +330,7 @@ export const {
   useCreateGroupFolderMutation,
   useDeleteGroupFolderMutation,
   useRenameGroupFolderMutation,
+  useLazyGetGroupByIdQuery,
+  useLazyGetGroupTransitionsQuery,
+  useUpdateGroupTransitionsMutation,
 } = groupsApi;

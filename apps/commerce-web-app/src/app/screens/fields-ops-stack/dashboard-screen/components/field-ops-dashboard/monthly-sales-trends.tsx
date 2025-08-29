@@ -30,7 +30,7 @@ export const MonthlySalesTrends = () => {
         </div>
         <div className="monthly-sales-trends-header-right">
           <MultiRouteSelect
-            options={allRoutesResponse?.data?.folders || []}
+            options={allRoutesResponse?.data?.[0]?.folders || []}
             selectedFolderId={selectedFolderId}
             showRoutes={false}
             setSelectedFolderId={setSelectedFolderId}

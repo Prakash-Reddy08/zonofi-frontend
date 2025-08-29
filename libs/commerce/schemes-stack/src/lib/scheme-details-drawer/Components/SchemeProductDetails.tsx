@@ -12,14 +12,14 @@ export const SchemeProductDetails: React.FC<SchemeProductDetailsProps> = ({
   const schemeProductDetailsList: any[] = [
     {
       label: 'Price',
-      amount: schemeDetails?.ptr
-        ? `₹ ${(Number(schemeDetails?.ptr) / 100).toFixed(2)}`
+      amount: schemeDetails?.pts
+        ? `₹ ${(Number(schemeDetails?.pts) / 100).toFixed(2)}`
         : '-',
     },
     {
       label: 'Price with Margin',
-      amount: schemeDetails?.pts
-        ? `₹ ${((Number(schemeDetails?.pts) - Number(schemeDetails?.ptr)) / 100).toFixed(2)}`
+      amount: schemeDetails?.ptr
+        ? `₹ ${(Number(schemeDetails?.ptr) / 100).toFixed(2)}`
         : '',
     },
     {

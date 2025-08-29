@@ -12,8 +12,12 @@
   align-items: flex-start;
   min-height: 100%;
   box-sizing: border-box;
-  background-image:
-    radial-gradient(510px at 20% 63%, #ddcafc, #ddd3f8, transparent 70%),
+  background-image: radial-gradient(
+      510px at 20% 63%,
+      #ddcafc,
+      #ddd3f8,
+      transparent 70%
+    ),
     radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%);
 
   &-left {
@@ -109,7 +113,7 @@
 
               &-content {
                 font-size: 14px;
-                color: #000000;
+                color: #595959;
               }
             }
           }
@@ -184,8 +188,7 @@
                 #262626 99.16%
               );
               border-radius: 10px;
-              mask:
-                linear-gradient(#fff 0 0) content-box,
+              mask: linear-gradient(#fff 0 0) content-box,
                 linear-gradient(#fff 0 0);
               mask-composite: xor;
               -webkit-mask-composite: xor;

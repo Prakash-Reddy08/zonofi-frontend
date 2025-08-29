@@ -38,8 +38,6 @@ import {
   ListMessageBotsResponse,
   UpdateMessageBotSettingRequest,
   DeleteMessageBotRequest,
-  GetDynamicSegmentsResponse,
-  GetDynamicSegmentsRequest,
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
@@ -155,7 +153,9 @@ export const communicationApi = Api.injectEndpoints({
           if (request?.showToast && !isWeb()) {
             dispatch(
               showToast({
-                message: `${request?.employeeName ?? 'N.A'} is removed from the thread.`,
+                message: `${
+                  request?.employeeName ?? 'N.A'
+                } is removed from the thread.`,
                 type: ErrorVariants.SUCCESS,
                 canDisplay: true,
                 responseStatus: 'Success',
@@ -364,7 +364,9 @@ export const communicationApi = Api.injectEndpoints({
         }
 
         return {
-          url: `hub/communication-v2/api/channels/${sellerWorkspaceId}?${queryParams.join('&')}`,
+          url: `hub/communication-v2/api/channels/${sellerWorkspaceId}?${queryParams.join(
+            '&'
+          )}`,
           method: 'GET',
         };
       },
@@ -378,7 +380,9 @@ export const communicationApi = Api.injectEndpoints({
           queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
         }
         return {
-          url: `hub/communication-v2/api/folder/${workspaceId}?${queryParams.join('&')}`,
+          url: `hub/communication-v2/api/folder/${workspaceId}?${queryParams.join(
+            '&'
+          )}`,
           method: 'GET',
           params: {
             sellerWorkspaceId: principalWorkspaceId,
@@ -721,18 +725,7 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    getDynamicSegments: builder.query<
-      GetDynamicSegmentsResponse,
-      GetDynamicSegmentsRequest
-    >({
-      query(arg) {
-        return {
-          url: `hub/orgs/api/segment`,
-          method: 'GET',
-          params: arg?.params,
-        };
-      },
-    }),
+
     getMediaFromRedington: builder.query<
       { url: string },
       RedingtonMediaRequest
@@ -804,7 +797,6 @@ export const {
   useLazyCloneMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
   useDeleteMessageBotMutation,
-  useLazyGetDynamicSegmentsQuery,
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
   useSendWhatsappMessageMutation,

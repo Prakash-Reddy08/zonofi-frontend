@@ -232,7 +232,7 @@ export const useGetChatActions = (
     },
     uploadPayment: {
       title: isWeb()
-        ? i18next.t('chats:UPLOAD_PAYMENT ')
+        ? i18next.t('chats:UPLOAD_PAYMENT')
         : i18next.t('chats:COLLECT_PAYMENT'),
       icon: isWeb() ? 'Payment' : 'CollectPayment',
       onPress: () => actionPress(ChatActionType.UPLOAD_PAYMENT),

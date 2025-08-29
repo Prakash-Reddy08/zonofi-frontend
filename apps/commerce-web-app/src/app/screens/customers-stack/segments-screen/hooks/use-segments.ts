@@ -1,7 +1,4 @@
 import {
-  EpochScreenType,
-  SegmentListItem,
-  getEpochRangeWithScreen,
   getNavigateFunctions,
   getSearchKey,
   getWorkspaceId,
@@ -13,10 +10,10 @@ import {
   dispatch,
   MultiToastType,
   ScreenNameEnums,
+  useLazyGetAllGroupsQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
-import { useLazyGetAllSegmentsQuery } from '@zonofi/seller-rtk-store';
 import { segmentsConfig } from '../../config/segments';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -68,7 +65,7 @@ export const useSegments = () => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const navigate = useNavigate();
 
-  const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllSegmentsQuery();
+  const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllGroupsQuery();
   const [deleteSegment, deleteSegmentResponse] = useDeleteSegmentMutation();
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const actionToastData = useAppSelector(getActionToastData);
@@ -105,17 +102,23 @@ export const useSegments = () => {
       sellerWorkspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: pageSize,
+
       ...(dateRange?.startDate
         ? {
-            startDate: `${moment(dateRange?.startDate).format('YYYY-MM-DD')} 00:00:00`,
+            startDate: `${moment(dateRange?.startDate).format(
+              'YYYY-MM-DD'
+            )} 00:00:00`,
           }
         : {}),
       ...(dateRange?.endDate
         ? {
-            endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
+            endDate: `${moment(dateRange?.endDate).format(
+              'YYYY-MM-DD'
+            )} 23:59:59`,
           }
         : {}),
       ...(searchText ? { searchKey: searchText } : {}),
+      customerGroupTypes: ['DYNAMIC_SEGMENT'],
     });
   };
 
@@ -147,9 +150,9 @@ export const useSegments = () => {
 
   useEffect(() => {
     if (getAllSegmentsResponse?.isSuccess && getAllSegmentsResponse?.data) {
-      setStartRecord(getAllSegmentsResponse?.data?.startRecord);
-      setEndRecord(getAllSegmentsResponse?.data?.endRecord);
-      setTotalCount(getAllSegmentsResponse?.data?.totalCount);
+      setStartRecord(getAllSegmentsResponse?.data?.[0]?.startRecord);
+      setEndRecord(getAllSegmentsResponse?.data?.[0]?.endRecord);
+      setTotalCount(getAllSegmentsResponse?.data?.[0]?.totalCount);
     }
   }, [getAllSegmentsResponse]);
 
@@ -168,15 +171,16 @@ export const useSegments = () => {
   }, [deleteSegmentResponse]);
 
   const segementsData = {
-    data: getAllSegmentsResponse?.data?.segments,
+    data: getAllSegmentsResponse?.data?.[0]?.rootCustomerGroups,
     isLoading:
       getAllSegmentsResponse?.isFetching || getAllSegmentsResponse?.isLoading,
     isError: getAllSegmentsResponse?.isError,
   };
   const timeLeftforRefresh = useMemo(() => {
-    const LastRefreshedAt = getAllSegmentsResponse?.data?.segments?.filter(
-      (x) => !_.isNull(x?.segmentLastRefreshedAt)
-    )[0]?.segmentLastRefreshedAt;
+    const LastRefreshedAt =
+      getAllSegmentsResponse?.data?.[0]?.rootCustomerGroups?.filter(
+        (x) => !_.isNull(x?.segmentLastRefreshedAt)
+      )[0]?.segmentLastRefreshedAt;
     const currentDatewithTime = new Date();
     const lastRefreshedDate = new Date(
       convertUTCtoISTISOString(LastRefreshedAt)

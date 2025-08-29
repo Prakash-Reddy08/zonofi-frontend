@@ -18,6 +18,9 @@ import {
   useCreateChannelMutation,
   useLazyGetChannelsQuery,
   useLazyGetRoutesSegmentsQuery,
+  useLazyGetAllGroupsQuery,
+  FolderItem,
+  CustomerGroupListItem,
 } from '@zonofi/seller-rtk-store';
 
 interface UseAssignSegmentsAndRoutes {
@@ -29,8 +32,8 @@ interface UseAssignSegmentsAndRoutes {
     selectedRoutes,
     selectedSegments,
   }: {
-    selectedSegments: RootCustomerGroups[];
-    selectedRoutes: RootCustomerGroups[];
+    selectedSegments: CustomerGroupListItem[];
+    selectedRoutes: CustomerGroupListItem[];
   }) => void;
 }
 export const useAssignSegmentsAndRoutes = ({
@@ -46,10 +49,12 @@ export const useAssignSegmentsAndRoutes = ({
   const inviteId = user?.inviteId;
   const [selectedTab, setSelectedTab] = useState<number>(tab ?? 0);
   const [routes, setRoutes] = useState<Folder>();
-  const [routeFolders, setRoutesFolders] = useState<SubFolders[]>([]);
-  const [routeGroups, setRouteGroups] = useState<RootCustomerGroups[]>([]);
-  const [segmentFolders, setSegmentFolders] = useState<SubFolders[]>([]);
-  const [segmentGroups, setSegmentGroups] = useState<RootCustomerGroups[]>([]);
+  const [routeFolders, setRoutesFolders] = useState<FolderItem[]>([]);
+  const [routeGroups, setRouteGroups] = useState<CustomerGroupListItem[]>([]);
+  const [segmentFolders, setSegmentFolders] = useState<FolderItem[]>([]);
+  const [segmentGroups, setSegmentGroups] = useState<CustomerGroupListItem[]>(
+    []
+  );
   const [customerSegments, setCustomerSegments] = useState<Folder>();
   const [routesSearchText, setRoutesSearchText] = useState('');
   const [segmentsSearchText, setSegmentsSearchText] = useState('');
@@ -65,8 +70,8 @@ export const useAssignSegmentsAndRoutes = ({
   >([]);
   const [isAssigningCustomers, setIsAssigningCustomers] = useState(false);
   const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
-  const [getRoutesReq, getRoutesRes] = useLazyGetRoutesSegmentsQuery();
-  const [getSegmentsReq, getSegmentsRes] = useLazyGetRoutesSegmentsQuery();
+  const [getRoutesReq, getRoutesRes] = useLazyGetAllGroupsQuery();
+  const [getSegmentsReq, getSegmentsRes] = useLazyGetAllGroupsQuery();
   const [addGroupMemberReq, addGroupMemberRes] = useAddGroupMemberMutation();
   const clearAllSelected = () => {
     setSelectedCustomerSegments([]);
@@ -141,9 +146,9 @@ export const useAssignSegmentsAndRoutes = ({
   };
 
   const filterFolderByName = (
-    folders: SubFolders[],
+    folders: FolderItem[],
     searchString: string
-  ): SubFolders[] | undefined => {
+  ): FolderItem[] | undefined => {
     const lowerSearch = searchString.toLowerCase();
 
     const filtered = folders
@@ -173,7 +178,7 @@ export const useAssignSegmentsAndRoutes = ({
 
         return null;
       })
-      .filter(Boolean) as SubFolders[];
+      .filter(Boolean) as FolderItem[];
 
     return filtered.length > 0 ? filtered : undefined;
   };
@@ -198,9 +203,9 @@ export const useAssignSegmentsAndRoutes = ({
   const triggerOnSave = () => {
     if (onSave) {
       const findChannelById = (
-        folder: SubFolders | undefined,
+        folder: FolderItem | undefined,
         channelId: string
-      ): RootCustomerGroups | null => {
+      ): CustomerGroupListItem | null => {
         if (!folder) return null;
 
         const channel = folder.customerGroups?.find(
@@ -220,12 +225,17 @@ export const useAssignSegmentsAndRoutes = ({
         return null;
       };
 
+      function isNotNull<T>(value: T | null): value is T {
+        return value !== null;
+      }
+
       const customerSegmentRoutes = selectedCustomerSegments
         .map((id) => findChannelById(segmentFolders[0], id))
-        .filter((item) => item !== null);
+        .filter(isNotNull);
+
       const routeSegments = selectedRouteSegments
         .map((id) => findChannelById(routeFolders[0], id))
-        .filter((item) => item !== null);
+        .filter(isNotNull);
 
       onSave?.({
         selectedRoutes: routeSegments,
@@ -282,38 +292,35 @@ export const useAssignSegmentsAndRoutes = ({
       workspaceId,
       sellerWorkspaceId: workspaceId,
     });
+
     getRoutesReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-        customerGroupType: CustomerGroupTypeEnum.ROUTE,
-      },
+      sellerWorkspaceId: workspaceId,
+      customerGroupTypes: ['ROUTE'],
     });
     getSegmentsReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-        customerGroupType: CustomerGroupTypeEnum.SEGMENT,
-      },
+      sellerWorkspaceId: workspaceId,
+      customerGroupTypes: ['SEGMENT'],
     });
   }, []);
 
   useEffect(() => {
     if (getRoutesRes?.isSuccess && getRoutesRes?.data) {
-      setRoutesFolders(getRoutesRes?.data?.folders ?? []);
+      setRoutesFolders(getRoutesRes?.data?.[0]?.folders ?? []);
       setRouteGroups([]);
     }
   }, [getRoutesRes]);
 
   useEffect(() => {
     if (getSegmentsRes?.isSuccess && getSegmentsRes?.data) {
-      setSegmentFolders(getSegmentsRes?.data?.folders ?? []);
+      setSegmentFolders(getSegmentsRes?.data?.[0]?.folders ?? []);
       setSegmentGroups([]);
     }
   }, [getSegmentsRes]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      const routeFolderList = getRoutesRes?.data?.folders ?? [];
-      const segmentFolderList = getSegmentsRes?.data?.folders ?? [];
+      const routeFolderList = getRoutesRes?.data?.[0]?.folders ?? [];
+      const segmentFolderList = getSegmentsRes?.data?.[0]?.folders ?? [];
 
       if (!searchText) {
         setRoutesFolders(routeFolderList);

@@ -82,6 +82,8 @@ if (appName === '') {
     --content-encoding gzip`;
 }
 
+let command4 = '';
+
 if (appName === 'seller-hub-app') {
   // Modify commands for web app case
   command1 = `aws s3 cp dist/apps/seller-hub-app/ ${s3Bucket} \
@@ -97,6 +99,11 @@ if (appName === 'seller-hub-app') {
     --include '*.js' \
     --region ${region} \
     --content-encoding gzip`;
+
+  command4 = `aws s3 cp dist/apps/seller-hub-app/index.html ${s3Bucket} \
+    --cache-control "no-cache, no-store, must-revalidate" \
+    --content-type text/html \
+    --region ${region}`;
 }
 
 try {
@@ -108,6 +115,9 @@ try {
 
   // Execute the third command
   execSync(command3, { stdio: 'inherit' });
+
+  // Execute the fourth command
+  if (command4.length > 0) execSync(command4, { stdio: 'inherit' });
 
   // Display success message
   console.log('Upload and invalidation completed successfully.');

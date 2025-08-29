@@ -17,6 +17,7 @@ import {
   updateActionToastDataVisibility,
   updateIsSchemesEmpty,
   useCreateTrailSchemeMutation,
+  useUpdateProductSchemeMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -125,6 +126,8 @@ export const SchemesScreen: React.FC = () => {
     useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
+  const [schemeUpdateApi, schemeUpdateAPIResponse] =
+    useUpdateProductSchemeMutation();
   const [createTrailSchemeReq, createTrailSchemeRes] =
     useCreateTrailSchemeMutation();
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
@@ -185,6 +188,25 @@ export const SchemesScreen: React.FC = () => {
       });
     }
   }, [appliedFilters?.calendarInputItem]);
+
+  const updateSchemeDetails = (
+    shouldDelete = false,
+    isActive = false,
+    promotionCode = ''
+  ) => {
+    const schemeObj = {
+      promotionCode: promotionCode,
+    };
+    if (shouldDelete) {
+      schemeObj['isDeleted'] = true;
+    } else {
+      schemeObj['enabled'] = !isActive;
+    }
+    schemeUpdateApi({
+      workspaceId: workspaceId,
+      payload: schemeObj,
+    });
+  };
 
   const getData = (
     filter: {
@@ -283,7 +305,7 @@ export const SchemesScreen: React.FC = () => {
         setShowSearchCard(true);
         handleSearch('searchTerm');
       }
-      if (searchTerm.length === 0) {
+      if (searchTerm.length === 0 || schemeUpdateAPIResponse?.isSuccess) {
         setSchemeFilters();
       }
     },
@@ -298,6 +320,7 @@ export const SchemesScreen: React.FC = () => {
       editIcon,
       tokenValue,
       searchTerm,
+      schemeUpdateAPIResponse,
     ] // dependencies
   );
 
@@ -435,8 +458,8 @@ export const SchemesScreen: React.FC = () => {
         productVariantId: Number(
           JSON.parse(
             isBuyXGetY
-              ? (item.variantIdsX ?? '[0]')
-              : (item.productVariantIds ?? '[0]')
+              ? item.variantIdsX ?? '[0]'
+              : item.productVariantIds ?? '[0]'
           )[0]
         ),
         quantity: item?.minimumQty,
@@ -697,7 +720,11 @@ export const SchemesScreen: React.FC = () => {
               isUserPermittedToCreateSchemes
                 ? [
                     <div
-                      className={`${!isEmpty(schemesData) ? 'jtbd-add-trail-schemes-button' : ''}`}
+                      className={`${
+                        !isEmpty(schemesData)
+                          ? 'jtbd-add-trail-schemes-button'
+                          : ''
+                      }`}
                     >
                       <CreateSchemeDropdown />
                     </div>,
@@ -734,6 +761,7 @@ export const SchemesScreen: React.FC = () => {
               setSelectedIds={setSelectedIds}
               setSelectedRows={setSelectedRows}
               isFilterSelected={isFilterSelected}
+              updateSchemeDetails={updateSchemeDetails}
               selectedRows={selectedRows}
               sortDirection={sortDirection}
               setSortBy={setSortBy}

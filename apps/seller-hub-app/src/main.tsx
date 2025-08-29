@@ -1,17 +1,17 @@
 import * as ReactDOM from 'react-dom/client';
 import App from './app/app';
-
-// 👉 Add this import for PWA support
 import { registerSW } from 'virtual:pwa-register';
 
-// 👉 Initialize and register service worker
 const updateSW = registerSW({
   onNeedRefresh() {
-    updateSW(true);
-    window.location.reload();
+    // Called when new version is available
+    const confirmed = window.confirm('A new version is available. Reload?');
+    if (confirmed) {
+      updateSW(true); // 🚀 reloads app with new version
+    }
   },
   onOfflineReady() {
-    console.log('App is ready for offline use.');
+    console.log('App ready to work offline');
   },
 });
 

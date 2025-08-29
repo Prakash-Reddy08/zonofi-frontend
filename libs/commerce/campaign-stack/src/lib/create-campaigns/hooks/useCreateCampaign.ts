@@ -221,8 +221,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO'
           ? Strings.VIDEO_SIZE_EXCEEDED_ERROR
           : campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE'
-            ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
-            : Strings.DOC_SIZE_EXCEEDED_ERROR;
+          ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
+          : Strings.DOC_SIZE_EXCEEDED_ERROR;
 
       if (
         (videoValidation || imageValidation || docformatValidation) &&
@@ -372,9 +372,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       const productView = campaign?.isCustomized
         ? 'CUSTOM'
         : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-            campaign?.name?.includes('carousel')
-          ? 'GALLERY'
-          : 'LIST';
+          campaign?.name?.includes('carousel')
+        ? 'GALLERY'
+        : 'LIST';
 
       setCampaignData({
         ...campaignData,
@@ -660,6 +660,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
       campaignData?.audienceType &&
         formData.append('audienceType', campaignData?.audienceType);
+
       if (campaignData?.audienceType === 'dynamic') {
         if (campaignData?.selectedTab === 0) {
           campaignData?.dynamicSegmentIds?.map((id) => {
@@ -731,7 +732,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (campaignData?.campaignFrequency?.startDate) {
         formData.append(
           'startDate',
-          `${campaignData?.campaignFrequency?.startDate?.format('YYYY-MM-DD')} ${
+          `${campaignData?.campaignFrequency?.startDate?.format(
+            'YYYY-MM-DD'
+          )} ${
             !_.isEmpty(campaignData?.campaignFrequency?.startTime)
               ? campaignData?.campaignFrequency?.startTime?.format('HH:mm:ss')
               : '00:00:00'
@@ -742,8 +745,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (campaignData?.campaignFrequency?.endDate) {
         formData.append(
           'endDate',
-          `${campaignData?.campaignFrequency?.endDate?.format('YYYY-MM-DD')} 00:00:00` ||
-            ''
+          `${campaignData?.campaignFrequency?.endDate?.format(
+            'YYYY-MM-DD'
+          )} 00:00:00` || ''
         );
       }
       formData.append(
@@ -980,7 +984,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       campaignData?.campaignFrequency?.startTime,
       'HH:mm:ss'
     )?.format('HH:mm:ss');
-    const dateTimeString = `${datePart} ${timePart === 'Invalid Date' ? '00:00:00' : timePart}`;
+    const dateTimeString = `${datePart} ${
+      timePart === 'Invalid Date' ? '00:00:00' : timePart
+    }`;
 
     const startDate = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')?.format(
       'DD/MM/YYYY hh:mm A'
@@ -1012,10 +1018,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             ? `Occurs every month on day ${campaignData?.campaignFrequency?.triggerOnDay} starting ${startDate}`
             : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} months on day ${campaignData?.campaignFrequency?.triggerOnDay} starting ${startDate}`
           : campaignData?.campaignFrequency?.repeatFrequency === '1' ||
-              campaignData?.campaignFrequency?.repeatFrequency === ''
-            ? `Occurs every month on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}
+            campaignData?.campaignFrequency?.repeatFrequency === ''
+          ? `Occurs every month on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}
           `
-            : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} months on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}`;
+          : `Occurs every ${campaignData?.campaignFrequency?.repeatFrequency} months on ${campaignData?.campaignFrequency?.triggerOnWeekDay} ${campaignData?.campaignFrequency?.weekDays} starting ${startDate}`;
       default:
         return '';
     }

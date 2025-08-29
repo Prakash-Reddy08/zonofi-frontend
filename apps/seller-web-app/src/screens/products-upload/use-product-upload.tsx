@@ -31,7 +31,7 @@ export const useProductUpload = () => {
       value: string;
     }[]
   >([]);
-
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
@@ -230,16 +230,17 @@ export const useProductUpload = () => {
   }, [uploadFileResponse]);
 
   useEffect(() => {
-    if (activeStep === 'Column Mapping') {
+    if (activeStep === 'Column Mapping' && rowNumber && rowNumber > 0) {
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: params.get('erpSyncBatchId') || '',
           master: MasterEnum.PRODUCT_MASTER,
           workspaceId,
+          headerRowNumber: rowNumber,
         },
       });
     }
-  }, [activeStep, workspaceId]);
+  }, [activeStep, workspaceId, rowNumber]);
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
@@ -322,5 +323,7 @@ export const useProductUpload = () => {
     showWarning,
     setShowWarning,
     onUpdateColumnMapping,
+    rowNumber,
+    setRowNumber,
   };
 };
