@@ -12,8 +12,7 @@ import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { isEmpty } from 'lodash';
 import { EmptyTestAgentView } from '../../../signup-jtbd';
 import { GIFS } from '../../../assets';
-import { finService } from '@zonofi/seller-rtk-store/fin-service/finService';
-import { TrackEventType } from '@zonofi/seller-rtk-store/auth/model';
+import { finService, TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator?: (url: string) => void;
