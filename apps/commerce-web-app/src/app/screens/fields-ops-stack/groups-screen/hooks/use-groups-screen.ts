@@ -77,6 +77,7 @@ export const useGroups = () => {
   const [addGroupMember, addGroupMemberResponse] = useAddGroupMemberMutation();
   const actionToastData = useAppSelector(getActionToastData);
   const [updateGroup, updateGroupResponse] = useUpdateGroupMutation();
+  const [openWorkflowDrawer, setOpenWorkflowDrawer] = useState(false);
 
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -411,13 +412,12 @@ export const useGroups = () => {
         isActive: true,
         isAutomatic: payload?.isAutomatic || false,
         isDefaultLifeCycle: false,
-        customerGroupRules: [],
         name: payload.name,
         parentId: selectedGroupId,
         description: payload.description,
         emojiId: payload.emojiId,
         customerGroupType: payload.customerGroupType,
-        ...(payload.segmentRules ? { segmentRules: payload.segmentRules } : {}),
+        customerGroupRules: payload.segmentRules ?? [],
       },
     });
   };
@@ -439,23 +439,24 @@ export const useGroups = () => {
         description: payload?.description,
         isActive: true,
         isDefaultLifeCycle: false,
-        isAutomatic: false,
-        customerGroupType: 'DYNAMIC_SEGMENT',
-        customerGroupRules: payload?.segmentRules?.map((item) => ({
-          id: item?.id,
-          segmentId: payload?.groupId,
-          ...(item?.metricName !== 'Number of days since last order'
-            ? { metricPeriod: item?.metricPeriod }
-            : { period: null }),
-          operator: item?.operator,
-          metricValue:
-            item?.metricValue && !_.isEmpty(item?.metricValue)
-              ? item?.metricValue
-              : `${item?.valueFrom},${item?.valueTo}`,
-          sequence: item?.sequence,
-          groupOperator: item?.groupOperator ?? 'AND',
-          metricId: item?.metricId,
-        })),
+        isAutomatic: payload?.isAutomatic ?? false,
+        customerGroupType: payload.customerGroupType,
+        customerGroupRules:
+          payload?.segmentRules?.map((item) => ({
+            id: item?.id,
+            segmentId: payload?.groupId,
+            ...(item?.metricName !== 'Number of days since last order'
+              ? { metricPeriod: item?.metricPeriod }
+              : { period: null }),
+            operator: item?.operator,
+            metricValue:
+              item?.metricValue && !_.isEmpty(item?.metricValue)
+                ? item?.metricValue
+                : `${item?.valueFrom},${item?.valueTo}`,
+            sequence: item?.sequence,
+            groupOperator: item?.groupOperator ?? 'AND',
+            metricId: item?.metricId,
+          })) ?? [],
       },
     });
   };
@@ -554,6 +555,9 @@ export const useGroups = () => {
           title: `${
             createGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
+              : createGroupResponse?.data?.customerGroupType ===
+                'CUSTOMER_LIFE_CYCLE'
+              ? 'Group'
               : 'Segment'
           } created successfully`,
           description: '',
@@ -574,6 +578,9 @@ export const useGroups = () => {
           title: `Failed to Create ${
             createGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
+              : createGroupResponse?.data?.customerGroupType ===
+                'CUSTOMER_LIFE_CYCLE'
+              ? 'Group'
               : 'Segment'
           }`,
           description: '',
@@ -582,6 +589,55 @@ export const useGroups = () => {
       );
     }
   }, [createGroupResponse]);
+
+  useEffect(() => {
+    if (updateGroupResponse?.isSuccess) {
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'ROUTE',
+        groupId: '',
+        isEdit: true,
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${
+            updateGroupResponse?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : updateGroupResponse?.data?.customerGroupType ===
+                'CUSTOMER_LIFE_CYCLE'
+              ? 'Group'
+              : 'Segment'
+          } created successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (updateGroupResponse?.isError) {
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'ROUTE',
+        groupId: '',
+        isEdit: true,
+      });
+
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to Create ${
+            updateGroupResponse?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : updateGroupResponse?.data?.customerGroupType ===
+                'CUSTOMER_LIFE_CYCLE'
+              ? 'Group'
+              : 'Segment'
+          }`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    }
+  }, [updateGroupResponse]);
 
   return {
     tabs,
@@ -620,5 +676,7 @@ export const useGroups = () => {
     actionToastData,
     fetchAllGroups,
     lastPath,
+    openWorkflowDrawer,
+    setOpenWorkflowDrawer,
   };
 };

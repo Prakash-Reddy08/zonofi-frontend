@@ -1,18 +1,5 @@
 import React, { useState, MouseEvent, useCallback, useRef } from 'react';
 
-import {
-  EmojiEmotions as EmojiEmotionsIcon,
-  Flag as FlagIcon,
-  MusicNote as MusicNoteIcon,
-  Lightbulb as LightbulbIcon,
-  LocationCity as LocationCityIcon,
-  Public as PublicIcon,
-  LocalDrink as LocalDrinkIcon,
-  Pets as PetsIcon,
-  DirectionsCar as DirectionsCarIcon,
-  WorkOutline as WorkOutlineIcon,
-  People as PeopleIcon,
-} from '@mui/icons-material';
 import { v4 as uuidv4 } from 'uuid';
 import { useOuterClick } from './use-outer-click';
 import { DropResult } from 'react-beautiful-dnd';
@@ -26,33 +13,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
-type Category =
-  | 'smileys'
-  | 'flags'
-  | 'music'
-  | 'ideas'
-  | 'buildings'
-  | 'transportation'
-  | 'nature'
-  | 'work'
-  | 'people'
-  | 'food'
-  | 'animals';
-
-const CATEGORY_ICONS: Record<Category, JSX.Element> = {
-  smileys: <EmojiEmotionsIcon />,
-  flags: <FlagIcon />,
-  music: <MusicNoteIcon />,
-  ideas: <LightbulbIcon />,
-  buildings: <LocationCityIcon />,
-  transportation: <DirectionsCarIcon />,
-  work: <WorkOutlineIcon />,
-  people: <PeopleIcon />,
-  nature: <PublicIcon />,
-  food: <LocalDrinkIcon />,
-  animals: <PetsIcon />,
-};
-
 const getUnifiedCode = (ch: string): string =>
   ch.codePointAt(0)!.toString(16).toUpperCase();
 
@@ -60,6 +20,8 @@ interface UseCreateGroupType {
   createGroupDrawerState: {
     open: boolean;
     type: CustomerGroupType;
+    groupId: string;
+    isEdit: boolean;
   };
   setSelectedGroupId: React.Dispatch<React.SetStateAction<string>>;
   groupId?: string;
@@ -92,7 +54,7 @@ export const useCreateGroup = ({
   const [groupDescription, setGroupDescription] = useState('');
   const [isAutomatic, setIsAutomatic] = useState(true);
 
-  const [emoji, setEmoji] = useState<string>('👉');
+  const [emoji, setEmoji] = useState<string>('😊');
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -107,7 +69,7 @@ export const useCreateGroup = ({
   });
 
   const [pickerAnchor, setPickerAnchor] = useState<HTMLElement | null>(null);
-  const [category, setCategory] = useState<Category>('smileys');
+
   const [search, setSearch] = useState('');
 
   const openPicker = (e: MouseEvent<HTMLElement>) =>
@@ -160,7 +122,6 @@ export const useCreateGroup = ({
   React.useEffect(() => {
     if (createGroupDrawerState?.type === 'CUSTOMER_LIFE_CYCLE') {
       if (groupId && !_.isEmpty(groupId)) {
-        console.log('groupId', groupId);
         getGroupById({
           sellerWorkspaceId: workspaceId,
           groupId,
@@ -251,7 +212,23 @@ export const useCreateGroup = ({
       setSegmentDetailsState({
         name: getGroupByIdReponse?.data?.name,
         description: getGroupByIdReponse?.data?.description,
-        segmentRules: segmentRules,
+        segmentRules:
+          segmentRules?.length > 0
+            ? segmentRules
+            : [
+                {
+                  id: uuidv4(),
+                  metricId: '',
+                  metricPeriod: '',
+                  operator: '',
+                  metricValue: '',
+                  metricName: '',
+                  valueFrom: '',
+                  valueTo: '',
+                  sequence: 1,
+                  groupOperator: 'AND',
+                },
+              ],
       });
     }
   }, [getGroupByIdReponse, metricOptions]);
@@ -304,13 +281,10 @@ export const useCreateGroup = ({
     setEmoji,
     handleEmojiInsertion,
     pickerAnchor,
-    setCategory,
     openPicker,
     closePicker,
-    CATEGORY_ICONS,
     search,
     setSearch,
-    category,
     getUnifiedCode,
     emoji,
     pickerRef,

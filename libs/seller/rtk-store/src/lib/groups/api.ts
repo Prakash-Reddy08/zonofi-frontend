@@ -27,6 +27,10 @@ import {
   GroupMembersFilterResponse,
   GetGroupByIdResponse,
   GetGroupByIdRequest,
+  GetGroupTransitionsResponse,
+  GetGroupTransitionsRequest,
+  UpdateGroupTransitionsResponse,
+  UpdateGroupTransitionsRequest,
 } from './model';
 import {
   ListInputItemOptions,
@@ -169,6 +173,34 @@ export const groupsApi = Api.injectEndpoints({
       },
     }),
 
+    getGroupTransitions: builder.query<
+      GetGroupTransitionsResponse[],
+      GetGroupTransitionsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/customer-group/life-cycle-transitions`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+
+    updateGroupTransitions: builder.mutation<
+      UpdateGroupTransitionsResponse[],
+      UpdateGroupTransitionsRequest
+    >({
+      query(arg) {
+        const { transitionId, body, ...otherParams } = arg;
+        return {
+          url: `/hub/orgs/api/customer-group/life-cycle-transitions/${transitionId}`,
+          method: 'POST',
+          params: otherParams,
+          body,
+        };
+      },
+    }),
+
     getGroupMembers: builder.query<
       GetGroupMembersResponse,
       GetGroupMembersRequest
@@ -300,4 +332,6 @@ export const {
   useDeleteGroupFolderMutation,
   useRenameGroupFolderMutation,
   useLazyGetGroupByIdQuery,
+  useLazyGetGroupTransitionsQuery,
+  useUpdateGroupTransitionsMutation,
 } = groupsApi;
