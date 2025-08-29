@@ -12,6 +12,10 @@ import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { isEmpty } from 'lodash';
 import { EmptyTestAgentView } from '../../../signup-jtbd';
 import { GIFS } from '../../../assets';
+import {
+  dispatch,
+  updateShowAgentWorkingModal,
+} from '@zonofi/seller-rtk-store';
 import { finService, TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface MobileWhatsappSimulatorProps {
@@ -57,10 +61,8 @@ export const MobileWhatsappSimulator: React.FC<
     publishReaction,
     sendSampleQuestion,
     sendWhatsappMessage,
-    setFeedbackCount,
     setMsgText,
     showAgentWorkingModal,
-    setShowAgentWorkingModal,
     quickReply,
   } = useMobileWhatsappSimulator({ setContentIndex });
 
@@ -161,10 +163,9 @@ export const MobileWhatsappSimulator: React.FC<
             publishQuickReply={publishQuickReply}
             publishReaction={publishReaction}
             sendSampleQuestion={sendSampleQuestion}
-            setFeedbackCount={setFeedbackCount}
           />
         )}
-        {feedbackCount.good > 1 && (
+        {feedbackCount.good >= 1 && (
           <div className="signup-onboarding-screen-body-bottom-strip">
             <div className="signup-onboarding-screen-body-bottom-strip-left">
               <img
@@ -256,7 +257,7 @@ export const MobileWhatsappSimulator: React.FC<
           />
         </CustomSwipeableDrawer>
       )}
-      {showAgentWorkingModal && feedbackCount.good > 3 && (
+      {showAgentWorkingModal && feedbackCount.good >= 3 && (
         <div className="mobile-whatsapp-simulator-overlay">
           <div className="mobile-whatsapp-simulator-drawer">
             <div className="mobile-whatsapp-simulator-content">
@@ -282,14 +283,14 @@ export const MobileWhatsappSimulator: React.FC<
                     TrackEventType.SIGNUP_DEPLOYMENT_STARTED
                   );
                   navigateToLaunchScreen?.();
-                  setShowAgentWorkingModal(false);
+                  dispatch(updateShowAgentWorkingModal(false));
                 }}
                 className="whatsapp-btn"
               />
               <ZoButton
                 label={'I Want to Try More'}
                 onClick={() => {
-                  setShowAgentWorkingModal(false);
+                  dispatch(updateShowAgentWorkingModal(false));
                   sendSampleQuestion('');
                 }}
                 className="more-btn"

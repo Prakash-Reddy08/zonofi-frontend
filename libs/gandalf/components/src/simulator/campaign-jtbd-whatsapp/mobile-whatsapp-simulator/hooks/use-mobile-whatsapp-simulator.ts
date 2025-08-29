@@ -17,6 +17,9 @@ import {
   useLazyGetCampaignCustomersQuery,
   useLazySearchCustomerQuery,
   updateShowTypingIndicator,
+  getFeedbackCount,
+  updateFeedbackCount,
+  getShowAgentWorkingModal,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -43,12 +46,8 @@ export const useMobileWhatsappSimulator = ({
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [msgId, setMsgId] = useState<string>('');
-  const [feedbackCount, setFeedbackCount] = useState<{
-    good: number;
-    bad: number;
-  }>({ good: 0, bad: 0 });
-  const [showAgentWorkingModal, setShowAgentWorkingModal] =
-    useState<boolean>(true);
+  const feedbackCount = useAppSelector(getFeedbackCount);
+  const showAgentWorkingModal = useAppSelector(getShowAgentWorkingModal);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(
     getChannelMessages(channelId)
@@ -175,6 +174,21 @@ export const useMobileWhatsappSimulator = ({
     reaction: string,
     replyText: string
   ) => {
+    if (reaction === '👍') {
+      dispatch(
+        updateFeedbackCount({
+          ...feedbackCount,
+          good: feedbackCount?.good + 1,
+        })
+      );
+    } else if (reaction === '👎') {
+      dispatch(
+        updateFeedbackCount({
+          ...feedbackCount,
+          bad: feedbackCount?.bad + 1,
+        })
+      );
+    }
     publishWhatsappMessage({
       name: customer?.name || '',
       customerPhone: customer?.telephone?.slice(1) || '',
@@ -355,11 +369,9 @@ export const useMobileWhatsappSimulator = ({
     scrollToBottom,
     sendSampleQuestion,
     sendWhatsappMessage,
-    setFeedbackCount,
     setMenuItems,
     setMsgText,
     showAgentWorkingModal,
-    setShowAgentWorkingModal,
     quickReply,
   };
 };

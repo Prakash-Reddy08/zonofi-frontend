@@ -34,12 +34,6 @@ interface WhatsappChatItemProps {
   publishReaction: (contextId: string, text: string, replyText: string) => void;
   scrollToItem: (key: string) => void;
   sendSampleQuestion: (val: string) => void;
-  setFeedbackCount: React.Dispatch<
-    React.SetStateAction<{
-      good: number;
-      bad: number;
-    }>
-  >;
 }
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
@@ -51,7 +45,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   publishReaction,
   scrollToItem,
   sendSampleQuestion,
-  setFeedbackCount,
 }) => {
   const {
     variant,
@@ -288,10 +281,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             onClick={() => {
               if (!feedback) {
                 publishReaction(msgId, '👍', reply?.text || '');
-                setFeedbackCount((prev: { good: number; bad: number }) => ({
-                  ...prev,
-                  good: prev.good + 1,
-                }));
               }
             }}
           >
@@ -316,10 +305,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             onClick={() => {
               if (!feedback) {
                 publishReaction(msgId, '👎', reply?.text || '');
-                setFeedbackCount((prev: { good: number; bad: number }) => ({
-                  ...prev,
-                  bad: prev.bad + 1,
-                }));
               }
             }}
           >
