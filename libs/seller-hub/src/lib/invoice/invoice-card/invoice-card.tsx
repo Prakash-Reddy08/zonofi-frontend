@@ -73,7 +73,6 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
     <TouchableOpacity
       className="invoice-card"
       onPress={() => {
-        dispatch(updateSelectedItemsMap(invoiceItem));
         onInvoiceItemPress(invoiceItem);
       }}
       disabled={isDisable}
