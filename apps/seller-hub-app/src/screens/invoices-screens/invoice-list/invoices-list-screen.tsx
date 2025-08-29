@@ -90,12 +90,12 @@ export const InvoiceListScreen: React.FC = () => {
 
   const onInvoicePress = useCallback(() => {
     dispatch(updateSendInvoiceType('sendInvoices'));
-    updateRange(appliedDateRange);
+    // updateRange(appliedDateRange);
   }, []);
 
   const onPaymentRequest = useCallback(() => {
     dispatch(updateSendInvoiceType('paymentRequest'));
-    updateRange(appliedDateRange);
+    // updateRange(appliedDateRange);
   }, []);
 
   const getTitle = () => {
