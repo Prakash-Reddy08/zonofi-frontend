@@ -2,7 +2,6 @@ const webpack = require('webpack');
 const TerserPlugin = require('terser-webpack-plugin');
 const LodashModuleReplacementPlugin = require('lodash-webpack-plugin');
 const WebpackObfuscator = require('webpack-obfuscator');
-const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 const { applyCommonConfig, createBabelRule } = require('./webpack.common');
 
 /**
@@ -52,17 +51,6 @@ function applyProdConfig(config, appName, customOptions = {}) {
       contextRegExp: /moment$/,
     })
   );
-
-  // Optional production plugins
-  if (customOptions.enableBundleAnalyzer) {
-    config.plugins.push(
-      new BundleAnalyzerPlugin({
-        analyzerMode: 'static',
-        reportFilename: 'report.html',
-        openAnalyzer: customOptions.openAnalyzer || false,
-      })
-    );
-  }
 
   if (customOptions.enableLodashOptimization) {
     config.plugins.push(

@@ -10,7 +10,6 @@ export * from './assits/functions';
 export * from './assits/zcoins-provider';
 export * from './hooks/useReduxHooks';
 export * from './hooks/usePagination';
-export * from './utils/file-share-service';
 export * from './utils/hash';
 export * from './assits/get-order-card-variant';
 export * from './assits/extract-common-order-data';

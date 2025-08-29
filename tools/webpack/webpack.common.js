@@ -2,6 +2,7 @@ import webpack from 'webpack';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,9 +33,21 @@ export function applyCommonConfig(config, appName, customOptions = {}) {
   if (customOptions.experiments) config.experiments = customOptions.experiments;
   if (customOptions.externalsType)
     config.externalsType = customOptions.externalsType;
-  if (customOptions.outputEnvironment) {
+  if (customOptions.outputEnvironment || customOptions.outputFilename) {
     config.output = config.output || {};
     config.output.environment = customOptions.outputEnvironment;
+    config.output.filename = customOptions.outputFilename;
+  }
+
+  // Optional production plugins
+  if (customOptions.enableBundleAnalyzer) {
+    config.plugins.push(
+      new BundleAnalyzerPlugin({
+        analyzerMode: 'server',
+        analyzerPort: 8888,
+        openAnalyzer: customOptions.openAnalyzer || false,
+      })
+    );
   }
 
   return config;
