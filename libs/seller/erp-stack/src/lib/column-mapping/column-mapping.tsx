@@ -96,10 +96,10 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
                 }}
                 className="primary-font-regular"
               >
-                Column mapping starts from
                 <ZoInputText
                   name=""
                   onBlur={() => {}}
+                  label="Header Row starts from Row"
                   inputFieldProps={{
                     name: '',
                     value: rowNumber,
@@ -108,11 +108,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
                     },
                     type: 'number',
                   }}
-                  customZoInputContainerStyle={{
-                    width: '40px',
-                  }}
                 />
-                row
               </div>,
             ]}
           />
