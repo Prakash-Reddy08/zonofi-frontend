@@ -74,6 +74,7 @@ interface GroupsSidebarPanelProps {
     emojiId: string;
     name: string;
   };
+  setOpenWorkflowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setSelectedMember: React.Dispatch<
     React.SetStateAction<{
       id: string;
@@ -112,6 +113,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   setCreateGroupDrawerState,
   setSelectedCustomerGroupType,
   selectedCustomerGroupType,
+  setOpenWorkflowDrawer,
   setSelectedGroupId,
   setSelectedMember,
   selectedMember,
@@ -293,13 +295,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     },
                   }}
                   onClick={() => {
-                    // setCreateGroupDrawerState({
-                    //   open: true,
-                    //   type: rootType,
-                    //   groupId: '',
-                    //   isEdit: false,
-                    // });
-                    // setSelectedCustomerGroupType(rootType);
+                    setOpenWorkflowDrawer(true);
                     closeMenu();
                   }}
                 >

@@ -77,6 +77,7 @@ export const useGroups = () => {
   const [addGroupMember, addGroupMemberResponse] = useAddGroupMemberMutation();
   const actionToastData = useAppSelector(getActionToastData);
   const [updateGroup, updateGroupResponse] = useUpdateGroupMutation();
+  const [openWorkflowDrawer, setOpenWorkflowDrawer] = useState(false);
 
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -675,5 +676,7 @@ export const useGroups = () => {
     actionToastData,
     fetchAllGroups,
     lastPath,
+    openWorkflowDrawer,
+    setOpenWorkflowDrawer,
   };
 };
