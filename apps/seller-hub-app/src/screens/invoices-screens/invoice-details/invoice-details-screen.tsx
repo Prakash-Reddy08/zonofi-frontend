@@ -1,22 +1,18 @@
-import React, { useMemo } from 'react';
+import React, { useCallback } from 'react';
 import './invoice-details-screen.scss';
 import { ScreenWrapper } from '../../../layout';
 import { ReactComponent as DownloadIcon } from '@zonofi/svg-icons/download.svg';
 import { useNavigate } from 'react-router-dom';
 import {
+  InvoiceActions,
   InvoiceCard,
   InvoiceDetails,
   ListSkeleton,
   SELLER_WEBAPP_ROUTES,
-  SVGS,
-  Text,
-  TouchableOpacity,
   useInvoiceDetails,
   useUrlDateRange,
   View,
 } from '@zonofi/seller-hub';
-import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
-import Popup from 'reactjs-popup';
 import { dispatch, updateSendInvoiceType } from '@zonofi/zono-money-store';
 
 export const InvoiceDetailsScreen: React.FC = () => {
@@ -27,35 +23,17 @@ export const InvoiceDetailsScreen: React.FC = () => {
 
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
-  const onInvoicePress = () => {
+  const onInvoicePress = useCallback(() => {
     dispatch(updateSendInvoiceType('sendInvoices'));
     updateRange(appliedDateRange);
     navigate(SELLER_WEBAPP_ROUTES.SEND_INVOICES);
-  };
+  }, []);
 
-  const onPaymentRequest = () => {
+  const onPaymentRequest = useCallback(() => {
     dispatch(updateSendInvoiceType('paymentRequest'));
     updateRange(appliedDateRange);
     navigate(SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST);
-  };
-
-  const toolTipAction = useMemo(
-    () => [
-      {
-        key: 'paymentRequest',
-        icon: SVGS.SendPayment,
-        text: 'Send Payment Request',
-        onPress: onPaymentRequest,
-      },
-      {
-        key: 'sendInvoices',
-        icon: SVGS.SendInvoice,
-        text: 'Send Invoices',
-        onPress: onInvoicePress,
-      },
-    ],
-    [onPaymentRequest, onInvoicePress]
-  );
+  }, []);
 
   return (
     <ScreenWrapper
@@ -69,32 +47,10 @@ export const InvoiceDetailsScreen: React.FC = () => {
           },
           {
             icon: (
-              <Popup
-                trigger={
-                  <div className="tool-tip-trigger">
-                    <ThreeDot color="#ffffff" />
-                  </div>
-                }
-                position="bottom right"
-                closeOnDocumentClick
-                nested
-                arrow={false}
-              >
-                <View className="tool-tip-container">
-                  {toolTipAction.map((item, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      className="tool-tip-container--content"
-                      onPress={item.onPress}
-                    >
-                      <img src={item.icon} />
-                      <Text className="tool-tip-container--text font-regular">
-                        {item.text}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </Popup>
+              <InvoiceActions
+                onInvoicePress={onInvoicePress}
+                onPaymentRequest={onPaymentRequest}
+              />
             ),
           },
         ],

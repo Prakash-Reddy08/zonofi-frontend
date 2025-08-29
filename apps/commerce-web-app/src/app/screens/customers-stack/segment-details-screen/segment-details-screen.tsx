@@ -93,13 +93,23 @@ export const SegmentDetailsScreen: React.FC = () => {
               },
             ];
       return {
-        customerName: {
-          companyName: item?.customerName,
-          profilePic: undefined,
-          status: '',
-          onClick: () => {},
-          textOverflowLimit: 40,
-        },
+        customerName: (
+          <ZoCustomerDetails
+            customer={{
+              id: item?.customerId,
+              companyName: item?.customerFirmName,
+              customerName: item?.customerName || 'N/A',
+              mobileNumber: item?.mobileNumber || '+91 XXXXX XXXXX',
+              address: '',
+              invitationNotSent: false,
+              invitationSent: false,
+              newEntry: false,
+              isLocked: false,
+            }}
+            index={index}
+            onClick={() => {}}
+          />
+        ),
         customerCode: item?.distributorCode,
         routes: <Chips tags={routeChips} fontSize="14px" />,
         segments: <Chips tags={segmentsChips} fontSize="14px" />,
@@ -147,10 +157,10 @@ export const SegmentDetailsScreen: React.FC = () => {
               customerName: item?.customerName || 'N/A',
               mobileNumber: item?.mobileNumber || '+91 XXXXX XXXXX',
               address: '',
-              invitationNotSent: item?.status === 'N' ?? false,
-              invitationSent: item?.status === 'P' ?? false,
+              invitationNotSent: false,
+              invitationSent: false,
               newEntry: false,
-              isLocked: item?.isActive === 0 ?? false,
+              isLocked: false,
             }}
             index={index}
             onClick={() => {}}

@@ -324,7 +324,7 @@ export const useSegmentDetails = () => {
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
         customerGroupType: 'DYNAMIC_SEGMENT',
-        customerGroupRule: segmentDetailsState?.segmentRules?.map((item) => ({
+        customerGroupRules: segmentDetailsState?.segmentRules?.map((item) => ({
           id: item.id,
           metricId: item.metricId,
           ...(item?.metricName !== 'Number of days since last order'
@@ -350,16 +350,13 @@ export const useSegmentDetails = () => {
       sellerWorkspaceId: workspaceId,
       groupId: segmentId,
       body: {
-        id: segmentId,
-        // createdDate: '',
-        // updatedDate: '',
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
         isActive: true,
         isDefaultLifeCycle: false,
         isAutomatic: false,
         customerGroupType: 'DYNAMIC_SEGMENT',
-        customerGroupRule: segmentDetailsState?.segmentRules?.map((item) => ({
+        customerGroupRules: segmentDetailsState?.segmentRules?.map((item) => ({
           id: item?.id,
           segmentId,
           ...(item?.metricName !== 'Number of days since last order'

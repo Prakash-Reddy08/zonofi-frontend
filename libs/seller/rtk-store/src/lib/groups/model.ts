@@ -110,7 +110,7 @@ export interface CreateGroupsRequest {
     customerGroupType: CustomerGroupType;
     isAutomatic?: boolean;
     isDefaultLifeCycle?: boolean;
-    customerGroupRule?: SegmentRule[];
+    customerGroupRules?: SegmentRule[];
   };
 }
 
@@ -129,7 +129,7 @@ export interface UpdateGroupsRequest {
     customerGroupType: CustomerGroupType;
     isAutomatic?: boolean;
     isDefaultLifeCycle?: boolean;
-    customerGroupRule?: SegmentRule[];
+    customerGroupRules?: SegmentRule[];
   };
 }
 
@@ -359,4 +359,37 @@ export interface GetGroupByIdResponse {
 export interface GetGroupByIdRequest {
   sellerWorkspaceId: string;
   groupId: string;
+}
+
+export interface GetGroupTransitionsResponse {
+  id: string;
+  customerGroup: string;
+  emojiId: string;
+  toGroups: {
+    id: string;
+    customerGroup: string;
+    emojiId: string;
+  }[];
+}
+
+export interface GetGroupTransitionsRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface UpdateGroupTransitionsResponse {
+  id: string;
+  customerGroup: string;
+  emojiId: string;
+  toGroups: {
+    id: string;
+    customerGroup: string;
+    emojiId: string;
+  }[];
+}
+export interface UpdateGroupTransitionsRequest {
+  sellerWorkspaceId: string;
+  transitionId: string;
+  body: {
+    toGroupIds: string[];
+  };
 }

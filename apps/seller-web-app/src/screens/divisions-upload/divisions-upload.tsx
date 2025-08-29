@@ -32,6 +32,8 @@ export const DivisionsUpload: React.FC = () => {
     onUpdateColumnMapping,
     showWarning,
     setShowWarning,
+    rowNumber,
+    setRowNumber,
   } = useDivisionUpload();
 
   return (
@@ -71,6 +73,8 @@ export const DivisionsUpload: React.FC = () => {
             mappedValue={mappedValue}
             totalValue={totalValue}
             percentage={percentage}
+            rowNumber={rowNumber}
+            setRowNumber={setRowNumber}
           />
         ) : activeStep === 'Division' ? (
           <ERPDivisionPreview erpBatchId={uploadFileResponse?.data?.id} />

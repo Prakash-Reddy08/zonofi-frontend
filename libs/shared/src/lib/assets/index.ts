@@ -195,6 +195,7 @@ import { ReactComponent as TagIcon } from './svgs/orderTag-icon.svg';
 import iconInfo from './svgs/icon-info.svg';
 import Rupee from './svgs/rupee.svg';
 import ColumnIcon from './svgs/column-icon.svg';
+import Rename from './svgs/rename.svg';
 
 import CloseBlueIcon from './svgs/close_blue.svg';
 import CloseWhiteIcon from './svgs/close_white.svg';
@@ -304,6 +305,7 @@ import { ReactComponent as ProductIcon } from './svgs/product-icon.svg';
 import { ReactComponent as GraphIcon } from './svgs/graph.svg';
 import { ReactComponent as RightIcon } from './svgs/right-blue.svg';
 import PlusOutline from './svgs/plus-outline.svg';
+import PlusOutineWhite from './svgs/plus-outline-white.svg';
 import InfoNew from './svgs/info-icon-new.svg';
 import InfoIconBlack from './svgs/InfoIcon-black.svg';
 import { ReactComponent as InfoIconComponent } from './svgs/InfoIcon-black.svg';
@@ -730,6 +732,11 @@ import OrderFormatIcon from './svgs/order-format-icon.svg';
 import OrderFormatIconNew from './svgs/order-format-iconNew.svg';
 import WhatsappOutlinedIcon from './svgs/whatsapp-outlined-icon.svg';
 import NotifyCustomersIcon from './svgs/notify-customers-icon.svg';
+import FolderGrey from './svgs/folder-grey.svg';
+import WorkFlow from './svgs/work-flow.svg';
+import Manual from './svgs/manual.svg';
+import Automatic from './svgs/automatic.svg';
+import RightArrowBlack from './svgs/right-arrow-black.svg';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
@@ -1290,12 +1297,14 @@ export const SHARED_SVGS = {
   OrderIconComponent,
   RightBlack,
   RightBlue,
+  RightArrowBlack,
   Roi,
   ViewIcon,
   ProductIcon,
   CustomersIcon,
   GraphIcon,
   PlusOutline,
+  PlusOutineWhite,
   InfoNew,
   InfoIconBlack,
   InfoIconComponent,
@@ -1463,6 +1472,9 @@ export const SHARED_SVGS = {
   Chat,
   Esacalate,
   Ledger,
+  FolderGrey,
+  Rename,
+  WorkFlow,
   OrderAgent: Order_,
   Parse,
   PaymentAgent: Payment_,
@@ -1476,6 +1488,8 @@ export const SHARED_SVGS = {
   MappingArrow,
   KnowledgeAgent,
   AiIcon,
+  Manual,
+  Automatic,
   FunnelIcon,
   LoyalCustomersIcon,
   LoyalCustomersIconNew,

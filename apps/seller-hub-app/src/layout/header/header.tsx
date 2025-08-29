@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
   subtitle = '',
   rightIcons = [],
   showSearch = false,
-  placeholderText = '',
+  placeholderText = 'Search',
   onSearchLeft,
   searchElement,
   searchResults,
@@ -71,6 +71,11 @@ export const Header: React.FC<HeaderProps> = ({
         e.preventDefault();
         dispatch(updateSearchKey(''));
         setShowSearchWindow?.(true);
+      }}
+      handleEnterPress={(e) => {
+        if (e.key === 'Enter') {
+          onSearchLeft?.();
+        }
       }}
     />
   );

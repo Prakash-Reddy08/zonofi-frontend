@@ -5,6 +5,7 @@ import {
   GroupsCustomerList,
   GroupsSideBar,
   CreateGroupDrawer,
+  GroupsWorkflowsDrawer,
   SearchSelectCustomersDrawer,
 } from '@zonofi/commerce-groups-stack';
 import './groups-screen.scss';
@@ -29,6 +30,7 @@ export const GroupsScreen: React.FC = () => {
     selectedCustomerGroupType,
     setSelectedCustomerGroupType,
     onCreateGroup,
+    onUpdateGroup,
     createGroupResponse,
     folders,
     onCreateFolder,
@@ -54,7 +56,8 @@ export const GroupsScreen: React.FC = () => {
     actionToastData,
     fetchAllGroups,
     lastPath,
-    customerLifeCycleFolders,
+    openWorkflowDrawer,
+    setOpenWorkflowDrawer,
   } = useGroups();
 
   return (
@@ -95,6 +98,7 @@ export const GroupsScreen: React.FC = () => {
             setWarningModal={setWarningModal}
             selectedMember={selectedMember}
             lastPath={lastPath}
+            setOpenWorkflowDrawer={setOpenWorkflowDrawer}
           />
           <GroupsCustomerList
             selectedGroupId={selectedGroupId}
@@ -111,11 +115,17 @@ export const GroupsScreen: React.FC = () => {
           createGroupDrawerState={createGroupDrawerState}
           setCreateGroupDrawerState={setCreateGroupDrawerState}
           onCreateGroup={onCreateGroup}
+          onUpdateGroup={onUpdateGroup}
           selectedGroupId={selectedGroupId}
           setSelectedGroupId={setSelectedGroupId}
           folders={folders}
-          customerLifeCycleFolders={customerLifeCycleFolders}
           onCreateFolder={onCreateFolder}
+        />
+
+        <GroupsWorkflowsDrawer
+          setOpenWorkflowDrawer={setOpenWorkflowDrawer}
+          openWorkflowDrawer={openWorkflowDrawer}
+          folders={folders}
         />
 
         <SearchSelectCustomersDrawer
