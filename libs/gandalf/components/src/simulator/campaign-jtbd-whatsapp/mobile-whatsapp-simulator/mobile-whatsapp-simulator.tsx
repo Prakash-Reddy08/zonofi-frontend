@@ -275,6 +275,9 @@ export const MobileWhatsappSimulator: React.FC<
               <ZoButton
                 label={'Get it on WhatsApp'}
                 onClick={() => {
+                  finService.trackEvent(
+                    TrackEventType.SIGNUP_DEPLOYMENT_STARTED
+                  );
                   navigateToLaunchScreen?.();
                   setShowAgentWorkingModal(false);
                 }}

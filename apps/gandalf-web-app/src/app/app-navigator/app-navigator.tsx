@@ -4,6 +4,7 @@ import {
   Navigate,
   useSearchParams,
   useNavigate,
+  useLocation,
 } from 'react-router-dom';
 import {
   BuildKnowledgeScreen,
@@ -15,6 +16,7 @@ import {
   TestAgentScreen,
   WabaSetupScreen,
 } from '../screens';
+import { usePreviousPath } from './use-previous-path';
 import {
   AGENT_SETUP_ROUTE,
   BUILD_KNOWLEDGE_ROUTES,
@@ -33,6 +35,8 @@ import {
   useLazyGetUserChannelGroupsQuery,
   getWorkspaceId,
   getUserId,
+  finService,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
@@ -46,6 +50,8 @@ export const AppNavigator = () => {
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userId = useAppSelector(getUserId);
+  const location = useLocation();
+  const previousPath = usePreviousPath();
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
@@ -74,6 +80,17 @@ export const AppNavigator = () => {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
     }
   }, [workspaceId]);
+
+  React.useEffect(() => {
+    if (
+      isAuthenticated &&
+      location.pathname === SIGNUP_ONBOARDING.TEST_AGENT.path &&
+      previousPath !== SIGNUP_ONBOARDING.TEST_AGENT.path
+    ) {
+      finService.trackEvent(TrackEventType.SIGNUP_ONBOARDING_STARTED);
+    }
+  }, [isAuthenticated, location.pathname]);
+
   return (
     <PubNubProvider client={pubnub}>
       <div className="app-container">

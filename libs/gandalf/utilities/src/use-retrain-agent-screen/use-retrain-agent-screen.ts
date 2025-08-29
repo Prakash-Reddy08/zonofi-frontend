@@ -8,6 +8,8 @@ import {
   useGetIndexingStatusMutation,
   useListZoFilePrefixesMutation,
   useUpdateZoFileObjectsMutation,
+  finService,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -108,6 +110,7 @@ export const useRetrainAgentScreen = () => {
   };
 
   const navigateBackToAgentScreen = () => {
+    // finService.trackEvent(TrackEventType.SIGNUP_ONBOARDING_STARTED);
     navigate(SIGNUP_ONBOARDING.TEST_AGENT.path, { replace: true });
   };
 

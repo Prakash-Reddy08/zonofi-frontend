@@ -214,6 +214,7 @@ export const useSignupOnboardingScreen = () => {
 
   useEffect(() => {
     fetchWorkspacesReq();
+    // finService.trackEvent(TrackEventType.SIGNUP_ONBOARDING_STARTED);
   }, []);
 
   useEffect(() => {
