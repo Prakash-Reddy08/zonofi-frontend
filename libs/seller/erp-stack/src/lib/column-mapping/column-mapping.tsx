@@ -6,7 +6,7 @@ import { ListData } from '@zonofi/seller-rtk-store';
 import { LinearProgress } from '@mui/material';
 import './column-mapping.scss';
 import { ColumnMappingDropDown, TextPair } from '../helpers';
-import { ZoInputText } from '@zonofi/zo-components';
+import { ZoInputText, ZoTooltip } from '@zonofi/zo-components';
 
 interface ColumnMappingProps {
   onSubmit: () => any;
@@ -86,30 +86,30 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
               text: 'Map Zotok master data columns with uploaded file columns',
             }}
             extraJSXElements={[
-              <div
-                style={{
-                  display: 'flex',
-                  gap: '8px',
-                  alignItems: 'center',
-                  color: '#44546F',
-                  fontSize: '12px',
+              <ZoInputText
+                name=""
+                onBlur={() => {}}
+                title="Header Row starts from Row"
+                inputFieldProps={{
+                  name: '',
+                  value: rowNumber,
+                  onChange: (e) => {
+                    setRowNumber?.(e.target.valueAsNumber);
+                  },
+                  type: 'number',
                 }}
-                className="primary-font-regular"
-              >
-                <ZoInputText
-                  name=""
-                  onBlur={() => {}}
-                  label="Header Row starts from Row"
-                  inputFieldProps={{
-                    name: '',
-                    value: rowNumber,
-                    onChange: (e) => {
-                      setRowNumber?.(e.target.valueAsNumber);
-                    },
-                    type: 'number',
-                  }}
-                />
-              </div>,
+                required
+                endAdornment={
+                  <ZoTooltip
+                    title={
+                      '👉 It means which row in your sheet should be treated as the header row (the row that contains the column names or titles, like “Customer Name, Mobile Number, Firm Name, etc...”).'
+                    }
+                    placement="bottom"
+                  >
+                    <img src={SHARED_SVGS.Info} width={20} alt="" />
+                  </ZoTooltip>
+                }
+              />,
             ]}
           />
         </div>
