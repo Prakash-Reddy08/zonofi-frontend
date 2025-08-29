@@ -211,6 +211,7 @@ export const useInvoiceList = () => {
       (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isFetching),
     filterPage,
     setFilterPage,
+    selectInvoice,
     setSelectInvoice,
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
