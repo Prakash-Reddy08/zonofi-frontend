@@ -9,7 +9,9 @@ import { CurrentWorkspaceCard } from './current-workspace';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
 import {
+  dispatch,
   getRefreshToken,
+  updateSearchKey,
   useAppSelector,
   Workspace,
 } from '@zonofi/zono-money-store';
@@ -111,6 +113,7 @@ export const DrawerView: React.FC<DrawerViewProps> = ({
                               if (childRoute) {
                                 navigate(childRoute);
                                 onCrossPress?.();
+                                dispatch(updateSearchKey(''));
                               }
                             }}
                           >
