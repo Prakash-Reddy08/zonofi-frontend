@@ -1,7 +1,7 @@
 @use '../../common/campaign-simulator-common.scss' as *;
 
 .whatsapp-chat-simulator {
-  @include flexGap(column-reverse, 12px);
+  @include flexGap(column-reverse, 10px);
   overflow: auto !important;
   padding: 20px 10px 10px 20px;
   flex: 1;

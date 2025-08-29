@@ -108,6 +108,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         className={`message-template tertiary-font-regular whatsapp-chat-item-body ${
           variant === 'sender' ? 'sender-chat-item' : 'receiver-chat-item'
         }`}
+        style={variant !== 'sender' ? { paddingTop: '2px' } : {}}
       >
         {isForwarded && (
           <div
