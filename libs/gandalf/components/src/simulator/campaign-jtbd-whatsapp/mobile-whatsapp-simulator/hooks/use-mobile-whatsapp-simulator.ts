@@ -18,7 +18,6 @@ import {
   useLazyGetCampaignCustomersQuery,
   useLazySearchCustomerQuery,
   updateShowTypingIndicator,
-  updateMessagesByChannelId,
   upsertMessage,
   getUserId,
 } from '@zonofi/seller-rtk-store';
@@ -47,6 +46,7 @@ export const useMobileWhatsappSimulator = ({
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [msgId, setMsgId] = useState<string>('');
+  const [userSentMessage, setUserSendMessage] = useState<any>({});
   const [feedbackCount, setFeedbackCount] = useState<{
     good: number;
     bad: number;
