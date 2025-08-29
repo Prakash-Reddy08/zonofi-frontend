@@ -24,7 +24,7 @@ export const ViewSampleFileScreen: React.FC = () => {
         </span>
       </div>
       <div className="view-sample-file-screen-body">
-        <div className="view-sample-file-screen-body-content">
+        <div className="view-sample-file-screen-body-content tertiary-font-regular">
           {fileContent}
         </div>
       </div>

@@ -137,7 +137,7 @@ export const MobileWhatsappSimulator: React.FC<
                 viewSampleFile?.();
               }}
               label={'View'}
-              className="view-btn strip-btn"
+              className="view-btn strip-btn tertiary-font-medium"
               size="small"
             />
             <ZoButton
@@ -145,7 +145,7 @@ export const MobileWhatsappSimulator: React.FC<
                 navigateToRetrainScreen?.();
               }}
               label={'Retrain'}
-              className="retrain-btn strip-btn"
+              className="retrain-btn strip-btn tertiary-font-medium"
               size="small"
             />
           </div>
@@ -214,6 +214,8 @@ export const MobileWhatsappSimulator: React.FC<
                 resize: 'none',
                 overflow: 'hidden',
                 outline: 'none',
+                lineHeight: '24px',
+                letterSpacing: '0.2px',
               }}
               endAdornment={
                 <img src={JTBD_SVGS.StickersBlackIcon} alt="" className="" />
@@ -221,7 +223,7 @@ export const MobileWhatsappSimulator: React.FC<
               inputFieldProps={{
                 onKeyDown: handleKeyDown,
               }}
-              placeholder="Message"
+              placeholder="Ask me anything"
               ref={inputRef}
             />
           </div>
@@ -230,6 +232,7 @@ export const MobileWhatsappSimulator: React.FC<
             src={JTBD_SVGS.SendGreenIcon}
             alt=""
             className="chat-bar-send"
+            height={38}
             onClick={sendWhatsappMessage}
           />
         </div>

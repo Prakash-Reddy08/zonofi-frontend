@@ -49,7 +49,7 @@ export const SignUpContainer: React.FC<SignUpContainerProps> = ({
                 setIsLoginScreen(false);
                 navigate('/signup');
               }}
-              className="sign-up-container-terms seller-font-size-regular"
+              className="sign-up-container-terms seller-font-size-medium primary-font-semibold"
             >
               Don't have an account yet!
               <a
@@ -65,16 +65,23 @@ export const SignUpContainer: React.FC<SignUpContainerProps> = ({
               </a>
             </span>
           ) : (
-            <span className="sign-up-container-terms seller-font-size-regular">
-              By proceeding, you agree to the{' '}
-              <a href="https://www.zotok.ai/termsandconditions" target="_blank">
-                Terms and Conditions
-              </a>
-              <br />
-              and{' '}
-              <a href="https://www.zotok.ai/termsandconditions" target="_blank">
-                Privacy Policy
-              </a>
+            <span className="sign-up-container-terms-conditions seller-font-size-medium primary-font-regular">
+              <span>By proceeding, you agree to the </span>
+              <span>
+                <a
+                  href="https://www.zotok.ai/termsandconditions"
+                  target="_blank"
+                >
+                  Terms & Conditions
+                </a>{' '}
+                and{' '}
+                <a
+                  href="https://www.zotok.ai/termsandconditions"
+                  target="_blank"
+                >
+                  Privacy Policy
+                </a>
+              </span>
             </span>
           )}
         </div>
