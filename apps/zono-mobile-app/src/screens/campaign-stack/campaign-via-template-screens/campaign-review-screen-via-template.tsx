@@ -1,288 +1,87 @@
-import { useEffect, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
 import {
   Text,
   colors,
   Strings,
   globalStyles,
-  AddItemsView,
-  ACTUAL_WIDTH,
-  DualButtonRow,
-  ZONOAPPROUTES,
-  getMetricValue,
-  formatDateTime,
   HeaderWithSteps,
-  TemplateTypeEnum,
   useGetHeaderText,
-  CampaignReviewCard,
-  CampaignMoreDataCard,
-  ScheduleCampaignModal,
   CampaignStackNavProps,
-  useNewCreateCampaignApi,
-  TemplateComponentTypeEnum,
-  updateTemplateWithHighlightedKeys,
-  useScheduleDateTime,
-  DateTimeModal,
-  CampaignEditScheduleCard,
   ScreenWrapper,
+  CampaignReviewSwitchCard,
+  SVGS,
+  CampaignReviewOptionPicker,
+  ACTUAL_WIDTH,
+  DatePickerModal,
 } from '@zonofi/zono-app';
 import {
-  dispatch,
-  showToast,
-  getCtwaInfo,
-  getMediafile,
-  ErrorVariants,
-  getSelectedIds,
   useAppSelector,
-  getScreenRoute,
-  getTemplateData,
-  getCampaignName,
-  getCampaignType,
   getCurrentChannel,
-  updateTemplateData,
-  getBodyPartKeysData,
-  getBuyerSelectedIds,
-  WhatsappTemplateData,
-  getTemplateCampaignType,
-  updateTemplateCampaignData,
-  removeSelectedIds,
-  updatedBuyerSelectedIds,
-  CreateCampaignResponse,
+  CampaignTimingEnum,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty, lowerCase, upperCase } from 'lodash';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { isIos } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+import React, { useEffect, useState } from 'react';
+import { format } from 'date-fns';
+import moment from 'moment';
+import { TimePickerModal } from 'react-native-paper-dates';
 
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
 > = ({ navigation, route }) => {
-  const { campaignId = '', isEdit = false } = route?.params ?? {};
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const { isEdit = false } = route?.params ?? {};
   const channel = useAppSelector(getCurrentChannel);
-  const { channelName, customerId } = channel || {};
+  const { channelName } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
-  const campaignName = useAppSelector(getCampaignName);
-  const mediafile = useAppSelector(getMediafile);
-  const template = useAppSelector(getTemplateData);
-  const ctwaInfo = useAppSelector(getCtwaInfo);
-  const { adId, postId } = ctwaInfo;
-  const campaignType = useAppSelector(getCampaignType);
-  const selectedProductIds = useAppSelector(getSelectedIds);
-  const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds);
-  const templateCampaignType = useAppSelector(getTemplateCampaignType);
-  const highlightedKeysData = useAppSelector(getBodyPartKeysData);
-  const screenRoute = useAppSelector(getScreenRoute);
-  const publishLaterModalRef = useRef<BottomSheetModal>(null);
-  const { createCampaignViaTemplate } = useNewCreateCampaignApi();
-  const {
-    schedule,
-    modalState,
-    toggleDateModal,
-    toggleTimeModal,
-    onConfirmDate,
-    onConfirmTime,
-    errorMessage,
-  } = useScheduleDateTime();
-
-  const [loader, setLoader] = useState({
-    scheduleLoader: false,
-    publishLoader: false,
-  });
-  const [isEnabled, setIsEnabled] = useState(false);
 
   const onGoBack = () => {
     navigation.goBack();
   };
 
+  const [campaignTiming, setCampaignTiming] = useState<CampaignTimingEnum>(
+    CampaignTimingEnum.SCHEDULE,
+  );
+  const [assignMember, setAssignMember] = useState<boolean>(false);
+
+  const [open, setOpen] = React.useState(false);
+  const [date, setDate] = React.useState<Date>(new Date());
+  const [visible, setVisible] = React.useState(false);
+  const [time, setTime] = React.useState<Date | null>(null);
+
+  const onDismissDate = React.useCallback(() => {
+    setOpen(false);
+  }, [setOpen]);
+
+  const onConfirmDate = React.useCallback(
+    (params) => {
+      setOpen(false);
+      setDate(params.date);
+    },
+    [setOpen, setDate],
+  );
+
+  const onDismissTime = React.useCallback(() => {
+    setVisible(false);
+  }, [setVisible]);
+
+  const onConfirmTime = React.useCallback(
+    ({ hours, minutes }) => {
+      setVisible(false);
+      const selected = new Date();
+      selected.setHours(hours);
+      selected.setMinutes(0);
+      setTime(selected);
+    },
+    [setVisible],
+  );
+
   useEffect(() => {
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-        timeoutRef.current = null;
-      }
-    };
-  }, []);
-
-  const bodyPart =
-    template &&
-    template.components.find(
-      (item) => item.type === TemplateComponentTypeEnum.body
-    );
-
-  const CTWAData = [
-    {
-      id: 0,
-      title: Strings.CAMPAIGN_AD_ID,
-      value: adId ?? '',
-    },
-    {
-      id: 1,
-      title: Strings.POST_ID,
-      value: postId ?? '',
-    },
-  ];
-
-  const extraInfoSections = [
-    {
-      key: 'customers',
-      title: upperCase(Strings.CUSTOMERS),
-      count: allSelectedCustomerIds.length,
-      description: Strings.X_CUSTOMERS_SELECTED,
-    },
-    {
-      key: 'products',
-      title: upperCase(Strings.PRODUCTS),
-      count: selectedProductIds.length,
-      description: Strings.X_PRODUCTS_SELECTED,
-    },
-  ];
-
-  const onPublishLater = () => publishLaterModalRef.current?.present();
-
-  const clearAllCampaignStates = () => {
-    dispatch(updateTemplateCampaignData({}));
-    dispatch(removeSelectedIds());
-    dispatch(updateTemplateData(null));
-    dispatch(updatedBuyerSelectedIds(null));
-    return;
-  };
-
-  const createCampaignPayload = (sendNow: boolean) => {
-    const shouldUpdateTemplate = highlightedKeysData.some(
-      (item) => !isEmpty(item.label.trim()) && !isEmpty(item.value.trim())
-    );
-    const updatedTemplate = shouldUpdateTemplate
-      ? updateTemplateWithHighlightedKeys(
-          template as WhatsappTemplateData,
-          highlightedKeysData
-        )
-      : template;
-
-    const customerIds =
-      screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN
-        ? [String(customerId)]
-        : allSelectedCustomerIds.filter((id) => id !== undefined).map(String);
-
-    return {
-      mediafile: mediafile?.path?.startsWith('http') ? null : mediafile,
-      campaignName,
-      campaignType: upperCase(campaignType),
-      productIds: selectedProductIds,
-      customerIds: customerIds,
-      sendNow,
-      imagePreview:
-        templateCampaignType === TemplateTypeEnum.CAROUSAL ? 'GALLERY' : 'LIST',
-      template: updatedTemplate as WhatsappTemplateData,
-      ctwaInfo: { adId, postId },
-      campaignId,
-    };
-  };
-
-  const onSuccess = (response: CreateCampaignResponse) => {
-    publishLaterModalRef.current?.close();
-    setLoader((prev) => ({
-      ...prev,
-      scheduleLoader: false,
-      publishLoader: false,
-    }));
-    dispatch(
-      showToast({
-        type: ErrorVariants.SUCCESS,
-        message: response?.message?.toString(),
-        canDisplay: true,
-        responseStatus: 'Success',
-      })
-    );
-    timeoutRef.current = setTimeout(() => {
-      clearAllCampaignStates();
-      if (screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN) {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-        });
-      } else {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-          screen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
-        });
-      }
-    }, 200);
-  };
-
-  const onError = () => {
-    publishLaterModalRef.current?.close();
-    setLoader((prev) => ({
-      ...prev,
-      scheduleLoader: false,
-      publishLoader: false,
-    }));
-    dispatch(
-      showToast({
-        canDisplay: true,
-        message: Strings.SOMETHING_WENT_WRONG,
-        responseStatus: 'WARNING',
-        type: ErrorVariants.WARNING,
-      })
-    );
-  };
-
-  const onSchedulePress = (schedule: {
-    startDate: string | undefined;
-    endDate: string | undefined;
-    startTime: string;
-    endTime: string;
-  }) => {
-    setLoader((prev) => ({
-      ...prev,
-      scheduleLoader: true,
-    }));
-
-    const startDate_Time = formatDateTime(
-      schedule.startDate,
-      schedule.startTime
-    );
-    const endDate_Time = formatDateTime(schedule.endDate, schedule.endTime);
-
-    const payload = {
-      ...createCampaignPayload(false),
-      startDateTime: startDate_Time,
-      endDateTime: endDate_Time,
-    };
-
-    createCampaignViaTemplate(
-      payload,
-      (response) => onSuccess(response),
-      (error) => onError()
-    );
-  };
-
-  const onPublishNow = () => {
-    setLoader((prev) => ({
-      ...prev,
-      publishLoader: true,
-    }));
-    const payload = createCampaignPayload(true);
-    createCampaignViaTemplate(
-      payload,
-      (response) => onSuccess(response),
-      (error) => onError()
-    );
-  };
-
-  const onCancel = () => {
-    clearAllCampaignStates();
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-      screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
-      params: {
-        id: campaignId,
-      },
-    });
-  };
+    setDate(new Date());
+    setTime(null);
+  }, [campaignTiming]);
 
   return (
     <ScreenWrapper
-      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
+      containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
     >
       <HeaderWithSteps
         headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
@@ -294,156 +93,198 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          globalStyles.pH16,
-          globalStyles.pT14,
-          globalStyles.pB100,
-        ]}
+        contentContainerStyle={[globalStyles.p16, globalStyles.gap12]}
       >
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mB12,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
+        {/* Schedule Campaign */}
+        <CampaignReviewSwitchCard
+          title="Schedule Campaign"
+          description="If the campaign is not scheduled, it will be published immediately, and customers will receive the campaign message to place their orders right away."
+          enabled={campaignTiming === CampaignTimingEnum.SCHEDULE}
+          onToggle={() => setCampaignTiming(CampaignTimingEnum.SCHEDULE)}
         >
-          {Strings.CAMPAIGN_DETAILS}
-        </Text>
-        <CampaignReviewCard mediafile={mediafile} bodyPart={bodyPart} />
-
-        {adId && postId && (
-          <>
+          <CampaignReviewOptionPicker
+            title={'Activating on'}
+            leftText={format(date ?? new Date(), 'dd MMM yyyy')}
+            rightText={
+              time
+                ? format(time, 'hh:mm a')
+                : format(new Date(new Date().setMinutes(0)), 'hh:mm a')
+            }
+            leftIcon={<SVGS.CalendarIcon />}
+            rightIcon={<SVGS.ClockBlack width={16} height={16} />}
+            onLeftPress={() => setOpen(true)}
+            onRightPress={() => setVisible(true)}
+          />
+          <View
+            style={[
+              globalStyles.p8,
+              globalStyles.borderRd8,
+              { backgroundColor: colors['lightTheme'].lightIceBlue },
+            ]}
+          >
             <Text
               style={[
-                globalStyles.ttHovesDemiBold10,
-                globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.mT24,
-                globalStyles.mB12,
-                { color: colors['lightTheme'].secondaryBlack },
+                globalStyles.ttHovesMediumItalic12,
+                { color: colors['lightTheme'].black },
               ]}
             >
-              {Strings.CTWA}
+              {'Tip: '}
+              <Text style={[globalStyles.ttHovesRegular12]}>
+                {
+                  'Always schedule campaign for 10:00 AM to reach early morning buyers and boost visibility.'
+                }
+              </Text>
             </Text>
-            <CampaignMoreDataCard
-              campaignMoreData={CTWAData}
-              rowContainerStyle={globalStyles.mB8}
-            />
-          </>
-        )}
+          </View>
+        </CampaignReviewSwitchCard>
 
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mT24,
-            globalStyles.mB12,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
+        {/* Campaign Recurrence */}
+        <CampaignReviewSwitchCard
+          title="Campaign Recurrence"
+          description="Enable recurrence to auto-publish this campaign on selected dates."
+          enabled={campaignTiming === CampaignTimingEnum.RECURRENCE}
+          onToggle={() => setCampaignTiming(CampaignTimingEnum.RECURRENCE)}
         >
-          {Strings.CAMPAIGN_TYPE}
-        </Text>
-        <AddItemsView
-          containerStyle={{
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
-            ...globalStyles.borderRd12,
-            ...globalStyles.shadowEffect,
-          }}
-          title={
-            campaignType === lowerCase(Strings.ORDER)
-              ? Strings.BOOK_ORDERS
-              : Strings.BOOK_ENQUIRIES
-          }
-          subHeading={Strings.DISPLAY_PRODUCTS_PRICE}
-          titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
-          subHeadingStyle={{
-            ...globalStyles.mT2,
-            maxWidth: ACTUAL_WIDTH * 0.9,
-          }}
-          isDisable
-          needLeftIcon={false}
-        />
+          <CampaignReviewOptionPicker
+            title={'Start Date & Time'}
+            leftText={format(date ?? new Date(), 'dd MMM yyyy')}
+            rightText={
+              time
+                ? format(time, 'hh:mm a')
+                : format(new Date(new Date().setMinutes(0)), 'hh:mm a')
+            }
+            leftIcon={<SVGS.CalendarIcon />}
+            rightIcon={<SVGS.ClockBlack width={16} height={16} />}
+            onLeftPress={() => setOpen(true)}
+            onRightPress={() => setVisible(true)}
+          />
+          <View>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                globalStyles.mB4,
+                { color: colors['lightTheme'].textSecondary },
+              ]}
+            >
+              {'Repeat Every'}
+            </Text>
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.gap20,
+              ]}
+            >
+              <TextInput
+                style={[
+                  globalStyles.height50,
+                  globalStyles.borderWidth1,
+                  globalStyles.borderRd8,
+                  globalStyles.pH12,
+                  globalStyles.ttHovesMedium16,
+                  {
+                    borderColor: colors['lightTheme'].textSecondary,
+                    color: colors['lightTheme'].black,
+                    width: ACTUAL_WIDTH * 0.5,
+                  },
+                ]}
+                placeholder="Enter..."
+                placeholderTextColor="#999"
+                // value={''}
+                onChangeText={() => {}}
+              />
 
-        {extraInfoSections.map(
-          (section) =>
-            section.count > 0 && (
-              <View key={section.key}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                style={[
+                  globalStyles.pV14,
+                  globalStyles.pH12,
+                  globalStyles.borderRd8,
+                  globalStyles.borderWidth1,
+                  globalStyles.flexRowAlCenterJcSpaceBetn,
+                  globalStyles.flex1,
+                  { borderColor: colors['lightTheme'].textSecondary },
+                ]}
+                onPress={() => {}}
+              >
                 <Text
                   style={[
-                    globalStyles.ttHovesDemiBold10,
-                    globalStyles.letterSpaceOneAndtwoTenth,
-                    globalStyles.mT24,
-                    globalStyles.mB12,
-                    { color: colors['lightTheme'].secondaryBlack },
+                    globalStyles.ttHovesMedium16,
+                    { color: colors['lightTheme'].black },
                   ]}
                 >
-                  {section.title}
+                  {'Day'}
                 </Text>
-                <AddItemsView
-                  containerStyle={{
-                    ...globalStyles.flexRowAlCenterJcSpaceBetn,
-                    ...globalStyles.borderRd12,
-                    ...globalStyles.pV20,
-                    ...globalStyles.shadowEffect,
-                  }}
-                  title={`${section.description.replace(
-                    'X',
-                    String(getMetricValue(section.count))
-                  )}`}
-                  titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
-                  isDisable
-                  needLeftIcon={false}
+                <Icon
+                  type={'simple-line-icon'}
+                  name={'arrow-down'}
+                  color={colors['lightTheme'].black}
+                  size={16}
                 />
-              </View>
-            )
-        )}
-
-        {isEdit && (
-          <CampaignEditScheduleCard
-            onScheduleToggle={() => setIsEnabled((prev) => !prev)}
-            isEnabled={isEnabled}
-            schedule={schedule}
-            toggleDateModal={toggleDateModal}
-            toggleTimeModal={toggleTimeModal}
-            errorMessage={errorMessage}
+              </TouchableOpacity>
+            </View>
+          </View>
+          <CampaignReviewOptionPicker
+            title={'End Date'}
+            leftText={'11 Dec 2024'}
+            leftIcon={<SVGS.CalendarIcon />}
+            onLeftPress={() => {}}
           />
-        )}
+        </CampaignReviewSwitchCard>
+
+        {/* Assign Team Member */}
+        <CampaignReviewSwitchCard
+          title="Assign Team Member"
+          description="Enable this to automatically assign a team member to new customers in this campaign."
+          enabled={assignMember}
+          onToggle={() => setAssignMember(!assignMember)}
+        >
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={[
+              globalStyles.mT20,
+              globalStyles.pV8,
+              globalStyles.pH12,
+              globalStyles.borderRd8,
+              globalStyles.alignSelfFlexStart,
+              globalStyles.flexRowAlCenter,
+              globalStyles.gap10,
+              { backgroundColor: colors['lightTheme'].black },
+            ]}
+          >
+            <Icon
+              type={'ionicon'}
+              name={'add-circle'}
+              color={colors['lightTheme'].white}
+              size={20}
+            />
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold16,
+                { color: colors['lightTheme'].white },
+              ]}
+            >
+              {'Assign Members'}
+            </Text>
+          </TouchableOpacity>
+        </CampaignReviewSwitchCard>
       </ScrollView>
 
-      <View
-        style={[
-          globalStyles.pH16,
-          isIos() ? globalStyles.mB2 : globalStyles.mB14,
-        ]}
-      >
-        <DualButtonRow
-          leftButtonText={isEdit ? Strings.CANCEL : Strings.PUBLISH_LATER}
-          leftOnPress={isEdit ? onCancel : onPublishLater}
-          leftButtonLoader={loader.scheduleLoader}
-          rightButtonText={
-            isEnabled ? Strings.PUBLISH_LATER : Strings.PUBLISH_NOW
-          }
-          rightOnPress={
-            isEnabled ? () => onSchedulePress(schedule) : onPublishNow
-          }
-          rightButtonLoader={loader.publishLoader}
-        />
-      </View>
-
-      <ScheduleCampaignModal
-        ref={publishLaterModalRef}
-        onClose={() => publishLaterModalRef.current?.close()}
-        onSchedulePress={onSchedulePress}
-        showLoader={loader.scheduleLoader}
+      <DatePickerModal
+        locale="en"
+        mode="single"
+        visible={open}
+        onDismiss={onDismissDate}
+        date={date}
+        onConfirm={onConfirmDate}
+        validRange={{ startDate: moment().subtract(1, 'day').toDate() }}
       />
 
-      <DateTimeModal
-        modalState={modalState}
-        schedule={schedule}
-        toggleDateModal={toggleDateModal}
-        toggleTimeModal={toggleTimeModal}
-        onConfirmDate={onConfirmDate}
-        onConfirmTime={onConfirmTime}
+      <TimePickerModal
+        visible={visible}
+        onDismiss={onDismissTime}
+        onConfirm={onConfirmTime}
+        hours={new Date().getHours()}
+        minutes={0}
       />
     </ScreenWrapper>
   );

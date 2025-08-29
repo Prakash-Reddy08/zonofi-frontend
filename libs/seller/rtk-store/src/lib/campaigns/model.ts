@@ -1254,3 +1254,8 @@ export interface DeleteCampaignAudienceRequest {
     customerIds?: string[];
   };
 }
+
+export enum CampaignTimingEnum {
+  SCHEDULE = 'schedule',
+  RECURRENCE = 'recurrence',
+}

@@ -1,24 +1,22 @@
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Switch, Text } from '../../common';
-import { useState } from 'react';
 
 interface CampaignReviewSwitchCardProps {
   title: string;
   description?: string;
-  defaultOn?: boolean;
+  enabled: boolean;
+  onToggle: () => void;
   children?: React.ReactNode;
 }
 
 export const CampaignReviewSwitchCard: React.FC<
   CampaignReviewSwitchCardProps
-> = ({ title, description, defaultOn = false, children }) => {
-  const [enabled, setEnabled] = useState<boolean>(defaultOn);
-
+> = ({ title, description, enabled, onToggle, children }) => {
   return (
     <TouchableOpacity
       activeOpacity={0.7}
-      onPress={() => setEnabled(!enabled)}
+      onPress={onToggle}
       style={[
         globalStyles.p16,
         globalStyles.borderRd12,
@@ -55,7 +53,7 @@ export const CampaignReviewSwitchCard: React.FC<
 
         <Switch
           value={enabled}
-          onValueChange={() => setEnabled(!enabled)}
+          onValueChange={onToggle}
           defaultStyles={{
             bgColor: colors['lightTheme'].snowColor,
             headColor: colors['lightTheme'].dimGray,
