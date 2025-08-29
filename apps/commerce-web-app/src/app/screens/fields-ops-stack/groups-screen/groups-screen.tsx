@@ -125,6 +125,7 @@ export const GroupsScreen: React.FC = () => {
         <GroupsWorkflowsDrawer
           setOpenWorkflowDrawer={setOpenWorkflowDrawer}
           openWorkflowDrawer={openWorkflowDrawer}
+          folders={folders}
         />
 
         <SearchSelectCustomersDrawer

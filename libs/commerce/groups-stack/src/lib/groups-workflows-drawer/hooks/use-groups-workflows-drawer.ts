@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -18,6 +18,10 @@ export const useGroupsWorkflows = ({
   const [updateGroupTransitions, updateGroupTransitionsResponse] =
     useUpdateGroupTransitionsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [transitionHover, setTransitionHover] = useState({
+    open: false,
+    id: '',
+  });
 
   useEffect(() => {
     getGroupTransitions({
@@ -57,5 +61,7 @@ export const useGroupsWorkflows = ({
   return {
     workflowData,
     onUpdateGroupTransition,
+    transitionHover,
+    setTransitionHover,
   };
 };

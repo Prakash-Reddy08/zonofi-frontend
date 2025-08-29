@@ -2,24 +2,35 @@ import React from 'react';
 import { Drawer } from '@mui/material';
 import { GetString } from '@zonofi/zo-components';
 import {
+  CustomPopUp,
   CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
 import './groups-workflows-drawer.scss';
+import { Button } from '@mui/material';
 import { useGroupsWorkflows } from './hooks/use-groups-workflows-drawer';
+import { GroupSelect } from '../group-select/group-select';
+import { FolderItem } from '@zonofi/seller-rtk-store';
 
 interface GroupsWorkflowsDrawerProps {
   openWorkflowDrawer: boolean;
   setOpenWorkflowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  folders: FolderItem[];
 }
 
 export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
   openWorkflowDrawer,
   setOpenWorkflowDrawer,
+  folders,
 }) => {
-  const { workflowData, onUpdateGroupTransition } = useGroupsWorkflows({
+  const {
+    workflowData,
+    onUpdateGroupTransition,
+    transitionHover,
+    setTransitionHover,
+  } = useGroupsWorkflows({
     openWorkflowDrawer,
   });
   const getChip = (
@@ -31,7 +42,9 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
   ) => {
     return (
       <div className="group-workflow-chip">
-        <span className="emoji-char">{emoji}</span>
+        <span className="emoji-char" style={{ fontSize: fontSize }}>
+          {emoji}
+        </span>
         <GetString
           text={text}
           fontSize={fontSize}
@@ -45,6 +58,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
             }}
             style={{
               ...globalStyles.mL4,
+              cursor: 'pointer',
             }}
             height={14}
             width={14}
@@ -104,7 +118,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
           <TableSkeleton columnCount={1} rowCount={5} />
         </div>
       ) : (
-        workflowData?.data?.map((item) => (
+        workflowData?.data?.map((item, index) => (
           <div className="group-workflow-panel">
             <div style={{ width: 120 }}>
               {getChip(item?.customerGroup, item?.emojiId, '16px')}
@@ -137,6 +151,63 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                   }
                 )
               )}
+              <CustomPopUp
+                icon={
+                  <Button
+                    startIcon={
+                      <img
+                        src={SHARED_SVGS.PlusOutineWhite}
+                        alt=""
+                        width={14}
+                        height={14}
+                      />
+                    }
+                    onClick={() => {}}
+                    sx={{
+                      color: '#fff',
+                      textTransform: 'none',
+                      backgroundColor: '#32A7E8',
+                      borderColor: '#A7D9F5',
+                      borderRadius: '50px',
+                      width: '63px',
+                      height: '28px',
+                      fontSize: {
+                        xs: 14,
+                        sm: 14,
+                        md: 14,
+                        lg: 14,
+                        xl: 16,
+                      },
+                    }}
+                  >
+                    <span
+                      className="primary-font-semibold"
+                      style={globalStyles.font12}
+                    >
+                      Add
+                    </span>
+                  </Button>
+                }
+                open={transitionHover.id === item?.id && transitionHover.open}
+                event="click"
+                arrow={false}
+                onOpen={() => setTransitionHover({ id: item?.id, open: true })}
+                onClose={() => setTransitionHover({ id: '', open: false })}
+                content={
+                  <GroupSelect
+                    options={folders}
+                    selectedId={item?.toGroups?.[0]?.id}
+                    onSelect={(groupId: string, groupName: string) => {
+                      const groupIds = item?.toGroups?.map((x) => x?.id) ?? [];
+                      onUpdateGroupTransition({
+                        transitionId: item?.id,
+                        toGroupIds: [...groupIds, groupId],
+                      });
+                      setTransitionHover({ id: '', open: false });
+                    }}
+                  />
+                }
+              />
             </div>
           </div>
         ))
