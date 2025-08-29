@@ -46,6 +46,14 @@ export const useGroupsWorkflows = ({
     });
   };
 
+  useEffect(() => {
+    if (updateGroupTransitionsResponse?.isSuccess) {
+      getGroupTransitions({
+        sellerWorkspaceId: workspaceId,
+      });
+    }
+  }, [updateGroupTransitionsResponse]);
+
   return {
     workflowData,
     onUpdateGroupTransition,
