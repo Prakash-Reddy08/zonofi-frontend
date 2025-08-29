@@ -587,7 +587,7 @@ export const Mapping: React.FC<MappingProps> = ({
           </div> */}
           <div className="column-mapping-row-input primary-font-regular">
             <img src={SHARED_SVGS.InfoIconBlack} alt="" />
-            Column mapping should start from
+            Header Row start from
             <ZoInputText
               customZoInputContainerStyle={{
                 width: '44px',
