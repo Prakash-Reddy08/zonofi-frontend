@@ -32,6 +32,8 @@ import {
   authenticate,
   onAuthSuccess,
   getToken,
+  finService,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -184,6 +186,7 @@ const AppNavigator: React.FC = () => {
     if (encodedData) {
       const decodedString = atob(encodedData);
       const parsedData = JSON.parse(decodedString);
+      finService.trackEvent(TrackEventType.SIGNUP_DESKTOP_LOGIN);
 
       dispatch(onAuthSuccess(parsedData));
       dispatch(authenticate());
