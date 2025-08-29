@@ -15,7 +15,7 @@ export const Header: React.FC<HeaderProps> = ({ actions }) => {
     <View
       style={[
         globalStyles.flexRowJcSpaceBetn,
-        globalStyles.pH16,
+        globalStyles.p16,
         globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].black,

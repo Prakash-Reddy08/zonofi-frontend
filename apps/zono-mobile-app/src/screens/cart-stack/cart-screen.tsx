@@ -241,6 +241,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
                     : RemapProductType.REMAP
                 }
                 hideActiveView
+                showRemap
               />
             );
           }}
