@@ -4,6 +4,7 @@ import {
   getShowOnboardingModalSignup,
   getWorkspace,
   logOut,
+  TrackEventType,
   updateShowOnboardingDialogSignup,
   useAppSelector,
   useCreateZoFileObjectsMutation,
@@ -11,12 +12,12 @@ import {
   useGetIndexingStatusMutation,
   useLazyGetWorkspaceQuery,
   useLogoutMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SIGNUP_ONBOARDING } from '../navigation';
 import { useNavigate } from 'react-router-dom';
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
-
 export const useSignupOnboardingScreen = () => {
   usePubnubListener();
   const navigate = useNavigate();
@@ -63,6 +64,7 @@ export const useSignupOnboardingScreen = () => {
   }, []);
 
   const testAIAgent = () => {
+    finService.trackEvent(TrackEventType.SIGNUP_TEST_STARTED);
     setShowAgentReadyModal(false);
     dispatch(updateShowOnboardingDialogSignup(false));
   };
@@ -212,6 +214,7 @@ export const useSignupOnboardingScreen = () => {
 
   useEffect(() => {
     fetchWorkspacesReq();
+    // finService.trackEvent(TrackEventType.SIGNUP_ONBOARDING_STARTED);
   }, []);
 
   useEffect(() => {

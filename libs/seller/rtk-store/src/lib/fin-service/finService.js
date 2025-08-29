@@ -219,5 +219,33 @@ class FinService {
 }
 
 // Create and export a singleton instance
-const finService = new FinService();
-export { finService };
+// const finService = new FinService();
+// export { finService };
+
+export const finService = {
+  trackEvent: (event, data = {}) => {
+    import('../root').then(({ dispatch, store }) => {
+      // Get workspace data
+      const workspace = getWorkspace(store.getState());
+
+      dispatch(
+        userApi.endpoints.trackEvent.initiate({
+          eventType: event,
+          event: {
+            ...data,
+            ...workspace,
+            ...workspace.user,
+            ...workspace.businessDetails,
+          },
+          // workspaceId: workspace?.id || data.workspaceId,
+          // workspaceName: workspace?.spaceName
+        })
+      );
+    });
+
+    // if (!this.isInitialized || !event) return;
+    // window.Intercom('trackEvent', event);
+
+    // Use the RTK Query API to track events
+  },
+};
