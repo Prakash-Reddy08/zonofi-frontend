@@ -174,13 +174,6 @@ export const usePubnubListener = () => {
             })
           );
         } else if (isMyMessage) {
-          const messages = getChannelMessages(channel)(store.getState());
-          dispatch(
-            updateMessagesByChannelId({
-              channelId: channel,
-              messages: messages.slice(1),
-            })
-          );
           dispatch(updateShowTypingIndicator(false));
         }
 

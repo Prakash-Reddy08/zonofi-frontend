@@ -20,6 +20,7 @@ import {
   updateShowTypingIndicator,
   updateMessagesByChannelId,
   upsertMessage,
+  getUserId,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -58,6 +59,7 @@ export const useMobileWhatsappSimulator = ({
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const userId = useAppSelector(getUserId);
   const [getCampaignsListReq, getCampaignsListRes] =
     useGetAllCampaignsMutation();
   const [getCampaignCustomersReq, getCampaignCustomersRes] =
@@ -190,12 +192,13 @@ export const useMobileWhatsappSimulator = ({
     });
   };
 
-  const updateReduxStateForMessage = () => {
+  const updateReduxStateForMessage = (): string => {
     const msgUUID = uuidv4();
     const msg = {
       channel: channelId,
       message: {
         waConfigId: 'zotok-mock',
+        _id: msgUUID,
         waConfig: {
           id: 'zotok-mock',
           displayName: 'ZoTok Mock',
@@ -215,39 +218,22 @@ export const useMobileWhatsappSimulator = ({
         intent: '',
       },
       messageType: null,
-      uuid: msgUUID,
-      actions: {
-        tags: {
-          '{"tag":"personal","sub_tag":"null"}': [
-            {
-              uuid: msgUUID,
-              actionTimetoken: Date.now() + '0000',
-            },
-          ],
-        },
-      },
-      data: {
-        tags: {
-          '{"tag":"personal","sub_tag":"null"}': [
-            {
-              uuid: msgUUID,
-              actionTimetoken: Date.now() + '0000',
-            },
-          ],
-        },
-      },
+      uuid: userId,
+      timetoken: Date.now() + '0000',
     };
     dispatch(upsertMessage({ msg }));
+    return msgUUID;
   };
 
   const sendWhatsappMessage = () => {
     if (!isEmpty(msgText.trim())) {
-      updateReduxStateForMessage();
+      const msgUUID = updateReduxStateForMessage();
       publishWhatsappMessage({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
         text: msgText.trim(),
         intent: 'trial',
+        _id: msgUUID,
       });
       setMsgText('');
 

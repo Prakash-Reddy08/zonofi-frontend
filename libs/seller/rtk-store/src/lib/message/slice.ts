@@ -112,11 +112,11 @@ export const msgSlice = createSlice({
           JSON.stringify(state.messages[channel] || [])
         ) as MessageEnvelope[];
 
-        if (timetoken) {
+        if (messagePayload._id) {
           // Update existing message
           const existingMessageIndex = existingChannel.findIndex(
-            ({ timetoken: msgTimetoken }) => {
-              return timetoken === msgTimetoken;
+            ({ message: msg }) => {
+              return msg._id === messagePayload._id;
             }
           );
           if (existingMessageIndex !== -1) {
@@ -143,9 +143,7 @@ export const msgSlice = createSlice({
             };
           } else {
             // Insert new message
-            action.payload.insertAtTop
-              ? existingChannel.unshift(message as MessageEnvelope)
-              : existingChannel.push(message as MessageEnvelope);
+            existingChannel.push(message as MessageEnvelope);
           }
         } else {
           // Insert new message without _id
