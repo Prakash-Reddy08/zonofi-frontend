@@ -1,13 +1,14 @@
 import React from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar, ListShimmerLoader, SectionList, TouchableEvent } from '.';
+import { Avatar, ListShimmerLoader, TouchableEvent } from '.';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { isEmpty } from 'lodash';
 import { Text } from './text';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
+import { BottomSheetSectionList } from '@gorhom/bottom-sheet';
 
 export interface ThreadMemberItem {
   id: string;
@@ -23,7 +24,6 @@ export interface ThreadMemberItem {
 interface ThreadMemberProps {
   selectedIds?: string[];
   onItemPress: (val: string, name: string) => void;
-  showSpace?: number;
   list: { title: string; data: ThreadMemberItem[] }[];
   onListEnd?: () => void;
   searchLoader?: boolean;
@@ -45,6 +45,7 @@ const RenderItem: React.FC<RenderItemProps> = ({
 
   const selected =
     selectedIds?.includes(id) || selectedIds?.includes(customerId as string);
+
   return (
     <>
       <TouchableEvent
@@ -129,7 +130,6 @@ const RenderItem: React.FC<RenderItemProps> = ({
 
 export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
   ({
-    showSpace,
     selectedIds,
     onItemPress,
     list,
@@ -157,59 +157,53 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
             width={ACTUAL_WIDTH * 0.9}
           />
         ) : (
-          <SectionList
+          <BottomSheetSectionList
             sections={list}
             keyExtractor={(item, index) => index.toString()}
             onEndReached={onListEnd}
-            estimatedItemSize={70}
             onEndReachedThreshold={0.7}
             keyboardShouldPersistTaps="handled"
-            style={[globalStyles.flex1]}
-            renderTitle={(title) => {
-              return (
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold12,
-                    globalStyles.mT16,
-                    globalStyles.mB12,
-                    globalStyles.letterSpaceOneAndtwoTenth,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                >
-                  {title}
-                </Text>
-              );
-            }}
-            renderListItem={(item) => {
-              return (
-                <React.Fragment key={item.id}>
-                  <RenderItem
-                    item={item}
-                    selectedIds={selectedIds}
-                    onItemPress={onItemPress}
-                  />
-                  {!item?.isLast && (
+            showsVerticalScrollIndicator={false}
+            renderSectionHeader={({ section: { title } }) => (
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold12,
+                  globalStyles.mT16,
+                  globalStyles.mB12,
+                  globalStyles.letterSpaceOneAndtwoTenth,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >
+                {title}
+              </Text>
+            )}
+            renderItem={({ item }) => (
+              <React.Fragment key={item.id}>
+                <RenderItem
+                  item={item}
+                  selectedIds={selectedIds}
+                  onItemPress={onItemPress}
+                />
+                {!item?.isLast && (
+                  <View
+                    style={[
+                      globalStyles.flexRowAlCenterJcCenter,
+                      globalStyles.alignSelfCenter,
+                    ]}
+                  >
                     <View
                       style={[
-                        globalStyles.flexRowAlCenterJcCenter,
-                        globalStyles.alignSelfCenter,
+                        globalStyles.height1,
+                        globalStyles.alignSelfFlexStart,
+                        {
+                          backgroundColor: colors['lightTheme'].grey75Opacity,
+                        },
                       ]}
-                    >
-                      <View
-                        style={[
-                          globalStyles.height1,
-                          globalStyles.alignSelfFlexStart,
-                          {
-                            backgroundColor: colors['lightTheme'].grey75Opacity,
-                          },
-                        ]}
-                      />
-                    </View>
-                  )}
-                </React.Fragment>
-              );
-            }}
-            showsVerticalScrollIndicator={false}
+                    />
+                  </View>
+                )}
+              </React.Fragment>
+            )}
           />
         )}
       </Animated.View>
