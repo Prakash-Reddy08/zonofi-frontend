@@ -115,13 +115,14 @@ export const CustomerFirmDetailsScreen: React.FC<
 
   const handleBackAction = () => {
     dispatch(updateSellerCustomerDetails(null));
-    return false;
+    navigation.goBack();
+    return true;
   };
 
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
-      handleBackAction
+      handleBackAction,
     );
 
     return () => {
