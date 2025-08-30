@@ -177,7 +177,7 @@ export const SharedIntentModal = forwardRef(
         };
 
         const presignedUrl = await getPresignedUrl(
-          channel.id,
+          channel?.id,
           messageId,
           fileInfo,
           'put',
@@ -360,7 +360,6 @@ export const SharedIntentModal = forwardRef(
           selectedIds={selectedIds}
           onItemPress={onItemPress}
           onListEnd={onEndReached}
-          showSpace={list.length - 1}
           list={list}
           listBackgroundColor={colors['lightTheme'].white}
         />
