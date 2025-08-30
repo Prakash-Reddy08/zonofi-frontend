@@ -41,7 +41,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
 
     const [cfasData, setCfasData] = useState<Location[]>([]);
 
-    const snapPoints = useMemo(() => ['90%'], []);
+    const snapPoints = useMemo(() => ['95%'], []);
 
     const workspaceData = useAppSelector(getWorkspace);
     const searchedKey = useAppSelector(getSearchKey);
@@ -110,6 +110,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         onBackAction={() => {}}
       >
         <BottomSheetView style={[globalStyles.flex1]}>
+          {/* Fixed header */}
           <AddCustomerHeader
             mainTitle={Strings.ADD_CFAS_DIVISION}
             leftButtonPress={() => {
@@ -118,42 +119,45 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
             }}
             showSearch
           />
-          <View
-            style={[
-              globalStyles.flex1,
+
+          {/* Scrollable list */}
+          <FlatList
+            data={cfasData}
+            extraData={cfasData}
+            renderItem={({ item, index }) => (
+              <CfaItemView
+                item={item}
+                index={index}
+                onItemPress={onItemPress}
+                isLast={index === cfasData?.length - 1}
+                numberOfDivisions={divisionData?.totalRecords}
+                checDefaultCfa={checkDefaultCfa}
+              />
+            )}
+            keyExtractor={(item) => item.id.toString()}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[
               globalStyles.pH12,
+              globalStyles.pB100,
               { backgroundColor: colors['lightTheme'].cloudedPearl },
             ]}
-          >
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold10,
-                globalStyles.letterSpaceOne,
-                globalStyles.mB12,
-                globalStyles.mT24,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >{`${cfasData?.length} ${Strings.CFAS}`}</Text>
+            ListHeaderComponent={() => (
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold10,
+                  globalStyles.letterSpaceOne,
+                  globalStyles.mB12,
+                  globalStyles.mT24,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >
+                {`${cfasData?.length} ${Strings.CFAS}`}
+              </Text>
+            )}
+          />
 
-            <FlatList
-              extraData={cfasData}
-              data={cfasData}
-              renderItem={({ item, index }) => (
-                <CfaItemView
-                  item={item}
-                  index={index}
-                  onItemPress={onItemPress}
-                  isLast={index === cfasData?.length - 1}
-                  numberOfDivisions={divisionData?.totalRecords}
-                  checDefaultCfa={checkDefaultCfa}
-                />
-              )}
-              keyExtractor={(item) => item.id.toString()}
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={[globalStyles.pB100]}
-            />
-          </View>
+          {/* Fixed bottom button */}
           <View
             style={[
               globalStyles.posAbsolute,
