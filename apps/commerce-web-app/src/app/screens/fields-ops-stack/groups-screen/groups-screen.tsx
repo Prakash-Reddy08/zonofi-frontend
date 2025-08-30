@@ -17,6 +17,7 @@ import {
   dispatch,
   updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 export const GroupsScreen: React.FC = () => {
   const {
@@ -59,8 +60,6 @@ export const GroupsScreen: React.FC = () => {
     openWorkflowDrawer,
     setOpenWorkflowDrawer,
   } = useGroups();
-
-  console.log(selectedCustomerGroupType, 'selectedCustomerGroupType');
 
   return (
     <div
@@ -112,6 +111,7 @@ export const GroupsScreen: React.FC = () => {
             addGroupMemberResponse={addGroupMemberResponse}
             fetchAllGroups={fetchAllGroups}
             folders={folders}
+            setOpenWorkflowDrawer={setOpenWorkflowDrawer}
           />
         </div>
         <CreateGroupDrawer
@@ -127,9 +127,19 @@ export const GroupsScreen: React.FC = () => {
         />
 
         <GroupsWorkflowsDrawer
-          setOpenWorkflowDrawer={setOpenWorkflowDrawer}
-          openWorkflowDrawer={openWorkflowDrawer}
+          onCloseDrawer={() => {
+            setOpenWorkflowDrawer({
+              open: false,
+              id: '',
+            });
+          }}
+          openWorkflowDrawer={openWorkflowDrawer?.open}
           folders={folders}
+          customerGroupId={
+            !_.isEmpty(openWorkflowDrawer?.id)
+              ? openWorkflowDrawer?.id
+              : undefined
+          }
         />
 
         <SearchSelectCustomersDrawer

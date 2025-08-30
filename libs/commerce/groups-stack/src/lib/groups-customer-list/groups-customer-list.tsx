@@ -55,6 +55,12 @@ interface GroupsCustomerListProps {
   addGroupMemberResponse: any;
   fetchAllGroups: any;
   folders: FolderItem[];
+  setOpenWorkflowDrawer: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      id: string;
+    }>
+  >;
 }
 
 export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
@@ -67,6 +73,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
   fetchAllGroups,
   folders,
   createGroupDrawerState,
+  setOpenWorkflowDrawer,
 }) => {
   const {
     onDeleteGroupMembers,
@@ -93,8 +100,6 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
     fetchAllGroups,
     selectedGroupId,
   });
-
-  console.log('selectedCustomerGroupType27', selectedCustomerGroupType);
 
   const getGroupsCustomerData = () => {
     return groupMembersData?.data?.map((item, index) => {
@@ -260,40 +265,104 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                 placeholderText: 'Search by Customer Name, Phone',
               }}
               extraJSXElements={[
-                <div className="create-customer-button" onClick={() => {}}>
-                  <Button
-                    variant="outlined"
-                    startIcon={
-                      <SHARED_SVGS.AddCircleUnfilled
-                        color="#33a7e8"
-                        width={20}
-                        height={20}
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                  }}
+                >
+                  <div className="create-customer-button">
+                    <Button
+                      variant="outlined"
+                      startIcon={
+                        <SHARED_SVGS.AddCircleUnfilled
+                          color="#33a7e8"
+                          width={20}
+                          height={20}
+                        />
+                      }
+                      endIcon={null}
+                      onClick={() => {
+                        setSearchSelectCustomerDrawer(true);
+                      }}
+                      sx={{
+                        color: '#33A7E8',
+                        textTransform: 'none',
+                        backgroundColor: 'transparent',
+                        borderColor: 'transparent',
+                        '&:hover': {
+                          backgroundColor: '#e0f2fe',
+                          borderColor: '#33A7E8',
+                        },
+                        fontSize: {
+                          xs: 14,
+                          sm: 14,
+                          md: 14,
+                          lg: 14,
+                          xl: 16,
+                        },
+                      }}
+                    >
+                      <span className="primary-font-semibold">Assign</span>
+                    </Button>
+                  </div>
+                  {selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' && (
+                    <>
+                      <div
+                        style={{
+                          width: 2,
+                          height: 20,
+                          backgroundColor: '#E0E0E0',
+                          marginLeft: 8,
+                          marginRight: 8,
+                          display: 'inline-block',
+                        }}
                       />
-                    }
-                    endIcon={null}
-                    onClick={() => {
-                      setSearchSelectCustomerDrawer(true);
-                    }}
-                    sx={{
-                      color: '#33A7E8',
-                      textTransform: 'none',
-                      backgroundColor: 'transparent',
-                      borderColor: 'transparent',
-                      '&:hover': {
-                        backgroundColor: '#e0f2fe',
-                        borderColor: '#33A7E8',
-                      },
-                      fontSize: {
-                        xs: 14,
-                        sm: 14,
-                        md: 14,
-                        lg: 14,
-                        xl: 16,
-                      },
-                    }}
-                  >
-                    <span className="primary-font-semibold">Assign</span>
-                  </Button>
+                      <div className="create-customer-button">
+                        <Button
+                          variant="outlined"
+                          startIcon={
+                            <CustomSvg
+                              svg={SHARED_SVGS.WorkFlowComponent}
+                              colors={{
+                                fill: '#32A7E8',
+                              }}
+                              height={20}
+                              width={20}
+                            />
+                          }
+                          endIcon={null}
+                          onClick={() => {
+                            setOpenWorkflowDrawer({
+                              open: true,
+                              id: selectedGroupId,
+                            });
+                          }}
+                          sx={{
+                            color: '#33A7E8',
+                            textTransform: 'none',
+                            backgroundColor: 'transparent',
+                            borderColor: 'transparent',
+                            '&:hover': {
+                              backgroundColor: '#e0f2fe',
+                              borderColor: '#33A7E8',
+                            },
+                            fontSize: {
+                              xs: 14,
+                              sm: 14,
+                              md: 14,
+                              lg: 14,
+                              xl: 16,
+                            },
+                          }}
+                        >
+                          <span className="primary-font-semibold">
+                            View Workflow
+                          </span>
+                        </Button>
+                      </div>
+                    </>
+                  )}
                 </div>,
               ]}
               SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}

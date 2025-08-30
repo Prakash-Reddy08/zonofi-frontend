@@ -12,18 +12,21 @@ import './groups-workflows-drawer.scss';
 import { Button } from '@mui/material';
 import { useGroupsWorkflows } from './hooks/use-groups-workflows-drawer';
 import { GroupSelect } from '../group-select/group-select';
-import { FolderItem } from '@zonofi/seller-rtk-store';
+import { FolderItem, TransitionRuleType } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 interface GroupsWorkflowsDrawerProps {
   openWorkflowDrawer: boolean;
-  setOpenWorkflowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  onCloseDrawer: () => void;
   folders: FolderItem[];
+  customerGroupId?: string;
 }
 
 export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
   openWorkflowDrawer,
-  setOpenWorkflowDrawer,
+  onCloseDrawer,
   folders,
+  customerGroupId,
 }) => {
   const {
     workflowData,
@@ -32,6 +35,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
     setTransitionHover,
   } = useGroupsWorkflows({
     openWorkflowDrawer,
+    customerGroupId,
   });
   const getChip = (
     text: string,
@@ -74,7 +78,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
     <Drawer
       open={openWorkflowDrawer}
       onClose={() => {
-        setOpenWorkflowDrawer(false);
+        onCloseDrawer();
       }}
       anchor="right"
       PaperProps={{
@@ -108,7 +112,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
           }}
           className={`group-workflow-drawer-close-button`}
           onClick={() => {
-            setOpenWorkflowDrawer(false);
+            onCloseDrawer();
           }}
         />
       </div>
@@ -118,104 +122,116 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
           <TableSkeleton columnCount={1} rowCount={5} />
         </div>
       ) : (
-        workflowData?.data?.map((item, index) => (
-          <div className="group-workflow-panel">
-            <div style={{ width: 120 }}>
-              {getChip(item?.customerGroup, item?.emojiId, '16px')}
-            </div>
-            <img
-              src={SHARED_SVGS.RightArrowBlack}
-              alt=""
-              style={{
-                ...globalStyles.mL24,
-                ...globalStyles.mR24,
-                height: 14,
-                width: 14,
-              }}
-            />
-            <div className="group-workflow-chips-container">
-              {item?.toGroups?.map((chip) =>
-                getChip(
-                  chip?.customerGroup,
-                  chip?.emojiId,
-                  '12px',
-                  true,
-                  () => {
-                    const newGroupIds = item?.toGroups
-                      ?.map((x) => x?.id)
-                      ?.filter((y) => y !== chip?.id);
-                    onUpdateGroupTransition({
-                      toGroupIds: newGroupIds,
-                      transitionId: item?.id,
-                    });
-                  }
-                )
-              )}
-              <CustomPopUp
-                icon={
-                  <Button
-                    startIcon={
-                      <img
-                        src={SHARED_SVGS.PlusOutineWhite}
-                        alt=""
-                        width={14}
-                        height={14}
-                      />
+        <div style={{ overflowY: 'scroll' }}>
+          {workflowData?.data?.map((item, index) => (
+            <div className="group-workflow-panel">
+              <div style={{ minWidth: 120 }}>
+                {getChip(item?.customerGroup, item?.emojiId, '16px')}
+              </div>
+              <img
+                src={SHARED_SVGS.RightArrowBlack}
+                alt=""
+                style={{
+                  ...globalStyles.mL24,
+                  ...globalStyles.mR24,
+                  height: 14,
+                  width: 14,
+                }}
+              />
+              <div className="group-workflow-chips-container">
+                {item?.toGroups?.map((chip) =>
+                  getChip(
+                    chip?.customerGroup,
+                    chip?.emojiId,
+                    '12px',
+                    true,
+                    () => {
+                      const newGroupIds = item?.toGroups
+                        ?.map((x) => x?.id)
+                        ?.filter((y) => y !== chip?.id);
+                      onUpdateGroupTransition({
+                        toGroupIds: newGroupIds,
+                        transitionId: item?.id,
+                        ruleType: item?.ruleType,
+                      });
                     }
-                    onClick={() => {}}
-                    sx={{
-                      color: '#fff',
-                      textTransform: 'none',
-                      backgroundColor: '#32A7E8',
-                      borderColor: '#A7D9F5',
-                      borderRadius: '50px',
-                      width: '63px',
-                      height: '28px',
-                      '&:hover': {
+                  )
+                )}
+                <CustomPopUp
+                  icon={
+                    <Button
+                      startIcon={
+                        <img
+                          src={SHARED_SVGS.PlusOutineWhite}
+                          alt=""
+                          width={14}
+                          height={14}
+                        />
+                      }
+                      onClick={() => {}}
+                      sx={{
+                        color: '#fff',
+                        textTransform: 'none',
                         backgroundColor: '#32A7E8',
                         borderColor: '#A7D9F5',
-                      },
-                      fontSize: {
-                        xs: 14,
-                        sm: 14,
-                        md: 14,
-                        lg: 14,
-                        xl: 16,
-                      },
-                    }}
-                  >
-                    <span
-                      className="primary-font-semibold"
-                      style={globalStyles.font12}
+                        borderRadius: '50px',
+                        width: '63px',
+                        height: '28px',
+                        '&:hover': {
+                          backgroundColor: '#32A7E8',
+                          borderColor: '#A7D9F5',
+                        },
+                        fontSize: {
+                          xs: 14,
+                          sm: 14,
+                          md: 14,
+                          lg: 14,
+                          xl: 16,
+                        },
+                      }}
                     >
-                      Add
-                    </span>
-                  </Button>
-                }
-                open={transitionHover.id === item?.id && transitionHover.open}
-                event="click"
-                arrow={false}
-                onOpen={() => setTransitionHover({ id: item?.id, open: true })}
-                onClose={() => setTransitionHover({ id: '', open: false })}
-                content={
-                  <GroupSelect
-                    options={folders}
-                    existedIds={item?.toGroups?.map((x) => x?.id) ?? []}
-                    selectedId={item?.toGroups?.[0]?.id}
-                    onSelect={(groupId: string, groupName: string) => {
-                      const groupIds = item?.toGroups?.map((x) => x?.id) ?? [];
-                      onUpdateGroupTransition({
-                        transitionId: item?.id,
-                        toGroupIds: [...groupIds, groupId],
-                      });
-                      setTransitionHover({ id: '', open: false });
-                    }}
-                  />
-                }
-              />
+                      <span
+                        className="primary-font-semibold"
+                        style={globalStyles.font12}
+                      >
+                        Add
+                      </span>
+                    </Button>
+                  }
+                  contentStyles={{ overflow: 'hidden', height: 554 }}
+                  open={transitionHover.id === item?.id && transitionHover.open}
+                  event="click"
+                  arrow={false}
+                  onOpen={() =>
+                    setTransitionHover({ id: item?.id, open: true })
+                  }
+                  onClose={() => setTransitionHover({ id: '', open: false })}
+                  content={
+                    <GroupSelect
+                      options={folders}
+                      existedIds={item?.toGroups?.map((x) => x?.id) ?? []}
+                      selectedId={item?.toGroups?.[0]?.id}
+                      fromCreateGroup={true}
+                      onSelect={(groupId: string, groupName: string) => {
+                        const groupIds =
+                          item?.toGroups?.map((x) => x?.id) ?? [];
+                        onUpdateGroupTransition({
+                          transitionId: item?.id,
+                          toGroupIds:
+                            groupId && !_.isEmpty(groupId)
+                              ? [...groupIds, groupId]
+                              : groupIds,
+                          ruleType: groupName as TransitionRuleType,
+                        });
+                        setTransitionHover({ id: '', open: false });
+                      }}
+                    />
+                  }
+                />
+              </div>
             </div>
-          </div>
-        ))
+          ))}
+        </div>
       )}
     </Drawer>
   );
