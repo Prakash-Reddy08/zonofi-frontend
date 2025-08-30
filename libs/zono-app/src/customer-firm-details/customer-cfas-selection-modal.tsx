@@ -13,7 +13,7 @@ import {
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
 import { AddCustomerHeader } from '../sales-stack';
 import { Strings } from '../locales';
@@ -109,8 +109,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         enablePanDownToClose={false}
         onBackAction={() => {}}
       >
-        <BottomSheetView style={[globalStyles.flex1]}>
-          {/* Fixed header */}
+        <View style={[globalStyles.flex1]}>
           <AddCustomerHeader
             mainTitle={Strings.ADD_CFAS_DIVISION}
             leftButtonPress={() => {
@@ -119,49 +118,46 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
             }}
             showSearch
           />
-
-          {/* Scrollable list */}
-          <FlatList
-            data={cfasData}
-            extraData={cfasData}
-            renderItem={({ item, index }) => (
-              <CfaItemView
-                item={item}
-                index={index}
-                onItemPress={onItemPress}
-                isLast={index === cfasData?.length - 1}
-                numberOfDivisions={divisionData?.totalRecords}
-                checDefaultCfa={checkDefaultCfa}
-              />
-            )}
-            keyExtractor={(item) => item.id.toString()}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={[
+          <View
+            style={[
+              globalStyles.flex1,
               globalStyles.pH12,
-              globalStyles.pB100,
               { backgroundColor: colors['lightTheme'].cloudedPearl },
             ]}
-            ListHeaderComponent={() => (
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold10,
-                  globalStyles.letterSpaceOne,
-                  globalStyles.mB12,
-                  globalStyles.mT24,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >
-                {`${cfasData?.length} ${Strings.CFAS}`}
-              </Text>
-            )}
-          />
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOne,
+                globalStyles.mB12,
+                globalStyles.mT24,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >{`${cfasData?.length} ${Strings.CFAS}`}</Text>
 
-          {/* Fixed bottom button */}
+            <FlatList
+              extraData={cfasData}
+              data={cfasData}
+              renderItem={({ item, index }) => (
+                <CfaItemView
+                  item={item}
+                  index={index}
+                  onItemPress={onItemPress}
+                  isLast={index === cfasData?.length - 1}
+                  numberOfDivisions={divisionData?.totalRecords}
+                  checDefaultCfa={checkDefaultCfa}
+                />
+              )}
+              keyExtractor={(item) => item.id.toString()}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={[globalStyles.pB100]}
+            />
+          </View>
           <View
             style={[
               globalStyles.posAbsolute,
-              isIos() ? globalStyles.posBottom20 : globalStyles.posBottom12,
+              isIos() ? globalStyles.posBottom20 : globalStyles.posBottom10,
               globalStyles.posLeft16,
               globalStyles.posRight16,
             ]}
@@ -175,7 +171,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               disabled={allSelectedItems?.length === 0}
             />
           </View>
-        </BottomSheetView>
+        </View>
       </BottomSheetModalWrapper>
     );
   },
