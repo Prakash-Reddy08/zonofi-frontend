@@ -115,8 +115,8 @@ const RenderItem: React.FC<RenderItemProps> = ({
                 disabled
                   ? colors['lightTheme'].textSecondaryGRey
                   : selected
-                  ? colors['lightTheme'].black
-                  : colors['lightTheme'].textSecondaryGRey
+                    ? colors['lightTheme'].black
+                    : colors['lightTheme'].textSecondaryGRey
               }
             />
           </View>
@@ -164,6 +164,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
             estimatedItemSize={70}
             onEndReachedThreshold={0.7}
             keyboardShouldPersistTaps="handled"
+            style={[globalStyles.flex1]}
             renderTitle={(title) => {
               return (
                 <Text
@@ -213,5 +214,5 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
         )}
       </Animated.View>
     );
-  }
+  },
 );

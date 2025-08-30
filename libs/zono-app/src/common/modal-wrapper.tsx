@@ -199,12 +199,8 @@ export const ModalWrapper = forwardRef(
             )}
           </View>
           <Divider style={[globalStyles.dividerGray, dividerStyle]} />
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={[globalStyles.flex1]}
-          >
-            {content}
-          </ScrollView>
+          <View style={[globalStyles.flex1]}>{content}</View>
+
           {requireBottomButton && (
             <View style={[globalStyles.pB16]}>
               <NextActionButton
