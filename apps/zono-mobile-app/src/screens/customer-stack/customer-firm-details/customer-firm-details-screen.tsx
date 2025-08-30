@@ -29,7 +29,6 @@ const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const CustomerFirmDetailsScreen: React.FC<
   CustomerStackNavProps<'CustomerFirmDetailsScreen'>
 > = ({ navigation, route }) => {
-  const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
 
   const initialPage = route?.params?.initialPage || 0;
@@ -163,7 +162,6 @@ export const CustomerFirmDetailsScreen: React.FC<
           onGoBack: handleBackAction,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
-        headerTransparentOnScroll={headerTransparentOnScroll}
         initialPagePosition={initialPage}
       />
     </ScreenWrapper>
