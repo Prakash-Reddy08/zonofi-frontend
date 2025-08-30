@@ -7,6 +7,7 @@ import {
   DividerColorVariant,
   InvoiceStatusEnum,
   MessageStatus,
+  SELLER_WEBAPP_ROUTES,
 } from '../../constants';
 import {
   dispatch,
@@ -22,6 +23,7 @@ import { getInvoiceStatus, getInvoiceStatusStyle } from '../../helper';
 import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
 import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 import { useInvoiceCard } from './use-invoice-card';
+import { useLocation } from 'react-router-dom';
 
 interface InvoiceCardProps {
   invoiceItem: Invoice;
@@ -44,6 +46,10 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   setSelectInvoice = () => {},
   selectionModeEnabled = false,
 }) => {
+  const location = useLocation();
+  const path = location.pathname;
+  console.log('path : ', path);
+
   const { handleStart, handleEnd } = useInvoiceCard(
     invoiceItem,
     setSelectInvoice
@@ -72,15 +78,14 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   return (
     <TouchableOpacity
       className="invoice-card"
-      onPress={() =>
-        selectionModeEnabled
-          ? dispatch(updateSelectedItemsMap(invoiceItem))
-          : onInvoiceItemPress(invoiceItem)
-      }
+      onPress={() => {
+        onInvoiceItemPress(invoiceItem);
+      }}
       disabled={isDisable}
-      onTouchStart={handleStart}
-      onTouchEnd={handleEnd}
-      onTouchCancel={handleEnd}
+      allowAnimation={false}
+      // onTouchStart={handleStart}
+      // onTouchEnd={handleEnd}
+      // onTouchCancel={handleEnd}
     >
       {/* {false && (
         <View className="invoice-card-issue">

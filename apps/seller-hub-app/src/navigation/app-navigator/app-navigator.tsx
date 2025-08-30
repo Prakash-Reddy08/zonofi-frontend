@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Navigate,
   Route,
@@ -43,7 +49,6 @@ import {
   ConversationMessagesScreen,
   SendInvoicesScreen,
   SendPaymentRequestScreen,
-  SelectInvoicesScreen,
   ChoosePlan,
 } from '../../screens';
 import {
@@ -140,45 +145,51 @@ export const AppNavigator: React.FC = () => {
     }
   }, [queryToken, teamMemberId, customerId]);
 
+  const onUserAuthenication = useCallback(async () => {
+    const workspaces = await fetchWorkspaces().unwrap();
+    if (workspaces && !isEmpty(workspaces)) {
+      const currentWorkspace =
+        workspaces.find((x) => x.id === sellerWorkspaceId) ?? workspaces[0];
+      dispatch(updateWorkspace(currentWorkspace));
+      dispatch(updateWorkspaces(workspaces));
+      dispatch(authenticate());
+      getConfigAPI({
+        workspaceId: currentWorkspace.id,
+        module: ConfigModule.CATALOGUE,
+        rollback: false,
+      })
+        .unwrap()
+        .then((response) => {
+          dispatch(
+            updateCatalogConfig(
+              response?.config.catalogueView ?? CatalogueView.ListView
+            )
+          );
+        });
+      getUserPermissionsReq()
+        ?.unwrap()
+        ?.then((response) => {
+          if (!isEmpty(response)) {
+            dispatch(updateUserPermissions(response || []));
+          }
+        });
+    }
+  }, [sellerWorkspaceId]);
+
   useEffect(() => {
     if (token && isAuthenticated) {
-      (async () => {
-        if (!workspace || isEmpty(workspace)) {
-          const workspaces = await fetchWorkspaces().unwrap();
-          if (workspaces && !isEmpty(workspaces)) {
-            const currentWorkspace =
-              workspaces.find((x) => x.id === sellerWorkspaceId) ??
-              workspaces[0];
-            dispatch(updateWorkspace(currentWorkspace));
-            dispatch(updateWorkspaces(workspaces));
-            dispatch(authenticate());
-            getConfigAPI({
-              workspaceId: currentWorkspace.id,
-              module: ConfigModule.CATALOGUE,
-              rollback: false,
-            })
-              .unwrap()
-              .then((response) => {
-                dispatch(
-                  updateCatalogConfig(
-                    response?.config.catalogueView ?? CatalogueView.ListView
-                  )
-                );
-              });
-          }
-        }
-      })();
-      if (isEmpty(userPermissions)) {
-        getUserPermissionsReq()
-          ?.unwrap()
-          ?.then((response) => {
-            if (!isEmpty(response)) {
-              dispatch(updateUserPermissions(response || []));
-            }
-          });
+      if (!workspace || isEmpty(workspace)) {
+        onUserAuthenication();
       }
     }
-  }, [sellerWorkspaceId, token, userPermissions, workspace, isAuthenticated]);
+  }, [
+    sellerWorkspaceId,
+    token,
+    userPermissions,
+    workspace,
+    isAuthenticated,
+    onUserAuthenication,
+  ]);
 
   useEffect(() => {
     if (shouldClearParamsAfterAuth && isAuthenticated && !isEmpty(workspace)) {
@@ -356,10 +367,6 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.INVOICE_DETAILS}
             element={<InvoiceDetailsScreen />}
-          />
-          <Route
-            path={SELLER_WEBAPP_ROUTES.SELECT_INVOICES}
-            element={<SelectInvoicesScreen />}
           />
           <Route
             path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES}
