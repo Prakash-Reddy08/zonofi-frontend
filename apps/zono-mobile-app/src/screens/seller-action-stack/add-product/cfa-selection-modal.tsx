@@ -30,7 +30,7 @@ export const CfaSelectionModal = React.forwardRef<
   BottomSheetModal,
   CfaSelectionModalProps
 >((props, ref) => {
-  const snapPoints = React.useMemo(() => ['90%'], []);
+  const snapPoints = React.useMemo(() => ['95%'], []);
   const searchKey = useAppSelector(getSearchKey);
   const { cfaWithMOQ, selectedCfaWithMOQ, setSelectedCfaWithMOQ } =
     useAddProductContext();
@@ -89,12 +89,13 @@ export const CfaSelectionModal = React.forwardRef<
     <BottomSheetModalWrapper
       ref={ref}
       snapPoints={snapPoints}
+      onBackdropPress={() => ref?.current?.dismiss()}
       activeOffsetY={[-300, 300]}
       hasBlur={true}
       enablePanDownToClose={false}
       onBackAction={() => {}}
     >
-      <BottomSheetView style={[globalStyles.flex1]}>
+      <View style={[globalStyles.flex1]}>
         <BottomSheetModalHeader
           isContainerFlex={false}
           onClose={onClose}
@@ -125,79 +126,77 @@ export const CfaSelectionModal = React.forwardRef<
             { backgroundColor: colors['lightTheme'].cloudedPearl },
           ]}
         >
-          <View>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold10,
-                globalStyles.letterSpaceOne,
-                globalStyles.mB12,
-                globalStyles.mT24,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >{`${cfaWithMOQ?.length} ${Strings.CFAS}`}</Text>
-
-            <FlashList
-              data={searchData}
-              renderItem={({ item, index }) => {
-                const foundItem = selectedCfaWithMOQ.find(
-                  (cfa) => cfa?.cfaId === item?.cfaId,
-                );
-                return (
-                  <AssignCfaItem
-                    key={index}
-                    id={item.cfaId}
-                    name={item.name}
-                    index={index}
-                    item={item}
-                    moq={foundItem?.moq || item.moq}
-                    onCheckboxPress={onCheckboxPress}
-                    onUpdateMOQ={onUpdateMOQ}
-                    totalCfaCount={selectedCfaWithMOQ.length}
-                    containerLength={searchData.length}
-                    isSelected={!!foundItem}
-                    isDefault={!!foundItem?.isDefault}
-                    isEditFlow={false}
-                    containerStyle={[
-                      {
-                        borderRadius: 0,
-                        padding: 0,
-                      },
-                      index === 0 && globalStyles.borderRdTop12,
-                      index + 1 === searchData.length &&
-                        globalStyles.borderRdBottom12,
-                      index + 1 === searchData.length && globalStyles.pB16,
-                      globalStyles.pT16,
-                      globalStyles.pL16,
-                    ]}
-                  />
-                );
-              }}
-              keyExtractor={(item) => item?.cfaId?.toString()}
-              extraData={selectedCfaWithMOQ}
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ paddingBottom: 100 }}
-            />
-          </View>
-          <View
+          <Text
             style={[
-              globalStyles.posAbsolute,
-              isIos() ? globalStyles.posBottom20 : globalStyles.posBottom12,
-              globalStyles.posLeft16,
-              globalStyles.posRight16,
+              globalStyles.ttHovesDemiBold10,
+              globalStyles.letterSpaceOne,
+              globalStyles.mB12,
+              globalStyles.mT24,
+              { color: colors['lightTheme'].secondaryBlack },
             ]}
-          >
-            <GradientButton
-              onPress={onClose}
-              text={Strings.NEXT}
-              gradientColor={Object.values(
-                colors['lightTheme'].secondaryGradient,
-              )}
-              disabled={selectedCfaWithMOQ?.length === 0}
-            />
-          </View>
+          >{`${cfaWithMOQ?.length} ${Strings.CFAS}`}</Text>
+
+          <FlashList
+            data={searchData}
+            renderItem={({ item, index }) => {
+              const foundItem = selectedCfaWithMOQ.find(
+                (cfa) => cfa?.cfaId === item?.cfaId,
+              );
+              return (
+                <AssignCfaItem
+                  key={index}
+                  id={item.cfaId}
+                  name={item.name}
+                  index={index}
+                  item={item}
+                  moq={foundItem?.moq || item.moq}
+                  onCheckboxPress={onCheckboxPress}
+                  onUpdateMOQ={onUpdateMOQ}
+                  totalCfaCount={selectedCfaWithMOQ.length}
+                  containerLength={searchData.length}
+                  isSelected={!!foundItem}
+                  isDefault={!!foundItem?.isDefault}
+                  isEditFlow={false}
+                  containerStyle={[
+                    {
+                      borderRadius: 0,
+                      padding: 0,
+                    },
+                    index === 0 && globalStyles.borderRdTop12,
+                    index + 1 === searchData.length &&
+                      globalStyles.borderRdBottom12,
+                    index + 1 === searchData.length && globalStyles.pB16,
+                    globalStyles.pT16,
+                    globalStyles.pL16,
+                  ]}
+                />
+              );
+            }}
+            keyExtractor={(item) => item?.cfaId?.toString()}
+            extraData={selectedCfaWithMOQ}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ paddingBottom: 100 }}
+          />
         </View>
-      </BottomSheetView>
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            isIos() ? globalStyles.posBottom20 : globalStyles.posBottom10,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+          ]}
+        >
+          <GradientButton
+            onPress={onClose}
+            text={Strings.NEXT}
+            gradientColor={Object.values(
+              colors['lightTheme'].secondaryGradient,
+            )}
+            disabled={selectedCfaWithMOQ?.length === 0}
+          />
+        </View>
+      </View>
     </BottomSheetModalWrapper>
   );
 });
