@@ -74,7 +74,12 @@ interface GroupsSidebarPanelProps {
     emojiId: string;
     name: string;
   };
-  setOpenWorkflowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenWorkflowDrawer: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      id: string;
+    }>
+  >;
   setSelectedMember: React.Dispatch<
     React.SetStateAction<{
       id: string;
@@ -295,7 +300,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     },
                   }}
                   onClick={() => {
-                    setOpenWorkflowDrawer(true);
+                    setOpenWorkflowDrawer({ open: true, id: '' });
                     closeMenu();
                   }}
                 >

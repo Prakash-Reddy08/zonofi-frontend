@@ -48,7 +48,12 @@ interface GroupsSideBarProps {
     }>
   >;
   lastPath: string;
-  setOpenWorkflowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenWorkflowDrawer: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      id: string;
+    }>
+  >;
 }
 
 export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({

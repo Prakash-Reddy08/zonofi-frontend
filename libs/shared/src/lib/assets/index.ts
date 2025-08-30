@@ -732,6 +732,7 @@ import WhatsappOutlinedIcon from './svgs/whatsapp-outlined-icon.svg';
 import NotifyCustomersIcon from './svgs/notify-customers-icon.svg';
 import FolderGrey from './svgs/folder-grey.svg';
 import WorkFlow from './svgs/work-flow.svg';
+import { ReactComponent as WorkFlowComponent } from './svgs/work-flow.svg';
 import Manual from './svgs/manual.svg';
 import Automatic from './svgs/automatic.svg';
 import RightArrowBlack from './svgs/right-arrow-black.svg';
@@ -1471,6 +1472,7 @@ export const SHARED_SVGS = {
   FolderGrey,
   Rename,
   WorkFlow,
+  WorkFlowComponent,
   OrderAgent: Order_,
   Parse,
   PaymentAgent: Payment_,

@@ -110,7 +110,9 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
             arrow={false}
             onOpen={() => setPoppupHover(true)}
             onClose={() => setPoppupHover(false)}
-            position={['top center', 'top left']}
+            contentStyles={{ height: 390, overflow: 'hidden', bottom: 0 }}
+            topContainerStyles={{ overflow: 'visible' }}
+            position={['top center', 'top right', 'top left']}
             content={
               <GroupSelect
                 options={options}
