@@ -34,12 +34,6 @@ interface WhatsappChatItemProps {
   publishReaction: (contextId: string, text: string, replyText: string) => void;
   scrollToItem: (key: string) => void;
   sendSampleQuestion: (val: string) => void;
-  setFeedbackCount: React.Dispatch<
-    React.SetStateAction<{
-      good: number;
-      bad: number;
-    }>
-  >;
 }
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
@@ -51,7 +45,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   publishReaction,
   scrollToItem,
   sendSampleQuestion,
-  setFeedbackCount,
 }) => {
   const {
     variant,
@@ -108,6 +101,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         className={`message-template tertiary-font-regular whatsapp-chat-item-body ${
           variant === 'sender' ? 'sender-chat-item' : 'receiver-chat-item'
         }`}
+        style={variant !== 'sender' ? { paddingTop: '2px' } : {}}
       >
         {isForwarded && (
           <div
@@ -141,73 +135,74 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         {intent?.endsWith('agent') ||
           (intent === 'unknown' && variant === 'sender' && (
             <>
-              <span className="whatsapp-chat-item-extra primary-font-regular">
+              <span className="whatsapp-chat-item-extra tertiary-font-regular">
                 -----------------------------------
               </span>
-              <span className="whatsapp-chat-item-extra primary-font-regular">
+              <span className="whatsapp-chat-item-extra tertiary-font-regular">
                 Rate AI Agent Response
               </span>
             </>
           ))}
-        {intent === MessageType?.TRIAL && (
-          <div className="sample-questions-container">
-            {reply?.text === '👍'
-              ? buttons[0]?.menuItems?.slice(0, 3)?.map((item, index) => (
-                  <div
-                    key={index}
-                    className="sample-questions-container-item"
-                    onClick={() => sendSampleQuestion(item?.description)}
-                  >
-                    <span className="sample-question-text">
-                      {item?.description}
-                    </span>
-                    <img
-                      src={JTBD_SVGS.SendOutlinedIcon}
-                      alt=""
-                      width={20}
-                      height={20}
-                      className="sample-question-icon"
-                    />
-                  </div>
-                ))
-              : reply?.text === '👎' && (
-                  <>
+        {intent === MessageType?.TRIAL &&
+          (reply?.text === '👍' || reply?.text === '👎') && (
+            <div className="sample-questions-container">
+              {reply?.text === '👍'
+                ? buttons[0]?.menuItems?.slice(0, 3)?.map((item, index) => (
                     <div
+                      key={index}
                       className="sample-questions-container-item"
-                      onClick={() =>
-                        navigate(SIGNUP_ONBOARDING.RETRAIN_AGENT.path)
-                      }
+                      onClick={() => sendSampleQuestion(item?.description)}
                     >
+                      <span className="sample-question-text">
+                        {item?.description}
+                      </span>
                       <img
-                        src={JTBD_SVGS.UploadColorIcon}
+                        src={JTBD_SVGS.SendOutlinedIcon}
                         alt=""
                         width={20}
                         height={20}
                         className="sample-question-icon"
                       />
-                      <span className="sample-question-text">
-                        Retrain the AI Agent
-                      </span>
                     </div>
-                    <div
-                      className="sample-questions-container-item"
-                      onClick={() => sendSampleQuestion('')}
-                    >
-                      <img
-                        src={JTBD_SVGS.QuestionBlueIcon}
-                        alt=""
-                        width={20}
-                        height={20}
-                        className="sample-question-icon"
-                      />
-                      <span className="sample-question-text">
-                        Try a different question
-                      </span>
-                    </div>
-                  </>
-                )}
-          </div>
-        )}
+                  ))
+                : reply?.text === '👎' && (
+                    <>
+                      <div
+                        className="sample-questions-container-item"
+                        onClick={() =>
+                          navigate(SIGNUP_ONBOARDING.RETRAIN_AGENT.path)
+                        }
+                      >
+                        <img
+                          src={JTBD_SVGS.UploadColorIcon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="sample-question-icon"
+                        />
+                        <span className="sample-question-text">
+                          Retrain the AI Agent
+                        </span>
+                      </div>
+                      <div
+                        className="sample-questions-container-item"
+                        onClick={() => sendSampleQuestion('')}
+                      >
+                        <img
+                          src={JTBD_SVGS.QuestionBlueIcon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="sample-question-icon"
+                        />
+                        <span className="sample-question-text">
+                          Try a different question
+                        </span>
+                      </div>
+                    </>
+                  )}
+            </div>
+          )}
         <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
         </span>
@@ -273,7 +268,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         </div>
       </div>
       {variant === 'sender' && showFeedbackButtons && (
-        <div className="whatsapp-chat-item-feedback">
+        <div className="whatsapp-chat-item-feedback tertiary-font-medium">
           <div
             className="feedback-button"
             style={
@@ -286,10 +281,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             onClick={() => {
               if (!feedback) {
                 publishReaction(msgId, '👍', reply?.text || '');
-                setFeedbackCount((prev: { good: number; bad: number }) => ({
-                  ...prev,
-                  good: prev.good + 1,
-                }));
               }
             }}
           >
@@ -314,10 +305,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             onClick={() => {
               if (!feedback) {
                 publishReaction(msgId, '👎', reply?.text || '');
-                setFeedbackCount((prev: { good: number; bad: number }) => ({
-                  ...prev,
-                  bad: prev.bad + 1,
-                }));
               }
             }}
           >

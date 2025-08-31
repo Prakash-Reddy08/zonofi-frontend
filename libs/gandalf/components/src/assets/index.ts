@@ -136,6 +136,9 @@ import CopyBlueIcon from './svgs/copy-blue.svg?url';
 import ShareBlueIcon from './svgs/share-blue.svg?url';
 import PlayIcon from './svgs/play-icon.svg?url';
 import NewTabIcon from './svgs/new-tab-icon.svg?url';
+import RightArrowBlue from './svgs/right-arrow-blue.svg?url';
+import SuccessTickDark from './svgs/success-tick-green.svg?url';
+import ArrowLeftBlue from './svgs/arrow-left-blue.svg?url';
 
 import WorkingAwesome from './gifs/working-awesome.gif';
 
@@ -227,6 +230,9 @@ export const SVGS = {
   ShareBlueIcon,
   PlayIcon,
   NewTabIcon,
+  RightArrowBlue,
+  SuccessTickDark,
+  ArrowLeftBlue,
 };
 
 export const PNGS = {

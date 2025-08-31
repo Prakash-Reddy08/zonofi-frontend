@@ -12,6 +12,10 @@ import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { isEmpty } from 'lodash';
 import { EmptyTestAgentView } from '../../../signup-jtbd';
 import { GIFS } from '../../../assets';
+import {
+  dispatch,
+  updateShowAgentWorkingModal,
+} from '@zonofi/seller-rtk-store';
 import { finService, TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface MobileWhatsappSimulatorProps {
@@ -57,10 +61,8 @@ export const MobileWhatsappSimulator: React.FC<
     publishReaction,
     sendSampleQuestion,
     sendWhatsappMessage,
-    setFeedbackCount,
     setMsgText,
     showAgentWorkingModal,
-    setShowAgentWorkingModal,
     quickReply,
   } = useMobileWhatsappSimulator({ setContentIndex });
 
@@ -144,7 +146,7 @@ export const MobileWhatsappSimulator: React.FC<
                 viewSampleFile?.();
               }}
               label={'View'}
-              className="view-btn strip-btn"
+              className="view-btn strip-btn tertiary-font-medium"
               size="small"
             />
             <ZoButton
@@ -152,7 +154,7 @@ export const MobileWhatsappSimulator: React.FC<
                 navigateToRetrainScreen?.();
               }}
               label={'Retrain'}
-              className="retrain-btn strip-btn"
+              className="retrain-btn strip-btn tertiary-font-medium"
               size="small"
             />
           </div>
@@ -168,10 +170,9 @@ export const MobileWhatsappSimulator: React.FC<
             publishQuickReply={publishQuickReply}
             publishReaction={publishReaction}
             sendSampleQuestion={sendSampleQuestion}
-            setFeedbackCount={setFeedbackCount}
           />
         )}
-        {feedbackCount.good > 1 && (
+        {feedbackCount.good >= 1 && (
           <div className="signup-onboarding-screen-body-bottom-strip">
             <div className="signup-onboarding-screen-body-bottom-strip-left">
               <img
@@ -221,6 +222,8 @@ export const MobileWhatsappSimulator: React.FC<
                 resize: 'none',
                 overflow: 'hidden',
                 outline: 'none',
+                lineHeight: '24px',
+                letterSpacing: '0.2px',
               }}
               endAdornment={
                 <img src={JTBD_SVGS.StickersBlackIcon} alt="" className="" />
@@ -228,7 +231,7 @@ export const MobileWhatsappSimulator: React.FC<
               inputFieldProps={{
                 onKeyDown: handleKeyDown,
               }}
-              placeholder="Message"
+              placeholder="Ask me anything"
               ref={inputRef}
             />
           </div>
@@ -237,6 +240,7 @@ export const MobileWhatsappSimulator: React.FC<
             src={JTBD_SVGS.SendGreenIcon}
             alt=""
             className="chat-bar-send"
+            height={38}
             onClick={sendWhatsappMessage}
           />
         </div>
@@ -260,7 +264,7 @@ export const MobileWhatsappSimulator: React.FC<
           />
         </CustomSwipeableDrawer>
       )}
-      {showAgentWorkingModal && feedbackCount.good > 3 && (
+      {showAgentWorkingModal && feedbackCount.good >= 3 && (
         <div className="mobile-whatsapp-simulator-overlay">
           <div className="mobile-whatsapp-simulator-drawer">
             <div className="mobile-whatsapp-simulator-content">
@@ -286,14 +290,14 @@ export const MobileWhatsappSimulator: React.FC<
                     TrackEventType.SIGNUP_DEPLOYMENT_STARTED
                   );
                   navigateToLaunchScreen?.();
-                  setShowAgentWorkingModal(false);
+                  dispatch(updateShowAgentWorkingModal(false));
                 }}
                 className="whatsapp-btn"
               />
               <ZoButton
                 label={'I Want to Try More'}
                 onClick={() => {
-                  setShowAgentWorkingModal(false);
+                  dispatch(updateShowAgentWorkingModal(false));
                   sendSampleQuestion('');
                 }}
                 className="more-btn"

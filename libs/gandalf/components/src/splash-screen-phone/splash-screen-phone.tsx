@@ -61,12 +61,9 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
           onClick={navigateToLogin}
           label={'Login'}
           endIcon={
-            <CustomSvg
-              svg={SVGS.RightArrowComponent}
-              colors={{
-                fill: '#000000',
-                stroke: '#000000',
-              }}
+            <img
+              src={SVGS.RightArrowBlue}
+              alt=""
               width={15}
               height={13}
               className="navigate-right-icon"

@@ -12,6 +12,11 @@ export interface OnboardingState {
   userCreationValid: boolean;
   userCreationFormValues: FormValue[];
   shouldTrainAgent: boolean;
+  feedbackCount: {
+    good: number;
+    bad: number;
+  };
+  showAgentWorkingModal: boolean;
 }
 
 export const initialOnboardingState: OnboardingState = {
@@ -21,6 +26,11 @@ export const initialOnboardingState: OnboardingState = {
   userCreationValid: false,
   userCreationFormValues: [],
   shouldTrainAgent: true,
+  feedbackCount: {
+    good: 0,
+    bad: 0,
+  },
+  showAgentWorkingModal: true,
 };
 
 export const onboardingSlice = createSlice({
@@ -45,6 +55,15 @@ export const onboardingSlice = createSlice({
     updateShouldTrainAgent(state, action: PayloadAction<boolean>) {
       state.shouldTrainAgent = action.payload;
     },
+    updateFeedbackCount(
+      state,
+      action: PayloadAction<{ good: number; bad: number }>
+    ) {
+      state.feedbackCount = action.payload;
+    },
+    updateShowAgentWorkingModal(state, action: PayloadAction<boolean>) {
+      state.showAgentWorkingModal = action.payload;
+    },
   },
 });
 
@@ -57,6 +76,8 @@ export const {
   updateUserCreationValid,
   updateUserCreationFormValues,
   updateShouldTrainAgent,
+  updateFeedbackCount,
+  updateShowAgentWorkingModal,
 } = onboardingSlice.actions;
 
 export const getOnboardingSliceState = (
@@ -91,4 +112,14 @@ export const getUserCreationFormValues = createSelector(
 export const getShouldTrainAgent = createSelector(
   getOnboardingSliceState,
   (state) => state.shouldTrainAgent
+);
+
+export const getFeedbackCount = createSelector(
+  getOnboardingSliceState,
+  (state) => state.feedbackCount
+);
+
+export const getShowAgentWorkingModal = createSelector(
+  getOnboardingSliceState,
+  (state) => state.showAgentWorkingModal
 );

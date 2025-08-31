@@ -34,11 +34,11 @@ const TextareaContainer = styled('div')`
   display: flex;
   align-items: flex-start;
   border: 1px solid #d9d9d9;
-  border-radius: 20px;
+  border-radius: 21px;
   background: #fff;
 
   &:hover {
-    border-color: #000000;
+    border-color: #8c8c8c;
   }
 
   &:focus-within {
@@ -62,7 +62,7 @@ const Textarea = styled(BaseTextareaAutosize)`
     color: #bfc0c2;
     opacity: 1;
     font-size: 14px;
-    font-family: Segoe-UI-VF;
+    font-family: SF-Pro-Display-Regular;
     font-weight: 400;
   }
 `;
@@ -141,7 +141,7 @@ export const CustomInputTextArea = forwardRef<
           )}
 
           <Textarea
-            className="font-regular"
+            className="tertiary-font-regular"
             style={inputTextAreaStyle}
             value={value || ''} // Use prop directly
             required={required}
