@@ -17,6 +17,7 @@ import {
   CampaignAssignMemberModal,
   Divider,
   ACTUAL_WIDTH,
+  CampaignWeeklyRecurrenceCard,
 } from '@zonofi/zono-app';
 import {
   useAppSelector,
@@ -286,178 +287,148 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             recurrenceTypesData={recurrenceTypesData}
           />
           {recurrenceType === RecurrenceTypeEnum.WEEK && (
-            <View
-              style={[
-                globalStyles.flexRowAlCenter,
-                globalStyles.gap6,
-                globalStyles.mT10,
-              ]}
-            >
-              {recurrenceDaysBy_Week.map((day) => (
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  key={day.value}
-                  style={[
-                    globalStyles.borderRd50,
-                    globalStyles.borderWidth1,
-                    globalStyles.alCentJcCenter,
-                    {
-                      borderColor: colors['lightTheme'].dimGray,
-                      width: 28,
-                      height: 28,
-                      backgroundColor: recurrenceDaysByWeek.includes(day.value)
-                        ? colors['lightTheme'].black
-                        : 'transparent',
-                    },
-                  ]}
-                  onPress={() => {
-                    setRecurrenceDaysByWeek((prev) => {
-                      if (prev.includes(day.value)) {
-                        return prev.filter((d) => d !== day.value);
-                      }
-                      return [...prev, day.value];
-                    });
-                  }}
-                >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      {
-                        color: recurrenceDaysByWeek.includes(day.value)
-                          ? colors['lightTheme'].white
-                          : colors['lightTheme'].black,
-                      },
-                    ]}
-                  >
-                    {day.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <CampaignWeeklyRecurrenceCard
+              data={recurrenceDaysBy_Week}
+              onPress={(day) => {
+                setRecurrenceDaysByWeek((prev) => {
+                  if (prev.includes(day.value)) {
+                    return prev.filter((d) => d !== day.value);
+                  }
+                  return [...prev, day.value];
+                });
+              }}
+              selectedItems={recurrenceDaysByWeek}
+            />
           )}
 
-          <View style={[globalStyles.gap16, globalStyles.mT16]}>
-            {monthlyRecurrence_DayOptions.map((option) => {
-              const isSelected = monthlyRecurrenceDayType === option.key;
+          {recurrenceType === RecurrenceTypeEnum.MONTH && (
+            <View style={[globalStyles.gap16, globalStyles.mT16]}>
+              {monthlyRecurrence_DayOptions.map((option) => {
+                const isSelected = monthlyRecurrenceDayType === option.key;
 
-              return (
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  key={option.key}
-                  style={[
-                    globalStyles.p12,
-                    globalStyles.borderWidth1,
-                    globalStyles.borderRd8,
-                    { borderColor: colors['lightTheme'].textSecondary },
-                  ]}
-                  onPress={() => setMonthlyRecurrenceDayType(option.key)}
-                >
-                  <View style={[globalStyles.flexRow]}>
-                    <Icon
-                      type={'material'}
-                      name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-                      color={
-                        isSelected
-                          ? colors['lightTheme'].black
-                          : colors['lightTheme'].dimGray
-                      }
-                      size={22}
-                    />
-                    <View style={[globalStyles.mL8]}>
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium16,
-                          { color: colors['lightTheme'].black },
-                        ]}
-                      >
-                        {option.title}
-                      </Text>
-                      <Text
-                        style={[
-                          globalStyles.ttHovesRegular12,
-                          {
-                            color: colors['lightTheme'].dimGray,
-                            maxWidth: ACTUAL_WIDTH * 0.65,
-                          },
-                        ]}
-                      >
-                        {option.description}
-                      </Text>
-                    </View>
-                  </View>
-                  {isSelected && option.key === 'on_day' && (
-                    <TextInput
-                      style={[
-                        globalStyles.height50,
-                        globalStyles.borderWidth1,
-                        globalStyles.borderRd8,
-                        globalStyles.pH12,
-                        globalStyles.ttHovesMedium16,
-                        globalStyles.mL32,
-                        globalStyles.mT16,
-                        {
-                          borderColor: colors['lightTheme'].textSecondary,
-                          color: colors['lightTheme'].black,
-                        },
-                      ]}
-                      placeholder="Enter count"
-                      placeholderTextColor={'#00000066'}
-                      value={''}
-                      onChangeText={() => {}}
-                      keyboardType="numeric"
-                    />
-                  )}
-
-                  {isSelected && option.key === 'on_the' && (
-                    <View style={[globalStyles.mL32]}>
-                      {monthlyRecurrence_DropdownOptions.map((opt) => (
-                        <View
-                          key={opt.key}
+                return (
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    key={option.key}
+                    style={[
+                      globalStyles.p12,
+                      globalStyles.borderWidth1,
+                      globalStyles.borderRd8,
+                      { borderColor: colors['lightTheme'].textSecondary },
+                    ]}
+                    onPress={() => setMonthlyRecurrenceDayType(option.key)}
+                  >
+                    <View style={[globalStyles.flexRow]}>
+                      <Icon
+                        type={'material'}
+                        name={
+                          isSelected ? 'radio-button-on' : 'radio-button-off'
+                        }
+                        color={
+                          isSelected
+                            ? colors['lightTheme'].black
+                            : colors['lightTheme'].dimGray
+                        }
+                        size={22}
+                      />
+                      <View style={[globalStyles.mL8]}>
+                        <Text
                           style={[
-                            globalStyles.borderRd8,
-                            globalStyles.borderWidth1,
-                            globalStyles.flex1,
-                            globalStyles.mT16,
-                            { borderColor: colors['lightTheme'].textSecondary },
+                            globalStyles.ttHovesMedium16,
+                            { color: colors['lightTheme'].black },
                           ]}
                         >
-                          <Dropdown
-                            data={opt.data}
-                            labelField="label"
-                            valueField="value"
-                            value={monthlyRecurrenceState[opt.key]}
-                            onChange={(item) =>
-                              setMonthlyRecurrenceState((prev) => ({
-                                ...prev,
-                                [opt.key]: item.value,
-                              }))
-                            }
-                            style={[globalStyles.height47, globalStyles.pH12]}
-                            itemTextStyle={{
-                              fontFamily:
-                                globalStyles.ttHovesMedium16.fontFamily,
-                              color: colors['lightTheme'].black,
-                            }}
-                            selectedTextStyle={{
-                              fontFamily:
-                                globalStyles.ttHovesMedium16.fontFamily,
-                              color: colors['lightTheme'].black,
-                            }}
-                            activeColor={colors['lightTheme'].snowColor}
-                            containerStyle={{
-                              borderRadius: 8,
-                              backgroundColor: colors['lightTheme'].white,
-                            }}
-                            placeholder=""
-                          />
-                        </View>
-                      ))}
+                          {option.title}
+                        </Text>
+                        <Text
+                          style={[
+                            globalStyles.ttHovesRegular12,
+                            {
+                              color: colors['lightTheme'].dimGray,
+                              maxWidth: ACTUAL_WIDTH * 0.65,
+                            },
+                          ]}
+                        >
+                          {option.description}
+                        </Text>
+                      </View>
                     </View>
-                  )}
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+                    {isSelected && option.key === 'on_day' && (
+                      <TextInput
+                        style={[
+                          globalStyles.height50,
+                          globalStyles.borderWidth1,
+                          globalStyles.borderRd8,
+                          globalStyles.pH12,
+                          globalStyles.ttHovesMedium16,
+                          globalStyles.mL32,
+                          globalStyles.mT16,
+                          {
+                            borderColor: colors['lightTheme'].textSecondary,
+                            color: colors['lightTheme'].black,
+                          },
+                        ]}
+                        placeholder="Enter count"
+                        placeholderTextColor={'#00000066'}
+                        value={''}
+                        onChangeText={() => {}}
+                        keyboardType="numeric"
+                      />
+                    )}
+
+                    {isSelected && option.key === 'on_the' && (
+                      <View style={[globalStyles.mL32]}>
+                        {monthlyRecurrence_DropdownOptions.map((opt) => (
+                          <View
+                            key={opt.key}
+                            style={[
+                              globalStyles.borderRd8,
+                              globalStyles.borderWidth1,
+                              globalStyles.flex1,
+                              globalStyles.mT16,
+                              {
+                                borderColor: colors['lightTheme'].textSecondary,
+                              },
+                            ]}
+                          >
+                            <Dropdown
+                              data={opt.data}
+                              labelField="label"
+                              valueField="value"
+                              value={monthlyRecurrenceState[opt.key]}
+                              onChange={(item) =>
+                                setMonthlyRecurrenceState((prev) => ({
+                                  ...prev,
+                                  [opt.key]: item.value,
+                                }))
+                              }
+                              style={[globalStyles.height47, globalStyles.pH12]}
+                              itemTextStyle={{
+                                fontFamily:
+                                  globalStyles.ttHovesMedium16.fontFamily,
+                                color: colors['lightTheme'].black,
+                              }}
+                              selectedTextStyle={{
+                                fontFamily:
+                                  globalStyles.ttHovesMedium16.fontFamily,
+                                color: colors['lightTheme'].black,
+                              }}
+                              activeColor={colors['lightTheme'].snowColor}
+                              containerStyle={{
+                                borderRadius: 8,
+                                backgroundColor: colors['lightTheme'].white,
+                              }}
+                              placeholder=""
+                            />
+                          </View>
+                        ))}
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
 
           <Divider
             style={[

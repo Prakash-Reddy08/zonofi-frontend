@@ -188,23 +188,23 @@ export const CreateCampaignViaTemplate: React.FC<
       (item) => item.selected,
     )?.value;
 
-    dispatch(
-      updateTemplateCampaignData({
-        bodyPartKeysData,
-        mediafile: mediaFile,
-        campaignType: selectedCampaignType,
-        campaignName,
-      }),
-    );
-    if (isEdit) {
-      dispatch(updateTemplateData(JSON.parse(template)));
-    }
+    // dispatch(
+    //   updateTemplateCampaignData({
+    //     bodyPartKeysData,
+    //     mediafile: mediaFile,
+    //     campaignType: selectedCampaignType,
+    //     campaignName,
+    //   }),
+    // );
+    // if (isEdit) {
+    //   dispatch(updateTemplateData(JSON.parse(template)));
+    // }
 
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-      screen: ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN,
-      params: { campaignId, isEdit },
-    });
+    // //@ts-ignore
+    // navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+    //   screen: ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN,
+    //   params: { campaignId, isEdit },
+    // });
   };
 
   useEffect(() => {
