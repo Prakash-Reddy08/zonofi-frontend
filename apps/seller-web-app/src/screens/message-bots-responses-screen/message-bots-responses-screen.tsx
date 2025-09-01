@@ -3,6 +3,7 @@ import {
   AllInclusiveTable,
   SHARED_SVGS,
   TableSkeleton,
+  TexWithTruncate,
 } from '@zonofi/shared';
 import React, { useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -15,6 +16,8 @@ import {
   useAppSelector,
   useLazyGetBotResponsesQuery,
 } from '@zonofi/seller-rtk-store';
+import { startCase } from 'lodash';
+import moment from 'moment';
 
 export const MessageBotsResponsesScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -29,6 +32,9 @@ export const MessageBotsResponsesScreen: React.FC = () => {
     }
     const data = getBotResponsesAPIResponse?.data?.[0];
     const columns: Record<any, ColumnConfig> = {
+      dateAndTime: {
+        name: 'Date & Time',
+      },
       customerName: {
         name: 'Customer',
         field: 'avatarNameStatus',
@@ -36,7 +42,8 @@ export const MessageBotsResponsesScreen: React.FC = () => {
     };
     data?.variables?.forEach((item) => {
       columns[item.name] = {
-        name: item.name,
+        name: startCase(item.name),
+        isComponent: true,
       };
     });
     return columns;
@@ -82,8 +89,11 @@ export const MessageBotsResponsesScreen: React.FC = () => {
           onClick: () => {},
           textOverflowLimit: 25,
         },
+        dateAndTime: moment(item?.createdAt).format('DD-MM-YYYY, hh:mm A'),
         ...item.variables.reduce((acc, curr) => {
-          acc[curr.name] = curr.value;
+          acc[curr.name] = (
+            <TexWithTruncate title={curr.value} truncateValue={25} />
+          );
           return acc;
         }, {}),
       };
@@ -116,7 +126,7 @@ export const MessageBotsResponsesScreen: React.FC = () => {
         </div>
         <div></div>
       </div>
-      <div className="message-bots-responses-screen-summary">
+      {/* <div className="message-bots-responses-screen-summary">
         {summary?.map((item) => {
           return (
             <div className="message-bots-responses-screen-summary-item">
@@ -129,7 +139,7 @@ export const MessageBotsResponsesScreen: React.FC = () => {
             </div>
           );
         })}
-      </div>
+      </div> */}
       <div className="message-bots-responses-screen-body">
         <div className="message-bots-responses-screen-body-header">
           <CustomHeader
@@ -142,9 +152,9 @@ export const MessageBotsResponsesScreen: React.FC = () => {
           />
         </div>
         <div className="message-bots-responses-screen-body-table">
-          {false ? (
+          {getBotResponsesAPIResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
-          ) : false ? (
+          ) : getBotResponsesAPIResponse?.data?.length === 0 ? (
             <EmptyView
               header="No responses found"
               image={SHARED_SVGS.InfoIcon}
