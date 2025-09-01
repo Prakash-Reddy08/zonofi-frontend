@@ -130,7 +130,7 @@
       "@zonofi/super-admin-components": [
         "libs/super-admin/components/src/index.ts"
       ],
-      "@zonofi/support": ["libs/support/src/index.ts"],
+      "@zonofi/support-components": ["libs/support/src/index.ts"],
       "@zonofi/svg-icons/*": ["libs/svg-kit/src/icons/*"],
       "@zonofi/svg-kit/*": ["libs/svg-kit/src/assets/*"],
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
