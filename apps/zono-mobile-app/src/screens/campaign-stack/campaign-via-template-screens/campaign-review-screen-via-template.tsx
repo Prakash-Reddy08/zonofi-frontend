@@ -100,7 +100,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   });
 
   const [monthlyRecurrenceInput, setMonthlyRecurrenceInput] =
-    useState<string>('');
+    useState<string>('1');
 
   const resetAllStates = () => {
     // Date & time
@@ -117,7 +117,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     // Monthly recurrence
     setMonthlyRecurrenceDayType('');
     setMonthlyRecurrenceState({ weekNumber: '', dayOfWeek: '' });
-    setMonthlyRecurrenceInput('');
+    setMonthlyRecurrenceInput('1');
   };
 
   useEffect(() => {
