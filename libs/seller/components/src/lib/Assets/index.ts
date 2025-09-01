@@ -170,6 +170,10 @@ import Star3 from './svgs/3_star.svg';
 import Location from './svgs/location-icon.svg';
 import InputInfo from './svgs/Info.svg';
 import InputPlaceHolder from './svgs/input_placeholder.svg';
+import ZotokNewLogo from './svgs/ZoTok_Logo.svg';
+import SuccessTickIcon from './svgs/success-tick.svg';
+import Whatsapp3D from './pngs/whatsapp3d.png';
+import ESBG1 from './pngs/es_bg.png';
 
 import ZoAiReportIcon1 from './svgs/zoai-report-icon-1.svg';
 import ZoAiReportIcon2 from './svgs/zoai-report-icon-2.svg';
@@ -256,6 +260,8 @@ export const PNGS = {
   ReportIcon4,
   TrashCan,
   MagicStar,
+  Whatsapp3D,
+  ESBG1,
 };
 
 export const SVGS = {
@@ -424,4 +430,6 @@ export const SVGS = {
   RightArrowBlack,
   ManageAccount,
   TouchIcon,
+  ZotokNewLogo,
+  SuccessTickIcon,
 };
