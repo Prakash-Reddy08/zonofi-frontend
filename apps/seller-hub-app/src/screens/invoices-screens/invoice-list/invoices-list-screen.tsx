@@ -60,6 +60,7 @@ export const InvoiceListScreen: React.FC = () => {
     isLoading,
     filterPage,
     setFilterPage,
+    selectInvoice,
     setSelectInvoice,
     handleSendBulkInvoice,
     setAppliedStatus,
@@ -89,13 +90,15 @@ export const InvoiceListScreen: React.FC = () => {
   );
 
   const onInvoicePress = useCallback(() => {
+    setSelectInvoice(true);
     dispatch(updateSendInvoiceType('sendInvoices'));
-    updateRange(appliedDateRange);
+    // updateRange(appliedDateRange);
   }, []);
 
   const onPaymentRequest = useCallback(() => {
+    setSelectInvoice(true);
     dispatch(updateSendInvoiceType('paymentRequest'));
-    updateRange(appliedDateRange);
+    // updateRange(appliedDateRange);
   }, []);
 
   const getTitle = () => {
@@ -122,8 +125,6 @@ export const InvoiceListScreen: React.FC = () => {
     navigate(SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES);
   };
 
-  console.log({ showSearch, searchKey });
-
   return (
     <>
       <BaseLayout
@@ -132,6 +133,7 @@ export const InvoiceListScreen: React.FC = () => {
           leftIcon: <ArrowLeft color="#ffffff" />,
           ...(sendInvoicesType?.length !== 0 && {
             onLeftPress: () => {
+              setSelectInvoice(false);
               dispatch(updateSendInvoiceType(''));
               dispatch(clearSelectedItemIds());
               dispatch(clearSelectedItemsMap());

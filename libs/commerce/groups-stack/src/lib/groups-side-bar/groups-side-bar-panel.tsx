@@ -74,7 +74,12 @@ interface GroupsSidebarPanelProps {
     emojiId: string;
     name: string;
   };
-  setOpenWorkflowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenWorkflowDrawer: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      id: string;
+    }>
+  >;
   setSelectedMember: React.Dispatch<
     React.SetStateAction<{
       id: string;
@@ -276,8 +281,8 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     rootType === 'SEGMENT'
                       ? 'Create Segment'
                       : rootType === 'CUSTOMER_LIFE_CYCLE'
-                      ? 'Create New Group'
-                      : 'Create Route'
+                        ? 'Create New Group'
+                        : 'Create Route'
                   }
                   style={{ ...globalStyles.mL10 }}
                 />
@@ -295,7 +300,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     },
                   }}
                   onClick={() => {
-                    setOpenWorkflowDrawer(true);
+                    setOpenWorkflowDrawer({ open: true, id: '' });
                     closeMenu();
                   }}
                 >
@@ -337,8 +342,8 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     rootType === 'ROUTE'
                       ? 'Route'
                       : rootType === 'CUSTOMER_LIFE_CYCLE'
-                      ? 'New Group'
-                      : 'Segment'
+                        ? 'New Group'
+                        : 'Segment'
                   }`}
                   style={{ ...globalStyles.mL10 }}
                 />
@@ -458,8 +463,8 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
       type === 'SEGMENT'
         ? 'Segment'
         : type === 'CUSTOMER_LIFE_CYCLE'
-        ? 'Customer Life Cycle'
-        : 'Route';
+          ? 'Customer Life Cycle'
+          : 'Route';
     return (
       <Popover
         open
@@ -684,8 +689,8 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     ? rootType === 'SEGMENT'
                       ? 'Segments'
                       : rootType === 'CUSTOMER_LIFE_CYCLE'
-                      ? 'Customer Life Cycle'
-                      : 'Routes'
+                        ? 'Customer Life Cycle'
+                        : 'Routes'
                     : folder.name
                 }
                 fontStyle={isRoot ? 'semibold' : 'regular'}
@@ -878,6 +883,10 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                       name: cg.name,
                       emojiId: cg.emojiId,
                     });
+                    setSelectedCustomerGroupType(
+                      cg.customerGroupType as CustomerGroupType
+                    );
+                    setSelectedGroupId(cg.id);
                   }}
                 >
                   <ListItemIcon

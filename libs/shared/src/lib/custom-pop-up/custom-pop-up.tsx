@@ -9,6 +9,7 @@ export interface CustomPopUpProps {
   icon: JSX.Element;
   iconStyles?: object;
   topContainerStyles?: object;
+  contentStyles?: any;
   event: EventType | EventType[];
   content?: JSX.Element;
   height?: number;
@@ -38,7 +39,7 @@ export interface CustomPopUpProps {
   borderRadius?: number;
   disabled?: boolean;
   arrowStyles?: React.CSSProperties;
-  containerStyles?: StyleProp<ViewStyle>;
+  containerStyles?: object;
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -67,57 +68,61 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   arrowStyles,
   containerStyles,
   topContainerStyles,
+  contentStyles,
 }) => {
   return (
-    <View style={topContainerStyles}>
+    <div style={topContainerStyles}>
       <Popup
         ref={popupRef}
-        trigger={<View style={iconStyles}>{icon}</View>}
+        trigger={<span style={iconStyles}>{icon}</span>}
         on={event}
         position={position ?? ['bottom center', 'bottom right', 'bottom left']}
         closeOnDocumentClick
         contentStyle={{
           zIndex: 99999,
           backgroundColor: '#fff',
+          ...contentStyles,
         }}
         arrowStyle={{
           color: color,
           ...arrowStyles,
         }}
+        keepTooltipInside={false}
         arrow={arrow}
         open={open}
         onOpen={onOpen}
+        offsetY={8}
         onClose={() => {
           onClose && onClose();
           popupRef?.current?.close();
         }}
         disabled={disabled}
       >
-        <View
-          style={[
-            border,
-            {
-              backgroundColor: color,
-              padding: padding,
-              justifyContent: 'center',
-              alignItems: 'center',
-              height: height,
-              width: width,
-              borderRadius: borderRadius ?? 0,
-            },
-            boxShadow && {
-              shadowColor: shadowColor ?? colors.black.color,
-              shadowOpacity: shadowOpacity ?? 0.08,
-              shadowRadius: shadowRadius ?? 12,
-              shadowOffset: shadowOffset ?? { height: 4, width: 0 },
-            },
-            containerStyles,
-          ]}
+        <div
+          style={{
+            ...border,
+            backgroundColor: color,
+            padding: padding,
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: height,
+            width: width,
+            borderRadius: borderRadius ?? 0,
+            ...containerStyles,
+            ...(boxShadow
+              ? {
+                  shadowColor: shadowColor ?? colors.black.color,
+                  shadowOpacity: shadowOpacity ?? 0.08,
+                  shadowRadius: shadowRadius ?? 12,
+                  shadowOffset: shadowOffset ?? { height: 4, width: 0 },
+                }
+              : {}),
+          }}
         >
           {content}
-        </View>
+        </div>
       </Popup>
-    </View>
+    </div>
   );
 };
 

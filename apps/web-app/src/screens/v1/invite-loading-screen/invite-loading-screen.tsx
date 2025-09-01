@@ -39,6 +39,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const firmName = searchParams.get('firmName');
   const pvIds = searchParams.get('pvIds');
   const productId = searchParams.get('productId');
+  const categoryId = searchParams.get('categoryId');
   const pvId = searchParams.get('pvId');
   const userId = searchParams.get('userId');
   const isSimulation = searchParams.get('isSimulation');
@@ -181,11 +182,18 @@ export const InviteLoadingScreen: React.FC = () => {
             );
           } else if (target) {
             if (target === 'catalog') {
-              if (pvIds) {
-                navigate(`${WEBROUTES.CATALOGUE}?pvIds=${pvIds}`);
-              } else {
-                navigate(`${WEBROUTES.CATALOGUE}`);
+              let params = [];
+              if (categoryId) {
+                params?.push(`categoryId=${categoryId}`);
               }
+              if (pvIds) {
+                params?.push(`pvIds=${pvIds}`);
+              }
+              navigate(
+                `${WEBROUTES.CATALOGUE}${
+                  params?.length !== 0 ? '?' : ''
+                }${params?.join('&')}`
+              );
             } else if (target === 'kyc') {
               navigate(`${WEBROUTES.GST_SCREEN}`);
             } else {

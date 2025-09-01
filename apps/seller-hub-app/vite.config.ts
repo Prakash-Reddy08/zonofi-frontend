@@ -50,6 +50,15 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     cleanupOutdatedCaches: true,
     clientsClaim: true,
     skipWaiting: true,
+    runtimeCaching: [
+      {
+        urlPattern: /^.*index\.html$/, // Always fetch fresh HTML
+        handler: 'NetworkFirst', // 🔑 ensures network wins if online
+        options: {
+          cacheName: 'html-cache',
+        },
+      },
+    ],
   },
 };
 

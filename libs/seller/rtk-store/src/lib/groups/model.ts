@@ -4,6 +4,12 @@ export type CustomerGroupType =
   | 'DYNAMIC_SEGMENT'
   | 'CUSTOMER_LIFE_CYCLE';
 
+export enum TransitionRuleType {
+  SPECIFIC = 'SPECIFIC', // Current behavior - specific group to group
+  ALLOW_ALL_FROM = 'ALLOW_ALL_FROM', // Allow movement from toGroup to all other groups
+  PREVENT_ALL_FROM = 'PREVENT_ALL_FROM', // Prevent movement from toGroup to all other groups
+}
+
 export interface CustomerGroupListItem {
   id: string;
   createdDate: string;
@@ -370,10 +376,13 @@ export interface GetGroupTransitionsResponse {
     customerGroup: string;
     emojiId: string;
   }[];
+  ruleType: TransitionRuleType;
+  transitionName: string;
 }
 
 export interface GetGroupTransitionsRequest {
   sellerWorkspaceId: string;
+  customerGroupId?: string;
 }
 
 export interface UpdateGroupTransitionsResponse {
@@ -391,5 +400,35 @@ export interface UpdateGroupTransitionsRequest {
   transitionId: string;
   body: {
     toGroupIds: string[];
+    ruleType: TransitionRuleType;
+  };
+}
+
+export interface MoveGroupMembersResponse {
+  customerGroup: {
+    customerGroup: {
+      id: string;
+      createdDate: string;
+      updatedDate: string;
+      name: string;
+      description: string;
+      workspaceId: string;
+      customerGroupType: string;
+      parentId: string;
+      emojiId: string;
+      isActive: boolean;
+      isAutomatic: boolean;
+      isDefaultLifeCycle: boolean;
+      customerGroupMembers: CustomerGroupMember[];
+    };
+    errorCustomers: any[];
+  };
+}
+export interface MoveGroupMembersRequest {
+  sellerWorkspaceId: string;
+  body: {
+    fromGroupId: string;
+    toGroupId: string;
+    customerIds: string[];
   };
 }

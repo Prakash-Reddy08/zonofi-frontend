@@ -77,7 +77,10 @@ export const useGroups = () => {
   const [addGroupMember, addGroupMemberResponse] = useAddGroupMemberMutation();
   const actionToastData = useAppSelector(getActionToastData);
   const [updateGroup, updateGroupResponse] = useUpdateGroupMutation();
-  const [openWorkflowDrawer, setOpenWorkflowDrawer] = useState(false);
+  const [openWorkflowDrawer, setOpenWorkflowDrawer] = useState({
+    open: false,
+    id: '',
+  });
 
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -218,8 +221,8 @@ export const useGroups = () => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
     };
 
     const selectedCustomers: InputItem[] =
@@ -398,6 +401,13 @@ export const useGroups = () => {
     }
   }, [addGroupMemberResponse]);
 
+  const folders =
+    selectedCustomerGroupType === 'ROUTE'
+      ? routes
+      : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
+        ? customerLifeCycleFolders
+        : segments;
+
   const onCreateGroup = (payload: {
     name: string;
     description: string;
@@ -413,7 +423,7 @@ export const useGroups = () => {
         isAutomatic: payload?.isAutomatic || false,
         isDefaultLifeCycle: false,
         name: payload.name,
-        parentId: selectedGroupId,
+        parentId: selectedGroupId ?? folders?.[0]?.id,
         description: payload.description,
         emojiId: payload.emojiId,
         customerGroupType: payload.customerGroupType,
@@ -460,13 +470,6 @@ export const useGroups = () => {
       },
     });
   };
-
-  const folders =
-    selectedCustomerGroupType === 'ROUTE'
-      ? routes
-      : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-      ? customerLifeCycleFolders
-      : segments;
 
   const checkboxData = {
     checkboxIcon: (() => {
@@ -556,9 +559,9 @@ export const useGroups = () => {
             createGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : createGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                  'CUSTOMER_LIFE_CYCLE'
+                ? 'Group'
+                : 'Segment'
           } created successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -579,9 +582,9 @@ export const useGroups = () => {
             createGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : createGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                  'CUSTOMER_LIFE_CYCLE'
+                ? 'Group'
+                : 'Segment'
           }`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -605,9 +608,9 @@ export const useGroups = () => {
             updateGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : updateGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                  'CUSTOMER_LIFE_CYCLE'
+                ? 'Group'
+                : 'Segment'
           } created successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -628,9 +631,9 @@ export const useGroups = () => {
             updateGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : updateGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                  'CUSTOMER_LIFE_CYCLE'
+                ? 'Group'
+                : 'Segment'
           }`,
           description: '',
           type: MultiToastType.SUCCESS,

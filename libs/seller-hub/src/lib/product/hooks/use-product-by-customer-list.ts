@@ -93,10 +93,13 @@ export const useProductByCustomerList = () => {
       return prevCategoryTreeRef?.current;
 
     const hasSingleChildWithChildren =
+      rootCategory &&
       rootCategory.children?.length === 1 &&
+      rootCategory.children[0]?.children?.length &&
       rootCategory.children[0]?.children?.length > 0;
 
-    const hasMultipleChildren = rootCategory?.children?.length > 1;
+    const hasMultipleChildren =
+      rootCategory?.children?.length && rootCategory?.children?.length > 1;
 
     if (hasSingleChildWithChildren || hasMultipleChildren) {
       const newValue = rootCategory;

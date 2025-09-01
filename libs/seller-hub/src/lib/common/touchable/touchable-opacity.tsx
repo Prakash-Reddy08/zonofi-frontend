@@ -10,6 +10,7 @@ interface TouchableOpacityProps {
   onTouchStart?: (event: React.TouchEvent<HTMLDivElement>) => void;
   onTouchEnd?: (event: React.TouchEvent<HTMLDivElement>) => void;
   onTouchCancel?: (event: React.TouchEvent<HTMLDivElement>) => void;
+  allowAnimation?: boolean;
 }
 
 export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
@@ -21,6 +22,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   onTouchStart,
   onTouchEnd,
   onTouchCancel,
+  allowAnimation = true,
 }) => {
   const rippleRef = useRef<HTMLDivElement>(null);
 
@@ -50,7 +52,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     if (!disabled) {
       event.stopPropagation();
-      createRipple(event);
+      allowAnimation && createRipple(event);
       onPress?.(event);
     }
   };

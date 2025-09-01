@@ -31,6 +31,8 @@ import {
   GetGroupTransitionsRequest,
   UpdateGroupTransitionsResponse,
   UpdateGroupTransitionsRequest,
+  MoveGroupMembersResponse,
+  MoveGroupMembersRequest,
 } from './model';
 import {
   ListInputItemOptions,
@@ -251,6 +253,21 @@ export const groupsApi = Api.injectEndpoints({
       },
     }),
 
+    moveGroupMembers: builder.mutation<
+      MoveGroupMembersResponse,
+      MoveGroupMembersRequest
+    >({
+      query(arg) {
+        const { body, ...otherParams } = arg;
+        return {
+          url: `/hub/orgs/api/customer-group/move-customers`,
+          method: 'POST',
+          params: otherParams,
+          body,
+        };
+      },
+    }),
+
     deleteGroupMembers: builder.mutation<
       DeleteGroupMembersResponse,
       DeleteGroupMembersRequest
@@ -333,4 +350,5 @@ export const {
   useLazyGetGroupByIdQuery,
   useLazyGetGroupTransitionsQuery,
   useUpdateGroupTransitionsMutation,
+  useMoveGroupMembersMutation,
 } = groupsApi;
