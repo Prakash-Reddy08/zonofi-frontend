@@ -238,7 +238,6 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               actionJsxElement={
                 <div
                   style={{
-                    padding: '8px 16px',
                     ...globalStyles.displayFlex,
                     ...globalStyles.flexRowAlCenter,
                   }}
