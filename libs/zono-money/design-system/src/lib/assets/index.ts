@@ -135,6 +135,8 @@ import CalendarIcon from './svgs/calendarIcon.svg';
 import SuccessTick from './svgs/success-tick.svg';
 import WhatsAppIconWhite from './svgs/whatsapp-icon-white.svg';
 import AddedToCart from './svgs/added-to-cart.svg';
+import { ReactComponent as RightArrowComp } from './svgs/right-arrow.svg';
+import { ReactComponent as EditIconComp } from './svgs/edit-icon.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -258,6 +260,8 @@ export const SVGS = {
   SuccessTick,
   WhatsAppIconWhite,
   AddedToCart,
+  RightArrowComp,
+  EditIconComp,
 };
 
 export const PNGS = {
