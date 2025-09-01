@@ -135,8 +135,6 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
       ? 'Route'
       : 'Segment';
 
-  console.log('check47', selectedGroupId, folders?.[0]?.id);
-
   return (
     <Drawer
       open={createGroupDrawerState.open}
@@ -282,6 +280,24 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   onBlur={(val) => {}}
                 />
               </div>
+              {emojiPickerShown && (
+                <div
+                  className="input__emoji-picker"
+                  ref={pickerRef}
+                  style={{ left: 'unset' }}
+                >
+                  {React.cloneElement(
+                    <Picker
+                      data={emojiData}
+                      theme={'light'}
+                      previewPosition={'none'}
+                    />,
+                    {
+                      onEmojiSelect: handleEmojiInsertion,
+                    }
+                  )}
+                </div>
+              )}
 
               <div style={{ ...globalStyles.mT12 }}>
                 <ZoInputTextArea
@@ -304,24 +320,6 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   required={true}
                 />
 
-                {emojiPickerShown && (
-                  <div
-                    className="input__emoji-picker"
-                    ref={pickerRef}
-                    style={{ left: 'unset' }}
-                  >
-                    {React.cloneElement(
-                      <Picker
-                        data={emojiData}
-                        theme={'light'}
-                        previewPosition={'none'}
-                      />,
-                      {
-                        onEmojiSelect: handleEmojiInsertion,
-                      }
-                    )}
-                  </div>
-                )}
                 <FolderSelect
                   options={folders}
                   selectedId={

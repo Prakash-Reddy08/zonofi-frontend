@@ -16,6 +16,7 @@ import {
   updateActionToastData,
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 interface GroupSidebarProps {
   createGroupResponse: any;
   setWarningModal: React.Dispatch<
@@ -28,13 +29,18 @@ interface GroupSidebarProps {
     }>
   >;
   lastPath: string;
+  foldersData: {
+    data: FolderItem[];
+    isLoading: boolean;
+    isError: boolean;
+  };
 }
 export interface StringBooleanObject {
   [key: string]: boolean;
 }
 
 export const useGroupsSideBar = (props: GroupSidebarProps) => {
-  const { createGroupResponse, setWarningModal, lastPath } = props;
+  const { createGroupResponse, setWarningModal, lastPath, foldersData } = props;
   const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
   const [moveFolder, moveFolderRes] = useMoveGroupFolderMutation();
   const [createFolder, createFolderRes] = useCreateGroupFolderMutation();
@@ -46,31 +52,6 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const [filteredFolders, setFilteredFolders] = useState<FolderItem[] | null>(
     null
   );
-
-  const customerLifeCycleFolders =
-    allGroupsResponse?.data
-      ?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
-      ?.folders?.map((data) => ({
-        ...data,
-        customerGroupType: 'CUSTOMER_LIFE_CYCLE' as CustomerGroupType,
-      })) ?? [];
-
-  const segments =
-    allGroupsResponse?.data
-      ?.find((x) => x?.groupType === 'SEGMENT')
-      ?.folders?.map((data) => ({
-        ...data,
-        customerGroupType: 'SEGMENT' as CustomerGroupType,
-      })) ?? [];
-  const routes =
-    allGroupsResponse?.data
-      ?.find((x) => x?.groupType === 'ROUTE')
-      ?.folders?.map((data) => ({
-        ...data,
-        customerGroupType: 'ROUTE' as CustomerGroupType,
-      })) ?? [];
-
-  const folders = lastPath === 'routes' ? routes : segments;
 
   const [searchText, setSearchText] = useState('');
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false);
@@ -385,26 +366,24 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
 
   useEffect(() => {
     if (searchText.trim()) {
-      setFilteredFolders(
-        filterFolderTree(
-          allGroupsResponse?.data?.[0]?.folders ?? [],
-          searchText
-        )
-      );
+      setFilteredFolders(filterFolderTree(foldersData?.data ?? [], searchText));
     } else {
       setFilteredFolders(null);
     }
   }, [searchText]);
 
-  const foldersData = {
-    data: filteredFolders ?? folders,
-    customerLifeCycleFolders,
-    isLoading: allGroupsResponse?.isLoading,
-    isError: allGroupsResponse?.isError,
+  const finalData = {
+    ...foldersData,
+    data:
+      filteredFolders &&
+      filteredFolders &&
+      !_.isNull(filteredFolders) &&
+      !_.isEmpty(filteredFolders)
+        ? filteredFolders
+        : foldersData.data,
   };
 
   return {
-    foldersData,
     onCreateFolder,
     onMoveFolder,
     onDeleteFolder,
@@ -420,5 +399,6 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     setCreateSubFolderModalOpen,
     collapseOpenState,
     setCollapseOpenState,
+    finalData,
   };
 };

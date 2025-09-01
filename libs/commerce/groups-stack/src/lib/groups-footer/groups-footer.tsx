@@ -18,6 +18,7 @@ interface GroupsFooterProps {
     toGroupId: string;
     customerIds: string[];
   }) => void;
+  selectedGroupId: string;
 }
 
 export const GroupsFooter: React.FC<GroupsFooterProps> = ({
@@ -29,6 +30,7 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
   setToGroupId,
   toGroupId,
   onMoveGroupMembers,
+  selectedGroupId,
 }) => {
   const [popupHover, setPoppupHover] = useState(false);
   const isContinueDisabled = _.isEmpty(selectedIds);
@@ -110,13 +112,14 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
             arrow={false}
             onOpen={() => setPoppupHover(true)}
             onClose={() => setPoppupHover(false)}
-            contentStyles={{ height: 390, overflow: 'hidden', bottom: 0 }}
+            contentStyles={{ height: 520, overflow: 'hidden', bottom: 40 }}
             topContainerStyles={{ overflow: 'visible' }}
             position={['top center', 'top right', 'top left']}
             content={
               <GroupSelect
                 options={options}
                 selectedId={toGroupId}
+                existedIds={[selectedGroupId]}
                 onSelect={(groupId: string, groupName: string) => {
                   onMoveGroupMembers({
                     customerIds: selectedIds,
@@ -136,7 +139,13 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
             onClick: () => {
               removeCustomers();
             },
-            icon: <img src={SHARED_SVGS.TrashIcon} alt="" />,
+            icon: (
+              <img
+                src={SHARED_SVGS.TrashIcon}
+                style={{ marginRight: 4 }}
+                alt=""
+              />
+            ),
             disabled: false,
             backgroundColor: '#FCEBE7',
             borderRadius: '4px',
@@ -146,7 +155,7 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
             loadingText: '',
             showArrow: false,
             styles: {
-              marginRight: '50px',
+              marginRight: '40px',
             },
           }}
         />

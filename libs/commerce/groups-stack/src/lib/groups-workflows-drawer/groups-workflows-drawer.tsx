@@ -12,7 +12,11 @@ import './groups-workflows-drawer.scss';
 import { Button } from '@mui/material';
 import { useGroupsWorkflows } from './hooks/use-groups-workflows-drawer';
 import { GroupSelect } from '../group-select/group-select';
-import { FolderItem, TransitionRuleType } from '@zonofi/seller-rtk-store';
+import {
+  CustomerGroupType,
+  FolderItem,
+  TransitionRuleType,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
 interface GroupsWorkflowsDrawerProps {
@@ -20,6 +24,14 @@ interface GroupsWorkflowsDrawerProps {
   onCloseDrawer: () => void;
   folders: FolderItem[];
   customerGroupId?: string;
+  setCreateGroupDrawerState: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      type: CustomerGroupType;
+      groupId: string;
+      isEdit: boolean;
+    }>
+  >;
 }
 
 export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
@@ -27,6 +39,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
   onCloseDrawer,
   folders,
   customerGroupId,
+  setCreateGroupDrawerState,
 }) => {
   const {
     workflowData,
@@ -124,7 +137,15 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
       ) : (
         <div style={{ overflowY: 'scroll' }}>
           {workflowData?.data?.map((item, index) => (
-            <div className="group-workflow-panel">
+            <div
+              className="group-workflow-panel"
+              style={{
+                backgroundColor:
+                  transitionHover.id === item?.id && transitionHover.open
+                    ? '#EBF6FD'
+                    : '#fff',
+              }}
+            >
               <div style={{ minWidth: 120 }}>
                 {getChip(item?.customerGroup, item?.emojiId, '16px')}
               </div>
@@ -198,7 +219,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                       </span>
                     </Button>
                   }
-                  contentStyles={{ overflow: 'hidden', height: 554 }}
+                  contentStyles={{ overflow: 'hidden', height: 594 }}
                   open={transitionHover.id === item?.id && transitionHover.open}
                   event="click"
                   arrow={false}
@@ -212,6 +233,16 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                       existedIds={item?.toGroups?.map((x) => x?.id) ?? []}
                       selectedId={item?.toGroups?.[0]?.id}
                       fromCreateGroup={true}
+                      showRoot={false}
+                      onCreate={() => {
+                        setCreateGroupDrawerState({
+                          type: 'CUSTOMER_LIFE_CYCLE',
+                          isEdit: true,
+                          groupId: '',
+                          open: true,
+                        });
+                        setTransitionHover({ id: '', open: false });
+                      }}
                       onSelect={(groupId: string, groupName: string) => {
                         const groupIds =
                           item?.toGroups?.map((x) => x?.id) ?? [];
@@ -223,6 +254,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                               : groupIds,
                           ruleType: groupName as TransitionRuleType,
                         });
+
                         setTransitionHover({ id: '', open: false });
                       }}
                     />

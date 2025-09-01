@@ -27,7 +27,6 @@ import MoveFolderPopover from '../move-folder/move-folder';
 interface GroupsSidebarPanelProps {
   foldersData: {
     data: FolderItem[];
-    customerLifeCycleFolders: FolderItem[];
     isLoading: boolean;
     isError: boolean;
   };
@@ -124,9 +123,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   selectedMember,
   selectedGroupId,
 }) => {
-  const { data, customerLifeCycleFolders } = foldersData;
+  const { data } = foldersData;
 
-  const folders = [...customerLifeCycleFolders, ...data];
+  const folders = data;
 
   // only first three are roots
   const segRoot = folders?.find((x) => x?.name === 'Segments');
