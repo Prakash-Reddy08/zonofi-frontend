@@ -39,6 +39,7 @@ import {
   PrincipalLedgerResponse,
   useLazyGetLedgerTrailBalanceSummaryQuery,
   getLedgerCreditLimit,
+  getLedgerLastUpdatedDate,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
@@ -70,6 +71,7 @@ export const LedgerScreen: React.FC = () => {
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerLedgerCreditLimit = useAppSelector(getLedgerCreditLimit);
+  const customerLedgerLastUpdateDate = useAppSelector(getLedgerLastUpdatedDate);
   const [fetchLedgerTransaction, ledgerTransactionResponse] =
     useLazyGetLedgerTransactionsQuery();
   const [fetchCustomers, customersResponse] =
@@ -120,10 +122,16 @@ export const LedgerScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [selectedTab, setSelectedTab] = useState(0);
   const startDate = moment(
-    new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
+    new Date(
+      moment(customerLedgerLastUpdateDate)
+        .subtract(30, 'days')
+        .format('YYYY-MM-DD')
+    ).toString()
   ).format('YYYY-MM-DD');
   const endDate = moment(
-    new Date(moment().format('YYYY-MM-DD')).toString()
+    new Date(
+      moment(customerLedgerLastUpdateDate).format('YYYY-MM-DD')
+    ).toString()
   ).format('YYYY-MM-DD');
 
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);

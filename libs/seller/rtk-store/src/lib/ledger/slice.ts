@@ -21,6 +21,7 @@ export interface LedgerState {
   listLength: number;
   selectedTransactionType: keyValue;
   creditLimit: number;
+  lastUpdatedDate: string;
 }
 
 export const initialLedgerState: LedgerState = {
@@ -35,6 +36,7 @@ export const initialLedgerState: LedgerState = {
   listLength: 0,
   selectedTransactionType: { id: '', value: 'All' },
   creditLimit: 0,
+  lastUpdatedDate: '',
 };
 
 export const ledgerSlice = createSlice({
@@ -71,6 +73,9 @@ export const ledgerSlice = createSlice({
     updateLedgerCreditLimit(state, action: PayloadAction<number>) {
       state.creditLimit = action.payload;
     },
+    updateLedgerLastUpdatedDate(state, action: PayloadAction<string>) {
+      state.lastUpdatedDate = action.payload;
+    },
   },
 });
 
@@ -85,6 +90,7 @@ export const {
   updateLedgerDateRange,
   updateListLength,
   updateLedgerCreditLimit,
+  updateLedgerLastUpdatedDate,
 } = ledgerSlice.actions;
 
 export const getLedgerSliceState = (rootState: RootState): LedgerState =>
@@ -128,4 +134,8 @@ export const getSelectedTransactionType = createSelector(
 export const getLedgerCreditLimit = createSelector(
   getLedgerSliceState,
   (state) => state.creditLimit
+);
+export const getLedgerLastUpdatedDate = createSelector(
+  getLedgerSliceState,
+  (state) => state.lastUpdatedDate
 );

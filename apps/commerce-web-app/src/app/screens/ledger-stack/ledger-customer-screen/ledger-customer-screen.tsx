@@ -20,6 +20,7 @@ import {
   getSearchKey,
   getWorkspaceId,
   updateLedgerCreditLimit,
+  updateLedgerLastUpdatedDate,
   updateSearchActive,
   updateSearchKey,
   updateSelectedCustomerDetails,
@@ -76,6 +77,7 @@ export const LedgerCustomerScreen: React.FC = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateLedgerCreditLimit(item?.creditLimit));
+    dispatch(updateLedgerLastUpdatedDate(item?.lastUpdatedDate));
     dispatch(
       updateSelectedCustomerDetails({
         id: item?.inviteId,
