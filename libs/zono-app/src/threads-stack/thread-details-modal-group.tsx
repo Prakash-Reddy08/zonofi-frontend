@@ -260,7 +260,6 @@ export const ThreadDetailsModalGroup = forwardRef(
               <ThreadMemberList
                 selectedIds={[...selectedMmeberIds]}
                 onItemPress={onItemPress}
-                showSpace={filteredList.length - 1}
                 list={filteredList}
               />
             ) : (
