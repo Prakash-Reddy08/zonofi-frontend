@@ -192,9 +192,7 @@ export const EmbeddedSignupScreen: React.FC<{
         console.log('event.data: ', event); // remove after testing
         const data = JSON.parse(event.data);
         console.log('message event: ', data); // remove after testing
-
         console.log('data.event : ', data.event);
-
         if (data.event === 'FINISH') {
           console.log('getting finish event');
           setIsSuccess(true);
@@ -243,7 +241,6 @@ export const EmbeddedSignupScreen: React.FC<{
         // your code goes here
       }
     });
-
     return () => {
       // Clean up the event listener on component unmount
       window.removeEventListener('message', () => {});
