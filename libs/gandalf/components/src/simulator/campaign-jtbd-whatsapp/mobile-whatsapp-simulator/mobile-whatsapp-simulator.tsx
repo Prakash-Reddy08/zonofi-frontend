@@ -172,6 +172,12 @@ export const MobileWhatsappSimulator: React.FC<
             sendSampleQuestion={sendSampleQuestion}
           />
         )}
+      </div>
+      <div
+        className={`mobile-whatsapp-simulator-footer ${
+          noFrame ? 'no-frame' : ''
+        }`}
+      >
         {feedbackCount.good >= 1 && (
           <div className="signup-onboarding-screen-body-bottom-strip">
             <div className="signup-onboarding-screen-body-bottom-strip-left">
@@ -200,12 +206,6 @@ export const MobileWhatsappSimulator: React.FC<
             </div>
           </div>
         )}
-      </div>
-      <div
-        className={`mobile-whatsapp-simulator-footer ${
-          noFrame ? 'no-frame' : ''
-        }`}
-      >
         <div className="chat-bar">
           <img src={JTBD_SVGS.AddBlackIcon} alt="" className="chat-bar-add" />
           <div className="chat-bar-input">
