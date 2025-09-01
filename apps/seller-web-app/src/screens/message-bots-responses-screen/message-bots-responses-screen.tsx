@@ -5,13 +5,20 @@ import {
   TableSkeleton,
   TexWithTruncate,
 } from '@zonofi/shared';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import './message-bots-responses-screen.scss';
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import {
+  AppliedSiftFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   ColumnConfig,
+  ListInputItemOptionsWithSearch,
+  SiftScreenEnum,
+  getAppliedFiltersByScreen,
   getWorkspaceId,
   useAppSelector,
   useLazyGetBotResponsesQuery,
@@ -24,13 +31,19 @@ export const MessageBotsResponsesScreen: React.FC = () => {
   const params = useParams();
   const botId = params.id;
   const workspaceId = useAppSelector(getWorkspaceId);
+  const appliedFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.TYPEBOT_USER_RESPONSES)
+  );
   const [getBotResponsesAPI, getBotResponsesAPIResponse] =
     useLazyGetBotResponsesQuery();
-  const columnConfig = useMemo(() => {
+  const [columnConfig, setColumnConfig] = useState<Record<any, ColumnConfig>>(
+    {}
+  );
+  useEffect(() => {
     if (!getBotResponsesAPIResponse?.isSuccess) {
-      return {};
+      return;
     }
-    const data = getBotResponsesAPIResponse?.data?.[0];
+    const data = getBotResponsesAPIResponse?.data?.data?.[0];
     const columns: Record<any, ColumnConfig> = {
       dateAndTime: {
         name: 'Date & Time',
@@ -44,9 +57,11 @@ export const MessageBotsResponsesScreen: React.FC = () => {
       columns[item.name] = {
         name: startCase(item.name),
         isComponent: true,
+        isVisible: true,
+        isAdditional: true,
       };
     });
-    return columns;
+    setColumnConfig(columns);
   }, [getBotResponsesAPIResponse]);
   const columns = useReactTableCell(
     columnConfig,
@@ -79,7 +94,7 @@ export const MessageBotsResponsesScreen: React.FC = () => {
   );
 
   const getData = () => {
-    return getBotResponsesAPIResponse?.data?.map((item, index) => {
+    return getBotResponsesAPIResponse?.data?.data?.map((item, index) => {
       return {
         customerName: {
           companyName: item?.metadata?.name || '-',
@@ -105,10 +120,13 @@ export const MessageBotsResponsesScreen: React.FC = () => {
       params: {
         sellerWorkspaceId: workspaceId,
         workspaceId: workspaceId,
+        ...(appliedFilters?.customers && appliedFilters?.customers?.length > 0
+          ? { inviteIds: appliedFilters?.customers || [] }
+          : {}),
       },
       id: botId,
     });
-  }, []);
+  }, [appliedFilters]);
 
   return (
     <div className="message-bots-responses-screen">
@@ -144,17 +162,42 @@ export const MessageBotsResponsesScreen: React.FC = () => {
         <div className="message-bots-responses-screen-body-header">
           <CustomHeader
             left={['heading']}
-            right={[]}
+            right={['pagination', 'filter', 'columns']}
             heading={{
               text: 'Responses',
               fontSize: 16,
             }}
+            columnsFilter={{
+              columns: Object.keys(columnConfig)
+                .filter((key) => columnConfig[key].isAdditional)
+                .map((filteredKey) => ({
+                  ...columnConfig[filteredKey],
+                  key: filteredKey,
+                })),
+              setColumns(val) {
+                setColumnConfig({
+                  ...columnConfig,
+                  [val.key]: {
+                    ...columnConfig[val.key],
+                    isVisible: !columnConfig[val.key].isVisible,
+                  },
+                });
+              },
+            }}
+            filter={{
+              listInputItemOptionsWithSearch: [
+                ListInputItemOptionsWithSearch.customers,
+              ],
+              listInputItemOptions: [],
+            }}
+            SiftScreenType={SiftScreenEnum.TYPEBOT_USER_RESPONSES}
           />
         </div>
+        <AppliedSiftFilterView />
         <div className="message-bots-responses-screen-body-table">
           {getBotResponsesAPIResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
-          ) : getBotResponsesAPIResponse?.data?.length === 0 ? (
+          ) : getBotResponsesAPIResponse?.data?.data?.length === 0 ? (
             <EmptyView
               header="No responses found"
               image={SHARED_SVGS.InfoIcon}
