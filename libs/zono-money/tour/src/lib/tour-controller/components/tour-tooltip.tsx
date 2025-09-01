@@ -1,8 +1,8 @@
 import React from 'react';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import { TooltipRenderProps } from 'react-joyride';
 import { arrowDirectionMap } from '../data/constants';
+import { SVGS } from '@zonofi/zono-money-design-system';
 
 export const TourToolip: React.FC<TooltipRenderProps> = ({
   step,
@@ -83,13 +83,8 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
                     color: '#FFFFFF',
                   }}
                   endIcon={
-                    <CustomSvg
-                      svg={
-                        step?.data?.endIcon
-                          ? step?.data?.endIcon
-                          : SHARED_SVGS.RightArrowComp
-                      }
-                      colors={{ fill: 'white' }}
+                    <SVGS.RightArrowComp
+                      fill="#ffffff"
                       width={20}
                       height={20}
                     />
@@ -140,11 +135,7 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
                     color: '#FFFFFF',
                   }}
                   endIcon={
-                    <SHARED_SVGS.EditIcon
-                      color="white"
-                      width={20}
-                      height={20}
-                    />
+                    <SVGS.EditIconComp color="#ffffff" width={20} height={20} />
                   }
                 />
               )}
