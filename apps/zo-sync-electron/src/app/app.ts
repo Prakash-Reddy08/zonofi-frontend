@@ -1232,7 +1232,9 @@ export default class App {
       const companyNamePrev = savedPreferences?.settings?.companyNamePrev;
 
       const processFilesInFolder = async (finalFolderPath) => {
+        console.log('Checking the folder path');
         if (!fs.existsSync(finalFolderPath)) {
+          console.log('Given path does not exist');
           return {
             success: false,
             message: `No invoice files found to sync`,
@@ -1254,6 +1256,7 @@ export default class App {
           console.log('Filtered files: ', validFiles);
 
           if (validFiles.length === 0) {
+            console.log('No valid files found');
             return {
               success: false,
               message: 'No invoice files found to sync.',
@@ -1328,9 +1331,12 @@ export default class App {
 
         if (existsSync(companyNameFolderPath)) {
           finalFolderPath = companyNameFolderPath;
+          console.log('Folder path company', companyNameFolderPath);
         } else if (existsSync(companyGuidFolderPath)) {
+          console.log('Folder path guid', companyGuidFolderPath);
           finalFolderPath = companyGuidFolderPath;
         } else {
+          console.log('No company Folder path exist ');
           return {
             success: false,
             message: 'No company folder found',
