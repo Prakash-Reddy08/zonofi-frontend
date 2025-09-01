@@ -4,21 +4,23 @@ import {
   ChatActions,
   useGetChatActions,
 } from './chat-action-menu';
-import i18next from 'i18next';
+import { useTranslation } from 'react-i18next';
 
 interface TagsActionsProps {
   title?: string;
   chatActionId: ChatActions;
   icon?: string;
   onPress?: () => void;
+  getTitle?: boolean;
 }
 
 const OrderTagActions: TagsActionsProps[] = [
   { icon: 'EditOutline', chatActionId: 'createOrder' },
   {
-    title: i18next.t('chats:SEND_ORDERS'),
+    title: 'SEND_ORDERS',
     icon: 'Send',
     chatActionId: 'sendOrderReceipt',
+    getTitle: true,
   },
   { chatActionId: 'campaign' },
   { chatActionId: 'template' },
@@ -31,9 +33,10 @@ const OrderTagActions: TagsActionsProps[] = [
 
 const PaymentTagActions: TagsActionsProps[] = [
   {
-    title: i18next.t('chats:UPLOAD_PAYMENT'),
+    title: 'UPLOAD_PAYMENT',
     icon: 'FileUpload',
     chatActionId: 'uploadPayment',
+    getTitle: true,
   },
   {
     icon: 'Send',
@@ -56,6 +59,8 @@ export const useGetTagActions = ({
   tagType: 'order' | 'payment' | '';
   actionEvents?: Partial<Record<ChatActions, () => void>>;
 }): { quick: ChatActionItems[]; more: ChatActionItems[] } => {
+  const { t } = useTranslation('chats');
+
   const chatActions = useGetChatActions({
     channelId,
     actionEvents: actionEvents || {},
@@ -69,15 +74,23 @@ export const useGetTagActions = ({
       : tagType === 'payment'
         ? PaymentTagActions
         : [];
+
   const allActions = actions
-    .map((item) => ({
-      ...chatActionsMap[item.chatActionId],
-      ...item,
-    }))
+    .map((item) => {
+      const merged = {
+        ...chatActionsMap[item.chatActionId],
+        ...item,
+      };
+
+      if (item.getTitle) {
+        merged.title = t(merged.title);
+      }
+
+      return merged;
+    })
     .filter(({ hideInWeb = false, hideInMobile = false }) =>
       isWeb() ? !hideInWeb : !hideInMobile,
     );
-
   const quick = allActions.length > 0 ? allActions.slice(0, 2) : [];
   const more = allActions.length > 2 ? allActions.slice(2) : [];
 

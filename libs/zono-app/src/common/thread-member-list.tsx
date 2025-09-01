@@ -9,6 +9,7 @@ import { isEmpty } from 'lodash';
 import { Text } from './text';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 import { BottomSheetSectionList } from '@gorhom/bottom-sheet';
+import { ActivityIndicator } from 'react-native-paper';
 
 export interface ThreadMemberItem {
   id: string;
@@ -28,6 +29,7 @@ interface ThreadMemberProps {
   onListEnd?: () => void;
   searchLoader?: boolean;
   listBackgroundColor?: string;
+  pagingLoading?: boolean;
 }
 
 interface RenderItemProps {
@@ -136,6 +138,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
     onListEnd,
     searchLoader,
     listBackgroundColor,
+    pagingLoading = false,
   }) => {
     return (
       <Animated.View
@@ -144,6 +147,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
         style={[
           globalStyles.flex1,
           globalStyles.pH12,
+          globalStyles.pB10,
           {
             backgroundColor:
               listBackgroundColor || colors['lightTheme'].cloudedPearl,
@@ -157,54 +161,63 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
             width={ACTUAL_WIDTH * 0.9}
           />
         ) : (
-          <BottomSheetSectionList
-            sections={list}
-            keyExtractor={(item, index) => index.toString()}
-            onEndReached={onListEnd}
-            onEndReachedThreshold={0.7}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            renderSectionHeader={({ section: { title } }) => (
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold12,
-                  globalStyles.mT16,
-                  globalStyles.mB12,
-                  globalStyles.letterSpaceOneAndtwoTenth,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >
-                {title}
-              </Text>
-            )}
-            renderItem={({ item }) => (
-              <React.Fragment key={item.id}>
-                <RenderItem
-                  item={item}
-                  selectedIds={selectedIds}
-                  onItemPress={onItemPress}
-                />
-                {!item?.isLast && (
-                  <View
-                    style={[
-                      globalStyles.flexRowAlCenterJcCenter,
-                      globalStyles.alignSelfCenter,
-                    ]}
-                  >
+          <>
+            <BottomSheetSectionList
+              sections={list}
+              keyExtractor={(item, index) => index.toString()}
+              onEndReached={onListEnd}
+              onEndReachedThreshold={0.7}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              renderSectionHeader={({ section: { title } }) => (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold12,
+                    globalStyles.mT16,
+                    globalStyles.mB12,
+                    globalStyles.letterSpaceOneAndtwoTenth,
+                    { color: colors['lightTheme'].secondaryBlack },
+                  ]}
+                >
+                  {title}
+                </Text>
+              )}
+              renderItem={({ item }) => (
+                <React.Fragment key={item.id}>
+                  <RenderItem
+                    item={item}
+                    selectedIds={selectedIds}
+                    onItemPress={onItemPress}
+                  />
+                  {!item?.isLast && (
                     <View
                       style={[
-                        globalStyles.height1,
-                        globalStyles.alignSelfFlexStart,
-                        {
-                          backgroundColor: colors['lightTheme'].grey75Opacity,
-                        },
+                        globalStyles.flexRowAlCenterJcCenter,
+                        globalStyles.alignSelfCenter,
                       ]}
-                    />
-                  </View>
-                )}
-              </React.Fragment>
+                    >
+                      <View
+                        style={[
+                          globalStyles.height1,
+                          globalStyles.alignSelfFlexStart,
+                          {
+                            backgroundColor: colors['lightTheme'].grey75Opacity,
+                          },
+                        ]}
+                      />
+                    </View>
+                  )}
+                </React.Fragment>
+              )}
+              contentContainerStyle={[globalStyles.pB14]}
+            />
+            {pagingLoading && (
+              <ActivityIndicator
+                size={'small'}
+                color={colors['lightTheme'].black}
+              />
             )}
-          />
+          </>
         )}
       </Animated.View>
     );
