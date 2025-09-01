@@ -13,7 +13,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({
 }) => {
   return (
     <div className={`payment-plan-card ${plan.suggested ? 'suggested' : ''}`}>
-      {plan.suggested && (
+      {plan.suggested && !isSuccess && (
         <div className="payment-suggested-badge primary-font-regular">
           Suggested
         </div>

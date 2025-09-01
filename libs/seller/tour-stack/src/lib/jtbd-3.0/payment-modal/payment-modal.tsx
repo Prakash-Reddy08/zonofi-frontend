@@ -68,7 +68,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             flex: 1,
             width: donstShowOverlay ? '100%' : '80%',
           }}
-          className="pricing-modal"
+          // className="pricing-modal"
+          className={`pricing-modal 
+    ${
+      currentScreen === 'paymentSuccessful' || currentScreen === 'paymentFailed'
+        ? 'success-failed-modal'
+        : ''
+    } 
+    ${currentScreen === 'purchasePlan' ? 'purchase-plan-modal' : ''}`}
         >
           {!donstShowOverlay && (
             <img
