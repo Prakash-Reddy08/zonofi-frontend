@@ -44,6 +44,8 @@ import {
   WhatsappWebhookRequest,
   SendWhatsappMessageResponse,
   SendWhatsappMessageRequest,
+  GetBotResponsesRequest,
+  GetBotResponsesResponse,
 } from './model';
 import {
   commsSlice,
@@ -759,6 +761,18 @@ export const communicationApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    getBotResponses: builder.query<
+      GetBotResponsesResponse,
+      GetBotResponsesRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebot/results/${arg?.id}`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -800,4 +814,5 @@ export const {
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
   useSendWhatsappMessageMutation,
+  useLazyGetBotResponsesQuery,
 } = communicationApi;
