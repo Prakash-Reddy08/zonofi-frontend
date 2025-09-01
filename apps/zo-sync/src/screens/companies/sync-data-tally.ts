@@ -61,8 +61,11 @@ export const useSyncData = () => {
   const [isSyncing, setIsSyncing] = useState(false);
 
   // Hooks and selectors
-  const { fetchAndUploadLocalFiles, isSyncing: isUploadSyncing } =
-    useUploadFiles();
+  const {
+    fetchAndUploadLocalFiles,
+    uploadLogFiles,
+    isSyncing: isUploadSyncing,
+  } = useUploadFiles();
   const { fetchCompaniesData } = useCompanies();
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [erpFileUploadAPI] = useErpFileUploadMutation();
@@ -184,8 +187,12 @@ export const useSyncData = () => {
       );
       await handleManualSyncCompletion(isManual);
       handleNavigationAfterSync(erpSystemCode, config, navigate, isManual);
+      // Upload log files
+      await uploadLogFiles();
     } catch (error) {
       console.error('Error in API calls or combining XML data:', error);
+      // Upload log files
+      await uploadLogFiles();
     } finally {
       setIsSyncing(false);
     }
@@ -328,8 +335,16 @@ export const useSyncData = () => {
         await updatePreviousCompanyPreferences(finalSelectedCompany);
       }
 
+      // Upload log files
+      await uploadLogFiles();
+
       setOrderLoading(false);
     } catch (error) {
+      console.error('Error in SyncOrder:', error);
+
+      // Upload log files
+      await uploadLogFiles();
+
       setOrderLoading(false);
     }
   };
