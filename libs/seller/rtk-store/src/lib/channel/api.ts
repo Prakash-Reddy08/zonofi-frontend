@@ -58,6 +58,7 @@ import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
 import { updateShowRoutes } from '../thread';
 import { isNull } from 'lodash';
+import { SiftScreenEnum, updateSiftByScreen } from '../filter';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -771,6 +772,18 @@ export const communicationApi = Api.injectEndpoints({
           method: 'GET',
           params: arg?.params,
         };
+      },
+      onQueryStarted(req, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(
+            updateSiftByScreen({
+              screen: SiftScreenEnum.TYPEBOT_USER_RESPONSES,
+              filters: {
+                customers: [],
+              },
+            })
+          );
+        });
       },
     }),
   }),
