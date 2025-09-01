@@ -218,7 +218,7 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
       query: (args) => ({
         url: `api/logs`,
         method: 'POST',
-        params: args,
+        body: args,
       }),
     }),
     toggleWhatsappCatalogue: builder.mutation<
