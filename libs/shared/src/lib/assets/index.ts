@@ -773,6 +773,20 @@ import ErrorInfo from './svgs/error-info.svg';
 import EditMapping from './svgs/edit-mapping.svg';
 import ScannIcon from './svgs/scan-icon.svg';
 import PlayButton from './svgs/play-button.svg';
+// import Delete from './pngs/delete.png';
+// import Disconnect from './pngs/disconnect.png';
+// import connect from './svgs/connect.svg';
+// import DownloadOutlineIcon from './svgs/Download.svg';
+import SentIcon from './svgs/sent-icon.svg';
+import SeenIcon from './svgs/seen-icon.svg';
+import Impression from './svgs/impression-icon.svg';
+import EngagedIcon from './svgs/engaged-icon.svg';
+import SubmittedOrder from './svgs/submitted-order.svg';
+import AcceptedOrder from './svgs/accepted-order.svg';
+import BilledOrder from './svgs/billed-order.svg';
+import DispatchedOrder from './svgs/dispatched-order.svg';
+import OrderIconBlack from './svgs/order-new.svg';
+import ChatGrey from './svgs/chat-grey.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1545,6 +1559,16 @@ export const SHARED_SVGS = {
   ErrorInfo,
   EditMapping,
   ScannIcon,
+  OrderIconBlack,
+  SentIcon,
+  SeenIcon,
+  Impression,
+  EngagedIcon,
+  SubmittedOrder,
+  AcceptedOrder,
+  BilledOrder,
+  DispatchedOrder,
+  ChatGrey,
   WhatsappOutlinedIcon,
   NotifyCustomersIcon,
 };
