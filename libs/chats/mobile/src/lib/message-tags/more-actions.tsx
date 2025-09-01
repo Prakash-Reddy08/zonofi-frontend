@@ -13,7 +13,7 @@ interface MoreActionsProps {
 
 export const MoreActions = forwardRef<BottomSheetModal, MoreActionsProps>(
   ({ onClose, actions }, ref) => {
-    const snapPoints = useMemo(() => ['35%', '50%'], []);
+    const snapPoints = useMemo(() => ['46%'], []);
 
     const blurBackdrop = useCallback(
       () => (
@@ -30,7 +30,7 @@ export const MoreActions = forwardRef<BottomSheetModal, MoreActionsProps>(
           />
         </TouchableOpacity>
       ),
-      []
+      [],
     );
 
     return (
@@ -43,6 +43,7 @@ export const MoreActions = forwardRef<BottomSheetModal, MoreActionsProps>(
           width: ACTUAL_WIDTH * 0.28,
         }}
         backdropComponent={blurBackdrop}
+        enableDynamicSizing={false}
       >
         <View style={[conversationStyles.flex1, styles.container]}>
           <View
@@ -76,7 +77,7 @@ export const MoreActions = forwardRef<BottomSheetModal, MoreActionsProps>(
         </View>
       </BottomSheetModal>
     );
-  }
+  },
 );
 
 const styles = StyleSheet.create({

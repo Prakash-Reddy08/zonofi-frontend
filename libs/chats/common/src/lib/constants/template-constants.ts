@@ -120,7 +120,7 @@ export const TemplateTypeButtonsMap: Record<
   TemplateButtonKeys[]
 > = {
   'survey-form': ['view_survey_response'],
-  invoice: ['view_order', 'view_invoice', 'download_invoice'],
+  invoice: ['view_order', 'view_invoice'],
   order_confirmed_seller: ['upload_invoice', 'view_order'],
   order_submitted: ['view_order'],
   order_modified: ['view_order'],

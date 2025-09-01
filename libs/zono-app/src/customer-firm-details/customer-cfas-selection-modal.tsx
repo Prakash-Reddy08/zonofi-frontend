@@ -13,7 +13,7 @@ import {
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
 import { AddCustomerHeader } from '../sales-stack';
 import { Strings } from '../locales';
@@ -41,7 +41,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
 
     const [cfasData, setCfasData] = useState<Location[]>([]);
 
-    const snapPoints = useMemo(() => ['90%'], []);
+    const snapPoints = useMemo(() => ['95%'], []);
 
     const workspaceData = useAppSelector(getWorkspace);
     const searchedKey = useAppSelector(getSearchKey);
@@ -109,7 +109,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         enablePanDownToClose={false}
         onBackAction={() => {}}
       >
-        <BottomSheetView style={[globalStyles.flex1]}>
+        <View style={[globalStyles.flex1]}>
           <AddCustomerHeader
             mainTitle={Strings.ADD_CFAS_DIVISION}
             leftButtonPress={() => {
@@ -157,7 +157,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
           <View
             style={[
               globalStyles.posAbsolute,
-              isIos() ? globalStyles.posBottom20 : globalStyles.posBottom12,
+              isIos() ? globalStyles.posBottom20 : globalStyles.posBottom10,
               globalStyles.posLeft16,
               globalStyles.posRight16,
             ]}
@@ -171,7 +171,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               disabled={allSelectedItems?.length === 0}
             />
           </View>
-        </BottomSheetView>
+        </View>
       </BottomSheetModalWrapper>
     );
   },

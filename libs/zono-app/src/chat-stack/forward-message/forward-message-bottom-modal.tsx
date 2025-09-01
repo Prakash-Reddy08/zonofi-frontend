@@ -215,7 +215,6 @@ export const ForwardMessageBottomModal = forwardRef(
         <ThreadMemberList
           selectedIds={selectedIds}
           onItemPress={onItemPress}
-          showSpace={list.length - 1}
           list={list}
         />
       );
