@@ -216,7 +216,7 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
     }),
     apiLogsWhatsapp: builder.mutation<any, any>({
       query: (args) => ({
-        url: `api/logs`,
+        url: `api/log`,
         method: 'POST',
         body: args,
       }),
