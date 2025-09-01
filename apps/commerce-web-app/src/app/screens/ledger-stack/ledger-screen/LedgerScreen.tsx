@@ -123,14 +123,14 @@ export const LedgerScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(0);
   const startDate = moment(
     new Date(
-      moment(customerLedgerLastUpdateDate)
+      moment(customerLedgerLastUpdateDate || new Date())
         .subtract(30, 'days')
         .format('YYYY-MM-DD')
     ).toString()
   ).format('YYYY-MM-DD');
   const endDate = moment(
     new Date(
-      moment(customerLedgerLastUpdateDate).format('YYYY-MM-DD')
+      moment(customerLedgerLastUpdateDate || new Date()).format('YYYY-MM-DD')
     ).toString()
   ).format('YYYY-MM-DD');
 
