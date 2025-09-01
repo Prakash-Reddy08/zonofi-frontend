@@ -11,9 +11,9 @@ import {
   // getUserId,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
-import { PNGS, SVGS } from '@zonofi/zono-money-design-system';
 import { getConfigValue } from '@zonofi/common';
 import { DrawerWrapperNew, ZoAvatar, ZoButton } from '@zonofi/zo-components';
+import { PNGS, SVGS } from '../Assets';
 // import { dispatch, updateUserId, getUserId } from '@zonofi/zono-money-store';
 // import {
 //   getAgentFlowProgress,
@@ -412,7 +412,7 @@ export const EmbeddedSignupScreen: React.FC<{
                 <div className="card__logo-wrapper-inner">
                   <div className="card__logo">
                     <img
-                      src={isSuccess ? SVGS.SuccessTick : PNGS.Whatsapp3D}
+                      src={isSuccess ? SVGS.SuccessTickIcon : PNGS.Whatsapp3D}
                       width={120}
                       height={120}
                       alt="WhatsApp Logo"
