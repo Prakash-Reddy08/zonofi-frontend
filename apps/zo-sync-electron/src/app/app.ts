@@ -1686,10 +1686,153 @@ export default class App {
     function loadPreferences() {
       try {
         const preferences = JSON.parse(readFileSync(preferencesFile, 'utf8'));
-        return preferences;
+
+        const migratedPreferences = checkAndMigrateAlterIds(preferences);
+
+        if (migratedPreferences !== preferences) {
+          savePreferences(migratedPreferences);
+        }
+
+        return migratedPreferences;
       } catch (error) {
         return {};
       }
+    }
+
+    function checkAndMigrateAlterIds(preferences) {
+      if (!preferences) return preferences;
+
+      const workspaceId = preferences?.userData?.workspaceId;
+      const lastSyncedCompanyName = preferences?.settings?.companyNamePrev;
+
+      console.log('Running alter ID migration check on app startup...');
+      console.log(`Migration check - workspaceId: ${workspaceId}`);
+      console.log(
+        `Migration check - lastSyncedCompanyName: ${lastSyncedCompanyName}`
+      );
+
+      if (!workspaceId || !lastSyncedCompanyName) {
+        console.log(
+          'No workspace ID or last synced company name found, skipping alter ID migration'
+        );
+        return preferences;
+      }
+
+      const alterIdKeys = [
+        'TEMP_PRODUCT_ALTERID',
+        'PRODUCT_ALTERID',
+        'TEMP_CUSTOMER_ALTERID',
+        'CUSTOMER_ALTERID',
+        'TEMP_VOUCHERS_ALTERID',
+        'VOUCHERS_ALTERID',
+        'TEMP_VOUCHERS_PRODUCTS_ALTERID',
+        'VOUCHERS_PRODUCTS_ALTERID',
+        'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
+        'VOUCHERS_CUSTOMERS_ALTERID',
+      ];
+
+      let hasChanges = false;
+      const migratedPreferences = { ...preferences };
+
+      alterIdKeys.forEach((key) => {
+        const alterIdData = preferences[key];
+
+        if (alterIdData && typeof alterIdData === 'object') {
+          if (alterIdData[workspaceId]) {
+            // If value after workspaceId is a string or number, it's old format
+            if (
+              typeof alterIdData[workspaceId] === 'string' ||
+              typeof alterIdData[workspaceId] === 'number'
+            ) {
+              console.log(`Migrating ${key} from old format to new format`);
+              console.log(`Old format:`, alterIdData);
+
+              const alterIdValue = alterIdData[workspaceId];
+
+              migratedPreferences[key] = {
+                [workspaceId]: {
+                  [lastSyncedCompanyName]: alterIdValue,
+                },
+              };
+
+              console.log(`New format:`, migratedPreferences[key]);
+              hasChanges = true;
+            }
+            // If value after workspaceId is an object, it's already in new format
+          } else {
+            // Check if there are any other workspaceIds in the alter ID data
+            const existingWorkspaceIds = Object.keys(alterIdData);
+            if (existingWorkspaceIds.length > 0) {
+              // Check if any of the existing workspaceIds have old format data
+              let needsMigration = false;
+              const oldFormatData = {};
+
+              existingWorkspaceIds.forEach((existingWorkspaceId) => {
+                const value = alterIdData[existingWorkspaceId];
+                if (typeof value === 'string' || typeof value === 'number') {
+                  // This is old format data that needs migration
+                  oldFormatData[existingWorkspaceId] = value;
+                  needsMigration = true;
+                }
+              });
+
+              if (needsMigration) {
+                console.log(
+                  `Migrating ${key} from old format to new format using current workspaceId`
+                );
+                console.log(`Old format data:`, oldFormatData);
+
+                // Convert old format data to new format using CURRENT workspaceId
+                const newFormatData = {};
+
+                // Use current workspaceId as the first layer
+                newFormatData[workspaceId] = {};
+
+                // Convert all old format values to new format under current workspaceId
+                Object.keys(oldFormatData).forEach((existingWorkspaceId) => {
+                  newFormatData[workspaceId][lastSyncedCompanyName] =
+                    oldFormatData[existingWorkspaceId];
+                });
+
+                // Preserve any existing new format data for the current workspaceId
+                if (
+                  alterIdData[workspaceId] &&
+                  typeof alterIdData[workspaceId] === 'object'
+                ) {
+                  newFormatData[workspaceId] = {
+                    ...newFormatData[workspaceId],
+                    ...alterIdData[workspaceId],
+                  };
+                }
+
+                migratedPreferences[key] = newFormatData;
+                console.log(`New format:`, migratedPreferences[key]);
+                hasChanges = true;
+              } else {
+                console.log(
+                  `${key} does not have workspaceId ${workspaceId}, but all data is already in new format`
+                );
+              }
+            } else {
+              console.log(`${key} is empty object, skipping migration`);
+            }
+          }
+        } else {
+          console.log(
+            `${key} is not an object or is null/undefined, skipping migration`
+          );
+        }
+      });
+
+      if (hasChanges) {
+        console.log('Alter ID migration completed successfully');
+      } else {
+        console.log(
+          'No migration needed - all alter IDs are already in correct format'
+        );
+      }
+
+      return migratedPreferences;
     }
 
     // Save preferences
