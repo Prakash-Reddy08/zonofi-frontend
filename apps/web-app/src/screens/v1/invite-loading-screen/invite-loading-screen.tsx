@@ -59,17 +59,17 @@ export const InviteLoadingScreen: React.FC = () => {
     try {
       const decoded = JSON.parse(atob(encodedString));
       return {
-        fullName: decoded.fn,
-        company: decoded.co || '',
-        streetLine1: decoded.s1,
-        streetLine2: decoded.s2 || '',
-        city: decoded.c,
-        province: decoded.p,
-        postalCode: decoded.pc,
-        countryCode: decoded.cc,
-        phoneNumber: decoded.ph || '',
-        latitude: decoded.lat,
-        longitude: decoded.lng,
+        fullName: decoded?.fn || '',
+        company: decoded?.co || '',
+        streetLine1: decoded?.s1 || '',
+        streetLine2: decoded?.s2 || '',
+        city: decoded?.c || '',
+        province: decoded?.p || '',
+        postalCode: decoded?.pc || '',
+        countryCode: decoded?.cc || '',
+        phoneNumber: decoded?.ph || '',
+        latitude: decoded?.lat || 0,
+        longitude: decoded?.lng || 0,
       };
     } catch (error) {
       console.error('Failed to decode address:', error);

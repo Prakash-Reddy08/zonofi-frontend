@@ -287,7 +287,10 @@ export const useOrderDetailsScreen = () => {
       sellerWorkspaceId: seller?.workspaceId,
       customerId: inviteId,
       poFileIds: [...(orderDetails?.poFileIds || orderDetails?.poFileId)],
-      ...(shippingAddress && { shippingAddress: shippingAddress }),
+      ...(shippingAddress && {
+        shippingAddress: shippingAddress,
+        billingAddress: shippingAddress,
+      }),
       ...(checkoutNotes && { notes: checkoutNotes }),
     });
   };

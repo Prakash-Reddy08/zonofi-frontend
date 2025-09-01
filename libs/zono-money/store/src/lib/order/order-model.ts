@@ -534,6 +534,7 @@ export interface OrderCheckoutRequest {
   sellerWorkspaceId: string;
   poFileIds?: string[];
   shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
   notes?: CheckoutNotes;
 }
 
@@ -1128,7 +1129,4 @@ export interface ShippingAddress {
   longitude?: number;
 }
 
-export interface CheckoutNotes {
-  customerName66?: string;
-  pickupTime?: string;
-}
+export type CheckoutNotes = Record<string, any>;
