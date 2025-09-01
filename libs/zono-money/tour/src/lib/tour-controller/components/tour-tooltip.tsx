@@ -84,7 +84,7 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
                   }}
                   endIcon={
                     <SVGS.RightArrowComp
-                      fill="#ffffff"
+                      color="#ffffff"
                       width={20}
                       height={20}
                     />
