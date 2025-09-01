@@ -534,7 +534,7 @@ export interface OrderCheckoutRequest {
   sellerWorkspaceId: string;
   poFileIds?: string[];
   shippingAddress?: ShippingAddress;
-  notes?: Notes;
+  notes?: CheckoutNotes;
 }
 
 export interface CheckoutOrder {
@@ -1128,7 +1128,7 @@ export interface ShippingAddress {
   longitude?: number;
 }
 
-export interface Notes {
+export interface CheckoutNotes {
   customerName66?: string;
   pickupTime?: string;
 }

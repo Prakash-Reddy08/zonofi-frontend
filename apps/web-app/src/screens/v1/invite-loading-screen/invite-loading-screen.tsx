@@ -9,16 +9,12 @@ import {
   updateCurrentTooltipIndex,
   updateisSimulation,
   updateIsTourActive,
+  updateShippingAddress,
   useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
-import {
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -49,7 +45,7 @@ export const InviteLoadingScreen: React.FC = () => {
     ...searchParams.getAll('docNumber'),
   ];
   const isMember = searchParams.get('isMember') === 'true';
-  console.log('test: zonoMoney isSimulation: ', isSimulation);
+  const shippingEncoded = searchParams.get('shippingAddress');
 
   const [error, setError] = useState({
     show: false,
@@ -58,6 +54,35 @@ export const InviteLoadingScreen: React.FC = () => {
   });
 
   const [recordEngagement] = useRecordEngagementMutation();
+
+  const decodeAddress = (encodedString: string) => {
+    try {
+      const decoded = JSON.parse(atob(encodedString));
+      return {
+        fullName: decoded.fn,
+        company: decoded.co || '',
+        streetLine1: decoded.s1,
+        streetLine2: decoded.s2 || '',
+        city: decoded.c,
+        province: decoded.p,
+        postalCode: decoded.pc,
+        countryCode: decoded.cc,
+        phoneNumber: decoded.ph || '',
+        latitude: decoded.lat,
+        longitude: decoded.lng,
+      };
+    } catch (error) {
+      console.error('Failed to decode address:', error);
+      return null;
+    }
+  };
+
+  useEffect(() => {
+    if (shippingEncoded) {
+      const shippingdecodedAddress = decodeAddress(shippingEncoded);
+      dispatch(updateShippingAddress(shippingdecodedAddress));
+    }
+  }, [shippingEncoded]);
 
   useEffect(() => {
     console.log('1st console log');

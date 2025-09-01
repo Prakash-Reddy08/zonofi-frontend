@@ -17,6 +17,8 @@ import {
   getIsSimulation,
   dispatch,
   updateCurrentTooltipIndex,
+  getShippingAddress,
+  getCheckoutNotes,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -48,6 +50,8 @@ export const useOrderDetailsScreen = () => {
 
   const inviteDetails = useAppSelector(getCustomerInvite);
   const isSimulation = useAppSelector(getIsSimulation);
+  const shippingAddress = useAppSelector(getShippingAddress);
+  const checkoutNotes = useAppSelector(getCheckoutNotes);
   const { seller, inviteId, waConfig } = inviteDetails;
 
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
@@ -283,6 +287,8 @@ export const useOrderDetailsScreen = () => {
       sellerWorkspaceId: seller?.workspaceId,
       customerId: inviteId,
       poFileIds: [...(orderDetails?.poFileIds || orderDetails?.poFileId)],
+      ...(shippingAddress && { shippingAddress: shippingAddress }),
+      ...(checkoutNotes && { notes: checkoutNotes }),
     });
   };
 
