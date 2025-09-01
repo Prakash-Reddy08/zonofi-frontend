@@ -1,9 +1,14 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import { lazy } from 'react';
-import { GrowDashboard, JTBDScreen } from '../../../screens';
 
 const HomeLayout = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.HomeLayout }))
+);
+const JTBDScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.JTBDScreen }))
+);
+const GrowDashboard = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.GrowDashboard }))
 );
 
 const miscSellerAppRoutes = [

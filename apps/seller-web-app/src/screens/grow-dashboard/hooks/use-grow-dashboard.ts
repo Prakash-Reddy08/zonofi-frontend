@@ -10,14 +10,36 @@ export const useGrowDashboard = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerFunnelsAPI, getCustomerFunnelAPIResponse] =
     useLazyGetCustomerFunnelsQuery();
-  // const { salseId, marketingId, conversationId } = useMemo(() => {
-  //   const data = {};
-  //   getCustomerFunnelAPIResponse?.data?.forEach((i) => {});
-  // }, [getCustomerFunnelAPIResponse]);
+  const { salesId, marketingId, conversationId } = useMemo(() => {
+    const data = {
+      salesId: '',
+      marketingId: '',
+      conversationId: '',
+    };
+    getCustomerFunnelAPIResponse?.data?.forEach((i) => {
+      if (i.name === 'Marketing') {
+        data['marketingId'] = i.id;
+      }
+      if (i.name === 'Sales') {
+        data['salesId'] = i.id;
+      }
+      if (i.name === 'Conversations') {
+        data['conversationId'] = i.id;
+      }
+    });
+    return data;
+  }, [getCustomerFunnelAPIResponse]);
   useEffect(() => {
     getCustomerFunnelsAPI({
       sellerWorkspaceId: workspaceId,
     });
   }, []);
-  return { activeTab, setActiveTab };
+  return {
+    activeTab,
+    setActiveTab,
+    salesId,
+    marketingId,
+    conversationId,
+    getCustomerFunnelAPIResponse,
+  };
 };

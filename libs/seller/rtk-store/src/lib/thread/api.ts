@@ -18,10 +18,6 @@ import {
   UpdateThreadLastVisitRequest,
   ThreadLastVisitResponseData,
   ThreadListChannel,
-  CustomerFunnelResponse,
-  CustomerFunnelRequest,
-  CustomerFunnelGroupsRequest,
-  CustomerFunnelGroupsResponse,
 } from './model';
 import {
   updateCurrentChannel,
@@ -312,31 +308,6 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomerFunnels: builder.query<
-      CustomerFunnelResponse,
-      CustomerFunnelRequest
-    >({
-      query(arg) {
-        const { sellerWorkspaceId } = arg;
-        return {
-          url: `/hub/orgs/api/customer-funnel/workspace/${sellerWorkspaceId}`,
-          method: 'GET',
-          params: arg,
-        };
-      },
-    }),
-    getCustomerFunnelGroups: builder.query<
-      CustomerFunnelGroupsResponse,
-      CustomerFunnelGroupsRequest
-    >({
-      query(arg) {
-        return {
-          url: `/hub/orgs/api/customer-funnel/${arg.funnelId}/groups`,
-          method: 'GET',
-          params: arg.params,
-        };
-      },
-    }),
   }),
 });
 
@@ -350,6 +321,4 @@ export const {
   useGetThreadsListMutation,
   useAddMessageReactionMutation,
   useUpdateThreadLastVisitTimeMutation,
-  useLazyGetCustomerFunnelsQuery,
-  useLazyGetCustomerFunnelGroupsQuery,
 } = threadApi;

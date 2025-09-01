@@ -22,7 +22,7 @@ export const GrowDashboardChannelItem: React.FC<
         onClick={onClick}
         width={'20px'}
         height={'20px'}
-        className="thread-dashboard-channel-item-redirect-icon"
+        className="grow-dashboard-channel-item-redirect-icon"
       />
     </div>
   );

@@ -7,20 +7,30 @@ import {
   GrowDashboardMarketingView,
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
+import { LoadingSpinner } from '@zonofi/shared';
 
 export const GrowDashboard: React.FC = () => {
-  const { activeTab, setActiveTab } = useGrowDashboard();
-  return (
-    <div className="threads-dashboard primary-font-regular">
+  const {
+    activeTab,
+    setActiveTab,
+    salesId,
+    marketingId,
+    conversationId,
+    getCustomerFunnelAPIResponse,
+  } = useGrowDashboard();
+  return getCustomerFunnelAPIResponse.isFetching ? (
+    <LoadingSpinner size={'large'} />
+  ) : (
+    <div className="grow-dashboard primary-font-regular">
       <GrowDashboardHeader activeTab={activeTab} setActiveTab={setActiveTab} />
       <div className="divider" />
-      <div className="threads-dashboard-categories-container">
+      <div className="grow-dashboard-categories-container">
         {activeTab === 1 ? (
-          <GrowDashboardSalesView />
+          <GrowDashboardSalesView id={salesId} />
         ) : activeTab === 2 ? (
-          <GrowDashboardMarketingView />
+          <GrowDashboardMarketingView id={marketingId} />
         ) : (
-          <GrowDashboardConversationView />
+          <GrowDashboardConversationView id={conversationId} />
         )}
       </div>
     </div>
