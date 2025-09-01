@@ -59,6 +59,7 @@ export const GroupsScreen: React.FC = () => {
     lastPath,
     openWorkflowDrawer,
     setOpenWorkflowDrawer,
+    foldersData,
   } = useGroups();
 
   return (
@@ -100,6 +101,7 @@ export const GroupsScreen: React.FC = () => {
             selectedMember={selectedMember}
             lastPath={lastPath}
             setOpenWorkflowDrawer={setOpenWorkflowDrawer}
+            foldersData={foldersData}
           />
           <GroupsCustomerList
             selectedGroupId={selectedGroupId}
@@ -140,6 +142,7 @@ export const GroupsScreen: React.FC = () => {
               ? openWorkflowDrawer?.id
               : undefined
           }
+          setCreateGroupDrawerState={setCreateGroupDrawerState}
         />
 
         <SearchSelectCustomersDrawer

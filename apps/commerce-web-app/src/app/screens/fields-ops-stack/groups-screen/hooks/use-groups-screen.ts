@@ -371,6 +371,10 @@ export const useGroups = () => {
   }, [createFolderRes]);
 
   useEffect(() => {
+    fetchAllGroups();
+  }, []);
+
+  useEffect(() => {
     if (addGroupMemberResponse?.isSuccess) {
       fetchAllGroups();
       setSearchSelectCustomerDrawer(false);
@@ -645,6 +649,12 @@ export const useGroups = () => {
     }
   }, [updateGroupResponse]);
 
+  const foldersData = {
+    data: [...customerLifeCycleFolders, ...segments, ...routes],
+    isLoading: allGroupsResponse?.isLoading,
+    isError: allGroupsResponse?.isError,
+  };
+
   return {
     tabs,
     selectedTab,
@@ -659,6 +669,7 @@ export const useGroups = () => {
     onUpdateGroup,
     createGroupResponse,
     folders: folders,
+    foldersData,
     onCreateFolder,
     selectedMember,
     setSelectedMember,
