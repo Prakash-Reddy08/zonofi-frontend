@@ -18,6 +18,7 @@ import {
   Divider,
   CampaignWeeklyRecurrenceCard,
   CampaignMonthlyRecurrenceCard,
+  ACTUAL_WIDTH,
 } from '@zonofi/zono-app';
 import {
   useAppSelector,
@@ -183,17 +184,26 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             style={[
               globalStyles.p8,
               globalStyles.borderRd8,
+              globalStyles.flexRow,
               { backgroundColor: colors['lightTheme'].lightIceBlue },
             ]}
           >
+            <SVGS.InfoIcon width={18} height={18} />
             <Text
               style={[
-                globalStyles.ttHovesMediumItalic12,
-                { color: colors['lightTheme'].black },
+                globalStyles.ttHovesMedium12,
+                globalStyles.mL4,
+                {
+                  color: colors['lightTheme'].black,
+                  maxWidth: ACTUAL_WIDTH * 0.7,
+                  fontStyle: 'italic',
+                },
               ]}
             >
               {'Tip: '}
-              <Text style={[globalStyles.ttHovesRegular12]}>
+              <Text
+                style={[globalStyles.ttHovesRegular12, { fontStyle: 'italic' }]}
+              >
                 {
                   'Always schedule campaign for 10:00 AM to reach early morning buyers and boost visibility.'
                 }
@@ -298,6 +308,43 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             rightTextStyle={{ opacity: time ? 1 : 0.4 }}
             containerStyle={{ marginVertical: 0, marginBottom: 20 }}
           />
+
+          {startDate && (
+            <View
+              style={[
+                globalStyles.p8,
+                globalStyles.borderRd4,
+                globalStyles.flexRow,
+                { backgroundColor: colors['lightTheme'].lightIceBlue },
+              ]}
+            >
+              <SVGS.InfoIcon width={18} height={18} />
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  globalStyles.mL4,
+                  {
+                    color: colors['lightTheme'].black,
+                    maxWidth: ACTUAL_WIDTH * 0.7,
+                  },
+                ]}
+              >
+                {`Occurs ${repeatCount === '1' ? 'every' : repeatCount} ${
+                  recurrenceType === RecurrenceTypeEnum.DAY
+                    ? 'day'
+                    : recurrenceType === RecurrenceTypeEnum.WEEK
+                      ? recurrenceDaysByWeek.join(' , ')
+                      : `month ${
+                          monthlyRecurrenceDayType === 'on_day'
+                            ? `on day ${monthlyRecurrenceInput}`
+                            : `on ${monthlyRecurrenceState.weekNumber} ${monthlyRecurrenceState.dayOfWeek}`
+                        }`
+                } starting ${moment(startDate).format('DD/MM/YYYY')} ${
+                  time ? ` at ${moment(time).format('hh:mm A')}` : ''
+                }`}
+              </Text>
+            </View>
+          )}
         </CampaignReviewSwitchCard>
 
         {/* Assign Team Member */}
