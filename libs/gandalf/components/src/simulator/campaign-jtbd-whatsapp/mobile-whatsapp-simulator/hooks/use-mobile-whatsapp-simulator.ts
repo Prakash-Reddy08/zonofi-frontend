@@ -23,6 +23,8 @@ import {
   getFeedbackCount,
   updateFeedbackCount,
   getShowAgentWorkingModal,
+  finService,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -241,6 +243,13 @@ export const useMobileWhatsappSimulator = ({
   const sendWhatsappMessage = () => {
     if (!isEmpty(msgText.trim())) {
       const msgUUID = updateReduxStateForMessage();
+      finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SEND_MESSAGE, {
+        name: customer?.name || '',
+        customerPhone: customer?.telephone?.slice(1) || '',
+        messageText: msgText.trim(),
+        intent: 'trial',
+        _id: msgUUID,
+      });
       publishWhatsappMessage({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',

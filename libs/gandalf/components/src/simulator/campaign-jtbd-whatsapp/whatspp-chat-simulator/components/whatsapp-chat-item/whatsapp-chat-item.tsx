@@ -17,7 +17,9 @@ import './whatsapp-chat-item.scss';
 // import { MenuItem } from '../../../../common/interface';
 import {
   dispatch,
+  finService,
   getIsTourActive,
+  TrackEventType,
   updateActiveTourTooltipIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -280,6 +282,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             }
             onClick={() => {
               if (!feedback) {
+                finService.trackEvent(
+                  TrackEventType.SIGNUP_SIMULATOR_GOOD_FEEDBACK
+                );
                 publishReaction(msgId, '👍', reply?.text || '');
               }
             }}
@@ -304,6 +309,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             }
             onClick={() => {
               if (!feedback) {
+                finService.trackEvent(
+                  TrackEventType.SIGNUP_SIMULATOR_POOR_FEEDBACK
+                );
                 publishReaction(msgId, '👎', reply?.text || '');
               }
             }}
