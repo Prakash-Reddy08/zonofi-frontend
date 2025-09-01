@@ -102,12 +102,26 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const [monthlyRecurrenceInput, setMonthlyRecurrenceInput] =
     useState<string>('');
 
-  useEffect(() => {
+  const resetAllStates = () => {
+    // Date & time
     setStartDate(null);
     setEndDate(null);
+    setOpenTime(false);
     setTime(null);
-    setRecurrenceType(RecurrenceTypeEnum.DAY);
+
+    // Repeat & recurrence type
     setRepeatCount('1');
+    setRecurrenceType(RecurrenceTypeEnum.DAY);
+    setRecurrenceDaysByWeek([]);
+
+    // Monthly recurrence
+    setMonthlyRecurrenceDayType('');
+    setMonthlyRecurrenceState({ weekNumber: '', dayOfWeek: '' });
+    setMonthlyRecurrenceInput('');
+  };
+
+  useEffect(() => {
+    resetAllStates();
   }, [campaignTiming]);
 
   // 🔹 Date confirm
