@@ -423,7 +423,10 @@ export const useGroups = () => {
         isAutomatic: payload?.isAutomatic || false,
         isDefaultLifeCycle: false,
         name: payload.name,
-        parentId: selectedGroupId ?? folders?.[0]?.id,
+        parentId:
+          selectedGroupId && !_.isEmpty(selectedGroupId)
+            ? selectedGroupId
+            : folders?.[0]?.id,
         description: payload.description,
         emojiId: payload.emojiId,
         customerGroupType: payload.customerGroupType,
