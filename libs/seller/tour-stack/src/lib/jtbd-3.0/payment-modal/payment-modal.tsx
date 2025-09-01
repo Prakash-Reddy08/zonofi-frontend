@@ -70,12 +70,18 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           }}
           // className="pricing-modal"
           className={`pricing-modal 
-    ${
-      currentScreen === 'paymentSuccessful' || currentScreen === 'paymentFailed'
-        ? 'success-failed-modal'
-        : ''
-    } 
-    ${currentScreen === 'purchasePlan' ? 'purchase-plan-modal' : ''}`}
+            ${
+              currentScreen === 'paymentSuccessful' ||
+              currentScreen === 'paymentFailed'
+                ? 'success-failed-modal'
+                : ''
+            } 
+            ${currentScreen === 'purchasePlan' ? 'purchase-plan-modal' : ''} 
+            ${
+              currentScreen === 'userAgreement'
+                ? 'userAgreement-terms-modal'
+                : ''
+            }`}
         >
           {!donstShowOverlay && (
             <img
