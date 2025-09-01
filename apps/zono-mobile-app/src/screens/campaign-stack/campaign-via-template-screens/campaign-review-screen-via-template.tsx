@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   Text,
@@ -22,14 +22,34 @@ import {
   ActiveDateFieldEnum,
   RecurrenceTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { TimePickerModal } from 'react-native-paper-dates';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 const recurrenceTypesData = [
   { label: 'Day', value: RecurrenceTypeEnum.DAY },
   { label: 'Week', value: RecurrenceTypeEnum.WEEK },
   { label: 'Month', value: RecurrenceTypeEnum.MONTH },
+];
+
+const recurrenceDaysBy_Week = [
+  { label: 'S', value: 'sunday' },
+  { label: 'M', value: 'monday' },
+  { label: 'T', value: 'tuesday' },
+  { label: 'W', value: 'wednesday' },
+  { label: 'T', value: 'thursday' },
+  { label: 'F', value: 'friday' },
+  { label: 'S', value: 'saturday' },
+];
+
+const recurrenceDaysBy_Week_Monthly = [
+  { label: 'Sunday', value: '1' },
+  { label: 'Monday', value: '2' },
+  { label: 'Tuesday', value: '3' },
+  { label: 'Wednesday', value: '4' },
+  { label: 'Thursday', value: '5' },
+  { label: 'Friday', value: '6' },
+  { label: 'Saturday', value: '7' },
 ];
 
 export const CampaignReviewScreenViaTemplate: React.FC<
@@ -43,6 +63,8 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const onGoBack = () => {
     navigation.goBack();
   };
+
+  const assignTeamMemberModal = useRef<BottomSheetModal>(null);
 
   const [campaignTiming, setCampaignTiming] = useState<CampaignTimingEnum>(
     CampaignTimingEnum.SCHEDULE,
@@ -68,6 +90,10 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   // 🔹 Add state for recurrence type
   const [recurrenceType, setRecurrenceType] = useState<string>(
     RecurrenceTypeEnum.DAY,
+  );
+
+  const [recurrenceDaysByWeek, setRecurrenceDaysByWeek] = useState<string[]>(
+    [],
   );
 
   useEffect(() => {
@@ -205,6 +231,56 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             onChangeRecurrence={(text) => setRecurrenceType(text)}
             recurrenceTypesData={recurrenceTypesData}
           />
+          {recurrenceType === RecurrenceTypeEnum.WEEK && (
+            <View
+              style={[
+                globalStyles.flexRowAlCenter,
+                globalStyles.gap6,
+                globalStyles.mT10,
+              ]}
+            >
+              {recurrenceDaysBy_Week.map((day) => (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  key={day.value}
+                  style={[
+                    globalStyles.borderRd50,
+                    globalStyles.borderWidth1,
+                    globalStyles.alCentJcCenter,
+                    {
+                      borderColor: colors['lightTheme'].dimGray,
+                      width: 28,
+                      height: 28,
+                      backgroundColor: recurrenceDaysByWeek.includes(day.value)
+                        ? colors['lightTheme'].black
+                        : 'transparent',
+                    },
+                  ]}
+                  onPress={() => {
+                    setRecurrenceDaysByWeek((prev) => {
+                      if (prev.includes(day.value)) {
+                        return prev.filter((d) => d !== day.value);
+                      }
+                      return [...prev, day.value];
+                    });
+                  }}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      {
+                        color: recurrenceDaysByWeek.includes(day.value)
+                          ? colors['lightTheme'].white
+                          : colors['lightTheme'].black,
+                      },
+                    ]}
+                  >
+                    {day.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
 
           <CampaignReviewOptionPicker
             title={'End Date'}
@@ -222,7 +298,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         </CampaignReviewSwitchCard>
 
         {/* Assign Team Member */}
-        <CampaignReviewSwitchCard
+        {/* <CampaignReviewSwitchCard
           title="Assign Team Member"
           description="Enable this to automatically assign a team member to new customers in this campaign."
           enabled={assignMember}
@@ -240,6 +316,9 @@ export const CampaignReviewScreenViaTemplate: React.FC<
               globalStyles.gap10,
               { backgroundColor: colors['lightTheme'].black },
             ]}
+            onPress={() => {
+              assignTeamMemberModal.current?.present();
+            }}
           >
             <Icon
               type={'ionicon'}
@@ -256,7 +335,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
               {'Assign Members'}
             </Text>
           </TouchableOpacity>
-        </CampaignReviewSwitchCard>
+        </CampaignReviewSwitchCard> */}
       </ScrollView>
 
       {/* 🔹 Single DatePickerModal for both Start/End */}
@@ -290,6 +369,8 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         hours={new Date().getHours()}
         minutes={0}
       />
+
+      <CampaignAssignMemberModal ref={assignTeamMemberModal} />
     </ScreenWrapper>
   );
 };

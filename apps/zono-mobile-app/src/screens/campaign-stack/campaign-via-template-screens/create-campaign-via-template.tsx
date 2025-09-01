@@ -293,24 +293,26 @@ export const CreateCampaignViaTemplate: React.FC<
         </KeyboardAvoidingView>
       )}
 
-      {!states.customMessageModal && !states.isKeyboardShow && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
-          ]}
-        >
-          <GradientButton
-            onPress={onContinuePress}
-            text={Strings.CONTINUE}
-            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            disabled={isContinueButtonDisabled || showLoader}
-            isLoading={false}
-          />
-        </View>
-      )}
+      {!states.customMessageModal &&
+        !states.isKeyboardShow &&
+        !isContinueButtonDisabled && (
+          <View
+            style={[
+              globalStyles.posAbsolute,
+              globalStyles.posLeft16,
+              globalStyles.posRight16,
+              isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
+            ]}
+          >
+            <GradientButton
+              onPress={onContinuePress}
+              text={Strings.CONTINUE}
+              gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+              disabled={showLoader}
+              isLoading={false}
+            />
+          </View>
+        )}
 
       <CampaignHighlightOptionModal
         highlightedMessageOptionData={highlightedMessageData}

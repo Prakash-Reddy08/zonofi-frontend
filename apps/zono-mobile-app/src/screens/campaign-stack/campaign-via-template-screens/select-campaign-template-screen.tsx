@@ -54,11 +54,11 @@ export const SelectCampaignTemplateScreen: React.FC<
   const subHeaderText = useGetHeaderText().subHeaderText;
   const steps = isFromPromotion
     ? [
-        { id: 1, label: 'Select Template' },
-        { id: 2, label: 'Campaign' },
+        { id: 1, label: 'Template' },
+        { id: 2, label: 'Details' },
         { id: 3, label: 'Products' },
-        { id: 4, label: 'Customers' },
-        { id: 5, label: 'Review' },
+        { id: 4, label: 'Audience' },
+        { id: 5, label: 'Settings' },
       ]
     : [
         { id: 1, label: 'Select Template' },

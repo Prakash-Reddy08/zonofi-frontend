@@ -43,4 +43,9 @@ export const highlightedMessageOptions = [
     value: '',
     label: 'seller_waba_number_wa.me_link',
   },
+  {
+    id: 7,
+    value: '',
+    label: 'product',
+  },
 ];
