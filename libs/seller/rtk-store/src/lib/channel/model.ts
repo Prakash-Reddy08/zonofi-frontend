@@ -994,24 +994,31 @@ export interface GetBotResponsesRequest {
   params: {
     sellerWorkspaceId: string;
     workspaceId: string;
+    cursor?: string;
+    inviteIds?: string[];
+    pageSize?: number;
   };
   id: string;
 }
-export type GetBotResponsesResponse = {
-  id: string;
-  createdAt: string;
-  typebotId: string;
-  variables: {
+export interface GetBotResponsesResponse {
+  data: {
     id: string;
-    name: string;
-    value: string;
-    isSessionVariable: boolean;
+    createdAt: string;
+    typebotId: string;
+    variables: {
+      id: string;
+      name: string;
+      value: string;
+      isSessionVariable: boolean;
+    }[];
+    metadata: {
+      name: string;
+    };
+    isCompleted: boolean;
+    hasStarted: boolean;
+    isArchived: boolean;
+    lastChatSessionId: any;
   }[];
-  metadata: {
-    name: string;
-  };
-  isCompleted: boolean;
-  hasStarted: boolean;
-  isArchived: boolean;
-  lastChatSessionId: any;
-}[];
+  nextCursor?: string;
+  previousCursors?: string[];
+}

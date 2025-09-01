@@ -201,7 +201,7 @@ export const useErpColumnMapping = () => {
         },
       });
     }
-  }, [activeStep]);
+  }, [activeStep, rowNumber]);
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {

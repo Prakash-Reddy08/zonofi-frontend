@@ -533,6 +533,9 @@ export interface OrderCheckoutRequest {
   customerId: string;
   sellerWorkspaceId: string;
   poFileIds?: string[];
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
+  notes?: CheckoutNotes;
 }
 
 export interface CheckoutOrder {
@@ -1111,3 +1114,19 @@ export interface OrderSearchParameter {
   value: string;
   updateSearchValue?: string | string[];
 }
+
+export interface ShippingAddress {
+  fullName?: string;
+  company?: string;
+  streetLine1?: string;
+  streetLine2?: string;
+  city?: string;
+  province?: string;
+  postalCode?: string;
+  countryCode?: string;
+  phoneNumber?: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+export type CheckoutNotes = Record<string, any>;

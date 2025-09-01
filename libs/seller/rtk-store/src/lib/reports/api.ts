@@ -418,7 +418,7 @@ export const reportsApi = Api.injectEndpoints({
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: [],
+                  customers: [],
                   cfa: fulfillmentsInputItems,
                 },
               })
@@ -582,7 +582,7 @@ export const reportsApi = Api.injectEndpoints({
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: [],
+                  customers: [],
                   cfa: fulfillmentsInputItems,
                   salesmen: salesManInputItems,
                   // tags: tagsItems,
@@ -803,7 +803,7 @@ export const reportsApi = Api.injectEndpoints({
                   refOrderNumber: orderNumberDataInputItems,
                   dueDate: dueDateDataInputItems,
                   dispatchDate: dispatchDateDataInputItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
@@ -946,7 +946,7 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   category: categoriesInputItems,
                   division: divisionInputItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
@@ -1017,7 +1017,7 @@ export const reportsApi = Api.injectEndpoints({
                   district: districtInputItems,
                   state: stateInputItems,
                   pincode: pincodeInputItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
@@ -1096,7 +1096,7 @@ export const reportsApi = Api.injectEndpoints({
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: [],
+                  customers: [],
                   paymentStatus: paymentStatusInputItems,
                   // orderNumber: orderNumberInputItems,
                 },
@@ -1178,7 +1178,7 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   fulfillments: fulfillmentsInputItems,
                   tags: tagsItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
