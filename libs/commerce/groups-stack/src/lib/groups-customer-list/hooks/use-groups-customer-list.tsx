@@ -231,13 +231,14 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
             selectedIds?.length === 1
               ? 'customer'
               : `${selectedIds?.length} customers`
-          } removed successfully`,
+          } moved successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
         })
       );
       setSelectedIds([]);
       fetchGroupMembers();
+      fetchAllGroups();
     } else if (moveGroupMembersResponse?.isError) {
       setSelectedIds([]);
       dispatch(

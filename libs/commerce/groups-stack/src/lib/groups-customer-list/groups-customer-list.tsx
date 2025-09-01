@@ -271,41 +271,44 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                     ...globalStyles.flexRowAlCenter,
                   }}
                 >
-                  <div className="create-customer-button">
-                    <Button
-                      variant="outlined"
-                      startIcon={
-                        <SHARED_SVGS.AddCircleUnfilled
-                          color="#33a7e8"
-                          width={20}
-                          height={20}
-                        />
-                      }
-                      endIcon={null}
-                      onClick={() => {
-                        setSearchSelectCustomerDrawer(true);
-                      }}
-                      sx={{
-                        color: '#33A7E8',
-                        textTransform: 'none',
-                        backgroundColor: 'transparent',
-                        borderColor: 'transparent',
-                        '&:hover': {
-                          backgroundColor: '#e0f2fe',
-                          borderColor: '#33A7E8',
-                        },
-                        fontSize: {
-                          xs: 14,
-                          sm: 14,
-                          md: 14,
-                          lg: 14,
-                          xl: 16,
-                        },
-                      }}
-                    >
-                      <span className="primary-font-semibold">Assign</span>
-                    </Button>
-                  </div>
+                  {selectedCustomerGroupType !== 'CUSTOMER_LIFE_CYCLE' && (
+                    <div className="create-customer-button">
+                      <Button
+                        variant="outlined"
+                        startIcon={
+                          <SHARED_SVGS.AddCircleUnfilled
+                            color="#33a7e8"
+                            width={20}
+                            height={20}
+                          />
+                        }
+                        endIcon={null}
+                        onClick={() => {
+                          setSearchSelectCustomerDrawer(true);
+                        }}
+                        sx={{
+                          color: '#33A7E8',
+                          textTransform: 'none',
+                          backgroundColor: 'transparent',
+                          borderColor: 'transparent',
+                          '&:hover': {
+                            backgroundColor: '#e0f2fe',
+                            borderColor: '#33A7E8',
+                          },
+                          fontSize: {
+                            xs: 14,
+                            sm: 14,
+                            md: 14,
+                            lg: 14,
+                            xl: 16,
+                          },
+                        }}
+                      >
+                        <span className="primary-font-semibold">Assign</span>
+                      </Button>
+                    </div>
+                  )}
+
                   {selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' && (
                     <>
                       <div
@@ -389,153 +392,92 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           }}
         />
       ) : groupMembersData?.data?.length === 0 ? (
-        selectedCustomerGroupType === 'ROUTE' ? (
-          <EmptyViewNew
-            imageUrl={
-              _.isUndefined(selectedMember)
-                ? SHARED_PNGS.NoRoutes
-                : SHARED_PNGS.NoCustomers
-            }
-            heading={_.isUndefined(selectedMember) ? 'Routes' : 'Customers'}
-            text={
-              _.isUndefined(selectedMember)
-                ? 'Use routes to organize and optimize your beat plan.'
-                : 'No Assigned customers to this route'
-            }
-            textContainerStyles={{
-              width: '380px',
-            }}
-            button={
-              <div className="create-customer-button">
-                <Button
-                  startIcon={
-                    <CustomSvg
-                      svg={SHARED_SVGS.plusIconComponent}
-                      height={14}
-                      width={14}
-                      colors={{
-                        fill: '#fff',
-                      }}
-                    />
+        <EmptyViewNew
+          imageUrl={
+            _.isUndefined(selectedMember)
+              ? SHARED_PNGS.NoRoutes
+              : SHARED_PNGS.NoCustomers
+          }
+          heading={_.isUndefined(selectedMember) ? 'Routes' : 'Customers'}
+          text={
+            _.isUndefined(selectedMember)
+              ? 'Use routes to organize and optimize your beat plan.'
+              : `No Assigned customers to this ${
+                  selectedCustomerGroupType === 'ROUTE'
+                    ? 'route'
+                    : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
+                    ? 'Group'
+                    : 'Segment'
+                }`
+          }
+          textContainerStyles={{
+            width: '380px',
+          }}
+          button={
+            <div className="create-customer-button">
+              <Button
+                startIcon={
+                  <CustomSvg
+                    svg={SHARED_SVGS.plusIconComponent}
+                    height={14}
+                    width={14}
+                    colors={{
+                      fill: '#fff',
+                    }}
+                  />
+                }
+                onClick={() => {
+                  if (_.isUndefined(selectedMember)) {
+                    setCreateGroupDrawerState({
+                      open: true,
+                      type: selectedCustomerGroupType,
+                      groupId: '',
+                      isEdit: true,
+                    });
+                  } else {
+                    setSearchSelectCustomerDrawer(true);
                   }
-                  onClick={() => {
-                    if (_.isUndefined(selectedMember)) {
-                      setCreateGroupDrawerState({
-                        open: true,
-                        type: 'ROUTE',
-                        groupId: '',
-                        isEdit: true,
-                      });
-                    } else {
-                      setSearchSelectCustomerDrawer(true);
-                    }
-                  }}
-                  sx={{
-                    color: '#fff',
-                    textTransform: 'none',
+                }}
+                sx={{
+                  color: '#fff',
+                  textTransform: 'none',
+                  backgroundColor: '#32A7E8',
+                  borderColor: 'transparent',
+                  padding: '12px 16px',
+                  '&:hover': {
                     backgroundColor: '#32A7E8',
                     borderColor: 'transparent',
-                    padding: '12px 16px',
-                    '&:hover': {
-                      backgroundColor: '#32A7E8',
-                      borderColor: 'transparent',
-                    },
-                    fontSize: {
-                      xs: 14,
-                      sm: 14,
-                      md: 14,
-                      lg: 14,
-                      xl: 16,
-                    },
-                  }}
-                >
-                  <GetString
-                    text={
-                      _.isUndefined(selectedMember) ? 'Create Route' : 'Assign'
-                    }
-                    fontSize="14px"
-                    fontStyle="semibold"
-                    fontColor="#fff"
-                  />
-                </Button>
-              </div>
-            }
-          />
-        ) : (
-          <EmptyViewNew
-            imageUrl={
-              _.isUndefined(selectedMember)
-                ? SHARED_PNGS.NoSegmentsImage
-                : SHARED_PNGS.NoCustomers
-            }
-            heading={_.isUndefined(selectedMember) ? 'Segments' : 'Customers'}
-            text={
-              _.isUndefined(selectedMember)
-                ? 'Segments are used to create customer segments'
-                : 'No Assigned customers to this segment'
-            }
-            textContainerStyles={{
-              width: '380px',
-            }}
-            button={
-              <div className="create-customer-button">
-                <Button
-                  startIcon={
-                    <CustomSvg
-                      svg={SHARED_SVGS.plusIconComponent}
-                      height={14}
-                      width={14}
-                      colors={{
-                        fill: '#fff',
-                      }}
-                    />
+                  },
+                  fontSize: {
+                    xs: 14,
+                    sm: 14,
+                    md: 14,
+                    lg: 14,
+                    xl: 16,
+                  },
+                }}
+              >
+                <GetString
+                  text={
+                    _.isUndefined(selectedMember)
+                      ? `Create ${
+                          selectedCustomerGroupType === 'ROUTE'
+                            ? 'route'
+                            : selectedCustomerGroupType ===
+                              'CUSTOMER_LIFE_CYCLE'
+                            ? 'Group'
+                            : 'Segment'
+                        }`
+                      : 'Assign'
                   }
-                  onClick={() => {
-                    if (_.isUndefined(selectedMember)) {
-                      setCreateGroupDrawerState({
-                        open: true,
-                        type: 'SEGMENT',
-                        groupId: '',
-                        isEdit: true,
-                      });
-                    } else {
-                      setSearchSelectCustomerDrawer(true);
-                    }
-                  }}
-                  sx={{
-                    color: '#fff',
-                    textTransform: 'none',
-                    backgroundColor: '#32A7E8',
-                    borderColor: 'transparent',
-                    padding: '12px 16px',
-                    '&:hover': {
-                      backgroundColor: '#32A7E8',
-                      borderColor: 'transparent',
-                    },
-                    fontSize: {
-                      xs: 14,
-                      sm: 14,
-                      md: 14,
-                      lg: 14,
-                      xl: 16,
-                    },
-                  }}
-                >
-                  <GetString
-                    text={
-                      _.isUndefined(selectedMember)
-                        ? 'Create Segment'
-                        : 'Assign'
-                    }
-                    fontSize="14px"
-                    fontStyle="semibold"
-                    fontColor="#fff"
-                  />
-                </Button>
-              </div>
-            }
-          />
-        )
+                  fontSize="14px"
+                  fontStyle="semibold"
+                  fontColor="#fff"
+                />
+              </Button>
+            </div>
+          }
+        />
       ) : (
         <AllInclusiveTable
           columns={columns}
@@ -562,6 +504,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           options={folders}
           onMoveGroupMembers={onMoveGroupMembers}
           toGroupId={toGroupId}
+          selectedGroupId={selectedGroupId}
           setToGroupId={setToGroupId}
           showMoveAction={selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'}
         />
