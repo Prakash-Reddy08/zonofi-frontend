@@ -13,7 +13,11 @@ import {
   useUrlDateRange,
   View,
 } from '@zonofi/seller-hub';
-import { dispatch, updateSendInvoiceType } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  updateSelectedItemsMap,
+  updateSendInvoiceType,
+} from '@zonofi/zono-money-store';
 
 export const InvoiceDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -24,16 +28,24 @@ export const InvoiceDetailsScreen: React.FC = () => {
   const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
   const onInvoicePress = useCallback(() => {
-    dispatch(updateSendInvoiceType('sendInvoices'));
+    console.log(
+      'updating redux state with current invoiceDetails : ',
+      invoiceDetails
+    );
+    invoiceDetails && dispatch(updateSelectedItemsMap(invoiceDetails));
     updateRange(appliedDateRange);
     navigate(SELLER_WEBAPP_ROUTES.SEND_INVOICES);
-  }, []);
+  }, [invoiceDetails]);
 
   const onPaymentRequest = useCallback(() => {
-    dispatch(updateSendInvoiceType('paymentRequest'));
+    console.log(
+      'updating redux state with current invoiceDetails : ',
+      invoiceDetails
+    );
+    invoiceDetails && dispatch(updateSelectedItemsMap(invoiceDetails));
     updateRange(appliedDateRange);
     navigate(SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST);
-  }, []);
+  }, [invoiceDetails]);
 
   return (
     <ScreenWrapper

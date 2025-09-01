@@ -10,7 +10,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 import './group-select.scss';
-import { FolderItem } from '@zonofi/seller-rtk-store';
+import { FolderItem, TransitionRuleType } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 interface GroupSelectProps {
@@ -18,6 +18,7 @@ interface GroupSelectProps {
   selectedId: string | null;
   onSelect: (groupId: string, groupName: string) => void;
   existedIds?: string[];
+  fromCreateGroup?: boolean;
 }
 
 export const GroupSelect: React.FC<GroupSelectProps> = ({
@@ -25,6 +26,7 @@ export const GroupSelect: React.FC<GroupSelectProps> = ({
   selectedId,
   onSelect,
   existedIds = [],
+  fromCreateGroup = false,
 }) => {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');
@@ -120,11 +122,15 @@ export const GroupSelect: React.FC<GroupSelectProps> = ({
                   key={group.id}
                   selected={selectedId === group.id}
                   disabled={isDisabled}
-                  onClick={() => !isDisabled && onSelect(group.id, group.name)}
+                  onClick={() =>
+                    !isDisabled &&
+                    onSelect(group.id, TransitionRuleType.SPECIFIC)
+                  }
                   sx={{
                     pl: (level + 1) * 2,
                     cursor: isDisabled ? 'default' : 'pointer',
                     opacity: isDisabled ? 0.5 : 1,
+                    '&:hover': { backgroundColor: '#EBF6FD' },
                   }}
                 >
                   <ListItemIcon sx={{ marginRight: '12px', minWidth: 'unset' }}>
@@ -150,9 +156,49 @@ export const GroupSelect: React.FC<GroupSelectProps> = ({
       className="fs-popover"
       style={{ minWidth: '30.9%', paddingBottom: '8px' }}
     >
-      <Box p={1}>
+      {fromCreateGroup && (
+        <>
+          <ListItem
+            onClick={() => {
+              onSelect('', TransitionRuleType.ALLOW_ALL_FROM);
+            }}
+            sx={{
+              cursor: 'pointer',
+              '&:hover': { backgroundColor: '#EBF6FD' },
+            }}
+          >
+            <Box>
+              <ListItemText primary={'Any'} className="primary-font-regular" />
+            </Box>
+          </ListItem>
+          <ListItem
+            onClick={() => {
+              onSelect('', TransitionRuleType.PREVENT_ALL_FROM);
+            }}
+            sx={{
+              cursor: 'pointer',
+              '&:hover': { backgroundColor: '#EBF6FD' },
+            }}
+          >
+            <Box>
+              <ListItemText primary={'None'} className="primary-font-regular" />
+            </Box>
+          </ListItem>
+
+          <Divider />
+          <Box p={1}>
+            <ListItemText
+              primary={'CUSTOMER LIFE CYCLE GROUPS'}
+              className="primary-font-regular"
+              style={{ fontSize: 12, color: '#8C8C8C' }}
+            />
+          </Box>
+        </>
+      )}
+
+      <Box>
         <InputBase
-          placeholder="Search folders"
+          placeholder="Search Groups"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="fs-search primary-font-regular"

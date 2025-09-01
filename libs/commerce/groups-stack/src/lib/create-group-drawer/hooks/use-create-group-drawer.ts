@@ -244,15 +244,16 @@ export const useCreateGroup = ({
     }
   }, []);
 
-  const applyFilterButttonStatus = segmentDetailsState?.segmentRules?.every(
-    (item) =>
-      !_.isEmpty(item?.metricId) &&
-      (!_.isEmpty(item?.metricPeriod) ||
-        item?.metricName === 'Number of days since last order') &&
-      (!_.isEmpty(item?.metricValue) ||
-        (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
-      !_.isEmpty(item?.operator)
-  );
+  const applyFilterButttonStatus =
+    segmentDetailsState?.segmentRules?.every(
+      (item) =>
+        !_.isEmpty(item?.metricId) &&
+        (!_.isEmpty(item?.metricPeriod) ||
+          item?.metricName === 'Number of days since last order') &&
+        (!_.isEmpty(item?.metricValue) ||
+          (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
+        !_.isEmpty(item?.operator)
+    ) || !isAutomatic;
 
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;

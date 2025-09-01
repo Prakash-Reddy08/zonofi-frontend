@@ -82,7 +82,10 @@ export const useInvoiceList = () => {
   const onInvoiceItemPress = (invoice: Invoice) => {
     selectInvoice
       ? dispatch(updateSelectedItemsMap(invoice))
-      : navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
+      : (() => {
+          pathname === SELLER_WEBAPP_ROUTES.INVOICES_LIST &&
+            navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
+        })();
   };
 
   const handleSelectAll = (invoiceData: Invoice[]) => {
@@ -211,6 +214,7 @@ export const useInvoiceList = () => {
       (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isFetching),
     filterPage,
     setFilterPage,
+    selectInvoice,
     setSelectInvoice,
     handleSendBulkInvoice,
     showSendInvoiceSuccessModal,
