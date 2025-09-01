@@ -147,37 +147,42 @@ export const EmbeddedSignupScreen: React.FC<{
     })(document, 'script', 'facebook-jssdk');
 
     window.addEventListener('message', async (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        const logPayload = {
-          logs: [
-            {
-              level: 'INFO',
-              message: 'Page loaded successfully',
-              metadata: data,
-              source: 'page-tracker',
-              userId: userId,
-              sessionId: '',
-              timestamp: Date.now(),
-            },
-          ],
-        };
-        ApiLogs(logPayload);
-      } catch (err) {
-        const logPayload = {
-          logs: [
-            {
-              level: 'INFO',
-              message: 'Page loaded successfully',
-              metadata: event,
-              source: 'page-tracker',
-              userId: userId,
-              sessionId: '',
-              timestamp: Date.now(),
-            },
-          ],
-        };
-        ApiLogs(logPayload);
+      if (
+        event.origin === 'https://www.facebook.com' ||
+        event.origin === 'https://web.facebook.com'
+      ) {
+        try {
+          const data = JSON.parse(event.data);
+          const logPayload = {
+            // logs: [
+            //   {
+            level: 'INFO',
+            message: 'Page loaded successfully',
+            metadata: data,
+            source: 'page-tracker',
+            userId: userId,
+            sessionId: '',
+            timestamp: Date.now(),
+            //   },
+            // ],
+          };
+          ApiLogs(logPayload);
+        } catch (err) {
+          const logPayload = {
+            // logs: [
+            //   {
+            level: 'INFO',
+            message: 'Page loaded successfully',
+            metadata: event,
+            source: 'page-tracker',
+            userId: userId,
+            sessionId: '',
+            timestamp: Date.now(),
+            //   },
+            // ],
+          };
+          ApiLogs(logPayload);
+        }
       }
 
       if (
@@ -292,6 +297,20 @@ export const EmbeddedSignupScreen: React.FC<{
           if (response.authResponse) {
             console.log(response, 'response');
           } else {
+            const logPayload = {
+              // logs: [
+              //   {
+              level: 'INFO',
+              message: 'Page cancelled',
+              metadata: response,
+              source: 'page-tracker',
+              userId: userId,
+              sessionId: '',
+              timestamp: Date.now(),
+              //   },
+              // ],
+            };
+            ApiLogs(logPayload);
             embeddedSignupCallback({
               event: 'CANCEL',
               esLinkID: esLinkId,
