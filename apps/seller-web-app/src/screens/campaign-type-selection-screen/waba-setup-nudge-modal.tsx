@@ -34,7 +34,10 @@ export const WabaSetupNudgeModal: React.FC<WabaSetupNudgeModalProps> = ({
       customModalCloseButtonStyle={{ display: 'none' }}
       customModalStyle={{
         width: '30%',
-        padding: '4%',
+        // padding: '4%',
+        paddingHorizontal: 100,
+        paddingVertical: 60,
+        minWidth: 688,
       }}
       modalContent={
         <div

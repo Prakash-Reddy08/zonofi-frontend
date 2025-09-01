@@ -29,4 +29,7 @@ export const bulkOrderListUploadConfig: Record<any, ColumnConfig> = {
   tags: {
     name: 'Tags',
   },
+  taskStatus: {
+    name: 'Task Status',
+  },
 };

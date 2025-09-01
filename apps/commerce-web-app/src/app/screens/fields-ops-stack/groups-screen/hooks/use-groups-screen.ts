@@ -1,5 +1,6 @@
 import {
   CustomerGroupType,
+  DynamicSegmentRule,
   InputItem,
   ListInputItemOptions,
   MultiToastType,
@@ -20,6 +21,7 @@ import {
   useLazyGetAllGroupsQuery,
   useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
+  useUpdateGroupMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
@@ -74,6 +76,11 @@ export const useGroups = () => {
   const [searchAddPageNo, setSearchAddPageNo] = useState(1);
   const [addGroupMember, addGroupMemberResponse] = useAddGroupMemberMutation();
   const actionToastData = useAppSelector(getActionToastData);
+  const [updateGroup, updateGroupResponse] = useUpdateGroupMutation();
+  const [openWorkflowDrawer, setOpenWorkflowDrawer] = useState({
+    open: false,
+    id: '',
+  });
 
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -91,9 +98,13 @@ export const useGroups = () => {
   const [createGroupDrawerState, setCreateGroupDrawerState] = useState<{
     open: boolean;
     type: CustomerGroupType;
+    groupId: string;
+    isEdit: boolean;
   }>({
     open: false,
     type: 'ROUTE',
+    groupId: '',
+    isEdit: true,
   });
 
   const goToCustomers = () => {
@@ -102,6 +113,29 @@ export const useGroups = () => {
   const goToSegments = () => {
     return navigateFunctions.navigateToSegments();
   };
+
+  const customerLifeCycleFolders =
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'CUSTOMER_LIFE_CYCLE')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'CUSTOMER_LIFE_CYCLE' as CustomerGroupType,
+      })) ?? [];
+
+  const segments =
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'SEGMENT')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'SEGMENT' as CustomerGroupType,
+      })) ?? [];
+  const routes =
+    allGroupsResponse?.data
+      ?.find((x) => x?.groupType === 'ROUTE')
+      ?.folders?.map((data) => ({
+        ...data,
+        customerGroupType: 'ROUTE' as CustomerGroupType,
+      })) ?? [];
 
   const flattenSelectedTreeData = (treeData: any, parentId = null) => {
     const selectedItems = [];
@@ -284,7 +318,8 @@ export const useGroups = () => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-      customerGroupType: lastPath === 'routes' ? 'ROUTE' : 'SEGMENT',
+      customerGroupTypes:
+        lastPath === 'routes' ? ['ROUTE'] : ['CUSTOMER_LIFE_CYCLE', 'SEGMENT'],
     });
   };
 
@@ -366,30 +401,78 @@ export const useGroups = () => {
     }
   }, [addGroupMemberResponse]);
 
+  const folders =
+    selectedCustomerGroupType === 'ROUTE'
+      ? routes
+      : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
+      ? customerLifeCycleFolders
+      : segments;
+
   const onCreateGroup = (payload: {
     name: string;
+    description: string;
     emojiId: string;
     customerGroupType: CustomerGroupType;
+    segmentRules?: DynamicSegmentRule[];
+    isAutomatic?: boolean;
   }) => {
     createGroup({
       sellerWorkspaceId: workspaceId,
       body: {
+        isActive: true,
+        isAutomatic: payload?.isAutomatic || false,
+        isDefaultLifeCycle: false,
         name: payload.name,
-        parentId: selectedGroupId,
+        parentId:
+          selectedGroupId && !_.isEmpty(selectedGroupId)
+            ? selectedGroupId
+            : folders?.[0]?.id,
+        description: payload.description,
         emojiId: payload.emojiId,
         customerGroupType: payload.customerGroupType,
+        customerGroupRules: payload.segmentRules ?? [],
       },
     });
   };
 
-  const data = allGroupsResponse?.data?.folders?.filter(
-    (x) => x?.name === 'Routes' || x?.name === 'Segments'
-  );
-
-  const folders =
-    selectedCustomerGroupType === 'ROUTE'
-      ? data?.filter((x) => x?.name === 'Routes')
-      : data?.filter((x) => x?.name === 'Segments');
+  const onUpdateGroup = (payload: {
+    name: string;
+    description: string;
+    emojiId: string;
+    customerGroupType: CustomerGroupType;
+    groupId: string;
+    segmentRules?: DynamicSegmentRule[];
+    isAutomatic?: boolean;
+  }) => {
+    updateGroup({
+      sellerWorkspaceId: workspaceId,
+      groupId: payload?.groupId,
+      body: {
+        name: payload?.name,
+        description: payload?.description,
+        isActive: true,
+        isDefaultLifeCycle: false,
+        isAutomatic: payload?.isAutomatic ?? false,
+        customerGroupType: payload.customerGroupType,
+        customerGroupRules:
+          payload?.segmentRules?.map((item) => ({
+            id: item?.id,
+            segmentId: payload?.groupId,
+            ...(item?.metricName !== 'Number of days since last order'
+              ? { metricPeriod: item?.metricPeriod }
+              : { period: null }),
+            operator: item?.operator,
+            metricValue:
+              item?.metricValue && !_.isEmpty(item?.metricValue)
+                ? item?.metricValue
+                : `${item?.valueFrom},${item?.valueTo}`,
+            sequence: item?.sequence,
+            groupOperator: item?.groupOperator ?? 'AND',
+            metricId: item?.metricId,
+          })) ?? [],
+      },
+    });
+  };
 
   const checkboxData = {
     checkboxIcon: (() => {
@@ -469,6 +552,8 @@ export const useGroups = () => {
       setCreateGroupDrawerState({
         open: false,
         type: 'ROUTE',
+        groupId: '',
+        isEdit: true,
       });
       dispatch(
         updateActionToastData({
@@ -476,6 +561,9 @@ export const useGroups = () => {
           title: `${
             createGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
+              : createGroupResponse?.data?.customerGroupType ===
+                'CUSTOMER_LIFE_CYCLE'
+              ? 'Group'
               : 'Segment'
           } created successfully`,
           description: '',
@@ -486,6 +574,8 @@ export const useGroups = () => {
       setCreateGroupDrawerState({
         open: false,
         type: 'ROUTE',
+        groupId: '',
+        isEdit: true,
       });
 
       dispatch(
@@ -494,6 +584,9 @@ export const useGroups = () => {
           title: `Failed to Create ${
             createGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
+              : createGroupResponse?.data?.customerGroupType ===
+                'CUSTOMER_LIFE_CYCLE'
+              ? 'Group'
               : 'Segment'
           }`,
           description: '',
@@ -502,6 +595,55 @@ export const useGroups = () => {
       );
     }
   }, [createGroupResponse]);
+
+  useEffect(() => {
+    if (updateGroupResponse?.isSuccess) {
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'ROUTE',
+        groupId: '',
+        isEdit: true,
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${
+            updateGroupResponse?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : updateGroupResponse?.data?.customerGroupType ===
+                'CUSTOMER_LIFE_CYCLE'
+              ? 'Group'
+              : 'Segment'
+          } created successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (updateGroupResponse?.isError) {
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'ROUTE',
+        groupId: '',
+        isEdit: true,
+      });
+
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to Create ${
+            updateGroupResponse?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : updateGroupResponse?.data?.customerGroupType ===
+                'CUSTOMER_LIFE_CYCLE'
+              ? 'Group'
+              : 'Segment'
+          }`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    }
+  }, [updateGroupResponse]);
 
   return {
     tabs,
@@ -514,6 +656,7 @@ export const useGroups = () => {
     selectedCustomerGroupType,
     setSelectedCustomerGroupType,
     onCreateGroup,
+    onUpdateGroup,
     createGroupResponse,
     folders: folders,
     onCreateFolder,
@@ -539,5 +682,7 @@ export const useGroups = () => {
     actionToastData,
     fetchAllGroups,
     lastPath,
+    openWorkflowDrawer,
+    setOpenWorkflowDrawer,
   };
 };

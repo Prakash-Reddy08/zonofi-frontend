@@ -38,14 +38,14 @@ import {
   ListMessageBotsResponse,
   UpdateMessageBotSettingRequest,
   DeleteMessageBotRequest,
-  GetDynamicSegmentsResponse,
-  GetDynamicSegmentsRequest,
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
   WhatsappWebhookRequest,
   SendWhatsappMessageResponse,
   SendWhatsappMessageRequest,
+  GetBotResponsesRequest,
+  GetBotResponsesResponse,
 } from './model';
 import {
   commsSlice,
@@ -727,18 +727,7 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    getDynamicSegments: builder.query<
-      GetDynamicSegmentsResponse,
-      GetDynamicSegmentsRequest
-    >({
-      query(arg) {
-        return {
-          url: `hub/orgs/api/segment`,
-          method: 'GET',
-          params: arg?.params,
-        };
-      },
-    }),
+
     getMediaFromRedington: builder.query<
       { url: string },
       RedingtonMediaRequest
@@ -771,6 +760,18 @@ export const communicationApi = Api.injectEndpoints({
         params: args.params,
         body: args.body,
       }),
+    }),
+    getBotResponses: builder.query<
+      GetBotResponsesResponse,
+      GetBotResponsesRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebot/results/${arg?.id}`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
     }),
   }),
 });
@@ -810,8 +811,8 @@ export const {
   useLazyCloneMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
   useDeleteMessageBotMutation,
-  useLazyGetDynamicSegmentsQuery,
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
   useSendWhatsappMessageMutation,
+  useLazyGetBotResponsesQuery,
 } = communicationApi;

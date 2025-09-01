@@ -15,6 +15,8 @@ interface GroupsSideBarProps {
     React.SetStateAction<{
       open: boolean;
       type: CustomerGroupType;
+      groupId: string;
+      isEdit: boolean;
     }>
   >;
   setSelectedGroupId: React.Dispatch<React.SetStateAction<string>>;
@@ -46,6 +48,12 @@ interface GroupsSideBarProps {
     }>
   >;
   lastPath: string;
+  setOpenWorkflowDrawer: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      id: string;
+    }>
+  >;
 }
 
 export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
@@ -55,6 +63,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
   selectedGroupId,
   setSelectedCustomerGroupType,
   selectedCustomerGroupType,
+  setOpenWorkflowDrawer,
   createGroupResponse,
   setSelectedMember,
   selectedMember,
@@ -91,6 +100,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
     setSelectedMember,
     selectedMember,
     selectedGroupId,
+    setOpenWorkflowDrawer,
   };
   return (
     <div className="groups-side-bar">

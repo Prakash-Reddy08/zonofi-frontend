@@ -14,6 +14,15 @@ export const SecondarySidebar: Record<
   [SellerPrimarySidebarKeys.Home]: [],
   [SellerPrimarySidebarKeys.Sales]: [
     {
+      key: 'grow',
+      path: ALL_ROUTES.GROW_DASHBOARD.path,
+      displayText: 'Grow',
+      permissions: [],
+      icon: 'Threads',
+      section: 'section1',
+      activePaths: [ALL_ROUTES.GROW_DASHBOARD.path],
+    },
+    {
       key: 'threads',
       path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
       displayText: 'Threads',
