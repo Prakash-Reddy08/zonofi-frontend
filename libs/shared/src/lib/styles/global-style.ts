@@ -91,6 +91,7 @@ const styles = {
   mL12: { marginLeft: 12 },
   mL16: { marginLeft: 16 },
   mL14: { marginLeft: 14 },
+  mL24: { marginLeft: 24 },
   mL38: { marginLeft: 38 },
   mL80: { marginLeft: 80 },
   mR0: { marginRight: 0 },
