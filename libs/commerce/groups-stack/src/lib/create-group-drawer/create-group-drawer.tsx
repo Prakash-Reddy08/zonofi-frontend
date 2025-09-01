@@ -135,6 +135,8 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
         ? 'Route'
         : 'Segment';
 
+  console.log('check47', selectedGroupId, folders?.[0]?.id);
+
   return (
     <Drawer
       open={createGroupDrawerState.open}
@@ -162,7 +164,9 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
           text={
             !_.isEmpty(createGroupDrawerState?.groupId) &&
             extractGroupIds(folders)?.includes(createGroupDrawerState?.groupId)
-              ? `Update ${type}`
+              ? createGroupDrawerState?.isEdit
+                ? `Update ${type}`
+                : `${type} Details`
               : `Create New ${type}`
           }
           fontStyle="semibold"
@@ -320,7 +324,11 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                 )}
                 <FolderSelect
                   options={folders}
-                  selectedId={selectedGroupId ?? folders?.[0]?.id}
+                  selectedId={
+                    selectedGroupId && !_.isEmpty(selectedGroupId)
+                      ? selectedGroupId
+                      : folders?.[0]?.id
+                  }
                   onSelect={(id) => setSelectedGroupId(id)}
                   onCreate={({ name, parentId, type }) =>
                     onCreateFolder({ name, parentId, type })
