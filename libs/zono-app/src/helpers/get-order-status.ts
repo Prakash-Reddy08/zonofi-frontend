@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors } from '../styles';
 import { OrderStatusEnum } from '@zonofi/seller-rtk-store';
 

@@ -12,6 +12,7 @@ import { InvoiceCard } from '../invoice-card';
 import { CommonButton } from '../../components';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import { useNavigate } from 'react-router-dom';
+import { useInvoiceList } from '../hooks';
 
 interface ViewSelectedInvoicesProps {
   bottonText: string;
@@ -30,8 +31,8 @@ export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
   isDisable = false,
   showDeletion = true,
 }) => {
-  const navigate = useNavigate();
   const selectedInvoices = useAppSelector(getSelectedItems);
+
   return (
     <View className="view-selected-invoice">
       {needCount && (
@@ -55,11 +56,6 @@ export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
                 onDeletePress={() => {
                   dispatch(updateSelectedItemsMap(invoice));
                 }}
-                onInvoiceItemPress={(invoice) =>
-                  navigate(
-                    `${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`
-                  )
-                }
                 isDisable={isDisable}
               />
             );

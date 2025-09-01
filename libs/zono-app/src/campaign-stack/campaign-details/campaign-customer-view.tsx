@@ -17,10 +17,11 @@ import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { useNavigation } from '@react-navigation/native';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { ChipFilter, getSelectedFilterValues } from '../../smart-filter';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
+import { Strings } from '../../locales';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../assets';
 

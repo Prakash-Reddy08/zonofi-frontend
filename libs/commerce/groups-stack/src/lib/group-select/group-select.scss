@@ -1,0 +1,93 @@
+.fs-group-container-select {
+    width: 253px;
+    .fs-label {
+      font-size: 14px;
+      margin-bottom: 4px;
+      margin-top: 16px;
+    }
+    .fs-toggle {
+      display: flex;
+      align-items: center;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background-color: #fff !important;
+      padding: 0px 12px;
+      height: 34px;
+      cursor: pointer;
+      &:hover {
+        background-color: #fff;
+        border-color: #000;
+      }
+      .fs-input {
+        border: none;
+        outline: none;
+        flex: 1;
+        font-size: 14px;
+        cursor: pointer;
+        color: #262626
+      }
+      .fs-caret {
+        transition: transform .2s;
+        &.open { transform: rotate(180deg); }
+      }
+
+    }
+  }
+
+  .MuiListItemIcon {
+    height: 32px;
+    width: 32px;
+    background-color: #f0f0f0;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fs-popover .MuiPaper-root {
+    width: 300px;
+    max-height: 400px;
+  }
+  
+  .fs-search {
+    width: -webkit-fill-available;
+    padding: 4px 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin: 8px;
+  }
+  
+  .fs-list-container {
+    max-height: 450px;
+    overflow-y: auto;
+  }
+  
+  .fs-node {
+    &.level-0 { padding-left: 0; }
+    &.level-1 { padding-left: 16px; }
+    &.level-2 { padding-left: 32px; }
+    .fs-list-item {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    .level-indent {
+    }
+  }
+  
+  .fs-create-row {
+    display: flex;
+    align-items: center;
+    background-color: #EBF6FD;
+    border-radius: 4px;
+    border: 1px solid #32A7E8;
+    margin: 6px 20px;
+    padding: 0px 8px;
+    height: 58px;
+    width: inherit;
+  }
+  
+  .css-10hburv-MuiTypography-root {
+    font-family: 'Segoe-UI-VF'!important;
+  }
+
+  

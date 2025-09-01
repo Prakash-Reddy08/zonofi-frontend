@@ -5,6 +5,7 @@ import {
   GroupsCustomerList,
   GroupsSideBar,
   CreateGroupDrawer,
+  GroupsWorkflowsDrawer,
   SearchSelectCustomersDrawer,
 } from '@zonofi/commerce-groups-stack';
 import './groups-screen.scss';
@@ -16,6 +17,7 @@ import {
   dispatch,
   updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 export const GroupsScreen: React.FC = () => {
   const {
@@ -29,6 +31,7 @@ export const GroupsScreen: React.FC = () => {
     selectedCustomerGroupType,
     setSelectedCustomerGroupType,
     onCreateGroup,
+    onUpdateGroup,
     createGroupResponse,
     folders,
     onCreateFolder,
@@ -54,6 +57,9 @@ export const GroupsScreen: React.FC = () => {
     actionToastData,
     fetchAllGroups,
     lastPath,
+    openWorkflowDrawer,
+    setOpenWorkflowDrawer,
+    foldersData,
   } = useGroups();
 
   return (
@@ -94,15 +100,20 @@ export const GroupsScreen: React.FC = () => {
             setWarningModal={setWarningModal}
             selectedMember={selectedMember}
             lastPath={lastPath}
+            setOpenWorkflowDrawer={setOpenWorkflowDrawer}
+            foldersData={foldersData}
           />
           <GroupsCustomerList
             selectedGroupId={selectedGroupId}
             selectedMember={selectedMember}
+            createGroupDrawerState={createGroupDrawerState}
             setCreateGroupDrawerState={setCreateGroupDrawerState}
             selectedCustomerGroupType={selectedCustomerGroupType}
             setSearchSelectCustomerDrawer={setSearchSelectCustomerDrawer}
             addGroupMemberResponse={addGroupMemberResponse}
             fetchAllGroups={fetchAllGroups}
+            folders={folders}
+            setOpenWorkflowDrawer={setOpenWorkflowDrawer}
           />
         </div>
         <CreateGroupDrawer
@@ -110,10 +121,28 @@ export const GroupsScreen: React.FC = () => {
           createGroupDrawerState={createGroupDrawerState}
           setCreateGroupDrawerState={setCreateGroupDrawerState}
           onCreateGroup={onCreateGroup}
+          onUpdateGroup={onUpdateGroup}
           selectedGroupId={selectedGroupId}
           setSelectedGroupId={setSelectedGroupId}
           folders={folders}
           onCreateFolder={onCreateFolder}
+        />
+
+        <GroupsWorkflowsDrawer
+          onCloseDrawer={() => {
+            setOpenWorkflowDrawer({
+              open: false,
+              id: '',
+            });
+          }}
+          openWorkflowDrawer={openWorkflowDrawer?.open}
+          folders={folders}
+          customerGroupId={
+            !_.isEmpty(openWorkflowDrawer?.id)
+              ? openWorkflowDrawer?.id
+              : undefined
+          }
+          setCreateGroupDrawerState={setCreateGroupDrawerState}
         />
 
         <SearchSelectCustomersDrawer

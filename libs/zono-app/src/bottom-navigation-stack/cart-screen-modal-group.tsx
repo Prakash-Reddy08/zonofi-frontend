@@ -25,7 +25,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import React, { Ref, forwardRef } from 'react';
 import { CheckoutModal } from '../cart-stack';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { mapPoLineDataToComOrderDataLine } from '../helpers';
 import { AddOrderDiscountModal, OrderLineDetailModal } from '../order-stack';
 import {
@@ -35,6 +35,7 @@ import {
   OrderDiscountLevel,
 } from '../types';
 import { SearchBottomSheetModal } from './search-modal';
+import { Strings } from '../locales';
 
 interface CartScreenModalGroupProps {
   navigation: any;

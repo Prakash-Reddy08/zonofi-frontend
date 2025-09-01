@@ -3,6 +3,7 @@ import './zo-sync-purchase-nudge-modal.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import {
   dispatch,
+  updateChosenPlanInMyAccount,
   updateInfoModal,
   updateIsPaymentModalOpen,
   updateOverlay,
@@ -26,7 +27,10 @@ export const ZoSyncPaymentNudgeModal: React.FC<
       <div className="zo-sync-payment-nudge-modal">
         <div className="zo-sync-payment-nudge-modal-text">
           <img src={PNGS.MagicStar} width={140} height={140} alt="magic star" />
-          <div className="zo-sync-payment-nudge-modal-text">
+          <div
+            className="zo-sync-payment-nudge-modal-text"
+            style={{ paddingTop: '36px' }}
+          >
             <span className="zo-sync-payment-nudge-modal-text-header primary-font-semibold">
               ZoSync is part of our Premium Plans
             </span>

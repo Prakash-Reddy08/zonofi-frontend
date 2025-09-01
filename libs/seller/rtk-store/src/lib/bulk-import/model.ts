@@ -863,6 +863,7 @@ export interface GetErpColumnMappingRequest {
     workspaceId: string;
     master: string;
     beatPlanType?: string;
+    headerRowNumber?: number;
   };
 }
 
@@ -909,6 +910,8 @@ export interface UpdateColumnMappingRequest {
       | LedgerMasterColumnsForMapping;
     companyCode: string;
     notMappedFields?: string[];
+    customAttributes?: Record<any, string>;
+    headerRowNumber?: number;
   };
   params: {
     erpSyncBatchId?: string;
@@ -1023,6 +1026,8 @@ export enum AppListCodes {
 
 export interface GetAppsListResponse {
   apps: AppTabList[];
+  invoiceUploaded?: boolean;
+  lastUpdatedAt?: string;
 }
 
 export interface AppTabList {
@@ -1144,4 +1149,100 @@ export enum MasterEnum {
   'CART_INBOUND' = 'CART_INBOUND',
   'BEATPLAN_MASTER' = 'BEATPLAN_MASTER',
   'TRIALBALANCE_MASTER' = 'TRIALBALANCE_MASTER',
+}
+
+export interface UploadInvoicePdfTemplateRequest {
+  sellerWorkspaceId: string;
+  body: FormData;
+  params: {
+    companyCode: string;
+  };
+}
+
+export interface GetInvoicePdfTemplateResponse {
+  workspaceId: string;
+  mappings: {
+    value: string;
+    regex: string;
+    coordinates: Coordinates;
+    percentages: Percentages;
+    page: number;
+    fieldName: string;
+  }[];
+  updatedAt: string;
+  fileUrl: string;
+  pdfParsingFields: {
+    'Customer Name': Array<string>;
+    'Invoice Date': Array<string>;
+    'Due Date': Array<string>;
+    'Invoice Amount': Array<string>;
+    'Invoice Number': Array<string>;
+  };
+}
+export interface GetInvoicePdfTemplateRequest {
+  sellerWorkspaceId: string;
+}
+export interface GetPdfCoordinatesRequest {
+  sellerWorkspaceId: string;
+  body: {
+    fieldName: string;
+    regex: string;
+  };
+  category?: string;
+}
+export interface GetPdfCoordinatesResponse {
+  matches: {
+    value: string;
+    regex: string;
+    coordinates: Coordinates;
+    percentages: Percentages;
+    page: number;
+  }[];
+}
+
+export interface UpdateInvoicePdfTemplateMappingRequest {
+  workspaceId: string;
+  body: {
+    fields: {
+      fieldName: string;
+      page: number;
+      value: string;
+      coordinates: Coordinates;
+      percentages: Percentages;
+      regex: string;
+    }[];
+  };
+}
+
+export interface Coordinates {
+  x0: number;
+  top: number;
+  x1: number;
+  bottom: number;
+}
+
+export interface Percentages {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+export interface GetSFTPCredentialsResponse {
+  host: string;
+  port: number;
+  username: string;
+}
+
+export interface GetColumnMappingStatusResponse {
+  structuredColumnMappingStats: {
+    master: MasterEnum;
+    totalColumns: number;
+    mappedColumns: number;
+    unmappedColumns: number;
+    isMapped: boolean;
+  }[];
+  unstructuredColumnMappingStats: {
+    master: MasterEnum;
+    isMapped: boolean;
+  }[];
 }

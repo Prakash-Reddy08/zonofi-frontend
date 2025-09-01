@@ -1,6 +1,6 @@
 import { CategoryTreeItem } from '@zonofi/seller-rtk-store';
 import { AddProductCategory, IAddProduct } from './add-product-context';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 /*
    some filepath doesn't have ext at the end so need to append it the end. 

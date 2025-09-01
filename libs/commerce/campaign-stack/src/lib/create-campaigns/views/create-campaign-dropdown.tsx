@@ -95,7 +95,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
               }}
               className="primary-font-regular"
             >
-              Search and Add {type}s
+              Search and Select {type}s
             </div>
           </div>
           {type === 'Customer' ? (

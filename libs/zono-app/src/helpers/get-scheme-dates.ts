@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors } from '../styles';
 import _ from 'lodash';
 

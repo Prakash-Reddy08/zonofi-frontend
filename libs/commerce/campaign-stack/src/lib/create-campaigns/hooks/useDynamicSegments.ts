@@ -7,6 +7,7 @@ import {
   getActionToastData,
   ScreenNameEnums,
   CampaignDataProps,
+  useLazyGetAllGroupsQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -65,7 +66,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const navigate = useNavigate();
 
-  const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllSegmentsQuery();
+  const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllGroupsQuery();
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const actionToastData = useAppSelector(getActionToastData);
 
@@ -101,6 +102,7 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
       sellerWorkspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: pageSize,
+      customerGroupTypes: ['DYNAMIC_SEGMENT'],
       ...(dateRange?.startDate
         ? {
             startDate: `${moment(dateRange?.startDate).format(
@@ -146,19 +148,21 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
   };
 
   const currentPageIds =
-    getAllSegmentsResponse?.data?.segments?.map((item) => item?.id) || [];
+    getAllSegmentsResponse?.data?.[0]?.rootCustomerGroups?.map(
+      (item) => item?.id
+    ) || [];
 
   const checkboxData = {
     checkboxIcon: (() => {
       if (!dynamicSegmentIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       const currentPageSelectedCount = currentPageIds.filter((id) =>
         dynamicSegmentIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;
@@ -186,22 +190,23 @@ export const useDynamicSegments = (props: DynamicSegmentsProps) => {
 
   useEffect(() => {
     if (getAllSegmentsResponse?.isSuccess && getAllSegmentsResponse?.data) {
-      setStartRecord(getAllSegmentsResponse?.data?.startRecord);
-      setEndRecord(getAllSegmentsResponse?.data?.endRecord);
-      setTotalCount(getAllSegmentsResponse?.data?.totalCount);
+      setStartRecord(getAllSegmentsResponse?.data?.[0]?.startRecord);
+      setEndRecord(getAllSegmentsResponse?.data?.[0]?.endRecord);
+      setTotalCount(getAllSegmentsResponse?.data?.[0]?.totalCount);
     }
   }, [getAllSegmentsResponse]);
 
   const segementsData = {
-    data: getAllSegmentsResponse?.data?.segments,
+    data: getAllSegmentsResponse?.data?.[0]?.rootCustomerGroups,
     isLoading:
       getAllSegmentsResponse?.isFetching || getAllSegmentsResponse?.isLoading,
     isError: getAllSegmentsResponse?.isError,
   };
   const timeLeftforRefresh = useMemo(() => {
-    const LastRefreshedAt = getAllSegmentsResponse?.data?.segments?.filter(
-      (x) => !_.isNull(x?.segmentLastRefreshedAt)
-    )[0]?.segmentLastRefreshedAt;
+    const LastRefreshedAt =
+      getAllSegmentsResponse?.data?.[0]?.rootCustomerGroups?.filter(
+        (x) => !_.isNull(x?.segmentLastRefreshedAt)
+      )[0]?.segmentLastRefreshedAt ?? '';
     const currentDatewithTime = new Date();
     const lastRefreshedDate = new Date(
       convertUTCtoISTISOString(LastRefreshedAt)

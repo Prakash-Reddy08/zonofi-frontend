@@ -2,7 +2,7 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { Text } from './text';
 
 interface ContactButtonProps {

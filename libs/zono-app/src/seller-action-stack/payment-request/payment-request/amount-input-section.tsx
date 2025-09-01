@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
 import { AnimatedTextInput } from '../../../common';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../../types';
 import { isIos, valueRequired } from '@zonofi/common';
 import { formatToIndianCurrency } from '../../../helpers';

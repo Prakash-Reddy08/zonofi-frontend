@@ -7,8 +7,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { Strings } from '../locales';
 import { Dropdown } from 'react-native-element-dropdown';
-import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { isAndroid } from '@zonofi/common';
 

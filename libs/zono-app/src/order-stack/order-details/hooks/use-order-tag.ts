@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Tags } from '../../../types';
 import React from 'react';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 
 interface orderTagParams {
   orderTags?: Tags[];

@@ -1,7 +1,10 @@
 // BeatPlanCalendarView.tsx
 import React from 'react';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
-import { useBeatPlanCalendar } from './hooks/use-beat-plan-calendar';
+import {
+  SelectedResource,
+  useBeatPlanCalendar,
+} from './hooks/use-beat-plan-calendar';
 import { ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
 import { Popover, Divider, List, ListItem, ListSubheader } from '@mui/material';
 
@@ -35,7 +38,13 @@ export interface ListItemOptions {
 }
 
 interface BeatPlanCalendarViewProps {
-  eventsByRoute: BeatPlanCalenderItem[];
+  eventsByRoute: {
+    date: string;
+    teamMemberData: {
+      teamMemberName: string;
+      teamMemberPhone: string;
+    }[];
+  }[];
   routesList: ListItemOptions[];
   onFetchByRoute: (
     routeIds: string[] | null,
@@ -98,6 +107,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     selectedRoute,
     selectedMember,
     setSelectedMember,
+    selectedDateResource,
   } = useBeatPlanCalendar({
     eventsByRoute,
     routesList,
@@ -339,7 +349,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                     style={{ cursor: 'pointer' }}
                     onClick={() => {
                       getUserActivity(
-                        hoveredEvents?.[0]?.resource?.member?.teamMemberId ?? ''
+                        selectedDateResource?.[0]?.member?.teamMemberId ?? ''
                       );
                       setIsOpenActivities(true);
                       setAnchorEl(null);
@@ -362,8 +372,8 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                     height: 300,
                   }}
                 >
-                  {hoveredEvents?.map((ev) => {
-                    const { member, route } = ev.resource;
+                  {selectedDateResource?.map((ev) => {
+                    const { member, route } = ev;
                     return (
                       <>
                         <div
@@ -416,8 +426,8 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                           </div>
                           {member?.customers?.length > 0 && (
                             <List className="popover-list">
-                              {member?.customers?.map((customer) => (
-                                <ListItem key={ev.id}>
+                              {member?.customers?.map((customer, index) => (
+                                <ListItem key={index}>
                                   <div
                                     style={{
                                       ...globalStyles.displayFlex,

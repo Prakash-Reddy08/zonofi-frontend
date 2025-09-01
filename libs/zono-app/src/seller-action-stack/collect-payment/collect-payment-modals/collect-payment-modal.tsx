@@ -1,7 +1,7 @@
 import React, { Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ThreadActionModal } from '../../../threads-stack';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { SVGS } from '../../../assets';
 import ImagePicker, { Options, Image } from 'react-native-image-crop-picker';
 import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';

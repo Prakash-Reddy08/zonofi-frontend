@@ -5,10 +5,10 @@ import moment from 'moment';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { PNGS, SVGS } from '../assets';
-import { Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { Text } from '../common';
+import { Strings } from '../locales';
 
 interface RevenueMetricsCardProps {
   revenueMetricsData: RevenueReportResponse;

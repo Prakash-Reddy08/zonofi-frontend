@@ -8,8 +8,9 @@ import { getConfigValue } from '@zonofi/common';
 import React from 'react';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { ActivityProps } from './types';
+import { Strings } from '../../locales';
 
 // Initialize with map key API
 Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));

@@ -33,7 +33,7 @@ export const ImportSettingsLayout: React.FC = () => {
   const tab = location?.state;
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState(0);
+  const [selectedTab, setSelectedTab] = useState(2);
   const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
   const [tabs, setTabs] = useState<any>(defaultTabs);
   const [integrations, setIntegrations] = useState<AvailableApps[]>(
@@ -147,6 +147,7 @@ export const ImportSettingsLayout: React.FC = () => {
         <AppsIntegration
           refreshAppsList={refreshAppsList}
           appListData={appsListAPTResponse.data?.apps}
+          isInvoiceUploaded={appsListAPTResponse?.data?.invoiceUploaded}
           tabs={tabs}
           integrations={integrations}
           setSelectedTab={setSelectedTab}
@@ -163,6 +164,8 @@ export const ImportSettingsLayout: React.FC = () => {
             navigateToDataSyncTab={navigateToDataSyncTab}
             navigateToAppsTab={navigateToAppsTab}
             appListData={appsListAPTResponse.data?.apps}
+            isInvoiceUploaded={appsListAPTResponse?.data?.invoiceUploaded}
+            invoiceLastUpdatedAt={appsListAPTResponse?.data?.lastUpdatedAt}
           />
         </div>
       )}

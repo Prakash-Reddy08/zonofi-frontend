@@ -11,7 +11,7 @@ import { InvoiceInfoCard } from '../../../quick-links-stack';
 import { globalStyles } from '../../../styles';
 import { EmptyStateView, ListShimmerLoader } from '../../../common';
 import { SVGS } from '../../../assets';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { DateRangeInString } from '../../../types';
 import { usePaymentInvoiceView } from '../../../hooks';
 

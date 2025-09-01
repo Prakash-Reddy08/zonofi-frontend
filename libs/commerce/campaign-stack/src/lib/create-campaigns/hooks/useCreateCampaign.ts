@@ -23,7 +23,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import _, { isEmpty, isUndefined } from 'lodash';
+import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
@@ -585,7 +585,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     s3Url?: string,
     campId?: string
   ) => {
-    console.log('onClickPublishCalled');
     const formData = new FormData();
 
     const campaignBody = campaignData?.template?.components?.find(
@@ -661,6 +660,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
       campaignData?.audienceType &&
         formData.append('audienceType', campaignData?.audienceType);
+
       if (campaignData?.audienceType === 'dynamic') {
         if (campaignData?.selectedTab === 0) {
           campaignData?.dynamicSegmentIds?.map((id) => {
@@ -686,16 +686,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           });
         }
       }
-      // else if (campaignData?.audienceType === 'static') {
-      //   const newCustomerIds = campaignData.customersIds?.filter(
-      //     (id) => !campaignData.assignedCustomerIds?.includes(id)
-      //   );
-      //   if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-      //     newCustomerIds.forEach((id) => {
-      //       formData.append('customerIds[]', id);
-      //     });
-      //   }
-      // }
     }
 
     if (s3Url && !_.isEmpty(s3Url)) {

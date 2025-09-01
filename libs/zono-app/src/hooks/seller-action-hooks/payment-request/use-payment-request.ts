@@ -9,6 +9,7 @@ import {
   dispatch,
   showToast,
   ErrorVariants,
+  updateAllSelectedItem,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { isEmpty } from 'lodash';
@@ -16,7 +17,8 @@ import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { cleanCurrencyString } from '../../../helpers';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
+import { Strings } from '../../../locales';
 
 export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -88,6 +90,7 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
   const onSuccess = () => {
     setPublishMessageLoading(false);
     navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN as never);
+    dispatch(updateAllSelectedItem({}));
     setTimeout(() => {
       dispatch(
         showToast({

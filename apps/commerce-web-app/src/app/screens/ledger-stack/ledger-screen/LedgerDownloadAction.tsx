@@ -137,12 +137,12 @@ export const LedgerDownloadAction: React.FC<Props> = ({
             selectedIds={selectedContentType}
             showCheckIcon={true}
           />
-          <Button
+          <ZoButton
             isLoading={
               downloadLedgerResponse.isLoading ||
               downloadLedgerResponse.isFetching
             }
-            onPress={() => {
+            onClick={() => {
               downloadLedger({
                 ...downLoadOptions,
                 downloadContentType: selectedContentType[0],
@@ -152,26 +152,21 @@ export const LedgerDownloadAction: React.FC<Props> = ({
               downloadLedgerResponse.isLoading ||
               downloadLedgerResponse.isFetching
             }
-            variant={'gradient'}
-            text={'Download'}
-            gradientColors={Object.values(theme.gradientFilter)}
-            plainColor={theme.disabledButton.background}
-            outerStyle={{ marginVertical: 8 }}
-            style={{
-              paddingVertical: 8,
-              borderRadius: 4,
-              marginHorizontal: 8,
-            }}
-            textStyle={[
-              {
-                fontSize: 16,
-                textAlign: 'center',
-              },
-              {
-                ...theme.fontConfig.bold,
-                color: colors.white.color,
-              },
-            ]}
+            variant={'primary'}
+            label={'Download'}
+            size="small"
+            // gradientColors={Object.values(theme.gradientFilter)}
+            // plainColor={theme.disabledButton.background}
+            // textStyle={[
+            //   {
+            //     fontSize: 16,
+            //     textAlign: 'center',
+            //   },
+            //   {
+            //     ...theme.fontConfig.bold,
+            //     color: colors.white.color,
+            //   },
+            // ]}
           />
         </View>
       }
@@ -181,12 +176,13 @@ export const LedgerDownloadAction: React.FC<Props> = ({
 
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment';
+import { ZoButton } from '@zonofi/zo-components';
 
 const styles = EStyleSheet.create({
   icon: {
     paddingVertical: 4,
     borderRadius: 6,
-    paddingHorizontal: 10,
+    paddingHorizontal: 4,
     borderWidth: 1,
   },
 });
