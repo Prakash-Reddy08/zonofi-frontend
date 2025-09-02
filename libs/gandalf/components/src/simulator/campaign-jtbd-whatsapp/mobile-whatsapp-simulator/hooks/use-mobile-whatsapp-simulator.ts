@@ -28,9 +28,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useMessageListCore } from '@zonofi/chats-common/components/message-list';
-import { SIGNUP_ONBOARDING } from '@zonofi/gandalf-utilities';
 // import { MenuItem } from '../../../common/interface';
 
 interface useMobileWhatsappSimulatorProps {
@@ -40,7 +38,6 @@ interface useMobileWhatsappSimulatorProps {
 export const useMobileWhatsappSimulator = ({
   setContentIndex,
 }: useMobileWhatsappSimulatorProps) => {
-  const navigate = useNavigate();
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -128,10 +125,6 @@ export const useMobileWhatsappSimulator = ({
         }
       }
     }
-  };
-
-  const navigateToSignupHome = () => {
-    navigate(SIGNUP_ONBOARDING.SIGNUP_HOME.path);
   };
 
   const onOpenMenu = () => {
@@ -402,7 +395,6 @@ export const useMobileWhatsappSimulator = ({
     inputRef,
     menuItems,
     msgText,
-    navigateToSignupHome,
     onCloseMenu,
     onMenuClick,
     onMenuItemClick,
