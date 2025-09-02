@@ -24,6 +24,7 @@ import {
 } from '@zonofi/zo-components';
 import {
   CustomerData,
+  CustomerGroupType,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
@@ -52,6 +53,7 @@ interface SearchSelectCustomeersDrawerProps {
   isSearchAddCustomersLoading: boolean;
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   onAddGroupMember: (payload: { customerIds: string[] }) => void;
+  selectedCustomerGroupType: CustomerGroupType;
   selectedMember: {
     id: string;
     emojiId: string;
@@ -78,6 +80,7 @@ export const SearchSelectCustomersDrawer: React.FC<
   onSearchSelectEnter,
   handleSearchSelectCancelSearch,
   isSearchAddCustomersLoading,
+  selectedCustomerGroupType,
   onAddGroupMember,
   selectedMember,
 }) => {
@@ -402,7 +405,11 @@ export const SearchSelectCustomersDrawer: React.FC<
             <AllInclusiveTable
               columns={columns}
               data={getCustomerData(
-                customersListResponse?.data?.customers ?? []
+                selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
+                  ? customersListResponse?.data?.customers?.filter(
+                      (x) => !(x?.customerLifeCycleGroups?.length > 0)
+                    )
+                  : customersListResponse?.data?.customers ?? []
               )}
               wrapperClassName={'fixActionColumn customer-data-table'}
               overrideCellWidth={true}

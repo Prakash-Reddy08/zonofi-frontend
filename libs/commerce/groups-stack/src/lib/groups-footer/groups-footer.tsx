@@ -102,7 +102,7 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
           gap: 1,
         }}
       >
-        {showMoveAction && (
+        {showMoveAction && !isAutomatic && (
           <CustomPopUp
             icon={
               <DualButton

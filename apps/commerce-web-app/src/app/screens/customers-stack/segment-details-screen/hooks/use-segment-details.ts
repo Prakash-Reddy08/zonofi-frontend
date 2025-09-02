@@ -320,12 +320,12 @@ export const useSegmentDetails = () => {
       body: {
         isActive: true,
         isDefaultLifeCycle: false,
-        isAutomatic: false,
+        isAutomatic: true,
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
         customerGroupType: 'DYNAMIC_SEGMENT',
         customerGroupRules: segmentDetailsState?.segmentRules?.map((item) => ({
-          id: item.id,
+          // id: item.id,
           metricId: item.metricId,
           ...(item?.metricName !== 'Number of days since last order'
             ? { metricPeriod: item?.metricPeriod }
@@ -354,7 +354,7 @@ export const useSegmentDetails = () => {
         description: segmentDetailsState?.description,
         isActive: true,
         isDefaultLifeCycle: false,
-        isAutomatic: false,
+        isAutomatic: true,
         customerGroupType: 'DYNAMIC_SEGMENT',
         customerGroupRules: segmentDetailsState?.segmentRules?.map((item) => ({
           id: item?.id,

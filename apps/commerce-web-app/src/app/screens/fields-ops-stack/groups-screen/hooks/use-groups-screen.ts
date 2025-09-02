@@ -462,11 +462,14 @@ export const useGroups = () => {
         isDefaultLifeCycle: false,
         isAutomatic: payload?.isAutomatic ?? false,
         customerGroupType: payload.customerGroupType,
+        parentId:
+          selectedGroupId && !_.isEmpty(selectedGroupId) ? selectedGroupId : '',
         customerGroupRules:
           payload?.segmentRules?.map((item) => ({
             id: item?.id,
             segmentId: payload?.groupId,
-            ...(item?.metricName !== 'Number of days since last order'
+            ...(item?.metricName !== 'Number of days since last order' &&
+            !_.isEmpty(item?.metricPeriod)
               ? { metricPeriod: item?.metricPeriod }
               : { period: null }),
             operator: item?.operator,
