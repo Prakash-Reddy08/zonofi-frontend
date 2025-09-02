@@ -616,6 +616,22 @@ export default class App {
       }
     );
 
+    ipcMain.handle('voucherNumbersReset', async () => {
+      try {
+        const savedPreferences = loadPreferences();
+        const currentCompanyName = savedPreferences?.settings?.companyName;
+        saveVoucherNumbersToFile(
+          [],
+          currentCompanyName,
+          app.getPath('userData')
+        );
+        return { success: true };
+      } catch (error) {
+        console.error('Error resetting voucher numbers:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
     ipcMain.handle(
       'getTrailBalance',
       async (event, { hostname, xmlReqData, workspaceId }) => {

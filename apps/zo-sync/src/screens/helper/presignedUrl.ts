@@ -54,6 +54,14 @@ const validateFolderPath = (configData: ConfigData): boolean => {
   return true;
 };
 
+const splitFilesBySftpUpload = (
+  files: LocalFile[]
+): { matchedFiles: LocalFile[]; unmatchedFiles: LocalFile[] } => {
+  const matchedFiles = files.filter((file) => !file.isSftpUpload);
+  const unmatchedFiles = files.filter((file) => file.isSftpUpload);
+  return { matchedFiles, unmatchedFiles };
+};
+
 export const useUploadFiles = () => {
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const [triggerSFTP] = useTriggerSFTPMutation();
@@ -132,8 +140,7 @@ export const useUploadFiles = () => {
         return;
       }
 
-      const matchedFiles = files.filter((file) => !file.isSftpUpload);
-      const unmatchedFiles = files.filter((file) => file.isSftpUpload);
+      const { matchedFiles, unmatchedFiles } = splitFilesBySftpUpload(files);
 
       console.log(
         `Matched files: ${matchedFiles.length}, Unmatched files: ${unmatchedFiles.length}`
