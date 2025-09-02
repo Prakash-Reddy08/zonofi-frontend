@@ -1,3 +1,4 @@
+import { v4 as uuidv4 } from 'uuid';
 import { groupMessagesByDay } from '@zonofi/chats-common/functions/group-messages-by-day';
 import { useGetChannelDetails } from '@zonofi/chats-common/hooks/get-channel-details';
 import { usePublishMessage } from '@zonofi/chats-common/hooks/publish-message';
@@ -17,15 +18,17 @@ import {
   useLazyGetCampaignCustomersQuery,
   useLazySearchCustomerQuery,
   updateShowTypingIndicator,
+  upsertMessage,
+  getUserId,
   getFeedbackCount,
   updateFeedbackCount,
   getShowAgentWorkingModal,
+  finService,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useMessageListCore } from '@zonofi/chats-common/components/message-list';
-import { SIGNUP_ONBOARDING } from '@zonofi/gandalf-utilities';
 // import { MenuItem } from '../../../common/interface';
 
 interface useMobileWhatsappSimulatorProps {
@@ -35,7 +38,6 @@ interface useMobileWhatsappSimulatorProps {
 export const useMobileWhatsappSimulator = ({
   setContentIndex,
 }: useMobileWhatsappSimulatorProps) => {
-  const navigate = useNavigate();
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -54,6 +56,7 @@ export const useMobileWhatsappSimulator = ({
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const userId = useAppSelector(getUserId);
   const [getCampaignsListReq, getCampaignsListRes] =
     useGetAllCampaignsMutation();
   const [getCampaignCustomersReq, getCampaignCustomersRes] =
@@ -76,6 +79,7 @@ export const useMobileWhatsappSimulator = ({
     createTrialCampaignReq({
       params: {
         sellerWorkspaceId: workspaceId,
+        doPublish: false,
       },
     });
   };
@@ -124,10 +128,6 @@ export const useMobileWhatsappSimulator = ({
     }
   };
 
-  const navigateToSignupHome = () => {
-    navigate(SIGNUP_ONBOARDING.SIGNUP_HOME.path);
-  };
-
   const onOpenMenu = () => {
     setOpenMenu(true);
   };
@@ -152,7 +152,6 @@ export const useMobileWhatsappSimulator = ({
       customerPhone: customer?.telephone?.slice(1) || '',
       text: quickReply,
       contextId: msgId,
-      intent: 'trial',
     });
     setMsgId('');
     setQuickReply('');
@@ -165,7 +164,6 @@ export const useMobileWhatsappSimulator = ({
       customerPhone: customer?.telephone?.slice(1) || '',
       text: text,
       contextId: contextId,
-      intent: 'trial',
     });
   };
 
@@ -201,13 +199,55 @@ export const useMobileWhatsappSimulator = ({
     });
   };
 
+  const updateReduxStateForMessage = (): string => {
+    const msgUUID = uuidv4();
+    const msg = {
+      channel: channelId,
+      message: {
+        waConfigId: 'zotok-mock',
+        _id: msgUUID,
+        waConfig: {
+          id: 'zotok-mock',
+          displayName: 'ZoTok Mock',
+          whatsappPhoneNo: workspace?.user?.mobile?.slice(1),
+          provider: 'zotok',
+          wabaId: 'zotokmockwabaid',
+        },
+        type: 'text',
+        text: msgText?.trim(),
+        cAt: Date.now() + '0000',
+        user: {
+          fName: workspace?.spaceName || '',
+        },
+        chnType: 'C',
+        _v: 2,
+        source: 'whatsapp',
+        intent: '',
+      },
+      messageType: null,
+      uuid: userId,
+      timetoken: Date.now() + '0000',
+    };
+    dispatch(upsertMessage({ msg }));
+    return msgUUID;
+  };
+
   const sendWhatsappMessage = () => {
     if (!isEmpty(msgText.trim())) {
+      const msgUUID = updateReduxStateForMessage();
+      finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SEND_MESSAGE, {
+        name: customer?.name || '',
+        customerPhone: customer?.telephone?.slice(1) || '',
+        messageText: msgText.trim(),
+        ...(msgText.toLowerCase().includes('hi') ? { intent: 'trial' } : {}),
+        _id: msgUUID,
+      });
       publishWhatsappMessage({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
         text: msgText.trim(),
-        intent: 'trial',
+        ...(!msgText.toLowerCase().includes('hi') ? { intent: 'trial' } : {}),
+        _id: msgUUID,
       });
       setMsgText('');
 
@@ -356,7 +396,6 @@ export const useMobileWhatsappSimulator = ({
     inputRef,
     menuItems,
     msgText,
-    navigateToSignupHome,
     onCloseMenu,
     onMenuClick,
     onMenuItemClick,

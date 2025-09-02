@@ -139,6 +139,7 @@ import NewTabIcon from './svgs/new-tab-icon.svg?url';
 import RightArrowBlue from './svgs/right-arrow-blue.svg?url';
 import SuccessTickDark from './svgs/success-tick-green.svg?url';
 import ArrowLeftBlue from './svgs/arrow-left-blue.svg?url';
+import ErrorRobotImage from './pngs/error-robot-image.png';
 
 import WorkingAwesome from './gifs/working-awesome.gif';
 
@@ -269,6 +270,7 @@ export const PNGS = {
   CampaignImage3,
   CampaignImage4,
   CampaignImage5,
+  ErrorRobotImage,
 };
 export const GIFS = {
   DeployAgent,

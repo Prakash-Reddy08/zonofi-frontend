@@ -11,6 +11,7 @@ import {
   JTBDEventType,
   authenticate,
   dispatch,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useEventTracking } from '../use-track-event/use-track-event';
@@ -74,6 +75,7 @@ export const useLoginSignupScreen = () => {
     useCreateSellerMutation();
   const [regenerateTokenAPI, regenerateTokenAPIResponse] =
     useRegenerateTokenMutation();
+  const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
 
   const { trackEvent } = useEventTracking();
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
@@ -346,10 +348,16 @@ export const useLoginSignupScreen = () => {
   useEffect(() => {
     if (regenerateTokenAPIResponse?.isSuccess) {
       // handleAppRedirection();
+      fetchWorkspacesReq();
+    }
+  }, [regenerateTokenAPIResponse]);
+
+  useEffect(() => {
+    if (fetchWorkspacesRes?.isSuccess) {
       dispatch(authenticate());
       navigate(AGENT_SETUP_ROUTE.path);
     }
-  }, [regenerateTokenAPIResponse]);
+  }, [fetchWorkspacesRes]);
 
   useEffect(() => {
     if (validateGSTAPIResponse?.isSuccess) {

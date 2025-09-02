@@ -17,13 +17,17 @@ import './whatsapp-chat-item.scss';
 // import { MenuItem } from '../../../../common/interface';
 import {
   dispatch,
+  finService,
   getIsTourActive,
+  TrackEventType,
   updateActiveTourTooltipIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { JTBD_SVGS } from '../../../../assets';
 import { SIGNUP_ONBOARDING } from '@zonofi/gandalf-utilities';
 import { useNavigate } from 'react-router-dom';
+import { ReplyView } from '@zonofi/chats-web/message-template/reply-view';
+import { MessageLabel } from '@zonofi/chats-web/message-template/message-label';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator?: (url: string) => void;
@@ -116,7 +120,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             Forwarded
           </div>
         )}
-        {/* {(repliedForMessage || repliedForMessageData) && (
+        {(repliedForMessage || repliedForMessageData) && (
           <ReplyView
             envelope={repliedForMessage}
             replyData={repliedForMessage}
@@ -124,8 +128,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             scrollToItem={scrollToItem}
             msgId={msgId}
           />
-        )} */}
-        {/* <MessageLabel text={label} /> */}
+        )}
+        <MessageLabel text={label} />
         {variant === 'sender' && (
           <span className="whatsapp-chat-item-name tertiary-font-semibold">
             {userName}
@@ -133,7 +137,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         )}
         {renderedComponents}
         {intent?.endsWith('agent') ||
-          (intent === 'unknown' && (
+          (intent === 'unknown' && variant === 'sender' && (
             <>
               <span className="whatsapp-chat-item-extra tertiary-font-regular">
                 -----------------------------------
@@ -227,7 +231,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                   }}
                   onClick={() => {
                     if (navigateTo) {
-                      changeToZonoMoneySimulator?.(navigateTo);
+                      window.open(navigateTo, '_target');
+                      // changeToZonoMoneySimulator?.(navigateTo);
                     }
                     if (type === TemplateButtonTypeEnum.QUICK_REPLY) {
                       if (text === 'Know More' && isTourActive) {
@@ -280,6 +285,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             }
             onClick={() => {
               if (!feedback) {
+                finService.trackEvent(
+                  TrackEventType.SIGNUP_SIMULATOR_GOOD_FEEDBACK
+                );
                 publishReaction(msgId, '👍', reply?.text || '');
               }
             }}
@@ -304,6 +312,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
             }
             onClick={() => {
               if (!feedback) {
+                finService.trackEvent(
+                  TrackEventType.SIGNUP_SIMULATOR_POOR_FEEDBACK
+                );
                 publishReaction(msgId, '👎', reply?.text || '');
               }
             }}

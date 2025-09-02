@@ -32,6 +32,7 @@ interface PublishWhatsapp {
   replyText?: string;
   contextId?: string;
   passContextId?: boolean;
+  _id?: string;
 }
 
 export const usePublishMessage = () => {
@@ -126,6 +127,7 @@ export const usePublishMessage = () => {
     replyText,
     contextId,
     passContextId = true,
+    _id = `campaign-jtbd-${uuidv4()}`,
   }: PublishWhatsapp) => {
     sendWhatsappMessage({
       params: {
@@ -156,7 +158,7 @@ export const usePublishMessage = () => {
                   messages: [
                     {
                       from: customerPhone,
-                      id: `campaign-jtbd-${uuidv4()}`,
+                      id: _id,
                       timestamp: `${Math.floor(Date.now() / 1000)}`,
                       type: type,
                       ...(contextId

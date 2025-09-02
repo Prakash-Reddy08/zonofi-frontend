@@ -10,7 +10,6 @@ import {
   useCreateZoFileObjectsMutation,
   useEmbedFileMutation,
   useGetIndexingStatusMutation,
-  useLazyGetWorkspaceQuery,
   useLogoutMutation,
   finService,
 } from '@zonofi/seller-rtk-store';
@@ -35,6 +34,8 @@ export const useSignupOnboardingScreen = () => {
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
   const [showAgentReadyModal, setShowAgentReadyModal] =
     useState<boolean>(false);
+  const [showConfirmationModal, setShowConfirmationModal] =
+    useState<boolean>(false);
 
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
@@ -42,7 +43,6 @@ export const useSignupOnboardingScreen = () => {
     useGetIndexingStatusMutation();
 
   const [logoutApi] = useLogoutMutation();
-  const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
 
   const fileUrl = useMemo(() => {
     const fileName = `${workspace?.industry}.txt`;
@@ -121,6 +121,18 @@ export const useSignupOnboardingScreen = () => {
 
   const navigateToLaunchScreen = () => {
     navigate(SIGNUP_ONBOARDING.SIGNUP_LAUNCH.path);
+  };
+
+  const navigateToSignupHome = () => {
+    navigate(SIGNUP_ONBOARDING.SIGNUP_HOME.path);
+  };
+
+  const closeConfirmationModal = () => {
+    setShowConfirmationModal(false);
+  };
+
+  const openConfirmationModal = () => {
+    setShowConfirmationModal(true);
   };
 
   const sendWhatsappMessage = () => {
@@ -213,20 +225,13 @@ export const useSignupOnboardingScreen = () => {
   }, [cleanupPolling]);
 
   useEffect(() => {
-    fetchWorkspacesReq();
-    // finService.trackEvent(TrackEventType.SIGNUP_ONBOARDING_STARTED);
-  }, []);
-
-  useEffect(() => {
-    if (fetchWorkspacesRes?.isSuccess) {
-      if (workspace?.id) {
-        getSampleFile();
-        if (showOnboardingDialog) {
-          trainWithSampleFile();
-        }
+    if (workspace?.id) {
+      getSampleFile();
+      if (showOnboardingDialog) {
+        trainWithSampleFile();
       }
     }
-  }, [fetchWorkspacesRes, workspace?.id]);
+  }, [workspace?.id]);
 
   useEffect(() => {
     if (uploadFilesRes?.isSuccess && uploadFilesRes?.data && files.length > 0) {
@@ -294,15 +299,19 @@ export const useSignupOnboardingScreen = () => {
   }, [getIndexingStatusRes, cleanupPolling]);
 
   return {
+    closeConfirmationModal,
     handleKeyDown,
     logoutUser,
     msgText,
     navigateToLaunchScreen,
     navigateToRetrainScreen,
+    navigateToSignupHome,
+    openConfirmationModal,
     sendWhatsappMessage,
     setMsgText,
     setViewFile,
     showAgentReadyModal,
+    showConfirmationModal,
     showOnboardingDialog,
     showWelcomeModal,
     testAIAgent,

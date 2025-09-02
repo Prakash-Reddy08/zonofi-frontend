@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './mobile-whatsapp-simulator.scss';
 import { WhatsappChatSimulator } from '../whatspp-chat-simulator/whatsapp-chat-simulator';
 import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
@@ -23,6 +23,7 @@ interface MobileWhatsappSimulatorProps {
   navigateToLaunchScreen?: () => void;
   navigateToRetrainScreen?: () => void;
   noFrame?: boolean;
+  openConfirmationModal?: () => void;
   setContentIndex?: (val: number) => void;
   showBottomStrip?: boolean;
   showTopStrip?: boolean;
@@ -36,6 +37,7 @@ export const MobileWhatsappSimulator: React.FC<
   navigateToLaunchScreen,
   navigateToRetrainScreen,
   noFrame = false,
+  openConfirmationModal,
   setContentIndex,
   showBottomStrip = true,
   showTopStrip = false,
@@ -51,7 +53,6 @@ export const MobileWhatsappSimulator: React.FC<
     inputRef,
     menuItems,
     msgText,
-    navigateToSignupHome,
     onCloseMenu,
     onMenuClick,
     onMenuItemClick,
@@ -65,6 +66,13 @@ export const MobileWhatsappSimulator: React.FC<
     showAgentWorkingModal,
     quickReply,
   } = useMobileWhatsappSimulator({ setContentIndex });
+
+  useEffect(() => {
+    console.log(
+      'groupedMessages from mobile-whatsapp-simulator : ',
+      groupedMessages
+    );
+  }, [groupedMessages]);
 
   return (
     <div
@@ -101,7 +109,9 @@ export const MobileWhatsappSimulator: React.FC<
               src={JTBD_SVGS.BackBlackIcon}
               alt=""
               className="profile-bar-left-back"
-              onClick={navigateToSignupHome}
+              onClick={() => {
+                openConfirmationModal?.();
+              }}
             />
             <div className="profile-bar-left-data">
               <img
@@ -165,6 +175,12 @@ export const MobileWhatsappSimulator: React.FC<
             sendSampleQuestion={sendSampleQuestion}
           />
         )}
+      </div>
+      <div
+        className={`mobile-whatsapp-simulator-footer ${
+          noFrame ? 'no-frame' : ''
+        }`}
+      >
         {feedbackCount.good >= 1 && (
           <div className="signup-onboarding-screen-body-bottom-strip">
             <div className="signup-onboarding-screen-body-bottom-strip-left">
@@ -193,12 +209,6 @@ export const MobileWhatsappSimulator: React.FC<
             </div>
           </div>
         )}
-      </div>
-      <div
-        className={`mobile-whatsapp-simulator-footer ${
-          noFrame ? 'no-frame' : ''
-        }`}
-      >
         <div className="chat-bar">
           <img src={JTBD_SVGS.AddBlackIcon} alt="" className="chat-bar-add" />
           <div className="chat-bar-input">
