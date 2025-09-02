@@ -107,7 +107,10 @@ export const MessageBotsResponsesScreen: React.FC = () => {
         dateAndTime: moment(item?.createdAt).format('DD-MM-YYYY, hh:mm A'),
         ...item.variables.reduce((acc, curr) => {
           acc[curr.name] = (
-            <TexWithTruncate title={curr.value} truncateValue={25} />
+            <TexWithTruncate
+              title={curr.value ? curr.value.toString() : ''}
+              truncateValue={25}
+            />
           );
           return acc;
         }, {}),
