@@ -76,6 +76,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 ? 'success-failed-modal'
                 : ''
             } 
+            ${currentScreen === 'planSelection' ? 'pricing-screen-modal' : ''} 
             ${currentScreen === 'purchasePlan' ? 'purchase-plan-modal' : ''} 
             ${
               currentScreen === 'userAgreement'
