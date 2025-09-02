@@ -36,13 +36,13 @@ const recurrenceTypesData = [
 ];
 
 const recurrenceDaysBy_Week = [
-  { label: 'S', value: 'sunday' },
-  { label: 'M', value: 'monday' },
-  { label: 'T', value: 'tuesday' },
-  { label: 'W', value: 'wednesday' },
-  { label: 'T', value: 'thursday' },
-  { label: 'F', value: 'friday' },
-  { label: 'S', value: 'saturday' },
+  { label: 'S', value: 'Sunday' },
+  { label: 'M', value: 'Monday' },
+  { label: 'T', value: 'Tuesday' },
+  { label: 'W', value: 'Wednesday' },
+  { label: 'T', value: 'Thursday' },
+  { label: 'F', value: 'Friday' },
+  { label: 'S', value: 'Saturday' },
 ];
 
 export const CampaignReviewScreenViaTemplate: React.FC<
@@ -148,6 +148,26 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     [setOpenTime],
   );
 
+  const getRecurrenceText = () => {
+    switch (recurrenceType) {
+      case RecurrenceTypeEnum.DAY:
+        return Strings.DAY;
+
+      case RecurrenceTypeEnum.WEEK:
+        return recurrenceDaysByWeek.join(', ');
+
+      case RecurrenceTypeEnum.MONTH:
+        return `${Strings.MONTH} ${
+          monthlyRecurrenceDayType === 'on_day'
+            ? `${Strings.ON_DAY} ${monthlyRecurrenceInput}`
+            : `${Strings.ON} ${monthlyRecurrenceState.weekNumber} ${monthlyRecurrenceState.dayOfWeek}`
+        }`;
+
+      default:
+        return '';
+    }
+  };
+
   return (
     <ScreenWrapper
       containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
@@ -166,19 +186,21 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       >
         {/* Schedule Campaign */}
         <CampaignReviewSwitchCard
-          title="Schedule Campaign"
-          description="If the campaign is not scheduled, it will be published immediately, and customers will receive the campaign message to place their orders right away."
+          title={Strings.SCHEDULE_CAMPAIGN}
+          description={Strings.CAMPAIGN_PUBLISH_INFO}
           enabled={campaignTiming === CampaignTimingEnum.SCHEDULE}
           onToggle={() => setCampaignTiming(CampaignTimingEnum.SCHEDULE)}
         >
           <CampaignReviewOptionPicker
-            title={'Activating on'}
+            title={Strings.ACTIVATING_ON}
             leftText={
               startDate
                 ? moment(startDate).format('DD MMM YYYY')
-                : 'Select date'
+                : Strings.SELECT_DATE
             }
-            rightText={time ? moment(time).format('hh:mm A') : 'Select time'}
+            rightText={
+              time ? moment(time).format('hh:mm A') : Strings.SELECT_TIME
+            }
             leftIcon={<SVGS.CalendarIcon />}
             rightIcon={<SVGS.ClockBlack width={16} height={16} />}
             onLeftPress={() => {
@@ -209,13 +231,11 @@ export const CampaignReviewScreenViaTemplate: React.FC<
                 },
               ]}
             >
-              {'Tip: '}
+              {Strings.TIP}
               <Text
                 style={[globalStyles.ttHovesRegular12, { fontStyle: 'italic' }]}
               >
-                {
-                  'Always schedule campaign for 10:00 AM to reach early morning buyers and boost visibility.'
-                }
+                {Strings.CAMPAIGN_SCHEDULE_TIP}
               </Text>
             </Text>
           </View>
@@ -223,19 +243,21 @@ export const CampaignReviewScreenViaTemplate: React.FC<
 
         {/* Campaign Recurrence */}
         <CampaignReviewSwitchCard
-          title="Campaign Recurrence"
-          description="Enable recurrence to auto-publish this campaign on selected dates."
+          title={Strings.CAMPAIGN_RECURRENCE}
+          description={Strings.ENABLE_RECURRENCE_INFO}
           enabled={campaignTiming === CampaignTimingEnum.RECURRENCE}
           onToggle={() => setCampaignTiming(CampaignTimingEnum.RECURRENCE)}
         >
           <CampaignReviewOptionPicker
-            title={'Start Date & Time'}
+            title={Strings.START_DATE_TIME}
             leftText={
               startDate
                 ? moment(startDate).format('DD MMM YYYY')
-                : 'Select date'
+                : Strings.SELECT_DATE
             }
-            rightText={time ? moment(time).format('hh:mm A') : 'Select time'}
+            rightText={
+              time ? moment(time).format('hh:mm A') : Strings.SELECT_TIME
+            }
             leftIcon={<SVGS.CalendarIcon />}
             rightIcon={<SVGS.ClockBlack width={16} height={16} />}
             onLeftPress={() => {
@@ -256,7 +278,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           />
 
           <CampaignReviewReccurenceCard
-            title={'Repeat Every'}
+            title={Strings.REPEAT_EVERY}
             repeatCount={repeatCount}
             onChangeCount={(text) => setRepeatCount(text)}
             recurrenceType={recurrenceType}
@@ -304,9 +326,11 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           />
 
           <CampaignReviewOptionPicker
-            title={'End Date'}
+            title={Strings.END_DATE}
             leftText={
-              endDate ? moment(endDate).format('DD MMM YYYY') : 'Select date'
+              endDate
+                ? moment(endDate).format('DD MMM YYYY')
+                : Strings.SELECT_DATE
             }
             leftIcon={<SVGS.CalendarIcon />}
             onLeftPress={() => {
@@ -338,18 +362,12 @@ export const CampaignReviewScreenViaTemplate: React.FC<
                   },
                 ]}
               >
-                {`Occurs ${repeatCount === '1' ? 'every' : repeatCount} ${
-                  recurrenceType === RecurrenceTypeEnum.DAY
-                    ? 'day'
-                    : recurrenceType === RecurrenceTypeEnum.WEEK
-                      ? recurrenceDaysByWeek.join(' , ')
-                      : `month ${
-                          monthlyRecurrenceDayType === 'on_day'
-                            ? `on day ${monthlyRecurrenceInput}`
-                            : `on ${monthlyRecurrenceState.weekNumber} ${monthlyRecurrenceState.dayOfWeek}`
-                        }`
-                } starting ${moment(startDate).format('DD/MM/YYYY')} ${
-                  time ? ` at ${moment(time).format('hh:mm A')}` : ''
+                {`${Strings.OCCURS} ${
+                  repeatCount === '1' ? Strings.EVERY : repeatCount
+                } ${getRecurrenceText()} ${Strings.STARTING} ${moment(
+                  startDate,
+                ).format('DD/MM/YYYY')}${
+                  time ? ` ${Strings.AT} ${moment(time).format('hh:mm A')}` : ''
                 }`}
               </Text>
             </View>
