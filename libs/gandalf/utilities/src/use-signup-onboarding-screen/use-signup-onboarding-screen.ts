@@ -10,7 +10,6 @@ import {
   useCreateZoFileObjectsMutation,
   useEmbedFileMutation,
   useGetIndexingStatusMutation,
-  useLazyGetWorkspaceQuery,
   useLogoutMutation,
   finService,
 } from '@zonofi/seller-rtk-store';
@@ -42,7 +41,6 @@ export const useSignupOnboardingScreen = () => {
     useGetIndexingStatusMutation();
 
   const [logoutApi] = useLogoutMutation();
-  const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
 
   const fileUrl = useMemo(() => {
     const fileName = `${workspace?.industry}.txt`;
@@ -213,20 +211,13 @@ export const useSignupOnboardingScreen = () => {
   }, [cleanupPolling]);
 
   useEffect(() => {
-    fetchWorkspacesReq();
-    // finService.trackEvent(TrackEventType.SIGNUP_ONBOARDING_STARTED);
-  }, []);
-
-  useEffect(() => {
-    if (fetchWorkspacesRes?.isSuccess) {
-      if (workspace?.id) {
-        getSampleFile();
-        if (showOnboardingDialog) {
-          trainWithSampleFile();
-        }
+    if (workspace?.id) {
+      getSampleFile();
+      if (showOnboardingDialog) {
+        trainWithSampleFile();
       }
     }
-  }, [fetchWorkspacesRes, workspace?.id]);
+  }, [workspace?.id]);
 
   useEffect(() => {
     if (uploadFilesRes?.isSuccess && uploadFilesRes?.data && files.length > 0) {
