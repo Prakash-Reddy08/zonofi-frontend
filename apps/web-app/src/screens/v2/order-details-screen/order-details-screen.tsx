@@ -41,6 +41,9 @@ export const OrderDetailsScreenV2: React.FC = () => {
     moqError,
     hideGoBack,
     primaryActionBtnText,
+    selectedSection,
+    setSelectedSection,
+    formatShippingAddress,
   } = useOrderDetailsScreen();
   if (error?.show) {
     return (
@@ -101,52 +104,162 @@ export const OrderDetailsScreenV2: React.FC = () => {
 
       {!isLoading && (
         <div className="order-details-body">
-          <div className="order-details-line-items-container">
-            <div className="order-details-line-items-header font-primary-semibold">
-              <img src={SVGS.CartBox} />
-              <span>
-                {orderDetails?.lines?.length < 10
-                  ? orderDetails?.lines?.length.toString().padStart(2, '0')
-                  : orderDetails?.lines?.length}{' '}
-                items
-              </span>
-            </div>
-            <div className="order-details-line-items">
-              <OrderDetailsList
-                orderDetails={orderDetails}
-                onDecrement={onDecrement}
-                onDelete={onDelete}
-                onIncrement={onIncrement}
-                onChangeQuantity={onChangeQuantity}
-                showImage={showImage}
-                showPrice={showPrice}
-                showOrderEdit={showOrderEdit}
-                isCart={isCart}
-              />
-            </div>
-          </div>
-          <OrderDetailsSummary
-            orderDetails={orderDetails}
-            showOrderEdit={showOrderEdit}
-          />
-          {isSimulation && !showOrderEdit && (
-            <button
-              className="backto_whatsapp font-primary-semibold"
-              onClick={() =>
-                onClickBackToWhatsapp({
-                  isSimulation: isSimulation,
-                  sendEventToParent: () => {
-                    sendWAEventToParent({ orderSuccessful: true });
-                  },
-                })
-              }
+          <div className="order-details-sections">
+            <span
+              className={`order-details-sections-item font-primary ${
+                selectedSection === 0 ? 'selected-section' : ''
+              }`}
+              onClick={() => {
+                if (selectedSection !== 0) {
+                  setSelectedSection(0);
+                }
+              }}
             >
-              Back to WhatsApp
-            </button>
+              Items
+            </span>
+            <span
+              className={`order-details-sections-item font-primary ${
+                selectedSection === 1 ? 'selected-section' : ''
+              }`}
+              onClick={() => {
+                if (selectedSection !== 1) {
+                  setSelectedSection(1);
+                }
+              }}
+            >
+              Other Details
+            </span>
+          </div>
+          {selectedSection === 0 && (
+            <>
+              <div className="order-details-line-items-container">
+                <div className="order-details-line-items-header font-primary-semibold">
+                  <img src={SVGS.CartBox} />
+                  <span>
+                    {orderDetails?.lines?.length < 10
+                      ? orderDetails?.lines?.length.toString().padStart(2, '0')
+                      : orderDetails?.lines?.length}{' '}
+                    items
+                  </span>
+                </div>
+                <div className="order-details-line-items">
+                  <OrderDetailsList
+                    orderDetails={orderDetails}
+                    onDecrement={onDecrement}
+                    onDelete={onDelete}
+                    onIncrement={onIncrement}
+                    onChangeQuantity={onChangeQuantity}
+                    showImage={showImage}
+                    showPrice={showPrice}
+                    showOrderEdit={showOrderEdit}
+                    isCart={isCart}
+                  />
+                </div>
+              </div>
+              <OrderDetailsSummary
+                orderDetails={orderDetails}
+                showOrderEdit={showOrderEdit}
+              />
+              {isSimulation && !showOrderEdit && (
+                <button
+                  className="backto_whatsapp font-primary-semibold"
+                  onClick={() =>
+                    onClickBackToWhatsapp({
+                      isSimulation: isSimulation,
+                      sendEventToParent: () => {
+                        sendWAEventToParent({ orderSuccessful: true });
+                      },
+                    })
+                  }
+                >
+                  Back to WhatsApp
+                </button>
+              )}
+              {moqError.isError && (
+                <div className="order-details-moq-error-container">
+                  <MoqErrorSnackBar number={moqError.quantity} />
+                </div>
+              )}
+            </>
           )}
-          {moqError.isError && (
-            <div className="order-details-moq-error-container">
-              <MoqErrorSnackBar number={moqError.quantity} />
+          {selectedSection === 1 && (
+            <div className="order-other-details">
+              <div className="order-other-details-header">
+                <img
+                  src={SVGS.OtherDetailsIcon}
+                  alt=""
+                  width={20}
+                  height={20}
+                />
+                <span className="order-other-details-header-text font-primary-bold">
+                  Other Details
+                </span>
+              </div>
+              <div className="order-other-details-body">
+                <div className="order-other-details-body-item">
+                  <span className="order-other-details-body-item-heading font-primary-semibold">
+                    PO Number
+                  </span>
+                  <span className="order-other-details-body-item-value font-primary">
+                    -
+                  </span>
+                </div>
+                <div className="order-other-details-body-item">
+                  <span className="order-other-details-body-item-heading font-primary-semibold">
+                    Order Type
+                  </span>
+                  <span className="order-other-details-body-item-value font-primary">
+                    -
+                  </span>
+                </div>
+                <div className="order-other-details-body-item">
+                  <span className="order-other-details-body-item-heading font-primary-semibold">
+                    End Customer Name
+                  </span>
+                  <span className="order-other-details-body-item-value font-primary">
+                    {orderDetails?.shippingAddress?.fullName ?? '-'}
+                  </span>
+                </div>
+                <div className="order-other-details-body-item">
+                  <span className="order-other-details-body-item-heading font-primary-semibold">
+                    Address
+                  </span>
+                  <span className="order-other-details-body-item-value font-primary">
+                    {formatShippingAddress(orderDetails?.shippingAddress) ??
+                      '-'}
+                  </span>
+                </div>
+                <div className="order-other-details-body-item">
+                  <span className="order-other-details-body-item-heading font-primary-semibold">
+                    Lat
+                  </span>
+                  <span className="order-other-details-body-item-value font-primary">
+                    {orderDetails?.shippingAddress?.latitude ?? '-'}
+                  </span>
+                </div>
+                <div className="order-other-details-body-item">
+                  <span className="order-other-details-body-item-heading font-primary-semibold">
+                    Long
+                  </span>
+                  <span className="order-other-details-body-item-value font-primary">
+                    {orderDetails?.shippingAddress?.longitude ?? '-'}
+                  </span>
+                </div>
+                {Object.entries(orderDetails?.shippingAddress || {}).map(
+                  ([key, value]) => {
+                    return (
+                      <div className="order-other-details-body-item">
+                        <span className="order-other-details-body-item-heading font-primary-semibold">
+                          {key}
+                        </span>
+                        <span className="order-other-details-body-item-value font-primary">
+                          {value ?? '-'}
+                        </span>
+                      </div>
+                    );
+                  }
+                )}
+              </div>
             </div>
           )}
         </div>
