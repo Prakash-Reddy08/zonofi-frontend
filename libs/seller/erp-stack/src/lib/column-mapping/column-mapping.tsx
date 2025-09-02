@@ -89,7 +89,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
               <ZoInputText
                 name=""
                 onBlur={() => {}}
-                title="Header Row starts from Row"
+                title="Header starts from Row"
                 inputFieldProps={{
                   name: '',
                   value: rowNumber,
