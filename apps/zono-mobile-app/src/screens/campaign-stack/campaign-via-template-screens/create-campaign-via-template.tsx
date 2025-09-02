@@ -15,11 +15,12 @@ import {
   getTemplateData,
   getTemplateCampaignType,
   useCreateCampaignMutation,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
   WhatsappTemplateData,
   getBodyPartKeysData,
   useUploadWorkspaceDocumentsMutation,
+  showToast,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -47,20 +48,19 @@ import {
   TemplateComponentTypeEnum,
   updateTemplateWithHighlightedKeys,
   ZONOAPPROUTES,
-  Encoding,
+  getBase64FileData,
 } from '@zonofi/zono-app';
 import { isNull, upperCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { isIos, UploadToS3 } from '@zonofi/common';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
   const { campaignId = '', isEdit = false } = route?.params ?? {};
   const channel = useAppSelector(getCurrentChannel);
-  const { channelName } = channel || {};
+  const { channelName, sellerWorkspaceId } = channel || {};
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
   const customInputRef = useRef<AnimatedTextInputRef>(null);
   const textInputRef = useRef<AnimatedTextInputRef>(null);
@@ -69,7 +69,6 @@ export const CreateCampaignViaTemplate: React.FC<
   const [skeletonLoader, setSkeletonLoader] = useState(isEdit);
   const [isMediaUploaded, setIsMediaUploaded] = useState(false);
   const [createLoadingState, setCreateLoadingState] = useState(false);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
@@ -219,7 +218,7 @@ export const CreateCampaignViaTemplate: React.FC<
 
     createCampaign({
       workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       body: formData,
     });
   };
@@ -230,15 +229,17 @@ export const CreateCampaignViaTemplate: React.FC<
   ): Promise<void> => {
     if (!file?.path) return;
 
-    const fileData = await ReactNativeBlobUtil.fs.readFile(
-      file.path,
-      Encoding.BASE_64,
-    );
-
-    await UploadToS3(presignedUrl, {
-      uri: fileData,
+    const fileData = await getBase64FileData({
+      uri: file.path,
       type: file.type,
     });
+
+    if (presignedUrl && fileData) {
+      await UploadToS3(presignedUrl, {
+        uri: fileData,
+        type: file.type,
+      });
+    }
   };
 
   useEffect(() => {
@@ -254,10 +255,9 @@ export const CreateCampaignViaTemplate: React.FC<
         if (response.presignedUrl) {
           await uploadMediaToS3(response.presignedUrl, mediaFile);
 
-          onCreateCampaignPress(
-            createCampaignResponse.data?.id,
-            response.presignedUrl,
-          );
+          const urlObject = new URL(response.presignedUrl);
+          const url = urlObject.origin + urlObject?.pathname;
+          onCreateCampaignPress(createCampaignResponse.data?.id, url);
           setIsMediaUploaded(true);
         }
       } catch (err) {
@@ -288,6 +288,14 @@ export const CreateCampaignViaTemplate: React.FC<
     ) {
       handleNavigation();
     } else if (createCampaignResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        }),
+      );
       setCreateLoadingState(false);
     }
   }, [createCampaignResponse, mediaFile, isMediaUploaded]);

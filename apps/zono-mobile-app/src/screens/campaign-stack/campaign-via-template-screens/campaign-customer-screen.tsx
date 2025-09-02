@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import {
@@ -8,6 +8,8 @@ import {
   updatedBuyerSelectedIds,
   AllContactsData,
   getBuyerSelectedIds,
+  useCreateCampaignMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -35,9 +37,10 @@ export const CampaignCustomerScreen: React.FC<
 
   // Selectors and Hooks
   const channel = useAppSelector(getCurrentChannel);
-  const { channelName } = channel || {};
+  const { channelName, sellerWorkspaceId } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
   const customerSelectedIds = useAppSelector(getBuyerSelectedIds);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   // State
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
@@ -46,17 +49,39 @@ export const CampaignCustomerScreen: React.FC<
   const { customerList, loading, paginatedLoading, handleEndReached } =
     useAllPaginatedCustomerList(isEdit);
 
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+
   // Handlers
   const onGoBack = () => navigation.goBack();
   const toggleSearchBar = () => setIsSearchBarVisible((prev) => !prev);
 
-  const onContinuePress = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-      screen: ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE,
-      params: { campaignId, isEdit },
+  const onCustomerNextPress = () => {
+    const formData = new FormData();
+    formData.append('id', campaignId);
+    if (customerSelectedIds.length > 0) {
+      customerSelectedIds.forEach((id) => {
+        formData.append('customerIds[]', id.toString());
+      });
+    }
+    // @ts-ignore
+    formData.append('sendNow', false);
+
+    createCampaign({
+      workspaceId,
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      body: formData,
     });
   };
+
+  useEffect(() => {
+    if (createCampaignResponse.isSuccess && createCampaignResponse.data) {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+        screen: ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE,
+        params: { campaignId, isEdit },
+      });
+    }
+  }, [createCampaignResponse]);
 
   // Render Helpers
   const renderFooterButton = () => {
@@ -70,7 +95,7 @@ export const CampaignCustomerScreen: React.FC<
         <NextActionButton
           rightActionText={Strings.NEXT}
           leftText={text}
-          onNextActionPress={onContinuePress}
+          onNextActionPress={onCustomerNextPress}
           disabled={customerSelectedIds.length === 0}
           touchableStyle={{
             backgroundColor:
@@ -78,6 +103,7 @@ export const CampaignCustomerScreen: React.FC<
                 ? colors['lightTheme'].dimGray
                 : colors['lightTheme'].black,
           }}
+          showLoader={createCampaignResponse.isLoading}
         />
       </View>
     );

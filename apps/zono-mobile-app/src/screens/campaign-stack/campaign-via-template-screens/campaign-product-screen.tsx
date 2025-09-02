@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
@@ -14,6 +14,8 @@ import {
   updateMobileFiltersByScreen,
   clearMobileAppliedFiltersByScreen,
   getSelectedIds,
+  useCreateCampaignMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -46,7 +48,8 @@ export const CampaignProductScreen: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const productSelectedIds = useAppSelector(getSelectedIds);
-  const { channelName } = channel || {};
+  const { channelName, sellerWorkspaceId } = channel || {};
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   // State
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
@@ -55,11 +58,13 @@ export const CampaignProductScreen: React.FC<
   const { productsList, isLoading, isPaginatedLoading, handleEndReached } =
     useAllPaginatedProductList(isEdit);
 
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+
   // Handlers
   const onGoBack = () => navigation.goBack();
   const toggleSearchBar = () => setIsSearchBarVisible((prev) => !prev);
 
-  const onContinuePress = () => {
+  const onSkipPress = () => {
     const routeName = channelName
       ? ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE
       : ZONOAPPROUTES.CAMPAIGN_CUSTOMER_SCREEN;
@@ -70,6 +75,31 @@ export const CampaignProductScreen: React.FC<
       params: { campaignId, isEdit },
     });
   };
+
+  const onProductNextPress = () => {
+    const formData = new FormData();
+
+    formData.append('id', campaignId);
+    if (productSelectedIds.length > 0) {
+      productSelectedIds.forEach((id) => {
+        formData.append('productVariants[]', id.toString());
+      });
+    }
+    // @ts-ignore
+    formData.append('sendNow', false);
+
+    createCampaign({
+      workspaceId,
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      body: formData,
+    });
+  };
+
+  useEffect(() => {
+    if (createCampaignResponse.isSuccess && createCampaignResponse.data) {
+      onSkipPress();
+    }
+  }, [createCampaignResponse]);
 
   // Effects
   useFocusEffect(
@@ -116,9 +146,9 @@ export const CampaignProductScreen: React.FC<
       <View style={[globalStyles.pH16]}>
         <DualButtonRow
           leftButtonText={'Skip'}
-          leftOnPress={onContinuePress}
+          leftOnPress={onSkipPress}
           rightButtonText={Strings.NEXT}
-          rightOnPress={onContinuePress}
+          rightOnPress={onProductNextPress}
           rightProps={{
             disabled: productSelectedIds.length === 0,
           }}
@@ -128,6 +158,7 @@ export const CampaignProductScreen: React.FC<
                 ? colors['lightTheme'].dimGray
                 : colors['lightTheme'].black,
           }}
+          rightButtonLoader={createCampaignResponse.isLoading}
         />
       </View>
     );
