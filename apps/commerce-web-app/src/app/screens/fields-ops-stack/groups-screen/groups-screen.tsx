@@ -158,6 +158,7 @@ export const GroupsScreen: React.FC = () => {
           setSelectedIds={setSelectedIds}
           onAddGroupMember={onAddGroupMember}
           customersIds={selectedIds}
+          selectedCustomerGroupType={selectedCustomerGroupType}
           searchAddCustomers={searchAddCustomers}
           isMappingLoading={addGroupMemberResponse?.isLoading}
           onSearchSelectEnter={onSearchSelectEnter}
