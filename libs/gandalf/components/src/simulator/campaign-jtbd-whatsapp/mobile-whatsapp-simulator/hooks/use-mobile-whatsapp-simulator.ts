@@ -158,7 +158,6 @@ export const useMobileWhatsappSimulator = ({
       customerPhone: customer?.telephone?.slice(1) || '',
       text: quickReply,
       contextId: msgId,
-      intent: 'trial',
     });
     setMsgId('');
     setQuickReply('');
@@ -171,7 +170,6 @@ export const useMobileWhatsappSimulator = ({
       customerPhone: customer?.telephone?.slice(1) || '',
       text: text,
       contextId: contextId,
-      intent: 'trial',
     });
   };
 
@@ -247,14 +245,14 @@ export const useMobileWhatsappSimulator = ({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
         messageText: msgText.trim(),
-        intent: 'trial',
+        ...(msgText.toLowerCase().includes('hi') ? { intent: 'trial' } : {}),
         _id: msgUUID,
       });
       publishWhatsappMessage({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
         text: msgText.trim(),
-        intent: 'trial',
+        ...(!msgText.toLowerCase().includes('hi') ? { intent: 'trial' } : {}),
         _id: msgUUID,
       });
       setMsgText('');
