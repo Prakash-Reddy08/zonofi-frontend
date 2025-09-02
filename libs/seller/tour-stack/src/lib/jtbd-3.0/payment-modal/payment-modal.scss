@@ -327,12 +327,13 @@
 .additional-info {
   display: flex;
   margin-top: 20px;
+  gap: 16px;
 
   .info-item {
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    padding: 16px;
+    padding: 0;
     flex: 1;
 
     &.right-bordered {
@@ -341,7 +342,7 @@
 
     .info-icon {
       font-size: 20px;
-      padding: 8px;
+      padding: 14px 8px;
       flex-shrink: 0;
       background-color: #f5f5f5;
       border-radius: 6px;
