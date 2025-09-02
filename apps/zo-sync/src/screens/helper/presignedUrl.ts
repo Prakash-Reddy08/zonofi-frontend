@@ -2,6 +2,7 @@ import { UploadToS3 } from '@zonofi/sync-components';
 import {
   getWorkspaceId,
   useAppSelector,
+  useTriggerSFTPMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/sync-store';
 import { useState } from 'react';
@@ -15,7 +16,7 @@ import {
 
 const CHUNK_SIZE = 10;
 const DEFAULT_FILE_TYPE = 'application/pdf';
-
+const SYNC_TYPE = 'AUTOMATIC';
 const base64ToPdfUri = (base64: string): string =>
   `data:application/pdf;base64,${base64}`;
 
@@ -55,6 +56,7 @@ const validateFolderPath = (configData: ConfigData): boolean => {
 
 export const useUploadFiles = () => {
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
+  const [triggerSFTP] = useTriggerSFTPMutation();
   const [isSyncing, setIsSyncing] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -127,39 +129,72 @@ export const useUploadFiles = () => {
         return;
       }
 
-      const fileChunks = Array.from(
-        { length: Math.ceil(files.length / CHUNK_SIZE) },
-        (_, i) => files.slice(i * CHUNK_SIZE, i * CHUNK_SIZE + CHUNK_SIZE)
+      const matchedFiles = files.filter((file) => !file.isSftpUpload);
+      const unmatchedFiles = files.filter((file) => file.isSftpUpload);
+
+      console.log(
+        `Matched files: ${matchedFiles.length}, Unmatched files: ${unmatchedFiles.length}`
       );
 
       const allUploadStatus: UploadStatus[] = [];
 
-      for (const chunk of fileChunks) {
-        const fileNames = chunk.map((file) => getBaseFileName(file.fileName));
+      // Helper function to upload file chunks
+      const uploadFileChunks = async (
+        fileList: LocalFile[],
+        isSftpUpload: boolean = false
+      ): Promise<void> => {
+        if (fileList.length === 0) return;
 
-        const uploadResponse = await uploadDocument({
+        const fileChunks = Array.from(
+          { length: Math.ceil(fileList.length / CHUNK_SIZE) },
+          (_, i) => fileList.slice(i * CHUNK_SIZE, i * CHUNK_SIZE + CHUNK_SIZE)
+        );
+
+        for (const chunk of fileChunks) {
+          const fileNames = chunk.map((file) => getBaseFileName(file.fileName));
+
+          const uploadResponse = await uploadDocument({
+            params: {
+              workspaceId: workspaceId || configData.userData?.workspaceId,
+              sellerWorkspaceId:
+                workspaceId || configData.userData?.workspaceId,
+            },
+            body: {
+              files: fileNames.map((fileName, index) => ({
+                contentType: chunk[index]?.fileType || DEFAULT_FILE_TYPE,
+                fileName,
+              })),
+              entity,
+              ...(isSftpUpload && { isSftpUpload: true }),
+            },
+          })?.unwrap();
+
+          const presignedUrlMap = createPresignedUrlMap(
+            uploadResponse?.presignedUrls ?? []
+          );
+          const chunkUploadStatus = await uploadFileChunk(
+            chunk,
+            presignedUrlMap,
+            folderPath!
+          );
+          allUploadStatus.push(...chunkUploadStatus);
+        }
+      };
+
+      await uploadFileChunks(matchedFiles, false);
+
+      await uploadFileChunks(unmatchedFiles, true);
+
+      if (unmatchedFiles.length > 0) {
+        // @ts-ignore
+        const pref: ConfigData = await window.electron?.getPreferences();
+        await triggerSFTP({
           params: {
-            workspaceId: workspaceId || configData.userData?.workspaceId,
-            sellerWorkspaceId: workspaceId || configData.userData?.workspaceId,
+            workspaceId: pref?.userData?.workspaceId,
+            syncType: SYNC_TYPE,
+            erpSystemCode: pref?.userData?.selectedErpType,
           },
-          body: {
-            files: fileNames.map((fileName, index) => ({
-              contentType: chunk[index]?.fileType || DEFAULT_FILE_TYPE,
-              fileName,
-            })),
-            entity,
-          },
-        })?.unwrap();
-
-        const presignedUrlMap = createPresignedUrlMap(
-          uploadResponse?.presignedUrls ?? []
-        );
-        const chunkUploadStatus = await uploadFileChunk(
-          chunk,
-          presignedUrlMap,
-          folderPath!
-        );
-        allUploadStatus.push(...chunkUploadStatus);
+        });
       }
 
       if (allUploadStatus.length) {
@@ -196,12 +231,14 @@ export const useUploadFiles = () => {
       }
 
       const fileName = logManagerInfo.currentFile;
+      // @ts-ignore
+      const configData: ConfigData = await window.electron?.getPreferences();
 
       // Get presigned URL for log upload
       const uploadResponse = await uploadDocument({
         params: {
-          workspaceId: workspaceId,
-          sellerWorkspaceId: workspaceId,
+          workspaceId: workspaceId || configData?.userData?.workspaceId,
+          sellerWorkspaceId: workspaceId || configData?.userData?.workspaceId,
         },
         body: {
           files: [

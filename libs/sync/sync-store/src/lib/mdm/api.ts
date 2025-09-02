@@ -14,6 +14,7 @@ import {
   GetSalesOrderResponse,
   UploadWorkspaceDocumentRequest,
   UploadWorkspaceDocumentResponse,
+  TriggerSFTPRequest,
 } from './model';
 
 export const erpApi = Api.injectEndpoints({
@@ -166,6 +167,17 @@ export const erpApi = Api.injectEndpoints({
         };
       },
     }),
+    triggerSFTP: builder.mutation<unknown, TriggerSFTPRequest>({
+      query(args) {
+        const { params } = args;
+        const { workspaceId } = params;
+        return {
+          url: `mdm-integration/erp-sync/trigger-sftp-sync/${workspaceId}`,
+          method: 'POST',
+          params: args?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -180,4 +192,5 @@ export const {
   useGetErpColumnMappingMutation,
   useGetSalesOrdersMutation,
   useResetAlterIdMutation,
+  useTriggerSFTPMutation,
 } = erpApi;
