@@ -47,7 +47,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
         </div>
         <div className="confirmation-modal-buttons">
           <ZoButton
-            label={'Exit Anyway'}
+            label={'Quit Anyway'}
             onClick={onExitClick}
             className="exit-btn primary-font-semibold"
           />
