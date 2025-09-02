@@ -79,6 +79,7 @@ export const useMobileWhatsappSimulator = ({
     createTrialCampaignReq({
       params: {
         sellerWorkspaceId: workspaceId,
+        doPublish: false,
       },
     });
   };
