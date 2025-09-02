@@ -208,7 +208,7 @@ export const useCreateGroup = ({
         setSelectedGroupId(getGroupByIdReponse?.data?.parentId);
       setGroupName(getGroupByIdReponse?.data?.name);
       setGroupDescription(getGroupByIdReponse?.data?.description);
-
+      setIsAutomatic(getGroupByIdReponse?.data?.isAutomatic);
       setSegmentDetailsState({
         name: getGroupByIdReponse?.data?.name,
         description: getGroupByIdReponse?.data?.description,

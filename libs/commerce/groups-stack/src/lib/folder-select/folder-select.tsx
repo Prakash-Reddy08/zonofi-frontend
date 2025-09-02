@@ -109,7 +109,10 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
         <ListItem
           button
           selected={selectedId === node.id}
-          onClick={() => onSelect(node.id)}
+          onClick={(e) => {
+            toggleDropdown(e);
+            onSelect(node.id);
+          }}
           className="fs-list-item"
         >
           <ListItemIcon
