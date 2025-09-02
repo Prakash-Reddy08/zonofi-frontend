@@ -31,12 +31,14 @@ interface GroupsSideBarProps {
       id: string;
       emojiId: string;
       name: string;
+      isAutomatic: boolean;
     }>
   >;
   selectedMember: {
     id: string;
     emojiId: string;
     name: string;
+    isAutomatic: boolean;
   };
   setWarningModal: React.Dispatch<
     React.SetStateAction<{

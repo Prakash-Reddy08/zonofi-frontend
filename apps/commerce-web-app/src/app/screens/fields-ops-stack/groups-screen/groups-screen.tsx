@@ -85,7 +85,7 @@ export const GroupsScreen: React.FC = () => {
         <div
           className="groups-module-content"
           style={{
-            ...(lastPath === 'segments' ? { margin: 8, borderRadius: 8 } : {}),
+            ...(lastPath === 'segments' ? { borderRadius: 8 } : {}),
           }}
         >
           <GroupsSideBar

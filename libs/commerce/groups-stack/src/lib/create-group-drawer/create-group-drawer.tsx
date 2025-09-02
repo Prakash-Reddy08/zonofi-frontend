@@ -72,7 +72,7 @@ interface CreateGroupDrawerProps {
   }) => void;
 }
 
-const extractGroupIds = (folders: FolderItem[]): string[] => {
+export const extractGroupIds = (folders: FolderItem[]): string[] => {
   const groupIds: string[] = [];
 
   const traverse = (folderList: FolderItem[]): void => {

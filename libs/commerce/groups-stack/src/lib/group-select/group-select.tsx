@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import './group-select.scss';
 import { FolderItem, TransitionRuleType } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 
 interface GroupSelectProps {
@@ -155,6 +155,19 @@ export const GroupSelect: React.FC<GroupSelectProps> = ({
                     primary={group.name}
                     className="primary-font-regular"
                   />
+                  <ListItemIcon sx={{ marginLeft: '4px', minWidth: 'unset' }}>
+                    {group?.isAutomatic && (
+                      <CustomSvg
+                        svg={SHARED_SVGS.AutomaticComponent}
+                        colors={{
+                          fill: '#B57900',
+                        }}
+                        height={14}
+                        width={14}
+                        style={{ ...globalStyles.mL4 }}
+                      />
+                    )}
+                  </ListItemIcon>
                 </ListItem>
               );
             })}

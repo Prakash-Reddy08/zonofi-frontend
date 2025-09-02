@@ -737,6 +737,7 @@ import WorkFlow from './svgs/work-flow.svg';
 import { ReactComponent as WorkFlowComponent } from './svgs/work-flow.svg';
 import Manual from './svgs/manual.svg';
 import Automatic from './svgs/automatic.svg';
+import { ReactComponent as AutomaticComponent } from './svgs/automatic.svg';
 import RightArrowBlack from './svgs/right-arrow-black.svg';
 
 // import MetaIcon from './svgs/meta-icon.svg';
@@ -1506,6 +1507,7 @@ export const SHARED_SVGS = {
   AiIcon,
   Manual,
   Automatic,
+  AutomaticComponent,
   FunnelIcon,
   LoyalCustomersIcon,
   LoyalCustomersIconNew,
