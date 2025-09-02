@@ -85,13 +85,10 @@ export interface GetAllGroupsRequest {
 }
 
 export interface CreateGroupsResponse {
-  name: string;
-  description: string;
-  customerGroupType: CustomerGroupType;
-  parentId: string;
-  id: string;
-  createdDate: string;
-  updatedDate: string;
+  groupType: string;
+  supportsHierrarchy: boolean;
+  folders: FolderItem[];
+  rootCustomerGroups: CustomerGroupListItem[];
 }
 
 export interface SegmentRule {
