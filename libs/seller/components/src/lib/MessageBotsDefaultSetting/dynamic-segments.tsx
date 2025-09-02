@@ -38,9 +38,8 @@ export const DynamicSegments: React.FC<DynamicSegmentsProps> = ({
   const [searchText, setSearchText] = useState('');
   const lastItemRef = React.useRef<HTMLDivElement>(null);
   const [pageNo, setPageNo] = useState(1);
-  const [dynamicSegmentsData, setDynamicSegmentsData] = useState<
-    GetAllGroupsResponse | undefined
-  >();
+  const [dynamicSegmentsData, setDynamicSegmentsData] =
+    useState<GetAllGroupsResponse>();
   useEffect(() => {
     if (searchText) return;
     dynamicSegmentsDataAPI({
@@ -100,18 +99,27 @@ export const DynamicSegments: React.FC<DynamicSegmentsProps> = ({
       dynamicSegmentsDataAPIResponse?.isSuccess &&
       dynamicSegmentsDataAPIResponse?.data
     ) {
-      setDynamicSegmentsData((prevData) => ({
+      console.log(
+        'dynamicSegmentsData',
+        'tr',
+        ...(dynamicSegmentsDataAPIResponse.data?.[0]?.rootCustomerGroups || [])
+      );
+
+      const data = {
         ...dynamicSegmentsDataAPIResponse?.data?.[0],
         rootCustomerGroups: [
           ...(dynamicSegmentsDataAPIResponse?.originalArgs?.pageNo === 1
             ? []
-            : prevData?.rootCustomerGroups || []),
+            : dynamicSegmentsData?.rootCustomerGroups || []),
           ...(dynamicSegmentsDataAPIResponse.data?.[0]?.rootCustomerGroups ||
             []),
         ],
-      }));
+      };
+      console.log('data47', data);
+      setDynamicSegmentsData(data);
     }
   }, [dynamicSegmentsDataAPIResponse]);
+  console.log('dynamicSegmentsData', dynamicSegmentsData);
   return (
     <div className="dynamic-segments-container">
       <div className="dynamic-segments-container-header primary-font-semibold">
@@ -138,7 +146,7 @@ export const DynamicSegments: React.FC<DynamicSegmentsProps> = ({
             <TableSkeleton columnCount={3} />
           ) : (
             <>
-              {dynamicSegmentsData?.[0]?.segments?.map((item) => {
+              {dynamicSegmentsData?.rootCustomerGroups?.map((item) => {
                 const isSelected = selectedData.find(
                   (segment) => segment.id === item?.id
                 );

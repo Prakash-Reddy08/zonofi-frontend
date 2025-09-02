@@ -376,6 +376,13 @@ export enum DynamicSegmentActions {
   CreateSegment = 'Create Segment',
 }
 
+export interface CustomerLifeCycleGroups {
+  customerGroupType: string;
+  id: string;
+  name: string;
+  parentId: string;
+}
+
 export interface CustomerData {
   invitedWorkspaceId?: string;
   teamMemberId?: string;
@@ -441,6 +448,7 @@ export interface CustomerData {
   customer_segment?: CustomerSegment[];
   routes?: Route[];
   teamMemberCount?: number;
+  customerLifeCycleGroups: CustomerLifeCycleGroups[];
 }
 
 export interface CustomerSchemeSummary {

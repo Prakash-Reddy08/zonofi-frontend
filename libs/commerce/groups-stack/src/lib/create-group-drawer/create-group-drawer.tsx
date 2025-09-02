@@ -1239,7 +1239,9 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                         emojiId: emoji,
                         customerGroupType: selectedCustomerGroupType,
                         segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules
+                          ? segmentDetailsState?.segmentRules?.map(
+                              ({ id, ...rest }) => rest
+                            )
                           : [],
                         isAutomatic,
                       });
