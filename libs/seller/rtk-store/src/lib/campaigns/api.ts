@@ -140,12 +140,16 @@ export const campaginsApi = Api.injectEndpoints({
         meta,
         arg,
       ) => {
-        const startDate = arg?.body.get('startDate');
+        if (isWeb()) {
+          const startDate = arg?.body?.get('startDate');
 
-        return {
-          ...createResponse,
-          isScheduled: !_.isNull(startDate) ? true : false,
-        };
+          return {
+            ...createResponse,
+            isScheduled: !_.isNull(startDate) ? true : false,
+          };
+        } else {
+          return createResponse;
+        }
       },
     }),
     deleteCampaign: builder.mutation<any, any>({

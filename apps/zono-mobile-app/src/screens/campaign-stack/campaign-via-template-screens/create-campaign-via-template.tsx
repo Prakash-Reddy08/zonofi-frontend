@@ -12,19 +12,22 @@ import {
   getCurrentChannel,
   TemplateComponent,
   updateTemplateCampaignData,
-  updateTemplateData,
   getTemplateData,
   getTemplateCampaignType,
+  useCreateCampaignMutation,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  WhatsappTemplateData,
+  getBodyPartKeysData,
+  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
   Strings,
   globalStyles,
-  ZONOAPPROUTES,
   GradientButton,
   HeaderWithSteps,
   useBodyPartKeys,
-  useCampaignType,
   useTemplateBody,
   CampaignNameCard,
   useGetHeaderText,
@@ -42,11 +45,15 @@ import {
   CampaignMediaHeader,
   TemplateTypeEnum,
   TemplateComponentTypeEnum,
+  updateTemplateWithHighlightedKeys,
+  ZONOAPPROUTES,
+  Encoding,
 } from '@zonofi/zono-app';
-import { upperCase } from 'lodash';
+import { isNull, upperCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { isIos } from '@zonofi/common';
+import { isIos, UploadToS3 } from '@zonofi/common';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
@@ -59,7 +66,14 @@ export const CreateCampaignViaTemplate: React.FC<
   const textInputRef = useRef<AnimatedTextInputRef>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
 
-  const [showLoader, setShowLoader] = useState(isEdit);
+  const [skeletonLoader, setSkeletonLoader] = useState(isEdit);
+  const [isMediaUploaded, setIsMediaUploaded] = useState(false);
+  const [createLoadingState, setCreateLoadingState] = useState(false);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
   const onGoBack = useCallback(() => {
     dispatch(updateTemplateCampaignData({}));
@@ -81,9 +95,10 @@ export const CreateCampaignViaTemplate: React.FC<
   );
 
   const { campaignDetails } = useFetchCampaignDetails(campaignId);
-  const { template, templateBodyPart } = useTemplateBody(campaignDetails);
+  const { templateBodyPart } = useTemplateBody(campaignDetails);
   const templateData = useAppSelector(getTemplateData);
   const templateCampaignType = useAppSelector(getTemplateCampaignType);
+  const highlightedKeysData = useAppSelector(getBodyPartKeysData);
 
   const bodyPartKeysData = useBodyPartKeys({
     bodyPartText: templateBodyPart as TemplateComponent,
@@ -99,8 +114,6 @@ export const CreateCampaignViaTemplate: React.FC<
       ) ?? false
     );
   }, [templateData]);
-
-  const { campaignTypeData } = useCampaignType(campaignDetails);
 
   const { mediaFile, setMediaFile, onUploadImagePress } =
     useUploadCampaignImage(campaignDetails);
@@ -183,33 +196,105 @@ export const CreateCampaignViaTemplate: React.FC<
     }
   };
 
-  const onContinuePress = () => {
-    const selectedCampaignType = campaignTypeData.find(
-      (item) => item.selected,
-    )?.value;
+  const onCreateCampaignPress = (campaignId?: string, url?: string) => {
+    setCreateLoadingState(true);
+    const formData = new FormData();
+    const updatedTemplate = updateTemplateWithHighlightedKeys(
+      templateData as WhatsappTemplateData,
+      highlightedKeysData,
+    );
 
-    // dispatch(
-    //   updateTemplateCampaignData({
-    //     bodyPartKeysData,
-    //     mediafile: mediaFile,
-    //     campaignType: selectedCampaignType,
-    //     campaignName,
-    //   }),
-    // );
-    // if (isEdit) {
-    //   dispatch(updateTemplateData(JSON.parse(template)));
-    // }
+    formData.append('name', campaignName);
+    formData.append('template', JSON.stringify(updatedTemplate));
+    formData.append(
+      'imagePreview',
+      templateCampaignType === TemplateTypeEnum.CAROUSAL ? 'GALLERY' : 'LIST',
+    );
+    // @ts-ignore
+    formData.append('sendNow', false);
+    if (campaignId && url) {
+      formData.append('id', campaignId);
+      formData.append('urls[]', url);
+    }
 
-    // //@ts-ignore
-    // navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-    //   screen: ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN,
-    //   params: { campaignId, isEdit },
-    // });
+    createCampaign({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: formData,
+    });
+  };
+
+  const uploadMediaToS3 = async (
+    presignedUrl: string,
+    file: typeof mediaFile,
+  ): Promise<void> => {
+    if (!file?.path) return;
+
+    const fileData = await ReactNativeBlobUtil.fs.readFile(
+      file.path,
+      Encoding.BASE_64,
+    );
+
+    await UploadToS3(presignedUrl, {
+      uri: fileData,
+      type: file.type,
+    });
   };
 
   useEffect(() => {
+    const handleMediaUpload = async () => {
+      try {
+        const response = await uploadDocument({
+          workspaceId,
+          documentType: 'campaigns',
+          entityId: createCampaignResponse.data?.id,
+          mimeType: 'image/jpeg',
+        }).unwrap();
+
+        if (response.presignedUrl) {
+          await uploadMediaToS3(response.presignedUrl, mediaFile);
+
+          onCreateCampaignPress(
+            createCampaignResponse.data?.id,
+            response.presignedUrl,
+          );
+          setIsMediaUploaded(true);
+        }
+      } catch (err) {
+        console.error('Media upload failed:', err);
+      }
+    };
+
+    const handleNavigation = () => {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+        screen: ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN,
+        params: { campaignId: createCampaignResponse.data?.id, isEdit },
+      });
+      setCreateLoadingState(false);
+    };
+
+    if (
+      createCampaignResponse.isSuccess &&
+      createCampaignResponse.data &&
+      !isNull(mediaFile) &&
+      !isMediaUploaded
+    ) {
+      handleMediaUpload();
+    } else if (
+      createCampaignResponse.isSuccess &&
+      createCampaignResponse.data &&
+      isMediaUploaded
+    ) {
+      handleNavigation();
+    } else if (createCampaignResponse.isError) {
+      setCreateLoadingState(false);
+    }
+  }, [createCampaignResponse, mediaFile, isMediaUploaded]);
+
+  useEffect(() => {
     const timeout = setTimeout(() => {
-      setShowLoader(false);
+      setSkeletonLoader(false);
     }, 2000);
 
     return () => clearTimeout(timeout);
@@ -244,7 +329,7 @@ export const CreateCampaignViaTemplate: React.FC<
             onChangeText={(text) => setCampaignName(text)}
             showError={campaignName.length >= 1 && campaignName.length < 3}
             errorMessage={Strings.CAMPAIGN_NAME_ERROR}
-            showLoader={showLoader}
+            showLoader={skeletonLoader}
           />
 
           {showImageForTemplate &&
@@ -266,7 +351,7 @@ export const CreateCampaignViaTemplate: React.FC<
           <CampaignTemplateBuilder
             bodyPart={templateBodyPart}
             onMessagePartPress={onHighlightedMessagePress}
-            showLoader={showLoader}
+            showLoader={skeletonLoader}
           />
         </View>
       </KeyboardAwareScrollView>
@@ -305,11 +390,10 @@ export const CreateCampaignViaTemplate: React.FC<
             ]}
           >
             <GradientButton
-              onPress={onContinuePress}
+              onPress={onCreateCampaignPress}
               text={Strings.CONTINUE}
               gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-              disabled={showLoader}
-              isLoading={false}
+              isLoading={createLoadingState}
             />
           </View>
         )}
