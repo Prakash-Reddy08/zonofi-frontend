@@ -819,6 +819,7 @@
   "PERMISSION_BLOCKED": "अनुमति अवरुद्ध",
   "ALLOW_TO_ACCESS_CONTACTS": "कृपया आगे बढ़ने के लिए सेटिंग्स से संपर्कों तक पहुंच की अनुमति दें।",
   "CAMPAIGN": "अभियान",
+  "CAMPAIGN_FAILED": "अभियान भेजने में विफल",
   "SELECT_PRODUCTS": "उत्पाद चुनें",
   "PRODUCTS_AND_REVIEW": "उत्पाद और समीक्षा",
   "UPLOAD_PRODUCT": "उत्पाद अपलोड करें",

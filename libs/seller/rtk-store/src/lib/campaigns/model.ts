@@ -1255,7 +1255,7 @@ export interface DeleteCampaignAudienceRequest {
   };
 }
 
-export enum CampaignTimingEnum {
+export enum CampaignScheduleTimingEnum {
   SCHEDULE = 'schedule',
   RECURRENCE = 'recurrence',
 }

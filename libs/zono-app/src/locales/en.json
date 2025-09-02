@@ -893,6 +893,7 @@
   "PRODUCT_SEARCH": "Product Search",
   "CAMPAIGN_REPUBLISHED": "This campaign was republished to the previously selected customers.",
   "CAMPAIGN_SENT": "This Campaign is successfully sent.",
+  "CAMPAIGN_FAILED": "Failed to Send Campaign",
   "SEEN": "Seen",
   "DELIVERED": "Delivered",
   "DELIVERY_DATE": "Delivery Date",
