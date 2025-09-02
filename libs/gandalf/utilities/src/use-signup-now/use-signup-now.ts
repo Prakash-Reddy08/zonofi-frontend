@@ -347,6 +347,7 @@ export const useSignUpNow = ({
         const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
         localStorage.removeItem('encodedData');
         localStorage.setItem('encodedData', encodedData);
+        localStorage.setItem('authData', encodedData);
         trackEvent(JTBDEventType.SIGNUP_VERIFY_OTP, {
           user_id: userData?.id,
           email: userData?.email,
