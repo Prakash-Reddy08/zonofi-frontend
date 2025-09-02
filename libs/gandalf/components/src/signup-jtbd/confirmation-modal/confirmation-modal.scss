@@ -1,0 +1,41 @@
+.confirmation-modal {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  gap: 24px;
+
+  &-content {
+    text-align: center;
+
+    &-text {
+      font-size: 16px;
+      color: #262626;
+      text-align: center;
+    }
+  }
+
+  &-buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+
+    .exit-btn {
+      border: 0px;
+      outline: none;
+      background-color: #f04344;
+      color: #ffffff;
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 8px;
+    }
+
+    .continue-btn {
+      border: 1px solid #8c8c8c;
+      color: #000000;
+      width: 100%;
+      box-sizing: border-box;
+      background-color: transparent;
+      border-radius: 8px;
+    }
+  }
+}

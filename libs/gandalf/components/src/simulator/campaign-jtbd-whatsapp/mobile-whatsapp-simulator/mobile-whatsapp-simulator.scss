@@ -29,7 +29,7 @@
     width: 100%;
     box-sizing: border-box;
     top: 0;
-    z-index: 999999;
+    z-index: 999;
 
     .status-bar {
       @include flexGap(row, 0px);
@@ -221,6 +221,7 @@
     .more-btn {
       background-color: transparent;
       border: 1px solid #32a7e8;
+      outline: none;
       color: #32a7e8;
       width: 100%;
     }

@@ -23,6 +23,7 @@ interface MobileWhatsappSimulatorProps {
   navigateToLaunchScreen?: () => void;
   navigateToRetrainScreen?: () => void;
   noFrame?: boolean;
+  openConfirmationModal?: () => void;
   setContentIndex?: (val: number) => void;
   showBottomStrip?: boolean;
   showTopStrip?: boolean;
@@ -36,6 +37,7 @@ export const MobileWhatsappSimulator: React.FC<
   navigateToLaunchScreen,
   navigateToRetrainScreen,
   noFrame = false,
+  openConfirmationModal,
   setContentIndex,
   showBottomStrip = true,
   showTopStrip = false,
@@ -51,7 +53,6 @@ export const MobileWhatsappSimulator: React.FC<
     inputRef,
     menuItems,
     msgText,
-    navigateToSignupHome,
     onCloseMenu,
     onMenuClick,
     onMenuItemClick,
@@ -108,7 +109,9 @@ export const MobileWhatsappSimulator: React.FC<
               src={JTBD_SVGS.BackBlackIcon}
               alt=""
               className="profile-bar-left-back"
-              onClick={navigateToSignupHome}
+              onClick={() => {
+                openConfirmationModal?.();
+              }}
             />
             <div className="profile-bar-left-data">
               <img
