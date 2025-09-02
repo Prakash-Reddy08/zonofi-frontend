@@ -261,7 +261,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
               </div>
             </div>
 
-            <div className="info-item">
+            <div className="info-item" style={{ paddingRight: 0 }}>
               <img
                 className="info-icon"
                 width={32}
