@@ -79,16 +79,19 @@ export const WabaSetupNudgeModal: React.FC<WabaSetupNudgeModalProps> = ({
               ...globalStyles.displayFlex,
               ...globalStyles.flexColumn,
               ...globalStyles.flex1,
-              ...globalStyles.mT40,
               cursor: 'pointer',
+              marginTop: 32,
+              width: '100%',
+              maxWidth: '352px',
             }}
           >
             <div
               style={{
                 width: '100%',
-                padding: '12px 6px',
-                ...globalStyles.borderRd6,
+                padding: '12px 16px',
+                ...globalStyles.borderRd4,
                 background: gradientColor,
+                boxSizing: 'border-box',
               }}
               onClick={primaryButton.onPress}
             >
@@ -106,12 +109,13 @@ export const WabaSetupNudgeModal: React.FC<WabaSetupNudgeModalProps> = ({
             <div
               style={{
                 width: '100%',
-                padding: '12px 6px',
-                ...globalStyles.borderRd6,
+                padding: '12px 16px',
+                ...globalStyles.borderRd4,
                 cursor: 'pointer',
-                ...globalStyles.mT10,
+                ...globalStyles.mT16,
                 border: '1px solid #32A7E8',
                 backgroundColor: 'transparent',
+                boxSizing: 'border-box',
               }}
               onClick={secondaryButton?.onPress}
             >
