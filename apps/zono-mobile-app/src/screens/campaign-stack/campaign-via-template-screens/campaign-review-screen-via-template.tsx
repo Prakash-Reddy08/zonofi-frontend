@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   Text,
@@ -14,7 +14,6 @@ import {
   CampaignReviewOptionPicker,
   DatePickerModal,
   CampaignReviewReccurenceCard,
-  CampaignAssignMemberModal,
   Divider,
   CampaignWeeklyRecurrenceCard,
   CampaignMonthlyRecurrenceCard,
@@ -29,7 +28,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { TimePickerModal } from 'react-native-paper-dates';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 const recurrenceTypesData = [
   { label: 'Day', value: RecurrenceTypeEnum.DAY },
@@ -59,12 +57,9 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     navigation.goBack();
   };
 
-  const assignTeamMemberModal = useRef<BottomSheetModal>(null);
-
   const [campaignTiming, setCampaignTiming] = useState<CampaignTimingEnum>(
     CampaignTimingEnum.SCHEDULE,
   );
-  const [assignMember, setAssignMember] = useState<boolean>(false);
 
   // 🔹 Start & End Dates
   const [startDate, setStartDate] = useState<Date | null>(null);
@@ -360,46 +355,6 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             </View>
           )}
         </CampaignReviewSwitchCard>
-
-        {/* Assign Team Member */}
-        {/* <CampaignReviewSwitchCard
-          title="Assign Team Member"
-          description="Enable this to automatically assign a team member to new customers in this campaign."
-          enabled={assignMember}
-          onToggle={() => setAssignMember(!assignMember)}
-        >
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={[
-              globalStyles.mT20,
-              globalStyles.pV8,
-              globalStyles.pH12,
-              globalStyles.borderRd8,
-              globalStyles.alignSelfFlexStart,
-              globalStyles.flexRowAlCenter,
-              globalStyles.gap10,
-              { backgroundColor: colors['lightTheme'].black },
-            ]}
-            onPress={() => {
-              assignTeamMemberModal.current?.present();
-            }}
-          >
-            <Icon
-              type={'ionicon'}
-              name={'add-circle'}
-              color={colors['lightTheme'].white}
-              size={20}
-            />
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                { color: colors['lightTheme'].white },
-              ]}
-            >
-              {'Assign Members'}
-            </Text>
-          </TouchableOpacity>
-        </CampaignReviewSwitchCard> */}
       </ScrollView>
 
       {/* 🔹 Single DatePickerModal for both Start/End */}
@@ -433,8 +388,6 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         hours={new Date().getHours()}
         minutes={0}
       />
-
-      <CampaignAssignMemberModal ref={assignTeamMemberModal} />
     </ScreenWrapper>
   );
 };
