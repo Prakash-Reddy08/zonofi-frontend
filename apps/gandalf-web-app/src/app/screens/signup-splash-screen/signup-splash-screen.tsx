@@ -132,13 +132,14 @@ export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
   const utmTerm = searchParams.get('utm_term');
   const utmId = searchParams.get('utm_id');
   const utmContent = searchParams.get('utm_content');
-  const fcId = searchParams.get('fcid');
-  const gcId = searchParams.get('gcid');
-  const utmCampaignIdRes = searchParams.get('campaign_id');
+  const fcId = searchParams.get('fbclid');
+  const gcId = searchParams.get('gclid');
+  const utmCampaignIdRes = searchParams.get('campaignid');
   const adId = searchParams.get('ad_id');
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
   React.useEffect(() => {
+    const fullUrl = window.location.href;
     setSellerDetails((prev) => {
       return {
         ...prev,
@@ -152,6 +153,7 @@ export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
         utmId: utmId || '',
         x_ad_id: adId || '',
         utmContent: utmContent || '',
+        referenceLink: fullUrl || '',
       };
     });
   }, []);
