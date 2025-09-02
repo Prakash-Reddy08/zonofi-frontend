@@ -567,10 +567,9 @@ export const useGroups = () => {
         updateActionToastData({
           visibility: true,
           title: `${
-            createGroupResponse?.data?.customerGroupType === 'ROUTE'
+            selectedCustomerGroupType === 'ROUTE'
               ? 'Route'
-              : createGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
+              : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
               ? 'Group'
               : 'Segment'
           } created successfully`,
@@ -590,10 +589,9 @@ export const useGroups = () => {
         updateActionToastData({
           visibility: true,
           title: `Failed to Create ${
-            createGroupResponse?.data?.customerGroupType === 'ROUTE'
+            selectedCustomerGroupType === 'ROUTE'
               ? 'Route'
-              : createGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
+              : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
               ? 'Group'
               : 'Segment'
           }`,
@@ -622,7 +620,7 @@ export const useGroups = () => {
                 'CUSTOMER_LIFE_CYCLE'
               ? 'Group'
               : 'Segment'
-          } created successfully`,
+          } updated successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
         })
@@ -638,7 +636,7 @@ export const useGroups = () => {
       dispatch(
         updateActionToastData({
           visibility: true,
-          title: `Failed to Create ${
+          title: `Failed to update ${
             updateGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : updateGroupResponse?.data?.customerGroupType ===
