@@ -41,12 +41,8 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
         <img src={PNGS.ErrorRobotImage} alt="" width={150} height={170} />
         <div className="confirmation-modal-content">
           <span className="confirmation-modal-content-heading primary-font-bold">
-            Do you really want to leave the agent training process?
-          </span>
-          <span className="confirmation-modal-content-description primary-font-regular">
-            If you exit now, your trained data and progress from this session
-            will not be saved. Stay here to continue testing your AI agent and
-            make it smarter.
+            Just one click left to unlock AI for your business <br />- don’t
+            quit now!
           </span>
         </div>
         <div className="confirmation-modal-buttons">
