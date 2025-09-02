@@ -201,7 +201,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
                     PO Number
                   </span>
                   <span className="order-other-details-body-item-value font-primary">
-                    -
+                    {orderDetails?.poNumber ?? '-'}
                   </span>
                 </div>
                 <div className="order-other-details-body-item">
