@@ -1299,7 +1299,7 @@ export default class App {
 
                 // Check if voucher number matches for PDF files
                 let isSftpUpload = false;
-                if (ext === '.pdf') {
+                if (savedPreferences?.userData?.selectedErpType === 'TALLY') {
                   const userDataPath = app.getPath('userData');
                   isSftpUpload = !isVoucherNumberMatching(file, userDataPath);
                 }

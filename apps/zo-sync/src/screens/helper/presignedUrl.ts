@@ -98,7 +98,10 @@ export const useUploadFiles = () => {
     return uploadStatus;
   };
 
-  const fetchAndUploadLocalFiles = async (entity: string) => {
+  const fetchAndUploadLocalFiles = async (
+    entity: string,
+    isSftpUpload?: boolean
+  ) => {
     try {
       setIsSyncing(true);
 
@@ -180,11 +183,13 @@ export const useUploadFiles = () => {
           allUploadStatus.push(...chunkUploadStatus);
         }
       };
+      if (configData?.userData?.selectedErpType === 'CUSTOM') {
+        await uploadFileChunks(files, isSftpUpload);
+      } else {
+        await uploadFileChunks(matchedFiles, false);
 
-      await uploadFileChunks(matchedFiles, false);
-
-      await uploadFileChunks(unmatchedFiles, true);
-
+        await uploadFileChunks(unmatchedFiles, true);
+      }
       if (unmatchedFiles.length > 0) {
         // @ts-ignore
         const pref: ConfigData = await window.electron?.getPreferences();
