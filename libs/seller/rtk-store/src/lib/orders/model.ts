@@ -1377,6 +1377,7 @@ export interface PoOrderDetailsResponse {
   totalWithTax: string;
   tax: string;
   discount: string;
+  notes?: Record<string, any>;
   orderDiscount?: OrderDiscount;
   discountedPrice: string;
   discountedPriceWithTax: string;
@@ -2375,3 +2376,21 @@ export interface CreateTrailOrderRequest {
 }
 
 export interface CreateTrailOrderResponse {}
+
+export interface Properties {
+  type: string;
+  minLength?: number;
+  maxLength?: number;
+  properties: Properties;
+  required: string[];
+}
+
+export type OrderNoteProperties = Record<string, Properties>;
+
+export interface CreateOrderNoteRequest {
+  sellerWorkspaceId: string;
+  params: {
+    sellerWorpspaceId: string;
+  };
+  body: OrderNoteProperties;
+}
