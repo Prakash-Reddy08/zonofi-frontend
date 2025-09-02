@@ -65,6 +65,7 @@ export const CampaignCustomerScreen: React.FC<
     }
     // @ts-ignore
     formData.append('sendNow', false);
+    formData.append('audienceType', 'static');
 
     createCampaign({
       workspaceId,

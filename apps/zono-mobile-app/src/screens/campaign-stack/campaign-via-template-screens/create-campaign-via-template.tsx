@@ -211,6 +211,7 @@ export const CreateCampaignViaTemplate: React.FC<
     );
     // @ts-ignore
     formData.append('sendNow', false);
+
     if (campaignId && url) {
       formData.append('id', campaignId);
       formData.append('urls[]', url);
@@ -254,9 +255,7 @@ export const CreateCampaignViaTemplate: React.FC<
 
         if (response.presignedUrl) {
           await uploadMediaToS3(response.presignedUrl, mediaFile);
-
-          const urlObject = new URL(response.presignedUrl);
-          const url = urlObject.origin + urlObject?.pathname;
+          const url = response.presignedUrl.split('?')[0];
           onCreateCampaignPress(createCampaignResponse.data?.id, url);
           setIsMediaUploaded(true);
         }
