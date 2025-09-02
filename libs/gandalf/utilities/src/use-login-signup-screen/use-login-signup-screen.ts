@@ -50,6 +50,7 @@ export const useLoginSignupScreen = () => {
     utmContent: '',
     utmId: '',
     utmTerm: '',
+    referenceLink: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
