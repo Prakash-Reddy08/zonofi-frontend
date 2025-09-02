@@ -196,8 +196,12 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
               onBlur={() => {}}
             />
             <div
-              onClick={() => {
-                setNewName('');
+              onClick={(e) => {
+                if (newName?.length > 0) {
+                  setNewName('');
+                } else {
+                  toggleDropdown(e);
+                }
               }}
               style={{
                 height: 30,
