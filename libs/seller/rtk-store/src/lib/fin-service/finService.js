@@ -223,19 +223,18 @@ class FinService {
 // const finService = new FinService();
 // export { finService };
 
+const removeEmptyStrings = (obj) => {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, value]) => value !== '' && value != null)
+  );
+};
+
 export const finService = {
   trackEvent: (event, data = {}) => {
     import('../root').then(({ dispatch, store }) => {
       // Get workspace data
       const userData = getUserData(store.getState());
       const workspace = getWorkspace(store.getState());
-      const removeEmptyStrings = (obj) => {
-        return Object.fromEntries(
-          Object.entries(obj).filter(
-            ([, value]) => value !== '' && value != null
-          )
-        );
-      };
       const userDataForMixpanel = removeEmptyStrings({
         user_id: userData?.id,
         email: userData?.email,
