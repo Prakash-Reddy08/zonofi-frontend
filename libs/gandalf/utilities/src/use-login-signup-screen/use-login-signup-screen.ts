@@ -343,13 +343,13 @@ export const useLoginSignupScreen = () => {
   useEffect(() => {
     if (regenerateTokenAPIResponse?.isSuccess) {
       // handleAppRedirection();
-      dispatch(authenticate());
       fetchWorkspacesReq();
     }
   }, [regenerateTokenAPIResponse]);
 
   useEffect(() => {
     if (fetchWorkspacesRes?.isSuccess) {
+      dispatch(authenticate());
       navigate(AGENT_SETUP_ROUTE.path);
     }
   }, [fetchWorkspacesRes]);
