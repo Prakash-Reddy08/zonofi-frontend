@@ -4,6 +4,7 @@ import { TransitionProps } from '@mui/material/transitions';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 import React from 'react';
 import './confirmation-modal.scss';
+import { PNGS } from '../../assets';
 
 interface ConfirmationModalProps {
   open: boolean;
@@ -37,21 +38,27 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       }}
     >
       <div className="confirmation-modal">
+        <img src={PNGS.ErrorRobotImage} alt="" width={150} height={170} />
         <div className="confirmation-modal-content">
-          <span className="confirmation-modal-content-text primary-font-semibold">
-            Are you sure you want to exit the chat screen?
+          <span className="confirmation-modal-content-heading primary-font-bold">
+            Do you really want to leave the agent training process?
+          </span>
+          <span className="confirmation-modal-content-description primary-font-regular">
+            If you exit now, your trained data and progress from this session
+            will not be saved. Stay here to continue testing your AI agent and
+            make it smarter.
           </span>
         </div>
         <div className="confirmation-modal-buttons">
           <ZoButton
-            label={'Exit Chat'}
+            label={'Exit Anyway'}
             onClick={onExitClick}
-            className="exit-btn"
+            className="exit-btn primary-font-semibold"
           />
           <ZoButton
-            label={'Keep Chatting'}
+            label={'Keep Training'}
             onClick={onContinueClick}
-            className="continue-btn"
+            className="continue-btn primary-font-semibold"
           />
         </div>
       </div>
