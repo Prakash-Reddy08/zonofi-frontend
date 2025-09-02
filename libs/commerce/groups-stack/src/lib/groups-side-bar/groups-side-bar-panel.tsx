@@ -636,6 +636,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
         name: folder?.customerGroups[0]?.name,
         isAutomatic: folder?.customerGroups[0]?.isAutomatic,
       });
+      setSelectedGroupId(folder?.customerGroups[0]?.id);
     }
 
     return (
