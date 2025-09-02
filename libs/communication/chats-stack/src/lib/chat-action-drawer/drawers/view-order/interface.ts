@@ -17,6 +17,7 @@ export interface OrderData {
   lines: OrderDataLine[];
   importSource: string;
   poFileId: string;
+  notes?: Record<string, any>;
   status: string;
   orderNumber?: string;
   customerId: string;
