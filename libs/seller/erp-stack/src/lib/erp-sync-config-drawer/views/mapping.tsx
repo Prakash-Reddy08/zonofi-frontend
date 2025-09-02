@@ -594,7 +594,7 @@ export const Mapping: React.FC<MappingProps> = ({
           </div> */}
           <div className="column-mapping-row-input primary-font-regular">
             <img src={SHARED_SVGS.InfoIconBlack} alt="" />
-            Header Row start from
+            Header starts from Row
             <ZoInputText
               customZoInputContainerStyle={{
                 width: '44px',
@@ -612,7 +612,6 @@ export const Mapping: React.FC<MappingProps> = ({
                 value: rowNumber,
               }}
             />
-            row
           </div>
           <div className="erp-config-mapping-table">
             <AllInclusiveTable
