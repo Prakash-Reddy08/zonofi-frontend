@@ -1,5 +1,6 @@
 // src/services/FinService.js
 // Imports for trackEvent
+import { getUserData } from '../auth';
 import { userApi } from '../auth/api';
 import { getWorkspace } from '../workspace';
 
@@ -222,17 +223,36 @@ class FinService {
 // const finService = new FinService();
 // export { finService };
 
+const removeEmptyStrings = (obj) => {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, value]) => value !== '' && value != null)
+  );
+};
+
 export const finService = {
   trackEvent: (event, data = {}) => {
     import('../root').then(({ dispatch, store }) => {
       // Get workspace data
+      const userData = getUserData(store.getState());
       const workspace = getWorkspace(store.getState());
+      const userDataForMixpanel = removeEmptyStrings({
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName,
+        fullName:
+          userData?.firstName && userData?.lastName
+            ? userData?.firstName + ' ' + userData?.lastName
+            : '',
+        sellerWorkspaceId: userData?.workspaceId,
+        phoneNumber: userData?.mobile,
+      });
 
       dispatch(
         userApi.endpoints.trackEvent.initiate({
           eventType: event,
           event: {
             ...data,
+            ...userDataForMixpanel,
             ...workspace,
             ...workspace.user,
             ...workspace.businessDetails,
