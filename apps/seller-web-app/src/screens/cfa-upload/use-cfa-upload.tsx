@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getWorkspace,
   getWorkspaceId,
@@ -48,7 +48,7 @@ export const useCfaUpload = () => {
     () => {},
     ''
   );
-
+  const isInitialRender = useRef(true);
   const steps: Steps[] = useMemo(() => {
     return ['Upload File', 'Column Mapping', 'Cfas'];
   }, []);
@@ -214,7 +214,19 @@ export const useCfaUpload = () => {
       },
     });
   };
-
+  const onRowNumberChange = (rowNumber: number) => {
+    setRowNumber(rowNumber);
+    if (rowNumber > 0) {
+      getErpColumnMappingRequest({
+        params: {
+          erpSyncBatchId: params.get('erpSyncBatchId') || '',
+          master: MasterEnum.DIVISION_MASTER,
+          workspaceId,
+          headerRowNumber: rowNumber,
+        },
+      });
+    }
+  };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
       // navigateToCustomersPage();
@@ -244,20 +256,26 @@ export const useCfaUpload = () => {
   }, [uploadFileResponse]);
 
   useEffect(() => {
-    if (activeStep === 'Column Mapping' && rowNumber && Number(rowNumber) > 0) {
+    if (activeStep === 'Column Mapping') {
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: params.get('erpSyncBatchId') || '',
           master: MasterEnum.CFA_MASTER,
           workspaceId,
-          headerRowNumber: rowNumber,
         },
       });
     }
-  }, [activeStep, workspaceId, rowNumber]);
+  }, [activeStep]);
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
+      if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
       if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
@@ -385,5 +403,6 @@ export const useCfaUpload = () => {
     onUpdateColumnMapping,
     rowNumber,
     setRowNumber,
+    onRowNumberChange,
   };
 };

@@ -23,7 +23,7 @@ interface ColumnMappingProps {
   totalValue: number;
   percentage: number;
   rowNumber: number;
-  setRowNumber: React.Dispatch<React.SetStateAction<number>>;
+  onRowNumberChange: (rowNumber: number) => void;
 }
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
@@ -41,7 +41,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   totalValue = 0,
   percentage = 0,
   rowNumber,
-  setRowNumber,
+  onRowNumberChange,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -94,7 +94,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
                   name: '',
                   value: rowNumber,
                   onChange: (e) => {
-                    setRowNumber?.(e.target.valueAsNumber);
+                    onRowNumberChange?.(e.target.valueAsNumber);
                   },
                   type: 'number',
                 }}

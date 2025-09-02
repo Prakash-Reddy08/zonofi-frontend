@@ -32,7 +32,7 @@ export const CustomersUpload: React.FC = () => {
     showWarning,
     setShowWarning,
     rowNumber,
-    setRowNumber,
+    onRowNumberChange,
   } = useCustomersUpload();
 
   return (
@@ -73,7 +73,7 @@ export const CustomersUpload: React.FC = () => {
             totalValue={totalValue}
             percentage={percentage}
             rowNumber={rowNumber}
-            setRowNumber={setRowNumber}
+            onRowNumberChange={onRowNumberChange}
           />
         ) : activeStep === 'Customers' ? (
           <ERPCustomersPreview erpBatchId={uploadFileResponse?.data?.id} />
