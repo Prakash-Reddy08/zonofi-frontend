@@ -28,7 +28,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   return (
     <Dialog
       open={open}
-      onClose={onExitClick}
+      onClose={onContinueClick}
       TransitionComponent={FadeTransition}
       PaperProps={{
         sx: {
