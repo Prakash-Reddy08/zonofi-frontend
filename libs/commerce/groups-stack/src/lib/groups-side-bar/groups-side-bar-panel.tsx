@@ -72,6 +72,7 @@ interface GroupsSidebarPanelProps {
     id: string;
     emojiId: string;
     name: string;
+    isAutomatic: boolean;
   };
   setOpenWorkflowDrawer: React.Dispatch<
     React.SetStateAction<{
@@ -84,6 +85,7 @@ interface GroupsSidebarPanelProps {
       id: string;
       emojiId: string;
       name: string;
+      isAutomatic: boolean;
     }>
   >;
 }
@@ -632,7 +634,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
         id: folder?.customerGroups[0]?.id,
         emojiId: folder?.customerGroups[0]?.emojiId,
         name: folder?.customerGroups[0]?.name,
+        isAutomatic: folder?.customerGroups[0]?.isAutomatic,
       });
+      setSelectedGroupId(folder?.customerGroups[0]?.id);
     }
 
     return (
@@ -881,6 +885,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                       id: cg.id,
                       name: cg.name,
                       emojiId: cg.emojiId,
+                      isAutomatic: cg.isAutomatic,
                     });
                     setSelectedCustomerGroupType(
                       cg.customerGroupType as CustomerGroupType
@@ -899,7 +904,29 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   </ListItemIcon>
 
                   <ListItemText
-                    primary={<GetString text={cg.name} />}
+                    primary={
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexRowAlCenter,
+                        }}
+                      >
+                        <GetString text={cg.name} />
+                        {cg?.isAutomatic &&
+                          selectedCustomerGroupType ===
+                            'CUSTOMER_LIFE_CYCLE' && (
+                            <CustomSvg
+                              svg={SHARED_SVGS.AutomaticComponent}
+                              colors={{
+                                fill: '#B57900',
+                              }}
+                              height={14}
+                              width={14}
+                              style={{ ...globalStyles.mL4 }}
+                            />
+                          )}
+                      </div>
+                    }
                     secondary={
                       <GetString
                         text={`Customers: ${cg.customerCount}`}

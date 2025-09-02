@@ -58,6 +58,7 @@ export const useGroups = () => {
     id: string;
     emojiId: string;
     name: string;
+    isAutomatic: boolean;
   }>();
   const [selectedCustomerGroupType, setSelectedCustomerGroupType] =
     useState<CustomerGroupType>('ROUTE');
@@ -372,6 +373,9 @@ export const useGroups = () => {
 
   useEffect(() => {
     fetchAllGroups();
+    setSelectedCustomerGroupType(
+      lastPath === 'routes' ? 'ROUTE' : 'CUSTOMER_LIFE_CYCLE'
+    );
   }, []);
 
   useEffect(() => {

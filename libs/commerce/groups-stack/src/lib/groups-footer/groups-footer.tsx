@@ -5,6 +5,7 @@ import _ from 'lodash';
 import './groups-footer.scss';
 import GroupSelect from '../group-select/group-select';
 import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
+import { extractGroupIds } from '../create-group-drawer/create-group-drawer';
 
 interface GroupsFooterProps {
   selectedIds: string[];
@@ -19,7 +20,33 @@ interface GroupsFooterProps {
     customerIds: string[];
   }) => void;
   selectedGroupId: string;
+  isAutomatic: boolean;
 }
+
+export const extractDisabledGroupIds = (
+  folders: FolderItem[],
+  isAutomatic: boolean
+): string[] => {
+  const groupIds: string[] = [];
+
+  const traverse = (folderList: FolderItem[]): void => {
+    folderList.forEach((folder) => {
+      if (folder.customerGroups?.length) {
+        groupIds.push(
+          ...folder.customerGroups
+            .filter((g) => (isAutomatic ? !g.isAutomatic : g.isAutomatic))
+            ?.map((h) => h?.id)
+        );
+      }
+      if (folder.subFolders?.length) {
+        traverse(folder.subFolders);
+      }
+    });
+  };
+
+  traverse(folders);
+  return groupIds;
+};
 
 export const GroupsFooter: React.FC<GroupsFooterProps> = ({
   selectedIds,
@@ -31,9 +58,12 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
   toGroupId,
   onMoveGroupMembers,
   selectedGroupId,
+  isAutomatic,
 }) => {
   const [popupHover, setPoppupHover] = useState(false);
   const isContinueDisabled = _.isEmpty(selectedIds);
+
+  const disabledGroupIds = extractDisabledGroupIds(options, isAutomatic);
 
   return (
     <div className="groups-module-footer">
@@ -119,7 +149,7 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
               <GroupSelect
                 options={options}
                 selectedId={toGroupId}
-                existedIds={[selectedGroupId]}
+                existedIds={[selectedGroupId, ...disabledGroupIds]}
                 onSelect={(groupId: string, groupName: string) => {
                   onMoveGroupMembers({
                     customerIds: selectedIds,
