@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
+import moment from 'moment';
+import { TimePickerModal } from 'react-native-paper-dates';
+
 import {
   Text,
   colors,
@@ -18,7 +21,9 @@ import {
   CampaignWeeklyRecurrenceCard,
   CampaignMonthlyRecurrenceCard,
   ACTUAL_WIDTH,
+  GradientButton,
 } from '@zonofi/zono-app';
+
 import {
   useAppSelector,
   getCurrentChannel,
@@ -26,16 +31,17 @@ import {
   ActiveDateFieldEnum,
   RecurrenceTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
-import { TimePickerModal } from 'react-native-paper-dates';
 
+// ---------------------------------------------------
+// 🔹 Constants
+// ---------------------------------------------------
 const recurrenceTypesData = [
   { label: 'Day', value: RecurrenceTypeEnum.DAY },
   { label: 'Week', value: RecurrenceTypeEnum.WEEK },
   { label: 'Month', value: RecurrenceTypeEnum.MONTH },
 ];
 
-const recurrenceDaysBy_Week = [
+const recurrenceDaysByWeekOptions = [
   { label: 'S', value: 'Sunday' },
   { label: 'M', value: 'Monday' },
   { label: 'T', value: 'Tuesday' },
@@ -45,6 +51,9 @@ const recurrenceDaysBy_Week = [
   { label: 'S', value: 'Saturday' },
 ];
 
+// ---------------------------------------------------
+// 🔹 Main Component
+// ---------------------------------------------------
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
 > = ({ navigation, route }) => {
@@ -53,56 +62,51 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const { channelName } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
 
-  const onGoBack = () => {
-    navigation.goBack();
-  };
+  // ---------------------------------------------------
+  // 🔹 States
+  // ---------------------------------------------------
+  const [campaignScheduleType, setCampaignScheduleType] =
+    useState<CampaignTimingEnum>(CampaignTimingEnum.SCHEDULE);
 
-  const [campaignTiming, setCampaignTiming] = useState<CampaignTimingEnum>(
-    CampaignTimingEnum.SCHEDULE,
-  );
-
-  // 🔹 Start & End Dates
+  // Dates
+  const [openDate, setOpenDate] = useState(false);
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
-
-  // 🔹 Active date type (start or end)
-  const [openDate, setOpenDate] = useState(false);
   const [activeDateField, setActiveDateField] =
     useState<ActiveDateFieldEnum | null>(null);
 
-  // 🔹 Time Picker
+  // Time
   const [openTime, setOpenTime] = useState(false);
-  const [time, setTime] = useState<Date | null>(null);
+  const [scheduleTime, setScheduleTime] = useState<Date | null>(null);
 
-  // 🔹 Repeat Count
+  // Recurrence
   const [repeatCount, setRepeatCount] = useState<string>('1');
-
-  // 🔹 Add state for recurrence type
   const [recurrenceType, setRecurrenceType] = useState<string>(
     RecurrenceTypeEnum.DAY,
   );
-
   const [recurrenceDaysByWeek, setRecurrenceDaysByWeek] = useState<string[]>(
     [],
   );
-
   const [monthlyRecurrenceDayType, setMonthlyRecurrenceDayType] =
     useState<string>('');
-
   const [monthlyRecurrenceState, setMonthlyRecurrenceState] = useState({
     weekNumber: '',
     dayOfWeek: '',
   });
-
   const [monthlyRecurrenceInput, setMonthlyRecurrenceInput] =
     useState<string>('1');
+
+  // ---------------------------------------------------
+  // 🔹 Handlers
+  // ---------------------------------------------------
+  const onGoBack = () => navigation.goBack();
 
   const resetAllStates = () => {
     // Date & time
     setStartDate(null);
     setEndDate(null);
     setOpenTime(false);
-    setTime(null);
+    setScheduleTime(null);
 
     // Repeat & recurrence type
     setRepeatCount('1');
@@ -115,19 +119,12 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     setMonthlyRecurrenceInput('1');
   };
 
-  useEffect(() => {
-    resetAllStates();
-  }, [campaignTiming]);
-
-  // 🔹 Date confirm
-  const onConfirmDate = React.useCallback(
+  const onConfirmDate = useCallback(
     (params: any) => {
       setOpenDate(false);
       if (activeDateField === ActiveDateFieldEnum.START) {
         setStartDate(params.date);
-        if (endDate && params.date > endDate) {
-          setEndDate(null);
-        }
+        if (endDate && params.date > endDate) setEndDate(null);
       } else if (activeDateField === ActiveDateFieldEnum.END) {
         setEndDate(params.date);
       }
@@ -136,42 +133,68 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     [activeDateField, endDate],
   );
 
-  // 🔹 Time confirm
-  const onConfirmTime = React.useCallback(
-    ({ hours }: any) => {
-      setOpenTime(false);
-      const selected = new Date();
-      selected.setHours(hours);
-      selected.setMinutes(0);
-      setTime(selected);
-    },
-    [setOpenTime],
-  );
+  const onConfirmTime = useCallback(({ hours }: any) => {
+    setOpenTime(false);
+    const selected = new Date();
+    selected.setHours(hours);
+    selected.setMinutes(0);
+    setScheduleTime(selected);
+  }, []);
 
   const getRecurrenceText = () => {
     switch (recurrenceType) {
       case RecurrenceTypeEnum.DAY:
         return Strings.DAY;
-
       case RecurrenceTypeEnum.WEEK:
         return recurrenceDaysByWeek.join(', ');
-
       case RecurrenceTypeEnum.MONTH:
         return `${Strings.MONTH} ${
           monthlyRecurrenceDayType === 'on_day'
             ? `${Strings.ON_DAY} ${monthlyRecurrenceInput}`
             : `${Strings.ON} ${monthlyRecurrenceState.weekNumber} ${monthlyRecurrenceState.dayOfWeek}`
         }`;
-
       default:
         return '';
     }
   };
 
+  // Reset states whenever timing changes
+  useEffect(() => {
+    resetAllStates();
+  }, [campaignScheduleType]);
+
+  const isScheduleValid = useMemo(
+    () =>
+      campaignScheduleType === CampaignTimingEnum.SCHEDULE &&
+      startDate &&
+      scheduleTime,
+    [campaignScheduleType, startDate, scheduleTime],
+  );
+
+  const isRecurrenceValid = useMemo(
+    () =>
+      campaignScheduleType === CampaignTimingEnum.RECURRENCE &&
+      startDate &&
+      scheduleTime &&
+      endDate,
+    [campaignScheduleType, startDate, scheduleTime, endDate],
+  );
+
+  const isPublishEnabled = useMemo(
+    () => isScheduleValid || isRecurrenceValid,
+    [isScheduleValid, isRecurrenceValid],
+  );
+
+  const onPublishCampaignPress = () => {};
+
+  // ---------------------------------------------------
+  // 🔹 Render
+  // ---------------------------------------------------
   return (
     <ScreenWrapper
       containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
     >
+      {/* Header */}
       <HeaderWithSteps
         headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
         currentStep={channelName ? 4 : 5}
@@ -180,16 +203,22 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
         }
       />
+
+      {/* Content */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[globalStyles.p16, globalStyles.gap12]}
+        contentContainerStyle={[
+          globalStyles.p16,
+          globalStyles.gap12,
+          // globalStyles.pB50,
+        ]}
       >
-        {/* Schedule Campaign */}
+        {/* ---------------------- Schedule Campaign ---------------------- */}
         <CampaignReviewSwitchCard
           title={Strings.SCHEDULE_CAMPAIGN}
           description={Strings.CAMPAIGN_PUBLISH_INFO}
-          enabled={campaignTiming === CampaignTimingEnum.SCHEDULE}
-          onToggle={() => setCampaignTiming(CampaignTimingEnum.SCHEDULE)}
+          enabled={campaignScheduleType === CampaignTimingEnum.SCHEDULE}
+          onToggle={() => setCampaignScheduleType(CampaignTimingEnum.SCHEDULE)}
         >
           <CampaignReviewOptionPicker
             title={Strings.ACTIVATING_ON}
@@ -199,7 +228,9 @@ export const CampaignReviewScreenViaTemplate: React.FC<
                 : Strings.SELECT_DATE
             }
             rightText={
-              time ? moment(time).format('hh:mm A') : Strings.SELECT_TIME
+              scheduleTime
+                ? moment(scheduleTime).format('hh:mm A')
+                : Strings.SELECT_TIME
             }
             leftIcon={<SVGS.CalendarIcon />}
             rightIcon={<SVGS.ClockBlack width={16} height={16} />}
@@ -209,8 +240,10 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             }}
             onRightPress={() => setOpenTime(true)}
             leftTextStyle={{ opacity: startDate ? 1 : 0.4 }}
-            rightTextStyle={{ opacity: time ? 1 : 0.4 }}
+            rightTextStyle={{ opacity: scheduleTime ? 1 : 0.4 }}
           />
+
+          {/* Tip */}
           <View
             style={[
               globalStyles.p8,
@@ -241,13 +274,16 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           </View>
         </CampaignReviewSwitchCard>
 
-        {/* Campaign Recurrence */}
+        {/* ---------------------- Campaign Recurrence ---------------------- */}
         <CampaignReviewSwitchCard
           title={Strings.CAMPAIGN_RECURRENCE}
           description={Strings.ENABLE_RECURRENCE_INFO}
-          enabled={campaignTiming === CampaignTimingEnum.RECURRENCE}
-          onToggle={() => setCampaignTiming(CampaignTimingEnum.RECURRENCE)}
+          enabled={campaignScheduleType === CampaignTimingEnum.RECURRENCE}
+          onToggle={() =>
+            setCampaignScheduleType(CampaignTimingEnum.RECURRENCE)
+          }
         >
+          {/* Start Date & Time */}
           <CampaignReviewOptionPicker
             title={Strings.START_DATE_TIME}
             leftText={
@@ -256,7 +292,9 @@ export const CampaignReviewScreenViaTemplate: React.FC<
                 : Strings.SELECT_DATE
             }
             rightText={
-              time ? moment(time).format('hh:mm A') : Strings.SELECT_TIME
+              scheduleTime
+                ? moment(scheduleTime).format('hh:mm A')
+                : Strings.SELECT_TIME
             }
             leftIcon={<SVGS.CalendarIcon />}
             rightIcon={<SVGS.ClockBlack width={16} height={16} />}
@@ -266,17 +304,18 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             }}
             onRightPress={() => setOpenTime(true)}
             leftTextStyle={{ opacity: startDate ? 1 : 0.4 }}
-            rightTextStyle={{ opacity: time ? 1 : 0.4 }}
-            containerStyle={{ marginVertical: 0, marginTop: 20 }}
+            rightTextStyle={{ opacity: scheduleTime ? 1 : 0.4 }}
+            containerStyle={{ marginTop: 20 }}
           />
 
           <Divider
             style={[
-              globalStyles.mV20,
+              globalStyles.mB20,
               { backgroundColor: colors['lightTheme'].mistGray },
             ]}
           />
 
+          {/* Recurrence Settings */}
           <CampaignReviewReccurenceCard
             title={Strings.REPEAT_EVERY}
             repeatCount={repeatCount}
@@ -285,21 +324,23 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             onChangeRecurrence={(text) => setRecurrenceType(text)}
             recurrenceTypesData={recurrenceTypesData}
           />
+
+          {/* Weekly Recurrence */}
           {recurrenceType === RecurrenceTypeEnum.WEEK && (
             <CampaignWeeklyRecurrenceCard
-              data={recurrenceDaysBy_Week}
-              onPress={(day) => {
-                setRecurrenceDaysByWeek((prev) => {
-                  if (prev.includes(day.value)) {
-                    return prev.filter((d) => d !== day.value);
-                  }
-                  return [...prev, day.value];
-                });
-              }}
+              data={recurrenceDaysByWeekOptions}
               selectedItems={recurrenceDaysByWeek}
+              onPress={(day) => {
+                setRecurrenceDaysByWeek((prev) =>
+                  prev.includes(day.value)
+                    ? prev.filter((d) => d !== day.value)
+                    : [...prev, day.value],
+                );
+              }}
             />
           )}
 
+          {/* Monthly Recurrence */}
           {recurrenceType === RecurrenceTypeEnum.MONTH && (
             <CampaignMonthlyRecurrenceCard
               monthlyRecurrenceDayType={monthlyRecurrenceDayType}
@@ -320,11 +361,12 @@ export const CampaignReviewScreenViaTemplate: React.FC<
 
           <Divider
             style={[
-              globalStyles.mV20,
+              globalStyles.mT20,
               { backgroundColor: colors['lightTheme'].mistGray },
             ]}
           />
 
+          {/* End Date */}
           <CampaignReviewOptionPicker
             title={Strings.END_DATE}
             leftText={
@@ -338,10 +380,10 @@ export const CampaignReviewScreenViaTemplate: React.FC<
               setOpenDate(true);
             }}
             leftTextStyle={{ opacity: startDate ? 1 : 0.4 }}
-            rightTextStyle={{ opacity: time ? 1 : 0.4 }}
-            containerStyle={{ marginVertical: 0, marginBottom: 20 }}
+            containerStyle={{ marginBottom: 0 }}
           />
 
+          {/* Occurs Summary */}
           {startDate && (
             <View
               style={[
@@ -367,7 +409,9 @@ export const CampaignReviewScreenViaTemplate: React.FC<
                 } ${getRecurrenceText()} ${Strings.STARTING} ${moment(
                   startDate,
                 ).format('DD/MM/YYYY')}${
-                  time ? ` ${Strings.AT} ${moment(time).format('hh:mm A')}` : ''
+                  scheduleTime
+                    ? ` ${Strings.AT} ${moment(scheduleTime).format('hh:mm A')}`
+                    : ''
                 }`}
               </Text>
             </View>
@@ -375,7 +419,25 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         </CampaignReviewSwitchCard>
       </ScrollView>
 
-      {/* 🔹 Single DatePickerModal for both Start/End */}
+      {isPublishEnabled && (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+            globalStyles.posBottom12,
+          ]}
+        >
+          <GradientButton
+            onPress={onPublishCampaignPress}
+            text={Strings.PUBLISH_NOW}
+            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+            isLoading={false}
+          />
+        </View>
+      )}
+
+      {/* ---------------------- DatePicker ---------------------- */}
       <DatePickerModal
         locale="en"
         mode="single"
@@ -398,7 +460,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         }}
       />
 
-      {/* 🔹 TimePickerModal */}
+      {/* ---------------------- TimePicker ---------------------- */}
       <TimePickerModal
         visible={openTime}
         onDismiss={() => setOpenTime(false)}
