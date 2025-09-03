@@ -224,6 +224,7 @@ export const useRetrainAgentScreen = () => {
             } catch (e) {
               toast.error('Error occured file uploading the files');
             } finally {
+              setFiles([]);
               fetchFiles();
               setIsFileUploading(false);
             }
