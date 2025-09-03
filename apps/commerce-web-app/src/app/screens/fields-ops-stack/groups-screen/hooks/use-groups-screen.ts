@@ -466,7 +466,7 @@ export const useGroups = () => {
           selectedGroupId && !_.isEmpty(selectedGroupId) ? selectedGroupId : '',
         customerGroupRules:
           payload?.segmentRules?.map((item) => ({
-            id: item?.id,
+            ...(item?.id ? { id: item?.id } : {}),
             segmentId: payload?.groupId,
             ...(item?.metricName !== 'Number of days since last order' &&
             !_.isEmpty(item?.metricPeriod)
@@ -492,7 +492,14 @@ export const useGroups = () => {
       }
       const currentPageIds =
         customersListResponse?.data?.customers
-          ?.filter((x) => !(x?.isActive === 0))
+          ?.filter(
+            (x) =>
+              !(x?.isActive === 0) &&
+              !(
+                selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                x?.customerLifeCycleGroups?.length > 0
+              )
+          )
           ?.map((item) => item.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>

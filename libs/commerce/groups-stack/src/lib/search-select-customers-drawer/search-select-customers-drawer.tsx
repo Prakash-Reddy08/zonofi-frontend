@@ -134,6 +134,21 @@ export const SearchSelectCustomersDrawer: React.FC<
                 text: 'N.A',
               },
             ];
+      const groupChips: ChipsListItem[] =
+        item?.customerLifeCycleGroups &&
+        item?.customerLifeCycleGroups?.length > 0
+          ? item.customerLifeCycleGroups?.map((group) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: group?.name,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
       const address = formatAddress({
         physicalAddress: item?.physicalAddress,
         postalCode: item?.postalCode,
@@ -162,7 +177,9 @@ export const SearchSelectCustomersDrawer: React.FC<
           image: (
             <img
               src={
-                customerIds?.includes(item.id)
+                customerIds?.includes(item.id) ||
+                (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                  item?.customerLifeCycleGroups?.length > 0)
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : item?.isActive === 0
                   ? SHARED_SVGS.NeutralGrey
@@ -176,12 +193,22 @@ export const SearchSelectCustomersDrawer: React.FC<
               style={{
                 paddingRight: '12px',
                 cursor:
-                  customerIds?.includes(item.id) || item?.isActive === 0
+                  customerIds?.includes(item.id) ||
+                  item?.isActive === 0 ||
+                  (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                    item?.customerLifeCycleGroups?.length > 0)
                     ? 'default'
                     : 'pointer',
               }}
               onClick={() => {
-                if (!customerIds?.includes(item.id) && item?.isActive === 1) {
+                if (
+                  !customerIds?.includes(item.id) &&
+                  item?.isActive === 1 &&
+                  !(
+                    selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                    item?.customerLifeCycleGroups?.length > 0
+                  )
+                ) {
                   customersIds?.some((id) => item.id === id)
                     ? setSelectedIds(
                         customersIds?.filter((x) => x !== item?.id)
@@ -207,8 +234,9 @@ export const SearchSelectCustomersDrawer: React.FC<
             <GetString text={titleTruncate(item?.distributorCode ?? '', 24)} />
           </Tooltip>
         ),
-        routes: <Chips tags={routeChips} />,
-        segments: <Chips tags={segmentsChips} />,
+        routes: <Chips tags={routeChips} limit={2} />,
+        segments: <Chips tags={segmentsChips} limit={2} />,
+        groups: <Chips tags={groupChips} limit={2} />,
         address:
           address?.length > 39 ? (
             <Tooltip
@@ -241,7 +269,12 @@ export const SearchSelectCustomersDrawer: React.FC<
                 height={20}
               />
             }
-            disabled={item?.isActive === 0 || customersIds?.includes(item?.id)}
+            disabled={
+              item?.isActive === 0 ||
+              customersIds?.includes(item?.id) ||
+              (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                item?.customerLifeCycleGroups?.length > 0)
+            }
             onClick={() => [
               onAddGroupMember({
                 customerIds: [item?.id],
@@ -405,11 +438,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             <AllInclusiveTable
               columns={columns}
               data={getCustomerData(
-                selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-                  ? customersListResponse?.data?.customers?.filter(
-                      (x) => !(x?.customerLifeCycleGroups?.length > 0)
-                    )
-                  : customersListResponse?.data?.customers ?? []
+                customersListResponse?.data?.customers ?? []
               )}
               wrapperClassName={'fixActionColumn customer-data-table'}
               overrideCellWidth={true}

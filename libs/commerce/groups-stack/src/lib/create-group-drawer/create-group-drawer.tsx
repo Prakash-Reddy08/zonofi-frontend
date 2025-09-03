@@ -120,6 +120,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
     applyFilterButttonStatus,
     handleDragEnd,
     isButtonDisable,
+    customerGroupRules,
   } = useCreateGroup({
     createGroupDrawerState,
     setSelectedGroupId,
@@ -1228,7 +1229,17 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                         groupId: createGroupDrawerState?.groupId,
                         customerGroupType: selectedCustomerGroupType,
                         segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules
+                          ? segmentDetailsState?.segmentRules?.map(
+                              ({ id, ...rest }) => ({
+                                ...rest,
+                                ...(id &&
+                                customerGroupRules
+                                  ?.map((x) => x?.id)
+                                  .includes(id)
+                                  ? { id: id }
+                                  : {}),
+                              })
+                            )
                           : [],
                         isAutomatic,
                       });
