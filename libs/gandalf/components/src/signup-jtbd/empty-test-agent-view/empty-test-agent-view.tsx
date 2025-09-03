@@ -18,19 +18,21 @@ export const EmptyTestAgentView: React.FC<EmptyTestAgentViewProps> = ({
         <img src={PNGS.MonitorImage} alt="" width={122} height={122} />
         <div className="empty-test-agent-view-text">
           <span className="empty-test-agent-view-text-heading primary-font-bold">
-            Test ZoAI agent answers to go <br /> live with confidence
+            Test ZoAI agent
           </span>
           <span className="empty-test-agent-view-text-description primary-font-regular">
-            See how ZoAI agent handles real conversations. <br />
-            Refine answers before you go live to <br /> ensure high-quality
-            support.
+            This is a sample WhatsApp screen. Click and send <br />
+            any of the following questions to see how the AI <br />
+            agent will respond to your customers.
           </span>
         </div>
         <div className="empty-test-agent-view-questions">
-          {sampleQuestions?.map((question) => {
+          {sampleQuestions?.slice(0, 2).map((question, index) => {
             return (
               <div
-                className="agent-sample-question"
+                className={`agent-sample-question ${
+                  index % 2 === 0 ? 'highlight-question' : ''
+                }`}
                 onClick={() => {
                   setMsgText(question);
                 }}
@@ -38,11 +40,10 @@ export const EmptyTestAgentView: React.FC<EmptyTestAgentViewProps> = ({
                 <span className="agent-sample-question-text primary-font-regular">
                   {question}
                 </span>
-                <img
-                  src={SVGS.SendOutlinedIcon}
-                  alt=""
+                <SVGS.SendOutlinedIconComponent
                   width={20}
                   height={20}
+                  color={index % 2 === 0 ? '#ffffff' : '#262626'}
                 />
               </div>
             );

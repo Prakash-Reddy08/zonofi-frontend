@@ -35,11 +35,13 @@ export const AgentReadyModal: React.FC<{
         </div>
         <div className="agent-ready-modal-content">
           <span className="agent-ready-modal-content-heading primary-font-bold">
-            Your AI Agent is ready to test!
+            Meet Your Test AI Business Assistant!
           </span>
           <span className="agent-ready-modal-content-description primary-font-regular">
-            We have trained the AI Agent to answer your customer on the sample
-            content. You can test it on our WhatsApp Simulator.
+            Ask the Agent about products, pricing, or distributors, schemes and
+            get custolmised answers instantly! <br />
+            <br /> This is how our AI agent will respond to your customer
+            queries.
           </span>
         </div>
         <ZoButton

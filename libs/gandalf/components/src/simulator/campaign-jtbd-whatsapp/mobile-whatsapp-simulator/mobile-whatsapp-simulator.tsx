@@ -11,7 +11,7 @@ import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { isEmpty } from 'lodash';
 import { EmptyTestAgentView } from '../../../signup-jtbd';
-import { GIFS } from '../../../assets';
+import { GIFS, SVGS } from '../../../assets';
 import {
   dispatch,
   updateShowAgentWorkingModal,
@@ -127,6 +127,21 @@ export const MobileWhatsappSimulator: React.FC<
               </div>
             </div>
           </div>
+          <div
+            className="profile-bar-right"
+            onClick={() => {
+              navigateToRetrainScreen?.();
+            }}
+          >
+            <img
+              src={SVGS.EyeGreenIcon}
+              alt=""
+              className="profile-bar-right-icon"
+            />
+            <span className="profile-bar-right-text tertiary-font-semibold">
+              Agent Content
+            </span>
+          </div>
         </div>
       </div>
       <div
@@ -136,7 +151,7 @@ export const MobileWhatsappSimulator: React.FC<
         }}
         ref={containerRef}
       >
-        <div className="signup-onboarding-screen-body-top-strip">
+        {/* <div className="signup-onboarding-screen-body-top-strip">
           <div className="signup-onboarding-screen-body-top-strip-left">
             <img src={JTBD_SVGS.InfoFillIcon} alt="" width={16} height={16} />
             <span className="signup-onboarding-screen-body-top-strip-left-text primary-font-regular">
@@ -161,8 +176,8 @@ export const MobileWhatsappSimulator: React.FC<
               size="small"
             />
           </div>
-        </div>
-        {isEmpty(groupedMessages) ? (
+        </div> */}
+        {!isEmpty(groupedMessages) ? (
           <EmptyTestAgentView setMsgText={sendSampleQuestion} />
         ) : (
           <WhatsappChatSimulator
@@ -210,7 +225,7 @@ export const MobileWhatsappSimulator: React.FC<
           </div>
         )}
         <div className="chat-bar">
-          <img src={JTBD_SVGS.AddBlackIcon} alt="" className="chat-bar-add" />
+          <img src={JTBD_SVGS.AddGreenIcon} alt="" className="chat-bar-add" />
           <div className="chat-bar-input">
             <CustomInputTextArea
               value={msgText}
@@ -228,9 +243,6 @@ export const MobileWhatsappSimulator: React.FC<
                 lineHeight: '24px',
                 letterSpacing: '0.2px',
               }}
-              endAdornment={
-                <img src={JTBD_SVGS.StickersBlackIcon} alt="" className="" />
-              }
               inputFieldProps={{
                 onKeyDown: handleKeyDown,
               }}
