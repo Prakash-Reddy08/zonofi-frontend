@@ -35,6 +35,7 @@ const segmentDetailsInitialState = {
 interface MetricValueOptions {
   metricDays: { value: string; label: string }[];
   metricOperator: { value: string; label: string }[];
+  requiresTimePeriod: boolean;
 }
 
 interface MetricOptions {
@@ -127,9 +128,9 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        ...(item?.metricName !== 'Number of days since last order'
-          ? { period: Number(item?.metricPeriod) }
-          : { period: null }),
+        period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+          ? Number(item?.metricPeriod)
+          : null,
       })),
     });
   };
@@ -247,9 +248,9 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        ...(item?.metricName !== 'Number of days since last order'
-          ? { period: Number(item?.metricPeriod) }
-          : { period: null }),
+        period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+          ? Number(item?.metricPeriod)
+          : null,
       })),
     });
 
@@ -267,9 +268,9 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        ...(item?.metricName !== 'Number of days since last order'
-          ? { period: Number(item?.metricPeriod) }
-          : {}),
+        period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+          ? Number(item?.metricPeriod)
+          : null,
       })),
       filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
     });
@@ -311,7 +312,14 @@ export const useSegmentDetails = () => {
           label: getMetricOperator(x),
           value: x,
         }));
-        metrics = { ...metrics, [item?.id]: { metricDays, metricOperator } };
+        metrics = {
+          ...metrics,
+          [item?.id]: {
+            metricDays,
+            metricOperator,
+            requiresTimePeriod: item?.requiresTimePeriod,
+          },
+        };
       });
       setMetricOptions({
         metricNames,
@@ -333,9 +341,10 @@ export const useSegmentDetails = () => {
         customerGroupRules: segmentDetailsState?.segmentRules?.map((item) => ({
           // id: item.id,
           metricId: item.metricId,
-          ...(item?.metricName !== 'Number of days since last order'
-            ? { metricPeriod: item?.metricPeriod }
-            : { period: null }),
+          metricPeriod: metricOptions?.metrics[item.metricId]
+            ?.requiresTimePeriod
+            ? item?.metricPeriod
+            : null,
           operator: item.operator,
           metricValue:
             item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -369,9 +378,10 @@ export const useSegmentDetails = () => {
             ? { id: item?.id }
             : {}),
           segmentId,
-          ...(item?.metricName !== 'Number of days since last order'
-            ? { metricPeriod: item?.metricPeriod }
-            : { period: null }),
+          metricPeriod: metricOptions?.metrics[item.metricId]
+            ?.requiresTimePeriod
+            ? item?.metricPeriod
+            : null,
           operator: item?.operator,
           metricValue:
             item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -447,9 +457,9 @@ export const useSegmentDetails = () => {
               ? //@ts-ignore
                 [Number(item?.valueFrom), Number(item?.valueTo)]
               : Number(item?.metricValue),
-          ...(item?.metricName !== 'Number of days since last order'
-            ? { period: Number(item?.metricPeriod) }
-            : { period: null }),
+          period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+            ? Number(item?.metricPeriod)
+            : null,
         })),
         filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
       });
@@ -485,7 +495,7 @@ export const useSegmentDetails = () => {
         (item) =>
           !_.isEmpty(item?.metricId) &&
           (!_.isEmpty(item?.metricPeriod) ||
-            item?.metricName === 'Number of days since last order') &&
+            !metricOptions?.metrics[item.metricId]?.requiresTimePeriod) &&
           (!_.isEmpty(item?.metricValue) ||
             (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
           !_.isEmpty(item?.operator)
@@ -528,7 +538,7 @@ export const useSegmentDetails = () => {
     (item) =>
       !_.isEmpty(item?.metricId) &&
       (!_.isEmpty(item?.metricPeriod) ||
-        item?.metricName === 'Number of days since last order') &&
+        !metricOptions?.metrics[item.metricId]?.requiresTimePeriod) &&
       (!_.isEmpty(item?.metricValue) ||
         (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
       !_.isEmpty(item?.operator)

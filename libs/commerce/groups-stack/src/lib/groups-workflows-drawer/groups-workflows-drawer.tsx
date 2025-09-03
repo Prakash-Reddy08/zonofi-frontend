@@ -111,11 +111,11 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
             fontStyle="semibold"
             fontSize="14px"
           />
-          <GetString
+          {/* <GetString
             text={`Workflow Description`}
             fontSize="14px"
             fontColor="#8C8C8C"
-          />
+          /> */}
         </div>
 
         <CustomSvg
@@ -237,7 +237,11 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                   content={
                     <GroupSelect
                       options={folders}
-                      existedIds={item?.toGroups?.map((x) => x?.id) ?? []}
+                      existedIds={
+                        item?.toGroups?.length > 0
+                          ? [...item?.toGroups?.map((x) => x?.id), item?.id]
+                          : [item?.id]
+                      }
                       selectedId={item?.toGroups?.[0]?.id}
                       fromCreateGroup={true}
                       showRoot={false}

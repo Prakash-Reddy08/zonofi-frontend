@@ -14,6 +14,7 @@ import {
   getSearchKey,
   getWorkspaceId,
   updateActionToastData,
+  updateActionToastDataVisibility,
   useAddGroupMemberMutation,
   useAppSelector,
   useCreateGroupFolderMutation,
@@ -343,8 +344,10 @@ export const useGroups = () => {
 
   useEffect(() => {
     if (selectedTab === 0) {
+      dispatch(updateActionToastDataVisibility(false));
       goToCustomers();
     } else if (selectedTab === 2) {
+      dispatch(updateActionToastDataVisibility(false));
       goToSegments();
     }
   }, [selectedTab]);
@@ -459,6 +462,7 @@ export const useGroups = () => {
         name: payload?.name,
         description: payload?.description,
         isActive: true,
+        emojiId: payload?.emojiId,
         isDefaultLifeCycle: false,
         isAutomatic: payload?.isAutomatic ?? false,
         customerGroupType: payload.customerGroupType,
@@ -468,10 +472,7 @@ export const useGroups = () => {
           payload?.segmentRules?.map((item) => ({
             ...(item?.id ? { id: item?.id } : {}),
             segmentId: payload?.groupId,
-            ...(item?.metricName !== 'Number of days since last order' &&
-            !_.isEmpty(item?.metricPeriod)
-              ? { metricPeriod: item?.metricPeriod }
-              : { period: null }),
+            metricPeriod: item?.metricPeriod,
             operator: item?.operator,
             metricValue:
               item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -494,7 +495,7 @@ export const useGroups = () => {
         customersListResponse?.data?.customers
           ?.filter(
             (x) =>
-              !(x?.isActive === 0) &&
+              !(x?.isActive === 0) ||
               !(
                 selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
                 x?.customerLifeCycleGroups?.length > 0
