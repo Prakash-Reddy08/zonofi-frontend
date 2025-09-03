@@ -283,8 +283,12 @@ import NoProductColored from './no_product_colored.svg';
 import NoCustomerColored from './no_customer_colored.svg';
 import Share from './share.svg';
 import UserGreen from './user-green.svg';
+import ThreeDotFrame from './three-dot-frame.svg';
+import UserFrame from './user-frame.svg';
 
 export const SVGS = {
+  UserFrame,
+  ThreeDotFrame,
   UserGreen,
   NoCustomerColored,
   NoProductColored,

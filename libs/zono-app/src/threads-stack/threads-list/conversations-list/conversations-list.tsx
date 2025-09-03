@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, View, TouchableOpacity } from 'react-native';
 import {
   ConversationData,
   CustomerTypeKey,
@@ -29,6 +29,7 @@ import { SVGS } from '../../../assets';
 import { Text } from '../../../common';
 import { ACTUAL_WIDTH } from '../../../constants';
 import { ChipFilter } from '../../../smart-filter';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 
 export const ConversationsList: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -85,156 +86,238 @@ export const ConversationsList: React.FC = () => {
 
   const handleEndReached = () => {};
 
+  // 👉 Right Swipe Actions
+  const renderRightActions = () => {
+    const swipeActions = [
+      {
+        key: 'more',
+        label: 'More',
+        icon: <SVGS.ThreeDotFrame />,
+        bgColor: colors['lightTheme'].dimGray,
+        borderStyles: {},
+        onPress: () => console.log('More pressed'),
+      },
+      {
+        key: 'assign',
+        label: 'Assign Team Member',
+        icon: <SVGS.UserFrame />,
+        bgColor: colors['lightTheme'].lightPurple,
+        borderStyles: {
+          borderTopRightRadius: 6,
+          borderBottomRightRadius: 6,
+        },
+        onPress: () => console.log('Assign pressed'),
+      },
+    ];
+
+    return (
+      <View
+        style={[
+          globalStyles.flexRow,
+          globalStyles.mB12,
+          { width: ACTUAL_WIDTH / 2 },
+        ]}
+      >
+        {swipeActions.map(
+          ({ key, label, icon, bgColor, borderStyles, onPress }) => {
+            return (
+              <TouchableOpacity
+                key={key}
+                activeOpacity={0.7}
+                style={[
+                  globalStyles.flex1,
+                  globalStyles.alCentJcCenter,
+                  { backgroundColor: bgColor },
+                  borderStyles,
+                ]}
+                onPress={onPress}
+              >
+                {icon}
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold14,
+                    globalStyles.mT6,
+                    globalStyles.textAlignCenter,
+                    { color: colors['lightTheme'].white },
+                  ]}
+                >
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            );
+          },
+        )}
+      </View>
+    );
+  };
+
   const ConversationCard = ({ item }: { item: ConversationData }) => {
     const statusClass = StatusClassMap[findStatusCategory(item.status)];
     const { assignedTo = [], tags = [], customerType } = item.metadata;
 
     return (
-      <View
-        style={[
-          globalStyles.p16,
-          globalStyles.borderRd6,
-          globalStyles.mH12,
-          globalStyles.mB12,
-          globalStyles.gap12,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
+      <Swipeable
+        renderRightActions={renderRightActions}
+        overshootLeft={false}
+        overshootRight={false}
+        rightThreshold={0}
+        leftThreshold={40}
+        friction={2}
       >
-        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
-            <View
-              style={[globalStyles.WH8, { backgroundColor: statusClass.color }]}
-            />
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold12,
-                { color: statusClass.color },
-              ]}
-            >
-              {startCase(item.status)}
-            </Text>
-            {assignedTo?.length > 0 && (
+        <View
+          style={[
+            globalStyles.p16,
+            globalStyles.borderRd6,
+            globalStyles.mB12,
+            globalStyles.gap12,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+        >
+          {/* Status */}
+          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
               <View
                 style={[
-                  globalStyles.flexRowAlCenter,
-                  globalStyles.mL6,
-                  globalStyles.gap4,
+                  globalStyles.WH8,
+                  { backgroundColor: statusClass.color },
                 ]}
-              >
-                <SVGS.UserGreen />
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold12,
-                    { color: colors['lightTheme'].tropicteal },
-                  ]}
-                >{`${titleTruncate(assignedTo?.[0]?.teamMemberName, 20)}${
-                  assignedTo.length - 1 > 0 ? ` +${assignedTo.length - 1}` : ''
-                }`}</Text>
-              </View>
-            )}
-          </View>
-
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
-            <SVGS.ClockBlack
-              width={11}
-              height={11}
-              style={[globalStyles.mT2]}
-            />
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold12,
-                { color: colors['lightTheme'].dimGray },
-              ]}
-            >
-              {formatRelativeTime(new Date(item.lastMessageAt))}
-            </Text>
-          </View>
-        </View>
-
-        <View style={[globalStyles.gap4]}>
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold16,
-              { color: colors['lightTheme'].jetBlack },
-            ]}
-          >
-            {item?.customerName}
-          </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesRegular14,
-              {
-                color: colors['lightTheme'].davysGrey,
-                maxWidth: ACTUAL_WIDTH * 0.75,
-              },
-            ]}
-            numberOfLines={1}
-          >
-            {item?.summary ?? item?.lastMessage}
-          </Text>
-        </View>
-
-        {(tags.length > 0 || customerType) && (
-          <View
-            style={[
-              globalStyles.flexRowAlCenter,
-              globalStyles.mT4,
-              globalStyles.gap6,
-            ]}
-          >
-            {customerType && (
-              <View
+              />
+              <Text
                 style={[
-                  globalStyles.p4,
-                  globalStyles.borderRd4,
-                  {
-                    backgroundColor:
-                      CustomerClassMap[customerType as CustomerTypeKey]
-                        .backgroundColor,
-                  },
+                  globalStyles.ttHovesDemiBold12,
+                  { color: statusClass.color },
                 ]}
               >
-                <Text
+                {startCase(item.status)}
+              </Text>
+              {assignedTo?.length > 0 && (
+                <View
                   style={[
-                    globalStyles.ttHovesDemiBold12,
-                    {
-                      color:
-                        CustomerClassMap[customerType as CustomerTypeKey].color,
-                    },
+                    globalStyles.flexRowAlCenter,
+                    globalStyles.mL6,
+                    globalStyles.gap4,
                   ]}
                 >
-                  {startCase(camelCase(customerType))}
-                </Text>
-              </View>
-            )}
+                  <SVGS.UserGreen />
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold12,
+                      { color: colors['lightTheme'].tropicteal },
+                    ]}
+                  >{`${titleTruncate(assignedTo?.[0]?.teamMemberName, 20)}${
+                    assignedTo.length - 1 > 0
+                      ? ` +${assignedTo.length - 1}`
+                      : ''
+                  }`}</Text>
+                </View>
+              )}
+            </View>
 
-            {tags.map((tag, index) => {
-              const tagKey = TagClassMap[findTagType(tag)];
-              return (
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+              <SVGS.ClockBlack
+                width={11}
+                height={11}
+                style={[globalStyles.mT2]}
+              />
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold12,
+                  { color: colors['lightTheme'].dimGray },
+                ]}
+              >
+                {formatRelativeTime(new Date(item.lastMessageAt))}
+              </Text>
+            </View>
+          </View>
+
+          {/* Customer info */}
+          <View style={[globalStyles.gap4]}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold16,
+                { color: colors['lightTheme'].jetBlack },
+              ]}
+            >
+              {item?.customerName}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesRegular14,
+                {
+                  color: colors['lightTheme'].davysGrey,
+                  maxWidth: ACTUAL_WIDTH * 0.75,
+                },
+              ]}
+              numberOfLines={1}
+            >
+              {item?.summary ?? item?.lastMessage}
+            </Text>
+          </View>
+
+          {/* Tags + CustomerType */}
+          {(tags.length > 0 || customerType) && (
+            <View
+              style={[
+                globalStyles.flexRowAlCenter,
+                globalStyles.mT4,
+                globalStyles.gap6,
+              ]}
+            >
+              {customerType && (
                 <View
-                  key={index}
                   style={[
-                    globalStyles.pH6,
-                    globalStyles.pV2,
+                    globalStyles.p4,
                     globalStyles.borderRd4,
-                    { backgroundColor: tagKey.backgroundColor },
+                    {
+                      backgroundColor:
+                        CustomerClassMap[customerType as CustomerTypeKey]
+                          .backgroundColor,
+                    },
                   ]}
                 >
                   <Text
                     style={[
                       globalStyles.ttHovesDemiBold12,
-                      { color: tagKey.color },
+                      {
+                        color:
+                          CustomerClassMap[customerType as CustomerTypeKey]
+                            .color,
+                      },
                     ]}
                   >
-                    {TagsIcon[tagKey?.key as TagsKey]}{' '}
-                    {startCase(camelCase(tag))}
+                    {startCase(camelCase(customerType))}
                   </Text>
                 </View>
-              );
-            })}
-          </View>
-        )}
-      </View>
+              )}
+
+              {tags.map((tag, index) => {
+                const tagKey = TagClassMap[findTagType(tag)];
+                return (
+                  <View
+                    key={index}
+                    style={[
+                      globalStyles.pH6,
+                      globalStyles.pV2,
+                      globalStyles.borderRd4,
+                      { backgroundColor: tagKey.backgroundColor },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        globalStyles.ttHovesDemiBold12,
+                        { color: tagKey.color },
+                      ]}
+                    >
+                      {TagsIcon[tagKey?.key as TagsKey]}{' '}
+                      {startCase(camelCase(tag))}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </View>
+      </Swipeable>
     );
   };
 
@@ -255,7 +338,11 @@ export const ConversationsList: React.FC = () => {
         )}
         onEndReachedThreshold={0.5}
         onEndReached={handleEndReached}
-        contentContainerStyle={[globalStyles.mT12, globalStyles.pB50]}
+        contentContainerStyle={[
+          globalStyles.pT12,
+          globalStyles.pB50,
+          globalStyles.pH12,
+        ]}
       />
     </View>
   );
