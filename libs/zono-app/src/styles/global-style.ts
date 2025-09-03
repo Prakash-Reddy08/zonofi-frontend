@@ -1716,7 +1716,7 @@ export const globalStyles = StyleSheet.create({
   },
   hitSlopStyle: { left: 10, right: 10, top: 10, bottom: 10 },
   campaignTemplateHitslop: { left: 15, right: 15, top: 5, bottom: 5 },
-  campaignImage: { width: 80, height: 78, borderRadius: 6 },
+  campaignImage: { width: 80, height: 100, borderRadius: 6 },
   bSheetHandleStyle: {
     marginBottom: 12,
     backgroundColor: colors['lightTheme'].silverSand,
