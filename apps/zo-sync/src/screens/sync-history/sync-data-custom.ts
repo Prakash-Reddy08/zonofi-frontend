@@ -249,8 +249,7 @@ export const useSyncNowCustom = () => {
           }) => {
             console.log('Raw API Response:', response);
             if (configData?.settings?.isInvoicedDocumentCustom) {
-              const isSftpUpload = !(response?.files?.length > 0);
-              await fetchAndUploadLocalFiles('INVOICE_INBOUND', isSftpUpload);
+              await fetchAndUploadLocalFiles('INVOICE_INBOUND', true);
             }
             if (missingMasters.length > 0) {
               const formattedMissingMasters = missingMasters
