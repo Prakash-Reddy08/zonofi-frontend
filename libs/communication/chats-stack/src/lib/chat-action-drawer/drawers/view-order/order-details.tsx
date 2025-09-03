@@ -21,6 +21,7 @@ import {
   useGetProductsListMutation,
   useGetLoggedInUserType,
   useCancelOrderMutation,
+  SchemaFields,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
@@ -341,7 +342,9 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         lines={filteredData}
       />
     ),
-    otherDetails: <OrderNoteDisplay orderNoteData={data?.notes} />,
+    otherDetails: (
+      <OrderNoteDisplay orderNoteData={data?.notes as SchemaFields} />
+    ),
     statusHistory: <div>Status History</div>,
   };
 

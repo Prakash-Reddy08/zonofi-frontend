@@ -2387,10 +2387,29 @@ export interface Properties {
 
 export type OrderNoteProperties = Record<string, Properties>;
 
+export interface JsonSchema {
+  type: string;
+  required?: string[];
+  properties?: Record<string, JsonSchema>;
+  maxLength?: number;
+  minLength?: number;
+}
+
+export interface FieldDefinition {
+  required: boolean;
+  type: string;
+  constraints?: {
+    maxLength?: number;
+    minLength?: number;
+  };
+}
+
+export type SchemaFields = Record<string, FieldDefinition>;
+
 export interface CreateOrderNoteRequest {
   sellerWorkspaceId: string;
   params: {
-    sellerWorpspaceId: string;
+    sellerWorkspaceId: string;
   };
-  body: OrderNoteProperties;
+  body: JsonSchema;
 }

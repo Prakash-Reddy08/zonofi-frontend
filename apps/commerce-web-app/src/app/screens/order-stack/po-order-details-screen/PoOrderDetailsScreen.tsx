@@ -50,6 +50,7 @@ import {
   getSelectedPrincipalAccount,
   useCancelOrderMutation,
   useUpdatePoFileMutation,
+  SchemaFields,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -1591,7 +1592,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           )
         ) : response?.data?.notes ? (
           <OrderNoteDisplay
-            orderNoteData={response?.data?.notes || ({} as Record<string, any>)}
+            orderNoteData={response?.data?.notes as SchemaFields}
           />
         ) : (
           <EmptyView header={'No Order Notes found'} subHeader={''} />
