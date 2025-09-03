@@ -46,6 +46,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
     setSelectedSection,
     formatShippingAddress,
   } = useOrderDetailsScreen();
+
   if (error?.show) {
     return (
       <div className="order-details-screen-v2-error-screen font-primary">

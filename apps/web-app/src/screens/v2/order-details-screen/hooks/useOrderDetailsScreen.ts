@@ -291,7 +291,7 @@ export const useOrderDetailsScreen = () => {
       poFileIds: [...(orderDetails?.poFileIds || orderDetails?.poFileId)],
       ...(shippingAddress && {
         shippingAddress: shippingAddress,
-        billingAddress: shippingAddress,
+        // billingAddress: shippingAddress,
       }),
       ...(checkoutNotes && { notes: checkoutNotes }),
     });
