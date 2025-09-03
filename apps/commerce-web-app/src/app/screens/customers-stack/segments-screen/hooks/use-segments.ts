@@ -12,6 +12,7 @@ import {
   ScreenNameEnums,
   useLazyGetAllGroupsQuery,
   useDeleteGroupMutation,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -226,8 +227,10 @@ export const useSegments = () => {
 
   useEffect(() => {
     if (selectedTab === 0) {
+      dispatch(updateActionToastDataVisibility(false));
       goToCustomers();
     } else if (selectedTab === 1) {
+      dispatch(updateActionToastDataVisibility(false));
       goToGroupSegments();
     }
   }, [selectedTab]);
