@@ -462,6 +462,7 @@ export const useGroups = () => {
         name: payload?.name,
         description: payload?.description,
         isActive: true,
+        emojiId,
         isDefaultLifeCycle: false,
         isAutomatic: payload?.isAutomatic ?? false,
         customerGroupType: payload.customerGroupType,
