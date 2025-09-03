@@ -59,7 +59,7 @@
       background-color: #f5f1eb;
 
       &-left {
-        @include flexGap(row, 16px);
+        @include flexGap(row, 30px);
         flex: 1;
         align-items: center;
 
@@ -82,7 +82,7 @@
               text-overflow: ellipsis;
               overflow: hidden;
               white-space: nowrap;
-              width: 200px;
+              width: 140px;
             }
 
             .details-description {
@@ -94,8 +94,21 @@
       }
 
       &-right {
-        @include flexGap(row, 20px);
+        @include flexGap(row, 2px);
         align-items: center;
+        cursor: pointer;
+
+        &-icon {
+          width: 20px;
+          height: 20px;
+        }
+
+        &-text {
+          font-size: 12px;
+          line-height: 16px;
+          letter-spacing: -0.24px;
+          color: #1dab62;
+        }
       }
     }
   }

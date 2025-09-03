@@ -8,6 +8,7 @@ import ZonoMoneySimulatorHeader from './pngs/zono-money-header.png';
 /* SVGS */
 import AddBlackIcon from './svgs/add-black-icon.svg?url';
 import AddBlueIcon from './svgs/add-blue-icon.svg?url';
+import AddGreenIcon from './svgs/add-green-icon.svg?url';
 import BackBlackIcon from './svgs/back-black-icon.svg?url';
 import BackBlueIcon from './svgs/back-blue-icon.svg?url';
 import InfoFillIcon from './svgs/info-fill-icon.svg?url';
@@ -33,6 +34,7 @@ export const JTBD_PNGS = {
 export const JTBD_SVGS = {
   AddBlackIcon,
   AddBlueIcon,
+  AddGreenIcon,
   BackBlackIcon,
   BackBlueIcon,
   InfoFillIcon,

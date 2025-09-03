@@ -123,6 +123,7 @@ import StickerGreenIcon from './svgs/sticker-green-icon.svg?url';
 import WhatsappSendIcon from './svgs/whatsapp-send-icon.svg?url';
 import MonitorImage from './pngs/monitor-image.png';
 import SendOutlinedIcon from './svgs/send-outlined-icon.svg?url';
+import { ReactComponent as SendOutlinedIconComponent } from './svgs/send-outlined-icon.svg';
 import MobileWhatsappBackground from './pngs/mobile-whatsapp-background.png';
 import BackIcon from './svgs/back-icon.svg?url';
 import AddBlueIcon from './svgs/add-blue.svg?url';
@@ -140,7 +141,7 @@ import RightArrowBlue from './svgs/right-arrow-blue.svg?url';
 import SuccessTickDark from './svgs/success-tick-green.svg?url';
 import ArrowLeftBlue from './svgs/arrow-left-blue.svg?url';
 import ErrorRobotImage from './pngs/error-robot-image.png';
-
+import EyeGreenIcon from './svgs/eye-green-icon.svg?url';
 import WorkingAwesome from './gifs/working-awesome.gif';
 
 export const SVGS = {
@@ -225,6 +226,7 @@ export const SVGS = {
   StickerGreenIcon,
   WhatsappSendIcon,
   SendOutlinedIcon,
+  SendOutlinedIconComponent,
   BackIcon,
   AddBlueIcon,
   CopyBlueIcon,
@@ -234,6 +236,7 @@ export const SVGS = {
   RightArrowBlue,
   SuccessTickDark,
   ArrowLeftBlue,
+  EyeGreenIcon,
 };
 
 export const PNGS = {
