@@ -4,6 +4,12 @@ export type CustomerGroupType =
   | 'DYNAMIC_SEGMENT'
   | 'CUSTOMER_LIFE_CYCLE';
 
+export enum TransitionRuleType {
+  SPECIFIC = 'SPECIFIC', // Current behavior - specific group to group
+  ALLOW_ALL_FROM = 'ALLOW_ALL_FROM', // Allow movement from toGroup to all other groups
+  PREVENT_ALL_FROM = 'PREVENT_ALL_FROM', // Prevent movement from toGroup to all other groups
+}
+
 export interface CustomerGroupListItem {
   id: string;
   createdDate: string;
@@ -79,13 +85,10 @@ export interface GetAllGroupsRequest {
 }
 
 export interface CreateGroupsResponse {
-  name: string;
-  description: string;
-  customerGroupType: CustomerGroupType;
-  parentId: string;
-  id: string;
-  createdDate: string;
-  updatedDate: string;
+  groupType: string;
+  supportsHierrarchy: boolean;
+  folders: FolderItem[];
+  rootCustomerGroups: CustomerGroupListItem[];
 }
 
 export interface SegmentRule {
@@ -276,6 +279,23 @@ export interface CustomerGroupMember {
   mobileNumber: string;
   totalPaymentValue: string;
   daysSinceLastOrder: string;
+  conversations: CustomerGroupConversations[];
+}
+export interface CustomerGroupConversations {
+  customerId: string;
+  workspaceId: string;
+  status: string;
+  createdAt: string;
+  lastMessageAt: string;
+  summary: string;
+  metadata: {
+    tags: string[];
+    assignedTo?: {
+      teamMemberName: string;
+      teamMemberId: string;
+    }[];
+    customerType?: string;
+  };
 }
 export interface GetGroupMembersRequest {
   groupId: string;
@@ -285,6 +305,7 @@ export interface GetGroupMembersRequest {
   searchKey?: string;
   cfaIds?: string[];
   divisionIds?: string[];
+  isConversation?: boolean;
 }
 
 export interface DeleteGroupMembersResponse extends CustomerGroupMemberItem {}
@@ -370,10 +391,13 @@ export interface GetGroupTransitionsResponse {
     customerGroup: string;
     emojiId: string;
   }[];
+  ruleType: TransitionRuleType;
+  transitionName: string;
 }
 
 export interface GetGroupTransitionsRequest {
   sellerWorkspaceId: string;
+  customerGroupId?: string;
 }
 
 export interface UpdateGroupTransitionsResponse {
@@ -391,6 +415,7 @@ export interface UpdateGroupTransitionsRequest {
   transitionId: string;
   body: {
     toGroupIds: string[];
+    ruleType: TransitionRuleType;
   };
 }
 

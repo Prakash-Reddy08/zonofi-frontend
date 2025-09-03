@@ -32,7 +32,7 @@ export const BeatUpload: React.FC = () => {
     showWarning,
     setShowWarning,
     rowNumber,
-    setRowNumber,
+    onRowNumberChange,
   } = useBeatUpload();
 
   return (
@@ -73,7 +73,7 @@ export const BeatUpload: React.FC = () => {
             totalValue={totalValue}
             percentage={percentage}
             rowNumber={rowNumber}
-            setRowNumber={setRowNumber}
+            onRowNumberChange={onRowNumberChange}
           />
         ) : activeStep === 'Preview' ? (
           <ERPBeatPreview erpBatchId={uploadFileResponse?.data?.id} />

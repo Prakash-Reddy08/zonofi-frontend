@@ -50,10 +50,11 @@
   }
   
   .fs-search {
-    width: 100%;
+    width: -webkit-fill-available;
     padding: 4px 8px;
     border: 1px solid #ddd;
     border-radius: 4px;
+    margin: 8px;
   }
   
   .fs-list-container {

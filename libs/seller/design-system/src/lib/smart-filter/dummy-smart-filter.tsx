@@ -1260,6 +1260,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
           SiftScreenEnum.SUPPLY_TRACKER,
           SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+          SiftScreenEnum.TYPEBOT_USER_RESPONSES,
         ].includes(SiftScreenType)
       ) {
         listArray = getListInputItem()?.filter((item) => {

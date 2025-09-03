@@ -379,7 +379,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                           ]}
                           nativeID="generic-table-cell-text"
                         >
-                          {item?.enabled ? 'DeActive' : 'Active'}
+                          {item?.enabled ? 'De-Activate' : 'Activate'}
                         </Text>
                       </TouchableOpacity>
                     )}
@@ -509,7 +509,7 @@ export const getToolTipMap = (scheme: Scheme) => {
     ? 'EXPIRED'
     : scheme?.enabled
     ? 'ACTIVE'
-    : 'DEACTIVE';
+    : 'INACTIVE';
   const color = isComingSoon
     ? '#4481B4'
     : isExpired || !scheme?.enabled

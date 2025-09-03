@@ -58,6 +58,7 @@ export const useGroups = () => {
     id: string;
     emojiId: string;
     name: string;
+    isAutomatic: boolean;
   }>();
   const [selectedCustomerGroupType, setSelectedCustomerGroupType] =
     useState<CustomerGroupType>('ROUTE');
@@ -77,7 +78,10 @@ export const useGroups = () => {
   const [addGroupMember, addGroupMemberResponse] = useAddGroupMemberMutation();
   const actionToastData = useAppSelector(getActionToastData);
   const [updateGroup, updateGroupResponse] = useUpdateGroupMutation();
-  const [openWorkflowDrawer, setOpenWorkflowDrawer] = useState(false);
+  const [openWorkflowDrawer, setOpenWorkflowDrawer] = useState({
+    open: false,
+    id: '',
+  });
 
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -368,6 +372,13 @@ export const useGroups = () => {
   }, [createFolderRes]);
 
   useEffect(() => {
+    fetchAllGroups();
+    setSelectedCustomerGroupType(
+      lastPath === 'routes' ? 'ROUTE' : 'CUSTOMER_LIFE_CYCLE'
+    );
+  }, []);
+
+  useEffect(() => {
     if (addGroupMemberResponse?.isSuccess) {
       fetchAllGroups();
       setSearchSelectCustomerDrawer(false);
@@ -398,6 +409,13 @@ export const useGroups = () => {
     }
   }, [addGroupMemberResponse]);
 
+  const folders =
+    selectedCustomerGroupType === 'ROUTE'
+      ? routes
+      : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
+      ? customerLifeCycleFolders
+      : segments;
+
   const onCreateGroup = (payload: {
     name: string;
     description: string;
@@ -413,7 +431,10 @@ export const useGroups = () => {
         isAutomatic: payload?.isAutomatic || false,
         isDefaultLifeCycle: false,
         name: payload.name,
-        parentId: selectedGroupId,
+        parentId:
+          selectedGroupId && !_.isEmpty(selectedGroupId)
+            ? selectedGroupId
+            : folders?.[0]?.id,
         description: payload.description,
         emojiId: payload.emojiId,
         customerGroupType: payload.customerGroupType,
@@ -441,11 +462,14 @@ export const useGroups = () => {
         isDefaultLifeCycle: false,
         isAutomatic: payload?.isAutomatic ?? false,
         customerGroupType: payload.customerGroupType,
+        parentId:
+          selectedGroupId && !_.isEmpty(selectedGroupId) ? selectedGroupId : '',
         customerGroupRules:
           payload?.segmentRules?.map((item) => ({
-            id: item?.id,
+            ...(item?.id ? { id: item?.id } : {}),
             segmentId: payload?.groupId,
-            ...(item?.metricName !== 'Number of days since last order'
+            ...(item?.metricName !== 'Number of days since last order' &&
+            !_.isEmpty(item?.metricPeriod)
               ? { metricPeriod: item?.metricPeriod }
               : { period: null }),
             operator: item?.operator,
@@ -461,13 +485,6 @@ export const useGroups = () => {
     });
   };
 
-  const folders =
-    selectedCustomerGroupType === 'ROUTE'
-      ? routes
-      : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-      ? customerLifeCycleFolders
-      : segments;
-
   const checkboxData = {
     checkboxIcon: (() => {
       if (!selectedIds?.length) {
@@ -475,7 +492,14 @@ export const useGroups = () => {
       }
       const currentPageIds =
         customersListResponse?.data?.customers
-          ?.filter((x) => !(x?.isActive === 0))
+          ?.filter(
+            (x) =>
+              !(x?.isActive === 0) &&
+              !(
+                selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                x?.customerLifeCycleGroups?.length > 0
+              )
+          )
           ?.map((item) => item.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
@@ -553,10 +577,9 @@ export const useGroups = () => {
         updateActionToastData({
           visibility: true,
           title: `${
-            createGroupResponse?.data?.customerGroupType === 'ROUTE'
+            selectedCustomerGroupType === 'ROUTE'
               ? 'Route'
-              : createGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
+              : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
               ? 'Group'
               : 'Segment'
           } created successfully`,
@@ -576,10 +599,9 @@ export const useGroups = () => {
         updateActionToastData({
           visibility: true,
           title: `Failed to Create ${
-            createGroupResponse?.data?.customerGroupType === 'ROUTE'
+            selectedCustomerGroupType === 'ROUTE'
               ? 'Route'
-              : createGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
+              : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
               ? 'Group'
               : 'Segment'
           }`,
@@ -608,7 +630,7 @@ export const useGroups = () => {
                 'CUSTOMER_LIFE_CYCLE'
               ? 'Group'
               : 'Segment'
-          } created successfully`,
+          } updated successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
         })
@@ -624,7 +646,7 @@ export const useGroups = () => {
       dispatch(
         updateActionToastData({
           visibility: true,
-          title: `Failed to Create ${
+          title: `Failed to update ${
             updateGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : updateGroupResponse?.data?.customerGroupType ===
@@ -638,6 +660,12 @@ export const useGroups = () => {
       );
     }
   }, [updateGroupResponse]);
+
+  const foldersData = {
+    data: [...customerLifeCycleFolders, ...segments, ...routes],
+    isLoading: allGroupsResponse?.isLoading,
+    isError: allGroupsResponse?.isError,
+  };
 
   return {
     tabs,
@@ -653,6 +681,7 @@ export const useGroups = () => {
     onUpdateGroup,
     createGroupResponse,
     folders: folders,
+    foldersData,
     onCreateFolder,
     selectedMember,
     setSelectedMember,

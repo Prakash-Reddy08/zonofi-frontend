@@ -259,6 +259,7 @@ main.order-container {
             font-size: 14px;
             line-height: 19px;
             cursor: pointer;
+            white-space: nowrap;
 
             &.selected {
               border-bottom-style: solid;

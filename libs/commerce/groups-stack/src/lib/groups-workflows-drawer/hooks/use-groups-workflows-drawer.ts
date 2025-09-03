@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  TransitionRuleType,
   getWorkspaceId,
   useAppSelector,
   useLazyGetGroupTransitionsQuery,
@@ -8,10 +9,12 @@ import {
 
 interface UseGroupsWorkflowsType {
   openWorkflowDrawer: boolean;
+  customerGroupId?: string;
 }
 
 export const useGroupsWorkflows = ({
   openWorkflowDrawer,
+  customerGroupId,
 }: UseGroupsWorkflowsType) => {
   const [getGroupTransitions, groupTransitionsResponse] =
     useLazyGetGroupTransitionsQuery();
@@ -23,11 +26,16 @@ export const useGroupsWorkflows = ({
     id: '',
   });
 
-  useEffect(() => {
+  const getTrasitions = () => {
     getGroupTransitions({
       sellerWorkspaceId: workspaceId,
+      ...(customerGroupId ? { customerGroupId } : {}),
     });
-  }, []);
+  };
+
+  useEffect(() => {
+    getTrasitions();
+  }, [openWorkflowDrawer]);
 
   const workflowData = {
     data: groupTransitionsResponse?.data,
@@ -40,21 +48,21 @@ export const useGroupsWorkflows = ({
   const onUpdateGroupTransition = (payload: {
     toGroupIds: string[];
     transitionId: string;
+    ruleType: TransitionRuleType;
   }) => {
     updateGroupTransitions({
       sellerWorkspaceId: workspaceId,
       transitionId: payload.transitionId,
       body: {
         toGroupIds: payload.toGroupIds,
+        ruleType: payload.ruleType,
       },
     });
   };
 
   useEffect(() => {
     if (updateGroupTransitionsResponse?.isSuccess) {
-      getGroupTransitions({
-        sellerWorkspaceId: workspaceId,
-      });
+      getTrasitions();
     }
   }, [updateGroupTransitionsResponse]);
 

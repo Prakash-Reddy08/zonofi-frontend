@@ -24,7 +24,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
 
   const handleCategoryClick = useCallback(
     (category: CategoryTreeItem) => {
-      if (category.children.length > 0) {
+      if (category?.children && category?.children?.length > 0) {
         setSelectedCategories([]);
         setActiveParent(category);
         updateSelectedCategories([category]);
@@ -51,12 +51,16 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
     category: CategoryTreeItem,
     parentId: string
   ): CategoryTreeItem | null => {
-    if (category.id === parentId) return category;
-    for (const child of category.children) {
-      const result = findParentCategory(child, parentId);
-      if (result) return result;
+    if (category?.children) {
+      if (category.id === parentId) return category;
+      for (const child of category.children) {
+        const result = findParentCategory(child, parentId);
+        if (result) return result;
+      }
+      return null;
+    } else {
+      return null;
     }
-    return null;
   };
   const onClickBack = () => {
     if (activeParent?.parentId) {
@@ -104,7 +108,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
               All
             </button>
             <RenderCategories
-              categories={categories.children}
+              categories={categories.children as CategoryTreeItem[]}
               handleCategoryClick={handleCategoryClick}
               selectedCategories={selectedCategories}
             />
@@ -133,7 +137,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
                 All
               </button>
               <RenderCategories
-                categories={activeParent?.children}
+                categories={activeParent?.children as CategoryTreeItem[]}
                 handleCategoryClick={handleCategoryClick}
                 selectedCategories={selectedCategories}
               />

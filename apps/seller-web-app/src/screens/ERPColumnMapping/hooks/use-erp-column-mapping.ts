@@ -1,5 +1,5 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from './column-mapping';
 import {
   ListData,
@@ -37,7 +37,7 @@ export const useErpColumnMapping = () => {
     useGetErpColumnMappingMutation();
   const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
     useUpdateColumnMappingMutation();
-
+  const isInitialRender = useRef(true);
   const columns = useReactTableCell(
     ERPDataSyncColumnMappingConfig,
     () => {},
@@ -189,15 +189,27 @@ export const useErpColumnMapping = () => {
       },
     });
   };
-
+  const onRowNumberChange = (rowNumber: number) => {
+    setRowNumber(rowNumber);
+    if (rowNumber > 0) {
+      getErpColumnMappingRequest({
+        params: {
+          erpSyncBatchId: params.get('erpSyncBatchId') || '',
+          master: codeToMaster[activeStep],
+          workspaceId,
+          headerRowNumber: rowNumber,
+        },
+      });
+    }
+  };
   useEffect(() => {
-    if (activeStep && activeStep !== 'ERROR' && rowNumber && rowNumber > 0) {
+    if (activeStep && activeStep !== 'ERROR') {
+      isInitialRender.current = true;
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: erpSyncBatchId,
           master: codeToMaster[activeStep],
           workspaceId,
-          headerRowNumber: rowNumber,
         },
       });
     }
@@ -205,6 +217,13 @@ export const useErpColumnMapping = () => {
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
+      if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
       if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
@@ -361,5 +380,6 @@ export const useErpColumnMapping = () => {
     percentage,
     rowNumber,
     setRowNumber,
+    onRowNumberChange,
   };
 };

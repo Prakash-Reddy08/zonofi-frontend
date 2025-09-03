@@ -60,6 +60,13 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         OrderStatusEnum.DRAFT,
         OrderStatusEnum.ADDING_ITEMS,
         OrderStatusEnum.ORDER_CREATED,
+        OrderStatusEnum.SUBMITTED_BY_SALES,
+        OrderStatusEnum.SUBMITTED_BY_CFA,
+        OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+        OrderStatusEnum.SUBMITTED,
+        OrderStatusEnum.ORDER_SUBMITTED,
+        OrderStatusEnum.SUBMITTEDBYCUSTOMER,
+        OrderStatusEnum.SUBMITTED_2,
       ].includes(orderDetails?.status as any)
         ? showPrice
         : true,
@@ -92,9 +99,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             <div className="order-details-line-item-container-info">
               <span className="font-primary">{item?.title}</span>
               <div className="order-details-line-item-container-info-facets">
-                {item?.facets?.map((f) => {
+                {item?.facets?.map((f, i) => {
                   return (
-                    <span>
+                    <span key={i}>
                       {f?.facetName}: {f?.facetValue}
                     </span>
                   );

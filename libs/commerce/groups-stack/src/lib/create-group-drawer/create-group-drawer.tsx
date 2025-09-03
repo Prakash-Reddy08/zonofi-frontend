@@ -72,7 +72,7 @@ interface CreateGroupDrawerProps {
   }) => void;
 }
 
-const extractGroupIds = (folders: FolderItem[]): string[] => {
+export const extractGroupIds = (folders: FolderItem[]): string[] => {
   const groupIds: string[] = [];
 
   const traverse = (folderList: FolderItem[]): void => {
@@ -120,6 +120,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
     applyFilterButttonStatus,
     handleDragEnd,
     isButtonDisable,
+    customerGroupRules,
   } = useCreateGroup({
     createGroupDrawerState,
     setSelectedGroupId,
@@ -162,7 +163,9 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
           text={
             !_.isEmpty(createGroupDrawerState?.groupId) &&
             extractGroupIds(folders)?.includes(createGroupDrawerState?.groupId)
-              ? `Update ${type}`
+              ? createGroupDrawerState?.isEdit
+                ? `Update ${type}`
+                : `${type} Details`
               : `Create New ${type}`
           }
           fontStyle="semibold"
@@ -278,6 +281,24 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   onBlur={(val) => {}}
                 />
               </div>
+              {emojiPickerShown && (
+                <div
+                  className="input__emoji-picker"
+                  ref={pickerRef}
+                  style={{ left: 'unset' }}
+                >
+                  {React.cloneElement(
+                    <Picker
+                      data={emojiData}
+                      theme={'light'}
+                      previewPosition={'none'}
+                    />,
+                    {
+                      onEmojiSelect: handleEmojiInsertion,
+                    }
+                  )}
+                </div>
+              )}
 
               <div style={{ ...globalStyles.mT12 }}>
                 <ZoInputTextArea
@@ -300,27 +321,13 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   required={true}
                 />
 
-                {emojiPickerShown && (
-                  <div
-                    className="input__emoji-picker"
-                    ref={pickerRef}
-                    style={{ left: 'unset' }}
-                  >
-                    {React.cloneElement(
-                      <Picker
-                        data={emojiData}
-                        theme={'light'}
-                        previewPosition={'none'}
-                      />,
-                      {
-                        onEmojiSelect: handleEmojiInsertion,
-                      }
-                    )}
-                  </div>
-                )}
                 <FolderSelect
                   options={folders}
-                  selectedId={selectedGroupId ?? folders?.[0]?.id}
+                  selectedId={
+                    selectedGroupId && !_.isEmpty(selectedGroupId)
+                      ? selectedGroupId
+                      : folders?.[0]?.id
+                  }
                   onSelect={(id) => setSelectedGroupId(id)}
                   onCreate={({ name, parentId, type }) =>
                     onCreateFolder({ name, parentId, type })
@@ -1222,7 +1229,17 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                         groupId: createGroupDrawerState?.groupId,
                         customerGroupType: selectedCustomerGroupType,
                         segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules
+                          ? segmentDetailsState?.segmentRules?.map(
+                              ({ id, ...rest }) => ({
+                                ...rest,
+                                ...(id &&
+                                customerGroupRules
+                                  ?.map((x) => x?.id)
+                                  .includes(id)
+                                  ? { id: id }
+                                  : {}),
+                              })
+                            )
                           : [],
                         isAutomatic,
                       });
@@ -1233,7 +1250,9 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                         emojiId: emoji,
                         customerGroupType: selectedCustomerGroupType,
                         segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules
+                          ? segmentDetailsState?.segmentRules?.map(
+                              ({ id, ...rest }) => rest
+                            )
                           : [],
                         isAutomatic,
                       });

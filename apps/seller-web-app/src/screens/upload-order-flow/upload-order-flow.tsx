@@ -39,7 +39,7 @@ export const UploadOrderFlow = () => {
     updateRecordAPIResponse,
     erpBatchDetailsAPIResponse,
     rowNumber,
-    setRowNumber,
+    onRowNumberChange,
   } = useUploadOrderFlow();
   return (
     <div className="upload-order-flow">
@@ -82,7 +82,7 @@ export const UploadOrderFlow = () => {
               totalValue={totalValue}
               percentage={percentage}
               rowNumber={rowNumber}
-              setRowNumber={setRowNumber}
+              onRowNumberChange={onRowNumberChange}
             />
           )
         ) : activeStep === 'Customer Product Mapping' ? (

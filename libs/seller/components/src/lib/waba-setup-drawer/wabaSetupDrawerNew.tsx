@@ -165,12 +165,17 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
         </div>
         <div className="waba-setup-content">
           <div className="waba-pre-requirements-container">
-            <div className="waba-pre-requirements-container-header">
-              <img
-                src={SHARED_PNGS.WabaSetupIcon}
-                alt=""
-                className="waba-pre-requirements-container-header-icon"
-              />
+            <div
+              className="waba-pre-requirements-container-header"
+              style={{ display: 'flex', flexDirection: 'column' }}
+            >
+              <span style={{ display: 'flex' }}>
+                <img
+                  src={SHARED_PNGS.WabaSetupIcon}
+                  alt=""
+                  className="waba-pre-requirements-container-header-icon"
+                />
+              </span>
               <div
                 className="waba-pre-requirements-container-header-text"
                 style={{
@@ -178,7 +183,7 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
                   flexDirection: 'column',
                   alignItems: 'flex-start',
                   justifyContent: 'flex-start',
-                  marginTop: 10,
+                  marginTop: 16,
                   marginBottom: 32,
                 }}
               >

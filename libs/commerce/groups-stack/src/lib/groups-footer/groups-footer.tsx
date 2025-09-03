@@ -5,6 +5,7 @@ import _ from 'lodash';
 import './groups-footer.scss';
 import GroupSelect from '../group-select/group-select';
 import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
+import { extractGroupIds } from '../create-group-drawer/create-group-drawer';
 
 interface GroupsFooterProps {
   selectedIds: string[];
@@ -18,7 +19,34 @@ interface GroupsFooterProps {
     toGroupId: string;
     customerIds: string[];
   }) => void;
+  selectedGroupId: string;
+  isAutomatic: boolean;
 }
+
+export const extractDisabledGroupIds = (
+  folders: FolderItem[],
+  isAutomatic: boolean
+): string[] => {
+  const groupIds: string[] = [];
+
+  const traverse = (folderList: FolderItem[]): void => {
+    folderList.forEach((folder) => {
+      if (folder.customerGroups?.length) {
+        groupIds.push(
+          ...folder.customerGroups
+            .filter((g) => (isAutomatic ? !g.isAutomatic : g.isAutomatic))
+            ?.map((h) => h?.id)
+        );
+      }
+      if (folder.subFolders?.length) {
+        traverse(folder.subFolders);
+      }
+    });
+  };
+
+  traverse(folders);
+  return groupIds;
+};
 
 export const GroupsFooter: React.FC<GroupsFooterProps> = ({
   selectedIds,
@@ -29,9 +57,13 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
   setToGroupId,
   toGroupId,
   onMoveGroupMembers,
+  selectedGroupId,
+  isAutomatic,
 }) => {
   const [popupHover, setPoppupHover] = useState(false);
   const isContinueDisabled = _.isEmpty(selectedIds);
+
+  const disabledGroupIds = extractDisabledGroupIds(options, isAutomatic);
 
   return (
     <div className="groups-module-footer">
@@ -70,7 +102,7 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
           gap: 1,
         }}
       >
-        {showMoveAction && (
+        {showMoveAction && !isAutomatic && (
           <CustomPopUp
             icon={
               <DualButton
@@ -110,11 +142,14 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
             arrow={false}
             onOpen={() => setPoppupHover(true)}
             onClose={() => setPoppupHover(false)}
-            position={['top center', 'top left']}
+            contentStyles={{ height: 520, overflow: 'hidden', bottom: 40 }}
+            topContainerStyles={{ overflow: 'visible' }}
+            position={['top center', 'top right', 'top left']}
             content={
               <GroupSelect
                 options={options}
                 selectedId={toGroupId}
+                existedIds={[selectedGroupId, ...disabledGroupIds]}
                 onSelect={(groupId: string, groupName: string) => {
                   onMoveGroupMembers({
                     customerIds: selectedIds,
@@ -134,7 +169,13 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
             onClick: () => {
               removeCustomers();
             },
-            icon: <img src={SHARED_SVGS.TrashIcon} alt="" />,
+            icon: (
+              <img
+                src={SHARED_SVGS.TrashIcon}
+                style={{ marginRight: 4 }}
+                alt=""
+              />
+            ),
             disabled: false,
             backgroundColor: '#FCEBE7',
             borderRadius: '4px',
@@ -144,7 +185,7 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
             loadingText: '',
             showArrow: false,
             styles: {
-              marginRight: '50px',
+              marginRight: '40px',
             },
           }}
         />
