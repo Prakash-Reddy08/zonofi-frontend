@@ -28,7 +28,14 @@ export const PaymentFailed: React.FC<PaymentFailedProps> = ({
     <div className="payment-failed-modal">
       <div className="header primary-font-bold">Payment Failed</div>
       <div className="content">
-        <PlanCard plan={plan} isSuccess={false} price={formattedPrice} />
+        <PlanCard
+          plan={plan}
+          isSuccess={false}
+          price={formattedPrice}
+          onChangePlan={() => {
+            setCurrentScreen('planSelection');
+          }}
+        />
         <div className="failed-info">
           <img width={200} src={SHARED_SVGS.ConnectError} alt="" />
           <div className="failed-text">
