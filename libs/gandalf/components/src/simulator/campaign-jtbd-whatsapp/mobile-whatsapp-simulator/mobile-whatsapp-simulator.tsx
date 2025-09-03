@@ -177,7 +177,7 @@ export const MobileWhatsappSimulator: React.FC<
             />
           </div>
         </div> */}
-        {!isEmpty(groupedMessages) ? (
+        {isEmpty(groupedMessages) ? (
           <EmptyTestAgentView setMsgText={sendSampleQuestion} />
         ) : (
           <WhatsappChatSimulator
