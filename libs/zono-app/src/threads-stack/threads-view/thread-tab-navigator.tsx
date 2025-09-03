@@ -47,12 +47,7 @@ export const ThreadsTabNavigator = forwardRef(
             headerText: Strings.ROUTES,
             hasUnread: false,
           };
-        }
-
-        if (
-          loggedInUser === InviteUserType.PRINCIPAL ||
-          loggedInUser === InviteUserType.CFA_LOWER
-        ) {
+        } else {
           data[ThreadsScreenTabs.Conversations] = {
             headerText: Strings.CONVERSATIONS,
             hasUnread: false,

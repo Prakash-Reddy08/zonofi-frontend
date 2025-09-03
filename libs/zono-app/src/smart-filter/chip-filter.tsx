@@ -42,6 +42,7 @@ interface ChipFilterProps {
   screen: MobileSiftScreen;
   filterKey: FilterSelectionItemOptions;
   containerStyle?: StyleProp<ViewStyle>;
+  loaderStyle?: StyleProp<ViewStyle>;
   hideUnselectedFilters?: boolean;
   openFilters?: (filter: FilterSelectionItemOptions) => void;
 }
@@ -52,7 +53,7 @@ interface DisplayFilters {
 }
 
 const convertFilterKeyToInput = (
-  filterKey: FilterSelectionItemOptions
+  filterKey: FilterSelectionItemOptions,
 ): InitializeFiltersInput => {
   const input: InitializeFiltersInput = {};
   if (isListFilterKey(filterKey)) {
@@ -74,7 +75,7 @@ const FilterIcon: React.FC<{
 const handleTreeFilter = (
   input: TreeInputData[],
   parentItems: ChipItem[],
-  childItems: ChipItem[]
+  childItems: ChipItem[],
 ) => {
   childItems.length = 0;
   for (const { id, value, selected, data = [] } of input) {
@@ -109,7 +110,7 @@ const deselectIds = (data: TreeInputData[], ids: string[]): TreeInputData[] => {
 const handleDeselectItems = (
   data: TreeFilterInputItem,
   items: DisplayFilters,
-  selectedId: string
+  selectedId: string,
 ): TreeFilterInputItem => {
   const { parentItems, childItems } = items;
   const index = !isEmpty(selectedId)
@@ -133,6 +134,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   containerStyle,
   hideUnselectedFilters = false,
   openFilters,
+  loaderStyle,
 }) => {
   const { initializeFilters } = useSmartFilter(screen);
 
@@ -141,7 +143,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   useFocusEffect(
     useCallback(() => {
       initializeFilters(initializeFilterInput);
-    }, [screen])
+    }, [screen]),
   );
 
   const scrollViewRef = useRef<ScrollView>(null);
@@ -152,7 +154,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   const showAppliedFilters = useMemo(
     () =>
       hideUnselectedFilters && hasAppliedFilters(screen, applied, [filterKey]),
-    [applied, filterKey, hideUnselectedFilters, screen]
+    [applied, filterKey, hideUnselectedFilters, screen],
   );
 
   const displayItems: DisplayFilters = useMemo(() => {
@@ -220,7 +222,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
             updatedData = handleDeselectItems(
               treeFilter,
               displayItems,
-              item.id
+              item.id,
             );
           } else {
             updatedData = handleSelectTreeInput(treeFilter, item.id);
@@ -233,11 +235,13 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
         dispatch(updateMobileAppliedFiltersByScreen({ screen }));
       }
     },
-    [displayItems, filterKey, filters, openFilters, screen, showAppliedFilters]
+    [displayItems, filterKey, filters, openFilters, screen, showAppliedFilters],
   );
 
   return loading ? (
-    <ChipFilterLoader />
+    <View style={loaderStyle}>
+      <ChipFilterLoader />
+    </View>
   ) : (
     <View
       style={[
@@ -278,7 +282,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
 };
 
 const ChipFilterLoader = () =>
-  Array(3)
+  Array(4)
     .fill(0)
     .map((_, index) => (
       <ShimmerView

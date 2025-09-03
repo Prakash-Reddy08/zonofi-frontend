@@ -63,7 +63,7 @@ export const conversationApi = Api.injectEndpoints({
     }),
     getConversationStatuses: build.query<
       ConversationStatusResponse,
-      { sellerWorkspaceId: string; isMobile?: boolean }
+      { sellerWorkspaceId: string }
     >({
       query({ sellerWorkspaceId }) {
         return {
@@ -72,56 +72,19 @@ export const conversationApi = Api.injectEndpoints({
           params: { sellerWorkspaceId },
         };
       },
-      async onQueryStarted({ isMobile }, { dispatch, queryFulfilled }) {
-        dispatch(
-          updateMobileFiltersByScreen({
-            screen: MobileSiftScreen.CONVERSATIONS,
-            filter: {},
-            loading: true,
-          }),
-        );
-
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            if (isMobile) {
-              const conversationStatus: InputItem[] =
-                data?.statuses?.map((item) => ({
-                  id: item.status,
-                  value: item.status,
-                  selected: false,
-                })) || [];
-
-              conversationStatus.unshift({
-                id: '',
-                value: 'All',
-                selected: true,
-                isDefault: true,
-              });
-              const listFilter: Partial<ListFilterInput> = {
-                [ListFilterKeys.ConversationStatus]: {
-                  multiSelect: false,
-                  value: conversationStatus,
-                },
-              };
-              dispatch(
-                updateMobileFiltersByScreen({
-                  screen: MobileSiftScreen.CONVERSATIONS,
-                  filter: { listFilter },
-                  loading: false,
-                }),
-              );
-            } else {
-              const statusMap: Record<ConversationStatusGroup, string[]> = {
-                [ConversationStatusGroup.OPEN]: [],
-                [ConversationStatusGroup.INPROGRESS]: [],
-                [ConversationStatusGroup.CLOSED]: [],
-              };
-              data.statuses.forEach(({ category, status }) => {
-                statusMap[category].push(status);
-              });
-              dispatch(loadConversationStatusMap(statusMap));
-            }
+            const statusMap: Record<ConversationStatusGroup, string[]> = {
+              [ConversationStatusGroup.OPEN]: [],
+              [ConversationStatusGroup.INPROGRESS]: [],
+              [ConversationStatusGroup.CLOSED]: [],
+            };
+            data.statuses.forEach(({ category, status }) => {
+              statusMap[category].push(status);
+            });
+            dispatch(loadConversationStatusMap(statusMap));
           })
           .catch((error) =>
             console.log('getConversationStatuses error', error),

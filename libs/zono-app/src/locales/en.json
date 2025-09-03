@@ -1057,6 +1057,8 @@
   "REFERENCES": "References",
   "CLICK_TO_OPEN": "Click to download and view the file",
   "OPEN": "Open",
+  "IN_PROGRESS": "In Progress",
+  "AASIGNED_TO_ME": "Assigned To Me",
   "NO_APP_AVAILABLE": "No app available to open this file type.",
   "FILE_DOWNLOAD_FAIL": "File download failed. Please try again.",
   "SEND_ORDER_RECEIPT": "Send Order Receipt",

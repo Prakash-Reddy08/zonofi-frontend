@@ -14,7 +14,7 @@ import {
   RoutesList,
   ThreadsList,
 } from '../threads-list';
-import { ThreadsScreenTabs } from '../../types';
+import { InviteUserType, ThreadsScreenTabs } from '../../types';
 import { ChannelCustomType } from '@zonofi/chats-common';
 
 const MAX_THREAD_TAB_WIDTH = 180;
@@ -36,8 +36,9 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
 
   const threadTypes = useMemo(() => {
     const tabs = Object.values(ThreadsScreenTabs);
-    if (loggedInUser !== 'sales') return tabs.slice(1);
-    return tabs;
+    if (loggedInUser === InviteUserType.SALES_LOWER)
+      return tabs.filter((tab) => tab !== ThreadsScreenTabs.Conversations);
+    else return tabs.filter((tab) => tab !== ThreadsScreenTabs.Routes);
   }, [loggedInUser]);
 
   const onTabChange = useCallback(

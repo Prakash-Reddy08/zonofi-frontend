@@ -122,6 +122,24 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       { id: 'Delivered', value: Strings.DELIVERED, selected: false },
     ],
   },
+  [ListFilterKeys.ConversationStatus]: {
+    multiSelect: false,
+    value: [
+      { id: '', value: Strings.ALL, selected: true, isDefault: true },
+      {
+        id: 'AssignedToMe',
+        value: Strings.AASIGNED_TO_ME,
+        selected: false,
+      },
+      {
+        id: 'InProgress',
+        value: Strings.IN_PROGRESS,
+        selected: false,
+      },
+      { id: 'Open', value: Strings.OPEN, selected: false },
+      { id: 'Close', value: Strings.CLOSE, selected: false },
+    ],
+  },
 };
 
 enum SortFilterKeys {
@@ -301,6 +319,7 @@ export const CHIP_FILTER_MAP: Partial<
   [MobileSiftScreen.PRODUCTS]: TreeFilterKeys.Categories,
   [MobileSiftScreen.SCHEMES]: ListFilterKeys.SchemeStatus,
   [MobileSiftScreen.DISPATCH]: ListFilterKeys.DispatchStatus,
+  [MobileSiftScreen.CONVERSATIONS]: ListFilterKeys.ConversationStatus,
 };
 
 export const TAB_TO_SIFT_SCREEN_MAP: Partial<Record<string, MobileSiftScreen>> =
