@@ -381,6 +381,7 @@ export interface CustomerLifeCycleGroups {
   id: string;
   name: string;
   parentId: string;
+  emojiId: any;
 }
 
 export interface CustomerData {
@@ -1451,6 +1452,7 @@ export interface CustomerFilters {
   routes: CustomerGroupFilter[];
   customerSegment: CustomerGroupFilter[];
   divisions: Division[];
+  customerLifeCycleGroups: CustomerGroupFilter[];
 }
 
 interface Division {

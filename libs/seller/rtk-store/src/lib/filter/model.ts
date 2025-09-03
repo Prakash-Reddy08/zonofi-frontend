@@ -39,6 +39,7 @@ export enum ListInputItemOptions {
   cfaStatus = 'CFA_Status',
   states = 'States',
   groups = 'Groups',
+  customerLifeCycleGroups = 'Lifecycle',
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
   collections = 'Category',
@@ -108,6 +109,7 @@ export enum ListInputItemOptions {
 export enum TreeInputItemOptions {
   threadRoutes = 'Routes',
   threadSegments = 'Segments',
+  threadCustomerLifeCycleGroups = 'Lifecycle',
 }
 
 export enum ListInputItemOptionsWithSearch {

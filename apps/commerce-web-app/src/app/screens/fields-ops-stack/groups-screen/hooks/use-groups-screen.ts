@@ -184,6 +184,19 @@ export const useGroups = () => {
         return [...topLevelSelection, ...treeDataSelection];
       }
     );
+
+  const selectedCustomerLifeCycleGroups: any =
+    appliedFilters?.treeInputItem &&
+    appliedFilters?.treeInputItem[
+      TreeInputItemOptions.threadCustomerLifeCycleGroups
+    ].flatMap((lifeCycle) => {
+      const topLevelSelection = lifeCycle.selected ? [lifeCycle] : [];
+      const treeDataSelection = lifeCycle.TreeData
+        ? flattenSelectedTreeData(lifeCycle.TreeData, lifeCycle.id)
+        : [];
+      return [...topLevelSelection, ...treeDataSelection];
+    });
+
   const statusCode: InputItem[] =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.customerStatus]?.filter(
@@ -259,14 +272,19 @@ export const useGroups = () => {
         inviteIds: selectedCustomers.map((x) => x.id),
       };
     }
-    if (selectRoutes?.length > 0 || selectedSegement?.length > 0) {
+    if (
+      selectRoutes?.length > 0 ||
+      selectedSegement?.length > 0 ||
+      selectedCustomerLifeCycleGroups?.length > 0
+    ) {
       const routesIds = selectRoutes?.map((x) => x.id);
       const segmentIds = selectedSegement?.map((x) => x.id);
-
+      const lifeCycleIds = selectedCustomerLifeCycleGroups?.map((x) => x.id);
       payloadObj = {
         ...payloadObj,
         routes: routesIds,
         customer_segment: segmentIds,
+        'customerLifeCycleGroups[]': lifeCycleIds,
       };
     }
     if (selectedDivisions?.length > 0) {
