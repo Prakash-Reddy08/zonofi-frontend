@@ -35,3 +35,13 @@ export interface CustomerFunnelGroupsRequest {
     sellerWorkspaceId: string;
   };
 }
+export interface UpdateCustomerFunnelGroupRequest {
+  funnelId: string;
+  body: {
+    sequence: number;
+    groupId: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}

@@ -24,15 +24,13 @@ export const GrowDashboard: React.FC = () => {
     <div className="grow-dashboard primary-font-regular">
       <GrowDashboardHeader activeTab={activeTab} setActiveTab={setActiveTab} />
       <div className="divider" />
-      <div className="grow-dashboard-categories-container">
-        {activeTab === 1 ? (
-          <GrowDashboardSalesView id={salesId} />
-        ) : activeTab === 2 ? (
-          <GrowDashboardMarketingView id={marketingId} />
-        ) : (
-          <GrowDashboardConversationView id={conversationId} />
-        )}
-      </div>
+      {activeTab === 1 ? (
+        <GrowDashboardSalesView id={salesId} />
+      ) : activeTab === 2 ? (
+        <GrowDashboardMarketingView id={marketingId} />
+      ) : (
+        <GrowDashboardConversationView id={conversationId} />
+      )}
     </div>
   );
 };

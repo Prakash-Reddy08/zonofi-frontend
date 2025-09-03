@@ -6,6 +6,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { SecondarySidebarItem, SellerPrimarySidebarKeys } from './types';
+import { getConfigValue } from '@zonofi/common';
 
 export const SecondarySidebar: Record<
   SellerPrimarySidebarKeys,
@@ -21,6 +22,7 @@ export const SecondarySidebar: Record<
       icon: 'Threads',
       section: 'section1',
       activePaths: [ALL_ROUTES.GROW_DASHBOARD.path],
+      isHidden: getConfigValue('APP_ENV') !== 'QA',
     },
     {
       key: 'threads',
