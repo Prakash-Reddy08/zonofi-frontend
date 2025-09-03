@@ -57,7 +57,9 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
   ).spaceName;
 
   const sidebarItems = useMemo(() => {
-    let items = SecondarySidebar[selectedKey as SellerPrimarySidebarKeys];
+    let items = SecondarySidebar[
+      selectedKey as SellerPrimarySidebarKeys
+    ].filter(({ isHidden }) => !isHidden);
     if (loggedInUserType === 'cfa' && selectedKey === 'sales') {
       items = items.filter(({ key }) => key !== 'cfa');
     }
