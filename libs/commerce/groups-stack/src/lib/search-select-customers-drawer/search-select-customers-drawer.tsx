@@ -178,7 +178,8 @@ export const SearchSelectCustomersDrawer: React.FC<
             <img
               src={
                 customerIds?.includes(item.id) ||
-                item?.customerLifeCycleGroups?.length > 0
+                (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                  item?.customerLifeCycleGroups?.length > 0)
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : item?.isActive === 0
                   ? SHARED_SVGS.NeutralGrey
@@ -194,7 +195,8 @@ export const SearchSelectCustomersDrawer: React.FC<
                 cursor:
                   customerIds?.includes(item.id) ||
                   item?.isActive === 0 ||
-                  item?.customerLifeCycleGroups?.length > 0
+                  (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                    item?.customerLifeCycleGroups?.length > 0)
                     ? 'default'
                     : 'pointer',
               }}
@@ -202,7 +204,10 @@ export const SearchSelectCustomersDrawer: React.FC<
                 if (
                   !customerIds?.includes(item.id) &&
                   item?.isActive === 1 &&
-                  !(item?.customerLifeCycleGroups?.length > 0)
+                  !(
+                    selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                    item?.customerLifeCycleGroups?.length > 0
+                  )
                 ) {
                   customersIds?.some((id) => item.id === id)
                     ? setSelectedIds(
@@ -264,7 +269,12 @@ export const SearchSelectCustomersDrawer: React.FC<
                 height={20}
               />
             }
-            disabled={item?.isActive === 0 || customersIds?.includes(item?.id)}
+            disabled={
+              item?.isActive === 0 ||
+              customersIds?.includes(item?.id) ||
+              (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                item?.customerLifeCycleGroups?.length > 0)
+            }
             onClick={() => [
               onAddGroupMember({
                 customerIds: [item?.id],

@@ -492,7 +492,14 @@ export const useGroups = () => {
       }
       const currentPageIds =
         customersListResponse?.data?.customers
-          ?.filter((x) => !(x?.isActive === 0))
+          ?.filter(
+            (x) =>
+              !(x?.isActive === 0) &&
+              !(
+                selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                x?.customerLifeCycleGroups?.length > 0
+              )
+          )
           ?.map((item) => item.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
