@@ -19,6 +19,7 @@ import {
   updateCurrentTooltipIndex,
   getShippingAddress,
   getCheckoutNotes,
+  ShippingAddress,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -76,6 +77,7 @@ export const useOrderDetailsScreen = () => {
   });
   const [moqError, setMoqError] = useState({ isError: false, quantity: 0 });
   const [orderDetails, setOrderDetails] = useState<OrderData>();
+  const [selectedSection, setSelectedSection] = useState<number>(0);
   const {
     callCartAPI,
     cartAPIResponse,
@@ -316,6 +318,36 @@ export const useOrderDetailsScreen = () => {
   };
   const onBackBtnClick = () => {
     navigate(-1);
+  };
+
+  const formatShippingAddress = (address?: ShippingAddress): string => {
+    const addressParts: string[] = [];
+
+    if (address?.streetLine1?.trim()) {
+      addressParts.push(address?.streetLine1.trim());
+    }
+
+    if (address?.streetLine2?.trim()) {
+      addressParts.push(address?.streetLine2.trim());
+    }
+
+    if (address?.city?.trim()) {
+      addressParts.push(address?.city.trim());
+    }
+
+    if (address?.province?.trim()) {
+      addressParts.push(address?.province.trim());
+    }
+
+    let result = addressParts.join(', ');
+
+    if (address?.postalCode?.trim()) {
+      result += result
+        ? ` - ${address?.postalCode.trim()}`
+        : address?.postalCode.trim();
+    }
+
+    return result;
   };
 
   useEffect(() => {
@@ -582,5 +614,8 @@ export const useOrderDetailsScreen = () => {
     moqError,
     hideGoBack,
     primaryActionBtnText,
+    selectedSection,
+    setSelectedSection,
+    formatShippingAddress,
   };
 };

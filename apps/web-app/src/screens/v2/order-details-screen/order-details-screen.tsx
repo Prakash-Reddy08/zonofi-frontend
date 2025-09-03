@@ -6,6 +6,7 @@ import {
   onClickBackToWhatsapp,
   OrderDetailsEmptyCart,
   OrderDetailsList,
+  OrderDetailsOtherTab,
   OrderDetailsSummary,
   OrderStatusTag,
 } from '@zonofi/zono-money-whatsapp-stack';
@@ -41,6 +42,9 @@ export const OrderDetailsScreenV2: React.FC = () => {
     moqError,
     hideGoBack,
     primaryActionBtnText,
+    selectedSection,
+    setSelectedSection,
+    formatShippingAddress,
   } = useOrderDetailsScreen();
   if (error?.show) {
     return (
@@ -101,53 +105,89 @@ export const OrderDetailsScreenV2: React.FC = () => {
 
       {!isLoading && (
         <div className="order-details-body">
-          <div className="order-details-line-items-container">
-            <div className="order-details-line-items-header font-primary-semibold">
-              <img src={SVGS.CartBox} />
-              <span>
-                {orderDetails?.lines?.length < 10
-                  ? orderDetails?.lines?.length.toString().padStart(2, '0')
-                  : orderDetails?.lines?.length}{' '}
-                items
-              </span>
-            </div>
-            <div className="order-details-line-items">
-              <OrderDetailsList
-                orderDetails={orderDetails}
-                onDecrement={onDecrement}
-                onDelete={onDelete}
-                onIncrement={onIncrement}
-                onChangeQuantity={onChangeQuantity}
-                showImage={showImage}
-                showPrice={showPrice}
-                showOrderEdit={showOrderEdit}
-                isCart={isCart}
-              />
-            </div>
-          </div>
-          <OrderDetailsSummary
-            orderDetails={orderDetails}
-            showOrderEdit={showOrderEdit}
-          />
-          {isSimulation && !showOrderEdit && (
-            <button
-              className="backto_whatsapp font-primary-semibold"
-              onClick={() =>
-                onClickBackToWhatsapp({
-                  isSimulation: isSimulation,
-                  sendEventToParent: () => {
-                    sendWAEventToParent({ orderSuccessful: true });
-                  },
-                })
-              }
+          <div className="order-details-sections">
+            <span
+              className={`order-details-sections-item font-primary ${
+                selectedSection === 0 ? 'selected-section' : ''
+              }`}
+              onClick={() => {
+                if (selectedSection !== 0) {
+                  setSelectedSection(0);
+                }
+              }}
             >
-              Back to WhatsApp
-            </button>
+              Items
+            </span>
+            <span
+              className={`order-details-sections-item font-primary ${
+                selectedSection === 1 ? 'selected-section' : ''
+              }`}
+              onClick={() => {
+                if (selectedSection !== 1) {
+                  setSelectedSection(1);
+                }
+              }}
+            >
+              Other Details
+            </span>
+          </div>
+          {selectedSection === 0 && (
+            <>
+              <div className="order-details-line-items-container">
+                <div className="order-details-line-items-header font-primary-semibold">
+                  <img src={SVGS.CartBox} />
+                  <span>
+                    {orderDetails?.lines?.length < 10
+                      ? orderDetails?.lines?.length.toString().padStart(2, '0')
+                      : orderDetails?.lines?.length}{' '}
+                    items
+                  </span>
+                </div>
+                <div className="order-details-line-items">
+                  <OrderDetailsList
+                    orderDetails={orderDetails}
+                    onDecrement={onDecrement}
+                    onDelete={onDelete}
+                    onIncrement={onIncrement}
+                    onChangeQuantity={onChangeQuantity}
+                    showImage={showImage}
+                    showPrice={showPrice}
+                    showOrderEdit={showOrderEdit}
+                    isCart={isCart}
+                  />
+                </div>
+              </div>
+              <OrderDetailsSummary
+                orderDetails={orderDetails}
+                showOrderEdit={showOrderEdit}
+              />
+              {isSimulation && !showOrderEdit && (
+                <button
+                  className="backto_whatsapp font-primary-semibold"
+                  onClick={() =>
+                    onClickBackToWhatsapp({
+                      isSimulation: isSimulation,
+                      sendEventToParent: () => {
+                        sendWAEventToParent({ orderSuccessful: true });
+                      },
+                    })
+                  }
+                >
+                  Back to WhatsApp
+                </button>
+              )}
+              {moqError.isError && (
+                <div className="order-details-moq-error-container">
+                  <MoqErrorSnackBar number={moqError.quantity} />
+                </div>
+              )}
+            </>
           )}
-          {moqError.isError && (
-            <div className="order-details-moq-error-container">
-              <MoqErrorSnackBar number={moqError.quantity} />
-            </div>
+          {selectedSection === 1 && (
+            <OrderDetailsOtherTab
+              orderDetails={orderDetails}
+              formatShippingAddress={formatShippingAddress}
+            />
           )}
         </div>
       )}
