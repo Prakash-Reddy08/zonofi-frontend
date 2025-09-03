@@ -416,9 +416,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   },
                 }}
                 onClick={(e) => {
+                  onMoveClick(e);
                   setOnMove({ isFolder: true, id: id });
                   setSelectedCustomerGroupType(rootType);
-                  onMoveClick(e);
                 }}
               >
                 <img src={SHARED_SVGS.MoveChannelIcon} alt="" />
@@ -578,9 +578,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 },
               }}
               onClick={(e) => {
-                setSelectedCustomerGroupType(type);
-                setOnMove({ isFolder: false, id: id });
                 onMoveClick(e);
+                setOnMove({ isFolder: false, id: id });
+                // setSelectedCustomerGroupType(type);
                 closeMenu();
               }}
             >
@@ -912,19 +912,17 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                         }}
                       >
                         <GetString text={cg.name} />
-                        {cg?.isAutomatic &&
-                          selectedCustomerGroupType ===
-                            'CUSTOMER_LIFE_CYCLE' && (
-                            <CustomSvg
-                              svg={SHARED_SVGS.AutomaticComponent}
-                              colors={{
-                                fill: '#B57900',
-                              }}
-                              height={14}
-                              width={14}
-                              style={{ ...globalStyles.mL4 }}
-                            />
-                          )}
+                        {cg?.isAutomatic && (
+                          <CustomSvg
+                            svg={SHARED_SVGS.AutomaticComponent}
+                            colors={{
+                              fill: '#B57900',
+                            }}
+                            height={14}
+                            width={14}
+                            style={{ ...globalStyles.mL4 }}
+                          />
+                        )}
                       </div>
                     }
                     secondary={

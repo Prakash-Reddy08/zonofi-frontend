@@ -261,7 +261,10 @@ export const SearchSelectCustomersDrawer: React.FC<
             startIcon={
               <SHARED_SVGS.AddCircleUnfilled
                 color={
-                  item?.isActive === 0 || customersIds?.includes(item?.id)
+                  item?.isActive === 0 ||
+                  customersIds?.includes(item?.id) ||
+                  (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                    item?.customerLifeCycleGroups?.length > 0)
                     ? '#8C8C8C'
                     : '#33a7e8'
                 }
@@ -283,7 +286,10 @@ export const SearchSelectCustomersDrawer: React.FC<
             endIcon={null}
             sx={{
               color:
-                item?.isActive === 0 || customersIds?.includes(item?.id)
+                item?.isActive === 0 ||
+                customersIds?.includes(item?.id) ||
+                (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                  item?.customerLifeCycleGroups?.length > 0)
                   ? '#8C8C8C'
                   : '#33A7E8',
               textTransform: 'none',
@@ -291,7 +297,10 @@ export const SearchSelectCustomersDrawer: React.FC<
               borderColor: 'transparent',
               '&:hover': {
                 backgroundColor:
-                  item?.isActive === 0 || customersIds?.includes(item?.id)
+                  item?.isActive === 0 ||
+                  customersIds?.includes(item?.id) ||
+                  (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                    item?.customerLifeCycleGroups?.length > 0)
                     ? 'transparent'
                     : '#e0f2fe',
                 borderColor: '#33A7E8',
