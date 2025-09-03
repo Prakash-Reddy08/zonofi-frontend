@@ -127,7 +127,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
             display: 'flex',
             justifyContent: 'center',
             flex: 1,
-            margin: '10px 16px',
+            margin: '13px 16px',
             width: 'auto',
             border: '1px solid #D9D9D9',
             borderRadius: 6,
