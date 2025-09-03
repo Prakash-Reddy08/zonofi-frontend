@@ -244,6 +244,9 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
             fontSize="16px"
             fontColor="#262626"
             fontStyle="semibold"
+            style={{
+              ...(!createGroupDrawerState?.isEdit ? globalStyles.mB16 : {}),
+            }}
           />
 
           {createGroupDrawerState?.isEdit ? (
@@ -259,7 +262,8 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   name={`${type}Name`}
                   value={groupName}
                   focusInput={true}
-                  placeholder="Enter"
+                  placeholder="Enter text in english"
+                  required={true}
                   startAdornment={
                     <IconButton
                       size="small"
@@ -304,7 +308,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                 <ZoInputTextArea
                   title={'Description'}
                   value={groupDescription}
-                  placeholder={`Enter Text`}
+                  placeholder={`Enter description`}
                   maxRows={4}
                   onChange={(e) => {
                     setGroupDescription(e.target.value);

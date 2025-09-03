@@ -14,7 +14,12 @@ import {
 import { MoreVert as MoreVertIcon } from '@mui/icons-material';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
 import './groups-side-bar.scss';
-import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
+import {
+  CustomerGroupType,
+  FolderItem,
+  dispatch,
+  updateSearchActive,
+} from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
   EmptyViewNew,
@@ -271,7 +276,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     groupId: '',
                     isEdit: true,
                   });
-                  setSelectedGroupId('');
+                  setSelectedGroupId(id);
                   setSelectedCustomerGroupType(rootType);
                   closeMenu();
                 }}
@@ -290,27 +295,36 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               </MenuItem>
 
               {rootType === 'CUSTOMER_LIFE_CYCLE' && (
-                <MenuItem
-                  sx={{
-                    backgroundColor: 'transparent',
-                    '&:hover': {
-                      backgroundColor: '#EBF6FD',
-                    },
-                    '&:focus': {
-                      backgroundColor: '#EBF6FD',
-                    },
-                  }}
-                  onClick={() => {
-                    setOpenWorkflowDrawer({ open: true, id: '' });
-                    closeMenu();
-                  }}
-                >
-                  <img src={SHARED_SVGS.WorkFlow} alt="" />
-                  <GetString
-                    text={'View Workflow'}
-                    style={{ ...globalStyles.mL10 }}
+                <>
+                  <div
+                    style={{
+                      backgroundColor: '#D9D9D9',
+                      height: '1px',
+                      width: '100%',
+                    }}
                   />
-                </MenuItem>
+                  <MenuItem
+                    sx={{
+                      backgroundColor: 'transparent',
+                      '&:hover': {
+                        backgroundColor: '#EBF6FD',
+                      },
+                      '&:focus': {
+                        backgroundColor: '#EBF6FD',
+                      },
+                    }}
+                    onClick={() => {
+                      setOpenWorkflowDrawer({ open: true, id: '' });
+                      closeMenu();
+                    }}
+                  >
+                    <img src={SHARED_SVGS.WorkFlow} alt="" />
+                    <GetString
+                      text={'View Workflow'}
+                      style={{ ...globalStyles.mL10 }}
+                    />
+                  </MenuItem>
+                </>
               )}
             </>
           ) : (
@@ -334,7 +348,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   });
                   setSelectedCustomerGroupType(rootType);
                   closeMenu();
-                  setSelectedGroupId('');
+                  setSelectedGroupId(id);
                 }}
               >
                 <img src={SHARED_SVGS.PlusOutline} alt="" />
@@ -890,6 +904,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     setSelectedCustomerGroupType(
                       cg.customerGroupType as CustomerGroupType
                     );
+                    dispatch(updateSearchActive(false));
                     setSelectedGroupId(cg.id);
                   }}
                 >
