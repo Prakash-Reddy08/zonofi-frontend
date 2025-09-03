@@ -17,6 +17,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SIGNUP_ONBOARDING } from '../navigation';
 import { useNavigate } from 'react-router-dom';
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
+import { SimulatorScreenEnum } from './enum';
+
 export const useSignupOnboardingScreen = () => {
   usePubnubListener();
   const navigate = useNavigate();
@@ -36,6 +38,10 @@ export const useSignupOnboardingScreen = () => {
     useState<boolean>(false);
   const [showConfirmationModal, setShowConfirmationModal] =
     useState<boolean>(false);
+  const [zonoMoneyUrl, setZonoMoneyUrl] = useState<string>('');
+  const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
+    SimulatorScreenEnum.WHATSAPP
+  );
 
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
@@ -50,6 +56,12 @@ export const useSignupOnboardingScreen = () => {
 
     return fileUrl;
   }, [workspace?.industry]);
+
+  const changeToZonoMoneySimulator = (url: string) => {
+    const separator = url.includes('?') ? '&' : '?';
+    setZonoMoneyUrl(`${url}${separator}isSimulation=true`);
+    setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
+  };
 
   const cleanupPolling = useCallback(() => {
     if (intervalRef.current) {
@@ -234,6 +246,19 @@ export const useSignupOnboardingScreen = () => {
   }, [workspace?.id]);
 
   useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'BACK_TO_WHATSAPP_CLICKED') {
+        if (event.data?.payload?.goBackToWhatsapp) {
+          setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
+        }
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
+  useEffect(() => {
     if (uploadFilesRes?.isSuccess && uploadFilesRes?.data && files.length > 0) {
       const data = uploadFilesRes.data.data || [];
       const keys: string[] = [];
@@ -299,6 +324,7 @@ export const useSignupOnboardingScreen = () => {
   }, [getIndexingStatusRes, cleanupPolling]);
 
   return {
+    changeToZonoMoneySimulator,
     closeConfirmationModal,
     handleKeyDown,
     logoutUser,
@@ -309,13 +335,17 @@ export const useSignupOnboardingScreen = () => {
     openConfirmationModal,
     sendWhatsappMessage,
     setMsgText,
+    setSimulatorScreen,
     setViewFile,
+    setZonoMoneyUrl,
     showAgentReadyModal,
     showConfirmationModal,
     showOnboardingDialog,
     showWelcomeModal,
+    simulatorScreen,
     testAIAgent,
     viewFile,
     viewSampleFile,
+    zonoMoneyUrl,
   };
 };

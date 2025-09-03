@@ -231,8 +231,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                   }}
                   onClick={() => {
                     if (navigateTo) {
-                      window.open(navigateTo, '_target');
-                      // changeToZonoMoneySimulator?.(navigateTo);
+                      // window.open(navigateTo, '_target');
+                      changeToZonoMoneySimulator?.(navigateTo);
                     }
                     if (type === TemplateButtonTypeEnum.QUICK_REPLY) {
                       if (text === 'Know More' && isTourActive) {

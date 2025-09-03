@@ -3,6 +3,7 @@
 .zono-money-simulator {
   @include flexGap(column, 0px);
   width: 100%;
+  flex: 1;
 
   &-header {
     width: 100%;
