@@ -6,7 +6,7 @@ import {
   useUpdateCustomerFunnelGroupMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
-
+import { DropResult } from '@hello-pangea/dnd';
 interface UseGrowDashboardMarketingViewProps {
   id: string;
 }
@@ -109,6 +109,33 @@ export const useGrowDashboardMarketingView = ({
     });
     */
   };
+  const onDragEnd = (result: DropResult) => {
+    const { destination, source, draggableId, type } = result;
+
+    if (!destination) return;
+
+    if (
+      destination.droppableId === source.droppableId &&
+      destination.index === source.index
+    ) {
+      return;
+    }
+
+    if (type === 'GROUP') {
+      handleDragEnd(source.index, destination.index);
+      return;
+    }
+
+    if (type === 'ITEM') {
+      handleItemMove(
+        draggableId,
+        source.droppableId,
+        destination.droppableId,
+        source.index,
+        destination.index
+      );
+    }
+  };
 
   useEffect(() => {
     if (getMarketingGroupAPIResponse?.data) {
@@ -135,5 +162,6 @@ export const useGrowDashboardMarketingView = ({
     items,
     handleDragEnd,
     handleItemMove,
+    onDragEnd,
   };
 };
