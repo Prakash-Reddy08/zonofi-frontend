@@ -9,12 +9,14 @@ interface GrowDashboardCategoryItemProps {
   data: CustomerGroupMember;
   index: number;
   groupId: string;
+  isMovingItem?: boolean;
 }
 
 export const GrowDashboardCategoryItem: React.FC<
   GrowDashboardCategoryItemProps
-> = ({ data, index, groupId }) => {
-  const draggableId = `${groupId}-${data.id || index}`;
+> = ({ data, index, groupId, isMovingItem }) => {
+  // Create a unique draggable ID using groupId and data.id or index
+  const draggableId = data.id;
 
   return (
     <Draggable draggableId={draggableId} index={index}>
@@ -24,17 +26,6 @@ export const GrowDashboardCategoryItem: React.FC<
           {...provided.draggableProps}
           {...provided.dragHandleProps}
           className="grow-dashboard-category-item"
-          style={{
-            ...provided.draggableProps.style,
-            opacity: snapshot.isDragging ? 0.8 : 1,
-            transform: snapshot.isDragging
-              ? `${provided.draggableProps.style?.transform} rotate(5deg)`
-              : provided.draggableProps.style?.transform,
-            boxShadow: snapshot.isDragging
-              ? '0 8px 16px rgba(0,0,0,0.15)'
-              : 'none',
-            transition: snapshot.isDragging ? 'none' : 'all 0.2s ease',
-          }}
         >
           <div className="grow-dashboard-category-item-top">
             <div className="grow-dashboard-category-item-top-channel-details">

@@ -2,8 +2,8 @@ import React from 'react';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { GrowDashboardCategoryContainer } from '../grow-dashboard-filter-category/grow-dashboard-category-container';
 import { useGrowDashboardMarketingView } from '../hooks/use-grow-dashboard-marketing-view';
-import { GrowDashboardGroup } from '../grow-dashboard-group/grow-dashboard-group';
 import { LoadingSpinner } from '@zonofi/shared';
+import { GrowDashboardCategoryItem } from '../grow-dashboard-category-thread/grow-dashboard-category-item';
 
 interface GrowDashboardMarketingViewProps {
   id: string;
@@ -12,10 +12,16 @@ interface GrowDashboardMarketingViewProps {
 export const GrowDashboardMarketingView: React.FC<
   GrowDashboardMarketingViewProps
 > = ({ id }) => {
-  const { getMarketingGroupAPIResponse, items, onDragEnd } =
-    useGrowDashboardMarketingView({
-      id,
-    });
+  const {
+    getMarketingGroupAPIResponse,
+    items,
+    groupMembersData,
+    groupMetadata,
+    isMovingItem,
+    onDragEnd,
+  } = useGrowDashboardMarketingView({
+    id,
+  });
 
   if (!items.length) {
     return null;
@@ -35,13 +41,21 @@ export const GrowDashboardMarketingView: React.FC<
                 key={data.groupId}
                 id={data.groupId}
                 categoryName={data?.name}
-                count={0}
+                count={groupMembersData[data.groupId]?.length || 0}
                 index={index}
               >
-                {getMarketingGroupAPIResponse?.isFetching ? (
+                {getMarketingGroupAPIResponse?.isFetching ||
+                groupMetadata[data.groupId]?.isLoading ? (
                   <LoadingSpinner size={'small'} />
                 ) : (
-                  <GrowDashboardGroup id={data?.groupId} />
+                  (groupMembersData[data.groupId] || [])?.map((data, index) => (
+                    <GrowDashboardCategoryItem
+                      key={data.id}
+                      data={data}
+                      index={index}
+                      groupId={id}
+                    />
+                  ))
                 )}
               </GrowDashboardCategoryContainer>
             ))}

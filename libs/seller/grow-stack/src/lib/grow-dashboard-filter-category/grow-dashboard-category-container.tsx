@@ -29,7 +29,6 @@ export const GrowDashboardCategoryContainer: React.FC<
           <div
             className="grow-dashboard-category-container-header"
             {...provided.dragHandleProps}
-            style={{ cursor: 'grab' }}
           >
             <div className="grow-dashboard-category-container-header-name primary-font-semibold">
               {categoryName}
@@ -40,24 +39,26 @@ export const GrowDashboardCategoryContainer: React.FC<
             <KebabMenu options={[]} />
           </div>
 
-          <Droppable droppableId={id} type="ITEM" direction="vertical">
-            {(provided, snapshot) => (
-              <div
-                className="grow-dashboard-category-container-content"
-                ref={provided.innerRef}
-                {...provided.droppableProps}
-                style={{
-                  backgroundColor: snapshot.isDraggingOver
-                    ? '#f0f8ff'
-                    : 'transparent',
-                  minHeight: '50px',
-                  transition: 'background-color 0.2s ease',
-                }}
-              >
-                {children}
-                {provided.placeholder}
-              </div>
-            )}
+          <Droppable droppableId={id} type="ITEM">
+            {(provided, snapshot) => {
+              return (
+                <div
+                  className="grow-dashboard-category-container-content"
+                  ref={provided.innerRef}
+                  {...provided.droppableProps}
+                  style={{
+                    backgroundColor: snapshot.isDraggingOver
+                      ? '#f0f8ff'
+                      : 'transparent',
+                    minHeight: '50px',
+                    transition: 'background-color 0.2s ease',
+                  }}
+                >
+                  {children}
+                  {provided.placeholder}
+                </div>
+              );
+            }}
           </Droppable>
         </div>
       )}
