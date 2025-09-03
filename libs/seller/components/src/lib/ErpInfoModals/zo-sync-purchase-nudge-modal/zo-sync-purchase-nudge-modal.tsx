@@ -45,7 +45,7 @@ export const ZoSyncPaymentNudgeModal: React.FC<
             onClick={() => {
               dispatch(updateInfoModal(null));
             }}
-            className="zo-sync-payment-nudge-modal-footer-secondary primary-font-semibold"
+            className="zo-sync-payment-nudge-modal-footer-secondary primary-font-semibold closeBtn"
             label={'Close'}
           />
           <ZoButton
