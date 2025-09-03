@@ -53,6 +53,7 @@ import { ColumnFilter } from '../column-filter/column-filter';
 import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
 import { Spinner } from '../loading-spinner/loading-spinner';
 import { ZoAvatar } from '@zonofi/zo-components';
+import { borderRadius } from '@mui/system';
 
 export type HeaderFeatures =
   | 'action'
@@ -705,12 +706,28 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'settings',
       content: (
-        <SHARED_SVGS.SettingsIconComponent
-          width={24}
-          height={24}
-          color="#000000"
-          onClick={() => settings?.onSettingsOpen && settings?.onSettingsOpen()}
-        />
+        <Hoverable
+          style={{
+            borderRadius: '4px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '4px',
+          }}
+        >
+          {(hovered) => (
+            <SHARED_SVGS.SettingsIconComponent
+              width={24}
+              height={24}
+              color={`${hovered ? '#32A7E8' : ''}`}
+              style={hovered ? { backgroundColor: '#EBF6FD' } : {}}
+              onClick={() =>
+                settings?.onSettingsOpen && settings?.onSettingsOpen()
+              }
+            />
+          )}
+        </Hoverable>
       ),
     },
     {

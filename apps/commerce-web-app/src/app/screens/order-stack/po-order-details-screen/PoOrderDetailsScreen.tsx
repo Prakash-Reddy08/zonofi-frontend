@@ -66,9 +66,7 @@ import _, { isArray, isEmpty, isString } from 'lodash';
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  Mode,
   OrderNoteDisplay,
-  OrderNoteDrawer,
   Toast,
   ToastType,
 } from '@zonofi/seller-design-system';
@@ -106,8 +104,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     useLazyDownloadPOFileDetailsQuery();
   const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
 
-  const [open, setOpen] = useState<boolean>(false);
-  const [mode, setMode] = useState<Mode>(Mode.JSON);
   const [selectedTab, setSelectedTab] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState('');
   const [toast, setToast] = useState(false);
@@ -1462,7 +1458,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           <CustomHeader
             heading={{ text: 'Purchase Order Details' }}
             left={['newTabs']}
-            right={['search', 'filter', 'columns', 'settings', 'other']}
+            right={['search', 'filter', 'columns', 'other']}
             tabs={{
               tabContent: tabs,
               selectedTab: selectedTab,
@@ -1483,7 +1479,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
               tabHeight: 58,
               changeHoverState: true,
             }}
-            settings={{ onSettingsOpen: () => setOpen(true) }}
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.invoice,
@@ -1655,12 +1650,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
         selectedId={Number(selectedProductId)}
         includeSku={true}
         getForSpecificCustomer={true}
-      />
-      <OrderNoteDrawer
-        open={open}
-        closeDrawer={() => setOpen(false)}
-        mode={mode}
-        setMode={setMode}
       />
       <Modal
         open={showWarningModal}
