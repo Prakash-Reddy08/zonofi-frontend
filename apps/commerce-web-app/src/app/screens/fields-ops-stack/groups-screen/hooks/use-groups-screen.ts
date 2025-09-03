@@ -468,10 +468,7 @@ export const useGroups = () => {
           payload?.segmentRules?.map((item) => ({
             ...(item?.id ? { id: item?.id } : {}),
             segmentId: payload?.groupId,
-            ...(item?.metricName !== 'Number of days since last order' &&
-            !_.isEmpty(item?.metricPeriod)
-              ? { metricPeriod: item?.metricPeriod }
-              : { period: null }),
+            metricPeriod: item?.metricPeriod,
             operator: item?.operator,
             metricValue:
               item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -494,7 +491,7 @@ export const useGroups = () => {
         customersListResponse?.data?.customers
           ?.filter(
             (x) =>
-              !(x?.isActive === 0) &&
+              !(x?.isActive === 0) ||
               !(
                 selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
                 x?.customerLifeCycleGroups?.length > 0

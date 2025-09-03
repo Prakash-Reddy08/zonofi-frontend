@@ -282,41 +282,46 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                     ...globalStyles.flexRowAlCenter,
                   }}
                 >
-                  <div className="create-customer-button">
-                    <Button
-                      variant="outlined"
-                      startIcon={
-                        <SHARED_SVGS.AddCircleUnfilled
-                          color="#33a7e8"
-                          width={20}
-                          height={20}
-                        />
-                      }
-                      endIcon={null}
-                      onClick={() => {
-                        setSearchSelectCustomerDrawer(true);
-                      }}
-                      sx={{
-                        color: '#33A7E8',
-                        textTransform: 'none',
-                        backgroundColor: 'transparent',
-                        borderColor: 'transparent',
-                        '&:hover': {
-                          backgroundColor: '#e0f2fe',
-                          borderColor: '#33A7E8',
-                        },
-                        fontSize: {
-                          xs: 14,
-                          sm: 14,
-                          md: 14,
-                          lg: 14,
-                          xl: 16,
-                        },
-                      }}
-                    >
-                      <span className="primary-font-semibold">Assign</span>
-                    </Button>
-                  </div>
+                  {((selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                    !selectedMember?.isAutomatic) ||
+                    selectedCustomerGroupType === 'ROUTE' ||
+                    selectedCustomerGroupType === 'SEGMENT') && (
+                    <div className="create-customer-button">
+                      <Button
+                        variant="outlined"
+                        startIcon={
+                          <SHARED_SVGS.AddCircleUnfilled
+                            color="#33a7e8"
+                            width={20}
+                            height={20}
+                          />
+                        }
+                        endIcon={null}
+                        onClick={() => {
+                          setSearchSelectCustomerDrawer(true);
+                        }}
+                        sx={{
+                          color: '#33A7E8',
+                          textTransform: 'none',
+                          backgroundColor: 'transparent',
+                          borderColor: 'transparent',
+                          '&:hover': {
+                            backgroundColor: '#e0f2fe',
+                            borderColor: '#33A7E8',
+                          },
+                          fontSize: {
+                            xs: 14,
+                            sm: 14,
+                            md: 14,
+                            lg: 14,
+                            xl: 16,
+                          },
+                        }}
+                      >
+                        <span className="primary-font-semibold">Assign</span>
+                      </Button>
+                    </div>
+                  )}
 
                   {selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' && (
                     <>
@@ -423,68 +428,75 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
             width: '380px',
           }}
           button={
-            <div className="create-customer-button">
-              <Button
-                startIcon={
-                  <CustomSvg
-                    svg={SHARED_SVGS.plusIconComponent}
-                    height={14}
-                    width={14}
-                    colors={{
-                      fill: '#fff',
-                    }}
-                  />
-                }
-                onClick={() => {
-                  if (_.isUndefined(selectedMember)) {
-                    setCreateGroupDrawerState({
-                      open: true,
-                      type: selectedCustomerGroupType,
-                      groupId: '',
-                      isEdit: true,
-                    });
-                  } else {
-                    setSearchSelectCustomerDrawer(true);
+            (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+              !selectedMember?.isAutomatic) ||
+            selectedCustomerGroupType === 'ROUTE' ||
+            selectedCustomerGroupType === 'SEGMENT' ? (
+              <div className="create-customer-button">
+                <Button
+                  startIcon={
+                    <CustomSvg
+                      svg={SHARED_SVGS.plusIconComponent}
+                      height={14}
+                      width={14}
+                      colors={{
+                        fill: '#fff',
+                      }}
+                    />
                   }
-                }}
-                sx={{
-                  color: '#fff',
-                  textTransform: 'none',
-                  backgroundColor: '#32A7E8',
-                  borderColor: 'transparent',
-                  padding: '12px 16px',
-                  '&:hover': {
+                  onClick={() => {
+                    if (_.isUndefined(selectedMember)) {
+                      setCreateGroupDrawerState({
+                        open: true,
+                        type: selectedCustomerGroupType,
+                        groupId: '',
+                        isEdit: true,
+                      });
+                    } else {
+                      setSearchSelectCustomerDrawer(true);
+                    }
+                  }}
+                  sx={{
+                    color: '#fff',
+                    textTransform: 'none',
                     backgroundColor: '#32A7E8',
                     borderColor: 'transparent',
-                  },
-                  fontSize: {
-                    xs: 14,
-                    sm: 14,
-                    md: 14,
-                    lg: 14,
-                    xl: 16,
-                  },
-                }}
-              >
-                <GetString
-                  text={
-                    _.isUndefined(selectedMember)
-                      ? `Create ${
-                          selectedCustomerGroupType === 'ROUTE'
-                            ? 'Route'
-                            : selectedCustomerGroupType ===
-                              'CUSTOMER_LIFE_CYCLE'
-                            ? 'Group'
-                            : 'Segment'
-                        }`
-                      : 'Assign'
-                  }
-                  fontSize="14px"
-                  fontStyle="semibold"
-                  fontColor="#fff"
-                />
-              </Button>
-            </div>
+                    padding: '12px 16px',
+                    '&:hover': {
+                      backgroundColor: '#32A7E8',
+                      borderColor: 'transparent',
+                    },
+                    fontSize: {
+                      xs: 14,
+                      sm: 14,
+                      md: 14,
+                      lg: 14,
+                      xl: 16,
+                    },
+                  }}
+                >
+                  <GetString
+                    text={
+                      _.isUndefined(selectedMember)
+                        ? `Create ${
+                            selectedCustomerGroupType === 'ROUTE'
+                              ? 'Route'
+                              : selectedCustomerGroupType ===
+                                'CUSTOMER_LIFE_CYCLE'
+                              ? 'Group'
+                              : 'Segment'
+                          }`
+                        : 'Assign'
+                    }
+                    fontSize="14px"
+                    fontStyle="semibold"
+                    fontColor="#fff"
+                  />
+                </Button>
+              </div>
+            ) : (
+              <div />
+            )
           }
         />
       ) : (
