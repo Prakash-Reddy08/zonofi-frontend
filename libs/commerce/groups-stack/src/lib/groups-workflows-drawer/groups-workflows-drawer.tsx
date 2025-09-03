@@ -178,6 +178,13 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                     }
                   )
                 )}
+                {item?.transitionName && !_.isEmpty(item?.transitionName)
+                  ? getChip(
+                      item?.transitionName,
+                      item?.transitionName === 'None' ? '🚫' : '✅',
+                      '12px'
+                    )
+                  : null}
                 <CustomPopUp
                   icon={
                     <Button
@@ -219,7 +226,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                       </span>
                     </Button>
                   }
-                  contentStyles={{ overflow: 'hidden', height: 594 }}
+                  contentStyles={{ overflow: 'hidden', height: 494 }}
                   open={transitionHover.id === item?.id && transitionHover.open}
                   event="click"
                   arrow={false}
