@@ -8,10 +8,13 @@ import { ACTUAL_WIDTH } from '../../constants';
 import { ThreadsTabNavigator } from './thread-tab-navigator';
 import PagerView from 'react-native-pager-view';
 import { globalStyles } from '../../styles';
-import { ThreadsList } from '../threads-list';
+import {
+  ConversationsList,
+  CustomersList,
+  RoutesList,
+  ThreadsList,
+} from '../threads-list';
 import { ThreadsScreenTabs } from '../../types';
-import { RoutesList } from '../threads-list/route-list/routes-list';
-import { CustomersList } from '../threads-list/customers-list/customers-list';
 import { ChannelCustomType } from '@zonofi/chats-common';
 
 const MAX_THREAD_TAB_WIDTH = 180;
@@ -66,15 +69,16 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
         });
       }
     },
-    [setSelectedTab]
+    [setSelectedTab],
   );
 
   const handleTabPress = useCallback(
     (tab: number) => onTabChange(tab, true),
-    [onTabChange]
+    [onTabChange],
   );
 
   const Tabs: Record<ThreadsScreenTabs, JSX.Element> = {
+    [ThreadsScreenTabs.Conversation]: <ConversationsList />,
     [ThreadsScreenTabs.Routes]: <RoutesList />,
     [ThreadsScreenTabs.Customers]: (
       <CustomersList onActiveCheckIn={onActiveCheckIn} />

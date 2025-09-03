@@ -305,6 +305,7 @@ export enum CheckoutModalType {
 }
 
 export enum ThreadsScreenTabs {
+  Conversation = 'Conversation',
   Routes = 'Routes',
   Customers = 'Customers',
   Issues = 'Issues',

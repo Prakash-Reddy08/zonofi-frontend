@@ -10,7 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH } from '../../constants';
 import { TouchableEvent } from '../../common';
-import { ThreadsScreenTabs } from '../../types';
+import { InviteUserType, ThreadsScreenTabs } from '../../types';
 import { Strings } from '../../locales';
 
 interface ThreadsTabNavigatorProps {
@@ -45,6 +45,10 @@ export const ThreadsTabNavigator = forwardRef(
             headerText: Strings.ROUTES,
             hasUnread: false,
           },
+          [ThreadsScreenTabs.Conversation]: {
+            headerText: Strings.CONVERSATIONS,
+            hasUnread: false,
+          },
           [ThreadsScreenTabs.Customers]: {
             headerText: isBuyerAndSeller ? Strings.PARTIES : Strings.CUSTOMERS,
             hasUnread: customerThreadUnreadCount > 0,
@@ -60,9 +64,17 @@ export const ThreadsTabNavigator = forwardRef(
           },
         };
 
-        if (loggedInUser !== 'sales') {
+        if (loggedInUser !== InviteUserType.SALES_LOWER) {
           delete data[ThreadsScreenTabs.Routes];
         }
+
+        if (
+          loggedInUser !== InviteUserType.PRINCIPAL &&
+          loggedInUser !== InviteUserType.CFA_LOWER
+        ) {
+          delete data[ThreadsScreenTabs.Conversation];
+        }
+
         return data;
       }, [
         customerThreadUnreadCount,

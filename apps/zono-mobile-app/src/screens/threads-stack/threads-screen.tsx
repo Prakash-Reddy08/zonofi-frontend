@@ -26,7 +26,7 @@ import {
 import { isAndroid } from '@zonofi/common';
 
 const THREADS_FILTER_SCREEN = (
-  isSales: boolean
+  isSales: boolean,
 ): Record<ThreadsScreenTabs, MobileSiftScreen | undefined> => ({
   [ThreadsScreenTabs.Issues]: MobileSiftScreen.ISSUE_THREADS,
   [ThreadsScreenTabs.Customers]: isSales
@@ -34,6 +34,7 @@ const THREADS_FILTER_SCREEN = (
     : MobileSiftScreen.CUSTOMER_THREADS,
   [ThreadsScreenTabs.Routes]: undefined,
   [ThreadsScreenTabs.Groups]: undefined,
+  [ThreadsScreenTabs.Conversation]: undefined,
 });
 
 export const ThreadsScreen: React.FC<

@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  ScreenWrapper,
-  ThreadsScreenTabs,
-  ThreadsStackNavProps,
-} from '@zonofi/zono-app';
+import { ScreenWrapper, ThreadsStackNavProps } from '@zonofi/zono-app';
 import {
   Strings,
   ThreadsList,
@@ -23,7 +19,7 @@ export const ClosedThreadScreen: React.FC<
   ThreadsStackNavProps<'ClosedThreadScreen'>
 > = ({ navigation }) => {
   const closedIssueThreads = Object.values(
-    useAppSelector(getClosedIssueThreads)
+    useAppSelector(getClosedIssueThreads),
   );
 
   const onGoBack = () => {
