@@ -14,6 +14,7 @@ import {
   getSearchKey,
   getWorkspaceId,
   updateActionToastData,
+  updateActionToastDataVisibility,
   useAddGroupMemberMutation,
   useAppSelector,
   useCreateGroupFolderMutation,
@@ -343,8 +344,10 @@ export const useGroups = () => {
 
   useEffect(() => {
     if (selectedTab === 0) {
+      dispatch(updateActionToastDataVisibility(false));
       goToCustomers();
     } else if (selectedTab === 2) {
+      dispatch(updateActionToastDataVisibility(false));
       goToSegments();
     }
   }, [selectedTab]);

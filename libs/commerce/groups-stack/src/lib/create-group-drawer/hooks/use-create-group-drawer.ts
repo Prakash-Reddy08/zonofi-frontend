@@ -261,7 +261,8 @@ export const useCreateGroup = ({
       (item) =>
         !_.isEmpty(item?.metricId) &&
         (!_.isEmpty(item?.metricPeriod) ||
-          item?.metricName === 'Number of days since last order') &&
+          (metricOptions?.metrics &&
+            !metricOptions?.metrics[item.metricId]?.requiresTimePeriod)) &&
         (!_.isEmpty(item?.metricValue) ||
           (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
         !_.isEmpty(item?.operator)
