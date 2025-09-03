@@ -131,12 +131,12 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
         value: Strings.AASIGNED_TO_ME,
         selected: false,
       },
+      { id: 'Open', value: Strings.OPEN, selected: false },
       {
         id: 'InProgress',
         value: Strings.IN_PROGRESS,
         selected: false,
       },
-      { id: 'Open', value: Strings.OPEN, selected: false },
       { id: 'Close', value: Strings.CLOSE, selected: false },
     ],
   },
@@ -346,6 +346,8 @@ export const DEFAULT_DATE_RANGE_MAP: Partial<
   [MobileSiftScreen.CAMPAIGNS]:
     DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
   [MobileSiftScreen.DISPATCH]:
+    DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
+  [MobileSiftScreen.CONVERSATIONS]:
     DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
 };
 
