@@ -374,6 +374,7 @@ interface LogZoAIActionsRequestBody {
 
 export interface PublishMessagePayload {
   sellerWorkspaceId: string;
+  conversationId?: string;
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;

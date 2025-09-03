@@ -40,40 +40,41 @@ export const ThreadsTabNavigator = forwardRef(
 
     const threadsData: Partial<Record<ThreadsScreenTabs, ThreadsTabData>> =
       useMemo(() => {
-        const data: Partial<Record<ThreadsScreenTabs, ThreadsTabData>> = {
-          [ThreadsScreenTabs.Routes]: {
+        const data: Partial<Record<ThreadsScreenTabs, ThreadsTabData>> = {};
+
+        if (loggedInUser === InviteUserType.SALES_LOWER) {
+          data[ThreadsScreenTabs.Routes] = {
             headerText: Strings.ROUTES,
             hasUnread: false,
-          },
-          [ThreadsScreenTabs.Conversation]: {
-            headerText: Strings.CONVERSATIONS,
-            hasUnread: false,
-          },
-          [ThreadsScreenTabs.Customers]: {
-            headerText: isBuyerAndSeller ? Strings.PARTIES : Strings.CUSTOMERS,
-            hasUnread: customerThreadUnreadCount > 0,
-          },
-          [ThreadsScreenTabs.Issues]: {
-            headerText: Strings.ISSUES,
-            hasUnread: issueThreadUnreadCount > 0,
-            eventType: TrackEventType.CLICK_ISSUES,
-          },
-          [ThreadsScreenTabs.Groups]: {
-            headerText: Strings.GROUPS,
-            hasUnread: groupThreadUnreadCount > 0,
-          },
-        };
-
-        if (loggedInUser !== InviteUserType.SALES_LOWER) {
-          delete data[ThreadsScreenTabs.Routes];
+          };
         }
 
         if (
-          loggedInUser !== InviteUserType.PRINCIPAL &&
-          loggedInUser !== InviteUserType.CFA_LOWER
+          loggedInUser === InviteUserType.PRINCIPAL ||
+          loggedInUser === InviteUserType.CFA_LOWER
         ) {
-          delete data[ThreadsScreenTabs.Conversation];
+          data[ThreadsScreenTabs.Conversations] = {
+            headerText: Strings.CONVERSATIONS,
+            hasUnread: false,
+          };
         }
+
+        // Common tabs
+        data[ThreadsScreenTabs.Customers] = {
+          headerText: isBuyerAndSeller ? Strings.PARTIES : Strings.CUSTOMERS,
+          hasUnread: customerThreadUnreadCount > 0,
+        };
+
+        data[ThreadsScreenTabs.Issues] = {
+          headerText: Strings.ISSUES,
+          hasUnread: issueThreadUnreadCount > 0,
+          eventType: TrackEventType.CLICK_ISSUES,
+        };
+
+        data[ThreadsScreenTabs.Groups] = {
+          headerText: Strings.GROUPS,
+          hasUnread: groupThreadUnreadCount > 0,
+        };
 
         return data;
       }, [

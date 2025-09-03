@@ -78,7 +78,7 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   );
 
   const Tabs: Record<ThreadsScreenTabs, JSX.Element> = {
-    [ThreadsScreenTabs.Conversation]: <ConversationsList />,
+    [ThreadsScreenTabs.Conversations]: <ConversationsList />,
     [ThreadsScreenTabs.Routes]: <RoutesList />,
     [ThreadsScreenTabs.Customers]: (
       <CustomersList onActiveCheckIn={onActiveCheckIn} />

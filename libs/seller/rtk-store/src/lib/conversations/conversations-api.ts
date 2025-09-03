@@ -7,12 +7,19 @@ import {
   ConversationStatusGroup,
   ConversationStatusResponse,
   MessageMediaRequest,
-  PublishMessagePayload,
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
 } from './conversations-model';
+import { PublishMessagePayload } from '../channel';
 import { loadConversationStatusMap } from './conversations-slice';
+import {
+  InputItem,
+  ListFilterInput,
+  ListFilterKeys,
+  MobileSiftScreen,
+  updateMobileFiltersByScreen,
+} from '../filter';
 
 export const conversationApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -56,7 +63,7 @@ export const conversationApi = Api.injectEndpoints({
     }),
     getConversationStatuses: build.query<
       ConversationStatusResponse,
-      { sellerWorkspaceId: string }
+      { sellerWorkspaceId: string; isMobile?: boolean }
     >({
       query({ sellerWorkspaceId }) {
         return {
@@ -65,19 +72,56 @@ export const conversationApi = Api.injectEndpoints({
           params: { sellerWorkspaceId },
         };
       },
-      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+      async onQueryStarted({ isMobile }, { dispatch, queryFulfilled }) {
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CONVERSATIONS,
+            filter: {},
+            loading: true,
+          }),
+        );
+
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const statusMap: Record<ConversationStatusGroup, string[]> = {
-              [ConversationStatusGroup.OPEN]: [],
-              [ConversationStatusGroup.INPROGRESS]: [],
-              [ConversationStatusGroup.CLOSED]: [],
-            };
-            data.statuses.forEach(({ category, status }) => {
-              statusMap[category].push(status);
-            });
-            dispatch(loadConversationStatusMap(statusMap));
+            if (isMobile) {
+              const conversationStatus: InputItem[] =
+                data?.statuses?.map((item) => ({
+                  id: item.status,
+                  value: item.status,
+                  selected: false,
+                })) || [];
+
+              conversationStatus.unshift({
+                id: '',
+                value: 'All',
+                selected: true,
+                isDefault: true,
+              });
+              const listFilter: Partial<ListFilterInput> = {
+                [ListFilterKeys.ConversationStatus]: {
+                  multiSelect: false,
+                  value: conversationStatus,
+                },
+              };
+              dispatch(
+                updateMobileFiltersByScreen({
+                  screen: MobileSiftScreen.CONVERSATIONS,
+                  filter: { listFilter },
+                  loading: false,
+                }),
+              );
+            } else {
+              const statusMap: Record<ConversationStatusGroup, string[]> = {
+                [ConversationStatusGroup.OPEN]: [],
+                [ConversationStatusGroup.INPROGRESS]: [],
+                [ConversationStatusGroup.CLOSED]: [],
+              };
+              data.statuses.forEach(({ category, status }) => {
+                statusMap[category].push(status);
+              });
+              dispatch(loadConversationStatusMap(statusMap));
+            }
           })
           .catch((error) =>
             console.log('getConversationStatuses error', error),
@@ -106,7 +150,7 @@ export const conversationApi = Api.injectEndpoints({
         return response.presignedUrl;
       },
     }),
-    publishMessage: build.mutation<void, PublishMessagePayload>({
+    publishMessageApi: build.mutation<void, PublishMessagePayload>({
       query(arg) {
         return {
           url: 'hub/communication-v2/api/communicate/send',
@@ -133,6 +177,6 @@ export const {
   useLazyGetConversationStatusesQuery,
   useLazyGetConversationMessageQuery,
   useGetMessageMediaUrlMutation,
-  usePublishMessageMutation,
+  usePublishMessageApiMutation,
   useLazyGetWhatsappConfigQuery,
 } = conversationApi;
