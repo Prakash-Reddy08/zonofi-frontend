@@ -282,8 +282,10 @@ import DispatchWheel from './dispatch-note/dispatch-wheel.svg';
 import NoProductColored from './no_product_colored.svg';
 import NoCustomerColored from './no_customer_colored.svg';
 import Share from './share.svg';
+import UserGreen from './user-green.svg';
 
 export const SVGS = {
+  UserGreen,
   NoCustomerColored,
   NoProductColored,
   DispatchAddress,
