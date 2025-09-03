@@ -16,6 +16,7 @@ import {
 
 const CHUNK_SIZE = 10;
 const DEFAULT_FILE_TYPE = 'application/pdf';
+const LOG_FILE_TYPE = 'text/plain';
 const SYNC_TYPE = 'AUTOMATIC';
 const base64ToPdfUri = (base64: string): string =>
   `data:application/pdf;base64,${base64}`;
@@ -67,6 +68,18 @@ export const useUploadFiles = () => {
   const [triggerSFTP] = useTriggerSFTPMutation();
   const [isSyncing, setIsSyncing] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const triggerSFTPSync = async (): Promise<void> => {
+    // @ts-ignore
+    const pref: ConfigData = await window.electron?.getPreferences();
+    await triggerSFTP({
+      params: {
+        workspaceId: pref?.userData?.workspaceId,
+        syncType: SYNC_TYPE,
+        erpSystemCode: pref?.userData?.selectedErpType,
+      },
+    });
+  };
 
   const uploadFileChunk = async (
     chunk: LocalFile[],
@@ -179,6 +192,10 @@ export const useUploadFiles = () => {
             },
           })?.unwrap();
 
+          if (!uploadResponse?.presignedUrls?.[0]?.presignedUrl) {
+            return;
+          }
+
           const presignedUrlMap = createPresignedUrlMap(
             uploadResponse?.presignedUrls ?? []
           );
@@ -192,21 +209,14 @@ export const useUploadFiles = () => {
       };
       if (configData?.userData?.selectedErpType === 'CUSTOM') {
         await uploadFileChunks(files, isSftpUpload);
+        await triggerSFTPSync();
       } else {
         await uploadFileChunks(matchedFiles, false);
 
         await uploadFileChunks(unmatchedFiles, true);
       }
       if (unmatchedFiles.length > 0) {
-        // @ts-ignore
-        const pref: ConfigData = await window.electron?.getPreferences();
-        await triggerSFTP({
-          params: {
-            workspaceId: pref?.userData?.workspaceId,
-            syncType: SYNC_TYPE,
-            erpSystemCode: pref?.userData?.selectedErpType,
-          },
-        });
+        await triggerSFTPSync();
       }
 
       if (allUploadStatus.length) {
@@ -255,7 +265,7 @@ export const useUploadFiles = () => {
         body: {
           files: [
             {
-              contentType: 'text/plain',
+              contentType: LOG_FILE_TYPE,
               fileName: fileName,
             },
           ],
@@ -276,7 +286,7 @@ export const useUploadFiles = () => {
       // Upload to S3
       await UploadToS3(presignedUrl, {
         uri: logFileUri,
-        type: 'text/plain',
+        type: LOG_FILE_TYPE,
       });
 
       console.log(`Log file uploaded successfully`);
