@@ -21,9 +21,9 @@ export const EmptyTestAgentView: React.FC<EmptyTestAgentViewProps> = ({
             Test ZoAI agent
           </span>
           <span className="empty-test-agent-view-text-description primary-font-regular">
-            This is a sample WhatsApp screen. Click and send <br />
-            any of the following questions to see how the AI <br />
-            agent will respond to your customers.
+            This is a sample WhatsApp screen. Click and send any of the
+            following questions to see how the AI agent will respond to your
+            customers.
           </span>
         </div>
         <div className="empty-test-agent-view-questions">
