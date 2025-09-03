@@ -321,32 +321,30 @@ export const useOrderDetailsScreen = () => {
   };
 
   const formatShippingAddress = (address?: ShippingAddress): string => {
-    if (!address) return '';
-
     const addressParts: string[] = [];
 
-    if (address.streetLine1?.trim()) {
-      addressParts.push(address.streetLine1.trim());
+    if (address?.streetLine1?.trim()) {
+      addressParts.push(address?.streetLine1.trim());
     }
 
-    if (address.streetLine2?.trim()) {
-      addressParts.push(address.streetLine2.trim());
+    if (address?.streetLine2?.trim()) {
+      addressParts.push(address?.streetLine2.trim());
     }
 
-    if (address.city?.trim()) {
-      addressParts.push(address.city.trim());
+    if (address?.city?.trim()) {
+      addressParts.push(address?.city.trim());
     }
 
-    if (address.province?.trim()) {
-      addressParts.push(address.province.trim());
+    if (address?.province?.trim()) {
+      addressParts.push(address?.province.trim());
     }
 
     let result = addressParts.join(', ');
 
-    if (address.postalCode?.trim()) {
+    if (address?.postalCode?.trim()) {
       result += result
-        ? ` - ${address.postalCode.trim()}`
-        : address.postalCode.trim();
+        ? ` - ${address?.postalCode.trim()}`
+        : address?.postalCode.trim();
     }
 
     return result;

@@ -6,6 +6,7 @@ import {
   onClickBackToWhatsapp,
   OrderDetailsEmptyCart,
   OrderDetailsList,
+  OrderDetailsOtherTab,
   OrderDetailsSummary,
   OrderStatusTag,
 } from '@zonofi/zono-money-whatsapp-stack';
@@ -183,84 +184,10 @@ export const OrderDetailsScreenV2: React.FC = () => {
             </>
           )}
           {selectedSection === 1 && (
-            <div className="order-other-details">
-              <div className="order-other-details-header">
-                <img
-                  src={SVGS.OtherDetailsIcon}
-                  alt=""
-                  width={20}
-                  height={20}
-                />
-                <span className="order-other-details-header-text font-primary-bold">
-                  Other Details
-                </span>
-              </div>
-              <div className="order-other-details-body">
-                <div className="order-other-details-body-item">
-                  <span className="order-other-details-body-item-heading font-primary-semibold">
-                    PO Number
-                  </span>
-                  <span className="order-other-details-body-item-value font-primary">
-                    {orderDetails?.poNumber ?? '-'}
-                  </span>
-                </div>
-                <div className="order-other-details-body-item">
-                  <span className="order-other-details-body-item-heading font-primary-semibold">
-                    Order Type
-                  </span>
-                  <span className="order-other-details-body-item-value font-primary">
-                    -
-                  </span>
-                </div>
-                <div className="order-other-details-body-item">
-                  <span className="order-other-details-body-item-heading font-primary-semibold">
-                    End Customer Name
-                  </span>
-                  <span className="order-other-details-body-item-value font-primary">
-                    {orderDetails?.shippingAddress?.fullName ?? '-'}
-                  </span>
-                </div>
-                <div className="order-other-details-body-item">
-                  <span className="order-other-details-body-item-heading font-primary-semibold">
-                    Address
-                  </span>
-                  <span className="order-other-details-body-item-value font-primary">
-                    {formatShippingAddress(orderDetails?.shippingAddress) ??
-                      '-'}
-                  </span>
-                </div>
-                <div className="order-other-details-body-item">
-                  <span className="order-other-details-body-item-heading font-primary-semibold">
-                    Lat
-                  </span>
-                  <span className="order-other-details-body-item-value font-primary">
-                    {orderDetails?.shippingAddress?.latitude ?? '-'}
-                  </span>
-                </div>
-                <div className="order-other-details-body-item">
-                  <span className="order-other-details-body-item-heading font-primary-semibold">
-                    Long
-                  </span>
-                  <span className="order-other-details-body-item-value font-primary">
-                    {orderDetails?.shippingAddress?.longitude ?? '-'}
-                  </span>
-                </div>
-                {Object.entries(orderDetails?.shippingAddress || {}).map(
-                  ([key, value]) => {
-                    return (
-                      <div className="order-other-details-body-item">
-                        <span className="order-other-details-body-item-heading font-primary-semibold">
-                          {key}
-                        </span>
-                        <span className="order-other-details-body-item-value font-primary">
-                          {value ?? '-'}
-                        </span>
-                      </div>
-                    );
-                  }
-                )}
-              </div>
-            </div>
+            <OrderDetailsOtherTab
+              orderDetails={orderDetails}
+              formatShippingAddress={formatShippingAddress}
+            />
           )}
         </div>
       )}
