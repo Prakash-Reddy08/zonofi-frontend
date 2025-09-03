@@ -6,7 +6,6 @@ import {
   CampaignTypeSelectionScreen,
   CampaignJTBDWhatsappSimulatorScreen,
   CampaignJTBDCreation,
-  OrderNoteScreen,
 } from '../../../screens';
 
 const SentTeamInviteListLayout = lazy(() =>
@@ -182,11 +181,6 @@ const settingsRoutes = [
     value: ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.path,
     element: CampaignJTBDFacebookSimulatorScreen,
     permissions: ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.permissions,
-  },
-  {
-    value: '/order-note',
-    element: OrderNoteScreen,
-    permissions: [],
   },
 ];
 

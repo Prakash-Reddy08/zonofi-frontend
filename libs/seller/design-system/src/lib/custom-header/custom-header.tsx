@@ -78,7 +78,8 @@ export type HeaderFeatures =
   | 'text'
   | 'download'
   | 'scheduler'
-  | 'newDownload';
+  | 'newDownload'
+  | 'settings';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -132,6 +133,9 @@ export interface CustomHeaderProps {
     setOpen: (state: boolean) => void;
     dateSelectionRange: { startDate: Date; endDate: Date };
     setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
+  };
+  settings?: {
+    onSettingsOpen?: () => void;
   };
   pagination?: {
     startRecord: number;
@@ -222,6 +226,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   actionJsxElement,
   customHeaderStyles,
   refreshOnClickEvent,
+  settings = { onSettingsOpen: () => {} },
 }) => {
   const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
   const currentTheme = useContext(ThemeContext);
@@ -695,6 +700,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             </Tooltip>
           )}
         </Hoverable>
+      ),
+    },
+    {
+      id: 'settings',
+      content: (
+        <SHARED_SVGS.SettingsIconComponent
+          width={24}
+          height={24}
+          color="#000000"
+          onClick={() => settings?.onSettingsOpen && settings?.onSettingsOpen()}
+        />
       ),
     },
     {

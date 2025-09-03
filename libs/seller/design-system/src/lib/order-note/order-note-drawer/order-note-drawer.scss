@@ -1,0 +1,56 @@
+.order-note-drawer-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 16px;
+  align-items: center;
+  border: 1px solid #d9d9d9;
+  background-color: #ffffff;
+
+  &-left {
+    font-size: 16px;
+    line-height: 22px;
+    color: #000000;
+  }
+
+  &-right {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+
+    &-mode {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      box-sizing: border-box;
+      border: 1px solid #d9d9d9;
+      border-radius: 50px;
+      background-color: #ffffff;
+
+      &-text {
+        font-size: 12px;
+        line-height: 16px;
+        color: #262626;
+      }
+    }
+
+    &-close {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #d9d9d9;
+      padding: 6px;
+      box-sizing: border-box;
+      border-radius: 50%;
+
+      &-icon {
+        width: 10px;
+        height: 10px;
+      }
+    }
+  }
+}

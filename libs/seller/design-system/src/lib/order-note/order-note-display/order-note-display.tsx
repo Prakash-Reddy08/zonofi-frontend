@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import './order-note-display.scss';
 import _ from 'lodash';
+import { SchemaFields } from '@zonofi/seller-rtk-store';
 
 interface OrderNoteDisplayProps {
-  orderNoteData: Record<string, any>;
+  orderNoteData: SchemaFields;
   isEdit?: boolean;
   onUpdateOrderNotes?: (orderNotesData: Record<string, any>) => void;
 }
@@ -19,6 +20,7 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   return (
     <div className="order-note-display">
       {Object.entries(orderNotes)?.map(([key, value], idx) => {
+        console.log('value : ', value);
         return (
           <span className="order-note-display-item" key={idx}>
             <span className="order-note-display-item-key primary-font-semibold">
@@ -33,7 +35,7 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
               />
             ) : (
               <span className="order-note-display-item-value primary-font-regular">
-                {value}
+                -
               </span>
             )}
           </span>
