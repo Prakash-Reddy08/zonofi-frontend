@@ -1,16 +1,34 @@
 import {
   CustomerFunnelGroupsResponse,
+  CustomerGroupMember,
   getWorkspaceId,
   useAppSelector,
   useLazyGetCustomerFunnelGroupsQuery,
   useUpdateCustomerFunnelGroupMutation,
+  useLazyGetGroupMembersQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
-
 interface UseGrowDashboardConversationViewProps {
   id: string;
 }
+
+interface GroupMembersData {
+  [groupId: string]: CustomerGroupMember[];
+}
+
+interface GroupStateMetadata {
+  [groupId: string]: {
+    isLoading: boolean;
+    pageNo: number;
+    pageSize: number;
+    totalCount?: number;
+    startRecord?: number;
+    endRecord?: number;
+    totalPages?: number;
+  };
+}
+
 export const useGrowDashboardConversationView = ({
   id,
 }: UseGrowDashboardConversationViewProps) => {
@@ -19,113 +37,244 @@ export const useGrowDashboardConversationView = ({
     useLazyGetCustomerFunnelGroupsQuery();
   const [updateCustomerFunnelGroupAPI, updateCustomerFunnelGroupAPIResponse] =
     useUpdateCustomerFunnelGroupMutation();
+  const [getGroupMembersAPI, getGroupMembersAPIResponse] =
+    useLazyGetGroupMembersQuery();
+
   const [items, setItems] = useState<CustomerFunnelGroupsResponse>([]);
+  const [groupMembersData, setGroupMembersData] = useState<GroupMembersData>(
+    {}
+  );
+  const [groupMetadata, setGroupMetadata] = useState<GroupStateMetadata>({});
+
+  // Fetch group members for a specific group
+  const fetchGroupMembers = useCallback(
+    async ({
+      groupId,
+      pageSize,
+      pageNo,
+    }: {
+      groupId: string;
+      pageSize?: number;
+      pageNo?: number;
+    }) => {
+      setGroupMetadata((prev) => ({
+        ...prev,
+        [groupId]: {
+          ...prev[groupId],
+          isLoading: true,
+        },
+      }));
+
+      try {
+        const response = await getGroupMembersAPI({
+          groupId,
+          pageNo: pageNo || 1,
+          pageSize: pageSize || 20,
+          sellerWorkspaceId: workspaceId,
+          isConversation: true,
+        }).unwrap();
+
+        setGroupMembersData((prev) => ({
+          ...prev,
+          [groupId]: response?.customerGroupMembers || [],
+        }));
+        setGroupMetadata((prev) => ({
+          ...prev,
+          [groupId]: {
+            ...prev[groupId],
+            isLoading: false,
+            totalCount: response?.totalCount || 0,
+            startRecord: response?.startRecord || 0,
+            endRecord: response?.endRecord || 0,
+            totalPages: response?.totalPages || 0,
+          },
+        }));
+      } catch (error) {
+        console.error(`Failed to fetch members for group ${groupId}:`, error);
+        setGroupMembersData((prev) => ({
+          ...prev,
+          [groupId]: [],
+        }));
+      } finally {
+        setGroupMetadata((prev) => ({
+          ...prev,
+          [groupId]: {
+            ...prev[groupId],
+            isLoading: false,
+          },
+        }));
+      }
+    },
+    []
+  );
+
+  // Fetch all group members when groups are loaded
+  const fetchAllGroupMembers = useCallback(
+    async (groups: CustomerFunnelGroupsResponse) => {
+      const fetchPromises = groups.map((group) =>
+        fetchGroupMembers({ groupId: group.groupId })
+      );
+      await Promise.allSettled(fetchPromises);
+    },
+    [fetchGroupMembers]
+  );
 
   // Handle group reordering
-  const handleDragEnd = (sourceIndex: number, destinationIndex: number) => {
-    const newItems = Array.from(items);
-    const [reorderedItem] = newItems.splice(sourceIndex, 1);
-    newItems.splice(destinationIndex, 0, reorderedItem);
+  const handleDragEnd = useCallback(
+    async (sourceIndex: number, destinationIndex: number) => {
+      const newItems = Array.from(items);
+      const [reorderedItem] = newItems.splice(sourceIndex, 1);
+      newItems.splice(destinationIndex, 0, reorderedItem);
 
-    setItems(newItems);
+      setItems(newItems);
 
-    updateCustomerFunnelGroupAPI({
-      funnelId: id,
-      body: {
-        groupId: reorderedItem.groupId,
-        sequence: destinationIndex + 1,
-      },
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    });
-  };
+      // try {
+      //   await updateCustomerFunnelGroupAPI({
+      //     funnelId: id,
+      //     body: {
+      //       groupId: reorderedItem.groupId,
+      //       sequence: destinationIndex + 1,
+      //     },
+      //     params: {
+      //       sellerWorkspaceId: workspaceId,
+      //     },
+      //   }).unwrap();
+      // } catch (error) {
+      //   console.error('Failed to update group order:', error);
+      //   setItems(items);
+      // }
+    },
+    [items, id]
+  );
 
   // Handle item movement between groups
-  const handleItemMove = (
+  const handleItemMove = async (
     draggableId: string,
     sourceGroupId: string,
     destinationGroupId: string,
     sourceIndex: number,
     destinationIndex: number
   ) => {
-    // If moving within the same group, just reorder
-    if (sourceGroupId === destinationGroupId) {
-      // Handle reordering within the same group
-      // This would require additional API endpoints for item reordering
-      console.log('Reordering within same group:', {
-        draggableId,
-        sourceIndex,
-        destinationIndex,
-      });
+    const itemId = draggableId.split('-').slice(1).join('-');
+
+    const sourceGroupMembers = groupMembersData[sourceGroupId] || [];
+    const destGroupMembers = groupMembersData[destinationGroupId] || [];
+
+    const itemToMove = sourceGroupMembers[sourceIndex];
+    if (!itemToMove) {
       return;
     }
 
-    // Moving between different groups
-    setItems((prevItems) => {
-      const newItems = [...prevItems];
-      const sourceGroupIndex = newItems.findIndex(
-        (group) => group.groupId === sourceGroupId
-      );
-      const destGroupIndex = newItems.findIndex(
-        (group) => group.groupId === destinationGroupId
-      );
+    const newSourceMembers = [...sourceGroupMembers];
+    const newDestMembers = [...destGroupMembers];
 
-      if (sourceGroupIndex === -1 || destGroupIndex === -1) return prevItems;
+    newSourceMembers.splice(sourceIndex, 1);
 
-      // This is a simplified example - you'll need to implement the actual logic
-      // based on your data structure and API requirements
-      console.log('Moving item between groups:', {
-        draggableId,
+    if (sourceGroupId === destinationGroupId) {
+      // Moving within the same group
+      newSourceMembers.splice(destinationIndex, 0, itemToMove);
+      setGroupMembersData((prev) => ({
+        ...prev,
+        [sourceGroupId]: newSourceMembers,
+      }));
+    } else {
+      // Moving between different groups
+      newDestMembers.splice(destinationIndex, 0, itemToMove);
+      setGroupMembersData((prev) => ({
+        ...prev,
+        [sourceGroupId]: newSourceMembers,
+        [destinationGroupId]: newDestMembers,
+      }));
+    }
+
+    try {
+      // Make API calls to update the backend
+      const apiCalls = [];
+
+      if (sourceGroupId !== destinationGroupId) {
+        // API call to move item between groups
+        // You'll need to implement this API endpoint
+        /*
+        apiCalls.push(
+          moveItemBetweenGroupsAPI({
+            itemId: itemId,
+            sourceGroupId,
+            destinationGroupId,
+            newPosition: destinationIndex,
+            params: {
+              sellerWorkspaceId: workspaceId,
+            },
+          }).unwrap()
+        );
+        */
+      } else {
+        // API call to reorder item within the same group
+        // You'll need to implement this API endpoint
+        /*
+        apiCalls.push(
+          reorderItemInGroupAPI({
+            itemId: itemId,
+            groupId: sourceGroupId,
+            newPosition: destinationIndex,
+            params: {
+              sellerWorkspaceId: workspaceId,
+            },
+          }).unwrap()
+        );
+        */
+      }
+
+      // // Execute all API calls
+      // if (apiCalls.length > 0) {
+      //   const results = await Promise.allSettled(apiCalls);
+
+      //   // Check if any API calls failed
+      //   const failedCalls = results.filter(result => result.status === 'rejected');
+      //   if (failedCalls.length > 0) {
+      //     console.error('Some API calls failed:', failedCalls);
+      //     throw new Error('Failed to update item positions');
+      //   }
+      // }
+
+      console.log('Item moved successfully:', {
+        itemId,
         sourceGroupId,
         destinationGroupId,
         sourceIndex,
         destinationIndex,
       });
+    } catch (error) {
+      console.error('Failed to move item:', error);
 
-      // You would need to:
-      // 1. Remove the item from the source group
-      // 2. Add the item to the destination group
-      // 3. Make API calls to update the backend
-
-      // For now, we'll just log the action
-      // Implement the actual logic based on your CustomerGroupMember structure
-
-      return newItems;
-    });
-
-    // Make API call to move item between groups
-    // This would require additional API endpoints
-    // Example:
-    /*
-    moveItemBetweenGroupsAPI({
-      itemId: draggableId,
-      sourceGroupId,
-      destinationGroupId,
-      newPosition: destinationIndex,
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    });
-    */
+      // Revert optimistic update on failure
+      setGroupMembersData((prev) => ({
+        ...prev,
+        [sourceGroupId]: sourceGroupMembers,
+        [destinationGroupId]: destGroupMembers,
+      }));
+    }
   };
   const onDragEnd = (result: DropResult) => {
     const { destination, source, draggableId, type } = result;
-
+    console.log('result', result);
+    // If no destination, exit
     if (!destination) return;
 
+    // If dropped in the same position, exit
     if (
       destination.droppableId === source.droppableId &&
       destination.index === source.index
     ) {
       return;
     }
-
+    console.log('movedType', type);
+    // Handle group reordering
     if (type === 'GROUP') {
       handleDragEnd(source.index, destination.index);
       return;
     }
 
+    // Handle item movement between groups
     if (type === 'ITEM') {
       handleItemMove(
         draggableId,
@@ -136,29 +285,49 @@ export const useGrowDashboardConversationView = ({
       );
     }
   };
+  // Load groups effect
+  useEffect(() => {
+    if (
+      !getConversationGroupAPIResponse?.isFetching &&
+      getConversationGroupAPIResponse?.data
+    ) {
+      const sortedGroups = [
+        ...(getConversationGroupAPIResponse?.data || []),
+      ]?.sort((a, b) => a.sequence - b.sequence);
+      setItems(sortedGroups);
+      setGroupMetadata(() => {
+        const data = sortedGroups.reduce((acc, group) => {
+          acc[group.groupId] = {
+            pageNo: 1,
+            pageSize: 20,
+            isLoading: false,
+          };
+          return acc;
+        }, {} as GroupStateMetadata);
+        return data;
+      });
+      // Fetch members for all groups
+      fetchAllGroupMembers(sortedGroups);
+    }
+  }, [getConversationGroupAPIResponse]);
 
   useEffect(() => {
-    if (getConversationGroupAPIResponse?.data) {
-      setItems(
-        [...(getConversationGroupAPIResponse?.data || [])]?.sort(
-          (a, b) => a.sequence - b.sequence
-        )
-      );
-    }
-  }, [getConversationGroupAPIResponse?.data]);
-  useEffect(() => {
+    if (!id) return;
     getConversationGroupAPI({
       funnelId: id,
       params: {
         sellerWorkspaceId: workspaceId,
       },
     });
-  }, [id]);
+  }, [id, workspaceId]);
+
   return {
     getConversationGroupAPIResponse,
     items,
     handleDragEnd,
     handleItemMove,
+    groupMembersData,
+    groupMetadata,
     onDragEnd,
   };
 };

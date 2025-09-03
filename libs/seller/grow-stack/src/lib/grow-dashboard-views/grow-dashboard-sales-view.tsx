@@ -2,16 +2,21 @@ import React from 'react';
 import { GrowDashboardCategoryContainer } from '../grow-dashboard-filter-category/grow-dashboard-category-container';
 import { useGrowDashboardSalesView } from '../hooks/use-grow-dashboard-sales-view';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
-import { GrowDashboardGroup } from '../grow-dashboard-group/grow-dashboard-group';
 import { LoadingSpinner } from '@zonofi/shared';
+import { GrowDashboardCategoryItem } from '../grow-dashboard-category-item/grow-dashboard-category-item';
 interface GrowDashboardSalesViewProps {
   id: string;
 }
 export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
   id,
 }) => {
-  const { getSalesGroupAPIResponse, items, onDragEnd } =
-    useGrowDashboardSalesView({ id });
+  const {
+    getSalesGroupAPIResponse,
+    items,
+    groupMembersData,
+    groupMetadata,
+    onDragEnd,
+  } = useGrowDashboardSalesView({ id });
   if (!items.length) {
     return null;
   }
@@ -30,13 +35,20 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                 key={data.groupId}
                 id={data.groupId}
                 categoryName={data?.name}
-                count={0}
+                count={groupMembersData[data.groupId]?.length || 0}
                 index={index}
               >
-                {getSalesGroupAPIResponse?.isFetching ? (
+                {getSalesGroupAPIResponse?.isFetching ||
+                groupMetadata[data.groupId]?.isLoading ? (
                   <LoadingSpinner size={'small'} />
                 ) : (
-                  <GrowDashboardGroup id={data?.groupId} />
+                  (groupMembersData[data.groupId] || [])?.map((data, index) => (
+                    <GrowDashboardCategoryItem
+                      key={data.id}
+                      data={data}
+                      index={index}
+                    />
+                  ))
                 )}
               </GrowDashboardCategoryContainer>
             ))}

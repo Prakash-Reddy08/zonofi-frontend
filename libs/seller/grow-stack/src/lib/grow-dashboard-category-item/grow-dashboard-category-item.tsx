@@ -8,13 +8,11 @@ import { Draggable } from '@hello-pangea/dnd';
 interface GrowDashboardCategoryItemProps {
   data: CustomerGroupMember;
   index: number;
-  groupId: string;
-  isMovingItem?: boolean;
 }
 
 export const GrowDashboardCategoryItem: React.FC<
   GrowDashboardCategoryItemProps
-> = ({ data, index, groupId, isMovingItem }) => {
+> = ({ data, index }) => {
   // Create a unique draggable ID using groupId and data.id or index
   const draggableId = data.id;
 

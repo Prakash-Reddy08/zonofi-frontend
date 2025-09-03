@@ -3,7 +3,7 @@ import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { GrowDashboardCategoryContainer } from '../grow-dashboard-filter-category/grow-dashboard-category-container';
 import { useGrowDashboardMarketingView } from '../hooks/use-grow-dashboard-marketing-view';
 import { LoadingSpinner } from '@zonofi/shared';
-import { GrowDashboardCategoryItem } from '../grow-dashboard-category-thread/grow-dashboard-category-item';
+import { GrowDashboardCategoryItem } from '../grow-dashboard-category-item/grow-dashboard-category-item';
 
 interface GrowDashboardMarketingViewProps {
   id: string;
@@ -17,7 +17,6 @@ export const GrowDashboardMarketingView: React.FC<
     items,
     groupMembersData,
     groupMetadata,
-    isMovingItem,
     onDragEnd,
   } = useGrowDashboardMarketingView({
     id,
@@ -53,7 +52,6 @@ export const GrowDashboardMarketingView: React.FC<
                       key={data.id}
                       data={data}
                       index={index}
-                      groupId={id}
                     />
                   ))
                 )}

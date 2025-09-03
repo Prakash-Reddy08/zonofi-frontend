@@ -45,7 +45,6 @@ export const useGrowDashboardMarketingView = ({
     {}
   );
   const [groupMetadata, setGroupMetadata] = useState<GroupStateMetadata>({});
-  const [isMovingItem, setIsMovingItem] = useState(false);
 
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(
@@ -156,8 +155,6 @@ export const useGrowDashboardMarketingView = ({
     sourceIndex: number,
     destinationIndex: number
   ) => {
-    setIsMovingItem(true);
-
     const itemId = draggableId.split('-').slice(1).join('-');
 
     const sourceGroupMembers = groupMembersData[sourceGroupId] || [];
@@ -165,7 +162,6 @@ export const useGrowDashboardMarketingView = ({
 
     const itemToMove = sourceGroupMembers[sourceIndex];
     if (!itemToMove) {
-      setIsMovingItem(false);
       return;
     }
 
@@ -256,8 +252,6 @@ export const useGrowDashboardMarketingView = ({
         [sourceGroupId]: sourceGroupMembers,
         [destinationGroupId]: destGroupMembers,
       }));
-    } finally {
-      setIsMovingItem(false);
     }
   };
   const onDragEnd = (result: DropResult) => {
@@ -325,7 +319,7 @@ export const useGrowDashboardMarketingView = ({
         sellerWorkspaceId: workspaceId,
       },
     });
-  }, [id, getMarketingGroupAPI, workspaceId]);
+  }, [id, workspaceId]);
 
   return {
     getMarketingGroupAPIResponse,
@@ -334,7 +328,6 @@ export const useGrowDashboardMarketingView = ({
     handleItemMove,
     groupMembersData,
     groupMetadata,
-    isMovingItem,
     onDragEnd,
   };
 };
