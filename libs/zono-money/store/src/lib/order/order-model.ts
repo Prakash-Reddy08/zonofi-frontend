@@ -1130,3 +1130,11 @@ export interface ShippingAddress {
 }
 
 export type CheckoutNotes = Record<string, any>;
+
+export interface AddressParam {
+  latitude: number;
+  longitude: number;
+  address: string;
+  name: string;
+  url: string;
+}

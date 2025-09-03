@@ -42,6 +42,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
     hideGoBack,
     primaryActionBtnText,
   } = useOrderDetailsScreen();
+
   if (error?.show) {
     return (
       <div className="order-details-screen-v2-error-screen font-primary">
