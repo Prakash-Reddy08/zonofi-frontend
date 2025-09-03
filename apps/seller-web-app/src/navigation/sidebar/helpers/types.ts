@@ -28,6 +28,7 @@ export interface SecondarySidebarItem {
   section?: SecondarySidebarSections;
   trackFinEvent?: FIN_EVENTS;
   activePaths: string[];
+  isHidden?: boolean;
 }
 
 type SalesItemsKeys =

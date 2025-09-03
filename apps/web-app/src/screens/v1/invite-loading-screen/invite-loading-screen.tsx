@@ -2,6 +2,7 @@ import { getConfigValue } from '@zonofi/common';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
+  AddressParam,
   CustomerInviteDetailsResponse,
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
@@ -45,7 +46,11 @@ export const InviteLoadingScreen: React.FC = () => {
     ...searchParams.getAll('docNumber'),
   ];
   const isMember = searchParams.get('isMember') === 'true';
-  const shippingEncoded = searchParams.get('shippingAddress');
+  const addressParam = searchParams.get('address');
+
+  const address = JSON.parse(addressParam) as AddressParam;
+
+  console.log('address: ', address);
 
   const [error, setError] = useState({
     show: false,
@@ -55,34 +60,24 @@ export const InviteLoadingScreen: React.FC = () => {
 
   const [recordEngagement] = useRecordEngagementMutation();
 
-  const decodeAddress = (encodedString: string) => {
-    try {
-      const decoded = JSON.parse(atob(encodedString));
-      return {
-        fullName: decoded?.fn || '',
-        company: decoded?.co || '',
-        streetLine1: decoded?.s1 || '',
-        streetLine2: decoded?.s2 || '',
-        city: decoded?.c || '',
-        province: decoded?.p || '',
-        postalCode: decoded?.pc || '',
-        countryCode: decoded?.cc || '',
-        phoneNumber: decoded?.ph || '',
-        latitude: decoded?.lat || 0,
-        longitude: decoded?.lng || 0,
-      };
-    } catch (error) {
-      console.error('Failed to decode address:', error);
-      return null;
-    }
-  };
-
   useEffect(() => {
-    if (shippingEncoded) {
-      const shippingdecodedAddress = decodeAddress(shippingEncoded);
+    if (address) {
+      const shippingdecodedAddress = {
+        fullName: '',
+        company: '',
+        streetLine1: address?.address,
+        streetLine2: '',
+        city: '',
+        province: '',
+        postalCode: '',
+        countryCode: '',
+        phoneNumber: '',
+        latitude: address?.latitude || 0,
+        longitude: address?.longitude || 0,
+      };
       dispatch(updateShippingAddress(shippingdecodedAddress));
     }
-  }, [shippingEncoded]);
+  }, [address]);
 
   useEffect(() => {
     console.log('1st console log');

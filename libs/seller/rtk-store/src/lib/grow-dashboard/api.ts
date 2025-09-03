@@ -4,6 +4,7 @@ import {
   CustomerFunnelRequest,
   CustomerFunnelGroupsRequest,
   CustomerFunnelGroupsResponse,
+  UpdateCustomerFunnelGroupRequest,
 } from './model';
 
 export const groupDashboardApi = Api.injectEndpoints({
@@ -33,10 +34,24 @@ export const groupDashboardApi = Api.injectEndpoints({
         };
       },
     }),
+    updateCustomerFunnelGroup: builder.mutation<
+      any,
+      UpdateCustomerFunnelGroupRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/customer-funnel/${arg.funnelId}/groups`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useLazyGetCustomerFunnelsQuery,
   useLazyGetCustomerFunnelGroupsQuery,
+  useUpdateCustomerFunnelGroupMutation,
 } = groupDashboardApi;
