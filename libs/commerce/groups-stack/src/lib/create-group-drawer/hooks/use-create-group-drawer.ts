@@ -300,5 +300,6 @@ export const useCreateGroup = ({
     applyFilterButttonStatus,
     handleDragEnd,
     isButtonDisable,
+    customerGroupRules: getGroupByIdReponse?.data?.customerGroupRules ?? [],
   };
 };

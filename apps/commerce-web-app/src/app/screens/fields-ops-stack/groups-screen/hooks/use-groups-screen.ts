@@ -466,7 +466,7 @@ export const useGroups = () => {
           selectedGroupId && !_.isEmpty(selectedGroupId) ? selectedGroupId : '',
         customerGroupRules:
           payload?.segmentRules?.map((item) => ({
-            id: item?.id,
+            ...(item?.id ? { id: item?.id } : {}),
             segmentId: payload?.groupId,
             ...(item?.metricName !== 'Number of days since last order' &&
             !_.isEmpty(item?.metricPeriod)
