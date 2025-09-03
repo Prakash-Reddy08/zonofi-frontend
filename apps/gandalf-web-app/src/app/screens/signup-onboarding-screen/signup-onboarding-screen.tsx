@@ -4,12 +4,15 @@ import {
   AgentReadyModal,
   ConfirmationModal,
   MobileWhatsappSimulator,
+  SimulatorScreenEnum,
   WelcomeModal,
+  ZonoMoneySimulator,
 } from '@zonofi/gandalf-components';
 import { useSignupOnboardingScreen } from '@zonofi/gandalf-utilities';
 
 export const SignupOnboardingScreen: React.FC = () => {
   const {
+    changeToZonoMoneySimulator,
     closeConfirmationModal,
     navigateToLaunchScreen,
     navigateToRetrainScreen,
@@ -19,19 +22,35 @@ export const SignupOnboardingScreen: React.FC = () => {
     showConfirmationModal,
     showOnboardingDialog,
     showWelcomeModal,
+    simulatorScreen,
     testAIAgent,
     viewSampleFile,
+    zonoMoneyUrl,
   } = useSignupOnboardingScreen();
+
+  const renderSimulator = () => {
+    switch (simulatorScreen) {
+      case SimulatorScreenEnum.WHATSAPP:
+        return (
+          <MobileWhatsappSimulator
+            changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+            navigateToLaunchScreen={navigateToLaunchScreen}
+            navigateToRetrainScreen={navigateToRetrainScreen}
+            noFrame={true}
+            openConfirmationModal={openConfirmationModal}
+            viewSampleFile={viewSampleFile}
+          />
+        );
+      case SimulatorScreenEnum.ZONOMONEY:
+        return <ZonoMoneySimulator zonoMoneyUrl={zonoMoneyUrl} />;
+      default:
+        return null;
+    }
+  };
 
   return (
     <div className="signup-onboarding-screen">
-      <MobileWhatsappSimulator
-        navigateToLaunchScreen={navigateToLaunchScreen}
-        navigateToRetrainScreen={navigateToRetrainScreen}
-        noFrame={true}
-        openConfirmationModal={openConfirmationModal}
-        viewSampleFile={viewSampleFile}
-      />
+      {renderSimulator()}
       {showOnboardingDialog && <WelcomeModal open={showWelcomeModal} />}
       {showOnboardingDialog && (
         <AgentReadyModal onClose={testAIAgent} open={showAgentReadyModal} />
