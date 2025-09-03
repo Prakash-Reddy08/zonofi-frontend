@@ -6,16 +6,27 @@ import { GrowDashboardCategoryItem } from '../grow-dashboard-category-thread/gro
 interface GrowDashboardGroupProps {
   id: string;
 }
+
 export const GrowDashboardGroup: React.FC<GrowDashboardGroupProps> = ({
   id,
 }) => {
   const { groupMembersData, getGroupMembersAPIResponse } =
     useGrowDashboardGroup({ id });
+
   return getGroupMembersAPIResponse.isLoading ? (
     <LoadingSpinner size={'large'} />
   ) : (
-    groupMembersData.map((data) => {
-      return <GrowDashboardCategoryItem data={data} />;
-    })
+    <>
+      {groupMembersData.map((data, index) => {
+        return (
+          <GrowDashboardCategoryItem
+            key={data.id || index}
+            data={data}
+            index={index}
+            groupId={id}
+          />
+        );
+      })}
+    </>
   );
 };

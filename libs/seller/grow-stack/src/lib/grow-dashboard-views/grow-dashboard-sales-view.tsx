@@ -11,14 +11,15 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
 }) => {
   const { getSalesGroupAPIResponse } = useGrowDashboardSalesView({ id });
   return getSalesGroupAPIResponse?.data?.map((data) => {
-    return (
-      <GrowDashboardCategoryContainer
-        id={data?.id}
-        categoryName={data?.name}
-        count={0}
-      >
-        {/* <GrowDashboardCategoryItem /> */}
-      </GrowDashboardCategoryContainer>
-    );
+    // return (
+    //   <GrowDashboardCategoryContainer
+    //     id={data?.id}
+    //     categoryName={data?.name}
+    //     count={0}
+    //   >
+    //     {/* <GrowDashboardCategoryItem /> */}
+    //   </GrowDashboardCategoryContainer>
+    // );
+    return null;
   });
 };

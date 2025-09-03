@@ -11,15 +11,17 @@ export const GrowDashboardConversationView: React.FC<
   const { getConversationGroupAPIResponse } = useGrowDashboardConversationView({
     id,
   });
-  return getConversationGroupAPIResponse?.data?.map((data) => (
-    <GrowDashboardCategoryContainer
-      id={data.id}
-      categoryName={data.name}
-      count={0}
-    >
-      {/* {draft.map((data) => (
-          <GrowDashboardCategoryItem data={data} />
-        ))} */}
-    </GrowDashboardCategoryContainer>
-  ));
+  return getConversationGroupAPIResponse?.data?.map(
+    (data) =>
+      // <GrowDashboardCategoryContainer
+      //   id={data.id}
+      //   categoryName={data.name}
+      //   count={0}
+      // >
+      //   {/* {draft.map((data) => (
+      //       <GrowDashboardCategoryItem data={data} />
+      //     ))} */}
+      // </GrowDashboardCategoryContainer>
+      null
+  );
 };
