@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { Location, NavigateFunction } from 'react-router-dom';
-import { PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import {
   dispatch,
   getAppliedFiltersByScreen,

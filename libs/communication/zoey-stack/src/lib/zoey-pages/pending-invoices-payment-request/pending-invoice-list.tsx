@@ -72,7 +72,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
-  const activeZoAIMessageData = useAppSelector(getActiveZoAIMessageData);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [hasMoreInvoices, setHasMoreInvoices] = useState<boolean>(true);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);

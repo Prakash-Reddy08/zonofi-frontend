@@ -10,7 +10,6 @@ import {
   loadFacebookSDK,
 } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
-import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
@@ -32,13 +31,6 @@ const rem = 1;
 EStyleSheet.build({
   $rem: rem,
 });
-
-window.onerror = (msg, url, lineNo, columnNo, error) => {
-  console.log(error);
-  bugsnagService.notify({
-    error,
-  });
-};
 
 // Firebase setup for web
 globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
@@ -86,6 +78,8 @@ const App: React.FC = () => {
 
   if (!i18nReady) return <div>Loading...</div>;
 
+  // return <span>hello</span>;
+
   return (
     <Suspense
       fallback={
@@ -111,5 +105,29 @@ const App: React.FC = () => {
     </Suspense>
   );
 };
+
+// import React, { Suspense } from 'react';
+// import { getFormattedAmount } from '@zonofi/common';
+// // import { LoadingSpinner } from '@zonofi/shared/loading-spinner/loading-spinner';
+// import { LoadingSpinner } from '@zonofi/shared';
+
+// const App: React.FC = () => {
+//   return (
+//     <Suspense
+//       fallback={
+//         <div className="app-loading">
+//           <LoadingSpinner size={'large'} />
+//         </div>
+//       }
+//     >
+//       <div className="app">
+//         <div className="app-loading">
+//           <LoadingSpinner size={'large'} />
+//         </div>
+//         <span>{getFormattedAmount(5697790)}</span>
+//       </div>
+//     </Suspense>
+//   );
+// };
 
 export default App;

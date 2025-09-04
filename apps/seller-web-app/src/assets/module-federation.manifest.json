@@ -1,1 +1,6 @@
-{}
+{
+  "commerce": "http://localhost:4201/mf-manifest.json",
+  "comms": "http://localhost:4202/mf-manifest.json",
+  "support": "http://localhost:4203/mf-manifest.json",
+  "super_admin": "http://localhost:4204/mf-manifest.json"
+}

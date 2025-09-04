@@ -151,6 +151,7 @@ const styles = {
   pB12: { paddingBottom: 12 },
   pB14: { paddingBottom: 14 },
   /*  ---  Borders --- */
+  borderRd4: { borderRadius: 4 },
   borderRd6: { borderRadius: 6 },
   borderRd8: { borderRadius: 8 },
   /* --- Position --- */

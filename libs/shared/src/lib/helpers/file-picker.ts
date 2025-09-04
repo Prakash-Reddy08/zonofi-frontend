@@ -3,62 +3,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { convertCsvToJson } from './csvToJson';
 import { FileUploadOutput } from '@zonofi/common';
 
-export const getJSONDocumentAsync = async ({
-  type = '*/*',
-  multiple = false,
-}) => {
-  const input = document.createElement('input');
-  input.style.display = 'none';
-  input.setAttribute('type', 'file');
-  input.setAttribute('accept', type);
-  input.setAttribute('id', uuidv4());
-  if (multiple) {
-    input.setAttribute('multiple', 'multiple');
-  }
-
-  document.body.appendChild(input);
-
-  return new Promise((resolve, reject) => {
-    input.addEventListener('change', () => {
-      const finalData: any[] = [];
-      if (input.files) {
-        const files = input.files || [];
-        if (files.length) {
-          for (let index = 0; index < files.length; index++) {
-            //instantiate a FileReader for each file to read
-            // eslint-disable-next-line no-undef
-            const reader = new FileReader();
-            reader.onload = function () {
-              const result = reader.result ?? '';
-              finalData[index] = {
-                data: isJSON(_.isString(result) ? result : '')
-                  ? JSON.parse(_.isString(result) ? result : '')
-                  : null,
-                name: !_.isNull(input.files) ? input.files[index].name : '',
-              };
-              if (index === files.length - 1) {
-                resolve({
-                  type: 'success',
-                  output: finalData,
-                });
-              }
-            };
-            reader.readAsText(files[index]);
-          }
-        }
-      } else {
-        resolve({ type: 'fail' });
-      }
-
-      document.body.removeChild(input);
-    });
-
-    // eslint-disable-next-line no-undef
-    const event = new MouseEvent('click');
-    input.dispatchEvent(event);
-  });
-};
-
 export const getDocumentAsync = async ({
   type = '*/*',
   multiple = false,
@@ -232,15 +176,6 @@ export const getCSVDocumentAsync = async ({
     const event = new MouseEvent('click');
     input.dispatchEvent(event);
   });
-};
-
-const isJSON = (text: string) => {
-  try {
-    JSON.parse(text);
-    return true;
-  } catch (error) {
-    return false;
-  }
 };
 
 const convertHeadersToCamelCase = (data: string, mapper: any) => {

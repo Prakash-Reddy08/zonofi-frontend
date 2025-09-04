@@ -1,5 +1,4 @@
 export * from './fiscal-year';
-export * from './functions';
 export * from './analytics';
 export * from './csvToJson';
 export { default as localStorage } from './localstorage';

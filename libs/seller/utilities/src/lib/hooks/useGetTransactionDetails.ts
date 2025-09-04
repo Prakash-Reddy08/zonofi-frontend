@@ -9,7 +9,7 @@ import {
   Customer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { areNil } from '../assits';
+import { areNil } from '@zonofi/shared';
 
 enum PaymentMode {
   credit_card = 'credit_card',

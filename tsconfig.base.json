@@ -20,6 +20,7 @@
     "noImplicitReturns": false,
     "baseUrl": ".",
     "paths": {
+      "@test/store": ["libs/test/store/src/index.ts"],
       "@zonofi/bank-details-stack": [
         "libs/seller/bank-details-stack/src/index.ts"
       ],

@@ -16,7 +16,6 @@ import {
   updateIsWabaSetupDrawerOpen,
   updateOverlay,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
 export const PaymentNudge: React.FC = () => {
