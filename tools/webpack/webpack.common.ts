@@ -1,0 +1,123 @@
+import type { Configuration, RuleSetRule } from 'webpack';
+import * as webpack from 'webpack';
+import * as os from 'os';
+import * as path from 'path';
+import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer';
+
+export interface CustomWebpackOptions {
+  aliases?: Record<string, string>;
+  babel?: Record<string, unknown>;
+  defines?: Record<string, unknown>;
+  plugins?: webpack.WebpackPluginInstance[];
+  experiments?: Configuration['experiments'];
+  externalsType?: Configuration['externalsType'];
+  output?: Configuration['output'];
+  enableBundleAnalyzer?: boolean;
+  openAnalyzer?: boolean;
+  enableLodashOptimization?: boolean;
+  enableObfuscation?: boolean;
+  obfuscationOptions?: Record<string, unknown>;
+  enableTerser?: boolean;
+  terserOptions?: Record<string, unknown>;
+  optimization?: Configuration['optimization'];
+}
+/**
+ * Apply common webpack configuration
+ */
+export function applyCommonConfig(
+  config: Configuration,
+  appName: string,
+  customOptions: CustomWebpackOptions = {}
+): Configuration {
+  console.log(`using webpack - ${appName}`);
+
+  config.resolve = config.resolve || {};
+  config.resolve.alias = {
+    'react-native$': 'react-native-web',
+    'react-native-linear-gradient': 'react-native-web-linear-gradient',
+    'react-native-localization': 'react-localization',
+    'react-native-maps': 'react-native-web-maps',
+    'victory-native': 'victory',
+    ...(customOptions.aliases || {}),
+  };
+
+  config.resolve.extensions = [
+    '.web.js',
+    '.ts',
+    '.tsx',
+    ...(config.resolve.extensions || []),
+  ];
+  config.resolve.mainFields = ['browser', 'module', 'main'];
+
+  config.plugins = config.plugins || [];
+  config.plugins.push(
+    new webpack.DefinePlugin({
+      __DEV__: process.env.NODE_ENV !== 'production',
+      ...customOptions.defines,
+    })
+  );
+
+  if (customOptions.plugins) config.plugins.push(...customOptions.plugins);
+  if (customOptions.experiments) config.experiments = customOptions.experiments;
+  if (customOptions.externalsType)
+    config.externalsType = customOptions.externalsType;
+  if (customOptions.output) {
+    config.output = customOptions.output;
+  }
+
+  // Optional production plugins
+  if (customOptions.enableBundleAnalyzer) {
+    config.plugins.push(
+      new BundleAnalyzerPlugin({
+        analyzerMode: 'server',
+        analyzerPort: 8888,
+        openAnalyzer: customOptions.openAnalyzer || false,
+      })
+    );
+  }
+
+  return config;
+}
+
+/**
+ * Create Babel rule with thread-loader and babel-loader
+ */
+export function createBabelRule(
+  customBabelOptions: Record<string, unknown> = {}
+): RuleSetRule {
+  return {
+    test: /\.(js|jsx|ts|tsx)$/,
+    exclude: (content: string) =>
+      /node_modules/.test(content) &&
+      !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
+      !/\/react-native-vector-icons\//.test(content) &&
+      !/\/react-native-shimmer-placeholder\//.test(content) &&
+      !/\/react-native-countdown-component\//.test(content) &&
+      !/\/react-native-confirmation-code-field\//.test(content) &&
+      !/\/react-native-blob-util\//.test(content) &&
+      !/\/react-native-easy-icon\//.test(content) &&
+      !/\/@react-native\/assets-registry\//.test(content),
+    use: [
+      {
+        loader: 'thread-loader',
+        options: {
+          workers: os.cpus().length,
+          workerParallelJobs: 2000,
+          poolRespawn: false,
+          poolTimeout: 4000,
+          poolParallelJobs: 200,
+          workerNodeArgs: ['--max-old-space-size=16384'],
+        },
+      },
+      {
+        loader: 'babel-loader',
+        options: {
+          cacheDirectory: true,
+          babelrc: false,
+          configFile: path.resolve(__dirname, '../../babel.config.js'), // always root config
+          plugins: customBabelOptions?.plugins ?? [],
+        },
+      },
+    ],
+  };
+}

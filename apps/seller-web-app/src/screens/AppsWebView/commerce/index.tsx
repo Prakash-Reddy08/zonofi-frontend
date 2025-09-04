@@ -2,13 +2,9 @@ import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-import { loadRemoteComponent } from '../../../utils/load-remote-component';
+import { loadRemote } from '@module-federation/enhanced/runtime';
 
-const RemoteApp = React.lazy(() =>
-  loadRemoteComponent({
-    remoteName: 'commerce-web-app',
-  })
-);
+const RemoteApp = React.lazy(() => loadRemote('commerce/Module') as any);
 
 const CommerceWebApp: React.FC = () => {
   const currentTheme = useContext(ThemeContext);

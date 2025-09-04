@@ -1,13 +1,9 @@
 import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
-import { loadRemoteComponent } from '../../../utils/load-remote-component';
+import { loadRemote } from '@module-federation/enhanced/runtime';
 
-const RemoteApp = React.lazy(() =>
-  loadRemoteComponent({
-    remoteName: 'comms-web-app',
-  })
-);
+const RemoteApp = React.lazy(() => loadRemote('comms/Module') as any);
 
 const CommsWebAppScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);

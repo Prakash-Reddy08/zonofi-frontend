@@ -147,7 +147,11 @@
       "@zonofi/zono-money-tour": ["libs/zono-money/tour/src/index.ts"],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
-      ]
+      ],
+      "commerce/Module": ["apps/commerce/src/remote-entry.ts"],
+      "comms/Module": ["apps/comms/src/remote-entry.ts"],
+      "super_admin/Module": ["apps/super_admin/src/remote-entry.ts"],
+      "support/Module": ["apps/support/src/remote-entry.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

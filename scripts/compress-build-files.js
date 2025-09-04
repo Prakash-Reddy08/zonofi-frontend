@@ -13,10 +13,6 @@ async function compressAndRenameFiles() {
   let compressCommand;
 
   switch (appName) {
-    case 'web-app':
-      compressCommand = `gzip ./dist/apps/web-app/*.js`;
-      break;
-
     case 'gandalf':
       compressCommand = `gzip ./dist/apps/gandalf-web-app/assets/*.js`;
       break;
@@ -31,7 +27,7 @@ async function compressAndRenameFiles() {
       break;
 
     default:
-      compressCommand = `gzip ./dist/apps/${appName}-web-app/*.js`;
+      compressCommand = `gzip ./dist/apps/${appName}/*.js`;
       break;
   }
 

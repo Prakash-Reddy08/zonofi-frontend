@@ -12,14 +12,10 @@ if (!appName) {
 }
 
 let directoryPath;
-if (appName === 'web-app') {
-  directoryPath = path.resolve('./dist/apps/web-app');
-} else if (appName === 'gandalf') {
+if (appName === 'gandalf') {
   directoryPath = path.resolve('./dist/apps/gandalf-web-app/assets');
-} else if (appName === 'seller-hub-app') {
-  directoryPath = path.resolve('./dist/apps/seller-hub-app/assets');
 } else {
-  directoryPath = path.resolve(`./dist/apps/${appName}-web-app`);
+  directoryPath = path.resolve(`./dist/apps/${appName}`);
 }
 
 async function renameGzFilesInDir(dir) {

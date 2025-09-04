@@ -4,7 +4,6 @@
   "sourceRoot": "apps/seller-web-app/src",
   "projectType": "application",
   "tags": [],
-  "implicitDependencies": [],
   "targets": {
     "build": {
       "executor": "@nx/webpack:webpack",
@@ -15,6 +14,7 @@
         "index": "apps/seller-web-app/src/index.html",
         "baseHref": "/",
         "main": "apps/seller-web-app/src/main.ts",
+        "polyfills": "apps/seller-web-app/src/polyfills.ts",
         "tsConfig": "apps/seller-web-app/tsconfig.app.json",
         "assets": [
           "apps/seller-web-app/src/assets",
@@ -24,6 +24,14 @@
         "progress": true
       },
       "configurations": {
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true,
+          "outputHashing": "none",
+          "webpackConfig": "apps/seller-web-app/webpack.config.dev.ts"
+        },
         "production": {
           "fileReplacements": [
             {
@@ -37,53 +45,13 @@
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": false,
-          "webpackConfig": "apps/seller-web-app/webpack.config.prod.js"
-        },
-        "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none",
-          "webpackConfig": "apps/seller-web-app/webpack.config.dev.js"
+          "webpackConfig": "apps/seller-web-app/webpack.config.prod.ts"
         }
       }
     },
     "serve": {
       "executor": "@nx/react:module-federation-dev-server",
-      "options": {
-        "buildTarget": "seller-web-app:build",
-        "port": 4200,
-        "devRemotes": [],
-        "skipRemotes": [
-          "commerce-web-app",
-          "comms-web-app",
-          "super-admin-web-app",
-          "support-web-app"
-        ]
-      },
-      "configurations": {
-        "production": {
-          "buildTarget": "seller-web-app:build:production"
-        },
-        "development": {
-          "buildTarget": "seller-web-app:build:development"
-        }
-      },
-      "defaultConfiguration": "development"
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/seller-web-app"],
-      "options": {
-        "jestConfig": "apps/seller-web-app/jest.config.ts"
-      }
-    },
-    "serve-static": {
-      "executor": "@nx/web:file-server",
+      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "seller-web-app:build",
         "port": 4200
@@ -93,14 +61,33 @@
           "buildTarget": "seller-web-app:build:development"
         },
         "production": {
-          "buildTarget": "seller-web-app:build:production"
+          "buildTarget": "seller-web-app:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "serve-static": {
+      "executor": "@nx/react:module-federation-static-server",
+      "defaultConfiguration": "production",
+      "options": {
+        "serveTarget": "seller-web-app:serve"
+      },
+      "configurations": {
+        "development": {
+          "serveTarget": "seller-web-app:serve:development"
+        },
+        "production": {
+          "serveTarget": "seller-web-app:serve:production"
         }
       }
     },
     "compress-before-publish": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node scripts/compress-build-files.js seller && node scripts/rename-build-files.js seller"
+        "command": "node scripts/compress-build-files.js seller-web-app && node scripts/rename-build-files.js seller-web-app"
       }
     }
   }

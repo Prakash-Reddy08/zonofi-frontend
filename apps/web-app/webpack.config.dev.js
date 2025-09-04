@@ -9,8 +9,10 @@ module.exports = composePlugins(
     return applyDevConfig(config, 'zono-money', {
       experiments: { outputModule: true },
       externalsType: 'import',
-      outputEnvironment: { module: true, dynamicImport: true },
-      outputFilename: '[name].[contenthash].js',
+      output: {
+        environment: { module: true, dynamicImport: true },
+        filename: '[name].[contenthash].js',
+      },
       enableBundleAnalyzer: process.env.ANALYZE,
     });
   }

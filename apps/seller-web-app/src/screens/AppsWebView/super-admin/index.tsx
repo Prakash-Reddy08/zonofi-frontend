@@ -2,13 +2,9 @@ import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-import { loadRemoteComponent } from '../../../utils/load-remote-component';
+import { loadRemote } from '@module-federation/enhanced/runtime';
 
-const RemoteApp = React.lazy(() =>
-  loadRemoteComponent({
-    remoteName: 'super-admin-web-app',
-  })
-);
+const RemoteApp = React.lazy(() => loadRemote('super_admin/Module') as any);
 
 const SuperAdminWebApp: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
