@@ -343,7 +343,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       />
     ),
     otherDetails: (
-      <OrderNoteDisplay orderNoteData={data?.notes as SchemaFields} />
+      <OrderNoteDisplay
+        orderNoteData={data?.notes as SchemaFields}
+        shippingAddress={data?.shippingAddress}
+      />
     ),
     statusHistory: <div>Status History</div>,
   };
