@@ -21,11 +21,8 @@ import { ChipFilter } from '../../../smart-filter';
 import { usePagination } from '../../../helpers';
 import { ActivityIndicator } from 'react-native-paper';
 import { ConversationCard } from './conversation-card';
-import Swipeable from 'react-native-gesture-handler/Swipeable';
 
 export const ConversationsList: React.FC = () => {
-  const openSwipeableRef = useRef<Swipeable | null>(null);
-
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchConversationsApi, conversationsApiResponse] =
@@ -126,18 +123,9 @@ export const ConversationsList: React.FC = () => {
     }
   };
 
-  const handleSwipeOpen = (swipeable: Swipeable | null) => {
-    if (openSwipeableRef?.current && openSwipeableRef?.current !== swipeable) {
-      openSwipeableRef.current.close();
-    }
-    openSwipeableRef.current = swipeable;
-  };
+  const handleSwipeOpen = () => {};
 
-  const handleSwipeClose = (swipeable: Swipeable | null) => {
-    if (openSwipeableRef?.current === swipeable) {
-      openSwipeableRef.current = null;
-    }
-  };
+  const handleSwipeClose = () => {};
 
   return (
     <View style={[globalStyles.flex1]}>

@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
   ConversationData,
@@ -20,15 +20,19 @@ import { camelCase, startCase } from 'lodash';
 import { formatRelativeTime, titleTruncate } from '@zonofi/common';
 import { ACTUAL_WIDTH } from '../../../../constants';
 import { Strings } from '../../../../locales';
-import Swipeable from 'react-native-gesture-handler/Swipeable';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Reanimated, {
+  SharedValue,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
 
 interface ConversationCardProps {
   item: ConversationData;
   onItemPress: (item: ConversationData) => void;
   onMorePress?: () => void;
   onAssignPress?: () => void;
-  onSwipeOpen?: (ref: Swipeable | null) => void;
-  onSwipeClose?: (ref: Swipeable | null) => void;
+  onSwipeOpen?: () => void;
+  onSwipeClose?: () => void;
 }
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
@@ -39,13 +43,14 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   onSwipeOpen,
   onSwipeClose,
 }) => {
-  const reanimatedRef = useRef<Swipeable | null>(null);
-
   const statusClass = StatusClassMap[findStatusCategory(item.status)];
   const { assignedTo = [], tags = [], customerType } = item.metadata;
 
   // ✅ Right Swipe Actions
-  const renderRightActions = () => {
+  const renderRightActions = (
+    prog: SharedValue<number>,
+    drag: SharedValue<number>,
+  ) => {
     const swipeActions = [
       {
         key: 'more',
@@ -68,12 +73,19 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       },
     ];
 
+    const styleAnimation = useAnimatedStyle(() => {
+      return {
+        transform: [{ translateX: drag.value + 205 }],
+      };
+    });
+
     return (
-      <View
+      <Reanimated.View
         style={[
           globalStyles.flexRow,
           globalStyles.mB12,
           { width: ACTUAL_WIDTH / 2 },
+          styleAnimation,
         ]}
       >
         {swipeActions.map(
@@ -104,21 +116,20 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
             </TouchableOpacity>
           ),
         )}
-      </View>
+      </Reanimated.View>
     );
   };
 
   return (
-    <Swipeable
-      ref={reanimatedRef}
+    <ReanimatedSwipeable
       renderRightActions={renderRightActions}
       overshootLeft={false}
       overshootRight={false}
       rightThreshold={0}
       leftThreshold={40}
       friction={2}
-      onSwipeableOpen={() => onSwipeOpen?.(reanimatedRef?.current)}
-      onSwipeableClose={() => onSwipeClose?.(reanimatedRef?.current)}
+      onSwipeableOpen={() => onSwipeOpen?.()}
+      onSwipeableClose={() => onSwipeClose?.()}
     >
       <TouchableOpacity
         activeOpacity={0.7}
@@ -269,6 +280,6 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
           </View>
         )}
       </TouchableOpacity>
-    </Swipeable>
+    </ReanimatedSwipeable>
   );
 };
