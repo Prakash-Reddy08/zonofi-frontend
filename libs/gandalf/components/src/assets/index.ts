@@ -143,6 +143,7 @@ import ArrowLeftBlue from './svgs/arrow-left-blue.svg?url';
 import ErrorRobotImage from './pngs/error-robot-image.png';
 import EyeGreenIcon from './svgs/eye-green-icon.svg?url';
 import WorkingAwesome from './gifs/working-awesome.gif';
+import WhatsappIcon from './svgs/whatsapp-icon.svg?url';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -237,6 +238,7 @@ export const SVGS = {
   SuccessTickDark,
   ArrowLeftBlue,
   EyeGreenIcon,
+  WhatsappIcon,
 };
 
 export const PNGS = {
