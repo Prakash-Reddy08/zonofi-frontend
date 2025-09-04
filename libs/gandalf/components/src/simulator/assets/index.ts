@@ -11,6 +11,8 @@ import AddBlueIcon from './svgs/add-blue-icon.svg?url';
 import AddGreenIcon from './svgs/add-green-icon.svg?url';
 import BackBlackIcon from './svgs/back-black-icon.svg?url';
 import BackBlueIcon from './svgs/back-blue-icon.svg?url';
+import CheckGreenIcon from './svgs/check-green-icon.svg?url';
+import CloseGreyIcon from './svgs/close-grey-icon.svg?url';
 import ErrorFillIcon from './svgs/error-fill-icon.svg?url';
 import InfoFillIcon from './svgs/info-fill-icon.svg?url';
 import InfoFillWhiteIcon from './svgs/info-fill-white-icon.svg?url';
@@ -38,6 +40,8 @@ export const JTBD_SVGS = {
   AddGreenIcon,
   BackBlackIcon,
   BackBlueIcon,
+  CheckGreenIcon,
+  CloseGreyIcon,
   ErrorFillIcon,
   InfoFillIcon,
   InfoFillWhiteIcon,

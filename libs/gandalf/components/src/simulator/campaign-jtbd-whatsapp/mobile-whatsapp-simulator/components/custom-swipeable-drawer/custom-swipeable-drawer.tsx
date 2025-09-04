@@ -7,6 +7,7 @@ interface CustomSwipeableDrawerProps {
   children: React.ReactNode;
   maxHeight?: string;
   backdrop?: boolean;
+  showHandle?: boolean;
 }
 
 export const CustomSwipeableDrawer: React.FC<CustomSwipeableDrawerProps> = ({
@@ -15,6 +16,7 @@ export const CustomSwipeableDrawer: React.FC<CustomSwipeableDrawerProps> = ({
   children,
   maxHeight = '50%',
   backdrop = true,
+  showHandle = true,
 }) => {
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [startY, setStartY] = useState<number>(0);
@@ -129,7 +131,7 @@ export const CustomSwipeableDrawer: React.FC<CustomSwipeableDrawerProps> = ({
         onTouchEnd={handleTouchEnd}
         onMouseDown={handleMouseDown}
       >
-        <div className="custom-swipeable-drawer-body-handle" />
+        {showHandle && <div className="custom-swipeable-drawer-body-handle" />}
 
         {/* Content */}
         <div className="custom-swipeable-drawer-body-content">{children}</div>
