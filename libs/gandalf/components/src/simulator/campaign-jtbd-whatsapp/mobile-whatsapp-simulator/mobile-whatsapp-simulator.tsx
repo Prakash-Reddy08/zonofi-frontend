@@ -5,6 +5,7 @@ import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulato
 import {
   CustomInputTextArea,
   CustomSwipeableDrawer,
+  WelcomeMenu,
   WhatsappChatMenu,
 } from './components';
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
@@ -52,10 +53,13 @@ export const MobileWhatsappSimulator: React.FC<
     menuItems,
     msgText,
     onCloseMenu,
+    onCloseWelcomeMenu,
     onMenuClick,
     onMenuItemClick,
+    onOpenWelcomeMenu,
     onSendMenuClick,
     openMenu,
+    openWelcomeMenu,
     publishQuickReply,
     publishReaction,
     sendSampleQuestion,
@@ -222,7 +226,12 @@ export const MobileWhatsappSimulator: React.FC<
           </div>
         )}
         <div className="chat-bar">
-          <img src={JTBD_SVGS.AddGreenIcon} alt="" className="chat-bar-add" />
+          <img
+            src={JTBD_SVGS.AddGreenIcon}
+            alt=""
+            className="chat-bar-add"
+            onClick={onOpenWelcomeMenu}
+          />
           <div className="chat-bar-input">
             <CustomInputTextArea
               value={msgText}
@@ -273,6 +282,20 @@ export const MobileWhatsappSimulator: React.FC<
             onMenuItemClick={onMenuItemClick}
             onSendClick={onSendMenuClick}
             quickReply={quickReply}
+          />
+        </CustomSwipeableDrawer>
+      )}
+      {openWelcomeMenu && (
+        <CustomSwipeableDrawer
+          open={openWelcomeMenu}
+          onClose={onCloseWelcomeMenu}
+          maxHeight="70%"
+          showHandle={false}
+        >
+          <WelcomeMenu
+            onClose={onCloseWelcomeMenu}
+            onMenuItemClick={onMenuItemClick}
+            onSendClick={onSendMenuClick}
           />
         </CustomSwipeableDrawer>
       )}

@@ -48,6 +48,7 @@ export const useMobileWhatsappSimulator = ({
   const [openMenu, setOpenMenu] = useState<boolean>(false);
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [msgId, setMsgId] = useState<string>('');
+  const [openWelcomeMenu, setOpenWelcomeMenu] = useState<boolean>(false);
   const feedbackCount = useAppSelector(getFeedbackCount);
   const showAgentWorkingModal = useAppSelector(getShowAgentWorkingModal);
   const channelId = useAppSelector(getCurrentChannelId);
@@ -134,6 +135,14 @@ export const useMobileWhatsappSimulator = ({
 
   const onCloseMenu = () => {
     setOpenMenu(false);
+  };
+
+  const onOpenWelcomeMenu = () => {
+    setOpenWelcomeMenu(true);
+  };
+
+  const onCloseWelcomeMenu = () => {
+    setOpenWelcomeMenu(false);
   };
 
   const onMenuClick = (menuItems: any[], msgId: string) => {
@@ -397,11 +406,14 @@ export const useMobileWhatsappSimulator = ({
     menuItems,
     msgText,
     onCloseMenu,
+    onCloseWelcomeMenu,
     onMenuClick,
     onMenuItemClick,
     onOpenMenu,
+    onOpenWelcomeMenu,
     onSendMenuClick,
     openMenu,
+    openWelcomeMenu,
     publishQuickReply,
     publishReaction,
     publishWhatsappMessage,
