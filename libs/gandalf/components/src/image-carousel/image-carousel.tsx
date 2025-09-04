@@ -1,41 +1,64 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import './image-carousel.scss';
 import { SVGS } from '../assets';
 
 interface ImageCarouselProps {
   images: string[];
+  autoPlayInterval?: number;
 }
 
-export const ImageCarousel: React.FC<ImageCarouselProps> = ({ images }) => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
+export const ImageCarousel: React.FC<ImageCarouselProps> = ({
+  images,
+  autoPlayInterval = 5000,
+}) => {
+  const [currentSlide, setCurrentSlide] = useState<number>(0);
+  const [isAnimating, setIsAnimating] = useState<boolean>(false);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const totalImages = images.length;
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const startTimer = useCallback(() => {
+    clearTimer();
+    timerRef.current = setTimeout(() => {
+      goToNext();
+    }, autoPlayInterval);
+  }, [autoPlayInterval, clearTimer]);
 
   const goToNext = useCallback(() => {
     if (isAnimating) return;
     setIsAnimating(true);
     setCurrentSlide((prev) => (prev + 1) % totalImages);
-  }, [isAnimating, totalImages]);
+    startTimer();
+  }, [isAnimating, startTimer, totalImages]);
 
   const goToPrevious = useCallback(() => {
     if (isAnimating) return;
     setIsAnimating(true);
     setCurrentSlide((prev) => (prev - 1 + totalImages) % totalImages);
-  }, [isAnimating, totalImages]);
+    startTimer();
+  }, [isAnimating, totalImages, startTimer]);
 
   const goToSlide = useCallback(
     (slideIndex: number) => {
       if (isAnimating || slideIndex === currentSlide) return;
       setIsAnimating(true);
       setCurrentSlide(slideIndex);
+      startTimer();
     },
-    [isAnimating, currentSlide]
+    [isAnimating, currentSlide, startTimer]
   );
 
   const handleTouchStart = (e) => {
     e.currentTarget.touchStartX = e.touches[0].clientX;
   };
+
   const handleTouchEnd = (e) => {
     const touchStartX = e.currentTarget.touchStartX;
     const touchEndX = e.changedTouches[0].clientX;
@@ -47,6 +70,14 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({ images }) => {
         goToPrevious();
       }
     }
+  };
+
+  const handleMouseEnter = () => {
+    clearTimer();
+  };
+
+  const handleMouseLeave = () => {
+    startTimer();
   };
 
   useEffect(() => {
@@ -69,8 +100,17 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({ images }) => {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [goToNext, goToPrevious]);
 
+  useEffect(() => {
+    startTimer();
+    return () => clearTimer();
+  }, [startTimer, clearTimer]);
+
   return (
-    <div className="image-carousel">
+    <div
+      className="image-carousel"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
       <div className="carousel-slides">
         <div
           className="carousel-track"
