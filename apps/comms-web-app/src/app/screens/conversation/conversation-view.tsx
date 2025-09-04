@@ -100,15 +100,15 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const { handleInvoiceDownload, invoiceDetailsRes } = useHandleInvoiceDownload(
     {
       invoiceId: (data as InvoiceMessage)?.invoiceId ?? '',
-    }
+    },
   );
   const unReadMessagesCount = useAppSelector(
-    getChannelUnreadMesssageCount(channel)
+    getChannelUnreadMesssageCount(channel),
   );
   const loggedInUser = useGetLoggedInUserType();
   const showIdentify = useMemo(() => {
-    const { segments = [] } = customerDetails || {};
-    return segments.some(({ name }) => name === 'Newly acquired leads');
+    const { customerLifeCycleGroups = [] } = customerDetails || {};
+    return customerLifeCycleGroups.some(({ name }) => name === 'New Lead');
   }, [customerDetails]);
 
   const onCloseModal = () => {
@@ -117,7 +117,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         action: null,
         envelope: undefined,
         isLoading: false,
-      })
+      }),
     );
     dispatch(closeChatActionDrawer());
   };
@@ -134,7 +134,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
             [channel]: {
               count: unReadMessagesCount - 1,
             },
-          })
+          }),
         );
       }
       const actionsContent = actionToastContent({
@@ -211,7 +211,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   const handleUploadMedia = async (
-    onSuccess: (files: FileUploadOutput[]) => void
+    onSuccess: (files: FileUploadOutput[]) => void,
   ) => {
     const result = await getDocumentAsync({
       type: '*',
@@ -228,7 +228,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
               f.uri = resizedPics[0].path;
             }
             return f;
-          })
+          }),
         );
         onSuccess(files);
       }
@@ -258,7 +258,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
         },
         function (status, response) {
           console.log(status, response);
-        }
+        },
       );
     };
     await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
@@ -320,7 +320,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   const isActiveActivities = useMemo(
     () => actionDrawer.subType === SelectedTabEnum.ACTIVITIES,
-    [actionDrawer.subType]
+    [actionDrawer.subType],
   );
 
   useEffect(() => {
@@ -341,7 +341,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
             orderStatus: fetchPOFileAPIResponse?.data?.orderState,
-          })
+          }),
         );
       } else {
         dispatch(
@@ -353,7 +353,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
             orderStatus: fetchPOFileAPIResponse?.data?.orderState,
-          })
+          }),
         );
       }
     }
@@ -369,7 +369,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           entityId: (
             envelope?.message?.data as OrderMessage
           )?.orderId?.toString(),
-        })
+        }),
       );
     }
   }, [fetchOrderAPIResponse]);
