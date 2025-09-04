@@ -3,7 +3,7 @@ import {
   CustomHeader,
   EmptyView,
 } from '@zonofi/seller-design-system';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   AllInclusiveTable,
   Avatar,
@@ -84,6 +84,12 @@ export const SearchSelectCustomersDrawer: React.FC<
   onAddGroupMember,
   selectedMember,
 }) => {
+  useEffect(() => {
+    if (drawerOpen) {
+      setSelectedIds([]);
+    }
+  }, [drawerOpen]);
+
   const formatAddress = (obj: any) => {
     let addr: any = {};
     try {
