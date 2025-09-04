@@ -19,7 +19,7 @@ export const SecondarySidebar: Record<
       path: ALL_ROUTES.GROW_DASHBOARD.path,
       displayText: 'Grow',
       permissions: [],
-      icon: 'Threads',
+      icon: 'Grow',
       section: 'section1',
       activePaths: [ALL_ROUTES.GROW_DASHBOARD.path],
       isHidden: getConfigValue('APP_ENV') !== 'QA',
