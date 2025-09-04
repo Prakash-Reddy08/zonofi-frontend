@@ -6,6 +6,7 @@ import {
   getWorkspaceId,
   JsonSchema,
   useEditOrderMutation,
+  UpdateOrderRequest,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 
