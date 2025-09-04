@@ -1375,14 +1375,15 @@ export interface PoOrderDetailsResponse {
   customerName: string;
   customerFirmName?: string;
   total: string;
+  notes?: Record<string, any>;
   totalWithTax: string;
   tax: string;
   discount: string;
-  notes?: Record<string, any>;
   orderDiscount?: OrderDiscount;
   discountedPrice: string;
   discountedPriceWithTax: string;
   userType: string;
+  shippingAddress: any;
   userName: string;
   companyName: string;
   orderedBy: string;
@@ -1706,6 +1707,7 @@ export interface UpdateOrderRequest {
     orderId?: string;
     customerId: string;
     lines?: UpdatedLine[];
+    notes?: Record<string, any>;
     poFileId?: string;
     discount?: number;
     discountType?: DiscountType;
@@ -2391,6 +2393,7 @@ export type OrderNoteProperties = Record<string, Properties>;
 export interface JsonSchema {
   type: string;
   required?: string[];
+  format?: string;
   properties?: Record<string, JsonSchema>;
   maxLength?: number;
   minLength?: number;
@@ -2399,6 +2402,7 @@ export interface JsonSchema {
 export interface FieldDefinition {
   required: boolean;
   type: string;
+  format?: string;
   constraints?: {
     maxLength?: number;
     minLength?: number;
