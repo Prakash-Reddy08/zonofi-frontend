@@ -6,14 +6,14 @@ import { Draggable, Droppable } from '@hello-pangea/dnd';
 interface GrowDashboardGroupContainerProps {
   children: React.ReactNode;
   categoryName: string;
-  count: number;
   id: string;
   index: number;
+  onLoadMore?: (groupId: string) => void;
 }
 
 export const GrowDashboardGroupContainer: React.FC<
   GrowDashboardGroupContainerProps
-> = ({ children, categoryName, count, id, index }) => {
+> = ({ children, categoryName, id, index, onLoadMore }) => {
   return (
     <Draggable draggableId={id} index={index}>
       {(provided, snapshot) => (
@@ -41,11 +41,20 @@ export const GrowDashboardGroupContainer: React.FC<
 
           <Droppable droppableId={id} type="ITEM">
             {(provided, snapshot) => {
+              const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+                const { scrollTop, scrollHeight, clientHeight } =
+                  e.currentTarget;
+                if (scrollTop + clientHeight >= scrollHeight - 20) {
+                  // reached bottom → load next page
+                  onLoadMore?.(id);
+                }
+              };
               return (
                 <div
                   className="grow-dashboard-group-container-content"
                   ref={provided.innerRef}
                   {...provided.droppableProps}
+                  onScroll={handleScroll}
                   style={{
                     backgroundColor: snapshot.isDraggingOver
                       ? '#f0f8ff'
