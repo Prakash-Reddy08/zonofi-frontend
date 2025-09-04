@@ -221,7 +221,11 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                 type === TemplateButtonTypeEnum.URL ||
                 type === TemplateButtonTypeEnum.INTERACTIVE
               );
-              if (intent === MessageType.TRIAL) return null;
+              if (
+                intent === MessageType.TRIAL &&
+                type === TemplateButtonTypeEnum.INTERACTIVE
+              )
+                return null;
               return (
                 <Button
                   variant="text"
