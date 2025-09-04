@@ -144,7 +144,7 @@ export const SearchSelectCustomersDrawer: React.FC<
         item?.customerLifeCycleGroups &&
         item?.customerLifeCycleGroups?.length > 0
           ? item.customerLifeCycleGroups?.map((group) => ({
-              icon: group?.emojiId,
+              emoji: group?.emojiId,
               backgroundColor: '#F5F5F5',
               color: '#000',
               text: group?.name,
