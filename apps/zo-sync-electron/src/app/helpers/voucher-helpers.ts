@@ -57,12 +57,23 @@ export const isVoucherNumberMatching = (
   userDataPath: string
 ): boolean => {
   try {
-    const voucherNumberMatch = fileName.match(/^(\d+)_/);
-    if (!voucherNumberMatch) {
+    const baseName = path.parse(fileName).name;
+    const baseNameTrimmed = baseName.trim();
+
+    const match = baseNameTrimmed.match(
+      /(.+?)_\d{4}-\d{1,2}-\d{1,2}(?:\s*\(\d+\))?$/
+    );
+
+    if (!match) {
+      console.error(
+        'Voucher number could not be extracted from filename:',
+        fileName
+      );
       return false;
     }
 
-    const extractedVoucherNumber = voucherNumberMatch[1];
+    const extractedVoucherNumber = match[1].trim().toUpperCase();
+    console.log('Extracted voucher number:', extractedVoucherNumber);
 
     const voucherNumbersPath = path.join(
       userDataPath,
@@ -76,13 +87,17 @@ export const isVoucherNumberMatching = (
     const existingData = fs.readFileSync(voucherNumbersPath, 'utf8');
     const voucherData = JSON.parse(existingData);
 
+    // Compare against each company's voucher numbers
     for (const companyKey in voucherData) {
       const companyVouchers = voucherData[companyKey];
-      if (
-        companyVouchers.voucherNumbers &&
-        companyVouchers.voucherNumbers.includes(extractedVoucherNumber)
-      ) {
-        return true;
+      if (companyVouchers.voucherNumbers) {
+        const storedVoucherNumbers = companyVouchers.voucherNumbers.map(
+          (v: string) => String(v).trim().toUpperCase()
+        );
+
+        if (storedVoucherNumbers.includes(extractedVoucherNumber)) {
+          return true;
+        }
       }
     }
 
