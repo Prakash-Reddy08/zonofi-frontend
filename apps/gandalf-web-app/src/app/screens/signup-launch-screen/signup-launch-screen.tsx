@@ -61,18 +61,17 @@ export const SignupLaunchScreen: React.FC = () => {
         <div className="signup-launch-screen-header">
           <div className="signup-launch-screen-header-text">
             <span className="signup-launch-screen-header-text-sub primary-font-semibold">
-              Continue on desktop to
+              Almost There!
             </span>
             <span className="signup-launch-screen-header-text-main primary-font-bold">
-              Activate your account
+              Switch to Desktop for Full Power
             </span>
           </div>
           <img
             src={SVGS.ZotokLogo}
             alt=""
             className="signup-launch-screen-header-icon"
-            width={100}
-            height={34}
+            width={70}
           />
         </div>
         {/* <span className="signup-launch-screen-text primary-font-regular">
@@ -91,15 +90,14 @@ export const SignupLaunchScreen: React.FC = () => {
         <div className="signup-launch-screen-link-section">
           <div className="signup-launch-screen-link-section-text">
             <span className="main-text primary-font-bold">
-              Kindly open the link on your laptop to experience the full product
-              in action.
-            </span>
-            <span className="sub-text primary-font-regular">
-              We’ll generate a secure magic link that restores your current
-              state on desktop.
+              Quick Setup (2 minutes)
             </span>
           </div>
           <div className="signup-launch-screen-link-section-body">
+            <span className="signup-launch-screen-link-section-body-text primary-font-regular">
+              <span className="primary-font-semibold highlight">Step 1: </span>
+              Open this secure link on your laptop/ desktop:
+            </span>
             <div className="signup-launch-screen-link-section-body-box primary-font-regular">
               <a
                 href={`${baseUrl}/login?data=${encodedData}`}
@@ -108,8 +106,26 @@ export const SignupLaunchScreen: React.FC = () => {
               >
                 {`${baseUrl}/login`}
               </a>
+              <div className="link-section-buttons">
+                <img
+                  src={copied ? SVGS.TickGreenIcon : SVGS.CopyBlueIcon}
+                  alt=""
+                  onClick={handleCopy}
+                  width={20}
+                  height={20}
+                />
+                <img src={SVGS.ShareBlueIcon} alt="" onClick={handleShare} />
+              </div>
             </div>
-            <div className="signup-launch-screen-link-section-body-buttons">
+            <span className="signup-launch-screen-link-section-body-text primary-font-regular">
+              <span className="primary-font-semibold highlight">Step 2: </span>
+              Login with your mobile number (same as registration)
+            </span>
+            <span className="signup-launch-screen-link-section-body-text primary-font-regular">
+              <span className="primary-font-semibold highlight">Step 3: </span>
+              Start selling!
+            </span>
+            {/* <div className="signup-launch-screen-link-section-body-buttons">
               <ZoButton
                 label={`${copied ? 'Copied' : 'Copy Link'}`}
                 onClick={handleCopy}
@@ -122,7 +138,7 @@ export const SignupLaunchScreen: React.FC = () => {
                 startIcon={<img src={SVGS.ShareBlueIcon} alt="" />}
                 className="link-btn"
               />
-            </div>
+            </div> */}
           </div>
         </div>
         <div className="signup-launch-screen-whatsapp-section">
