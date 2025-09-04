@@ -25,8 +25,7 @@ interface MobileWhatsappSimulatorProps {
   noFrame?: boolean;
   openConfirmationModal?: () => void;
   setContentIndex?: (val: number) => void;
-  showBottomStrip?: boolean;
-  showTopStrip?: boolean;
+  showErrorStrip?: boolean;
   viewSampleFile?: () => void;
 }
 
@@ -39,8 +38,7 @@ export const MobileWhatsappSimulator: React.FC<
   noFrame = false,
   openConfirmationModal,
   setContentIndex,
-  showBottomStrip = true,
-  showTopStrip = false,
+  showErrorStrip = false,
   viewSampleFile,
 }) => {
   const {
@@ -151,32 +149,31 @@ export const MobileWhatsappSimulator: React.FC<
         }}
         ref={containerRef}
       >
-        {/* <div className="signup-onboarding-screen-body-top-strip">
-          <div className="signup-onboarding-screen-body-top-strip-left">
-            <img src={JTBD_SVGS.InfoFillIcon} alt="" width={16} height={16} />
-            <span className="signup-onboarding-screen-body-top-strip-left-text primary-font-regular">
-              Agent is trained with sample file.
-            </span>
+        {showErrorStrip && (
+          <div className="signup-onboarding-screen-body-top-strip">
+            <div className="signup-onboarding-screen-body-top-strip-left">
+              <img
+                src={JTBD_SVGS.ErrorFillIcon}
+                alt=""
+                width={16}
+                height={16}
+              />
+              <span className="signup-onboarding-screen-body-top-strip-left-text primary-font-regular">
+                Agent is not trained!
+              </span>
+            </div>
+            <div className="signup-onboarding-screen-body-top-strip-right">
+              <span
+                className="text-btn tertiary-font-semibold"
+                onClick={() => {
+                  navigateToRetrainScreen?.();
+                }}
+              >
+                Train Agent
+              </span>
+            </div>
           </div>
-          <div className="signup-onboarding-screen-body-top-strip-right">
-            <ZoButton
-              onClick={() => {
-                viewSampleFile?.();
-              }}
-              label={'View'}
-              className="view-btn strip-btn tertiary-font-medium"
-              size="small"
-            />
-            <ZoButton
-              onClick={() => {
-                navigateToRetrainScreen?.();
-              }}
-              label={'Retrain'}
-              className="retrain-btn strip-btn tertiary-font-medium"
-              size="small"
-            />
-          </div>
-        </div> */}
+        )}
         {isEmpty(groupedMessages) ? (
           <EmptyTestAgentView setMsgText={sendSampleQuestion} />
         ) : (

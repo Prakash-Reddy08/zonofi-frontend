@@ -96,6 +96,71 @@
     }
   }
 
+  &-dialog {
+    @include flexGap(column, 8px);
+    border: 1px solid #d9d9d9;
+    border-radius: 12px;
+    background-color: #f5f5f5;
+    position: fixed;
+    bottom: 0;
+    width: 90%;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-sizing: border-box;
+    align-self: center;
+
+    &-text {
+      font-size: 14px;
+      line-height: 20px;
+      color: #262626;
+    }
+
+    &-content {
+      @include flexGap(column, 12px);
+
+      .dialog-file-card {
+        @include flexGap(row, 16px);
+        align-items: center;
+
+        &-details {
+          flex: 1;
+
+          &-heading {
+            font-size: 16px;
+            line-height: 22px;
+            color: #262626;
+          }
+        }
+      }
+
+      .dialog-buttons {
+        @include flexGap(row, 8px);
+        width: 100%;
+        box-sizing: border-box;
+
+        .dialog-btn {
+          width: 100%;
+
+          &.view-btn {
+            border-radius: 12px;
+            border: 1px solid #1dab62;
+            color: #1dab62;
+            padding: 12px 16px;
+            background: transparent;
+          }
+
+          &.upload-btn {
+            border-radius: 12px;
+            border: 0px;
+            color: #ffffff;
+            padding: 12px 16px;
+            background: linear-gradient(93deg, #32a7e8 6.97%, #8c3cff 113.11%);
+          }
+        }
+      }
+    }
+  }
+
   &-training-overlay {
     position: fixed;
     top: 0;

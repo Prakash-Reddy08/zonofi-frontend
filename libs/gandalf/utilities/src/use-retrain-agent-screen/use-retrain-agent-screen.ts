@@ -10,6 +10,7 @@ import {
   useUpdateZoFileObjectsMutation,
   finService,
   TrackEventType,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -19,6 +20,7 @@ import { isEmpty } from 'lodash';
 
 export const useRetrainAgentScreen = () => {
   const navigate = useNavigate();
+  const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -32,6 +34,8 @@ export const useRetrainAgentScreen = () => {
   const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
   const [isTraining, setIsTraining] = useState<boolean>(false);
   const [trainingCompleted, setTrainingCompleted] = useState<boolean>(false);
+  const [uploadingSampleFile, setUploadingSampleFile] =
+    useState<boolean>(false);
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [fetchFilesReq, fetchFilesRes] = useListZoFilePrefixesMutation();
   const [fileActionReq, fileActionRes] = useUpdateZoFileObjectsMutation();
@@ -177,6 +181,44 @@ export const useRetrainAgentScreen = () => {
     setIsFileUploading(true);
   };
 
+  const fetchSampleFile = async (): Promise<File> => {
+    const fileName = `${workspace?.industry}.txt`;
+    const fileUrl = `https://zotok-marketing.s3.ap-south-1.amazonaws.com/bot-traning-files/${fileName}`;
+    const response = await fetch(fileUrl);
+    if (!response.ok) throw new Error('Failed to fetch sample file');
+    const blob = await response.blob();
+
+    return new File([blob], fileName, { type: 'text/plain' });
+  };
+
+  const viewSampleFile = async () => {
+    try {
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        const content = e.target?.result as string;
+        navigate(SIGNUP_ONBOARDING.VIEW_SAMPLE_FILE.path, {
+          state: { fileContent: content },
+        });
+      };
+
+      reader.onerror = () => {
+        alert('Error reading file');
+      };
+
+      const file = await fetchSampleFile();
+      reader.readAsText(file);
+    } catch (e) {
+      console.error('Error loading sample file:', e);
+    }
+  };
+
+  const uploadSampleFile = async () => {
+    const file = await fetchSampleFile();
+    setUploadingSampleFile(true);
+    setFiles([file]);
+  };
+
   useEffect(() => {
     fetchFiles();
   }, []);
@@ -225,6 +267,7 @@ export const useRetrainAgentScreen = () => {
               toast.error('Error occured file uploading the files');
             } finally {
               setFiles([]);
+              setUploadingSampleFile(false);
               fetchFiles();
               setIsFileUploading(false);
             }
@@ -319,6 +362,9 @@ export const useRetrainAgentScreen = () => {
     startAgentTraining,
     trainingCompleted,
     uploadFilesToS3,
+    uploadingSampleFile,
+    uploadSampleFile,
     viewKnowledgeFile,
+    viewSampleFile,
   };
 };

@@ -3,6 +3,7 @@ import React from 'react';
 import './retrain-agent-screen.scss';
 import { FileCard, GIFS, SVGS } from '@zonofi/gandalf-components';
 import { useRetrainAgentScreen } from '@zonofi/gandalf-utilities';
+import { isEmpty } from 'lodash';
 
 export const RetrainAgentScreen: React.FC = () => {
   const {
@@ -17,7 +18,10 @@ export const RetrainAgentScreen: React.FC = () => {
     navigateBackToAgentScreen,
     startAgentTraining,
     trainingCompleted,
+    uploadingSampleFile,
+    uploadSampleFile,
     viewKnowledgeFile,
+    viewSampleFile,
   } = useRetrainAgentScreen();
   return (
     <div className="retrain-agent-screen">
@@ -91,13 +95,51 @@ export const RetrainAgentScreen: React.FC = () => {
           style={{ display: 'none' }}
         />
       </div>
-      <div className="retrain-agent-screen-footer">
-        <ZoButton
-          label={'Upload & Train Agent'}
-          onClick={startAgentTraining}
-          className="retrain-agent-screen-footer-btn"
-        />
-      </div>
+      {!isEmpty(knowledgeFiles) && (
+        <div className="retrain-agent-screen-footer">
+          <ZoButton
+            label={'Upload & Train Agent'}
+            onClick={startAgentTraining}
+            className="retrain-agent-screen-footer-btn"
+          />
+        </div>
+      )}
+      {isEmpty(knowledgeFiles) && (
+        <div className="retrain-agent-screen-dialog">
+          <span className="retrain-agent-screen-dialog-text primary-font-semibold">
+            No knowledge file? Upload this sample to train the agent.
+          </span>
+          <div className="retrain-agent-screen-dialog-content">
+            <div className="dialog-file-card">
+              <img
+                src={SVGS.Document}
+                alt=""
+                className="dialog-file-card-icon"
+                width={24}
+                height={24}
+              />
+              <div className="dialog-file-card-details">
+                <span className="dialog-file-card-details-heading primary-font-regular">
+                  Sample document.txt
+                </span>
+              </div>
+            </div>
+            <div className="dialog-buttons">
+              <ZoButton
+                label={'View File'}
+                onClick={viewSampleFile}
+                className="dialog-btn view-btn"
+              />
+              <ZoButton
+                label={'Upload This File'}
+                onClick={uploadSampleFile}
+                className="dialog-btn upload-btn"
+                isLoading={uploadingSampleFile}
+              />
+            </div>
+          </div>
+        </div>
+      )}
       {isTraining && (
         <div className="retrain-agent-screen-training-overlay">
           <div className="retrain-agent-screen-training-drawer">

@@ -16,7 +16,7 @@ export const ViewSampleFileScreen: React.FC = () => {
           alt=""
           className="view-sample-file-screen-header-icon"
           onClick={() => {
-            navigate('/onboarding');
+            navigate(-1);
           }}
         />
         <span className="view-sample-file-screen-header-text primary-font-semibold">

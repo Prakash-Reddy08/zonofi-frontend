@@ -44,8 +44,9 @@
 
     &-top-strip {
       @include flexGap(row, 8px);
-      padding: 8px 12px;
-      background-color: #ffefd1;
+      padding: 10px 12px;
+      background-color: #f7cfc5;
+      align-items: center;
       justify-content: space-between;
       position: fixed;
       width: 100%;
@@ -66,6 +67,14 @@
 
       &-right {
         @include flexGap(row, 8px);
+
+        .text-btn {
+          font-size: 12px;
+          line-height: 16px;
+          letter-spacing: -0.24px;
+          color: #1dab62;
+          cursor: pointer;
+        }
 
         .strip-btn {
           width: fit-content;
