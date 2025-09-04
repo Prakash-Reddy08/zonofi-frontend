@@ -239,14 +239,14 @@ export const useMobileWhatsappSimulator = ({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
         messageText: msgText.trim(),
-        ...(msgText.toLowerCase().includes('hi') ? { intent: 'trial' } : {}),
+        intent: 'trial',
         _id: msgUUID,
       });
       publishWhatsappMessage({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
         text: msgText.trim(),
-        ...(!msgText.toLowerCase().includes('hi') ? { intent: 'trial' } : {}),
+        intent: 'trial',
         _id: msgUUID,
       });
       setMsgText('');
