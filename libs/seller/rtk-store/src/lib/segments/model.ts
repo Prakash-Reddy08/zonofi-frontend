@@ -97,7 +97,7 @@ export interface DynamicSegmentRule {
   id?: string;
   metricId: string;
   metricName: string;
-  metricPeriod?: string;
+  metricPeriod?: string | null;
   valueFrom?: string;
   valueTo?: string;
   operator: string;

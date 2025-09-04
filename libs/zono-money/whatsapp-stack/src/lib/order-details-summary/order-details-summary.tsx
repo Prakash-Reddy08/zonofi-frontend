@@ -86,9 +86,9 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         <span>{showOrderEdit ? 'Requirement' : 'Bill Details'}</span>
       </div>
       <div className="order-details-summary-items font-primary">
-        {summaryMemo?.map((item) => {
+        {summaryMemo?.map((item, i) => {
           return (
-            <div className="order-details-summary-item">
+            <div className="order-details-summary-item" key={i}>
               <span>{item?.name}</span>
               <span>{item?.value}</span>
             </div>

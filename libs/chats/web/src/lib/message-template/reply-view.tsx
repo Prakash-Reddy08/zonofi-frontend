@@ -41,7 +41,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   return (
     <div
       className="reply-view"
-      style={{ borderLeftColor: userNameColor }}
+      style={{ borderLeftColor: '#632BB5' }}
       onClick={() => {
         console.log(
           'msgId : ',

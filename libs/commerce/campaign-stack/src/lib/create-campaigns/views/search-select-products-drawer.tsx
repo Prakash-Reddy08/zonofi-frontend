@@ -9,6 +9,7 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   Tag,
+  Tooltip,
   getTagItem,
   globalStyles,
 } from '@zonofi/shared';
@@ -320,6 +321,7 @@ export const SearchSelectProductsDrawer: React.FC<
             alignItems: 'center',
             paddingLeft: 16,
             paddingRight: 16,
+            position: 'relative',
           }}
         >
           <CustomHeader

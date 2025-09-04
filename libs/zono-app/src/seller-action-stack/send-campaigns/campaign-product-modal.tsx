@@ -21,7 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { EmptyStateView, ModalWrapper, Text } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { useGetProductsList } from '../../hooks';
 import { usePagination } from '../../helpers';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';

@@ -246,6 +246,7 @@ import ERPSuccess from './svgs/erp-list-status-icons-2.svg';
 import ERPNotProcessed from './svgs/erp-list-status-icons-3.svg';
 import { ReactComponent as FreeProduct } from './svgs/free_product.svg';
 import { ReactComponent as DiscountOffer } from './svgs/discount_offer.svg';
+import { ReactComponent as EditIconBlack } from './svgs/edit-icon.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -479,6 +480,7 @@ export const Z_SVGS = {
   ERPNotProcessed,
   FreeProduct,
   DiscountOffer,
+  EditIconBlack,
 };
 
 export const Z_PNGS = {

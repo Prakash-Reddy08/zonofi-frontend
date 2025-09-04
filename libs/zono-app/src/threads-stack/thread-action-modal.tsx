@@ -9,7 +9,7 @@ import {
 import { BottomSheetModalWrapper, TouchableEvent } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Divider, Text } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 import { isIos } from '@zonofi/common';
 

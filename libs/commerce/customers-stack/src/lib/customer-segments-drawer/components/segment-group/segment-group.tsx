@@ -4,14 +4,14 @@ import { Channel } from '../channel/channel';
 import { SegmentItem } from '../segment-item/segment-item';
 import {
   Channel as ChannelType,
-  Folder,
-  RootCustomerGroups,
+  FolderItem,
+  CustomerGroupListItem,
   SubFolders,
 } from '@zonofi/seller-rtk-store';
 
 interface SegmentGroupProps {
-  folders?: SubFolders[];
-  channels?: RootCustomerGroups[];
+  folders?: FolderItem[];
+  channels?: CustomerGroupListItem[];
   selectedChannelIds: string[];
   toggleChecked: (id: string, value: boolean) => void;
 }

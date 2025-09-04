@@ -114,7 +114,6 @@ interface SignupSplashScreenProps {
   sellerDetails?: SellerDetails;
   setSellerDetails?: React.Dispatch<React.SetStateAction<SellerDetails>>;
 }
-
 export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
   onUpdateValue,
   sellerDetails,

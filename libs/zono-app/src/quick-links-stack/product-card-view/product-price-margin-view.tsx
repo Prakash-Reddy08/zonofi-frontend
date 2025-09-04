@@ -3,7 +3,7 @@ import { ProductVariants } from '@zonofi/seller-rtk-store';
 import React, { ReactNode } from 'react';
 import { View, Text, TextStyle } from 'react-native';
 import { colors, globalStyles } from '../../styles';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface ProductPriceMarginViewProps {
   item: ProductVariants;

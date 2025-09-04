@@ -19,6 +19,7 @@ import {
   addTrialBalanceTags,
   addVoucherTags,
   combineCustomerGroupsAndTrialBalance,
+  replaceSpecialCharacters,
 } from '../helpers/xml-helpers';
 
 const hasVoucher = (response: string) =>
@@ -127,7 +128,9 @@ export const TallyVoucherAPI = async ({
         )
       );
       console.log('voucherGroupsResponseafter1', voucherGroupsResponseafter);
-      voucherTypeNames = extractVoucherTypesForParents(voucherGroupsResponse);
+      voucherTypeNames = replaceSpecialCharacters(
+        extractVoucherTypesForParents(voucherGroupsResponse)
+      );
       console.log('voucherTypeNames1', voucherTypeNames);
 
       console.log('voucherGroupsResponse: ', voucherGroupsResponse);
@@ -136,6 +139,8 @@ export const TallyVoucherAPI = async ({
       let maxId = voucherGroupsResponseafter?.maxAlterId;
 
       if (minId === 0 && maxId === 0) {
+        //@ts-ignore
+        await window.electron.voucherNumbersReset();
         console.log(
           'No voucher data found: minAlterId and maxAlterId are both 0'
         );
@@ -306,7 +311,9 @@ export const TallyVoucherAPI = async ({
       });
 
       console.log('voucherGroupsResponse: ', voucherGroupsResponse);
-      voucherTypeNames = extractVoucherTypesForParents(voucherGroupsResponse);
+      voucherTypeNames = replaceSpecialCharacters(
+        extractVoucherTypesForParents(voucherGroupsResponse)
+      );
       console.log('voucherTypeNames2', voucherTypeNames);
 
       console.log('voucherGroupsResponse: ', voucherGroupsResponse);
@@ -347,6 +354,8 @@ export const TallyVoucherAPI = async ({
         let maxId = vouchersAlterIdsResponse?.maxAlterId;
 
         if (minId === 0 && maxId === 0) {
+          //@ts-ignore
+          await window.electron.voucherNumbersReset();
           console.log(
             'No voucher data found: minAlterId and maxAlterId are both 0'
           );

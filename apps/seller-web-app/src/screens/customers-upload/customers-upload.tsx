@@ -31,6 +31,8 @@ export const CustomersUpload: React.FC = () => {
     onUpdateColumnMapping,
     showWarning,
     setShowWarning,
+    rowNumber,
+    onRowNumberChange,
   } = useCustomersUpload();
 
   return (
@@ -70,6 +72,8 @@ export const CustomersUpload: React.FC = () => {
             mappedValue={mappedValue}
             totalValue={totalValue}
             percentage={percentage}
+            rowNumber={rowNumber}
+            onRowNumberChange={onRowNumberChange}
           />
         ) : activeStep === 'Customers' ? (
           <ERPCustomersPreview erpBatchId={uploadFileResponse?.data?.id} />

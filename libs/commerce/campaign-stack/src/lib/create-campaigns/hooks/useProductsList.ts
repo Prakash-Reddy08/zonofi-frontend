@@ -126,7 +126,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const checkboxData = {
     checkboxIcon: (() => {
       if (!campaignData.draftProductIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
 
       const currentPageIds =
@@ -145,7 +145,7 @@ export const useProductsList = (props: ProductListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;
@@ -186,7 +186,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const parsedCheckboxData = {
     checkboxIcon: (() => {
       if (!assignedParsedProductIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
 
       const currentPageIds =
@@ -197,7 +197,7 @@ export const useProductsList = (props: ProductListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;

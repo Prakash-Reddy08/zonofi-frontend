@@ -48,6 +48,7 @@ interface MessageBodyProps {
 const MessageBody: React.FC<MessageBodyProps> = ({ text, templateName }) => {
   if (text.length === 0) return null;
   const parts = (text || '')?.split(/(\*.*?\*|_.*?_)/g) || [];
+
   return (
     <div
       key="body"

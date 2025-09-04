@@ -163,6 +163,7 @@ const initialState: FiltersState = {
     },
     [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS]: undefined,
     [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS_DETAILS]: undefined,
+    [SiftScreenEnum.TYPEBOT_USER_RESPONSES]: undefined,
   },
   threadsFilters: {
     transactionStatus: {
@@ -657,6 +658,7 @@ export const filtersSlice = createSlice({
       }>
     ) {
       const currentSiftValue = state.sift[action.payload.screen];
+      console.log('currentSiftValue', currentSiftValue);
       if (currentSiftValue) {
         currentSiftValue[action.payload.key] = action.payload.value;
       }

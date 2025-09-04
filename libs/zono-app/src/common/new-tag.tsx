@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { Text } from './text';
 
 interface Props {

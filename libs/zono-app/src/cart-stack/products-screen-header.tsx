@@ -3,7 +3,7 @@ import { SharedValue } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { SectionSliderAll } from '../bottom-navigation-stack';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SVGS } from '../assets';
 import { Text } from '../common';
 

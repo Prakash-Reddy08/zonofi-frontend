@@ -19,7 +19,7 @@ import { ProductPriceMarginView } from './product-price-margin-view';
 import { ProductImage } from './product-image';
 import { AddToOrder } from '../../order-stack';
 import { SVGS } from '../../assets';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { useProductCardChecks } from '../../hooks';
 import { ActivityIndicator } from 'react-native-paper';
 import { ProductPromotionsAndDiscountsSection } from './product-promotions-discounts-section';

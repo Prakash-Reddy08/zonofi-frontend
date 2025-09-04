@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModalWrapper } from './bottom-sheet-modal-wrapper';
 import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar } from './animated-search-bar';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { Text } from './text';
 import { NextActionButton } from './next-action-button';

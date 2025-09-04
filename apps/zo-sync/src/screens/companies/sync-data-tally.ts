@@ -157,7 +157,6 @@ export const useSyncData = () => {
       await window.electron?.logCompany(activeCompanyName);
       await updatePreviousCompanyPreferences(finalSelectedCompany);
 
-      await handleInvoiceDocuments(pref, fetchAndUploadLocalFiles);
       await handleProductsAndCustomers(
         pref,
         config,
@@ -185,6 +184,7 @@ export const useSyncData = () => {
         companyCode,
         sellerWorkspaceId
       );
+      await handleInvoiceDocuments(pref, fetchAndUploadLocalFiles);
       await handleManualSyncCompletion(isManual);
       handleNavigationAfterSync(erpSystemCode, config, navigate, isManual);
       // Upload log files
@@ -311,8 +311,6 @@ export const useSyncData = () => {
         salesOrderApi,
         sellerWorkspaceId
       );
-      console.log('after sales order call');
-
       await updateLatestAuditLogDate(ordersArray, prefs);
 
       const updatedJson = await filterCancelledOrders(
@@ -330,6 +328,11 @@ export const useSyncData = () => {
 
       console.log('updated json', updatedJson);
       await saveSalesOrders(updatedJson);
+      if (ordersArray.length > 0) {
+        toast.success('Successfully synced orders');
+      } else {
+        toast.error('No orders to sync');
+      }
 
       if (isManual) {
         await updatePreviousCompanyPreferences(finalSelectedCompany);
@@ -341,17 +344,6 @@ export const useSyncData = () => {
       setOrderLoading(false);
     } catch (error) {
       console.error('Error in SyncOrder:', error);
-      // @ts-ignore
-      const pref = await window.electron?.getPreferences();
-      // @ts-ignore
-      await window.electron?.setPreferences({
-        ...pref,
-        settings: {
-          ...pref?.settings,
-          totalBatches: '0',
-          uploadedBatches: '0',
-        },
-      });
 
       // Upload log files
       await uploadLogFiles();

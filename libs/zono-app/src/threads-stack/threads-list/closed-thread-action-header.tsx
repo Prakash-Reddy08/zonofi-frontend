@@ -1,13 +1,14 @@
 import React from 'react';
 import { colors, globalStyles } from '../../styles';
 import { Text, TouchableEvent } from '../../common';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import {
   getClosedIssueThreads,
   TrackEventType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../../locales';
 
 export const ClosedThreadActionHeader: React.FC = () => {
   const navigation = useNavigation();

@@ -35,10 +35,15 @@ export const PaymentSuccess: React.FC<PaymentSuccessProps> = ({
           />
           <div className="success-text">
             <div className="primary-font-semibold">Payment Successful!</div>
-            <div className="primary-font-regular">
-              Thank you for your payment of {formattedPrice}.<br />
-              Your {plan.name} plan has been activated and is now live from
-              today.
+            <div style={{ fontSize: '14px', color: '#595959' }}>
+              <span className="primary-font-regular">
+                Thank you for your payment of {formattedPrice}.{' '}
+              </span>
+              <br />
+              <span className="primary-font-semibold">
+                Your {plan.name} plan has been activated and is now live from
+                today.
+              </span>
             </div>
           </div>
           <ZoButton

@@ -1,6 +1,6 @@
 import React, { Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SVGS } from '../assets';
 import { ThreadActionModal } from '../threads-stack';
 import { colors } from '../styles';

@@ -10,7 +10,7 @@ import {
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import { formatAddress } from '../helpers';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { FirmDetailsErrorKeys, InputKeyboardType } from '../types';
 import { pincodeValidate } from '@zonofi/common';
 import { SVGS } from '../assets';

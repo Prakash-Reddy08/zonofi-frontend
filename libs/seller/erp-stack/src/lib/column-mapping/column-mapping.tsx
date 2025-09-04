@@ -1,11 +1,12 @@
 import React, { useContext } from 'react';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { ERPGridView } from './grid-view';
 import { ListData } from '@zonofi/seller-rtk-store';
 import { LinearProgress } from '@mui/material';
 import './column-mapping.scss';
 import { ColumnMappingDropDown, TextPair } from '../helpers';
+import { ZoInputText, ZoTooltip } from '@zonofi/zo-components';
 
 interface ColumnMappingProps {
   onSubmit: () => any;
@@ -21,6 +22,8 @@ interface ColumnMappingProps {
   mappedValue: number;
   totalValue: number;
   percentage: number;
+  rowNumber: number;
+  onRowNumberChange: (rowNumber: number) => void;
 }
 
 export const ColumnMapping: React.FC<ColumnMappingProps> = ({
@@ -37,6 +40,8 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
   mappedValue = 0,
   totalValue = 0,
   percentage = 0,
+  rowNumber,
+  onRowNumberChange,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -73,14 +78,45 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
           <CustomHeader
             customHeight={50}
             left={['heading']}
-            right={[]}
+            right={['other']}
             heading={{
               text: `${activeMaster} Column Mapping`,
             }}
             subHeading={{
               text: 'Map Zotok master data columns with uploaded file columns',
             }}
+            extraJSXElements={[
+              <ZoInputText
+                name=""
+                onBlur={() => {}}
+                title="Header starts from Row"
+                inputFieldProps={{
+                  name: '',
+                  value: rowNumber,
+                  onChange: (e) => {
+                    onRowNumberChange?.(e.target.valueAsNumber);
+                  },
+                  type: 'number',
+                }}
+                required
+                endAdornment={
+                  <ZoTooltip
+                    title={
+                      '👉 It means which row in your sheet should be treated as the header row (the row that contains the column names or titles, like “Customer Name, Mobile Number, Firm Name, etc...”).'
+                    }
+                    placement="bottom"
+                  >
+                    <img src={SHARED_SVGS.Info} width={20} alt="" />
+                  </ZoTooltip>
+                }
+              />,
+            ]}
           />
+        </div>
+        <div className="row-number-info-warning primary-font-regular">
+          <img src={SHARED_SVGS.InfoIconBlack} width={16} height={16} alt="" />{' '}
+          Enter the row number on the top right from where column mapping should
+          begin
         </div>
         <div className="column-mapping-body">
           <AllInclusiveTable

@@ -108,7 +108,12 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       }`}
       data-key={msgId}
     >
-      <div className="message-template tertiary-font-regular">
+      {/* <div className="message-template tertiary-font-regular"> */}
+      <div
+        className={`message-template tertiary-font-regular ${
+          repliedForMessage || repliedForMessageData ? 'has-reply' : ''
+        }`}
+      >
         {isForwarded && (
           <div
             className="forwarded-msg comms-font-size-small"
@@ -215,7 +220,8 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                   disabled={isDisabled}
                   startIcon={
                     type === TemplateButtonTypeEnum.QUICK_REPLY ? (
-                      <ReplyIcon fontSize="small" />
+                      // <ReplyIcon fontSize="small" />
+                      <img src={SHARED_SVGS.ArrowLeftIcon} />
                     ) : type === TemplateButtonTypeEnum.URL ? (
                       <LaunchIcon fontSize="small" />
                     ) : type === TemplateButtonTypeEnum.INTERACTIVE ? (

@@ -57,7 +57,7 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
           <span
             className={`simulator-layout-left-body-heading ${
               contentIndex && contentIndex === 5 ? 'heading-override' : ''
-            } primary-font-bold`}
+            } primary-font-semibold`}
           >
             {leftBodyHeading}
           </span>
@@ -67,13 +67,17 @@ export const SimulatorLayout: React.FC<SimulatorLayoutScreenProps> = ({
                 {leftBodyItems?.map((item: BodyItem) => {
                   return (
                     <div className="body-description-item">
-                      {item?.image}
-                      <span className="body-description-item-heading primary-font-semibold">
-                        {item?.title}
-                      </span>
-                      <span className="body-description-item-content primary-font-regular">
-                        {item?.description}
-                      </span>
+                      <div className="body-description-item-left">
+                        {item?.image}
+                      </div>
+                      <div className="body-description-item-right">
+                        <span className="body-description-item-right-heading primary-font-semibold">
+                          {item?.title}
+                        </span>
+                        <span className="body-description-item-right-content primary-font-regular">
+                          {item?.description}
+                        </span>
+                      </div>
                     </div>
                   );
                 })}

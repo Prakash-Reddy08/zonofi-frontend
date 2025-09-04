@@ -32,6 +32,8 @@ import {
   authenticate,
   onAuthSuccess,
   getToken,
+  finService,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -39,6 +41,7 @@ import {
   ALL_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   SUPPORT_USER_ROUTES,
+  USERS_LIST,
 } from '@zonofi/shared';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
 import _ from 'lodash';
@@ -168,10 +171,16 @@ const AppNavigator: React.FC = () => {
       .includes(location.pathname);
 
     if (isAuthenticated && isOnboardingPath) {
-      navigate(ALL_ROUTES.HOME_PAGE.path, {
-        replace: true,
-        state: { refUrl: location.pathname + location.search },
-      });
+      if (loggedInUserType === 'super-admin') {
+        navigate(USERS_LIST.PRINCIPAL_USERS);
+      } else if (loggedInUserType === 'support') {
+        navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+      } else {
+        navigate(ALL_ROUTES.HOME_PAGE.path, {
+          replace: true,
+          state: { refUrl: location.pathname + location.search },
+        });
+      }
     } else if (!isAuthenticated && !isOnboardingPath) {
       navigate(ALL_ROUTES.LOGIN.path, {
         replace: true,
@@ -184,6 +193,7 @@ const AppNavigator: React.FC = () => {
     if (encodedData) {
       const decodedString = atob(encodedData);
       const parsedData = JSON.parse(decodedString);
+      finService.trackEvent(TrackEventType.SIGNUP_DESKTOP_LOGIN);
 
       dispatch(onAuthSuccess(parsedData));
       dispatch(authenticate());
@@ -237,6 +247,9 @@ const AppNavigator: React.FC = () => {
     isAuthenticated &&
     onboardingRoutes.map(({ value }) => value).includes(location.pathname)
   ) {
+    if (loggedInUserType === 'super-admin' || loggedInUserType === 'support') {
+      return undefined;
+    }
     return (
       <Navigate
         to={ALL_ROUTES.HOME_PAGE.path}

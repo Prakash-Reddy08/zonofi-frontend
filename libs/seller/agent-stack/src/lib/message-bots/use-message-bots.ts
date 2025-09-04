@@ -1,6 +1,7 @@
 import { getConfigValue } from '@zonofi/common';
 import {
   getPaginationKey,
+  getRefreshToken,
   getSearchKey,
   getToken,
   getWorkspaceId,
@@ -9,14 +10,17 @@ import {
   useLazyListMessageBotsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 export const useMessageBots = () => {
+  const [params] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
   const searchText = useAppSelector(getSearchKey);
   const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
   const tabs = ['Default', 'Custom Flows'];
-
+  const queryTab = params.get('tab');
   const [selectedTab, setSelectedTab] = useState(0);
 
   const [pageNo, setPageNo] = useState(1);
@@ -43,7 +47,7 @@ export const useMessageBots = () => {
     window.open(
       `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/create?token=${token}`
+      }.zotok.ai/typebots/create?token=${token}&refreshToken=${refreshToken}`
     );
   };
 
@@ -97,6 +101,12 @@ export const useMessageBots = () => {
   const onCancelSearch = () => {
     handleListBotSearchAPI(false);
   };
+
+  useEffect(() => {
+    if (queryTab === '1') {
+      setSelectedTab(1);
+    }
+  }, [queryTab]);
 
   return {
     pageNo,

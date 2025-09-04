@@ -34,13 +34,13 @@ import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   DEFAULT_DATE_RANGE_MAP,
-  Strings,
   ZONOAPPROUTES,
 } from '../constants';
 import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
 import { getSelectedFilterIds } from '../smart-filter';
+import { Strings } from '../locales';
 import { ActivityIndicator } from 'react-native-paper';
 
 interface OrdersViewProps {

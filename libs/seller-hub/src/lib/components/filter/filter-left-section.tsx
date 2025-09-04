@@ -31,7 +31,7 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
   const hasSortFilters = useMemo(() => !isEmpty(sortOptions), [sortOptions]);
   const hasDateRangeFilter = useMemo(
     () => !isUndefined(dateRangeFromUrl),
-    [dateRangeFromUrl],
+    [dateRangeFromUrl]
   );
 
   const allFilters = useMemo(() => {

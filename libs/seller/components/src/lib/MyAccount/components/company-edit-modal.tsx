@@ -315,7 +315,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
           <img src={SHARED_SVGS.InfoIconBlack} alt="" />
           The Company Name, GSTIN, and Valid Till date are verified credentials
           from the GST portal and cannot be edited. For any further assistance,
-          please contact Zötok Support.
+          please contact ZöTok Support.
         </div>
         <div className="company-address">
           <div className="company-address-title primary-font-semibold">

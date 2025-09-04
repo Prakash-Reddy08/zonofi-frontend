@@ -6,7 +6,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
@@ -17,6 +17,7 @@ import { Text } from '../common';
 import { SalesClockInCard } from './sales-clockin-card';
 import { padStartZero } from '../helpers';
 import { TripStockCard } from './trip-stock-card';
+import { Strings } from '../locales';
 
 interface SalesMetricsCardProps {
   dateRange: DateRangeInString;

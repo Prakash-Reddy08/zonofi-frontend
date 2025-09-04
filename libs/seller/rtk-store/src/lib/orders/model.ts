@@ -969,6 +969,7 @@ export interface AddItemToActiveOrderRequest {
   fullFillmentLocationId?: string;
   poFileId?: string;
   lines: Line[];
+  notes?: Record<string, any>;
 }
 
 export interface Line {
@@ -1374,6 +1375,7 @@ export interface PoOrderDetailsResponse {
   customerName: string;
   customerFirmName?: string;
   total: string;
+  notes?: Record<string, any>;
   totalWithTax: string;
   tax: string;
   discount: string;
@@ -1381,6 +1383,7 @@ export interface PoOrderDetailsResponse {
   discountedPrice: string;
   discountedPriceWithTax: string;
   userType: string;
+  shippingAddress: any;
   userName: string;
   companyName: string;
   orderedBy: string;
@@ -1704,6 +1707,7 @@ export interface UpdateOrderRequest {
     orderId?: string;
     customerId: string;
     lines?: UpdatedLine[];
+    notes?: Record<string, any>;
     poFileId?: string;
     discount?: number;
     discountType?: DiscountType;
@@ -2375,3 +2379,42 @@ export interface CreateTrailOrderRequest {
 }
 
 export interface CreateTrailOrderResponse {}
+
+export interface Properties {
+  type: string;
+  minLength?: number;
+  maxLength?: number;
+  properties: Properties;
+  required: string[];
+}
+
+export type OrderNoteProperties = Record<string, Properties>;
+
+export interface JsonSchema {
+  type: string;
+  required?: string[];
+  format?: string;
+  properties?: Record<string, JsonSchema>;
+  maxLength?: number;
+  minLength?: number;
+}
+
+export interface FieldDefinition {
+  required: boolean;
+  type: string;
+  format?: string;
+  constraints?: {
+    maxLength?: number;
+    minLength?: number;
+  };
+}
+
+export type SchemaFields = Record<string, FieldDefinition>;
+
+export interface CreateOrderNoteRequest {
+  sellerWorkspaceId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: JsonSchema;
+}

@@ -17,6 +17,7 @@ import {
   updateActionToastDataVisibility,
   updateIsSchemesEmpty,
   useCreateTrailSchemeMutation,
+  useUpdateProductSchemeMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -124,6 +125,8 @@ export const SchemesScreen: React.FC = () => {
     useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
+  const [schemeUpdateApi, schemeUpdateAPIResponse] =
+    useUpdateProductSchemeMutation();
   const [createTrailSchemeReq, createTrailSchemeRes] =
     useCreateTrailSchemeMutation();
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
@@ -185,6 +188,26 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [appliedFilters?.calendarInputItem]);
 
+  const updateSchemeDetails = (
+    shouldDelete = false,
+    isActive = false,
+    promotionCode = ''
+  ) => {
+    const schemeObj = {
+      promotionCode: promotionCode,
+    };
+    if (shouldDelete) {
+      schemeObj['isDeleted'] = true;
+      schemeObj['enabled'] = isActive;
+    } else {
+      schemeObj['enabled'] = !isActive;
+    }
+    schemeUpdateApi({
+      workspaceId: workspaceId,
+      payload: schemeObj,
+    });
+  };
+
   const getData = (
     filter: {
       promotionType: string;
@@ -193,8 +216,8 @@ export const SchemesScreen: React.FC = () => {
     divisionFilter: string[],
     cfaFilter: string[],
     dispatchFilters?: boolean,
-    startDate?: Date,
-    endDate?: Date
+    startDate?: Date | string,
+    endDate?: Date | string
   ) => {
     if (sortBy === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
@@ -211,8 +234,12 @@ export const SchemesScreen: React.FC = () => {
         sortBy: sortBy,
         includeCFA: true,
         includeProducts: true,
-        startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
-        endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
+        startDate: startDate
+          ? moment(startDate?.toString()).format('YYYY-MM-DD')
+          : '',
+        endDate: endDate
+          ? moment(endDate?.toString()).format('YYYY-MM-DD')
+          : '',
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
@@ -237,10 +264,8 @@ export const SchemesScreen: React.FC = () => {
       : [];
     const startDate = selectedDateFilters?.[0]
       ? dateSelectionRange?.startDate
-      : moment().subtract(30, 'days').toDate();
-    const endDate = selectedDateFilters?.[0]
-      ? dateSelectionRange?.endDate
-      : moment().toDate();
+      : '';
+    const endDate = selectedDateFilters?.[0] ? dateSelectionRange?.endDate : '';
 
     const selectedDivisions = getSelectedIds(ListInputItemOptions.divisions);
     const selectedCFAs = getSelectedIds(ListInputItemOptions.cfa);
@@ -282,7 +307,7 @@ export const SchemesScreen: React.FC = () => {
         setShowSearchCard(true);
         handleSearch('searchTerm');
       }
-      if (searchTerm.length === 0) {
+      if (searchTerm.length === 0 || schemeUpdateAPIResponse?.isSuccess) {
         setSchemeFilters();
       }
     },
@@ -297,6 +322,7 @@ export const SchemesScreen: React.FC = () => {
       editIcon,
       tokenValue,
       searchTerm,
+      schemeUpdateAPIResponse,
     ] // dependencies
   );
 
@@ -737,6 +763,7 @@ export const SchemesScreen: React.FC = () => {
               setSelectedIds={setSelectedIds}
               setSelectedRows={setSelectedRows}
               isFilterSelected={isFilterSelected}
+              updateSchemeDetails={updateSchemeDetails}
               selectedRows={selectedRows}
               sortDirection={sortDirection}
               setSortBy={setSortBy}

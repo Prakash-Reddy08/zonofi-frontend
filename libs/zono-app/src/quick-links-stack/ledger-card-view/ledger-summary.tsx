@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
 import { IconInfoBox } from '../../bottom-navigation-stack';
 import { SVGS } from '../../assets';
-import { DEFAULT_DATE_RANGE_MAP, Strings } from '../../constants';
+import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { getCalculatedAmount } from '@zonofi/common';
 import {
@@ -20,6 +20,7 @@ import moment from 'moment';
 import { InviteUserType } from '../../types';
 import { isEmpty } from 'lodash';
 import { getSelectedFilterIds } from '../../smart-filter';
+import { Strings } from '../../locales';
 
 interface LedgerSummaryProps {}
 
