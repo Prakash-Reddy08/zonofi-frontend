@@ -20,7 +20,7 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   onUpdateOrderNotes = () => {},
   status = '',
   customerId = '',
-  shippingAddress,
+  shippingAddress = {},
 }) => {
   const {
     orderNoteFromEditor,
