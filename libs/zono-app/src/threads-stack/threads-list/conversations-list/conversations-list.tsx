@@ -2,10 +2,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import {
   ConversationData,
+  dispatch,
+  getCurrentConversation,
   getMobileAppliedFilterByScreen,
   getWorkspaceId,
   ListFilterKeys,
   MobileSiftScreen,
+  updateCurrentConversation,
   useAppSelector,
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
@@ -22,8 +25,17 @@ import { usePagination } from '../../../helpers';
 import { ActivityIndicator } from 'react-native-paper';
 import { ConversationCard } from './conversation-card';
 
-export const ConversationsList: React.FC = () => {
+interface ConversationsListProps {
+  onMorePress: (val: { id: string; name: string; status: string }) => void;
+  onAssignMemberPress: (val: { id: string; name: string }) => void;
+}
+
+export const ConversationsList: React.FC<ConversationsListProps> = ({
+  onMorePress,
+  onAssignMemberPress,
+}) => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const currentConversation = useAppSelector(getCurrentConversation);
 
   const [fetchConversationsApi, conversationsApiResponse] =
     useLazyGetConversationsQuery();
@@ -44,9 +56,6 @@ export const ConversationsList: React.FC = () => {
   }, [appliedFilters]);
 
   useEffect(() => {
-    resetPageNo();
-    setNextToken(undefined);
-
     fetchConversationStatuses({
       sellerWorkspaceId: workspaceId,
     });
@@ -79,6 +88,16 @@ export const ConversationsList: React.FC = () => {
     }, [appliedFilters, nextToken]),
   );
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        resetPageNo();
+        setNextToken(undefined);
+        dispatch(updateCurrentConversation(null));
+      };
+    }, []),
+  );
+
   useEffect(() => {
     if (conversationsApiResponse.isSuccess && conversationsApiResponse.data) {
       const newData = conversationsApiResponse.data.data ?? [];
@@ -98,6 +117,18 @@ export const ConversationsList: React.FC = () => {
       });
     }
   }, [conversationsApiResponse, nextToken]);
+
+  useEffect(() => {
+    if (currentConversation && currentConversation.conversationId) {
+      setConversationsData((prevData) =>
+        prevData.map((conv) =>
+          conv.conversationId === currentConversation.conversationId
+            ? { ...conv, status: currentConversation.status }
+            : conv,
+        ),
+      );
+    }
+  }, [currentConversation]);
 
   useEffect(() => {
     paginate(
@@ -155,8 +186,12 @@ export const ConversationsList: React.FC = () => {
               key={item?.conversationId}
               item={item}
               onItemPress={() => {}}
-              onMorePress={() => {}}
-              onAssignPress={() => {}}
+              onMorePress={(id, name, status) =>
+                onMorePress({ id, name, status })
+              }
+              onAssignMemberPress={(id, name) =>
+                onAssignMemberPress({ id, name })
+              }
               onSwipeOpen={handleSwipeOpen}
               onSwipeClose={handleSwipeClose}
             />

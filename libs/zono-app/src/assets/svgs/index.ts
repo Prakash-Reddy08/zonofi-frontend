@@ -264,7 +264,6 @@ import SmallCross from './small-close.svg';
 import DispatchNote from './dispatch-note.svg';
 import Company from './firm_company.svg';
 import Map from './map.svg';
-
 import DispatchAddress from './dispatch-note/dispatch-address.svg';
 import DispatchBox from './dispatch-note/dispatch-box.svg';
 import DispatchCalendar from './dispatch-note/dispatch-calendar.svg';
@@ -285,8 +284,16 @@ import Share from './share.svg';
 import UserGreen from './user-green.svg';
 import ThreeDotFrame from './three-dot-frame.svg';
 import UserFrame from './user-frame.svg';
+import ChangeStatus from './change-status.svg';
+import ChatMessagePurple from './chat_message-purple.svg';
+import FlagGreen from './flag-green.svg';
+import SandTimerBrown from './sand-timer-brown.svg';
 
 export const SVGS = {
+  SandTimerBrown,
+  FlagGreen,
+  ChatMessagePurple,
+  ChangeStatus,
   UserFrame,
   ThreeDotFrame,
   UserGreen,

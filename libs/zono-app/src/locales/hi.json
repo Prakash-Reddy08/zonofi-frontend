@@ -569,6 +569,7 @@
   "SEND_MESSAGE": "संदेश भेजें",
   "LOCK_USER": "उपयोगकर्ता लॉक करें",
   "SUMMARY": "सारांश",
+  "AASIGNED": "सौंपा गया",
   "ASSIGNED_CFA": "असाइन किए गए CFA",
   "NO_CUSTOMER_DETAILS": "कोई ग्राहक विवरण उपलब्ध नहीं है।",
   "CUSTOMER_FIRM_DETAILS": "ग्राहक फर्म विवरण",
@@ -1149,5 +1150,6 @@
   "CUSTOMER_FIRM_NAME": "ग्राहक फर्म का नाम",
   "SHARE_DETAILS": "विवरण साझा करें",
   "CONVERSATIONS": "वार्तालाप",
-  "MORE": "और"
+  "MORE": "और",
+  "CHANGE_STATUS": "स्थिति बदलें"
 }

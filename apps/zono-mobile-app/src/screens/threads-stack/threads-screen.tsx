@@ -110,6 +110,8 @@ export const ThreadsScreen: React.FC<
         selectedTab={selectedTab}
         setSelectedTab={setSelectedTab}
         onActiveCheckIn={handleActiveCheckinModal}
+        onMorePress={(val) => ref.current?.onShowMoreModal(val)}
+        onAssignMemberPress={(val) => ref.current?.onAssignMembersModal(val)}
       />
       <ThreadsModalGroup ref={ref} filterScreen={filterScreen} />
     </ScreenWrapper>

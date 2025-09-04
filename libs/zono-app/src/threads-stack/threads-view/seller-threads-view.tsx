@@ -23,12 +23,16 @@ interface SellerThreadsViewProps {
   selectedTab: number;
   setSelectedTab: (val: number) => void;
   onActiveCheckIn: () => void;
+  onMorePress: (val: { id: string; name: string; status: string }) => void;
+  onAssignMemberPress: (val: { id: string; name: string }) => void;
 }
 
 const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   selectedTab,
   setSelectedTab,
   onActiveCheckIn,
+  onMorePress,
+  onAssignMemberPress,
 }) => {
   const pagerViewRef = React.useRef<PagerView>(null);
   const tabViewRef = React.useRef<ScrollView>(null);
@@ -79,7 +83,12 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   );
 
   const Tabs: Record<ThreadsScreenTabs, JSX.Element> = {
-    [ThreadsScreenTabs.Conversations]: <ConversationsList />,
+    [ThreadsScreenTabs.Conversations]: (
+      <ConversationsList
+        onMorePress={(val) => onMorePress(val)}
+        onAssignMemberPress={(val) => onAssignMemberPress(val)}
+      />
+    ),
     [ThreadsScreenTabs.Routes]: <RoutesList />,
     [ThreadsScreenTabs.Customers]: (
       <CustomersList onActiveCheckIn={onActiveCheckIn} />

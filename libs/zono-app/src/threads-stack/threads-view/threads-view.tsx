@@ -11,6 +11,8 @@ interface ThreadsViewProps {
   setSelectedTab: (val: number) => void;
   filterScreen?: MobileSiftScreen;
   onActiveCheckIn: () => void;
+  onMorePress: (val: { id: string; name: string; status: string }) => void;
+  onAssignMemberPress: (val: { id: string; name: string }) => void;
 }
 
 export const ThreadsView: React.FC<ThreadsViewProps> = React.memo((props) => {

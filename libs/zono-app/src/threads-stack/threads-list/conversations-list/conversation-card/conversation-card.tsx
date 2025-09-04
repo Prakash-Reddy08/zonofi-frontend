@@ -29,8 +29,8 @@ import Reanimated, {
 interface ConversationCardProps {
   item: ConversationData;
   onItemPress: (item: ConversationData) => void;
-  onMorePress?: () => void;
-  onAssignPress?: () => void;
+  onMorePress?: (conversationId: string, name: string, status: string) => void;
+  onAssignMemberPress?: (conversationId: string, name: string) => void;
   onSwipeOpen?: () => void;
   onSwipeClose?: () => void;
 }
@@ -39,7 +39,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   item,
   onItemPress,
   onMorePress,
-  onAssignPress,
+  onAssignMemberPress,
   onSwipeOpen,
   onSwipeClose,
 }) => {
@@ -69,7 +69,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
           borderTopRightRadius: 6,
           borderBottomRightRadius: 6,
         },
-        onPress: onAssignPress,
+        onPress: onAssignMemberPress,
       },
     ];
 
@@ -100,7 +100,13 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
                 { backgroundColor: bgColor },
                 borderStyles,
               ]}
-              onPress={onPress}
+              onPress={() => {
+                onPress?.(
+                  item?.conversationId,
+                  item?.customerName ?? '',
+                  item.status,
+                );
+              }}
             >
               {icon}
               <Text
