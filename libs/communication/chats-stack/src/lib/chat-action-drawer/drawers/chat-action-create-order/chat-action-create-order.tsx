@@ -124,6 +124,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     handleDownloadXLSX,
     orderNotes,
     setOrderNotes,
+    shippingAddress,
   } = useChatActionCreateOrder();
 
   return (
@@ -174,6 +175,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                     onReplace={onReplace}
                     orderNotes={orderNotes}
                     setOrderNotes={setOrderNotes}
+                    shippingAddress={shippingAddress}
                     onChangeQuantity={onChangeQuantity}
                     editOrderResponse={editOrderResponse}
                     footerRef={footerRef}
