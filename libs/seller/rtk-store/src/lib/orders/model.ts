@@ -74,6 +74,8 @@ export interface CreateOrderResponse {
   showPrice: boolean;
   distributorFirmName?: string;
   tags?: { id: number; name: string }[];
+  shippingAddress: any;
+  notes?: Record<string, any>;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -1375,7 +1377,7 @@ export interface PoOrderDetailsResponse {
   customerName: string;
   customerFirmName?: string;
   total: string;
-  notes?: Record<string, any>;
+  ShippingAddress: any;
   totalWithTax: string;
   tax: string;
   discount: string;
@@ -1403,6 +1405,7 @@ export interface PoOrderDetailsResponse {
     parsedOutput: string;
   }[];
   subTotal?: string;
+  notes?: Record<string, any>;
 }
 
 export interface PoDetailsSummaryData {
