@@ -5,10 +5,9 @@ import {
   useLazyGetOrderNoteQuery,
   getWorkspaceId,
   JsonSchema,
-  useUpdateActiveOrderItemMutation,
   POLines,
-  Line,
-  AddItemToActiveOrderRequest,
+  useEditOrderMutation,
+  UpdateOrderRequest,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 
@@ -26,33 +25,26 @@ export const useOrderNote = () => {
   const [getOrderNoteData, orderNoteRes] = useLazyGetOrderNoteQuery();
   const [updateOrderNoteData, updateOrderNoteRes] =
     useCreateOrderNoteMutation();
-  const [udpateActiveOrderNoteValues, updateActiveOrderNoteValuesRes] =
-    useUpdateActiveOrderItemMutation();
+  const [udpateOrderNoteValues, updateOrderNoteValuesRes] =
+    useEditOrderMutation();
 
   const getOrderNoteApi = () => {
     getOrderNoteData({ sellerWorkspaceId });
   };
 
   const updateOrderNoteValues = (
-    lines: POLines[],
     customerId: string,
     notes: Record<string, any>
   ) => {
-    const line = lines?.map((line) => ({
-      productVariantId: line?.productVariantId,
-      quantity: line?.quantity,
-    })) as Line[];
     const payload = {
       body: {
         customerId: customerId,
         sellerWorkspaceId,
-        source: 'manual',
-        lines: line,
         notes: notes,
-      } as AddItemToActiveOrderRequest,
-      sellerWorkspaceId,
-    };
-    udpateActiveOrderNoteValues(payload);
+      } as UpdateOrderRequest['body'],
+      workspaceId: sellerWorkspaceId,
+    } as UpdateOrderRequest;
+    udpateOrderNoteValues(payload);
   };
 
   const updateOrderNote = () => {
@@ -94,5 +86,6 @@ export const useOrderNote = () => {
     updateOrderNoteRes,
     schemaUpdateStatus,
     updateOrderNoteValues,
+    updateOrderNoteValuesRes,
   };
 };

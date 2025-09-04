@@ -129,6 +129,7 @@ export const useCreateOrderWorkbook = ({
   const isUserAllowedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
   ]);
+  const [selected, setSelected] = useState<number>(0);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showKeys, setShowKeys] = useState(true);
   const [searchKey, setSearchKey] = useState('');
@@ -1009,5 +1010,8 @@ export const useCreateOrderWorkbook = ({
     tableRef,
     dropDownMaxHeight,
     publishToBotAPIResponse,
+    selected,
+    setSelected,
+    customerId,
   };
 };

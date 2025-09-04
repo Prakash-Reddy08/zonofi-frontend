@@ -1,28 +1,33 @@
 import React, { useEffect, useState } from 'react';
 import './order-note-display.scss';
-import _, { debounce, isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import { convertSchemaToFields, POLines } from '@zonofi/seller-rtk-store';
 import { useOrderNote } from '../order-note-editor/use-order-note';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { ZoButton } from '@zonofi/zo-components';
+import moment from 'moment';
 
 interface OrderNoteDisplayProps {
   orderNoteData: Record<string, any>;
-  isEdit?: boolean;
   onUpdateOrderNotes?: (orderNotesData: Record<string, any>) => void;
   status?: string;
   lines?: POLines[];
   customerId?: string;
+  shippingAddress?: any;
 }
 export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   orderNoteData,
-  isEdit = false,
   onUpdateOrderNotes = () => {},
   status = '',
   lines = [] as POLines[],
   customerId = '',
+  shippingAddress,
 }) => {
-  const { orderNoteFromEditor, updateOrderNoteValues } = useOrderNote();
+  const {
+    orderNoteFromEditor,
+    updateOrderNoteValues,
+    updateOrderNoteValuesRes,
+  } = useOrderNote();
 
   const orderNotes =
     orderNoteData ??
@@ -31,6 +36,10 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   const [orderNotesKeyValue, setOrderNotesKeyValue] = useState<
     Record<string, any>
   >({} as Record<string, any>);
+  const [inputValues, setInputValues] = useState<Record<string, string>>({});
+  const [inputError, setInputError] = useState<Record<string, string>>(
+    {} as Record<string, string>
+  );
 
   console.log(
     'orderNoteFromEditor : ',
@@ -54,49 +63,81 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   return !isEmpty(orderNotes) ? (
     <div className="order-note-display">
       {Object.entries(orderNotes)?.map(([key, value], idx) => {
+        console.log('key : value', { key, value });
         return (
-          <span className="order-note-display-item" key={idx}>
-            <span className="order-note-display-item-key primary-font-semibold">
-              {_.startCase(_.camelCase(key))}
+          <div className="order-note-display-item" key={idx}>
+            <span className="order-note-display-item-key primary-font-semibold seller-font-size-medium">
+              {key}
             </span>{' '}
-            {isEdit ? (
-              <input
-                className="order-note-display-item-input primary-font-regular"
-                type={value?.type}
-                onChange={(e) => {
-                  console.log('key : ', key);
-                  debounce(
-                    () =>
-                      setOrderNotesKeyValue((prev) => ({
+            <input
+              className={`order-note-display-item-input ${
+                inputError[key] && inputError[key]?.length > 0 ? 'error' : ''
+              } primary-font-regular seller-font-size-medium`}
+              type={value?.type || 'text'}
+              value={
+                inputValues[key] ??
+                (typeof value === 'string' || typeof value === 'number'
+                  ? value.toString()
+                  : '')
+              }
+              onChange={(e) => {
+                const inputVal = e.target.value;
+
+                // always update UI value
+                setInputValues((prev) => ({
+                  ...prev,
+                  [key]: inputVal,
+                }));
+
+                setOrderNotesKeyValue((prev) => {
+                  let newVal: any = inputVal;
+
+                  if (typeof value === 'number') {
+                    newVal = Number(inputVal);
+                    setInputError((prev) => ({ ...prev, [key]: '' }));
+                  } else if (
+                    value?.type === 'string' &&
+                    value?.format === 'date-time'
+                  ) {
+                    const parsed = moment(inputVal, 'DD-MM-YYYY HH:mm A', true);
+                    if (parsed.isValid()) {
+                      newVal = parsed.toDate().toISOString();
+                      setInputError((prev) => ({ ...prev, [key]: '' }));
+                    } else {
+                      newVal = null; // don’t store invalid ISO
+                      setInputError((prev) => ({
                         ...prev,
-                        [key]:
-                          typeof value === 'string'
-                            ? e.target.value
-                            : Number(e.target.value),
-                      })),
-                    200
-                  )();
-                  onUpdateOrderNotes(e);
-                }}
-              />
-            ) : (
-              <span className="order-note-display-item-value primary-font-regular">
-                {typeof value === 'string' || typeof value === 'number'
-                  ? value
-                  : '-'}
-              </span>
-            )}
-          </span>
+                        [key]: 'Invalid Date',
+                      }));
+                    }
+                  }
+
+                  return {
+                    ...prev,
+                    [key]: newVal,
+                  };
+                });
+
+                onUpdateOrderNotes(e);
+              }}
+            />
+          </div>
         );
       })}
-      {isEdit && (
-        <ZoButton
-          label="Update Notes"
-          onClick={() =>
-            updateOrderNoteValues(lines, customerId, orderNotesKeyValue)
-          }
-        />
-      )}
+      <div className="order-note-display-item">
+        <span className="order-note-display-item-key primary-font-semibold seller-font-size-medium">
+          Address
+        </span>
+        <span className="primary-font-regular seller-font-size-medium">
+          {shippingAddress ? shippingAddress?.address || '-' : '-'}
+        </span>
+      </div>
+      <ZoButton
+        label="Update Notes"
+        isLoading={updateOrderNoteValuesRes?.isLoading}
+        onClick={() => updateOrderNoteValues(customerId, orderNotesKeyValue)}
+        className="seller-font-regular primary-font-regular"
+      />
     </div>
   ) : (
     <EmptyView header={'No Order Notes found'} subHeader={''} />
