@@ -56,8 +56,6 @@ export const useCatalogScreen = () => {
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
 
-  console.log('queryCategoryIds: ', queryCategoryIds);
-
   const { campaignId, pricelistId } = params;
 
   const [orderSummary, setOrderSummary] = useState<CatalogueOrderSummary>({
