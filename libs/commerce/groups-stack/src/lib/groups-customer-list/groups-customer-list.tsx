@@ -253,7 +253,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                   >
                     <GetString text={selectedMember?.name} />
                     <GetString
-                      text={`Customers: ${groupMembersData?.data?.length}`}
+                      text={`Customers: ${totalCount}`}
                       fontColor="#8c8c8c"
                       fontSize="12px"
                     />
@@ -325,16 +325,19 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
 
                   {selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' && (
                     <>
-                      <div
-                        style={{
-                          width: 2,
-                          height: 20,
-                          backgroundColor: '#E0E0E0',
-                          marginLeft: 8,
-                          marginRight: 8,
-                          display: 'inline-block',
-                        }}
-                      />
+                      {!selectedMember?.isAutomatic && (
+                        <div
+                          style={{
+                            width: 2,
+                            height: 20,
+                            backgroundColor: '#E0E0E0',
+                            marginLeft: 8,
+                            marginRight: 8,
+                            display: 'inline-block',
+                          }}
+                        />
+                      )}
+
                       <div className="create-customer-button">
                         <Button
                           variant="outlined"
