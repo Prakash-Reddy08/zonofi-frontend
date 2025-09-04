@@ -480,9 +480,23 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     return null;
   };
 
+  const toDynamicRoute = (pathname: string) => {
+    const uuidRegex =
+      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+    const segments = pathname.split('/');
+    const last = segments[segments.length - 1];
+
+    if (uuidRegex.test(last)) {
+      segments[segments.length - 1] = ':id';
+      return segments.join('/');
+    }
+
+    return pathname;
+  };
+
   const currentScreenShiftKey =
-    location && location.pathname in routeSiftMap
-      ? getSiftKey(location.pathname)
+    location && toDynamicRoute(location.pathname) in routeSiftMap
+      ? getSiftKey(toDynamicRoute(location.pathname))
       : undefined;
 
   const appliedFilterValuesForCurrentScreen = useAppSelector(
@@ -783,7 +797,9 @@ export const AppliedSiftFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                   search: '',
                 });
                 dispatch(
-                  clearAppliedFiltersByScreen({ screen: currentScreenShiftKey })
+                  clearAppliedFiltersByScreen({
+                    screen: currentScreenShiftKey,
+                  })
                 );
               }
               if (isAppliedDateSelection) {

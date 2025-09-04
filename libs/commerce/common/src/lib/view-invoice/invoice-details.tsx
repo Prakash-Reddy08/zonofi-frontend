@@ -46,7 +46,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
   const [showTable, setShowTable] = useState<boolean>(true);
 
   const columnConfigInvoice = useAppSelector(
-    getConfigByTableKey('chatActionViewInvoice')
+    getConfigByTableKey('chatActionViewInvoice'),
   );
 
   const onSearchHandler = (value: string) => {
@@ -71,22 +71,12 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
     sortDirection,
     setSortDirection,
     SHARED_SVGS.SortIcon,
-    () => {}
+    () => {},
   );
 
   const getRowCellDataMap = (invoiceLineData: InvoiceLine[]) => {
     return invoiceLineData.map((item: InvoiceLine) => {
       return {
-        skuCode: (
-          <div
-            className="comms-font-size-regular"
-            style={{
-              ...theme.fontConfig.regular,
-            }}
-          >
-            {!_.isEmpty(item?.skuCode) ? item?.skuCode : item?.sku ?? '-'}
-          </div>
-        ),
         productTitle: (
           <div
             className="comms-font-size-regular"
@@ -99,19 +89,40 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               fontSize={14}
               truncateValue={20}
             />
+            <div
+              className="comms-font-size-regular"
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 12,
+                color: theme.text.secondary,
+              }}
+            >
+              Sku Code:{' '}
+              {!_.isEmpty(item?.skuCode) ? item?.skuCode : item?.sku || '-'}
+            </div>
           </div>
         ),
-        orderedQuantity: (
+        price: (
           <div
             className="comms-font-size-regular"
             style={{
               ...theme.fontConfig.regular,
             }}
           >
-            {item?.orderedQuantity ?? '-'}
+            {getFormattedAmount(item?.listPrice) ?? '-'}
           </div>
         ),
 
+        totalAmount: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {getFormattedAmount(item?.lineTotal) ?? '-'}
+          </div>
+        ),
         invoicedQuantity: (
           <div
             className="comms-font-size-regular"
@@ -122,6 +133,16 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
             {item?.invoicedQuantity ?? '-'}
           </div>
         ),
+        discount: (
+          <div
+            className="comms-font-size-regular"
+            style={{
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {getFormattedAmount(item?.lineDiscount) ?? '-'}
+          </div>
+        ),
         taxAmount: (
           <div
             className="comms-font-size-regular"
@@ -129,7 +150,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {item?.taxApplied ?? '-'}
+            {getFormattedAmount(item?.taxApplied) ?? '-'}
           </div>
         ),
         batchAndExpiryDate: (
@@ -179,7 +200,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
           item.productTitle
             ?.toLowerCase()
             .replace(/\s+/g, '')
-            .includes(queryLower)
+            .includes(queryLower),
       );
 
       setFilteredData(matches);

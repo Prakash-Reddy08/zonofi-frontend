@@ -6,7 +6,7 @@ import {
   dispatch,
   showToast,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import ImagePicker, { Options, Image } from 'react-native-image-crop-picker';
 import { isIos } from '@zonofi/common';
 
@@ -58,7 +58,7 @@ export const useUploadCampaignImage = (campaignDetails?: CampaignDetails) => {
             message: Strings.ENABLE_PERMISSION_FROM_SETTINGS,
             canDisplay: true,
             responseStatus: 'Error',
-          })
+          }),
         );
         // Linking.openSettings();
         return;
@@ -71,7 +71,7 @@ export const useUploadCampaignImage = (campaignDetails?: CampaignDetails) => {
           message: Strings.SOMETHING_WENT_WRONG,
           canDisplay: true,
           responseStatus: 'Error',
-        })
+        }),
       );
     }
   };

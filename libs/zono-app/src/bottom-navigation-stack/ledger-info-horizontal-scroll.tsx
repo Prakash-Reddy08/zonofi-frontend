@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { IconInfoBox } from './icon-info-box';
 import { colors, globalStyles } from '../styles';
 import {
@@ -80,7 +80,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       headerText: Strings.CREDIT_LIMIT,
       subTextColor: colors['lightTheme'].textPrimary,
       subText: getCalculatedAmount(
-        getFormattedString(Number(data?.creditLimit))
+        getFormattedString(Number(data?.creditLimit)),
       ),
     },
     {
@@ -90,7 +90,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
           ? Strings.OUTSTANDING_AMOUNT
           : Strings.TO_RECEIVE,
       subText: getCalculatedAmount(
-        getFormattedString(Number(data?.outStandingBalance))
+        getFormattedString(Number(data?.outStandingBalance)),
       ),
       subTextColor:
         data?.outStandingBalance <= 0 || isConditionTrue
@@ -104,8 +104,8 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
         getFormattedString(
           isConditionTrue
             ? Number(data?.debitAmount)
-            : Number(data?.creditAmount)
-        )
+            : Number(data?.creditAmount),
+        ),
       ),
       subTextColor: colors['lightTheme'].darkYellow,
     },
@@ -116,8 +116,8 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
         getFormattedString(
           isConditionTrue
             ? Number(data?.creditAmount)
-            : Number(data?.debitAmount)
-        )
+            : Number(data?.debitAmount),
+        ),
       ),
       subTextColor: colors['lightTheme'].seaGreen,
     },
@@ -125,7 +125,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       Icon: <SVGS.OpeningBalance />,
       headerText: Strings.OPEN_BALN,
       subText: getCalculatedAmount(
-        getFormattedString(Number(data?.openingBalance))
+        getFormattedString(Number(data?.openingBalance)),
       ),
       subTextColor: colors['lightTheme'].textPrimary,
     },

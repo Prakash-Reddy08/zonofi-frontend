@@ -68,7 +68,7 @@ export const ProductsScreen: React.FC<
         onRefresh={onRefresh}
       />
     ),
-    [currentTabIndex, onRefresh, refreshing]
+    [currentTabIndex, onRefresh, refreshing],
   );
 
   const handlePresentModalPress = React.useCallback(() => {
@@ -114,7 +114,7 @@ export const ProductsScreen: React.FC<
     (filter: FilterSelectionItemOptions) => {
       ref.current?.openAppliedFilter(filter);
     },
-    []
+    [],
   );
 
   const navigateToAddProduct = () => {
@@ -145,6 +145,11 @@ export const ProductsScreen: React.FC<
             currentTabIndex === 1
               ? MobileSiftScreen.SCHEMES
               : MobileSiftScreen.PRODUCTS,
+          onGoBack: () =>
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+              screen: ZONOAPPROUTES.HOME_SCREEN,
+            }),
         }}
         initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
@@ -164,7 +169,6 @@ export const ProductsScreen: React.FC<
           handlePresentModalPress: handlePresentModalPress,
           handlePresentSearchModalPress: handlePresentSearchModalPress,
           handleAppliedFilterPress: handleAppliedFilterPress,
-          showBack: true,
           showHeader: true,
           onPlusIconPress: navigateToAddProduct,
         }}

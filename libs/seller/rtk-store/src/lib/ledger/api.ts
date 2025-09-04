@@ -14,6 +14,8 @@ import {
   PartyAccountLedgerDetailsResponse,
   CustomerDivisionCreditLimitRequest,
   CustomerDivisionCreditLimitResponse,
+  GetLedgerTrailBalanceSummaryRequest,
+  GetLedgerTrailBalanceSummaryResponse,
 } from './model';
 
 export const ledgerApi = Api.injectEndpoints({
@@ -35,7 +37,7 @@ export const ledgerApi = Api.injectEndpoints({
       CustomerDivisionCreditLimitRequest
     >({
       query(
-        CustomerDivisionCreditLimitRequest: CustomerDivisionCreditLimitRequest
+        CustomerDivisionCreditLimitRequest: CustomerDivisionCreditLimitRequest,
       ) {
         const { sellerWorkspaceId, ...otherParams } =
           CustomerDivisionCreditLimitRequest;
@@ -149,6 +151,17 @@ export const ledgerApi = Api.injectEndpoints({
         };
       },
     }),
+    getLedgerTrailBalanceSummary: builder.query<
+      GetLedgerTrailBalanceSummaryResponse,
+      GetLedgerTrailBalanceSummaryRequest
+    >({
+      query(arg) {
+        return {
+          url: `invoiceservice/trial-balance/summary/${arg?.sellerWorkspaceId}`,
+          params: arg,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -165,4 +178,5 @@ export const {
   useLazyGetPartyAccountLedgerDetailsQuery,
   useLazyDownloadPresignedUrlQuery,
   useGetCustomerDivisionCreditLimitMutation,
+  useLazyGetLedgerTrailBalanceSummaryQuery,
 } = ledgerApi;

@@ -9,7 +9,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import { InputKeyboardType } from '../types';
@@ -42,23 +42,23 @@ export const QuantityHandler: React.FC<QuantityHandlerProps> = ({
 
   const getDefaultValueIfNotExists = (
     value: number | undefined,
-    defaultValue: number
+    defaultValue: number,
   ) => {
     return _.isUndefined(value) || value === 0 ? defaultValue : value;
   };
 
   const qtyMultiplier = useMemo(
     () => getDefaultValueIfNotExists(selectedOrder?.packSize, 1),
-    [selectedOrder]
+    [selectedOrder],
   );
 
   const minOrderQty = useMemo(
     () =>
       Math.ceil(
         getDefaultValueIfNotExists(selectedOrder?.moq, defaultMOQ) /
-          qtyMultiplier
+          qtyMultiplier,
       ) * qtyMultiplier,
-    [qtyMultiplier, selectedOrder, defaultMOQ]
+    [qtyMultiplier, selectedOrder, defaultMOQ],
   );
 
   const updateQuantity = useCallback((value: number) => {

@@ -60,10 +60,9 @@ export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = ({
     },
     {
       heading: 'Account number',
-      value:
-        `********${kycDetails?.kycSteps
-          ?.find((x) => x.kycStepType === KYCStatus.BANK)
-          ?.bankAccountNumber?.slice(-4)}` ?? '',
+      value: `********${kycDetails?.kycSteps
+        ?.find((x) => x.kycStepType === KYCStatus.BANK)
+        ?.bankAccountNumber?.slice(-4)}`,
       status:
         kycStatus === KYCStatus.SUBMIT
           ? KYCStepStatus.PENDING

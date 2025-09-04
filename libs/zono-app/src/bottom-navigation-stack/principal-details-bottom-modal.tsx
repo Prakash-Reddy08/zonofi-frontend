@@ -1,19 +1,17 @@
-import BottomSheet, {
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import React, { Ref, forwardRef } from 'react';
+import { Linking, TouchableOpacity, View } from 'react-native';
+import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import {
   Principal,
   getBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef } from 'react';
-import { Linking, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Avatar, BlurBackground, Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { getFormattedName } from '../helpers';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
+import { Strings } from '../locales';
 
 interface PrincipalDetailsBottomSheetModalProps {
   onChange: (index: number) => void;
@@ -41,14 +39,6 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
       companyName = '',
     } = props;
 
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     const Blur = React.useCallback(() => {
       return backdrop && <BlurBackground onPress={onBackDropClick} />;
     }, [backdrop]);
@@ -59,7 +49,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
 
     const openWhatsApp = () => {
       Linking.openURL(
-        `whatsapp://send?phone=${teamMember?.mobile || ''}&text=Hi`
+        `whatsapp://send?phone=${teamMember?.mobile || ''}&text=Hi`,
       );
     };
 
@@ -73,9 +63,6 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
       <BottomSheet
         ref={ref}
         index={-1}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         style={[globalStyles.shadowEffect]}
         bottomInset={bottomInsets}
         onChange={onChange}
@@ -83,7 +70,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
         onClose={onBackDropClick}
         enablePanDownToClose
       >
-        <BottomSheetView onLayout={handleContentLayout}>
+        <BottomSheetView>
           <View
             style={[
               globalStyles.pB20,
@@ -131,7 +118,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                 {companyName
                   ? `${getFormattedName(companyName)}`
                   : `${Strings.SALES_REP} · ${getFormattedName(
-                      selectedPrincipal?.spaceName || ''
+                      selectedPrincipal?.spaceName || '',
                     )}`}
               </Text>
             </View>
@@ -194,5 +181,5 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
         </BottomSheetView>
       </BottomSheet>
     );
-  }
+  },
 );

@@ -28,7 +28,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   const renderedComponents = useRenderTemplateUi(
     template,
     null,
-    TemplateComponents
+    TemplateComponents,
   );
 
   let replyName = replyData?.name;
@@ -41,7 +41,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   return (
     <div
       className="reply-view"
-      style={{ borderLeftColor: userNameColor }}
+      style={{ borderLeftColor: '#632BB5' }}
       onClick={() => {
         console.log(
           'msgId : ',
@@ -49,10 +49,10 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
           ' GroupMessageEnvelope: ',
           envelope,
           'replyData : ',
-          replyData
+          replyData,
         );
         return scrollToItem(
-          showGroupMessages ? replyData?.id : envelope?.message?._id
+          showGroupMessages ? replyData?.id : envelope?.message?._id,
         );
       }}
     >

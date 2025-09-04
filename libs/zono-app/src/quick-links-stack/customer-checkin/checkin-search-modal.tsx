@@ -1,4 +1,3 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   dispatch,
   updateSearchKey,
@@ -6,8 +5,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { BottomSheetModalWrapper } from '../../common';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CheckinSearchView } from './checkin-search-view';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface Props {
   filtertype?: string; // 'customer' | 'sales'
@@ -17,9 +16,6 @@ interface Props {
 export const CheckinSearchModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const snapPoints = React.useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
 
     return (
       <BottomSheetModalWrapper
@@ -28,8 +24,7 @@ export const CheckinSearchModal = React.forwardRef<BottomSheetModal, Props>(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        topInset={statusBarHeight}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-300, 300]}
       >
         <CheckinSearchView
           {...props}
@@ -40,5 +35,5 @@ export const CheckinSearchModal = React.forwardRef<BottomSheetModal, Props>(
         />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

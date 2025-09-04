@@ -4,9 +4,10 @@ import moment from 'moment';
 import React from 'react';
 import { SVGS } from '../assets';
 import { ActionCard, Text } from '../common';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { useGetClockinTime, useGetSalesClockIn } from '../hooks';
 import { colors, globalStyles } from '../styles';
+import { Strings } from '../locales';
 
 interface SalesClockInCardProps {
   showClockinModal: () => void;
@@ -29,7 +30,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
     clockinTime as string,
     clockoutTime as string,
     totalWorkingHours,
-    lastClockin as string
+    lastClockin as string,
   );
 
   const onCardPress = () => {

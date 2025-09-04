@@ -2,7 +2,8 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { forwardRef, Ref, useMemo } from 'react';
 import { TripWarningModalWrapper } from './trip-warning-modal-wrapper';
 import { useNavigation } from '@react-navigation/native';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
+import { Strings } from '../../locales';
 import { closeChatActionDrawer, dispatch } from '@zonofi/seller-rtk-store';
 
 interface CheckinRestrictedModalProps {
@@ -47,12 +48,12 @@ export const CheckinRestrictedModal = forwardRef(
           },
         },
       }),
-      [navigation]
+      [navigation],
     );
 
     const { heading, buttonText, onPress, prompt } = useMemo(
       () => data[variant],
-      [data, variant]
+      [data, variant],
     );
 
     return (
@@ -72,5 +73,5 @@ export const CheckinRestrictedModal = forwardRef(
         enablePanDownToClose={false}
       />
     );
-  }
+  },
 );

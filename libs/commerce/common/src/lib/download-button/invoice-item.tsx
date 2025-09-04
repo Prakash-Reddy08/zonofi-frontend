@@ -3,7 +3,7 @@ import {
   useAppSelector,
   useDownloadOrderInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, useHandleInvoiceDownload } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -15,42 +15,17 @@ export const InVoiceItem = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [downloadInvoice, downloadInvoiceRequest] =
-    useDownloadOrderInvoiceMutation();
-  const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails
+  const { handleInvoiceDownload, invoiceDetailsRes } = useHandleInvoiceDownload(
+    {
+      invoiceId: invoice?.id || invoice?.invoiceNumber || '',
+    },
   );
-
-  React.useEffect(() => {
-    if (downloadInvoiceRequest?.isSuccess) {
-      const blob = new Blob([downloadInvoiceRequest?.data], {
-        type: 'text/csv',
-      });
-      const filename = `${invoice.invoiceNumber}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-  }, [downloadInvoiceRequest]);
 
   return (
     <TouchableOpacity
-      disabled={downloadInvoiceRequest?.isLoading}
+      disabled={invoiceDetailsRes?.isLoading}
       onPress={() => {
-        downloadInvoice({
-          workspaceId: principalWorkspaceDetails?.sellerId,
-          body: {
-            invoiceIds: [invoice.id || invoice.invoiceNumber],
-            downloadType: 'AIOCD',
-            downloadFormat: 'text/csv',
-            startDate: '',
-            endDate: '',
-            includeHeaders: false,
-          },
-        });
+        handleInvoiceDownload();
       }}
       style={{
         flexDirection: 'row',
@@ -59,7 +34,7 @@ export const InVoiceItem = ({
         alignItems: 'center',
       }}
     >
-      {downloadInvoiceRequest.isLoading ? (
+      {invoiceDetailsRes.isLoading ? (
         <ActivityIndicator
           color={theme?.text.primary}
           style={{ marginRight: 5 }}

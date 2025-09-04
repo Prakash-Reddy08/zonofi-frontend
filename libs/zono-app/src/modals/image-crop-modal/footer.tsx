@@ -4,8 +4,7 @@ import { colors, globalStyles } from '../../styles';
 import { ImageBox } from './image-box';
 import { Text } from '../../common';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../../constants';
-import { isIos } from '@zonofi/common';
+import { Strings } from '../../locales';
 
 interface FooterProps {
   onSubmit: () => void;
@@ -13,6 +12,7 @@ interface FooterProps {
   currentImgIndex?: number;
   onUpdateCurrentImgIndex?: (index: number) => void;
   onRemoveImage: (id: string) => void;
+  showRemoveButton?: boolean;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -21,13 +21,14 @@ export const Footer: React.FC<FooterProps> = ({
   currentImgIndex,
   onUpdateCurrentImgIndex,
   onRemoveImage,
+  showRemoveButton,
 }) => {
   return (
     <View
       style={[
         globalStyles.flex1,
         globalStyles.p16,
-        isIos() ? globalStyles.pB50 : globalStyles.pB30,
+        globalStyles.pB50,
         globalStyles.gap16,
         {
           backgroundColor: colors['lightTheme'].black,
@@ -47,11 +48,13 @@ export const Footer: React.FC<FooterProps> = ({
           ?.filter((item) => !item.isArchive)
           ?.map((item, index) => (
             <ImageBox
+              key={index}
               item={item}
               index={index}
               currentImageIndex={currentImgIndex!}
               onUpdateCurrentImgIndex={onUpdateCurrentImgIndex}
               onLongPress={onRemoveImage}
+              showRemoveButton={showRemoveButton}
             />
           ))}
       </ScrollView>

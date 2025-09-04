@@ -18,6 +18,8 @@ import Icon from 'react-native-easy-icon';
 interface TreeFilterViewProps extends TreeFilterInputItem {
   filterKey: TreeFilterKeys;
   onItemPress: (filterId: TreeFilterKeys, state: TreeFilterInputItem) => void;
+  showTitle?: boolean;
+  expandAll?: boolean;
 }
 
 const TreeFilterView: React.FC<TreeFilterViewProps> = ({
@@ -25,69 +27,82 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
   value: data,
   applyParent,
   onItemPress,
+  showTitle = true,
+  expandAll = false,
 }) => {
   const onPress = useCallback(
     (dataId: string) => {
       const updatedData = handleSelectTreeInput(
         { applyParent, value: data },
-        dataId
+        dataId,
       );
       onItemPress(filterKey, updatedData);
     },
-    [data, filterKey, applyParent, onItemPress]
+    [data, filterKey, applyParent, onItemPress],
   );
 
   const renderItem = useCallback(
     ({ item }: { item: TreeInputData }) => {
-      return item?.data ? (
-        <>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => onPress(item?.id)}
-            style={[
-              globalStyles.flexRowAlCenter,
-              globalStyles.mV8,
-              globalStyles.gap4,
-            ]}
-            hitSlop={{ left: 5, top: 5, right: 5, bottom: 5 }}
-          >
-            {item?.selected ? (
-              <SVGS.ArrowDownFilled />
-            ) : (
-              <SVGS.ArrowRightFilled />
-            )}
-            {applyParent && (
-              <Icon
-                type="material-community"
-                name={
-                  item?.selected ? 'checkbox-marked' : 'checkbox-blank-outline'
-                }
-                color={
-                  item?.selected
-                    ? colors['lightTheme'].black
-                    : colors['lightTheme'].grey75Opacity
-                }
-                size={18}
-              />
-            )}
-            <Text
+      const isExpandable = !!item?.data;
+      const isExpanded = expandAll || item?.selected;
+      if (isExpandable) {
+        return (
+          <>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => onPress(item?.id)}
               style={[
-                globalStyles.ttHovesDemiBold14,
-                { color: colors['lightTheme'].black },
+                globalStyles.flexRowAlCenter,
+                globalStyles.mV8,
+                globalStyles.gap4,
               ]}
+              hitSlop={{ left: 5, top: 5, right: 5, bottom: 5 }}
             >
-              {item?.value}
-            </Text>
-          </TouchableOpacity>
-          {item.selected && (
-            <View
-              style={applyParent ? [globalStyles.pL20] : [globalStyles.pL10]}
-            >
-              {item.data.map((item) => renderItem({ item }))}
-            </View>
-          )}
-        </>
-      ) : (
+              {isExpanded ? (
+                <SVGS.ArrowDownFilled />
+              ) : (
+                <SVGS.ArrowRightFilled />
+              )}
+
+              {applyParent && (
+                <Icon
+                  type="material-community"
+                  name={
+                    item?.selected
+                      ? 'checkbox-marked'
+                      : 'checkbox-blank-outline'
+                  }
+                  color={
+                    item?.selected
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].grey75Opacity
+                  }
+                  size={18}
+                />
+              )}
+
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {item?.value}
+              </Text>
+            </TouchableOpacity>
+
+            {isExpanded && (
+              <View
+                style={applyParent ? [globalStyles.pL20] : [globalStyles.pL10]}
+              >
+                {item?.data?.map((child) => renderItem({ item: child }))}
+              </View>
+            )}
+          </>
+        );
+      }
+
+      return (
         <View style={[globalStyles.pL10]}>
           <FilterItem
             multiSelect={true}
@@ -100,14 +115,16 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
         </View>
       );
     },
-    [applyParent, filterKey, onPress]
+    [applyParent, filterKey, onPress, expandAll],
   );
+
   return (
     <>
-      <FilterViewTitle title={filterKey} />
+      {showTitle && <FilterViewTitle title={filterKey} />}
       <BottomSheetFlatList
         data={data}
         renderItem={renderItem}
+        keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         style={[globalStyles.mR8]}
       />

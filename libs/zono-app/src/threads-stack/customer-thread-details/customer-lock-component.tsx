@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { SVGS } from '../../assets';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { ThreadDetailSection } from '../thread-detail-section';
 import {
   dispatch,
@@ -22,7 +22,7 @@ export const CustomerLockComponent: React.FC = () => {
       dispatch(
         upsertChannel({
           [channelId]: { ...channel, isLockedCustomer: !isLockedCustomer },
-        })
+        }),
       );
     }
   }, [fetchCustomerStatusRes]);

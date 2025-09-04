@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors } from '../styles';
 import _ from 'lodash';
 
@@ -24,20 +24,20 @@ export const getSchemeStartEndDates = (startsAt: string, endsAt: string) => {
   const status = isComingSoon
     ? Strings.COMING_SOON
     : isExpired
-    ? Strings.EXPIRED
-    : Strings.ACTIVE;
+      ? Strings.EXPIRED
+      : Strings.ACTIVE;
 
   const color = isComingSoon
     ? colors['lightTheme'].steelBlueOpacity20
     : isExpired
-    ? colors['lightTheme'].cherryRed
-    : colors['lightTheme'].cashyGreen;
+      ? colors['lightTheme'].cherryRed
+      : colors['lightTheme'].cashyGreen;
 
   const dates = isComingSoon
     ? `Starts on ${getSelectedDay(startsAt)}`
     : isExpired
-    ? `Expired on ${getSelectedDay(endsAt)}`
-    : `${getSelectedDay(startsAt)} - ${getSelectedDay(endsAt)}`;
+      ? `Expired on ${getSelectedDay(endsAt)}`
+      : `${getSelectedDay(startsAt)} - ${getSelectedDay(endsAt)}`;
 
   return { status, color, dates };
 };

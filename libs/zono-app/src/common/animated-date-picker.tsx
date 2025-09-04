@@ -61,7 +61,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
   }, [visible, dateValue]);
 
   const animatedStyle = useAnimatedStyle(() => {
-    const topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 15;
+    const topVal = heights.containerHeight / 2 - heights.labelHeight / 2;
     return {
       top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
@@ -83,8 +83,8 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
       <View
         onLayout={(event) => {
           setHeights({
-            containerHeight: event.nativeEvent.layout.height,
             ...heights,
+            containerHeight: event.nativeEvent.layout.height,
           });
         }}
         style={containerStyle}
@@ -120,15 +120,15 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
             globalStyles.posAbsolute,
             animatedStyle,
             {
-              left: 12,
+              left: 10,
               backgroundColor: colors['lightTheme'].white,
               color: labeltextColor,
             },
           ]}
           onLayout={(event) => {
             setHeights({
-              labelHeight: event.nativeEvent.layout.height,
               ...heights,
+              labelHeight: event.nativeEvent.layout.height,
             });
           }}
         >
@@ -143,7 +143,6 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
         onDismiss={onDismissSingle}
         date={date}
         onConfirm={onConfirmSingle}
-        saveLabel="apply"
       />
     </>
   );

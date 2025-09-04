@@ -1,19 +1,17 @@
 import {
   TouchableOpacity,
   View,
-  ScrollView,
   useWindowDimensions,
   StyleProp,
   ViewStyle,
 } from 'react-native';
 import { ActivityIndicator, Divider } from 'react-native-paper';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModalWrapper } from './bottom-sheet-modal-wrapper';
 import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar } from './animated-search-bar';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { Text } from './text';
 import { NextActionButton } from './next-action-button';
@@ -67,73 +65,65 @@ export const ModalWrapper = forwardRef(
       bottomButtonLoader,
       bottomLeftTitle = '',
     } = props;
+
     const { width } = useWindowDimensions();
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
     const bottomViewHeight = 80;
     const snapPoints = React.useMemo(() => ['95%'], []);
 
-    const BottomSelectedMessage = () => {
-      return (
+    const BottomSelectedMessage = () => (
+      <View
+        style={[
+          globalStyles.width100,
+          globalStyles.flexRow,
+          globalStyles.borderTop1,
+          {
+            height: bottomViewHeight,
+            backgroundColor: colors['lightTheme'].silverGray,
+            borderTopColor: colors['lightTheme'].grayishblue,
+          },
+        ]}
+      >
         <View
-          style={[
-            globalStyles.width100,
-            globalStyles.flexRow,
-            globalStyles.borderTop1,
-            {
-              height: bottomViewHeight,
-              backgroundColor: colors['lightTheme'].silverGray,
-              borderTopColor: colors['lightTheme'].grayishblue,
-            },
-          ]}
+          style={[globalStyles.pV22, globalStyles.pL16, { width: width / 1.3 }]}
         >
-          <View
+          <Text
             style={[
-              globalStyles.pV22,
-              globalStyles.pL16,
-              { width: width / 1.3 },
+              globalStyles.ttHovesRegular16,
+              { color: colors['lightTheme'].secondaryBlack },
             ]}
           >
-            <Text
-              style={[
-                globalStyles.ttHovesRegular16,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {selectedThreads}
-            </Text>
-          </View>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={[globalStyles.pV22, globalStyles.pL8, { width: width / 4 }]}
-            onPress={onActionPress}
-          >
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                { color: colors['lightTheme'].brandiesBlue },
-              ]}
-            >
-              {Strings.FORWARD}
-            </Text>
-          </TouchableOpacity>
+            {selectedThreads}
+          </Text>
         </View>
-      );
-    };
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[globalStyles.pV22, globalStyles.pL8, { width: width / 4 }]}
+          onPress={onActionPress}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].brandiesBlue },
+            ]}
+          >
+            {Strings.FORWARD}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
         snapPoints={snapPoints}
         onBackdropPress={onBackdropPress}
-        topInset={statusBarHeight}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-300, 300]}
         hasBlur={true}
         enablePanDownToClose={false}
         onBackAction={onBackAction}
       >
-        <BottomSheetView style={[globalStyles.flex1]}>
+        <View style={[globalStyles.flex1]}>
+          {/* Header */}
           <View style={[globalStyles.pH20]}>
             <View
               style={[
@@ -203,13 +193,12 @@ export const ModalWrapper = forwardRef(
               />
             )}
           </View>
+
           <Divider style={[globalStyles.dividerGray, dividerStyle]} />
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={[globalStyles.flex1]}
-          >
-            {content}
-          </ScrollView>
+
+          {/* Content (Scrollable list will be passed here) */}
+          <View style={[globalStyles.flex1]}>{content}</View>
+
           {requireBottomButton && (
             <View style={[globalStyles.pB16]}>
               <NextActionButton
@@ -220,9 +209,10 @@ export const ModalWrapper = forwardRef(
               />
             </View>
           )}
-        </BottomSheetView>
+        </View>
+
         {!!selectedThreads.length && <BottomSelectedMessage />}
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

@@ -1,10 +1,15 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import React from 'react';
-import { Ref, forwardRef } from 'react';
-import { BottomSheetModalWrapper } from '../common';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import { Ref, forwardRef, useMemo } from 'react';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
+import {
+  dispatch,
+  RecentSearchTypes,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
+import { View } from 'react-native';
+import { colors, globalStyles } from '../styles';
 import { CustomersSearchView } from './customers-search-view';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { Strings } from '../locales';
 
 interface CustomerSearchModalProps {
   navigationScreen?: string;
@@ -12,29 +17,37 @@ interface CustomerSearchModalProps {
 
 export const CustomerSearchModal = forwardRef(
   (props: CustomerSearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = React.useMemo(() => ['97%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
+    const { navigationScreen } = props;
+    const snapPoints = useMemo(() => ['100%'], []);
+    const activeOffsetY: [number, number] = [-300, 300];
+
+    const onClosePress = () => {
+      dispatch(updateSearchKey(''));
+      ref?.current?.close();
+    };
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        index={0}
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
       >
-        <CustomersSearchView
-          {...props}
-          onClose={() => {
-            dispatch(updateSearchKey(''));
-            ref?.current?.close();
-          }}
-        />
+        <View style={{ backgroundColor: colors['lightTheme'].header }}>
+          <AnimatedSearchBar
+            onPress={onClosePress}
+            placeholder={Strings.SEARCH}
+            recentSearchType={RecentSearchTypes.CUTOMERS}
+          />
+        </View>
+        <View style={globalStyles.flex1}>
+          <CustomersSearchView
+            onClose={onClosePress}
+            navigationScreen={navigationScreen}
+          />
+        </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

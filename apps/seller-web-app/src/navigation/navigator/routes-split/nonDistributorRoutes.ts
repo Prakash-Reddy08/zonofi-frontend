@@ -5,66 +5,72 @@ import { SalesMemberDetailsFromReportScreen } from '../../../screens';
 const UploadedBulkFileView = lazy(() =>
   import('../../../screens/BulkImports/uploadedImportView').then((m) => ({
     default: m.UploadedBulkFileView,
-  }))
+  })),
 );
 const ERPDataSyncPreview = lazy(() =>
   import('../../../screens/ERPDataSyncPreview/erp-data-sync-preview').then(
-    (m) => ({ default: m.ERPDataSyncPreview })
-  )
+    (m) => ({ default: m.ERPDataSyncPreview }),
+  ),
 );
 const ERPColumnMapping = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.ERPColumnMapping }))
+  import('../../../screens').then((m) => ({ default: m.ERPColumnMapping })),
 );
 const UploadOrderFlow = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.UploadOrderFlow }))
+  import('../../../screens').then((m) => ({ default: m.UploadOrderFlow })),
 );
 const ErpOrderUploadBatchDetails = lazy(() =>
   import('../../../screens').then((m) => ({
     default: m.ErpOrderUploadBatchDetails,
-  }))
+  })),
 );
 const ProductsUpload = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.ProductsUpload }))
+  import('../../../screens').then((m) => ({ default: m.ProductsUpload })),
 );
 const CustomersUpload = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.CustomersUpload }))
+  import('../../../screens').then((m) => ({ default: m.CustomersUpload })),
+);
+const CfasUpload = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.CFAUpload })),
+);
+const DivisionsUpload = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.DivisionsUpload })),
 );
 const ErpProductsUploadBatchDetails = lazy(() =>
   import('../../../screens').then((m) => ({
     default: m.ErpProductsUploadBatchDetails,
-  }))
+  })),
 );
 const ErpCustomersUploadBatchDetails = lazy(() =>
   import('../../../screens').then((m) => ({
     default: m.ErpCustomersUploadBatchDetails,
-  }))
+  })),
 );
 const SurveyScreen = lazy(() =>
   import('../../../screens/survey-screen/survey-screen').then((m) => ({
     default: m.SurveyScreen,
-  }))
+  })),
 );
 const SurveyDetailsScreen = lazy(() =>
   import('../../../screens/survey-details-screen/survey-details-screen').then(
-    (m) => ({ default: m.SurveyDetailsScreen })
-  )
+    (m) => ({ default: m.SurveyDetailsScreen }),
+  ),
 );
 const SurveyCreateScreen = lazy(() =>
   import('../../../screens/survey-creator-screen/survey-creator-screen').then(
-    (m) => ({ default: m.SurveyCreateScreen })
-  )
+    (m) => ({ default: m.SurveyCreateScreen }),
+  ),
 );
 const BeatUpload = lazy(() =>
   import('../../../screens/beat-upload/beat-upload').then((m) => ({
     default: m.BeatUpload,
-  }))
+  })),
 );
 const CampaignJTBDCreation = lazy(() =>
   import(
     '../../../screens/campaign-jtbd-creation/campaign-jtbd-creation/campaign-jtbd-creation'
   ).then((m) => ({
     default: m.CampaignJTBDCreation,
-  }))
+  })),
 );
 
 const nonDistrubutorRoutes = [
@@ -92,6 +98,16 @@ const nonDistrubutorRoutes = [
     value: ALL_ROUTES.PRODUCTS_UPLOAD.path,
     element: ProductsUpload,
     permissions: ALL_ROUTES.PRODUCTS_UPLOAD.permissions,
+  },
+  {
+    value: ALL_ROUTES.CFA_UPLOAD.path,
+    element: CfasUpload,
+    permissions: ALL_ROUTES.CFA_UPLOAD.permissions,
+  },
+  {
+    value: ALL_ROUTES.DIVISION_UPLOAD.path,
+    element: DivisionsUpload,
+    permissions: ALL_ROUTES.DIVISION_UPLOAD.permissions,
   },
   {
     value: ALL_ROUTES.CUSTOMERS_UPLOAD.path,

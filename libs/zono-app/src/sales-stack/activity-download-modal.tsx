@@ -1,7 +1,6 @@
 import React, { Ref, useCallback, useMemo } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BottomSheetModalWrapper,
   GradientButton,
@@ -9,7 +8,7 @@ import {
   Toast,
 } from '../common';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { DateRangeFilter } from '../smart-filter/date-range-filter';
 import {
   DateRangeFilterItem,
@@ -26,7 +25,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import { FilterSelectionItemOptions, InviteUserType } from '../types';
 import { updateFilterItem } from '../smart-filter';
 import { DownloadFileUrlData, useDownloadFile } from '../hooks';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import moment from 'moment';
 
 interface ActivityDownloadModalProps {
@@ -49,9 +47,6 @@ export const ActivityDownloadModal = React.forwardRef(
 
     // Hooks and Constants
     const loggedInUserType = useGetLoggedInUserType();
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
     const snapPoints = useMemo(() => ['90%'], []);
 
     // File Download Hook
@@ -67,7 +62,7 @@ export const ActivityDownloadModal = React.forwardRef(
     useFocusEffect(
       useCallback(() => {
         initializeFilters({});
-      }, [])
+      }, []),
     );
 
     // Handlers
@@ -75,7 +70,7 @@ export const ActivityDownloadModal = React.forwardRef(
       (updateKey: FilterSelectionItemOptions, state: DateRangeFilterItem) => {
         updateFilterItem(screen, filters, updateKey, state);
       },
-      [filters]
+      [filters],
     );
 
     const onDownloadPress = useCallback(() => {
@@ -108,8 +103,7 @@ export const ActivityDownloadModal = React.forwardRef(
         ref={ref}
         snapPoints={snapPoints}
         onBackdropPress={onBackdropPress}
-        topInset={statusBarHeight}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-300, 300]}
         hasBlur={true}
         enablePanDownToClose={false}
         handleIndicatorStyle={{
@@ -190,7 +184,7 @@ export const ActivityDownloadModal = React.forwardRef(
               onPress={onDownloadPress}
               text={Strings.DOWNLOAD}
               gradientColor={Object.values(
-                colors['lightTheme'].secondaryGradient
+                colors['lightTheme'].secondaryGradient,
               )}
               disabled={false}
               isLoading={isLoading}
@@ -199,5 +193,5 @@ export const ActivityDownloadModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

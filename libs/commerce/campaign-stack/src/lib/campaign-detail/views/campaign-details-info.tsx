@@ -208,6 +208,24 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
       </div>
       <div className="campaign-detail-info-desc">
         <GetString
+          text="Team Member"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={50} />
+        ) : campaginDetails?.data?.startDate ? (
+          <GetString
+            text={campaginDetails?.data?.teamMembers?.[0]?.memberName || '-'}
+          />
+        ) : (
+          <GetString text="-" />
+        )}
+      </div>
+
+      <div className="campaign-detail-info-desc">
+        <GetString
           text="Schedule From - To"
           fontStyle="semibold"
           fontSize="12px"

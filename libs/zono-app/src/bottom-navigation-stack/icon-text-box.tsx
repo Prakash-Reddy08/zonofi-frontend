@@ -1,7 +1,7 @@
-import { StyleProp, TextStyle, TouchableOpacity, View } from 'react-native';
+import { StyleProp, TextStyle, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import React from 'react';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import _ from 'lodash';
 import { Text, TouchableEvent } from '../common';
 import { TrackEventType } from '@zonofi/seller-rtk-store';

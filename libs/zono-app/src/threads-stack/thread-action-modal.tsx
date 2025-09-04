@@ -1,17 +1,12 @@
 import React, { Ref } from 'react';
 import { ColorValue, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper, TouchableEvent } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Divider, Text } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
-import { isIos } from '@zonofi/common';
 
 interface ThreadActionModalProps {
   onBackdropPress: () => void;
@@ -38,33 +33,17 @@ export const ThreadActionModal = React.forwardRef(
       threadActionData,
     } = props;
 
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        //@ts-ignore
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         backgroundStyle={{
           backgroundColor: colors['lightTheme'].background,
         }}
         onBackdropPress={onBackdropPress}
+        enableDynamicSizing
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[
-            globalStyles.flex1,
-            isIos() && globalStyles.pB20,
-            { backgroundColor: colors['lightTheme'].background },
-          ]}
+          style={[{ backgroundColor: colors['lightTheme'].background }]}
         >
           <View
             style={[
@@ -160,5 +139,5 @@ export const ThreadActionModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

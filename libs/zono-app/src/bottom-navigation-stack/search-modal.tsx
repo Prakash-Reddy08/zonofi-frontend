@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import {
   POLineData,
   RecentSearchTypes,
@@ -11,9 +11,7 @@ import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ProductsScreenSearchView } from '../cart-stack/products-screen-search-view';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CartSearchModalType } from '../types';
-import { isIos } from '@zonofi/common';
 
 interface SearchBottomSheetModalProps {
   remapLine?: POLineData;
@@ -25,8 +23,6 @@ interface SearchBottomSheetModalProps {
 export const SearchBottomSheetModal = forwardRef(
   (props: SearchBottomSheetModalProps, ref: Ref<BottomSheetModal>) => {
     const { remapLine, onUpdatePoLine, searchType, customerId } = props;
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
 
     const closeSearchModal = React.useCallback(() => {
       ref?.current?.close();
@@ -36,10 +32,9 @@ export const SearchBottomSheetModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={isIos() ? ['100%'] : ['97%']}
+        snapPoints={['100%']}
         enablePanDownToClose={false}
         handleComponent={null}
-        topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
       >
         <View
@@ -71,5 +66,5 @@ export const SearchBottomSheetModal = forwardRef(
         />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

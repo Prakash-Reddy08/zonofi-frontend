@@ -1,6 +1,6 @@
 import { View, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
@@ -42,7 +42,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
         ],
         {
           useNativeDriver: true,
-        }
+        },
       )}
     >
       <View
@@ -122,7 +122,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             header={Strings.MIN_ORDR_QTY}
             sub={Strings.PCS_X.replace(
               'X',
-              (productDetails?.minOrderQty || 0).toString()
+              (productDetails?.minOrderQty || 0).toString(),
             )}
             headerFontStyle={globalStyles.ttHovesMedium12}
             subFontStyle={globalStyles.ttHovesMedium14}
@@ -132,7 +132,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             header={Strings.MAX_ORDR_QTY}
             sub={Strings.PCS_X.replace(
               'X',
-              (productDetails?.maxOrderQty || 0).toString()
+              (productDetails?.maxOrderQty || 0).toString(),
             )}
             headerFontStyle={globalStyles.ttHovesMedium12}
             subFontStyle={globalStyles.ttHovesMedium14}
@@ -208,7 +208,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             header={Strings.GROSS_WGHT}
             sub={Strings.X_KG.replace(
               'X',
-              (productDetails?.grossWeight || 0)?.toString()
+              (productDetails?.grossWeight || 0)?.toString(),
             )}
             headerFontStyle={globalStyles.ttHovesMedium12}
             subFontStyle={globalStyles.ttHovesMedium14}
@@ -218,7 +218,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             header={Strings.NET_WGHT}
             sub={Strings.X_KG.replace(
               'X',
-              (productDetails?.netWeight || 0)?.toString()
+              (productDetails?.netWeight || 0)?.toString(),
             )}
             headerFontStyle={globalStyles.ttHovesMedium12}
             subFontStyle={globalStyles.ttHovesMedium14}

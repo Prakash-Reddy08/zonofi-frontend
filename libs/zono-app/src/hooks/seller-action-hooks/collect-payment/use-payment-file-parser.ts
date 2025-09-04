@@ -14,7 +14,7 @@ import {
   formatToIndianCurrency,
 } from '../../../helpers';
 import { v4 as uuidv4 } from 'uuid';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import {
   MediaFileState,
   PaymentDataState,
@@ -70,14 +70,14 @@ export const usePaymentFileParser = ({
       file,
       activity,
       onSuccess,
-      onError
+      onError,
     );
   };
 
   const onSuccess = (res: any) => {
     if (res?.paymentMode) {
       const modeKey = Object.keys(PaymentModeType).find(
-        (key) => key === res.paymentMode.toUpperCase()
+        (key) => key === res.paymentMode.toUpperCase(),
       ) as keyof typeof PaymentModeType;
       const mode = PaymentModeType[modeKey];
       setPaymentState((prev) => ({
@@ -108,7 +108,7 @@ export const usePaymentFileParser = ({
             extractedData[field.key] = '';
           } else {
             extractedData[field.key] = moment(res[field.key]).format(
-              'DD/MM/YYYY'
+              'DD/MM/YYYY',
             );
           }
         } else if (field.key === PaymentFieldKeys.PAYMENT_TIME) {
@@ -137,7 +137,7 @@ export const usePaymentFileParser = ({
         type: ErrorVariants.DANGER,
         canDisplay: true,
         responseStatus: 'Error',
-      })
+      }),
     );
     setMediaFileState((prev) => ({
       ...prev,

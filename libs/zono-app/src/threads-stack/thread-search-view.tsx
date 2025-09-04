@@ -15,7 +15,7 @@ import {
   useLazyGetCustomerScheduleQuery,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { ThreadDetailItemProps } from './thread-detail-item';
 import { upperCase } from 'lodash';
 import { colors, globalStyles } from '../styles';
@@ -25,6 +25,7 @@ import {
 } from './thread-detail-section';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../locales';
 
 export const ThreadSearchView: React.FC = () => {
   const navigation = useNavigation();
@@ -102,7 +103,7 @@ export const ThreadSearchView: React.FC = () => {
           inviteId: data?.customerId,
           principalWorkspaceId: sellerWorkspaceId,
           spaceName: data?.channelName,
-        })
+        }),
       );
     }
     //@ts-ignore
@@ -152,7 +153,7 @@ export const ThreadSearchView: React.FC = () => {
             onPress: () => routeToConversationScreen(thread.id),
             isloading: loader && loadingUserId === thread.id,
           })) || [],
-    [searchThreadsRes.data, loader, loadingUserId, customersResponse]
+    [searchThreadsRes.data, loader, loadingUserId, customersResponse],
   );
 
   const threadSearch: ThreadDetailItemProps[] =

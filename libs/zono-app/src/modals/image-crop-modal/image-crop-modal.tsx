@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Image, StatusBar, StyleSheet, Vibration, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { isNumber } from 'lodash';
@@ -15,7 +15,7 @@ import { Footer } from './footer';
 import { Header } from './header';
 import { IHeaderAction } from './type';
 import { v4 as uuidv4 } from 'uuid';
-import { isIos } from '@zonofi/common';
+
 interface Props {
   media: UploadFile[];
   currentMediaId?: string | null;
@@ -25,19 +25,22 @@ interface Props {
 export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const { media, currentMediaId, onSubmit } = props;
+    const snapPoints = useMemo(() => ['100%'], []);
+    const activeOffsetY: [number, number] = [-300, 300];
+
     const carouselRef = React.useRef<ICarouselInstance>(null);
-    const snapPoints = React.useMemo(() => ['100%'], []);
     const [localImages, setLocalImages] = React.useState<UploadFile[]>([]);
     const undeletedImgs = React.useMemo(
       () => localImages.filter((img) => !img?.isArchive) || [],
-      [localImages]
+      [localImages],
     );
 
     const [currentImageIndex, setCurrentImageIndex] = React.useState<number>(0);
+
     const onClose = () => {
       setCurrentImageIndex(0);
       setLocalImages([]);
-      ref?.current?.dismiss();
+      ref?.current?.close();
     };
 
     const onUpdateCurrentImgIndex = (index: number) => {
@@ -59,7 +62,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
           .then((image: CropImage) => {
             const tempImages = [...localImages];
             const imageIndex = localImages?.findIndex(
-              (img) => img?.id === imgId
+              (img) => img?.id === imgId,
             );
             if (tempImages?.[imageIndex]) {
               if (tempImages[imageIndex]?.isNew) {
@@ -90,22 +93,38 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
       if (localImages.length <= 1) return;
       Vibration.vibrate(200);
       const curImgIndex = localImages.findIndex((img) => img?.id === id)!;
+      let updatedImages: UploadFile[];
+
       if (localImages[curImgIndex]?.isNew) {
-        const temp = localImages.filter((_, i) => i !== curImgIndex);
-        onUpdateImages(temp);
+        updatedImages = localImages.filter((_, i) => i !== curImgIndex);
       } else {
-        const temp = [...localImages];
-        temp[curImgIndex].isArchive = true;
-        onUpdateImages(temp);
+        updatedImages = [...localImages];
+        updatedImages[curImgIndex].isArchive = true;
       }
-      if (currentImageIndex >= undeletedImgs?.length)
-        onUpdateCurrentImgIndex?.(0);
+
+      const updatedUndeleted = updatedImages.filter((img) => !img?.isArchive);
+      onUpdateImages(updatedImages);
+
+      // Delay carousel scroll until after re-render
+      setTimeout(() => {
+        if (updatedUndeleted.length === 0) {
+          onUpdateCurrentImgIndex(0);
+          return;
+        }
+
+        if (curImgIndex >= updatedUndeleted.length) {
+          onUpdateCurrentImgIndex(0);
+        } else {
+          onUpdateCurrentImgIndex(curImgIndex);
+        }
+      }, 50);
     };
 
     const onSubmitPress = () => {
       onClose();
       onSubmit?.(localImages);
     };
+
     const actions: IHeaderAction[] = [
       {
         icon: (
@@ -147,7 +166,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
         onPress: () => {
           onCropPress(
             undeletedImgs?.[currentImageIndex]?.id,
-            undeletedImgs?.[currentImageIndex]?.path
+            undeletedImgs?.[currentImageIndex]?.path,
           );
         },
       },
@@ -172,9 +191,9 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
       <BottomSheetModalWrapper
         ref={ref}
         snapPoints={snapPoints}
-        enableContentPanningGesture={false}
         enablePanDownToClose={false}
-        topInset={isIos() ? -25 : 0}
+        handleComponent={null}
+        activeOffsetY={activeOffsetY}
       >
         <StatusBar
           backgroundColor={colors['lightTheme'].black}
@@ -192,16 +211,15 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
             <Carousel
               {...styles.carousal}
               ref={carouselRef}
-              loop={undeletedImgs.length > 1}
               style={[globalStyles.width100]}
               autoPlay={false}
               data={undeletedImgs}
               pagingEnabled={true}
               onSnapToItem={(index: number) => setCurrentImageIndex(index)}
-              renderItem={({ item, index }) => {
+              renderItem={({ item }) => {
                 return (
                   <Image
-                    key={index}
+                    key={item.id}
                     src={item.path}
                     source={{ uri: item.path }}
                     style={[globalStyles.height100, globalStyles.width100]}
@@ -217,18 +235,19 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
             onUpdateCurrentImgIndex={onUpdateCurrentImgIndex}
             currentImgIndex={currentImageIndex}
             onRemoveImage={onRemoveImage}
+            showRemoveButton={localImages.length > 1}
           />
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 const styles = StyleSheet.create({
   img: {
     height: ACTUAL_HEIGHT * 0.3,
     width: ACTUAL_WIDTH * 0.7,
-    resizeMode: 'cotain',
+    resizeMode: 'contain',
   },
   carousal: {
     height: ACTUAL_HEIGHT * 0.4,

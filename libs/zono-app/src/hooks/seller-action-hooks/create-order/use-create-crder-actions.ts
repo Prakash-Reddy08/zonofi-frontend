@@ -13,7 +13,8 @@ import {
   updatefromSellerAction,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
+import { Strings } from '../../../locales';
 import { Platform } from 'react-native';
 
 const imagePickerConfig = {
@@ -35,7 +36,7 @@ export const useCreateOrderActions = (onModalClose?: () => void) => {
         message: Strings.SOMETHING_WENT_WRONG,
         canDisplay: true,
         responseStatus: 'error',
-      })
+      }),
     );
   };
 
@@ -112,7 +113,7 @@ export const useCreateOrderActions = (onModalClose?: () => void) => {
           workspaceId: String(channel?.workspaceId),
           profilePic: channel?.customerInfo?.profilePic,
           customerCode: channel?.customerInfo?.customerCode,
-        })
+        }),
       );
       dispatch(updateIsDistributorFlow(true));
       onModalClose?.();

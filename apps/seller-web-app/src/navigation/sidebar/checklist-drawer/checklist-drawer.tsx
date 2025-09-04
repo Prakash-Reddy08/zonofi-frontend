@@ -67,7 +67,7 @@ export const ChecklistDrawer: React.FC = () => {
         <ZoButton
           className="checklist-drawer-go-home primary-font-semibold"
           onClick={() => {
-            navigate(ALL_ROUTES.WELCOME_PAGE.path);
+            navigate(ALL_ROUTES.JTBD_PAGE.path);
             dispatch(updateIsTourActive(false));
           }}
           isLoading={false}

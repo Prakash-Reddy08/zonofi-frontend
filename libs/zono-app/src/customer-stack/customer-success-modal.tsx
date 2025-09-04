@@ -1,10 +1,11 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { forwardRef, Ref, useMemo } from 'react';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { View, Text, Image, ImageSourcePropType, Share } from 'react-native';
 import { BottomSheetModalWrapper, Divider, GradientButton } from '../common';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { PNGS, SVGS } from '../assets';
+import { ACTUAL_WIDTH } from '../constants';
 
 interface CustomerSuccessProps {
   name: string;
@@ -15,9 +16,9 @@ interface CustomerSuccessProps {
 export const CustomerSuccessModal = forwardRef(
   (
     { name, address, routeName }: CustomerSuccessProps,
-    ref: Ref<BottomSheetModal>
+    ref: Ref<BottomSheetModal>,
   ) => {
-    const snapPoints = useMemo(() => ['72%'], []);
+    const snapPoints = useMemo(() => ['80%'], []);
 
     const onShare = async () => {
       ref?.current?.close();
@@ -42,8 +43,11 @@ export const CustomerSuccessModal = forwardRef(
         snapPoints={snapPoints}
         enablePanDownToClose
         handleIndicatorStyle={{ height: 0 }}
+        activeOffsetY={[-300, 300]}
       >
-        <View style={[globalStyles.pH24, globalStyles.gap24]}>
+        <View
+          style={[globalStyles.pH24, globalStyles.gap24, globalStyles.flex1]}
+        >
           <View style={[globalStyles.alCentJcCenter, globalStyles.gap12]}>
             <Image source={PNGS.Customer as ImageSourcePropType} />
             <Text
@@ -125,7 +129,10 @@ export const CustomerSuccessModal = forwardRef(
                     <Text
                       style={[
                         globalStyles.ttHovesMedium16,
-                        { color: colors['lightTheme'].primaryTextBlack },
+                        {
+                          color: colors['lightTheme'].primaryTextBlack,
+                          maxWidth: ACTUAL_WIDTH * 0.75,
+                        },
                       ]}
                     >
                       {address}
@@ -154,7 +161,10 @@ export const CustomerSuccessModal = forwardRef(
                     <Text
                       style={[
                         globalStyles.ttHovesMedium16,
-                        { color: colors['lightTheme'].primaryTextBlack },
+                        {
+                          color: colors['lightTheme'].primaryTextBlack,
+                          maxWidth: ACTUAL_WIDTH * 0.75,
+                        },
                       ]}
                     >
                       {routeName}
@@ -168,7 +178,7 @@ export const CustomerSuccessModal = forwardRef(
           <GradientButton
             onPress={onShare}
             gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient
+              colors['lightTheme'].secondaryGradient,
             )}
             text={Strings.SHARE_DETAILS}
             icon={<SVGS.Share />}
@@ -188,5 +198,5 @@ export const CustomerSuccessModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

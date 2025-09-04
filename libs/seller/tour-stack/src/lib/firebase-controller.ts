@@ -1,6 +1,7 @@
 import {
   FirebaseTourProgress,
   dispatch,
+  getActiveChecklistItemIndex,
   getActiveTourModuleIndex,
   getTourDataFromFirbase,
   getUserId,
@@ -11,6 +12,7 @@ import {
   updateActiveChecklistItemIndexDB,
   updateActiveTourModuleIndex,
   updateAgentDataFromFirebase,
+  updateSpashScreenWelcomeModal,
   updateTourDataFromFirebase,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -81,9 +83,11 @@ export const initializeUserChecklist = async (userId: string) => {
 
     if (!checklistSnapshot.empty) {
       console.log(`Checklist already initialized for user ${userId}`);
+      dispatch(updateSpashScreenWelcomeModal(false));
       return []; // Or return existing checklist if needed
     }
 
+    dispatch(updateSpashScreenWelcomeModal(true));
     // Get the checklist template
     const templateRef = collection(
       globalThis.sellerFirebasedb,
@@ -140,24 +144,46 @@ export const getTourProgress = async () => {
     const dataFromFirebase: FirebaseTourProgress[] = snapshot.docs.map(
       (doc) => {
         const data = doc.data();
-
         return { id: doc.id, ...data };
       }
     );
 
     console.log('data from firebase : ', dataFromFirebase);
 
-    const previouslyCompletedStepIndex = dataFromFirebase
-      ?.sort((a, b) => a.order - b.order)
-      ?.filter((i) => i?.status === 'completed')?.length;
-    console.log('previouslyCompletedStepIndex', previouslyCompletedStepIndex);
+    // Sort data by order for processing
+    const sortedData =
+      dataFromFirebase?.sort((a, b) => a.order - b.order) || [];
 
-    let activeStep = 0;
+    // Get current active step from store (for increment case)
+    const currentActiveStep = getActiveChecklistItemIndex(store.getState());
 
-    if (previouslyCompletedStepIndex + 1 <= dataFromFirebase?.length) {
-      activeStep = previouslyCompletedStepIndex + 1;
+    let activeStep = 1;
+
+    // Determine if this is an increment call (when updateTourProgress calls getTourProgress)
+    const isIncrementCall = currentActiveStep > 1;
+
+    console.log(
+      'isIncrementCall, currentActiveStep, nextStep : ',
+      isIncrementCall,
+      currentActiveStep,
+      currentActiveStep + 1
+    );
+
+    if (isIncrementCall) {
+      // Case 1: Increment current active item by 1
+      const nextStep = currentActiveStep + 1;
+
+      if (nextStep <= sortedData.length) {
+        activeStep = nextStep;
+      } else if (nextStep > sortedData.length) {
+        activeStep = sortedData?.length;
+      } else {
+        // Case 2: If we're beyond the last item, find first pending item
+        activeStep = findFirstPendingItem(sortedData);
+      }
     } else {
-      activeStep = previouslyCompletedStepIndex;
+      // Case 4: Initial data load - find first pending item
+      activeStep = findFirstPendingItem(sortedData);
     }
 
     console.log('activeStep in getTourProgress : ', activeStep);
@@ -173,6 +199,7 @@ export const getTourProgress = async () => {
             i?.includes(checklistItemIndex)
           );
     };
+
     console.log(
       'setting active tour module index to :',
       getActiveContainerIndex(activeStep),
@@ -185,12 +212,35 @@ export const getTourProgress = async () => {
   return;
 };
 
+// Helper function to find the first pending item based on module priority
+const findFirstPendingItem = (sortedData: FirebaseTourProgress[]) => {
+  for (
+    let moduleIndex = 0;
+    moduleIndex < tourChecklistToModuleMap.length;
+    moduleIndex++
+  ) {
+    const moduleItems = tourChecklistToModuleMap[moduleIndex];
+
+    for (const itemOrder of moduleItems) {
+      const item = sortedData.find((data) => data.order === itemOrder);
+
+      if (item && item.status === 'pending') {
+        return itemOrder;
+      }
+    }
+  }
+
+  // Case 3: If all items are completed, return to first item
+  return 1;
+};
+
 /** Updates the checklist items's status from pending to completed in users_<env>/<userId>/checklist in firebase.userId>/checklist". If the item's status is already completed, it simply returns.
  * @param {string} itemId - The id of the checklist item to update
  */
 export const updateTourProgress = async (itemId: string) => {
   const userId = getUserId(store.getState());
   const tourDataFromFirebase = getTourDataFromFirbase(store.getState());
+
   if (
     tourDataFromFirebase?.find((i) => i?.id === itemId)?.status !== 'completed'
   ) {
@@ -199,37 +249,26 @@ export const updateTourProgress = async (itemId: string) => {
     )?.order;
     if (itemOrder) {
       try {
-        for (let iOrder = 0; iOrder <= itemOrder; iOrder++) {
-          const iOrderItemId = tourDataFromFirebase?.find(
-            (i) => i?.order === iOrder
-          )?.id;
-          const iOrderItemStatus =
-            tourDataFromFirebase?.find((i) => i?.order === iOrder)?.status ===
-            'pending';
-          if (iOrderItemId && iOrderItemStatus) {
-            const itemRef = doc(
-              globalThis.sellerFirebasedb,
-              IS_PROD_ENV ? 'users_prod' : 'users_qa',
-              userId,
-              'checklist',
-              iOrderItemId
-            );
-            await updateDoc(itemRef, {
-              status: 'completed',
-              updatedAt: new Date().toISOString(),
-            });
-            console.log('updated tour progress for item', {
-              iOrderItemId,
-              iOrder,
-            });
-          }
-        }
-        getTourProgress();
+        const itemRef = doc(
+          globalThis.sellerFirebasedb,
+          IS_PROD_ENV ? 'users_prod' : 'users_qa',
+          userId,
+          'checklist',
+          itemId
+        );
+        await updateDoc(itemRef, {
+          status: 'completed',
+          updatedAt: new Date().toISOString(),
+        });
+
+        // Call getTourProgress to increment to next item
+        await getTourProgress();
       } catch (e: any) {
         throw Error(`error while updating tour progress : ${e}`);
       }
     }
   } else {
+    // Item already completed, just update the active index
     dispatch(
       updateActiveChecklistItemIndex(
         getActiveItemIndex(itemId, tourDataFromFirebase)

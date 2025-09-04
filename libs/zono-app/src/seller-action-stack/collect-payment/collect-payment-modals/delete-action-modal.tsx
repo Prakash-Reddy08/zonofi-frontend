@@ -1,14 +1,11 @@
 import React, { Ref } from 'react';
 import { View } from 'react-native';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper, DualButtonRow, Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_WIDTH } from '../../../constants';
 import { SVGS } from '../../../assets';
+import { Strings } from '../../../locales';
 import { isIos } from '@zonofi/common';
 
 interface DeleteFileActionProps {
@@ -19,25 +16,17 @@ interface DeleteFileActionProps {
 export const DeleteFileAction = React.forwardRef(
   (props: DeleteFileActionProps, ref: Ref<BottomSheetModal>) => {
     const { onCancel, onConfirm } = props;
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        //@ts-ignore
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
+        enableOverDrag={false}
+        enableContentPanningGesture={false}
+        enableDynamicSizing
+        enablePanDownToClose={false}
         backgroundStyle={{
           backgroundColor: colors['lightTheme'].white,
         }}
-        enablePanDownToClose={false}
         handleIndicatorStyle={[
           globalStyles.mB30,
           {
@@ -48,7 +37,6 @@ export const DeleteFileAction = React.forwardRef(
         onBackdropPress={onCancel}
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
           style={[
             globalStyles.flex1,
             { backgroundColor: colors['lightTheme'].white },
@@ -87,5 +75,5 @@ export const DeleteFileAction = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

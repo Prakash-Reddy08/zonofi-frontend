@@ -7,7 +7,7 @@ import { ActivityIndicator, Divider } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { Text } from './text';
 
 interface WarningModalProps {
@@ -29,14 +29,13 @@ export const WarningModal = forwardRef(
       cancelButtonText = Strings.CANCEL,
       primaryButtonText,
     } = props;
-    const snapPoints = React.useMemo(() => ['35%'], []);
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={snapPoints}
         handleIndicatorStyle={{ height: 0 }}
+        enableDynamicSizing
       >
         <View
           style={[
@@ -137,7 +136,7 @@ export const WarningModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 const styles = StyleSheet.create({

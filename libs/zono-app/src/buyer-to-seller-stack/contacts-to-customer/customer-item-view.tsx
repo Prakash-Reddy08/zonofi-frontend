@@ -10,7 +10,8 @@ import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Divider, Text } from '../../common';
 import { CampaignaCustomerStatus } from '../../types';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
+import { Strings } from '../../locales';
 import { CustomerItemActions } from './customer-item-actions';
 import { CustomerOrderActions } from './customer-order-actions';
 
@@ -63,7 +64,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
 
   const isSingleAndSelected = useMemo(
     () => selectionMode === 'single' && isSelected,
-    [selectionMode, isSelected]
+    [selectionMode, isSelected],
   );
 
   const messageStatusComponents: Record<

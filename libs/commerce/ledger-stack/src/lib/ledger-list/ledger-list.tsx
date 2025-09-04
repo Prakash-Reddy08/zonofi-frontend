@@ -74,25 +74,22 @@ export const LedgerList: React.FC<LedgerListProps> = ({
   const getRowCellDataMap = (ledgers: PartyAccountBook[]) => {
     return ledgers?.map((ledger) => {
       return {
-        documentNumber:
-          (
-            <div
-              style={{ display: 'flex', flexDirection: 'column', margin: 0 }}
+        documentNumber: (
+          <div style={{ display: 'flex', flexDirection: 'column', margin: 0 }}>
+            <p
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
+                color: theme.text.primary,
+                marginBottom: 2,
+                marginTop: 0,
+              }}
             >
-              <p
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 16,
-                  color: theme.text.primary,
-                  marginBottom: 2,
-                  marginTop: 0,
-                }}
-              >
-                {ledger?.docNumber}
-              </p>
-              {ledger?.isProvisional && getReconFlag()}
-            </div>
-          ) ?? '-',
+              {ledger?.docNumber}
+            </p>
+            {ledger?.isProvisional && getReconFlag()}
+          </div>
+        ),
         date: ledger?.transactionDate
           ? moment(ledger?.transactionDate).format('DD/MM/YYYY')
           : '-',

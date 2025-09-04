@@ -41,6 +41,10 @@ import {
   ConversationListScreen,
   CollectPaymentsScreen,
   ConversationMessagesScreen,
+  SendInvoicesScreen,
+  SendPaymentRequestScreen,
+  SelectInvoicesScreen,
+  ChoosePlan,
 } from '../../screens';
 import {
   dispatch,
@@ -157,8 +161,8 @@ export const AppNavigator: React.FC = () => {
               .then((response) => {
                 dispatch(
                   updateCatalogConfig(
-                    response?.config.catalogueView ?? CatalogueView.ListView
-                  )
+                    response?.config.catalogueView ?? CatalogueView.ListView,
+                  ),
                 );
               });
           }
@@ -354,8 +358,20 @@ export const AppNavigator: React.FC = () => {
             element={<InvoiceDetailsScreen />}
           />
           <Route
+            path={SELLER_WEBAPP_ROUTES.SELECT_INVOICES}
+            element={<SelectInvoicesScreen />}
+          />
+          <Route
             path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES}
             element={<ViewSelectedInvoicesScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.SEND_INVOICES}
+            element={<SendInvoicesScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST}
+            element={<SendPaymentRequestScreen />}
           />
 
           {/* Payment Routes */}
@@ -393,6 +409,10 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.CONVERSATION_MESSAGES}
             element={<ConversationMessagesScreen />}
           />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CHOOSE_PLAN}
+            element={<ChoosePlan />}
+          />
         </>
       )}
       {/* Extra/No route */}
@@ -415,6 +435,10 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.LOGIN}
             element={<LoginSignupScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CHOOSE_PLAN}
+            element={<ChoosePlan />}
           />
           <Route
             path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}

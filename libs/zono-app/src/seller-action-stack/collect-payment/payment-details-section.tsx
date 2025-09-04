@@ -21,8 +21,9 @@ import {
   paymentTypeFields,
 } from './constants';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { AnimatedPaymentInput } from './animated-payment-input';
+import { Strings } from '../../locales';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -83,7 +84,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 date={
                   currentValue
                     ? new Date(
-                        String(currentValue).split('/').reverse().join('-')
+                        String(currentValue).split('/').reverse().join('-'),
                       )
                     : new Date()
                 }
@@ -127,7 +128,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
             );
         }
       },
-      [paymentDetails, showDatePicker, showTimePicker]
+      [paymentDetails, showDatePicker, showTimePicker],
     );
 
     const renderPaymentFields = useMemo(() => {
@@ -138,7 +139,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
         : [];
 
       const narrationIndex = paymentModeFields.findIndex(
-        (field) => field.key === PaymentFieldKeys.NARRATION
+        (field) => field.key === PaymentFieldKeys.NARRATION,
       );
       const narrationField =
         narrationIndex >= 0
@@ -205,5 +206,5 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
         </View>
       </View>
     );
-  }
+  },
 );

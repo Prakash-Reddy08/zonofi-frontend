@@ -15,9 +15,9 @@ import {
 import { colors, globalStyles } from '../../styles';
 import { NextActionButton, Text } from '../../common';
 import { CustomerItemView } from './customer-item-view';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
-
+import { Strings } from '../../locales';
 interface ContactToCustomerListComponent {
   AllContactsToCustomerData: OrganizedContactsData[];
 }
@@ -47,7 +47,7 @@ export const ContactToCustomerListComponent: React.FC<
             ...item.customerDetails,
             email: String(item.customerDetails?.email),
           },
-        }))
+        })),
     );
 
     const payload = {
@@ -77,7 +77,7 @@ export const ContactToCustomerListComponent: React.FC<
           message: bulkCustomersUploadApiResponse.data.message,
           responseStatus: 'WARNING',
           type: ErrorVariants.WARNING,
-        })
+        }),
       );
     }
   }, [bulkCustomersUploadApiResponse]);

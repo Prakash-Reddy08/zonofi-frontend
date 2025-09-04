@@ -1,64 +1,58 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { forwardRef, Ref, useMemo } from 'react';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
+import { View } from 'react-native';
+import { colors } from '../styles';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import {
-  RecentSearchTypes,
   dispatch,
   getTabsCurrentIndex,
   updateImageSearchKey,
   updateSearchKey,
   useAppSelector,
+  RecentSearchTypes,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef } from 'react';
-import { View } from 'react-native';
-import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
-import { colors, globalStyles } from '../styles';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { ProductsScreenSearchView } from './products-screen-search-view';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SchemesScreenSearchView } from './schemes-screen-search-view';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { Strings } from '../locales';
 
 interface ProductsScreenSearchFilterModalProps {
   isShowInitialData?: boolean;
+  customerId?: string;
 }
 
 export const ProductsScreenSearchFilterModal = forwardRef(
   (props: ProductsScreenSearchFilterModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = React.useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
-    const { isShowInitialData = true } = props;
+    const { isShowInitialData = true, customerId } = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+    const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
+    const snapPoints = useMemo(() => ['100%'], []);
     const navigation = useNavigation();
     const route = useRoute();
-    const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
+    const activeOffsetY: [number, number] = [-300, 300];
 
-    const onClose = () => {
+    const handleClose = () => {
       ref?.current?.close();
+    };
+
+    const handleSearchPress = () => {
+      dispatch(updateSearchKey(''));
+      dispatch(updateImageSearchKey({ path: '', type: '' }));
+      handleClose();
     };
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        index={0}
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        topInset={statusBarHeight}
-        activeOffsetY={[-300, 300]}
+        activeOffsetY={activeOffsetY}
       >
-        <View
-          style={[
-            { backgroundColor: colors['lightTheme'].white },
-            globalStyles.bottomBorderR12,
-            globalStyles.mT10,
-          ]}
-        >
+        <View style={{ backgroundColor: colors.lightTheme.white }}>
           <AnimatedSearchBar
-            onPress={() => {
-              dispatch(updateSearchKey(''));
-              dispatch(updateImageSearchKey({ path: '', type: '' }));
-              onClose();
-            }}
+            onPress={handleSearchPress}
             recentSearchType={
               currentTabIndex === 1
                 ? RecentSearchTypes.SCHEMES
@@ -73,17 +67,18 @@ export const ProductsScreenSearchFilterModal = forwardRef(
         {currentTabIndex === 1 ? (
           <SchemesScreenSearchView
             navigation={navigation}
-            closeSearch={onClose}
+            closeSearch={handleClose}
           />
         ) : (
           <ProductsScreenSearchView
             navigation={navigation}
             route={route}
-            closeSearch={onClose}
+            closeSearch={handleClose}
             isShowInitialData={isShowInitialData}
+            customerId={customerId}
           />
         )}
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

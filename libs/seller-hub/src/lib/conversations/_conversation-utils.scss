@@ -4,6 +4,28 @@ $statuses: (
   closed: #249f6c,
 );
 
+$tag-bg: (
+  order: #fff7e6,
+  financial: #eaf8f2,
+  support: #e6f0ff,
+  personal: #f4ecff,
+  urgent: #fcebe7,
+  custom: #ecf0f5,
+  new_lead: #0067ff,
+  new: #2abb7f,
+);
+
+$tag-colors: (
+  order: #734d00,
+  financial: #135439,
+  support: #002e73,
+  personal: #3f1b73,
+  urgent: #9d2609,
+  custom: #262626,
+  new_lead: #ffffff,
+  new: #ffffff,
+);
+
 @mixin status-styles($status-map) {
   .status-details {
     gap: 4px;
@@ -22,6 +44,27 @@ $statuses: (
         .marker.#{$status} {
           background-color: $color;
         }
+      }
+    }
+  }
+}
+
+@mixin tags-styles($tag-bg, $tag-color) {
+  .conversation-tags {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+
+    @each $key, $bg in $tag-bg {
+      $color: map-get($tag-color, $key);
+
+      &-#{$key} {
+        background: $bg;
+        color: $color;
+        padding: 2px 6px;
+        font-size: 12px;
+        border-radius: 4px;
       }
     }
   }

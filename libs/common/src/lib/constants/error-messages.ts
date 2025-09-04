@@ -1,22 +1,29 @@
-export const ERROR_MESSAGES = {
-  REQUIRED: 'This is a mandatory field',
-  DIGITS_ONLY: 'Please enter valid number',
-  ALPHA_NUMERIC: 'Please enter alpha numberic value',
-  TEXT_INPUT: 'Please enter valid input text',
-  MOBILE: 'Please enter a valid 10 digit number',
-  EMAIL: 'Please enter valid email address',
-  EMAIL_OR_MOBILE: 'Please enter a valid email id or 10 digit mobile number',
-  NAME: 'Please enter valid name',
-  MIN_NAME_LENGTH: 'Name must have at least 3 letters',
-  AMOUNT: 'Please enter valid amount',
-  DATE: 'Date must be in the format DD/MM/YYYY',
-  GSTIN: 'Please enter valid gst number',
-  PAN: 'Please enter valid PAN Number',
-  AADHAR: 'Please enter valid Aadhar Number',
-  PINCODE: 'Please enter a valid 6 digit number',
-  BANK_ACCOUNT:
-    'Please enter a valid account number with minimum of 9 digits and maximum of 18 digits',
-  IFSC: 'Please enter a valid IFSC with 11 characters',
-  CHEQUE: 'Please enter a valid cheque number',
-  VEHICLE: 'Please enter a valid vehicle number',
-};
+import i18n from 'i18next';
+
+let ERROR_MESSAGES: Record<string, string> = {};
+
+i18n.on('initialized', () => {
+  ERROR_MESSAGES = {
+    REQUIRED: i18n.t('errors:ERR_MSG_REQUIRED'),
+    DIGITS_ONLY: i18n.t('errors:ERR_MSG_DIGITS_ONLY'),
+    ALPHA_NUMERIC: i18n.t('errors:ERR_MSG_ALPHA_NUMERIC'),
+    TEXT_INPUT: i18n.t('errors:ERR_MSG_TEXT_INPUT'),
+    MOBILE: i18n.t('errors:ERR_MSG_MOBILE'),
+    EMAIL: i18n.t('errors:ERR_MSG_EMAIL'),
+    EMAIL_OR_MOBILE: i18n.t('errors:ERR_MSG_EMAIL_OR_MOBILE'),
+    NAME: i18n.t('errors:ERR_MSG_NAME'),
+    MIN_NAME_LENGTH: i18n.t('errors:ERR_MSG_MIN_NAME_LENGTH'),
+    AMOUNT: i18n.t('errors:ERR_MSG_AMOUNT'),
+    DATE: i18n.t('errors:ERR_MSG_DATE'),
+    GSTIN: i18n.t('errors:ERR_MSG_GSTIN'),
+    PAN: i18n.t('errors:ERR_MSG_PAN'),
+    AADHAR: i18n.t('errors:ERR_MSG_AADHAR'),
+    PINCODE: i18n.t('errors:ERR_MSG_PINCODE'),
+    BANK_ACCOUNT: i18n.t('errors:ERR_MSG_BANK_ACCOUNT'),
+    IFSC: i18n.t('errors:ERR_MSG_IFSC'),
+    CHEQUE: i18n.t('errors:ERR_MSG_CHEQUE'),
+    VEHICLE: i18n.t('errors:ERR_MSG_VEHICLE'),
+  };
+});
+
+export { ERROR_MESSAGES };

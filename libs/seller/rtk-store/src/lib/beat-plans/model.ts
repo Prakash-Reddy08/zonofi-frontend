@@ -560,6 +560,14 @@ export interface BeatPlanItem {
     checkOutTime: string;
     date: string;
   }[];
+  order: {
+    refOrderNumber: string;
+    totalWithTax: number;
+  }[];
+  payment: {
+    paymentRefCode: string;
+    amountPaid: string;
+  }[];
   customerGroupRoutes: {
     id: string;
     name: string;
@@ -606,31 +614,47 @@ export interface GetBeatPlansRequest {
   };
 }
 
+const bjn = {
+  startDate: '2025-08-01',
+  endDate: '2025-08-31',
+  isSendListView: false,
+  date: '2025-08-01',
+  teamMemberIds: [
+    '4b2335aa-a0cc-4b22-9791-c468ab469654',
+    'e6ade707-496b-4a1f-b760-220aa4ebd02c',
+  ],
+  folderId: '59ee5d23-a4a3-4898-ac45-bfa5203a81c2',
+  customerGroupRouteIds: [],
+};
+
+export interface GetDayViewRequest {
+  startDate: string;
+  endDate: string;
+  isSendListView: boolean;
+  date: string;
+  teamMemberIds: string[];
+  folderId: string;
+  customerGroupRouteIds: string[];
+  sellerWorkspaceId: string;
+}
+
 export interface BeatPlanCalenderTeamMember {
   teamMemberId: string;
   teamMemberName: string;
   teamMemberPhone: string;
-  teamMemberEmail: string;
-  teamMemberEmployeeCode: string;
-  teamMemberDesignation: string;
-  teamMemberHQCode: string;
   Routes: {
     id: string;
     name: string;
-    description: string;
     customerGroupType: string;
     emojiId: string;
   }[];
   customers: {
-    customerCode: string;
-    customerCompanyName: string;
-    customerEmail: string;
     customerId: string;
     customerName: string;
     customerPhone: string;
-    scheduleStatus: string;
-    visitOrder: number;
+    customerCompanyName: string;
   }[];
+  customerCount: number;
 }
 
 export interface BeatPlanCalenderItem {
@@ -639,7 +663,13 @@ export interface BeatPlanCalenderItem {
 }
 
 export interface GetBeatPlanCalenderResponse {
-  data: BeatPlanCalenderItem[];
+  data: {
+    date: string;
+    teamMemberData: {
+      teamMemberName: string;
+      teamMemberPhone: string;
+    }[];
+  }[];
 }
 
 export interface GetBeatPlansFilterResponse {
@@ -661,4 +691,24 @@ export interface GetBeatPlansFilterRequest {
   sellerWorkspaceId: string;
   startDate: string;
   endDate: string;
+}
+
+export interface BeatPlanDayView {
+  date: string;
+  teamMemberData: BeatPlanCalenderTeamMember[];
+}
+
+export interface GetBeatPlanDayViewResponse {
+  data: BeatPlanDayView[];
+}
+
+export interface GetBeatPlanDayViewRequest {
+  startDate: string;
+  endDate: string;
+  isSendListView: boolean;
+  date: string;
+  teamMemberIds?: string[];
+  folderId?: string;
+  customerGroupRouteIds?: string[];
+  sellerWorkspaceId: string;
 }

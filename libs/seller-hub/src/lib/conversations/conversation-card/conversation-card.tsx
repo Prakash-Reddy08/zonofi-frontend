@@ -1,33 +1,41 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SwipeableCard } from '../../components';
 import './conversation-card.scss';
 import {
+  ChannelDetails,
   ConversationData,
   ConversationStatusGroup,
   dispatch,
+  getSellerWorkspaceId,
+  updateChannel,
   updateCurrentConversation,
+  useAppSelector,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/zono-money-store';
 import { formatRelativeTime } from '@zonofi/common/functions/datetime-operations';
 import { SVGS } from '../../assets';
 import { camelCase, startCase } from 'lodash';
 import { OptionButtonsProps, SwipeOptionButtons } from './swipe-option-buttons';
-import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
+import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot-horizontal.svg';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { titleTruncate } from '@zonofi/common/functions/title-truncate';
 import { useNavigate } from 'react-router-dom';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import { StatusClassMap } from '../hooks/get-conversation-list';
+import { TagsIcon, TagsKey } from '../contstants';
 
 interface ConversationCardProps extends ConversationData {
   onAssignTeamMember: () => void;
   onMoreAction: () => void;
   findStatusCategory: (status: string) => ConversationStatusGroup;
+  findTagType: (tag: string) => TagsKey;
 }
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
   onAssignTeamMember,
   onMoreAction,
   findStatusCategory,
+  findTagType,
   ...item
 }) => {
   const {
@@ -35,28 +43,50 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
     lastMessage,
     status,
     lastMessageAt,
-    metadata: { assignedTo = [], tags = [] },
+    metadata: { assignedTo = [], tags = [], customerType },
     conversationId,
     summary,
+    customerId,
   } = item;
   const navigate = useNavigate();
 
+  const workspaceId = useAppSelector(getSellerWorkspaceId);
+
+  const [channelDetailsApi, channelDetailsResponse] =
+    useLazyGetChannelDetailsQuery();
+
   const options: OptionButtonsProps[] = [
     {
-      background: '#FFFFFF',
-      icon: <ThreeDot color="#000000" height={24} width={24} />,
+      background: '#8C8C8C',
+      icon: <ThreeDot color="#8C8C8C" height={24} width={24} />,
       onPress: onMoreAction,
       title: 'More',
     },
     {
       background: '#8C3CFF',
-      icon: <img src={SVGS.AssignMember} alt="assign" />,
+      icon: <UserFilled color="#8C3CFF" height={24} width={24} />,
       onPress: onAssignTeamMember,
-      title: 'Assign',
+      title: 'Assign Team Member',
     },
   ];
 
   const statusClassName = StatusClassMap[findStatusCategory(status)];
+
+  const handleChannelUpdate = () => {
+    if (customerId && workspaceId) {
+      const payload = {
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        customerId,
+        channelType: 'C',
+      };
+      channelDetailsApi(payload)?.then((res) => {
+        if (res?.data) {
+          dispatch(updateChannel(res.data));
+        }
+      });
+    }
+  };
 
   return (
     <SwipeableCard
@@ -71,6 +101,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       <div
         className="conversation-card"
         onClick={() => {
+          handleChannelUpdate();
           dispatch(updateCurrentConversation(item));
           navigate(
             `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${conversationId}`
@@ -110,13 +141,26 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
             {summary ?? lastMessage}
           </div>
         </div>
-        {tags.length > 0 && (
+        {(tags.length > 0 || customerType) && (
           <div className="conversation-tags">
-            {tags.map((x, idx) => (
-              <div className="conversation-tags-each font-semibold" key={idx}>
-                {startCase(camelCase(x))}
+            {customerType && (
+              <div
+                className={`conversation-tags-${customerType} font-semibold`}
+              >
+                {startCase(camelCase(customerType))}
               </div>
-            ))}
+            )}
+            {tags.map((x, idx) => {
+              const tagKey = findTagType(x);
+              return (
+                <div
+                  className={`conversation-tags-${tagKey} font-semibold`}
+                  key={idx}
+                >
+                  {TagsIcon[tagKey]} {startCase(camelCase(x))}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

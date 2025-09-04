@@ -84,7 +84,7 @@ const getPoFilteredObj = (line: POLines): EditLineData => ({
   distributorErpSku: line?.productVariant?.sku ?? '',
   pts: Number(line?.unitPrice),
   tax: getFormattedAmount(
-    Number(line?.linePriceWithTax) - Number(line?.linePrice) ?? 0
+    Number(line?.linePriceWithTax) - Number(line?.linePrice)
   ),
   orderSaving: getFormattedAmount(
     Number(line?.linePrice) - Number(line?.discountedLinePrice)
@@ -224,9 +224,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       permissions={['order_write']}
       onPress={() => {
         selectedIds?.includes(item?.poFileLineId ?? '')
-          ? setSelectedIds(
-              selectedIds.filter((x) => x !== item?.poFileLineId ?? '')
-            )
+          ? setSelectedIds(selectedIds.filter((x) => x !== item?.poFileLineId))
           : setSelectedIds([...selectedIds, item?.poFileLineId ?? '']);
       }}
       style={{
@@ -472,7 +470,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
             </span>
           ),
         tax: getFormattedAmount(
-          Number(item?.linePriceWithTax) - Number(item?.linePrice) ?? 0
+          Number(item?.linePriceWithTax) - Number(item?.linePrice)
         ),
         orderSaving: getFormattedAmount(
           Number(item?.linePrice) - Number(item?.discountedLinePrice)

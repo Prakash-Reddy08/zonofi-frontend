@@ -9,7 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { FirmSection } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SVGS } from '../assets';
 import {
   mobileNumberValidate,
@@ -117,7 +117,7 @@ export const CustomerFirmDetailsView: React.FC<
         },
         () => {
           setIsScrolling(false);
-        }
+        },
       );
     }, 0);
   };
@@ -232,7 +232,7 @@ export const CustomerFirmDetailsView: React.FC<
         updateShowLoaderState({
           key: 'firmLoader',
           value: true,
-        })
+        }),
       );
       setFirmdetails((prevState) => ({
         ...prevState,
@@ -248,7 +248,7 @@ export const CustomerFirmDetailsView: React.FC<
         updateShowLoaderState({
           key: 'licenseLoader',
           value: true,
-        })
+        }),
       );
       setFirmLicense((prevState) => ({
         ...prevState,

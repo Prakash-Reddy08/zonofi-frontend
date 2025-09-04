@@ -25,7 +25,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import React, { Ref, forwardRef } from 'react';
 import { CheckoutModal } from '../cart-stack';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { mapPoLineDataToComOrderDataLine } from '../helpers';
 import { AddOrderDiscountModal, OrderLineDetailModal } from '../order-stack';
 import {
@@ -35,6 +35,7 @@ import {
   OrderDiscountLevel,
 } from '../types';
 import { SearchBottomSheetModal } from './search-modal';
+import { Strings } from '../locales';
 
 interface CartScreenModalGroupProps {
   navigation: any;
@@ -44,7 +45,7 @@ interface CartScreenModalGroupProps {
 export const CartScreenModalGroup = forwardRef(
   (
     props: CartScreenModalGroupProps,
-    ref: Ref<CartScreenModalGroupRefObject>
+    ref: Ref<CartScreenModalGroupRefObject>,
   ) => {
     const { navigation, checkoutSkuCount = 0 } = props;
 
@@ -242,7 +243,7 @@ export const CartScreenModalGroup = forwardRef(
       line: ComOrderDataLine,
       discountType: DiscountType,
       discount: number,
-      orderDiscountType: OrderDiscountLevel
+      orderDiscountType: OrderDiscountLevel,
     ) => {
       const body = {
         customerId: selectedPrincipal?.inviteId || '',
@@ -290,7 +291,7 @@ export const CartScreenModalGroup = forwardRef(
             message: Strings.FAILED_TO_CHECKOUT_ORDER,
             responseStatus: '',
             type: ErrorVariants.DANGER,
-          })
+          }),
         );
         hideCheckOutModal();
       }
@@ -310,7 +311,7 @@ export const CartScreenModalGroup = forwardRef(
             message: Strings.ERROR_DELETING_MANUAL_ORDER,
             responseStatus: 'WARNING',
             type: ErrorVariants.DANGER,
-          })
+          }),
         );
         hideCheckOutModal();
       }
@@ -324,7 +325,7 @@ export const CartScreenModalGroup = forwardRef(
             message: Strings.ERROR_DELETING_PO_FILE,
             responseStatus: 'WARNING',
             type: ErrorVariants.DANGER,
-          })
+          }),
         );
         hideCheckOutModal();
       } else if (deletePoResponse.isSuccess) {
@@ -334,7 +335,7 @@ export const CartScreenModalGroup = forwardRef(
             message: deletePoResponse.data.message,
             responseStatus: 'SUCCESS',
             type: ErrorVariants.SUCCESS,
-          })
+          }),
         );
         hideCheckOutModal();
         if (
@@ -390,5 +391,5 @@ export const CartScreenModalGroup = forwardRef(
         />
       </React.Fragment>
     );
-  }
+  },
 );

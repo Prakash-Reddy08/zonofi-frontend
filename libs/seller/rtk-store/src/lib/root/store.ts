@@ -16,8 +16,8 @@ import { configSlice } from '../config';
 import { tripSlice } from '../trip';
 import { tourSlice } from '../tour';
 import { store as signupStore } from './signupStore';
-import createDebugger from 'redux-flipper';
 import { jtbdTourSlice } from '../jtbd-3.0';
+import { isWeb } from '@zonofi/common';
 
 // ✅ Redux Persist Config
 const persistConfig = {
@@ -66,9 +66,15 @@ const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
 // ✅ Middleware Setup
 const middlewares: Middleware[] = [Api.middleware, checkVersionMiddleware];
 
-if (__DEV__) {
-  middlewares.push(createDebugger()); // ✅ Add redux-flipper middleware for Flipper debugging
-}
+const createEnhancers = (getDefaultEnhancers: any) => {
+  if (__DEV__) {
+    const reactotron =
+      require('../../../../../../tools/reactotron-config').default;
+    return getDefaultEnhancers().concat(reactotron.createEnhancer());
+  } else {
+    return getDefaultEnhancers();
+  }
+};
 
 // ✅ Configure Redux Store
 const reduxStore = configureStore({
@@ -78,6 +84,7 @@ const reduxStore = configureStore({
       immutableCheck: false,
       serializableCheck: false,
     }).concat(middlewares),
+  enhancers: createEnhancers,
   devTools: __DEV__,
 });
 

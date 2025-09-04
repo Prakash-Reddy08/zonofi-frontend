@@ -7,17 +7,17 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { AnimatedSearchBar, BottomSheetModalWrapper } from '../../common';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { PaymentSearchView } from './payment-search-view';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../../locales';
 
 interface PaymentSearchModalProps {}
 
 export const PaymentSearchModal = forwardRef(
   (props: PaymentSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const snapPoints = React.useMemo(() => ['97%'], []);
-    const activeOffsetY = [-250, 250];
     const navigation = useNavigation();
     const onPress = (id: string) => {
       // @ts-ignore
@@ -38,7 +38,7 @@ export const PaymentSearchModal = forwardRef(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-250, 250]}
       >
         <View
           style={[
@@ -60,5 +60,5 @@ export const PaymentSearchModal = forwardRef(
         <PaymentSearchView onPress={onPress} />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

@@ -4,13 +4,14 @@ import {
   getTabsCurrentIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import React from 'react';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { Text } from '../common';
+import { Strings } from '../locales';
 import { TouchableOpacity } from 'react-native';
 
 interface CheckoutButtonProps {
@@ -28,7 +29,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
     const isManualOrdersEmpty = _.isEmpty(
       cartData
         ?.filter((x) => x.importSource === ImportSourceEnum.MANUAL)
-        ?.flatMap((x) => x.lines)
+        ?.flatMap((x) => x.lines),
     );
     return currentTabIndex === 0 ? isManualOrdersEmpty : _.isEmpty(selectedPos);
   }, [cartData, selectedPos, currentTabIndex]);

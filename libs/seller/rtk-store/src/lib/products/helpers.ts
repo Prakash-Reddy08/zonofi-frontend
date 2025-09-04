@@ -13,9 +13,9 @@ import {
   TreeInputData,
   updateMobileFiltersByScreen,
 } from '../filter';
-import { ThunkDispatch } from 'redux-thunk';
 import { AnyAction } from 'redux';
 import { isEmpty } from 'lodash';
+import { ThunkDispatch } from '@reduxjs/toolkit';
 
 export const handleProductListFilters = (
   dispatch: ThunkDispatch<any, any, AnyAction>,

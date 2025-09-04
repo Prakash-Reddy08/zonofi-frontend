@@ -25,9 +25,10 @@ import { isEmpty, isUndefined, upperCase } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { ProductListItem } from './product-list-item-component';
 import { transformProducts } from './transform-product-response';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { transformNewProductVariants } from './transform-new-product-variants';
+import { Strings } from '../../locales';
 
 interface SelectProductListComponentProps {
   productVariantsData: ProductVariantStateData[];
@@ -83,7 +84,7 @@ export const SelectProductListComponent: React.FC<
       productsResponse?.data?.products
     ) {
       const newVariants = transformProducts(
-        productsResponse?.data?.products || []
+        productsResponse?.data?.products || [],
       );
 
       setProductVariantsData((prevData) => {
@@ -125,7 +126,7 @@ export const SelectProductListComponent: React.FC<
           message: Strings.UNABLE_TO_FETCH,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        })
+        }),
       );
     }
   }, [productsResponse]);
@@ -141,7 +142,7 @@ export const SelectProductListComponent: React.FC<
         getProductsByBuyerApiResponse?.originalArgs?.pageNo || 0;
 
       const newVariants = transformNewProductVariants(
-        getProductsByBuyerApiResponse?.data?.productVariants || []
+        getProductsByBuyerApiResponse?.data?.productVariants || [],
       );
 
       setProductVariantsData((prevData) => {
@@ -161,7 +162,7 @@ export const SelectProductListComponent: React.FC<
     paginate(
       getProductsByBuyerApiResponse,
       getProductsByBuyerApiResponse?.data?.productVariants,
-      () => {}
+      () => {},
     );
   }, [getProductsByBuyerApiResponse]);
 
@@ -183,8 +184,8 @@ export const SelectProductListComponent: React.FC<
       prevData.map((variant) =>
         variant.productVariantId === productVariantId
           ? { ...variant, productVariantPrice: newPrice }
-          : variant
-      )
+          : variant,
+      ),
     );
   };
 
@@ -208,11 +209,11 @@ export const SelectProductListComponent: React.FC<
         {`${selectedProductsLength}/${
           isEmpty(productsResponse.data?.products)
             ? (getProductsByBuyerApiResponse.data?.totalCount ?? 0) > 9
-              ? getProductsByBuyerApiResponse.data?.totalCount ?? 0
+              ? (getProductsByBuyerApiResponse.data?.totalCount ?? 0)
               : `0${getProductsByBuyerApiResponse.data?.totalCount ?? 0}`
             : (productsResponse.data?.total ?? 0) > 9
-            ? productsResponse.data?.total ?? 0
-            : `0${productsResponse.data?.total ?? 0}`
+              ? (productsResponse.data?.total ?? 0)
+              : `0${productsResponse.data?.total ?? 0}`
         } ${upperCase(Strings.PRODUCTS_SELECTED)}`}
       </Text>
 
@@ -235,7 +236,7 @@ export const SelectProductListComponent: React.FC<
           data={productVariantsData}
           renderItem={({ item, index }) => {
             const isSelected = allSelectedProductIds?.includes(
-              Number(item?.productVariantId)
+              Number(item?.productVariantId),
             );
             return (
               <ProductListItem

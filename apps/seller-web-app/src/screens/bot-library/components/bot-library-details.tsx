@@ -1,4 +1,4 @@
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import React from 'react';
 
 export const BotLibraryDetails: React.FC<any> = ({
@@ -13,12 +13,16 @@ export const BotLibraryDetails: React.FC<any> = ({
           <div key={key} className="bot-library-details-each">
             <div className="bot-library-details-each-top">
               <div className="bot-library-details-each-top-background">
-                <img
-                  src={each?.icon ? each?.icon : SHARED_SVGS?.BotLibrary}
-                  alt="bot-library"
-                  width={24}
-                  height={24}
-                />
+                {each?.icon ? (
+                  each?.icon
+                ) : (
+                  <img
+                    src={each?.icon ? each?.icon : SHARED_SVGS?.BotLibrary}
+                    alt="bot-library"
+                    width={24}
+                    height={24}
+                  />
+                )}
               </div>
               {/* <img src={} /> */}
               <div
@@ -41,19 +45,28 @@ export const BotLibraryDetails: React.FC<any> = ({
             <span className="bot-library-details-each-heading primary-font-regular">
               {each?.header}
             </span>
-            <div className="bot-library-details-each-tags">
-              {each?.tag.map((each) => {
-                return (
-                  <span className="bot-library-details-each-tags-tag primary-font-regular">
-                    {each}
-                  </span>
-                );
-              })}
-            </div>
+            {each?.tag.length > 0 && (
+              <div className="bot-library-details-each-tags">
+                {each?.tag.map((each) => {
+                  return (
+                    <span className="bot-library-details-each-tags-tag primary-font-regular">
+                      {each}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
 
-            <span className="bot-library-details-each-description primary-font-regular">
-              {each?.description}
-            </span>
+            {each?.description?.length > 10 ? (
+              <Tooltip title={each?.description}>
+                <span className="bot-library-details-each-description primary-font-regular">
+                  {' '}
+                  {each?.description}
+                </span>
+              </Tooltip>
+            ) : (
+              <span>{each?.description}</span>
+            )}
           </div>
         );
       })}

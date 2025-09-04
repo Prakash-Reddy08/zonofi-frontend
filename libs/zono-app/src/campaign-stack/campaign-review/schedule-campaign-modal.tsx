@@ -1,4 +1,4 @@
-import React, { forwardRef, useMemo } from 'react';
+import React, { forwardRef } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
   Text,
@@ -6,14 +6,9 @@ import {
   GradientButton,
   BottomSheetModalWrapper,
 } from '../../common';
-import {
-  BottomSheetView,
-  BottomSheetModal,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetView, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../../styles';
-import { Strings } from '../../constants';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Strings } from '../../locales';
 import { useScheduleDateTime } from '../campiagn-hooks';
 import { ScheduleDateTimePicker } from './schedule-date-time-picker';
 import { DateTimeModal } from './date-time-modal';
@@ -33,20 +28,8 @@ interface ScheduleCampaignModalProps {
 export const ScheduleCampaignModal = forwardRef(
   (
     { onClose, onSchedulePress, showLoader }: ScheduleCampaignModalProps,
-    ref: React.Ref<BottomSheetModal>
+    ref: React.Ref<BottomSheetModal>,
   ) => {
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
-
-    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     const {
       schedule,
       modalState,
@@ -72,25 +55,16 @@ export const ScheduleCampaignModal = forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        //@ts-ignore
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         onBackdropPress={onBackdropPress}
-        topInset={statusBarHeight}
-        activeOffsetY={activeOffsetY}
         hasBlur
         handleIndicatorStyle={{
           width: 100,
           backgroundColor: colors['lightTheme'].silverSand,
         }}
+        enableDynamicSizing
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[
-            globalStyles.flex1,
-            { backgroundColor: colors['lightTheme'].background },
-          ]}
+          style={{ backgroundColor: colors['lightTheme'].background }}
         >
           <View style={{ backgroundColor: colors['lightTheme'].cloudedPearl }}>
             <View
@@ -154,7 +128,7 @@ export const ScheduleCampaignModal = forwardRef(
                 onPress={() => onSchedulePress(schedule)}
                 text={Strings.SCHEDULE}
                 gradientColor={Object.values(
-                  colors.lightTheme.secondaryGradient
+                  colors.lightTheme.secondaryGradient,
                 )}
                 disabled={!!errorMessage}
                 isLoading={showLoader}
@@ -173,5 +147,5 @@ export const ScheduleCampaignModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

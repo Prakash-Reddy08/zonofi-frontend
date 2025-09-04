@@ -10,11 +10,12 @@ import {
 import { ActivityIndicator } from 'react-native-paper';
 import { UploadFile } from '../../types';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { Text } from '../../common';
 import { getDocTypeIcon, getFileExtension } from '@zonofi/chats-native';
+import { Strings } from '../../locales';
 
 export const DocumentView: React.FC<{
   item: UploadFile;
@@ -152,7 +153,7 @@ export const DocumentView: React.FC<{
             ]}
           >
             {`${titleTruncate(String(item?.name), 20)}.${getFileExtension(
-              item?.type
+              item?.type,
             )}`}
           </Text>
           {showViewText && (

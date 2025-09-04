@@ -17,6 +17,10 @@ interface initialTourState {
   showChecklistCompletionModal: 1 | 2 | 3 | 4 | null;
 
   showInitialTopupModal: boolean;
+  showSplashScreenWelcomeModal: boolean;
+
+  infoModal: string | null;
+  overlay: boolean;
 }
 
 export const initialTourState: initialTourState = {
@@ -27,16 +31,19 @@ export const initialTourState: initialTourState = {
   activeTourTooltipIndex: 0,
   tourDataFromFirebase: [],
   activeModuleIndex: 1,
-  homePageModal: true,
+  homePageModal: false,
   checklistSidebarCompletionStatus: {},
   showChecklistCompletionModal: null,
   showInitialTopupModal: true,
+  showSplashScreenWelcomeModal: false,
+  infoModal: null,
+  overlay: false,
 };
 
 export const tourChecklistToModuleMap = [
   [1, 2, 3],
   [4, 5, 6],
-  [7, 8, 9],
+  [7, 8],
 ];
 
 export const tourSlice = createSlice({
@@ -80,6 +87,15 @@ export const tourSlice = createSlice({
     updateActiveModuleIndex(state, action: PayloadAction<number>) {
       state.activeModuleIndex = action.payload;
     },
+    updateSpashScreenWelcomeModal(state, action: PayloadAction<boolean>) {
+      state.showSplashScreenWelcomeModal = action.payload;
+    },
+    updateInfoModal(state, action: PayloadAction<string | null>) {
+      state.infoModal = action.payload;
+    },
+    updateOverlay(state, action: PayloadAction<boolean>) {
+      state.overlay = action.payload;
+    },
   },
 });
 
@@ -95,6 +111,9 @@ export const {
   updateShowInitialTopupModal,
   updateActiveModuleIndex,
   updateTourHomePageModal,
+  updateSpashScreenWelcomeModal,
+  updateInfoModal,
+  updateOverlay,
 } = tourSlice.actions;
 
 export const getTourSliceState = (rootState: RootState): initialTourState =>
@@ -151,4 +170,19 @@ export const getShowInitialTopupModal = createSelector(
 export const getActiveModuleIndex = createSelector(
   getTourSliceState,
   (state) => state.activeTourModuleIndex
+);
+
+export const getSpashScreenWelcomeModal = createSelector(
+  getTourSliceState,
+  (state) => state.showSplashScreenWelcomeModal
+);
+
+export const getInfoModal = createSelector(
+  getTourSliceState,
+  (state) => state.infoModal
+);
+
+export const getOverlay = createSelector(
+  getTourSliceState,
+  (state) => state.overlay
 );

@@ -6,13 +6,26 @@
         "runtime": "automatic"
       }
     ],
-    ["@babel/preset-env", { "useBuiltIns": "entry" }],
+    [
+      "@babel/preset-env",
+      {
+        "useBuiltIns": "entry",
+        "loose": true,
+        "shippedProposals": true,
+        "corejs": 3
+      }
+    ],
     "@babel/preset-react",
     "@babel/preset-flow",
     "@babel/preset-typescript"
   ],
   "plugins": [
-    ["react-native-web", { "commonjs": true }],
+    [
+      "react-native-web",
+      {
+        "commonjs": true
+      }
+    ],
     [
       "module-resolver",
       {
@@ -25,7 +38,7 @@
         }
       }
     ],
-    "@babel/plugin-proposal-class-properties",
+    ["@babel/plugin-proposal-class-properties", { "loose": true }],
     "@babel/plugin-proposal-object-rest-spread"
   ],
   "ignore": ["node_modules"]

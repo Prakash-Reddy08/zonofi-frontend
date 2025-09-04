@@ -2,8 +2,10 @@ import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   CustomerWorkspace,
+  dispatch,
   getConfigByTableKey,
   getSearchKey,
+  updateSearchKey,
   useAppSelector,
   useLazyGetCustomersQuery,
 } from '@zonofi/seller-rtk-store';
@@ -34,8 +36,6 @@ export const SupportUserManageAccessScreen: React.FC = () => {
   const searchTerm = useAppSelector(getSearchKey);
   const [showSearchCard, setShowSearchCard] = React.useState(true);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
-  const [fetchSearchCustomers, customersSearchResponse] =
-    useLazyGetCustomersQuery();
 
   // pagination variables
   const [pageNo, setPageNo] = React.useState(1);
@@ -53,19 +53,15 @@ export const SupportUserManageAccessScreen: React.FC = () => {
   };
 
   const getCustomer = (type) => {
-    const fetch = type === 'keyEnter' ? fetchCustomers : fetchSearchCustomers;
-    fetch({
-      pageNo,
-      pageSize,
-      searchKey: searchTerm,
+    fetchCustomers({
+      pageNo: searchTerm ? 1 : pageNo,
+      pageSize: searchTerm ? 20 : pageSize,
+      ...(type !== 'KeyEnter' && { searchKey: searchTerm }),
     });
   };
 
   React.useEffect(() => {
-    fetchCustomers({
-      pageNo,
-      pageSize,
-    });
+    getCustomer('keyEnter');
   }, [pageNo, pageSize]);
 
   React.useEffect(() => {
@@ -96,6 +92,13 @@ export const SupportUserManageAccessScreen: React.FC = () => {
 
   const renderSearchCard = (item: CustomerWorkspace, searchKey: string) => {
     return <WorkSpaceSearchCard workspacename={item?.spaceName ?? ''} />;
+  };
+  const onCancelSearch = () => {
+    dispatch(updateSearchKey(''));
+    fetchCustomers({
+      pageNo: 1,
+      pageSize: 20,
+    });
   };
 
   const checkboxData = {
@@ -158,10 +161,11 @@ export const SupportUserManageAccessScreen: React.FC = () => {
           }}
           search={{
             handleKeyEnter: handleKeyEnter,
+            onCancelSearch: onCancelSearch,
             renderSearchCard: () => null,
-            searchData: customersSearchResponse?.data?.workspaces ?? [],
+            searchData: [],
             showSearchCard: false,
-            isLoading: customersSearchResponse?.isLoading,
+            isLoading: false,
             showEnterIcon: true,
             placeholderText: 'Search by user, mobile number and email Id',
           }}

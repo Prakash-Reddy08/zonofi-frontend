@@ -22,13 +22,10 @@ import { InvoiceInfoCard } from './invoice-info-card';
 import { EmptyStateView, ListShimmerLoader } from '../../common';
 import { SVGS } from '../../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import {
-  DEFAULT_DATE_RANGE_MAP,
-  Strings,
-  ZONOAPPROUTES,
-} from '../../constants';
+import { DEFAULT_DATE_RANGE_MAP, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { getSelectedFilterIds } from '../../smart-filter';
+import { Strings } from '../../locales';
 
 interface InvoiceViewProps {
   paddingTop?: number;
@@ -56,18 +53,18 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES),
   );
 
   const dateRange = React.useMemo(
     () =>
       appliedFilters?.dateRange ||
       DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.INVOICES],
-    [appliedFilters?.dateRange]
+    [appliedFilters?.dateRange],
   );
 
   const mobileSearch = useAppSelector(
-    getMobileSearchByScreen(MobileSiftScreen.INVOICES)
+    getMobileSearchByScreen(MobileSiftScreen.INVOICES),
   );
 
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
@@ -82,14 +79,14 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     (searchKey?: string) => {
       const inviteIdFilter = getSelectedFilterIds(
         appliedFilters,
-        ListFilterKeys.Customers
+        ListFilterKeys.Customers,
       )?.[0];
       const invoiceStatusFilterId = getSelectedFilterIds(
         appliedFilters,
-        ListFilterKeys.InvoiceStatus
+        ListFilterKeys.InvoiceStatus,
       )?.[0];
       const dispatchFilter = [inviteIdFilter, invoiceStatusFilterId].every(
-        (x) => isUndefined(x) || isEmpty(x)
+        (x) => isUndefined(x) || isEmpty(x),
       );
 
       fetchInvoice({
@@ -107,7 +104,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
         ...(pageNo === 1 ? { dispatchFilter } : {}),
       });
     },
-    [pageNo, JSON.stringify(appliedFilters)]
+    [pageNo, JSON.stringify(appliedFilters)],
   );
 
   const handleFetchInvoiceList = React.useCallback(
@@ -118,7 +115,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
         fetchInvoiceList();
       }
     },
-    [fetchInvoiceList]
+    [fetchInvoiceList],
   );
 
   const handleInvoicePage = () => {
@@ -162,7 +159,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     paginate(
       fetchInvoiceResponse,
       fetchInvoiceResponse?.data?.invoices,
-      () => {}
+      () => {},
     );
   }, [fetchInvoiceResponse]);
 
@@ -177,7 +174,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
       const filteredInvoices = fromPendingView
         ? fetchInvoiceResponse.data.invoices.filter(
-            (invoice: Invoice) => invoice.invoiceStatus !== 'PD'
+            (invoice: Invoice) => invoice.invoiceStatus !== 'PD',
           )
         : fetchInvoiceResponse.data.invoices;
 

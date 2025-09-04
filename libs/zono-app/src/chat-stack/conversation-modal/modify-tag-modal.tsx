@@ -9,7 +9,7 @@ import {
   SelectionTabs,
   Text,
 } from '../../common';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { SVGS } from '../../assets';
 import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -19,6 +19,7 @@ import {
   useGetMessageActionsMap,
   useManageTags,
 } from '@zonofi/chats-common';
+import { Strings } from '../../locales';
 
 interface ModifyTagModal {
   onClose: () => void;
@@ -73,7 +74,6 @@ interface TagListItem {
 
 export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
   ({ onClose, envelope }, ref) => {
-    const snapPoints = React.useMemo(() => ['50%', '70%'], []);
     const [headerTabs, setHeaderTabs] = useState(Tabs);
     const { messageTag } = useGetMessageActionsMap(envelope);
     const { handleTagUpdate, isTagLoading } = useManageTags({
@@ -100,7 +100,7 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
           list.map((item) => ({
             title: item,
             isSelected: currentSubTag === item,
-          }))
+          })),
         );
       } else {
         setTagsList([]);
@@ -134,7 +134,7 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={snapPoints}
+        enableDynamicSizing
         handleIndicatorStyle={[
           {
             backgroundColor: colors['lightTheme'].silverSand,
@@ -233,8 +233,9 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
               globalStyles.pV8,
             ]}
           >
-            {tagsList.map(({ title, isSelected }) => (
+            {tagsList.map(({ title, isSelected }, idx) => (
               <Pressable
+                key={idx}
                 style={[
                   globalStyles.flexRowAlCenter,
                   globalStyles.mV8,
@@ -263,5 +264,5 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

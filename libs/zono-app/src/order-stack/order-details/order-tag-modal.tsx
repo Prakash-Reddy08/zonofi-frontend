@@ -19,7 +19,7 @@ import Icon from 'react-native-easy-icon';
 import { Divider, ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '../../assets';
 import { AnimatedSearchBar, BottomSheetModalWrapper, Text } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors, globalStyles } from '../../styles';
 import { Tags } from '../../types';
 
@@ -51,7 +51,7 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
         fetchTagRes.isLoading ||
         createTagRes.isLoading ||
         applyTagRes.isLoading,
-      [fetchTagRes, createTagRes, applyTagRes]
+      [fetchTagRes, createTagRes, applyTagRes],
     );
 
     // state variables
@@ -138,7 +138,7 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
           fetchTagRes.data.map((tag) => ({
             id: tag.id,
             name: tag.name,
-          }))
+          })),
         );
       }
     }, [fetchTagRes]);
@@ -158,13 +158,13 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
         const searchedSTags = selectedTags.filter((sTag) =>
           sTag?.name
             ?.toLocaleLowerCase()
-            ?.includes(searchKey?.toLocaleLowerCase())
+            ?.includes(searchKey?.toLocaleLowerCase()),
         );
 
         const searchedUnTags = unSelectedTags.filter((sTag) =>
           sTag?.name
             ?.toLocaleLowerCase()
-            ?.includes(searchKey?.toLocaleLowerCase())
+            ?.includes(searchKey?.toLocaleLowerCase()),
         );
 
         setSearchedSelectedTags(searchedSTags);
@@ -181,13 +181,13 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
         const curTag = tags.find((tag) => tag.id === curTagId);
         if (applyTagRes.originalArgs?.body?.toBeRemoved) {
           const filterSTag = selectedTags.filter(
-            (sTag) => sTag.id !== curTagId
+            (sTag) => sTag.id !== curTagId,
           );
           setSelectedTags(filterSTag);
           if (curTag) setUnSelectedTags((prev) => [curTag, ...prev]);
         } else {
           const filterUnTag = unSelectedTags.filter(
-            (sTag) => sTag.id !== curTagId
+            (sTag) => sTag.id !== curTagId,
           );
           setUnSelectedTags(filterUnTag);
           if (curTag) setSelectedTags((prev) => [curTag, ...prev]);
@@ -198,7 +198,7 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
     const getTagItem = (
       tag: Tags,
       isSelected: boolean,
-      onPress: (tag: Tags) => void
+      onPress: (tag: Tags) => void,
     ) => {
       return (
         <TouchableOpacity
@@ -352,7 +352,7 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
         </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 interface EmptyTagViewProps {

@@ -14,4 +14,9 @@ export const teamMembersConfig: Record<any, ColumnConfig> = {
   type: {
     name: 'Type',
   },
+  action: {
+    name: '',
+    alignment: 'flex-end',
+    isComponent: true,
+  },
 };

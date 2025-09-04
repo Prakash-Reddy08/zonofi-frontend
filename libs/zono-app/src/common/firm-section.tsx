@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { CustomEditButton } from '../auth-stack';
 import Icon from 'react-native-easy-icon';
@@ -20,7 +20,7 @@ import { useGetIsUserPermitted } from '../hooks';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { AnimatedPicker } from './animated-picker';
-
+import { Strings } from '../locales';
 interface FirmSectionProps {
   data: any[];
   editMode: boolean;
@@ -288,7 +288,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
             onSavePress={handleSave}
             loader={loading}
             isDisabled={Object.values(validationStatus)?.some(
-              (value) => value === false
+              (value) => value === false,
             )}
           />
         )}

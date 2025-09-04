@@ -4,7 +4,7 @@ import { Text, TouchableEvent } from '../../common';
 import { globalStyles, colors } from '../../styles';
 import { PromotionTag } from '../../cart-stack';
 import { LineDiscountDetails } from '../../order-stack';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { ProductCardType } from '../../types';
 import { POLineData, ProductVariants } from '@zonofi/seller-rtk-store';
 

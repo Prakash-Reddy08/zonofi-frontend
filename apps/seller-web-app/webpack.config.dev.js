@@ -1,6 +1,6 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
-const { withModuleFederation } = require('@nx/react/module-federation');
+const { withModuleFederation } = require('@nx/module-federation/webpack');
 const webpack = require('webpack');
 const HtmlReplacementPlugin = require('./webpack-html-replacement');
 
@@ -43,9 +43,9 @@ module.exports = composePlugins(
       new webpack.DefinePlugin({
         __DEV__: process.env.NODE_ENV !== 'production',
         'process.env.GTM_CONTAINER_ID': JSON.stringify(
-          process.env.GTM_CONTAINER_ID
+          process.env.GTM_CONTAINER_ID,
         ),
-      })
+      }),
     );
 
     // config.plugins.push(
@@ -62,7 +62,7 @@ module.exports = composePlugins(
     config.plugins.push(
       new HtmlReplacementPlugin({
         gtmContainerId: gtmContainerId,
-      })
+      }),
     );
 
     config.resolve.extensions.unshift('.web.js');
@@ -82,10 +82,9 @@ module.exports = composePlugins(
     config.module.rules.push(
       {
         test: /\.(ttf|otf)$/i,
-        loader: require.resolve('file-loader'),
-        options: {
-          esModule: false,
-          name: 'static/media/[path][name].[ext]',
+        type: 'asset/resource',
+        generator: {
+          filename: 'static/media/[path][name][ext]',
         },
       },
       {
@@ -97,9 +96,6 @@ module.exports = composePlugins(
             !/\/react-native-animatable\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
             !/\/react-native-shimmer-placeholder\//.test(content) &&
-            !/\/react-native-floating-action\//.test(content) &&
-            !/\/react-native-parsed-text\//.test(content) &&
-            !/\/react-native-floating-action\//.test(content) &&
             !/\/react-native-countdown-component\//.test(content) &&
             !/\/react-native-confirmation-code-field\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&
@@ -183,11 +179,11 @@ module.exports = composePlugins(
             },
           },
         ],
-      }
+      },
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
 
     return config;
-  }
+  },
 );

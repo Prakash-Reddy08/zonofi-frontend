@@ -5,6 +5,10 @@ export const attemptsList: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.No',
   },
+  addedDate: {
+    name: 'Added Date',
+    isComponent: true,
+  },
   customerCode: {
     name: 'Customer Code',
   },

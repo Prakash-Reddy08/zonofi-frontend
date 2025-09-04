@@ -3,6 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/gandalf-web-app/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@nx/vite:build",
@@ -88,6 +89,5 @@
         "command": "node scripts/compress-build-files.js gandalf && node scripts/rename-build-files.js gandalf"
       }
     }
-  },
-  "tags": []
+  }
 }

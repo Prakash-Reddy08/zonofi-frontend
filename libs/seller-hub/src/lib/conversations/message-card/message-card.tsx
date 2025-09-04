@@ -9,17 +9,24 @@ import {
 import { SVGS } from '../../assets';
 import { TemplateComponents } from './template-component-ui';
 
-export const MessageCard: React.FC<ConversationMessageProps> = (props) => {
+export const MessageCard: React.FC<ConversationMessageProps> = ({
+  stats,
+  ...props
+}) => {
   const { userId, userName, msgTime, isWhatsapp, template } =
     useGetConversationMessage(props);
   const renderedComponents = useRenderTemplateUi(
     template,
     null,
-    TemplateComponents
+    TemplateComponents,
   );
   return (
     <div className="message-with-avatar">
-      <div className="message-card font-regular">
+      <div
+        className={`message-card font-regular ${
+          stats && stats?.error ? 'error' : ''
+        }`}
+      >
         <div className="msg-avatar">
           {isWhatsapp ? (
             <img src={SVGS.Whatsapp} alt="wa-msg" height={40} width={40} />
@@ -28,11 +35,31 @@ export const MessageCard: React.FC<ConversationMessageProps> = (props) => {
           )}
         </div>
         <div className="msg-contents">
-          <div className="msg-contents-header font-semibold">
-            <span className="msg-contents-header-name">{userName}</span>
-            <span className="msg-contents-header-time">{msgTime}</span>
+          <div className="msg-contents-header">
+            <span className="msg-contents-header-name font-semibold">
+              {userName}
+              {isWhatsapp && <div className="customer-tag">Customer</div>}
+            </span>
+            <span className="msg-contents-header-time font-regular">
+              {msgTime}
+            </span>
           </div>
           {renderedComponents}
+          {stats && stats?.error && (
+            <div className="msg-contents-error">
+              <img
+                src={SVGS.ErrorInfo}
+                width={16}
+                height={16}
+                alt="failed to send info icon"
+                className="message-contents-error-icon"
+              />
+              <span className="msg-contents-error-description font-regular">
+                <span className="font-semibold">Message failed to send :</span>{' '}
+                {stats?.error?.description}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

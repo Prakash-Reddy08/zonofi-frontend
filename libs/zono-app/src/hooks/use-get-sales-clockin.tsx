@@ -16,8 +16,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../locales';
 import { getModifiedErrorMessage } from '../helpers';
 import { isNull } from 'lodash';
 
@@ -55,7 +56,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
         },
       });
     },
-    [sellerWorkspaceId, userData?.inviteId, tripClockIn]
+    [sellerWorkspaceId, userData?.inviteId, tripClockIn],
   );
 
   const onSalesClockOut = React.useCallback(
@@ -72,7 +73,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
         });
       }
     },
-    [tripClockOut, sellerWorkspaceId, userData?.inviteId, tripId]
+    [tripClockOut, sellerWorkspaceId, userData?.inviteId, tripId],
   );
 
   const refreshClockInHistory = React.useCallback(() => {
@@ -93,10 +94,10 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
           responseStatus: status,
           message,
           type,
-        })
+        }),
       );
     },
-    []
+    [],
   );
 
   const handleResponse = React.useCallback(
@@ -110,19 +111,19 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
         showNotification(
           'Error',
           getModifiedErrorMessage(response.error?.data, errorMessage),
-          ErrorVariants.DANGER
+          ErrorVariants.DANGER,
         );
         onError?.();
       }
     },
-    [refreshClockInHistory, showNotification, onSuccess, onError]
+    [refreshClockInHistory, showNotification, onSuccess, onError],
   );
 
   React.useEffect(() => {
     handleResponse(
       tripClockInResponse,
       Strings.CLOCKED_IN_SUCCESS,
-      Strings.CLOCKED_IN_FAILED
+      Strings.CLOCKED_IN_FAILED,
     );
   }, [tripClockInResponse, handleResponse]);
 
@@ -130,7 +131,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
     handleResponse(
       tripClockOutResponse,
       Strings.CLOCKED_OUT_SUCCESS,
-      Strings.CLOCKED_OUT_FAILED
+      Strings.CLOCKED_OUT_FAILED,
     );
   }, [tripClockOutResponse, handleResponse]);
 
@@ -145,7 +146,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
       dispatch(
         updateOngoingTrip({
           tripId: tripClockInResponse.data?.id,
-        })
+        }),
       );
     }
   }, [tripClockInResponse, enableTripStockEntry]);

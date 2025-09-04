@@ -16,7 +16,7 @@ import {
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
 import { convertToISTDateTime, sanitizeValue } from '../../../helpers';
 import {
   Encoding,
@@ -29,6 +29,7 @@ import { UploadToS3 } from '@zonofi/common';
 import { useNavigation } from '@react-navigation/native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { isEmpty } from 'lodash';
+import { Strings } from '../../../locales';
 
 interface UseUploadPaymentProps {
   mediaState: MediaState;
@@ -83,7 +84,7 @@ export const useUploadPayment = ({
             Strings.SOMETHING_WENT_WRONG,
           canDisplay: true,
           responseStatus: 'error',
-        })
+        }),
       );
     }
   }, [createPaymentTransactionResponse, mediaState.files]);
@@ -98,7 +99,7 @@ export const useUploadPayment = ({
             canDisplay: true,
             responseStatus: 'success',
             type: ErrorVariants.SUCCESS,
-          })
+          }),
         );
       }, 100);
       //@ts-ignore
@@ -118,7 +119,7 @@ export const useUploadPayment = ({
   const uploadPaymentDocuments = async (payment_Id: string) => {
     try {
       const filesToUpload = mediaState.files.filter(
-        (file) => !file.path.startsWith('https://')
+        (file) => !file.path.startsWith('https://'),
       );
       if (filesToUpload.length === 0) return;
 
@@ -146,7 +147,7 @@ export const useUploadPayment = ({
 
         const fileData = await ReactNativeBlobUtil.fs.readFile(
           item?.path,
-          Encoding.BASE_64
+          Encoding.BASE_64,
         );
 
         if (response?.presignedUrl && fileData) {
@@ -167,7 +168,7 @@ export const useUploadPayment = ({
               message: Strings.FAILED_TO_UPLOAD,
               responseStatus: 'Warning',
               type: ErrorVariants.WARNING,
-            })
+            }),
           );
         }, 100);
       }
@@ -194,7 +195,7 @@ export const useUploadPayment = ({
           paymentState.selectedPaymentMode === Strings.UPI
             ? Strings.UTR_NO
             : Strings.PAYMENT_REFERENCE_CODE
-        } is required`
+        } is required`,
       );
     }
     return errors;
@@ -208,28 +209,28 @@ export const useUploadPayment = ({
         message: message,
         canDisplay: true,
         responseStatus: 'error',
-      })
+      }),
     );
   };
 
   const createPaymentPayload = () => {
     const amountPaid = Number(
-      String(paymentDetails?.amountPaid).replace(/[^0-9.]/g, '')
+      String(paymentDetails?.amountPaid).replace(/[^0-9.]/g, ''),
     );
 
     const paymentDate = convertToISTDateTime(
       String(paymentDetails?.paymentDate),
-      String(paymentDetails?.paymentTime)
+      String(paymentDetails?.paymentTime),
     );
 
     const getPaymentModeKey = (value: string) => {
       const entry = Object.entries(PaymentModeType).find(
-        ([key, val]) => val === value
+        ([key, val]) => val === value,
       );
       return entry ? entry[0] : value;
     };
     const paymentModeKey = getPaymentModeKey(
-      String(paymentDetails?.paymentMode)
+      String(paymentDetails?.paymentMode),
     );
 
     const payload: CreatePaymentTransactionRequest = {

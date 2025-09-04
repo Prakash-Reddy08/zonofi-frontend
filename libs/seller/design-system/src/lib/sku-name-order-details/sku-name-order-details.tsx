@@ -177,7 +177,7 @@ export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
               }}
               className="comms-font-size-small"
             >
-              {titleTruncate(`Parsed: ${uploadedProductName}` ?? '', 20)}
+              {titleTruncate(`Parsed: ${uploadedProductName}`, 20)}
             </span>
           }
           arrow={true}

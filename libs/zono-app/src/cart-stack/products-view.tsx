@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { EmptyStateView, ListShimmerLoader } from '../common';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { ProductCard } from '../quick-links-stack';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   MobileSiftScreen,
@@ -23,6 +23,7 @@ import {
 } from '@react-navigation/native';
 import { useGetProductsList } from '../hooks';
 import { QuickLinksStackParamList } from '../navigation';
+import { Strings } from '../locales';
 
 interface ProductsViewProps {
   absoluteHeaderHeight?: number;
@@ -64,10 +65,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.PRODUCTS,
-          })
+          }),
         );
       };
-    }, [])
+    }, []),
   );
 
   useEffect(() => {
@@ -119,16 +120,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   const renderItem = useMemo(
     () =>
-      ({ item, index }: { item: ProductVariants; index: number }) =>
-        (
-          <ProductCard
-            key={item?.productVariantId}
-            item={item}
-            onProductCardPress={(id) => onProductCardPress(id)}
-            isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
-          />
-        ),
-    [route?.params?.isHideAddToCartOrOrder]
+      ({ item, index }: { item: ProductVariants; index: number }) => (
+        <ProductCard
+          key={item?.productVariantId}
+          item={item}
+          onProductCardPress={(id) => onProductCardPress(id)}
+          isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
+        />
+      ),
+    [route?.params?.isHideAddToCartOrOrder],
   );
 
   return pageNo === 1 && config.loading ? (

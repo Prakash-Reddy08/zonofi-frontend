@@ -1,8 +1,8 @@
-import React, { Ref } from 'react';
+import React, { memo, Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SVGS } from '../../assets';
 import { ThreadActionModal } from '../../threads-stack';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors } from '../../styles';
 import { useCreateOrderActions } from '../../hooks';
 
@@ -28,7 +28,6 @@ const getIconByType = (type: string, color: string) => {
 export const CreateOrderModal = React.forwardRef(
   (props: CreateOrderModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose } = props;
-
     const onModalClose = () => {
       //@ts-ignore
       ref.current?.close();
@@ -51,5 +50,5 @@ export const CreateOrderModal = React.forwardRef(
         threadActionData={createOrderActions}
       />
     );
-  }
+  },
 );

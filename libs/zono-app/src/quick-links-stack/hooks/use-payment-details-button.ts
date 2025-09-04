@@ -23,7 +23,8 @@ import {
   PaymentModeType,
 } from '../../types';
 import { convertToISTDateTime, sanitizeValue } from '../../helpers';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
+import { Strings } from '../../locales';
 
 interface usePaymentDetailsButtonProps {
   paymentDetails: PaymentFieldState[];
@@ -73,28 +74,28 @@ export const usePaymentDetailsButton = ({
           message: Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'ERROR',
           type: ErrorVariants.WARNING,
-        })
+        }),
       );
     }
   }, [confirmPaymentTransactionAPIResponse]);
 
   const createPaymentPayload = (paymentDetails: Record<string, string>) => {
     const amountPaid = Number(
-      String(paymentDetails?.amountPaid).replace(/[^0-9.]/g, '')
+      String(paymentDetails?.amountPaid).replace(/[^0-9.]/g, ''),
     );
 
     const getPaymentModeKey = (value: string) => {
       const entry = Object.entries(PaymentModeType).find(
-        ([key, val]) => val === value
+        ([key, val]) => val === value,
       );
       return entry ? entry[0] : value;
     };
     const paymentModeKey = getPaymentModeKey(
-      String(paymentDetails?.paymentMode)
+      String(paymentDetails?.paymentMode),
     );
     const paymentDate = convertToISTDateTime(
       String(paymentDetails?.paymentDate),
-      String(paymentDetails?.paymentTime)
+      String(paymentDetails?.paymentTime),
     );
 
     return {
@@ -120,10 +121,13 @@ export const usePaymentDetailsButton = ({
   };
 
   const onAcceptPress = () => {
-    const paymentDetailsObject = paymentDetails.reduce((acc, current) => {
-      acc[current.key] = current.value ?? '';
-      return acc;
-    }, {} as Record<string, string>);
+    const paymentDetailsObject = paymentDetails.reduce(
+      (acc, current) => {
+        acc[current.key] = current.value ?? '';
+        return acc;
+      },
+      {} as Record<string, string>,
+    );
 
     const payload = createPaymentPayload(paymentDetailsObject);
     confirmPaymentTransactionAPI(payload);
@@ -166,7 +170,7 @@ export const usePaymentDetailsButton = ({
           message: Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'ERROR',
           type: ErrorVariants.WARNING,
-        })
+        }),
       );
     };
 
@@ -174,7 +178,7 @@ export const usePaymentDetailsButton = ({
       sellerWorkspaceId || workspaceId,
       botMsgData,
       onSuccess,
-      onError
+      onError,
     );
   };
 

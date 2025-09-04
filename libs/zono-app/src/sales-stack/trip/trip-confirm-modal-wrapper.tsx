@@ -1,12 +1,7 @@
-import React, { forwardRef, Ref, useCallback } from 'react';
+import { forwardRef, Ref, useCallback } from 'react';
 import { View, Text, Image, ImageSourcePropType } from 'react-native';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper, GradientButton } from '../../common';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { globalStyles, colors } from '../../styles';
 import { PNGS } from '../../assets';
 
@@ -31,39 +26,26 @@ export const TripConfirmModalWrapper = forwardRef(
       subText,
       onPanClose,
     }: TripConfirmModalWrapperProps,
-    ref: Ref<BottomSheetModal>
+    ref: Ref<BottomSheetModal>,
   ) => {
-    // dynamict layout
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(['CONTENT_HEIGHT']);
-    const bottomInset = useSafeAreaInsets().bottom;
-
     const handleSheetChange = useCallback(
       (index: number) => {
         if (index === -1) {
           onPanClose?.();
         }
       },
-      [onPanClose]
+      [onPanClose],
     );
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
-        snapPoints={animatedSnapPoints}
-        bottomInset={bottomInset}
         onBackdropPress={onClose}
         enablePanDownToClose
+        enableDynamicSizing
         onChange={handleSheetChange}
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
           style={[
             globalStyles.flex1,
             globalStyles.p16,
@@ -114,5 +96,5 @@ export const TripConfirmModalWrapper = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

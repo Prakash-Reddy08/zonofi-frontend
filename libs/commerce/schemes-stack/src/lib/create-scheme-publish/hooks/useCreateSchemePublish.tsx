@@ -1,4 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import React from 'react';
 import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
@@ -69,7 +70,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
 
   const getCustomerData = (
     cfas: CustomerSchemeSummary[],
-    onRemove: (val: CustomerSchemeSummary) => any
+    onRemove: (val: CustomerSchemeSummary) => any,
   ) => {
     console.log(cfas, 'return the cafs');
     return cfas?.map((item) => {

@@ -5,11 +5,11 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { GradientButton, Text } from '../../common';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { Strings } from '../../locales';
 
 const BUTTON_WIDTH = 98;
 
@@ -33,7 +33,6 @@ export const CheckoutToast = () => {
   };
 
   const topHeaderHeight = useAppSelector(getTopHeaderHeight);
-  const topInset = useSafeAreaInsets()?.top;
 
   return (
     <View
@@ -48,7 +47,7 @@ export const CheckoutToast = () => {
         globalStyles.shadowEffect,
         globalStyles.borderRdBottom12,
         {
-          top: topHeaderHeight + topInset,
+          top: topHeaderHeight,
           backgroundColor: colors['lightTheme'].paleRose,
           zIndex: 99,
         },

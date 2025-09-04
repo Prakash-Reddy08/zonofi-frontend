@@ -1,9 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_WIDTH } from '../../../constants';
 import { GradientButton, Text } from '../../../common';
-
+import { Strings } from '../../../locales';
 interface CampaignListEmptyComponentProps {
   onCreateCampaign: () => void;
   campaignWrite?: boolean;
@@ -43,7 +43,7 @@ export const CampaignListEmptyComponent: React.FC<
             onPress={onCreateCampaign}
             text={Strings.CREATE_CAMPAIGN}
             gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient
+              colors['lightTheme'].secondaryGradient,
             )}
             disabled={false}
             isLoading={false}

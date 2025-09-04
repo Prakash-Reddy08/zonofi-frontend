@@ -28,10 +28,10 @@ import { isEmpty } from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-
+import { Strings } from '../../../locales';
 interface usePriceListProps {
   priceListStates?: {
     inputValue: string;
@@ -64,7 +64,7 @@ export const usePriceList = (props: usePriceListProps) => {
   // States
   const [selectAllProducts, setSelectAllProducts] = useState(false);
   const [priceListData, setPriceListData] = useState<PriceProductListItem[]>(
-    []
+    [],
   );
 
   const { publishBotMessage } = usePublishMessage();
@@ -116,7 +116,7 @@ export const usePriceList = (props: usePriceListProps) => {
               oldPts: Number((price ?? 0) / 100),
               assets,
             };
-          }
+          },
         );
         setPriceListData(newProducts);
       }
@@ -135,7 +135,7 @@ export const usePriceList = (props: usePriceListProps) => {
       const updatedList = priceListData.map((item) =>
         item.productVariantId === product.productVariantId
           ? { ...item, pts: Number(newPtr) }
-          : item
+          : item,
       );
       setPriceListData(updatedList);
 
@@ -144,13 +144,13 @@ export const usePriceList = (props: usePriceListProps) => {
           updateNewPriceData({
             ...product,
             pts: Number(newPtr),
-          })
+          }),
         );
       } else {
         dispatch(removeNewPriceData(product.productVariantId));
       }
     },
-    [priceListData]
+    [priceListData],
   );
 
   const onSendPriceList = () => {
@@ -174,7 +174,7 @@ export const usePriceList = (props: usePriceListProps) => {
     priceListSearchData.products.forEach((product) => {
       product.productVariants.forEach((variant) => {
         const newPriceItem = newPricesListData.find(
-          (newItem) => newItem?.productVariantId === variant?.id
+          (newItem) => newItem?.productVariantId === variant?.id,
         );
 
         if (newPriceItem) {
@@ -225,7 +225,7 @@ export const usePriceList = (props: usePriceListProps) => {
       String(workspaceId) || String(channel?.sellerWorkspaceId),
       body,
       onSuccess,
-      onError
+      onError,
     );
   };
 
@@ -242,7 +242,7 @@ export const usePriceList = (props: usePriceListProps) => {
 
   const onClosePress = (item: PriceProductListItem) => {
     const updatedList = priceListData.filter(
-      (product) => product.productVariantId !== item.productVariantId
+      (product) => product.productVariantId !== item.productVariantId,
     );
     setPriceListData(updatedList);
     dispatch(removeNewPriceData(item.productVariantId));
@@ -280,7 +280,7 @@ export const usePriceList = (props: usePriceListProps) => {
         message: Strings.SOMETHING_WENT_WRONG,
         responseStatus: 'Warning',
         type: ErrorVariants.WARNING,
-      })
+      }),
     );
   };
 
@@ -291,7 +291,7 @@ export const usePriceList = (props: usePriceListProps) => {
         message: `${channel?.channelName ?? 'customer'} is Locked`,
         responseStatus: 'Warning',
         type: ErrorVariants.WARNING,
-      })
+      }),
     );
   };
 

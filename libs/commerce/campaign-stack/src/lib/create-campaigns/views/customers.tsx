@@ -40,7 +40,7 @@ interface CustomersListProps {
   openCustomersDrawer: boolean;
   openCustomerUploadDrawer: boolean;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  addCustomerSuccess: () => void;
+  addCustomerSuccess: (newIds: any) => void;
 }
 
 export const CustomersList: React.FC<CustomersListProps> = ({
@@ -388,7 +388,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           setOpenCustomersDrawer(false);
         }}
         columns={columns}
-        assignedCustomerIds={assignedCustomerIds}
+        assignedCustomerIds={customersIds}
         getStatus={getStatus}
         customersIds={draftCustomerIds ?? []}
         onChange={onChange}

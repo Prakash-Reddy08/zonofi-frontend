@@ -1,7 +1,7 @@
 import React from 'react';
+import { Strings } from '../locales';
 import { View } from 'react-native';
 import { ZoAiReportResponse } from '@zonofi/seller-rtk-store';
-import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { HeaderWithSub } from '../bottom-navigation-stack';
@@ -38,7 +38,7 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
         },
       ],
     ],
-    [zoAiInsightsData]
+    [zoAiInsightsData],
   );
 
   return (
@@ -62,9 +62,13 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
       >
         <View>
           {insights.map((insightItems, insightKey) => (
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
+            <View
+              key={insightKey}
+              style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}
+            >
               {insightItems.map((item, key) => (
                 <HeaderWithSub
+                  key={key}
                   header={item.text}
                   containerStyle={[
                     globalStyles.flex1,

@@ -12,6 +12,11 @@ export const SIGNUP_ROUTES = {
   LAUNCH: { path: '/launch' },
 };
 
+export const SIGNUP_ONBOARDING = {
+  TEST_AGENT: { path: '/onboarding' },
+  RETRAIN_AGENT: { path: '/retrain' },
+};
+
 export const AGENT_SETUP_ROUTE = { path: '/agentSetup' };
 
 export const BUILD_KNOWLEDGE_ROUTES = {

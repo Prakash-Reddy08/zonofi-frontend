@@ -20,6 +20,7 @@ export interface LedgerState {
   };
   listLength: number;
   selectedTransactionType: keyValue;
+  creditLimit: number;
 }
 
 export const initialLedgerState: LedgerState = {
@@ -33,6 +34,7 @@ export const initialLedgerState: LedgerState = {
   },
   listLength: 0,
   selectedTransactionType: { id: '', value: 'All' },
+  creditLimit: 0,
 };
 
 export const ledgerSlice = createSlice({
@@ -59,12 +61,15 @@ export const ledgerSlice = createSlice({
       action: PayloadAction<{
         startDate: Date;
         endDate: Date;
-      }>
+      }>,
     ) {
       state.dateRange = action.payload;
     },
     updateListLength(state, action: PayloadAction<number>) {
       state.listLength = action.payload;
+    },
+    updateLedgerCreditLimit(state, action: PayloadAction<number>) {
+      state.creditLimit = action.payload;
     },
   },
 });
@@ -79,6 +84,7 @@ export const {
   updateSelectedTransactionType,
   updateLedgerDateRange,
   updateListLength,
+  updateLedgerCreditLimit,
 } = ledgerSlice.actions;
 
 export const getLedgerSliceState = (rootState: RootState): LedgerState =>
@@ -86,35 +92,40 @@ export const getLedgerSliceState = (rootState: RootState): LedgerState =>
 
 export const getLedgerSearchView = createSelector(
   getLedgerSliceState,
-  (state) => state.searchView
+  (state) => state.searchView,
 );
 
 export const getLedgerSearchKey = createSelector(
   getLedgerSliceState,
-  (state) => state.searchKey
+  (state) => state.searchKey,
 );
 
 export const getLedgerFilters = createSelector(
   getLedgerSliceState,
-  (state) => state.filter
+  (state) => state.filter,
 );
 
 export const getCustomerLedgerSearchKey = createSelector(
   getLedgerSliceState,
-  (state) => state.customerLedgerSearchKey
+  (state) => state.customerLedgerSearchKey,
 );
 
 export const getLedgerDateRange = createSelector(
   getLedgerSliceState,
-  (state) => state.dateRange
+  (state) => state.dateRange,
 );
 
 export const getListLength = createSelector(
   getLedgerSliceState,
-  (state) => state.listLength
+  (state) => state.listLength,
 );
 
 export const getSelectedTransactionType = createSelector(
   getLedgerSliceState,
-  (state) => state.selectedTransactionType
+  (state) => state.selectedTransactionType,
+);
+
+export const getLedgerCreditLimit = createSelector(
+  getLedgerSliceState,
+  (state) => state.creditLimit,
 );

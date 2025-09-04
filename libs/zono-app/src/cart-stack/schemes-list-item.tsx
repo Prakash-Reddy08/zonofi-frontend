@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import Icon from 'react-native-easy-icon';
 import { Promotion } from '@zonofi/seller-rtk-store';
 import { SchemeTypes } from '../types';
@@ -21,12 +21,12 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
   const { text, description } = getPromotionDetails(
     item?.promotionType,
     item?.minQtyASC,
-    offer
+    offer,
   );
 
   const { dates, color, status } = getSchemeStartEndDates(
     item?.startsAt,
-    item?.endsAt
+    item?.endsAt,
   );
 
   return (

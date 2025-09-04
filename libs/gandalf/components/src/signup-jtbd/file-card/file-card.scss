@@ -1,0 +1,79 @@
+.file-card {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  background: radial-gradient(
+    98.63% 73.25% at 111.08% -21.04%,
+    #f0f0f0 0%,
+    #ffffff 100%
+  );
+  border: 1px solid #d9d9d9;
+  padding: 12px;
+  border-radius: 8px;
+  align-items: center;
+
+  &-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  &-data {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+
+    &-heading {
+      color: #262626;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    &-subheading {
+      color: #595959;
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+
+  &-more {
+    position: relative;
+
+    &-icon {
+      padding: 8px;
+      border-radius: 4px;
+      cursor: pointer;
+
+      &:hover,
+      &.open-menu {
+        background-color: #ebf6fd;
+      }
+    }
+
+    &-menu {
+      position: absolute;
+      background-color: #ffffff;
+      padding: 4px 0px;
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      box-shadow: 0px 4px 6px 0px #0000003d;
+      right: 0px;
+      z-index: 999;
+
+      &-item {
+        display: flex;
+        gap: 12px;
+        padding: 8px 12px;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #ebf6fd;
+        }
+
+        &.delete-option {
+          color: #dd360c;
+        }
+      }
+    }
+  }
+}

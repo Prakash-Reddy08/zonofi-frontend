@@ -7,6 +7,7 @@ import {
   ThemeContext,
   ToastType,
   TostMsg,
+  useHandleInvoiceDownload,
 } from '@zonofi/shared';
 import { Toast } from '@zonofi/seller-design-system';
 import {
@@ -61,8 +62,12 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   const [sortBy, setSortBy] = useState('dueDate');
 
   const [invoiceListAPI, invoiceListAPIResponse] = useLazyGetInvoiceListQuery();
-  const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
-    useDownloadOrderInvoiceMutation();
+  // const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
+  //   useDownloadOrderInvoiceMutation();
+  const { handleInvoiceDownload, invoiceDetailsLoading } =
+    useHandleInvoiceDownload({
+      invoiceId: downloadingInvoice?.id ?? '',
+    });
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
@@ -166,19 +171,9 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
   };
 
   const onDownload = (selectedInvoice: Invoice) => {
-    setDownloadingInvoice(selectedInvoice);
-    downloadInvoiceAPI({
-      workspaceId: workspaceId,
-      body: {
-        invoiceIds: [selectedInvoice?.id],
-        downloadFormat: 'text/csv',
-        includePayment: true,
-        includeHeaders: true,
-        startDate: '',
-        endDate: '',
-        downloadType: 'AIOCD',
-      },
-    });
+    setDownloadingInvoice((prev) => selectedInvoice);
+
+    handleInvoiceDownload();
   };
 
   const onSelectPage = (pageSize: number) => {
@@ -390,24 +385,6 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     }
   }, [invoiceListAPIResponse]);
 
-  useEffect(() => {
-    if (
-      downloadInvoiceAPIResponse?.isSuccess &&
-      downloadInvoiceAPIResponse?.data
-    ) {
-      const blob = new Blob([downloadInvoiceAPIResponse?.data], {
-        type: `text/csv`,
-      });
-      const filename = `${downloadingInvoice?.docNumber}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-  }, [downloadInvoiceAPIResponse]);
-
   const sendInvoiceColumnConfig = useAppSelector(
     getConfigByTableKey('chatActionSendInvoices')
   );
@@ -478,8 +455,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
               alignItems: 'center',
             }}
           >
-            {downloadInvoiceAPIResponse?.isLoading &&
-            downloadingInvoice?.id === invoice?.id ? (
+            {invoiceDetailsLoading && downloadingInvoice?.id === invoice?.id ? (
               <LoadingSpinner size={'small'} />
             ) : (
               <COMMS_SVGS.DownloadIconBlue

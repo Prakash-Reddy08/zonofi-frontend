@@ -1,23 +1,19 @@
 import React from 'react';
 import { StyleProp, StyleSheet, TextStyle, View } from 'react-native';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { getConfigValue } from '@zonofi/common';
 import { getCurrentLocation, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import Geocoder from 'react-native-geocoding';
 import LinearGradient from 'react-native-linear-gradient';
 import MapView, { MapPressEvent, Marker } from 'react-native-maps';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { SVGS } from '../../assets';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { useGetCurrentTime, useGetSalesClockIn } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
+import { Strings } from '../../locales';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
@@ -31,12 +27,10 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const { isClockOutType, clockInHeadingTxt = Strings.CONFIRM_CLOCK_IN } =
       props;
-    const bottomInsets = useSafeAreaInsets().bottom;
 
     const onClose = React.useCallback(() => ref?.current?.close(), []);
     const { currentTime } = useGetCurrentTime();
     const onSuccessHandler = React.useCallback(() => {
-      // onSuccess?.();
       onClose();
     }, []);
 
@@ -44,14 +38,6 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
       onSuccess: onSuccessHandler,
       onError: onClose,
     });
-
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], [bottomInsets]);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     // Redux State
     const currentLocation = useAppSelector(getCurrentLocation);
@@ -104,7 +90,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
         title: Strings.DATE_TIME,
         isLoading: false,
         val: `${moment().format('dddd, DD MMM YYYY')} - ${formatTime(
-          currentTime
+          currentTime,
         )}`,
         valStyle: [globalStyles.ttHovesMedium14],
       },
@@ -113,13 +99,15 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
     React.useEffect(() => {
       setIsAddressLoading(true);
       // Reverse geocode to get the address
-      Geocoder.from(location.latitude!, location.longitude!)
-        .then((json) => {
-          const address = json.results[0].formatted_address;
-          setAddress(address);
-        })
-        .catch((error) => console.warn('Error getting address: ', error))
-        .finally(() => setIsAddressLoading(false));
+      if (location.latitude && location.latitude) {
+        Geocoder.from(location.latitude, location.latitude)
+          .then((json) => {
+            const address = json.results[0].formatted_address;
+            setAddress(address);
+          })
+          .catch((error) => console.warn('Error getting address: ', error))
+          .finally(() => setIsAddressLoading(false));
+      }
     }, [location]);
 
     React.useEffect(() => {
@@ -135,9 +123,6 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         onBackdropPress={onClose}
         onDismiss={onClose}
         handleIndicatorStyle={[
@@ -146,11 +131,9 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
             width: ACTUAL_WIDTH * 0.28,
           },
         ]}
+        enableDynamicSizing
       >
-        <BottomSheetView
-          style={[globalStyles.flex1, globalStyles.pH20]}
-          onLayout={handleContentLayout}
-        >
+        <BottomSheetView style={[globalStyles.pH20]}>
           <Text
             style={[
               globalStyles.alignSelfCenter,
@@ -268,7 +251,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 const styles = StyleSheet.create({

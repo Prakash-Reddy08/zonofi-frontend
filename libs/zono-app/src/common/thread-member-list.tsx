@@ -1,13 +1,15 @@
 import React from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar, ListShimmerLoader, SectionList, TouchableEvent } from '.';
+import { Avatar, ListShimmerLoader, TouchableEvent } from '.';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { isEmpty } from 'lodash';
 import { Text } from './text';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
+import { BottomSheetSectionList } from '@gorhom/bottom-sheet';
+import { ActivityIndicator } from 'react-native-paper';
 
 export interface ThreadMemberItem {
   id: string;
@@ -23,11 +25,11 @@ export interface ThreadMemberItem {
 interface ThreadMemberProps {
   selectedIds?: string[];
   onItemPress: (val: string, name: string) => void;
-  showSpace?: number;
   list: { title: string; data: ThreadMemberItem[] }[];
   onListEnd?: () => void;
   searchLoader?: boolean;
   listBackgroundColor?: string;
+  pagingLoading?: boolean;
 }
 
 interface RenderItemProps {
@@ -45,6 +47,7 @@ const RenderItem: React.FC<RenderItemProps> = ({
 
   const selected =
     selectedIds?.includes(id) || selectedIds?.includes(customerId as string);
+
   return (
     <>
       <TouchableEvent
@@ -115,8 +118,8 @@ const RenderItem: React.FC<RenderItemProps> = ({
                 disabled
                   ? colors['lightTheme'].textSecondaryGRey
                   : selected
-                  ? colors['lightTheme'].black
-                  : colors['lightTheme'].textSecondaryGRey
+                    ? colors['lightTheme'].black
+                    : colors['lightTheme'].textSecondaryGRey
               }
             />
           </View>
@@ -129,13 +132,13 @@ const RenderItem: React.FC<RenderItemProps> = ({
 
 export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
   ({
-    showSpace,
     selectedIds,
     onItemPress,
     list,
     onListEnd,
     searchLoader,
     listBackgroundColor,
+    pagingLoading = false,
   }) => {
     return (
       <Animated.View
@@ -144,6 +147,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
         style={[
           globalStyles.flex1,
           globalStyles.pH12,
+          globalStyles.pB10,
           {
             backgroundColor:
               listBackgroundColor || colors['lightTheme'].cloudedPearl,
@@ -157,15 +161,15 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
             width={ACTUAL_WIDTH * 0.9}
           />
         ) : (
-          <SectionList
-            sections={list}
-            keyExtractor={(item, index) => index.toString()}
-            onEndReached={onListEnd}
-            estimatedItemSize={70}
-            onEndReachedThreshold={0.7}
-            keyboardShouldPersistTaps="handled"
-            renderTitle={(title) => {
-              return (
+          <>
+            <BottomSheetSectionList
+              sections={list}
+              keyExtractor={(item, index) => index.toString()}
+              onEndReached={onListEnd}
+              onEndReachedThreshold={0.7}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              renderSectionHeader={({ section: { title } }) => (
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold12,
@@ -177,10 +181,8 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                 >
                   {title}
                 </Text>
-              );
-            }}
-            renderListItem={(item) => {
-              return (
+              )}
+              renderItem={({ item }) => (
                 <React.Fragment key={item.id}>
                   <RenderItem
                     item={item}
@@ -206,12 +208,18 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                     </View>
                   )}
                 </React.Fragment>
-              );
-            }}
-            showsVerticalScrollIndicator={false}
-          />
+              )}
+              contentContainerStyle={[globalStyles.pB14]}
+            />
+            {pagingLoading && (
+              <ActivityIndicator
+                size={'small'}
+                color={colors['lightTheme'].black}
+              />
+            )}
+          </>
         )}
       </Animated.View>
     );
-  }
+  },
 );

@@ -39,7 +39,6 @@ import {
   ProductCard,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   navigation,
@@ -62,20 +61,18 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         product: mapPOLineToProductVariant(line),
         lineDetail: line,
       })),
-    [cartData]
+    [cartData],
   );
 
   // Ref
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
-  // hooks
-  const bottomInsets = useSafeAreaInsets().bottom;
   // data manipulation
   const isLoading = false;
 
   const subHeaderText = React.useMemo(
     () => selectedPrincipal?.customerName || currentChannel?.customerName,
-    [currentChannel, selectedPrincipal]
+    [currentChannel, selectedPrincipal],
   );
 
   const handleGoBack = () => {
@@ -99,7 +96,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
       return () => {
         BackHandler.removeEventListener('hardwareBackPress', onBackPress);
       };
-    }, [isNewOrder])
+    }, [isNewOrder]),
   );
 
   const handleSearch = () =>
@@ -137,7 +134,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         body,
       });
     },
-    [currentChannel, selectedPrincipal, updatePriceOrDiscount]
+    [currentChannel, selectedPrincipal, updatePriceOrDiscount],
   );
 
   const {
@@ -182,7 +179,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         workspaceId: String(currentChannel?.workspaceId),
         profilePic: currentChannel?.customerInfo?.profilePic,
         customerCode: currentChannel?.customerInfo?.customerCode,
-      })
+      }),
     );
     dispatch(updateIsDistributorFlow(true));
     setTimeout(() => {
@@ -244,6 +241,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
                     : RemapProductType.REMAP
                 }
                 hideActiveView
+                showRemap
               />
             );
           }}
@@ -257,7 +255,9 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           }}
           estimatedItemSize={130}
           ListEmptyComponent={() => (
-            <EmptyStateView headerText={Strings.EMPTY_CART.replace('X', '')} />
+            <EmptyStateView
+              headerText={Strings.EMPTY_CART.replace(' X ', ' ')}
+            />
           )}
           ListHeaderComponent={() => (
             <Text

@@ -12,7 +12,7 @@
 /apps/seller-native-app/node_modules
 /apps/zono-mobile-app/node_modules
 
-# project json 
+# project json
 
 # /apps/commerce-web-app/project.json
 # /apps/support-web-app/project.json
@@ -167,6 +167,7 @@ node_modules/
 node_modules/
 
 .nx/cache
+.nx/workspace-data
 ## Nested node_modules
 
 node_modules/
@@ -181,3 +182,6 @@ node_modules/
 
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
+
+vite.config.*.timestamp*
+vitest.config.*.timestamp*

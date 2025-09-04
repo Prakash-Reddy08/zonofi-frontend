@@ -29,10 +29,10 @@ export const inviteApi = Api.injectEndpoints({
       transformResponse: (response: TeamInviteResponse) => {
         return response.teamInvites;
       },
-      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+      async onQueryStarted(id, { dispatch, queryFulfilled, getState }) {
         try {
           const { data } = await queryFulfilled;
-          let user = store.getState().userAuth.userData;
+          let user = (getState() as any).userAuth.userData;
           user = { ...user, teamInviteId: data[0].id };
           dispatch(updateUser(user));
         } catch (err) {

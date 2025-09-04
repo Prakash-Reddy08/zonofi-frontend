@@ -8,7 +8,6 @@ import {
   useGetCampaignProductsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  ACTUAL_WIDTH,
   CampaignStackNavProps,
   colors,
   EmptyStateView,
@@ -33,7 +32,6 @@ import {
 import { camelCase, isEmpty, startCase } from 'lodash';
 import React, { useEffect } from 'react';
 import { ActivityIndicator } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CampaignOrderScreen: React.FC<
   CampaignStackNavProps<'CampaignOrderScreen'>
@@ -68,7 +66,6 @@ export const CampaignOrderScreen: React.FC<
     resetPageNo: resetPageNo,
     customerId: currentChannel?.customerId,
   });
-  const bottomInsets = useSafeAreaInsets().bottom;
 
   // data manipulation
   const subHeaderText = React.useMemo(
@@ -78,7 +75,7 @@ export const CampaignOrderScreen: React.FC<
         currentChannel?.customerInfo?.name ||
         '....'
       }`,
-    [currentChannel]
+    [currentChannel],
   );
 
   // Header Selection Tab Handler
@@ -87,7 +84,7 @@ export const CampaignOrderScreen: React.FC<
     const updatedOptions = tabList.map((option) =>
       option.id === item.id
         ? { ...option, isSelected: true }
-        : { ...option, isSelected: false }
+        : { ...option, isSelected: false },
     );
     setTabList(updatedOptions);
   };
@@ -95,11 +92,11 @@ export const CampaignOrderScreen: React.FC<
   // Navigation Handlers
   const handleGoBack = React.useCallback(
     () => navigation.canGoBack() && navigation.goBack(),
-    [navigation]
+    [navigation],
   );
   const handleSearch = React.useCallback(
     () => productSearchModalRef.current?.present(),
-    []
+    [],
   );
   const navigateToCart = React.useCallback(() => {
     // @ts-ignore
@@ -128,7 +125,7 @@ export const CampaignOrderScreen: React.FC<
       selectedTabId
         ? productsResponse.data?.products
         : campaignProductsResponse?.data?.data?.products,
-      () => {}
+      () => {},
     );
   }, [selectedTabId, productsResponse, campaignProductsResponse]);
 
@@ -146,7 +143,7 @@ export const CampaignOrderScreen: React.FC<
       const products = selectedTabId
         ? productsResponse?.data?.products || []
         : campaignProductsResponse?.data?.data?.products.map(
-            (item) => item.productVariants?.[0]
+            (item) => item.productVariants?.[0],
           ) || [];
       if (pageNo === 1) {
         setProductList(products ?? []);
@@ -186,7 +183,6 @@ export const CampaignOrderScreen: React.FC<
         headerText={startCase(camelCase(Strings.CREATE_ORDER))}
         onGoBack={handleGoBack}
         subHeaderText={subHeaderText}
-        subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onCartClick={navigateToCart}
         onSearchClick={handleSearch}
         onImageSearchClick={handleImageSearch}
@@ -205,7 +201,7 @@ export const CampaignOrderScreen: React.FC<
           renderItem={({ item, index }) => {
             return <ProductCard key={item.productVariantId} item={item} />;
           }}
-          keyExtractor={(item) => item.id?.toString()}
+          keyExtractor={(item) => item?.id?.toString()}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.3}
           contentContainerStyle={{
@@ -256,6 +252,7 @@ export const CampaignOrderScreen: React.FC<
       <ProductsScreenSearchFilterModal
         ref={productSearchModalRef}
         isShowInitialData={true}
+        customerId={currentChannel?.customerId}
       />
       <ProductSearchWithImageModal
         ref={productSearchWithImageModalRef}

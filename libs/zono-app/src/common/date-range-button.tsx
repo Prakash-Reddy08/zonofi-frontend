@@ -1,7 +1,7 @@
 import { StyleProp, TouchableOpacity, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import moment from 'moment';
 import { Text } from './text';
 
@@ -46,7 +46,7 @@ export const DateRangeButton: React.FC<Props> = ({
       >
         {' '}
         {`${moment(dateRange.startDate).format('MMM D')} - ${moment(
-          dateRange.endDate
+          dateRange.endDate,
         ).format('MMM D')}`}
       </Text>
     </TouchableOpacity>

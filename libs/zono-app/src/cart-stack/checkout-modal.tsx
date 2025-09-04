@@ -3,19 +3,15 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { BottomSheetModalWrapper, Text } from '../common';
 import {
   getActivePoOrderFiles,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { isAndroid, isIos } from '@zonofi/common';
+import { Strings } from '../locales';
 
 interface CheckoutModalProps {
   variant?: 'success' | 'delete';
@@ -35,25 +31,14 @@ export const CheckoutModal = forwardRef(
       deleteLinesCount,
     } = props;
 
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     return (
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
+        enableDynamicSizing
       >
         <CheckoutModalBottomSheetView
-          handleContentLayout={handleContentLayout}
           cancelButtonOnPress={cancelButtonOnPress}
           deleteLinesCount={deleteLinesCount}
           isLoading={isLoading}
@@ -62,21 +47,10 @@ export const CheckoutModal = forwardRef(
         />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );
 
 interface CheckoutModalBottomSheetViewProps {
-  handleContentLayout: ({
-    nativeEvent: {
-      layout: { height },
-    },
-  }: {
-    nativeEvent: {
-      layout: {
-        height: number;
-      };
-    };
-  }) => void;
   variant?: 'success' | 'delete';
   primaryButtonOnPress?: () => void;
   cancelButtonOnPress?: () => void;
@@ -87,7 +61,6 @@ interface CheckoutModalBottomSheetViewProps {
 const CheckoutModalBottomSheetView: React.FC<
   CheckoutModalBottomSheetViewProps
 > = ({
-  handleContentLayout,
   variant,
   primaryButtonOnPress,
   cancelButtonOnPress,
@@ -109,7 +82,7 @@ const CheckoutModalBottomSheetView: React.FC<
       cartData
         ?.map((val) => val?.lines?.length || 0)
         .reduce((prev, curr) => prev + curr, 0),
-    [cartData]
+    [cartData],
   );
 
   const subTexts = useMemo(() => {
@@ -127,7 +100,6 @@ const CheckoutModalBottomSheetView: React.FC<
 
   return (
     <BottomSheetView
-      onLayout={handleContentLayout}
       style={[
         globalStyles.flex1,
         isAndroid() && globalStyles.pV24,

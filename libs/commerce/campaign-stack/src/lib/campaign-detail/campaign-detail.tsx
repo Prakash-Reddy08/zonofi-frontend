@@ -233,16 +233,13 @@ export const CampaignDetail = () => {
             campaginDetails={campaginDetails}
             isRefreshing={isRefreshing}
           />
-          <div className="campaign-detail-content">
-            <div className="campaign-analytics">
-              <div className="campaign-analytics-header">
-                <div className="campaign-analytics-top">
-                  <div className="campaign-analytics-analytics-ab-test">
-                    {tabs.map((tab, index) => (
-                      <div
-                        className={`campaign-analytics-tabs-view ${
-                          tab.tabName === selectedTab ? 'selected' : ' '
-                        } 
+          <div className="campaign-analytics-top">
+            <div className="campaign-analytics-analytics-ab-test">
+              {tabs.map((tab, index) => (
+                <div
+                  className={`campaign-analytics-tabs-view ${
+                    tab.tabName === selectedTab ? 'selected' : ' '
+                  } 
                         ${
                           tab.tabName === 'Customers Stats'
                             ? ' tour-campaign-customer-tab '
@@ -254,40 +251,39 @@ export const CampaignDetail = () => {
                             : ''
                         }
                         `}
-                        onClick={() => {
-                          setSelectedTab(tab.tabName);
+                  onClick={() => {
+                    setSelectedTab(tab.tabName);
 
-                          isTourActive &&
-                            [3, 5].includes(activeTourTooltipIndex) &&
-                            dispatch(
-                              updateActiveTourTooltipIndex(
-                                activeTourTooltipIndex + 1
-                              )
-                            );
-                        }}
-                      >
-                        <CustomSvg
-                          svg={tab.tabIcon}
-                          height={16}
-                          width={16}
-                          colors={{
-                            fill: '#000000',
-                          }}
-                        />
-                        <div className="campaign-tab-name primary-font-regular">
-                          {tab.tabName}
-                        </div>
-                        {isTourActive &&
-                          ((activeTourTooltipIndex === 3 && index === 1) ||
-                            (activeTourTooltipIndex === 5 && index === 2)) && (
-                            <CustomBeacon style={{ top: '90%', left: '60%' }} />
-                          )}
-                      </div>
-                    ))}
+                    isTourActive &&
+                      [3, 5].includes(activeTourTooltipIndex) &&
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                      );
+                  }}
+                >
+                  <CustomSvg
+                    svg={tab.tabIcon}
+                    height={16}
+                    width={16}
+                    colors={{
+                      fill: '#000000',
+                    }}
+                  />
+                  <div className="campaign-tab-name primary-font-regular">
+                    {tab.tabName}
                   </div>
-                  <div className="campaign-analytics-hr-line" />
+                  {isTourActive &&
+                    ((activeTourTooltipIndex === 3 && index === 1) ||
+                      (activeTourTooltipIndex === 5 && index === 2)) && (
+                      <CustomBeacon style={{ top: '90%', left: '60%' }} />
+                    )}
                 </div>
-
+              ))}
+            </div>
+          </div>
+          <div className="campaign-detail-content">
+            <div className="campaign-analytics">
+              <div className="campaign-analytics-header">
                 {selectedTab === 'Analytics' && (
                   <Analytics
                     data={campaginDetails}
@@ -316,6 +312,7 @@ export const CampaignDetail = () => {
                 {selectedTab === 'Customers Stats' && (
                   <CampaignAttempts
                     openCampaignDrawer={openCampaignDrawer}
+                    isCTWAEnabled={campaginDetails?.data?.isCTWAEnabled}
                     {...attemptsData}
                   />
                 )}

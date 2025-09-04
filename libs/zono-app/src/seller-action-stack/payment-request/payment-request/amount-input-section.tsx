@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
 import { AnimatedTextInput } from '../../../common';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../../types';
 import { isIos, valueRequired } from '@zonofi/common';
 import { formatToIndianCurrency } from '../../../helpers';
@@ -19,7 +19,7 @@ interface AmountInputSectionProps {
 }
 
 export const AmountInputSection: React.FC<AmountInputSectionProps> = (
-  props
+  props,
 ) => {
   const { onChangeText, state, isLoading = false } = props;
   const amountRef = React.useRef<AnimatedTextInputRef>(null);

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -32,10 +32,11 @@ export const useBusinessMetrics = ({
   const [fetchTotalPaymentsReceived, totalPaymentsReceivedResponse] =
     useBusinessSummaryReportMutation();
   const [transactionType, setTransactionType] = useState<'order' | 'invoice'>(
-    'invoice'
+    'invoice',
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const dateRange = useMemo(() => selectedDate?.range(), [selectedDate]);
+  const isInitial = useRef(true);
   const dropDownOptions = useMemo(
     () => [
       {
@@ -47,12 +48,12 @@ export const useBusinessMetrics = ({
         value: 'invoice',
       },
     ],
-    []
+    [],
   );
   const fetchBusinessReportApi = (
     fetchBusinessReport,
     reportType: BusinessMetricsEnum,
-    appliedFiltersData: DashboardAppliedFilter[]
+    appliedFiltersData: DashboardAppliedFilter[],
   ) => {
     let filteredData = {};
     appliedFiltersData
@@ -81,34 +82,34 @@ export const useBusinessMetrics = ({
   };
 
   const fetchBusinessReports = (
-    appliedFiltersData: DashboardAppliedFilter[]
+    appliedFiltersData: DashboardAppliedFilter[],
   ) => {
     fetchBusinessReportApi(
       transactionType === 'order'
         ? fetchTotalRevenue
         : fetchTotalInvoicesAmountAPI,
       BusinessMetricsEnum.TOTAL_REVENUE,
-      appliedFiltersData
+      appliedFiltersData,
     );
     fetchBusinessReportApi(
       fetchNoOfInvoicesSent,
       BusinessMetricsEnum.NO_OF_INVOICES_SENT,
-      appliedFiltersData
+      appliedFiltersData,
     );
     fetchBusinessReportApi(
       fetchTotalInvoicesAmountAPI,
       BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
-      appliedFiltersData
+      appliedFiltersData,
     );
     fetchBusinessReportApi(
       fetchTotalOutstanding,
       BusinessMetricsEnum.TOTAL_OUTSTANDING,
-      appliedFiltersData
+      appliedFiltersData,
     );
     fetchBusinessReportApi(
       fetchTotalPaymentsReceived,
       BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED,
-      appliedFiltersData
+      appliedFiltersData,
     );
   };
 
@@ -138,7 +139,7 @@ export const useBusinessMetrics = ({
       val === 'order'
         ? BusinessMetricsEnum.TOTAL_REVENUE
         : BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
-      appliedFiltersData
+      appliedFiltersData,
     );
     setTransactionType(val);
   };
@@ -218,6 +219,17 @@ export const useBusinessMetrics = ({
     compare,
     workspaceId,
   ]);
+
+  useEffect(() => {
+    if (
+      isInitial.current &&
+      totalInvoicesAmountResponse?.isSuccess &&
+      totalInvoicesAmountResponse?.data?.percentageIncrease === null
+    ) {
+      onToggleTransactionType('order');
+      isInitial.current = false;
+    }
+  }, [totalInvoicesAmountResponse]);
 
   return {
     businesMetricsData: businesMetricsData,

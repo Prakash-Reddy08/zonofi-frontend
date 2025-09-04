@@ -81,7 +81,7 @@ export type permissions =
 
 export const ALL_ROUTES: any = {
   HOME_PAGE: { path: '/admin/home', permissions: [] },
-  WELCOME_PAGE: { path: '/admin/welcome', permissions: [] },
+  JTBD_PAGE: { path: '/admin/welcome', permissions: [] },
   PREVIEW_FLOW: { path: '/admin/preview', permissions: [] },
   JTBD_CREATE_CAMPAIGN: {
     path: '/admin/campaign-jtbd/create-campaign',
@@ -353,6 +353,14 @@ export const ALL_ROUTES: any = {
     path: '/admin/customers/upload',
     permissions: [],
   },
+  CFA_UPLOAD: {
+    path: '/admin/cfa/upload',
+    permissions: [],
+  },
+  DIVISION_UPLOAD: {
+    path: '/admin/division/upload',
+    permissions: [],
+  },
   SYNC_CUSTOMERS: {
     path: '/admin/customers/sync',
     permissions: ['customer_read'],
@@ -402,6 +410,11 @@ export const ALL_ROUTES: any = {
     permissions: [],
   },
   AI_AGENT_WORKFLOWS: { path: '/admin/ai-agent/workflows', permissions: [] },
+  AI_AGENT_WORKFLOWS_RESPONSES: {
+    path: '/admin/ai-agent/workflows/response/:id',
+    permissions: [],
+    method: (id: string) => `/admin/ai-agent/workflows/response/${id}`,
+  },
   AI_AGENT_TASKS: { path: '/admin/ai-agent/tasks', permissions: [] },
   AI_AGENT_KNOWLEDGE: { path: '/admin/ai-agent/knowledge', permissions: [] },
   AI_AGENT_GUIDANCE: { path: '/admin/ai-agent/guidance', permissions: [] },

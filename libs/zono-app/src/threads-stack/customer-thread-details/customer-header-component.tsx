@@ -1,15 +1,9 @@
 import React from 'react';
 import { View, TouchableOpacity, Linking } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { Avatar, Divider, Text } from '../../common';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { formatAddress } from '../../helpers';
 import { CartCountButton } from '../../cart-stack';
@@ -18,6 +12,7 @@ import { CustomerActionsInfoScroll } from './customer-actions-info-component';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { isIos } from '@zonofi/common';
+import { Strings } from '../../locales';
 
 interface CustomerHeaderComponentInterface {
   isShowLoader: boolean;
@@ -29,7 +24,6 @@ export const CustomerHeaderComponent: React.FC<
   CustomerHeaderComponentInterface
 > = ({ isShowLoader }) => {
   const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
   const { channel } = useChannelDetails();
 
   const { customerInfo, channelName } = channel || {};
@@ -96,7 +90,6 @@ export const CustomerHeaderComponent: React.FC<
           isIos() ? globalStyles.pT6 : globalStyles.pT12,
           globalStyles.pB16,
           {
-            marginTop: isIos() ? 0 : insets.top,
             backgroundColor: colors['lightTheme'].grayishblue,
           },
         ]}

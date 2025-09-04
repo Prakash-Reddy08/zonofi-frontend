@@ -2,7 +2,7 @@ import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import { TouchableOpacity, View } from 'react-native';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { GradientButton, Text } from '../common';
 import { SVGS } from '../assets';
 import {
@@ -22,6 +22,7 @@ import { InviteUserType } from '../types';
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
 import { getSelectedFilterIds } from '../smart-filter';
+import { Strings } from '../locales';
 
 interface PlaceOrderBannerProps {
   navigateToProducts: () => void;
@@ -36,7 +37,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS),
   );
 
   const loggedInUserType = useGetLoggedInUserType();
@@ -45,7 +46,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa);
   const status = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.OrderStatus
+    ListFilterKeys.OrderStatus,
   );
 
   const dateRange: { startDate: string; endDate: string } = {
@@ -58,7 +59,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
       isNotDistributor
         ? Strings.SALES_PLACE_FIRST_ODR
         : Strings.PLACE_FIRST_ODR,
-    [isNotDistributor]
+    [isNotDistributor],
   );
 
   useFocusEffect(
@@ -104,7 +105,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
           filterModel: { cfaIds, status },
         },
       });
-    }, [selectedPrincipal, workspaceId])
+    }, [selectedPrincipal, workspaceId]),
   );
 
   return (

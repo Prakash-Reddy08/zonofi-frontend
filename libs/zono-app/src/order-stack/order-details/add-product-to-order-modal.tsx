@@ -8,13 +8,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AnimatedSearchBar,
   BottomSheetModalWrapper,
   Toast,
 } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors, globalStyles } from '../../styles';
 import { AddProductToOrderModalType } from '../../types';
 import { AddProductToOrderSearchView } from './add-product-to-order-search-view';
@@ -42,9 +41,7 @@ export const AddProductToOrderModal = forwardRef(
       type,
       cfaId,
     } = props;
-    const snapPoints = React.useMemo(() => ['90%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
+    const snapPoints = React.useMemo(() => ['96%'], []);
 
     const onClose = () => {
       ref?.current?.close();
@@ -56,9 +53,9 @@ export const AddProductToOrderModal = forwardRef(
         snapPoints={snapPoints}
         index={0}
         hasBlur={true}
-        topInset={statusBarHeight}
-        activeOffsetY={[-50, 50]}
+        activeOffsetY={[-300, 300]}
         onDismiss={onClose}
+        enablePanDownToClose={false}
       >
         <View
           style={[
@@ -94,5 +91,5 @@ export const AddProductToOrderModal = forwardRef(
         <Toast />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

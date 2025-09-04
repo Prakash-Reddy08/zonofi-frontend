@@ -93,14 +93,20 @@ import ChangeStatus from './change-status.svg';
 import UpiIcon from './upi-icon.svg';
 import BankIcon from './bank-icon.svg';
 import Whatsapp from './whatsapp.svg';
+import SendInvoice from './send-invoice.svg';
+import SendPayment from './send-payment.svg';
 import Synchronize from './synchronize.svg';
 import ArrowDown from './arrow-down.svg';
 import ArrowUp from './arrow-up.svg';
+import MessageInputRight from './message-input-right-icon.svg';
+import ErrorInfo from './error-info.svg';
 
 export const SVGS = {
   ArrowDown,
   ArrowUp,
   Synchronize,
+  SendPayment,
+  SendInvoice,
   UpiIcon,
   BankIcon,
   PencilIcon,
@@ -196,4 +202,6 @@ export const SVGS = {
   ClosedConversation,
   ChangeStatus,
   Whatsapp,
+  MessageInputRight,
+  ErrorInfo,
 };

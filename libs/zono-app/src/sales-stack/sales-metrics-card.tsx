@@ -6,7 +6,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
@@ -17,6 +17,7 @@ import { Text } from '../common';
 import { SalesClockInCard } from './sales-clockin-card';
 import { padStartZero } from '../helpers';
 import { TripStockCard } from './trip-stock-card';
+import { Strings } from '../locales';
 
 interface SalesMetricsCardProps {
   dateRange: DateRangeInString;
@@ -35,7 +36,7 @@ export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
 
   const visitsData = useMemo(
     () => salesMetricsCard?.flatMap(({ visits }) => visits),
-    [salesMetricsCard]
+    [salesMetricsCard],
   );
 
   const salesMatrics = [
@@ -51,8 +52,8 @@ export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
         visitsData?.reduce(
           (totaOrdersCnt, visit) =>
             totaOrdersCnt + (visit.activities?.orders?.length || 0),
-          0
-        ) || 0
+          0,
+        ) || 0,
       ),
       textColor: colors['lightTheme'].textFour,
       icon: <SVGS.OrdersPlaced />,
@@ -68,12 +69,12 @@ export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
                 visit?.activities?.payments?.reduce(
                   (totalCurPaymntAmt, curPaymnt) =>
                     totalCurPaymntAmt + (curPaymnt?.amountPaid || 0),
-                  0
+                  0,
                 ) || 0;
             }
             return currTotalAmt + totalCollectAmt;
           }, 0)
-          ?.toString() || '0'
+          ?.toString() || '0',
       ),
       textColor: colors['lightTheme'].limeGreen,
       icon: <SVGS.AmountCollected />,

@@ -54,22 +54,32 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     };
   }, [setIsOpen]);
 
+  let donstShowOverlay = isPaymentScreen;
+  if (currentScreen === 'userAgreement') {
+    donstShowOverlay = false;
+  }
+
   return (
     <>
-      <div className={isPaymentScreen ? '' : 'pricing-modal-overlay'}>
+      <div className={donstShowOverlay ? '' : 'pricing-modal-overlay'}>
         <div
           style={{
             display: 'flex',
             flex: 1,
-            width: isPaymentScreen ? '100%' : '80%',
+            width: donstShowOverlay ? '100%' : '80%',
           }}
           className="pricing-modal"
         >
-          {!isPaymentScreen && (
+          {!donstShowOverlay && (
             <img
               src={SHARED_SVGS.CloseCrossIcon}
               width={16}
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                setIsOpen(false);
+                if (currentScreen === 'userAgreement') {
+                  setCurrentScreen('planSelection');
+                }
+              }}
               alt=""
               className="close-btn"
             />
@@ -77,7 +87,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           {currentScreen === 'userAgreement' ? (
             <UserAgreement
               setCurrentScreen={setCurrentScreen}
-              isPaymentScreen={isPaymentScreen}
+              isPaymentScreen={donstShowOverlay}
               handleSignAgreement={handleSignAgreement}
             />
           ) : currentScreen === 'planSelection' ? (
@@ -101,7 +111,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 handleSuggestPlan={handleSuggestPlan}
                 isLoading={subscribeAPIResponse?.isLoading}
                 selectedPlan={selectedPlan}
-                isPaymentScreen={isPaymentScreen}
+                isPaymentScreen={donstShowOverlay}
                 currentPlan={currentPlan}
               />
             </>

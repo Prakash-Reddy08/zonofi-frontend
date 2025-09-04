@@ -451,7 +451,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         // ),
         access: {
           title: (
-            <div className="campaign-customer-list-avatar-name">
+            <div className="support-customer-list-avatar-name">
               <Avatar size={32} title={accessItem?.spaceName} cfa={true} />
               <div
                 style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
@@ -460,6 +460,16 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
                   text={accessItem?.spaceName || 'NA'}
                   fontColor="#000"
                 />
+                {accessItem?.user?.mobile && (
+                  <span className="primary-font-regular support-customer-list-avatar-name-text">
+                    {accessItem?.user?.mobile.slice(3)}
+                  </span>
+                )}
+                {accessItem?.user?.email && (
+                  <span className="primary-font-regular">
+                    {accessItem?.user?.email}
+                  </span>
+                )}
               </div>
             </div>
           ),

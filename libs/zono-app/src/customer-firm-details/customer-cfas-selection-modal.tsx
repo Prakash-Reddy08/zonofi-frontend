@@ -13,11 +13,10 @@ import {
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
 import { AddCustomerHeader } from '../sales-stack';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { CfaItemView } from './cfa-item-view';
 import { isIos } from '@zonofi/common';
 
@@ -31,7 +30,7 @@ interface CustomerCFAsDivisionSelectionModalProps {
 export const CustomerCFAsDivisionSelectionModal = forwardRef(
   (
     props: CustomerCFAsDivisionSelectionModalProps,
-    ref: Ref<BottomSheetModal>
+    ref: Ref<BottomSheetModal>,
   ) => {
     const {
       onBackdropPress,
@@ -42,10 +41,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
 
     const [cfasData, setCfasData] = useState<Location[]>([]);
 
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
-    const snapPoints = useMemo(() => ['90%'], []);
+    const snapPoints = useMemo(() => ['95%'], []);
 
     const workspaceData = useAppSelector(getWorkspace);
     const searchedKey = useAppSelector(getSearchKey);
@@ -96,7 +92,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
             fulfillmentLocationCode: item.fulfillmentLocationCode,
             divisionData: divisionData.divisions,
           };
-        }
+        },
       );
       onPreviewButtonPress?.(processedData);
       dispatch(updateShowDivisionIdsData({ items: allSelectedItems }));
@@ -108,13 +104,12 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         ref={ref}
         snapPoints={snapPoints}
         onBackdropPress={onBackdropPress}
-        topInset={statusBarHeight}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-300, 300]}
         hasBlur={true}
         enablePanDownToClose={false}
         onBackAction={() => {}}
       >
-        <BottomSheetView style={[globalStyles.flex1]}>
+        <View style={[globalStyles.flex1]}>
           <AddCustomerHeader
             mainTitle={Strings.ADD_CFAS_DIVISION}
             leftButtonPress={() => {
@@ -162,7 +157,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
           <View
             style={[
               globalStyles.posAbsolute,
-              isIos() ? globalStyles.posBottom20 : globalStyles.posBottom12,
+              isIos() ? globalStyles.posBottom20 : globalStyles.posBottom10,
               globalStyles.posLeft16,
               globalStyles.posRight16,
             ]}
@@ -171,13 +166,13 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               onPress={onPreviewPress}
               text={Strings.PREVIEW}
               gradientColor={Object.values(
-                colors['lightTheme'].secondaryGradient
+                colors['lightTheme'].secondaryGradient,
               )}
               disabled={allSelectedItems?.length === 0}
             />
           </View>
-        </BottomSheetView>
+        </View>
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

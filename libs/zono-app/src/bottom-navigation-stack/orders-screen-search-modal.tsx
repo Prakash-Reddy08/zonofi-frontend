@@ -1,15 +1,14 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import React, { forwardRef, Ref } from 'react';
+import { View } from 'react-native';
 import {
   RecentSearchTypes,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef } from 'react';
-import { View } from 'react-native';
+import { OrdersSearchView } from './orders-search-view';
 import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { colors, globalStyles } from '../styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { OrdersSearchView } from './orders-search-view';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface OrdersScreenSearchModalProps {
   navigateToOrderDetails: (id: string) => void;
@@ -18,13 +17,18 @@ interface OrdersScreenSearchModalProps {
 }
 
 export const OrdersScreenSearchModal = forwardRef(
-  (props: OrdersScreenSearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const { navigateToOrderDetails, placeholderText, parentScreenType } = props;
+  (
+    {
+      navigateToOrderDetails,
+      placeholderText,
+      parentScreenType,
+    }: OrdersScreenSearchModalProps,
+    ref: Ref<BottomSheetModal>,
+  ) => {
     const snapPoints = React.useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
 
     const closeModal = () => {
+      dispatch(updateSearchKey(''));
       ref?.current?.close();
     };
 
@@ -35,21 +39,16 @@ export const OrdersScreenSearchModal = forwardRef(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
       >
         <View
           style={[
             { backgroundColor: colors['lightTheme'].header },
-            globalStyles.bottomBorderR12,
             globalStyles.pT10,
           ]}
         >
           <AnimatedSearchBar
-            onPress={() => {
-              dispatch(updateSearchKey(''));
-              closeModal();
-            }}
+            onPress={closeModal}
             recentSearchType={RecentSearchTypes.ORDERS}
             placeholder={placeholderText}
           />
@@ -57,11 +56,11 @@ export const OrdersScreenSearchModal = forwardRef(
         <OrdersSearchView
           navigateToOrderDetails={(id) => {
             closeModal();
-            navigateToOrderDetails(id);
+            navigateToOrderDetails(String(id));
           }}
           parentScreenType={parentScreenType}
         />
       </BottomSheetModalWrapper>
     );
-  }
+  },
 );

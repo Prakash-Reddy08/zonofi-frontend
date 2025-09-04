@@ -8,9 +8,9 @@ import {
   Invoice,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
+import { Strings } from '../../../locales';
 import { AnimatedSearchBar, GradientButton, Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
-import { Strings } from '../../../constants';
 import { isIos } from '@zonofi/common';
 
 interface FromInvoicesRequestViewProps {
@@ -18,7 +18,7 @@ interface FromInvoicesRequestViewProps {
 }
 
 export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
-  props
+  props,
 ) => {
   const { handleContinuePress } = props;
 

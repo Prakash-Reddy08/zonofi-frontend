@@ -5,10 +5,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Image, ScrollView, TouchableOpacity, View } from 'react-native';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { useNavigation } from '@react-navigation/native';
 import { Text } from '../common';
+import { Strings } from '../locales';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
@@ -30,7 +31,7 @@ export const PromotionsView: React.FC<Props> = ({ campaigns }) => {
         workspaceId: campaign?.clientWorkspaceId,
         profilePic: campaign?.profilePic,
         customerCode: campaign?.customerCode,
-      })
+      }),
     );
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.HOME_SCREEN,

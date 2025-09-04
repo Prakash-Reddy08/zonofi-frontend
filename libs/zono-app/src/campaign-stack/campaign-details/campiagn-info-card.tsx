@@ -5,9 +5,10 @@ import { Text } from '../../common';
 import { MediaFile } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { DocumentView } from '../../seller-action-stack';
+import { Strings } from '../../locales';
 
 interface CampaignInfoCardProps {
   isLoading: boolean;
@@ -36,7 +37,7 @@ export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
   const renderShimmerPlaceholder = (
     height: number,
     width: number,
-    shimmerStyle: ViewStyle
+    shimmerStyle: ViewStyle,
   ) => (
     <ShimmerView
       height={height}
@@ -97,7 +98,7 @@ export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
             renderShimmerPlaceholder(item.height, item.width, {
               ...globalStyles.mV4,
               ...globalStyles.borderRd6,
-            })
+            }),
           )
         ) : (
           <>

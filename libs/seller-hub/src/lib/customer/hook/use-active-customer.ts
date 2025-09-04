@@ -91,5 +91,9 @@ export const useActiveCustomersList = () => {
     setDateRangeSelection,
     pageNo,
     onScroll,
+    isLoading:
+      pageNo === 1 &&
+      (activeCustomersApiResponse.isUninitialized ||
+        activeCustomersApiResponse.isLoading),
   };
 };

@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import {
   RecentSearchTypes,
   dispatch,
@@ -69,8 +69,8 @@ export const ForwardMessageBottomModal = forwardRef(
     const threadList = sortThreads(
       [...issueThreads, ...groupThreads].filter(
         ({ sellerWorkspaceId }) =>
-          currentChannel?.sellerWorkspaceId === sellerWorkspaceId
-      )
+          currentChannel?.sellerWorkspaceId === sellerWorkspaceId,
+      ),
     );
     const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const [selectedThreads, setSelectedThreads] = useState('');
@@ -107,7 +107,7 @@ export const ForwardMessageBottomModal = forwardRef(
                   isFirst: index === 0,
                   isLast: index === customerData.length - 1,
                   customerId: customerId,
-                })
+                }),
               ) || [],
           },
         ];
@@ -177,7 +177,7 @@ export const ForwardMessageBottomModal = forwardRef(
         let updatedThreads = prevThreads ? prevThreads.split(', ') : [];
         if (isSelected) {
           updatedThreads = updatedThreads.filter(
-            (threadName) => threadName !== name
+            (threadName) => threadName !== name,
           );
         } else {
           if (!updatedThreads.includes(name)) {
@@ -215,7 +215,6 @@ export const ForwardMessageBottomModal = forwardRef(
         <ThreadMemberList
           selectedIds={selectedIds}
           onItemPress={onItemPress}
-          showSpace={list.length - 1}
           list={list}
         />
       );
@@ -247,5 +246,5 @@ export const ForwardMessageBottomModal = forwardRef(
         }}
       />
     );
-  }
+  },
 );
