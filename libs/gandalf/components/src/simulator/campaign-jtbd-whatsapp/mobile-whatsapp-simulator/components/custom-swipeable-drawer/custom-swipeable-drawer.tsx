@@ -122,7 +122,7 @@ export const CustomSwipeableDrawer: React.FC<CustomSwipeableDrawerProps> = ({
         className="custom-swipeable-drawer-body"
         ref={drawerRef}
         style={{
-          height: maxHeight,
+          maxHeight: maxHeight,
           transform: `translateY(${translateY}%)`,
           transition: isDragging ? 'none' : 'transform 0.3s ease-in-out',
         }}
