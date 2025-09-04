@@ -9,7 +9,6 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isIos } from '@zonofi/common';
 import {
   BottomSheetModalWrapper,
@@ -37,8 +36,6 @@ export const PendingInvoicesModal = React.forwardRef(
     const allSelectedPendingInvoices = useAppSelector(getAllSelectedItems);
 
     const snapPoints = React.useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
 
     const [showSearch, setShowSearch] = useState(false);
 
@@ -52,7 +49,6 @@ export const PendingInvoicesModal = React.forwardRef(
         enablePanDownToClose={false}
         onBackdropPress={onClose}
         handleIndicatorStyle={{ width: 0 }}
-        topInset={statusBarHeight}
         handleComponent={null}
       >
         <ScreenWrapper

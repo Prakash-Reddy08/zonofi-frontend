@@ -68,6 +68,7 @@ export const MessageActions = forwardRef<
         snapPoints={snapPoints}
         handleIndicatorStyle={styles.handle}
         backdropComponent={blurBackdrop}
+        enableDynamicSizing={false}
       >
         <View style={styles.container}>
           <View style={[conversationStyles.flexRowAlCenterJcSpaceBetn]}>

@@ -6,7 +6,6 @@ import {
 import React from 'react';
 import { BottomSheetModalWrapper } from '../../common';
 import { CheckinSearchView } from './checkin-search-view';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface Props {
@@ -17,8 +16,6 @@ interface Props {
 export const CheckinSearchModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const snapPoints = React.useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
 
     return (
       <BottomSheetModalWrapper
@@ -27,7 +24,6 @@ export const CheckinSearchModal = React.forwardRef<BottomSheetModal, Props>(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
       >
         <CheckinSearchView

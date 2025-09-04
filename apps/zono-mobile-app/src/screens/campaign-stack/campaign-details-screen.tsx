@@ -303,7 +303,7 @@ export const CampaignDetailsScreen: React.FC<
         onGoBack={handleGoBack}
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        onMenuOptionClick={campaignWrite && handleMenuToggle}
+        // onMenuOptionClick={campaignWrite && handleMenuToggle}
       />
       <SelectionTabs
         selectionTabs={headerTabs as SelectedTabData[]}

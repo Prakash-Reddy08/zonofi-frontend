@@ -5,7 +5,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { store } from '@zonofi/seller-rtk-store';
 import {
-  checkForUpdate,
   colors,
   globalStyles,
   useNotificationServices,
@@ -13,7 +12,7 @@ import {
   FallbackWithoutNavigation,
   useInAppUpdates,
 } from '@zonofi/zono-app';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 const theme = {
   ...DefaultTheme,
@@ -56,9 +55,14 @@ const App = () => {
       <Provider store={store}>
         <GestureHandlerRootView style={[globalStyles.flex1]}>
           <SafeAreaProvider>
-            <ThemeProvider theme={theme}>
-              <RootNavigator />
-            </ThemeProvider>
+            <SafeAreaView
+              style={[globalStyles.flex1]}
+              edges={['top', 'bottom']}
+            >
+              <ThemeProvider theme={theme}>
+                <RootNavigator />
+              </ThemeProvider>
+            </SafeAreaView>
           </SafeAreaProvider>
         </GestureHandlerRootView>
       </Provider>

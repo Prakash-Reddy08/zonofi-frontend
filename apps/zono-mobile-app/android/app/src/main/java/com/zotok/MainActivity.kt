@@ -15,6 +15,8 @@ import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnable
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import com.newrelic.agent.android.NewRelic
+import android.os.Build
+import android.graphics.Color
 
 class MainActivity : ReactActivity() {
 
@@ -37,6 +39,12 @@ class MainActivity : ReactActivity() {
 
   override fun onCreate(@Nullable savedInstanceState: Bundle?) {
       super.onCreate(null)
+
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        window.statusBarColor = Color.BLACK
+        window.decorView.systemUiVisibility = 0
+      }
+
       val newRelicToken = BuildConfig.NEW_RELIC_ANDROID_TOKEN
       NewRelic.withApplicationToken(newRelicToken).start(applicationContext)
 

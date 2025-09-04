@@ -46,6 +46,8 @@ interface ThreadDetailsModalGroupProps {
   customerMemberActions: Array<any>;
   removeLoading?: boolean;
   rightLoader?: boolean;
+  onListEnd?: () => void;
+  pagingLoading?: boolean;
 }
 
 export const ThreadDetailsModalGroup = forwardRef(
@@ -64,6 +66,8 @@ export const ThreadDetailsModalGroup = forwardRef(
       customerMemberActions,
       removeLoading,
       rightLoader,
+      onListEnd,
+      pagingLoading,
     } = props;
     const customerMemberRef = React.useRef<BottomSheetModal>(null);
     const addmemberModalRef = React.useRef<BottomSheetModal>(null);
@@ -74,8 +78,6 @@ export const ThreadDetailsModalGroup = forwardRef(
       customerMemberModalClose: () => customerMemberRef?.current?.close(),
       addmemberModalModalClose: () => addmemberModalRef?.current?.close(),
     }));
-
-    const [searchText, setSearchText] = React.useState('');
 
     const selectedMmeberIds = useAppSelector(getAllSelectedMemberItems);
     const leaveType = useAppSelector(getLeaveType);
@@ -188,30 +190,20 @@ export const ThreadDetailsModalGroup = forwardRef(
       );
     };
 
-    const handleSearchChange = (text: React.SetStateAction<string>) => {
-      setSearchText(text);
-    };
-
     const filteredList: { title: string; data: ThreadMemberItem[] }[] =
       React.useMemo(() => {
-        const filteredMembers = !searchText
-          ? membersList.filter((member) =>
-              member?.name?.toLowerCase()?.includes(searchText?.toLowerCase())
-            )
-          : membersList;
-
         return [
           {
             title: Strings.TEAM_MEMBERS,
-            data: filteredMembers?.map(({ id, name }, index) => ({
+            data: membersList?.map(({ id, name }, index) => ({
               id: id,
               name: name || '-',
               isFirst: index === 0,
-              isLast: index === filteredMembers?.length - 1,
+              isLast: index === membersList?.length - 1,
             })),
           },
         ];
-      }, [membersList, searchText]);
+      }, [membersList]);
 
     return (
       <>
@@ -236,19 +228,15 @@ export const ThreadDetailsModalGroup = forwardRef(
           leftText={Strings.CLOSE}
           rightText={Strings.ADD}
           onLeftPress={() => {
-            setSearchText('');
             dispatch(updateAllSelectedMemberItem(''));
             addmemberModalRef.current?.close();
           }}
           loading={rightLoader}
-          onSearchChangeText={(text: string) => handleSearchChange(text)}
           onBackdropPress={onBackdropPress}
           onRightPress={() => {
             onRightPress();
-            setSearchText('');
           }}
           requireSearchBar
-          onCrossIconPress={() => setSearchText('')}
           content={
             dataloading ? (
               <ListShimmerLoader
@@ -260,8 +248,9 @@ export const ThreadDetailsModalGroup = forwardRef(
               <ThreadMemberList
                 selectedIds={[...selectedMmeberIds]}
                 onItemPress={onItemPress}
-                showSpace={filteredList.length - 1}
                 list={filteredList}
+                onListEnd={onListEnd}
+                pagingLoading={pagingLoading}
               />
             ) : (
               <EmptyStateView

@@ -181,7 +181,7 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
 
   const onPopScreen = React.useCallback(() => {
     if (navigationStack.length) {
-      setCurrentScreen(navigationStack.at(-1)!);
+      setCurrentScreen(navigationStack?.at(-1)!);
       setNavigationStack((prev) => prev.slice(0, -1));
     } else {
       resetFormData();

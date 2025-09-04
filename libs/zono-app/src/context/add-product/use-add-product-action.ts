@@ -303,6 +303,7 @@ export const useAddProductAction = () => {
             // @ts-ignore
             navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
               screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+              params: { isHideAddToCartOrOrder: true },
             });
           }
         }

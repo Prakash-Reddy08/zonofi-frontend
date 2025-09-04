@@ -21,8 +21,7 @@ import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { isAndroid, isIos, titleTruncate } from '@zonofi/common';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { isIos, titleTruncate } from '@zonofi/common';
 import { Toast } from './toast';
 import { getFormattedName } from '../helpers';
 import { Text } from './text';
@@ -121,7 +120,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     appliedFilters
   );
 
-  const insets = useSafeAreaInsets();
   const onLayoutChange = (e: LayoutChangeEvent) => {
     dispatch(updateTopHeaderHeight(e.nativeEvent.layout.height));
   };
@@ -157,7 +155,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           globalStyles.pB12,
           showBorderBottom && globalStyles.borderBWith1,
           {
-            marginTop: isAndroid() ? insets.top : 0,
             backgroundColor: colors['lightTheme'].white,
             borderBottomColor: colors['lightTheme'].background,
           },

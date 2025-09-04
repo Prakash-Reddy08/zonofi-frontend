@@ -12,7 +12,6 @@ import { Strings } from '../../locales';
 import { getFormattedAmount } from '@zonofi/common';
 import { SVGS } from '../../assets';
 import { isEmpty, uniq } from 'lodash';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LineDiscountDetails } from './line-discount-details';
 
 interface Props {
@@ -22,7 +21,6 @@ interface Props {
 export const OrderLineDetailModal = React.forwardRef(
   (props: Props, ref: Ref<BottomSheetModal>) => {
     const { orderLine } = props;
-    const bottomInset = useSafeAreaInsets().bottom;
 
     const onClose = () => {
       ref?.current.close();
@@ -40,10 +38,10 @@ export const OrderLineDetailModal = React.forwardRef(
           Number(orderLine?.lineDiscount?.discount)
         : Number(orderLine?.lineDiscount?.discount) * 0.01
       : 0;
+
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        bottomInset={bottomInset}
         onBackdropPress={onClose}
         enableDynamicSizing
       >

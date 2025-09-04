@@ -162,7 +162,7 @@ export const PromotionsListScreen: React.FC<
             subHeaderText={subHeaderText}
             onSearchClick={handlePresentSearchModalPress}
             onFilterClick={handlePresentModalPress}
-            onPlusIconPress={campaignWritePermitted && onPlusIconPress}
+            // onPlusIconPress={campaignWritePermitted && onPlusIconPress}
           />
           <View style={{ backgroundColor: colors['lightTheme'].white }}>
             {appliedFilterComponent()}
@@ -194,7 +194,7 @@ export const PromotionsListScreen: React.FC<
             handlePresentModalPress,
             handlePresentSearchModalPress,
             onMenuOptionClick,
-            onPlusIconPress,
+            // onPlusIconPress,
             handleAppliedFilterPress: appliedFilterComponent,
           }}
           headerProps={{

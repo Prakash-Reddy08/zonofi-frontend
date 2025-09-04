@@ -236,7 +236,9 @@ export const DispatchDetailsScreen: React.FC<
     >
       <TopHeader
         headerText={
-          loading ? '....' : dispatchDetailsRes.data?.dispatchDocNumber
+          loading
+            ? '....'
+            : (dispatchDetailsRes.data?.dispatchDocNumber ?? '....')
         }
         subHeaderText={Strings.DISPATCH_NOTE}
         onGoBack={() => {

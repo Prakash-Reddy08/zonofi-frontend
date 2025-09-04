@@ -6,7 +6,6 @@ import { BottomSheetModalWrapper, TopHeader } from '../../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Strings } from '../../../locales';
 
 interface ViewImageModalProps {
@@ -19,8 +18,6 @@ export const ViewImageModal = React.forwardRef(
     const { item, onClose } = props;
     const currentChannel = useAppSelector(getCurrentChannel);
     const snapPoints = React.useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
 
     return (
       <BottomSheetModalWrapper
@@ -32,7 +29,6 @@ export const ViewImageModal = React.forwardRef(
         enablePanDownToClose={false}
         onBackdropPress={onClose}
         handleIndicatorStyle={{ width: 0 }}
-        topInset={statusBarHeight}
         handleComponent={null}
       >
         <BottomSheetView

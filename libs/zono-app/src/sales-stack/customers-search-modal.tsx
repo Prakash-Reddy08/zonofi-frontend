@@ -8,7 +8,6 @@ import {
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { CustomersSearchView } from './customers-search-view';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Strings } from '../locales';
 
@@ -20,8 +19,6 @@ export const CustomerSearchModal = forwardRef(
   (props: CustomerSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const { navigationScreen } = props;
     const snapPoints = useMemo(() => ['100%'], []);
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
     const activeOffsetY: [number, number] = [-300, 300];
 
     const onClosePress = () => {
@@ -35,7 +32,6 @@ export const CustomerSearchModal = forwardRef(
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         handleComponent={null}
-        topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
       >
         <View style={{ backgroundColor: colors['lightTheme'].header }}>

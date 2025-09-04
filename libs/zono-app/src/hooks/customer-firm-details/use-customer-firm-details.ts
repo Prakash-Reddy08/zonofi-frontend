@@ -107,6 +107,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
           value !== 'N.A.' &&
           !isNull(value) &&
           !isUndefined(value) &&
+          value !== '091' &&
           value !== 0
         );
       }
