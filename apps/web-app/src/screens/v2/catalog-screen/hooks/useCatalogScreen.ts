@@ -56,8 +56,6 @@ export const useCatalogScreen = () => {
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
 
-  console.log('queryCategoryIds: ', queryCategoryIds);
-
   const { campaignId, pricelistId } = params;
 
   const [orderSummary, setOrderSummary] = useState<CatalogueOrderSummary>({
@@ -191,13 +189,6 @@ export const useCatalogScreen = () => {
 
   const showPrice = useMemo(() => {
     if (hidePrice === 'true') return false;
-    if (isCampaign) {
-      if (getCampaignDetailsResponse?.data?.data?.type !== 'ORDER') {
-        return false;
-      } else {
-        return true;
-      }
-    }
     if (isPriceList) {
       return true;
     }
