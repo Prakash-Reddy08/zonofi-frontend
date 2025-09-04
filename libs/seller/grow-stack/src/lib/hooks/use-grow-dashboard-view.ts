@@ -114,7 +114,7 @@ export const useGrowDashboardView = ({
       const fetchPromises = groups.map((group) =>
         fetchGroupMembers({ groupId: group.groupId })
       );
-      await Promise.allSettled(fetchPromises);
+      await Promise.all(fetchPromises);
     },
     [fetchGroupMembers]
   );
