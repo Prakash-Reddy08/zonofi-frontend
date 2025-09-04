@@ -395,8 +395,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         buttons,
         footerText,
         isfooterIncludes,
-        AddId: data_?.adId,
-        postId: data_?.postId,
+        AddId: data_?.adId?.trim(),
+        postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
         campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
           ? true
@@ -653,8 +653,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     ) {
       //@ts-ignore
       formData.append('isCTWAEnabled', true);
-      formData.append('adId', campaignData?.AddId || '');
-      formData.append('postId', campaignData?.postId || '');
+      formData.append('adId', campaignData?.AddId?.trim() || '');
+      formData.append('postId', campaignData?.postId?.trim() || '');
     } else {
       //@ts-ignore
       formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
