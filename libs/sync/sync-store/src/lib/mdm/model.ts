@@ -940,6 +940,7 @@ export interface UploadWorkspaceDocumentRequest {
   body: {
     files: UploadWorkspaceDocumentRequestBody[];
     entity?: string;
+    isSftpUpload?: boolean;
   };
 }
 export interface PresignedUrl {
@@ -964,6 +965,7 @@ export interface LocalFile {
   base64Content: string;
   fileName: string;
   fileType: string;
+  isSftpUpload?: boolean;
 }
 
 export interface UploadStatus {
@@ -974,4 +976,12 @@ export interface UploadStatus {
 export interface PresignedUrlResponse {
   fileName: string;
   presignedUrl: string;
+}
+
+export interface TriggerSFTPRequest {
+  params: {
+    workspaceId: string;
+    syncType: string;
+    erpSystemCode: string;
+  };
 }
