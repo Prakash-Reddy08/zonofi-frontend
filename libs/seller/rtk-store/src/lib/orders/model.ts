@@ -1379,7 +1379,6 @@ export interface PoOrderDetailsResponse {
   totalWithTax: string;
   tax: string;
   discount: string;
-  notes?: Record<string, any>;
   orderDiscount?: OrderDiscount;
   discountedPrice: string;
   discountedPriceWithTax: string;
