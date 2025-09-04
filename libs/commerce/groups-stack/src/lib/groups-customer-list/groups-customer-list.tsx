@@ -251,7 +251,26 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                       ...globalStyles.flexColumn,
                     }}
                   >
-                    <GetString text={selectedMember?.name} />
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenter,
+                      }}
+                    >
+                      <GetString text={selectedMember?.name} />
+                      {selectedMember?.isAutomatic && (
+                        <CustomSvg
+                          svg={SHARED_SVGS.AutomaticComponent}
+                          colors={{
+                            fill: '#B57900',
+                          }}
+                          height={14}
+                          width={14}
+                          style={{ ...globalStyles.mL4 }}
+                        />
+                      )}
+                    </div>
+
                     <GetString
                       text={`Customers: ${totalCount}`}
                       fontColor="#8c8c8c"
