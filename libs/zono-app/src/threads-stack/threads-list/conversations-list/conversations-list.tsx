@@ -21,10 +21,10 @@ import { ChipFilter } from '../../../smart-filter';
 import { usePagination } from '../../../helpers';
 import { ActivityIndicator } from 'react-native-paper';
 import { ConversationCard } from './conversation-card';
-import { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Swipeable from 'react-native-gesture-handler/Swipeable';
 
 export const ConversationsList: React.FC = () => {
-  const openSwipeableRef = useRef<SwipeableMethods | null>(null);
+  const openSwipeableRef = useRef<Swipeable | null>(null);
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -126,14 +126,14 @@ export const ConversationsList: React.FC = () => {
     }
   };
 
-  const handleSwipeOpen = (swipeable: SwipeableMethods | null) => {
+  const handleSwipeOpen = (swipeable: Swipeable | null) => {
     if (openSwipeableRef?.current && openSwipeableRef?.current !== swipeable) {
       openSwipeableRef.current.close();
     }
     openSwipeableRef.current = swipeable;
   };
 
-  const handleSwipeClose = (swipeable: SwipeableMethods | null) => {
+  const handleSwipeClose = (swipeable: Swipeable | null) => {
     if (openSwipeableRef?.current === swipeable) {
       openSwipeableRef.current = null;
     }

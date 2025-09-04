@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
   ConversationData,
@@ -13,7 +13,6 @@ import {
   StatusClassMap,
   TagClassMap,
 } from '../conversation-utils';
-import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { colors, globalStyles } from '../../../../styles';
 import { Text } from '../../../../common';
 import { SVGS } from '../../../../assets';
@@ -21,12 +20,15 @@ import { camelCase, startCase } from 'lodash';
 import { formatRelativeTime, titleTruncate } from '@zonofi/common';
 import { ACTUAL_WIDTH } from '../../../../constants';
 import { Strings } from '../../../../locales';
+import Swipeable from 'react-native-gesture-handler/Swipeable';
 
 interface ConversationCardProps {
   item: ConversationData;
   onItemPress: (item: ConversationData) => void;
   onMorePress?: () => void;
   onAssignPress?: () => void;
+  onSwipeOpen?: (ref: Swipeable | null) => void;
+  onSwipeClose?: (ref: Swipeable | null) => void;
 }
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
@@ -34,7 +36,11 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   onItemPress,
   onMorePress,
   onAssignPress,
+  onSwipeOpen,
+  onSwipeClose,
 }) => {
+  const reanimatedRef = useRef<Swipeable | null>(null);
+
   const statusClass = StatusClassMap[findStatusCategory(item.status)];
   const { assignedTo = [], tags = [], customerType } = item.metadata;
 
@@ -104,12 +110,15 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
 
   return (
     <Swipeable
+      ref={reanimatedRef}
       renderRightActions={renderRightActions}
       overshootLeft={false}
       overshootRight={false}
       rightThreshold={0}
       leftThreshold={40}
       friction={2}
+      onSwipeableOpen={() => onSwipeOpen?.(reanimatedRef?.current)}
+      onSwipeableClose={() => onSwipeClose?.(reanimatedRef?.current)}
     >
       <TouchableOpacity
         activeOpacity={0.7}
