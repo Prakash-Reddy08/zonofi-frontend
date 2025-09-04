@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import {
   ConversationData,
@@ -12,7 +12,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
-import { isEmpty, isNull, isUndefined } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { EmptyStateView, ListShimmerLoader } from '../../../common';
@@ -21,8 +21,11 @@ import { ChipFilter } from '../../../smart-filter';
 import { usePagination } from '../../../helpers';
 import { ActivityIndicator } from 'react-native-paper';
 import { ConversationCard } from './conversation-card';
+import { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
 export const ConversationsList: React.FC = () => {
+  const openSwipeableRef = useRef<SwipeableMethods | null>(null);
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchConversationsApi, conversationsApiResponse] =
@@ -54,6 +57,7 @@ export const ConversationsList: React.FC = () => {
 
   useFocusEffect(
     useCallback(() => {
+      if (nextToken === 'stop') return;
       const appliedStatus =
         appliedFilters?.listFilter?.[ListFilterKeys.ConversationStatus]?.[0]
           ?.id;
@@ -107,14 +111,31 @@ export const ConversationsList: React.FC = () => {
   }, [conversationsApiResponse]);
 
   const handleEndReached = () => {
-    if (isNull(conversationsApiResponse?.data?.pagination?.nextCursor)) {
+    const data = conversationsApiResponse?.data;
+    if (!data) return;
+
+    const nextCursor = data.pagination?.nextCursor;
+
+    if (!nextCursor) {
       setNextToken('stop');
-    } else if (
-      conversationsApiResponse?.data?.pagination?.nextCursor?.lastMessageAt
-    ) {
-      setNextToken(
-        conversationsApiResponse?.data?.pagination?.nextCursor?.lastMessageAt,
-      );
+      return;
+    }
+
+    if (nextCursor.lastMessageAt) {
+      setNextToken(nextCursor.lastMessageAt);
+    }
+  };
+
+  const handleSwipeOpen = (swipeable: SwipeableMethods | null) => {
+    if (openSwipeableRef?.current && openSwipeableRef?.current !== swipeable) {
+      openSwipeableRef.current.close();
+    }
+    openSwipeableRef.current = swipeable;
+  };
+
+  const handleSwipeClose = (swipeable: SwipeableMethods | null) => {
+    if (openSwipeableRef?.current === swipeable) {
+      openSwipeableRef.current = null;
     }
   };
 
@@ -143,10 +164,13 @@ export const ConversationsList: React.FC = () => {
           keyExtractor={(item) => item?.conversationId}
           renderItem={({ item }: { item: ConversationData }) => (
             <ConversationCard
+              key={item?.conversationId}
               item={item}
               onItemPress={() => {}}
               onMorePress={() => {}}
               onAssignPress={() => {}}
+              onSwipeOpen={handleSwipeOpen}
+              onSwipeClose={handleSwipeClose}
             />
           )}
           onEndReachedThreshold={0.1}
