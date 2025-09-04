@@ -14,7 +14,12 @@ import {
 import { MoreVert as MoreVertIcon } from '@mui/icons-material';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
 import './groups-side-bar.scss';
-import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
+import {
+  CustomerGroupType,
+  FolderItem,
+  dispatch,
+  updateSearchActive,
+} from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
   EmptyViewNew,
@@ -27,7 +32,6 @@ import MoveFolderPopover from '../move-folder/move-folder';
 interface GroupsSidebarPanelProps {
   foldersData: {
     data: FolderItem[];
-    customerLifeCycleFolders: FolderItem[];
     isLoading: boolean;
     isError: boolean;
   };
@@ -73,6 +77,7 @@ interface GroupsSidebarPanelProps {
     id: string;
     emojiId: string;
     name: string;
+    isAutomatic: boolean;
   };
   setOpenWorkflowDrawer: React.Dispatch<
     React.SetStateAction<{
@@ -85,6 +90,7 @@ interface GroupsSidebarPanelProps {
       id: string;
       emojiId: string;
       name: string;
+      isAutomatic: boolean;
     }>
   >;
 }
@@ -124,9 +130,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   selectedMember,
   selectedGroupId,
 }) => {
-  const { data, customerLifeCycleFolders } = foldersData;
+  const { data } = foldersData;
 
-  const folders = [...customerLifeCycleFolders, ...data];
+  const folders = data;
 
   // only first three are roots
   const segRoot = folders?.find((x) => x?.name === 'Segments');
@@ -270,7 +276,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     groupId: '',
                     isEdit: true,
                   });
-                  setSelectedGroupId('');
+                  setSelectedGroupId(id);
                   setSelectedCustomerGroupType(rootType);
                   closeMenu();
                 }}
@@ -289,27 +295,36 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               </MenuItem>
 
               {rootType === 'CUSTOMER_LIFE_CYCLE' && (
-                <MenuItem
-                  sx={{
-                    backgroundColor: 'transparent',
-                    '&:hover': {
-                      backgroundColor: '#EBF6FD',
-                    },
-                    '&:focus': {
-                      backgroundColor: '#EBF6FD',
-                    },
-                  }}
-                  onClick={() => {
-                    setOpenWorkflowDrawer({ open: true, id: '' });
-                    closeMenu();
-                  }}
-                >
-                  <img src={SHARED_SVGS.WorkFlow} alt="" />
-                  <GetString
-                    text={'View Workflow'}
-                    style={{ ...globalStyles.mL10 }}
+                <>
+                  <div
+                    style={{
+                      backgroundColor: '#D9D9D9',
+                      height: '1px',
+                      width: '100%',
+                    }}
                   />
-                </MenuItem>
+                  <MenuItem
+                    sx={{
+                      backgroundColor: 'transparent',
+                      '&:hover': {
+                        backgroundColor: '#EBF6FD',
+                      },
+                      '&:focus': {
+                        backgroundColor: '#EBF6FD',
+                      },
+                    }}
+                    onClick={() => {
+                      setOpenWorkflowDrawer({ open: true, id: '' });
+                      closeMenu();
+                    }}
+                  >
+                    <img src={SHARED_SVGS.WorkFlow} alt="" />
+                    <GetString
+                      text={'View Workflow'}
+                      style={{ ...globalStyles.mL10 }}
+                    />
+                  </MenuItem>
+                </>
               )}
             </>
           ) : (
@@ -333,7 +348,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   });
                   setSelectedCustomerGroupType(rootType);
                   closeMenu();
-                  setSelectedGroupId('');
+                  setSelectedGroupId(id);
                 }}
               >
                 <img src={SHARED_SVGS.PlusOutline} alt="" />
@@ -415,9 +430,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   },
                 }}
                 onClick={(e) => {
+                  onMoveClick(e);
                   setOnMove({ isFolder: true, id: id });
                   setSelectedCustomerGroupType(rootType);
-                  onMoveClick(e);
                 }}
               >
                 <img src={SHARED_SVGS.MoveChannelIcon} alt="" />
@@ -577,9 +592,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 },
               }}
               onClick={(e) => {
-                setSelectedCustomerGroupType(type);
-                setOnMove({ isFolder: false, id: id });
                 onMoveClick(e);
+                setOnMove({ isFolder: false, id: id });
+                setSelectedCustomerGroupType(type);
                 closeMenu();
               }}
             >
@@ -633,7 +648,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
         id: folder?.customerGroups[0]?.id,
         emojiId: folder?.customerGroups[0]?.emojiId,
         name: folder?.customerGroups[0]?.name,
+        isAutomatic: folder?.customerGroups[0]?.isAutomatic,
       });
+      setSelectedGroupId(folder?.customerGroups[0]?.id);
     }
 
     return (
@@ -882,10 +899,12 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                       id: cg.id,
                       name: cg.name,
                       emojiId: cg.emojiId,
+                      isAutomatic: cg.isAutomatic,
                     });
                     setSelectedCustomerGroupType(
                       cg.customerGroupType as CustomerGroupType
                     );
+                    dispatch(updateSearchActive(false));
                     setSelectedGroupId(cg.id);
                   }}
                 >
@@ -900,7 +919,27 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   </ListItemIcon>
 
                   <ListItemText
-                    primary={<GetString text={cg.name} />}
+                    primary={
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexRowAlCenter,
+                        }}
+                      >
+                        <GetString text={cg.name} />
+                        {cg?.isAutomatic && (
+                          <CustomSvg
+                            svg={SHARED_SVGS.AutomaticComponent}
+                            colors={{
+                              fill: '#B57900',
+                            }}
+                            height={14}
+                            width={14}
+                            style={{ ...globalStyles.mL4 }}
+                          />
+                        )}
+                      </div>
+                    }
                     secondary={
                       <GetString
                         text={`Customers: ${cg.customerCount}`}

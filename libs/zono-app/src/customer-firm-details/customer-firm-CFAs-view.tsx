@@ -8,11 +8,16 @@ import { DivisionItemView } from './division-item-view';
 import { CFADivisonListItem } from './cfa-divisions-list-item';
 import { Strings } from '../locales';
 import { SVGS } from '../assets';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CustomerFirmCFAsDivisionViewProps {
   onCfasDivisionSave: (item: any) => void;
   onCfasDivisionRemove: (item: any) => void;
 }
+
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const CustomerFirmCFAsDivisionView: React.FC<
   CustomerFirmCFAsDivisionViewProps
@@ -29,6 +34,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
     onSaveCfaDivisionsPress,
     onRemoveCfaPress,
     divisionData,
+    loading,
   } = useCustomerFirmCfaDivision({ onCfasDivisionSave, onCfasDivisionRemove });
 
   const renderDivisionItems = useCallback(
@@ -61,7 +67,7 @@ export const CustomerFirmCFAsDivisionView: React.FC<
                       id: item.id,
                       supplierName: item.supplierName,
                       fulfillmentLocationCode:
-                        item.fulfillmentLocationCode ?? item.cfaCode,
+                        item.fulfillmentLocationCode ?? item?.cfaCode,
                     };
 
                     const selectedDivision = {
@@ -109,26 +115,47 @@ export const CustomerFirmCFAsDivisionView: React.FC<
     ]
   );
 
+  if (loading) {
+    return (
+      <View style={[globalStyles.alignItemsCenter]}>
+        {Array(3)
+          .fill(0)
+          .map((_, index) => (
+            <ShimmerView
+              key={index}
+              height={ACTUAL_HEIGHT * 0.14}
+              width={ACTUAL_WIDTH * 0.92}
+              visible={false}
+              shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
+            />
+          ))}
+      </View>
+    );
+  }
+
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ paddingBottom: 30 }}
       showsVerticalScrollIndicator={false}
     >
-      <Text
-        style={[
-          { color: colors['lightTheme'].secondaryBlack },
-          globalStyles.ttHovesDemiBold10,
-          globalStyles.mH16,
-          globalStyles.mT20,
-          globalStyles.mB12,
-          globalStyles.letterSpaceOneAndtwoTenth,
-        ]}
-      >
-        {`${totalCFAs} ${Strings.CFAS} ${
-          Strings.DOT_SEPERATOR_M
-        } ${totalDivisions} ${Strings.DIVISION.toUpperCase()}`}
-      </Text>
+      {totalCFAs && totalDivisions && (
+        <Text
+          style={[
+            { color: colors['lightTheme'].secondaryBlack },
+            globalStyles.ttHovesDemiBold10,
+            globalStyles.mH16,
+            globalStyles.mT20,
+            globalStyles.mB12,
+            globalStyles.letterSpaceOneAndtwoTenth,
+          ]}
+        >
+          {`${totalCFAs} ${Strings.CFAS} ${
+            Strings.DOT_SEPERATOR_M
+          } ${totalDivisions} ${Strings.DIVISION.toUpperCase()}`}
+        </Text>
+      )}
+
       <View style={[globalStyles.pH12, globalStyles.flex1]}>
         <FlatList
           data={cfaData}

@@ -134,7 +134,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
                 globalStyles.flex1,
                 globalStyles.flexColAlFlexStartJcCenter,
                 globalStyles.borderRd6,
-                globalStyles.mB30,
+                globalStyles.mB36,
                 globalStyles.pV8,
                 {
                   backgroundColor: colors['lightTheme'].white,

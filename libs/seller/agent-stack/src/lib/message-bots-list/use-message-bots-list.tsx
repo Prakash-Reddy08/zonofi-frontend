@@ -3,6 +3,7 @@ import {
   ColumnConfig,
   ListMessageBotsData,
   ListMessageBotsResponse,
+  getRefreshToken,
   getToken,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -21,6 +22,7 @@ export const useMessageBotsList = ({
 }: UseMessageBotsListProps) => {
   const navigate = useNavigate();
   const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
 
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
@@ -98,7 +100,7 @@ export const useMessageBotsList = ({
     window.open(
       `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${id}/edit?token=${token}`
+      }.zotok.ai/typebots/${id}/edit?token=${token}&refreshToken=${refreshToken}`
     );
   };
 

@@ -23,7 +23,6 @@ import {
   ComOrderDataLine,
   OrderDiscount,
 } from '@zonofi/seller-rtk-store';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Strings } from '../../locales';
 
 interface AddOrderDiscountModalProps {
@@ -65,7 +64,6 @@ export const AddOrderDiscountModal = React.forwardRef(
     const [discountValue, setDiscountValue] = React.useState('');
     const [isKeyboardVisible, setKeyboardVisible] = React.useState(false);
     const [error, setError] = React.useState('');
-    const insets = useSafeAreaInsets();
 
     const handleClosePress = useCallback(() => {
       ref?.current?.close();
@@ -328,7 +326,6 @@ export const AddOrderDiscountModal = React.forwardRef(
         ref={ref}
         hasBlur={true}
         snapPoints={snapPoints}
-        topInset={insets.top}
         onDismiss={handleClosePress}
         handleIndicatorStyle={[globalStyles.bottomSheetIndicator]}
       >

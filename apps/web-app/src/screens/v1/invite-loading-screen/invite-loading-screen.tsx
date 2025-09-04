@@ -2,6 +2,7 @@ import { getConfigValue } from '@zonofi/common';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
+  AddressParam,
   CustomerInviteDetailsResponse,
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
@@ -9,16 +10,12 @@ import {
   updateCurrentTooltipIndex,
   updateisSimulation,
   updateIsTourActive,
+  updateShippingAddress,
   useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
-import {
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -49,7 +46,11 @@ export const InviteLoadingScreen: React.FC = () => {
     ...searchParams.getAll('docNumber'),
   ];
   const isMember = searchParams.get('isMember') === 'true';
-  console.log('test: zonoMoney isSimulation: ', isSimulation);
+  const addressParam = searchParams.get('address');
+
+  const address = JSON.parse(addressParam) as AddressParam;
+
+  console.log('address: ', address);
 
   const [error, setError] = useState({
     show: false,
@@ -58,6 +59,25 @@ export const InviteLoadingScreen: React.FC = () => {
   });
 
   const [recordEngagement] = useRecordEngagementMutation();
+
+  useEffect(() => {
+    if (address) {
+      const shippingdecodedAddress = {
+        fullName: '',
+        company: '',
+        streetLine1: address?.address,
+        streetLine2: '',
+        city: '',
+        province: '',
+        postalCode: '',
+        countryCode: '',
+        phoneNumber: '',
+        latitude: address?.latitude || 0,
+        longitude: address?.longitude || 0,
+      };
+      dispatch(updateShippingAddress(shippingdecodedAddress));
+    }
+  }, [address]);
 
   useEffect(() => {
     console.log('1st console log');

@@ -158,6 +158,7 @@ export const customersApi = Api.injectEndpoints({
               customerSegment = [],
               divisions = [],
               routes = [],
+              customerLifeCycleGroups = [],
             } = data || {};
             const divisionsInputItems = divisions.map(({ id, name }) => ({
               id,
@@ -181,11 +182,22 @@ export const customersApi = Api.injectEndpoints({
                 key: TreeInputItemOptions.threadSegments,
               })
             );
+
             const routesInput = traverseFilterTree(routes, 'Routes');
             dispatch(
               addTreeInputItems({
                 inputItems: routesInput,
                 key: TreeInputItemOptions.threadRoutes,
+              })
+            );
+            const customerLifeCycleGroupsInput = traverseFilterTree(
+              customerLifeCycleGroups,
+              'Lifecycle'
+            );
+            dispatch(
+              addTreeInputItems({
+                inputItems: customerLifeCycleGroupsInput,
+                key: TreeInputItemOptions.threadCustomerLifeCycleGroups,
               })
             );
           })

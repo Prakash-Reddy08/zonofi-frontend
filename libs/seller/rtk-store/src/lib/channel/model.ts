@@ -989,3 +989,36 @@ export interface SendWhatsappMessageRequest {
     }[];
   };
 }
+
+export interface GetBotResponsesRequest {
+  params: {
+    sellerWorkspaceId: string;
+    workspaceId: string;
+    cursor?: string;
+    inviteIds?: string[];
+    pageSize?: number;
+  };
+  id: string;
+}
+export interface GetBotResponsesResponse {
+  data: {
+    id: string;
+    createdAt: string;
+    typebotId: string;
+    variables: {
+      id: string;
+      name: string;
+      value: string;
+      isSessionVariable: boolean;
+    }[];
+    metadata: {
+      name: string;
+    };
+    isCompleted: boolean;
+    hasStarted: boolean;
+    isArchived: boolean;
+    lastChatSessionId: any;
+  }[];
+  nextCursor?: string;
+  previousCursors?: string[];
+}

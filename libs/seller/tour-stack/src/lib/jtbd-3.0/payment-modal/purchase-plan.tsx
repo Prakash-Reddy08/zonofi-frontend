@@ -96,6 +96,12 @@ export const PurchasePlan: React.FC<PaymentScreenProps> = ({
             height={'700px'}
             title="payments"
             sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+            style={{
+              maxWidth: '380px',
+              border: 0,
+              borderRadius: '8px',
+              margin: 0,
+            }}
           />
         )}
       </div>

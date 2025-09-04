@@ -11,6 +11,8 @@ import {
   MultiToastType,
   ScreenNameEnums,
   useLazyGetAllGroupsQuery,
+  useDeleteGroupMutation,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -66,7 +68,7 @@ export const useSegments = () => {
   const navigate = useNavigate();
 
   const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllGroupsQuery();
-  const [deleteSegment, deleteSegmentResponse] = useDeleteSegmentMutation();
+  const [deleteSegment, deleteSegmentResponse] = useDeleteGroupMutation();
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const actionToastData = useAppSelector(getActionToastData);
 
@@ -212,10 +214,10 @@ export const useSegments = () => {
   };
   const columns = useReactTableCell(updatedConfig);
 
-  const onDeleteSegment = (segmentId: string) => {
+  const onDeleteSegment = (groupId: string) => {
     deleteSegment({
       sellerWorkspaceId: workspaceId,
-      segmentId: segmentId,
+      groupId: groupId,
     });
   };
 
@@ -225,8 +227,10 @@ export const useSegments = () => {
 
   useEffect(() => {
     if (selectedTab === 0) {
+      dispatch(updateActionToastDataVisibility(false));
       goToCustomers();
     } else if (selectedTab === 1) {
+      dispatch(updateActionToastDataVisibility(false));
       goToGroupSegments();
     }
   }, [selectedTab]);

@@ -15,7 +15,11 @@ export const searchAddCustomersConfig: Record<any, ColumnConfig> = {
     isComponent: true,
   },
   segments: {
-    name: 'Segments',
+    name: 'Segments & Life Cycle',
+    isComponent: true,
+  },
+  groups: {
+    name: 'Groups',
     isComponent: true,
   },
   address: {

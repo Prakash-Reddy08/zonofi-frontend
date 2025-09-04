@@ -9,7 +9,6 @@ import {
 import { BottomSheetView, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../../styles';
 import { Strings } from '../../locales';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useScheduleDateTime } from '../campiagn-hooks';
 import { ScheduleDateTimePicker } from './schedule-date-time-picker';
 import { DateTimeModal } from './date-time-modal';

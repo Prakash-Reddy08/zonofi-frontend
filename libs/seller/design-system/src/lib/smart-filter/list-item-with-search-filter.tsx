@@ -35,8 +35,7 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
     allFilters = useAppSelector(getSiftByScreen(siftScreenType));
   }
 
-  const filters =
-    filterKeyName && allFilters ? allFilters?.[filterKeyName] : [];
+  const filters = allFilters?.[filterKeyName || ''] || [];
 
   console.log('filters47', allFilters, filters, filterKeyName);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -140,7 +139,7 @@ export const ListItemWithSearchFilter: FC<ListItemWithSearchFilterProps> = ({
                       ...filters,
                       { id: item.value, value: item.value, selected: true },
                     ];
-                console.log(siftScreenType);
+                console.log(siftScreenType, data);
                 if (siftScreenType) {
                   dispatch(
                     updateIndividualSiftByKeyAndScreen({

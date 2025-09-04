@@ -1256,6 +1256,7 @@ const Customers: React.FC = () => {
               treeInputItemOptions: [
                 TreeInputItemOptions.threadRoutes,
                 TreeInputItemOptions.threadSegments,
+                TreeInputItemOptions.threadCustomerLifeCycleGroups,
               ],
               sales: editIcon,
             }}

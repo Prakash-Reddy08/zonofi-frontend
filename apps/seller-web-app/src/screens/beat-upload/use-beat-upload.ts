@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getWorkspace,
   getWorkspaceId,
@@ -26,6 +26,7 @@ export const useBeatUpload = () => {
   const [listData, setListData] = useState<ListData[]>([]);
   const [activeStep, setActiveStep] = useState<Steps>('Upload File');
   const [rowNumber, setRowNumber] = useState<number>(1);
+  const isInitialRender = useRef(true);
   const [options, setOptions] = useState<
     {
       label: string;
@@ -206,7 +207,19 @@ export const useBeatUpload = () => {
       },
     });
   };
-
+  const onRowNumberChange = (rowNumber: number) => {
+    setRowNumber(rowNumber);
+    if (rowNumber > 0) {
+      getErpColumnMappingRequest({
+        params: {
+          erpSyncBatchId: params.get('erpSyncBatchId') || '',
+          master: MasterEnum.DIVISION_MASTER,
+          workspaceId,
+          headerRowNumber: rowNumber,
+        },
+      });
+    }
+  };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
       setActiveStep('Preview');
@@ -242,6 +255,13 @@ export const useBeatUpload = () => {
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
+      if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
       if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
@@ -323,5 +343,6 @@ export const useBeatUpload = () => {
     onUpdateColumnMapping,
     rowNumber,
     setRowNumber,
+    onRowNumberChange,
   };
 };

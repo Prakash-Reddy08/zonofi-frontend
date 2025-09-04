@@ -88,6 +88,7 @@ interface headerProp extends TopHeaderProps {
   showMenuOption?: boolean;
   subHeaderText?: string;
   headerTextWidth?: number;
+  onGoBack?: () => void;
 }
 
 export const TabView: React.FC<TabViewProps> = ({
@@ -104,7 +105,7 @@ export const TabView: React.FC<TabViewProps> = ({
 }) => {
   const navigation = useNavigation();
   const pagerRef = React.useRef<PagerView>(null);
-  const tabBarRef = React.useRef<TabBarRefObject>();
+  const tabBarRef = React.useRef<TabBarRefObject>(null);
 
   const userData = getUserData(store.getState());
   const [activeTabIndex, setActiveTabIndex] =
@@ -171,7 +172,9 @@ export const TabView: React.FC<TabViewProps> = ({
     ...(headerProps?.subHeaderText
       ? { subHeaderText: headerProps?.subHeaderText }
       : {}),
-    onGoBack: headerProps?.showNavigator ? goBack : false,
+    onGoBack: headerProps?.showNavigator
+      ? (headerProps?.onGoBack ?? goBack)
+      : false,
     onCartClick: headerProps?.showCart ? navigateToCart : false,
     containerStyles: {
       ...globalStyles.pB2,
@@ -224,7 +227,6 @@ export const TabView: React.FC<TabViewProps> = ({
         {tabBarConfig?.showHeader && <TopHeader {...topHeaderProps} />}
         <View style={[globalStyles.bottomBorderR12]}>
           <TabBar
-            initialTabIndex={activeTabIndex}
             currScreenName={currScreenName}
             ref={tabBarRef}
             activeTabIndex={activeTabIndex}
@@ -243,7 +245,9 @@ export const TabView: React.FC<TabViewProps> = ({
                     ? tabBarConfig?.handlePresentModalPress
                     : false
                 }
-                openFilters={tabBarConfig?.handleAppliedFilterPress}
+                openFilters={
+                  tabBarConfig?.handleAppliedFilterPress ?? (() => {})
+                }
                 screen={topHeaderProps.filterScreen as MobileSiftScreen}
                 chipfilterKey={
                   CHIP_FILTER_MAP[

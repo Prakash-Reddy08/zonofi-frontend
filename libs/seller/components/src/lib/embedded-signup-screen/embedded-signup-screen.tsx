@@ -8,9 +8,9 @@ import {
   useApiLogsWhatsappMutation,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
-import { PNGS, SVGS } from '@zonofi/zono-money-design-system';
 import { getConfigValue } from '@zonofi/common';
 import { DrawerWrapperNew, ZoAvatar, ZoButton } from '@zonofi/zo-components';
+import { PNGS, SVGS } from '../Assets';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 export enum AbandonedFlowScreens {
@@ -140,37 +140,42 @@ export const EmbeddedSignupScreen: React.FC<{
     })(document, 'script', 'facebook-jssdk');
 
     window.addEventListener('message', async (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        const logPayload = {
-          logs: [
-            {
-              level: 'INFO',
-              message: 'Page loaded successfully',
-              metadata: data,
-              source: 'page-tracker',
-              userId: userId,
-              sessionId: '',
-              timestamp: Date.now(),
-            },
-          ],
-        };
-        ApiLogs(logPayload);
-      } catch (err) {
-        const logPayload = {
-          logs: [
-            {
-              level: 'INFO',
-              message: 'Page loaded successfully',
-              metadata: event,
-              source: 'page-tracker',
-              userId: userId,
-              sessionId: '',
-              timestamp: Date.now(),
-            },
-          ],
-        };
-        ApiLogs(logPayload);
+      if (
+        event.origin === 'https://www.facebook.com' ||
+        event.origin === 'https://web.facebook.com'
+      ) {
+        try {
+          const data = JSON.parse(event.data);
+          const logPayload = {
+            // logs: [
+            //   {
+            level: 'INFO',
+            message: 'Page loaded successfully',
+            metadata: data,
+            source: 'page-tracker',
+            userId: userId,
+            sessionId: '',
+            timestamp: Date.now(),
+            //   },
+            // ],
+          };
+          ApiLogs(logPayload);
+        } catch (err) {
+          const logPayload = {
+            // logs: [
+            //   {
+            level: 'INFO',
+            message: 'Page loaded successfully',
+            metadata: event,
+            source: 'page-tracker',
+            userId: userId,
+            sessionId: '',
+            timestamp: Date.now(),
+            //   },
+            // ],
+          };
+          ApiLogs(logPayload);
+        }
       }
 
       if (
@@ -184,9 +189,7 @@ export const EmbeddedSignupScreen: React.FC<{
         console.log('event.data: ', event); // remove after testing
         const data = JSON.parse(event.data);
         console.log('message event: ', data); // remove after testing
-
         console.log('data.event : ', data.event);
-
         if (data.event === 'FINISH') {
           console.log('getting finish event');
           setIsSuccess(true);
@@ -235,7 +238,6 @@ export const EmbeddedSignupScreen: React.FC<{
         // your code goes here
       }
     });
-
     return () => {
       // Clean up the event listener on component unmount
       window.removeEventListener('message', () => {});
@@ -288,6 +290,20 @@ export const EmbeddedSignupScreen: React.FC<{
           if (response.authResponse) {
             console.log(response, 'response');
           } else {
+            const logPayload = {
+              // logs: [
+              //   {
+              level: 'INFO',
+              message: 'Page cancelled',
+              metadata: response,
+              source: 'page-tracker',
+              userId: userId,
+              sessionId: '',
+              timestamp: Date.now(),
+              //   },
+              // ],
+            };
+            ApiLogs(logPayload);
             embeddedSignupCallback({
               event: 'CANCEL',
               esLinkID: esLinkId,
@@ -404,7 +420,7 @@ export const EmbeddedSignupScreen: React.FC<{
                 <div className="card__logo-wrapper-inner">
                   <div className="card__logo">
                     <img
-                      src={isSuccess ? SVGS.SuccessTick : PNGS.Whatsapp3D}
+                      src={isSuccess ? SVGS.SuccessTickIcon : PNGS.Whatsapp3D}
                       width={120}
                       height={120}
                       alt="WhatsApp Logo"

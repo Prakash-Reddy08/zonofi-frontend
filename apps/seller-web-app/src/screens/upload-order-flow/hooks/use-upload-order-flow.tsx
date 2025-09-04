@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BulkImportDataMdmerror,
   getWorkspace,
@@ -64,6 +64,7 @@ export const useUploadOrderFlow = () => {
     () => {},
     ''
   );
+  const isInitialRender = useRef(true);
   const onFileUpload = (uploadedFile: File) => {
     const formData = new FormData();
     formData.append('files', uploadedFile, `order-${uploadedFile?.name}`);
@@ -289,6 +290,20 @@ export const useUploadOrderFlow = () => {
       },
     });
   };
+
+  const onRowNumberChange = (rowNumber: number) => {
+    setRowNumber(rowNumber);
+    if (rowNumber > 0) {
+      getErpColumnMappingRequest({
+        params: {
+          erpSyncBatchId: params.get('erpSyncBatchId') || '',
+          master: MasterEnum.DIVISION_MASTER,
+          workspaceId,
+          headerRowNumber: rowNumber,
+        },
+      });
+    }
+  };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
       //   setActiveStep('Customer Product Mapping');
@@ -340,13 +355,12 @@ export const useUploadOrderFlow = () => {
   }, [uploadFileResponse]);
 
   useEffect(() => {
-    if (activeStep === 'Column Mapping' && rowNumber && rowNumber > 0) {
+    if (activeStep === 'Column Mapping') {
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: params.get('erpSyncBatchId') || '',
           master: MasterEnum.CART_INBOUND,
           workspaceId,
-          headerRowNumber: rowNumber,
         },
       });
     } else if (activeStep === 'Customer Product Mapping') {
@@ -358,7 +372,7 @@ export const useUploadOrderFlow = () => {
         },
       });
     }
-  }, [activeStep, workspaceId, rowNumber]);
+  }, [activeStep, workspaceId]);
   useEffect(() => {
     if (
       erpBatchDetailsAPIResponse?.isSuccess &&
@@ -381,6 +395,13 @@ export const useUploadOrderFlow = () => {
   }, [erpBatchDetailsAPIResponse]);
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
+      if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
       if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
@@ -472,5 +493,6 @@ export const useUploadOrderFlow = () => {
     erpBatchDetailsAPIResponse,
     rowNumber,
     setRowNumber,
+    onRowNumberChange,
   };
 };

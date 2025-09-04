@@ -17,7 +17,6 @@ import {
 import React, { Ref, forwardRef, useMemo } from 'react';
 import ImagePicker from 'react-native-image-crop-picker';
 import PagerView from 'react-native-pager-view';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadSelectionView } from './thread-selection-view';
 import {
   getPresignedUrl,
@@ -48,8 +47,6 @@ interface SharedIntentModalProps {}
 
 export const SharedIntentModal = forwardRef(
   (props: SharedIntentModalProps, ref: Ref<BottomSheetModal>) => {
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
     const user = useAppSelector(getUserData);
     const sharedIntent = useAppSelector(getSharedIntent);
     const [selectedTab, setSelectedTab] = React.useState(0);
@@ -180,7 +177,7 @@ export const SharedIntentModal = forwardRef(
         };
 
         const presignedUrl = await getPresignedUrl(
-          channel.id,
+          channel?.id,
           messageId,
           fileInfo,
           'put'
@@ -363,7 +360,6 @@ export const SharedIntentModal = forwardRef(
           selectedIds={selectedIds}
           onItemPress={onItemPress}
           onListEnd={onEndReached}
-          showSpace={list.length - 1}
           list={list}
           listBackgroundColor={colors['lightTheme'].white}
         />
@@ -383,7 +379,6 @@ export const SharedIntentModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         snapPoints={snapPoints}
-        topInset={statusBarHeight}
         onDismiss={onClose}
         onBackdropPress={onClose}
         activeOffsetY={[-300, 300]}

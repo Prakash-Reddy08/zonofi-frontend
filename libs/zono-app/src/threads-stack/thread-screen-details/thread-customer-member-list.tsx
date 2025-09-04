@@ -14,11 +14,13 @@ import {
   AddChannelMemberRequest,
   getAllSelectedMemberItems,
   updateAllSelectedMemberItem,
+  getSearchKey,
+  TeamMember,
 } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../../common';
-import { hasValue } from '../../helpers';
+import { hasValue, usePagination } from '../../helpers';
 import { getConfigValue } from '@zonofi/common';
-import { camelCase, isEmpty, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase, uniqBy } from 'lodash';
 import { ZONOAPPROUTES } from '../../constants';
 import { useChannelDetails } from '../useChannelDetails';
 import { useThreadApiCalls } from '../useThreadApiCalls';
@@ -52,20 +54,20 @@ export const ThreadCustomerMemberList: React.FC = () => {
     leaveChannelResponse,
     removeChannelMember,
     removeChannelMemberResponse,
-    fetchAddTeamMember,
     updateIssueRoleToMember,
     updateIssueRoleToMemberResponse,
+    fetchTeamMembers,
+    fetchTeamMembersResponse,
   } = useThreadApiCalls();
 
   const navigation = useNavigation();
   const ref = React.useRef<ThreadDetailsModalRef>(null);
 
   const selectedMmeberIds = useAppSelector(getAllSelectedMemberItems);
+  const searchText = useAppSelector(getSearchKey);
 
   const [showAllStatus, setShowAllStatus] = useState(false);
-  const [addMembersList, setAddMembersList] = useState([]);
   const [loadingState, setLoadingState] = useState({
-    addMember: false,
     viewInfo: false,
   });
 
@@ -75,6 +77,9 @@ export const ThreadCustomerMemberList: React.FC = () => {
   const [memberSelected, setMemberSelected] = useState<
     ChannelTeamMember | undefined
   >();
+
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const [membersList, setMembersList] = useState<TeamMember[]>([]);
 
   const {
     id: channelId,
@@ -122,6 +127,55 @@ export const ThreadCustomerMemberList: React.FC = () => {
     changeMemberCustomerRoleResponse,
     updateIssueRoleToMemberResponse,
   ]);
+
+  useEffect(() => {
+    fetchTeamMembers({
+      sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+      includeInactive: true,
+      includePendingInvites: true,
+      includeTeamCustomersMapping: true,
+      userType: ['TeamOwner', 'CFA', 'M'],
+      page: pageNo,
+      pageSize: 20,
+      ...(searchText ? { searchKey: searchText } : {}),
+    });
+  }, [pageNo, searchText]);
+
+  useEffect(() => {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      fetchTeamMembersResponse.isSuccess &&
+      fetchTeamMembersResponse.data?.data
+    ) {
+      const { data: teamMember } = fetchTeamMembersResponse.data;
+      setMembersList((prevData) => {
+        if (pageNo === 1) {
+          return uniqBy(teamMember, 'id');
+        } else {
+          return uniqBy([...prevData, ...teamMember], 'id');
+        }
+      });
+    }
+  }, [fetchTeamMembersResponse, config]);
+
+  useEffect(() => {
+    paginate(
+      fetchTeamMembersResponse,
+      fetchTeamMembersResponse?.data?.data,
+      () => {}
+    );
+  }, [fetchTeamMembersResponse]);
+
+  const handleEndReached = () => {
+    if (!isEmpty(fetchTeamMembersResponse?.data?.data)) {
+      nextPage();
+    }
+  };
+
+  useEffect(() => {
+    resetPageNo();
+  }, [searchText]);
 
   const handlePress = (
     item: React.SetStateAction<ChannelCustomer | ChannelTeamMember>,
@@ -196,25 +250,8 @@ export const ThreadCustomerMemberList: React.FC = () => {
       )
     : [];
 
-  const AddMembersApiCall = async () => {
-    setLoadingState((prev) => ({ ...prev, addMember: true }));
-    try {
-      const data = await fetchAddTeamMember({
-        key: '',
-        channel: String(channelId),
-        invite: inviteId ?? '',
-      }).unwrap();
-      if (!isEmpty(data)) {
-        setAddMembersList(data);
-      }
-    } finally {
-      setLoadingState((prev) => ({ ...prev, addMember: false }));
-    }
-  };
-
   const OnAddMembersPress = () => {
     ref.current?.addmemberModalModal();
-    AddMembersApiCall();
   };
 
   const OnInviteMembersPress = () => {
@@ -451,6 +488,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
     }
   };
 
+  console.log('membersList-=---=<>>>', membersList);
   return (
     <>
       {!isEmpty(AllCustomerMemberList) && (
@@ -468,11 +506,13 @@ export const ThreadCustomerMemberList: React.FC = () => {
         ref={ref}
         channel={channel as ChannelDetails}
         //add member
-        dataloading={loadingState.addMember}
-        membersList={addMembersList}
         onItemPress={OnMemberItemPress}
         onRightPress={OnAddMemberFromListPress}
         rightLoader={addChannelMembersResponse.isLoading}
+        dataloading={pageNo === 1 && config.loading}
+        membersList={membersList}
+        onListEnd={handleEndReached}
+        pagingLoading={pageNo !== 1 && config.paginatedLoading}
         //customer member actions
         memberSelected={memberSelected}
         customerSelected={customerSelected}
