@@ -36,6 +36,11 @@
       font-size: 12px;
       line-height: 16px;
       color: #595959;
+      background-color: transparent;
+
+      &.error {
+        border-bottom-color: var(--secondary-red-p-r6);
+      }
     }
   }
 }

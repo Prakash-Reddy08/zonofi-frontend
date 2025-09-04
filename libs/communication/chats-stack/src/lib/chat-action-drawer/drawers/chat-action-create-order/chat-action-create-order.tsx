@@ -122,6 +122,8 @@ export const ChatActionCreateOrder: React.FC = () => {
     setShowCancelPopup,
     onChangePrice,
     handleDownloadXLSX,
+    orderNotes,
+    setOrderNotes,
   } = useChatActionCreateOrder();
 
   return (
@@ -170,6 +172,8 @@ export const ChatActionCreateOrder: React.FC = () => {
                     cartAPIResponse={cartAPIResponse}
                     onDelete={onDelete}
                     onReplace={onReplace}
+                    orderNotes={orderNotes}
+                    setOrderNotes={setOrderNotes}
                     onChangeQuantity={onChangeQuantity}
                     editOrderResponse={editOrderResponse}
                     footerRef={footerRef}
