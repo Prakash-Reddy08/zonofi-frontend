@@ -39,9 +39,7 @@ export const AgentReadyModal: React.FC<{
           </span>
           <span className="agent-ready-modal-content-description primary-font-regular">
             Ask the Agent about products, pricing, or distributors, schemes and
-            get custolmised answers instantly! <br />
-            <br /> This is how our AI agent will respond to your customer
-            queries.
+            get custolmised answers instantly!
           </span>
         </div>
         <ZoButton

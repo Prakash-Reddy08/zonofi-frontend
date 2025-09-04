@@ -11,6 +11,7 @@ import AddBlueIcon from './svgs/add-blue-icon.svg?url';
 import AddGreenIcon from './svgs/add-green-icon.svg?url';
 import BackBlackIcon from './svgs/back-black-icon.svg?url';
 import BackBlueIcon from './svgs/back-blue-icon.svg?url';
+import ErrorFillIcon from './svgs/error-fill-icon.svg?url';
 import InfoFillIcon from './svgs/info-fill-icon.svg?url';
 import InfoFillWhiteIcon from './svgs/info-fill-white-icon.svg?url';
 import RadioSelected from './svgs/radio-selected.svg?url';
@@ -37,6 +38,7 @@ export const JTBD_SVGS = {
   AddGreenIcon,
   BackBlackIcon,
   BackBlueIcon,
+  ErrorFillIcon,
   InfoFillIcon,
   InfoFillWhiteIcon,
   RadioSelected,

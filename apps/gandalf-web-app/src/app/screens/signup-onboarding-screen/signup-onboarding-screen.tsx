@@ -20,6 +20,7 @@ export const SignupOnboardingScreen: React.FC = () => {
     openConfirmationModal,
     showAgentReadyModal,
     showConfirmationModal,
+    showErrorStrip,
     showOnboardingDialog,
     showWelcomeModal,
     simulatorScreen,
@@ -38,6 +39,7 @@ export const SignupOnboardingScreen: React.FC = () => {
             navigateToRetrainScreen={navigateToRetrainScreen}
             noFrame={true}
             openConfirmationModal={openConfirmationModal}
+            showErrorStrip={showErrorStrip}
             viewSampleFile={viewSampleFile}
           />
         );

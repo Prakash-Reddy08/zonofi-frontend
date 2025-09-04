@@ -12,12 +12,14 @@ import {
   useGetIndexingStatusMutation,
   useLogoutMutation,
   finService,
+  useListZoFilePrefixesMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SIGNUP_ONBOARDING } from '../navigation';
 import { useNavigate } from 'react-router-dom';
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 import { SimulatorScreenEnum } from './enum';
+import { isEmpty } from 'lodash';
 
 export const useSignupOnboardingScreen = () => {
   usePubnubListener();
@@ -39,10 +41,12 @@ export const useSignupOnboardingScreen = () => {
   const [showConfirmationModal, setShowConfirmationModal] =
     useState<boolean>(false);
   const [zonoMoneyUrl, setZonoMoneyUrl] = useState<string>('');
+  const [showErrorStrip, setShowErrorStrip] = useState<boolean>(false);
   const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
     SimulatorScreenEnum.WHATSAPP
   );
 
+  const [fetchFilesReq, fetchFilesRes] = useListZoFilePrefixesMutation();
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [getIndexingStatusReq, getIndexingStatusRes] =
@@ -63,6 +67,17 @@ export const useSignupOnboardingScreen = () => {
     setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
   };
 
+  const fetchFiles = () => {
+    fetchFilesReq({
+      params: {
+        sellerWorkspaceId: workspace?.id || '',
+      },
+      body: {
+        documentType: 'knowledge',
+      },
+    });
+  };
+
   const cleanupPolling = useCallback(() => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -77,6 +92,7 @@ export const useSignupOnboardingScreen = () => {
 
   const testAIAgent = () => {
     finService.trackEvent(TrackEventType.SIGNUP_TEST_STARTED);
+    fetchFiles();
     setShowAgentReadyModal(false);
     dispatch(updateShowOnboardingDialogSignup(false));
   };
@@ -239,11 +255,21 @@ export const useSignupOnboardingScreen = () => {
   useEffect(() => {
     if (workspace?.id) {
       getSampleFile();
+      fetchFiles();
       if (showOnboardingDialog) {
         trainWithSampleFile();
       }
     }
   }, [workspace?.id]);
+
+  useEffect(() => {
+    if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
+      const filteredFiles = fetchFilesRes?.data?.data?.files?.filter(
+        (item) => item?.name !== 'readMe.txt'
+      );
+      setShowErrorStrip(isEmpty(filteredFiles));
+    }
+  }, [fetchFilesRes]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -340,6 +366,7 @@ export const useSignupOnboardingScreen = () => {
     setZonoMoneyUrl,
     showAgentReadyModal,
     showConfirmationModal,
+    showErrorStrip,
     showOnboardingDialog,
     showWelcomeModal,
     simulatorScreen,
