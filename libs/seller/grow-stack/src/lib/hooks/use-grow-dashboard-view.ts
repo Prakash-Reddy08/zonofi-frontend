@@ -119,7 +119,7 @@ export const useGrowDashboardView = ({
         }));
       }
     },
-    [getGroupMembersAPI, workspaceId]
+    [workspaceId]
   );
 
   const loadMoreGroupMembers = useCallback(
@@ -129,7 +129,7 @@ export const useGrowDashboardView = ({
 
       const hasMore = meta.pageNo < (meta.totalPages || Infinity);
 
-      if (!meta.isLoading && hasMore) {
+      if (!meta.isFetchingNew && !meta.isLoading && hasMore) {
         fetchGroupMembers({
           groupId,
           pageNo: (meta.pageNo || 1) + 1,

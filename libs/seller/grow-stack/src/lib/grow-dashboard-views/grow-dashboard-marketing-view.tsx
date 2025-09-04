@@ -3,7 +3,7 @@ import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { GrowDashboardGroupContainer } from '../grow-dashboard-group-container/grow-dashboard-group-container';
 import { useGrowDashboardView } from '../hooks/use-grow-dashboard-view';
 import { LoadingSpinner } from '@zonofi/shared';
-import { GrowDashboardCustomerCard } from '../grow-dashboard-category-item/grow-dashboard-customer-card';
+import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
 
 interface GrowDashboardMarketingViewProps {
   id: string;
