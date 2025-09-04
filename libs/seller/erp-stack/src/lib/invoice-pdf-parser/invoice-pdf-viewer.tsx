@@ -264,8 +264,8 @@ export const InvoicePdfViewer: React.FC<{
                 required={option.required}
                 value={option.selectedOption}
                 options={option.options}
-                onSelectValue={(val: string) => {
-                  updateOptionsAndGetCoordinates(val, index);
+                onSelectValue={(val: string, isCustom?: boolean) => {
+                  updateOptionsAndGetCoordinates(val, index, isCustom);
                 }}
                 color={option.color}
                 extractedValue={option.extractedValue}
