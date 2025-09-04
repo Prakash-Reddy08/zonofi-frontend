@@ -5,6 +5,7 @@ import React from 'react';
 import './agent-ready-modal.scss';
 import { GIFS } from '../../assets';
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
+import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 
 const FadeTransition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -19,6 +20,7 @@ export const AgentReadyModal: React.FC<{
   onClose: () => void;
   open: boolean;
 }> = ({ onClose, open }) => {
+  const workspace = useAppSelector(getWorkspace);
   return (
     <Dialog
       open={open}
@@ -35,7 +37,7 @@ export const AgentReadyModal: React.FC<{
         </div>
         <div className="agent-ready-modal-content">
           <span className="agent-ready-modal-content-heading primary-font-bold">
-            Meet Your Test AI Business Assistant!
+            Meet Your {workspace?.spaceName} Test AI Business Assistant!
           </span>
           <span className="agent-ready-modal-content-description primary-font-regular">
             Ask the Agent about products, pricing, or distributors, schemes and
