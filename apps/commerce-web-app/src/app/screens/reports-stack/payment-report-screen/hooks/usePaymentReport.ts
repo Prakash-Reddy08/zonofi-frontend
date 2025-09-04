@@ -48,7 +48,7 @@ export const usePaymentReport = () => {
   const [paymentFilterAPI] = useRecentPaymentsReportFilterMutation();
 
   const fetchReport = (type?: string) => {
-    const customer = appliedSiftFilters?.customer;
+    const customer = appliedSiftFilters?.customers;
     const paymentStatus = appliedSiftFilters?.paymentStatus;
     const orderNumber = appliedSiftFilters?.orderNumber;
     // const customer = appliedFilters?.listInputItemWithSearch?.[

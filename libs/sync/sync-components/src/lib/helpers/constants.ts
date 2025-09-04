@@ -443,11 +443,11 @@ export const getTallySalesOrderInsert = (
                                             }</GODOWNNAME>
                                             <AMOUNT>-${item?.linePrice}</AMOUNT>
                                             <ACTUALQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</ACTUALQTY>
+                                              item?.uom || ''
+                                            }</ACTUALQTY>
                                             <BILLEDQTY>${item?.quantity}${
-                                          item?.uom || ''
-                                        }</BILLEDQTY>
+                                              item?.uom || ''
+                                            }</BILLEDQTY>
                                             <ORDERDUEDATE JD="45626" P="${
                                               order?.date
                                             }">${order?.date}</ORDERDUEDATE>
@@ -561,14 +561,10 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       'CREDIT NOTE',
       'DEBIT NOTE',
       'RECEIPT',
-      'PURCHASE',
-      'PAYMENT',
       'Sales',
       'Credit Note',
       'Debit Note',
       'Receipt',
-      'Purchase',
-      'Payment',
     ]);
 
     const voucherTypeNamesSet = new Set<string>();

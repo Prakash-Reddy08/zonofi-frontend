@@ -58,6 +58,8 @@ import {
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Mode,
+  OrderNoteDrawer,
 } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import _, { isEmpty } from 'lodash';
@@ -110,6 +112,9 @@ export const PrincipalOrderScreen: React.FC = () => {
           ? ScreenNameEnums.DRAFT_ORDERS_LIST
           : ScreenNameEnums.IMPORTED_ORDERS_LIST
   );
+  const [open, setOpen] = useState<boolean>(false);
+  const [mode, setMode] = useState<Mode>(Mode.JSON);
+
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
   //   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
@@ -697,11 +702,13 @@ export const PrincipalOrderScreen: React.FC = () => {
                     'filter',
                     'columns',
                     'calendar',
+                    'settings',
                     'other',
                     'break',
                     'pagination',
                   ]
             }
+            settings={{ onSettingsOpen: () => setOpen(true) }}
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
@@ -891,6 +898,12 @@ export const PrincipalOrderScreen: React.FC = () => {
             setHandleCheckBox={setHandleCheckBox}
           />
         )}
+        <OrderNoteDrawer
+          open={open}
+          closeDrawer={() => setOpen(false)}
+          mode={mode}
+          setMode={setMode}
+        />
       </LinearGradientCard>
     </View>
   );

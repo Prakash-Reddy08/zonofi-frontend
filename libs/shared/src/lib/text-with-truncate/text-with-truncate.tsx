@@ -73,6 +73,7 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
           style={{
             color: colors.white.color,
             ...theme.fontConfig.regular,
+            wordWrap: 'break-word',
           }}
         >
           {title}

@@ -887,6 +887,7 @@ export interface GetErpColumnMappingResponse {
   mandatoryColumns: MandatoryColumns;
   fileColumnNames: string[];
   fileData: any[];
+  headerRowNumber?: number;
 }
 
 export interface MappedFields {

@@ -515,6 +515,7 @@ export enum TrackEventType {
   SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED = 'signup-waba-embedded-signup-started',
   SIGNUP_WABA_SETUP_COMPLETE = 'signup-waba-setup-complete',
   SIGNUP_DEPLOYMENT_STARTED = 'signup-deployment-started',
+  SIGNUP_DESKTOP_LOGIN = 'signup-desktop-login',
   TOPUP_VIEW = 'topup-view',
   TOPUP_INITIATED = 'topup-intiated',
   TOPUP_SUCCESS = 'topup-success',

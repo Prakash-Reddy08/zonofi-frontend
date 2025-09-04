@@ -33,8 +33,12 @@
   }
 }
 
+.pricing-modal.pricing-screen-modal {
+  max-width: 1320px;
+}
+
 .pricing-modal-content {
-  padding: 20px 40px 40px 40px;
+  padding: 20px 30px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -69,6 +73,10 @@
       background-color: #f3f4f6;
     }
   }
+}
+
+.account-page .pricing-modal.pricing-screen-modal {
+  max-width: inherit;
 }
 
 // New heading style

@@ -44,6 +44,8 @@ import {
   WhatsappWebhookRequest,
   SendWhatsappMessageResponse,
   SendWhatsappMessageRequest,
+  GetBotResponsesRequest,
+  GetBotResponsesResponse,
 } from './model';
 import {
   commsSlice,
@@ -56,6 +58,7 @@ import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
 import { updateShowRoutes } from '../thread';
 import { isNull } from 'lodash';
+import { SiftScreenEnum, updateSiftByScreen } from '../filter';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -759,6 +762,30 @@ export const communicationApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    getBotResponses: builder.query<
+      GetBotResponsesResponse,
+      GetBotResponsesRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebot/results/${arg?.id}`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+      onQueryStarted(req, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(
+            updateSiftByScreen({
+              screen: SiftScreenEnum.TYPEBOT_USER_RESPONSES,
+              filters: {
+                customers: [],
+              },
+            })
+          );
+        });
+      },
+    }),
   }),
 });
 
@@ -800,4 +827,5 @@ export const {
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
   useSendWhatsappMessageMutation,
+  useLazyGetBotResponsesQuery,
 } = communicationApi;

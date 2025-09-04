@@ -72,7 +72,7 @@ interface CreateGroupDrawerProps {
   }) => void;
 }
 
-const extractGroupIds = (folders: FolderItem[]): string[] => {
+export const extractGroupIds = (folders: FolderItem[]): string[] => {
   const groupIds: string[] = [];
 
   const traverse = (folderList: FolderItem[]): void => {
@@ -120,6 +120,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
     applyFilterButttonStatus,
     handleDragEnd,
     isButtonDisable,
+    customerGroupRules,
   } = useCreateGroup({
     createGroupDrawerState,
     setSelectedGroupId,
@@ -134,8 +135,6 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
       : selectedCustomerGroupType === 'ROUTE'
         ? 'Route'
         : 'Segment';
-
-  console.log('check47', selectedGroupId, folders?.[0]?.id);
 
   return (
     <Drawer
@@ -245,6 +244,9 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
             fontSize="16px"
             fontColor="#262626"
             fontStyle="semibold"
+            style={{
+              ...(!createGroupDrawerState?.isEdit ? globalStyles.mB16 : {}),
+            }}
           />
 
           {createGroupDrawerState?.isEdit ? (
@@ -260,7 +262,8 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   name={`${type}Name`}
                   value={groupName}
                   focusInput={true}
-                  placeholder="Enter"
+                  placeholder="Enter text in english"
+                  required={true}
                   startAdornment={
                     <IconButton
                       size="small"
@@ -282,12 +285,30 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   onBlur={(val) => {}}
                 />
               </div>
+              {emojiPickerShown && (
+                <div
+                  className="input__emoji-picker"
+                  ref={pickerRef}
+                  style={{ left: 'unset' }}
+                >
+                  {React.cloneElement(
+                    <Picker
+                      data={emojiData}
+                      theme={'light'}
+                      previewPosition={'none'}
+                    />,
+                    {
+                      onEmojiSelect: handleEmojiInsertion,
+                    }
+                  )}
+                </div>
+              )}
 
               <div style={{ ...globalStyles.mT12 }}>
                 <ZoInputTextArea
                   title={'Description'}
                   value={groupDescription}
-                  placeholder={`Enter Text`}
+                  placeholder={`Enter description`}
                   maxRows={4}
                   onChange={(e) => {
                     setGroupDescription(e.target.value);
@@ -304,24 +325,6 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   required={true}
                 />
 
-                {emojiPickerShown && (
-                  <div
-                    className="input__emoji-picker"
-                    ref={pickerRef}
-                    style={{ left: 'unset' }}
-                  >
-                    {React.cloneElement(
-                      <Picker
-                        data={emojiData}
-                        theme={'light'}
-                        previewPosition={'none'}
-                      />,
-                      {
-                        onEmojiSelect: handleEmojiInsertion,
-                      }
-                    )}
-                  </div>
-                )}
                 <FolderSelect
                   options={folders}
                   selectedId={
@@ -609,8 +612,9 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                                               }}
                                               required={true}
                                             />
-                                            {rules?.metricName !==
-                                              'Number of days since last order' && (
+                                            {metricOptions?.metrics?.[
+                                              rules?.metricId
+                                            ]?.requiresTimePeriod && (
                                               <ZoSelect
                                                 title=""
                                                 value={
@@ -1230,7 +1234,22 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                         groupId: createGroupDrawerState?.groupId,
                         customerGroupType: selectedCustomerGroupType,
                         segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules
+                          ? segmentDetailsState?.segmentRules?.map(
+                              ({ id, ...rest }) => ({
+                                ...rest,
+                                ...(id &&
+                                customerGroupRules
+                                  ?.map((x) => x?.id)
+                                  .includes(id)
+                                  ? { id: id }
+                                  : {}),
+                                metricPeriod: metricOptions?.metrics?.[
+                                  rest?.metricId
+                                ]?.requiresTimePeriod
+                                  ? rest.metricPeriod
+                                  : null,
+                              })
+                            )
                           : [],
                         isAutomatic,
                       });
@@ -1241,7 +1260,16 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                         emojiId: emoji,
                         customerGroupType: selectedCustomerGroupType,
                         segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules
+                          ? segmentDetailsState?.segmentRules?.map(
+                              ({ id, ...rest }) => ({
+                                ...rest,
+                                metricPeriod: metricOptions?.metrics?.[
+                                  rest?.metricId
+                                ]?.requiresTimePeriod
+                                  ? rest.metricPeriod
+                                  : null,
+                              })
+                            )
                           : [],
                         isAutomatic,
                       });

@@ -314,19 +314,10 @@ export default class App {
           console.log(
             'Found automatic sync configuration, initializing cron jobs...'
           );
-
-          const selectedErpType = savedPreferences?.userData?.selectedErpType;
-          if (selectedErpType === 'TALLY') {
-            console.log('Initializing TALLY cron jobs...');
-            initializeSyncJob();
-            initializeTallySalesOrderSync();
-          } else if (selectedErpType === 'CUSTOM') {
-            console.log('Initializing CUSTOM cron jobs...');
-            initializeSyncNowJob();
-            initializeCustomSalesOrderSync();
-          } else {
-            console.log('Unknown ERP type:', selectedErpType);
-          }
+          initializeSyncJob();
+          initializeTallySalesOrderSync();
+          initializeSyncNowJob();
+          initializeCustomSalesOrderSync();
 
           console.log('Cron jobs initialized successfully on startup');
         } else {
@@ -1232,7 +1223,9 @@ export default class App {
       const companyNamePrev = savedPreferences?.settings?.companyNamePrev;
 
       const processFilesInFolder = async (finalFolderPath) => {
+        console.log('Checking the folder path');
         if (!fs.existsSync(finalFolderPath)) {
+          console.log('Given path does not exist');
           return {
             success: false,
             message: `No invoice files found to sync`,
@@ -1254,6 +1247,7 @@ export default class App {
           console.log('Filtered files: ', validFiles);
 
           if (validFiles.length === 0) {
+            console.log('No valid files found');
             return {
               success: false,
               message: 'No invoice files found to sync.',
@@ -1328,9 +1322,12 @@ export default class App {
 
         if (existsSync(companyNameFolderPath)) {
           finalFolderPath = companyNameFolderPath;
+          console.log('Folder path company', companyNameFolderPath);
         } else if (existsSync(companyGuidFolderPath)) {
+          console.log('Folder path guid', companyGuidFolderPath);
           finalFolderPath = companyGuidFolderPath;
         } else {
+          console.log('No company Folder path exist ');
           return {
             success: false,
             message: 'No company folder found',
@@ -2302,8 +2299,11 @@ export default class App {
         currentCronJobTallySalesOrder = new CronJob(
           cronExpression,
           () => {
+            const nowIST = new Date().toLocaleString('en-IN', {
+              timeZone: 'Asia/Kolkata',
+            });
             console.log(
-              `Cron job executed at: ${getCurrentISTTime()} | Every ${frequencyInHours} hr for Tally Sales Order`
+              `Cron job executed at (IST): ${nowIST} | Every ${frequencyInHours} hr for Tally Sales Order`
             );
             triggerTallySalesOrderSync();
           },
@@ -2373,8 +2373,11 @@ export default class App {
       currentCronJobCustomSalesOrder = new CronJob(
         cronExpression,
         () => {
+          const nowIST = new Date().toLocaleString('en-IN', {
+            timeZone: 'Asia/Kolkata',
+          });
           console.log(
-            `Cron job triggered every ${frequencyInHours} hr for Custom Sales Order`
+            `Cron job executed at (IST): ${nowIST} | Every ${frequencyInHours} hr for Custom Sales Order`
           );
           triggerCustomSalesOrderSync();
         },
@@ -2431,8 +2434,11 @@ export default class App {
       currentCronJobSyncNow = new CronJob(
         cronExpression,
         () => {
+          const nowIST = new Date().toLocaleString('en-IN', {
+            timeZone: 'Asia/Kolkata',
+          });
           console.log(
-            `Cron job triggered every ${frequencyInHours} hr for Custom`
+            `Cron job executed at (IST): ${nowIST} | Every ${frequencyInHours} hr for Custom`
           );
           notifyRendererToSyncNow();
         },

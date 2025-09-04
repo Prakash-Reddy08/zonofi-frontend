@@ -103,7 +103,7 @@ export const useCustomerPerformanceReport = () => {
     const pincodes = appliedSiftFilters?.pincode;
     const districts = appliedSiftFilters?.districts;
     const states = appliedSiftFilters?.state;
-    const customers = appliedSiftFilters?.customer;
+    const customers = appliedSiftFilters?.customers;
     fetchApi({
       ...payload,
       filters: {

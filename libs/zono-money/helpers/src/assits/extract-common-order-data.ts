@@ -34,6 +34,9 @@ export const extractDataFromOrder = (
     showPrice = false,
     userType,
     totalQuantity,
+    notes,
+    shippingAddress,
+    billingAddress,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -123,6 +126,9 @@ export const extractDataFromOrder = (
     poNumber: '-',
     userType,
     totalQuantity,
+    notes,
+    shippingAddress,
+    billingAddress,
   };
 };
 
@@ -148,6 +154,9 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     poNumber = '-',
     userType,
     totalQuantity,
+    notes,
+    shippingAddress,
+    billingAddress,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -239,6 +248,9 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     poNumber,
     userType,
     totalQuantity,
+    notes,
+    shippingAddress,
+    billingAddress,
   };
 };
 
@@ -255,6 +267,9 @@ export const extractDataFromPOForManual = (
     id,
     status,
     totalItemsCount,
+    notes,
+    shippingAddress,
+    billingAddress,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -329,6 +344,9 @@ export const extractDataFromPOForManual = (
     poNumber: id,
     userType: '',
     totalQuantity: totalItemsCount,
+    notes,
+    shippingAddress,
+    billingAddress,
   };
 };
 

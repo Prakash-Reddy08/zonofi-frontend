@@ -49,6 +49,7 @@ import {
   ConversationMessagesScreen,
   SendInvoicesScreen,
   SendPaymentRequestScreen,
+  SelectInvoicesScreen,
   ChoosePlan,
 } from '../../screens';
 import {

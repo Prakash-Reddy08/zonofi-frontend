@@ -342,17 +342,6 @@ export const useSyncData = () => {
       setOrderLoading(false);
     } catch (error) {
       console.error('Error in SyncOrder:', error);
-      // @ts-ignore
-      const pref = await window.electron?.getPreferences();
-      // @ts-ignore
-      await window.electron?.setPreferences({
-        ...pref,
-        settings: {
-          ...pref?.settings,
-          totalBatches: '0',
-          uploadedBatches: '0',
-        },
-      });
 
       // Upload log files
       await uploadLogFiles();

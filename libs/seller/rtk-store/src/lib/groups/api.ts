@@ -72,7 +72,7 @@ export const groupsApi = Api.injectEndpoints({
       },
     }),
 
-    createGroup: builder.mutation<CreateGroupsResponse, CreateGroupsRequest>({
+    createGroup: builder.mutation<CreateGroupsResponse[], CreateGroupsRequest>({
       query(arg) {
         const { body, ...otherParams } = arg;
         return {

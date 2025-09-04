@@ -59,6 +59,7 @@ export const GroupsScreen: React.FC = () => {
     lastPath,
     openWorkflowDrawer,
     setOpenWorkflowDrawer,
+    foldersData,
   } = useGroups();
 
   return (
@@ -84,7 +85,7 @@ export const GroupsScreen: React.FC = () => {
         <div
           className="groups-module-content"
           style={{
-            ...(lastPath === 'segments' ? { margin: 8, borderRadius: 8 } : {}),
+            ...(lastPath === 'segments' ? { borderRadius: 8 } : {}),
           }}
         >
           <GroupsSideBar
@@ -100,6 +101,7 @@ export const GroupsScreen: React.FC = () => {
             selectedMember={selectedMember}
             lastPath={lastPath}
             setOpenWorkflowDrawer={setOpenWorkflowDrawer}
+            foldersData={foldersData}
           />
           <GroupsCustomerList
             selectedGroupId={selectedGroupId}
@@ -140,6 +142,7 @@ export const GroupsScreen: React.FC = () => {
               ? openWorkflowDrawer?.id
               : undefined
           }
+          setCreateGroupDrawerState={setCreateGroupDrawerState}
         />
 
         <SearchSelectCustomersDrawer
@@ -155,6 +158,7 @@ export const GroupsScreen: React.FC = () => {
           setSelectedIds={setSelectedIds}
           onAddGroupMember={onAddGroupMember}
           customersIds={selectedIds}
+          selectedCustomerGroupType={selectedCustomerGroupType}
           searchAddCustomers={searchAddCustomers}
           isMappingLoading={addGroupMemberResponse?.isLoading}
           onSearchSelectEnter={onSearchSelectEnter}

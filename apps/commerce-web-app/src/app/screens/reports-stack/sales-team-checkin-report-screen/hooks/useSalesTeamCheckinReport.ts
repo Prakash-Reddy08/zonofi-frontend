@@ -48,7 +48,7 @@ export const useSalesTeamCheckinReport = () => {
   const [selectedId, setSelectedId] = React.useState('');
 
   const fetchReport = (type?: string) => {
-    const customer = appliedSiftFilters?.customer;
+    const customer = appliedSiftFilters?.customers;
     const teamMemberIds = appliedSiftFilters?.salesTeamMembers;
     const payload = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),

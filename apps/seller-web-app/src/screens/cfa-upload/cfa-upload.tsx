@@ -34,6 +34,7 @@ export const CFAUpload: React.FC = () => {
     setShowWarning,
     rowNumber,
     setRowNumber,
+    onRowNumberChange,
   } = useCfaUpload();
 
   return (
@@ -74,7 +75,7 @@ export const CFAUpload: React.FC = () => {
             totalValue={totalValue}
             percentage={percentage}
             rowNumber={rowNumber}
-            setRowNumber={setRowNumber}
+            onRowNumberChange={onRowNumberChange}
           />
         ) : activeStep === 'Cfas' ? (
           <ERPCfasPreview erpBatchId={uploadFileResponse?.data?.id} />

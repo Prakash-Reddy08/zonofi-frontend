@@ -199,6 +199,7 @@ export const SchemesScreen: React.FC = () => {
     };
     if (shouldDelete) {
       schemeObj['isDeleted'] = true;
+      schemeObj['enabled'] = isActive;
     } else {
       schemeObj['enabled'] = !isActive;
     }
@@ -216,8 +217,8 @@ export const SchemesScreen: React.FC = () => {
     divisionFilter: string[],
     cfaFilter: string[],
     dispatchFilters?: boolean,
-    startDate?: Date,
-    endDate?: Date
+    startDate?: Date | string,
+    endDate?: Date | string
   ) => {
     if (sortBy === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
@@ -234,8 +235,12 @@ export const SchemesScreen: React.FC = () => {
         sortBy: sortBy,
         includeCFA: true,
         includeProducts: true,
-        startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
-        endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
+        startDate: startDate
+          ? moment(startDate?.toString()).format('YYYY-MM-DD')
+          : '',
+        endDate: endDate
+          ? moment(endDate?.toString()).format('YYYY-MM-DD')
+          : '',
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
@@ -260,10 +265,8 @@ export const SchemesScreen: React.FC = () => {
       : [];
     const startDate = selectedDateFilters?.[0]
       ? dateSelectionRange?.startDate
-      : moment().subtract(30, 'days').toDate();
-    const endDate = selectedDateFilters?.[0]
-      ? dateSelectionRange?.endDate
-      : moment().toDate();
+      : '';
+    const endDate = selectedDateFilters?.[0] ? dateSelectionRange?.endDate : '';
 
     const selectedDivisions = getSelectedIds(ListInputItemOptions.divisions);
     const selectedCFAs = getSelectedIds(ListInputItemOptions.cfa);
@@ -458,8 +461,8 @@ export const SchemesScreen: React.FC = () => {
         productVariantId: Number(
           JSON.parse(
             isBuyXGetY
-              ? item.variantIdsX ?? '[0]'
-              : item.productVariantIds ?? '[0]'
+              ? (item.variantIdsX ?? '[0]')
+              : (item.productVariantIds ?? '[0]')
           )[0]
         ),
         quantity: item?.minimumQty,

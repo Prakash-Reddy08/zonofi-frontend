@@ -1,0 +1,41 @@
+.order-note-display {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  box-sizing: border-box;
+  align-items: flex-start;
+
+  &-item {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+
+    &-key {
+      font-size: 12px;
+      line-height: 16px;
+      color: #262626;
+      text-align: start;
+      min-width: 150px;
+      text-overflow: break-word;
+    }
+
+    &-value {
+      font-size: 12px;
+      line-height: 16px;
+      color: #595959;
+      text-align: start;
+    }
+
+    &-input {
+      border: none;
+      border-bottom: 0.5px solid #d9d9d9;
+      padding-bottom: 10px;
+      font-size: 12px;
+      line-height: 16px;
+      color: #595959;
+    }
+  }
+}

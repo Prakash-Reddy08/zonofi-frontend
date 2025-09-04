@@ -71,7 +71,7 @@ export const useOrderDetailsReport = () => {
     // ]
     //   ?.filter((item) => item.selected)
     //   ?.map((item) => item.value);
-    const customer = appliedSiftFilters?.customer;
+    const customer = appliedSiftFilters?.customers;
     // const cfa = appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]
     //   ?.filter((item) => item.selected)
     //   ?.map((item) => item.value);

@@ -20,7 +20,7 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
 import { useLocation } from 'react-router-dom';
 import { ColumnMappingDropDown, TextPair } from '../../helpers';
@@ -53,7 +53,7 @@ export const Mapping: React.FC<MappingProps> = ({
     useGetErpColumnMappingMutation();
   const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
     useUpdateColumnMappingMutation();
-
+  const isInitialRender = useRef(true);
   const columns = useReactTableCell(
     ERPDataSyncColumnMappingConfig,
     () => {},
@@ -184,6 +184,13 @@ export const Mapping: React.FC<MappingProps> = ({
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
+      if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
       return Object.entries(
         getErpColumnMappingResponse?.data?.masterColumnNames || {}
       ).length;
@@ -243,9 +250,9 @@ export const Mapping: React.FC<MappingProps> = ({
         master: selectedMaster.endsWith('Beat Plan')
           ? codeToMaster['BeatPlan']
           : selectedMaster.startsWith('Trial')
-          ? codeToMaster['TrialBalance']
-          : // @ts-ignore
-            codeToMaster[selectedMaster?.split(' ')?.[0]],
+            ? codeToMaster['TrialBalance']
+            : // @ts-ignore
+              codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {
@@ -587,7 +594,7 @@ export const Mapping: React.FC<MappingProps> = ({
           </div> */}
           <div className="column-mapping-row-input primary-font-regular">
             <img src={SHARED_SVGS.InfoIconBlack} alt="" />
-            Header Row start from
+            Header starts from Row
             <ZoInputText
               customZoInputContainerStyle={{
                 width: '44px',
@@ -605,7 +612,6 @@ export const Mapping: React.FC<MappingProps> = ({
                 value: rowNumber,
               }}
             />
-            row
           </div>
           <div className="erp-config-mapping-table">
             <AllInclusiveTable

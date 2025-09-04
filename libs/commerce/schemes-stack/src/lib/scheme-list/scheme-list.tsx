@@ -266,8 +266,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         discount: isBuyXGetY
           ? '-'
           : item.discountPercentage
-          ? `${item.discountPercentage}%`
-          : '-',
+            ? `${item.discountPercentage}%`
+            : '-',
         addToCart: {
           keyboardItemMetaData: { ...keyboardItemMetaData, itemIndex: index },
           enabled:
@@ -276,17 +276,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           id: Number(
             JSON.parse(
               isBuyXGetY
-                ? item.variantIdsX ?? '[0]'
-                : item.productVariantIds ?? '[0]'
+                ? (item.variantIdsX ?? '[0]')
+                : (item.productVariantIds ?? '[0]')
             )[0]
           ),
           baseUom: item.baseUom ? item.baseUom : '-',
           minOrderQty: isBuyXGetY
             ? Number(item.qtyXFrom)
-            : item.minimumQty ?? 1,
+            : (item.minimumQty ?? 1),
           maxOrderQty: isBuyXGetY
             ? Number(item.qtyXTo)
-            : item.maximumQty ?? 100,
+            : (item.maximumQty ?? 100),
           packSize: item?.packSize ?? '1',
         },
         action: (
@@ -379,7 +379,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                           ]}
                           nativeID="generic-table-cell-text"
                         >
-                          {item?.enabled ? 'DeActive' : 'Active'}
+                          {item?.enabled ? 'De-Activate' : 'Activate'}
                         </Text>
                       </TouchableOpacity>
                     )}
@@ -506,32 +506,32 @@ export const getToolTipMap = (scheme: Scheme) => {
   const text = isComingSoon
     ? 'COMING SOON'
     : isExpired
-    ? 'EXPIRED'
-    : scheme?.enabled
-    ? 'ACTIVE'
-    : 'DEACTIVE';
+      ? 'EXPIRED'
+      : scheme?.enabled
+        ? 'ACTIVE'
+        : 'INACTIVE';
   const color = isComingSoon
     ? '#4481B4'
     : isExpired || !scheme?.enabled
-    ? '#e6564c'
-    : '#4f9e52';
+      ? '#e6564c'
+      : '#4f9e52';
   const image = isComingSoon
     ? SVGS.CommingSoon
     : isExpired
-    ? SVGS.Expired
-    : SVGS.Active;
+      ? SVGS.Expired
+      : SVGS.Active;
   const bgColor = isComingSoon
     ? '#99c9f0'
     : isExpired || !scheme?.enabled
-    ? '#F2c9c7'
-    : '#Dffffb';
+      ? '#F2c9c7'
+      : '#Dffffb';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
-    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
-        'Do MMMM YYYY'
-      )}`;
+      ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+          'Do MMMM YYYY'
+        )}`;
   const className = 'primary-font-regular';
 
   const styles = {
