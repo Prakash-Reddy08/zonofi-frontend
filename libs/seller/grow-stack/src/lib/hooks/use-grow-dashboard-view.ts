@@ -26,6 +26,7 @@ interface GroupStateMetadata {
     startRecord?: number;
     endRecord?: number;
     totalPages?: number;
+    isFetchingNew?: boolean;
   };
 }
 
@@ -52,16 +53,19 @@ export const useGrowDashboardView = ({
       groupId,
       pageSize,
       pageNo,
+      append = false,
     }: {
       groupId: string;
       pageSize?: number;
       pageNo?: number;
+      append?: boolean;
     }) => {
       setGroupMetadata((prev) => ({
         ...prev,
         [groupId]: {
           ...prev[groupId],
-          isLoading: true,
+          isLoading: append ? false : true,
+          isFetchingNew: append,
         },
       }));
 
@@ -76,17 +80,26 @@ export const useGrowDashboardView = ({
 
         setGroupMembersData((prev) => ({
           ...prev,
-          [groupId]: response?.customerGroupMembers || [],
+          [groupId]: append
+            ? [
+                ...(prev[groupId] || []),
+                ...(response?.customerGroupMembers || []),
+              ]
+            : response?.customerGroupMembers || [],
         }));
+
         setGroupMetadata((prev) => ({
           ...prev,
           [groupId]: {
             ...prev[groupId],
             isLoading: false,
+            pageNo: pageNo || 1,
+            pageSize: pageSize || 20,
             totalCount: response?.totalCount || 0,
             startRecord: response?.startRecord || 0,
             endRecord: response?.endRecord || 0,
             totalPages: response?.totalPages || 0,
+            isFetchingNew: false,
           },
         }));
       } catch (error) {
@@ -101,11 +114,31 @@ export const useGrowDashboardView = ({
           [groupId]: {
             ...prev[groupId],
             isLoading: false,
+            isFetchingNew: false,
           },
         }));
       }
     },
-    []
+    [getGroupMembersAPI, workspaceId]
+  );
+
+  const loadMoreGroupMembers = useCallback(
+    (groupId: string) => {
+      const meta = groupMetadata[groupId];
+      if (!meta) return;
+
+      const hasMore = meta.pageNo < (meta.totalPages || Infinity);
+
+      if (!meta.isLoading && hasMore) {
+        fetchGroupMembers({
+          groupId,
+          pageNo: (meta.pageNo || 1) + 1,
+          pageSize: meta.pageSize || 20,
+          append: true,
+        });
+      }
+    },
+    [groupMetadata, fetchGroupMembers]
   );
 
   // Fetch all group members when groups are loaded
@@ -321,10 +354,9 @@ export const useGrowDashboardView = ({
   return {
     getGroupAPIResponse,
     items,
-    handleDragEnd,
-    handleItemMove,
     groupMembersData,
     groupMetadata,
     onDragEnd,
+    loadMoreGroupMembers,
   };
 };

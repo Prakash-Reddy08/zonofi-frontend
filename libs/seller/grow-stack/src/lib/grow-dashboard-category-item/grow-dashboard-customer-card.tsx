@@ -21,10 +21,12 @@ export const GrowDashboardCustomerCard: React.FC<
         <div
           ref={provided.innerRef}
           {...provided.draggableProps}
-          {...provided.dragHandleProps}
           className="grow-dashboard-customer-card"
         >
-          <div className="grow-dashboard-customer-card-top">
+          <div
+            className="grow-dashboard-customer-card-top"
+            {...provided.dragHandleProps}
+          >
             <div className="grow-dashboard-customer-card-top-channel-details">
               <ZoAvatar
                 title={data?.companyName || ''}

@@ -16,6 +16,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     groupMembersData,
     groupMetadata,
     onDragEnd,
+    loadMoreGroupMembers,
   } = useGrowDashboardView({ funnelId: id });
   if (!items.length) {
     return null;
@@ -35,20 +36,27 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                 key={data.groupId}
                 id={data.groupId}
                 categoryName={data?.name}
-                count={groupMembersData[data.groupId]?.length || 0}
                 index={index}
+                onLoadMore={loadMoreGroupMembers}
               >
                 {getGroupAPIResponse?.isFetching ||
                 groupMetadata[data.groupId]?.isLoading ? (
                   <LoadingSpinner size={'small'} />
                 ) : (
-                  (groupMembersData[data.groupId] || [])?.map((data, index) => (
-                    <GrowDashboardCustomerCard
-                      key={data.id}
-                      data={data}
-                      index={index}
-                    />
-                  ))
+                  <>
+                    {(groupMembersData[data.groupId] || [])?.map(
+                      (data, index) => (
+                        <GrowDashboardCustomerCard
+                          key={data.id}
+                          data={data}
+                          index={index}
+                        />
+                      )
+                    )}
+                    {groupMetadata[data.groupId]?.isFetchingNew ? (
+                      <LoadingSpinner size={'small'} />
+                    ) : null}
+                  </>
                 )}
               </GrowDashboardGroupContainer>
             ))}
