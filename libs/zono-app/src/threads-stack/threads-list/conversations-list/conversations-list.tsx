@@ -15,7 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, isNull, isUndefined, startCase } from 'lodash';
 import { formatRelativeTime, titleTruncate } from '@zonofi/common';
 import {
   CustomerClassMap,
@@ -26,10 +26,12 @@ import {
 } from './conversation-utils';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
-import { Text } from '../../../common';
-import { ACTUAL_WIDTH } from '../../../constants';
+import { EmptyStateView, ListShimmerLoader, Text } from '../../../common';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import { ChipFilter } from '../../../smart-filter';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import { usePagination } from '../../../helpers';
+import { ActivityIndicator } from 'react-native-paper';
 
 export const ConversationsList: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -40,6 +42,7 @@ export const ConversationsList: React.FC = () => {
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CONVERSATIONS),
   );
+  const { config, paginate, resetPageNo } = usePagination();
 
   const [nextToken, setNextToken] = useState<string | undefined>(undefined);
   const [conversationsData, setConversationsData] = useState<
@@ -47,6 +50,14 @@ export const ConversationsList: React.FC = () => {
   >([]);
 
   useEffect(() => {
+    resetPageNo();
+    setNextToken(undefined);
+  }, [appliedFilters]);
+
+  useEffect(() => {
+    resetPageNo();
+    setNextToken(undefined);
+
     fetchConversationStatuses({
       sellerWorkspaceId: workspaceId,
     });
@@ -80,11 +91,43 @@ export const ConversationsList: React.FC = () => {
 
   useEffect(() => {
     if (conversationsApiResponse.isSuccess && conversationsApiResponse.data) {
-      setConversationsData(conversationsApiResponse.data.data);
+      const newData = conversationsApiResponse.data.data ?? [];
+
+      setConversationsData((prevData) => {
+        if (isUndefined(nextToken)) {
+          return newData;
+        }
+
+        const existingIds = new Set(prevData.map((c) => c.conversationId));
+        const merged = [
+          ...prevData,
+          ...newData.filter((c) => !existingIds.has(c.conversationId)),
+        ];
+
+        return merged;
+      });
     }
+  }, [conversationsApiResponse, nextToken]);
+
+  useEffect(() => {
+    paginate(
+      conversationsApiResponse,
+      conversationsApiResponse?.data?.data,
+      () => {},
+    );
   }, [conversationsApiResponse]);
 
-  const handleEndReached = () => {};
+  const handleEndReached = () => {
+    if (isNull(conversationsApiResponse?.data?.pagination?.nextCursor)) {
+      setNextToken('stop');
+    } else if (
+      conversationsApiResponse?.data?.pagination?.nextCursor?.lastMessageAt
+    ) {
+      setNextToken(
+        conversationsApiResponse?.data?.pagination?.nextCursor?.lastMessageAt,
+      );
+    }
+  };
 
   // 👉 Right Swipe Actions
   const renderRightActions = () => {
@@ -126,7 +169,8 @@ export const ConversationsList: React.FC = () => {
                 activeOpacity={0.7}
                 style={[
                   globalStyles.flex1,
-                  globalStyles.alCentJcCenter,
+                  globalStyles.alignItemsCenter,
+                  globalStyles.pT15,
                   { backgroundColor: bgColor },
                   borderStyles,
                 ]}
@@ -329,21 +373,41 @@ export const ConversationsList: React.FC = () => {
         containerStyle={[{ backgroundColor: colors['lightTheme'].white }]}
       />
 
-      <FlatList
-        data={conversationsData}
-        showsVerticalScrollIndicator={false}
-        keyExtractor={(item) => item?.conversationId}
-        renderItem={({ item }: { item: ConversationData }) => (
-          <ConversationCard item={item} />
-        )}
-        onEndReachedThreshold={0.5}
-        onEndReached={handleEndReached}
-        contentContainerStyle={[
-          globalStyles.pT12,
-          globalStyles.pB50,
-          globalStyles.pH12,
-        ]}
-      />
+      {isUndefined(nextToken) && config.loading ? (
+        <ListShimmerLoader
+          height={ACTUAL_HEIGHT * 0.15}
+          width={ACTUAL_WIDTH * 0.94}
+        />
+      ) : isEmpty(conversationsData) ? (
+        <EmptyStateView
+          headerText={'No conversations found'}
+          icon={<SVGS.NoProduct />}
+        />
+      ) : (
+        <FlatList
+          data={conversationsData}
+          showsVerticalScrollIndicator={false}
+          keyExtractor={(item) => item?.conversationId}
+          renderItem={({ item }: { item: ConversationData }) => (
+            <ConversationCard item={item} />
+          )}
+          onEndReachedThreshold={0.1}
+          onEndReached={handleEndReached}
+          contentContainerStyle={[
+            globalStyles.pT12,
+            globalStyles.pB100,
+            globalStyles.pH12,
+          ]}
+          ListFooterComponent={
+            conversationsApiResponse.isFetching ? (
+              <ActivityIndicator
+                color={colors['lightTheme'].jetBlack}
+                size={'small'}
+              />
+            ) : null
+          }
+        />
+      )}
     </View>
   );
 };
