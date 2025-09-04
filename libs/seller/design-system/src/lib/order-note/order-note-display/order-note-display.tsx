@@ -69,58 +69,75 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
             <span className="order-note-display-item-key primary-font-semibold seller-font-size-medium">
               {key}
             </span>{' '}
-            <input
-              className={`order-note-display-item-input ${
-                inputError[key] && inputError[key]?.length > 0 ? 'error' : ''
-              } primary-font-regular seller-font-size-medium`}
-              type={value?.type || 'text'}
-              value={
-                inputValues[key] ??
-                (typeof value === 'string' || typeof value === 'number'
-                  ? value.toString()
-                  : '')
-              }
-              onChange={(e) => {
-                const inputVal = e.target.value;
+            <div className="order-note-display-item-input">
+              <input
+                className={`order-note-display-item-input-input ${
+                  inputError[key] && inputError[key]?.length > 0 ? 'error' : ''
+                } primary-font-regular seller-font-size-medium`}
+                type={value?.type || 'text'}
+                value={
+                  inputValues[key] ??
+                  (typeof value === 'string' || typeof value === 'number'
+                    ? value.toString()
+                    : '')
+                }
+                onChange={(e) => {
+                  const inputVal = e.target.value;
 
-                // always update UI value
-                setInputValues((prev) => ({
-                  ...prev,
-                  [key]: inputVal,
-                }));
-
-                setOrderNotesKeyValue((prev) => {
-                  let newVal: any = inputVal;
-
-                  if (typeof value === 'number') {
-                    newVal = Number(inputVal);
-                    setInputError((prev) => ({ ...prev, [key]: '' }));
-                  } else if (
-                    value?.type === 'string' &&
-                    value?.format === 'date-time'
-                  ) {
-                    const parsed = moment(inputVal, 'DD-MM-YYYY HH:mm A', true);
-                    if (parsed.isValid()) {
-                      newVal = parsed.toDate().toISOString();
-                      setInputError((prev) => ({ ...prev, [key]: '' }));
-                    } else {
-                      newVal = null; // don’t store invalid ISO
-                      setInputError((prev) => ({
-                        ...prev,
-                        [key]: 'Invalid Date',
-                      }));
-                    }
-                  }
-
-                  return {
+                  // always update UI value
+                  setInputValues((prev) => ({
                     ...prev,
-                    [key]: newVal,
-                  };
-                });
+                    [key]: inputVal,
+                  }));
 
-                onUpdateOrderNotes(e);
-              }}
-            />
+                  setOrderNotesKeyValue((prev) => {
+                    let newVal: any = inputVal;
+
+                    if (typeof value === 'number') {
+                      newVal = Number(inputVal);
+                      setInputError((prev) => ({ ...prev, [key]: '' }));
+                    } else if (
+                      value?.type === 'string' &&
+                      value?.format === 'date-time'
+                    ) {
+                      const parsed = moment(
+                        inputVal,
+                        'DD-MM-YYYY HH:mm A',
+                        true
+                      );
+                      if (parsed.isValid()) {
+                        newVal = parsed.toDate().toISOString();
+                        setInputError((prev) => ({ ...prev, [key]: '' }));
+                      } else {
+                        newVal = null; // don’t store invalid ISO
+                        setInputError((prev) => ({
+                          ...prev,
+                          [key]: 'Invalid Date',
+                        }));
+                      }
+                    }
+
+                    return {
+                      ...prev,
+                      [key]: newVal,
+                    };
+                  });
+
+                  onUpdateOrderNotes(e);
+                }}
+              />
+              {value?.type === 'string' &&
+                value?.format &&
+                value?.format === 'date-time' &&
+                inputError[key]?.length > 0 && (
+                  <span className="order-note-display-item-input-info primary-font-regular seller-font-size-mini">
+                    *Please Ensure the date-time format is{' '}
+                    <span className="primary-font-semibold">
+                      DD-MM-YYYY HH:mm A
+                    </span>
+                  </span>
+                )}
+            </div>
           </div>
         );
       })}
