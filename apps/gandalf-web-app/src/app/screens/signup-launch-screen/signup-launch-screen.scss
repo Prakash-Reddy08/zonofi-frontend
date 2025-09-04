@@ -15,11 +15,9 @@
   }
 
   &-header {
-    @include flexGap(row, 8px);
+    @include flexGap(row, 16px);
     justify-content: space-between;
     align-items: center;
-    position: sticky;
-    top: 0;
 
     &-text {
       @include flexGap(column, 0px);
@@ -45,7 +43,7 @@
   }
 
   &-link-section {
-    @include flexGap(column, 16px);
+    @include flexGap(column, 4px);
     padding: 16px;
     border-radius: 8px;
     border: 3px solid #8c3cff;
@@ -59,28 +57,38 @@
         line-height: 22px;
         color: #262626;
       }
-
-      .sub-text {
-        font-size: 14px;
-        line-height: 20px;
-        color: #595959;
-      }
     }
 
     &-body {
       @include flexGap(column, 12px);
 
+      &-text {
+        color: #595959;
+        font-size: 14px;
+        line-height: 20px;
+
+        .highlight {
+          color: #000000;
+        }
+      }
+
       &-box {
         @include flexGap(row, 4px);
-        justify-content: center;
-        padding: 12px;
+        justify-content: space-between;
+        padding: 10px 12px;
         border: 1px solid #7ec8f1;
         background-color: #ffffff;
         border-radius: 6px;
+        align-items: center;
 
         a {
           color: #000000;
           font-size: 14px;
+        }
+
+        .link-section-buttons {
+          @include flexGap(row, 4px);
+          align-items: center;
         }
       }
 
