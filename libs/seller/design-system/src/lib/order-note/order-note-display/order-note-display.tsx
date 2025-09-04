@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import './order-note-display.scss';
 import { isEmpty } from 'lodash';
-import { convertSchemaToFields, POLines } from '@zonofi/seller-rtk-store';
+import { convertSchemaToFields, SchemaFields } from '@zonofi/seller-rtk-store';
 import { useOrderNote } from '../order-note-editor/use-order-note';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { ZoButton } from '@zonofi/zo-components';
 import moment from 'moment';
+import { getShippingAddress } from '../helpers';
 
 interface OrderNoteDisplayProps {
   orderNoteData: Record<string, any>;
   onUpdateOrderNotes?: (orderNotesData: Record<string, any>) => void;
   status?: string;
-  lines?: POLines[];
   customerId?: string;
   shippingAddress?: any;
 }
@@ -19,7 +19,6 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   orderNoteData,
   onUpdateOrderNotes = () => {},
   status = '',
-  lines = [] as POLines[],
   customerId = '',
   shippingAddress,
 }) => {
@@ -50,10 +49,10 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
     orderNotes,
     ' status : ',
     status,
-    ' lines : ',
-    lines,
     ' customerId : ',
-    customerId
+    customerId,
+    ' shippingAddress : ',
+    shippingAddress
   );
 
   useEffect(() => {
@@ -64,10 +63,19 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
     <div className="order-note-display">
       {Object.entries(orderNotes)?.map(([key, value], idx) => {
         console.log('key : value', { key, value });
+        const required =
+          convertSchemaToFields(orderNoteFromEditor)[key as keyof SchemaFields]
+            ?.required || false;
         return (
           <div className="order-note-display-item" key={idx}>
             <span className="order-note-display-item-key primary-font-semibold seller-font-size-medium">
               {key}
+              {required && (
+                <span className="required seller-font-size-regular primary-font-regular">
+                  *
+                </span>
+              )}{' '}
+              :
             </span>{' '}
             <div className="order-note-display-item-input">
               <input
@@ -81,6 +89,7 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
                     ? value.toString()
                     : '')
                 }
+                required={required}
                 onChange={(e) => {
                   const inputVal = e.target.value;
 
@@ -141,19 +150,35 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
           </div>
         );
       })}
-      <div className="order-note-display-item">
-        <span className="order-note-display-item-key primary-font-semibold seller-font-size-medium">
+      <div className="order-note-display-address">
+        <span className="order-note-display-address-key primary-font-semibold seller-font-size-medium">
           Address
         </span>
-        <span className="primary-font-regular seller-font-size-medium">
-          {shippingAddress ? shippingAddress?.address || '-' : '-'}
+        <span className="order-note-display-address-string primary-font-regular seller-font-size-regular">
+          {!isEmpty(shippingAddress) ? (
+            <>
+              {getShippingAddress(shippingAddress)?.length > 0 && (
+                <span className="primary-font-regular">
+                  {getShippingAddress(shippingAddress)}
+                </span>
+              )}
+              <span className="primary-font-regular">
+                Latitude: {shippingAddress?.latitude || '-'}
+              </span>
+              <span className="primary-font-regular">
+                Longitude: {shippingAddress?.longitude || '-'}
+              </span>
+            </>
+          ) : (
+            '-'
+          )}
         </span>
       </div>
       <ZoButton
         label="Update Notes"
         isLoading={updateOrderNoteValuesRes?.isLoading}
         onClick={() => updateOrderNoteValues(customerId, orderNotesKeyValue)}
-        className="seller-font-regular primary-font-regular"
+        className="seller-font-size-regular primary-font-regular"
       />
     </div>
   ) : (
