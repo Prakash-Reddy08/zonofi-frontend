@@ -9,8 +9,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState, useCallback } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
-interface UseGrowDashboardMarketingViewProps {
-  id: string;
+interface UseGrowDashboardViewProps {
+  funnelId: string;
 }
 
 interface GroupMembersData {
@@ -29,11 +29,11 @@ interface GroupStateMetadata {
   };
 }
 
-export const useGrowDashboardMarketingView = ({
-  id,
-}: UseGrowDashboardMarketingViewProps) => {
+export const useGrowDashboardView = ({
+  funnelId,
+}: UseGrowDashboardViewProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [getMarketingGroupAPI, getMarketingGroupAPIResponse] =
+  const [getGroupAPI, getGroupAPIResponse] =
     useLazyGetCustomerFunnelGroupsQuery();
   const [updateCustomerFunnelGroupAPI, updateCustomerFunnelGroupAPIResponse] =
     useUpdateCustomerFunnelGroupMutation();
@@ -144,7 +144,7 @@ export const useGrowDashboardMarketingView = ({
       //   setItems(items);
       // }
     },
-    [items, id]
+    [items, funnelId]
   );
 
   // Handle item movement between groups
@@ -287,13 +287,10 @@ export const useGrowDashboardMarketingView = ({
   };
   // Load groups effect
   useEffect(() => {
-    if (
-      !getMarketingGroupAPIResponse?.isFetching &&
-      getMarketingGroupAPIResponse?.data
-    ) {
-      const sortedGroups = [
-        ...(getMarketingGroupAPIResponse?.data || []),
-      ]?.sort((a, b) => a.sequence - b.sequence);
+    if (!getGroupAPIResponse?.isFetching && getGroupAPIResponse?.data) {
+      const sortedGroups = [...(getGroupAPIResponse?.data || [])]?.sort(
+        (a, b) => a.sequence - b.sequence
+      );
       setItems(sortedGroups);
       setGroupMetadata(() => {
         const data = sortedGroups.reduce((acc, group) => {
@@ -309,20 +306,20 @@ export const useGrowDashboardMarketingView = ({
       // Fetch members for all groups
       fetchAllGroupMembers(sortedGroups);
     }
-  }, [getMarketingGroupAPIResponse]);
+  }, [getGroupAPIResponse]);
 
   useEffect(() => {
-    if (!id) return;
-    getMarketingGroupAPI({
-      funnelId: id,
+    if (!funnelId) return;
+    getGroupAPI({
+      funnelId,
       params: {
         sellerWorkspaceId: workspaceId,
       },
     });
-  }, [id, workspaceId]);
+  }, [funnelId]);
 
   return {
-    getMarketingGroupAPIResponse,
+    getGroupAPIResponse,
     items,
     handleDragEnd,
     handleItemMove,

@@ -1,9 +1,9 @@
 import React from 'react';
-import { GrowDashboardCategoryContainer } from '../grow-dashboard-filter-category/grow-dashboard-category-container';
-import { useGrowDashboardConversationView } from '../hooks/use-grow-dashboard-conversation-view';
+import { GrowDashboardGroupContainer } from '../grow-dashboard-group-container/grow-dashboard-group-container';
+import { useGrowDashboardView } from '../hooks/use-grow-dashboard-view';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { LoadingSpinner } from '@zonofi/shared';
-import { GrowDashboardCategoryItem } from '../grow-dashboard-category-item/grow-dashboard-category-item';
+import { GrowDashboardCustomerCard } from '../grow-dashboard-category-item/grow-dashboard-customer-card';
 interface GrowDashboardConversationViewProps {
   id: string;
 }
@@ -11,13 +11,13 @@ export const GrowDashboardConversationView: React.FC<
   GrowDashboardConversationViewProps
 > = ({ id }) => {
   const {
-    getConversationGroupAPIResponse,
+    getGroupAPIResponse,
     items,
     groupMembersData,
     groupMetadata,
     onDragEnd,
-  } = useGrowDashboardConversationView({
-    id,
+  } = useGrowDashboardView({
+    funnelId: id,
   });
   if (!items.length) {
     return null;
@@ -33,26 +33,26 @@ export const GrowDashboardConversationView: React.FC<
             className="grow-dashboard-categories-container"
           >
             {items.map((data, index) => (
-              <GrowDashboardCategoryContainer
+              <GrowDashboardGroupContainer
                 key={data.groupId}
                 id={data.groupId}
                 categoryName={data?.name}
                 count={groupMembersData[data.groupId]?.length || 0}
                 index={index}
               >
-                {getConversationGroupAPIResponse?.isFetching ||
+                {getGroupAPIResponse?.isFetching ||
                 groupMetadata[data.groupId]?.isLoading ? (
                   <LoadingSpinner size={'small'} />
                 ) : (
                   (groupMembersData[data.groupId] || [])?.map((data, index) => (
-                    <GrowDashboardCategoryItem
+                    <GrowDashboardCustomerCard
                       key={data.id}
                       data={data}
                       index={index}
                     />
                   ))
                 )}
-              </GrowDashboardCategoryContainer>
+              </GrowDashboardGroupContainer>
             ))}
             {provided.placeholder}
           </div>

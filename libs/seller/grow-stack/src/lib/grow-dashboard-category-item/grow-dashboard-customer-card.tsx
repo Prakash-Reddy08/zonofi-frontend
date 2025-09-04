@@ -1,19 +1,18 @@
 import React from 'react';
-import './grow-dashboard-category-item.scss';
+import './grow-dashboard-customer-card.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import { Chips, SHARED_SVGS } from '@zonofi/shared';
 import { CustomerGroupMember } from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
 
-interface GrowDashboardCategoryItemProps {
+interface GrowDashboardCustomerCardProps {
   data: CustomerGroupMember;
   index: number;
 }
 
-export const GrowDashboardCategoryItem: React.FC<
-  GrowDashboardCategoryItemProps
+export const GrowDashboardCustomerCard: React.FC<
+  GrowDashboardCustomerCardProps
 > = ({ data, index }) => {
-  // Create a unique draggable ID using groupId and data.id or index
   const draggableId = data.id;
 
   return (
@@ -23,36 +22,36 @@ export const GrowDashboardCategoryItem: React.FC<
           ref={provided.innerRef}
           {...provided.draggableProps}
           {...provided.dragHandleProps}
-          className="grow-dashboard-category-item"
+          className="grow-dashboard-customer-card"
         >
-          <div className="grow-dashboard-category-item-top">
-            <div className="grow-dashboard-category-item-top-channel-details">
+          <div className="grow-dashboard-customer-card-top">
+            <div className="grow-dashboard-customer-card-top-channel-details">
               <ZoAvatar
                 title={data?.companyName || ''}
                 variant={AvatarSizeVariants.SMALL}
               />
-              <div className="grow-dashboard-category-item-top-channel-details-name primary-font-semibold">
+              <div className="grow-dashboard-customer-card-top-channel-details-name primary-font-semibold">
                 {data?.companyName || ''}
               </div>
             </div>
           </div>
-          <div className="grow-dashboard-category-item-bottom">
+          <div className="grow-dashboard-customer-card-bottom">
             {data?.conversations?.map((conversation, conversationIndex) => {
               return (
                 <div
                   key={conversationIndex}
-                  className="grow-dashboard-category-item-bottom-chat-item"
+                  className="grow-dashboard-customer-card-bottom-chat-item"
                 >
                   <img src={SHARED_SVGS.ChatGrey} alt="" />
-                  <div className="grow-dashboard-category-item-bottom-chat-item-right">
-                    <div className="grow-dashboard-category-item-bottom-chat-item-right-top primary-font-regular">
+                  <div className="grow-dashboard-customer-card-bottom-chat-item-right">
+                    <div className="grow-dashboard-customer-card-bottom-chat-item-right-top primary-font-regular">
                       {conversation?.summary ||
                         'lorem ipsum dolor sit amet  asdkjfsklda flkasdjf sdjfkljklj'}
                     </div>
-                    <div className="grow-dashboard-category-item-bottom-chat-item-right-middle">
+                    <div className="grow-dashboard-customer-card-bottom-chat-item-right-middle">
                       {conversation?.status}
                     </div>
-                    <div className="grow-dashboard-category-item-bottom-chat-item-right-bottom">
+                    <div className="grow-dashboard-customer-card-bottom-chat-item-right-bottom">
                       <Chips
                         tags={conversation?.metadata?.tags?.map((tag) => ({
                           text: tag,

@@ -1,9 +1,9 @@
 import React from 'react';
-import './grow-dashboard-category-container.scss';
+import './grow-dashboard-group-container.scss';
 import { KebabMenu } from '@zonofi/zo-components';
 import { Draggable, Droppable } from '@hello-pangea/dnd';
 
-interface GrowDashboardCategoryContainerProps {
+interface GrowDashboardGroupContainerProps {
   children: React.ReactNode;
   categoryName: string;
   count: number;
@@ -11,8 +11,8 @@ interface GrowDashboardCategoryContainerProps {
   index: number;
 }
 
-export const GrowDashboardCategoryContainer: React.FC<
-  GrowDashboardCategoryContainerProps
+export const GrowDashboardGroupContainer: React.FC<
+  GrowDashboardGroupContainerProps
 > = ({ children, categoryName, count, id, index }) => {
   return (
     <Draggable draggableId={id} index={index}>
@@ -20,20 +20,20 @@ export const GrowDashboardCategoryContainer: React.FC<
         <div
           ref={provided.innerRef}
           {...provided.draggableProps}
-          className="grow-dashboard-category-container"
+          className="grow-dashboard-group-container"
           style={{
             ...provided.draggableProps.style,
             opacity: snapshot.isDragging ? 0.5 : 1,
           }}
         >
           <div
-            className="grow-dashboard-category-container-header"
+            className="grow-dashboard-group-container-header"
             {...provided.dragHandleProps}
           >
-            <div className="grow-dashboard-category-container-header-name primary-font-semibold">
+            <div className="grow-dashboard-group-container-header-name primary-font-semibold">
               {categoryName}
             </div>
-            {/* <div className="grow-dashboard-category-container-header-count primary-font-bold">
+            {/* <div className="grow-dashboard-group-container-header-count primary-font-bold">
               {count}
             </div> */}
             <KebabMenu options={[]} />
@@ -43,7 +43,7 @@ export const GrowDashboardCategoryContainer: React.FC<
             {(provided, snapshot) => {
               return (
                 <div
-                  className="grow-dashboard-category-container-content"
+                  className="grow-dashboard-group-container-content"
                   ref={provided.innerRef}
                   {...provided.droppableProps}
                   style={{
