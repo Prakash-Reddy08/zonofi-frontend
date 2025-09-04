@@ -969,6 +969,7 @@ export interface AddItemToActiveOrderRequest {
   fullFillmentLocationId?: string;
   poFileId?: string;
   lines: Line[];
+  notes?: Record<string, any>;
 }
 
 export interface Line {
