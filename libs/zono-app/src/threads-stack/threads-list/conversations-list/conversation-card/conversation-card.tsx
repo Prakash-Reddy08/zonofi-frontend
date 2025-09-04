@@ -1,0 +1,265 @@
+import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import {
+  ConversationData,
+  CustomerTypeKey,
+  TagsIcon,
+  TagsKey,
+} from '@zonofi/seller-rtk-store';
+import {
+  CustomerClassMap,
+  findStatusCategory,
+  findTagType,
+  StatusClassMap,
+  TagClassMap,
+} from '../conversation-utils';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import { colors, globalStyles } from '../../../../styles';
+import { Text } from '../../../../common';
+import { SVGS } from '../../../../assets';
+import { camelCase, startCase } from 'lodash';
+import { formatRelativeTime, titleTruncate } from '@zonofi/common';
+import { ACTUAL_WIDTH } from '../../../../constants';
+import { Strings } from '../../../../locales';
+
+interface ConversationCardProps {
+  item: ConversationData;
+  onItemPress: (item: ConversationData) => void;
+  onMorePress?: () => void;
+  onAssignPress?: () => void;
+}
+
+export const ConversationCard: React.FC<ConversationCardProps> = ({
+  item,
+  onItemPress,
+  onMorePress,
+  onAssignPress,
+}) => {
+  const statusClass = StatusClassMap[findStatusCategory(item.status)];
+  const { assignedTo = [], tags = [], customerType } = item.metadata;
+
+  // ✅ Right Swipe Actions
+  const renderRightActions = () => {
+    const swipeActions = [
+      {
+        key: 'more',
+        label: Strings.MORE,
+        icon: <SVGS.ThreeDotFrame />,
+        bgColor: colors['lightTheme'].dimGray,
+        borderStyles: {},
+        onPress: onMorePress,
+      },
+      {
+        key: 'assign',
+        label: Strings.ASSIGN_MEMBERS,
+        icon: <SVGS.UserFrame />,
+        bgColor: colors['lightTheme'].lightPurple,
+        borderStyles: {
+          borderTopRightRadius: 6,
+          borderBottomRightRadius: 6,
+        },
+        onPress: onAssignPress,
+      },
+    ];
+
+    return (
+      <View
+        style={[
+          globalStyles.flexRow,
+          globalStyles.mB12,
+          { width: ACTUAL_WIDTH / 2 },
+        ]}
+      >
+        {swipeActions.map(
+          ({ key, label, icon, bgColor, borderStyles, onPress }) => (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              key={key}
+              style={[
+                globalStyles.flex1,
+                globalStyles.alignItemsCenter,
+                globalStyles.pT16,
+                { backgroundColor: bgColor },
+                borderStyles,
+              ]}
+              onPress={onPress}
+            >
+              {icon}
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  globalStyles.mT6,
+                  globalStyles.textAlignCenter,
+                  { color: colors['lightTheme'].white },
+                ]}
+              >
+                {label}
+              </Text>
+            </TouchableOpacity>
+          ),
+        )}
+      </View>
+    );
+  };
+
+  return (
+    <Swipeable
+      renderRightActions={renderRightActions}
+      overshootLeft={false}
+      overshootRight={false}
+      rightThreshold={0}
+      leftThreshold={40}
+      friction={2}
+    >
+      <TouchableOpacity
+        activeOpacity={0.7}
+        style={[
+          globalStyles.p16,
+          globalStyles.borderRd6,
+          globalStyles.mB12,
+          globalStyles.gap12,
+          { backgroundColor: colors['lightTheme'].white },
+        ]}
+        onPressIn={() => onItemPress(item)}
+      >
+        {/* Status and time info */}
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+            <View
+              style={[globalStyles.WH8, { backgroundColor: statusClass.color }]}
+            />
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold12,
+                { color: statusClass.color },
+              ]}
+            >
+              {startCase(item.status)}
+            </Text>
+            {assignedTo?.length > 0 && (
+              <View
+                style={[
+                  globalStyles.flexRowAlCenter,
+                  globalStyles.mL6,
+                  globalStyles.gap4,
+                ]}
+              >
+                <SVGS.UserGreen />
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold12,
+                    { color: colors['lightTheme'].tropicteal },
+                  ]}
+                >{`${titleTruncate(assignedTo?.[0]?.teamMemberName, 20)}${
+                  assignedTo.length - 1 > 0 ? ` +${assignedTo.length - 1}` : ''
+                }`}</Text>
+              </View>
+            )}
+          </View>
+
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+            <SVGS.ClockBlack
+              width={11}
+              height={11}
+              style={[globalStyles.mT2]}
+            />
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold12,
+                { color: colors['lightTheme'].dimGray },
+              ]}
+            >
+              {formatRelativeTime(new Date(item.lastMessageAt))}
+            </Text>
+          </View>
+        </View>
+
+        {/* Customer info */}
+        <View style={[globalStyles.gap4]}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].jetBlack },
+            ]}
+          >
+            {item?.customerName}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular14,
+              {
+                color: colors['lightTheme'].davysGrey,
+                maxWidth: ACTUAL_WIDTH * 0.75,
+              },
+            ]}
+            numberOfLines={1}
+          >
+            {item?.summary ?? item?.lastMessage}
+          </Text>
+        </View>
+
+        {/* Tags + CustomerType */}
+        {(tags.length > 0 || customerType) && (
+          <View
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.mT4,
+              globalStyles.gap6,
+            ]}
+          >
+            {customerType && (
+              <View
+                style={[
+                  globalStyles.p4,
+                  globalStyles.borderRd4,
+                  {
+                    backgroundColor:
+                      CustomerClassMap[customerType as CustomerTypeKey]
+                        .backgroundColor,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold12,
+                    {
+                      color:
+                        CustomerClassMap[customerType as CustomerTypeKey].color,
+                    },
+                  ]}
+                >
+                  {startCase(camelCase(customerType))}
+                </Text>
+              </View>
+            )}
+
+            {tags.map((tag, index) => {
+              const tagKey = TagClassMap[findTagType(tag)];
+              return (
+                <View
+                  key={index}
+                  style={[
+                    globalStyles.pH6,
+                    globalStyles.pV2,
+                    globalStyles.borderRd4,
+                    { backgroundColor: tagKey.backgroundColor },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold12,
+                      { color: tagKey.color },
+                    ]}
+                  >
+                    {TagsIcon[tagKey?.key as TagsKey]}{' '}
+                    {startCase(camelCase(tag))}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </TouchableOpacity>
+    </Swipeable>
+  );
+};
