@@ -3,7 +3,6 @@ import './embedded-signup-screen.scss';
 import {
   useAppSelector,
   useEmbeddedSignupCallbackMutation,
-  dispatch,
   getWorkspace,
   getUser,
   useApiLogsWhatsappMutation,
@@ -71,6 +70,7 @@ export const EmbeddedSignupScreen: React.FC<{
   const userIdFromStore = useAppSelector(getUser)?.id;
   const appURL = getConfigValue('LOGIN');
   const [isSuccess, setIsSuccess] = React.useState(false);
+  const [isWaitingForEsLinkId, setIsWaitingForEsLinkId] = React.useState(false);
   const workspaceData = useAppSelector(getWorkspace);
   const [facebookSDKLoaded, setFacebookSDKLoaded] =
     React.useState<boolean>(true);
@@ -89,6 +89,16 @@ export const EmbeddedSignupScreen: React.FC<{
   useEffect(() => {
     console.log('isSuccess : ', isSuccess);
   }, [isSuccess]);
+
+  // Handle esLinkId availability
+  useEffect(() => {
+    if (esLinkId) {
+      setIsWaitingForEsLinkId(false);
+    } else if (isEmbeddedSignupScreenOpen) {
+      // If screen is open but no esLinkId, we're waiting for it
+      setIsWaitingForEsLinkId(true);
+    }
+  }, [esLinkId, isEmbeddedSignupScreenOpen]);
 
   useEffect(() => {
     // Facebook Pixel initialization
@@ -146,7 +156,8 @@ export const EmbeddedSignupScreen: React.FC<{
       fjs.parentNode.insertBefore(js, fjs);
     })(document, 'script', 'facebook-jssdk');
 
-    window.addEventListener('message', async (event) => {
+    // Define the message handler function so we can properly remove it later
+    const handleMessage = async (event: MessageEvent) => {
       if (
         event.origin === 'https://www.facebook.com' ||
         event.origin === 'https://web.facebook.com'
@@ -203,10 +214,18 @@ export const EmbeddedSignupScreen: React.FC<{
         }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
           console.log('message event: ', data); // remove after testing
+
+          // Check if esLinkId is null and log a warning
+          if (!esLinkId) {
+            console.warn(
+              'esLinkId is null, this may cause issues with the callback'
+            );
+          }
+
           const payload: any = {
             sellerWorkspaceId: sellerWorkspaceId,
             event: data.event,
-            esLinkID: esLinkId,
+            esLinkID: esLinkId, // This could be null
             data: {},
           };
           if (data.event === 'START') {
@@ -244,12 +263,16 @@ export const EmbeddedSignupScreen: React.FC<{
         console.log('message event: ', event.data); // remove after testing
         // your code goes here
       }
-    });
-    return () => {
-      // Clean up the event listener on component unmount
-      window.removeEventListener('message', () => {});
     };
-  }, []);
+
+    // Add the event listener
+    window.addEventListener('message', handleMessage);
+
+    return () => {
+      // Clean up the event listener on component unmount using the same function reference
+      window.removeEventListener('message', handleMessage);
+    };
+  }, [esLinkId, userId, sellerWorkspaceId, embeddedSignupCallback, ApiLogs]); // Add dependencies to useEffect
 
   useEffect(() => {
     if (userId && userId?.length > 0) {
@@ -503,6 +526,15 @@ complete the flow.`
                     console.log('opening url : ', appURL);
                     window.open(appURL, '_blank');
                   } else {
+                    // Check if esLinkId is available before proceeding
+                    if (!esLinkId) {
+                      console.error(
+                        'esLinkId is null, cannot proceed with embedded signup'
+                      );
+                      // You might want to show an error message to the user or retry getting the esLinkId
+                      return;
+                    }
+
                     console.log(
                       'opening url : calling embeddedSignupCallback...'
                     );
@@ -515,14 +547,24 @@ complete the flow.`
                     launchWhatsAppSignup();
                   }
                 }}
+                disabled={isWaitingForEsLinkId && !isSuccess}
                 className="card__button"
                 style={{
                   width: 250,
                   padding: '0.75rem 2rem',
                   fontFamily: 'Segoe-UI, sans-serif',
+                  opacity: isWaitingForEsLinkId && !isSuccess ? 0.6 : 1,
+                  cursor:
+                    isWaitingForEsLinkId && !isSuccess
+                      ? 'not-allowed'
+                      : 'pointer',
                 }}
               >
-                {isSuccess ? 'Go to Zotok App' : 'Launch Embedded Sign up'}
+                {isSuccess
+                  ? 'Go to Zotok App'
+                  : isWaitingForEsLinkId
+                  ? 'Waiting for setup...'
+                  : 'Launch Embedded Sign up'}
               </button>
             </div>
           </div>
