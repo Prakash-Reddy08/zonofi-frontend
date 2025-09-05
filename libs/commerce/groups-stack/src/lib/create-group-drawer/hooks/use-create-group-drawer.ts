@@ -121,36 +121,34 @@ export const useCreateGroup = ({
   }, [createGroupDrawerState]);
 
   React.useEffect(() => {
-    if (createGroupDrawerState?.type === 'CUSTOMER_LIFE_CYCLE') {
-      if (groupId && !_.isEmpty(groupId)) {
-        getGroupById({
-          sellerWorkspaceId: workspaceId,
-          groupId,
-        });
-      } else {
-        setGroupName('');
-        setGroupDescription('');
-        setEmoji('😊');
-        onChange('segmentRules', [
-          {
-            id: uuidv4(),
-            metricId: '',
-            metricPeriod: '',
-            operator: '',
-            metricValue: '',
-            metricName: '',
-            valueFrom: '',
-            valueTo: '',
-            sequence: 1,
-            groupOperator: 'AND',
-          },
-        ]);
-      }
-      getAllMetrics({
+    if (groupId && !_.isEmpty(groupId)) {
+      getGroupById({
         sellerWorkspaceId: workspaceId,
-        active: true,
+        groupId,
       });
+    } else {
+      setGroupName('');
+      setGroupDescription('');
+      setEmoji('😊');
+      onChange('segmentRules', [
+        {
+          id: uuidv4(),
+          metricId: '',
+          metricPeriod: '',
+          operator: '',
+          metricValue: '',
+          metricName: '',
+          valueFrom: '',
+          valueTo: '',
+          sequence: 1,
+          groupOperator: 'AND',
+        },
+      ]);
     }
+    getAllMetrics({
+      sellerWorkspaceId: workspaceId,
+      active: true,
+    });
   }, [createGroupDrawerState]);
 
   React.useEffect(() => {

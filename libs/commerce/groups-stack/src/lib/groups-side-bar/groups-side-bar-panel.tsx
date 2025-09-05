@@ -17,6 +17,7 @@ import './groups-side-bar.scss';
 import {
   CustomerGroupType,
   FolderItem,
+  SegmentRule,
   dispatch,
   updateSearchActive,
 } from '@zonofi/seller-rtk-store';
@@ -55,6 +56,8 @@ interface GroupsSidebarPanelProps {
     name: string;
     type: CustomerGroupType;
     emojiId: string;
+    isAutomatic?: boolean;
+    customerGroupRules?: SegmentRule[];
   }) => void;
 
   onMoveGroup: (payload: { groupId: string; parentId: string }) => void;
@@ -523,88 +526,82 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               style={{ ...globalStyles.mL10 }}
             />
           </MenuItem>
-          {type === 'CUSTOMER_LIFE_CYCLE' ? (
-            <>
-              <MenuItem
-                sx={{
-                  backgroundColor: 'transparent',
-                  '&:hover': {
-                    backgroundColor: '#EBF6FD',
-                  },
-                  '&:focus': {
-                    backgroundColor: '#EBF6FD',
-                  },
-                }}
-                onClick={(e) => {
-                  setCreateGroupDrawerState({
-                    open: true,
-                    type: type,
-                    groupId: id,
-                    isEdit: false,
-                  });
-                  setSelectedCustomerGroupType(type);
-                  setSelectedGroupId(id);
-                  closeMenu();
-                }}
-              >
-                <img src={SHARED_SVGS.ViewEye} alt="" />
-                <GetString
-                  text={`View Details`}
-                  style={{ ...globalStyles.mL10 }}
-                />
-              </MenuItem>
 
-              <MenuItem
-                sx={{
-                  backgroundColor: 'transparent',
-                  '&:hover': {
-                    backgroundColor: '#EBF6FD',
-                  },
-                  '&:focus': {
-                    backgroundColor: '#EBF6FD',
-                  },
-                }}
-                onClick={(e) => {
-                  setCreateGroupDrawerState({
-                    open: true,
-                    type: type,
-                    groupId: id,
-                    isEdit: true,
-                  });
-                  setSelectedCustomerGroupType(type);
-                  setSelectedGroupId(id);
-                  closeMenu();
-                }}
-              >
-                <img src={SHARED_SVGS.EditIconBlack} alt="" />
-                <GetString text={`Modify`} style={{ ...globalStyles.mL10 }} />
-              </MenuItem>
-            </>
-          ) : (
-            <MenuItem
-              sx={{
-                backgroundColor: 'transparent',
-                '&:hover': {
-                  backgroundColor: '#EBF6FD',
-                },
-                '&:focus': {
-                  backgroundColor: '#EBF6FD',
-                },
-              }}
-              onClick={(e) => {
-                onMoveClick(e);
-                setOnMove({ isFolder: false, id: id });
-                setSelectedCustomerGroupType(type);
-                closeMenu();
-              }}
-            >
-              <img src={SHARED_SVGS.MoveChannelIcon} alt="" />
-              <GetString
-                text={`Move ${type_}`}
-                style={{ ...globalStyles.mL10 }}
-              />
-            </MenuItem>
-          )}
+          <MenuItem
+            sx={{
+              backgroundColor: 'transparent',
+              '&:hover': {
+                backgroundColor: '#EBF6FD',
+              },
+              '&:focus': {
+                backgroundColor: '#EBF6FD',
+              },
+            }}
+            onClick={(e) => {
+              setCreateGroupDrawerState({
+                open: true,
+                type: type,
+                groupId: id,
+                isEdit: false,
+              });
+              setSelectedCustomerGroupType(type);
+              setSelectedGroupId(id);
+              closeMenu();
+            }}
+          >
+            <img src={SHARED_SVGS.ViewEye} alt="" />
+            <GetString text={`View Details`} style={{ ...globalStyles.mL10 }} />
+          </MenuItem>
+
+          <MenuItem
+            sx={{
+              backgroundColor: 'transparent',
+              '&:hover': {
+                backgroundColor: '#EBF6FD',
+              },
+              '&:focus': {
+                backgroundColor: '#EBF6FD',
+              },
+            }}
+            onClick={(e) => {
+              setCreateGroupDrawerState({
+                open: true,
+                type: type,
+                groupId: id,
+                isEdit: true,
+              });
+              setSelectedCustomerGroupType(type);
+              setSelectedGroupId(id);
+              closeMenu();
+            }}
+          >
+            <img src={SHARED_SVGS.EditIconBlack} alt="" />
+            <GetString text={`Modify`} style={{ ...globalStyles.mL10 }} />
+          </MenuItem>
+
+          <MenuItem
+            sx={{
+              backgroundColor: 'transparent',
+              '&:hover': {
+                backgroundColor: '#EBF6FD',
+              },
+              '&:focus': {
+                backgroundColor: '#EBF6FD',
+              },
+            }}
+            onClick={(e) => {
+              onMoveClick(e);
+              setOnMove({ isFolder: false, id: id });
+              setSelectedCustomerGroupType(type);
+              closeMenu();
+            }}
+          >
+            <img src={SHARED_SVGS.MoveChannelIcon} alt="" />
+            <GetString
+              text={`Move ${type_}`}
+              style={{ ...globalStyles.mL10 }}
+            />
+          </MenuItem>
 
           <MenuItem
             sx={{
@@ -1033,6 +1030,21 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                             name: newName,
                             type: renameState?.type,
                             emojiId: cg.emojiId,
+                            isAutomatic: cg.isAutomatic,
+                            customerGroupRules:
+                              cg.customerGroupRules &&
+                              cg.customerGroupRules?.length > 0
+                                ? cg.customerGroupRules?.map((item) => ({
+                                    id: item?.id,
+                                    metricId: item?.metricId,
+                                    metricPeriod: item?.metricPeriod,
+                                    operator: item?.operator,
+                                    metricValue: item?.metricValue,
+                                    sequence: item?.sequence,
+                                    groupOperator: item?.groupOperator,
+                                    valueFrom: item?.metricValue,
+                                  }))
+                                : [],
                           });
                         }
                         setRenameState(null);
