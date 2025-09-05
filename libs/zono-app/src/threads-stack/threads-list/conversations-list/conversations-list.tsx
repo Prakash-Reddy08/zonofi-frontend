@@ -50,6 +50,9 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
   const [conversationsData, setConversationsData] = useState<
     ConversationData[]
   >([]);
+  const [openConversationId, setOpenConversationId] = useState<string | null>(
+    null,
+  );
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -171,9 +174,15 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
     }
   };
 
-  const handleSwipeOpen = () => {};
+  const handleSwipeOpen = (id: string) => {
+    setOpenConversationId(id);
+  };
 
-  const handleSwipeClose = () => {};
+  const handleSwipeClose = (id: string) => {
+    if (openConversationId === id) {
+      setOpenConversationId(null);
+    }
+  };
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -209,8 +218,9 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
               onAssignMemberPress={(id, name) =>
                 onAssignMemberPress({ id, name })
               }
-              onSwipeOpen={handleSwipeOpen}
-              onSwipeClose={handleSwipeClose}
+              isOpen={openConversationId === item.conversationId}
+              onSwipeOpen={() => handleSwipeOpen(item.conversationId)}
+              onSwipeClose={() => handleSwipeClose(item.conversationId)}
             />
           )}
           onEndReachedThreshold={0.1}

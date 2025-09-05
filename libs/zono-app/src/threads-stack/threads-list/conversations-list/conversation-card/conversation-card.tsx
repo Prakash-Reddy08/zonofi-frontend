@@ -26,6 +26,7 @@ import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeabl
 import Reanimated, {
   SharedValue,
   useAnimatedStyle,
+  withTiming,
 } from 'react-native-reanimated';
 
 interface ConversationCardProps {
@@ -35,6 +36,7 @@ interface ConversationCardProps {
   onAssignMemberPress?: (conversationId: string, name: string) => void;
   onSwipeOpen?: () => void;
   onSwipeClose?: () => void;
+  isOpen?: boolean;
 }
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
@@ -44,6 +46,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   onAssignMemberPress,
   onSwipeOpen,
   onSwipeClose,
+  isOpen,
 }) => {
   const statusClass = StatusClassMap[findStatusCategory(item?.status)];
   const { assignedTo = [], tags = [], customerType } = item?.metadata;
@@ -111,6 +114,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
                   item?.customerName ?? '',
                   item?.status,
                 );
+                drag.value = withTiming(0, { duration: 200 });
               }}
             >
               {icon}
