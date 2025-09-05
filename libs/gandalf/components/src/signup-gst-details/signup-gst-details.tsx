@@ -6,8 +6,7 @@ import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import './signup-gst-details.scss';
 import { SellerDetails } from '@zonofi/zo-types';
-import { JTBDEventType } from '@zonofi/seller-rtk-store';
-import { useEventTracking } from '@zonofi/gandalf-utilities';
+import { JTBDEventType, useEventTracking } from '@zonofi/seller-rtk-store';
 
 interface SignUpGSTDetailsProps {
   setShowWithoutGstin: () => void;

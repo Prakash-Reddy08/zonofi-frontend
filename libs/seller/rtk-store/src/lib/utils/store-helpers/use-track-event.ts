@@ -1,10 +1,7 @@
-import {
-  useAppSelector,
-  getToken,
-  JTBDEventType,
-  getUserData,
-} from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
+import { useAppSelector } from '../../root/root-types';
+import { getToken, getUserData } from '../../auth/slice';
+import { JTBDEventType } from '../../auth/model';
 
 // Define a type for event data
 export type TrackEventData = {
@@ -12,16 +9,15 @@ export type TrackEventData = {
 };
 
 // Add type for window.dataLayer
-interface WindowWithDataLayer extends Window {
+type WindowWithDataLayer = Window & {
   dataLayer?: Array<Record<string, unknown>>;
-}
+};
 
 export const useEventTracking = () => {
   const token = useAppSelector(getToken);
   const baseUrl = getConfigValue('API_ENDPOINT');
   const userData = useAppSelector(getUserData);
 
-  // Helper function to remove empty string values and null values from objects
   const removeEmptyStrings = (obj: Record<string, unknown>) => {
     return Object.fromEntries(
       Object.entries(obj).filter(([, value]) => value !== '' && value != null)
