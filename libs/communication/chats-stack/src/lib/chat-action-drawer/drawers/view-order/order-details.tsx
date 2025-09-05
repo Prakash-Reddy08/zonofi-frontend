@@ -96,6 +96,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   editOrderInParentDrawer,
   getOrder,
 }) => {
+  console.log('data : ', data);
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
 
@@ -343,7 +344,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
       />
     ),
     otherDetails: (
-      <OrderNoteDisplay orderNoteData={data?.notes as SchemaFields} />
+      <OrderNoteDisplay
+        orderNoteData={data?.notes as SchemaFields}
+        shippingAddress={data?.shippingAddress || {}}
+      />
     ),
     statusHistory: <div>Status History</div>,
   };

@@ -1595,7 +1595,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
             orderNoteData={response?.data?.notes as Record<string, any>}
             status={getStatus(response?.data?.orderState)}
             shippingAddress={response?.data?.shippingAddress}
-            lines={response?.data?.lines || []}
             customerId={response?.data?.customerId}
           />
         )}
