@@ -95,10 +95,7 @@ export const WelcomeMenu: React.FC<WelcomeMenuProps> = ({
         )}
         {selectedIndex >= 0 && (
           <ZoButton
-            onClick={() => {
-              onSendClick();
-              onClose();
-            }}
+            onClick={onSendClick}
             label={'Send'}
             className="welcome-menu-footer-btn"
           />

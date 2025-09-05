@@ -167,6 +167,16 @@ export const useMobileWhatsappSimulator = ({
     onCloseMenu();
   };
 
+  const onSendWelcomeMenuOption = () => {
+    publishWhatsappMessage({
+      name: customer?.name || '',
+      customerPhone: customer?.telephone?.slice(1) || '',
+      text: quickReply,
+      intent: 'trial',
+    });
+    onCloseWelcomeMenu();
+  };
+
   const publishQuickReply = (contextId: string, text: string) => {
     publishWhatsappMessage({
       name: customer?.name || '',
@@ -412,6 +422,7 @@ export const useMobileWhatsappSimulator = ({
     onOpenMenu,
     onOpenWelcomeMenu,
     onSendMenuClick,
+    onSendWelcomeMenuOption,
     openMenu,
     openWelcomeMenu,
     publishQuickReply,
