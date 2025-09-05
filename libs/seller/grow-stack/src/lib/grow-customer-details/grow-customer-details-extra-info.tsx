@@ -1,10 +1,11 @@
 import React from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
+import { Box } from '@mui/material';
 import { GrowCustomerOrders } from './tabs/grow-customer-orders/grow-customer-orders';
 import { GrowCustomerInvoices } from './tabs/grow-customer-invoices';
 import { GrowCustomerLedgers } from './tabs/grow-customer-ledgers';
-import { Box } from '@mui/material';
+import { GrowCustomerInfoTab } from './tabs/grow-customer-info-tab';
 
 export const GrowCustomerDetailsExtraInfo: React.FC = () => {
   const [value, setValue] = React.useState(0);
@@ -17,16 +18,16 @@ export const GrowCustomerDetailsExtraInfo: React.FC = () => {
     <div className="grow-customer-details-container grow-customer-details-extra-info">
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={value} onChange={handleChange}>
+          <Tab label="Extra Information" />
           <Tab label="Orders" />
           <Tab label="Invoices" />
           <Tab label="Ledgers" />
-          <Tab label="Extra Information" />
         </Tabs>
       </Box>
-      {value === 0 && <GrowCustomerOrders />}
-      {value === 1 && <GrowCustomerInvoices />}
-      {value === 2 && <GrowCustomerLedgers />}
-      {value === 3 && <div></div>}
+      {value === 0 && <GrowCustomerInfoTab />}
+      {value === 1 && <GrowCustomerOrders />}
+      {value === 2 && <GrowCustomerInvoices />}
+      {value === 3 && <GrowCustomerLedgers />}
     </div>
   );
 };
