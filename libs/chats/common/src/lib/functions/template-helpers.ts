@@ -8,6 +8,14 @@ import {
 import { OrderSubTag, PaymentSubTag, SupportSubTag } from '../types';
 import i18next from 'i18next';
 
+const extractSubtype = (url) => {
+  const pathParts = new URL(url)?.pathname?.split('/');
+  const subtype = pathParts.find((part) =>
+    ['official', 'provisional'].includes(part.toLowerCase())
+  );
+  return subtype || 'official';
+};
+
 export const generateMediaParams = (
   type: MessageType,
   data: any,
@@ -18,7 +26,7 @@ export const generateMediaParams = (
       documentType: 'invoice',
       entityId: data?.invoiceId || data?.id,
       mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
-      subType: 'official',
+      subType: data?.docs ? extractSubtype(data?.docs) : 'official',
     };
   }
   // if (
