@@ -57,6 +57,7 @@ import {
   useUpdateQtyOrRemapOrderMutation,
   useCancelOrderMutation,
   useUpdatePoFileMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -91,7 +92,6 @@ import {
   AddProductDrawer,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface HandleDiscountPayload {

@@ -2,6 +2,7 @@ import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import {
   DocumentMimeTypes,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import {
   AddProductGroupModalRef,
@@ -15,7 +16,6 @@ import {
   TopHeader,
   UploadFile,
   useAddProductContext,
-  useGetIsUserPermitted,
   useUpdateAddProductInfo,
 } from '@zonofi/zono-app';
 import React from 'react';

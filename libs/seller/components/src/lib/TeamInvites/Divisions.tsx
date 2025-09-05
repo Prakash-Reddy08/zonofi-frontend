@@ -6,13 +6,13 @@ import {
   useAssignTeamMemberToDivisionMutation,
   getUserId,
   TeamMember,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
 import { SelectDropDown, getTag } from '../MyAccount/selectDropDown';
 import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
 import { ToastObj } from './TeamInviteList';
 import { ToastType } from '@zonofi/seller-design-system';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface DivisionsProps {
   teamMember: TeamMember;

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  useGetIsUserPermitted,
   useReactTableCell,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
@@ -9,6 +8,7 @@ import { KebabMenuCampaignProps } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import {
+  useGetIsUserPermitted,
   ListInputItemOptions,
   SiftScreenEnum,
   clearAppliedFilter,

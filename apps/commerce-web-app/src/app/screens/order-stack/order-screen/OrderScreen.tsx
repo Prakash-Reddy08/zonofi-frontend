@@ -27,6 +27,7 @@ import {
   useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import {
   highlight,
@@ -45,10 +46,7 @@ import {
   Mode,
   OrderNoteDrawer,
 } from '@zonofi/seller-design-system';
-import {
-  UseTableConfigSelector,
-  useGetIsUserPermitted,
-} from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';

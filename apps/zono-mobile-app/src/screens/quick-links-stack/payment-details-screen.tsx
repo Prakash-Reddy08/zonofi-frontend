@@ -23,13 +23,13 @@ import {
   ZONOAPPROUTES,
   MappedPaymentDetailsState,
   usePaymentDetailsData,
-  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import {
   getSelectedPrincipalAccount,
   getUserData,
   useAppSelector,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 
 export const PaymentDetailsScreen: React.FC<

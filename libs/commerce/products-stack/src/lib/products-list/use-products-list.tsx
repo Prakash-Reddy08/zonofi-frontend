@@ -31,6 +31,7 @@ import {
   getWorkspaceId,
   getIsTourActive,
   Product,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -38,10 +39,7 @@ import {
   OfferTooltip,
   ProtectedTouchableOpacity,
 } from '@zonofi/seller-design-system';
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';

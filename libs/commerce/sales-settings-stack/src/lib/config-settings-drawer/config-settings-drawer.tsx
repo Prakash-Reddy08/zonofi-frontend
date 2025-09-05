@@ -41,8 +41,8 @@ import {
   dispatch,
   showToast,
   CatalogueView,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface Details {
   id: string;

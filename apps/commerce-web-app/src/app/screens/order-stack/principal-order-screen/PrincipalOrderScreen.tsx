@@ -48,10 +48,10 @@ import {
   ColumnKey,
   updateMultipleColumnsState,
   ColumnConfig,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
-  useGetIsUserPermitted,
   UseTableConfigSelector,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';

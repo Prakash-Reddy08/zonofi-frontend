@@ -21,7 +21,6 @@ import {
   CampaignCustomerView,
   CampaignProductsView,
   CampaignStackNavProps,
-  useGetIsUserPermitted,
   useCreateCampaign,
   ScreenWrapper,
   SelectedTabData,
@@ -39,6 +38,7 @@ import {
   updateHeaderSteps,
   updateMobileFiltersByScreen,
   useAppSelector,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { camelCase, isEmpty, startCase } from 'lodash';

@@ -16,10 +16,10 @@ import {
   store,
   ErrorVariants,
   useOrgsUpdateCustomersMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Strings } from '../../locales';
-import { useGetIsUserPermitted } from '../get-is-user-permitted';
 
 const firmList = [
   { key: 'first', title: Strings.DETAILS },

@@ -4,6 +4,7 @@ import {
   getCatalogConfig,
   useAppSelector,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase, uniq } from 'lodash';
 import React from 'react';
@@ -19,7 +20,6 @@ import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
 import { Strings } from '../../locales';
 import { Tag, Text, TextInput, TouchableEvent } from '../../common';
-import { useGetIsUserPermitted } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';

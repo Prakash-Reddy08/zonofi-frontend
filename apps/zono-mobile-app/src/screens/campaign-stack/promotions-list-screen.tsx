@@ -12,7 +12,6 @@ import {
   SendCampaignList,
   OfferSchemesView,
   useGetHeaderText,
-  useGetIsUserPermitted,
   BottomNavigationStackNavProps,
   SmartFilterRef,
   SmartFilter,
@@ -35,6 +34,7 @@ import {
   updateTemplateData,
   MobileSiftScreen,
   getTabsCurrentIndex,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { DrawerActions } from '@react-navigation/native';
 import { isAndroid } from '@zonofi/common';

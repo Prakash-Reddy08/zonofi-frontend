@@ -12,13 +12,13 @@ import {
   TexWithTruncate,
   globalStyles,
 } from '@zonofi/shared';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   CampaignAttemptCustomer,
   ListInputItemOptions,
   ListInputItemOptionsWithSearch,
   MetricData,
   SiftScreenEnum,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 interface ModifiedCustomers extends Omit<CampaignAttemptCustomer, 'stats'> {

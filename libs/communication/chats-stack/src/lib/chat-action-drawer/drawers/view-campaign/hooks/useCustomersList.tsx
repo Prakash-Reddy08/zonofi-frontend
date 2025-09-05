@@ -1,7 +1,4 @@
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { customersList } from '../configs/customers';
 import {
   getPaginationKey,
@@ -27,6 +24,7 @@ import {
   MetricData,
   useCampaignCustomerReportDownloadMutation,
   CampaignDetails,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';

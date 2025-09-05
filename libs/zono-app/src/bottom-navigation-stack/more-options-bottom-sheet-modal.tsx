@@ -5,6 +5,7 @@ import {
   getBottomTabBarHeight,
   useAppSelector,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { BlurBackground, Text } from '../common';
@@ -12,7 +13,6 @@ import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { InviteUserType } from '../types';
 import { Strings } from '../locales';
-import { useGetIsUserPermitted } from '../hooks';
 
 interface MoreOptionBottomSheetModalProps {
   onChange: (index: number) => void;

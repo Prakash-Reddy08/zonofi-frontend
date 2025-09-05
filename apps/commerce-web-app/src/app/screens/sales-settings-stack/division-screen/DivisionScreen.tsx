@@ -31,6 +31,7 @@ import {
   useLazyGetHeadDivisionsQuery,
   useGetLoggedInUserType,
   isOpenDrawerProps,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import {
   DivisionAddDrawer,
@@ -47,7 +48,6 @@ import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { ZoButton } from '@zonofi/zo-components';
 
 export const DivisionScreen: React.FC = () => {

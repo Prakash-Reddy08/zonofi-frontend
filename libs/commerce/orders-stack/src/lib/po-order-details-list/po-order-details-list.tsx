@@ -16,11 +16,9 @@ import {
   ColumnConfig,
   ColumnKey,
   useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import {
-  useReactTableCell,
   useGetIsUserPermitted,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
 import _ from 'lodash';
 import { TexWithTruncate } from '@zonofi/shared';
