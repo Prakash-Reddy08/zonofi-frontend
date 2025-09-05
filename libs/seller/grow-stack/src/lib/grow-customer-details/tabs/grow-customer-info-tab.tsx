@@ -3,6 +3,7 @@ import {
   useAppSelector,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
+import { ZoButton } from '@zonofi/zo-components';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -14,42 +15,63 @@ export const GrowCustomerInfoTab: React.FC = () => {
   const [getCustomerDetailsAPI, getCustomerDetailsAPIResponse] =
     useLazySearchCustomerQuery();
 
+  const customerData = getCustomerDetailsAPIResponse?.data;
+
   const otherDetails = [
     {
       label: 'Phone No. 2',
-      value: getCustomerDetailsAPIResponse?.data?.distributorCode || '',
+      value: customerData?.invite?.phone2 || '',
     },
     {
       label: 'Cust. Code',
-      value: getCustomerDetailsAPIResponse?.data?.distributorCode || '',
+      value: customerData?.distributorCode || '',
     },
     {
       label: 'Language',
-      value: getCustomerDetailsAPIResponse?.data?.distributorCode || '',
+      value: customerData?.languageCode
+        ? customerData.languageCode === 'en'
+          ? 'English'
+          : 'Hindi'
+        : '-' || '',
     },
     {
       label: 'Source',
-      value: getCustomerDetailsAPIResponse?.data?.distributorCode || '',
+      value: customerData?.importSource || '',
     },
     {
       label: 'GST Number',
-      value: getCustomerDetailsAPIResponse?.data?.distributorCode || '',
+      value: customerData?.gstin || '',
     },
     {
       label: 'CST Number',
-      value: getCustomerDetailsAPIResponse?.data?.distributorCode || '',
+      value: customerData?.CSTNumber || '',
     },
     {
       label: 'Credit Limit',
-      value: getCustomerDetailsAPIResponse?.data?.distributorCode || '',
+      value: customerData?.grossCreditLimit || '',
     },
     {
       label: 'Credit Days',
-      value: getCustomerDetailsAPIResponse?.data?.distributorCode || '',
+      value: '',
     },
     {
       label: 'Price List',
-      value: getCustomerDetailsAPIResponse?.data?.distributorCode || '',
+      value: '',
+    },
+  ];
+
+  const address = [
+    {
+      label: 'Physical Address',
+      value:
+        `${Object.values(customerData?.physicalAddress || {}).join(', ')}` ||
+        '',
+    },
+    {
+      label: 'Shipping Address',
+      value:
+        `${Object.values(customerData?.shippingAddress || {}).join(', ')}` ||
+        '',
     },
   ];
 
@@ -76,14 +98,13 @@ export const GrowCustomerInfoTab: React.FC = () => {
           {otherDetails?.map((i) => {
             return (
               <div>
-                <span className="primary-font-semibold seller-font-size-regular">
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black">
                   {i?.label}:
                 </span>
-                <input
+                <Input
+                  inputVal={i?.value?.toString()}
                   name={i?.label}
-                  value={i?.value}
-                  disabled
-                  className="primary-font-regular seller-font-size-regular"
+                  disabled={false}
                 />
               </div>
             );
@@ -96,19 +117,67 @@ export const GrowCustomerInfoTab: React.FC = () => {
       </span>
       <div className="grow-customer-details-divider" />
       <div className="grow-customer-details-info-tab-container">
-        <div className="grow-customer-details-info-column"></div>
-        <div className="grow-customer-details-info-column"></div>
+        <div className="grow-customer-details-info-column">
+          {address?.map((i) => {
+            return (
+              <div>
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black">
+                  {i?.label}:
+                </span>
+                <Input
+                  inputVal={i?.value?.toString()}
+                  name={i?.label}
+                  disabled={true}
+                  minWidth={300}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div>
+        <ZoButton
+          onClick={() => {}}
+          label={'Save Changes'}
+          variant="primary"
+          size="small"
+        />
       </div>
     </div>
   );
 };
 
-const Input = ({ inputVal }: { inputVal: string }) => {
+const Input = ({
+  inputVal,
+  disabled,
+  name,
+  minWidth,
+}: {
+  name: string;
+  inputVal: string;
+  disabled?: boolean;
+  minWidth?: number;
+}) => {
   const [val, setVal] = useState('');
   useEffect(() => {
     if (inputVal) {
       setVal(inputVal);
     }
   }, [inputVal]);
-  return <input value={val} onChange={(e) => setVal(e?.target?.value)} />;
+  return (
+    <input
+      value={val}
+      name={name}
+      disabled={disabled}
+      onChange={(e) => setVal(e?.target?.value)}
+      className="primary-font-regular seller-font-size-regular"
+      style={
+        minWidth
+          ? {
+              minWidth: `${minWidth}px`,
+            }
+          : {}
+      }
+    />
+  );
 };

@@ -5,6 +5,10 @@
   margin: 8px;
   overflow: hidden;
 
+  &-span-black {
+    color: #000;
+  }
+
   &-container {
     background-color: #fff;
     border-radius: 10px;
@@ -47,6 +51,7 @@
     gap: 25px;
     display: flex;
     flex-direction: column;
+    flex: none;
   }
 
   &-ledger-details {
@@ -80,11 +85,8 @@
       overflow: scroll;
       padding: 15px;
       flex: 1;
-
-      span {
-        color: #8c8c8c;
-      }
-
+      gap: 10px;
+      
       &-container {
         display: flex;
         flex: 1;
