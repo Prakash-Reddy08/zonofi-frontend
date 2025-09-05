@@ -3,7 +3,11 @@ import { useJTBDTourController } from './use-jtbd-tour-controller';
 import Joyride from 'react-joyride';
 import { JTBDTourTooltip } from './components/jtbd-tour-tooltip';
 import './jtbd-tour-controller.scss';
-import { dispatch, updateCurrentTooltipIndex } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateCurrentTooltipId,
+  updateCurrentTooltipIndex,
+} from '@zonofi/seller-rtk-store';
 
 export const JTBDTourController: React.FC = () => {
   const {
@@ -34,6 +38,7 @@ export const JTBDTourController: React.FC = () => {
       disableScrollParentFix={true}
       callback={(data) => {
         const { action, index, type, status } = data;
+        console.log('test: data: ', data);
 
         if (status === 'running') {
           // This handles when we manually update the step index
@@ -49,10 +54,12 @@ export const JTBDTourController: React.FC = () => {
             dispatch(updateCurrentTooltipIndex(index - 1));
           } else if (action === 'close' && status === 'running') {
             setHoldTourRun(true);
+            dispatch(updateCurrentTooltipId(''));
             dispatch(updateCurrentTooltipIndex(1));
           }
         } else if (type === 'tour:end') {
-          if (status === 'finished') {
+          if (status === 'finished' || status === 'skipped') {
+            dispatch(updateCurrentTooltipId(''));
             dispatch(updateCurrentTooltipIndex(1));
           }
           // Don't do anything for 'skipped' status since we handle skips manually
