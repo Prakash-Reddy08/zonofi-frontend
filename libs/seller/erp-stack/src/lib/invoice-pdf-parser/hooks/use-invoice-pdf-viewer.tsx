@@ -223,7 +223,11 @@ export const useInvoicePDFViewer = () => {
     return highlightAreas.filter((area) => area.category === category);
   };
 
-  const updateOptionsAndGetCoordinates = (value: string, index: number) => {
+  const updateOptionsAndGetCoordinates = (
+    value: string,
+    index: number,
+    isCustom?: boolean
+  ) => {
     const updatedOptions = [...invoiceDetailsOptions];
     updatedOptions.forEach((opt) => {
       if (opt.extractedValue === '') {
@@ -243,6 +247,7 @@ export const useInvoicePDFViewer = () => {
       body: {
         fieldName: updatedOptions[index]?.label?.replace(/\s/g, ''), // removing spaces
         regex: value,
+        isCustomRegex: isCustom,
       },
       category: updatedOptions[index]?.label,
     });

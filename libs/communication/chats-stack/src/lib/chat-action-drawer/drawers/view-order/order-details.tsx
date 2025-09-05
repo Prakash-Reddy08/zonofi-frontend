@@ -21,6 +21,7 @@ import {
   useGetProductsListMutation,
   useGetLoggedInUserType,
   useCancelOrderMutation,
+  SchemaFields,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
@@ -95,6 +96,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   editOrderInParentDrawer,
   getOrder,
 }) => {
+  console.log('data : ', data);
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
 
@@ -341,7 +343,12 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         lines={filteredData}
       />
     ),
-    otherDetails: <OrderNoteDisplay orderNoteData={data?.notes} />,
+    otherDetails: (
+      <OrderNoteDisplay
+        orderNoteData={data?.notes as SchemaFields}
+        shippingAddress={data?.shippingAddress || {}}
+      />
+    ),
     statusHistory: <div>Status History</div>,
   };
 

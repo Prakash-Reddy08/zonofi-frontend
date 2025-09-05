@@ -27,6 +27,10 @@ import * as XLSX from 'xlsx';
 import * as fs from 'fs';
 import { CronJob } from 'cron';
 import { blobToBase64, convertToBlob } from './helpers';
+import {
+  saveVoucherNumbersToFile,
+  isVoucherNumberMatching,
+} from './helpers/voucher-helpers';
 import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
 import { initLogManager, writeLog } from './logging';
 
@@ -203,7 +207,7 @@ export default class App {
     const menu = Menu.buildFromTemplate(menuTemplate);
 
     // Set the menu for the application
-    Menu.setApplicationMenu(menu);
+    // Menu.setApplicationMenu(menu);
     App.mainWindow.setMenu(menu);
 
     // Debug: Log menu creation
@@ -518,6 +522,8 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
+          const savedPreferences = loadPreferences();
+          const currentCompanyName = savedPreferences?.settings?.companyName;
 
           console.log('hostname: ', hostname);
           if (response?.data) {
@@ -544,36 +550,50 @@ export default class App {
                 const maxAlterId = Math.max(...alterIds);
                 console.log('Highest ALTERID:', maxAlterId);
 
-                const savedPreferences = loadPreferences();
                 const currentCompany = savedPreferences?.settings?.companyName;
                 const currentCompanyName =
                   savedPreferences?.settings?.companyName;
 
-                if (currentCompanyName) {
-                  if (
-                    !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
-                    !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
-                    !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
-                      currentCompanyName
-                    ] ||
-                    savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
-                      currentCompanyName
-                    ] < maxAlterId
-                  ) {
-                    savePreferences({
-                      ...savedPreferences,
-                      TEMP_VOUCHERS_ALTERID: {
-                        ...savedPreferences.TEMP_VOUCHERS_ALTERID,
-                        [workspaceId]: {
-                          ...(savedPreferences.TEMP_VOUCHERS_ALTERID?.[
-                            workspaceId
-                          ] || {}),
-                          [currentCompanyName]: maxAlterId,
-                        },
+                const voucherNumbers = vouchers.map((voucher) => {
+                  return voucher?.VOUCHERNUMBER?.[0] || voucher?.VOUCHERNUMBER;
+                });
+                const extractedVoucherNumbers = voucherNumbers.filter(Boolean);
+
+                saveVoucherNumbersToFile(
+                  extractedVoucherNumbers,
+                  currentCompanyName,
+                  app.getPath('userData')
+                );
+
+                if (
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
+                    currentCompanyName
+                  ] ||
+                  savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
+                    currentCompanyName
+                  ] < maxAlterId
+                ) {
+                  savePreferences({
+                    ...savedPreferences,
+                    TEMP_VOUCHERS_ALTERID: {
+                      ...savedPreferences.TEMP_VOUCHERS_ALTERID,
+                      [workspaceId]: {
+                        ...(savedPreferences.TEMP_VOUCHERS_ALTERID?.[
+                          workspaceId
+                        ] || {}),
+                        [currentCompanyName]: maxAlterId,
                       },
-                    });
-                  }
+                    },
+                  });
                 }
+              } else {
+                saveVoucherNumbersToFile(
+                  [],
+                  currentCompanyName,
+                  app.getPath('userData')
+                );
               }
             });
             return response?.data;
@@ -586,6 +606,22 @@ export default class App {
         }
       }
     );
+
+    ipcMain.handle('voucherNumbersReset', async () => {
+      try {
+        const savedPreferences = loadPreferences();
+        const currentCompanyName = savedPreferences?.settings?.companyName;
+        saveVoucherNumbersToFile(
+          [],
+          currentCompanyName,
+          app.getPath('userData')
+        );
+        return { success: true };
+      } catch (error) {
+        console.error('Error resetting voucher numbers:', error);
+        return { success: false, error: error.message };
+      }
+    });
 
     ipcMain.handle(
       'getTrailBalance',
@@ -1271,10 +1307,18 @@ export default class App {
                     '.png': 'image/png',
                   }[ext] || 'application/octet-stream';
 
+                // Check if voucher number matches for PDF files
+                let isSftpUpload = false;
+                if (savedPreferences?.userData?.selectedErpType === 'TALLY') {
+                  const userDataPath = app.getPath('userData');
+                  isSftpUpload = !isVoucherNumberMatching(file, userDataPath);
+                }
+
                 return {
                   fileName: file,
                   base64Content,
                   fileType,
+                  isSftpUpload,
                 };
               } catch (error) {
                 console.error('Error processing file:', file, error);

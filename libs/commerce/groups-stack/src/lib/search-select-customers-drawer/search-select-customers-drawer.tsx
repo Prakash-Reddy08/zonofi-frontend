@@ -3,7 +3,7 @@ import {
   CustomHeader,
   EmptyView,
 } from '@zonofi/seller-design-system';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   AllInclusiveTable,
   Avatar,
@@ -84,6 +84,12 @@ export const SearchSelectCustomersDrawer: React.FC<
   onAddGroupMember,
   selectedMember,
 }) => {
+  useEffect(() => {
+    if (drawerOpen) {
+      setSelectedIds([]);
+    }
+  }, [drawerOpen]);
+
   const formatAddress = (obj: any) => {
     let addr: any = {};
     try {
@@ -138,6 +144,7 @@ export const SearchSelectCustomersDrawer: React.FC<
         item?.customerLifeCycleGroups &&
         item?.customerLifeCycleGroups?.length > 0
           ? item.customerLifeCycleGroups?.map((group) => ({
+              emoji: group?.emojiId,
               backgroundColor: '#F5F5F5',
               color: '#000',
               text: group?.name,
@@ -235,8 +242,32 @@ export const SearchSelectCustomersDrawer: React.FC<
           </Tooltip>
         ),
         routes: <Chips tags={routeChips} limit={2} />,
-        segments: <Chips tags={segmentsChips} limit={2} />,
-        groups: <Chips tags={groupChips} limit={2} />,
+        segments: (
+          <div
+            style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
+          >
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                gap: 4,
+              }}
+            >
+              <GetString text={'S:'} fontColor="#8C8C8C" fontSize="8px" />
+              <Chips tags={segmentsChips} limit={2} />
+            </div>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                gap: 4,
+              }}
+            >
+              <GetString text={'LC:'} fontColor="#8C8C8C" fontSize="8px" />
+              <Chips tags={groupChips} limit={2} />
+            </div>
+          </div>
+        ),
         address:
           address?.length > 39 ? (
             <Tooltip
@@ -429,6 +460,7 @@ export const SearchSelectCustomersDrawer: React.FC<
                 treeInputItemOptions: [
                   TreeInputItemOptions.threadRoutes,
                   TreeInputItemOptions.threadSegments,
+                  TreeInputItemOptions.threadCustomerLifeCycleGroups,
                 ],
                 stringInputItemOptions: [
                   StringInputItemOptions.customerCode,

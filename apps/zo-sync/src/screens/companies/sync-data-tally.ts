@@ -157,7 +157,6 @@ export const useSyncData = () => {
       await window.electron?.logCompany(activeCompanyName);
       await updatePreviousCompanyPreferences(finalSelectedCompany);
 
-      await handleInvoiceDocuments(pref, fetchAndUploadLocalFiles);
       await handleProductsAndCustomers(
         pref,
         config,
@@ -185,6 +184,7 @@ export const useSyncData = () => {
         companyCode,
         sellerWorkspaceId
       );
+      await handleInvoiceDocuments(pref, fetchAndUploadLocalFiles);
       await handleManualSyncCompletion(isManual);
       handleNavigationAfterSync(erpSystemCode, config, navigate, isManual);
       // Upload log files

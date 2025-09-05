@@ -1408,18 +1408,19 @@ export const ordersApi = Api.injectEndpoints({
     getOrderNote: builder.query<any, { sellerWorkspaceId: string }>({
       query(args) {
         return {
-          url: `commerce-v2/orders/metaSchema/${args.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/metaSchema/${args.sellerWorkspaceId}`,
           method: 'GET',
+          params: args,
         };
       },
     }),
     createOrderNote: builder.mutation<any, CreateOrderNoteRequest>({
       query(args) {
         return {
-          url: `commerce-v2/orders/metaSchema/${args.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/metaSchema/${args.sellerWorkspaceId}`,
           method: 'POST',
           body: args.body,
-          parms: args.params,
+          params: args.params,
         };
       },
     }),
