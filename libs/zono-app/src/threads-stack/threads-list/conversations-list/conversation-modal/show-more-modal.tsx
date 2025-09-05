@@ -1,4 +1,4 @@
-import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
+import { forwardRef, Ref, useEffect, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper, Divider, Text } from '../../../../common';
@@ -16,6 +16,7 @@ import {
   useAppSelector,
   useUpdateStatusMutation,
 } from '@zonofi/seller-rtk-store';
+import { ModalHeaderWithClose } from './modal-header-with-close';
 
 interface ShowMoreModalProps {
   id: string;
@@ -120,39 +121,11 @@ export const ShowMoreModal = forwardRef(
             { backgroundColor: colors['lightTheme'].whisperBlue },
           ]}
         >
-          <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mB16]}
-          >
-            <View>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold18,
-                  { color: colors['lightTheme'].jetBlack },
-                ]}
-              >
-                {Strings.MORE}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular14,
-                  { color: colors['lightTheme'].textFive },
-                ]}
-              >
-                {name}
-              </Text>
-            </View>
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={[
-                globalStyles.p6,
-                globalStyles.borderRd100,
-                { backgroundColor: colors['lightTheme'].mistGray },
-              ]}
-              onPress={handleClose}
-            >
-              <SVGS.CrossBlack width={16} height={16} />
-            </TouchableOpacity>
-          </View>
+          <ModalHeaderWithClose
+            title={Strings.MORE}
+            subTitle={name}
+            handleClose={handleClose}
+          />
 
           {modalType === MoreModalType.PARENT ? (
             <TouchableOpacity

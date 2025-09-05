@@ -20,7 +20,7 @@ import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { ActiveCheckInModal } from '../sales-stack';
 import { Toast } from '../common';
 import { CustomerSuccessModal } from '../customer-stack';
-import { ShowMoreModal } from './threads-list';
+import { AssignTeamMembersModal, ShowMoreModal } from './threads-list';
 
 interface ThreadsModalGroupProps {
   filterScreen?: MobileSiftScreen;
@@ -147,6 +147,11 @@ export const ThreadsModalGroup = forwardRef(
           {...conversationItem}
           status={conversationItem?.status ?? ''}
           onClose={() => moreOptionModalRef?.current?.dismiss()}
+        />
+        <AssignTeamMembersModal
+          ref={assignMembersModalRef}
+          {...conversationItem}
+          onClose={() => assignMembersModalRef?.current?.dismiss()}
         />
         <ActiveCheckInModal ref={activeCheckInModalRef} variant="threads" />
         <CustomerSuccessModal ref={customerSuccessModalRef} {...customer} />
