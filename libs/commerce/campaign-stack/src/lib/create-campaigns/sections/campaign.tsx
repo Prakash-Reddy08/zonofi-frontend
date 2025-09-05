@@ -7,9 +7,7 @@ import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
 import {
   CampaignActionType,
-  CampaignCustomer,
   CampaignDataProps,
-  Product,
 } from '@zonofi/seller-rtk-store';
 import { AudienceType } from '../views/audience-type';
 
@@ -24,7 +22,6 @@ import {
   VideoThumbnail,
   globalStyles,
 } from '@zonofi/shared';
-import Switch from 'react-js-switch';
 import { TemMemberListState } from '../hooks/useTeamMembers';
 
 interface CampaignProps {

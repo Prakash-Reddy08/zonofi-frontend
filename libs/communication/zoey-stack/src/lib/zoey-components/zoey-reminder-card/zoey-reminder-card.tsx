@@ -1,11 +1,10 @@
 import React, { useContext } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-import { ZoeyActionButton } from '../../zoey-components';
+import { ZoeyActionButton } from '../zoey-action-button/zoey-action-button';
 import './zoey-reminder-card.scss';
 import {
   dispatch,
-  updateActiveZoAIMessageData,
   updateChatActionDrawer,
   updateZoeyOrderStatus,
   updateZoeyScreen,
@@ -36,7 +35,7 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
               btnText="View Invoices"
               btnIcon={<COMMS_SVGS.AirplaneOutline />}
               onClick={() => {
-                dispatch(updateActiveZoAIMessageData(data));
+                // dispatch(updateActiveZoAIMessageData(data));
                 dispatch(updateZoeyScreen('pendingInvoices'));
                 dispatch(
                   updateChatActionDrawer({
@@ -55,7 +54,7 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
               btnText="View Orders"
               btnIcon={<COMMS_SVGS.AirplaneOutline />}
               onClick={() => {
-                dispatch(updateActiveZoAIMessageData(data));
+                // dispatch(updateActiveZoAIMessageData(data));
 
                 if (data?.status === 'AddingItems') {
                   dispatch(updateZoeyScreen('pendingDraftOrders'));

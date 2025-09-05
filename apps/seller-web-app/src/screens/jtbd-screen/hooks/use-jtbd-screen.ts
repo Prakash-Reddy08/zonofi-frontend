@@ -18,10 +18,10 @@ import {
   updateIsTourActive,
   useAppSelector,
   useFetchEventsMutation,
+  getTourProgress,
 } from '@zonofi/seller-rtk-store';
-import { getTourProgress } from '@zonofi/seller-tour-stack';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_PNGS } from '@zonofi/shared';
-import { CHECKLIST_NAV_MAP } from 'apps/seller-web-app/src/navigation/sidebar/helpers/checklist-nav-map';
+import { CHECKLIST_NAV_MAP } from '../../../navigation/sidebar/helpers/checklist-nav-map';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 

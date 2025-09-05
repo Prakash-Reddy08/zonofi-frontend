@@ -33,12 +33,10 @@ import {
   updateCurrentChannel,
   getTourDataFromFirbase,
   getActiveChecklistItemIndex,
-} from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES } from '@zonofi/shared';
-import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
-} from '@zonofi/seller-tour-stack';
+} from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 /**
  * Processes campaign templates and returns filtered template data

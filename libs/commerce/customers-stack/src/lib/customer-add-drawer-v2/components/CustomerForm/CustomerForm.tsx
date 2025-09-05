@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronRight, Check } from 'lucide-react';
-
 import { ZoInputText, ZoButton } from '@zonofi/zo-components';
 import {
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
-  Customer,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -17,6 +15,7 @@ import {
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
   updateShowChecklistCompletionModal,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -25,7 +24,6 @@ import {
   CompleteCustomerFormData,
   CustomerAttribute,
 } from '../../types';
-import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
 import {
   CustomBeacon,
   CustomSvg,
@@ -34,7 +32,6 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface CustomerFormProps {
   formData: CompleteCustomerFormData;

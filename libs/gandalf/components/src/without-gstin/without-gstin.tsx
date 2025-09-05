@@ -1,14 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
-import { ZoSelect } from '../zo-select-temp/zo-select-temp';
-import { ZoTooltip } from '../zo-tooltip-temp/zo-tooltip-temp';
 import './without-gstin.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
-import { useLazyGetAllStatesQuery } from '@zonofi/seller-rtk-store/cfa/api';
+import { useLazyGetAllStatesQuery } from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
 import { isEmpty } from 'lodash';
 import { JTBDEventType } from '@zonofi/seller-rtk-store';

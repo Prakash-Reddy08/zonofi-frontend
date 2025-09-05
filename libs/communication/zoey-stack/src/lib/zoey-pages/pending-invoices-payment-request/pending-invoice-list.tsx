@@ -1,14 +1,10 @@
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   Invoice,
-  InvoiceRequest,
-  getActiveZoAIMessageData,
-  getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
   useGetAllInvoiceMutation,
-  useLazyGetInvoiceListQuery,
   ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
@@ -72,7 +68,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
-  const activeZoAIMessageData = useAppSelector(getActiveZoAIMessageData);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [hasMoreInvoices, setHasMoreInvoices] = useState<boolean>(true);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
