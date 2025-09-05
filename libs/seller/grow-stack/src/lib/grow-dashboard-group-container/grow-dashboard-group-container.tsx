@@ -1,6 +1,10 @@
 import React from 'react';
 import './grow-dashboard-group-container.scss';
-import { KebabMenu } from '@zonofi/zo-components';
+import {
+  KebabMenu,
+  KebabMenuCampaignProps,
+  KebabMenuProps,
+} from '@zonofi/zo-components';
 import { Draggable, Droppable } from '@hello-pangea/dnd';
 
 interface GrowDashboardGroupContainerProps {
@@ -9,11 +13,21 @@ interface GrowDashboardGroupContainerProps {
   id: string;
   index: number;
   onLoadMore?: (groupId: string) => void;
+  getKebabMenuOptions?: (
+    groupId: string
+  ) => KebabMenuProps['options'] | KebabMenuCampaignProps['options'];
 }
 
 export const GrowDashboardGroupContainer: React.FC<
   GrowDashboardGroupContainerProps
-> = ({ children, categoryName, id, index, onLoadMore }) => {
+> = ({
+  children,
+  categoryName,
+  id,
+  index,
+  onLoadMore,
+  getKebabMenuOptions,
+}) => {
   return (
     <Draggable draggableId={id} index={index}>
       {(provided, snapshot) => (
@@ -36,7 +50,7 @@ export const GrowDashboardGroupContainer: React.FC<
             {/* <div className="grow-dashboard-group-container-header-count primary-font-bold">
               {count}
             </div> */}
-            <KebabMenu options={[]} />
+            <KebabMenu options={getKebabMenuOptions?.(id) || []} />
           </div>
 
           <Droppable droppableId={id} type="ITEM">

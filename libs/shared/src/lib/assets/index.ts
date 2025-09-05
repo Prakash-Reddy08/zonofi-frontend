@@ -788,7 +788,7 @@ import BilledOrder from './svgs/billed-order.svg';
 import DispatchedOrder from './svgs/dispatched-order.svg';
 import OrderIconBlack from './svgs/order-new.svg';
 import ChatGrey from './svgs/chat-grey.svg';
-
+import Move from './svgs/move.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1573,6 +1573,7 @@ export const SHARED_SVGS = {
   ChatGrey,
   WhatsappOutlinedIcon,
   NotifyCustomersIcon,
+  Move,
 };
 
 export * from './svgs/sidebar-icons';
