@@ -128,7 +128,7 @@ export const CustomerHeaderComponent: React.FC<
             ]}
             hitSlop={globalStyles.hitSlopStyle}
           >
-            <SVGS.PhoneBlack />
+            <SVGS.PhoneDial width={16} height={16} />
           </TouchableOpacity>
         </View>
       </View>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import {
   ConversationData,
@@ -13,13 +13,13 @@ import {
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
 } from '@zonofi/seller-rtk-store';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { EmptyStateView, ListShimmerLoader } from '../../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../../../constants';
 import { ChipFilter } from '../../../smart-filter';
 import { usePagination } from '../../../helpers';
 import { ActivityIndicator } from 'react-native-paper';
@@ -34,6 +34,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
   onMorePress,
   onAssignMemberPress,
 }) => {
+  const navigation = useNavigation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentConversation = useAppSelector(getCurrentConversation);
 
@@ -109,7 +110,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
       return () => {
         resetPageNo();
         setNextToken(undefined);
-        dispatch(updateCurrentConversation(null));
       };
     }, []),
   );
@@ -211,7 +211,14 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
             <ConversationCard
               key={item?.conversationId}
               item={item}
-              onItemPress={() => {}}
+              onItemPress={() => {
+                dispatch(updateCurrentConversation(item));
+
+                // @ts-ignore
+                navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+                  screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,
+                });
+              }}
               onMorePress={(id, name, status) =>
                 onMorePress({ id, name, status })
               }

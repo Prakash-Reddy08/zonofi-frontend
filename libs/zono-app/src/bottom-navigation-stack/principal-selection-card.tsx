@@ -309,7 +309,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
                 )
               }
             >
-              <SVGS.WhatsAppIcon />
+              <SVGS.WhatsAppIcon width={30} height={30} />
             </TouchableOpacity>
           )}
           <TouchableOpacity
