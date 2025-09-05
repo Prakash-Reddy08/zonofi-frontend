@@ -283,18 +283,20 @@ import NoCustomerColored from './no_customer_colored.svg';
 import Share from './share.svg';
 import UserGreen from './user-green.svg';
 import ThreeDotFrame from './three-dot-frame.svg';
-import UserFrame from './user-frame.svg';
+import UserPurpleFrame from './user-purple-frame.svg';
 import ChangeStatus from './change-status.svg';
 import ChatMessagePurple from './chat_message-purple.svg';
 import FlagGreen from './flag-green.svg';
 import SandTimerBrown from './sand-timer-brown.svg';
+import UserGrayFrame from './user-gray-frame.svg';
 
 export const SVGS = {
+  UserGrayFrame,
   SandTimerBrown,
   FlagGreen,
   ChatMessagePurple,
   ChangeStatus,
-  UserFrame,
+  UserPurpleFrame,
   ThreeDotFrame,
   UserGreen,
   NoCustomerColored,

@@ -159,6 +159,8 @@ export enum UserType {
   CFA = 'CFA',
   SALES = 'Sales',
   MEMBER = 'Member',
+  OWNER = 'TeamOwner',
+  MEMBER_S = 'M',
 }
 
 enum InviteStatus {

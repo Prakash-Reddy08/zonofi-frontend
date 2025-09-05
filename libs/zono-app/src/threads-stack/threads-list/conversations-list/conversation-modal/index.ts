@@ -1,2 +1,2 @@
-export * from './show-more-modal';
+export * from './change-status-modal';
 export * from './assign-team-members-modal';

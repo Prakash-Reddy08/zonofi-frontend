@@ -18,7 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ModalHeaderWithClose } from './modal-header-with-close';
 
-interface ShowMoreModalProps {
+interface ChangeStatusModalProps {
   id: string;
   name: string;
   status: string;
@@ -57,8 +57,8 @@ const statusChildOptions = [
   },
 ];
 
-export const ShowMoreModal = forwardRef(
-  (props: ShowMoreModalProps, ref: Ref<BottomSheetModal>) => {
+export const ChangeStatusModal = forwardRef(
+  (props: ChangeStatusModalProps, ref: Ref<BottomSheetModal>) => {
     const workspaceId = useAppSelector(getWorkspaceId);
 
     const [modalType, setModalType] = useState(MoreModalType.PARENT);
@@ -166,10 +166,9 @@ export const ShowMoreModal = forwardRef(
                 const isSelected = item.status === selectedStatus;
 
                 return (
-                  <>
+                  <View key={item.key}>
                     <TouchableOpacity
                       activeOpacity={0.7}
-                      key={item.key}
                       style={[
                         globalStyles.flexRowAlCenterJcSpaceBetn,
                         globalStyles.pV16,
@@ -217,7 +216,7 @@ export const ShowMoreModal = forwardRef(
                         ]}
                       />
                     )}
-                  </>
+                  </View>
                 );
               })}
             </View>

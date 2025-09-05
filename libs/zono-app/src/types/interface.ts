@@ -154,7 +154,11 @@ export interface ThreadScreenModalRef {
     address?: string;
     routeName?: string;
   }) => void;
-  onShowMoreModal: (val: { id: string; name: string; status: string }) => void;
+  onChangeStatusModal: (val: {
+    id: string;
+    name: string;
+    status: string;
+  }) => void;
   onAssignMembersModal: (val: { id: string; name: string }) => void;
 }
 

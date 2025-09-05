@@ -63,7 +63,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       {
         key: 'assign',
         label: Strings.ASSIGN_MEMBERS,
-        icon: <SVGS.UserFrame />,
+        icon: <SVGS.UserPurpleFrame />,
         bgColor: colors['lightTheme'].lightPurple,
         borderStyles: {
           borderTopRightRadius: 6,

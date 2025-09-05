@@ -20,7 +20,7 @@ import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { ActiveCheckInModal } from '../sales-stack';
 import { Toast } from '../common';
 import { CustomerSuccessModal } from '../customer-stack';
-import { AssignTeamMembersModal, ShowMoreModal } from './threads-list';
+import { AssignTeamMembersModal, ChangeStatusModal } from './threads-list';
 
 interface ThreadsModalGroupProps {
   filterScreen?: MobileSiftScreen;
@@ -95,7 +95,7 @@ export const ThreadsModalGroup = forwardRef(
         setCustomer(val);
         customerSuccessModalRef.current?.present();
       },
-      onShowMoreModal: (val) => {
+      onChangeStatusModal: (val) => {
         setConversationItem(val);
         moreOptionModalRef?.current?.present();
       },
@@ -142,16 +142,29 @@ export const ThreadsModalGroup = forwardRef(
             customAppliedFilter={{ treeFilter: appliedTreeFilters }}
           />
         )}
-        <ShowMoreModal
+        <ChangeStatusModal
           ref={moreOptionModalRef}
           {...conversationItem}
           status={conversationItem?.status ?? ''}
-          onClose={() => moreOptionModalRef?.current?.dismiss()}
+          onClose={() => {
+            setConversationItem({
+              id: '',
+              name: '',
+              status: '',
+            });
+            moreOptionModalRef?.current?.dismiss();
+          }}
         />
         <AssignTeamMembersModal
           ref={assignMembersModalRef}
           {...conversationItem}
-          onClose={() => assignMembersModalRef?.current?.dismiss()}
+          onClose={() => {
+            setConversationItem({
+              id: '',
+              name: '',
+            });
+            assignMembersModalRef?.current?.dismiss();
+          }}
         />
         <ActiveCheckInModal ref={activeCheckInModalRef} variant="threads" />
         <CustomerSuccessModal ref={customerSuccessModalRef} {...customer} />
