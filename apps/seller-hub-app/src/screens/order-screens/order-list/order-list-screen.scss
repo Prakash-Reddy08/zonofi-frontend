@@ -5,6 +5,8 @@
   flex: 1;
   gap: 8px;
   padding: 14px 16px;
+  box-sizing: border-box;
+  width: 100%;
 
   &-search-result {
     align-self: flex-start;
