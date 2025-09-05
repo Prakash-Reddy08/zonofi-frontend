@@ -1,6 +1,6 @@
 import { combineReducers } from '@reduxjs/toolkit';
 import { Api } from '../api/root-api';
-import { userSlice } from '../auth';
+import { userSlice } from '../auth/slice';
 import { eventsSlice } from '../events';
 import { invoiceSlice } from '../invoice';
 import { ledgerSlice } from '../ledger';
@@ -18,7 +18,7 @@ import { schemesSlice } from '../schemes';
 import { productsSlice } from '../products';
 import { dayBookSlice } from '../daybook';
 import { customersSlice } from '../customers';
-import { filtersSlice } from '../filter';
+import { filtersSlice } from '../filter/slice';
 import { importsSlice } from '../imports';
 import { tableConfigSlice } from '../table-config';
 import { returnsSlice } from '../returns';
@@ -45,14 +45,16 @@ import { beatPlanSlice } from '../beat-plans/slice';
 import { jtbdTourSlice } from '../jtbd-3.0';
 
 const appReducer = combineReducers({
-  [userViewPreferenceSlice.name]: userViewPreferenceSlice.reducer,
   [Api.reducerPath]: Api.reducer,
-  [tourSlice.name]: tourSlice.reducer,
   [userSlice.name]: userSlice.reducer,
+  [workspaceSlice.name]: workspaceSlice.reducer,
+  [filtersSlice.name]: filtersSlice.reducer,
+  [tableConfigSlice.name]: tableConfigSlice.reducer,
+  [userViewPreferenceSlice.name]: userViewPreferenceSlice.reducer,
+  [tourSlice.name]: tourSlice.reducer,
   [toastSlice.name]: toastSlice.reducer,
   [paymentSlice.name]: paymentSlice.reducer,
   [invoiceSlice.name]: invoiceSlice.reducer,
-  [workspaceSlice.name]: workspaceSlice.reducer,
   [ledgerSlice.name]: ledgerSlice.reducer,
   [eventsSlice.name]: eventsSlice.reducer,
   [userPreferenceSlice.name]: userPreferenceSlice.reducer,
@@ -66,9 +68,7 @@ const appReducer = combineReducers({
   [schemesSlice.name]: schemesSlice.reducer,
   [productsSlice.name]: productsSlice.reducer,
   [dayBookSlice.name]: dayBookSlice.reducer,
-  [filtersSlice.name]: filtersSlice.reducer,
   [importsSlice.name]: importsSlice.reducer,
-  [tableConfigSlice.name]: tableConfigSlice.reducer,
   [returnsSlice.name]: returnsSlice.reducer,
   [superAdminSlice.name]: superAdminSlice.reducer,
   [commsSlice.name]: commsSlice.reducer,

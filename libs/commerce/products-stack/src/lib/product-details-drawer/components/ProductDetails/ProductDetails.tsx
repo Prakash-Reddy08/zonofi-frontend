@@ -15,13 +15,13 @@ import {
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import './ProductDetails.scss';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { Tooltip } from '@mui/material';
 import { Spinner } from '@zonofi/seller-design-system';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface ProductDetailsProps {
   onClose?: () => void;

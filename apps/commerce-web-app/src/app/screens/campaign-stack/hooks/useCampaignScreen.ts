@@ -6,7 +6,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
-import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import {
   ListInputItemOptions,
@@ -23,16 +23,12 @@ import {
   useAppSelector,
   useGetAllCampaignsMutation,
   useLazyGetCampaignFiltersQuery,
-  useCreateCampaignMutation,
   usePublishCampaignMutation,
   getEpochRangeWithScreen,
   EpochScreenType,
-  updateEpochTimeWithScreen,
-  updateCalendarInputItem,
   CampaignActionType,
   useGetRevenueReportMutation,
   useGetCampaignReportMutation,
-  useLazyGetWabaUsersListQuery,
   getAllConnectedWabaAccounts,
   useLazyGetConnectedUsersDataApiQuery,
   ScreenNameEnums,
@@ -40,19 +36,16 @@ import {
   getActiveTourTooltipIndex,
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
-  updateShowChecklistCompletionModal,
   updateActiveTourTooltipIndex,
   useDeleteCampaignMutation,
   getUserPermissions,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
-import { debounce, isEmpty } from 'lodash';
+import { debounce } from 'lodash';
 import moment from 'moment';
 import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
 
 export const useCampaingScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);

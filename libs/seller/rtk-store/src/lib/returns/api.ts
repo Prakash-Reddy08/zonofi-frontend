@@ -15,17 +15,13 @@ import {
   UploadReturnFileResponse,
   DownloadReturnOrderBody,
 } from './model';
-import {
-  addListInputItems,
-  deleteListInputItem,
-  InputItem,
-  ListInputItemOptions,
-} from '../filter';
+import { addListInputItems, deleteListInputItem } from '../filter/slice';
+import { InputItem, ListInputItemOptions } from '../filter/model';
 import {
   AllReturnTypes,
   CategoryEnum,
   ReturnOrderLineStatusEnum,
-} from '../helpers';
+} from './model';
 
 export const returnsApi = Api.injectEndpoints({
   endpoints: (builder) => ({

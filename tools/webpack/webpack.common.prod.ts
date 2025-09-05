@@ -1,7 +1,8 @@
-import webpack, { Configuration, IgnorePlugin } from 'webpack';
+import { Configuration, IgnorePlugin } from 'webpack';
 import TerserPlugin from 'terser-webpack-plugin';
 import LodashModuleReplacementPlugin from 'lodash-webpack-plugin';
 import WebpackObfuscator from 'webpack-obfuscator';
+const CircularDependencyPlugin = require('circular-dependency-plugin');
 import {
   applyCommonConfig,
   createBabelRule,
@@ -56,6 +57,24 @@ export function applyProdConfig(
         stringArrayShuffle: true,
         unicodeEscapeSequence: true,
         ...customOptions.obfuscationOptions,
+      })
+    );
+  }
+
+  if (customOptions.verifyCircularDependency) {
+    config.plugins.push(
+      new CircularDependencyPlugin({
+        // Exclude detection in node_modules
+        exclude: /node_modules/,
+        // Show warning or error
+        failOnError: true, // ❌ fail the build on circular deps
+        // Include warnings in webpack output
+        onDetected({ paths, compilation }) {
+          compilation.errors.push(
+            new Error(`Circular dependency detected:\n${paths.join(' -> ')}`)
+          );
+        },
+        cwd: process.cwd(),
       })
     );
   }

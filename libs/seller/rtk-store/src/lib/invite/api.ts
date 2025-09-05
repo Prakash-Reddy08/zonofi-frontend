@@ -1,6 +1,5 @@
 import { Api } from '../api/root-api';
 import { updateUser } from '../auth';
-import { store } from '../root';
 import { workspaceApi } from '../workspace';
 import {
   PrincipalInvite,

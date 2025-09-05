@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import {
   ArithmeticOperatorInputOptions,
   BooleanInputItem,
@@ -423,7 +423,7 @@ export const filtersSlice = createSlice({
         undefined;
 
       const setSelectedToFalse = (obj: any) => {
-        for (let key in obj) {
+        for (const key in obj) {
           if (typeof obj[key] === 'object' && obj[key] !== null) {
             setSelectedToFalse(obj[key]);
           } else if (key === 'selected' && obj[key] === true) {

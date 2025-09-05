@@ -20,6 +20,7 @@ export interface CustomWebpackOptions {
   enableTerser?: boolean;
   terserOptions?: Record<string, unknown>;
   optimization?: Configuration['optimization'];
+  verifyCircularDependency?: boolean;
 }
 /**
  * Apply common webpack configuration

@@ -1,4 +1,3 @@
-import { MultiToastType, actionToastContent } from '../helpers';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -41,7 +40,6 @@ import {
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
-  WhatsappWebhookRequest,
   SendWhatsappMessageResponse,
   SendWhatsappMessageRequest,
   GetBotResponsesRequest,
@@ -56,9 +54,12 @@ import {
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
-import { updateShowRoutes } from '../thread';
+import { updateShowRoutes } from '../thread/slice';
 import { isNull } from 'lodash';
-import { SiftScreenEnum, updateSiftByScreen } from '../filter';
+import { updateSiftByScreen } from '../filter/slice';
+import { SiftScreenEnum } from '../filter/model';
+import { actionToastContent } from '../utils/helpers/action-toast-content';
+import { MultiToastType } from '../utils/helpers/enum';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -279,7 +280,7 @@ export const communicationApi = Api.injectEndpoints({
             actionPerformed: request.id ? 'edited' : 'created',
             entity: 'channel',
           });
-          request.id &&
+          if (request.id)
             dispatch(
               commsSlice.actions.updateActionToastData({
                 visibility: true,

@@ -1,4 +1,3 @@
-import { getAgentFlowProgress } from './../../../../../tour-stack/src/lib/firebase-controller';
 import {
   authenticate,
   ConfigModule,
@@ -30,7 +29,7 @@ import {
   useLazyGetTeamInviteQuery,
   TeamInvite,
   getAgentDataFromFirebase,
-  AgentFlowOptIn,
+  getAgentFlowProgress,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -38,7 +37,7 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import { finService } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';

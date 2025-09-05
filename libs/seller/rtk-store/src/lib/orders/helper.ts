@@ -9,7 +9,7 @@ import {
   POLines,
   PoOrderDetailsResponse,
 } from './model';
-import { OrderStatusEnum } from '../helpers';
+import { OrderStatusEnum } from '../utils/helpers/enum';
 
 const extractDataFromOrder = (
   data: CreateOrderResponse,
@@ -326,6 +326,10 @@ function convertSchemaToFields(
         fieldDef.constraints.minLength = propSchema.minLength;
     }
 
+    if (propSchema?.type === 'string' && propSchema?.format !== undefined) {
+      fieldDef['format'] = propSchema.format;
+    }
+
     // Handle nested objects - keep the hierarchy
     if (propSchema.type === 'object' && propSchema.properties) {
       fieldDef.type = 'object';
@@ -352,6 +356,8 @@ function mapJsonSchemaType(jsonType: string): string {
       return 'object';
     case 'array':
       return 'array';
+    case 'date-time':
+      return 'date-time';
     default:
       return 'any';
   }

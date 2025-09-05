@@ -25,7 +25,7 @@ export default [
         'error',
         {
           enforceBuildableLibDependency: true,
-          allow: [],
+          allow: ['tools/*'],
           depConstraints: [
             {
               sourceTag: '*',

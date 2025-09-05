@@ -23,15 +23,14 @@ import {
   updateCurrentChannel,
   updateThreadTabNavigationValue,
   upsertChannel,
-  ChannelTypeEnum,
-} from '../channel';
+} from '../channel/slice';
+import { ChannelTypeEnum } from '../channel/model';
 import { isWeb } from '@zonofi/common';
 import {
   getMobileAppliedFilterByScreen,
-  MobileSiftScreen,
-  SectionFilterKeys,
   updateMobileFiltersByScreen,
-} from '../filter';
+} from '../filter/slice';
+import { MobileSiftScreen, SectionFilterKeys } from '../filter/model';
 import { getThreadFilterItems, handleStatusFilter } from './helper';
 
 export const threadApi = Api.injectEndpoints({

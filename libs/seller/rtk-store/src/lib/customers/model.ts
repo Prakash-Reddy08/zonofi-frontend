@@ -899,6 +899,7 @@ export interface CustomerSearchResponse {
   teamMembers: customerDetailTeamMemberResponse[];
   attributeValues?: Record<string, string | string[]>;
   importSource?: string;
+  customerLifeCycleGroups: CustomerLifeCycleGroups[];
 }
 
 export interface CustomerPriceList {

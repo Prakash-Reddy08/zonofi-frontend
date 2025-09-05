@@ -21,8 +21,9 @@ import {
   getIsTourActive,
   getActiveChecklistItemIndex,
   getTourDataFromFirbase,
-  updateActiveTourTooltipIndex,
   updateOverlay,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -39,10 +40,6 @@ import {
   uploadVideoToS3,
 } from '@zonofi/common';
 import dayjs from 'dayjs';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
 
 export interface fileData {
   uri: string;

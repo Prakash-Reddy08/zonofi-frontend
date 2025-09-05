@@ -25,12 +25,9 @@ import {
   updateActionToastData,
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
-
-import { useCallback, useEffect, useState } from 'react';
-import { debounce } from 'lodash';
-import {} from '../CreateCampaigns';
+import { useEffect, useState } from 'react';
 import _ from 'lodash';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { parsedProductsList } from '../configs/parsedProducts';
 
 interface ProductListHookProps {

@@ -1,5 +1,4 @@
-import { store } from '../../root';
-import { ListInputItemOptions } from '../model';
+import { FilterInputs, ListInputItemOptions } from '../model';
 
 export const mapDataToInputItems = (
   data: any,
@@ -15,12 +14,12 @@ export const mapDataToInputItems = (
 };
 
 export const mapDataToInputItemsFromAppliedFilter = (
+  appliedFilters: FilterInputs,
   data: any,
   idKey: string,
   valueKey: string,
   filterKey: string
 ) => {
-  const appliedFilters = store.getState()?.filtersData?.appliedFilters;
   const key = filterKey as ListInputItemOptions;
   const filterInputs = appliedFilters?.listInputItem?.[key] || [];
   const selectedItems = filterInputs

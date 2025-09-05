@@ -121,7 +121,6 @@
         "libs/seller/onboarding-stack/src/index.ts"
       ],
       "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
-      "@zonofi/seller-rtk-store/*": ["libs/seller/rtk-store/src/lib/*"],
       "@zonofi/seller-sign-up-stack": [
         "libs/seller/sign-up-stack/src/index.ts"
       ],

@@ -1,28 +1,17 @@
-import {
-  AppliedSmartFilterView,
-  CustomHeader,
-  MultiToast,
-  OfferTooltip,
-} from '@zonofi/seller-design-system';
+import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
-  colors,
   CustomFooter,
-  CustomSvg,
   globalStyles,
   SHARED_SVGS,
   TableSkeleton,
-  Tag,
 } from '@zonofi/shared';
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { getFormattedAmount } from '@zonofi/common';
-import { EmptyView } from '@zonofi/commerce-design-system';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
-  dispatch,
-  updateActionToastDataVisibility,
   CampaignActionType,
   CampaignDataProps,
 } from '@zonofi/seller-rtk-store';

@@ -9,15 +9,17 @@ import {
   HeadDivision,
   CreateHeadDivision,
 } from './model';
+import { createListFiltersData } from '../filter/helpers';
 import {
   ListFilterKeys,
   ListInputItemOptions,
   Mappings,
   MobileSiftScreen,
+} from '../filter/model';
+import {
   addListInputItems,
-  createListFiltersData,
   updateMobileFiltersByScreen,
-} from '../filter';
+} from '../filter/slice';
 import { updateDivisionData } from './slice';
 import { getQueryParams, isWeb } from '@zonofi/common';
 

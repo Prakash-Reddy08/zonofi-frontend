@@ -1,5 +1,4 @@
 import { Api } from '../api';
-import { isWeb } from '@zonofi/common';
 import {
   GetAllGroupsResponse,
   GetAllGroupsRequest,
@@ -34,13 +33,9 @@ import {
   MoveGroupMembersResponse,
   MoveGroupMembersRequest,
 } from './model';
-import {
-  ListInputItemOptions,
-  SiftScreenEnum,
-  addListInputItems,
-  mapDataToInputItems,
-  updateSiftByScreen,
-} from '../filter';
+import { mapDataToInputItems } from '../filter/helpers';
+import { addListInputItems } from '../filter/slice';
+import { ListInputItemOptions } from '../filter/model';
 
 export const groupsApi = Api.injectEndpoints({
   endpoints: (builder) => ({

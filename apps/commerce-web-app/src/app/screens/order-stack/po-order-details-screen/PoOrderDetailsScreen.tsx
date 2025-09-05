@@ -1592,12 +1592,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
               subHeader={''}
             />
           )
-        ) : response?.data?.notes ? (
-          <OrderNoteDisplay
-            orderNoteData={response?.data?.notes as SchemaFields}
-          />
         ) : (
-          <EmptyView header={'No Order Notes found'} subHeader={''} />
+          <OrderNoteDisplay
+            orderNoteData={response?.data?.notes as Record<string, any>}
+            status={getStatus(response?.data?.orderState)}
+            shippingAddress={response?.data?.shippingAddress}
+            customerId={response?.data?.customerId}
+          />
         )}
       </LinearGradientCard>
       <AddProductDrawer

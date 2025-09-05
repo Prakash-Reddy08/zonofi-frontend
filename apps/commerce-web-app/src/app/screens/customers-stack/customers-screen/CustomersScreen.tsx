@@ -66,10 +66,10 @@ import {
   updateMultipleColumnsState,
   getTourDataFromFirbase,
   TreeInput,
+  updateTourItemsThroughNormalFlow,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
-  Avatar,
   CFA_COMMERCE_APP_ROUTES,
   EmptyViewNew,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -92,7 +92,6 @@ import {
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
-import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 interface SortBy {
   sortBy: string;

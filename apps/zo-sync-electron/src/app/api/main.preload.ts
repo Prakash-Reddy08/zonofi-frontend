@@ -58,6 +58,7 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('saveSalesOrdersCSV', payload),
   saveSalesOrdersJson: async (payload) =>
     ipcRenderer.invoke('saveSalesOrdersJson', payload),
+  voucherNumbersReset: async () => ipcRenderer.invoke('voucherNumbersReset'),
   onSyncData: (callback) => {
     ipcRenderer.removeAllListeners('sync-data');
     ipcRenderer.on('sync-data', (_, data) => {

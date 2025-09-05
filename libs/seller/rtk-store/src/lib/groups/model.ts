@@ -27,7 +27,7 @@ export interface CustomerGroupListItem {
   segmentLastRefreshedAt: string;
 }
 
-interface CustomerGroupItem {
+export interface CustomerGroupItem {
   name: string;
   description: string;
   customerGroupType: CustomerGroupType;
@@ -45,7 +45,7 @@ export interface FolderItem {
   subFolders: FolderItem[];
 }
 
-interface CustomerGroupMemberItem {
+export interface CustomerGroupMemberItem {
   id: string;
   createdDate: string;
   updatedDate: string;
@@ -117,7 +117,7 @@ export interface CreateGroupsRequest {
   };
 }
 
-export interface UpdateGroupsResponse extends CustomerGroupItem {}
+export type UpdateGroupsResponse = CustomerGroupItem;
 
 export interface UpdateGroupsRequest {
   groupId: string;
@@ -161,7 +161,7 @@ export interface RenameFolderRequest {
   };
 }
 
-export interface RenameFolderResponse extends CustomerGroupItem {}
+export type RenameFolderResponse = CustomerGroupItem;
 
 export interface DeleteFolderRequest {
   sellerWorkspaceId: string;
@@ -172,7 +172,7 @@ export interface DeleteFolderResponse {
   deleted: boolean;
 }
 
-export interface MoveFolderResponse extends CustomerGroupItem {}
+export type MoveFolderResponse = CustomerGroupItem;
 
 export interface MoveFolderRequest {
   sellerWorkspaceId: string;
@@ -308,7 +308,7 @@ export interface GetGroupMembersRequest {
   isConversation?: boolean;
 }
 
-export interface DeleteGroupMembersResponse extends CustomerGroupMemberItem {}
+export type DeleteGroupMembersResponse = CustomerGroupMemberItem;
 
 export interface DeleteGroupMembersRequest {
   groupId: string;
@@ -326,9 +326,9 @@ export interface AddGroupMembersRequest {
   };
 }
 
-export interface AddGroupMembersResponse extends CustomerGroupMemberItem {}
+export type AddGroupMembersResponse = CustomerGroupMemberItem;
 
-export interface MoveGroupsResponse extends CustomerGroupMemberItem {}
+export type MoveGroupsResponse = CustomerGroupMemberItem;
 
 export interface MoveGroupsRequest {
   sellerWorkspaceId: string;

@@ -17,7 +17,7 @@ interface CustomSelectProps {
   value: string;
   options: Option[];
   placeholder?: string;
-  onSelectValue: (value: string) => void;
+  onSelectValue: (value: string, isCustom?: boolean) => void;
   color: string;
   extractedValue?: string;
   onEditClick?: () => void;

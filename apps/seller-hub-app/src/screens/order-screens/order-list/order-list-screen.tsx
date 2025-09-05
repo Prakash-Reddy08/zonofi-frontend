@@ -150,13 +150,14 @@ export const OrderListScreen: React.FC = () => {
               />
             ),
         }}
+        filterProps={{ chipFilters: <ChipFilters sections={chips} /> }}
         screenProps={{ onScroll }}
       >
         {isLoading ? (
           <ListSkeleton />
         ) : (
           <>
-            <ChipFilters sections={chips} />
+            {/* <ChipFilters sections={chips} /> */}
             {isEmpty(ordersData) && (
               <EmptyStateView
                 imageSrc={emptyStateMap[lastPath as string]?.image}

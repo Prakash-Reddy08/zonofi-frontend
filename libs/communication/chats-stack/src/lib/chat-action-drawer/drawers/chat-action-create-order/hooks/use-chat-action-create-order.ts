@@ -143,6 +143,9 @@ export const useChatActionCreateOrder = () => {
     refOrderNumber,
     setIsFirstCall,
     onChangePrice,
+    orderNotes,
+    setOrderNotes,
+    shippingAddress,
   } = useGetOrderOrCartData({ customerId });
 
   const isOpen = useMemo(
@@ -750,5 +753,8 @@ export const useChatActionCreateOrder = () => {
     setShowCancelPopup,
     onChangePrice,
     handleDownloadXLSX,
+    orderNotes,
+    setOrderNotes,
+    shippingAddress,
   };
 };

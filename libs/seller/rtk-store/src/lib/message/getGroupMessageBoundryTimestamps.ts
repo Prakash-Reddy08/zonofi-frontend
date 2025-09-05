@@ -1,5 +1,5 @@
 import { GetWaGroupMessagesResponse } from '../waha/model';
-import { GroupMessageTimestampsProps } from '../message/model';
+import { GroupMessageTimestampsProps } from './model';
 
 export const getGroupMessageBoundryTimestamps = (
   messages: GetWaGroupMessagesResponse['messages']

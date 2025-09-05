@@ -59,9 +59,10 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
     useGetCustomerPaymentsMutation();
   const { getChannelDetails } = useGetChannelDetails({});
   const channel = useAppSelector(getCurrentChannel);
+
   const showIdentify = useMemo(() => {
-    const { segments = [] } = channel?.customerInfo || {};
-    return segments.some(({ name }) => name === 'Newly acquired leads');
+    const { customerLifeCycleGroups = [] } = channel?.customerInfo || {};
+    return customerLifeCycleGroups.some(({ name }) => name === 'New Lead');
   }, [channel?.customerInfo]);
 
   const customerSegment = channel?.customerInfo?.segments;
@@ -589,7 +590,9 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
           }}
         >
           {summaryData?.updatedAt &&
-            `Last updated at ${moment(new Date(summaryData?.updatedAt)).format('Do MMM, YYYY')}`}
+            `Last updated at ${moment(new Date(summaryData?.updatedAt)).format(
+              'Do MMM, YYYY'
+            )}`}
         </div>
         <div className="thread-summary-cards">
           {cards?.map?.((x) =>

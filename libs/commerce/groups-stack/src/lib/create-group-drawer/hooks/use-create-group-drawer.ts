@@ -221,6 +221,7 @@ export const useCreateGroup = ({
       setGroupName(getGroupByIdReponse?.data?.name);
       setGroupDescription(getGroupByIdReponse?.data?.description);
       setIsAutomatic(getGroupByIdReponse?.data?.isAutomatic);
+      setEmoji(getGroupByIdReponse?.data?.emojiId);
       setSegmentDetailsState({
         name: getGroupByIdReponse?.data?.name,
         description: getGroupByIdReponse?.data?.description,
