@@ -1,6 +1,6 @@
 import { forwardRef, Ref, useEffect, useState } from 'react';
-import { FlatList, TouchableOpacity, View } from 'react-native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { TouchableOpacity, View } from 'react-native';
+import { BottomSheetModal, BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
   AnimatedSearchBar,
   Avatar,
@@ -24,7 +24,7 @@ import {
   useUpdateAssigneeMutation,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../../helpers';
-import { isEmpty } from 'lodash';
+import { isEmpty, uniqBy } from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
 
 interface AssignTeamMembersModalProps {
@@ -52,6 +52,8 @@ export const AssignTeamMembersModal = forwardRef(
 
     useEffect(() => {
       if (
+        !config.loading &&
+        !config.paginatedLoading &&
         fetchTeamMembersResponse.isSuccess &&
         fetchTeamMembersResponse.data?.data
       ) {
@@ -59,13 +61,10 @@ export const AssignTeamMembersModal = forwardRef(
 
         setAssignMembersData((prev) => {
           const merged = pageNo === 1 ? teamMembers : [...prev, ...teamMembers];
-          const unique = Array.from(
-            new Map(merged.map((item) => [item.id, item])).values(),
-          );
-          return unique;
+          return uniqBy(merged, 'id');
         });
       }
-    }, [fetchTeamMembersResponse]);
+    }, [config, pageNo, fetchTeamMembersResponse]);
 
     const handleClose = () => {
       resetPageNo();
@@ -81,7 +80,7 @@ export const AssignTeamMembersModal = forwardRef(
         fetchTeamMembers({
           sellerWorkspaceId: workspaceId,
           page: pageNo,
-          pageSize: 20,
+          pageSize: 8,
           includeInactive: true,
           includePendingInvites: true,
           includeTeamCustomersMapping: false,
@@ -147,7 +146,7 @@ export const AssignTeamMembersModal = forwardRef(
         ref={ref}
         index={0}
         snapPoints={['90%']}
-        enablePanDownToClose
+        enablePanDownToClose={false}
         enableDynamicSizing={false}
         onBackdropPress={handleClose}
         handleComponent={null}
@@ -161,11 +160,14 @@ export const AssignTeamMembersModal = forwardRef(
             { backgroundColor: colors['lightTheme'].whisperBlue },
           ]}
         >
+          {/* Header */}
           <ModalHeaderWithClose
             title={Strings.ASSIGN_MEMBERS}
             subTitle={name}
             handleClose={handleClose}
           />
+
+          {/* Search */}
           <AnimatedSearchBar
             placeholder={Strings.SEARCH}
             showSearchIcon
@@ -190,7 +192,9 @@ export const AssignTeamMembersModal = forwardRef(
             hideCancel
           />
 
-          <View style={[globalStyles.gap20]}>
+          {/* Assigned + Suggested */}
+          <View style={[globalStyles.gap20, globalStyles.flex1]}>
+            {/* Assigned */}
             <View style={[globalStyles.gap8]}>
               <Text
                 style={[
@@ -234,7 +238,8 @@ export const AssignTeamMembersModal = forwardRef(
               </View>
             </View>
 
-            <View style={[globalStyles.gap8]}>
+            {/* Suggested (Scrollable) */}
+            <View style={[globalStyles.gap8, globalStyles.flex1]}>
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold12,
@@ -242,28 +247,30 @@ export const AssignTeamMembersModal = forwardRef(
                   { color: colors['lightTheme'].dimGray },
                 ]}
               >
-                {'SUGGESTED'}
+                {`SUGGESTED ${assignMembersData.length}`}
               </Text>
 
               <View
                 style={[
                   { backgroundColor: colors['lightTheme'].white },
                   globalStyles.borderRd12,
+                  globalStyles.flex1,
                 ]}
               >
-                <FlatList
+                <BottomSheetFlatList
                   data={assignMembersData}
-                  showsVerticalScrollIndicator={false}
                   keyExtractor={(item) => item?.id}
                   renderItem={({ item }: { item: TeamMember }) => (
                     <TeamMemberCard item={item} />
                   )}
                   onEndReachedThreshold={0.1}
                   onEndReached={handleEndReached}
-                  contentContainerStyle={[
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={[globalStyles.pB80]}
+                  style={[
                     globalStyles.pR10,
                     globalStyles.pL4,
-                    globalStyles.mV16,
+                    globalStyles.pT16,
                   ]}
                   ItemSeparatorComponent={() => (
                     <Divider
@@ -282,6 +289,7 @@ export const AssignTeamMembersModal = forwardRef(
                       <ActivityIndicator
                         color={colors['lightTheme'].jetBlack}
                         size={'small'}
+                        style={[globalStyles.mT10]}
                       />
                     ) : null
                   }
