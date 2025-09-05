@@ -61,30 +61,33 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
     });
   }, []);
 
+  const conversationsListApiCall = () => {
+    const appliedStatus =
+      appliedFilters?.listFilter?.[ListFilterKeys.ConversationStatus]?.[0]?.id;
+
+    fetchConversationsApi({
+      sellerWorkspaceId: workspaceId,
+      limit: 20,
+      lastMessageAt: nextToken,
+      startDate: moment(appliedFilters?.dateRange?.startDate, 'DD-MM-YYYY')
+        .startOf('day')
+        .toISOString(),
+      endDate: moment(appliedFilters?.dateRange?.endDate, 'DD-MM-YYYY')
+        .add(1, 'days')
+        .startOf('day')
+        .toISOString(),
+      ...(appliedStatus === 'AssignedToMe'
+        ? { assignedToMe: true }
+        : appliedStatus
+          ? { category: appliedStatus }
+          : {}),
+    });
+  };
+
   useFocusEffect(
     useCallback(() => {
       if (nextToken === 'stop') return;
-      const appliedStatus =
-        appliedFilters?.listFilter?.[ListFilterKeys.ConversationStatus]?.[0]
-          ?.id;
-
-      fetchConversationsApi({
-        sellerWorkspaceId: workspaceId,
-        limit: 20,
-        lastMessageAt: nextToken,
-        startDate: moment(appliedFilters?.dateRange?.startDate, 'DD-MM-YYYY')
-          .startOf('day')
-          .toISOString(),
-        endDate: moment(appliedFilters?.dateRange?.endDate, 'DD-MM-YYYY')
-          .add(1, 'days')
-          .startOf('day')
-          .toISOString(),
-        ...(appliedStatus === 'AssignedToMe'
-          ? { assignedToMe: true }
-          : appliedStatus
-            ? { category: appliedStatus }
-            : {}),
-      });
+      conversationsListApiCall();
     }, [appliedFilters, nextToken]),
   );
 

@@ -1,9 +1,8 @@
 import { forwardRef, Ref, useEffect, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import { BottomSheetModal, BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
   AnimatedSearchBar,
-  Avatar,
   BottomSheetModalWrapper,
   Divider,
   Text,
@@ -26,6 +25,7 @@ import {
 import { usePagination } from '../../../../helpers';
 import { isEmpty, uniqBy } from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
+import { TeamMemberCard } from './team-member-card';
 
 interface AssignTeamMembersModalProps {
   id: string;
@@ -43,7 +43,7 @@ export const AssignTeamMembersModal = forwardRef(
 
     const [fetchTeamMembers, fetchTeamMembersResponse] =
       useLazyGetChannelMembersSentInviteQuery();
-    const [updateAssignee, updateAssigneeResponse] =
+    const [updateAssigneeApi, updateAssigneeApiResponse] =
       useUpdateAssigneeMutation();
 
     const [assignMembersData, setAssignMembersData] = useState<TeamMember[]>(
@@ -51,36 +51,11 @@ export const AssignTeamMembersModal = forwardRef(
     );
 
     useEffect(() => {
-      if (
-        !config.loading &&
-        !config.paginatedLoading &&
-        fetchTeamMembersResponse.isSuccess &&
-        fetchTeamMembersResponse.data?.data
-      ) {
-        const teamMembers = fetchTeamMembersResponse.data?.data;
-
-        setAssignMembersData((prev) => {
-          const merged = pageNo === 1 ? teamMembers : [...prev, ...teamMembers];
-          return uniqBy(merged, 'id');
-        });
-      }
-    }, [config, pageNo, fetchTeamMembersResponse]);
-
-    const handleClose = () => {
-      resetPageNo();
-      onClose?.();
-    };
-
-    useEffect(() => {
-      resetPageNo();
-    }, [searchKey]);
-
-    useEffect(() => {
       if (id) {
         fetchTeamMembers({
           sellerWorkspaceId: workspaceId,
           page: pageNo,
-          pageSize: 8,
+          pageSize: 20,
           includeInactive: true,
           includePendingInvites: true,
           includeTeamCustomersMapping: false,
@@ -91,6 +66,21 @@ export const AssignTeamMembersModal = forwardRef(
     }, [id, searchKey, pageNo]);
 
     useEffect(() => {
+      if (
+        !config.loading &&
+        fetchTeamMembersResponse.isSuccess &&
+        fetchTeamMembersResponse.data?.data
+      ) {
+        const teamMembers = fetchTeamMembersResponse.data.data;
+
+        setAssignMembersData((prev) => {
+          const merged = pageNo === 1 ? teamMembers : [...prev, ...teamMembers];
+          return uniqBy(merged, 'id');
+        });
+      }
+    }, [fetchTeamMembersResponse, pageNo, config]);
+
+    useEffect(() => {
       paginate(
         fetchTeamMembersResponse,
         fetchTeamMembersResponse?.data?.data,
@@ -98,48 +88,27 @@ export const AssignTeamMembersModal = forwardRef(
       );
     }, [fetchTeamMembersResponse]);
 
+    const handleClose = () => {
+      resetPageNo();
+      setAssignMembersData([]);
+      onClose?.();
+    };
+
+    useEffect(() => {
+      resetPageNo();
+      setAssignMembersData([]);
+    }, [searchKey]);
+
     const handleEndReached = () => {
-      if (!isEmpty(fetchTeamMembersResponse?.data?.data)) {
+      if (
+        !isEmpty(fetchTeamMembersResponse?.data?.data) &&
+        !config.paginatedLoading
+      ) {
         nextPage();
       }
     };
 
-    const TeamMemberCard = ({ item }: { item: TeamMember }) => {
-      const { name, userType, mobile, teamMemberRole } = item;
-
-      return (
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={[globalStyles.flexRowAlCenter]}
-          onPress={() => {}}
-        >
-          <Avatar size={40} title={name} />
-          <View style={[globalStyles.gap2]}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                { color: colors['lightTheme'].ironGray },
-              ]}
-            >
-              {name}
-            </Text>
-
-            <Text
-              style={[
-                globalStyles.ttHovesRegular14,
-                { color: colors['lightTheme'].dimGray },
-              ]}
-            >{`+91 ${mobile?.slice(3)} ${Strings.DOT_SEPERATOR_M} ${
-              userType === null
-                ? 'Team Owner'
-                : userType === UserType.MEMBER_S
-                  ? 'Member'
-                  : userType
-            } ${Strings.DOT_SEPERATOR_M} ${teamMemberRole?.[0]?.title}`}</Text>
-          </View>
-        </TouchableOpacity>
-      );
-    };
+    const onTeamMemberPress = (item: TeamMember) => {};
 
     return (
       <BottomSheetModalWrapper
@@ -192,7 +161,6 @@ export const AssignTeamMembersModal = forwardRef(
             hideCancel
           />
 
-          {/* Assigned + Suggested */}
           <View style={[globalStyles.gap20, globalStyles.flex1]}>
             {/* Assigned */}
             <View style={[globalStyles.gap8]}>
@@ -238,7 +206,7 @@ export const AssignTeamMembersModal = forwardRef(
               </View>
             </View>
 
-            {/* Suggested (Scrollable) */}
+            {/* Suggested */}
             <View style={[globalStyles.gap8, globalStyles.flex1]}>
               <Text
                 style={[
@@ -247,7 +215,7 @@ export const AssignTeamMembersModal = forwardRef(
                   { color: colors['lightTheme'].dimGray },
                 ]}
               >
-                {`SUGGESTED ${assignMembersData.length}`}
+                {'SUGGESTED'}
               </Text>
 
               <View
@@ -261,7 +229,7 @@ export const AssignTeamMembersModal = forwardRef(
                   data={assignMembersData}
                   keyExtractor={(item) => item?.id}
                   renderItem={({ item }: { item: TeamMember }) => (
-                    <TeamMemberCard item={item} />
+                    <TeamMemberCard item={item} onPress={onTeamMemberPress} />
                   )}
                   onEndReachedThreshold={0.1}
                   onEndReached={handleEndReached}
@@ -285,7 +253,7 @@ export const AssignTeamMembersModal = forwardRef(
                     />
                   )}
                   ListFooterComponent={
-                    pageNo !== 1 && config.paginatedLoading ? (
+                    config.paginatedLoading ? (
                       <ActivityIndicator
                         color={colors['lightTheme'].jetBlack}
                         size={'small'}
