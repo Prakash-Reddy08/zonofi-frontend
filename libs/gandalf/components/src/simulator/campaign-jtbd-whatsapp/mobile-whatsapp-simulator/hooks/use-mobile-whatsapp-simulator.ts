@@ -25,6 +25,9 @@ import {
   getShowAgentWorkingModal,
   finService,
   TrackEventType,
+  updateCurrentTooltipId,
+  updateCurrentTooltipIndex,
+  updateIsJTBDTourActive,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -149,6 +152,7 @@ export const useMobileWhatsappSimulator = ({
     setMenuItems(menuItems);
     onOpenMenu();
     setMsgId(msgId);
+    dispatch(updateCurrentTooltipIndex(1));
   };
 
   const onMenuItemClick = (quickReply: string) => {
@@ -381,6 +385,16 @@ export const useMobileWhatsappSimulator = ({
 
   useEffect(() => {
     scrollToBottom();
+    const latestMsg = groupedMessages[0];
+    if (
+      typeof latestMsg !== 'string' &&
+      latestMsg?.message?.reply?.text.includes('hi') &&
+      latestMsg?.message?.template?.action?.button === 'Menu'
+    ) {
+      dispatch(updateIsJTBDTourActive(true));
+      dispatch(updateCurrentTooltipId('welcome-menu'));
+      dispatch(updateCurrentTooltipIndex(0));
+    }
     console.log('test: groupedMessages: ', groupedMessages);
   }, [groupedMessages]);
 

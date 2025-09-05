@@ -42,6 +42,7 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import { ViewSampleFileScreen } from '../screens/view-sample-file-screen/view-sample-file-screen';
+import { JTBDTourController } from '@zonofi/gandalf-components';
 
 export const AppNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -151,6 +152,7 @@ export const AppNavigator = () => {
             <Route path="*" element={<Navigate to="/get-started" replace />} />
           </Routes>
         )}
+        <JTBDTourController />
       </div>
     </PubNubProvider>
   );
