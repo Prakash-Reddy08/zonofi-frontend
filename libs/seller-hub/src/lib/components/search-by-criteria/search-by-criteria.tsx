@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View } from '../../common';
 import { SVGS } from '../../assets';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
@@ -58,6 +58,12 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
     onUpdateSearchParameter(id, '');
     handleClose();
   };
+
+  useEffect(() => {
+    if (searchKey?.length === 0) {
+      onRemoveSearchKey();
+    }
+  }, [searchKey]);
 
   return (
     <div className="search-by-criteria">
