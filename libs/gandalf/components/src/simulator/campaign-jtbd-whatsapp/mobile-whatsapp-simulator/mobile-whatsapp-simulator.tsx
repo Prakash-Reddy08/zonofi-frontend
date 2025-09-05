@@ -199,29 +199,44 @@ export const MobileWhatsappSimulator: React.FC<
         }`}
       >
         {feedbackCount.good >= 1 && (
-          <div className="signup-onboarding-screen-body-bottom-strip">
-            <div className="signup-onboarding-screen-body-bottom-strip-left">
-              <img
-                src={JTBD_SVGS.InfoFillWhiteIcon}
-                alt=""
-                width={16}
-                height={16}
+          <div className="mobile-whatsapp-simulator-footer-strip">
+            <div className="mobile-whatsapp-simulator-footer-strip-left">
+              <ZoButton
+                onClick={navigateToLaunchScreen}
+                label={'Get it on WhatsApp'}
+                className="mobile-whatsapp-simulator-footer-strip-left-btn"
+                endIcon={
+                  <img
+                    src={JTBD_SVGS.WhatsappWhiteIcon}
+                    alt=""
+                    width={16}
+                    height={16}
+                  />
+                }
               />
-              <span className="signup-onboarding-screen-body-bottom-strip-left-text primary-font-regular">
-                Your AI Agent is ready to deploy!
-              </span>
+              <div className="mobile-whatsapp-simulator-footer-strip-left-seperator" />
             </div>
-            <div className="signup-onboarding-screen-body-bottom-strip-right">
+            <div className="mobile-whatsapp-simulator-footer-strip-right">
               <ZoButton
                 onClick={() => {
-                  finService.trackEvent(
-                    TrackEventType.SIGNUP_DEPLOYMENT_STARTED
-                  );
-                  navigateToLaunchScreen?.();
+                  sendSampleQuestion('Hi 👋');
                 }}
-                label={'Get it on Whatsapp'}
-                className="get-btn"
-                size="small"
+                label={'Send Hi 👋'}
+                className="mobile-whatsapp-simulator-footer-strip-right-btn"
+              />
+              <ZoButton
+                onClick={() => {
+                  sendSampleQuestion('Catalogue 📖');
+                }}
+                label={'Catalogue 📖'}
+                className="mobile-whatsapp-simulator-footer-strip-right-btn"
+              />
+              <ZoButton
+                onClick={() => {
+                  sendSampleQuestion('Campaign 📢');
+                }}
+                label={'Campaign 📢'}
+                className="mobile-whatsapp-simulator-footer-strip-right-btn"
               />
             </div>
           </div>
