@@ -29,6 +29,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
           startDate: moment().startOf('day').toDate(),
           endDate: moment().endOf('day').toDate(),
         });
+        handleCustomRange();
       },
     },
     {
@@ -41,6 +42,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
           startDate: moment().subtract(1, 'day').startOf('day').toDate(),
           endDate: moment().subtract(1, 'day').endOf('day').toDate(),
         });
+        handleCustomRange();
       },
     },
     {
