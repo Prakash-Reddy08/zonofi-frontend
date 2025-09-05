@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import {
   ConversationData,
   dispatch,
@@ -45,21 +45,31 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
   );
   const { config, paginate, resetPageNo } = usePagination();
 
+  const [refreshing, setRefreshing] = useState(false);
   const [nextToken, setNextToken] = useState<string | undefined>(undefined);
   const [conversationsData, setConversationsData] = useState<
     ConversationData[]
   >([]);
 
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    conversationsListApiCall();
+
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 500);
+  }, []);
+
   useEffect(() => {
     resetPageNo();
     setNextToken(undefined);
-  }, [appliedFilters]);
+  }, [appliedFilters, refreshing]);
 
   useEffect(() => {
     fetchConversationStatuses({
       sellerWorkspaceId: workspaceId,
     });
-  }, []);
+  }, [refreshing]);
 
   const conversationsListApiCall = () => {
     const appliedStatus =
@@ -213,6 +223,9 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
                 size={'small'}
               />
             ) : null
+          }
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
         />
       )}
