@@ -299,7 +299,7 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
                   Missing Information for WABA Account setup
                 </span>
                 <span className="wabaSetupEmail__modal__container__description">
-                  Please file the required field to continue
+                  Please fill the required field to continue
                 </span>
               </div>
               <div className="wabaSetupEmail__modal__input">
@@ -349,7 +349,7 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
                       handleEmailUpdate();
                     }
                   }}
-                  label={'continue'}
+                  label={'Continue'}
                   style={{
                     width: '154px',
                   }}
