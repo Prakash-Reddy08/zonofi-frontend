@@ -6,6 +6,7 @@ import { ALL_ROUTES } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   GrowCustomerDetailsConversations,
+  GrowCustomerDetailsExtraInfo,
   GrowCustomerDetailsLedger,
 } from '@zonofi/grow-stack';
 
@@ -27,7 +28,7 @@ export const GrowCustomerDetails: React.FC = () => {
       <div className="grow-customer-details-body">
         <div className="grow-customer-details-body-left">
           <GrowCustomerDetailsLedger />
-          <div className="grow-customer-details-container"></div>
+          <GrowCustomerDetailsExtraInfo />
         </div>
         <div className="grow-customer-details-body-right">
           <GrowCustomerDetailsConversations />

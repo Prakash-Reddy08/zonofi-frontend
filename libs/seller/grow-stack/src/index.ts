@@ -6,3 +6,4 @@ export * from './lib/grow-dashboard-views/grow-dashboard-marketing-view';
 export * from './lib/grow-dashboard-views/grow-dashboard-conversation-view';
 export * from './lib/grow-customer-details/grow-customer-details-ledger';
 export * from './lib/grow-customer-details/grow-customer-details-conversations';
+export * from './lib/grow-customer-details/grow-customer-details-extra-info';
