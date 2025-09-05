@@ -67,7 +67,9 @@ export const OrderListScreen: React.FC = () => {
   const { applyNewDateRange } = useCustomDateRange();
 
   const dataToRender =
-    searchParameter?.parameterId === 'searchKeyword' && searchResult
+    searchParameter?.parameterId === 'searchKeyword' &&
+    searchResult &&
+    searchResult?.length > 0
       ? searchResult
       : ordersData;
 
@@ -86,6 +88,8 @@ export const OrderListScreen: React.FC = () => {
     ],
     [appliedDateRange, statusFilters]
   );
+
+  console.log('searchParameter : ', searchParameter);
 
   return (
     <>
@@ -173,14 +177,23 @@ export const OrderListScreen: React.FC = () => {
                   </Text>
                 )}
 
-                {(dataToRender as OrderDataResponse[])?.map(
-                  (orderItem: OrderDataResponse) => (
-                    <OrderCard
-                      key={orderItem.id}
-                      orderItem={orderItem}
-                      onOrderItemPress={onOrderItemPress}
-                    />
+                {searchParameter?.parameterId?.length >= 0 ||
+                (searchParameter?.parameterId === 'searchKeyword' &&
+                  searchParameter?.value?.length === 0) ? (
+                  (dataToRender as OrderDataResponse[])?.map(
+                    (orderItem: OrderDataResponse) => (
+                      <OrderCard
+                        key={orderItem.id}
+                        orderItem={orderItem}
+                        onOrderItemPress={onOrderItemPress}
+                      />
+                    )
                   )
+                ) : (
+                  <EmptyStateView
+                    imageSrc={emptyStateMap[lastPath as string]?.image}
+                    message={emptyStateMap[lastPath as string]?.message}
+                  />
                 )}
 
                 <View ref={lastItemRef} />
