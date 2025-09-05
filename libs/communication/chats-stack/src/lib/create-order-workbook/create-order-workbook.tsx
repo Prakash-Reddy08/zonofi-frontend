@@ -82,6 +82,7 @@ interface CreateOrderWorkbookProps {
   replaceUnmappedProductAPIResponse: any;
   orderNotes: Record<string, any>;
   setOrderNotes: (val: Record<string, any>) => void;
+  shippingAddress: any;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
@@ -105,6 +106,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   replaceUnmappedProductAPIResponse,
   orderNotes,
   setOrderNotes,
+  shippingAddress,
 }) => {
   const {
     dataRows,
@@ -522,7 +524,11 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
           </table>
         </div>
       ) : (
-        <OrderNoteDisplay orderNoteData={orderNotes} customerId={customerId} />
+        <OrderNoteDisplay
+          orderNoteData={orderNotes}
+          customerId={customerId}
+          shippingAddress={shippingAddress}
+        />
       )}
     </div>
   );
