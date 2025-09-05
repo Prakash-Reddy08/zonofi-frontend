@@ -43,8 +43,8 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   onSwipeOpen,
   onSwipeClose,
 }) => {
-  const statusClass = StatusClassMap[findStatusCategory(item.status)];
-  const { assignedTo = [], tags = [], customerType } = item.metadata;
+  const statusClass = StatusClassMap[findStatusCategory(item?.status)];
+  const { assignedTo = [], tags = [], customerType } = item?.metadata;
 
   // ✅ Right Swipe Actions
   const renderRightActions = (
@@ -104,7 +104,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
                 onPress?.(
                   item?.conversationId,
                   item?.customerName ?? '',
-                  item.status,
+                  item?.status,
                 );
               }}
             >
@@ -195,7 +195,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
                 { color: colors['lightTheme'].dimGray },
               ]}
             >
-              {formatRelativeTime(new Date(item.lastMessageAt))}
+              {formatRelativeTime(new Date(item?.lastMessageAt))}
             </Text>
           </View>
         </View>
