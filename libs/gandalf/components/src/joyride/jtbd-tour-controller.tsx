@@ -38,7 +38,6 @@ export const JTBDTourController: React.FC = () => {
       disableScrollParentFix={true}
       callback={(data) => {
         const { action, index, type, status } = data;
-        console.log('test: data: ', data);
 
         if (status === 'running') {
           // This handles when we manually update the step index
