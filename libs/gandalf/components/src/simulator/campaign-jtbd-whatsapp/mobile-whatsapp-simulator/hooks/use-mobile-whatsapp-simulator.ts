@@ -174,6 +174,7 @@ export const useMobileWhatsappSimulator = ({
       text: quickReply,
       intent: 'trial',
     });
+    setQuickReply('');
     onCloseWelcomeMenu();
   };
 
