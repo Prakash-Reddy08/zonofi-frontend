@@ -8,6 +8,7 @@ export interface ScreenWrapperProps {
   children: React.ReactNode;
   childrenClassName?: string;
   headerProps?: HeaderProps;
+  selectCheckbox?: ReactNode;
   chipFilters?: ReactNode;
   onScroll?: UIEventHandler<HTMLDivElement>;
 }
@@ -18,11 +19,13 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   children,
   headerProps,
   chipFilters,
+  selectCheckbox,
   onScroll,
 }) => {
   return (
     <View className={`screen-container ${containerClassName}`}>
       {headerProps && <Header {...headerProps} />}
+      {selectCheckbox && selectCheckbox}
       {chipFilters && chipFilters}
       <View
         onScroll={onScroll}
