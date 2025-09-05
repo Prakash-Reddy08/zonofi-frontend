@@ -5,11 +5,13 @@ interface PlanCardProps {
   plan: Plan;
   isSuccess: boolean;
   price: string;
+  onChangePlan?: () => void;
 }
 export const PlanCard: React.FC<PlanCardProps> = ({
   plan,
   isSuccess,
   price,
+  onChangePlan,
 }) => {
   return (
     <div className={`payment-plan-card ${plan.suggested ? 'suggested' : ''}`}>
@@ -40,7 +42,11 @@ export const PlanCard: React.FC<PlanCardProps> = ({
         {isSuccess ? (
           <div className="payment-live-now primary-font-regular">Live Now</div>
         ) : (
-          <div className="payment-change-plan primary-font-regular">
+          <div
+            className="payment-change-plan primary-font-regular"
+            onClick={onChangePlan}
+            style={{ cursor: 'pointer' }}
+          >
             Change Plan
           </div>
         )}

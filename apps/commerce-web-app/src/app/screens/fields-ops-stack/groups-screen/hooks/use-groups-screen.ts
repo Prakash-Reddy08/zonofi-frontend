@@ -14,6 +14,7 @@ import {
   getSearchKey,
   getWorkspaceId,
   updateActionToastData,
+  updateActionToastDataVisibility,
   useAddGroupMemberMutation,
   useAppSelector,
   useCreateGroupFolderMutation,
@@ -183,6 +184,19 @@ export const useGroups = () => {
         return [...topLevelSelection, ...treeDataSelection];
       }
     );
+
+  const selectedCustomerLifeCycleGroups: any =
+    appliedFilters?.treeInputItem &&
+    appliedFilters?.treeInputItem[
+      TreeInputItemOptions.threadCustomerLifeCycleGroups
+    ].flatMap((lifeCycle) => {
+      const topLevelSelection = lifeCycle.selected ? [lifeCycle] : [];
+      const treeDataSelection = lifeCycle.TreeData
+        ? flattenSelectedTreeData(lifeCycle.TreeData, lifeCycle.id)
+        : [];
+      return [...topLevelSelection, ...treeDataSelection];
+    });
+
   const statusCode: InputItem[] =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.customerStatus]?.filter(
@@ -258,14 +272,19 @@ export const useGroups = () => {
         inviteIds: selectedCustomers.map((x) => x.id),
       };
     }
-    if (selectRoutes?.length > 0 || selectedSegement?.length > 0) {
+    if (
+      selectRoutes?.length > 0 ||
+      selectedSegement?.length > 0 ||
+      selectedCustomerLifeCycleGroups?.length > 0
+    ) {
       const routesIds = selectRoutes?.map((x) => x.id);
       const segmentIds = selectedSegement?.map((x) => x.id);
-
+      const lifeCycleIds = selectedCustomerLifeCycleGroups?.map((x) => x.id);
       payloadObj = {
         ...payloadObj,
         routes: routesIds,
         customer_segment: segmentIds,
+        'customerLifeCycleGroups[]': lifeCycleIds,
       };
     }
     if (selectedDivisions?.length > 0) {
@@ -343,8 +362,10 @@ export const useGroups = () => {
 
   useEffect(() => {
     if (selectedTab === 0) {
+      dispatch(updateActionToastDataVisibility(false));
       goToCustomers();
     } else if (selectedTab === 2) {
+      dispatch(updateActionToastDataVisibility(false));
       goToSegments();
     }
   }, [selectedTab]);
@@ -459,16 +480,17 @@ export const useGroups = () => {
         name: payload?.name,
         description: payload?.description,
         isActive: true,
+        emojiId: payload?.emojiId,
         isDefaultLifeCycle: false,
         isAutomatic: payload?.isAutomatic ?? false,
         customerGroupType: payload.customerGroupType,
+        parentId:
+          selectedGroupId && !_.isEmpty(selectedGroupId) ? selectedGroupId : '',
         customerGroupRules:
           payload?.segmentRules?.map((item) => ({
-            id: item?.id,
+            ...(item?.id ? { id: item?.id } : {}),
             segmentId: payload?.groupId,
-            ...(item?.metricName !== 'Number of days since last order'
-              ? { metricPeriod: item?.metricPeriod }
-              : { period: null }),
+            metricPeriod: item?.metricPeriod,
             operator: item?.operator,
             metricValue:
               item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -489,7 +511,14 @@ export const useGroups = () => {
       }
       const currentPageIds =
         customersListResponse?.data?.customers
-          ?.filter((x) => !(x?.isActive === 0))
+          ?.filter(
+            (x) =>
+              !(x?.isActive === 0) ||
+              !(
+                selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                x?.customerLifeCycleGroups?.length > 0
+              )
+          )
           ?.map((item) => item.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>

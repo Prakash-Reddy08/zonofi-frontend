@@ -36,6 +36,7 @@ const segmentDetailsInitialState = {
 interface MetricValueOptions {
   metricDays: { value: string; label: string }[];
   metricOperator: { value: string; label: string }[];
+  requiresTimePeriod: boolean;
 }
 
 interface MetricOptions {
@@ -169,7 +170,14 @@ export const useCreateGroup = ({
           label: getMetricOperator(x),
           value: x,
         }));
-        metrics = { ...metrics, [item?.id]: { metricDays, metricOperator } };
+        metrics = {
+          ...metrics,
+          [item?.id]: {
+            metricDays,
+            metricOperator,
+            requiresTimePeriod: item?.requiresTimePeriod,
+          },
+        };
       });
       setMetricOptions({
         metricNames,
@@ -188,7 +196,11 @@ export const useCreateGroup = ({
       const segmentRules = getGroupByIdReponse?.data?.customerGroupRules?.map(
         (item) => ({
           metricId: item?.metricId,
-          metricPeriod: item?.metricPeriod,
+          metricPeriod:
+            metricOptions?.metrics &&
+            metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+              ? item?.metricPeriod
+              : null,
           operator: item?.operator,
           ...(item?.operator === 'BETWEEN'
             ? {
@@ -249,7 +261,8 @@ export const useCreateGroup = ({
       (item) =>
         !_.isEmpty(item?.metricId) &&
         (!_.isEmpty(item?.metricPeriod) ||
-          item?.metricName === 'Number of days since last order') &&
+          (metricOptions?.metrics &&
+            !metricOptions?.metrics[item.metricId]?.requiresTimePeriod)) &&
         (!_.isEmpty(item?.metricValue) ||
           (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
         !_.isEmpty(item?.operator)
@@ -300,5 +313,6 @@ export const useCreateGroup = ({
     applyFilterButttonStatus,
     handleDragEnd,
     isButtonDisable,
+    customerGroupRules: getGroupByIdReponse?.data?.customerGroupRules ?? [],
   };
 };

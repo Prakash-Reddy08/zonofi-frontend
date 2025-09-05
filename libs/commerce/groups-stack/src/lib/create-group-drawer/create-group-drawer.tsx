@@ -120,6 +120,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
     applyFilterButttonStatus,
     handleDragEnd,
     isButtonDisable,
+    customerGroupRules,
   } = useCreateGroup({
     createGroupDrawerState,
     setSelectedGroupId,
@@ -243,6 +244,9 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
             fontSize="16px"
             fontColor="#262626"
             fontStyle="semibold"
+            style={{
+              ...(!createGroupDrawerState?.isEdit ? globalStyles.mB16 : {}),
+            }}
           />
 
           {createGroupDrawerState?.isEdit ? (
@@ -258,7 +262,8 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   name={`${type}Name`}
                   value={groupName}
                   focusInput={true}
-                  placeholder="Enter"
+                  placeholder="Enter text in english"
+                  required={true}
                   startAdornment={
                     <IconButton
                       size="small"
@@ -303,7 +308,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                 <ZoInputTextArea
                   title={'Description'}
                   value={groupDescription}
-                  placeholder={`Enter Text`}
+                  placeholder={`Enter description`}
                   maxRows={4}
                   onChange={(e) => {
                     setGroupDescription(e.target.value);
@@ -607,8 +612,9 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                                               }}
                                               required={true}
                                             />
-                                            {rules?.metricName !==
-                                              'Number of days since last order' && (
+                                            {metricOptions?.metrics?.[
+                                              rules?.metricId
+                                            ]?.requiresTimePeriod && (
                                               <ZoSelect
                                                 title=""
                                                 value={
@@ -1228,7 +1234,22 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                         groupId: createGroupDrawerState?.groupId,
                         customerGroupType: selectedCustomerGroupType,
                         segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules
+                          ? segmentDetailsState?.segmentRules?.map(
+                              ({ id, ...rest }) => ({
+                                ...rest,
+                                ...(id &&
+                                customerGroupRules
+                                  ?.map((x) => x?.id)
+                                  .includes(id)
+                                  ? { id: id }
+                                  : {}),
+                                metricPeriod: metricOptions?.metrics?.[
+                                  rest?.metricId
+                                ]?.requiresTimePeriod
+                                  ? rest.metricPeriod
+                                  : null,
+                              })
+                            )
                           : [],
                         isAutomatic,
                       });
@@ -1239,7 +1260,16 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                         emojiId: emoji,
                         customerGroupType: selectedCustomerGroupType,
                         segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules
+                          ? segmentDetailsState?.segmentRules?.map(
+                              ({ id, ...rest }) => ({
+                                ...rest,
+                                metricPeriod: metricOptions?.metrics?.[
+                                  rest?.metricId
+                                ]?.requiresTimePeriod
+                                  ? rest.metricPeriod
+                                  : null,
+                              })
+                            )
                           : [],
                         isAutomatic,
                       });

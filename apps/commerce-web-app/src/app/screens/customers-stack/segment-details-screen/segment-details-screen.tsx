@@ -522,8 +522,9 @@ export const SegmentDetailsScreen: React.FC = () => {
                                             }}
                                             required={true}
                                           />
-                                          {rules?.metricName !==
-                                            'Number of days since last order' && (
+                                          {metricOptions?.metrics?.[
+                                            rules?.metricId
+                                          ]?.requiresTimePeriod && (
                                             <ZoSelect
                                               title=""
                                               value={

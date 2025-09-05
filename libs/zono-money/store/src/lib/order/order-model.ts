@@ -49,6 +49,9 @@ export interface OrderDetailsResponse {
   estimatedDeliveryDate: null;
   showPrice: boolean;
   invoiceSummary: OrderInvoiceSummary;
+  notes?: CheckoutNotes;
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
 }
 
 export interface Division {
@@ -281,6 +284,9 @@ export interface PoOrderDetailsResponse {
   customerName: string;
   customerFirmName: string;
   tags: any[];
+  notes?: CheckoutNotes;
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
 }
 
 export interface AllStatus {
@@ -827,6 +833,9 @@ export interface POFileDetailsByIdResponse {
     taxCategory: string;
   }[];
   freeQuantity: number;
+  notes?: CheckoutNotes;
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
 }
 
 export interface GetCartRequest {
@@ -1130,3 +1139,11 @@ export interface ShippingAddress {
 }
 
 export type CheckoutNotes = Record<string, any>;
+
+export interface AddressParam {
+  latitude: number;
+  longitude: number;
+  address: string;
+  name: string;
+  url: string;
+}

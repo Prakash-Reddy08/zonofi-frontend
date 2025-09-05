@@ -111,11 +111,11 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
             fontStyle="semibold"
             fontSize="14px"
           />
-          <GetString
+          {/* <GetString
             text={`Workflow Description`}
             fontSize="14px"
             fontColor="#8C8C8C"
-          />
+          /> */}
         </div>
 
         <CustomSvg
@@ -178,6 +178,13 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                     }
                   )
                 )}
+                {item?.transitionName && !_.isEmpty(item?.transitionName)
+                  ? getChip(
+                      item?.transitionName,
+                      item?.transitionName === 'None' ? '🚫' : '✅',
+                      '12px'
+                    )
+                  : null}
                 <CustomPopUp
                   icon={
                     <Button
@@ -219,7 +226,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                       </span>
                     </Button>
                   }
-                  contentStyles={{ overflow: 'hidden', height: 594 }}
+                  contentStyles={{ overflow: 'hidden', height: 494 }}
                   open={transitionHover.id === item?.id && transitionHover.open}
                   event="click"
                   arrow={false}
@@ -230,7 +237,11 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                   content={
                     <GroupSelect
                       options={folders}
-                      existedIds={item?.toGroups?.map((x) => x?.id) ?? []}
+                      existedIds={
+                        item?.toGroups?.length > 0
+                          ? [...item?.toGroups?.map((x) => x?.id), item?.id]
+                          : [item?.id]
+                      }
                       selectedId={item?.toGroups?.[0]?.id}
                       fromCreateGroup={true}
                       showRoot={false}
