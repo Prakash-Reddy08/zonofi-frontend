@@ -141,6 +141,10 @@ export const useMobileWhatsappSimulator = ({
   };
 
   const onOpenWelcomeMenu = () => {
+    finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_PLUS_CLICK, {
+      name: customer?.name || '',
+      customerPhone: customer?.telephone?.slice(1) || '',
+    });
     setOpenWelcomeMenu(true);
   };
 
@@ -156,6 +160,11 @@ export const useMobileWhatsappSimulator = ({
   };
 
   const onMenuItemClick = (quickReply: string) => {
+    finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SELECT_MENU_OPTION, {
+      name: customer?.name || '',
+      customerPhone: customer?.telephone?.slice(1) || '',
+      selectedMenuItem: quickReply,
+    });
     setQuickReply(quickReply);
   };
 
@@ -176,6 +185,12 @@ export const useMobileWhatsappSimulator = ({
       name: customer?.name || '',
       customerPhone: customer?.telephone?.slice(1) || '',
       text: quickReply,
+      intent: 'trial',
+    });
+    finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SEND_MENU_OPTION, {
+      name: customer?.name || '',
+      customerPhone: customer?.telephone?.slice(1) || '',
+      sentMenuItem: quickReply,
       intent: 'trial',
     });
     setQuickReply('');
