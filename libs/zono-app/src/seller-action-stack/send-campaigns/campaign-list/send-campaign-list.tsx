@@ -14,13 +14,13 @@ import {
   MobileSiftScreen,
   ListFilterKeys,
   SortDirection,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH, ACTUAL_HEIGHT } from '../../../constants';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../../assets';
 import { usePagination } from '../../../helpers';
-import { useGetIsUserPermitted } from '../../../hooks';
 import { colors, globalStyles } from '../../../styles';
 import { CampaignItemView } from './campaign-item-view';
 import { useFocusEffect } from '@react-navigation/native';

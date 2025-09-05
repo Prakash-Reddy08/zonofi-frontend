@@ -75,7 +75,7 @@ export const InviteLoadingScreen: React.FC = () => {
       const shippingdecodedAddress = {
         fullName: '',
         company: '',
-        streetLine1: address?.address,
+        streetLine1: address?.address || '',
         streetLine2: '',
         city: '',
         province: '',

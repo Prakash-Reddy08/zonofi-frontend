@@ -1,10 +1,8 @@
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import '../../campaign-detail/campaign-detail.scss';
 import { attemptsList } from '../configs/attempts';
 import {
+  useGetIsUserPermitted,
   getPaginationKey,
   getSearchKey,
   getWorkspace,
@@ -14,7 +12,6 @@ import {
   dispatch,
   updateSearchKey,
   getSearchActiveScreen,
-  ListInputItemOptions,
   getAppliedFilters,
   getSelectedFilterIds,
   MultiToastType,
@@ -31,15 +28,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import {
-  ALL_ROUTES,
-  SHARED_SVGS,
-  renderFooterContentItem,
-} from '@zonofi/shared';
+import { ALL_ROUTES, renderFooterContentItem } from '@zonofi/shared';
 import React from 'react';
 import _ from 'lodash';
 import { useGetChannelDetails } from '@zonofi/chats-common';
-import { theme } from '@zonofi/common';
 import moment from 'moment';
 
 interface AttemptsProps {

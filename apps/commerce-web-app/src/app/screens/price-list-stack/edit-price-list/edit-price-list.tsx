@@ -1,16 +1,9 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import '../price-list.scss';
 import Icon from 'react-native-easy-icon';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
-  CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
@@ -32,18 +25,15 @@ import {
   updateSearchKey,
   useAppSelector,
   useProductPriceListMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
-import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { Skeleton } from '@mui/material';
-import { margin } from '@mui/system';
 
 interface EditColumnData {
   sNo: number;

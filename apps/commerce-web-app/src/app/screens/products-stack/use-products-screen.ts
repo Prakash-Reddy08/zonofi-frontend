@@ -50,11 +50,11 @@ import {
   isOpenDrawerParentProps,
   useGenerateCatalogPDFMutation,
   SelectedTemplateType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { HeaderFeatures, ToastType } from '@zonofi/seller-design-system';
 import {
   UseTableConfigSelector,
-  useGetIsUserPermitted,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';

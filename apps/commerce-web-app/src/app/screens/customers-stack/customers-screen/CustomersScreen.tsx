@@ -67,6 +67,7 @@ import {
   getTourDataFromFirbase,
   TreeInput,
   updateTourItemsThroughNormalFlow,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -85,10 +86,7 @@ import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
-import {
-  useGetIsUserPermitted,
-  useUserViewPreferenceUtils,
-} from '@zonofi/seller-utilities';
+import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoAvatar, ZoButton } from '@zonofi/zo-components';

@@ -74,9 +74,6 @@
       "@zonofi/commerce-reports-stack": [
         "libs/commerce/reports-stack/src/index.ts"
       ],
-      "@zonofi/commerce-returns-stack": [
-        "libs/commerce/returns-stack/src/index.ts"
-      ],
       "@zonofi/commerce-sales-settings-stack": [
         "libs/commerce/sales-settings-stack/src/index.ts"
       ],

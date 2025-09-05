@@ -1,5 +1,5 @@
-import { useAppSelector, getUserPermissions } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import { getUserPermissions } from '../../auth/slice';
+import { useAppSelector } from '../../root/root-types';
 
 export type useGetIsUserPermittedtype = boolean;
 

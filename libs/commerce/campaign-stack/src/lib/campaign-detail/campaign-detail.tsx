@@ -1,22 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import './campaign-detail.scss';
 import { CampaignDetailHeader } from './section/header';
 import { CampaignInformation } from './views/campaign-details-info';
-
 import { useCampaignDetail } from './hooks/useCampaignDetail';
 import { CreateCampaign } from '../create-campaigns/CreateCampaigns';
 import {
   CampaignActionType,
-  PublishStatus,
   useAppSelector,
   getActionToastData,
   dispatch,
   updateActionToastDataVisibility,
-  MultiToastType,
   clearAppliedFilter,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { CampaignAttempts } from './section/campaign-attempts';
 import { CampaignProducts } from './section/campaign-products';
@@ -24,7 +22,6 @@ import { useAttempts } from './hooks/useAttempts';
 import { useProductsList } from './hooks/useProductsList';
 import { CampaignLatestInfoToast } from './views/campaign-latest-info-toast';
 import {
-  Button,
   CustomBeacon,
   CustomFooter,
   CustomSvg,
@@ -35,15 +32,8 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 import { DualButton, GetString } from '@zonofi/zo-components';
-
-import {
-  CustomerSegmentDrawer,
-  MultiToast,
-} from '@zonofi/seller-design-system';
 import { Analytics } from './views/analytics';
 import { CampaignAudience } from './section/campaign-audience';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { SearchSelectAudienceDrawer } from './views/search-select-audience-drawer';
 
 interface Customer {
   id: string;

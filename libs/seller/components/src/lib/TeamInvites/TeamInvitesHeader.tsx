@@ -11,7 +11,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   Image,
   Alert,
@@ -22,7 +21,6 @@ import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import Popup from 'reactjs-popup';
-import FloatingTextInput from '../FloatingTextInput';
 import { SelectDropDown, getTag } from '../MyAccount/selectDropDown';
 import _ from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -36,9 +34,9 @@ import {
   useAppSelector,
   getWorkspace,
   CreateTeamMemberDropDown,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import { Toast, ToastType } from '@zonofi/seller-design-system';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { ToastType } from '@zonofi/seller-design-system';
 import {
   TextField,
   InputAdornment,
@@ -51,10 +49,8 @@ import {
   ListItemText,
   Popover,
   Button as MuiButton,
-  Typography,
   ListItemIcon,
 } from '@mui/material';
-import { Mode } from 'jsqr/dist/decoder/decodeData';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;

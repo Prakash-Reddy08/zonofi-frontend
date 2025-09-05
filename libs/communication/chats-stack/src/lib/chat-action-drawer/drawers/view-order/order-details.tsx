@@ -18,12 +18,11 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
-  useGetProductsListMutation,
   useGetLoggedInUserType,
   useCancelOrderMutation,
   SchemaFields,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
 import { ProductCard } from './product-card';
 import { ApproveFooter } from './approve-footer';

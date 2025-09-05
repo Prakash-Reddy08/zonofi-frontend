@@ -35,9 +35,9 @@ import {
   useLazyGetUserSupportListQuery,
   useLazyGetAllCfaLocationsQuery,
   SellerDetailsAccountStatus,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { ToastObj } from './supportUsersList';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import dayjs from 'dayjs';

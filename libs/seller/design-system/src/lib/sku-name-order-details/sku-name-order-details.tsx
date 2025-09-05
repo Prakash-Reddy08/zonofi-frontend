@@ -8,8 +8,12 @@ import {
   colors,
 } from '@zonofi/shared';
 import { DiscountDetailsBelowSKU } from '../discount-details-below-sku/discount-details-below-sku';
-import { Asset, FacetValues, LineDiscount } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import {
+  Asset,
+  FacetValues,
+  LineDiscount,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
 
 /* eslint-disable-next-line */

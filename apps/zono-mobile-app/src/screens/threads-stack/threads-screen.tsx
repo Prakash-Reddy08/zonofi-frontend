@@ -3,9 +3,6 @@ import {
   BottomNavigationStackNavProps,
   ScreenWrapper,
   ThreadsScreenTabs,
-  useGetIsUserPermitted,
-} from '@zonofi/zono-app';
-import {
   InviteUserType,
   Strings,
   ThreadScreenModalRef,
@@ -22,6 +19,7 @@ import {
   getShowRoutesState,
   useAppSelector,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { isAndroid } from '@zonofi/common';
 

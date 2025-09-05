@@ -15,12 +15,10 @@ import {
   useAppSelector,
   getSearchActive,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { Image, Text, TouchableOpacity } from 'react-native';
 import moment from 'moment';
 import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';

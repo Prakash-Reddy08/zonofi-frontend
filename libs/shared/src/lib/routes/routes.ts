@@ -465,6 +465,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/grow-dashboard',
     permissions: [],
   },
+  GROW_DASHBOARD_CUSTOMER_DETAILS: {
+    path: '/admin/grow-dashboard/customer',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {

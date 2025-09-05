@@ -10,6 +10,9 @@ const JTBDScreen = lazy(() =>
 const GrowDashboard = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.GrowDashboard }))
 );
+const GrowCustomerDetails = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.GrowCustomerDetails }))
+);
 
 const miscSellerAppRoutes = [
   {
@@ -31,6 +34,11 @@ const miscSellerAppRoutes = [
     value: ALL_ROUTES.GROW_DASHBOARD.path,
     element: GrowDashboard,
     permissions: ALL_ROUTES.GROW_DASHBOARD.permissions,
+  },
+  {
+    value: ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path,
+    element: GrowCustomerDetails,
+    permissions: ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.permissions,
   },
   {
     value: '/authenticate',

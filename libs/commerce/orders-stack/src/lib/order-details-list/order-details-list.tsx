@@ -16,12 +16,9 @@ import {
   useGetLoggedInUserType,
   ColumnConfig,
   ColumnKey,
-  OrderStatusEnum,
-} from '@zonofi/seller-rtk-store';
-import {
   useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
 import {

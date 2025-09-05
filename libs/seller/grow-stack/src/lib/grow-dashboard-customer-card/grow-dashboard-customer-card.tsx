@@ -1,9 +1,10 @@
 import React from 'react';
 import './grow-dashboard-customer-card.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
-import { Chips, SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, Chips, SHARED_SVGS } from '@zonofi/shared';
 import { CustomerGroupMember } from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
+import { useNavigate } from 'react-router-dom';
 
 interface GrowDashboardCustomerCardProps {
   data: CustomerGroupMember;
@@ -14,6 +15,13 @@ export const GrowDashboardCustomerCard: React.FC<
   GrowDashboardCustomerCardProps
 > = ({ data, index }) => {
   const draggableId = data.id;
+  const navigate = useNavigate();
+
+  const goToDetails = () => {
+    navigate(
+      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${data?.customerId}`
+    );
+  };
 
   return (
     <Draggable draggableId={draggableId} index={index}>
@@ -22,6 +30,7 @@ export const GrowDashboardCustomerCard: React.FC<
           ref={provided.innerRef}
           {...provided.draggableProps}
           className="grow-dashboard-customer-card"
+          onClick={goToDetails}
         >
           <div
             className="grow-dashboard-customer-card-top"

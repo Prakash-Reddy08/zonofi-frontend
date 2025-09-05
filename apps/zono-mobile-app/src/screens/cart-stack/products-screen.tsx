@@ -6,10 +6,7 @@ import {
   QuickLinksStackNavProps,
   ScreenWrapper,
   useGetCartData,
-  useGetIsUserPermitted,
   ViewCart,
-} from '@zonofi/zono-app';
-import {
   ProductsView,
   Route,
   SceneMap,
@@ -27,6 +24,7 @@ import {
   MobileSiftScreen,
   getTabsCurrentIndex,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
 

@@ -1,7 +1,7 @@
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { OrderData } from '@zonofi/zono-money-helpers';
 import { ShippingAddress } from '@zonofi/zono-money-store';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import React from 'react';
 
 export const OrderDetailsOtherTab: React.FC<{
@@ -47,7 +47,8 @@ export const OrderDetailsOtherTab: React.FC<{
             </span>
           </div>
         )}
-        {orderDetails?.shippingAddress?.latitude &&
+        {!isUndefined(orderDetails?.shippingAddress?.latitude) &&
+          orderDetails?.shippingAddress?.latitude !== 0 &&
           !isEmpty(orderDetails?.shippingAddress?.latitude?.toString()) && (
             <div className="order-other-details-body-item">
               <span className="order-other-details-body-item-heading font-primary-semibold">
@@ -58,7 +59,8 @@ export const OrderDetailsOtherTab: React.FC<{
               </span>
             </div>
           )}
-        {orderDetails?.shippingAddress?.longitude &&
+        {!isUndefined(orderDetails?.shippingAddress?.longitude) &&
+          orderDetails?.shippingAddress?.longitude !== 0 &&
           !isEmpty(orderDetails?.shippingAddress?.longitude?.toString()) && (
             <div className="order-other-details-body-item">
               <span className="order-other-details-body-item-heading font-primary-semibold">

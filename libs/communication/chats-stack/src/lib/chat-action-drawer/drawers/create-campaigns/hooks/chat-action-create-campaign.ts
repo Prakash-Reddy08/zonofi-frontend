@@ -44,12 +44,12 @@ import {
   CampaignMessage,
   WhatsappTemplateData,
   useUploadOrgsWorkspaceDocumentsMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import _ from 'lodash';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
 
 export interface fileData {

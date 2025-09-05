@@ -15,11 +15,11 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useUpdateTeamMemberInviteMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { ToastObj } from './TeamInviteList';
 import { ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { isEmpty } from 'lodash';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface CFAProps {
   teamMember: TeamMember;

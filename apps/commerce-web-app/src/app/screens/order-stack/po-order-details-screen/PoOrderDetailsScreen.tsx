@@ -50,7 +50,7 @@ import {
   getSelectedPrincipalAccount,
   useCancelOrderMutation,
   useUpdatePoFileMutation,
-  SchemaFields,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -71,7 +71,6 @@ import {
   ToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   Linking,
   View,
