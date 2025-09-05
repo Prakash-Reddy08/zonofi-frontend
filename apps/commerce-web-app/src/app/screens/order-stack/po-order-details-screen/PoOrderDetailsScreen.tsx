@@ -1592,16 +1592,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
           )
         ) : (
           <OrderNoteDisplay
-            isEdit={[
-              OrderStatusEnum.DRAFT,
-              OrderStatusEnum.ADDING_ITEMS,
-              OrderStatusEnum.SUBMITTED,
-            ].includes(
-              getStatus(response?.data?.orderState) as OrderStatusEnum
-            )}
             orderNoteData={response?.data?.notes as Record<string, any>}
             status={getStatus(response?.data?.orderState)}
-            lines={response?.data?.lines || []}
+            shippingAddress={response?.data?.shippingAddress}
             customerId={response?.data?.customerId}
           />
         )}

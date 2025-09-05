@@ -139,6 +139,8 @@ export const TallyVoucherAPI = async ({
       let maxId = voucherGroupsResponseafter?.maxAlterId;
 
       if (minId === 0 && maxId === 0) {
+        //@ts-ignore
+        await window.electron.voucherNumbersReset();
         console.log(
           'No voucher data found: minAlterId and maxAlterId are both 0'
         );
@@ -352,6 +354,8 @@ export const TallyVoucherAPI = async ({
         let maxId = vouchersAlterIdsResponse?.maxAlterId;
 
         if (minId === 0 && maxId === 0) {
+          //@ts-ignore
+          await window.electron.voucherNumbersReset();
           console.log(
             'No voucher data found: minAlterId and maxAlterId are both 0'
           );
