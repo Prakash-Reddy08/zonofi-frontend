@@ -3,7 +3,6 @@ import './grow-customer-details.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useNavigate } from 'react-router-dom';
 import { ALL_ROUTES } from '@zonofi/shared';
-import { getFormattedAmount } from '@zonofi/common';
 import {
   GrowCustomerDetailsConversations,
   GrowCustomerDetailsExtraInfo,
