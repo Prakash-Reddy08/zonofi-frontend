@@ -1,3 +1,4 @@
+import { useMemo, useCallback, useEffect, useState } from 'react';
 import {
   ConversationAssignee,
   ConversationData,
@@ -8,18 +9,22 @@ import {
   UserType,
   useUpdateAssigneeMutation,
 } from '@zonofi/zono-money-store';
-import { useMemo, useCallback, useEffect } from 'react';
+import { ToastMessageProps } from '@zonofi/zo-components/toast/zo-toast';
 
 interface AssignTeamMembersPayload {
   assigned: ConversationAssignee[];
   open: boolean;
   updateConversations: (item: ConversationData) => void;
+  toast?: ToastMessageProps;
+  setToast?: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
 }
 
 export const useAssignTeamMember = ({
   assigned,
   open,
   updateConversations,
+  toast = {} as ToastMessageProps,
+  setToast = () => {},
 }: AssignTeamMembersPayload) => {
   const [fetchTeamMembers, teamMembersResponse] = useLazyGetTeamSearchQuery();
   const workspaceId = useAppSelector(getSellerWorkspaceId);
@@ -67,6 +72,13 @@ export const useAssignTeamMember = ({
       conversationId,
       sellerWorkspaceId: workspaceId,
       teamMemberId,
+    })?.then(() => {
+      setToast((prev) => ({
+        ...prev,
+        toastMessage: 'Assigned team member successfully',
+        displayToast: true,
+        type: 'success',
+      }));
     });
   };
 
@@ -79,5 +91,6 @@ export const useAssignTeamMember = ({
   return {
     teamMemberData,
     onUpdateAssignee,
+    toast,
   };
 };
