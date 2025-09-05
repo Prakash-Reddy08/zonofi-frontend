@@ -139,13 +139,16 @@ export const OrderDetailsScreen: React.FC = () => {
     </TouchableOpacity>
   );
 
+  console.log('poDetailsData?.orderState', poDetailsData?.orderState);
+
   return (
     <>
       <ScreenWrapper
         headerProps={{
           title: 'Order Details',
           onLeftPress: () => navigate(-1),
-          ...(poDetailsData?.orderState === 'Approved'
+          ...(poDetailsData?.orderState === 'Approved' ||
+          poDetailsData?.orderState === 'Billed'
             ? {}
             : {
                 rightIcons: [
