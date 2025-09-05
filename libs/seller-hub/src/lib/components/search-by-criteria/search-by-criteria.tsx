@@ -27,6 +27,7 @@ interface SearchByCriteriaProps {
   onSearchCancel: () => void;
   searchKey?: string;
   setSearchKey?: (val: string) => void;
+  onRemoveSearchKey?: () => void;
 }
 
 export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
@@ -37,6 +38,7 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   onSearchCancel,
   searchKey = '',
   setSearchKey = () => {},
+  onRemoveSearchKey = () => {},
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
   const open = Boolean(anchorEl);
@@ -88,7 +90,10 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             {searchKey && (
               <CrossIcon
                 color="#000"
-                onClick={() => setSearchKey('')}
+                onClick={() => {
+                  setSearchKey('');
+                  onRemoveSearchKey();
+                }}
                 height={16}
                 width={16}
                 className="cross-icon"
