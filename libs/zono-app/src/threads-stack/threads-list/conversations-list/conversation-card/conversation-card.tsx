@@ -3,8 +3,10 @@ import { TouchableOpacity, View } from 'react-native';
 import {
   ConversationData,
   CustomerTypeKey,
+  dispatch,
   TagsIcon,
   TagsKey,
+  updateAlreadyAssignedMembers,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerClassMap,
@@ -101,6 +103,9 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
                 borderStyles,
               ]}
               onPress={() => {
+                if (key === 'assign') {
+                  dispatch(updateAlreadyAssignedMembers(assignedTo));
+                }
                 onPress?.(
                   item?.conversationId,
                   item?.customerName ?? '',

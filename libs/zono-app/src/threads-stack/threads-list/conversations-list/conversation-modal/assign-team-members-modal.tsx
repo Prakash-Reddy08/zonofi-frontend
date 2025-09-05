@@ -1,22 +1,26 @@
-import { forwardRef, Ref, useEffect, useState } from 'react';
+import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { BottomSheetModal, BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
   AnimatedSearchBar,
   BottomSheetModalWrapper,
-  Divider,
   Text,
 } from '../../../../common';
 import { colors, globalStyles } from '../../../../styles';
 import { SVGS } from '../../../../assets';
-import { ACTUAL_WIDTH } from '../../../../constants';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../../../../locales';
 import { ModalHeaderWithClose } from './modal-header-with-close';
 import {
+  dispatch,
+  ErrorVariants,
+  getAssignedMembers,
   getSearchKey,
   getWorkspaceId,
+  showToast,
   TeamMember,
+  updateAlreadyAssignedMembers,
+  updateCurrentConversation,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
   UserType,
@@ -26,6 +30,8 @@ import { usePagination } from '../../../../helpers';
 import { isEmpty, uniqBy } from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
 import { TeamMemberCard } from './team-member-card';
+import { CampaignCustomerLoader } from '../../../../campaign-stack';
+import { NumberProp } from 'react-native-svg';
 
 interface AssignTeamMembersModalProps {
   id: string;
@@ -38,7 +44,7 @@ export const AssignTeamMembersModal = forwardRef(
     const { id, name, onClose } = props;
     const workspaceId = useAppSelector(getWorkspaceId);
     const searchKey = useAppSelector(getSearchKey);
-
+    const alreadyAssignedMembers = useAppSelector(getAssignedMembers);
     const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
     const [fetchTeamMembers, fetchTeamMembersResponse] =
@@ -46,9 +52,9 @@ export const AssignTeamMembersModal = forwardRef(
     const [updateAssigneeApi, updateAssigneeApiResponse] =
       useUpdateAssigneeMutation();
 
-    const [assignMembersData, setAssignMembersData] = useState<TeamMember[]>(
-      [],
-    );
+    const [assignTeamMembersData, setAssignTeamMembersData] = useState<
+      TeamMember[]
+    >([]);
 
     useEffect(() => {
       if (id) {
@@ -73,12 +79,27 @@ export const AssignTeamMembersModal = forwardRef(
       ) {
         const teamMembers = fetchTeamMembersResponse.data.data;
 
-        setAssignMembersData((prev) => {
+        setAssignTeamMembersData((prev) => {
           const merged = pageNo === 1 ? teamMembers : [...prev, ...teamMembers];
           return uniqBy(merged, 'id');
         });
       }
     }, [fetchTeamMembersResponse, pageNo, config]);
+
+    const { assignedMembers, suggestedMembers } = useMemo(() => {
+      const assigned: TeamMember[] = [];
+      const suggested: TeamMember[] = [];
+
+      assignTeamMembersData?.forEach((member) => {
+        if (alreadyAssignedMembers.some((a) => a.teamMemberId === member.id)) {
+          assigned.push(member);
+        } else {
+          suggested.push(member);
+        }
+      });
+
+      return { assignedMembers: assigned, suggestedMembers: suggested };
+    }, [assignTeamMembersData, alreadyAssignedMembers]);
 
     useEffect(() => {
       paginate(
@@ -90,13 +111,14 @@ export const AssignTeamMembersModal = forwardRef(
 
     const handleClose = () => {
       resetPageNo();
-      setAssignMembersData([]);
+      setAssignTeamMembersData([]);
+      dispatch(updateAlreadyAssignedMembers([]));
       onClose?.();
     };
 
     useEffect(() => {
       resetPageNo();
-      setAssignMembersData([]);
+      setAssignTeamMembersData([]);
     }, [searchKey]);
 
     const handleEndReached = () => {
@@ -108,7 +130,35 @@ export const AssignTeamMembersModal = forwardRef(
       }
     };
 
-    const onTeamMemberPress = (item: TeamMember) => {};
+    const onTeamMemberPress = (item: TeamMember) => {
+      updateAssigneeApi({
+        conversationId: id,
+        sellerWorkspaceId: workspaceId,
+        teamMemberId: item?.id,
+      });
+    };
+
+    useEffect(() => {
+      if (
+        updateAssigneeApiResponse.isSuccess &&
+        updateAssigneeApiResponse.data?.data
+      ) {
+        dispatch(
+          updateCurrentConversation(updateAssigneeApiResponse.data?.data),
+        );
+        handleClose();
+        setTimeout(() => {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: updateAssigneeApiResponse.data?.message,
+              responseStatus: 'Success',
+              type: ErrorVariants.SUCCESS,
+            }),
+          );
+        }, 100);
+      }
+    }, [updateAssigneeApiResponse]);
 
     return (
       <BottomSheetModalWrapper
@@ -173,37 +223,64 @@ export const AssignTeamMembersModal = forwardRef(
               >
                 {'ASSIGNED'}
               </Text>
-              <View
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.pV12,
-                  globalStyles.pL12,
-                  globalStyles.pR16,
-                  globalStyles.borderRd12,
-                  { backgroundColor: colors['lightTheme'].white },
-                ]}
-              >
-                <View
-                  style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}
-                >
-                  <SVGS.UserGrayFrame />
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold16,
-                      { color: colors['lightTheme'].ironGray },
-                    ]}
-                  >
-                    {'None Selected'}
-                  </Text>
-                </View>
 
-                <Icon
-                  type={'ionicon'}
-                  name={'checkmark-circle'}
-                  color={colors['lightTheme'].checkGreen}
-                  size={22}
-                />
-              </View>
+              {assignedMembers?.length > 0 ? (
+                <View
+                  style={[
+                    globalStyles.borderRd12,
+                    !config.loading && globalStyles.pV16,
+                    { backgroundColor: colors['lightTheme'].white },
+                  ]}
+                >
+                  {pageNo === 1 && config.loading ? (
+                    <CampaignCustomerLoader
+                      length={3}
+                      containerStyle={{ ...globalStyles.borderRdTop12 }}
+                    />
+                  ) : (
+                    assignedMembers.map((item, index) => (
+                      <TeamMemberCard
+                        key={item.id}
+                        item={item}
+                        isDisable
+                        isNotLast={index !== assignedMembers.length - 1}
+                      />
+                    ))
+                  )}
+                </View>
+              ) : (
+                <View
+                  style={[
+                    globalStyles.flexRowAlCenterJcSpaceBetn,
+                    globalStyles.pV12,
+                    globalStyles.pL12,
+                    globalStyles.pR16,
+                    globalStyles.borderRd12,
+                    { backgroundColor: colors['lightTheme'].white },
+                  ]}
+                >
+                  <View
+                    style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}
+                  >
+                    <SVGS.UserGrayFrame />
+                    <Text
+                      style={[
+                        globalStyles.ttHovesDemiBold16,
+                        { color: colors['lightTheme'].ironGray },
+                      ]}
+                    >
+                      {'None Selected'}
+                    </Text>
+                  </View>
+
+                  <Icon
+                    type={'ionicon'}
+                    name={'checkmark-circle'}
+                    color={colors['lightTheme'].checkGreen}
+                    size={22}
+                  />
+                </View>
+              )}
             </View>
 
             {/* Suggested */}
@@ -225,43 +302,48 @@ export const AssignTeamMembersModal = forwardRef(
                   globalStyles.flex1,
                 ]}
               >
-                <BottomSheetFlatList
-                  data={assignMembersData}
-                  keyExtractor={(item) => item?.id}
-                  renderItem={({ item }: { item: TeamMember }) => (
-                    <TeamMemberCard item={item} onPress={onTeamMemberPress} />
-                  )}
-                  onEndReachedThreshold={0.1}
-                  onEndReached={handleEndReached}
-                  showsVerticalScrollIndicator={false}
-                  contentContainerStyle={[globalStyles.pB80]}
-                  style={[
-                    globalStyles.pR10,
-                    globalStyles.pL4,
-                    globalStyles.pT16,
-                  ]}
-                  ItemSeparatorComponent={() => (
-                    <Divider
-                      style={[
-                        globalStyles.alignSelfFlexEnd,
-                        globalStyles.mV12,
-                        {
-                          backgroundColor: colors['lightTheme'].snowColor,
-                          width: ACTUAL_WIDTH * 0.74,
-                        },
-                      ]}
-                    />
-                  )}
-                  ListFooterComponent={
-                    config.paginatedLoading ? (
-                      <ActivityIndicator
-                        color={colors['lightTheme'].jetBlack}
-                        size={'small'}
-                        style={[globalStyles.mT10]}
+                {pageNo === 1 && config.loading ? (
+                  <CampaignCustomerLoader
+                    length={7}
+                    containerStyle={{ ...globalStyles.borderRdTop12 }}
+                  />
+                ) : (
+                  <BottomSheetFlatList
+                    data={suggestedMembers}
+                    keyExtractor={(item) => item?.id}
+                    renderItem={({
+                      item,
+                      index,
+                    }: {
+                      item: TeamMember;
+                      index: NumberProp;
+                    }) => (
+                      <TeamMemberCard
+                        item={item}
+                        onPress={onTeamMemberPress}
+                        isNotLast={index !== suggestedMembers.length - 1}
                       />
-                    ) : null
-                  }
-                />
+                    )}
+                    onEndReachedThreshold={0.1}
+                    onEndReached={handleEndReached}
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={[globalStyles.pB80]}
+                    style={[
+                      globalStyles.pR10,
+                      globalStyles.pL4,
+                      globalStyles.pT16,
+                    ]}
+                    ListFooterComponent={
+                      config.paginatedLoading ? (
+                        <ActivityIndicator
+                          color={colors['lightTheme'].jetBlack}
+                          size={'small'}
+                          style={[globalStyles.mT10]}
+                        />
+                      ) : null
+                    }
+                  />
+                )}
               </View>
             </View>
           </View>

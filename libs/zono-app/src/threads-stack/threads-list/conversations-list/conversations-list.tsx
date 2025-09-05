@@ -136,7 +136,11 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
       setConversationsData((prevData) =>
         prevData.map((conv) =>
           conv.conversationId === currentConversation.conversationId
-            ? { ...conv, status: currentConversation.status }
+            ? {
+                ...conv,
+                status: currentConversation.status,
+                metadata: currentConversation.metadata,
+              }
             : conv,
         ),
       );
