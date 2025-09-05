@@ -144,6 +144,7 @@
       @include flexGap(row, 8px);
       padding: 8px 12px;
       overflow-x: auto;
+      padding-bottom: 4px;
 
       &-left {
         @include flexGap(row, 8px);
@@ -152,7 +153,7 @@
 
         &-seperator {
           height: 25px;
-          width: 2px;
+          width: 1px;
           background-color: #bfbfbf;
         }
 
@@ -182,8 +183,7 @@
 
     .chat-bar {
       @include flexGap(row, 12px);
-      padding: 0px 12px;
-      padding-bottom: 6px;
+      padding: 6px 12px;
       align-items: flex-end;
 
       &-add {

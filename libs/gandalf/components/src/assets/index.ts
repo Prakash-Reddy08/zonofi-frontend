@@ -144,6 +144,7 @@ import ErrorRobotImage from './pngs/error-robot-image.png';
 import EyeGreenIcon from './svgs/eye-green-icon.svg?url';
 import WorkingAwesome from './gifs/working-awesome.gif';
 import WhatsappIcon from './svgs/whatsapp-icon.svg?url';
+import MenuTooltipImage from './pngs/menu-tooltip-image.png';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -276,6 +277,7 @@ export const PNGS = {
   CampaignImage4,
   CampaignImage5,
   ErrorRobotImage,
+  MenuTooltipImage,
 };
 export const GIFS = {
   DeployAgent,
