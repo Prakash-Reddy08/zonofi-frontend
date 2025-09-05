@@ -1,5 +1,5 @@
-import { OrderImportSourceEnum, OrderStatusEnum } from '../helpers';
 import { Asset, Cfa, Facet } from '../products';
+import { OrderImportSourceEnum, OrderStatusEnum } from '../utils/helpers/enum';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',

@@ -1,5 +1,5 @@
 import { getConfigValue } from '@zonofi/common';
-import { useAppSelector } from '../root';
+import { useAppSelector } from '../root/root-types';
 import { getToken, getUserData } from './slice';
 import { JTBDEventType } from './model';
 

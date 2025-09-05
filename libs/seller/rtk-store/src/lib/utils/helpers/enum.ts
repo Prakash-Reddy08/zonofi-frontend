@@ -7,19 +7,6 @@ export enum NotificationTypeEnum {
   WAPPGROUPSYNCED = 'WAPPGROUPSYNCED',
 }
 
-export enum PnGcmMessageType {
-  TIMELINE = 'TMLN',
-  TEXT_MESSAGE = '',
-  CHANNEL_MEMBER_CREATED = 'CLMC',
-  CHANNEL_MEMBER_ADDED = 'CLMA',
-  CHANNEL_MEMBER_REMOVED = 'CLMR',
-  CHANNEL_MEMBER_UPDATED = 'CLMU',
-  WORK_SPACE_MEMBER_UPDATED = 'WSMU',
-  WORK_SPACE_INVITE_SENT = 'WSIS',
-  WORK_SPACE_MEMBER_REMOVED = 'WSMR',
-  TEXT = 'TEXT',
-}
-
 export enum KYCStatus {
   INIT = 'INIT',
   PAN = 'PAN',
@@ -28,18 +15,6 @@ export enum KYCStatus {
   SUBMIT = 'SUBMIT',
   APPROVED = 'APPROVED',
   REJECTED = 'REJECTED',
-}
-
-export enum SchemeActionButtons {
-  RULEINFO = 'rule info',
-  CONDITIONS = 'conditions',
-  ACTIONS = 'actions',
-  CONTENT = 'content',
-}
-
-export enum SchemeTypes {
-  BUYXGETY = 'buy_x_get_y_free',
-  PRODUCTDISCOUNT = 'products_percentage_discount',
 }
 
 export enum OrderStatusEnum {
@@ -130,27 +105,6 @@ export enum OrderImportSourceEnum {
   MANUAL = 'manual',
   DTERP = 'dt-erp',
   WHATSAPP = 'whatsapp',
-}
-
-export enum CategoryEnum {
-  NotExpired = 'NE',
-  Expired = 'E',
-}
-
-export enum AllReturnTypes {
-  IncorrectProduct = 'IP',
-  RejectedByPolicy = 'RBP',
-  NotSold = 'NS',
-  NotReceived = 'NR',
-  Damaged = 'D',
-  NonDamaged = 'ND',
-  PurchaseReturn = 'PR',
-  NearExpiry = 'NE',
-}
-
-export enum ReturnOrderLineStatusEnum {
-  Accepted = 'ACCEPTED',
-  Rejected = 'REJECTED',
 }
 
 export enum MultiToastType {

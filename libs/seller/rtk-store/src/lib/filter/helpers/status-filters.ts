@@ -2,7 +2,7 @@ import { InputItem } from '../model.js';
 
 export const getStatusFilters = (
   statuses: string[],
-  includeAll: boolean = true
+  includeAll = true
 ): InputItem[] => {
   const filters: InputItem[] = statuses.map((status) => {
     const val = getStatusValue(status);

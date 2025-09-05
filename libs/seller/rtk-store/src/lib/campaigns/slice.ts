@@ -1,6 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isArray, defaultTo } from 'lodash';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ProductVariants } from '../products';
 import { WhatsappTemplateData } from '../channel';
 import { CampaignDataProps, RepeatTypeEnum } from './model';

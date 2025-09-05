@@ -1,5 +1,5 @@
-import { SortDirection } from '../filter';
-import { ClockInRecord, TotalWorkingHours } from '../trip';
+import { SortDirection } from '../filter/model';
+import { ClockInRecord, TotalWorkingHours } from '../trip/model';
 
 export interface CustomerByOrderValue {
   customerId: string;

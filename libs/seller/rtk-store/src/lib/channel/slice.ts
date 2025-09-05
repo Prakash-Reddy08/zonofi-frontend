@@ -1,5 +1,5 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { RootState, store } from '../root';
+import { RootState } from '../root/root-types';
 import {
   ChannelListResponse,
   StoredFolder,
@@ -16,9 +16,10 @@ import {
   getChannelsAndFolders,
 } from './helpers';
 import { isNull, isUndefined } from 'lodash';
-import { MultiToastType, UnreadMessageCount } from '../helpers';
-import { IssueStatus } from '../thread';
+import { IssueStatus } from '../thread/model';
 import { getUnreadMesssageCount } from '../message';
+import { MultiToastType } from '../utils/helpers/enum';
+import { UnreadMessageCount } from '../utils/helpers/interfaces';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -66,7 +67,6 @@ export interface CommsState {
   groupThreads: Record<string, ChannelDetails>;
   threadTabNavigationValue: ChannelTypeEnum;
   whatsappTemplateData: WhatsappTemplateData[];
-  logInTracked: boolean;
   isSessionStarted: boolean;
   zoai: Record<string, ChannelDetails>;
   commonThreads: ChannelThread[];
@@ -106,7 +106,6 @@ export const initialCommsState: CommsState = {
   groupThreads: {},
   threadTabNavigationValue: ChannelTypeEnum.CUSTOMERTHREAD,
   whatsappTemplateData: [],
-  logInTracked: false,
   isSessionStarted: false,
   zoai: {},
   commonThreads: [],
@@ -141,7 +140,6 @@ export const commsSlice = createSlice({
 
       const searchResults: Record<string, StoredFolder> =
         updateChannelListForUnreadHelper({
-          commsState: state,
           folderData: data,
           unreadMessagesCount: action.payload.unReadMessagesCount,
         });
@@ -359,9 +357,6 @@ export const commsSlice = createSlice({
       state.issueThreads = {};
       state.groupThreads = {};
     },
-    updateLogInTracked(state, action: PayloadAction<boolean>) {
-      state.logInTracked = action.payload;
-    },
     allCommonTheads(state, action: PayloadAction<ChannelThread[]>) {
       state.commonThreads = action.payload;
     },
@@ -455,7 +450,6 @@ export const {
   updateChannelMemberRoleLoader,
   removeChannel,
   updateThreadTabNavigationValue,
-  updateLogInTracked,
   updateIsSessionStarted,
   allCommonTheads,
   updateWaConfigId,
@@ -562,16 +556,18 @@ export const getCustomerThreads = createSelector(getCommsSliceState, (state) =>
   Object.values(state.customerThreads)
 );
 
-export const getIssueThreads = createSelector(getCommsSliceState, (state) => {
-  const threads = Object.values(state.issueThreads);
-  const unreadCount = getUnreadMesssageCount(store.getState());
-  const issues = threads.filter(
-    (thread) =>
-      thread.issueStatus !== IssueStatus.CLOSED ||
-      (unreadCount?.[thread?.id]?.count ?? 0) > 0
-  );
-  return issues;
-});
+export const getIssueThreads = createSelector(
+  [getCommsSliceState, getUnreadMesssageCount],
+  (state, unreadCount) => {
+    const threads = Object.values(state.issueThreads);
+    const issues = threads.filter(
+      (thread) =>
+        thread.issueStatus !== IssueStatus.CLOSED ||
+        (unreadCount?.[thread?.id]?.count ?? 0) > 0
+    );
+    return issues;
+  }
+);
 
 export const getClosedIssueThreads = createSelector(
   getCommsSliceState,
@@ -613,11 +609,6 @@ export const getThreadTabNavigationValue = createSelector(
 export const getWhatsappTemplateData = createSelector(
   getCommsSliceState,
   (state) => state.whatsappTemplateData
-);
-
-export const getLogInTracked = createSelector(
-  getCommsSliceState,
-  (state) => state.logInTracked
 );
 
 export const getIsSessionStarted = createSelector(

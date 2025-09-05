@@ -43,7 +43,7 @@ export * from './category';
 export * from './sales';
 export * from './visits';
 export * from './bulk-import';
-export * from './helpers';
+export * from './utils';
 export * from './price-list';
 export * from './campaigns';
 export * from './seller-action';

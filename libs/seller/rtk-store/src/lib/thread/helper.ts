@@ -2,7 +2,6 @@ import { camelCase, isEmpty, startCase } from 'lodash';
 import {
   AppliedFiltersData,
   AppliedSectionFilterItem,
-  createListFiltersData,
   FiltersData,
   ListAppliedItem,
   ListFilterKeys,
@@ -14,7 +13,8 @@ import {
   TreeFilterInput,
   TreeFilterKeys,
   TreeInputData,
-} from '../filter';
+} from '../filter/model';
+import { createListFiltersData } from '../filter/helpers';
 import {
   ThreadFilterResponse,
   ThreadStatusFilter,

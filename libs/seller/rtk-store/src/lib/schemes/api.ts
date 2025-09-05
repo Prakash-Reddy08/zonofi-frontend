@@ -1,14 +1,16 @@
 import { isWeb } from '@zonofi/common';
 import { Api } from '../api';
 import {
-  addListInputItems,
-  createListFiltersData,
   ListFilterKeys,
   ListInputItemOptions,
   Mappings,
   MobileSiftScreen,
+} from '../filter/model';
+import {
+  addListInputItems,
   updateMobileFiltersByScreen,
-} from '../filter';
+} from '../filter/slice';
+import { createListFiltersData } from '../filter/helpers';
 import {
   CreateBuyXGetYRequest,
   Scheme,

@@ -8,11 +8,11 @@ import {
   ChatCustomerDrawer,
   ThreadNewCustomerConfig,
 } from './configs';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 
 export const DRAWER_CONFIG_FEATURE_KEY = 'drawerConfig';
 
-interface DrawerConfig {
+export interface DrawerConfig {
   config: Record<any, Record<any, any>> | undefined;
 }
 

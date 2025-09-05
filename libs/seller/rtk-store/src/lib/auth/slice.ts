@@ -9,9 +9,8 @@ import {
   MappedWorskpaceForSupportResponse,
   ResendOTPResponse,
 } from './model';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { CreateUserResponse } from '../onboarding';
-import exp from 'constants';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
@@ -53,6 +52,7 @@ export interface UserAuthState {
   bookSlotDrawerOpen: boolean;
   isEmbeddedSignupScreenOpen: boolean;
   chosenPlanInMyAccount: Plan | null;
+  logInTracked: boolean;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -124,6 +124,7 @@ export const initialUserAuthState: UserAuthState = {
     },
   },
   chosenPlanInMyAccount: null,
+  logInTracked: false,
 };
 
 export const userSlice = createSlice({
@@ -209,7 +210,10 @@ export const userSlice = createSlice({
     addToken(state, action: PayloadAction<string>) {
       state.token = action?.payload;
     },
-    updateUser(state, action: PayloadAction<CreateUserResponse | User>) {
+    updateUser(
+      state,
+      action: PayloadAction<Partial<CreateUserResponse | User>>
+    ) {
       state.userData = { ...state.userData, ...action.payload };
     },
     updateUserName(state, action: PayloadAction<{ firstName: string }>) {
@@ -228,17 +232,15 @@ export const userSlice = createSlice({
     updatePushNotificationToken(state, action: PayloadAction<string>) {
       state.pushNotificationToken = action.payload;
     },
-    updateInviteUserType(state, action: any) {
+    updateInviteUserType(state, action: PayloadAction<string | undefined>) {
       state.userData = {
         ...state.userData,
         inviteUserType: action.payload,
       };
     },
-
-    updateOtpValue(state, action: any) {
+    updateOtpValue(state, action: PayloadAction<any>) {
       state.otpPayloadValue = action.payload;
     },
-
     updateUserPermissions(
       state,
       action: PayloadAction<UserPermissionsResponse[]>
@@ -293,6 +295,9 @@ export const userSlice = createSlice({
     },
     updateChosenPlanInMyAccount(state, action: PayloadAction<Plan | null>) {
       state.chosenPlanInMyAccount = action.payload;
+    },
+    updateLogInTracked(state, action: PayloadAction<boolean>) {
+      state.logInTracked = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -371,6 +376,7 @@ export const {
   updateIsWabaSetupDrawerOpen,
   updateBookSlotDrawerOpen,
   updateIsEmbeddedSignupScreenOpen,
+  updateLogInTracked,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -504,4 +510,9 @@ export const findCfaId = createSelector(
 export const getUserPermissions = createSelector(
   getUserAuthState,
   (state) => state.userPermissions
+);
+
+export const getLogInTracked = createSelector(
+  getUserAuthState,
+  (state) => state.logInTracked
 );

@@ -1,7 +1,7 @@
 import { MessagePayload } from '@zonofi/common';
 import { CustomerSearchResponse } from '../customers';
-import { OrderImportSourceEnum } from '../helpers';
 import { IssueRole } from '../thread';
+import { OrderImportSourceEnum } from '../utils/helpers/enum';
 
 export interface AddChannelMemberRequest {
   userId: string;

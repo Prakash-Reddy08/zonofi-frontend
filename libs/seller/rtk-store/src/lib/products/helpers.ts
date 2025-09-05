@@ -1,24 +1,25 @@
 import { isWeb } from '@zonofi/common';
 import { CategoryTreeItem, Products } from './model';
 import {
-  addListInputItems,
-  createListFiltersData,
   ListFilterKeys,
   ListInputItemOptions,
-  mapDataToInputItems,
   Mappings,
   MobileSiftScreen,
   TreeFilterInput,
   TreeFilterKeys,
   TreeInputData,
+} from '../filter/model';
+import { createListFiltersData, mapDataToInputItems } from '../filter/helpers';
+import {
+  addListInputItems,
   updateMobileFiltersByScreen,
-} from '../filter';
-import { AnyAction } from 'redux';
+} from '../filter/slice';
+import { UnknownAction } from 'redux';
 import { isEmpty } from 'lodash';
 import { ThunkDispatch } from '@reduxjs/toolkit';
 
 export const handleProductListFilters = (
-  dispatch: ThunkDispatch<any, any, AnyAction>,
+  dispatch: ThunkDispatch<any, any, UnknownAction>,
   data: Products
 ) => {
   if (isWeb()) {

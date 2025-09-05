@@ -9,7 +9,7 @@ import {
   POLines,
   PoOrderDetailsResponse,
 } from './model';
-import { OrderStatusEnum } from '../helpers';
+import { OrderStatusEnum } from '../utils/helpers/enum';
 
 const extractDataFromOrder = (
   data: CreateOrderResponse,

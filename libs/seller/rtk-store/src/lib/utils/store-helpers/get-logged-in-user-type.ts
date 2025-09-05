@@ -1,14 +1,14 @@
-import _ from 'lodash';
-import { LoggedInUserType } from './enum';
-import { store } from '../root';
-import { getIsLoggedInOnBehalf, getUserData } from '../auth';
-import { getWorkspace } from '../workspace';
+import { LoggedInUserType } from '../helpers/enum';
+import { store } from '../../root/store';
+import { getIsLoggedInOnBehalf, getUserData } from '../../auth/slice';
+import { getWorkspace } from '../../workspace/slice';
+import { isEmpty } from 'lodash';
 
 export const useGetLoggedInUserType = (): LoggedInUserType => {
   const userData = getUserData(store.getState());
   const workspaceData = getWorkspace(store.getState());
   const isLoggedInOnBehalf = getIsLoggedInOnBehalf(store.getState());
-  // return 'super-admin';
+
   if (userData.role === 'admin' && !isLoggedInOnBehalf) {
     console.log('super-admin 986');
     return 'super-admin';
@@ -22,7 +22,7 @@ export const useGetLoggedInUserType = (): LoggedInUserType => {
   if (userData.inviteUserType === 'Sales') {
     return 'sales';
   }
-  if (_.isEmpty(workspaceData)) return 'principal';
+  if (isEmpty(workspaceData)) return 'principal';
   // if (workspaceData.isSeller && workspaceData.isBuyer) return 'distributor';
   return workspaceData.isSeller ? 'principal' : 'distributor';
 };
