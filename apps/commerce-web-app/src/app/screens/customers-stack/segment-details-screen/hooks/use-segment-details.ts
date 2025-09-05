@@ -341,10 +341,11 @@ export const useSegmentDetails = () => {
         customerGroupRules: segmentDetailsState?.segmentRules?.map((item) => ({
           // id: item.id,
           metricId: item.metricId,
-          metricPeriod: metricOptions?.metrics[item.metricId]
-            ?.requiresTimePeriod
-            ? item?.metricPeriod
-            : null,
+          metricPeriod:
+            metricOptions?.metrics &&
+            metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+              ? item?.metricPeriod
+              : null,
           operator: item.operator,
           metricValue:
             item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -457,9 +458,11 @@ export const useSegmentDetails = () => {
               ? //@ts-ignore
                 [Number(item?.valueFrom), Number(item?.valueTo)]
               : Number(item?.metricValue),
-          period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
-            ? Number(item?.metricPeriod)
-            : null,
+          period:
+            metricOptions?.metrics &&
+            metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+              ? Number(item?.metricPeriod)
+              : null,
         })),
         filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
       });

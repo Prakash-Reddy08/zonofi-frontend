@@ -513,7 +513,7 @@ export const useGroups = () => {
         customersListResponse?.data?.customers
           ?.filter(
             (x) =>
-              !(x?.isActive === 0) ||
+              !(x?.isActive === 0) &&
               !(
                 selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
                 x?.customerLifeCycleGroups?.length > 0
@@ -536,7 +536,14 @@ export const useGroups = () => {
     handleCheckboxClick: () => {
       const currentPageIds =
         customersListResponse?.data?.customers
-          ?.filter((x) => !(x?.isActive === 0))
+          ?.filter(
+            (x) =>
+              !(x?.isActive === 0) &&
+              !(
+                selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
+                x?.customerLifeCycleGroups?.length > 0
+              )
+          )
           ?.map((item) => item.id) || [];
       if (currentPageIds?.every((id) => selectedIds?.includes(id))) {
         const newSelectedIds = selectedIds?.filter(

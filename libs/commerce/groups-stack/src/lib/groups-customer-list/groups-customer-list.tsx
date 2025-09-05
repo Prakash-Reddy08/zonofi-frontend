@@ -251,9 +251,28 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                       ...globalStyles.flexColumn,
                     }}
                   >
-                    <GetString text={selectedMember?.name} />
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenter,
+                      }}
+                    >
+                      <GetString text={selectedMember?.name} />
+                      {selectedMember?.isAutomatic && (
+                        <CustomSvg
+                          svg={SHARED_SVGS.AutomaticComponent}
+                          colors={{
+                            fill: '#B57900',
+                          }}
+                          height={14}
+                          width={14}
+                          style={{ ...globalStyles.mL4 }}
+                        />
+                      )}
+                    </div>
+
                     <GetString
-                      text={`Customers: ${groupMembersData?.data?.length}`}
+                      text={`Customers: ${totalCount}`}
                       fontColor="#8c8c8c"
                       fontSize="12px"
                     />
@@ -325,16 +344,19 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
 
                   {selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' && (
                     <>
-                      <div
-                        style={{
-                          width: 2,
-                          height: 20,
-                          backgroundColor: '#E0E0E0',
-                          marginLeft: 8,
-                          marginRight: 8,
-                          display: 'inline-block',
-                        }}
-                      />
+                      {!selectedMember?.isAutomatic && (
+                        <div
+                          style={{
+                            width: 2,
+                            height: 20,
+                            backgroundColor: '#E0E0E0',
+                            marginLeft: 8,
+                            marginRight: 8,
+                            display: 'inline-block',
+                          }}
+                        />
+                      )}
+
                       <div className="create-customer-button">
                         <Button
                           variant="outlined"

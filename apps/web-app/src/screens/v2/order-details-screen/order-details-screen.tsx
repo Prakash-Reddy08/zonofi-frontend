@@ -161,6 +161,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
               <OrderDetailsSummary
                 orderDetails={orderDetails}
                 showOrderEdit={showOrderEdit}
+                showPrice={showPrice}
               />
               {isSimulation && !showOrderEdit && (
                 <button

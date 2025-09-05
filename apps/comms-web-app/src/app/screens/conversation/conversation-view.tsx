@@ -107,8 +107,8 @@ export const ConversationView: React.FC<ConversationProps> = ({
   );
   const loggedInUser = useGetLoggedInUserType();
   const showIdentify = useMemo(() => {
-    const { segments = [] } = customerDetails || {};
-    return segments.some(({ name }) => name === 'Newly acquired leads');
+    const { customerLifeCycleGroups = [] } = customerDetails || {};
+    return customerLifeCycleGroups.some(({ name }) => name === 'New Lead');
   }, [customerDetails]);
 
   const onCloseModal = () => {

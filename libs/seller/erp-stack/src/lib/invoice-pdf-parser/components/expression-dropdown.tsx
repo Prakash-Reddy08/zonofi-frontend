@@ -10,7 +10,7 @@ interface ExpressionOption {
 
 interface ExpressionDropdownProps {
   value?: string;
-  onChange: (value: string) => void;
+  onChange: (value: string, isCustom?: boolean) => void;
   placeholder?: string;
   options: ExpressionOption[];
 }
@@ -53,7 +53,7 @@ const ExpressionDropdown: React.FC<ExpressionDropdownProps> = ({
       customExpression.trim() &&
       validateIfStringIsValidRegex(customExpression)
     ) {
-      onChange(customExpression);
+      onChange(customExpression, true);
       setSelectedOption(null);
       setIsOpen(false);
       setCustomExpression('');

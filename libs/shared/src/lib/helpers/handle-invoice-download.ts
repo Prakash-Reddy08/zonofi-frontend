@@ -28,6 +28,7 @@ export const useHandleInvoiceDownload = ({
   const createBlob = async (url: string) => {
     const response = await fetch(url);
     const blob = await response.blob();
+
     setInvoiceDocBlob(blob);
   };
 
@@ -61,7 +62,9 @@ export const useHandleInvoiceDownload = ({
 
     handleDownload(
       invoiceDocBlob,
-      `invoice-${fetchInvoiceApiResponse?.data?.id}-${moment(Date.now()).format('DD-MM-YYYY')}.pdf`,
+      `invoice-${fetchInvoiceApiResponse?.data?.id}-${moment(Date.now()).format(
+        'DD-MM-YYYY'
+      )}.${invoiceDocBlob?.type.split('/')[1]}`,
       [
         () =>
           dispatch(

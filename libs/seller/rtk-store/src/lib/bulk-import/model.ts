@@ -1188,6 +1188,7 @@ export interface GetPdfCoordinatesRequest {
   body: {
     fieldName: string;
     regex: string;
+    isCustomRegex?: boolean;
   };
   category?: string;
 }
