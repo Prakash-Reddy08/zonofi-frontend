@@ -18,14 +18,6 @@ import { SVGS } from '../../assets';
 interface InvoiceScreenProps {
   isLoading: boolean;
   invoiceData: Invoice[];
-  chips: {
-    items: {
-      id: string;
-      value: string;
-      selected: boolean;
-    }[];
-    onItemPress: ({ id }: { id: string }) => void;
-  }[];
   emptyStateMap?: Record<
     string,
     {
@@ -50,7 +42,6 @@ interface InvoiceScreenProps {
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   isLoading,
   invoiceData,
-  chips,
   onInvoiceItemPress,
   lastItemRef,
   pageNo,
@@ -68,7 +59,6 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
     <ListSkeleton />
   ) : (
     <>
-      <ChipFilters sections={chips} />
       {!showSearch && searchKey.length > 0 && (
         <div className="invoice-search-info font-regular">
           <div>
