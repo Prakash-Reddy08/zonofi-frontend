@@ -7,6 +7,7 @@ import {
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
+  updateCheckoutNotes,
   updateCurrentTooltipIndex,
   updateisSimulation,
   updateIsTourActive,
@@ -47,10 +48,13 @@ export const InviteLoadingScreen: React.FC = () => {
   ];
   const isMember = searchParams.get('isMember') === 'true';
   const addressParam = searchParams.get('address');
+  const notesParam = searchParams.get('notes');
 
   const address = JSON.parse(addressParam) as AddressParam;
+  const notes = JSON.parse(notesParam);
 
-  console.log('address: ', address);
+  console.log('notesParam: ', notesParam);
+  console.log('notes: ', notes);
 
   const [error, setError] = useState({
     show: false,
@@ -61,11 +65,17 @@ export const InviteLoadingScreen: React.FC = () => {
   const [recordEngagement] = useRecordEngagementMutation();
 
   useEffect(() => {
+    if (notes && notes?.length !== 0) {
+      dispatch(updateCheckoutNotes(notes));
+    }
+  }, [notes]);
+
+  useEffect(() => {
     if (address) {
       const shippingdecodedAddress = {
         fullName: '',
         company: '',
-        streetLine1: address?.address,
+        streetLine1: address?.address || '',
         streetLine2: '',
         city: '',
         province: '',

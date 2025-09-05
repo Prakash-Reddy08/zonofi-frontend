@@ -15,6 +15,7 @@ import {
   SELLER_WEBAPP_ROUTES,
   CommonButton,
   InvoiceActions,
+  ChipFilters,
 } from '@zonofi/seller-hub';
 import {
   clearSelectedItemIds,
@@ -173,6 +174,9 @@ export const InvoiceListScreen: React.FC = () => {
           onSearchLeft: () => setShowSearch(false),
         }}
         screenProps={{ onScroll }}
+        filterProps={{
+          chipFilters: <ChipFilters sections={chips} />,
+        }}
       >
         {sendInvoicesType?.length !== 0 && (
           <View className="select-option-container">
@@ -200,7 +204,6 @@ export const InvoiceListScreen: React.FC = () => {
         <InvoiceList
           isLoading={isLoading}
           invoiceData={invoiceData}
-          chips={chips}
           lastPath={lastPath}
           onInvoiceItemPress={onInvoiceItemPress}
           lastItemRef={lastItemRef}

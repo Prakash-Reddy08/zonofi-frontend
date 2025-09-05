@@ -18,10 +18,6 @@ export const searchAddCustomersConfig: Record<any, ColumnConfig> = {
     name: 'Segments & Life Cycle',
     isComponent: true,
   },
-  groups: {
-    name: 'Groups',
-    isComponent: true,
-  },
   address: {
     name: 'Address',
     isComponent: true,

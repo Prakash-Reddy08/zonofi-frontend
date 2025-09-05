@@ -28,3 +28,4 @@ export * from './cfa-upload/cfa-upload';
 export * from './divisions-upload/divisions-upload';
 export * from './message-bots-responses-screen/message-bots-responses-screen';
 export * from './grow-dashboard/grow-dashboard';
+export * from './grow-customer-details/grow-customer-details';
