@@ -58,6 +58,7 @@ export const MobileWhatsappSimulator: React.FC<
     onMenuItemClick,
     onOpenWelcomeMenu,
     onSendMenuClick,
+    onSendWelcomeMenuOption,
     openMenu,
     openWelcomeMenu,
     publishQuickReply,
@@ -295,7 +296,7 @@ export const MobileWhatsappSimulator: React.FC<
           <WelcomeMenu
             onClose={onCloseWelcomeMenu}
             onMenuItemClick={onMenuItemClick}
-            onSendClick={onSendMenuClick}
+            onSendClick={onSendWelcomeMenuOption}
           />
         </CustomSwipeableDrawer>
       )}
