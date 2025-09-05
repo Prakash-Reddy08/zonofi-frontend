@@ -132,7 +132,6 @@
 
   &-footer {
     @include flexGap(column, 0px);
-    padding-top: 6px;
     border-radius: 0px 0px 50px 50px;
     background: #f5f1eb;
     box-shadow: 0px -0.33px 0px 0px #a6a6aa;
@@ -140,6 +139,46 @@
     width: 100%;
     box-sizing: border-box;
     bottom: 0;
+
+    &-strip {
+      @include flexGap(row, 8px);
+      padding: 8px 12px;
+      overflow-x: auto;
+
+      &-left {
+        @include flexGap(row, 8px);
+        align-items: center;
+        min-height: max-content;
+
+        &-seperator {
+          height: 25px;
+          width: 2px;
+          background-color: #bfbfbf;
+        }
+
+        &-btn {
+          border-radius: 50px;
+          border: 1px solid #d9d9d9;
+          background-color: #1dab62;
+          width: max-content;
+          padding: 10px 12px;
+          height: 36px;
+        }
+      }
+
+      &-right {
+        @include flexGap(row, 5px);
+
+        &-btn {
+          background: linear-gradient(93deg, #32a7e8 6.97%, #8c3cff 113.11%);
+          border: 1px solid #d9d9d9;
+          border-radius: 50px;
+          width: max-content;
+          padding: 10px 12px;
+          height: 36px;
+        }
+      }
+    }
 
     .chat-bar {
       @include flexGap(row, 12px);
