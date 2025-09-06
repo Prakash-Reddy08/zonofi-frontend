@@ -18,6 +18,7 @@ import {
   StatusBadge,
   getOrderStatusStyle,
   getOrderStatusText,
+  OrderNoteDisplay,
 } from '@zonofi/seller-hub';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -35,6 +36,13 @@ import {
 import { isEmpty } from 'lodash';
 import { ScreenWrapper } from '../../../layout';
 import { ReactComponent as ArrowRight } from '@zonofi/svg-icons/arrow_right.svg';
+import { ReactComponent as EmptyProduct } from '@zonofi/svg-icons/empty-product.svg';
+import { ReactComponent as OtherDetailsIcon } from '@zonofi/svg-icons/reports.svg';
+
+interface Tabs {
+  title: string;
+  icon: React.ReactNode;
+}
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -71,6 +79,7 @@ export const OrderDetailsScreen: React.FC = () => {
     useState<OrderDataSummary>();
   const [orderDiscountType, setOrderDiscountType] =
     useState<OrderDiscountLevel>();
+  const [selectedTab, setSelectedTab] = useState<number>(0);
 
   const getOrderSummaryData = (): OrderDataSummary | undefined => {
     if (!poDetailsData) return;
@@ -139,6 +148,52 @@ export const OrderDetailsScreen: React.FC = () => {
     </TouchableOpacity>
   );
 
+  const tabs: Tabs[] = [
+    {
+      title: 'Items',
+      icon: (
+        <EmptyProduct
+          width={20}
+          height={20}
+          color={`${selectedTab === 0 ? '#32A7E8' : '#8c8c8c'}`}
+        />
+      ),
+    },
+    {
+      title: 'Other Details',
+      icon: (
+        <OtherDetailsIcon
+          width={20}
+          height={20}
+          color={`${selectedTab === 1 ? '#32A7E8' : '#8c8c8c'}`}
+        />
+      ),
+    },
+  ];
+
+  const renderTabs = (tabs?: Tabs[]) => (
+    <View className="order-details-tabs">
+      {tabs?.map((tab, idx) => (
+        <View
+          className={`order-details-tabs-tab ${
+            selectedTab === idx ? 'active' : ''
+          }`}
+          onPress={() => setSelectedTab(idx)}
+          key={idx}
+        >
+          {tab.icon}
+          <Text
+            className={`order-details-tabs-tab-text font-semibold ${
+              selectedTab === idx ? 'active' : ''
+            }`}
+          >
+            {tab.title}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+
   console.log('poDetailsData?.orderState', poDetailsData?.orderState);
 
   return (
@@ -156,153 +211,166 @@ export const OrderDetailsScreen: React.FC = () => {
                 ],
               }),
         }}
+        tabs={renderTabs(tabs)}
       >
-        <View
-          className={
-            screenOrientation === ScreenOrientationType.PORTRAIT
-              ? 'order-details-container'
-              : undefined
-          }
-        >
-          <View className="order-details-summary-card">
-            {poDetailsData?.orderState && (
-              <StatusBadge
-                status={getOrderStatusText(poDetailsData?.orderState ?? '')}
-                style={getOrderStatusStyle(poDetailsData?.status ?? '')}
-              />
-            )}
-            <Text className="order-details-summary-card-heading font-semibold">
-              {`Order from ${poDetailsData?.customerFirmName ?? 'N/A'}`}
-            </Text>
-
-            {orderRelatedInfo?.map((item) => (
-              <OrderInfoCard
-                key={item.id}
-                icon={item.icon}
-                title={item.title}
-                value={item.value}
-              />
-            ))}
-          </View>
-
-          <View className="order-details-product-card">
-            {isEmpty(poDetailsData?.lines) ? (
-              <EmptyStateView
-                imageSrc={SVGS.NoProductIcon}
-                message="No Products found"
-              />
-            ) : (
-              <>
-                <Text className="order-details-product-card-title font-semibold">
-                  {`${poDetailsData?.lines.length} Products`}
+        {selectedTab === 0 ? (
+          <>
+            <View
+              className={
+                screenOrientation === ScreenOrientationType.PORTRAIT
+                  ? 'order-details-container'
+                  : undefined
+              }
+            >
+              <View className="order-details-summary-card">
+                {poDetailsData?.orderState && (
+                  <StatusBadge
+                    status={getOrderStatusText(poDetailsData?.orderState ?? '')}
+                    style={getOrderStatusStyle(poDetailsData?.status ?? '')}
+                  />
+                )}
+                <Text className="order-details-summary-card-heading font-semibold">
+                  {`Order from ${poDetailsData?.customerFirmName ?? 'N/A'}`}
                 </Text>
 
-                <View className="order-details-products-wrapper">
-                  {poDetailsData?.lines.map((lineItem, index) => (
-                    <ProductLineCard
-                      key={`${lineItem.productVariantId}-${index}`}
-                      lineItem={lineItem}
-                      onRemovePress={onRemovePress}
-                      handleUpdate={handleUpdate}
-                      onLineDiscountRemove={onLineDiscountRemove}
-                      showRemoveLine={poDetailsData?.lines?.length > 1}
-                      onAddingLineDiscount={(data, discountType) => {
-                        setLineDiscountData(data);
-                        setShowDiscountModal(true);
-                        setShowOrderSummary(false);
-                        setOrderDiscountType(discountType);
-                      }}
-                      onReplacePress={onReplacePress}
-                    />
-                  ))}
-                </View>
-              </>
-            )}
-          </View>
-        </View>
+                {orderRelatedInfo?.map((item) => (
+                  <OrderInfoCard
+                    key={item.id}
+                    icon={item.icon}
+                    title={item.title}
+                    value={item.value}
+                  />
+                ))}
+              </View>
 
-        {!isEmpty(poDetailsData) && (
-          <View className="order-details-bottom-container">
-            <View className="order-details-bottom-container-view">
-              <TouchableOpacity onPress={onShowOrderSummary}>
-                <Text className="order-details-bottom-container-text font-medium">
-                  {'View Order Summary'}
-                </Text>
-              </TouchableOpacity>
+              <View className="order-details-product-card">
+                {isEmpty(poDetailsData?.lines) ? (
+                  <EmptyStateView
+                    imageSrc={SVGS.NoProductIcon}
+                    message="No Products found"
+                  />
+                ) : (
+                  <>
+                    <Text className="order-details-product-card-title font-semibold">
+                      {`${poDetailsData?.lines.length} Products`}
+                    </Text>
 
-              {(
-                [
-                  OrderStatusEnum.ADDING_ITEMS,
-                  OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-                ] as string[]
-              ).includes(orderStatus) && (
-                <>
-                  <View className="order-details-bottom-container-border" />
-                  <TouchableOpacity onPress={onAddOrderLevelDiscount}>
+                    <View className="order-details-products-wrapper">
+                      {poDetailsData?.lines.map((lineItem, index) => (
+                        <ProductLineCard
+                          key={`${lineItem.productVariantId}-${index}`}
+                          lineItem={lineItem}
+                          onRemovePress={onRemovePress}
+                          handleUpdate={handleUpdate}
+                          onLineDiscountRemove={onLineDiscountRemove}
+                          showRemoveLine={poDetailsData?.lines?.length > 1}
+                          onAddingLineDiscount={(data, discountType) => {
+                            setLineDiscountData(data);
+                            setShowDiscountModal(true);
+                            setShowOrderSummary(false);
+                            setOrderDiscountType(discountType);
+                          }}
+                          onReplacePress={onReplacePress}
+                        />
+                      ))}
+                    </View>
+                  </>
+                )}
+              </View>
+            </View>
+
+            {!isEmpty(poDetailsData) && (
+              <View className="order-details-bottom-container">
+                <View className="order-details-bottom-container-view">
+                  <TouchableOpacity onPress={onShowOrderSummary}>
                     <Text className="order-details-bottom-container-text font-medium">
-                      {'+ Add Order Level Discount'}
+                      {'View Order Summary'}
                     </Text>
                   </TouchableOpacity>
-                </>
-              )}
-            </View>
-            <View
-              className={`order-details-button-view ${orderStatus?.toLowerCase()}`}
-            >
-              {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
-                <>
-                  <CommonButton
-                    text="Cancel Order"
-                    buttonStyle="cancel-button-view"
-                    onPress={onCancelOrder}
-                    spinnerColor={'white'}
-                    endIcon={SVGS.CloseWhite}
-                    spinnerStyle="cancel-button-view-spinner"
-                    loading={cancelOrderRes.isLoading}
-                    spinnerSize={20}
-                  />
-                  <CommonButton
-                    text="Accept Order"
-                    buttonStyle="accept-button-view"
-                    onPress={onAcceptOrder}
-                    endIcon={<ArrowRight color="#ffffff" />}
-                    spinnerStyle="accept-button-view-spinner"
-                    spinnerColor={'white'}
-                    spinnerSize={20}
-                    loading={approvePoResponse.isLoading}
-                  />
-                </>
-              )}
 
-              {orderStatus === OrderStatusEnum.ADDING_ITEMS && (
-                <CommonButton
-                  text="Place Order"
-                  onPress={onPlaceOrder}
-                  spinnerStyle="accept-button-view-spinner"
-                  loading={checkoutApiResponse.isLoading}
-                  spinnerColor={'white'}
-                />
-              )}
-              {orderStatus === OrderStatusEnum.APPROVED && (
-                <CommonButton
-                  text="Upload Invoice"
-                  onPress={() => {
-                    navigate(
-                      `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
-                        poDetailsData?.pofileId
-                      }?customerName=${
-                        poDetailsData?.customerName || 'N/A'
-                      }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
-                        poDetailsData?.customerId
-                      }&refOrderNo=${
-                        poDetailsData?.refOrderNumber
-                      }&orderNumId=${orderNumId}`
-                    );
-                  }}
-                />
-              )}
-            </View>
-          </View>
+                  {(
+                    [
+                      OrderStatusEnum.ADDING_ITEMS,
+                      OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+                    ] as string[]
+                  ).includes(orderStatus) && (
+                    <>
+                      <View className="order-details-bottom-container-border" />
+                      <TouchableOpacity onPress={onAddOrderLevelDiscount}>
+                        <Text className="order-details-bottom-container-text font-medium">
+                          {'+ Add Order Level Discount'}
+                        </Text>
+                      </TouchableOpacity>
+                    </>
+                  )}
+                </View>
+                <View
+                  className={`order-details-button-view ${orderStatus?.toLowerCase()}`}
+                >
+                  {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
+                    <>
+                      <CommonButton
+                        text="Cancel Order"
+                        buttonStyle="cancel-button-view"
+                        onPress={onCancelOrder}
+                        spinnerColor={'white'}
+                        endIcon={SVGS.CloseWhite}
+                        spinnerStyle="cancel-button-view-spinner"
+                        loading={cancelOrderRes.isLoading}
+                        spinnerSize={20}
+                      />
+                      <CommonButton
+                        text="Accept Order"
+                        buttonStyle="accept-button-view"
+                        onPress={onAcceptOrder}
+                        endIcon={<ArrowRight color="#ffffff" />}
+                        spinnerStyle="accept-button-view-spinner"
+                        spinnerColor={'white'}
+                        spinnerSize={20}
+                        loading={approvePoResponse.isLoading}
+                      />
+                    </>
+                  )}
+
+                  {orderStatus === OrderStatusEnum.ADDING_ITEMS && (
+                    <CommonButton
+                      text="Place Order"
+                      onPress={onPlaceOrder}
+                      spinnerStyle="accept-button-view-spinner"
+                      loading={checkoutApiResponse.isLoading}
+                      spinnerColor={'white'}
+                    />
+                  )}
+                  {orderStatus === OrderStatusEnum.APPROVED && (
+                    <CommonButton
+                      text="Upload Invoice"
+                      onPress={() => {
+                        navigate(
+                          `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
+                            poDetailsData?.pofileId
+                          }?customerName=${
+                            poDetailsData?.customerName || 'N/A'
+                          }&orderNo=${
+                            poDetailsData?.refOrderNumber
+                          }&customerId=${
+                            poDetailsData?.customerId
+                          }&refOrderNo=${
+                            poDetailsData?.refOrderNumber
+                          }&orderNumId=${orderNumId}`
+                        );
+                      }}
+                    />
+                  )}
+                </View>
+              </View>
+            )}
+          </>
+        ) : (
+          <OrderNoteDisplay
+            orderNoteData={poDetailsData?.notes as Record<string, any>}
+            customerId={poDetailsData?.customerId}
+            shippingAddress={poDetailsData?.shippingAddress}
+          />
         )}
       </ScreenWrapper>
 
