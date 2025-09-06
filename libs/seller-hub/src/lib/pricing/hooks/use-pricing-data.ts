@@ -142,6 +142,7 @@ export const usePricingData = (pathname: string) => {
     isLoading,
     isPageLoading,
     pricingType,
+    debouncedSearchValue,
 
     // Refs
     lastItemRef,

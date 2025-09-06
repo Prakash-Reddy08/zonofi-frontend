@@ -8,6 +8,7 @@ export enum OrderStatusEnum {
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
   APPROVED = 'Approved',
   CANCELLED = 'Cancelled',
+  BILLED = 'BILLED',
 }
 
 export enum DividerColorVariant {
