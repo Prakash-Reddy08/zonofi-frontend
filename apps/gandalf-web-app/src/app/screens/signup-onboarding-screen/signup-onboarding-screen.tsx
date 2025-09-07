@@ -18,6 +18,7 @@ export const SignupOnboardingScreen: React.FC = () => {
     navigateToRetrainScreen,
     navigateToSignupHome,
     openConfirmationModal,
+    setSimulatorScreen,
     showAgentReadyModal,
     showConfirmationModal,
     showErrorStrip,
@@ -44,7 +45,14 @@ export const SignupOnboardingScreen: React.FC = () => {
           />
         );
       case SimulatorScreenEnum.ZONOMONEY:
-        return <ZonoMoneySimulator zonoMoneyUrl={zonoMoneyUrl} />;
+        return (
+          <ZonoMoneySimulator
+            onClose={() => {
+              setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
+            }}
+            zonoMoneyUrl={zonoMoneyUrl}
+          />
+        );
       default:
         return null;
     }
