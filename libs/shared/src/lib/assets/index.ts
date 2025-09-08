@@ -788,6 +788,7 @@ import BilledOrder from './svgs/billed-order.svg';
 import DispatchedOrder from './svgs/dispatched-order.svg';
 import OrderIconBlack from './svgs/order-new.svg';
 import ChatGrey from './svgs/chat-grey.svg';
+import Move from './svgs/move.svg';
 import alertIcon from './svgs/alertIcon.svg';
 
 export const SHARED_LOTTIES = {
@@ -1574,6 +1575,7 @@ export const SHARED_SVGS = {
   ChatGrey,
   WhatsappOutlinedIcon,
   NotifyCustomersIcon,
+  Move,
   alertIcon,
 };
 

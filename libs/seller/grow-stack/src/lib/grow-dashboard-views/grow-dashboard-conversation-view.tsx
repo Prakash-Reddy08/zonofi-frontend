@@ -1,6 +1,9 @@
 import React from 'react';
 import { GrowDashboardGroupContainer } from '../grow-dashboard-group-container/grow-dashboard-group-container';
-import { useGrowDashboardView } from '../hooks/use-grow-dashboard-view';
+import {
+  FunnelTypeEnum,
+  useGrowDashboardView,
+} from '../hooks/use-grow-dashboard-view';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { LoadingSpinner } from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
@@ -19,6 +22,7 @@ export const GrowDashboardConversationView: React.FC<
     loadMoreGroupMembers,
   } = useGrowDashboardView({
     funnelId: id,
+    funnelType: FunnelTypeEnum.CONVERSATION,
   });
   if (!items.length) {
     return null;

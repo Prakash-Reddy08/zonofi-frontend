@@ -457,7 +457,10 @@ export const useWhatsappManager = () => {
   };
 
   useEffect(() => {
-    if (createWabaAccountApiResponse?.data?.message && createWabaAccountApiResponse?.isError) {
+    if (
+      createWabaAccountApiResponse?.data?.message &&
+      createWabaAccountApiResponse?.isError
+    ) {
       setErrorHandler({
         text: 'apiFailure',
         message: createWabaAccountApiResponse?.data?.message,
