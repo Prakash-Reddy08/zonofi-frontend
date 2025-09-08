@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   image: {
-    width: ACTUAL_WIDTH * 0.8,
+    width: ACTUAL_WIDTH * 0.75,
     aspectRatio: 16 / 9,
     marginVertical: 4,
     borderRadius: 6,

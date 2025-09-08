@@ -1,9 +1,11 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   TextInput,
   TouchableOpacity,
   TextInputProps,
+  NativeSyntheticEvent,
+  TextInputContentSizeChangeEventData,
 } from 'react-native';
 import { SVGS } from '../../../assets';
 import { ACTUAL_WIDTH } from '../../../constants';
@@ -16,6 +18,10 @@ interface MessageInputBarProps extends TextInputProps {
   onAttach?: () => void;
 }
 
+const DEFAULT_HEIGHT = 46;
+const MAX_LINES = 3;
+const MAX_HEIGHT = DEFAULT_HEIGHT * MAX_LINES;
+
 export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   value,
   onChangeText,
@@ -23,7 +29,22 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   onAttach,
   ...rest
 }) => {
-  const textInputRef = useRef<TextInput>(null);
+  const textInputRef = useRef<TextInput | null>(null);
+
+  const [inputHeight, setInputHeight] = useState<number>(DEFAULT_HEIGHT);
+
+  const handleContentSizeChange = (
+    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>,
+  ) => {
+    const contentHeight = e.nativeEvent.contentSize.height || DEFAULT_HEIGHT;
+    const newHeight = Math.min(
+      Math.max(DEFAULT_HEIGHT, contentHeight),
+      MAX_HEIGHT,
+    );
+    if (Math.abs(newHeight - inputHeight) > 0.5) {
+      setInputHeight(newHeight);
+    }
+  };
 
   return (
     <View
@@ -31,13 +52,19 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
         globalStyles.pH12,
         globalStyles.pV8,
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.gap8,
         { backgroundColor: colors['lightTheme'].white, elevation: 20 },
       ]}
     >
-      <View>
+      <View style={[globalStyles.flexRowAlCenter, globalStyles.flex1]}>
         <TextInput
           ref={textInputRef}
+          value={value}
+          onChangeText={onChangeText}
+          onContentSizeChange={handleContentSizeChange}
+          multiline
+          placeholder={'Add a comment'}
+          placeholderTextColor={colors['lightTheme'].ashGray}
+          scrollEnabled={inputHeight >= MAX_HEIGHT}
           style={[
             globalStyles.borderWidth1,
             globalStyles.borderRd8,
@@ -45,19 +72,16 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
             globalStyles.pL10,
             globalStyles.ttHovesRegular16,
             {
-              height: 46,
+              height: inputHeight,
+              minHeight: DEFAULT_HEIGHT,
+              maxHeight: MAX_HEIGHT,
               width: ACTUAL_WIDTH * 0.86,
               borderColor: colors['lightTheme'].dimGray,
               color: colors['lightTheme'].black,
               paddingRight: 35,
             },
           ]}
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={'Add a comment'}
-          placeholderTextColor={colors['lightTheme'].ashGray}
-          multiline
-          numberOfLines={3}
+          maxLength={200}
           {...rest}
         />
 
@@ -65,11 +89,7 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
         <TouchableOpacity
           activeOpacity={0.7}
           hitSlop={globalStyles.hitSlopStyle}
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posRight0,
-            { top: 14, right: 10 },
-          ]}
+          style={{ right: 28 }}
           onPress={onAttach}
           disabled
         >

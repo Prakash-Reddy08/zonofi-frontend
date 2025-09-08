@@ -45,6 +45,7 @@ export const ConversationDetailsScreen: React.FC<
   } = currentConversation as ConversationData;
 
   const [messagesState, setMessagesState] = useState<ConversationMessage[]>([]);
+  const [messageInput, setMessageInput] = useState('');
 
   const getMessages = () => {
     fetchMessagesApi({ conversationId, sellerWorkspaceId: workspaceId });
@@ -137,7 +138,11 @@ export const ConversationDetailsScreen: React.FC<
           />
         </ScrollView>
       </View>
-      <MessageInputBar value={''} onChangeText={() => {}} onSend={() => {}} />
+      <MessageInputBar
+        value={messageInput}
+        onChangeText={(item) => setMessageInput(item)}
+        onSend={() => {}}
+      />
 
       <AssignTeamMembersModal
         ref={assignMembersModalRef}
