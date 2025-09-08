@@ -1,4 +1,4 @@
-import { store } from '../root/ReduxStore.store';
+import { store } from '../root/store';
 
 export type DateRootState = ReturnType<typeof store.getState>;
 
