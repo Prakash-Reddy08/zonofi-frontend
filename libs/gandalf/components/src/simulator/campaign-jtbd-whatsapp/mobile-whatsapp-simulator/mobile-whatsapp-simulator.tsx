@@ -154,7 +154,7 @@ export const MobileWhatsappSimulator: React.FC<
         }}
         ref={containerRef}
       >
-        {showErrorStrip && (
+        {showErrorStrip ? (
           <div className="signup-onboarding-screen-body-top-strip">
             <div className="signup-onboarding-screen-body-top-strip-left">
               <img
@@ -178,6 +178,35 @@ export const MobileWhatsappSimulator: React.FC<
               </span>
             </div>
           </div>
+        ) : (
+          feedbackCount.good >= 1 && (
+            <div className="signup-onboarding-screen-body-bottom-strip">
+              <div className="signup-onboarding-screen-body-bottom-strip-left">
+                <img
+                  src={JTBD_SVGS.InfoFillWhiteIcon}
+                  alt=""
+                  width={16}
+                  height={16}
+                />
+                <span className="signup-onboarding-screen-body-bottom-strip-left-text primary-font-regular">
+                  Your AI Agent is ready to deploy!
+                </span>
+              </div>
+              <div className="signup-onboarding-screen-body-bottom-strip-right">
+                <ZoButton
+                  onClick={() => {
+                    finService.trackEvent(
+                      TrackEventType.SIGNUP_DEPLOYMENT_STARTED
+                    );
+                    navigateToLaunchScreen?.();
+                  }}
+                  label={'Get it on Whatsapp'}
+                  className="get-btn"
+                  size="small"
+                />
+              </div>
+            </div>
+          )
         )}
         {isEmpty(groupedMessages) ? (
           <EmptyTestAgentView setMsgText={sendSampleQuestion} />
@@ -198,9 +227,9 @@ export const MobileWhatsappSimulator: React.FC<
           noFrame ? 'no-frame' : ''
         }`}
       >
-        {feedbackCount.good >= 1 && (
+        {
           <div className="mobile-whatsapp-simulator-footer-strip">
-            <div className="mobile-whatsapp-simulator-footer-strip-left">
+            {/* <div className="mobile-whatsapp-simulator-footer-strip-left">
               <ZoButton
                 onClick={navigateToLaunchScreen}
                 label={'Get it on WhatsApp'}
@@ -215,7 +244,7 @@ export const MobileWhatsappSimulator: React.FC<
                 }
               />
               <div className="mobile-whatsapp-simulator-footer-strip-left-seperator" />
-            </div>
+            </div> */}
             <div className="mobile-whatsapp-simulator-footer-strip-right">
               <ZoButton
                 onClick={() => {
@@ -240,7 +269,7 @@ export const MobileWhatsappSimulator: React.FC<
               />
             </div>
           </div>
-        )}
+        }
         <div className="chat-bar">
           <img
             src={JTBD_SVGS.AddGreenIcon}
