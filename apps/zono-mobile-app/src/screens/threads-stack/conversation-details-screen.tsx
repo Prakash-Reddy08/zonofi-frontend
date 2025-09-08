@@ -1,9 +1,12 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ConversationData,
+  dispatch,
   getCurrentConversation,
   getWorkspaceId,
   TagsIcon,
   TagsKey,
+  updateAlreadyAssignedMembers,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -19,13 +22,18 @@ import {
   Text,
   TagClassMap,
   findTagType,
+  AssignTeamMembersModal,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
-import { ScrollView, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
 > = ({ navigation }) => {
+  const assignMembersModalRef = useRef<BottomSheetModal>(null);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentConversation = useAppSelector(getCurrentConversation);
   const {
@@ -58,14 +66,21 @@ export const ConversationDetailsScreen: React.FC<
         showActionsStyle={{ gap: 0 }}
         titleTruncateLength={35}
       />
-      <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
       <ScrollView>
         {currentConversation && (
           <View
             style={[
               globalStyles.p20,
               globalStyles.gap16,
-              { backgroundColor: colors['lightTheme'].white },
+              globalStyles.borderWidth1,
+              globalStyles.borderRdBottom12,
+              {
+                backgroundColor: colors['lightTheme'].white,
+                borderBottomColor: colors['lightTheme'].mistGray,
+                borderTopColor: colors['lightTheme'].white,
+                borderLeftColor: colors['lightTheme'].white,
+                borderRightColor: colors['lightTheme'].white,
+              },
             ]}
           >
             <Text
@@ -130,9 +145,85 @@ export const ConversationDetailsScreen: React.FC<
                 })}
               </View>
             )}
+
+            {assignedTo?.length === 0 ? (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                style={[
+                  globalStyles.flexRowAlCenter,
+                  globalStyles.alignSelfFlexStart,
+                  globalStyles.pH12,
+                  globalStyles.pV8,
+                  globalStyles.borderRd50,
+                  { backgroundColor: colors['lightTheme'].black },
+                ]}
+              >
+                <Icon
+                  type={'simple-line-icon'}
+                  name={'plus'}
+                  color={colors['lightTheme'].white}
+                />
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold14,
+                    { color: colors['lightTheme'].white },
+                  ]}
+                >
+                  {'Assign Team Member'}
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].dimGray },
+                  ]}
+                >
+                  {'Assigned to'}
+                </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    { color: colors['lightTheme'].jetBlack },
+                  ]}
+                >
+                  {assignedTo
+                    .map(({ teamMemberName }) => teamMemberName)
+                    .join(', ')}
+                </Text>
+                <TouchableOpacity
+                  hitSlop={globalStyles.hitSlopStyle}
+                  activeOpacity={0.7}
+                  onPress={() => {
+                    dispatch(updateAlreadyAssignedMembers(assignedTo));
+
+                    assignMembersModalRef.current?.present();
+                  }}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      { color: colors['lightTheme'].brandiesBlue },
+                    ]}
+                  >
+                    {'Modify'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
         )}
       </ScrollView>
+
+      <AssignTeamMembersModal
+        ref={assignMembersModalRef}
+        onClose={() => {
+          assignMembersModalRef?.current?.dismiss();
+        }}
+        id={conversationId}
+        name={customerName}
+      />
     </ScreenWrapper>
   );
 };
