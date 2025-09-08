@@ -12,24 +12,40 @@
 }
 
 .quantity-editor-controls {
+  display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #000000;
-  border-radius: 50px;
+  background-color: transparent;
 }
 
 .quantity-editor-minus {
   background-color: #000000;
   padding: 10px 5px 10px 12px;
+  box-sizing: border-box;
   border-bottom-left-radius: 100px;
   border-top-left-radius: 100px;
+  min-height: 40px;
+  transition: all 0.1s ease-in-out;
+  
+  &:active {
+    background-color: #595959;
+    transform: scale(0.75);
+  }
 }
 
 .quantity-editor-plus {
   background-color: #000000;
   padding: 10px 12px 10px 5px;
+  box-sizing: border-box;
   border-bottom-right-radius: 100px;
+  min-height: 40px;
   border-top-right-radius: 100px;
+  transition: all 0.1s ease-in-out;
+  
+  &:active {
+    background-color: #595959;
+    transform: scale(0.25);
+  }
 }
 
 .quantity-editor-input {
@@ -39,8 +55,14 @@
   color: var(--white);
   border: none;
   width: 25px;
+  min-height: 40px;
+  box-sizing: border-box;
   text-align: center;
   outline: none;
+
+  &:focus {
+    background-color: #454545;
+  }
 }
 
 .quantity-editor-remove {
