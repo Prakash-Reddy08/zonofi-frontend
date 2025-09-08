@@ -155,7 +155,8 @@
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
       "commerce/groups-stack": ["libs/commerce/groups-stack/src/index.ts"],
-      "groups-stack": ["commerce/src/index.ts"]
+      "groups-stack": ["commerce/src/index.ts"],
+      "@zonofi/simulator": ["libs/simulator/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
