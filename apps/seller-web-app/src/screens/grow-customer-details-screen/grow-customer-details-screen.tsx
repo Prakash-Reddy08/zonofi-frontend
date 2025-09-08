@@ -1,0 +1,84 @@
+import React, { useEffect, useState } from 'react';
+import './grow-customer-details-screen.scss';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
+import {
+  GrowCustomerDetailsConversations,
+  GrowCustomerDetailsExtraInfo,
+  GrowCustomerDetailsLedger,
+} from '@zonofi/grow-stack';
+import {
+  CustomerSearchResponse,
+  getWorkspaceId,
+  useAppSelector,
+  useLazySearchCustomerQuery,
+} from '@zonofi/seller-rtk-store';
+
+export const GrowCustomerDetailsScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const customerId = params?.get('id');
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [customerData, setCustomerData] = useState<CustomerSearchResponse>();
+
+  const [getCustomerDetailsAPI, getCustomerDetailsAPIResponse] =
+    useLazySearchCustomerQuery();
+
+  const onBack = () => {
+    navigate(ALL_ROUTES.GROW_DASHBOARD.path);
+  };
+
+  const updateCustomerDetails = (key: string, val: any) => {
+    setCustomerData((prevData) => {
+      return {
+        ...prevData,
+        [key]: val,
+      };
+    });
+  };
+
+  useEffect(() => {
+    if (customerId) {
+      getCustomerDetailsAPI({
+        workspaceId: workspaceId,
+        inviteId: customerId,
+        includeInactive: true,
+        includeCFA: false,
+        includeTeamMembers: true,
+      });
+    }
+  }, [customerId]);
+
+  useEffect(() => {
+    if (getCustomerDetailsAPIResponse?.isSuccess) {
+      setCustomerData(getCustomerDetailsAPIResponse?.data);
+    }
+  }, [getCustomerDetailsAPIResponse]);
+
+  return (
+    <div className="grow-customer-details">
+      <div className="grow-customer-details-header" onClick={onBack}>
+        <Z_SVGS.CloseCross />
+        <span className="seller-font-size-heading primary-font-semibold">
+          {customerData?.companyName ?? '-'}
+        </span>
+      </div>
+      <div className="grow-customer-details-body">
+        <div className="grow-customer-details-body-left">
+          <GrowCustomerDetailsLedger customerData={customerData} />
+          <GrowCustomerDetailsExtraInfo
+            customerData={customerData}
+            updateCustomerDetails={updateCustomerDetails}
+          />
+        </div>
+        <div className="grow-customer-details-body-right">
+          <GrowCustomerDetailsConversations />
+          <GrowCustomerDetailsConversations />
+        </div>
+      </div>
+    </div>
+  );
+};
