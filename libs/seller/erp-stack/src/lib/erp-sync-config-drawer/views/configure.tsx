@@ -16,8 +16,6 @@ export const Configure: React.FC = () => {
   const {
     priceLevel,
     setPriceLevel,
-    updateConfig,
-    isSaveDisabled,
     toastMsg,
     setToastMsg,
     productCategory,
@@ -148,7 +146,6 @@ export const Configure: React.FC = () => {
           primary={{
             text: 'Save',
             onClick: () => {
-              updateConfig();
               onUpdateProductCategory();
             },
             ...globalStyles.mT12,
