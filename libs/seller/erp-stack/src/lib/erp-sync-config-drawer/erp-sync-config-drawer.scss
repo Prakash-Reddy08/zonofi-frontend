@@ -51,6 +51,9 @@
   flex-direction: column;
   overflow: hidden;
   flex: 1;
+  background-color: #fff;
+  margin: 16px;
+  border-radius: 8px;
 
   .erp-config-error {
     display: flex;
