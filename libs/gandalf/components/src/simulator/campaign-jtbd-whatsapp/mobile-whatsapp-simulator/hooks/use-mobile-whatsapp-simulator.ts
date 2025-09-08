@@ -84,7 +84,7 @@ export const useMobileWhatsappSimulator = ({
     {
       label: 'Send Hi 👋',
       onClick: () => {
-        sendWhatsappMessage('Hi 👋');
+        sendSampleQuestion('Hi 👋');
         dispatch(updateShowGetOnWhatsappStrip(true));
         dispatch(updateQuickUserActions({ key: 'sentHi', value: true }));
       },
@@ -93,7 +93,7 @@ export const useMobileWhatsappSimulator = ({
     {
       label: 'View Catalogue 📖',
       onClick: () => {
-        sendWhatsappMessage('View Catalogue 📖');
+        sendSampleQuestion('View Catalogue 📖');
         dispatch(updateShowGetOnWhatsappStrip(true));
         dispatch(
           updateQuickUserActions({ key: 'viewedCatalogue', value: true })
@@ -291,20 +291,20 @@ export const useMobileWhatsappSimulator = ({
     return msgUUID;
   };
 
-  const sendWhatsappMessage = (msg?: string) => {
-    if (msg || !isEmpty(msgText.trim())) {
+  const sendWhatsappMessage = () => {
+    if (!isEmpty(msgText.trim())) {
       const msgUUID = updateReduxStateForMessage();
       finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SEND_MESSAGE, {
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
-        messageText: (msg ?? msgText).trim(),
+        messageText: msgText.trim(),
         intent: 'trial',
         _id: msgUUID,
       });
       publishWhatsappMessage({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
-        text: (msg ?? msgText).trim(),
+        text: msgText.trim(),
         intent: 'trial',
         _id: msgUUID,
       });
