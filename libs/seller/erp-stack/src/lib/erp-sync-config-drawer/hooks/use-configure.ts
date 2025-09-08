@@ -12,6 +12,10 @@ export const useConfigure = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [priceLevel, setPriceLevel] = useState('');
   const [productCategory, setProductCategory] = useState<string>('false');
+  const [orderOutbound, setOrderOutbound] = useState({
+    accepted: false,
+    submitted: false,
+  });
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
     toastType: ToastType.WARNING,
@@ -32,6 +36,10 @@ export const useConfigure = () => {
         },
         body: {
           priceLevel: priceLevel,
+          orderStatus: {
+            SubmittedByCustomer: orderOutbound.submitted,
+            Approved: orderOutbound.accepted,
+          },
         },
       });
     }
@@ -82,6 +90,12 @@ export const useConfigure = () => {
       setProductCategory(
         String(erpSyncSettingsResponse?.data?.includeProductCategories)
       );
+      setOrderOutbound({
+        accepted: erpSyncSettingsResponse?.data?.orderStatus?.Approved ?? false,
+        submitted:
+          erpSyncSettingsResponse?.data?.orderStatus?.SubmittedByCustomer ??
+          false,
+      });
     }
   }, [erpSyncSettingsResponse]);
 
@@ -97,5 +111,7 @@ export const useConfigure = () => {
     productCategory,
     setProductCategory,
     onUpdateProductCategory,
+    orderOutbound,
+    setOrderOutbound,
   };
 };
