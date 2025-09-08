@@ -5,8 +5,10 @@ import {
   TEST_AGENT_ROUTES,
   WABA_SETUP_ROUTES,
 } from '../navigation';
-import { useCallback, useMemo, useState } from 'react';
-import { TrackEventType, finService } from '@zonofi/seller-rtk-store';
+import { useCallback, useMemo } from 'react';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
+// @ts-expect-error - finService is exported from JavaScript file
+import { finService } from '@zonofi/seller-rtk-store';
 
 export const useTestAgentScreen = () => {
   const navigate = useNavigate();

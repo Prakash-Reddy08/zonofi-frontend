@@ -1,0 +1,40 @@
+@use '../../variables.scss' as *;
+
+.agent-ready-modal {
+  @include flexGap(column, 24px);
+  align-items: center;
+  justify-content: center;
+  padding: 42px 32px 42px 32px;
+  overflow: hidden;
+
+  &-gif {
+    padding: 8px;
+    border-radius: 24px;
+    background-color: #ebf0f7;
+  }
+
+  &-content {
+    @include flexGap(column, 16px);
+    align-items: center;
+
+    &-heading {
+      font-size: 20px;
+      line-height: 28px;
+      color: #262626;
+      text-align: center;
+    }
+
+    &-description {
+      font-size: 16px;
+      line-height: 22px;
+      color: #454545;
+      text-align: center;
+    }
+  }
+
+  &-btn {
+    background: linear-gradient(93deg, #32a7e8 6.97%, #8c3cff 113.11%);
+    width: 100%;
+    border: 0px;
+  }
+}

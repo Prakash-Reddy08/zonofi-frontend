@@ -1,0 +1,264 @@
+@use '../../common/campaign-simulator-common.scss' as *;
+
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+.mobile-whatsapp-simulator {
+  @include flexGap(column, 0px);
+  border-radius: 50px;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+
+  &-header {
+    @include flexGap(column, 0px);
+    align-items: flex-start;
+    align-self: stretch;
+    background: #f6f6f6;
+    box-shadow: 0px 0.33px 0px 0px #a6a6aa;
+    border-radius: 50px 50px 0px 0px;
+    user-select: none;
+    position: fixed;
+    width: 100%;
+    box-sizing: border-box;
+    top: 0;
+    z-index: 999;
+
+    .status-bar {
+      @include flexGap(row, 0px);
+      justify-content: space-between;
+      padding: 12px 32px;
+      padding-bottom: 4px;
+      width: 100%;
+      box-sizing: border-box;
+
+      &-left {
+        &-time {
+          width: 54px;
+          text-align: center;
+          color: #171717;
+          font-size: 15px;
+        }
+      }
+    }
+
+    .profile-bar {
+      @include flexGap(row, 0px);
+      padding: 8px 16px;
+      padding-right: 12px;
+      align-items: center;
+      width: 100%;
+      box-sizing: border-box;
+      background-color: #f5f1eb;
+
+      &-left {
+        @include flexGap(row, 8px);
+        flex: 1;
+        align-items: center;
+
+        &-back {
+          padding: 6px;
+          padding-right: 12px;
+          cursor: pointer;
+        }
+
+        &-data {
+          @include flexGap(row, 8px);
+          align-items: center;
+
+          &-icon {
+            width: 32px;
+            height: 32px;
+          }
+
+          &-details {
+            @include flexGap(column, 0px);
+
+            .details-heading {
+              font-size: 16px;
+              color: #000000;
+              letter-spacing: 0.3px;
+              text-overflow: ellipsis;
+              overflow: hidden;
+              white-space: nowrap;
+              width: 140px;
+            }
+
+            .details-description {
+              font-size: 10px;
+              color: #8e8e93;
+            }
+          }
+        }
+      }
+
+      &-right {
+        @include flexGap(row, 2px);
+        align-items: center;
+        cursor: pointer;
+
+        &-icon {
+          width: 20px;
+          height: 20px;
+        }
+
+        &-text {
+          font-size: 12px;
+          line-height: 16px;
+          letter-spacing: -0.24px;
+          color: #1dab62;
+        }
+      }
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 0px);
+    // flex: 1;
+    // height: 84vh;
+    overflow: hidden;
+    flex: 1;
+    margin-top: 48px;
+    box-sizing: border-box;
+    padding-bottom: 50px;
+  }
+
+  &-footer {
+    @include flexGap(column, 0px);
+    padding-top: 6px;
+    border-radius: 0px 0px 50px 50px;
+    background: #f5f1eb;
+    box-shadow: 0px -0.33px 0px 0px #a6a6aa;
+    position: fixed;
+    width: 100%;
+    box-sizing: border-box;
+    bottom: 0;
+
+    .chat-bar {
+      @include flexGap(row, 12px);
+      padding: 0px 12px;
+      padding-bottom: 6px;
+      align-items: flex-end;
+
+      &-add {
+        margin-bottom: 10px;
+      }
+
+      &-input {
+        @include flexGap(row, 0px);
+        flex: 1;
+      }
+
+      &-send {
+        cursor: pointer;
+        margin-bottom: 2px;
+      }
+    }
+
+    .footer-navigation {
+      display: flex;
+      width: 100%;
+      height: 20px;
+      padding-bottom: 9px;
+      align-items: flex-end;
+      justify-content: center;
+
+      &-bar {
+        width: 150px;
+        height: 6px;
+        background-color: #000000;
+        border-radius: 50px;
+      }
+    }
+  }
+
+  &-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 1000;
+  }
+
+  &-drawer {
+    @include flexGap(column, 36px);
+    background: white;
+    border-radius: 16px 16px 0 0;
+    padding: 32px;
+    padding-bottom: 24px;
+    width: 100%;
+    max-height: 80vh;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+    animation: slideUpFromBottom 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transform-origin: bottom;
+  }
+
+  &-content {
+    @include flexGap(column, 16px);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+    &-text {
+      @include flexGap(column, 0px);
+
+      &-heading {
+        font-size: 20px;
+        line-height: 28px;
+        color: #262626;
+      }
+
+      &-description {
+        font-size: 16px;
+        line-height: 24px;
+        color: #262626;
+      }
+    }
+  }
+
+  &-buttons {
+    @include flexGap(column, 12px);
+
+    .whatsapp-btn {
+      background-color: #1dab62;
+      border: none;
+      width: 100%;
+    }
+
+    .more-btn {
+      background-color: transparent;
+      border: 1px solid #32a7e8;
+      outline: none;
+      color: #32a7e8;
+      width: 100%;
+    }
+  }
+
+  &-image {
+    width: 150px;
+    height: 150px;
+  }
+
+  &-heading {
+    color: #262626;
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+
+.no-frame {
+  border: 0px !important;
+  border-radius: 0px !important;
+}

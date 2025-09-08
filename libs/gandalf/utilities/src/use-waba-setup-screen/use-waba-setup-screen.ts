@@ -12,9 +12,10 @@ import {
   getWorkspaceId,
   useEmbeddedSignupCallbackMutation,
   useLazyGenerateEmbeddedSignupLinkQuery,
-  finService,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
+// @ts-expect-error - finService is exported from JavaScript file
+import { finService } from '@zonofi/seller-rtk-store';
 import {
   updateAgentFlowProgress,
   updateOptedInstatus,

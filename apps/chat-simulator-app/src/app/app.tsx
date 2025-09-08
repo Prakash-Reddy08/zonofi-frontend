@@ -1,17 +1,28 @@
-import { CampaignJTBDWhatsappSimulatorScreen } from '../screens/campaign-simulator/campaign-simulator';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import PubNub from 'pubnub';
-// import { PubNubProvider } from 'pubnub-react';
+import { Provider as ReduxProvider } from 'react-redux';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
-// import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
+import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
+import { PubNubProvider } from 'pubnub-react';
+import { MobileWhatsappSimulator } from '../screens/simulator/campaign-jtbd-whatsapp/mobile-whatsapp-simulator/mobile-whatsapp-simulator';
+
+// Import the store from seller-rtk-store
+import { store as originalStore } from '@zonofi/seller-rtk-store';
 
 function AppContent() {
-  const workspaceId = 'c788d34f-97ff-4420-a3da-89ce2b23f1ec';
-  // usePubnubListener();
+  usePubnubListener();
 
-  return <h1>This is Chat Simulator App</h1>;
-
-  return <CampaignJTBDWhatsappSimulatorScreen />;
+  return (
+    <MobileWhatsappSimulator
+      changeToZonoMoneySimulator={() => {}}
+      navigateToLaunchScreen={() => {}}
+      navigateToRetrainScreen={() => {}}
+      noFrame={true}
+      openConfirmationModal={() => {}}
+      showErrorStrip={false}
+      viewSampleFile={() => {}}
+    />
+  );
 }
 
 function App() {
@@ -24,9 +35,13 @@ function App() {
     // logVerbosity: true,
   });
 
-  // const [count, setCount] = useState(1);
-
-  return <AppContent />;
+  return (
+    <ReduxProvider store={originalStore}>
+      <PubNubProvider client={pubnub}>
+        <AppContent />
+      </PubNubProvider>
+    </ReduxProvider>
+  );
 }
 
 export default App;

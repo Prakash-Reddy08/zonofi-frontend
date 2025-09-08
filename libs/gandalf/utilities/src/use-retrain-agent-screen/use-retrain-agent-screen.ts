@@ -8,10 +8,11 @@ import {
   useGetIndexingStatusMutation,
   useListZoFilePrefixesMutation,
   useUpdateZoFileObjectsMutation,
-  finService,
   TrackEventType,
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
+// @ts-expect-error - finService is exported from JavaScript file
+import { finService } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { SIGNUP_ONBOARDING } from '../navigation';

@@ -18,9 +18,10 @@ import {
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useLogoutMutation,
-  finService,
   AgentFlowStep,
 } from '@zonofi/seller-rtk-store';
+// @ts-expect-error - finService is exported from JavaScript file
+import { finService } from '@zonofi/seller-rtk-store';
 import {
   getAgentFlowProgress,
   initializeAgentFlow,

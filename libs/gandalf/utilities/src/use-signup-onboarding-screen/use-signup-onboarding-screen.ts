@@ -11,9 +11,10 @@ import {
   useEmbedFileMutation,
   useGetIndexingStatusMutation,
   useLogoutMutation,
-  finService,
   useListZoFilePrefixesMutation,
 } from '@zonofi/seller-rtk-store';
+// @ts-expect-error - finService is exported from JavaScript file
+import { finService } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SIGNUP_ONBOARDING } from '../navigation';
 import { useNavigate } from 'react-router-dom';
