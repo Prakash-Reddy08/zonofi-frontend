@@ -289,9 +289,11 @@ import ChatMessagePurple from './chat_message-purple.svg';
 import FlagGreen from './flag-green.svg';
 import SandTimerBrown from './sand-timer-brown.svg';
 import UserGrayFrame from './user-gray-frame.svg';
+import ConvoWhatsapp from './convo-whatsapp.svg';
 
 export const SVGS = {
   UserGrayFrame,
+  ConvoWhatsapp,
   SandTimerBrown,
   FlagGreen,
   ChatMessagePurple,

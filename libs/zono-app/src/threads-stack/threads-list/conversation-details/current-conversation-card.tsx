@@ -32,7 +32,8 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
   return (
     <View
       style={[
-        globalStyles.p20,
+        globalStyles.pH20,
+        globalStyles.pB20,
         globalStyles.gap16,
         globalStyles.borderWidth1,
         globalStyles.borderRdBottom12,
@@ -113,7 +114,7 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
             globalStyles.pH12,
             globalStyles.pV8,
             globalStyles.borderRd50,
-            globalStyles.gap4,
+            globalStyles.gap6,
             { backgroundColor: colors['lightTheme'].black },
           ]}
           onPress={onAssignMemberPress}

@@ -1,34 +1,28 @@
-import React, { useRef, useState } from 'react';
-import { Linking, ScrollView, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Linking, ScrollView, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ConversationData,
+  ConversationMessage,
   dispatch,
   getCurrentConversation,
   getWorkspaceId,
-  TagsIcon,
-  TagsKey,
   updateAlreadyAssignedMembers,
   useAppSelector,
+  useLazyGetConversationMessageQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  ACTUAL_WIDTH,
   colors,
-  Divider,
-  findStatusCategory,
-  globalStyles,
   ScreenWrapper,
-  StatusClassMap,
   ThreadsStackNavProps,
   TopHeader,
-  Text,
-  TagClassMap,
-  findTagType,
   AssignTeamMembersModal,
   CurrentConversationCard,
   ConversationInfoModal,
+  ConversationMessageList,
+  globalStyles,
+  Text,
 } from '@zonofi/zono-app';
-import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 
 export const ConversationDetailsScreen: React.FC<
@@ -36,6 +30,9 @@ export const ConversationDetailsScreen: React.FC<
 > = ({ navigation }) => {
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
+
+  const [fetchMessagesApi, messagesApiResponse] =
+    useLazyGetConversationMessageQuery();
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentConversation = useAppSelector(getCurrentConversation);
@@ -45,6 +42,22 @@ export const ConversationDetailsScreen: React.FC<
     customerPhone = '',
     metadata: { assignedTo = [], tags = [] },
   } = currentConversation as ConversationData;
+
+  const [messagesState, setMessagesState] = useState<ConversationMessage[]>([]);
+
+  const getMessages = () => {
+    fetchMessagesApi({ conversationId, sellerWorkspaceId: workspaceId });
+  };
+
+  useEffect(() => {
+    getMessages();
+  }, [conversationId]);
+
+  useEffect(() => {
+    if (messagesApiResponse.isSuccess && messagesApiResponse.data?.data) {
+      setMessagesState(messagesApiResponse.data.data ?? []);
+    }
+  }, [messagesApiResponse]);
 
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
@@ -72,18 +85,57 @@ export const ConversationDetailsScreen: React.FC<
         showActionsStyle={{ gap: 0 }}
         titleTruncateLength={35}
       />
-      <ScrollView>
-        {/* Current convo header */}
-        {currentConversation && (
-          <CurrentConversationCard
-            conversation={currentConversation}
-            onAssignMemberPress={() => {
-              dispatch(updateAlreadyAssignedMembers(assignedTo));
-              assignMembersModalRef.current?.present();
-            }}
+
+      {currentConversation && (
+        <CurrentConversationCard
+          conversation={currentConversation}
+          onAssignMemberPress={() => {
+            dispatch(updateAlreadyAssignedMembers(assignedTo));
+            assignMembersModalRef.current?.present();
+          }}
+        />
+      )}
+
+      <View style={[globalStyles.flex1, globalStyles.pV14, globalStyles.pH12]}>
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mB16]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].jetBlack },
+            ]}
+          >
+            {'Comments'}
+          </Text>
+
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold14,
+                { color: colors['lightTheme'].jetBlack },
+              ]}
+            >
+              {'Latest First'}
+            </Text>
+            <Icon
+              type={'feather'}
+              name={'arrow-up'}
+              color={colors['lightTheme'].jetBlack}
+              size={17}
+            />
+          </View>
+        </View>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <ConversationMessageList
+            messages={messagesState}
+            loading={
+              messagesApiResponse.isUninitialized ||
+              messagesApiResponse.isLoading
+            }
           />
-        )}
-      </ScrollView>
+        </ScrollView>
+      </View>
 
       <AssignTeamMembersModal
         ref={assignMembersModalRef}
