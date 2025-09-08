@@ -9,6 +9,7 @@ import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 
 export interface FilterProps {
   chipFilters: React.ReactNode;
+  selectCheckbox?: React.ReactNode;
 }
 
 type BaseLayoutProps = PropsWithChildren<{
