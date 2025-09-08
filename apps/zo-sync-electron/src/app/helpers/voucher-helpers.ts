@@ -72,7 +72,7 @@ export const isVoucherNumberMatching = (
       return false;
     }
 
-    const extractedVoucherNumber = match[1].trim().toUpperCase();
+    const extractedVoucherNumber = match[1]?.trim().toUpperCase();
     console.log('Extracted voucher number:', extractedVoucherNumber);
 
     const voucherNumbersPath = path.join(
@@ -90,12 +90,12 @@ export const isVoucherNumberMatching = (
     // Compare against each company's voucher numbers
     for (const companyKey in voucherData) {
       const companyVouchers = voucherData[companyKey];
-      if (companyVouchers.voucherNumbers) {
-        const storedVoucherNumbers = companyVouchers.voucherNumbers.map(
+      if (companyVouchers?.voucherNumbers) {
+        const storedVoucherNumbers = companyVouchers?.voucherNumbers?.map(
           (v: string) => String(v).trim().toUpperCase()
         );
 
-        if (storedVoucherNumbers.includes(extractedVoucherNumber)) {
+        if (storedVoucherNumbers?.includes(extractedVoucherNumber)) {
           return true;
         }
       }
