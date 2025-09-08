@@ -1,95 +1,98 @@
-import {
-  getWorkspaceId,
-  useAppSelector,
-  useLazySearchCustomerQuery,
-} from '@zonofi/seller-rtk-store';
+import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 import { ZoButton } from '@zonofi/zo-components';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-export const GrowCustomerInfoTab: React.FC = () => {
+export const GrowCustomerInfoTab: React.FC<{
+  customerData: CustomerSearchResponse;
+  updateCustomerDetails: (key: string, val: any) => void;
+}> = ({ customerData, updateCustomerDetails }) => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
-  const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [getCustomerDetailsAPI, getCustomerDetailsAPIResponse] =
-    useLazySearchCustomerQuery();
+  const otherDetails = useMemo(
+    () => [
+      {
+        label: 'Phone No. 2',
+        value: customerData?.invite?.phone2 || '',
+        name: 'phone2',
+      },
+      {
+        label: 'Cust. Code',
+        value: customerData?.distributorCode || '',
+        name: 'distributorCode',
+      },
+      {
+        label: 'Language',
+        value: customerData?.languageCode
+          ? customerData.languageCode === 'en'
+            ? 'English'
+            : 'Hindi'
+          : '-' || '',
+        name: 'languageCode',
+      },
+      {
+        label: 'Source',
+        value: customerData?.importSource || '',
+        name: 'importSource',
+      },
+      {
+        label: 'GST Number',
+        value: customerData?.gstin || '',
+        name: 'gstin',
+      },
+      {
+        label: 'CST Number',
+        value: customerData?.CSTNumber || '',
+        name: 'CSTNumber',
+      },
+      {
+        label: 'Credit Limit',
+        value: customerData?.grossCreditLimit || '',
+        name: 'grossCreditLimit',
+      },
+      {
+        label: 'Credit Days',
+        value: '',
+        name: '',
+      },
+      {
+        label: 'Price List',
+        value: '',
+        name: '',
+      },
+    ],
+    [customerData]
+  );
 
-  const customerData = getCustomerDetailsAPIResponse?.data;
+  const address = useMemo(
+    () => [
+      {
+        label: 'Physical Address',
+        value:
+          `${Object.values(customerData?.physicalAddress || {}).join(', ')}` ||
+          '',
+        name: '',
+      },
+      {
+        label: 'Shipping Address',
+        value:
+          `${Object.values(customerData?.shippingAddress || {}).join(', ')}` ||
+          '',
+        name: '',
+      },
+    ],
+    [customerData]
+  );
 
-  const otherDetails = [
-    {
-      label: 'Phone No. 2',
-      value: customerData?.invite?.phone2 || '',
-    },
-    {
-      label: 'Cust. Code',
-      value: customerData?.distributorCode || '',
-    },
-    {
-      label: 'Language',
-      value: customerData?.languageCode
-        ? customerData.languageCode === 'en'
-          ? 'English'
-          : 'Hindi'
-        : '-' || '',
-    },
-    {
-      label: 'Source',
-      value: customerData?.importSource || '',
-    },
-    {
-      label: 'GST Number',
-      value: customerData?.gstin || '',
-    },
-    {
-      label: 'CST Number',
-      value: customerData?.CSTNumber || '',
-    },
-    {
-      label: 'Credit Limit',
-      value: customerData?.grossCreditLimit || '',
-    },
-    {
-      label: 'Credit Days',
-      value: '',
-    },
-    {
-      label: 'Price List',
-      value: '',
-    },
-  ];
-
-  const address = [
-    {
-      label: 'Physical Address',
-      value:
-        `${Object.values(customerData?.physicalAddress || {}).join(', ')}` ||
-        '',
-    },
-    {
-      label: 'Shipping Address',
-      value:
-        `${Object.values(customerData?.shippingAddress || {}).join(', ')}` ||
-        '',
-    },
-  ];
-
-  useEffect(() => {
-    if (customerId) {
-      getCustomerDetailsAPI({
-        workspaceId: workspaceId,
-        inviteId: customerId,
-        includeInactive: true,
-        includeCFA: false,
-        includeTeamMembers: true,
-      });
-    }
-  }, [customerId]);
+  const onBlur = (key: string, val: string) => {
+    console.log('key, val: ', key, val);
+    // updateCustomerDetails;
+  };
 
   return (
     <div className="grow-customer-details-info-tab">
-      <span className="primary-font-semibold seller-font-size-regular">
+      <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color">
         Other Details
       </span>
       <div className="grow-customer-details-divider" />
@@ -103,8 +106,9 @@ export const GrowCustomerInfoTab: React.FC = () => {
                 </span>
                 <Input
                   inputVal={i?.value?.toString()}
-                  name={i?.label}
+                  name={i?.name}
                   disabled={false}
+                  onBlur={onBlur}
                 />
               </div>
             );
@@ -112,7 +116,7 @@ export const GrowCustomerInfoTab: React.FC = () => {
         </div>
         <div className="grow-customer-details-info-column"></div>
       </div>
-      <span className="primary-font-semibold seller-font-size-regular">
+      <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color">
         Address
       </span>
       <div className="grow-customer-details-divider" />
@@ -126,9 +130,10 @@ export const GrowCustomerInfoTab: React.FC = () => {
                 </span>
                 <Input
                   inputVal={i?.value?.toString()}
-                  name={i?.label}
+                  name={i?.name}
                   disabled={true}
                   minWidth={300}
+                  onBlur={onBlur}
                 />
               </div>
             );
@@ -152,24 +157,29 @@ const Input = ({
   disabled,
   name,
   minWidth,
+  onBlur,
 }: {
   name: string;
   inputVal: string;
+  onBlur: (key: string, val: string) => void;
   disabled?: boolean;
   minWidth?: number;
 }) => {
   const [val, setVal] = useState('');
+
   useEffect(() => {
     if (inputVal) {
       setVal(inputVal);
     }
   }, [inputVal]);
+
   return (
     <input
       value={val}
       name={name}
       disabled={disabled}
       onChange={(e) => setVal(e?.target?.value)}
+      onBlur={(e) => onBlur(name, e?.target?.value)}
       className="primary-font-regular seller-font-size-regular"
       style={
         minWidth

@@ -1,48 +1,85 @@
 import { getFormattedAmount } from '@zonofi/common';
-import React from 'react';
+import {
+  CustomerSearchResponse,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetLedgerTrailBalanceSummaryQuery,
+} from '@zonofi/seller-rtk-store';
+import React, { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-export const GrowCustomerDetailsLedger: React.FC = () => {
+export const GrowCustomerDetailsLedger: React.FC<{
+  customerData: CustomerSearchResponse;
+}> = ({ customerData }) => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
 
-  console.log('params: ', params);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
-  console.log('customerId: ', params?.get('id'));
+  const [fetchLedgerSummaryAPI, fetchLedgerSummaryAPIResponse] =
+    useLazyGetLedgerTrailBalanceSummaryQuery();
 
-  const infoMap = [
-    {
-      label: 'Contact Name',
-      value: 'Gupta Raj',
-    },
-    {
-      label: 'Phone No.',
-      value: '+91 8345209876',
-    },
-    {
-      label: 'Email ID',
-      value: 'guptadist@yahoo.com',
-    },
-  ];
+  const infoMap = useMemo(
+    () => [
+      {
+        label: 'Contact Name',
+        value: customerData?.name || '-',
+      },
+      {
+        label: 'Phone No.',
+        value: `+91 ${customerData?.invite?.phone?.slice(3)}` || '-',
+      },
+      {
+        label: 'Email ID',
+        value: customerData?.email || '-',
+      },
+    ],
+    [customerData]
+  );
+
+  const ledgerMap = useMemo(() => {
+    return {
+      credit: customerData?.grossCreditLimit,
+      openingBal: fetchLedgerSummaryAPIResponse?.data?.openingBalance,
+      outStandingBalance: fetchLedgerSummaryAPIResponse?.data?.netBalance,
+    };
+  }, []);
+
+  useEffect(() => {
+    fetchLedgerSummaryAPI({
+      inviteId: customerId || '',
+      startDate: '',
+      endDate: '',
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
 
   return (
     <div className="grow-customer-details-container grow-customer-details-ledger">
       <div className="grow-customer-details-ledger-details primary-font-semibold">
         <div className="grow-customer-details-ledger-details-container">
-          <span className="seller-font-size-small">Credit Limit</span>
-          <span>{getFormattedAmount(10000)}</span>
+          <span className="seller-font-size-small grow-customer-details-grey-color">
+            Credit Limit
+          </span>
+          <span>{getFormattedAmount(ledgerMap?.credit ?? 0) || '-'}</span>
         </div>
         <div className="grow-customer-details-ledger-details-container">
-          <span className="seller-font-size-small">Opening Balance</span>
-          <span>{getFormattedAmount(10000)}</span>
+          <span className="seller-font-size-small grow-customer-details-grey-color">
+            Opening Balance
+          </span>
+          <span>{getFormattedAmount(ledgerMap?.openingBal ?? 0)}</span>
         </div>
         <div className="grow-customer-details-ledger-details-container">
-          <span className="seller-font-size-small">To Receive</span>
-          <span>{getFormattedAmount(10000)}</span>
+          <span className="seller-font-size-small grow-customer-details-grey-color">
+            {ledgerMap?.outStandingBalance && ledgerMap?.outStandingBalance > 0
+              ? 'To Receive'
+              : 'To Pay'}
+          </span>
+          <span>{getFormattedAmount(ledgerMap?.credit ?? 0)}</span>
         </div>
       </div>
       <div className="grow-customer-details-info">
-        <span className="seller-font-size-regular primary-font-semibold">
+        <span className="seller-font-size-regular primary-font-semibold grow-customer-details-grey-color">
           Customer Details
         </span>
         <div className="grow-customer-details-divider" />

@@ -29,6 +29,7 @@
     display: flex;
     flex: 1;
     gap: 15px;
+    overflow: hidden;
 
     &-left {
       display: flex;
@@ -62,10 +63,6 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
-
-      span:nth-child(1) {
-        color: #8c8c8c;
-      }
     }
   }
 
@@ -73,20 +70,16 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 5px;
-
-    span:nth-child(1) {
-      color: #8c8c8c;
-    }
+    gap: 8px;
 
     &-tab {
       display: flex;
       flex-direction: column;
-      overflow: scroll;
+      overflow: auto;
       padding: 15px;
       flex: 1;
       gap: 10px;
-      
+
       &-container {
         display: flex;
         flex: 1;
@@ -129,5 +122,9 @@
     &-tabs {
       display: flex;
     }
+  }
+
+  &-grey-color {
+    color: #8c8c8c;
   }
 }
