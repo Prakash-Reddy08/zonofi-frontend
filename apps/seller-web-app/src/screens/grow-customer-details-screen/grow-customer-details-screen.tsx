@@ -9,6 +9,7 @@ import {
   GrowCustomerDetailsLedger,
 } from '@zonofi/grow-stack';
 import {
+  CustomerGroupConversations,
   CustomerSearchResponse,
   getWorkspaceId,
   useAppSelector,
@@ -57,7 +58,46 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
       setCustomerData(getCustomerDetailsAPIResponse?.data);
     }
   }, [getCustomerDetailsAPIResponse]);
-
+  const data: CustomerGroupConversations[] = [
+    {
+      customerId: 'customerId',
+      workspaceId: 'workspaceId',
+      status: 'status',
+      createdAt: 'createdAt',
+      lastMessageAt: 'lastMessageAt',
+      summary:
+        'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
+      metadata: {
+        tags: ['tags'],
+        assignedTo: [
+          {
+            teamMemberName: 'teamMemberName',
+            teamMemberId: 'teamMemberId',
+          },
+        ],
+        customerType: 'customerType',
+      },
+    },
+    {
+      customerId: 'customerId',
+      workspaceId: 'workspaceId',
+      status: 'status',
+      createdAt: 'createdAt',
+      lastMessageAt: 'lastMessageAt',
+      summary:
+        'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
+      metadata: {
+        tags: ['open'],
+        assignedTo: [
+          {
+            teamMemberName: 'teamMemberName',
+            teamMemberId: 'teamMemberId',
+          },
+        ],
+        customerType: 'customerType',
+      },
+    },
+  ];
   return (
     <div className="grow-customer-details">
       <div className="grow-customer-details-header" onClick={onBack}>
@@ -75,8 +115,8 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           />
         </div>
         <div className="grow-customer-details-body-right">
-          <GrowCustomerDetailsConversations />
-          <GrowCustomerDetailsConversations />
+          <GrowCustomerDetailsConversations data={data} showFilters />
+          <GrowCustomerDetailsConversations data={data} />
         </div>
       </div>
     </div>

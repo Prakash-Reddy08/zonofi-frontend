@@ -2,9 +2,13 @@ import React from 'react';
 import './grow-dashboard-customer-card.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import { ALL_ROUTES, Chips, SHARED_SVGS } from '@zonofi/shared';
-import { CustomerGroupMember } from '@zonofi/seller-rtk-store';
+import {
+  CustomerGroupConversations,
+  CustomerGroupMember,
+} from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
+import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-conversation/grow-dashboard-customer-conversation';
 
 interface GrowDashboardCustomerCardProps {
   data: CustomerGroupMember;
@@ -61,32 +65,19 @@ export const GrowDashboardCustomerCard: React.FC<
               </div>
             </div>
             <div className="grow-dashboard-customer-card-bottom">
-              {data?.conversations?.map((conversation, conversationIndex) => {
-                return (
-                  <div
-                    key={conversationIndex}
-                    className="grow-dashboard-customer-card-bottom-chat-item"
-                  >
-                    <img src={SHARED_SVGS.ChatGrey} alt="" />
-                    <div className="grow-dashboard-customer-card-bottom-chat-item-right">
-                      <div className="grow-dashboard-customer-card-bottom-chat-item-right-top primary-font-regular">
-                        {conversation?.summary ||
-                          'lorem ipsum dolor sit amet  asdkjfsklda flkasdjf sdjfkljklj'}
-                      </div>
-                      <div className="grow-dashboard-customer-card-bottom-chat-item-right-middle">
-                        {conversation?.status}
-                      </div>
-                      <div className="grow-dashboard-customer-card-bottom-chat-item-right-bottom">
-                        <Chips
-                          tags={conversation?.metadata?.tags?.map((tag) => ({
-                            text: tag,
-                          }))}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+              {data?.conversations?.map(
+                (
+                  conversation: CustomerGroupConversations,
+                  conversationIndex
+                ) => {
+                  return (
+                    <GrowDashboardCustomerConversation
+                      key={conversationIndex}
+                      data={conversation}
+                    />
+                  );
+                }
+              )}
             </div>
           </div>
         );

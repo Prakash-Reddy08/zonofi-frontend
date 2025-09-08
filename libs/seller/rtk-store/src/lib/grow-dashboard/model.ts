@@ -1,20 +1,16 @@
-export type CustomerFunnelResponse = {
-  id: string;
-  name: string;
-  description: any;
-  sequence: number;
-  icon: any;
-  workspaceId: string;
-  createdAt: string;
-  updatedAt: string;
-  customerGroups: {
-    id: string;
-    groupId: string;
-    sequence: number;
-    createdAt: string;
-    updatedAt: string;
-  }[];
-}[];
+export interface CustomerFunnelResponse {
+  success: boolean;
+  data: {
+    funnels: {
+      id: string;
+      name: string;
+      type: string;
+      sequence: number;
+      has_groups: boolean;
+      group_count: number;
+    }[];
+  };
+}
 export interface CustomerFunnelRequest {
   sellerWorkspaceId: string;
 }
