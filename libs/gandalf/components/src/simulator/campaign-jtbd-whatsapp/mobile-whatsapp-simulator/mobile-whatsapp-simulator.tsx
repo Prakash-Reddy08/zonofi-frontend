@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import './mobile-whatsapp-simulator.scss';
 import { WhatsappChatSimulator } from '../whatspp-chat-simulator/whatsapp-chat-simulator';
 import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
@@ -15,7 +15,9 @@ import { EmptyTestAgentView } from '../../../signup-jtbd';
 import { GIFS, SVGS } from '../../../assets';
 import {
   dispatch,
+  updateQuickUserActions,
   updateShowAgentWorkingModal,
+  updateShowGetOnWhatsappStrip,
 } from '@zonofi/seller-rtk-store';
 import { finService, TrackEventType } from '@zonofi/seller-rtk-store';
 
@@ -67,15 +69,10 @@ export const MobileWhatsappSimulator: React.FC<
     sendWhatsappMessage,
     setMsgText,
     showAgentWorkingModal,
+    showGetOnWhatsappStrip,
+    userActions,
     quickReply,
   } = useMobileWhatsappSimulator({ setContentIndex });
-
-  useEffect(() => {
-    console.log(
-      'groupedMessages from mobile-whatsapp-simulator : ',
-      groupedMessages
-    );
-  }, [groupedMessages]);
 
   return (
     <div
@@ -172,7 +169,7 @@ export const MobileWhatsappSimulator: React.FC<
             </div>
           </div>
         ) : (
-          feedbackCount.good >= 1 && (
+          showGetOnWhatsappStrip && (
             <div className="signup-onboarding-screen-body-bottom-strip">
               <div className="signup-onboarding-screen-body-bottom-strip-left">
                 <img
@@ -210,7 +207,7 @@ export const MobileWhatsappSimulator: React.FC<
         ref={containerRef}
       >
         {showErrorStrip ||
-          (feedbackCount.good >= 1 && (
+          (showGetOnWhatsappStrip && (
             <div className="mobile-whatsapp-simulator-body-padding" />
           ))}
         {isEmpty(groupedMessages) ? (
@@ -251,27 +248,15 @@ export const MobileWhatsappSimulator: React.FC<
               <div className="mobile-whatsapp-simulator-footer-strip-left-seperator" />
             </div> */}
             <div className="mobile-whatsapp-simulator-footer-strip-right">
-              <ZoButton
-                onClick={() => {
-                  sendSampleQuestion('Hi 👋');
-                }}
-                label={'Send Hi 👋'}
-                className="mobile-whatsapp-simulator-footer-strip-right-btn"
-              />
-              <ZoButton
-                onClick={() => {
-                  sendSampleQuestion('Catalogue 📖');
-                }}
-                label={'Catalogue 📖'}
-                className="mobile-whatsapp-simulator-footer-strip-right-btn"
-              />
-              <ZoButton
-                onClick={() => {
-                  sendSampleQuestion('Campaign 📢');
-                }}
-                label={'Campaign 📢'}
-                className="mobile-whatsapp-simulator-footer-strip-right-btn"
-              />
+              {userActions?.map((item) => (
+                <ZoButton
+                  onClick={item?.onClick}
+                  label={item?.label}
+                  className={`mobile-whatsapp-simulator-footer-strip-right-btn ${
+                    item?.isUsed ? 'used-btn' : ''
+                  }`}
+                />
+              ))}
             </div>
           </div>
         }

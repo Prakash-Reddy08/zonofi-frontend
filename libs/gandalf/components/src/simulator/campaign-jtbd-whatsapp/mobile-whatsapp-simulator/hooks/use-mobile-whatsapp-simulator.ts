@@ -21,13 +21,18 @@ import {
   upsertMessage,
   getUserId,
   getFeedbackCount,
-  updateFeedbackCount,
   getShowAgentWorkingModal,
   finService,
   TrackEventType,
   updateCurrentTooltipId,
   updateCurrentTooltipIndex,
   updateIsJTBDTourActive,
+  updateFeedbackGoodCount,
+  updateFeedbackBadCount,
+  getShowGetOnWhatsappStrip,
+  updateQuickUserActions,
+  updateShowGetOnWhatsappStrip,
+  getQuickUserActions,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -54,6 +59,7 @@ export const useMobileWhatsappSimulator = ({
   const [openWelcomeMenu, setOpenWelcomeMenu] = useState<boolean>(false);
   const feedbackCount = useAppSelector(getFeedbackCount);
   const showAgentWorkingModal = useAppSelector(getShowAgentWorkingModal);
+  const showGetOnWhatsappStrip = useAppSelector(getShowGetOnWhatsappStrip);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(
     getChannelMessages(channelId)
@@ -61,6 +67,7 @@ export const useMobileWhatsappSimulator = ({
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const userId = useAppSelector(getUserId);
+  const quickUserActions = useAppSelector(getQuickUserActions);
   const [getCampaignsListReq, getCampaignsListRes] =
     useGetAllCampaignsMutation();
   const [getCampaignCustomersReq, getCampaignCustomersRes] =
@@ -72,6 +79,29 @@ export const useMobileWhatsappSimulator = ({
   const { publishWhatsappMessage } = usePublishMessage();
 
   useMessageListCore({ channelId });
+
+  const userActions = [
+    {
+      label: 'Send Hi 👋',
+      onClick: () => {
+        sendWhatsappMessage('Hi 👋');
+        dispatch(updateShowGetOnWhatsappStrip(true));
+        dispatch(updateQuickUserActions({ key: 'sentHi', value: true }));
+      },
+      isUsed: quickUserActions?.sentHi,
+    },
+    {
+      label: 'View Catalogue 📖',
+      onClick: () => {
+        sendWhatsappMessage('View Catalogue 📖');
+        dispatch(updateShowGetOnWhatsappStrip(true));
+        dispatch(
+          updateQuickUserActions({ key: 'viewedCatalogue', value: true })
+        );
+      },
+      isUsed: quickUserActions?.viewedCatalogue,
+    },
+  ];
 
   const { getChannelDetailsByCustomer } = useGetChannelDetails({
     onSuccess: (data) => {
@@ -212,19 +242,9 @@ export const useMobileWhatsappSimulator = ({
     replyText: string
   ) => {
     if (reaction === '👍') {
-      dispatch(
-        updateFeedbackCount({
-          ...feedbackCount,
-          good: feedbackCount?.good + 1,
-        })
-      );
+      dispatch(updateFeedbackGoodCount());
     } else if (reaction === '👎') {
-      dispatch(
-        updateFeedbackCount({
-          ...feedbackCount,
-          bad: feedbackCount?.bad + 1,
-        })
-      );
+      dispatch(updateFeedbackBadCount());
     }
     publishWhatsappMessage({
       name: customer?.name || '',
@@ -271,24 +291,25 @@ export const useMobileWhatsappSimulator = ({
     return msgUUID;
   };
 
-  const sendWhatsappMessage = () => {
-    if (!isEmpty(msgText.trim())) {
+  const sendWhatsappMessage = (msg?: string) => {
+    if (msg || !isEmpty(msgText.trim())) {
       const msgUUID = updateReduxStateForMessage();
       finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SEND_MESSAGE, {
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
-        messageText: msgText.trim(),
+        messageText: (msg ?? msgText).trim(),
         intent: 'trial',
         _id: msgUUID,
       });
       publishWhatsappMessage({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
-        text: msgText.trim(),
+        text: (msg ?? msgText).trim(),
         intent: 'trial',
         _id: msgUUID,
       });
       setMsgText('');
+      scrollToBottom();
 
       // Clear any existing timeout
       if (typingTimeoutRef.current) {
@@ -400,16 +421,16 @@ export const useMobileWhatsappSimulator = ({
 
   useEffect(() => {
     scrollToBottom();
-    const latestMsg = groupedMessages[0];
-    if (
-      typeof latestMsg !== 'string' &&
-      latestMsg?.message?.reply?.text?.toLowerCase().includes('hi') &&
-      latestMsg?.message?.template?.action?.button === 'Menu'
-    ) {
-      dispatch(updateIsJTBDTourActive(true));
-      dispatch(updateCurrentTooltipId('welcome-menu'));
-      dispatch(updateCurrentTooltipIndex(0));
-    }
+    // const latestMsg = groupedMessages[0];
+    // if (
+    //   typeof latestMsg !== 'string' &&
+    //   latestMsg?.message?.reply?.text?.toLowerCase().includes('hi') &&
+    //   latestMsg?.message?.template?.action?.button === 'Menu'
+    // ) {
+    //   dispatch(updateIsJTBDTourActive(true));
+    //   dispatch(updateCurrentTooltipId('welcome-menu'));
+    //   dispatch(updateCurrentTooltipIndex(0));
+    // }
     console.log('test: groupedMessages: ', groupedMessages);
   }, [groupedMessages]);
 
@@ -464,6 +485,8 @@ export const useMobileWhatsappSimulator = ({
     setMenuItems,
     setMsgText,
     showAgentWorkingModal,
+    showGetOnWhatsappStrip,
+    userActions,
     quickReply,
   };
 };

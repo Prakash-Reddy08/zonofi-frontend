@@ -47,6 +47,7 @@ import { userViewPreferenceSlice } from '../user-view-preference';
 import { agentSlice } from '../agent';
 import { beatPlanSlice } from '../beat-plans/slice';
 import { jtbdTourSlice } from '../jtbd-3.0';
+import { signupJTBDSlice } from '../signup-jtbd';
 
 const appReducer = combineReducers({
   [userViewPreferenceSlice.name]: userViewPreferenceSlice.reducer,
@@ -97,6 +98,7 @@ const appReducer = combineReducers({
   [agentSlice.name]: agentSlice.reducer,
   [beatPlanSlice.name]: beatPlanSlice.reducer,
   [jtbdTourSlice.name]: jtbdTourSlice.reducer,
+  [signupJTBDSlice.name]: signupJTBDSlice.reducer,
 });
 
 export default appReducer;

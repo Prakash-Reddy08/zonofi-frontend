@@ -11,12 +11,6 @@ export interface OnboardingState {
   location: string[];
   userCreationValid: boolean;
   userCreationFormValues: FormValue[];
-  shouldTrainAgent: boolean;
-  feedbackCount: {
-    good: number;
-    bad: number;
-  };
-  showAgentWorkingModal: boolean;
 }
 
 export const initialOnboardingState: OnboardingState = {
@@ -25,12 +19,6 @@ export const initialOnboardingState: OnboardingState = {
   location: [],
   userCreationValid: false,
   userCreationFormValues: [],
-  shouldTrainAgent: true,
-  feedbackCount: {
-    good: 0,
-    bad: 0,
-  },
-  showAgentWorkingModal: true,
 };
 
 export const onboardingSlice = createSlice({
@@ -52,18 +40,6 @@ export const onboardingSlice = createSlice({
     updateUserCreationFormValues(state, action: PayloadAction<FormValue[]>) {
       state.userCreationFormValues = action.payload;
     },
-    updateShouldTrainAgent(state, action: PayloadAction<boolean>) {
-      state.shouldTrainAgent = action.payload;
-    },
-    updateFeedbackCount(
-      state,
-      action: PayloadAction<{ good: number; bad: number }>
-    ) {
-      state.feedbackCount = action.payload;
-    },
-    updateShowAgentWorkingModal(state, action: PayloadAction<boolean>) {
-      state.showAgentWorkingModal = action.payload;
-    },
   },
 });
 
@@ -75,9 +51,6 @@ export const {
   updateLocation,
   updateUserCreationValid,
   updateUserCreationFormValues,
-  updateShouldTrainAgent,
-  updateFeedbackCount,
-  updateShowAgentWorkingModal,
 } = onboardingSlice.actions;
 
 export const getOnboardingSliceState = (
@@ -107,19 +80,4 @@ export const getUserCreationValid = createSelector(
 export const getUserCreationFormValues = createSelector(
   getOnboardingSliceState,
   (state) => state.userCreationFormValues
-);
-
-export const getShouldTrainAgent = createSelector(
-  getOnboardingSliceState,
-  (state) => state.shouldTrainAgent
-);
-
-export const getFeedbackCount = createSelector(
-  getOnboardingSliceState,
-  (state) => state.feedbackCount
-);
-
-export const getShowAgentWorkingModal = createSelector(
-  getOnboardingSliceState,
-  (state) => state.showAgentWorkingModal
 );
