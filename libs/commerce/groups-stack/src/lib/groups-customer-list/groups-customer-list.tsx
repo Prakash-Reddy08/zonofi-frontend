@@ -218,7 +218,15 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
     >
       {!_.isUndefined(selectedMember) && (
         <>
-          <div style={{ ...globalStyles.pL16, ...globalStyles.pR12 }}>
+          <div
+            style={{
+              ...globalStyles.pL16,
+              ...globalStyles.pR12,
+              ...(groupMembersData?.data?.length > 0
+                ? {}
+                : { borderBottom: '1px solid #d9d9d9' }),
+            }}
+          >
             <CustomHeader
               left={['action']}
               right={['search', 'filter', 'break', 'other', 'pagination']}
