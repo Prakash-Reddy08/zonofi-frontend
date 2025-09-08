@@ -1,12 +1,9 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
+import { UserActions } from './model';
 
 export const SIGNUP_JTBD_FEATURE_KEY = 'signupJtbd';
 
-interface UserActions {
-  sentHi?: boolean;
-  viewedCatalogue?: boolean;
-}
 interface SignupJTBDState {
   feedbackCount: { good?: number; bad?: number };
   showAgentWorkingModal: boolean;
