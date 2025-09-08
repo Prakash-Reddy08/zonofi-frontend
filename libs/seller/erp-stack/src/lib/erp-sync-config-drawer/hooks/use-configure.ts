@@ -28,32 +28,18 @@ export const useConfigure = () => {
   const [getErpSyncSettings, erpSyncSettingsResponse] =
     useLazyGetErpSyncSettingsQuery();
 
-  const updateConfig = () => {
-    if (!_.isEmpty(priceLevel)) {
-      updateErpSyncSettings({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          priceLevel: priceLevel,
-          orderStatus: {
-            SubmittedByCustomer: orderOutbound.submitted,
-            Approved: orderOutbound.accepted,
-          },
-        },
-      });
-    }
-  };
-
-  const isSaveDisabled = _.isEmpty(priceLevel);
-
   const onUpdateProductCategory = () => {
     updateErpSyncSettings({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
+        ...(!_.isEmpty(priceLevel) ? { priceLevel: priceLevel } : {}),
         includeProductCategories: Boolean(productCategory),
+        orderStatus: {
+          SubmittedByCustomer: orderOutbound.submitted,
+          Approved: orderOutbound.accepted,
+        },
       },
     });
   };
@@ -104,8 +90,6 @@ export const useConfigure = () => {
   return {
     priceLevel,
     setPriceLevel,
-    updateConfig,
-    isSaveDisabled,
     toastMsg,
     setToastMsg,
     productCategory,
