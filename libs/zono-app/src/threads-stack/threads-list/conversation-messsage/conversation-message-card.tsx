@@ -105,19 +105,20 @@ export const ConversationMessageCard: React.FC<
               ]}
             >
               <Icon
-                type={'feather'}
+                type={'material'}
                 name={'info'}
                 color={colors['lightTheme'].red70Opacity}
+                size={16}
               />
 
               <Text
                 style={[
-                  globalStyles.ttHovesMedium12,
+                  globalStyles.ttHovesDemiBold14,
                   { color: colors['lightTheme'].red70Opacity },
                 ]}
               >
                 {'Message failed to send : '}
-                <Text style={[globalStyles.ttHovesRegular12]}>
+                <Text style={[globalStyles.ttHovesMedium14]}>
                   {stats?.error?.description}
                 </Text>
               </Text>
