@@ -695,6 +695,7 @@ export const SchemesScreen: React.FC = () => {
                 listInputItemOptions: [
                   ListInputItemOptions.schemeActiveStatus,
                   ListInputItemOptions.schemeType,
+                  ListInputItemOptions.cfa,
                   response?.data?.division?.length > 0
                     ? ListInputItemOptions.divisions
                     : null,
