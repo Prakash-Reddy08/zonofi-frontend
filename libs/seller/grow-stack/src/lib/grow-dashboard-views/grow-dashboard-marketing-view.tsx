@@ -11,7 +11,7 @@ import {
   CreateGroupDrawer,
   GroupsWorkflowsDrawer,
 } from '@zonofi/commerce-groups-stack';
-import { useGrowDashboardDrawers } from '../hooks/use-grow-dahboard-drawers';
+import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
 interface GrowDashboardMarketingViewProps {
   id: string;
 }
