@@ -1,0 +1,49 @@
+@font-face {
+  font-family: 'Segoe-UI-Italic';
+  src: url('../assets/fonts/Segoe-UI-Italic.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Segoe-UI-BoldItalic';
+  src: url('../assets/fonts/Segoe-UI-BoldItalic.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Segoe-UI-Bold';
+  src: url('../assets/fonts/Segoe-UI-Bold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Segoe-UI';
+  src: url('../assets/fonts/Segoe-UI.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Segoe-UI-SemiBold';
+  src: url('../assets/fonts/Segoe-UI-SemiBold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Segoe-UI-SemiLight';
+  src: url('../assets/fonts/Segoe-UI-SemiLight.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Segoe-UI-VF';
+  src: url('../assets/fonts/Segoe-UI-VF.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'SF-Pro-Display-Bold';
+  src: url('../assets/fonts/SF-Pro-Display-Bold.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'SF-Pro-Display-Semibold';
+  src: url('../assets/fonts/SF-Pro-Display-Semibold.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'SF-Pro-Display-Regular';
+  src: url('../assets/fonts/SF-Pro-Display-Regular.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'SF-Pro-Display-Medium';
+  src: url('../assets/fonts/SF-Pro-Display-Medium.otf') format('opentype');
+}
