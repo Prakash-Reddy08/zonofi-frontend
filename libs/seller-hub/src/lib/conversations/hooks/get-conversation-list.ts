@@ -14,6 +14,7 @@ import {
 } from '../../hooks';
 import { ChipDataItem, ChipFilterSection } from '../../types';
 import moment from 'moment';
+import { getTextFromRange } from '../../helper';
 
 export const StatusClassMap: Record<string, string> = {
   [ConversationStatusGroup.OPEN]: 'open',
@@ -109,6 +110,12 @@ export const useGetConversationList = () => {
   const chipFilters: ChipFilterSection[] = useMemo(
     () => [
       {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
         items: CONVERSATION_FILTERS.map((x) => ({
           ...x,
           selected: appliedStatus === x.id,
@@ -116,7 +123,7 @@ export const useGetConversationList = () => {
         onItemPress: ({ id }: { id: string }) => setAppliedStatus(id),
       },
     ],
-    [appliedStatus]
+    [appliedStatus, appliedDateRange]
   );
 
   return {

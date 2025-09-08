@@ -12,6 +12,7 @@ import { Avatar, EmptyStateView, SearchBar } from '../../../components';
 import './assign-modal.scss';
 import { ReactComponent as UserFilled } from '@zonofi/svg-icons/user-filled.svg';
 import { useAssignTeamMember } from '../../hooks/assign-team-member';
+import { ToastMessageProps } from '@zonofi/zo-components/toast/zo-toast';
 
 interface AssignModalProps {
   open: boolean;
@@ -20,6 +21,8 @@ interface AssignModalProps {
   conversationId: string;
   assignedTeamMembers: ConversationAssignee[];
   updateConversations: (item: ConversationData) => void;
+  toast?: ToastMessageProps;
+  setToast?: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
 }
 
 export const AssignModal: React.FC<AssignModalProps> = ({
@@ -29,11 +32,15 @@ export const AssignModal: React.FC<AssignModalProps> = ({
   conversationId,
   assignedTeamMembers,
   updateConversations,
+  toast = {} as ToastMessageProps,
+  setToast = () => {},
 }) => {
   const { teamMemberData, onUpdateAssignee } = useAssignTeamMember({
     assigned: assignedTeamMembers,
     open,
     updateConversations,
+    toast,
+    setToast,
   });
 
   const onCloseModal = () => {

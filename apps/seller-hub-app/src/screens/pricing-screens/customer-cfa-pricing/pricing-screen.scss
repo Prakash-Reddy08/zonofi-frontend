@@ -16,6 +16,14 @@
 .customer-list-container {
   margin: 12px 0;
 
+  &--search-results {
+    font-size: 10px;
+    line-height: 14px;
+    color: #595959;
+    text-transform: uppercase;
+    margin: 12px 0;
+  }
+
   &.with-padding-bottom {
     padding-bottom: 60px;
   }

@@ -6,11 +6,19 @@ import {
   useLazyGetCustomerFunnelGroupsQuery,
   useUpdateCustomerFunnelGroupMutation,
   useLazyGetGroupMembersQuery,
+  CustomerGroupType,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState, useCallback } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
+
+export enum FunnelTypeEnum {
+  MARKETING = 'MARKETING',
+  SALES = 'SALES',
+  CONVERSATION = 'CONVERSATION',
+}
 interface UseGrowDashboardViewProps {
   funnelId: string;
+  funnelType: FunnelTypeEnum;
 }
 
 interface GroupMembersData {
@@ -29,9 +37,15 @@ interface GroupStateMetadata {
     isFetchingNew?: boolean;
   };
 }
-
+export interface CreateGroupDrawerState {
+  open: boolean;
+  type: CustomerGroupType;
+  groupId: string;
+  isEdit: boolean;
+}
 export const useGrowDashboardView = ({
   funnelId,
+  funnelType,
 }: UseGrowDashboardViewProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getGroupAPI, getGroupAPIResponse] =
@@ -40,7 +54,6 @@ export const useGrowDashboardView = ({
     useUpdateCustomerFunnelGroupMutation();
   const [getGroupMembersAPI, getGroupMembersAPIResponse] =
     useLazyGetGroupMembersQuery();
-
   const [items, setItems] = useState<CustomerFunnelGroupsResponse>([]);
   const [groupMembersData, setGroupMembersData] = useState<GroupMembersData>(
     {}

@@ -38,6 +38,7 @@ import {
   AcceptOrderRequest,
   OrderFilterResponse,
   OrderFilterRequest,
+  CreateOrderNoteRequest,
 } from './order-model';
 import {
   FilterRoute,
@@ -423,6 +424,25 @@ export const OrderApi = zonoApi.injectEndpoints({
         },
       }),
     }),
+    getOrderNote: builder.query<any, { sellerWorkspaceId: string }>({
+      query(args) {
+        return {
+          url: `hub/commerce-v2/orders/metaSchema/${args.sellerWorkspaceId}`,
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
+    createOrderNote: builder.mutation<any, CreateOrderNoteRequest>({
+      query(args) {
+        return {
+          url: `hub/commerce-v2/orders/metaSchema/${args.sellerWorkspaceId}`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -449,4 +469,6 @@ export const {
   useUpdatePOStatusMutation,
   useAcceptOrderMutation,
   useOrdersFiltersMutation,
+  useLazyGetOrderNoteQuery,
+  useCreateOrderNoteMutation,
 } = OrderApi;
