@@ -8,8 +8,8 @@
   overflow: auto;
 
   &-container {
-    @include flexGap(column, 24px);
-    padding: 24px;
+    @include flexGap(column, 12px);
+    padding: 16px 24px;
     overflow: scroll;
     justify-content: flex-start;
   }
@@ -23,15 +23,15 @@
       @include flexGap(column, 0px);
 
       &-sub {
-        font-size: 20px;
+        font-size: 16px;
         color: #262626;
-        line-height: 28px;
+        line-height: 22px;
       }
 
       &-main {
         color: #1dab62;
-        font-size: 24px;
-        line-height: 28px;
+        font-size: 16px;
+        line-height: 22px;
       }
     }
   }
