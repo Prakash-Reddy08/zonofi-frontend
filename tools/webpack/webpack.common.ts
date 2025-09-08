@@ -70,9 +70,9 @@ export function applyCommonConfig(
   if (customOptions.enableBundleAnalyzer) {
     config.plugins.push(
       new BundleAnalyzerPlugin({
-        analyzerMode: 'server',
-        analyzerPort: 8888,
-        openAnalyzer: customOptions.openAnalyzer || false,
+        analyzerMode: 'disabled', // don’t open browser
+        generateStatsFile: true, // write stats.json
+        statsFilename: 'stats.json',
       })
     );
   }

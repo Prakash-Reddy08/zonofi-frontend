@@ -64,7 +64,7 @@ const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
 const middlewares: Middleware[] = [Api.middleware, checkVersionMiddleware];
 
 const createEnhancers = (getDefaultEnhancers: any) => {
-  if (__DEV__ && !isWeb()) {
+  if (__DEV__) {
     const reactotron =
       require('../../../../../../tools/reactotron-config').default;
     return getDefaultEnhancers().concat(reactotron.createEnhancer());
@@ -81,7 +81,7 @@ const reduxStore = configureStore({
       immutableCheck: false,
       serializableCheck: false,
     }).concat(middlewares),
-  enhancers: createEnhancers,
+  ...(!isWeb() ? { enhancers: createEnhancers } : {}),
   devTools: __DEV__,
 });
 

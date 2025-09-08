@@ -4,6 +4,8 @@
   gap: 8px;
   overflow-y: scroll !important;
   padding-bottom: 60px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 
   &-wrapper {
     display: flex;
@@ -20,15 +22,14 @@
     display: none;
   }
 
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-
   &-card {
     flex-direction: column;
     padding: 16px;
     background-color: white;
     display: flex;
     gap: 16px;
+    border-radius: 12px;
+    border: 1px solid #d9d9d9;
 
     &-title {
       font-family: 'Segoe-UI-VF';
@@ -37,9 +38,6 @@
       color: #8c8c8c;
       margin-bottom: 16px;
     }
-
-    border-radius: 12px;
-    border: 1px solid #d9d9d9;
   }
 
   &-card-content {

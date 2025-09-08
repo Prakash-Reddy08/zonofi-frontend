@@ -4,23 +4,17 @@ import './payment-nudge.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   dispatch,
-  getAccountBalance,
   getWorkspaceId,
   getWorkspaces,
-  TrackEventType,
   updateAccountBalance,
   useAppSelector,
-  finService,
   updateIsPaymentModalOpen,
   getWorkspace,
   updateIsWabaSetupDrawerOpen,
   updateOverlay,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
 
 export const PaymentNudge: React.FC = () => {
-  const navigate = useNavigate();
-
   const workspacesData = useAppSelector(getWorkspaces);
 
   const workspaceId = useAppSelector(getWorkspaceId);

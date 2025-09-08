@@ -1,4 +1,4 @@
 export { default as CommerceWebApp } from './commerce';
-export { default as CommsWebApp } from './comms';
+export * from './comms';
 export { default as SuperAdminWebApp } from './super-admin';
 export { default as SupportWebApp } from './support';

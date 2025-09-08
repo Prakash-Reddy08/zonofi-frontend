@@ -61,6 +61,7 @@ export function applyProdConfig(
     );
   }
 
+  // Circular Dependency
   if (customOptions.verifyCircularDependency) {
     config.plugins.push(
       new CircularDependencyPlugin({
