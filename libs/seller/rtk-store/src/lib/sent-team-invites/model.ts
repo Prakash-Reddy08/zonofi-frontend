@@ -161,6 +161,13 @@ export enum UserType {
   MEMBER = 'Member',
 }
 
+export enum UserTypeZoGrow {
+  CFA = 'CFA',
+  SALES = 'Sales',
+  MEMBER = 'M',
+  OWNER = 'TeamOwner',
+}
+
 enum InviteStatus {
   ACCEPT = 'A',
   PENDING = 'P',
