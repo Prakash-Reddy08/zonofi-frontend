@@ -987,6 +987,10 @@ export interface UpdateErpSyncSettingsRequest {
     };
     priceLevel?: string;
     includeProductCategories?: boolean;
+    orderStatus?: {
+      Approved: boolean;
+      SubmittedByCustomer: boolean;
+    };
   };
 }
 
@@ -1003,6 +1007,10 @@ export interface GetErpSyncSettingResponse {
     syncType: string;
     filesPath: string;
     frequency: string;
+  };
+  orderStatus: {
+    Approved: boolean;
+    SubmittedByCustomer: boolean;
   };
   priceLevel: string;
   erpSystemCode: string;
