@@ -1,6 +1,6 @@
 import { forwardRef, Ref } from 'react';
 import { View } from 'react-native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper, Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { ModalHeaderWithClose } from '../conversations-list/conversation-modal';
@@ -77,81 +77,86 @@ export const ConversationInfoModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={['40%']}
         enablePanDownToClose
-        enableDynamicSizing={false}
+        enableDynamicSizing
         onBackdropPress={handleClose}
         handleComponent={null}
       >
-        <View
+        <BottomSheetView
           style={[
-            globalStyles.flex1,
             globalStyles.borderRdTop16,
-            globalStyles.pV20,
-            globalStyles.pH16,
             { backgroundColor: colors['lightTheme'].whisperBlue },
           ]}
         >
-          <ModalHeaderWithClose
-            title={'Conversation Details'}
-            subTitle={customerName}
-            handleClose={handleClose}
-          />
-
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold12,
-              globalStyles.mL16,
-              { color: colors['lightTheme'].dimGray },
-            ]}
-          >
-            {'PROPERTIES'}
-          </Text>
-
           <View
             style={[
-              globalStyles.p16,
-              globalStyles.borderRd12,
-              globalStyles.mT8,
-              globalStyles.gap16,
-              { backgroundColor: colors['lightTheme'].white },
+              globalStyles.borderRdTop16,
+              globalStyles.pV20,
+              globalStyles.pH16,
+              { backgroundColor: colors['lightTheme'].whisperBlue },
             ]}
           >
-            {conversationInfoData.map((item, index) => {
-              return (
-                <View key={index} style={[globalStyles.gap4]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      { color: colors['lightTheme'].dimGray },
-                    ]}
-                  >
-                    {item.label}
-                  </Text>
-                  <Text
-                    style={[
-                      item.backgroundColor
-                        ? globalStyles.ttHovesDemiBold12
-                        : globalStyles.ttHovesMedium16,
-                      { color: item.textColor },
-                      item.backgroundColor
-                        ? {
-                            backgroundColor: item.backgroundColor,
-                            paddingHorizontal: 6,
-                            paddingVertical: 4,
-                            borderRadius: 6,
-                            alignSelf: 'flex-start',
-                          }
-                        : {},
-                    ]}
-                  >
-                    {item.value}
-                  </Text>
-                </View>
-              );
-            })}
+            <ModalHeaderWithClose
+              title={'Conversation Details'}
+              subTitle={customerName}
+              handleClose={handleClose}
+            />
+
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold12,
+                globalStyles.mL16,
+                { color: colors['lightTheme'].dimGray },
+              ]}
+            >
+              {'PROPERTIES'}
+            </Text>
+
+            <View
+              style={[
+                globalStyles.p16,
+                globalStyles.borderRd12,
+                globalStyles.mT8,
+                globalStyles.gap16,
+                { backgroundColor: colors['lightTheme'].white },
+              ]}
+            >
+              {conversationInfoData.map((item, index) => {
+                return (
+                  <View key={index} style={[globalStyles.gap4]}>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium14,
+                        { color: colors['lightTheme'].dimGray },
+                      ]}
+                    >
+                      {item.label}
+                    </Text>
+                    <Text
+                      style={[
+                        item.backgroundColor
+                          ? globalStyles.ttHovesDemiBold12
+                          : globalStyles.ttHovesMedium16,
+                        { color: item.textColor },
+                        item.backgroundColor
+                          ? {
+                              backgroundColor: item.backgroundColor,
+                              paddingHorizontal: 6,
+                              paddingVertical: 4,
+                              borderRadius: 6,
+                              alignSelf: 'flex-start',
+                            }
+                          : {},
+                      ]}
+                    >
+                      {item.value}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
           </View>
-        </View>
+        </BottomSheetView>
       </BottomSheetModalWrapper>
     );
   },

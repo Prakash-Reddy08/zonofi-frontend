@@ -133,7 +133,8 @@ export const ConversationDetailsScreen: React.FC<
             messages={messagesState}
             loading={
               messagesApiResponse.isUninitialized ||
-              messagesApiResponse.isLoading
+              messagesApiResponse.isLoading ||
+              messagesApiResponse.isFetching
             }
           />
         </ScrollView>
