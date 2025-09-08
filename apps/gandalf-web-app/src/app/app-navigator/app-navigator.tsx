@@ -118,26 +118,11 @@ export const AppNavigator = () => {
               element={<SignupHomeScreen />}
             />
             {/* <Route path={AGENT_SETUP_ROUTE.path} element={<AgentSetupScreen />} /> */}
-
-            {Object.values(BUILD_KNOWLEDGE_ROUTES).map((route) => (
-              <Route path={route.path} element={<BuildKnowledgeScreen />} />
-            ))}
-            {Object.values(WABA_SETUP_ROUTES).map((route) => (
-              <Route path={route.path} element={<WabaSetupScreen />} />
-            ))}
-            {Object.values(TEST_AGENT_ROUTES).map((route) => (
-              <Route path={route.path} element={<TestAgentScreen />} />
-            ))}
             <Route
               path="/facebook-redirect-handler"
               element={<WabaSetupScreen />}
             />
-            <Route
-              path="*"
-              element={
-                <Navigate to={SIGNUP_ONBOARDING.TEST_AGENT.path} replace />
-              }
-            />
+            <Route path="/" element={<Navigate to="/get-started" replace />} />
           </Routes>
         ) : (
           <Routes>
@@ -149,7 +134,12 @@ export const AppNavigator = () => {
               element={<WabaSetupScreen />}
             />
             <Route path="/get-started" element={<LoginSignupScreen />} />
-            <Route path="*" element={<Navigate to="/get-started" replace />} />
+            <Route
+              path="/"
+              element={
+                <Navigate to={SIGNUP_ONBOARDING.TEST_AGENT.path} replace />
+              }
+            />
           </Routes>
         )}
         {/* <JTBDTourController /> */}
