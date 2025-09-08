@@ -153,6 +153,15 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
     }),
+    updateProductScheme: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/scheme/v2/update/${arg?.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
+          method: 'POST',
+          body: arg?.payload,
+        };
+      },
+    }),
     createTrailScheme: builder.mutation<
       CreateTrailSchemeResponse,
       CreateTrailSchemeRequest
@@ -173,4 +182,5 @@ export const {
   useLazyGetSchemeQuery,
   useGetAllSchemesMutation,
   useCreateTrailSchemeMutation,
+  useUpdateProductSchemeMutation,
 } = schemesApi;

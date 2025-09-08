@@ -13,16 +13,19 @@ import {
   useActiveCustomersList,
   useExcludeCustomers,
   useUrlDateRange,
+  CustomerSkeleton,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
   clearSelectedItemIds,
+  clearSelectedItemsMap,
   dispatch,
   getSelectedItemIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
 import moment from 'moment';
+import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 
 const DEFAULT_PAGE_SIZE = 20;
 export const ActiveCustomersScreen: React.FC = () => {
@@ -36,11 +39,11 @@ export const ActiveCustomersScreen: React.FC = () => {
     applyNewDateRange,
     activeCustomer,
     lastItemRef,
-    pageNo,
     isPageLoading,
     onScroll,
     fetchActiveCustomers,
     setDateRangeSelection,
+    isLoading,
   } = useActiveCustomersList();
 
   const {
@@ -57,6 +60,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     onSuccessCall: () => dispatch(clearSelectedItemIds()),
   });
 
+  const selectedActiveCustomers = useAppSelector(getSelectedItemIds);
   const { dateRangeFromUrl: appliedDateRange, resetRange } = useUrlDateRange();
 
   return (
@@ -67,6 +71,14 @@ export const ActiveCustomersScreen: React.FC = () => {
             excludedCustomerIds?.length > 0
               ? `${excludedCustomerIds.length} Selected`
               : 'Active Customers',
+          ...(selectedActiveCustomers?.length > 0 && {
+            leftIcon: <BackArrow color="#ffffff" />,
+            onLeftPress: () => {
+              dispatch(clearSelectedItemIds());
+              dispatch(clearSelectedItemsMap());
+            },
+            usingBaseLayout: selectedActiveCustomers?.length === 0,
+          }),
           subtitle:
             excludedCustomerIds?.length > 0
               ? ''
@@ -77,32 +89,36 @@ export const ActiveCustomersScreen: React.FC = () => {
         }}
         screenProps={{ onScroll }}
       >
-        <View
-          className={`active-customers-content 
+        {isLoading ? (
+          <CustomerSkeleton />
+        ) : (
+          <View
+            className={`active-customers-content 
             ${excludedCustomerIds?.length > 0 && 'with-padding-bottom'}`}
-        >
-          {isEmpty(activeCustomer) && (
-            <EmptyStateView
-              imageSrc={SVGS.NoCustomer}
-              message="No Active Customers Found"
-            />
-          )}
-          {activeCustomer.map((customer, index) => (
-            <CustomerCard
-              key={customer.inviteId}
-              customer={customer}
-              onCheckboxToggle={onCustomerCheckBox}
-              onCustomerSelect={onCustomerItemPress}
-              isFirst={index === 0}
-              isLast={index === activeCustomer.length - 1}
-              selectionMode="multiple"
-              titleKey="customerName"
-              fallbackKeys={['companyName']}
-            />
-          ))}
-          <View ref={lastItemRef} />
-          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
-        </View>
+          >
+            {isEmpty(activeCustomer) && (
+              <EmptyStateView
+                imageSrc={SVGS.NoCustomer}
+                message="No Active Customers Found"
+              />
+            )}
+            {activeCustomer.map((customer, index) => (
+              <CustomerCard
+                key={customer.inviteId}
+                customer={customer}
+                onCheckboxToggle={onCustomerCheckBox}
+                onCustomerSelect={onCustomerItemPress}
+                isFirst={index === 0}
+                isLast={index === activeCustomer.length - 1}
+                selectionMode="multiple"
+                titleKey="customerName"
+                fallbackKeys={['companyName']}
+              />
+            ))}
+          </View>
+        )}
+        <View ref={lastItemRef} />
+        {isPageLoading && <SpinnerLoader />}
 
         {excludedCustomerIds?.length > 0 && (
           <View className="active-customers-button-view">

@@ -5,7 +5,12 @@ import { Radio, Tooltip } from '@mui/material';
 import _ from 'lodash';
 import '../image-upload-modal-content/image-upload-modal-content.scss';
 import Switch from 'react-js-switch';
-import { CampaignMessage, CampaignDataProps } from '@zonofi/seller-rtk-store';
+import {
+  CampaignMessage,
+  CampaignDataProps,
+  updateActiveTourTooltipIndex,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
 import { CampaignTemplateDropDown } from './campaign-template-dropdown';
 import './campaign-form.scss';
 import { fileData } from '../hooks/use-campaign-jtbd-creation';
@@ -67,9 +72,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           >
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.TrashIcon}
+                src={SHARED_SVGS.TrashIconNew}
                 onClick={cancelUpload}
-                style={{ cursor: 'pointer', height: 20, width: 20 }}
+                style={{ cursor: 'pointer', height: 16, width: 16 }}
               />
             </div>
           </div>
@@ -277,21 +282,22 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   backgroundColor: '#D9D9D9',
                   height: 1,
                   width: '100%',
-                  margin: '16px 0px',
+                  margin: '0px 0px',
                 }}
               />
               <GetString
                 text="Or use this sample images. Click to select"
-                fontSize="12px"
-                fontColor="#8C8C8C"
+                fontSize="14px"
+                fontColor="#000000"
               />
               <div
                 style={{
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
-                  gap: 16,
-                  ...globalStyles.mT12,
+                  gap: 12,
+                  width: 'fit-content',
                 }}
+                className="image-selection-container"
               >
                 {trialImages?.map((x) => (
                   <img
@@ -305,7 +311,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     }}
                     onClick={() => {
                       setSelectedTrialImage(x?.uri);
+                      dispatch(updateActiveTourTooltipIndex(11));
                     }}
+                    alt=""
+                    className="image-selection-individual"
                   />
                 ))}
               </div>
@@ -341,7 +350,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             })}
           </div>
         ) : null}
-
+        {/* 
         <div className="campaign-jtbd-form-card">
           <div>
             <GetString
@@ -458,9 +467,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
-        <div className="campaign-jtbd-form-card">
+        {/* <div className="campaign-jtbd-form-card">
           <div className="campaign-jtbd-form-card-content">
             <div
               style={{
@@ -561,7 +570,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
           )}
-        </div>
+        </div> */}
       </div>
     </div>
   );

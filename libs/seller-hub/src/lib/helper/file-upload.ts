@@ -12,7 +12,6 @@ export const getDocumentAsync = async ({
   maxFileSize?: number;
   source?: 'gallery' | 'camera';
 }) => {
-  console.log('type', type);
   const input = document.createElement('input');
   input.style.display = 'none';
   input.setAttribute('type', 'file');

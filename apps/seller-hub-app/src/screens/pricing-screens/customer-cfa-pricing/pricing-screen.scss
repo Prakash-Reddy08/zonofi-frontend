@@ -16,9 +16,21 @@
 .customer-list-container {
   margin: 12px 0;
 
+  &--search-results {
+    font-size: 10px;
+    line-height: 14px;
+    color: #595959;
+    text-transform: uppercase;
+    margin: 12px 0;
+  }
+
   &.with-padding-bottom {
     padding-bottom: 60px;
   }
+}
+
+.pricing-skeleton-view {
+  margin: 20px 0;
 }
 
 .customer-pricing-button-view {
@@ -29,9 +41,4 @@
   padding: 8px 12px;
   box-shadow: 0px -2px 6px 0px var(--black-20);
   background-color: var(--white);
-}
-
-.list-skeleton-view {
-  padding: 0;
-  margin-top: 14px;
 }

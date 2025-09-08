@@ -41,7 +41,7 @@ interface RecurringData {
 
 interface useMessageBotsDefaultSettingsProps {}
 
-export const useMessageBotsDefaultSettings = () => {
+export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [params] = useSearchParams();
   const botId = params.get('id');
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -540,6 +540,7 @@ export const useMessageBotsDefaultSettings = () => {
       id: botId,
       includeAdditionalSettings: true,
       includeScheduleOptions: true,
+      isPlatForm: isPlatFormBot ?? false,
     });
   }, [botId]);
   useEffect(() => {

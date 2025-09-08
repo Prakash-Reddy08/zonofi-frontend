@@ -106,6 +106,7 @@ export const useWabaSetupScreen = () => {
 
   const navigateToSkipLauchPage = () => {
     updateOptedInstatus();
+    finService.trackEvent(TrackEventType.SIGNUP_DEPLOYMENT_STARTED);
     navigate(WABA_SETUP_ROUTES.WABA_SKIP_LAUNCH.path);
   };
 

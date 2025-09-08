@@ -11,11 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
 import { isEmpty, isNull } from 'lodash';
-import {
-  EMPTY_CHANNEL_MESSAGE,
-  EMPTY_CUSTOMER_THREAD_MESSAGE,
-  EMPTY_THREAD_MESSAGE,
-} from '../constants';
+import i18next from 'i18next';
 
 export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
@@ -108,10 +104,12 @@ export const useGetCurrentChannelData = () => {
     locked: isLockedCustomer,
     isCustomerThread,
     emptyChannelMessage: isChannel
-      ? EMPTY_CHANNEL_MESSAGE
+      ? i18next.t('chats:EMPTY_CHANNEL_MESSAGE')
       : isCustomerThread
-      ? EMPTY_CUSTOMER_THREAD_MESSAGE
-      : EMPTY_THREAD_MESSAGE.replace('X', channelMembersCount.toString()),
+      ? i18next.t('chats:EMPTY_CUSTOMER_THREAD_MESSAGE')
+      : i18next
+          .t('chats:EMPTY_THREAD_MESSAGE')
+          .replace('X', channelMembersCount.toString()),
     issueStatus,
     transactionType,
     optedOut,

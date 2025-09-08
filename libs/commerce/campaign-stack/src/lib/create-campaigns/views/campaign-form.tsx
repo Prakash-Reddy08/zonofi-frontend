@@ -141,9 +141,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           >
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.CloseCrossIcon}
+                src={SHARED_SVGS.TrashIconNew}
                 onClick={cancelUpload}
-                style={{ cursor: 'pointer', height: 12, width: 12 }}
+                style={{ cursor: 'pointer', height: 16, width: 16 }}
               />
             </div>
           </div>
@@ -160,7 +160,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </video>
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.CloseCrossIcon}
+                src={SHARED_SVGS.TrashIconNew}
                 onClick={cancelUpload}
                 style={{
                   cursor: 'pointer',
@@ -467,7 +467,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           </div>
         ) : null}
 
-        <div className="campaign-form-card">
+        {/* <div className="campaign-form-card">
           <div>
             <GetString
               text="Campaign Type"
@@ -583,7 +583,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (
           <div className="campaign-preview-card">
@@ -1208,109 +1208,87 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             )}
           </div>
         )}
-
-        <div className="campaign-form-card">
-          <div className="campaign-form-card-content">
-            <div
-              style={{
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexRowAlCenter,
-              }}
-            >
-              <GetString
-                text="Enable Click to WhatsApp Ads(CTWA)"
-                fontSize="16px"
-                fontStyle="semibold"
-              />
-              <GetString
-                text="Optional"
-                fontSize="12px"
-                style={{
-                  backgroundColor: '#F0F0F0',
-                  borderRadius: 4,
-                  padding: 4,
-                  ...globalStyles.mT4,
-                  ...globalStyles.mL4,
-                }}
-              />
-            </div>
-
-            <Switch
-              value={campaignData?.whatsAddEnabled}
-              backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-              borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-              color={campaignData?.whatsAddEnabled ? '#FFFFFF' : '#8C8C8C'}
-              size={34}
-              onChange={() => {
-                onChange('whatsAddEnabled', !campaignData?.whatsAddEnabled);
-              }}
-            />
-          </div>
-          <GetString
-            text="Integrate with your Facebook ads. Use this data to track and optimize ad performance seamlessly."
-            fontSize="12px"
-            fontColor="#8C8C8C"
-          />
-
-          {campaignData?.whatsAddEnabled && (
-            <div className="campaign-form-search-content">
+        {actionType === CampaignActionType.CAMPAIGN_EDIT && (
+          <div>
+            {campaignData?.whatsAddEnabled && (
               <div
+                className="campaign-ctwa-view"
                 style={{
-                  ...globalStyles.mT10,
-                  ...globalStyles.mR16,
-                  width: '48%',
+                  height: 'max-content',
+                  padding: 16,
+                  boxSizing: 'border-box',
                 }}
               >
-                <ZoInputText
-                  name="Ad ID"
-                  title="Ad ID"
-                  value={campaignData.campaignName}
-                  inputFieldProps={{
-                    name: 'Ad ID',
-                    value: campaignData.AddId,
-                    onChange: (e) => onChange('AddId', e.target.value),
-                    type: 'text',
-                  }}
-                  placeholder="Enter"
-                  required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                  extraTitle={
-                    <div>
-                      <Tooltip title="Add ID">
-                        <img src={SHARED_SVGS?.InfoIconBlack} />
-                      </Tooltip>
-                    </div>
-                  }
+                <GetString
+                  text="Associate to Facebook Ad and Post"
+                  fontSize="16px"
+                  fontStyle="semibold"
                 />
-              </div>
-              <div style={{ ...globalStyles.mT10, width: '48%' }}>
-                <ZoInputText
-                  name="Post ID"
-                  title="Post ID"
-                  value={campaignData.campaignName}
-                  inputFieldProps={{
-                    name: 'Post ID',
-                    value: campaignData.postId,
-                    onChange: (e) => onChange('postId', e.target.value),
-                    type: 'text',
-                  }}
-                  placeholder="Enter"
-                  required={false}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                  extraTitle={
-                    <div>
-                      <Tooltip title="Post ID">
-                        <img src={SHARED_SVGS?.InfoIconBlack} />
-                      </Tooltip>
-                    </div>
-                  }
+                <GetString
+                  text="Pick from manual selection, Facebook ad data, or smart segmentation to reach the right customers effectively."
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
                 />
+
+                <div
+                  style={{
+                    ...globalStyles.mT10,
+                    width: '100%',
+                  }}
+                >
+                  <ZoInputText
+                    name="Facebook Ad ID"
+                    title="Facebook Ad ID"
+                    value={campaignData.campaignName}
+                    inputFieldProps={{
+                      name: 'Facebook Ad ID',
+                      placeholder: 'Enter your Facebook Ad ID',
+                      value: campaignData.AddId,
+                      onChange: (e) => onChange('AddId', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={true}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                    extraTitle={
+                      <div>
+                        <Tooltip title="Add ID">
+                          <img src={SHARED_SVGS?.InfoIconBlack} />
+                        </Tooltip>
+                      </div>
+                    }
+                  />
+                </div>
+                <div style={{ ...globalStyles.mT10, width: '100%' }}>
+                  <ZoInputText
+                    name="Facebook Post ID"
+                    title="Facebook Post ID"
+                    value={campaignData.campaignName}
+                    inputFieldProps={{
+                      name: 'Facebook Post ID',
+                      value: campaignData.postId,
+                      placeholder: 'Enter your Facebook Post ID',
+                      onChange: (e) => onChange('postId', e.target.value),
+                      type: 'text',
+                    }}
+                    placeholder="Enter"
+                    required={false}
+                    onFocus={() => {}}
+                    onBlur={() => {}}
+                    extraTitle={
+                      <div>
+                        <Tooltip title="Post ID">
+                          <img src={SHARED_SVGS?.InfoIconBlack} />
+                        </Tooltip>
+                      </div>
+                    }
+                  />
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,0 +1,66 @@
+.group-workflow-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #d9d9d9;
+  // box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.25);
+  border-top-left-radius: 0.75rem;
+  border-top-right-radius: 0.75rem;
+  background-color: #fff;
+  margin-bottom: 8px;
+  h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .group-workflow-drawer-close-button {
+    background: none;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+
+    &:hover {
+      background: #ebf6fd;
+      color: #000;
+    }
+  }
+}
+
+.group-workflow-panel {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #d9d9d9;
+  width: -webkit-fill-available;
+  margin: 8px 16px;
+  .group-workflow-chips-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
+
+.emoji-char {
+  font-size: 18px;
+  margin-right: 4px;
+}
+
+.group-workflow-chip {
+  border-radius: 50px;
+  border: 1px solid #d9d9d9;
+  padding: 8px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: max-content;
+}

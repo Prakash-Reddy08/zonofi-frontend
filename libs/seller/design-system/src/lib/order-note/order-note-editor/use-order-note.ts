@@ -1,0 +1,90 @@
+import {
+  CreateOrderNoteRequest,
+  useAppSelector,
+  useCreateOrderNoteMutation,
+  useLazyGetOrderNoteQuery,
+  getWorkspaceId,
+  JsonSchema,
+  useEditOrderMutation,
+  UpdateOrderRequest,
+} from '@zonofi/seller-rtk-store';
+import { useEffect, useState } from 'react';
+
+export const useOrderNote = () => {
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+
+  const [orderNoteFromEditor, setOrderNoteFromEditor] = useState<JsonSchema>({
+    type: 'object',
+    properties: {},
+    required: [],
+  } as JsonSchema);
+
+  const [schemaUpdateStatus, setSchemaUpdateStatus] = useState<boolean>(false);
+
+  const [getOrderNoteData, orderNoteRes] = useLazyGetOrderNoteQuery();
+  const [updateOrderNoteData, updateOrderNoteRes] =
+    useCreateOrderNoteMutation();
+  const [udpateOrderNoteValues, updateOrderNoteValuesRes] =
+    useEditOrderMutation();
+
+  const getOrderNoteApi = () => {
+    getOrderNoteData({ sellerWorkspaceId });
+  };
+
+  const updateOrderNoteValues = (
+    customerId: string,
+    notes: Record<string, any>
+  ) => {
+    const payload = {
+      body: {
+        customerId: customerId,
+        sellerWorkspaceId,
+        notes: notes,
+      } as UpdateOrderRequest['body'],
+      workspaceId: sellerWorkspaceId,
+    } as UpdateOrderRequest;
+    udpateOrderNoteValues(payload);
+  };
+
+  const updateOrderNote = () => {
+    const payload: CreateOrderNoteRequest = {
+      sellerWorkspaceId,
+      params: {
+        sellerWorkspaceId,
+      },
+      body: orderNoteFromEditor,
+    };
+    updateOrderNoteData(payload)
+      ?.unwrap()
+      ?.then((res) => {
+        setSchemaUpdateStatus(true);
+        getOrderNoteApi();
+        setTimeout(() => setSchemaUpdateStatus(false), 2500);
+      })
+      ?.catch((err) => {
+        setSchemaUpdateStatus(true);
+        console.error('error in updating order note', err);
+        setTimeout(() => setSchemaUpdateStatus(false), 2500);
+      });
+  };
+
+  useEffect(() => {
+    getOrderNoteApi();
+  }, [updateOrderNoteRes]);
+
+  useEffect(() => {
+    if (orderNoteRes?.isSuccess && orderNoteRes?.data) {
+      setOrderNoteFromEditor(orderNoteRes?.data?.orderNoteSchema);
+    }
+  }, [orderNoteRes]);
+
+  return {
+    updateOrderNote,
+    orderNoteFromEditor,
+    setOrderNoteFromEditor,
+    updateOrderNoteRes,
+    schemaUpdateStatus,
+    updateOrderNoteValues,
+    updateOrderNoteValuesRes,
+  };
+};

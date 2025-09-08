@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Navigate,
   Route,
@@ -40,6 +46,10 @@ import {
   ViewSelectedInvoicesScreen,
   ConversationListScreen,
   CollectPaymentsScreen,
+  ConversationMessagesScreen,
+  SendInvoicesScreen,
+  SendPaymentRequestScreen,
+  ChoosePlan,
 } from '../../screens';
 import {
   dispatch,
@@ -66,6 +76,7 @@ import {
   logOut,
   clearCollectPaymentSuccess,
   clearSelectedItemsMap,
+  updateWorkspaces,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -134,41 +145,51 @@ export const AppNavigator: React.FC = () => {
     }
   }, [queryToken, teamMemberId, customerId]);
 
+  const onUserAuthenication = useCallback(async () => {
+    const workspaces = await fetchWorkspaces().unwrap();
+    if (workspaces && !isEmpty(workspaces)) {
+      const currentWorkspace =
+        workspaces.find((x) => x.id === sellerWorkspaceId) ?? workspaces[0];
+      dispatch(updateWorkspace(currentWorkspace));
+      dispatch(updateWorkspaces(workspaces));
+      dispatch(authenticate());
+      getConfigAPI({
+        workspaceId: currentWorkspace.id,
+        module: ConfigModule.CATALOGUE,
+        rollback: false,
+      })
+        .unwrap()
+        .then((response) => {
+          dispatch(
+            updateCatalogConfig(
+              response?.config.catalogueView ?? CatalogueView.ListView
+            )
+          );
+        });
+      getUserPermissionsReq()
+        ?.unwrap()
+        ?.then((response) => {
+          if (!isEmpty(response)) {
+            dispatch(updateUserPermissions(response || []));
+          }
+        });
+    }
+  }, [sellerWorkspaceId]);
+
   useEffect(() => {
     if (token && isAuthenticated) {
-      (async () => {
-        if (!workspace || isEmpty(workspace)) {
-          const workspaces = await fetchWorkspaces().unwrap();
-          if (workspaces && !isEmpty(workspaces)) {
-            dispatch(updateWorkspace(workspaces?.[0]));
-            dispatch(authenticate());
-          }
-          getConfigAPI({
-            workspaceId: String(sellerWorkspaceId || workspaces?.[0]?.id),
-            module: ConfigModule.CATALOGUE,
-            rollback: false,
-          })
-            .unwrap()
-            .then((response) => {
-              dispatch(
-                updateCatalogConfig(
-                  response?.config.catalogueView ?? CatalogueView.ListView
-                )
-              );
-            });
-        }
-      })();
-      if (isEmpty(userPermissions)) {
-        getUserPermissionsReq()
-          ?.unwrap()
-          ?.then((response) => {
-            if (!isEmpty(response)) {
-              dispatch(updateUserPermissions(response || []));
-            }
-          });
+      if (!workspace || isEmpty(workspace)) {
+        onUserAuthenication();
       }
     }
-  }, [sellerWorkspaceId, token, userPermissions, workspace, isAuthenticated]);
+  }, [
+    sellerWorkspaceId,
+    token,
+    userPermissions,
+    workspace,
+    isAuthenticated,
+    onUserAuthenication,
+  ]);
 
   useEffect(() => {
     if (shouldClearParamsAfterAuth && isAuthenticated && !isEmpty(workspace)) {
@@ -242,7 +263,7 @@ export const AppNavigator: React.FC = () => {
                 <Navigate
                   to={
                     originalUrlPath?.current ??
-                    SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST
+                    SELLER_WEBAPP_ROUTES.CONVERSATION_LIST
                   }
                   replace
                   state={{
@@ -351,6 +372,14 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES}
             element={<ViewSelectedInvoicesScreen />}
           />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.SEND_INVOICES}
+            element={<SendInvoicesScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.SEND_PAYMENT_REQUEST}
+            element={<SendPaymentRequestScreen />}
+          />
 
           {/* Payment Routes */}
           <Route
@@ -383,6 +412,14 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}
             element={<ConversationListScreen />}
           />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CONVERSATION_MESSAGES}
+            element={<ConversationMessagesScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CHOOSE_PLAN}
+            element={<ChoosePlan />}
+          />
         </>
       )}
       {/* Extra/No route */}
@@ -405,6 +442,10 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.LOGIN}
             element={<LoginSignupScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CHOOSE_PLAN}
+            element={<ChoosePlan />}
           />
           <Route
             path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}

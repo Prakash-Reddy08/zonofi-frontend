@@ -4,16 +4,13 @@ import {
   useAppSelector,
   getSellerWorkspaceId,
   dispatch,
-  OrderSearchParameter,
-  useLazyGetCustomerListSearchQuery,
-  updateSearchKey,
   getSearchKey,
   useLazyGetInvoiceListQuery,
   Invoice,
   useSendInvoiceMutation,
   getSelectedItems,
-  MessageType,
   updateSelectedItemsMap,
+  updateSearchKey,
 } from '@zonofi/zono-money-store';
 import {
   InvoiceStatusEnum,
@@ -21,13 +18,12 @@ import {
   SortDirection,
 } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
-import { searchCriterias } from '../constants';
-import { useSearchListApi } from '../../hooks';
-import { isEmpty } from 'lodash';
 import { SendInvoiceRequest } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import { getInvoiceStatus, invoiceStatusList } from '../../helper';
+import { MessageType } from '@zonofi/common/schema/message/enum';
+import { debounce } from 'lodash';
 
 export const useInvoiceList = () => {
   const navigate = useNavigate();
@@ -36,35 +32,35 @@ export const useInvoiceList = () => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const selectedInvoicesMap = useAppSelector(getSelectedItems);
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
-  const [getCustomerSearchApi, customerSearchApiResponse] =
-    useLazyGetCustomerListSearchQuery();
   const [fetchInvoicesApi, invoicesApiResponse] = useLazyGetInvoiceListQuery();
-  const [fetchInvoicesSearchApi, invoicesSearchApiResponse] =
-    useLazyGetInvoiceListQuery();
   const [sendInvoiceApi, sendInvoiceApiResponse] = useSendInvoiceMutation();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
-  const [searchFilterKey, setSearchFilterKey] = useState('');
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
   const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
   const [showFilter, setShowFilter] = useState(false);
-  const [filterIndex, setFilterIndex] = useState(0);
+  const [filterPage, setFilterPage] = useState<string>();
   const [showSearch, setShowSearch] = useState<boolean>(false);
-  const [showSearchWindow, setShowSearchWindow] = useState<boolean>(false);
-  const [selectedCriteria, setSelectedCriteria] = useState(
-    searchCriterias?.[0]?.id
-  );
-  const [searchParameter, setSearchParameter] = useState<OrderSearchParameter>({
-    parameterId: '',
-    value: '',
-    updateSearchValue: '',
-  });
+
   const [showSendInvoiceSuccessModal, setShowSendInvoiceSuccessModal] =
     useState<boolean>(false);
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
+
+  const debouncedFunction = useMemo(
+    () =>
+      debounce((value: string) => {
+        setDebouncedSearchValue(value);
+      }, 500),
+    []
+  );
+
+  useEffect(() => {
+    debouncedFunction(searchKey);
+  }, [searchKey]);
 
   const statusFilters = useMemo(() => {
     const statusList = invoiceStatusList ?? [];
@@ -83,15 +79,13 @@ export const useInvoiceList = () => {
     return filters;
   }, [appliedStatus]);
 
-  const { fetchSearchListApi } = useSearchListApi({
-    fetchInvoiceSearchApi: fetchInvoicesSearchApi,
-    fetchCustomerSearchApi: getCustomerSearchApi,
-  });
-
   const onInvoiceItemPress = (invoice: Invoice) => {
     selectInvoice
       ? dispatch(updateSelectedItemsMap(invoice))
-      : navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
+      : (() => {
+          pathname === SELLER_WEBAPP_ROUTES.INVOICES_LIST &&
+            navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
+        })();
   };
 
   const handleSelectAll = (invoiceData: Invoice[]) => {
@@ -100,107 +94,61 @@ export const useInvoiceList = () => {
   };
 
   const handleSendBulkInvoice = async () => {
-    if (selectedInvoicesMap?.length > 0) {
-      try {
-        const payload: SendInvoiceRequest[] = selectedInvoicesMap?.map(
-          (invoice: Invoice) => {
-            const messageId = uuidv4() as string;
-            const inviteIds = [invoice?.inviteId];
-            const newData = [
-              {
-                id: invoice.id,
-                docNumber: invoice?.docNumber,
-                dueDate: invoice?.dueDate,
-                invoiceAmount: Number(invoice?.invoiceAmount),
-                docs: Array.isArray(invoice.docs)
-                  ? invoice.docs || []
-                  : [invoice.docs || ''],
-                invoiceDate: invoice.invoiceDate,
-              },
-            ];
+    if (!selectedInvoicesMap?.length) return;
 
-            const body = {
-              inviteIds,
-              sellerWorkspaceId,
-              message: {
-                type: MessageType.INVOICE_LIST,
-                _id: messageId,
-                cAt: moment().valueOf().toString(),
-                chnType: 'C',
-                _v: 2,
-                source: 'system',
-                data: newData,
-              },
-            };
-            const params = { sellerWorkspaceId };
-            return { body, params };
-          }
-        );
-        const results = await Promise.all(
-          payload.map((request) => sendInvoiceApi(request))
-        );
-        setSelectInvoice(false);
-        setShowSendInvoiceSuccessModal(true);
-        console.log('All invoices sent successfully:', results);
-      } catch (error) {
-        console.error('Failed to send some invoices:', error);
+    const payload: SendInvoiceRequest[] = selectedInvoicesMap.map(
+      (invoice: Invoice) => {
+        const messageId = uuidv4();
+        const inviteIds = [invoice.inviteId];
+        const newData = [
+          {
+            id: invoice.id,
+            docNumber: invoice.docNumber,
+            dueDate: invoice.dueDate,
+            invoiceAmount: Number(invoice.invoiceAmount),
+            docs: invoice.docs?.map((doc) => doc.url).filter(Boolean) || [],
+            invoiceDate: invoice.invoiceDate,
+          },
+        ];
+
+        return {
+          body: {
+            inviteIds,
+            sellerWorkspaceId,
+            message: {
+              type: MessageType.INVOICE_LIST,
+              _id: messageId,
+              cAt: moment().valueOf().toString(),
+              chnType: 'C',
+              _v: 2,
+              source: 'system',
+              data: newData,
+            },
+          },
+          params: { sellerWorkspaceId },
+        };
       }
-    }
-  };
-  const onSearchCancel = () => {
-    setSearchParameter({ parameterId: '', value: '' });
-  };
+    );
 
-  const updateSearchParameter = (
-    parameterId: string,
-    value: string,
-    updateSearchValue?: string | string[]
-  ) => {
-    setSearchParameter({ parameterId, value, updateSearchValue });
-    dispatch(updateSearchKey(value));
+    try {
+      await Promise.all(payload.map((request) => sendInvoiceApi(request))).then(
+        () => {
+          setShowSendInvoiceSuccessModal(true);
+        }
+      );
+    } catch (error) {
+      console.error('Failed to send some invoices:', error);
+    } finally {
+      setSelectInvoice(false);
+    }
   };
 
   const memoizedInvoiceData = useMemo(() => {
     return invoicesApiResponse?.data?.invoices ?? [];
   }, [invoicesApiResponse?.data?.invoices]);
 
-  const searchResult = useMemo(() => {
-    if (!searchParameter?.parameterId) {
-      console.log('returning empty array : ', searchParameter);
-      return [];
-    }
-
-    switch (searchParameter.parameterId) {
-      case 'customerId':
-      case 'invoiceId':
-        return invoicesSearchApiResponse?.data?.invoices ?? [];
-      // return customerSearchApiResponse?.data?.customers ?? [];
-      default:
-        return [];
-    }
-  }, [
-    searchParameter?.parameterId,
-    customerSearchApiResponse,
-    invoicesSearchApiResponse,
-  ]);
-
-  const isCustomerSearchApiLoading = useMemo(
-    () => customerSearchApiResponse?.isLoading,
-    [customerSearchApiResponse]
-  );
-
-  const isInvoicesApiLoading = useMemo(
-    () => invoicesApiResponse?.isLoading,
-    [invoicesApiResponse]
-  );
-
-  const isInvoiceSearchApiLoading = useMemo(() => {
-    return invoicesSearchApiResponse?.isLoading;
-  }, [invoicesSearchApiResponse]);
-
   const fetchInvoices = useCallback(
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
-      const { updateSearchValue } = searchParameter;
       fetchInvoicesApi({
         workspaceId: sellerWorkspaceId,
         pageNo,
@@ -211,18 +159,16 @@ export const useInvoiceList = () => {
         endDate: `${moment(appliedDateRange?.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 23:59:59`,
-        sortBy: 'invoiceDate',
+        sortBy: 'createdDate',
         sortDirection: SortDirection.DESCENDING,
         ...(appliedStatus &&
           appliedStatus?.length > 0 && { invoiceStatus: appliedStatus }),
         dispatchFilter: true,
-        ...(updateSearchValue &&
-          updateSearchValue?.length && {
-            searchKey: updateSearchValue as string,
-          }),
+        ...(searchKey &&
+          searchKey?.length && { searchKey: debouncedSearchValue }),
       });
     },
-    [appliedDateRange, appliedStatus]
+    [appliedDateRange, appliedStatus, debouncedSearchValue]
   );
 
   const {
@@ -240,40 +186,15 @@ export const useInvoiceList = () => {
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
       statusFilters,
-      searchParameter?.parameterId,
-      searchParameter?.value,
+      debouncedSearchValue,
     ],
     isError: invoicesApiResponse.isError,
   });
 
-  useEffect(() => {
-    if (
-      searchParameter &&
-      !isEmpty(searchParameter.parameterId) &&
-      !isEmpty(searchParameter.value)
-    ) {
-      fetchSearchListApi({
-        paramId: 'invoiceId' /*searchParameter.parameterId*/,
-        value: searchKey,
-        appliedDateRange: appliedDateRange,
-      });
-    }
-  }, [searchKey]);
-
-  useEffect(() => {
-    if (searchResult && searchKey?.length > 0) {
-      setShowSearchWindow(true);
-    }
-  }, [searchResult, searchKey]);
-
-  useEffect(() => {
-    if (
-      invoicesApiResponse?.isLoading ||
-      invoicesApiResponse?.isUninitialized
-    ) {
-      console.log('isloading : ', invoicesApiResponse?.isFetching);
-    }
-  }, [invoicesApiResponse]);
+  const onSearchCancel = () => {
+    setDebouncedSearchValue('');
+    dispatch(updateSearchKey(''));
+  };
 
   return {
     invoiceData,
@@ -283,31 +204,16 @@ export const useInvoiceList = () => {
     lastPath,
     onInvoiceItemPress,
     onScroll,
-    onSearchCancel,
-    updateSearchParameter,
-    searchCriterias,
-    selectedCriteria,
-    setSelectedCriteria,
-    fetchSearchListApi,
     statusFilters,
-    searchResult,
-    searchParameter,
-    showSearchWindow,
-    setShowSearchWindow,
     showFilter,
     setShowFilter,
     showSearch,
     setShowSearch,
-    searchFilterKey,
-    setSearchFilterKey,
-    isCustomerSearchApiLoading,
-    isInvoiceSearchApiLoading,
-    isInvoicesApiLoading,
     isLoading:
       pageNo === 1 &&
       (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isFetching),
-    filterIndex,
-    setFilterIndex,
+    filterPage,
+    setFilterPage,
     selectInvoice,
     setSelectInvoice,
     handleSendBulkInvoice,
@@ -315,5 +221,8 @@ export const useInvoiceList = () => {
     setShowSendInvoiceSuccessModal,
     setAppliedStatus,
     handleSelectAll,
+    sendInvoiceLoading: sendInvoiceApiResponse.isLoading,
+    searchKey,
+    onSearchCancel,
   };
 };

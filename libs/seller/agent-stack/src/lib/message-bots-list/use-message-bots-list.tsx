@@ -3,6 +3,7 @@ import {
   ColumnConfig,
   ListMessageBotsData,
   ListMessageBotsResponse,
+  getRefreshToken,
   getToken,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -21,6 +22,7 @@ export const useMessageBotsList = ({
 }: UseMessageBotsListProps) => {
   const navigate = useNavigate();
   const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
 
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
@@ -41,6 +43,10 @@ export const useMessageBotsList = ({
     },
     lastUpdated: {
       name: 'Last Updated On',
+    },
+    responses: {
+      name: 'Responses',
+      field: 'component',
     },
     action: {
       name: 'Actions',
@@ -94,7 +100,7 @@ export const useMessageBotsList = ({
     window.open(
       `https://botbuilder${
         getConfigValue('APP_ENV') === 'PROD' ? '' : '-qa'
-      }.zotok.ai/typebots/${id}/edit?token=${token}`
+      }.zotok.ai/typebots/${id}/edit?token=${token}&refreshToken=${refreshToken}`
     );
   };
 
@@ -114,6 +120,10 @@ export const useMessageBotsList = ({
           },
         },
       ];
+
+      const onViewResults = () => {
+        navigate(`${ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.method(item?.id)}`);
+      };
 
       return {
         botName: (
@@ -136,6 +146,14 @@ export const useMessageBotsList = ({
         completedSessions: item?.analytics?.completedSessions,
         status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
         lastUpdated: moment(item?.updatedAt).fromNow(),
+        responses: (
+          <span
+            className="message-bots-list-view-link primary-font-regular"
+            onClick={onViewResults}
+          >
+            View
+          </span>
+        ),
         action: <KebabMenu options={kebabOptions} />,
       };
     });

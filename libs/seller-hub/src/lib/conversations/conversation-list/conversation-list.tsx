@@ -1,36 +1,76 @@
-import { ConversationData } from '@zonofi/zono-money-store';
-import React from 'react';
+import {
+  ConversationData,
+  ConversationStatusGroup,
+  dispatch,
+  getSellerWorkspaceId,
+  updateWaConfig,
+  useAppSelector,
+  useLazyGetWhatsappConfigQuery,
+} from '@zonofi/zono-money-store';
+import React, { useEffect } from 'react';
 import { ConversationCard } from '../conversation-card/conversation-card';
 import './conversation-list.scss';
-import { ListSkeleton, SpinnerLoader } from '../../components';
+import { EmptyStateView, ListSkeleton, SpinnerLoader } from '../../components';
+import { ConvervationModalVariant } from '../../types';
+import { isEmpty } from 'lodash';
+import { TagsKey } from '../contstants';
 
 interface ConversationListProps {
   data: ConversationData[];
-  onAssignTeamMemberPress: (payload: ConversationData) => void;
+  onActionPress: (payload: {
+    action: ConvervationModalVariant;
+    conversation: ConversationData;
+  }) => void;
   onScroll: () => void;
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
   isPageLoading: boolean;
   isLoading: boolean;
+  findStatusCategory: (status: string) => ConversationStatusGroup;
+  findTagType: (tag: string) => TagsKey;
 }
 
 export const ConversationList: React.FC<ConversationListProps> = ({
   data,
-  onAssignTeamMemberPress,
+  onActionPress,
   onScroll,
   lastItemRef,
   isLoading,
   isPageLoading,
+  findStatusCategory,
+  findTagType,
 }) => {
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
+
+  useEffect(() => {
+    getWaConfig({ sellerWorkspaceId });
+  }, []);
+
+  useEffect(() => {
+    if (getWaConfigResponse.isSuccess && getWaConfigResponse.data) {
+      dispatch(updateWaConfig(getWaConfigResponse.data));
+    }
+  }, [getWaConfigResponse]);
+
   return (
     <div className="conversation-list" onScroll={onScroll}>
       {isLoading ? (
         <ListSkeleton />
+      ) : isEmpty(data) ? (
+        <EmptyStateView message={'No conversations found'} />
       ) : (
         data.map((item) => (
           <ConversationCard
             key={item.conversationId}
             {...item}
-            onAssignTeamMember={() => onAssignTeamMemberPress(item)}
+            onAssignTeamMember={() =>
+              onActionPress({ action: 'assign', conversation: item })
+            }
+            onMoreAction={() =>
+              onActionPress({ action: 'more', conversation: item })
+            }
+            findStatusCategory={findStatusCategory}
+            findTagType={findTagType}
           />
         ))
       )}

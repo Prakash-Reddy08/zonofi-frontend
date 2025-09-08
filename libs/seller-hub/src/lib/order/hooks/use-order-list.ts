@@ -53,7 +53,7 @@ export const useOrderList = () => {
 
   const [searchFilterKey, setSearchFilterKey] = useState('');
   const [showFilter, setShowFilter] = useState(false);
-  const [filterIndex, setFilterIndex] = useState(0);
+  const [filterPage, setFilterPage] = useState<string>();
   const [showSearch, setShowSearch] = useState(false);
   const [showSearchWindow, setShowSearchWindow] = useState<boolean>(false);
   const [selectedCriteria, setSelectedCriteria] = useState(
@@ -140,8 +140,7 @@ export const useOrderList = () => {
   }, [ordersApiResponse?.data?.order]);
 
   const searchResult = useMemo(() => {
-    if (!searchParameter?.parameterId) {
-      console.log('returning empty array : ', searchParameter);
+    if (!searchParameter?.parameterId || !searchParameter?.value) {
       return [];
     }
 
@@ -159,6 +158,7 @@ export const useOrderList = () => {
     }
   }, [
     searchParameter?.parameterId,
+    searchParameter?.value,
     customerSearchApiResponse,
     teamMemberSearchApiResponse,
     orderSearchApiResponse,
@@ -358,7 +358,7 @@ export const useOrderList = () => {
     isLoading:
       pageNo === 1 &&
       (ordersApiResponse?.isUninitialized || ordersApiResponse?.isLoading),
-    filterIndex,
-    setFilterIndex,
+    filterPage,
+    setFilterPage,
   };
 };

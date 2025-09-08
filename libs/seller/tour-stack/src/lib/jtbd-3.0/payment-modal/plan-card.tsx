@@ -5,22 +5,19 @@ interface PlanCardProps {
   plan: Plan;
   isSuccess: boolean;
   price: string;
+  onChangePlan?: () => void;
 }
 export const PlanCard: React.FC<PlanCardProps> = ({
   plan,
   isSuccess,
   price,
+  onChangePlan,
 }) => {
   return (
     <div className={`payment-plan-card ${plan.suggested ? 'suggested' : ''}`}>
-      {plan.suggested && (
+      {plan.suggested && !isSuccess && (
         <div className="payment-suggested-badge primary-font-regular">
           Suggested
-        </div>
-      )}
-      {plan.discount && (
-        <div className="payment-discount-badge primary-font-regular">
-          {plan.discount}
         </div>
       )}
       <img className="payment-plan-icon" src={plan.icon} alt="" />
@@ -32,8 +29,11 @@ export const PlanCard: React.FC<PlanCardProps> = ({
             <div className="primary-font-bold">Set Up + Monthly Fee</div>
           ) : (
             <div className="primary-font-bold">
-              {price}
-              <span className="primary-font-regular">/month</span>
+              <span className="payment-plan-price-value"></span>
+              {price}{' '}
+              <span className="primary-font-regular payment-plan-price-month">
+                /month
+              </span>
             </div>
           )}
         </div>
@@ -42,7 +42,11 @@ export const PlanCard: React.FC<PlanCardProps> = ({
         {isSuccess ? (
           <div className="payment-live-now primary-font-regular">Live Now</div>
         ) : (
-          <div className="payment-change-plan primary-font-regular">
+          <div
+            className="payment-change-plan primary-font-regular"
+            onClick={onChangePlan}
+            style={{ cursor: 'pointer' }}
+          >
             Change Plan
           </div>
         )}

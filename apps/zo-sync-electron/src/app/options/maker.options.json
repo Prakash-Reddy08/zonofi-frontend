@@ -4,7 +4,7 @@
   "copyright": "Copyright © 2024 Zono Tradetech Pvt. Ltd.",
   "publish": {
     "provider": "generic",
-    "url": "https://zono-digital-zosync.s3.ap-south-1.amazonaws.com/prod/auto-update",
+    "url": "https://zono-digital-zosync.s3.ap-south-1.amazonaws.com/qa/auto-update",
     "updaterCacheDirName": "zonofi-updater"
   },
   "win": {

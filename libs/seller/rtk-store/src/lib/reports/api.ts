@@ -108,6 +108,8 @@ import {
   MonthlySalesReportResponse,
   MonthlySalesReportRequest,
   salesManReportRequest,
+  LedgerCustomerResponse,
+  LedgerCustomerRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -416,7 +418,7 @@ export const reportsApi = Api.injectEndpoints({
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: [],
+                  customers: [],
                   cfa: fulfillmentsInputItems,
                 },
               })
@@ -580,7 +582,7 @@ export const reportsApi = Api.injectEndpoints({
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: [],
+                  customers: [],
                   cfa: fulfillmentsInputItems,
                   salesmen: salesManInputItems,
                   // tags: tagsItems,
@@ -801,7 +803,7 @@ export const reportsApi = Api.injectEndpoints({
                   refOrderNumber: orderNumberDataInputItems,
                   dueDate: dueDateDataInputItems,
                   dispatchDate: dispatchDateDataInputItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
@@ -944,7 +946,7 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   category: categoriesInputItems,
                   division: divisionInputItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
@@ -1015,7 +1017,7 @@ export const reportsApi = Api.injectEndpoints({
                   district: districtInputItems,
                   state: stateInputItems,
                   pincode: pincodeInputItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
@@ -1094,7 +1096,7 @@ export const reportsApi = Api.injectEndpoints({
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: [],
+                  customers: [],
                   paymentStatus: paymentStatusInputItems,
                   // orderNumber: orderNumberInputItems,
                 },
@@ -1176,7 +1178,7 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   fulfillments: fulfillmentsInputItems,
                   tags: tagsItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
@@ -1385,6 +1387,21 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    ledgerCustomer: builder.mutation<
+      LedgerCustomerResponse,
+      LedgerCustomerRequest
+    >({
+      query(args) {
+        return {
+          url: `/hub/reports/api/v1/ledger`,
+          method: 'POST',
+          params: {
+            sellerWorkspaceId: args?.sellerWorkspaceId,
+          },
+          body: args,
+        };
+      },
+    }),
   }),
 });
 
@@ -1447,4 +1464,5 @@ export const {
   useGetWeeklySalesReportMutation,
   useGetMonthlySalesReportMutation,
   useSalesManReportMutation,
+  useLedgerCustomerMutation,
 } = reportsApi;

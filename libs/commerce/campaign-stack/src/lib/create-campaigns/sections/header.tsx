@@ -88,8 +88,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setPublishNow,
   isSendCampaignLoading,
 }) => {
-  const userId = useAppSelector(getUserId);
-  const navigate = useNavigate();
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
@@ -310,9 +308,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       ? 'Next'
                       : currentStep === 'Products'
                       ? 'Next'
-                      : currentStep === 'Customers'
+                      : currentStep === 'Audience'
                       ? 'Next'
-                      : currentStep === 'Preview'
+                      : currentStep === 'Settings'
                       ? campaignData.scheduleEnable
                         ? 'Schedule Campaign'
                         : 'Publish Campaign'
@@ -321,7 +319,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     if (currentStep === 'Details') {
                       onClickPublish(false);
                       onButtonClick();
-                    } else if (currentStep === 'Preview') {
+                    } else if (currentStep === 'Settings') {
                       onClickPublish(
                         campaignData.scheduleEnable ? false : true
                       );

@@ -15,7 +15,6 @@ export const CustomerSearchModal = forwardRef(
     const snapPoints = React.useMemo(() => ['97%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const activeOffsetY = [-300, 300];
 
     return (
       <BottomSheetModalWrapper
@@ -25,7 +24,7 @@ export const CustomerSearchModal = forwardRef(
         enablePanDownToClose={false}
         handleComponent={null}
         topInset={statusBarHeight}
-        activeOffsetY={activeOffsetY}
+        activeOffsetY={[-300, 300]}
       >
         <CustomersSearchView
           {...props}

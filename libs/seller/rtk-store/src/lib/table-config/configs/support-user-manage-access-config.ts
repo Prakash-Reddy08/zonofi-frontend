@@ -5,8 +5,9 @@ export const supportUserManageAccessConfig: Record<
   ColumnConfig
 > = {
   access: {
-    name: 'Access',
-    field: 'avatarName',
+    name: 'Customer Name',
+    isCheckboxField: true,
+    field: 'checkboxNavigate',
   },
   role: {
     name: 'Role',
@@ -19,7 +20,7 @@ export const supportUserManageAccessConfig: Record<
     name: 'Account Status',
   },
   action: {
-    name: '',
+    name: 'Action',
     field: 'component',
   },
 };

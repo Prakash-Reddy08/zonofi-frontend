@@ -4,7 +4,9 @@
   margin: 10px;
   padding-right: 0px;
   flex: 1;
-  background-image: radial-gradient(510px at 20% 63%,
+  overflow: hidden;
+  background-image: radial-gradient(
+      510px at 20% 63%,
       #ddcafc,
       #ddd3f8,
       transparent 70%),

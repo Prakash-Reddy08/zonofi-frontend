@@ -24,7 +24,6 @@ import {
   updateCatalogPreference,
   CategoryTreeItem,
   useGetProductsByCustomerMutation,
-  useGetProductsMutation,
   getIsSimulation,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -50,6 +49,8 @@ export const useCatalogScreen = () => {
   const hidePrice = searchParams.get('hp');
   const queryPvIds = searchParams.get('pvIds');
   const pvIds = queryPvIds?.split(',');
+  let categoryId = searchParams.get('categoryId');
+  const queryCategoryIds = categoryId?.split(',');
   const inviteData = useAppSelector(getCustomerInvite);
   const isSimulation = useAppSelector(getIsSimulation);
   const workspaceId = inviteData?.seller?.workspaceId;
@@ -188,13 +189,6 @@ export const useCatalogScreen = () => {
 
   const showPrice = useMemo(() => {
     if (hidePrice === 'true') return false;
-    if (isCampaign) {
-      if (getCampaignDetailsResponse?.data?.data?.type !== 'ORDER') {
-        return false;
-      } else {
-        return true;
-      }
-    }
     if (isPriceList) {
       return true;
     }
@@ -420,7 +414,8 @@ export const useCatalogScreen = () => {
         lines: [
           {
             productVariantId: item?.productVariantId,
-            quantity: item?.minOrderQty,
+            quantity:
+              isSimulation && item?.minOrderQty === 0 ? 1 : item?.minOrderQty,
             operator: 'add',
           },
         ],
@@ -1159,6 +1154,18 @@ export const useCatalogScreen = () => {
       });
     }
   }, [addItemToSubmittedOrderAPIResponse]);
+
+  useEffect(() => {
+    if (queryCategoryIds) {
+      setSelectedCategories(
+        queryCategoryIds?.map((i) => {
+          return {
+            categoryCode: i,
+          };
+        })
+      );
+    }
+  }, []);
 
   return {
     showSearch,

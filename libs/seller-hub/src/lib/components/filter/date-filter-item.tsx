@@ -99,6 +99,17 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
     }
   };
 
+  const formatDateRange = (startDate: Date, endDate: Date) => {
+    const start = moment(startDate);
+    const end = moment(endDate);
+
+    if (start.year() === end.year()) {
+      return `${start.format('DD MMM')} - ${end.format('DD MMM, YYYY')}`;
+    } else {
+      return `${start.format('DD MMM, YYYY')} - ${end.format('DD MMM, YYYY')}`;
+    }
+  };
+
   return (
     <View>
       <View className="filter-modal__sort-group">
@@ -118,13 +129,28 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
               ) : (
                 <RadioButtonUncheckedOutlinedIcon className="filter-radio-unchecked" />
               )}
-              <Text
-                className={`filter-modal__sort-option-text font-semibold ${
-                  selected ? 'selected-value' : ''
-                }`}
-              >
-                {value}
-              </Text>
+              <View className="filter-modal__sort-option-text">
+                <Text
+                  className={`filter-modal__sort-option-text-primary font-semibold ${
+                    selected ? 'selected-value' : ''
+                  }`}
+                >
+                  {value}
+                </Text>
+                {dateRangeSelection?.startDate &&
+                  dateRangeSelection?.endDate &&
+                  selected &&
+                  id === 'Custom' && (
+                    <Text className="filter-modal__sort-option-text-secondary font-semibold">
+                      (
+                      {formatDateRange(
+                        dateRangeSelection.startDate,
+                        dateRangeSelection.endDate
+                      )}
+                      )
+                    </Text>
+                  )}
+              </View>
             </TouchableOpacity>
           ))}
         </View>

@@ -7,7 +7,7 @@ import React from 'react';
 import { BottomSheetModalWrapper, Divider, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { BottomSheetModalHeader } from '../bottomsheet-modal-header';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { View } from 'react-native';
 import { TouchableOpacity } from 'react-native';
 import { useGetMediaActions } from '@zonofi/chats-native';
@@ -20,6 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
 import { getFileSize } from '../../helpers';
+import { Strings } from '../../locales';
 import { isIos } from '@zonofi/common';
 
 interface Props {

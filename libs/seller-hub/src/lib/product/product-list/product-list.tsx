@@ -57,8 +57,6 @@ export const ProductList: React.FC<ProductListProps> = ({
   isLoading,
   setShowFilter,
   showFilter,
-  filterIndex = 0,
-  setFilterIndex = (val: number) => {},
   selectedProducts,
   ...props
 }) => {
@@ -122,7 +120,6 @@ export const ProductList: React.FC<ProductListProps> = ({
               <View
                 className="view-selected-items"
                 onPress={() => {
-                  console.log('going to view selected');
                   dispatch(
                     updateSelectedProducts(
                       data?.filter((i) => selectedProducts?.has(i?.id)) || []
@@ -155,7 +152,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                 )}
                 <View className="view-selected-items-container">
                   <Text className="view-selected-items-container-text font-semibold">
-                    View Selected
+                    Share Selected
                   </Text>
                   <Text className="view-selected-items-container-sub-text font-semibold">{`${
                     selectedProducts?.size
@@ -175,7 +172,6 @@ export const ProductList: React.FC<ProductListProps> = ({
       <FilterModal
         route={FilterRoute.Product}
         onClose={() => setShowFilter(false)}
-        openAtIndex={filterIndex}
         open={showFilter}
       />
     </>

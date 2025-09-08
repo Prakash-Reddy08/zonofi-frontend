@@ -7,6 +7,10 @@ import {
   AudienceRequest,
   AudienceResponse,
   UpdateAudienceRequest,
+  AgentGuidanceGetRequest,
+  AgentGuidanceGetResponse,
+  AgentGuidanceUpdateResponse,
+  AgentGuidanceUpdateRequest,
 } from './model';
 
 export const agentApi = Api.injectEndpoints({
@@ -19,6 +23,27 @@ export const agentApi = Api.injectEndpoints({
         url: `hub/bot/api/v1/agent-settings/${args.sellerWorkspaceId}`,
         method: 'GET',
         params: args,
+      }),
+    }),
+    getAgentGuidance: builder.query<
+      AgentGuidanceGetResponse[],
+      AgentGuidanceGetRequest
+    >({
+      query: (args) => ({
+        url: `hub/bot/api/v1/agent-guidance/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: args,
+      }),
+    }),
+    updateAgentGuidance: builder.mutation<
+      AgentGuidanceUpdateResponse[],
+      AgentGuidanceUpdateRequest
+    >({
+      query: (args) => ({
+        url: `hub/bot/api/v1/agent-guidance/${args.params.sellerWorkspaceId}`,
+        method: 'PATCH',
+        params: args.params,
+        body: args.body,
       }),
     }),
     updateAgentSettings: builder.mutation<
@@ -59,4 +84,6 @@ export const {
   useUpdateAgentSettingsMutation,
   useLazyGetAgentAudienceQuery,
   useUpdateAgentAudienceMutation,
+  useLazyGetAgentGuidanceQuery,
+  useUpdateAgentGuidanceMutation,
 } = agentApi;

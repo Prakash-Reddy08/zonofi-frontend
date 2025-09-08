@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from '../common';
 import moment from 'moment';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import Icon from 'react-native-easy-icon';
 import { useGetWorkedHours } from '../hooks';
 import { TotalWorkingHours } from '@zonofi/seller-rtk-store';

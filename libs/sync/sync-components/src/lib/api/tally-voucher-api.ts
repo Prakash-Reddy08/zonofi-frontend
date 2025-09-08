@@ -4,6 +4,7 @@ import {
   tallyCustomersGroupRequestPayload,
   replaceSpecialCharsForNameTags,
   extractVoucherTypesForParents,
+  generateRanges,
 } from '../helpers/constants';
 import {
   getTallyVoucherAlterIdsWithinDateRange,
@@ -92,7 +93,6 @@ export const TallyVoucherAPI = async ({
       VOUCHERS_ALTERID !== undefined &&
       VOUCHERS_ALTERID > '0'
     ) {
-      // toast.info('Initiated fetching Invoices from Tally');
       console.log(
         'Request Payload Invoices Group: ',
         tallyInvoicesGroupRequestPayload(
@@ -138,6 +138,19 @@ export const TallyVoucherAPI = async ({
       let minId = voucherGroupsResponseafter?.minAlterId;
       let maxId = voucherGroupsResponseafter?.maxAlterId;
 
+      if (minId === 0 && maxId === 0) {
+        //@ts-ignore
+        await window.electron.voucherNumbersReset();
+        console.log(
+          'No voucher data found: minAlterId and maxAlterId are both 0'
+        );
+        return {
+          voucherGroupsResponse: null,
+          vouchersResponse: null,
+          trialBalanceResponse: null,
+        };
+      }
+
       let numberOfAlterIds = maxId - minId + 1;
 
       if (numberOfAlterIds > 0) {
@@ -147,7 +160,6 @@ export const TallyVoucherAPI = async ({
         if (chunks > 0) {
           let ranges = generateRanges(minId, maxId, interval);
           console.log('Alter Id Ranges to be fetched: ', ranges);
-          // toast.info(`Total ${ranges.length} batches generated for processing.`);
 
           //@ts-ignore
           pref = await window.electron?.getPreferences();
@@ -251,7 +263,6 @@ export const TallyVoucherAPI = async ({
                 console.log('Ledger names set size:', ledgerNamesSet.size);
 
                 await uploadVoucherDataCallback(combinedXmlData);
-                // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
 
                 uploadedBatches++;
               } else {
@@ -341,6 +352,19 @@ export const TallyVoucherAPI = async ({
       if (vouchersAlterIdsResponse) {
         let minId = vouchersAlterIdsResponse?.minAlterId;
         let maxId = vouchersAlterIdsResponse?.maxAlterId;
+
+        if (minId === 0 && maxId === 0) {
+          //@ts-ignore
+          await window.electron.voucherNumbersReset();
+          console.log(
+            'No voucher data found: minAlterId and maxAlterId are both 0'
+          );
+          return {
+            voucherGroupsResponse: null,
+            vouchersResponse: null,
+            trialBalanceResponse: null,
+          };
+        }
 
         let numberOfAlterIds = maxId - minId + 1;
 
@@ -620,17 +644,4 @@ export const TallyVoucherAPI = async ({
       trialBalanceResponse: null,
     };
   }
-};
-
-const generateRanges = (start: number, end: number, interval: number) => {
-  let ranges = [];
-  let currentStart = start;
-
-  while (currentStart <= end) {
-    let currentEnd = Math.min(currentStart + interval - 1, end);
-    ranges.push({ start: currentStart, end: currentEnd });
-    currentStart = currentEnd + 1;
-  }
-
-  return ranges;
 };

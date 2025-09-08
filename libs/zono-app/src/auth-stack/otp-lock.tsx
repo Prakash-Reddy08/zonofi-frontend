@@ -1,5 +1,5 @@
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { useEffect, useMemo, useState } from 'react';
 import { Text } from '../common';
 

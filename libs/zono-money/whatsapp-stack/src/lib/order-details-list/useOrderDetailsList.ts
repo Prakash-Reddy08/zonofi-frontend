@@ -23,7 +23,7 @@ export const useOrderDetailsList = (
     try {
       const urlObj = new URL(url);
       urlObj.searchParams.set('width', '100');
-      urlObj.searchParams.set('height', '100');
+      urlObj.searchParams.delete('height');
       return urlObj.toString();
     } catch {
       return url;

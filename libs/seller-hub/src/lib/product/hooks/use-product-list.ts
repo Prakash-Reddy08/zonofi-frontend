@@ -10,6 +10,7 @@ import {
   getSellerWorkspaceId,
   ProductVariant,
   showToast,
+  updateSearchKey,
   updateSelectedProducts,
   useAppSelector,
   useBulkUpdateProductsMutation,
@@ -82,9 +83,11 @@ export const useProductList = () => {
 
     const hasSingleChildWithChildren =
       rootCategory?.children?.length === 1 &&
+      rootCategory?.children[0]?.children?.length &&
       rootCategory?.children[0]?.children?.length > 0;
 
-    const hasMultipleChildren = rootCategory?.children?.length > 1;
+    const hasMultipleChildren =
+      rootCategory?.children?.length && rootCategory?.children?.length > 1;
 
     if (hasSingleChildWithChildren || hasMultipleChildren) {
       const newValue = rootCategory;
@@ -152,9 +155,8 @@ export const useProductList = () => {
 
   useEffect(() => {
     if (
-      totalRef.current === null &&
-      productsResponse?.data &&
-      productsResponse?.data?.total > 0
+      productsResponse?.data?.total &&
+      totalRef.current !== productsResponse?.data?.total
     ) {
       totalRef.current = productsResponse.data.total;
     }
@@ -184,6 +186,7 @@ export const useProductList = () => {
 
   const onSearchCancel = () => {
     setDebouncedSearchValue('');
+    dispatch(updateSearchKey(''));
   };
 
   useEffect(() => {

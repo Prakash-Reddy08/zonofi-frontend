@@ -1,10 +1,12 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { OrderRootState } from './order-model';
+import { CheckoutNotes, OrderRootState, ShippingAddress } from './order-model';
 
 export const ORDER_FETAURE_KEY = 'orderData';
 
 export interface OrderDataState {
   orderStatus: string;
+  shippingAddress?: ShippingAddress;
+  checkoutNotes?: CheckoutNotes;
 }
 
 export const initialOrderDataState: OrderDataState = {
@@ -18,12 +20,19 @@ export const orderDataSlice = createSlice({
     updateOrderStatus(state, action: PayloadAction<string>) {
       state.orderStatus = action.payload;
     },
+    updateShippingAddress(state, action: PayloadAction<ShippingAddress>) {
+      state.shippingAddress = action.payload;
+    },
+    updateCheckoutNotes(state, action: PayloadAction<CheckoutNotes>) {
+      state.checkoutNotes = action.payload;
+    },
   },
 });
 
 export const orderDataReducer = orderDataSlice.reducer;
 
-export const { updateOrderStatus } = orderDataSlice.actions;
+export const { updateOrderStatus, updateShippingAddress, updateCheckoutNotes } =
+  orderDataSlice.actions;
 
 export const getOrderDataSliceState = (
   rootState: OrderRootState
@@ -32,4 +41,14 @@ export const getOrderDataSliceState = (
 export const getOrderStatus = createSelector(
   getOrderDataSliceState,
   (state) => state.orderStatus
+);
+
+export const getShippingAddress = createSelector(
+  getOrderDataSliceState,
+  (state) => state.shippingAddress
+);
+
+export const getCheckoutNotes = createSelector(
+  getOrderDataSliceState,
+  (state) => state.checkoutNotes
 );

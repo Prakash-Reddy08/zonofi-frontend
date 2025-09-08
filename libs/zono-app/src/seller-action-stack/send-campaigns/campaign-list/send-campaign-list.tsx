@@ -15,7 +15,7 @@ import {
   ListFilterKeys,
   SortDirection,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ACTUAL_WIDTH, ACTUAL_HEIGHT } from '../../../constants';
+import { ACTUAL_WIDTH, ACTUAL_HEIGHT } from '../../../constants';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../../assets';
@@ -27,6 +27,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { EmptyStateView, ListShimmerLoader } from '../../../common';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 import { getSelectedFilterIds } from '../../../smart-filter';
+import { Strings } from '../../../locales';
 
 interface SendCampaignListProps {
   onCreateCampaign?: () => void;

@@ -24,16 +24,10 @@ interface SearchByCriteriaProps {
     value: string,
     updateSearchValue?: string
   ) => void;
-  fetchSearchListApi: ({
-    paramId,
-    value,
-  }: {
-    paramId: string;
-    value: string;
-  }) => any;
   onSearchCancel: () => void;
   searchKey?: string;
   setSearchKey?: (val: string) => void;
+  onRemoveSearchKey?: () => void;
 }
 
 export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
@@ -41,10 +35,10 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   onSelectCriteria,
   selectedCriteria,
   onUpdateSearchParameter,
-  fetchSearchListApi,
   onSearchCancel,
   searchKey = '',
   setSearchKey = () => {},
+  onRemoveSearchKey = () => {},
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
   const open = Boolean(anchorEl);
@@ -64,6 +58,12 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
     onUpdateSearchParameter(id, '');
     handleClose();
   };
+
+  useEffect(() => {
+    if (searchKey?.length === 0) {
+      onRemoveSearchKey();
+    }
+  }, [searchKey]);
 
   return (
     <div className="search-by-criteria">
@@ -96,7 +96,10 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             {searchKey && (
               <CrossIcon
                 color="#000"
-                onClick={() => setSearchKey('')}
+                onClick={() => {
+                  setSearchKey('');
+                  onRemoveSearchKey();
+                }}
                 height={16}
                 width={16}
                 className="cross-icon"
@@ -104,7 +107,13 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             )}
           </div>
         </div>
-        <div className="font-medium cancel-text" onClick={onSearchCancel}>
+        <div
+          className="font-medium cancel-text"
+          onClick={() => {
+            setSearchKey('');
+            onSearchCancel?.();
+          }}
+        >
           Cancel
         </div>
       </View>

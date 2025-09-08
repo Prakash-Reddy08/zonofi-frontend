@@ -21,10 +21,10 @@ import { isEmpty } from 'lodash';
 
 export const AcceptPaymentsScreen: React.FC = () => {
   const {
-    filterIndex,
     showFilter,
     showSearch,
-    setFilterIndex,
+    filterPage,
+    setFilterPage,
     setShowFilter,
     setShowSearch,
     appliedDateRange,
@@ -52,7 +52,7 @@ export const AcceptPaymentsScreen: React.FC = () => {
             {
               icon: <FilterButton route={FilterRoute.Payment} />,
               onPress: () => {
-                setFilterIndex(0);
+                setFilterPage('');
                 setShowFilter(true);
               },
             },
@@ -64,7 +64,7 @@ export const AcceptPaymentsScreen: React.FC = () => {
                     applyNewDateRange(datesRange as DateRangeState);
                   }}
                   handleCustomRange={() => {
-                    setFilterIndex(2);
+                    setFilterPage('DateRange');
                     setShowFilter(true);
                   }}
                 />
@@ -109,7 +109,7 @@ export const AcceptPaymentsScreen: React.FC = () => {
         route={FilterRoute.Payment}
         open={showFilter}
         onClose={() => setShowFilter(false)}
-        openAtIndex={filterIndex}
+        filterPage={filterPage}
       />
     </>
   );

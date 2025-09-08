@@ -36,15 +36,15 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
           : '-',
         isAmount: false,
       },
-      {
-        title: 'Order Usage',
-        amount:
-          -1 * Number(billingSummary?.orderConsumptionReport?.amountSpent ?? 0),
-        color: '#FFAB00',
-        message: billingSummary?.perOrderPrice ?? '20',
-        count: 0,
-        isAmount: true,
-      },
+      // {
+      //   title: 'Order Usage',
+      //   amount:
+      //     -1 * Number(billingSummary?.orderConsumptionReport?.amountSpent ?? 0),
+      //   color: '#FFAB00',
+      //   message: billingSummary?.perOrderPrice ?? '20',
+      //   count: 0,
+      //   isAmount: true,
+      // },
       {
         title: 'Utiltiy Usage',
         amount: Number(

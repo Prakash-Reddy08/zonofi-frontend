@@ -1,28 +1,35 @@
+import { useMemo, useCallback, useEffect, useState } from 'react';
 import {
   ConversationAssignee,
   ConversationData,
+  getSearchKey,
   getSellerWorkspaceId,
   useAppSelector,
   useLazyGetTeamSearchQuery,
   UserType,
   useUpdateAssigneeMutation,
 } from '@zonofi/zono-money-store';
-import { useMemo, useCallback, useEffect } from 'react';
+import { ToastMessageProps } from '@zonofi/zo-components/toast/zo-toast';
 
 interface AssignTeamMembersPayload {
   assigned: ConversationAssignee[];
   open: boolean;
   updateConversations: (item: ConversationData) => void;
+  toast?: ToastMessageProps;
+  setToast?: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
 }
 
 export const useAssignTeamMember = ({
   assigned,
   open,
   updateConversations,
+  toast = {} as ToastMessageProps,
+  setToast = () => {},
 }: AssignTeamMembersPayload) => {
   const [fetchTeamMembers, teamMembersResponse] = useLazyGetTeamSearchQuery();
   const workspaceId = useAppSelector(getSellerWorkspaceId);
   const [updateAssignee, updateAssigneeResponse] = useUpdateAssigneeMutation();
+  const searchKey = useAppSelector(getSearchKey);
 
   const assignedTeamMembers = useMemo(
     () => assigned.map(({ teamMemberId }) => teamMemberId),
@@ -38,12 +45,13 @@ export const useAssignTeamMember = ({
       includePendingInvites: true,
       includeTeamCustomersMapping: false,
       userType: [UserType.CFA, UserType.MEMBER, UserType.OWNER],
+      searchKey,
     });
-  }, []);
+  }, [searchKey, workspaceId]);
 
   useEffect(() => {
     if (open) getTeamMembers();
-  }, [open]);
+  }, [open, searchKey, workspaceId]);
 
   const teamMemberData = useMemo(
     () =>
@@ -64,6 +72,13 @@ export const useAssignTeamMember = ({
       conversationId,
       sellerWorkspaceId: workspaceId,
       teamMemberId,
+    })?.then(() => {
+      setToast((prev) => ({
+        ...prev,
+        toastMessage: 'Assigned team member successfully',
+        displayToast: true,
+        type: 'success',
+      }));
     });
   };
 
@@ -76,5 +91,6 @@ export const useAssignTeamMember = ({
   return {
     teamMemberData,
     onUpdateAssignee,
+    toast,
   };
 };

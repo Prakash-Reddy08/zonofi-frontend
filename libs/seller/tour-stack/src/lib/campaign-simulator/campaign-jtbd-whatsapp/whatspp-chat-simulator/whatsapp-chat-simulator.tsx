@@ -11,6 +11,7 @@ interface WhatsappChatSimulatorProps {
   groupedMessages: any[];
   publishQuickReply: (contextId: string, text: string) => void;
   onMenuClick: (val: MenuItem[], msgId: string) => void;
+  firmName: string;
 }
 
 export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
@@ -19,6 +20,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   groupedMessages,
   publishQuickReply,
   onMenuClick,
+  firmName,
 }) => {
   const scrollToItem = useCallback(
     (key: string) => {
@@ -80,6 +82,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
               onMenuClick={onMenuClick}
               publishQuickReply={publishQuickReply}
               scrollToItem={scrollToItem}
+              firmName={firmName}
             />
           );
         }

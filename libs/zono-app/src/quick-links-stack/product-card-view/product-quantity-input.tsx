@@ -3,7 +3,7 @@ import { TextInput, Text } from 'react-native';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../styles';
 import { InputKeyboardType } from '../../types';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { camelCase, startCase } from 'lodash';
 
 interface ProductQuantityInputProps {

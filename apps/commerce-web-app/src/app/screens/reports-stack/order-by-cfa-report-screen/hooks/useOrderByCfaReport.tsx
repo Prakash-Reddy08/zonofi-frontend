@@ -69,7 +69,7 @@ export const useOrderByCfaReport = () => {
     //     ?.map((item) => item.value);
     const cfaIds = appliedSiftFilters?.fulfillments;
     const tags = appliedSiftFilters?.tags;
-    const customer = appliedSiftFilters?.customer;
+    const customer = appliedSiftFilters?.customers;
     const apiRequest =
       type === 'search'
         ? reportSearchReq

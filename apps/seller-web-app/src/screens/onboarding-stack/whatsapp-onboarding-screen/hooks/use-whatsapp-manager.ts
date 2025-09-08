@@ -22,7 +22,10 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
 import { wahaConfig } from '../config/waha-config';
-import { wabaConfig } from '../config/waba-config';
+import {
+  wabaCloudAccountCatalogConfig,
+  wabaConfig,
+} from '../config/waba-config';
 import _ from 'lodash';
 
 export interface UserList {
@@ -440,9 +443,30 @@ export const useWhatsappManager = () => {
     () => {}
   );
 
+  const wabaCloudAccountCatalogColumn = useReactTableCell(
+    wabaCloudAccountCatalogConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {}
+  );
+
   const handleValidationError = (text, message) => {
     setErrorHandler({ text, message });
   };
+
+  useEffect(() => {
+    if (
+      createWabaAccountApiResponse?.data?.message &&
+      createWabaAccountApiResponse?.isError
+    ) {
+      setErrorHandler({
+        text: 'apiFailure',
+        message: createWabaAccountApiResponse?.data?.message,
+      });
+    }
+  }, [createWabaAccountApiResponse]);
 
   const handleConnectWabaAccount = () => {
     switch (true) {
@@ -600,6 +624,7 @@ export const useWhatsappManager = () => {
       getConnectedUsersDataResponse?.isUninitialized,
     wahaColumns,
     wabaColumns,
+    wabaCloudAccountCatalogColumn,
     wabaAccountDetails,
     onChange,
     handleConnectWabaAccount,

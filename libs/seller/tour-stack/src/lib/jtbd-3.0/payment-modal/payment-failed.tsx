@@ -28,15 +28,33 @@ export const PaymentFailed: React.FC<PaymentFailedProps> = ({
     <div className="payment-failed-modal">
       <div className="header primary-font-bold">Payment Failed</div>
       <div className="content">
-        <PlanCard plan={plan} isSuccess={false} price={formattedPrice} />
+        <PlanCard
+          plan={plan}
+          isSuccess={false}
+          price={formattedPrice}
+          onChangePlan={() => {
+            setCurrentScreen('planSelection');
+          }}
+        />
         <div className="failed-info">
           <img width={200} src={SHARED_SVGS.ConnectError} alt="" />
           <div className="failed-text">
-            <div className="primary-font-semibold">Payment Failed!</div>
-            <div className="primary-font-regular">
+            <div
+              className="primary-font-semibold"
+              style={{ paddingBottom: '4px' }}
+            >
+              Payment Failed!
+            </div>
+            <div
+              className="primary-font-semibold"
+              style={{ fontSize: '14px', color: '#595959' }}
+            >
               We couldn't process your payment.
             </div>
-            <div className="payment-failed-error-container primary-font-regular">
+            <div
+              className="payment-failed-error-container primary-font-regular"
+              style={{ fontSize: '14px', color: '#595959', lineHeight: '20px' }}
+            >
               Check your connection, payment details, or try another method.
               Contact support if it persists.
             </div>

@@ -570,6 +570,8 @@ export interface ListMessageBotsRequest {
   includeAnalytics?: boolean;
   timeFilter?: 'last24h' | 'last7Days' | 'last30Days' | 'last90Days';
   includeScheduleOptions?: boolean;
+  isPlatForm?: boolean;
+  isTemplate?: boolean;
 }
 
 export interface ScheduleOptions {
@@ -602,6 +604,7 @@ export interface ListMessageBotsData {
   name: string;
   folderId: any;
   publicId?: string;
+  description?: string;
   workspaceId: string;
   isArchived: boolean;
   isClosed: boolean;
@@ -618,6 +621,7 @@ export interface ListMessageBotsData {
     timeFilter: string;
   };
   scheduleOptions?: ScheduleOptions;
+  tags?: string[];
 }
 
 export interface MessageBotSettings {
@@ -827,24 +831,6 @@ export interface GetDynamicSegmentsRequest {
   };
 }
 
-export interface GetDynamicSegmentsResponse {
-  segments: {
-    id: string;
-    createdDate: string;
-    updatedDate: string;
-    name: string;
-    description: string;
-    isActive: boolean;
-    workspaceId: string;
-    customerCount: string;
-    segmentLastRefreshedAt: string;
-  }[];
-  totalCount: number;
-  startRecord: number;
-  endRecord: number;
-  totalPages: number;
-}
-
 export const WeekDayTriggerOn = [
   {
     label: 'First',
@@ -1002,4 +988,37 @@ export interface SendWhatsappMessageRequest {
       }[];
     }[];
   };
+}
+
+export interface GetBotResponsesRequest {
+  params: {
+    sellerWorkspaceId: string;
+    workspaceId: string;
+    cursor?: string;
+    inviteIds?: string[];
+    pageSize?: number;
+  };
+  id: string;
+}
+export interface GetBotResponsesResponse {
+  data: {
+    id: string;
+    createdAt: string;
+    typebotId: string;
+    variables: {
+      id: string;
+      name: string;
+      value: string;
+      isSessionVariable: boolean;
+    }[];
+    metadata: {
+      name: string;
+    };
+    isCompleted: boolean;
+    hasStarted: boolean;
+    isArchived: boolean;
+    lastChatSessionId: any;
+  }[];
+  nextCursor?: string;
+  previousCursors?: string[];
 }

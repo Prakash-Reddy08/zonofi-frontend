@@ -13,12 +13,6 @@ export const CreateInvoiceSucessScreen: React.FC = () => {
   const { seller, waConfig } = inviteDetails;
 
   const handleGoToWhatsAppClick = () => {
-    console.log(
-      'whatsAppPhoneNo, WorkspaceId',
-      inviteDetails,
-      waConfig?.whatsappPhoneNo,
-      seller?.workspaceId
-    );
     onClickBackToWhatsapp({
       whatsappPhoneNo: waConfig?.whatsappPhoneNo,
       workspaceId: seller?.workspaceId,

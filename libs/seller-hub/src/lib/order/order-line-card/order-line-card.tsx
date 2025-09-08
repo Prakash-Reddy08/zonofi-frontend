@@ -75,8 +75,6 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
     );
   }, [orderStatus]);
 
-  console.log('canEditLine', canEditLine);
-
   useEffect(() => {
     setInputState({
       price: lineItem?.unitPrice,
@@ -94,6 +92,9 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
         OrderProductUpdateType.QUANTITY
       );
     }
+    if (navigator.vibrate) {
+      navigator.vibrate(50);
+    }
   };
 
   const onPlusPress = () => {
@@ -104,6 +105,9 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
       },
       OrderProductUpdateType.QUANTITY
     );
+    if (navigator.vibrate) {
+      navigator.vibrate(50);
+    }
   };
 
   const onInputQuantityUpdate = () => {

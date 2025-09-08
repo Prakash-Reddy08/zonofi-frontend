@@ -1,120 +1,16 @@
 import {
   CampaignMessage,
   getFormattedAmount,
-  ImageFileExtentions,
   InvoiceListItem,
   InvoiceMessage,
-  Media,
   MessageType,
-  MsgTemplate,
   OrderMessage,
   PaymentMessage,
-  TemplateComponent,
-  TemplateComponents,
-  TemplateParameters,
+  TemplateKeys,
   TemplateParams,
-  WhatsAppInteractive,
 } from '@zonofi/common';
-import { isArray, isEmpty } from 'lodash';
-import { TemplateKeys } from '../types';
+import { isArray } from 'lodash';
 import moment from 'moment';
-
-export const getTextTemplate = (text: string): MsgTemplate => {
-  return {
-    text: {
-      params: [],
-      components: [{ type: 'BODY', text: text }],
-    },
-  };
-};
-
-export const getUnknownTemplate = (text: string): MsgTemplate => {
-  if (!isEmpty(text)) return getTextTemplate(text);
-  return {
-    unknown: {
-      params: [],
-      components: [
-        { type: 'BODY', text: 'Content for this message is unavailable' },
-      ],
-    },
-  };
-};
-
-export const getNoIntentTemplate = (
-  url: string,
-  type: 'document' | 'image',
-  text: string,
-  filename?: string
-): MsgTemplate => {
-  return {
-    media: {
-      params: [
-        {
-          type: 'header',
-          parameters: [
-            { type: type, [type]: { link: url, filename: filename } },
-          ],
-        },
-      ],
-      components: [
-        {
-          type: 'HEADER',
-          format:
-            type === 'image'
-              ? 'IMAGE'
-              : type === 'document'
-              ? 'DOCUMENT'
-              : undefined,
-        },
-        { type: 'BODY', text: text },
-      ],
-    },
-  };
-};
-
-export const getMediaTemplateFromObject = (
-  media: Media[],
-  text: string,
-  fileUrl?: string
-): MsgTemplate => {
-  const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
-    type: 'header',
-    parameters: [
-      cntType?.includes('image') || ImageFileExtentions.includes(cntType)
-        ? {
-            type: 'image',
-            image: { link: path || cUrl || fileUrl, filename: name },
-          }
-        : {
-            type: 'document',
-            document: { link: path || cUrl || fileUrl, filename: name },
-          },
-    ],
-  })) as TemplateParams;
-  const mediaComponents = media.map(({ cntType }) =>
-    cntType?.includes('image')
-      ? {
-          type: 'HEADER',
-          format: 'IMAGE',
-        }
-      : { type: 'HEADER', format: 'DOCUMENT' }
-  ) as TemplateComponents;
-
-  const captionValue = (media: Media[]) => {
-    const caption = media.find(({ caption }) => caption)?.caption;
-    return caption;
-  };
-
-  return {
-    media: {
-      params: mediaParams,
-      components: [
-        ...mediaComponents,
-        { type: 'BODY', text: captionValue(media) || text },
-      ],
-    },
-  };
-};
 
 export const getOrderTemplateParams = (
   data: OrderMessage,
@@ -557,31 +453,4 @@ export const getTemplateKey = (
       if (templateName?.includes('order')) return 'new_order_created';
       return undefined;
   }
-};
-
-export const getInteractiveTemplate = (
-  template: WhatsAppInteractive
-): MsgTemplate => {
-  const { body, header, footer } = template || {};
-  const { text = '' } = body || {};
-  const { text: footerText = '' } = footer || {};
-  const textComponent = { type: 'BODY', text: `${text}\n\n${footerText}` };
-  const headerComponent = {
-    type: 'HEADER',
-    format: 'IMAGE',
-  } as TemplateComponent;
-  const components: TemplateComponents = [];
-  const params: TemplateParams = [];
-  if (header) components.push(headerComponent);
-  params.push({
-    type: 'header',
-    parameters: [header as TemplateParameters],
-  });
-  if (textComponent) components.push(textComponent);
-  return {
-    interative: {
-      params: params,
-      components: components,
-    },
-  };
 };

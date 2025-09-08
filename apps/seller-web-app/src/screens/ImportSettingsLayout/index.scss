@@ -1,7 +1,6 @@
 .import-setting {
   display: flex;
   flex-direction: column;
-  background-color: #fff;
   border-radius: 4px;
   flex: 1;
   overflow: hidden;
@@ -17,6 +16,7 @@
 
 .import-setting-tabs {
   border-bottom: 1px solid #dfe0e0;
+  background-color: #fff;
 }
 
 .import-setting-tab {

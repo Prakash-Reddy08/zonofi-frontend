@@ -8,6 +8,7 @@ export interface ChipsListItem {
   color?: string;
   backgroundColor?: string;
   icon?: string;
+  emoji?: string;
   fontSize?: string;
 }
 const ChipTag: React.FC<ChipsListItem> = ({
@@ -15,6 +16,7 @@ const ChipTag: React.FC<ChipsListItem> = ({
   backgroundColor = '#f5f5f5',
   color,
   icon,
+  emoji,
   fontSize = '10px',
 }) => {
   const { theme } = useContext(ThemeContext);
@@ -30,6 +32,7 @@ const ChipTag: React.FC<ChipsListItem> = ({
       }}
       className="seller-chip-tag"
     >
+      {emoji && <span style={{ fontSize }}>{emoji}</span>}
       {icon && <img src={icon} alt="tag-icon" />}
       {text}
     </div>
@@ -73,15 +76,16 @@ const MoreChips: React.FC<{ tags: ChipsListItem[]; fontSize?: string }> = ({
     </Popup>
   );
 };
-export const Chips: React.FC<{ tags: ChipsListItem[]; fontSize?: string }> = ({
-  tags,
-  fontSize,
-}) => {
-  const moreTags = useMemo(() => (tags || [])?.slice(4), [tags]);
+export const Chips: React.FC<{
+  tags: ChipsListItem[];
+  fontSize?: string;
+  limit?: number;
+}> = ({ tags, fontSize, limit = 4 }) => {
+  const moreTags = useMemo(() => (tags || [])?.slice(limit), [tags]);
 
   return (
     <div className="seller-tags-list">
-      {(tags || []).slice(0, 4).map((item, index) => (
+      {(tags || []).slice(0, limit).map((item, index) => (
         <ChipTag {...item} key={index} fontSize={fontSize} />
       ))}
       {moreTags?.length > 0 && (

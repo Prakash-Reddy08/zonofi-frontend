@@ -22,6 +22,8 @@ import {
   updateBookSlotDrawerOpen,
   getIsEmbeddedSignupScreenOpen,
   updateIsEmbeddedSignupScreenOpen,
+  getWorkspace,
+  getOverlay,
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
@@ -40,6 +42,8 @@ import {
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspacesDetails = useAppSelector(getWorkspace);
+
   const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const userId = useAppSelector(getUserId);
   const location = useLocation();
@@ -62,6 +66,7 @@ function Routes() {
   const isSessionStarted = useAppSelector(getIsSessionStarted);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userData = useAppSelector(getUser);
+  const dontShowOverlay = useAppSelector(getOverlay);
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
   const intercomAppId = getConfigValue('INTERCOM_APP_ID');
 
@@ -131,7 +136,7 @@ function Routes() {
 
   return (
     <PubNubProvider client={pubnub}>
-      {isAuthenticated && <PaymentNudge />}
+      {isAuthenticated && workspacesDetails?.role && <PaymentNudge />}
       <Navigator />
       {isPaymentModalOpen && (
         <PaymentModal

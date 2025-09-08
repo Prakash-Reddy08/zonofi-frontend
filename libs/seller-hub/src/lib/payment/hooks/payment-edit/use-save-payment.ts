@@ -1,4 +1,5 @@
 import {
+  clearSelectedItemsMap,
   CreatePaymentTransactionRequest,
   dispatch,
   ErrorVariants,
@@ -109,6 +110,7 @@ export const useSavePayment = ({
         })
       );
     }
+    dispatch(clearSelectedItemsMap());
     setSaveLoader(false);
     navigate(-1);
     dispatch(

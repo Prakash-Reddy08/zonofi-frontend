@@ -58,8 +58,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   const searchKey = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
-  const [searchAddPageSize, setSearchAddPageSize] = useState(pagination);
-  const [searchAddPageNo, setSearchAddPageNo] = useState(1);
+
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [customersAdded, setCustomersAdded] = useState<boolean>(false);
 
@@ -176,8 +175,8 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   useEffect(() => {
     buildData();
   }, [
-    searchAddPageNo,
-    searchAddPageSize,
+    pageNo,
+    pageSize,
     drawerOpen,
     drawerOpen ? Object.keys(appliedFilters)?.length && appliedFilters : null,
   ]);
@@ -192,6 +191,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   const searchAddCustomers = () => {
     if (showTrialCustomers) {
       setSuccessModal(true);
+      onClose();
     } else {
       if (
         campaignData?.selectedCampaignId &&
@@ -283,8 +283,8 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
       includeTeamCustomersMapping: true,
-      pageNo: searchAddPageNo,
-      pageSize: searchAddPageSize,
+      pageNo: pageNo,
+      pageSize: pageSize,
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
@@ -441,10 +441,6 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
     setPageSize,
     getStatus,
     searchAddCustomers,
-    searchAddPageSize,
-    setSearchAddPageSize,
-    searchAddPageNo,
-    setSearchAddPageNo,
     actionToastData,
     onSearchSelectEnter,
     handleSearchSelectCancelSearch,

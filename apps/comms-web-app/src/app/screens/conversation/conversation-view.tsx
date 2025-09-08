@@ -44,6 +44,7 @@ import {
   TostMsg,
   WarningModal,
   ResizeImages,
+  useHandleInvoiceDownload,
 } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
@@ -87,8 +88,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
     channelName,
     customerDetails,
   } = useGetCurrentChannelData();
-  const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
-    useDownloadOrderInvoiceMutation();
   const [fetchOrderAPI, fetchOrderAPIResponse] = useGetOrderDetailsMutation();
   const [fetchPOFileAPI, fetchPOFileAPIResponse] =
     useGetTrackPODetailsMutation();
@@ -98,13 +97,18 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const { channel, timetoken, message } = envelope || {};
   const { _id: messageId, data } = message || {};
+  const { handleInvoiceDownload, invoiceDetailsRes } = useHandleInvoiceDownload(
+    {
+      invoiceId: (data as InvoiceMessage)?.invoiceId ?? '',
+    }
+  );
   const unReadMessagesCount = useAppSelector(
     getChannelUnreadMesssageCount(channel)
   );
   const loggedInUser = useGetLoggedInUserType();
   const showIdentify = useMemo(() => {
-    const { segments = [] } = customerDetails || {};
-    return segments.some(({ name }) => name === 'Newly acquired leads');
+    const { customerLifeCycleGroups = [] } = customerDetails || {};
+    return customerLifeCycleGroups.some(({ name }) => name === 'New Lead');
   }, [customerDetails]);
 
   const onCloseModal = () => {
@@ -158,18 +162,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
       if (loggedInUser === 'distributor' && action === 'issue') {
         issueByDistributor();
       } else if (action === 'download_invoice') {
-        downloadInvoiceAPI({
-          workspaceId: sellerWorkspaceId,
-          body: {
-            invoiceIds: [(data as InvoiceMessage)?.invoiceId],
-            downloadFormat: 'text/csv',
-            includePayment: true,
-            includeHeaders: true,
-            startDate: '',
-            endDate: '',
-            downloadType: 'AIOCD',
-          },
-        });
+        handleInvoiceDownload();
       } else if (action === 'view_order') {
         if (
           (envelope?.message?.data as OrderMessage)?.orderType !==
@@ -206,23 +199,10 @@ export const ConversationView: React.FC<ConversationProps> = ({
   }, [action, loggedInUser, envelope, sellerWorkspaceId]);
 
   useEffect(() => {
-    if (
-      downloadInvoiceAPIResponse?.isSuccess &&
-      downloadInvoiceAPIResponse?.data
-    ) {
-      const blob = new Blob([downloadInvoiceAPIResponse?.data], {
-        type: `text/csv`,
-      });
-      const filename = `${(data as InvoiceMessage)?.invoiceNumber}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
+    if (invoiceDetailsRes?.isSuccess && invoiceDetailsRes?.data) {
       onCloseModal();
     }
-  }, [downloadInvoiceAPIResponse]);
+  }, [invoiceDetailsRes]);
 
   const navigateToIssueThread = (threadId: string) => {
     dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Pressable } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
 import { isUndefined } from 'lodash';
 import {
   useGetChannelDetails,
@@ -27,6 +27,7 @@ import {
 import { AvatarWithStatus } from './avatar-with-status';
 import { CustomerVariantContents } from './customer-variant-contents';
 import { ThreadVarientContents } from './thread-variant-contents';
+import { Strings } from '../../../locales';
 
 interface CustomerItemProps {
   varient: 'customer' | 'thread';

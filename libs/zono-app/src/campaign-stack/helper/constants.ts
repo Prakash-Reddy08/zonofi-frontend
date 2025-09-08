@@ -1,5 +1,5 @@
 import { TrackEventType } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { CampaignActionsKeys, CampaignTabOptions } from '../../types';
 
 export const HEADER_TAB_CONFIG = [

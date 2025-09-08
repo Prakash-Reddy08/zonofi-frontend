@@ -27,7 +27,9 @@ export const ErrorScreenV2 = (): React.ReactNode => {
           whatsappPhoneNo: waConfig?.whatsappPhoneNo,
           workspaceId: seller?.workspaceId,
           isSimulation: isSimulation,
-          sendEventToParent: sendWAEventToParent,
+          sendEventToParent: () => {
+            sendWAEventToParent({ linkExpired: true });
+          },
         })
       }
     />

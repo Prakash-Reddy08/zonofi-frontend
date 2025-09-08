@@ -17,9 +17,15 @@ import {
   dispatch,
   updateCampaignData,
   updateIsPaymentModalOpen,
+  useCreateTrialCampaignMutation,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
+  updateActiveTourTooltipIndex,
+  updateOverlay,
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import {
   ALL_ROUTES,
@@ -33,6 +39,10 @@ import {
   uploadVideoToS3,
 } from '@zonofi/common';
 import dayjs from 'dayjs';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 export interface fileData {
   uri: string;
@@ -44,7 +54,7 @@ export interface fileData {
 const trialImages = [
   {
     id: 'trial-1',
-    uri: 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/trial-campaign-image-1.png',
+    uri: 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/trial-campaign-image-1.jpg',
   },
   {
     id: 'trial-2',
@@ -52,7 +62,7 @@ const trialImages = [
   },
   {
     id: 'trial-3',
-    uri: 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/trial-campaign-image-3.png',
+    uri: 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/trial-campaign-image-3.jpg',
   },
 ];
 
@@ -62,15 +72,8 @@ const getCampaignTemplateResponse = (
   selectedLanguage: string,
   searchKey: string
 ) => {
-  let dataToUse =
-    templateType === SelectedTemplate.CUSTOM
-      ? responseData?.filter((x) => x?.isCustomized)
-      : templateType === SelectedTemplate.ALL
-      ? responseData
-      : responseData?.filter((x) => !x?.isCustomized);
-
   const data =
-    dataToUse?.map((campaign) => {
+    responseData?.map((campaign) => {
       const headerBody = campaign?.components?.find(
         (x) => x?.type === 'HEADER'
       );
@@ -200,6 +203,8 @@ const getCampaignTemplateResponse = (
 
 export const useCampaignJtbdCreation = () => {
   const workspace = useAppSelector(getWorkspace);
+  const retryCountRef = useRef<number>(0);
+  const MAX_RETRIES = 3;
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
@@ -220,6 +225,8 @@ export const useCampaignJtbdCreation = () => {
   });
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
+  const [createTrialCampaignReq, createTrialCampaignRes] =
+    useCreateTrialCampaignMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
 
@@ -267,6 +274,14 @@ export const useCampaignJtbdCreation = () => {
     });
   };
 
+  const createTrialCampaign = () => {
+    createTrialCampaignReq({
+      params: {
+        sellerWorkspaceId: workspace?.id,
+      },
+    });
+  };
+
   //useMemos
   const planDetails: PlanAndSubscriptionDetails = useMemo(() => {
     return getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails;
@@ -275,6 +290,7 @@ export const useCampaignJtbdCreation = () => {
   // useEffects
   useEffect(() => {
     getCreditAndBillilngAPICall();
+    // dispatch(updateActiveTourTooltipIndex(13));
   }, []);
 
   React.useEffect(() => {
@@ -334,19 +350,22 @@ export const useCampaignJtbdCreation = () => {
 
   useEffect(() => {
     if (campaignListResponse?.data && campaignListResponse?.isSuccess) {
-      const data_ =
-        campaignListResponse?.data?.data?.find((x) =>
-          x?.name?.includes('Trial')
-        ) ?? campaignListResponse?.data?.data?.[0];
-      const data = getCampaignTemplateResponse(
-        [data_.template],
-        SelectedTemplate.ALL,
-        'en',
-        ''
+      const data_ = campaignListResponse?.data?.data?.find((x) =>
+        x?.name?.includes('Trial')
       );
-      onChange('messages', data?.[0]?.messages);
-      onChange('selectedCampaignId', data_.id);
-      setSelectedTemplate(data?.[0]);
+      if (data_ && data_.customersCount > 0) {
+        const data = getCampaignTemplateResponse(
+          [data_.template],
+          SelectedTemplate.ALL,
+          'en',
+          ''
+        );
+        onChange('messages', data?.[0]?.messages);
+        onChange('selectedCampaignId', data_.id);
+        setSelectedTemplate(data?.[0]);
+      } else {
+        createTrialCampaign();
+      }
     }
   }, [campaignListResponse]);
 
@@ -431,6 +450,28 @@ export const useCampaignJtbdCreation = () => {
     }
   }, [selectedTrialImage]);
 
+  useEffect(() => {
+    if (createTrialCampaignRes?.isSuccess) {
+      if (createTrialCampaignRes?.data?.statusCode === 201) {
+        getCampaignList({
+          sellerWorkspaceId: workspace.id,
+          workspaceId: workspace.id,
+          body: {
+            imagePreview: ['LIST'],
+          },
+          params: {},
+        });
+      } else if (createTrialCampaignRes?.data?.statusCode === 500) {
+        if (retryCountRef.current < MAX_RETRIES) {
+          retryCountRef.current += 1;
+          createTrialCampaign();
+        } else {
+          retryCountRef.current = 0;
+        }
+      }
+    }
+  }, [createTrialCampaignRes]);
+
   const UploadFileToS3 = (campaignId: string) => {
     let presignedUrl: string = '';
     getPresignedUrl({
@@ -470,26 +511,8 @@ export const useCampaignJtbdCreation = () => {
   ) => {
     const formData = new FormData();
 
-    const campaignBody = campaignData?.template?.components?.find(
-      (x) => x?.type === 'BODY'
-    );
-
-    const modifiedComponent =
-      campaignData?.template?.components?.map((x) => {
-        if (x?.type === 'HEADER' && x?.format === 'TEXT') {
-          return { ...x, text: campaignData?.headerDetails?.headerText };
-        } else {
-          return x;
-        }
-      }) ?? [];
-
-    const template = {
-      ...campaignData?.template,
-      components: modifiedComponent,
-    };
-
     formData.append('type', campaignData?.campaignType);
-    formData.append('template', JSON.stringify(template));
+    formData.append('template', JSON.stringify(campaignData?.template));
     formData.append(
       'imagePreview',
       campaignData?.productView === 'CUSTOM'
@@ -596,11 +619,30 @@ export const useCampaignJtbdCreation = () => {
 
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
   const isPlanActive = useAppSelector(getWorkspace)?.isActivePlan;
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const trialCampaignAction = () => {
     const imageUri = !_.isEmpty(fileData?.uri)
       ? fileData?.uri
       : selectedTrialImage;
+
+    if (isTourActive) {
+      console.log(
+        'tourDataFromFirebase, activeChecklistItemIndex',
+        tourDataFromFirebase?.find(
+          (item) => item?.order === activeChecklistItemIndex
+        ),
+        activeChecklistItemIndex
+      );
+      const checklistItemId = tourDataFromFirebase?.find(
+        (tour) => tour.order === activeChecklistItemIndex
+      )?.id;
+      checklistItemId && updateTourProgress(checklistItemId);
+    } else {
+      updateTourItemsThroughNormalFlow(isTourActive, tourDataFromFirebase, 7);
+    }
 
     if (isPlanActive) {
       dispatch(
@@ -618,6 +660,7 @@ export const useCampaignJtbdCreation = () => {
         updateCampaignData({ ...campaignData, isSubscribed: false, imageUri })
       );
       onClickPublish(false);
+      dispatch(updateOverlay(false));
       dispatch(updateIsPaymentModalOpen(true));
     }
   };

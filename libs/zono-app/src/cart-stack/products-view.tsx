@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { EmptyStateView, ListShimmerLoader } from '../common';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { ProductCard } from '../quick-links-stack';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   MobileSiftScreen,
@@ -23,6 +23,7 @@ import {
 } from '@react-navigation/native';
 import { useGetProductsList } from '../hooks';
 import { QuickLinksStackParamList } from '../navigation';
+import { Strings } from '../locales';
 
 interface ProductsViewProps {
   absoluteHeaderHeight?: number;

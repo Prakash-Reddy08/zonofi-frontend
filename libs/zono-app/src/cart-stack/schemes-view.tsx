@@ -4,17 +4,13 @@ import { ActivityIndicator } from 'react-native-paper';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
 import { colors, globalStyles } from '../styles';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { SVGS } from '../assets';
 import { useGetSchemesList } from '../hooks';
 import { FlashList } from '@shopify/flash-list/src';
 import { QuickLinksStackParamList } from '../navigation';
+import { Strings } from '../locales';
 
 interface SchemesViewProps {
   absoluteHeaderHeight?: number;

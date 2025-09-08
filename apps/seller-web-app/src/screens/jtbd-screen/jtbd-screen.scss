@@ -1,0 +1,185 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.jtbd-screen-container {
+  @include flexGap(column, 0px);
+  margin: 8px 15px;
+  position: relative;
+  background-color: #ffffff;
+  flex: 1;
+  border-radius: 20px;
+  overflow: hidden;
+
+  &-content {
+    @include flexGap(column, 0px);
+    overflow-y: auto;
+    flex: 1;
+    z-index: 11;
+  }
+
+  &-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+    padding: 4px;
+    border-radius: 2px;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
+  }
+
+  &-header {
+    @include flexGap(row, 0px);
+    align-items: center;
+    justify-content: space-between;
+    padding: 40px 60px;
+    padding-bottom: 24px;
+    height: 370px;
+
+    &-left {
+      @include flexGap(column, 24px);
+      padding: 24px 40px;
+      width: 614px;
+
+      &-text {
+        @include flexGap(column, 4px);
+
+        .modal-guidance {
+          color: #dd360c;
+          font-size: 16px;
+          line-height: 22px;
+        }
+
+        .modal-heading {
+          color: #262626;
+          font-size: 28px;
+          line-height: 36px;
+        }
+
+        .modal-description {
+          color: #595959;
+          font-size: 16px;
+          line-height: 22px;
+        }
+      }
+
+      &-button {
+        width: 100%;
+
+        .header-button {
+          width: 100%;
+        }
+      }
+    }
+
+    &-right {
+      .header-image {
+        width: 471px;
+      }
+    }
+  }
+
+  &-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 24px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    flex: 1;
+    flex-wrap: wrap;
+    padding: 40px;
+    width: 100%;
+
+    .jtbd-highlight-card {
+      @include flexGap(column, 0px);
+      border-radius: 8px;
+      border: 1px solid #fcfcfc;
+      background-color: #ffffff;
+      box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      height: fit-content;
+      height: 100%;
+
+      .card-image {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 17px 17px 0px 0px;
+        padding: 9px 40px;
+        height: 200px;
+        position: relative;
+      }
+
+      .card1-image {
+        background-color: #ccefe0;
+      }
+
+      .card2-image {
+        background-color: #fee2be;
+      }
+
+      .card3-image {
+        background-color: #e5efff;
+      }
+
+      .card4-image {
+        background-color: #beebfc;
+      }
+
+      .card5-image {
+        background-color: #fdf7bc;
+      }
+
+      .card-body {
+        @include flexGap(column, 24px);
+        flex: 1;
+        padding: 24px;
+        justify-content: space-between;
+
+        &-text {
+          @include flexGap(column, 4px);
+          align-items: flex-start;
+
+          .body-heading {
+            color: #262626;
+            font-size: 20px;
+            line-height: 28px;
+          }
+
+          .body-description {
+            color: #595959;
+            font-size: 16px;
+            line-height: 22px;
+          }
+        }
+
+        &-button {
+          width: 100%;
+        }
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 1625px) {
+  .jtbd-screen-container {
+    &-body {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+  }
+}
+
+@media screen and (max-width: 1280px) {
+  .jtbd-screen-container {
+    &-body {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}

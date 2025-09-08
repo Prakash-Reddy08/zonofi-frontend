@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { SHARED_PNGS, TostMsg } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS, TostMsg } from '@zonofi/shared';
 import {
   ToastType,
+  getChosenPlanInMyAccount,
   getWorkspaceId,
   useAppSelector,
   useLazyGetBusinessPlanDetailsQuery,
   useSubscribeMutation,
+  dispatch,
+  updateChosenPlanInMyAccount,
+  useLazySendAgreementDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 export interface Plan {
   id: string;
@@ -16,7 +20,6 @@ export interface Plan {
   priceUSD: number;
   icon: string;
   suggested?: boolean;
-  discount?: string;
   planCode?: string;
 }
 
@@ -30,7 +33,8 @@ export type SelectedScreen =
   | 'planSelection'
   | 'paymentSuccessful'
   | 'paymentFailed'
-  | 'purchasePlan';
+  | 'purchasePlan'
+  | 'userAgreement';
 export type AvailableCurrency = 'INR' | 'USD';
 const PLANS: Plan[] = [
   {
@@ -69,7 +73,6 @@ const PLANS: Plan[] = [
     priceINR: 0,
     priceUSD: 0,
     icon: SHARED_PNGS.WareHouse,
-    discount: '15% Discount on annual payment',
   },
 ];
 export const usePaymentModal = () => {
@@ -89,42 +92,93 @@ export const usePaymentModal = () => {
   const [activeCustomers, setActiveCustomers] = useState(3000);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [plansAPI, plansAPIResponse] = useLazyGetBusinessPlanDetailsQuery();
+  const [selectedPlanCode, setSelectedPlanCode] = useState<string>('');
+  const [sendAgreementDetailsAPI, sendAgreementDetailsAPIResponse] =
+    useLazySendAgreementDetailsQuery();
   const [subscribeAPI, subscribeAPIResponse] = useSubscribeMutation();
   const [plans, setPlans] = useState<Plan[]>(PLANS);
+  const chosenPlanInMyAccount = useAppSelector(getChosenPlanInMyAccount);
 
   const features: Feature[] = [
+    // {
+    //   icon: SHARED_PNGS.CampaignImg,
+    //   title: 'Campaigns',
+    // },
+    // {
+    //   icon: SHARED_PNGS.BotImg,
+    //   title: 'Gen AI Bot Replies',
+    // },
+    // {
+    //   icon: SHARED_PNGS.InvoiceImg,
+    //   title: 'Invoices',
+    // },
+    // {
+    //   icon: SHARED_PNGS.PaymentImg,
+    //   title: 'Payments',
+    // },
     {
-      icon: SHARED_PNGS.CampaignImg,
-      title: 'Campaigns',
+      icon: SHARED_SVGS.AiDrivenRepliesIcon,
+      title: 'AI-driven replies',
     },
     {
-      icon: SHARED_PNGS.BotImg,
-      title: 'Gen AI Bot Replies',
+      icon: SHARED_SVGS.AutoSendInvoicesIcon,
+      title: 'Auto-send invoices',
     },
     {
-      icon: SHARED_PNGS.InvoiceImg,
-      title: 'Invoices',
+      icon: SHARED_SVGS.AutoSendLedgersIcon,
+      title: 'Auto-send ledgers',
     },
     {
-      icon: SHARED_PNGS.PaymentImg,
-      title: 'Payments',
+      icon: SHARED_SVGS.AutoPaymentsIcon,
+      title: 'Auto Payment reminders',
+    },
+    {
+      icon: SHARED_SVGS.BoostSalesReachIcon,
+      title: 'Boost sales Reach',
+    },
+    {
+      icon: SHARED_SVGS.ManageEnquiriesicon,
+      title: 'Manage enquiries',
+    },
+    {
+      icon: SHARED_SVGS.CTWAAdsIcon,
+      title: 'CTWA Ads',
+    },
+    {
+      icon: SHARED_SVGS.PromoteOffersIcon,
+      title: 'Promote offers',
+    },
+    {
+      icon: SHARED_SVGS.EnhanceLoyaltyIcon,
+      title: 'Enhance loyalty',
+    },
+    {
+      icon: SHARED_SVGS.AnalyzeGrowthIcon,
+      title: 'Analyze growth',
+    },
+    {
+      icon: SHARED_SVGS.WhatsAppOrderingIcon,
+      title: 'WhatsApp ordering',
     },
   ];
 
   const handlePlanSelect = (plan: Plan) => {
-    if (!plan?.planCode) return;
+    if (!plan?.planCode && !plan?.id) return;
     setSelectedPlan(plan);
-    subscribeAPI({
-      body: {
-        plan: {
-          plan_code: plan?.planCode,
-        },
-        workspaceId,
-      },
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    });
+    setSelectedPlanCode(plan?.planCode || '');
+    setCurrentScreen('userAgreement');
+    // console.log(plan, 'plan ===================>');
+    // subscribeAPI({
+    //   body: {
+    //     plan: {
+    //       plan_code: plan?.planCode || plan?.id || '',
+    //     },
+    //     workspaceId,
+    //   },
+    //   params: {
+    //     sellerWorkspaceId: workspaceId,
+    //   },
+    // });
   };
 
   const formatPrice = (priceINR: number, priceUSD: number) => {
@@ -135,13 +189,13 @@ export const usePaymentModal = () => {
 
   const handleSuggestPlan = (ordersPerQuarter: number) => {
     let planSuggestedFor = 'entrepreneur';
-    if (ordersPerQuarter < 2_000) {
+    if (ordersPerQuarter < 500) {
       planSuggestedFor = 'entrepreneur';
-    } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 6_000) {
+    } else if (ordersPerQuarter >= 500 && ordersPerQuarter < 2_000) {
       planSuggestedFor = 'small-business';
-    } else if (ordersPerQuarter >= 6_000 && ordersPerQuarter < 10_000) {
+    } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 4_000) {
       planSuggestedFor = 'mid-size';
-    } else if (ordersPerQuarter >= 10_000) {
+    } else if (ordersPerQuarter >= 4_000) {
       planSuggestedFor = 'corporate';
     }
     setPlans((prev) => {
@@ -157,12 +211,32 @@ export const usePaymentModal = () => {
     // }
   }, []);
 
+  React.useEffect(() => {
+    if (chosenPlanInMyAccount) setCurrentScreen('purchasePlan');
+    if (chosenPlanInMyAccount && plansAPIResponse?.isSuccess) {
+      console.log('chosenPlanInMyAccount: ', chosenPlanInMyAccount);
+      handlePlanSelectForMyAccount(chosenPlanInMyAccount);
+    }
+  }, [chosenPlanInMyAccount, plansAPIResponse]);
+
+  const handlePlanSelectForMyAccount = (plan: Plan) => {
+    setSelectedPlan(plan);
+    setCurrentScreen('userAgreement');
+    const planCode = plansAPIResponse?.data?.plans?.find(
+      (x) => x?.name.trim() === plan?.name
+    )?.plan_code;
+    setSelectedPlanCode(planCode || '');
+  };
+
   useEffect(() => {
     plansAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
     });
+    return () => {
+      dispatch(updateChosenPlanInMyAccount(null));
+    };
   }, []);
 
   useEffect(() => {
@@ -219,6 +293,7 @@ export const usePaymentModal = () => {
           title: 'Success',
         });
       } else {
+        // setCurrentScreen('userAgreement');
         setCurrentScreen('purchasePlan');
       }
     } else if (
@@ -236,6 +311,45 @@ export const usePaymentModal = () => {
       });
     }
   }, [subscribeAPIResponse]);
+
+  React.useEffect(() => {
+    if (sendAgreementDetailsAPIResponse.isSuccess) {
+      subscribeAPI({
+        body: {
+          plan: {
+            plan_code: selectedPlanCode || '',
+          },
+          workspaceId,
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [sendAgreementDetailsAPIResponse]);
+
+  const handleSignAgreement = ({
+    name,
+    email,
+  }: {
+    name: string;
+    email: string;
+  }) => {
+    console.log('name: ', name);
+    console.log('email: ', email);
+    sendAgreementDetailsAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        isAgreementAccepted: true,
+        name,
+        email,
+        ipAddress: '127.0.0.1',
+      },
+    });
+    setCurrentScreen('purchasePlan');
+  };
 
   // React.useEffect(() => {
   //   if (plans.length > 0) {
@@ -260,5 +374,6 @@ export const usePaymentModal = () => {
     handleSuggestPlan,
     setToastMsg,
     toastMsg,
+    handleSignAgreement,
   };
 };

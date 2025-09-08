@@ -31,7 +31,7 @@ import {
   KebabMenu,
   ZoButton,
 } from '@zonofi/zo-components';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   DayWiseReport,
   RevenueBreakdown,
@@ -39,26 +39,21 @@ import {
 import {
   PublishStatus,
   SiftScreenEnum,
-  updateEpochTimeWithScreen,
   dispatch,
   EpochScreenType,
   useAppSelector,
-  getActiveChecklistItemIndex,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
-import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 import Popup from 'reactjs-popup';
 import { SVGS } from '@zonofi/commerce-design-system';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
-  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const {
     columns,
@@ -92,26 +87,19 @@ export const CampaignScreen: React.FC<{}> = () => {
     setViewCampaignGraph,
   } = useCampaingScreen();
 
-  useEffect(() => {
-    if (!isTourActive) {
-      console.log('updating step 7 through normal flow');
-      updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 7);
-    }
-  }, [tourDataFromFirebase, isTourActive]);
-
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item, index) => {
       const format = item?.template?.components?.find(
         (x) => x?.type === 'HEADER'
       )?.format;
+
+      console.log(item?.createdDate, 'return the createDate');
       return {
         name: (
           <div
             className="campaign-screen-container-img-desc"
             onClick={() => {
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
-              );
+              navigate(`/admin/campaign/details/${item.id}`);
               if (isTourActive && activeTourTooltipIndex === 1) {
                 dispatch(
                   updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
@@ -236,9 +224,10 @@ export const CampaignScreen: React.FC<{}> = () => {
                 <GetString
                   text={` Created on ${
                     item?.createdDate && !_.isEmpty(item?.createdDate)
-                      ? moment(item?.createdDate, 'DD-MM-YYYY HH:mm:ss').format(
-                          'DD MMM, hh:mm A'
-                        )
+                      ? moment
+                          .utc(item?.createdDate)
+                          .local()
+                          .format('DD MMM, hh:mm A')
                       : '-'
                   } `}
                   fontSize="12px"
@@ -284,11 +273,13 @@ export const CampaignScreen: React.FC<{}> = () => {
               )}
           </div>
         ),
-        type: item?.type
-          ? item?.type
-              ?.toLowerCase()
-              .replace(/(^\w|\s\w)/g, (match) => match?.toUpperCase())
-          : '-',
+        type: item?.isCTWAEnabled
+          ? 'CTWA'
+          : item?.audienceType === 'static'
+          ? 'Standard'
+          : item?.audienceType === 'dynamic'
+          ? 'Segments'
+          : '',
 
         target: item?.customersCount || '-',
         sent: item?.metric.sent || '-',
@@ -312,16 +303,30 @@ export const CampaignScreen: React.FC<{}> = () => {
                       item?.customersCount ? item?.customersCount : 0
                     ).options.map((option) => ({
                       ...option,
+                      ...(option.text === 'Delete'
+                        ? { fontColor: '#DD360C' }
+                        : {}),
                       onClick: () => option.onClick(item.id, item?.name),
                     }))
                   : kebabMenuOptions(
                       item?.customersCount ? item?.customersCount : 0
                     ).optionsForNotPublished.map((option) => ({
                       ...option,
+                      ...(option.text === 'Delete'
+                        ? { fontColor: '#DD360C' }
+                        : {}),
                       onClick: () => option.onClick(item.id, item?.name),
                     }))
               }
               CamId={item?.id}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
             />{' '}
           </div>
         ),
@@ -354,10 +359,7 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   return (
     <>
-      <div
-        className="campaign-screen"
-        style={{ overflow: openCreateCampaign ? 'unset' : 'scroll' }}
-      >
+      <div className="campaign-screen">
         {!openCreateCampaign ? (
           <div className="campaign-screen-container tour-campaign-screen">
             {viewCampaignGraph && (
@@ -526,24 +528,26 @@ export const CampaignScreen: React.FC<{}> = () => {
                         width: '730px',
                       }}
                       button={
-                        <ZoButton
-                          onClick={() => {
-                            setOpenCreateCampaign(true);
-                          }}
-                          label={'Create'}
-                          startIcon={
-                            <img
-                              src={SHARED_SVGS.IconPlus}
-                              width={20}
-                              height={20}
-                            />
-                          }
-                          style={{
-                            width: '100px',
-                            color: '#ffffff',
-                            fontSize: '14px',
-                          }}
-                        />
+                        isUserPermittedToCreateCampaign ? (
+                          <ZoButton
+                            onClick={() => {
+                              setOpenCreateCampaign(true);
+                            }}
+                            label={'Create'}
+                            startIcon={
+                              <img
+                                src={SHARED_SVGS.IconPlus}
+                                width={20}
+                                height={20}
+                              />
+                            }
+                            style={{
+                              width: '100px',
+                              color: '#ffffff',
+                              fontSize: '14px',
+                            }}
+                          />
+                        ) : null
                       }
                     />
                   )
@@ -673,9 +677,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           text: 'View Campaign',
           onPress: () => {
             if (campaignId) {
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-              );
+              navigate(`/admin/campaign/details/${campaignId}`);
             }
           },
         }}

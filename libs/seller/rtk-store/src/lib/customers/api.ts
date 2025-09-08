@@ -160,6 +160,8 @@ export const customersApi = Api.injectEndpoints({
               customerSegment = [],
               divisions = [],
               routes = [],
+              cfa = [],
+              customerLifeCycleGroups = [],
             } = data || {};
             const divisionsInputItems = divisions.map(({ id, name }) => ({
               id,
@@ -183,11 +185,34 @@ export const customersApi = Api.injectEndpoints({
                 key: TreeInputItemOptions.threadSegments,
               })
             );
+            const cfaInputItems = mapDataToInputItems(
+              cfa,
+              'id',
+              'supplierName'
+            );
+
+            dispatch(
+              addListInputItems({
+                inputItems: cfaInputItems,
+                key: ListInputItemOptions.cfa,
+              })
+            );
+
             const routesInput = traverseFilterTree(routes, 'Routes');
             dispatch(
               addTreeInputItems({
                 inputItems: routesInput,
                 key: TreeInputItemOptions.threadRoutes,
+              })
+            );
+            const customerLifeCycleGroupsInput = traverseFilterTree(
+              customerLifeCycleGroups,
+              'Lifecycle'
+            );
+            dispatch(
+              addTreeInputItems({
+                inputItems: customerLifeCycleGroupsInput,
+                key: TreeInputItemOptions.threadCustomerLifeCycleGroups,
               })
             );
           })
@@ -786,7 +811,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `/hub/reports/api/v1/customer-outstanding-report`,
+          url: `/hub/reports/api/v1/customer-metrics-report`,
           method: 'POST',
           params: args.params,
           body: args.body,

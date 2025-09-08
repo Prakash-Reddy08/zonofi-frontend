@@ -1,53 +1,32 @@
 import {
-  MessageAction,
-  messageTemplateSchema,
-  MessageType,
-  MsgTemplate,
-  templateSchemaV2,
-  templateSchemaV3,
-  transformSchemaV2toV1,
-  transformSchemaV3toV1,
-} from '@zonofi/common';
-import {
   BannerTypeKeys,
-  OrderSubTag,
-  PaymentSubTag,
-  SupportSubTag,
+  GenerateLinkParams,
+  MessageAction,
+  MessageType,
   TemplateKeys,
-} from '../types';
-import { DocumentRequest } from '@zonofi/seller-rtk-store';
+} from '@zonofi/common';
+import { OrderSubTag, PaymentSubTag, SupportSubTag } from '../types';
+import i18next from 'i18next';
 
-export const getValidTemplate = (
-  template: MsgTemplate,
-  templateName?: TemplateKeys
-): MsgTemplate => {
-  let result: MsgTemplate = template;
-  if (messageTemplateSchema.safeParse(template).success) {
-    result = template;
-  } else if (templateSchemaV2.safeParse(template).success) {
-    result = transformSchemaV2toV1.parse(template) as MsgTemplate;
-  } else if (templateSchemaV3.safeParse(template).success) {
-    result = transformSchemaV3toV1.parse(template) as MsgTemplate;
-  }
-  if (templateName) {
-    result = Object.fromEntries(
-      Object.entries(result).map(([k, v]) => [templateName ?? k, v])
-    );
-  }
-  return result;
+const extractSubtype = (url) => {
+  const pathParts = new URL(url)?.pathname?.split('/');
+  const subtype = pathParts.find((part) =>
+    ['official', 'provisional'].includes(part.toLowerCase())
+  );
+  return subtype || 'official';
 };
 
 export const generateMediaParams = (
   type: MessageType,
   data: any,
   mimeType: 'image' | 'document'
-): Omit<DocumentRequest, 'workspaceId'> | undefined => {
+): GenerateLinkParams => {
   if (type === MessageType.INVOICE) {
     return {
       documentType: 'invoice',
       entityId: data?.invoiceId || data?.id,
       mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
-      subType: 'official',
+      subType: data?.docs ? extractSubtype(data?.docs) : 'official',
     };
   }
   // if (
@@ -97,35 +76,35 @@ export const getCampaignStatus = (
       return {
         type: 'order_approved',
         timetoken: actions['Approved'],
-        text: 'View Order',
+        text: i18next.t('chats:VIEW_ORDER'),
       };
     }
     if ('SubmittedByCustomer' in actions) {
       return {
         type: 'order_submitted',
         timetoken: actions['SubmittedByCustomer'],
-        text: 'Accept Order',
+        text: i18next.t('chats:ACCEPT_ORDER'),
       };
     }
     if ('AddingItems' in actions) {
       return {
         type: 'order_draft',
         timetoken: actions['AddingItems'],
-        text: 'Checkout Order',
+        text: i18next.t('chats:CHECKOUT_ORDER'),
       };
     }
     if ('EX_MESSAGE_ENGAGED' in actions || 'MESSAGE_ENGAGED' in actions) {
       return {
         type: 'engaged',
         timetoken: actions['EX_MESSAGE_ENGAGED'] || actions['MESSAGE_ENGAGED'],
-        text: 'Convert & Create Order',
+        text: i18next.t('chats:CONVERT_CREATE_ORDER'),
       };
     }
     if ('EX_MESSAGE_SEEN' in actions || 'MESSAGE_SEEN' in actions) {
       return {
         type: 'impression',
         timetoken: actions['EX_MESSAGE_SEEN'] || actions['MESSAGE_SEEN'],
-        text: 'Engage & Create Order',
+        text: i18next.t('chats:ENGAGE_CREATE_ORDER'),
       };
     }
   }

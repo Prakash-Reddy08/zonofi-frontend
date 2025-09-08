@@ -163,13 +163,6 @@ export const useSyncNowCustom = () => {
 
     // @ts-ignore
     const configData = await window.electron?.getPreferences();
-    if (configData?.settings?.isInvoicedDocumentCustom) {
-      await fetchAndUploadLocalFiles('INVOICE_INBOUND');
-    } else {
-      // toast.warning('Please select invoice document from settings!', {
-      //   position: 'top-right',
-      // });
-    }
     if (
       !configData?.settings?.isSyncCustomer &&
       !configData?.settings?.isSyncProducts &&
@@ -177,10 +170,11 @@ export const useSyncNowCustom = () => {
       !configData?.settings?.isSyncInvoices &&
       !configData?.settings?.isSyncLedger &&
       !configData?.settings?.isSyncCfa &&
-      !configData?.settings?.isSyncDivisions
+      !configData?.settings?.isSyncDivisions &&
+      !configData?.settings?.isInvoicedDocumentCustom
     ) {
       toast.warn(
-        'Please select atleast one master for importing the file from configurations'
+        'Please select at least one master for importing the file from configurations'
       );
       return;
     }
@@ -245,7 +239,7 @@ export const useSyncNowCustom = () => {
           folderPath: configData?.settings?.folderPath,
         })
         .then(
-          (response: {
+          async (response: {
             success: boolean;
             message: string;
             files: {
@@ -255,6 +249,9 @@ export const useSyncNowCustom = () => {
             }[];
           }) => {
             console.log('Raw API Response:', response);
+            if (configData?.settings?.isInvoicedDocumentCustom) {
+              await fetchAndUploadLocalFiles('INVOICE_INBOUND', true);
+            }
             if (missingMasters.length > 0) {
               const formattedMissingMasters = missingMasters
                 .map((master) => masterNamesMap[master])

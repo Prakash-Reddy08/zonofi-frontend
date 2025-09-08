@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './payment-modal.scss';
 import { PurchasePlan } from './purchase-plan';
 import { PricingScreen } from './pricing-screen';
@@ -7,14 +7,19 @@ import { PaymentSuccess } from './payment-success';
 import { PaymentFailed } from './payment-failed';
 import { usePaymentModal } from './hooks/use-payment-modal';
 import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
+import UserAgreement from './user-agreement';
 
 interface PaymentModalProps {
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
   onSetupWaba: () => void;
+  isPaymentScreen?: boolean;
+  currentPlan?: string | null;
 }
 export const PaymentModal: React.FC<PaymentModalProps> = ({
   setIsOpen,
   onSetupWaba,
+  isPaymentScreen,
+  currentPlan,
 }) => {
   const {
     currentScreen,
@@ -32,17 +37,81 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     handleSuggestPlan,
     setToastMsg,
     toastMsg,
+    handleSignAgreement,
   } = usePaymentModal();
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [setIsOpen]);
+
+  let donstShowOverlay = isPaymentScreen;
+  if (currentScreen === 'userAgreement') {
+    donstShowOverlay = false;
+  }
+
   return (
     <>
-      <div className="pricing-modal-overlay">
-        <div className="pricing-modal">
-          {currentScreen === 'planSelection' ? (
+      <div className={donstShowOverlay ? '' : 'pricing-modal-overlay'}>
+        <div
+          style={{
+            display: 'flex',
+            flex: 1,
+            width: donstShowOverlay ? '100%' : '80%',
+          }}
+          // className="pricing-modal"
+          className={`pricing-modal 
+            ${
+              currentScreen === 'paymentSuccessful' ||
+              currentScreen === 'paymentFailed'
+                ? 'success-failed-modal'
+                : ''
+            } 
+            ${currentScreen === 'planSelection' ? 'pricing-screen-modal' : ''} 
+            ${currentScreen === 'purchasePlan' ? 'purchase-plan-modal' : ''} 
+            ${
+              currentScreen === 'userAgreement'
+                ? 'userAgreement-terms-modal'
+                : ''
+            }`}
+        >
+          {!donstShowOverlay && (
+            <img
+              src={SHARED_SVGS.CloseCrossIcon}
+              width={16}
+              onClick={() => {
+                setIsOpen(false);
+                if (currentScreen === 'userAgreement') {
+                  setCurrentScreen('planSelection');
+                }
+              }}
+              alt=""
+              className="close-btn"
+            />
+          )}
+          {currentScreen === 'userAgreement' ? (
+            <UserAgreement
+              setCurrentScreen={setCurrentScreen}
+              isPaymentScreen={donstShowOverlay}
+              handleSignAgreement={handleSignAgreement}
+            />
+          ) : currentScreen === 'planSelection' ? (
             <>
-              <div className="subscription-status primary-font-regular">
-                <img src={SHARED_SVGS.OutlineWarningIcon} width={24} alt="" />{' '}
-                You don't have a active plan to publish campaign
-              </div>
+              {/* {!isPaymentScreen && (
+                <div className="subscription-status primary-font-regular">
+                  <img src={SHARED_SVGS.OutlineWarningIcon} width={24} alt="" />{' '}
+                  You don't have a active plan to publish campaign
+                </div>
+              )} */}
               <PricingScreen
                 plans={plans}
                 features={features}
@@ -56,6 +125,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 handleSuggestPlan={handleSuggestPlan}
                 isLoading={subscribeAPIResponse?.isLoading}
                 selectedPlan={selectedPlan}
+                isPaymentScreen={donstShowOverlay}
+                currentPlan={currentPlan}
               />
             </>
           ) : currentScreen === 'purchasePlan' ? (

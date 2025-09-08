@@ -42,7 +42,15 @@ export const useLoginSignupScreen = () => {
     selectedPlan: '',
     utmSource: '',
     utmCampaign: '',
+    utmCampaignId: '',
+    x_ad_id: '',
+    x_fclid: '',
+    x_gclid: '',
     utmMedium: '',
+    utmContent: '',
+    utmId: '',
+    utmTerm: '',
+    referenceLink: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -115,7 +123,7 @@ export const useLoginSignupScreen = () => {
   };
 
   const onRegister = () => {
-    registerSellerAPI({
+    const payload = {
       ...(sellerDetails?.gstin?.length !== 0
         ? { gstIn: sellerDetails?.gstin }
         : {}),
@@ -141,8 +149,13 @@ export const useLoginSignupScreen = () => {
       businessCategory: sellerDetails?.category,
       mobile: `091${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
-      planCode: 'OND001',
-    });
+      // planCode: 'OND001',
+    };
+
+    if (!payload.companyEmail) {
+      delete payload.companyEmail;
+    }
+    registerSellerAPI(payload);
     // if (planCode === 'custom') {
     //   goToStep(SignUpStepEnum.CONTACT_US);
     // }
@@ -179,6 +192,7 @@ export const useLoginSignupScreen = () => {
             firmName: sellerDetails?.companyName,
             vertical: 'Brand',
             city: sellerDetails?.city,
+            reference_link: sellerDetails?.referenceLink,
             phoneNumber: sellerDetails?.phoneNumber,
             emailAddress: sellerDetails?.emailId,
             stage: 'S3',
@@ -187,6 +201,19 @@ export const useLoginSignupScreen = () => {
             utmMedium: sellerDetails?.utmMedium || '',
             utmCampaign: sellerDetails?.utmCampaign || '',
             tagIds: tagIds,
+            extraFileds: {
+              x_gclid: sellerDetails?.x_gclid,
+              x_fclid: sellerDetails?.x_fclid,
+              x_ad_id: sellerDetails?.x_ad_id,
+              x_campaign_id:
+                sellerDetails?.utmCampaign ||
+                sellerDetails?.utmCampaignId ||
+                '',
+              x_content: sellerDetails?.utmContent,
+              x_term: sellerDetails?.utmTerm,
+              medium_id: sellerDetails?.utmId,
+              reference_link: sellerDetails?.referenceLink,
+            },
           }),
         }
       );
@@ -252,7 +279,6 @@ export const useLoginSignupScreen = () => {
 
       return tagMap[medium ?? ''] || tagMap[source ?? ''] || [11]; // Default fallback
     };
-
     const tagIdsRes = getTagIds(
       sellerDetails?.utmMedium,
       sellerDetails?.utmSource
@@ -340,7 +366,7 @@ export const useLoginSignupScreen = () => {
             city: validateGSTAPIResponse?.data?.address?.dst,
             state: validateGSTAPIResponse?.data?.address?.stcd,
             pinCode: validateGSTAPIResponse?.data?.address?.pncd,
-            tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+            contactName: validateGSTAPIResponse?.data?.address?.bnm,
           };
         });
       }
@@ -354,7 +380,7 @@ export const useLoginSignupScreen = () => {
         city: validateGSTAPIResponse?.data?.address?.dst,
         state: validateGSTAPIResponse?.data?.address?.stcd,
         pinCode: validateGSTAPIResponse?.data?.address?.pncd,
-        tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+        contactName: validateGSTAPIResponse?.data?.address?.bnm,
       });
       navigate('/companyDetails');
     } else if (validateGSTAPIResponse?.isError) {

@@ -15,7 +15,7 @@ import { CommonButton } from '../../components';
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
   onUpdateValue: (key: string, value: string | boolean) => void;
-  sellerDetails: SellerDetails;
+  sellerDetails: Partial<SellerDetails>;
   onOtpVerified: () => void;
 }
 
@@ -101,7 +101,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   } else {
                     value = e.target.value;
                   }
-                  console.log(errorMessage, value, '23 errorMessage');
                   inputErrors?.isError && validateInput(value);
                   if (!isLoginScreen && isNaN(Number(value))) {
                     setErrorMessage('Please enter a valid mobile number');
@@ -157,6 +156,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                     ? isEmpty(loginVal)
                     : isEmpty(loginVal) && loginVal?.length !== 10
                 }
+                spinnerColor="white"
               />
             </>
           )}

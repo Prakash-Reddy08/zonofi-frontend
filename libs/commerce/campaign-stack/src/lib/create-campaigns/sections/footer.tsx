@@ -90,7 +90,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
             </span>
           </div>
         );
-      case 'Customers':
+      case 'Audience':
         return isEmpty(campaignData?.customersIds) ? (
           <div />
         ) : (
@@ -119,7 +119,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
             </span>
           </div>
         );
-      case 'Preview':
+      case 'Settings':
         return (
           <div style={{ alignSelf: 'center' }}>
             {!_.isEmpty(campaignData?.dateError) &&

@@ -1,105 +1,110 @@
 .campaign-jtbd-form {
-    &-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 0.5;
-      height: 85vh;
-      min-width: 66%;
-      margin-right: 20px;
-      overflow: scroll;
-    }
-  
+  &-wrapper {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    overflow-y: scroll;
-    padding-bottom: 60px;
-    &::-webkit-scrollbar {
-      display: none;
+    flex: 0.5;
+    height: 85vh;
+    min-width: 66%;
+    margin-right: 20px;
+    overflow: scroll;
+  }
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: scroll !important;
+  padding-bottom: 60px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &-card {
+    flex-direction: column;
+    padding: 16px;
+    background-color: white;
+    display: flex;
+    gap: 16px;
+
+    &-title {
+      font-family: 'Segoe-UI-VF';
+      font-size: 14px;
+      line-height: 20px;
+      color: #8c8c8c;
+      margin-bottom: 16px;
     }
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  
-    &-card {
-      flex-direction: column;
-      padding: 16px;
-      background-color: white;
-      display: flex;
-      gap: 8px;
-      &-title {
-        font-family: 'Segoe-UI-VF';
-        font-size: 14px;
-        line-height: 20px;
-        color: #8c8c8c;
-        margin-bottom: 16px;
-      }
-  
-      border-radius: 12px;
-      border: 1px solid #d9d9d9;
-    }
-  
-    &-card-content {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    &-search-content {
-      display: flex;
-      align-items: center;
-    }
-  
-    &-radio-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1.5px solid #32a7e8;
-      width: 43%;
-    }
-  
-    &-radio-btn:hover {
-      border: 1.5px solid #32a7e8 !important;
-    }
-  
-    &-radio-text {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-left: 12px;
-      cursor: pointer;
+
+    border-radius: 12px;
+    border: 1px solid #d9d9d9;
+  }
+
+  &-card-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &-search-content {
+    display: flex;
+    align-items: center;
+  }
+
+  &-radio-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1.5px solid #32a7e8;
+    width: 43%;
+  }
+
+  &-radio-btn:hover {
+    border: 1.5px solid #32a7e8 !important;
+  }
+
+  &-radio-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-left: 12px;
+    cursor: pointer;
+  }
+}
+
+.campaign-template-dropDown {
+  .input_text__title {
+    font-size: 14px;
+    padding-bottom: 4px;
+    font-weight: 400;
+    color: var(--text-black-p-black);
+    line-height: 16px;
+    height: 16px;
+    font-family: 'Segoe-UI-VF';
+
+    .input_text__asterisk {
+      color: var(--secondary-red-p-r6);
     }
   }
 
-  .campaign-template-dropDown {
-    .input_text__title {
-        font-size: 14px;
-        padding-bottom: 4px;
-        font-weight: 400;
-        color: var(--text-black-p-black);
-        line-height: 16px;
-        height: 16px;
-        font-family: 'Segoe-UI-VF';
-        .input_text__asterisk {
-            color: var(--secondary-red-p-r6);
-          }
-      }
-      .input_text__error {
-        color: var(--secondary-red-p-r6);
-      }
-      .input_text__focused {
-        color: var(--primary-cyan-prim-p-c6);
-      }
-      
-      .input_label_text_focused {
-        color: #0049b5;
-        background-color: #e6f0ff;
-        padding-top: 4;
-        padding-bottom: 4;
-      }
+  .input_text__error {
+    color: var(--secondary-red-p-r6);
   }
-  
 
+  .input_text__focused {
+    color: var(--primary-cyan-prim-p-c6);
+  }
+
+  .input_label_text_focused {
+    color: #0049b5;
+    background-color: #e6f0ff;
+    padding-top: 4;
+    padding-bottom: 4;
+  }
+}

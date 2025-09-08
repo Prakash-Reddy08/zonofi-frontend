@@ -24,6 +24,7 @@ export const SwipeableCard: React.FC<Props> = ({
   rightButton,
 }) => {
   const {
+    ref,
     translateX,
     resetCard,
     isDragging,
@@ -33,7 +34,7 @@ export const SwipeableCard: React.FC<Props> = ({
   } = useSwipeableCard({ leftButton, rightButton });
 
   return (
-    <div className={`swipeable-card-container ${swipeableClassName}`}>
+    <div ref={ref} className={`swipeable-card-container ${swipeableClassName}`}>
       {leftButton && (
         <div
           className="buttons-container left"

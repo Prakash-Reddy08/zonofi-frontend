@@ -11,13 +11,11 @@ export const CampaignProductList: React.FC<CampaignProductListProps> = ({
   columns,
 }) => {
   return (
-    <div>
-      <AllInclusiveTable
-        columns={columns}
-        data={columnData || []}
-        overrideCellWidth={true}
-        wrapperClassName={'tour-campaign-product-list'}
-      />
-    </div>
+    <AllInclusiveTable
+      columns={columns}
+      data={columnData || []}
+      overrideCellWidth={true}
+      wrapperClassName={'tour-campaign-product-list'}
+    />
   );
 };

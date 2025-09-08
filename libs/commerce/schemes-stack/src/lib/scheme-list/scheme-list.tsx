@@ -44,6 +44,11 @@ interface SchemeListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate?: (id: number) => void;
   onClickEdit?: (id: number) => any;
+  updateSchemeDetails: (
+    shouldDelete: boolean,
+    isActive: boolean,
+    promotionCode: string
+  ) => void;
 }
 
 export const SchemesList: React.FC<SchemeListProps> = ({
@@ -60,6 +65,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   handleNavigate,
   selectedRows,
   onClickEdit,
+  updateSchemeDetails,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
@@ -191,6 +197,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       const isProductDiscount =
         promotionType === 'product_discount' ||
         promotionType === SchemeTypes.PRODUCTDISCOUNT;
+      const startMoment = moment.utc(item?.startsAt);
+      const endMoment = moment.utc(item?.endsAt);
+      const isComingSoon = startMoment.isAfter(moment());
+      const isExpired = endMoment.isBefore(moment());
+
+      console.log(item?.enabled, item?.name, 'enabled Status');
 
       return {
         id: item?.id,
@@ -336,6 +348,77 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                     </TouchableOpacity>
                   )}
                 </Hoverable>
+                {!isComingSoon && !isExpired && (
+                  <Hoverable>
+                    {({ hovered }) => (
+                      <TouchableOpacity
+                        style={[
+                          {
+                            backgroundColor: hovered ? '#4481B41F' : 'white',
+                            paddingLeft: 8,
+                            paddingVertical: 6,
+                            paddingRight: 12,
+                          },
+                        ]}
+                        onPress={() =>
+                          onClickEdit &&
+                          updateSchemeDetails(
+                            false,
+                            item?.enabled,
+                            item?.promotionCode ?? ''
+                          )
+                        }
+                      >
+                        <Text
+                          style={[
+                            {
+                              fontSize: 16,
+                              color: theme.text.primary,
+                              ...theme.fontConfig.regular,
+                            },
+                          ]}
+                          nativeID="generic-table-cell-text"
+                        >
+                          {item?.enabled ? 'De-Activate' : 'Activate'}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </Hoverable>
+                )}
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                          paddingLeft: 8,
+                          paddingVertical: 6,
+                          paddingRight: 12,
+                        },
+                      ]}
+                      onPress={() =>
+                        onClickEdit &&
+                        updateSchemeDetails(
+                          true,
+                          item?.enabled,
+                          item?.promotionCode ?? ''
+                        )
+                      }
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: '#FF0000',
+                          },
+                        ]}
+                        nativeID="generic-table-cell-text"
+                      >
+                        Delete
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
               </div>
             </Popup>
           </div>
@@ -420,14 +503,28 @@ export const getToolTipMap = (scheme: Scheme) => {
   const isComingSoon = startMoment.isAfter(moment());
   const isExpired = endMoment.isBefore(moment());
 
-  const text = isComingSoon ? 'COMING SOON' : isExpired ? 'EXPIRED' : 'ACTIVE';
-  const color = isComingSoon ? '#4481B4' : isExpired ? '#e6564c' : '#4f9e52';
+  const text = isComingSoon
+    ? 'COMING SOON'
+    : isExpired
+    ? 'EXPIRED'
+    : scheme?.enabled
+    ? 'ACTIVE'
+    : 'INACTIVE';
+  const color = isComingSoon
+    ? '#4481B4'
+    : isExpired || !scheme?.enabled
+    ? '#e6564c'
+    : '#4f9e52';
   const image = isComingSoon
     ? SVGS.CommingSoon
     : isExpired
     ? SVGS.Expired
     : SVGS.Active;
-  const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
+  const bgColor = isComingSoon
+    ? '#99c9f0'
+    : isExpired || !scheme?.enabled
+    ? '#F2c9c7'
+    : '#Dffffb';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired

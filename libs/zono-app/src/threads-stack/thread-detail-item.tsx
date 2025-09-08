@@ -3,7 +3,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import { globalStyles, colors } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Switch, Text, TouchableEvent } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 export interface ThreadDetailItemProps {

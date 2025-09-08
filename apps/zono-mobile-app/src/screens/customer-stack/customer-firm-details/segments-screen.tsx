@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { View } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -6,17 +7,17 @@ import {
   colors,
   CustomerStackNavProps,
   globalStyles,
+  RouteSegmentTags,
   ScreenWrapper,
-  SegmentsTagGroup,
   Strings,
   TopHeader,
 } from '@zonofi/zono-app';
 import { FlashList } from '@shopify/flash-list/src';
 import {
-  CustomerSearchResponse,
   CustomerSegment,
   getCurrentChannel,
   getWorkspaceId,
+  Route,
   useAppSelector,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
@@ -24,86 +25,63 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
-export type TagGroup = {
-  title: string;
-  data: CustomerSegment[];
-};
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const SegmentsScreen: React.FC<
   CustomerStackNavProps<'SegmentsScreen'>
-> = ({ navigation, route }) => {
-  const [backdrop, setBackdrop] = useState(false);
-  const [title, setTitle] = useState<string>('');
+> = ({ navigation }) => {
+  const [type, setType] = useState<string>('');
   const [loading, setLoading] = useState(false);
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
   const { customerId, customerCode, channelName } = channel || {};
+  const [customerRouteSegments, setCustomerRouteSegments] = useState<
+    { routes: Route[]; segments: CustomerSegment[] }[]
+  >([]);
 
-  const ShimmerView = createShimmerPlaceholder(LinearGradient);
-  const tagGroupsRef = useRef<TagGroup[]>([]);
-
-  const [getCustomerDetails] = useLazySearchCustomerQuery();
-
-  const convertToTagGroups = (response: CustomerSearchResponse): TagGroup[] => {
-    const result: TagGroup[] = [];
-    for (const key in response) {
-      const value = response[key];
-      if (key === 'routes' || key === 'segments') {
-        result.push({
-          title: key.charAt(0).toUpperCase() + key.slice(1),
-          data: value,
-        });
-      }
-    }
-
-    return result.reverse();
-  };
+  const [getCustomerDetails, getCustomerDetailsResponse] =
+    useLazySearchCustomerQuery();
 
   const fetchData = async () => {
     setLoading(true);
-    const response = await getCustomerDetails({
+    getCustomerDetails({
       workspaceId: workspaceId,
       inviteId: customerId ?? '',
       customerCode: customerCode,
       includeInactive: true,
       includeCFA: true,
+      includeAttributes: true,
+      includeTeamMembers: true,
+      isNoCache: true,
     });
-    tagGroupsRef.current = convertToTagGroups(
-      response.data as CustomerSearchResponse
-    );
-    setLoading(false);
-    forceUpdate();
   };
-
-  const forceUpdate = React.useReducer(() => ({}), {})[1] as () => void;
 
   useEffect(() => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (
+      getCustomerDetailsResponse.isSuccess &&
+      getCustomerDetailsResponse.data
+    ) {
+      const { segments, routes } = getCustomerDetailsResponse.data;
+      setCustomerRouteSegments([{ routes, segments }]);
+      setLoading(false);
+    } else if (getCustomerDetailsResponse.isError) {
+      setLoading(false);
+    }
+  }, [getCustomerDetailsResponse]);
+
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
 
-  useEffect(() => {
-    if (title && backdrop) {
-      bottomSheetModalRef.current?.present();
-    }
-  }, [title, backdrop]);
-
-  const showBottomSheetModal = (clickedTitle: string) => {
-    setTitle(clickedTitle); // will trigger the useEffect
-    setBackdrop(true);
-  };
-
-  const hideBottomSheetModal = (isReFetch = false) => {
-    setBackdrop(false);
-    bottomSheetModalRef.current?.close();
-    if (isReFetch) {
-      fetchData();
-    }
+  const onPlusIconPress = (type: string) => {
+    setType(type);
+    bottomSheetModalRef.current?.present();
   };
 
   return (
@@ -126,33 +104,38 @@ export const SegmentsScreen: React.FC<
               visible={false}
               shimmerStyle={[
                 globalStyles.borderRd8,
-                globalStyles.mT10,
+                globalStyles.mT16,
                 globalStyles.alignSelfCenter,
               ]}
             />
           ))
       ) : (
         <FlashList
-          data={tagGroupsRef.current}
-          keyExtractor={(item) => item.title}
+          data={customerRouteSegments}
+          keyExtractor={(item, index) => index.toString()}
           estimatedItemSize={20}
           renderItem={({ item }) => (
-            <SegmentsTagGroup
-              title={item.title}
-              data={item.data}
-              showBottomSheetModal={showBottomSheetModal}
-            />
+            <View style={[globalStyles.m16, globalStyles.gap16]}>
+              <RouteSegmentTags
+                title="Routes"
+                data={item.routes}
+                onPlusIconPress={() => onPlusIconPress('Route')}
+              />
+              <RouteSegmentTags
+                title="Segments"
+                data={item.segments}
+                onPlusIconPress={() => onPlusIconPress('Segment')}
+              />
+            </View>
           )}
         />
       )}
 
       <AssignSegmentsOrRoutesModal
         ref={bottomSheetModalRef}
-        backdrop={backdrop}
-        onBackDropClick={hideBottomSheetModal}
-        customerId={customerId || ''}
-        title={title}
-        addedChannelData={tagGroupsRef.current}
+        type={type}
+        onClose={() => bottomSheetModalRef.current?.close()}
+        refetchData={fetchData}
       />
     </ScreenWrapper>
   );

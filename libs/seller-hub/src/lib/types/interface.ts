@@ -1,3 +1,5 @@
+import { ConversationData } from '@zonofi/zono-money-store';
+
 export interface PriceUpdatedProduct {
   productId: number;
   pvId: number;
@@ -32,9 +34,27 @@ export interface ChipDataItem {
   selected: boolean;
 }
 
+export interface ChipFilterSection {
+  items: ChipDataItem[];
+  onItemPress: (item: ChipDataItem) => void;
+}
+
 export interface ModalContentItemData {
   icon: JSX.Element;
   title: string;
   description?: string;
   onPress: () => void;
+  isSelected?: boolean;
+}
+
+export type ConvervationModalVariant =
+  | 'none'
+  | 'assign'
+  | 'update-status'
+  | 'more';
+
+export interface ConversationModalState {
+  variant: ConvervationModalVariant;
+  open: boolean;
+  conversation: ConversationData;
 }

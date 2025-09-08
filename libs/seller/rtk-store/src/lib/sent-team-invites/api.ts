@@ -125,6 +125,24 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    getSupportUser: builder.query<any, any>({
+      query(args) {
+        return {
+          url: `/admin/user/${args?.supportUserId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    updateSupportUser: builder.mutation<any, any>({
+      query(params) {
+        return {
+          url: `/admin/user/edit`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
+
     inactiveSupportUser: builder.mutation<any, any>({
       query(params) {
         return {
@@ -314,4 +332,6 @@ export const {
   useDeleteTeamMemberMutation,
   useLazyGetPrincipalUserQuery,
   useUpdatePrincipalUserMutation,
+  useLazyGetSupportUserQuery,
+  useUpdateSupportUserMutation,
 } = sentTeamsInvitesApi;

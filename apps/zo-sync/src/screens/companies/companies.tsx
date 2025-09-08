@@ -148,7 +148,7 @@ export const Companies: React.FC = () => {
                 >
                   <button
                     onClick={() => SyncData(true, false, null, true)}
-                    disabled={Syncing}
+                    disabled={Syncing || orderLoading}
                   >
                     {Syncing ? 'Syncing...' : 'Import Data'}
                   </button>
@@ -164,7 +164,7 @@ export const Companies: React.FC = () => {
                 >
                   <button
                     onClick={() => SyncOrder(true, false, null, true)}
-                    disabled={orderLoading}
+                    disabled={Syncing || orderLoading}
                   >
                     {orderLoading ? 'Exporting...' : 'Export Orders'}
                   </button>
@@ -238,7 +238,11 @@ export const Companies: React.FC = () => {
                         </h2>
                         {company.name === companyNamePrev && (
                           <div className="sync-warning">
-                            <h3 className="infoCompany">Last Synced.</h3>
+                            <h3 className="infoCompany">
+                              {Syncing && company.name === companyName
+                                ? 'Syncing...'
+                                : 'Last Synced.'}
+                            </h3>
                           </div>
                         )}
 
@@ -279,12 +283,6 @@ export const Companies: React.FC = () => {
                       </div>
                     </div>
 
-                    {Syncing && company.name === companyName && (
-                      <span className="sync-status">
-                        {company.name} Syncing...
-                      </span>
-                    )}
-
                     {isActive && uploadedBatches < totalBatches && (
                       <div className="progress-container">
                         Importing
@@ -308,13 +306,19 @@ export const Companies: React.FC = () => {
                         title={
                           company.status === 'Disconnected'
                             ? 'Company is disconnected'
+                            : Syncing || orderLoading
+                            ? 'Sync operation in progress, please wait...'
                             : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
                         }
                       >
                         <span
                           className="arrow down"
                           onClick={() => {
-                            if (company.status !== 'Disconnected') {
+                            if (
+                              company.status !== 'Disconnected' &&
+                              !Syncing &&
+                              !orderLoading
+                            ) {
                               setSelectedCompany(company);
                               SyncData(true, false, company);
                             }
@@ -327,16 +331,24 @@ export const Companies: React.FC = () => {
                             height: '32px',
                             borderRadius: '50%',
                             backgroundColor:
-                              company.status === 'Disconnected'
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
                                 ? '#e0e0e0'
                                 : '#f5f5f5',
                             cursor:
-                              company.status === 'Disconnected'
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
                                 ? 'not-allowed'
                                 : 'pointer',
                             transition: 'background-color 0.2s',
                             opacity:
-                              company.status === 'Disconnected' ? '0.5' : '1',
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
+                                ? '0.5'
+                                : '1',
                           }}
                         >
                           <img
@@ -350,13 +362,19 @@ export const Companies: React.FC = () => {
                         title={
                           company.status === 'Disconnected'
                             ? 'Company is disconnected'
+                            : Syncing || orderLoading
+                            ? 'Sync operation in progress, please wait...'
                             : 'Click to Export Sales Orders'
                         }
                       >
                         <span
                           className="arrow up"
                           onClick={() => {
-                            if (company.status !== 'Disconnected') {
+                            if (
+                              company.status !== 'Disconnected' &&
+                              !Syncing &&
+                              !orderLoading
+                            ) {
                               setSelectedCompany(company);
                               SyncOrder(true, false, company);
                             }
@@ -369,16 +387,24 @@ export const Companies: React.FC = () => {
                             height: '32px',
                             borderRadius: '50%',
                             backgroundColor:
-                              company.status === 'Disconnected'
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
                                 ? '#e0e0e0'
                                 : '#f5f5f5',
                             cursor:
-                              company.status === 'Disconnected'
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
                                 ? 'not-allowed'
                                 : 'pointer',
                             transition: 'background-color 0.2s',
                             opacity:
-                              company.status === 'Disconnected' ? '0.5' : '1',
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
+                                ? '0.5'
+                                : '1',
                           }}
                         >
                           <img

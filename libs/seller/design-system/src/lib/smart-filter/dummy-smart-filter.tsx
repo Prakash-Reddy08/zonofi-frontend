@@ -134,7 +134,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     treeInputItemOptions,
     listInputItemOptionsWithSearch,
   });
-  console.log(selectedFilterTab, 'selectedFilterTab');
+
   const importSource = [
     {
       id: 'upload',
@@ -793,6 +793,12 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
 
   const getListInputItem = () => {
     if (SiftScreenType && filtersToRenderFromSift) {
+      console.log(
+        SiftScreenType,
+        filtersToRenderFromSift,
+        Object?.keys(filtersToRenderFromSift),
+        'check4'
+      );
       return Object?.keys(filtersToRenderFromSift)?.map((key) => {
         const filterArr = filtersToRenderFromSift?.[key];
         console.log(filterArr, 'return the filterArr');
@@ -1196,6 +1202,17 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     );
   };
 
+  function getEnumKeyByValue<T extends Record<string, string>>(
+    enumObj: T,
+    value: string
+  ): keyof T | undefined {
+    return (
+      (Object.entries(enumObj).find(
+        ([_, val]) => val === value
+      )?.[0] as keyof T) || undefined
+    );
+  }
+
   const getListInputItemWithSearch = () => {
     return (
       listInputItemOptionsWithSearch
@@ -1208,6 +1225,10 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               <ListItemWithSearchFilter
                 type={key}
                 siftScreenType={SiftScreenType}
+                filterKeyName={getEnumKeyByValue(
+                  ListInputItemOptionsWithSearch,
+                  key
+                )}
               />
             ),
           };
@@ -1238,6 +1259,8 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
           SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
           SiftScreenEnum.SUPPLY_TRACKER,
+          SiftScreenEnum.CAMPAIGN_ATTEMPTS,
+          SiftScreenEnum.TYPEBOT_USER_RESPONSES,
         ].includes(SiftScreenType)
       ) {
         listArray = getListInputItem()?.filter((item) => {
@@ -1445,7 +1468,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
             </span>
             <button>
               <div
-                className="threads-filter-apply-btn "
+                className="filter-apply-btn"
                 onClick={() => {
                   dispatch(updateAppliedFilters());
                   if (SiftScreenType) {

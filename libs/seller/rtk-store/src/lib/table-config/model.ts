@@ -167,11 +167,14 @@ export type ChatActionSendInvoicesColumnKey =
   | 'action';
 
 export type ChatActionViewInvoiceColumnKey =
-  | 'skuCode'
+  // | 'skuCode'
   | 'productTitle'
   // | 'batchAndExpiryDate'
   // | 'pts'
-  | 'orderedQuantity'
+  | 'totalAmount'
+  | 'discount'
+  | 'price'
+  // | 'orderedQuantity'
   | 'invoicedQuantity'
   | 'taxAmount'
   | 'invoicedAmount';
@@ -1385,9 +1388,11 @@ export type UPIIdColumnKey =
   | 'settings';
 
 export type SupportCustomersColumnKey =
+  | 'action'
   | 'customerName'
   | 'customerCode'
   | 'select'
+  | 'accountStatus'
   | 'role';
 
 export type SupportUserManageAccessColumnKey =

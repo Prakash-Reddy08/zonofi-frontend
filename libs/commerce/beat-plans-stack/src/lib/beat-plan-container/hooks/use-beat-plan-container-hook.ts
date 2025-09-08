@@ -125,7 +125,7 @@ export const useBeatPlanRouteContainerHook = () => {
 
   const fetchAllGroups = () => {
     getAllGroups({
-      customerGroupType: 'ROUTE',
+      customerGroupTypes: ['ROUTE'],
       sellerWorkspaceId: workspaceId,
     });
   };
@@ -963,7 +963,7 @@ export const useBeatPlanRouteContainerHook = () => {
     setActivePerodic,
     selectedDateRange,
     setIsDropdownOpen,
-    folders: allGroupsResponse?.data?.folders ?? [],
+    folders: allGroupsResponse?.data?.[0]?.folders ?? [],
     onCreateBeatPlan,
     onBeatChange,
     onAddmiscellaneousItem,

@@ -1,45 +1,87 @@
 import {
-  AssignModal,
+  ChipFilters,
   ConversationList,
+  ConversationsModalGroup,
+  DateRangeFilter,
+  useGetCommonConverationFunctions,
   useGetConversationList,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
 import React from 'react';
+import { DateRangeState } from '@zonofi/zono-money-store';
 
 export const ConversationListScreen: React.FC = () => {
   const {
     conversationsData,
-    onAssignTeamMemberPress,
-    modalState,
-    onCloseModal,
-    assignedTeamMembers,
     onScroll,
     lastItemRef,
     isPageLoading,
     isLoading,
     updateConversations,
+    chips,
+    appliedDateRange,
+    applyNewDateRange,
+    filterPage,
+    setFilterPage,
+    showFilter,
+    setShowFilter,
   } = useGetConversationList();
+
+  const {
+    findStatusCategory,
+    onActionPress,
+    modalState,
+    onCloseModal,
+    findTagType,
+  } = useGetCommonConverationFunctions();
 
   return (
     <BaseLayout
-      headerProps={{ title: 'Conversations' }}
+      headerProps={{
+        title: 'Conversations',
+        rightIcons: [
+          {
+            icon: (
+              <DateRangeFilter
+                dateRange={appliedDateRange}
+                setDateRange={(datesRange) => {
+                  applyNewDateRange(datesRange as DateRangeState);
+                }}
+                handleCustomRange={() => {
+                  setFilterPage('DateRange');
+                  setShowFilter(true);
+                }}
+              />
+            ),
+            allowCustomStyle: true,
+          },
+        ],
+      }}
       screenProps={{ onScroll }}
+      filterProps={{
+        chipFilters: <ChipFilters sections={chips} />,
+      }}
     >
       <ConversationList
         data={conversationsData}
-        onAssignTeamMemberPress={onAssignTeamMemberPress}
+        onActionPress={onActionPress}
         onScroll={onScroll}
         lastItemRef={lastItemRef}
         isPageLoading={isPageLoading}
         isLoading={isLoading}
+        findStatusCategory={findStatusCategory}
+        findTagType={findTagType}
       />
-      <AssignModal
-        open={modalState.open && modalState.variant === 'assign'}
-        onClose={onCloseModal}
-        customerName={modalState.customerName}
-        conversationId={modalState.conversationId}
-        assignedTeamMembers={assignedTeamMembers}
+      <ConversationsModalGroup
+        modalState={modalState}
+        onCloseModal={onCloseModal}
         updateConversations={updateConversations}
+        onActionPress={onActionPress}
+        filterState={{
+          open: showFilter,
+          page: filterPage ?? '',
+          close: () => setShowFilter(false),
+        }}
       />
     </BaseLayout>
   );

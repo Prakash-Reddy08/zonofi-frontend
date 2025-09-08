@@ -32,7 +32,7 @@ export const useSignUpNow = ({
 }: {
   onOtpVerified: () => void;
   onUpdateValue: (key: string, value: string | boolean) => void;
-  sellerDetails: SellerDetails;
+  sellerDetails: Partial<SellerDetails>;
 }) => {
   const navigate = useNavigate();
 
@@ -266,8 +266,16 @@ export const useSignUpNow = ({
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
       setIsLoading(false);
-      if (verifyOtpAPIResponse?.data?.alertMessage) {
-        setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
+      if (
+        verifyOtpAPIResponse.data.attemptsLeft === 0 ||
+        verifyOtpAPIResponse?.data?.alertMessage ||
+        verifyOtpAPIResponse.data?.message
+      ) {
+        setErrorMessage(
+          verifyOtpAPIResponse?.data?.alertMessage ||
+            verifyOtpAPIResponse.data?.message ||
+            ''
+        );
       } else {
         // Encrypt sensitive data before redirect
         if (sellerDetails.isEmail) {
@@ -292,7 +300,6 @@ export const useSignUpNow = ({
         if (baseUrl.endsWith('/')) {
           baseUrl = baseUrl.slice(0, -1);
         }
-        console.log('baseUrl: ', baseUrl);
         // window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
         dispatch(authenticate());
       }
@@ -379,7 +386,6 @@ export const useSignUpNow = ({
         }
       }
     } else if (resendOTPResponse.isError) {
-      console.log('resendOTPResponse: ', resendOTPResponse);
       //@ts-ignore
       if (resendOTPResponse?.error?.status === 404) {
         // Only allow email on login screen

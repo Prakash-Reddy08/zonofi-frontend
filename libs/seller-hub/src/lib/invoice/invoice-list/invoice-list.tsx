@@ -1,8 +1,7 @@
-import React, { useEffect } from 'react';
-import { Text, View } from '../../common';
+import React from 'react';
+import { View } from '../../common';
 import {
   ChipFilters,
-  CommonButton,
   EmptyStateView,
   ListSkeleton,
   SpinnerLoader,
@@ -10,29 +9,15 @@ import {
 import { isEmpty } from 'lodash';
 import { InvoiceCard } from '../invoice-card';
 import {
-  clearSelectedItemIds,
-  clearSelectedItemsMap,
-  dispatch,
   getSelectedItemIds,
   Invoice,
-  OrderSearchParameter,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { SELLER_WEBAPP_ROUTES } from '../../constants';
-import { useNavigate } from 'react-router-dom';
 import { SVGS } from '../../assets';
 
 interface InvoiceScreenProps {
   isLoading: boolean;
   invoiceData: Invoice[];
-  chips: {
-    items: {
-      id: string;
-      value: string;
-      selected: boolean;
-    }[];
-    onItemPress: ({ id }: { id: string }) => void;
-  }[];
   emptyStateMap?: Record<
     string,
     {
@@ -41,51 +26,54 @@ interface InvoiceScreenProps {
     }
   >;
   lastPath: string | undefined;
-  searchParameter: OrderSearchParameter;
-  searchResult: Invoice[];
-  dataToRender: Invoice[];
   onInvoiceItemPress: (invoice: Invoice) => void;
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
   pageNo: number;
   isPageLoading: boolean;
-  selectInvoice?: boolean;
   setSelectInvoice?: React.Dispatch<React.SetStateAction<boolean>>;
   handleSendBulkInvoice: () => void;
-  onSelectAllPress: (invoiceData: Invoice[]) => void;
+  showSelection?: boolean;
+  selectionModeEnabled?: boolean;
+  searchKey: string;
+  showSearch: boolean;
+  onSearchCancel: () => void;
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   isLoading,
   invoiceData,
-  chips,
-  searchParameter,
-  searchResult,
-  dataToRender,
   onInvoiceItemPress,
-  onSelectAllPress,
   lastItemRef,
   pageNo,
   isPageLoading,
-  selectInvoice,
   setSelectInvoice,
+  showSelection,
+  selectionModeEnabled = false,
+  searchKey,
+  showSearch,
+  onSearchCancel,
 }) => {
-  const navigate = useNavigate();
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
-
-  useEffect(() => {
-    console.log('invoiceData : ', invoiceData);
-  }, [invoiceData]);
 
   return isLoading ? (
     <ListSkeleton />
   ) : (
     <>
-      <ChipFilters sections={chips} />
+      {!showSearch && searchKey.length > 0 && (
+        <div className="invoice-search-info font-regular">
+          <div>
+            RESULTS FOR{' '}
+            <span className="font-semibold">{`"${searchKey}"`}</span>
+          </div>
+          <div className="clear-btn font-semibold" onClick={onSearchCancel}>
+            CLEAR
+          </div>
+        </div>
+      )}
+
       <View
         className={`invoice-list-content ${
-          selectInvoice && selectedInvoiceIds?.length
-            ? 'invoice-list-content-selected'
-            : ''
+          selectedInvoiceIds?.length > 0 ? 'invoice-list-content-selected' : ''
         }`}
       >
         {isEmpty(invoiceData) ? (
@@ -94,75 +82,16 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
             message={'No Invoices Found'}
           />
         ) : (
-          <>
-            <Text
-              className="invoice-list-content-select-invoice font-semibold"
-              onPress={() => {
-                !selectInvoice
-                  ? setSelectInvoice?.((prev) => !prev)
-                  : selectedInvoiceIds?.length > 0
-                  ? (() => {
-                      dispatch(clearSelectedItemIds());
-                      dispatch(clearSelectedItemsMap());
-                    })()
-                  : onSelectAllPress(dataToRender as Invoice[]);
-              }}
-            >
-              {!selectInvoice
-                ? 'Select'
-                : selectedInvoiceIds?.length > 0
-                ? 'Unselect All'
-                : 'Select All'}
-            </Text>
-            {['invoiceId', 'customerId'].includes(
-              searchParameter?.parameterId
-            ) &&
-              searchParameter?.value.length > 0 &&
-              searchResult && (
-                <Text className="invoice-list-content-search-result font-regular">
-                  {searchResult?.length} result
-                  {searchResult?.length > 1 ? 's' : ''} found for "
-                  <Text className="font-semibold">
-                    {searchParameter?.value}
-                  </Text>
-                  "
-                </Text>
-              )}
-
-            {(dataToRender as Invoice[])?.map((invoiceItem: Invoice) => (
-              <InvoiceCard
-                key={invoiceItem.id}
-                invoiceItem={invoiceItem}
-                onInvoiceItemPress={onInvoiceItemPress}
-                showSelection={selectInvoice}
-                setSelectInvoice={setSelectInvoice}
-              />
-            ))}
-
-            {selectInvoice && (
-              <View className="invoice-list-content-footer">
-                <CommonButton
-                  text="Cancel"
-                  buttonStyle="invoice-list-content-footer-cancel-btn"
-                  textStyle="invoice-list-content-footer-cancel-btn-text font-semibold"
-                  onPress={() => {
-                    setSelectInvoice?.(false);
-                    dispatch(clearSelectedItemIds());
-                    dispatch(clearSelectedItemsMap());
-                  }}
-                />
-                <CommonButton
-                  text="Continue"
-                  disabled={selectedInvoiceIds?.length < 1}
-                  buttonStyle="invoice-list-content-footer-send-btn"
-                  textStyle="invoice-list-content-footer-send-btn-text font-semibold"
-                  onPress={() =>
-                    navigate(SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES)
-                  }
-                />
-              </View>
-            )}
-          </>
+          invoiceData?.map((invoiceItem) => (
+            <InvoiceCard
+              key={invoiceItem.id}
+              invoiceItem={invoiceItem}
+              onInvoiceItemPress={onInvoiceItemPress}
+              showSelection={showSelection}
+              setSelectInvoice={setSelectInvoice}
+              selectionModeEnabled={selectionModeEnabled}
+            />
+          ))
         )}
 
         <View ref={lastItemRef} />

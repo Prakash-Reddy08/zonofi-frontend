@@ -1,11 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { DocumentResponse } from '@zonofi/seller-rtk-store';
 import { getDocTypeIcon } from '@zonofi/chats-native';
 import { titleTruncate } from '@zonofi/common';
 import { DownloadItem } from '../../common';
+import { Strings } from '../../locales';
 
 interface InvoiceMediaProps {
   docs: DocumentResponse[];

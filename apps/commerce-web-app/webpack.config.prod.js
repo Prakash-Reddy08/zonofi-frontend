@@ -70,7 +70,7 @@ module.exports = composePlugins(
     //   })
     // );
 
-    config.optimization.minimize = true;
+    config.optimization.minimize = false;
 
     // config.optimization.minimizer = [
     //   new TerserPlugin({

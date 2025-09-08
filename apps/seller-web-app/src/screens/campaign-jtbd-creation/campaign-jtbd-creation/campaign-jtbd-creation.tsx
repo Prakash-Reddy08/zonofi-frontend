@@ -13,6 +13,7 @@ import {
   getWorkspace,
   updateIsPaymentModalOpen,
   updateIsWabaSetupDrawerOpen,
+  updateOverlay,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -53,6 +54,7 @@ export const CampaignJTBDCreation: React.FC = () => {
               ...globalStyles.flexRowAlCenter,
             }}
             onClick={() => {
+              dispatch(updateOverlay(false));
               dispatch(updateIsPaymentModalOpen(true));
               // dispatch(updateIsWabaSetupDrawerOpen(true));
             }}
@@ -69,11 +71,10 @@ export const CampaignJTBDCreation: React.FC = () => {
         )}
 
         <span>
-          Let us still publish the test campaign and review the customer
-          experience here{' '}
-          <span role="img" aria-label="rocket">
+          You can still publish a test campaign and see how it works.
+          {/* <span role="img" aria-label="rocket">
             🚀
-          </span>
+          </span> */}
         </span>
       </div>
       <div className="campaign-jtbd-creation-body">

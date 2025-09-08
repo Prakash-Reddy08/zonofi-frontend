@@ -3,9 +3,10 @@ import { ActionCard } from '../common';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
 import { useNavigation } from '@react-navigation/native';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { getCurrentTrip, useAppSelector } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
+import { Strings } from '../locales';
 
 interface Props {
   showClockinModal: (text?: string) => void;

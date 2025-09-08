@@ -2,23 +2,21 @@ import { getConfigValue } from '@zonofi/common';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
+  AddressParam,
   CustomerInviteDetailsResponse,
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
+  updateCheckoutNotes,
   updateCurrentTooltipIndex,
   updateisSimulation,
   updateIsTourActive,
+  updateShippingAddress,
   useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
-import {
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -39,6 +37,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const firmName = searchParams.get('firmName');
   const pvIds = searchParams.get('pvIds');
   const productId = searchParams.get('productId');
+  const categoryId = searchParams.get('categoryId');
   const pvId = searchParams.get('pvId');
   const userId = searchParams.get('userId');
   const isSimulation = searchParams.get('isSimulation');
@@ -48,6 +47,14 @@ export const InviteLoadingScreen: React.FC = () => {
     ...searchParams.getAll('docNumber'),
   ];
   const isMember = searchParams.get('isMember') === 'true';
+  const addressParam = searchParams.get('address');
+  const notesParam = searchParams.get('notes');
+
+  const address = JSON.parse(addressParam) as AddressParam;
+  const notes = JSON.parse(notesParam);
+
+  console.log('notesParam: ', notesParam);
+  console.log('notes: ', notes);
 
   const [error, setError] = useState({
     show: false,
@@ -56,6 +63,31 @@ export const InviteLoadingScreen: React.FC = () => {
   });
 
   const [recordEngagement] = useRecordEngagementMutation();
+
+  useEffect(() => {
+    if (notes && notes?.length !== 0) {
+      dispatch(updateCheckoutNotes(notes));
+    }
+  }, [notes]);
+
+  useEffect(() => {
+    if (address) {
+      const shippingdecodedAddress = {
+        fullName: '',
+        company: '',
+        streetLine1: address?.address || '',
+        streetLine2: '',
+        city: '',
+        province: '',
+        postalCode: '',
+        countryCode: '',
+        phoneNumber: '',
+        latitude: address?.latitude || 0,
+        longitude: address?.longitude || 0,
+      };
+      dispatch(updateShippingAddress(shippingdecodedAddress));
+    }
+  }, [address]);
 
   useEffect(() => {
     console.log('1st console log');
@@ -75,6 +107,11 @@ export const InviteLoadingScreen: React.FC = () => {
 
   useEffect(() => {
     console.log('2nd consle log');
+    if (isSimulation === 'true') {
+      dispatch(updateisSimulation(true));
+      dispatch(updateIsTourActive(true));
+      dispatch(updateCurrentTooltipIndex(0));
+    }
     if (redirectUrl) {
       getRedirectUrl();
     } else if (inviteId || target === 'es') {
@@ -177,17 +214,18 @@ export const InviteLoadingScreen: React.FC = () => {
             );
           } else if (target) {
             if (target === 'catalog') {
-              const isSimulationState = isSimulation === 'true' ? true : false;
-              dispatch(updateisSimulation(isSimulationState));
-              dispatch(updateIsTourActive(isSimulationState));
-              if (isSimulationState) {
-                dispatch(updateCurrentTooltipIndex(0));
+              let params = [];
+              if (categoryId) {
+                params?.push(`categoryId=${categoryId}`);
               }
               if (pvIds) {
-                navigate(`${WEBROUTES.CATALOGUE}?pvIds=${pvIds}`);
-              } else {
-                navigate(`${WEBROUTES.CATALOGUE}`);
+                params?.push(`pvIds=${pvIds}`);
               }
+              navigate(
+                `${WEBROUTES.CATALOGUE}${
+                  params?.length !== 0 ? '?' : ''
+                }${params?.join('&')}`
+              );
             } else if (target === 'kyc') {
               navigate(`${WEBROUTES.GST_SCREEN}`);
             } else {

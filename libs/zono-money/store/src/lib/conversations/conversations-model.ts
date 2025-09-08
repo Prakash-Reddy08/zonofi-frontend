@@ -1,14 +1,24 @@
+import { MessagePayload } from '@zonofi/common/schema/message/inferface';
 export interface ConversationListRequest {
   sellerWorkspaceId: string;
+  limit: number;
+  lastMessageAt?: string;
+  assigneeId?: string;
+  category?: string;
+  startDate?: string; // Start date for filtering (ISO string)
+  endDate?: string; // End date for filtering (ISO string)
+  assignedToMe?: boolean;
 }
 
 export interface ConversationListResponse {
   success: boolean;
   data: ConversationData[];
   message: string;
+  pagination: ConversationPagination;
 }
 
 export interface ConversationData {
+  customerPhone?: string;
   customerName?: string;
   metadata: ConversationMetadata;
   lastMessageAt: string;
@@ -19,17 +29,24 @@ export interface ConversationData {
   conversationId: string;
   workspaceId: string;
   customerId: string;
+  summary?: string;
 }
 
 interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
-  tags: unknown[];
+  tags: string[];
+  customerType?: 'new' | 'new_lead';
 }
 
-export enum ConversationStatusGroup {
-  OPEN = 'open',
-  INPROGRESS = 'inprogress',
-  CLOSED = 'closed',
+interface ConversationPagination {
+  hasMore: boolean;
+  nextCursor: NextCursor;
+  total: number;
+}
+
+interface NextCursor {
+  lastMessageAt: string;
+  startKey: string;
 }
 
 export interface UpdateConversationStatusRequest {
@@ -53,4 +70,86 @@ export interface UpdateConversationResponse {
   data: ConversationData;
   message: string;
   success: boolean;
+}
+
+export interface ConversationStatusResponse {
+  statuses: Status[];
+  workspaceId: string;
+  totalCount: number;
+}
+
+export enum ConversationStatusGroup {
+  OPEN = 'Open',
+  INPROGRESS = 'InProgress',
+  CLOSED = 'Close',
+}
+
+interface Status {
+  status: string;
+  category: ConversationStatusGroup;
+}
+
+export interface ConversationMessagesRequest {
+  conversationId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface ConversationMessagesResponse {
+  success: boolean;
+  data: ConversationMessage[];
+  message: string;
+}
+
+export enum MsgError {
+  REENGAGEMENT_ERROR = 'REENGAGEMENT_ERROR',
+}
+
+export interface MsgStats {
+  REENGAGEMENT_ERROR: {
+    dateTime: string;
+    description: string;
+  };
+  error: {
+    dateTime: string;
+    type: MsgError;
+    description: 'Re-engagement message';
+  };
+}
+
+export interface ConversationMessage {
+  entityType: string;
+  stats: MsgStats;
+  workspace_entityType_entityId: string;
+  created_at: string;
+  attemptId: string;
+  entityId: string;
+  pubnubMessage: MessagePayload;
+  message: any;
+  conversationId: string;
+  workspaceId: string;
+  sid: string;
+  entityType_entityId: string;
+  update_at: string;
+  channelId: string;
+  timetoken: string;
+  workspace_entityType: string;
+  customerId: string;
+}
+
+export interface MessageMediaRequest {
+  fileName: string;
+  type: string;
+  method: 'GET' | 'PUT';
+  channelId?: string;
+  messageId?: string;
+  contentType: string;
+  userId?: string;
+}
+
+export interface PublishMessagePayload {
+  sellerWorkspaceId: string;
+  conversationId?: string;
+  channelId?: string;
+  inviteIds?: string[];
+  message: MessagePayload;
 }

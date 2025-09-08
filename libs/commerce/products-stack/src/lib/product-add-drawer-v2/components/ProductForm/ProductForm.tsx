@@ -130,6 +130,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       listHeadDivisionAPI(selectedPrincipal.sellerId);
       listDivisionAPI({
         workspaceId: selectedPrincipal.sellerId,
+        sortBy: 'createdDate',
       });
     }
   }, [selectedPrincipal?.sellerId]);
@@ -572,7 +573,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     value: formData.sku,
                     onChange: (e: { target: { value: string } }) =>
                       handleInputChange('sku', e.target.value),
-                    maxLength: 12,
+                    maxLength: 18,
                   }}
                   required={true}
                   error={!!errors.skuCode}
@@ -580,7 +581,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   showIcon
                   endAdornment={
                     <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-                      {formData.sku?.length || 0}/12
+                      {formData.sku?.length || 0}/18
                     </span>
                   }
                   onFocus={() => setIsFocused(true)}

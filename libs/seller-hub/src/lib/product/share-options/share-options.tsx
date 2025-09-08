@@ -21,7 +21,6 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
 
     try {
       const shareReponse = await navigator.share(data);
-      console.log('received response', shareReponse);
       setShareStatus('Content shared successfully!');
     } catch (error: any) {
       if (error.name === 'AbortError') {

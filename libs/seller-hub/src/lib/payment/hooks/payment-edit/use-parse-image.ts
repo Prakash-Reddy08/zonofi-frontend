@@ -17,7 +17,6 @@ import dayjs from 'dayjs';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 interface UseParseImageFileProps {
-  selectedMedia?: FileUploadOutput;
   setPaymentState: Dispatch<
     SetStateAction<{
       paymentMode: PaymentModeType | null;
@@ -30,12 +29,15 @@ interface UseParseImageFileProps {
       imageIdToParse?: number;
     }>
   >;
+  selectedMedia?: FileUploadOutput;
+  uploadedMedia?: FileUploadOutput[];
 }
 
 export const useParseImageFile = ({
   selectedMedia,
   setPaymentState,
   setImageParseState,
+  uploadedMedia,
 }: UseParseImageFileProps) => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [publishToBot, publishToBotRes] = usePublishToBotMutation();
@@ -140,7 +142,7 @@ export const useParseImageFile = ({
         dispatch(
           updateEditPaymentDetails({
             paymentDetails: fieldStateArray,
-            paymentMedia: selectedMedia ? [selectedMedia] : [],
+            paymentMedia: uploadedMedia ? uploadedMedia : [],
             paymentInvoice: [],
           })
         );

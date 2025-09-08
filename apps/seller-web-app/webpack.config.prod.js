@@ -85,7 +85,7 @@ module.exports = composePlugins(
     //   })
     // );
 
-    config.optimization.minimize = true;
+    config.optimization.minimize = false;
 
     config.module.rules.push(
       {

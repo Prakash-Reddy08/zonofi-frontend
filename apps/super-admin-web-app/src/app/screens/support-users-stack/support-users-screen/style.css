@@ -15,17 +15,3 @@
   background-color: #4481b41a;
   border: 1px solid #4481b480;
 }
-.super-admin-manage-access-container {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 4px;
-  &-img {
-    width: 20px;
-    height: 20px;
-  }
-  &-text {
-    color: #000000;
-    gap: 8px;
-  }
-}

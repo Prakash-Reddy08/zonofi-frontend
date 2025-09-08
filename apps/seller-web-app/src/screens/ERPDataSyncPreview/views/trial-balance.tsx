@@ -99,10 +99,10 @@ export const TrialBalance: React.FC<TrialBalanceProps> = ({
           }}
           search={{}}
           heading={{ text: 'Trial Balance' }}
-          subHeading={{
-            text: 'Please map these below products with the Zotok products for synchronization and better experience.',
-            textColor: '#44546F',
-          }}
+          //   subHeading={{
+          //     text: 'Please map these below products with the Zotok products for synchronization and better experience.',
+          //     textColor: '#44546F',
+          //   }}
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>

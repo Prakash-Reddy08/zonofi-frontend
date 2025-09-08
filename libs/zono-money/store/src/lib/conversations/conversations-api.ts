@@ -2,10 +2,17 @@ import { zonoApi } from '../api';
 import {
   ConversationListRequest,
   ConversationListResponse,
+  ConversationMessagesRequest,
+  ConversationMessagesResponse,
+  ConversationStatusGroup,
+  ConversationStatusResponse,
+  MessageMediaRequest,
+  PublishMessagePayload,
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
 } from './conversations-model';
+import { loadConversationStatusMap } from './conversations-slice';
 
 export const conversationApi = zonoApi.injectEndpoints({
   endpoints: (build) => ({
@@ -13,11 +20,11 @@ export const conversationApi = zonoApi.injectEndpoints({
       ConversationListResponse,
       ConversationListRequest
     >({
-      query({ sellerWorkspaceId }) {
+      query({ sellerWorkspaceId, ...args }) {
         return {
           url: `hub/communication-v2/api/conversations/${sellerWorkspaceId}`,
           method: 'GET',
-          params: { sellerWorkspaceId },
+          params: { sellerWorkspaceId, ...args },
         };
       },
     }),
@@ -47,6 +54,75 @@ export const conversationApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getConversationStatuses: build.query<
+      ConversationStatusResponse,
+      { sellerWorkspaceId: string }
+    >({
+      query({ sellerWorkspaceId }) {
+        return {
+          url: `hub/communication-v2/api/conversation-status/${sellerWorkspaceId}`,
+          method: 'GET',
+          params: { sellerWorkspaceId },
+        };
+      },
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            const statusMap: Record<ConversationStatusGroup, string[]> = {
+              [ConversationStatusGroup.OPEN]: [],
+              [ConversationStatusGroup.INPROGRESS]: [],
+              [ConversationStatusGroup.CLOSED]: [],
+            };
+            data.statuses.forEach(({ category, status }) => {
+              statusMap[category].push(status);
+            });
+            dispatch(loadConversationStatusMap(statusMap));
+          })
+          .catch((error) =>
+            console.log('getConversationStatuses error', error)
+          );
+      },
+    }),
+    getConversationMessage: build.query<
+      ConversationMessagesResponse,
+      ConversationMessagesRequest
+    >({
+      query: ({ conversationId, sellerWorkspaceId }) => ({
+        url: `hub/communication-v2/api/conversations/detail/${conversationId}`,
+        method: 'GET',
+        params: { sellerWorkspaceId },
+      }),
+    }),
+    getMessageMediaUrl: build.mutation<string, MessageMediaRequest>({
+      query(arg) {
+        return {
+          url: `sign/url`,
+          method: 'POST',
+          body: { destination: 'channels', ...arg },
+        };
+      },
+      transformResponse: (response: { presignedUrl: string }) => {
+        return response.presignedUrl;
+      },
+    }),
+    publishMessage: build.mutation<void, PublishMessagePayload>({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/communicate/send',
+          method: 'POST',
+          body: { ...arg },
+        };
+      },
+    }),
+    getWhatsappConfig: build.query<any, { sellerWorkspaceId: string }>({
+      query({ sellerWorkspaceId }) {
+        return {
+          url: `hub/orgs/api/whatsapp-config?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -54,4 +130,9 @@ export const {
   useLazyGetConversationsQuery,
   useUpdateAssigneeMutation,
   useUpdateStatusMutation,
+  useLazyGetConversationStatusesQuery,
+  useLazyGetConversationMessageQuery,
+  useGetMessageMediaUrlMutation,
+  usePublishMessageMutation,
+  useLazyGetWhatsappConfigQuery,
 } = conversationApi;

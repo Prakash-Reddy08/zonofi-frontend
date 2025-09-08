@@ -7,8 +7,9 @@ import {
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper, DualButtonRow, Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_WIDTH } from '../../../constants';
 import { SVGS } from '../../../assets';
+import { Strings } from '../../../locales';
 import { isIos } from '@zonofi/common';
 
 interface DeleteFileActionProps {

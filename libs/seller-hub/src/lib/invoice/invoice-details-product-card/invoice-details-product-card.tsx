@@ -21,7 +21,7 @@ export const InvoiceDetailsProductCard: React.FC<
             ? invoiceDetailsItem?.skuCode
             : invoiceDetailsItem?.sku}
         </Text>
-        {invoiceDetailsItem?.lineDiscount && (
+        {invoiceDetailsItem?.lineDiscount > 0 && (
           <OfferIcon width={16} height={16} />
         )}
       </View>

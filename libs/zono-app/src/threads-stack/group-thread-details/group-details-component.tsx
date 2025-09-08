@@ -2,7 +2,7 @@ import { ScrollView, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { colors, globalStyles } from '../../styles';
 import { TopHeader } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { GroupHeaderComponent } from './group-header-component';
 import {
   ThreadCustomerMemberList,

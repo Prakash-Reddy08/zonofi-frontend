@@ -3,7 +3,8 @@ import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { Strings } from '../locales';
+import { ACTUAL_WIDTH } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import { AddToCartVariant, SchemeTypes, Status } from '../types';
 import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';
@@ -213,8 +214,8 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                   { color: colors['lightTheme'].textPrimary },
                 ]}
               >
-                {schemeItem.pts
-                  ? `₹${(Number(schemeItem.pts) / 100 ?? 0).toFixed(2)}`
+                {schemeItem?.pts
+                  ? `₹${(Number(schemeItem.pts) / 100 || 0).toFixed(2)}`
                   : '-'}
               </Text>
             </View>

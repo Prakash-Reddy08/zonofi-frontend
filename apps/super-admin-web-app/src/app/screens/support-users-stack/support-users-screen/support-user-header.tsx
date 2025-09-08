@@ -34,6 +34,7 @@ import {
   useLazyGetCustomersQuery,
   useLazyGetUserSupportListQuery,
   useLazyGetAllCfaLocationsQuery,
+  SellerDetailsAccountStatus,
 } from '@zonofi/seller-rtk-store';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -47,6 +48,7 @@ import { Popper } from '@mui/material';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { getConfigValue } from '@zonofi/common';
+import { ZoSelect } from '@zonofi/zo-components';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -63,6 +65,7 @@ interface CreateSupportUser {
   customer: any;
   employeeCode: string;
   expiryDate: any;
+  accountStatus?: string;
 }
 
 export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
@@ -90,6 +93,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     customer: {},
     employeeCode: '',
     expiryDate: '',
+    accountStatus: '',
   });
   const [toast, setToast] = useState(false);
   // const userTypeOptions = ['CFA', 'Sales', 'Member'];
@@ -440,6 +444,24 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
   const mappingLastItemRef = useRef();
 
+  const accountStatusOption = React.useMemo(
+    () => [
+      {
+        id: SellerDetailsAccountStatus.LIV,
+        title: 'Live',
+      },
+      {
+        id: SellerDetailsAccountStatus.IMP,
+        title: 'Implementation',
+      },
+      {
+        id: SellerDetailsAccountStatus.HLD,
+        title: 'Hold',
+      },
+    ],
+    []
+  );
+
   useEffect(() => {
     const filteredCustomerList = customersList.filter((cli) => {
       const listOfSelectedCustomerWorkspaceIds = customerRoleMapping.map(
@@ -583,6 +605,23 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               </Text>
             </View>
           </View>
+        </div>
+        <div>
+          <ZoSelect
+            title="Account Status"
+            value={userDetails.accountStatus}
+            placeholder="Account Status"
+            onSelectValue={(val: string) => {
+              setuserDetails((prevState) => ({
+                ...prevState,
+                accountStatus: val,
+              }));
+            }}
+            options={accountStatusOption.map((category) => ({
+              label: category.title,
+              value: category.title,
+            }))}
+          />
         </div>
         <Text
           style={{
