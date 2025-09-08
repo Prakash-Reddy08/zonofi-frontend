@@ -146,14 +146,7 @@ export const MobileWhatsappSimulator: React.FC<
             </span>
           </div>
         </div>
-      </div>
-      <div
-        className="mobile-whatsapp-simulator-body"
-        style={{
-          background: `url(${JTBD_PNGS.MobileWhatsappBackground})`,
-        }}
-        ref={containerRef}
-      >
+
         {showErrorStrip ? (
           <div className="signup-onboarding-screen-body-top-strip">
             <div className="signup-onboarding-screen-body-top-strip-left">
@@ -208,6 +201,18 @@ export const MobileWhatsappSimulator: React.FC<
             </div>
           )
         )}
+      </div>
+      <div
+        className="mobile-whatsapp-simulator-body"
+        style={{
+          background: `url(${JTBD_PNGS.MobileWhatsappBackground})`,
+        }}
+        ref={containerRef}
+      >
+        {showErrorStrip ||
+          (feedbackCount.good >= 1 && (
+            <div className="mobile-whatsapp-simulator-body-padding" />
+          ))}
         {isEmpty(groupedMessages) ? (
           <EmptyTestAgentView setMsgText={sendSampleQuestion} />
         ) : (

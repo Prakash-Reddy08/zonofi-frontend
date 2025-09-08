@@ -403,7 +403,7 @@ export const useMobileWhatsappSimulator = ({
     const latestMsg = groupedMessages[0];
     if (
       typeof latestMsg !== 'string' &&
-      latestMsg?.message?.reply?.text.includes('hi') &&
+      latestMsg?.message?.reply?.text?.toLowerCase().includes('hi') &&
       latestMsg?.message?.template?.action?.button === 'Menu'
     ) {
       dispatch(updateIsJTBDTourActive(true));
