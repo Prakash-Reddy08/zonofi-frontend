@@ -790,7 +790,7 @@ import OrderIconBlack from './svgs/order-new.svg';
 import ChatGrey from './svgs/chat-grey.svg';
 import Move from './svgs/move.svg';
 import alertIcon from './svgs/alertIcon.svg';
-
+import ArrowRightGrey from './svgs/arrow-right-grey.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1577,6 +1577,7 @@ export const SHARED_SVGS = {
   NotifyCustomersIcon,
   Move,
   alertIcon,
+  ArrowRightGrey,
 };
 
 export * from './svgs/sidebar-icons';

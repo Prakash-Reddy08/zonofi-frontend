@@ -11,7 +11,8 @@ import {
   CreateGroupDrawer,
   GroupsWorkflowsDrawer,
 } from '@zonofi/commerce-groups-stack';
-import { useGrowDashboardDrawers } from '../hooks/use-grow-dahboard-drawers';
+import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
+import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
 interface GrowDashboardMarketingViewProps {
   id: string;
 }
@@ -44,6 +45,8 @@ export const GrowDashboardMarketingView: React.FC<
     getKebabMenuOptions,
     setWarningModal,
     warningModal,
+    addGroupDrawerData,
+    setAddGroupDrawerData,
   } = useGrowDashboardDrawers({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
@@ -63,7 +66,7 @@ export const GrowDashboardMarketingView: React.FC<
               ref={provided.innerRef}
               className="grow-dashboard-categories-container"
             >
-              {items.map((data, index) => (
+              {items?.map((data, index) => (
                 <GrowDashboardGroupContainer
                   key={data.groupId}
                   id={data.groupId}
@@ -145,6 +148,7 @@ export const GrowDashboardMarketingView: React.FC<
           warningIcon={SHARED_PNGS.DeleteFolder}
         />
       )}
+      {addGroupDrawerData?.open && <AddGroupDrawer onCloseDrawer={() => {}} />}
     </>
   );
 };

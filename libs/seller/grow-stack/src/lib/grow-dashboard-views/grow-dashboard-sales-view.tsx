@@ -7,7 +7,7 @@ import {
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { LoadingSpinner, SHARED_PNGS, WarningModal } from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
-import { useGrowDashboardDrawers } from '../hooks/use-grow-dahboard-drawers';
+import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
 import {
   CreateGroupDrawer,
   GroupsWorkflowsDrawer,

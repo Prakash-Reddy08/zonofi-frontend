@@ -127,4 +127,25 @@
   &-grey-color {
     color: #8c8c8c;
   }
+  &-conversations {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    &-filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      &-item {
+        cursor: pointer;
+        border-radius: 50px;
+        padding: 4px 8px;
+        border: 1px solid #d9d9d9;
+      }
+    }
+    &-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+  }
 }

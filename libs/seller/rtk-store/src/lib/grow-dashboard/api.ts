@@ -7,7 +7,7 @@ import {
   UpdateCustomerFunnelGroupRequest,
 } from './model';
 
-export const groupDashboardApi = Api.injectEndpoints({
+export const growDashboardApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getCustomerFunnels: builder.query<
       CustomerFunnelResponse,
@@ -16,7 +16,7 @@ export const groupDashboardApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId } = arg;
         return {
-          url: `/hub/orgs/api/customer-funnel/workspace/${sellerWorkspaceId}`,
+          url: `/api/v1/workspaces/${sellerWorkspaceId}/funnels`,
           method: 'GET',
           params: arg,
         };
@@ -54,4 +54,4 @@ export const {
   useLazyGetCustomerFunnelsQuery,
   useLazyGetCustomerFunnelGroupsQuery,
   useUpdateCustomerFunnelGroupMutation,
-} = groupDashboardApi;
+} = growDashboardApi;
