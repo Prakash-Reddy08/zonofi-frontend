@@ -1,0 +1,88 @@
+.message-with-avatar {
+  padding-left: 24px;
+
+  .message-card {
+    display: flex;
+    flex-direction: row;
+    background: #ffffff;
+    border-radius: 6px;
+    gap: 12px;
+    font-size: 14px;
+    position: relative;
+
+    &.error {
+      background: #f7cfc5;
+    }
+
+    .msg-avatar {
+      position: absolute;
+      left: -24px;
+      top: 8px;
+    }
+
+    .msg-contents {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px 24px;
+
+      &-header {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        &-name {
+          color: #172b4d;
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 6px;
+
+          .customer-tag {
+            background: #ecf0f5;
+            color: #595959;
+            padding: 2px 6px;
+            font-size: 12px;
+            border-radius: 4px;
+          }
+        }
+
+        &-time {
+          color: #8c8c8c;
+          font-size: 12px;
+        }
+      }
+
+      &-node {
+        &-body {
+          color: #595959;
+          font-size: 14px;
+          white-space: pre-wrap;
+          word-break: break-all;
+          overflow-wrap: anywhere;
+        }
+
+        img {
+          width: 100%; /* or 50%, or clamp(min, vw, max) */
+          height: auto;
+          max-width: 300px; /* optional, to limit how big it can get */
+          display: block;
+        }
+      }
+
+      &-error {
+        display: flex;
+        flex-direction: row;
+        gap: 4px;
+        align-items: center;
+
+        &-description {
+          font-size: 14px;
+          line-height: 20px;
+          color: #dd360c;
+          white-space: pre-wrap;
+        }
+      }
+    }
+  }
+}

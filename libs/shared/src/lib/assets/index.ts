@@ -791,6 +791,13 @@ import ChatGrey from './svgs/chat-grey.svg';
 import Move from './svgs/move.svg';
 import alertIcon from './svgs/alertIcon.svg';
 import ArrowRightGrey from './svgs/arrow-right-grey.svg';
+import WhatsappIcon from './svgs/whatsapp.svg';
+import ErrorInfoIcon from './svgs/error-info.svg';
+import MessageInputRight from './svgs/message-input-right-icon.svg';
+import NewConversation from './svgs/new-conversation.svg';
+import InProgressConversation from './svgs/in-progress-conversation.svg';
+import ClosedConversation from './svgs/closed-conversation.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1578,6 +1585,12 @@ export const SHARED_SVGS = {
   Move,
   alertIcon,
   ArrowRightGrey,
+  WhatsappIcon,
+  ErrorInfoIcon,
+  MessageInputRight,
+  NewConversation,
+  InProgressConversation,
+  ClosedConversation,
 };
 
 export * from './svgs/sidebar-icons';

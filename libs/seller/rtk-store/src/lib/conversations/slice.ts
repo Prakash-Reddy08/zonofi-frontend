@@ -1,8 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import {
-  ConversationData,
-  ConversationStatusGroup,
-} from './conversations-model';
+import { ConversationData, ConversationStatusGroup } from './model';
 import { RootState } from '../root';
 import { ChannelDetails } from '../channel';
 

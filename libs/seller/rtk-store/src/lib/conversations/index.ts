@@ -1,3 +1,3 @@
-export * from './conversations-api';
-export * from './conversations-model';
-export * from './conversations-slice';
+export * from './api';
+export * from './model';
+export * from './slice';
