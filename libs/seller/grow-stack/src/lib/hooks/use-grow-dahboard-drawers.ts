@@ -5,6 +5,7 @@ import {
   useAppSelector,
   useCreateGroupFolderMutation,
   useCreateGroupMutation,
+  useDeleteGroupMutation,
   useLazyGetAllGroupsQuery,
   useUpdateGroupMutation,
 } from '@zonofi/seller-rtk-store';
@@ -34,6 +35,15 @@ export const useGrowDashboardDrawers = ({
   const [createFolder, createFolderRes] = useCreateGroupFolderMutation();
   const [createGroup, createGroupResponse] = useCreateGroupMutation();
   const [updateGroup, updateGroupResponse] = useUpdateGroupMutation();
+  const [deleteGroup, deleteGroupRes] = useDeleteGroupMutation();
+
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    variant: '',
+  });
   const [workFlowDrawerData, setWorkFlowDrawerData] = useState<{
     open: boolean;
     id: string;
@@ -102,7 +112,9 @@ export const useGrowDashboardDrawers = ({
       },
       {
         text: 'Delete Group',
-        onClick: () => {},
+        onClick: () => {
+          onDeleteGroup(groupId);
+        },
         fontColor: '#DD360C',
         icon: SHARED_SVGS.TrashIconNew,
       },
@@ -123,6 +135,21 @@ export const useGrowDashboardDrawers = ({
       },
     });
   };
+  const onDeleteGroup = (groupId: string) => {
+    setWarningModal({
+      open: true,
+      heading: `Delete CUSTOMER_LIFE_CYCLE`,
+      description: `Are you sure you want to delete this added CUSTOMER_LIFE_CYCLE'`,
+      onClick: () => {
+        deleteGroup({
+          groupId: groupId,
+          sellerWorkspaceId: workspaceId,
+        });
+      },
+      variant: 'delete',
+    });
+    // setToastType('deleteGroup');
+  };
   const onCreateGroup = (payload: {
     name: string;
     description: string;
@@ -138,7 +165,10 @@ export const useGrowDashboardDrawers = ({
         isAutomatic: payload?.isAutomatic || false,
         isDefaultLifeCycle: false,
         name: payload.name,
-        parentId: selectedParentFolderId || folders?.[0]?.id,
+        parentId:
+          selectedParentFolderId && !_.isEmpty(selectedParentFolderId)
+            ? selectedParentFolderId
+            : folders?.[0]?.id,
         description: payload.description,
         emojiId: payload.emojiId,
         customerGroupType: payload.customerGroupType,
@@ -168,11 +198,9 @@ export const useGrowDashboardDrawers = ({
         customerGroupType: payload.customerGroupType,
         customerGroupRules:
           payload?.segmentRules?.map((item) => ({
-            id: item?.id,
+            ...(item?.id ? { id: item?.id } : {}),
             segmentId: payload?.groupId,
-            ...(item?.metricName !== 'Number of days since last order'
-              ? { metricPeriod: item?.metricPeriod }
-              : { period: null }),
+            metricPeriod: item?.metricPeriod || '',
             operator: item?.operator,
             metricValue:
               item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -203,5 +231,7 @@ export const useGrowDashboardDrawers = ({
     workFlowDrawerData,
     setWorkFlowDrawerData,
     getKebabMenuOptions,
+    setWarningModal,
+    warningModal,
   };
 };

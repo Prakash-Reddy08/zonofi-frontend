@@ -5,7 +5,7 @@ import {
   FunnelTypeEnum,
   useGrowDashboardView,
 } from '../hooks/use-grow-dashboard-view';
-import { LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner, SHARED_PNGS, WarningModal } from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
 import {
   CreateGroupDrawer,
@@ -42,6 +42,8 @@ export const GrowDashboardMarketingView: React.FC<
     workFlowDrawerData,
     setWorkFlowDrawerData,
     getKebabMenuOptions,
+    setWarningModal,
+    warningModal,
   } = useGrowDashboardDrawers({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
@@ -121,6 +123,26 @@ export const GrowDashboardMarketingView: React.FC<
           folders={folders}
           customerGroupId={workFlowDrawerData?.id}
           setCreateGroupDrawerState={setCreateGroupDrawerState}
+        />
+      )}
+      {warningModal?.open && (
+        <WarningModal
+          open={warningModal?.open}
+          onClose={() => setWarningModal({ ...warningModal, open: false })}
+          heading={warningModal?.heading}
+          content={warningModal?.description}
+          primaryButton={{
+            text: 'Delete',
+            onPress: () => {
+              warningModal?.onClick && warningModal?.onClick();
+              setWarningModal({ ...warningModal, open: false });
+            },
+          }}
+          cancelButton={{
+            text: 'Cancel',
+            onPress: () => setWarningModal({ ...warningModal, open: false }),
+          }}
+          warningIcon={SHARED_PNGS.DeleteFolder}
         />
       )}
     </>
