@@ -20,7 +20,6 @@ import {
   Button,
   AddAction,
   TexWithTruncate,
-  getConfigBasedHeaderText,
   AddToCart,
   AddToOrder,
   TextWithOffer,
@@ -297,8 +296,7 @@ export const useReactTableCell = (
               />
             </TouchableOpacity>
           )}
-
-          {getConfigBasedHeaderText(headerText)}
+          {headerText}
           {extraElement &&
             extraElement.type !== 'linkButton' &&
             headerExtras(extraElement)}

@@ -71,7 +71,6 @@ export * from './lib/CampaignCustomerKebabMenu';
 export * from './lib/bulk-upload-success-modal/bulk-upload-success-modal';
 export * from './lib/upload-file/upload-file';
 export * from './lib/customer-segments-drawer/views/assign-segments-and-routes';
-
 export * from './lib/tool-tip/get-tool-tip';
 export * from './lib/border-dot-styles';
 export * from './lib/date-picker-with-defined-range';

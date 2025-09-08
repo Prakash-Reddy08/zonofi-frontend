@@ -39,8 +39,7 @@ import { colors } from '../colors/colors';
 import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { Strings } from '../helpers';
-import { KeyboardAction, KeyboardItemMetaData } from '../hooks';
-import { CustomSvg } from '../custom-svg/custom-svg';
+import { KeyboardAction, KeyboardItemMetaData } from '../helpers';
 
 interface AddToCartProps {
   selectedOrder?: any;

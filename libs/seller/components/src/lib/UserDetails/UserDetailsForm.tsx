@@ -1,4 +1,4 @@
-//@ts-nocheck
+// @ts-nocheck
 import React from 'react';
 import { Text, View, Image } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
@@ -6,7 +6,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PNGS } from '../Assets';
 import { FloatingTextInput } from '../FloatingTextInput';
-import { AlertMessage } from '../AlertMessage';
+import { AlertMessage } from '@zonofi/shared';
 import { isWeb } from '@zonofi/common';
 import {
   AnalyticsService,

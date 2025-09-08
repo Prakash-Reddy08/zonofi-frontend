@@ -6,4 +6,8 @@ fetch('/assets/module-federation.manifest.json')
     Object.entries(remotes).map(([name, entry]) => ({ name, entry }))
   )
   .then((remotes) => init({ name: 'seller-web-app', remotes }))
-  .then(() => import('./bootstrap').catch((err) => console.error(err)));
+  .then(() =>
+    import('./bootstrap').catch((err) =>
+      console.error('Error loading the remotes:', err)
+    )
+  );

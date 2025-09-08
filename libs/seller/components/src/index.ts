@@ -1,12 +1,9 @@
 export * from './lib/Assets';
 export * from './lib/Icons';
-export * from './lib/AlertMessage';
-export { default as CustomAvatar } from './lib/CustomAvatar';
 export * from './lib/FloatingTextInput';
 export { default as LoadingOverlay } from './lib/LoadingOverlay';
 export { default as ReactTable } from './lib/ReactTable';
 export * from './lib/Reports';
-export * from './lib/SalesReport';
 export * from './lib/UserDetails';
 export * from './lib/BlurView';
 export * from './lib/GroupOperations';
