@@ -297,7 +297,7 @@ export const MobileWhatsappSimulator: React.FC<
             alt=""
             className="chat-bar-send"
             height={38}
-            onClick={sendWhatsappMessage}
+            onClick={() => sendWhatsappMessage()}
           />
         </div>
         {!noFrame && (
