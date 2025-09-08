@@ -400,16 +400,16 @@ export const useMobileWhatsappSimulator = ({
 
   useEffect(() => {
     scrollToBottom();
-    const latestMsg = groupedMessages[0];
-    if (
-      typeof latestMsg !== 'string' &&
-      latestMsg?.message?.reply?.text?.toLowerCase().includes('hi') &&
-      latestMsg?.message?.template?.action?.button === 'Menu'
-    ) {
-      dispatch(updateIsJTBDTourActive(true));
-      dispatch(updateCurrentTooltipId('welcome-menu'));
-      dispatch(updateCurrentTooltipIndex(0));
-    }
+    // const latestMsg = groupedMessages[0];
+    // if (
+    //   typeof latestMsg !== 'string' &&
+    //   latestMsg?.message?.reply?.text?.toLowerCase().includes('hi') &&
+    //   latestMsg?.message?.template?.action?.button === 'Menu'
+    // ) {
+    //   dispatch(updateIsJTBDTourActive(true));
+    //   dispatch(updateCurrentTooltipId('welcome-menu'));
+    //   dispatch(updateCurrentTooltipIndex(0));
+    // }
     console.log('test: groupedMessages: ', groupedMessages);
   }, [groupedMessages]);
 

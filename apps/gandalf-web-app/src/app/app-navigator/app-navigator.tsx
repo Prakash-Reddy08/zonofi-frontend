@@ -152,7 +152,7 @@ export const AppNavigator = () => {
             <Route path="*" element={<Navigate to="/get-started" replace />} />
           </Routes>
         )}
-        <JTBDTourController />
+        {/* <JTBDTourController /> */}
       </div>
     </PubNubProvider>
   );
