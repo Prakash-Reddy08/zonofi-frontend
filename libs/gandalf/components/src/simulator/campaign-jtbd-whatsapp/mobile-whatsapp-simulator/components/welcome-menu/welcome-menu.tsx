@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import './welcome-menu.scss';
 import { JTBD_SVGS } from '../../../../assets';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
+import {
+  dispatch,
+  updateShowGetOnWhatsappStrip,
+} from '@zonofi/seller-rtk-store';
 
 interface WelcomeMenuProps {
   onClose: () => void;
@@ -14,10 +18,17 @@ export const WelcomeMenu: React.FC<WelcomeMenuProps> = ({
   onMenuItemClick,
   onSendClick,
 }) => {
-  const menuOptions = [
+  const menuOptions: {
+    title: string;
+    description: string;
+    onClick?: () => void;
+  }[] = [
     {
       title: 'View catalogue',
       description: 'Our latest product catalogue & offers',
+      onClick: () => {
+        dispatch(updateShowGetOnWhatsappStrip(true));
+      },
     },
     {
       title: 'View outstanding',
@@ -62,6 +73,9 @@ export const WelcomeMenu: React.FC<WelcomeMenuProps> = ({
               onClick={() => {
                 setSelectedIndex(index);
                 onMenuItemClick(item?.title);
+                if (item?.onClick) {
+                  item?.onClick();
+                }
               }}
             >
               <div className="welcome-menu-body-item-container">
