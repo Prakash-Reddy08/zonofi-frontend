@@ -60,7 +60,7 @@ export const isVoucherNumberMatching = (
     const baseName = path.parse(fileName).name;
     const baseNameTrimmed = baseName.trim();
 
-    const match = baseNameTrimmed.match(
+    const match = baseNameTrimmed?.match(
       /(.+?)_\d{4}-\d{1,2}-\d{1,2}(?:\s*\(\d+\))?$/
     );
 
@@ -72,7 +72,7 @@ export const isVoucherNumberMatching = (
       return false;
     }
 
-    const extractedVoucherNumber = match[1]?.trim().toUpperCase();
+    const extractedVoucherNumber = match[1]?.trim()?.toUpperCase();
     console.log('Extracted voucher number:', extractedVoucherNumber);
 
     const voucherNumbersPath = path.join(
@@ -92,7 +92,7 @@ export const isVoucherNumberMatching = (
       const companyVouchers = voucherData[companyKey];
       if (companyVouchers?.voucherNumbers) {
         const storedVoucherNumbers = companyVouchers?.voucherNumbers?.map(
-          (v: string) => String(v).trim().toUpperCase()
+          (v: string) => String(v)?.trim()?.toUpperCase()
         );
 
         if (storedVoucherNumbers?.includes(extractedVoucherNumber)) {
