@@ -151,8 +151,8 @@ export const Configure: React.FC = () => {
               updateConfig();
               onUpdateProductCategory();
             },
-            disabled: isSaveDisabled,
-            backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+            ...globalStyles.mT12,
+            backgroundColor: '#32A7E8',
             width: '72px',
             height: '44px',
             fontColor: '#fff',
