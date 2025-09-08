@@ -22,6 +22,7 @@ import {
   ConversationMessageList,
   globalStyles,
   Text,
+  MessageInputBar,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 
@@ -96,7 +97,7 @@ export const ConversationDetailsScreen: React.FC<
         />
       )}
 
-      <View style={[globalStyles.flex1, globalStyles.pV14, globalStyles.pH12]}>
+      <View style={[globalStyles.flex1, globalStyles.pT14, globalStyles.pH12]}>
         <View
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mB16]}
         >
@@ -136,6 +137,7 @@ export const ConversationDetailsScreen: React.FC<
           />
         </ScrollView>
       </View>
+      <MessageInputBar value={''} onChangeText={() => {}} onSend={() => {}} />
 
       <AssignTeamMembersModal
         ref={assignMembersModalRef}

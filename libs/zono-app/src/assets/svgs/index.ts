@@ -290,8 +290,12 @@ import FlagGreen from './flag-green.svg';
 import SandTimerBrown from './sand-timer-brown.svg';
 import UserGrayFrame from './user-gray-frame.svg';
 import ConvoWhatsapp from './convo-whatsapp.svg';
+import SentMessage from './send-message.svg';
+import DocBlueIcon from './doc-icon.svg';
 
 export const SVGS = {
+  DocBlueIcon,
+  SentMessage,
   UserGrayFrame,
   ConvoWhatsapp,
   SandTimerBrown,
