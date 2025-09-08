@@ -155,7 +155,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
           globalStyles.gap12,
           { backgroundColor: colors['lightTheme'].white },
         ]}
-        onPressIn={() => onItemPress(item)}
+        onPress={() => onItemPress(item)}
       >
         {/* Status and time info */}
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
