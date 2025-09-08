@@ -1,3 +1,5 @@
+import React, { useRef, useState } from 'react';
+import { Linking, ScrollView, TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ConversationData,
@@ -23,11 +25,10 @@ import {
   TagClassMap,
   findTagType,
   AssignTeamMembersModal,
-  CurrentConversationHeader,
+  CurrentConversationCard,
+  ConversationInfoModal,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
-import React, { useRef, useState } from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 export const ConversationDetailsScreen: React.FC<
@@ -35,11 +36,13 @@ export const ConversationDetailsScreen: React.FC<
 > = ({ navigation }) => {
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentConversation = useAppSelector(getCurrentConversation);
   const {
     conversationId = '',
     customerName = '',
+    customerPhone = '',
     metadata: { assignedTo = [], tags = [] },
   } = currentConversation as ConversationData;
 
@@ -58,15 +61,21 @@ export const ConversationDetailsScreen: React.FC<
         headerText={customerName}
         onGoBack={handleGoBack}
         onClikInfoIcon={() => conversationInfoModalRef.current?.present()}
-        onshowCallClick={() => {}}
-        onWhatsAppClick={() => {}}
+        onshowCallClick={() => {
+          Linking.openURL(`tel:${customerPhone?.slice(3) || ''}`);
+        }}
+        onWhatsAppClick={() => {
+          Linking.openURL(
+            `whatsapp://send?phone=${customerPhone?.slice(1) || ''}`,
+          );
+        }}
         showActionsStyle={{ gap: 0 }}
         titleTruncateLength={35}
       />
       <ScrollView>
         {/* Current convo header */}
         {currentConversation && (
-          <CurrentConversationHeader
+          <CurrentConversationCard
             conversation={currentConversation}
             onAssignMemberPress={() => {
               dispatch(updateAlreadyAssignedMembers(assignedTo));
@@ -83,6 +92,12 @@ export const ConversationDetailsScreen: React.FC<
         }}
         id={conversationId}
         name={customerName}
+      />
+
+      <ConversationInfoModal
+        ref={conversationInfoModalRef}
+        handleClose={() => conversationInfoModalRef.current?.dismiss()}
+        conversation={currentConversation as ConversationData}
       />
     </ScreenWrapper>
   );

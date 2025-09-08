@@ -12,12 +12,12 @@ import {
 import { ConversationData, TagsIcon, TagsKey } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 
-interface CurrentConversationHeader {
+interface CurrentConversationCard {
   conversation: ConversationData;
   onAssignMemberPress: () => void;
 }
 
-export const CurrentConversationHeader: React.FC<CurrentConversationHeader> = ({
+export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
   conversation,
   onAssignMemberPress,
 }) => {

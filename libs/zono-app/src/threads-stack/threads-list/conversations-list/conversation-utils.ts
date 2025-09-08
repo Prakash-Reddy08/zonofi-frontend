@@ -3,8 +3,8 @@ import {
   TagsKey,
   TAGS_MAP,
   CustomerTypeKey,
-  useAppSelector,
   getConversationStatusMap,
+  store,
 } from '@zonofi/seller-rtk-store';
 import { colors } from '../../../styles';
 
@@ -73,7 +73,7 @@ export const CustomerClassMap: Record<
   },
 };
 
-const STATUS_MAP = useAppSelector(getConversationStatusMap);
+const STATUS_MAP = getConversationStatusMap(store.getState());
 
 // 🔹 Utils
 export const findStatusCategory = (status: string): ConversationStatusGroup => {
