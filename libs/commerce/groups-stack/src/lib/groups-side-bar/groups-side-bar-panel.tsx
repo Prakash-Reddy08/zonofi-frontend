@@ -593,12 +593,12 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               onMoveClick(e);
               setOnMove({ isFolder: false, id: id });
               setSelectedCustomerGroupType(type);
-              closeMenu();
+              // closeMenu();
             }}
           >
             <img src={SHARED_SVGS.MoveChannelIcon} alt="" />
             <GetString
-              text={`Move ${type_}`}
+              text={`Move ${type_ === 'Customer Life Cycle' ? 'Group' : type_}`}
               style={{ ...globalStyles.mL10 }}
             />
           </MenuItem>
@@ -1119,6 +1119,10 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
         options={
           selectedCustomerGroupType === 'ROUTE'
             ? folders?.filter((x) => x?.name === 'Routes')
+            : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
+            ? folders?.filter(
+                (x) => x?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
+              )
             : folders?.filter((x) => x?.name === 'Segments')
         }
         onClose={() => setIsMoving(false)}

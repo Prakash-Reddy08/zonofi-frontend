@@ -525,12 +525,12 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         <AllInclusiveTable
           columns={columns}
           data={getGroupsCustomerData() || []}
+          // customStyles={{
+          //   borderTop: '1px solid #EEEFF2',
+          //   borderBottom: '1px solid #EEEFF2',
+          // }}
+          wrapperClassName="fixActionColumn customer-data-table"
           overrideCellWidth={true}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
-          }}
-          wrapperClassName={'fixActionColumn customer-data-table'}
         />
       )}
 
