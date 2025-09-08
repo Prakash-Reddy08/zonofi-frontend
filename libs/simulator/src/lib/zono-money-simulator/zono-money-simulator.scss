@@ -1,0 +1,32 @@
+@use '../common/campaign-simulator-common.scss' as *;
+
+.zono-money-simulator {
+  @include flexGap(column, 0px);
+  width: 100%;
+  flex: 1;
+  position: fixed;
+  height: 100%;
+  box-sizing: border-box;
+
+  &-header {
+    @include flexGap(row, 8px);
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 12px;
+    margin: 8px;
+    background-color: #e6eaed;
+
+    &-text {
+      flex: 1;
+    }
+  }
+
+  &-body {
+    flex: 1;
+  }
+
+  &-footer {
+    width: 100%;
+  }
+}

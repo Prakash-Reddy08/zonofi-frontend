@@ -3,11 +3,11 @@ import './signup-onboarding-screen.scss';
 import {
   AgentReadyModal,
   ConfirmationModal,
-  MobileWhatsappSimulator,
   SimulatorScreenEnum,
   WelcomeModal,
   ZonoMoneySimulator,
 } from '@zonofi/gandalf-components';
+import { MobileWhatsappSimulator } from '@zonofi/simulator';
 import { useSignupOnboardingScreen } from '@zonofi/gandalf-utilities';
 
 export const SignupOnboardingScreen: React.FC = () => {
