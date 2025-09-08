@@ -4,7 +4,8 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ALL_ROUTES } from '@zonofi/shared';
 import {
-  GrowCustomerDetailsConversations,
+  GrowCustomerDetailsConversation,
+  GrowCustomerDetailsConversationsList,
   GrowCustomerDetailsExtraInfo,
   GrowCustomerDetailsLedger,
 } from '@zonofi/grow-stack';
@@ -25,11 +26,23 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
 
   const [customerData, setCustomerData] = useState<CustomerSearchResponse>();
 
+  const [conversationId, setConversationId] = useState<string>(
+    'afe6040d-d1d2-4483-9a6f-b5efb377eab2'
+  );
+
+  const [showCustomerConversations, setShowCustomerConversations] =
+    useState<boolean>(false);
+
   const [getCustomerDetailsAPI, getCustomerDetailsAPIResponse] =
     useLazySearchCustomerQuery();
 
   const onBack = () => {
     navigate(ALL_ROUTES.GROW_DASHBOARD.path);
+  };
+
+  const onConversationBackClick = () => {
+    setShowCustomerConversations(false);
+    setConversationId('');
   };
 
   const updateCustomerDetails = (key: string, val: any) => {
@@ -58,6 +71,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
       setCustomerData(getCustomerDetailsAPIResponse?.data);
     }
   }, [getCustomerDetailsAPIResponse]);
+
   const data: CustomerGroupConversations[] = [
     {
       customerId: 'customerId',
@@ -100,12 +114,18 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
   ];
   return (
     <div className="grow-customer-details">
-      <div className="grow-customer-details-header" onClick={onBack}>
+      {/* <div
+        className="grow-customer-details-header"
+        onClick={(e) => {
+          e.stopPropagation();
+          onBack();
+        }}
+      >
         <Z_SVGS.CloseCross />
         <span className="seller-font-size-heading primary-font-semibold">
           {customerData?.companyName ?? '-'}
         </span>
-      </div>
+      </div> */}
       <div className="grow-customer-details-body">
         <div className="grow-customer-details-body-left">
           <GrowCustomerDetailsLedger customerData={customerData} />
@@ -115,8 +135,22 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           />
         </div>
         <div className="grow-customer-details-body-right">
-          <GrowCustomerDetailsConversations data={data} showFilters />
-          <GrowCustomerDetailsConversations data={data} />
+          {showCustomerConversations ? (
+            <GrowCustomerDetailsConversation
+              conversationId={conversationId}
+              onBackClick={onConversationBackClick}
+            />
+          ) : (
+            <>
+              <GrowCustomerDetailsConversationsList
+                data={data}
+                showFilters
+                setShowCustomerConversations={setShowCustomerConversations}
+                setConversationId={setConversationId}
+              />
+              <GrowCustomerDetailsConversationsList data={data} />
+            </>
+          )}
         </div>
       </div>
     </div>

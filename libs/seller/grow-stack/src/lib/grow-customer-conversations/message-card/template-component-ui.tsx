@@ -1,3 +1,4 @@
+import React from 'react';
 import { TemplateComponentsProps } from '@zonofi/common/hooks/render-template-ui';
 import { renderTextWithLinks } from './helpers';
 import { FileParams } from '@zonofi/common/types/interface';

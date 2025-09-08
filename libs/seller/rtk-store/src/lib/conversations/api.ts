@@ -7,7 +7,7 @@ import {
   ConversationStatusGroup,
   ConversationStatusResponse,
   MessageMediaRequest,
-  PublishMessagPayloadZoGrow,
+  PublishMessagePayloadZoGrow,
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
@@ -106,7 +106,7 @@ export const conversationApi = Api.injectEndpoints({
         return response.presignedUrl;
       },
     }),
-    publishMessageZoGrow: build.mutation<void, PublishMessagPayloadZoGrow>({
+    publishMessageZoGrow: build.mutation<void, PublishMessagePayloadZoGrow>({
       query(arg) {
         return {
           url: 'hub/communication-v2/api/communicate/send',
