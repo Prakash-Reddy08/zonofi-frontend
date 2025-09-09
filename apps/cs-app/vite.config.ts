@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
 // import federation from '@originjs/vite-plugin-federation';
-import { federation } from '@module-federation/vite';
+// import { federation } from '@module-federation/vite';
 import path from 'path';
 
 function stripVQueryForDeps(): Plugin {
@@ -41,6 +41,15 @@ export default defineConfig({
 
   plugins: [
     stripVQueryForDeps(),
+    {
+      name: 'process-env-plugin',
+      config(config, { command }) {
+        if (command === 'build') {
+          config.define = config.define || {};
+          config.define['process.env.NODE_ENV'] = JSON.stringify('production');
+        }
+      },
+    },
     svgr({
       svgrOptions: {
         plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
@@ -188,21 +197,33 @@ export default ${variables.componentName};
 
   define: {
     'import.meta.vitest': undefined,
-    'process.env': JSON.stringify(
-      Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
-      )
+    'process.env.NODE_ENV': JSON.stringify(
+      process.env.NODE_ENV || 'production'
     ),
     __DEV__: process.env.NODE_ENV !== 'production',
   },
 
   build: {
     target: 'esnext',
-    minify: false,
+    minify: process.env.NODE_ENV === 'production',
     cssCodeSplit: false,
     sourcemap: true,
+    lib: {
+      entry: path.resolve(__dirname, 'src/widget.tsx'),
+      name: 'ZonofiChatWidget',
+      fileName: (format) => `zonofi-chat-widget.${format}.js`,
+      formats: ['umd', 'es'],
+    },
     rollupOptions: {
       external: [],
+      output: {
+        globals: {},
+        // Inline all CSS into JS bundle
+        inlineDynamicImports: true,
+        // Handle the process.env issue
+        banner:
+          'if (typeof process === "undefined") { var process = { env: { NODE_ENV: "production" } }; }',
+      },
     },
   },
 });

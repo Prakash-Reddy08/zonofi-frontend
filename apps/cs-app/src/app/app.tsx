@@ -8,10 +8,7 @@ import {
   updateRefreshToken,
   updateToken,
 } from '@zonofi/seller-rtk-store';
-import {
-  Unstable_Popup as BasePopup,
-  PopupPlacement,
-} from '@mui/base/Unstable_Popup';
+import { Unstable_Popup as BasePopup } from '@mui/base/Unstable_Popup';
 import { Provider as ReduxProvider } from 'react-redux';
 import './fonts.css';
 import { useAppSelector, getUserId } from '@zonofi/seller-rtk-store';
@@ -191,7 +188,7 @@ const Simulator = () => {
               },
             ],
           },
-        ])
+        ] as never)
       );
     }
   }, [isAuthenticated]);
