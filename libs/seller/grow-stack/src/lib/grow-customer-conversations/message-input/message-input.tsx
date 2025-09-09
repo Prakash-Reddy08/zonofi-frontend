@@ -1,7 +1,7 @@
 import React, { ChangeEvent, KeyboardEvent, useRef, useState } from 'react';
 import './message-input.scss';
 import { Avatar } from '../../components';
-import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
+import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useMessageInput } from '../hooks/use-message-input';
 import { CircularProgress } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
