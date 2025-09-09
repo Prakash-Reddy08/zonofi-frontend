@@ -1,15 +1,11 @@
 import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-
 import './grow-customer-details-conversation.scss';
 
 import { ReactComponent as ArrowBack } from '@zonofi/svg-icons/arrow_left.svg';
 import { ConversationSummary } from './conversation-summary/conversation-summary';
 import {
-  dispatch,
   getChannel,
   getCurrentConversation,
-  updateCurrentConversation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {

@@ -1,26 +1,40 @@
-import { CustomerGroupConversations } from '@zonofi/seller-rtk-store';
 import React from 'react';
+import './grow-customer-details-conversations-list.scss';
+import {
+  ConversationData,
+  dispatch,
+  updateCurrentConversation,
+} from '@zonofi/seller-rtk-store';
 import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-conversation/grow-dashboard-customer-conversation';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { ZoSpinner } from '@zonofi/zo-components';
 
 interface GrowCustomerDetailsConversationsListProps {
-  data: CustomerGroupConversations[];
-  showFilters?: boolean;
+  data: ConversationData[];
   setShowCustomerConversations?: (val: boolean) => void;
   setConversationId?: (val: string) => void;
+  onScroll?: () => void;
+  lastItemRef: React.MutableRefObject<HTMLDivElement>;
+  loadMoreData?: () => void;
+  hasMoreData?: boolean;
+  isLoading?: boolean;
 }
 export const GrowCustomerDetailsConversationsList: React.FC<
   GrowCustomerDetailsConversationsListProps
 > = ({
   data,
-  showFilters,
   setShowCustomerConversations = () => {},
   setConversationId = () => {},
+  onScroll = () => {},
+  lastItemRef = null,
+  loadMoreData = () => {},
+  hasMoreData = false,
+  isLoading = false,
 }) => {
   return (
-    <div className="grow-customer-details-container">
-      <div className="grow-customer-details-conversations">
-        {showFilters && (
+    <div className="grow-customer-details-conversations">
+      <div className="grow-customer-details-conversations-container">
+        {/* {showFilters && (
           <div className="grow-customer-details-conversations-filters">
             <div className="grow-customer-details-conversations-filters-item primary-font-regular">
               All
@@ -29,26 +43,43 @@ export const GrowCustomerDetailsConversationsList: React.FC<
               Open
             </div>
           </div>
-        )}
-        {data?.map((item, index) => {
+        )} */}
+        {data?.map((item, index, arr) => {
           return (
-            <div
-              key={index}
-              className="grow-customer-details-conversations-item"
-              onClick={() => {
-                setShowCustomerConversations(true);
-                setConversationId('afe6040d-d1d2-4483-9a6f-b5efb377eab2');
-              }}
-            >
-              <GrowDashboardCustomerConversation
-                gist={item?.summary || ''}
-                status={item?.status || ''}
-                tags={item?.metadata?.tags || []}
-              />
-              <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
-            </div>
+            <>
+              <div
+                key={index}
+                className="grow-customer-details-conversations-container-item"
+                onClick={() => {
+                  setShowCustomerConversations(true);
+                  setConversationId(item?.conversationId || '');
+                  dispatch(updateCurrentConversation(item));
+                }}
+              >
+                <GrowDashboardCustomerConversation
+                  gist={item?.summary || ''}
+                  status={item?.status || ''}
+                  tags={item?.metadata?.tags || []}
+                />
+                <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
+              </div>
+              {arr?.length - 1 !== index && <div className="divider" />}
+            </>
           );
         })}
+        {isLoading ? (
+          hasMoreData ? (
+            <button
+              type="button"
+              onClick={loadMoreData}
+              className="load-more-button seller-font-size-regular primary-font-semibold"
+            >
+              Load More
+            </button>
+          ) : null
+        ) : (
+          <ZoSpinner size="small" />
+        )}
       </div>
     </div>
   );
