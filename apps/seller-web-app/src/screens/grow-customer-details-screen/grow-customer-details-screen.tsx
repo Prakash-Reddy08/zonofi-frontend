@@ -136,7 +136,6 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           {customerData?.companyName ?? '-'}
         </span>
       </div>
-      <span onClick={() => callCustomerDetails()}>Refresh</span>
       <div className="grow-customer-details-body">
         <div className="grow-customer-details-body-left">
           <GrowCustomerDetailsLedger
