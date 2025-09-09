@@ -51,6 +51,13 @@ export const useGrowDashboardDrawers = ({
     open: false,
     id: '',
   });
+  const [addGroupDrawerData, setAddGroupDrawerData] = useState<{
+    open: boolean;
+    id: string;
+  }>({
+    open: false,
+    id: '',
+  });
   const [selectedParentFolderId, setSelectedParentFolderId] =
     useState<string>('');
   const [createGroupDrawerState, setCreateGroupDrawerState] = useState<{
@@ -233,5 +240,7 @@ export const useGrowDashboardDrawers = ({
     getKebabMenuOptions,
     setWarningModal,
     warningModal,
+    addGroupDrawerData,
+    setAddGroupDrawerData,
   };
 };

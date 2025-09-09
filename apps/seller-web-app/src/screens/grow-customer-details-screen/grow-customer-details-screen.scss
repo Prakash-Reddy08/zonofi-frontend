@@ -5,6 +5,10 @@
   margin: 8px;
   overflow: hidden;
 
+  &-span-black {
+    color: #000;
+  }
+
   &-container {
     background-color: #fff;
     border-radius: 10px;
@@ -25,6 +29,7 @@
     display: flex;
     flex: 1;
     gap: 15px;
+    overflow: hidden;
 
     &-left {
       display: flex;
@@ -47,6 +52,7 @@
     gap: 25px;
     display: flex;
     flex-direction: column;
+    flex: none;
   }
 
   &-ledger-details {
@@ -57,10 +63,6 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
-
-      span:nth-child(1) {
-        color: #8c8c8c;
-      }
     }
   }
 
@@ -68,22 +70,15 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 5px;
-
-    span:nth-child(1) {
-      color: #8c8c8c;
-    }
+    gap: 8px;
 
     &-tab {
       display: flex;
       flex-direction: column;
-      overflow: scroll;
+      overflow: auto;
       padding: 15px;
       flex: 1;
-
-      span {
-        color: #8c8c8c;
-      }
+      gap: 10px;
 
       &-container {
         display: flex;
@@ -126,6 +121,31 @@
 
     &-tabs {
       display: flex;
+    }
+  }
+
+  &-grey-color {
+    color: #8c8c8c;
+  }
+  &-conversations {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    &-filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      &-item {
+        cursor: pointer;
+        border-radius: 50px;
+        padding: 4px 8px;
+        border: 1px solid #d9d9d9;
+      }
+    }
+    &-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
   }
 }

@@ -65,7 +65,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
         <GetString
           text={text}
           fontSize={fontSize}
-          style={{ width: 'max-content' }}
+          style={{ width: 'max-content', maxWidth: '110px' }}
         />
         {isShowCloseIcon && (
           <CustomSvg
@@ -146,7 +146,7 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                     : '#fff',
               }}
             >
-              <div style={{ minWidth: 120 }}>
+              <div style={{ minWidth: 150 }}>
                 {getChip(item?.customerGroup, item?.emojiId, '16px')}
               </div>
               <img

@@ -170,10 +170,11 @@ export const useSyncNowCustom = () => {
       !configData?.settings?.isSyncInvoices &&
       !configData?.settings?.isSyncLedger &&
       !configData?.settings?.isSyncCfa &&
-      !configData?.settings?.isSyncDivisions
+      !configData?.settings?.isSyncDivisions &&
+      !configData?.settings?.isInvoicedDocumentCustom
     ) {
       toast.warn(
-        'Please select atleast one master for importing the file from configurations'
+        'Please select at least one master for importing the file from configurations'
       );
       return;
     }
@@ -407,8 +408,9 @@ export const useSyncNowCustom = () => {
         console.log('Formatted Data for Excel:', formattedData);
 
         // @ts-ignore
-        const { success, filePath } =
-          await window.electron.saveSalesOrdersCSV(formattedData);
+        const { success, filePath } = await window.electron.saveSalesOrdersCSV(
+          formattedData
+        );
 
         const updatedResponse = response.map((order: any) => ({
           ...order,

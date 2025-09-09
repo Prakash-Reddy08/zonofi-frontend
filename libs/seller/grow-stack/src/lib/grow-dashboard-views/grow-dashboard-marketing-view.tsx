@@ -11,7 +11,8 @@ import {
   CreateGroupDrawer,
   GroupsWorkflowsDrawer,
 } from '@zonofi/commerce-groups-stack';
-import { useGrowDashboardDrawers } from '../hooks/use-grow-dahboard-drawers';
+import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
+import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
 interface GrowDashboardMarketingViewProps {
   id: string;
 }
@@ -44,6 +45,8 @@ export const GrowDashboardMarketingView: React.FC<
     getKebabMenuOptions,
     setWarningModal,
     warningModal,
+    addGroupDrawerData,
+    setAddGroupDrawerData,
   } = useGrowDashboardDrawers({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
@@ -63,32 +66,34 @@ export const GrowDashboardMarketingView: React.FC<
               ref={provided.innerRef}
               className="grow-dashboard-categories-container"
             >
-              {items.map((data, index) => (
+              {items?.map((data, index) => (
                 <GrowDashboardGroupContainer
-                  key={data.groupId}
-                  id={data.groupId}
+                  key={data.id}
+                  id={data.id}
                   categoryName={data?.name}
                   index={index}
                   onLoadMore={loadMoreGroupMembers}
                   getKebabMenuOptions={getKebabMenuOptions}
                 >
                   {getGroupAPIResponse?.isFetching ||
-                  groupMetadata[data.groupId]?.isLoading ? (
+                  groupMetadata[data.id]?.isLoading ? (
                     <LoadingSpinner size={'small'} />
                   ) : (
                     <>
-                      {(groupMembersData[data.groupId] || [])?.map(
-                        (data, index) => (
-                          <GrowDashboardCustomerCard
-                            key={data.id}
-                            data={data}
-                            index={index}
-                          />
-                        )
-                      )}
-                      {groupMetadata[data.groupId]?.isFetchingNew ? (
-                        <LoadingSpinner size={'small'} />
-                      ) : null}
+                      {(groupMembersData[data.id] || [])?.map((data, index) => (
+                        <GrowDashboardCustomerCard
+                          key={data.id}
+                          data={data}
+                          index={index}
+                        />
+                      ))}
+                      <div className="grow-dashboard-load-more-btn">
+                        {groupMetadata[data.id]?.isFetchingNew ? (
+                          <LoadingSpinner size={'small'} />
+                        ) : (
+                          'Load more... (20 remaining)'
+                        )}
+                      </div>
                     </>
                   )}
                 </GrowDashboardGroupContainer>
@@ -145,6 +150,7 @@ export const GrowDashboardMarketingView: React.FC<
           warningIcon={SHARED_PNGS.DeleteFolder}
         />
       )}
+      {addGroupDrawerData?.open && <AddGroupDrawer onCloseDrawer={() => {}} />}
     </>
   );
 };

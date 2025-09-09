@@ -132,6 +132,7 @@ export const customersApi = Api.injectEndpoints({
               customerSegment = [],
               divisions = [],
               routes = [],
+              cfa = [],
               customerLifeCycleGroups = [],
             } = data || {};
             const divisionsInputItems = divisions.map(({ id, name }) => ({
@@ -154,6 +155,18 @@ export const customersApi = Api.injectEndpoints({
               addTreeInputItems({
                 inputItems: customerSegmentInput,
                 key: TreeInputItemOptions.threadSegments,
+              })
+            );
+            const cfaInputItems = mapDataToInputItems(
+              cfa,
+              'id',
+              'supplierName'
+            );
+
+            dispatch(
+              addListInputItems({
+                inputItems: cfaInputItems,
+                key: ListInputItemOptions.cfa,
               })
             );
 
