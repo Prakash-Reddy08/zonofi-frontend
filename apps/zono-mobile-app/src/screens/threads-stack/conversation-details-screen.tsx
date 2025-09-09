@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
@@ -6,6 +6,8 @@ import {
   ConversationMessage,
   dispatch,
   getCurrentConversation,
+  getUserData,
+  getWaConfig,
   getWorkspaceId,
   updateAlreadyAssignedMembers,
   useAppSelector,
@@ -25,27 +27,51 @@ import {
   MessageInputBar,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
+import { v4 as uuidv4 } from 'uuid';
+import { MessagePayload, MessageType } from '@zonofi/common';
+import moment from 'moment';
+import { usePublishMessage } from '@zonofi/chats-common';
+import { isEmpty } from 'lodash';
+
+const POLL_INTERVAL = 500;
 
 export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
 > = ({ navigation }) => {
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
+  const pollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const [fetchMessagesApi, messagesApiResponse] =
     useLazyGetConversationMessageQuery();
+  const { publishMessage } = usePublishMessage();
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const user = useAppSelector(getUserData);
   const currentConversation = useAppSelector(getCurrentConversation);
   const {
+    customerId = '',
     conversationId = '',
     customerName = '',
     customerPhone = '',
     metadata: { assignedTo = [], tags = [] },
   } = currentConversation as ConversationData;
+  const waConfig = useAppSelector(getWaConfig);
+  const waConfigId = waConfig?.[0]?.id;
 
   const [messagesState, setMessagesState] = useState<ConversationMessage[]>([]);
   const [messageInput, setMessageInput] = useState('');
+  const [listLoader, setListLoader] = useState(true);
+  const [sendLoader, setSendLoader] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (pollTimeoutRef.current) {
+        clearTimeout(pollTimeoutRef.current);
+        pollTimeoutRef.current = null;
+      }
+    };
+  }, []);
 
   const getMessages = () => {
     fetchMessagesApi({ conversationId, sellerWorkspaceId: workspaceId });
@@ -64,6 +90,62 @@ export const ConversationDetailsScreen: React.FC<
   const handleGoBack = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
+    }
+  };
+
+  const isValidInputText = useCallback(() => {
+    return !!messageInput.trim().length;
+  }, [messageInput]);
+
+  const handleSendMsg = () => {
+    fetchMessagesApi({ conversationId, sellerWorkspaceId: workspaceId })?.then(
+      (res) => {
+        const newLength = res?.data?.data?.length ?? 0;
+
+        if (newLength === messagesState?.length) {
+          pollTimeoutRef.current = setTimeout(handleSendMsg, POLL_INTERVAL);
+        } else {
+          if (pollTimeoutRef.current) {
+            clearTimeout(pollTimeoutRef.current);
+            pollTimeoutRef.current = null;
+          }
+        }
+      },
+    );
+  };
+
+  const onSendMessagePress = async () => {
+    setSendLoader(true);
+    if (!isValidInputText()) return;
+
+    const messageId = uuidv4() as string;
+    const message: MessagePayload = {
+      _id: messageId,
+      text: messageInput,
+      type: MessageType.TEXT,
+      source: 'system',
+      sId: user?.id,
+      cId: '',
+      cAt: moment().valueOf(),
+      user: {
+        firstName: user?.firstName ?? '',
+        lastName: user?.lastName ?? '',
+        mobile: user?.mobile ?? '',
+        email: user?.email ?? '',
+        id: user?.id,
+      },
+      waConfigId,
+      chnType: 'C',
+      _v: 2,
+    };
+
+    try {
+      setListLoader(false);
+      await publishMessage('', message, [customerId]);
+      handleSendMsg();
+    } finally {
+      setMessageInput('');
+      setSendLoader(false);
     }
   };
 
@@ -132,9 +214,10 @@ export const ConversationDetailsScreen: React.FC<
           <ConversationMessageList
             messages={messagesState}
             loading={
-              messagesApiResponse.isUninitialized ||
-              messagesApiResponse.isLoading ||
-              messagesApiResponse.isFetching
+              listLoader &&
+              (messagesApiResponse.isUninitialized ||
+                messagesApiResponse.isLoading ||
+                messagesApiResponse.isFetching)
             }
           />
         </ScrollView>
@@ -142,7 +225,9 @@ export const ConversationDetailsScreen: React.FC<
       <MessageInputBar
         value={messageInput}
         onChangeText={(item) => setMessageInput(item)}
-        onSend={() => {}}
+        onSend={onSendMessagePress}
+        sendLoader={sendLoader}
+        sendDisable={sendLoader || isEmpty(messageInput)}
       />
 
       <AssignTeamMembersModal

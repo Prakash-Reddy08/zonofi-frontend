@@ -10,12 +10,15 @@ import {
 import { SVGS } from '../../../assets';
 import { ACTUAL_WIDTH } from '../../../constants';
 import { colors, globalStyles } from '../../../styles';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface MessageInputBarProps extends TextInputProps {
   value: string;
   onChangeText: (text: string) => void;
   onSend: () => void;
   onAttach?: () => void;
+  sendLoader?: boolean;
+  sendDisable?: boolean;
 }
 
 const DEFAULT_HEIGHT = 46;
@@ -27,6 +30,8 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   onChangeText,
   onSend,
   onAttach,
+  sendLoader = false,
+  sendDisable = false,
   ...rest
 }) => {
   const textInputRef = useRef<TextInput | null>(null);
@@ -89,7 +94,7 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
         <TouchableOpacity
           activeOpacity={0.7}
           hitSlop={globalStyles.hitSlopStyle}
-          style={{ right: 28 }}
+          style={{ right: 28, opacity: 0.6 }}
           onPress={onAttach}
           disabled
         >
@@ -98,13 +103,22 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
       </View>
 
       {/* Send Button */}
-      <TouchableOpacity
-        activeOpacity={0.7}
-        hitSlop={globalStyles.hitSlopStyle}
-        onPress={onSend}
-      >
-        <SVGS.SentMessage />
-      </TouchableOpacity>
+      {sendLoader ? (
+        <ActivityIndicator
+          size={20}
+          color={colors['lightTheme'].brandiesBlue}
+        />
+      ) : (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          hitSlop={globalStyles.hitSlopStyle}
+          onPress={onSend}
+          disabled={sendDisable}
+          style={{ opacity: sendDisable && !sendLoader ? 0.6 : 1 }}
+        >
+          <SVGS.SentMessage />
+        </TouchableOpacity>
+      )}
     </View>
   );
 };

@@ -19,9 +19,13 @@ import {
 import { DrawerActions } from '@react-navigation/native';
 import {
   MobileSiftScreen,
+  dispatch,
   getShowRoutesState,
+  getWorkspaceId,
+  updateWaConfig,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyGetWhatsappConfigQuery,
 } from '@zonofi/seller-rtk-store';
 import { isAndroid } from '@zonofi/common';
 
@@ -40,6 +44,8 @@ const THREADS_FILTER_SCREEN = (
 export const ThreadsScreen: React.FC<
   BottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
+  const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
+
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const { subHeaderText } = useGetHeaderText();
   const loggedInUser = useGetLoggedInUserType();
@@ -48,6 +54,17 @@ export const ThreadsScreen: React.FC<
   const [selectedTab, setSelectedTab] = React.useState(0);
   const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
   const showRoutes = useAppSelector(getShowRoutesState);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  useEffect(() => {
+    getWaConfig({ sellerWorkspaceId: workspaceId });
+  }, []);
+
+  useEffect(() => {
+    if (getWaConfigResponse.isSuccess && getWaConfigResponse.data) {
+      dispatch(updateWaConfig(getWaConfigResponse.data));
+    }
+  }, [getWaConfigResponse]);
 
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
