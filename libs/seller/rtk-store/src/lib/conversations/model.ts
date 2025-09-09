@@ -146,7 +146,7 @@ export interface MessageMediaRequest {
   userId?: string;
 }
 
-export interface PublishMessagePayload {
+export interface PublishMessagePayloadZoGrow {
   sellerWorkspaceId: string;
   conversationId?: string;
   channelId?: string;

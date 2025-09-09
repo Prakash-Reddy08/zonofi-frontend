@@ -7,12 +7,12 @@ import {
   ConversationStatusGroup,
   ConversationStatusResponse,
   MessageMediaRequest,
-  PublishMessagePayload,
+  PublishMessagePayloadZoGrow,
   UpdateConversationAssigneeRequest,
   UpdateConversationResponse,
   UpdateConversationStatusRequest,
-} from './conversations-model';
-import { loadConversationStatusMap } from './conversations-slice';
+} from './model';
+import { loadConversationStatusMap } from './slice';
 
 export const conversationApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -106,7 +106,7 @@ export const conversationApi = Api.injectEndpoints({
         return response.presignedUrl;
       },
     }),
-    publishMessage: build.mutation<void, PublishMessagePayload>({
+    publishMessageZoGrow: build.mutation<void, PublishMessagePayloadZoGrow>({
       query(arg) {
         return {
           url: 'hub/communication-v2/api/communicate/send',
@@ -133,6 +133,6 @@ export const {
   useLazyGetConversationStatusesQuery,
   useLazyGetConversationMessageQuery,
   useGetMessageMediaUrlMutation,
-  usePublishMessageMutation,
+  usePublishMessageZoGrowMutation,
   useLazyGetWhatsappConfigQuery,
 } = conversationApi;

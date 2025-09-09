@@ -15,6 +15,8 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
+  DynamicSegmentRule,
+  SegmentRule,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 interface GroupSidebarProps {
@@ -152,6 +154,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     name: string;
     type: CustomerGroupType;
     emojiId: string;
+    isAutomatic?: boolean;
+    customerGroupRules?: SegmentRule[];
   }) => {
     renameGroup({
       groupId: payload.groupId,
@@ -162,8 +166,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         customerGroupType: payload.type,
         isActive: true,
         isDefaultLifeCycle: false,
-        isAutomatic: false,
-        customerGroupRules: [],
+        isAutomatic: payload?.isAutomatic ?? false,
+        customerGroupRules: payload?.customerGroupRules ?? [],
       },
     });
     setToastType('renameGroup');
