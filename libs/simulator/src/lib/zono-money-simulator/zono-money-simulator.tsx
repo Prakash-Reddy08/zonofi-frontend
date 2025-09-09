@@ -20,12 +20,13 @@ export const ZonoMoneySimulator: React.FC<ZonoMoneySimulatorProps> = ({
     <CustomSwipeableDrawer
       open={open}
       onClose={onClose}
-      maxHeight="95%"
-      height="95%"
+      maxHeight="98%"
+      height="98%"
+      showHandle={false}
     >
       <div className="zono-money-simulator">
         <div className="zono-money-simulator-header">
-          <span className="zono-money-simulator-header-text tertiary-font-medium">
+          <span className="zono-money-simulator-header-text tertiary-font-regular">
             mobile.zotok.ai
           </span>
           <img

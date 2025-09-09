@@ -52,15 +52,13 @@ export const SignupOnboardingScreen: React.FC = () => {
           onContinueClick={closeConfirmationModal}
         />
       )}
-      {simulatorScreen === SimulatorScreenEnum.ZONOMONEY && (
-        <ZonoMoneySimulator
-          onClose={() => {
-            setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
-          }}
-          open={simulatorScreen === SimulatorScreenEnum.ZONOMONEY}
-          zonoMoneyUrl={zonoMoneyUrl}
-        />
-      )}
+      <ZonoMoneySimulator
+        onClose={() => {
+          setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
+        }}
+        open={simulatorScreen === SimulatorScreenEnum.ZONOMONEY}
+        zonoMoneyUrl={zonoMoneyUrl}
+      />
     </div>
   );
 };
