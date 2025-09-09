@@ -1166,5 +1166,6 @@
   "PROPERTIES": "गुण",
   "STATUS": "स्थिति",
   "LEAD": "लीड",
-  "LATEST_CONVERSATION": "हाल की बातचीत"
+  "LATEST_CONVERSATION": "हाल की बातचीत",
+  "NO_CONVERSATION": "कोई बातचीत नहीं मिली"
 }

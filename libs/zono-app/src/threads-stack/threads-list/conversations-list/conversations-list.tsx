@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import {
   clearMobileAppliedFiltersByScreen,
   ConversationData,
@@ -20,10 +20,11 @@ import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { EmptyStateView, ListShimmerLoader, Text } from '../../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../../../constants';
-import { ChipFilter } from '../../../smart-filter';
 import { usePagination } from '../../../helpers';
 import { ActivityIndicator } from 'react-native-paper';
 import { ConversationCard } from './conversation-card';
+import { ConversationFilterComp } from './conversation-filter-comp';
+import { Strings } from '../../../locales';
 
 interface ConversationsListProps {
   onMorePress: (val: { id: string; name: string; status: string }) => void;
@@ -82,7 +83,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
         .startOf('day')
         .toISOString(),
       endDate: moment(appliedFilters?.dateRange?.endDate, 'DD-MM-YYYY')
-        .add(1, 'days')
         .startOf('day')
         .toISOString(),
       ...(appliedStatus === 'AssignedToMe'
@@ -184,94 +184,10 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
     }
   };
 
-  const dateRange = [
-    {
-      id: 'today',
-      icon: 'T',
-      isIcon: false,
-      onPress: () => {},
-      isSelected: false,
-    },
-    {
-      id: 'yesterday',
-      icon: 'Y',
-      isIcon: false,
-      onPress: () => {},
-      isSelected: false,
-    },
-    {
-      id: 'custom',
-      icon: <SVGS.CalendarIcon />,
-      isIcon: true,
-      onPress: onCalendarPress,
-    },
-  ];
-
   return (
     <View style={[globalStyles.flex1]}>
-      <View
-        style={[
-          globalStyles.pL16,
-          globalStyles.pV10,
-          globalStyles.flexRowAlCenter,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
-        <View
-          style={[
-            globalStyles.flexRowAlCenter,
-            globalStyles.borderRd50,
-            { backgroundColor: colors['lightTheme'].snowColor },
-          ]}
-        >
-          {dateRange.map(({ id, icon, isSelected, isIcon, onPress }) => {
-            return (
-              <TouchableOpacity
-                key={id}
-                onPress={onPress}
-                style={[
-                  globalStyles.pV10,
-                  globalStyles.pL14,
-                  globalStyles.pR12,
-                  globalStyles.alCentJcCenter,
-                  {
-                    backgroundColor: isSelected
-                      ? colors['lightTheme'].brandiesBlue
-                      : undefined,
-                  },
-                  isSelected && globalStyles.borderRd50,
-                ]}
-              >
-                {isIcon ? (
-                  icon
-                ) : (
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold14,
-                      {
-                        color: isSelected
-                          ? colors['lightTheme'].white
-                          : colors['lightTheme'].black,
-                      },
-                    ]}
-                  >
-                    {icon}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-        <ChipFilter
-          screen={MobileSiftScreen.CONVERSATIONS}
-          filterKey={ListFilterKeys.ConversationStatus}
-          containerStyle={[
-            globalStyles.pV0,
-            globalStyles.pT0,
-            { backgroundColor: colors['lightTheme'].white },
-          ]}
-        />
-      </View>
+      {/* chip fitler with date range */}
+      <ConversationFilterComp onCalendarPress={onCalendarPress} />
 
       {isUndefined(nextToken) && config.loading ? (
         <ListShimmerLoader
@@ -280,7 +196,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
         />
       ) : isEmpty(conversationsData) ? (
         <EmptyStateView
-          headerText={'No conversations found'}
+          headerText={Strings.NO_CONVERSATION}
           icon={<SVGS.NoProduct />}
         />
       ) : (
