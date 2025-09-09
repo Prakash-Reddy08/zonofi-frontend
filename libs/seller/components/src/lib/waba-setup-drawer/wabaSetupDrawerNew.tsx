@@ -79,6 +79,9 @@ export const WabaSetupDrawerNew: React.FC<WabaSetupDrawerProps> = ({
             const params = new URLSearchParams(searchParams);
             params.set('esLinkId', esLinkId); // set/update param
             setSearchParams(params); // updates URL without page reload
+
+            // Also store esLinkId in localStorage
+            localStorage.setItem('esLinkId', esLinkId);
           };
           // Ensure esLinkId is in the URL params
           updateQuery();
