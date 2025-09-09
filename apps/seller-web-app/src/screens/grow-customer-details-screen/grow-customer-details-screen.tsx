@@ -12,7 +12,6 @@ import {
 } from '@zonofi/grow-stack';
 import {
   CreateCustomerRequest,
-  CustomerGroupConversations,
   CustomerSearchResponse,
   getWorkspaceId,
   useAppSelector,
@@ -32,23 +31,14 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     loadMoreData,
     hasMoreData,
     isLoading,
-    isPageLoading,
-    updateConversations,
-    chips,
-    appliedDateRange,
-    applyNewDateRange,
-    filterPage,
-    setFilterPage,
-    showFilter,
-    setShowFilter,
   } = useGetConversationList();
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [customerData, setCustomerData] = useState<CustomerSearchResponse>();
-  const [conversationId, setConversationId] = useState<string>(
-    'afe6040d-d1d2-4483-9a6f-b5efb377eab2'
-  );
+
+  const [conversationId, setConversationId] = useState<string>('');
+
   const [showCustomerConversations, setShowCustomerConversations] =
     useState<boolean>(false);
 

@@ -1,4 +1,4 @@
-import { ConversationData } from '@zonofi/zono-money-store';
+import { ConversationData } from '@zonofi/seller-rtk-store';
 
 export interface PriceUpdatedProduct {
   productId: number;

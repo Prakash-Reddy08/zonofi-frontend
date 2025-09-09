@@ -6,7 +6,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
-  UserType,
   UserTypeZoGrow,
   useUpdateAssigneeMutation,
 } from '@zonofi/seller-rtk-store';
@@ -16,7 +15,6 @@ interface AssignTeamMembersPayload {
   assigned: ConversationAssignee[];
   open: boolean;
   updateConversations: (item: ConversationData) => void;
-  toast?: ToastMessageProps;
   setToast?: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
 }
 
@@ -24,7 +22,6 @@ export const useAssignTeamMember = ({
   assigned,
   open,
   updateConversations,
-  toast = {} as ToastMessageProps,
   setToast = () => {},
 }: AssignTeamMembersPayload) => {
   const [fetchTeamMembers, teamMembersResponse] =
@@ -97,6 +94,5 @@ export const useAssignTeamMember = ({
   return {
     teamMemberData,
     onUpdateAssignee,
-    toast,
   };
 };
