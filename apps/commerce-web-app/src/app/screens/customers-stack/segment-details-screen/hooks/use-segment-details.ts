@@ -355,7 +355,7 @@ export const useSegmentDetails = () => {
             ...(item.operator === 'BETWEEN'
               ? { valueFrom: item?.metricValue }
               : { metricValue: item?.metricValue }),
-            sequence: index,
+            sequence: index + 1,
             groupOperator:
               segmentDetailsState?.segmentRules?.length === index + 1
                 ? segmentDetailsState?.segmentRules[index - 1]?.groupOperator
@@ -394,7 +394,7 @@ export const useSegmentDetails = () => {
               item?.metricValue && !_.isEmpty(item?.metricValue)
                 ? item?.metricValue
                 : `${item?.valueFrom},${item?.valueTo}`,
-            sequence: index,
+            sequence: index + 1,
             groupOperator:
               segmentDetailsState?.segmentRules?.length === index + 1
                 ? segmentDetailsState?.segmentRules[index - 1]?.groupOperator

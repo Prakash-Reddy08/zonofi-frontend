@@ -1252,7 +1252,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                         ? segmentDetailsState?.segmentRules?.map(
                             ({ id, ...rest }, index) => ({
                               ...rest,
-                              sequence: index,
+                              sequence: index + 1,
                               metricPeriod: metricOptions?.metrics?.[
                                 rest?.metricId
                               ]?.requiresTimePeriod
