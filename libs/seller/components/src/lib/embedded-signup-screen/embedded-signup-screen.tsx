@@ -78,8 +78,7 @@ export const EmbeddedSignupScreen: React.FC<{
   const [embeddedSignupCallback] = useEmbeddedSignupCallbackMutation();
   const [ApiLogs] = useApiLogsWhatsappMutation();
   const [searchParams] = useSearchParams();
-  const esLinkId =
-    localStorage.getItem('esLinkId') || searchParams.get('esLinkId');
+  const esLinkId = searchParams.get('esLinkId');
   const firmName = workspaceData?.spaceName;
   const userId = userIdFromStore;
   // const userId = searchParams.get('userId') || '';
