@@ -9,6 +9,7 @@ import { OrderSubTag, PaymentSubTag, SupportSubTag } from '../types';
 import i18next from 'i18next';
 
 const extractSubtype = (url) => {
+  if (typeof url === 'object') url = url[0].url;
   const pathParts = new URL(url)?.pathname?.split('/');
   const subtype = pathParts.find((part) =>
     ['official', 'provisional'].includes(part.toLowerCase())
