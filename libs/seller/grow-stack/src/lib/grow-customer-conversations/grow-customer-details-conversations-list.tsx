@@ -63,7 +63,12 @@ export const GrowCustomerDetailsConversationsList: React.FC<
                 />
                 <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
               </div>
-              {arr?.length - 1 !== index && <div className="divider" />}
+              {arr?.length - 1 !== index && (
+                <div
+                  key={index}
+                  className="grow-customer-details-conversations-container-divider"
+                />
+              )}
             </>
           );
         })}

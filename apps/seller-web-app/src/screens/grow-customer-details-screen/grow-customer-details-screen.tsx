@@ -91,49 +91,9 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     }
   }, [getCustomerDetailsAPIResponse]);
 
-  // const data: CustomerGroupConversations[] = [
-  //   {
-  //     customerId: 'customerId',
-  //     workspaceId: 'workspaceId',
-  //     status: 'status',
-  //     createdAt: 'createdAt',
-  //     lastMessageAt: 'lastMessageAt',
-  //     summary:
-  //       'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
-  //     metadata: {
-  //       tags: ['tags'],
-  //       assignedTo: [
-  //         {
-  //           teamMemberName: 'teamMemberName',
-  //           teamMemberId: 'teamMemberId',
-  //         },
-  //       ],
-  //       customerType: 'customerType',
-  //     },
-  //   },
-  //   {
-  //     customerId: 'customerId',
-  //     workspaceId: 'workspaceId',
-  //     status: 'status',
-  //     createdAt: 'createdAt',
-  //     lastMessageAt: 'lastMessageAt',
-  //     summary:
-  //       'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
-  //     metadata: {
-  //       tags: ['open'],
-  //       assignedTo: [
-  //         {
-  //           teamMemberName: 'teamMemberName',
-  //           teamMemberId: 'teamMemberId',
-  //         },
-  //       ],
-  //       customerType: 'customerType',
-  //     },
-  //   },
-  // ];
   return (
     <div className="grow-customer-details">
-      {/* <div
+      <div
         className="grow-customer-details-header"
         onClick={(e) => {
           e.stopPropagation();
@@ -144,7 +104,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
         <span className="seller-font-size-heading primary-font-semibold">
           {customerData?.companyName ?? '-'}
         </span>
-      </div> */}
+      </div>
       <div className="grow-customer-details-body">
         <div className="grow-customer-details-body-left">
           <GrowCustomerDetailsLedger customerData={customerData} />
