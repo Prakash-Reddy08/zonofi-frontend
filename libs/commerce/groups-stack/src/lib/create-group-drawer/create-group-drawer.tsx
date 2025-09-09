@@ -1111,7 +1111,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                     <img src={SHARED_SVGS.Manual} alt="" />
                   )}
                 </div>
-                {isAutomatic && segmentDetailsState?.segmentRule?.length > 0 && (
+                {isAutomatic && segmentDetailsState?.segmentRules?.length > 0 && (
                   <div className="segment-rule-text">
                     {segmentDetailsState?.segmentRules?.map((rules, index) => (
                       <>
