@@ -36,9 +36,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
 
   const [customerData, setCustomerData] = useState<CustomerSearchResponse>();
 
-  const [conversationId, setConversationId] = useState<string>(
-    'afe6040d-d1d2-4483-9a6f-b5efb377eab2'
-  );
+  const [conversationId, setConversationId] = useState<string>('');
 
   const [showCustomerConversations, setShowCustomerConversations] =
     useState<boolean>(false);
