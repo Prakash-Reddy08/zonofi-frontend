@@ -134,7 +134,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   containerStyle,
   hideUnselectedFilters = false,
   openFilters,
-  loaderStyle,
+  loaderStyle = { ...globalStyles.flexRowAlCenter },
 }) => {
   const { initializeFilters } = useSmartFilter(screen);
 

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import {
+  clearMobileAppliedFiltersByScreen,
   ConversationData,
   dispatch,
   getCurrentConversation,
@@ -9,6 +10,7 @@ import {
   ListFilterKeys,
   MobileSiftScreen,
   updateCurrentConversation,
+  updateMobileFiltersByScreen,
   useAppSelector,
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
@@ -110,6 +112,25 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
       return () => {
         resetPageNo();
         setNextToken(undefined);
+
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.CONVERSATIONS,
+          }),
+        );
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CONVERSATIONS,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.ConversationStatus]: {
+                  multiSelect: false,
+                  value: [],
+                },
+              },
+            },
+          }),
+        );
       };
     }, []),
   );
@@ -122,7 +143,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
         if (isUndefined(nextToken)) {
           return newData;
         }
-
         const existingIds = new Set(prevData.map((c) => c.conversationId));
         const merged = [
           ...prevData,
