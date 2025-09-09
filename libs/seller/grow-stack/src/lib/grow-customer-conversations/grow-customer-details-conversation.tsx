@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import './grow-customer-details-conversation.scss';
 
-import { ReactComponent as ArrowBack } from '@zonofi/svg-icons/arrow_left.svg';
+import { ReactComponent as ArrowBack } from '@zonofi/svg-icons/back-arrow.svg';
 import { ConversationSummary } from './conversation-summary/conversation-summary';
 import {
   getChannel,
@@ -14,6 +14,7 @@ import {
 } from './hooks';
 import { MessageList } from './message-list/message-list';
 import { MessageInput } from './message-input/message-input';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface GrowCustomerDetailsConversationProps {
   conversationId?: string;
@@ -44,15 +45,22 @@ export const GrowCustomerDetailsConversation: React.FC<
 
   return (
     <div className="grow-customer-details-conversation">
-      <ArrowBack
-        width={20}
-        height={20}
-        color="#000000"
-        className="grow-customer-details-conversation-back"
+      <div
+        className="grow-customer-details-conversation-header"
         onClick={() => {
-          onBackClick();
+          onBackClick?.();
         }}
-      />
+      >
+        <img
+          src={SHARED_SVGS.BackArrowLT}
+          alt="back arrow"
+          width={20}
+          height={20}
+        />
+        <span className="grow-customer-details-conversation-header-title primary-font-regular seller-font-size-regular">
+          Go back to all conversations
+        </span>
+      </div>
       {currentConversation && (
         <ConversationSummary
           findStatusCategory={findStatusCategory}
