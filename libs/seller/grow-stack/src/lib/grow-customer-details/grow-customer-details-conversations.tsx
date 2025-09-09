@@ -29,7 +29,11 @@ export const GrowCustomerDetailsConversations: React.FC<
               key={index}
               className="grow-customer-details-conversations-item"
             >
-              <GrowDashboardCustomerConversation data={item} />
+              <GrowDashboardCustomerConversation
+                gist={item?.summary || ''}
+                status={item?.status || ''}
+                tags={item?.metadata?.tags || []}
+              />
               <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
             </div>
           );

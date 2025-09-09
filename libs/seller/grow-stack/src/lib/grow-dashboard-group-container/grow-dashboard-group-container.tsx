@@ -35,7 +35,7 @@ export const GrowDashboardGroupContainer: React.FC<
         const baseTransform = baseStyle.transform || '';
 
         const customTransform = snapshot.isDragging
-          ? `${baseTransform} rotate(-2deg)`
+          ? `${baseTransform} rotate(2deg)`
           : baseTransform;
         return (
           <div
@@ -65,20 +65,11 @@ export const GrowDashboardGroupContainer: React.FC<
 
             <Droppable droppableId={id} type="ITEM">
               {(provided, snapshot) => {
-                const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-                  const { scrollTop, scrollHeight, clientHeight } =
-                    e.currentTarget;
-                  if (scrollTop + clientHeight >= scrollHeight - 20) {
-                    // reached bottom → load next page
-                    onLoadMore?.(id);
-                  }
-                };
                 return (
                   <div
                     className="grow-dashboard-group-container-content"
                     ref={provided.innerRef}
                     {...provided.droppableProps}
-                    onScroll={handleScroll}
                     style={{
                       backgroundColor: snapshot.isDraggingOver
                         ? '#f0f8ff'
