@@ -107,7 +107,12 @@ export const useGrowDashboardDrawers = ({
       },
       {
         text: 'Edit Workflow',
-        onClick: () => {},
+        onClick: () => {
+          setWorkFlowDrawerData({
+            open: true,
+            id: groupId,
+          });
+        },
         icon: SHARED_SVGS.WorkFlow,
       },
       {
@@ -220,6 +225,15 @@ export const useGrowDashboardDrawers = ({
       },
     });
   };
+  const onCreateNewGroup = () => {
+    setSelectedParentFolderId(folders?.[0]?.id || '');
+    setCreateGroupDrawerState({
+      open: true,
+      type: 'CUSTOMER_LIFE_CYCLE',
+      groupId: '',
+      isEdit: true,
+    });
+  };
   useEffect(() => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
@@ -242,5 +256,6 @@ export const useGrowDashboardDrawers = ({
     warningModal,
     addGroupDrawerData,
     setAddGroupDrawerData,
+    onCreateNewGroup,
   };
 };

@@ -1,12 +1,8 @@
 import React from 'react';
 import './grow-dashboard-customer-card.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
-import { ALL_ROUTES, Chips, SHARED_SVGS } from '@zonofi/shared';
-import {
-  CustomerGroupConversations,
-  CustomerGroupMember,
-  FunnelGroupCustomers,
-} from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES } from '@zonofi/shared';
+import { FunnelGroupCustomers } from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
 import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-conversation/grow-dashboard-customer-conversation';
