@@ -30,37 +30,17 @@ export const SignupOnboardingScreen: React.FC = () => {
     zonoMoneyUrl,
   } = useSignupOnboardingScreen();
 
-  const renderSimulator = () => {
-    switch (simulatorScreen) {
-      case SimulatorScreenEnum.WHATSAPP:
-        return (
-          <MobileWhatsappSimulator
-            changeToZonoMoneySimulator={changeToZonoMoneySimulator}
-            navigateToLaunchScreen={navigateToLaunchScreen}
-            navigateToRetrainScreen={navigateToRetrainScreen}
-            noFrame={true}
-            openConfirmationModal={openConfirmationModal}
-            showErrorStrip={showErrorStrip}
-            viewSampleFile={viewSampleFile}
-          />
-        );
-      case SimulatorScreenEnum.ZONOMONEY:
-        return (
-          <ZonoMoneySimulator
-            onClose={() => {
-              setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
-            }}
-            zonoMoneyUrl={zonoMoneyUrl}
-          />
-        );
-      default:
-        return null;
-    }
-  };
-
   return (
     <div className="signup-onboarding-screen">
-      {renderSimulator()}
+      <MobileWhatsappSimulator
+        changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+        navigateToLaunchScreen={navigateToLaunchScreen}
+        navigateToRetrainScreen={navigateToRetrainScreen}
+        noFrame={true}
+        openConfirmationModal={openConfirmationModal}
+        showErrorStrip={showErrorStrip}
+        viewSampleFile={viewSampleFile}
+      />
       {showOnboardingDialog && <WelcomeModal open={showWelcomeModal} />}
       {showOnboardingDialog && (
         <AgentReadyModal onClose={testAIAgent} open={showAgentReadyModal} />
@@ -70,6 +50,15 @@ export const SignupOnboardingScreen: React.FC = () => {
           open={true}
           onExitClick={navigateToSignupHome}
           onContinueClick={closeConfirmationModal}
+        />
+      )}
+      {simulatorScreen === SimulatorScreenEnum.ZONOMONEY && (
+        <ZonoMoneySimulator
+          onClose={() => {
+            setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
+          }}
+          open={simulatorScreen === SimulatorScreenEnum.ZONOMONEY}
+          zonoMoneyUrl={zonoMoneyUrl}
         />
       )}
     </div>
