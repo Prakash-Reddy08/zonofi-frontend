@@ -1,8 +1,8 @@
 .erp-sync-config-header {
-  background-color: #eeeff2;
+  background-color: #fff;
   display: flex;
   justify-content: space-between;
-  padding: 20px 25px;
+  padding: 12px 12px 0px 16px;
 }
 
 .erp-sync-config-title {
@@ -18,8 +18,8 @@
 .erp-sync-config-tabs {
   display: flex;
   align-items: center;
-  background-color: #eeeff2;
-  padding: 0px 20px;
+  background-color: #fff;
+  padding: 0px 16px;
 }
 
 .erp-sync-config-tab {
@@ -43,6 +43,7 @@
   flex-direction: column;
   flex: 1;
   overflow: hidden;
+  background-color: #eeeff2;
 }
 
 .erp-config-mapping {
@@ -50,6 +51,9 @@
   flex-direction: column;
   overflow: hidden;
   flex: 1;
+  background-color: #fff;
+  margin: 16px;
+  border-radius: 8px;
 
   .erp-config-error {
     display: flex;
@@ -130,9 +134,12 @@
 
 .erp-sync-configure-setting {
   flex-direction: column;
-  padding: 30px 40px;
+  padding: 16px;
+  margin: 16px;
   display: flex;
-  gap: 35px;
+  gap: 24px;
+  background-color: #fff;
+  border-radius: 8px;
 }
 
 .erp-sync-configure-setting-input {

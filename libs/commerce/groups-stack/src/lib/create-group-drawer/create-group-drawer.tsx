@@ -1192,7 +1192,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
           >
             <ZoButton
               className="font-semiBold"
-              style={{ width: '48%' }}
+              style={{ width: '50%' }}
               label="Cancel"
               variant="secondary"
               size="medium"
@@ -1207,84 +1207,72 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
               }}
             />
 
-            <div style={{ position: 'relative', flex: 1 }}>
-              <ZoButton
-                className="font-semiBold"
-                label={'Save'}
-                variant="primary"
-                size="medium"
-                shape="squared"
-                disabled={
-                  selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-                    ? !applyFilterButttonStatus || !isButtonDisable
-                    : !isButtonDisable
+            <ZoButton
+              className="font-semiBold"
+              label={'Save'}
+              style={{ width: '50%' }}
+              variant="primary"
+              size="medium"
+              shape="squared"
+              disabled={
+                selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
+                  ? !applyFilterButttonStatus || !isButtonDisable
+                  : !isButtonDisable
+              }
+              onClick={() => {
+                if (
+                  !_.isEmpty(createGroupDrawerState?.groupId) &&
+                  extractGroupIds(folders)?.includes(
+                    createGroupDrawerState?.groupId
+                  )
+                ) {
+                  onUpdateGroup({
+                    name: groupName,
+                    description: groupDescription,
+                    emojiId: emoji,
+                    groupId: createGroupDrawerState?.groupId,
+                    customerGroupType: selectedCustomerGroupType,
+                    segmentRules: isAutomatic
+                      ? segmentDetailsState?.segmentRules?.map(
+                          ({ id, ...rest }) => ({
+                            ...rest,
+                            ...(id &&
+                            customerGroupRules?.map((x) => x?.id).includes(id)
+                              ? { id: id }
+                              : {}),
+                            metricPeriod: metricOptions?.metrics?.[
+                              rest?.metricId
+                            ]?.requiresTimePeriod
+                              ? rest.metricPeriod
+                              : null,
+                          })
+                        )
+                      : [],
+                    isAutomatic,
+                  });
+                } else {
+                  onCreateGroup({
+                    name: groupName,
+                    description: groupDescription,
+                    emojiId: emoji,
+                    customerGroupType: selectedCustomerGroupType,
+                    segmentRules: isAutomatic
+                      ? segmentDetailsState?.segmentRules?.map(
+                          ({ id, ...rest }) => ({
+                            ...rest,
+                            metricPeriod: metricOptions?.metrics?.[
+                              rest?.metricId
+                            ]?.requiresTimePeriod
+                              ? rest.metricPeriod
+                              : null,
+                          })
+                        )
+                      : [],
+                    isAutomatic,
+                  });
                 }
-                onClick={() => {
-                  if (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE') {
-                    if (
-                      !_.isEmpty(createGroupDrawerState?.groupId) &&
-                      extractGroupIds(folders)?.includes(
-                        createGroupDrawerState?.groupId
-                      )
-                    ) {
-                      onUpdateGroup({
-                        name: groupName,
-                        description: groupDescription,
-                        emojiId: emoji,
-                        groupId: createGroupDrawerState?.groupId,
-                        customerGroupType: selectedCustomerGroupType,
-                        segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules?.map(
-                              ({ id, ...rest }) => ({
-                                ...rest,
-                                ...(id &&
-                                customerGroupRules
-                                  ?.map((x) => x?.id)
-                                  .includes(id)
-                                  ? { id: id }
-                                  : {}),
-                                metricPeriod: metricOptions?.metrics?.[
-                                  rest?.metricId
-                                ]?.requiresTimePeriod
-                                  ? rest.metricPeriod
-                                  : null,
-                              })
-                            )
-                          : [],
-                        isAutomatic,
-                      });
-                    } else {
-                      onCreateGroup({
-                        name: groupName,
-                        description: groupDescription,
-                        emojiId: emoji,
-                        customerGroupType: selectedCustomerGroupType,
-                        segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules?.map(
-                              ({ id, ...rest }) => ({
-                                ...rest,
-                                metricPeriod: metricOptions?.metrics?.[
-                                  rest?.metricId
-                                ]?.requiresTimePeriod
-                                  ? rest.metricPeriod
-                                  : null,
-                              })
-                            )
-                          : [],
-                        isAutomatic,
-                      });
-                    }
-                  } else {
-                    onCreateGroup({
-                      name: groupName,
-                      description: groupDescription,
-                      emojiId: emoji,
-                      customerGroupType: selectedCustomerGroupType,
-                    });
-                  }
-                }}
-              />
-            </div>
+              }}
+            />
           </div>
         )}
       </div>
