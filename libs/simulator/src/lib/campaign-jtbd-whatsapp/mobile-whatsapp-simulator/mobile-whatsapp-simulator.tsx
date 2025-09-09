@@ -189,7 +189,7 @@ export const MobileWhatsappSimulator: React.FC<
                     navigateToLaunchScreen?.();
                   }}
                   label={'Get it on Whatsapp'}
-                  className="get-btn"
+                  className="get-btn tertiary-font-medium"
                   size="small"
                 />
               </div>
@@ -250,7 +250,7 @@ export const MobileWhatsappSimulator: React.FC<
                 <ZoButton
                   onClick={item?.onClick}
                   label={item?.label}
-                  className={`mobile-whatsapp-simulator-footer-strip-right-btn ${
+                  className={`mobile-whatsapp-simulator-footer-strip-right-btn tertiary-font-medium ${
                     item?.isUsed ? 'used-btn' : ''
                   }`}
                 />
