@@ -181,7 +181,7 @@ export const AssignTeamMembersModal = forwardRef(
         >
           {/* Header */}
           <ModalHeaderWithClose
-            title={Strings.ASSIGN_MEMBERS}
+            title={Strings.ASSIGN_TEAM_MEMBER_LOWER}
             subTitle={name}
             handleClose={handleClose}
           />
@@ -221,7 +221,7 @@ export const AssignTeamMembersModal = forwardRef(
                   { color: colors['lightTheme'].dimGray },
                 ]}
               >
-                {'ASSIGNED'}
+                {Strings.ASSIGNED}
               </Text>
 
               {assignedMembers?.length > 0 ? (
@@ -269,7 +269,7 @@ export const AssignTeamMembersModal = forwardRef(
                         { color: colors['lightTheme'].ironGray },
                       ]}
                     >
-                      {'None Selected'}
+                      {Strings.NONE_SELECTED}
                     </Text>
                   </View>
 
@@ -292,7 +292,7 @@ export const AssignTeamMembersModal = forwardRef(
                   { color: colors['lightTheme'].dimGray },
                 ]}
               >
-                {'SUGGESTED'}
+                {Strings.SUGGESTED}
               </Text>
 
               <View

@@ -11,6 +11,7 @@ import { SVGS } from '../../../assets';
 import { ACTUAL_WIDTH } from '../../../constants';
 import { colors, globalStyles } from '../../../styles';
 import { ActivityIndicator } from 'react-native-paper';
+import { Strings } from '../../../locales';
 
 interface MessageInputBarProps extends TextInputProps {
   value: string;
@@ -67,7 +68,7 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
           onChangeText={onChangeText}
           onContentSizeChange={handleContentSizeChange}
           multiline
-          placeholder={'Add a comment'}
+          placeholder={Strings.ADD_COMMENT}
           placeholderTextColor={colors['lightTheme'].ashGray}
           scrollEnabled={inputHeight >= MAX_HEIGHT}
           style={[

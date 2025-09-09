@@ -25,6 +25,7 @@ import {
   globalStyles,
   Text,
   MessageInputBar,
+  Strings,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { v4 as uuidv4 } from 'uuid';
@@ -190,7 +191,7 @@ export const ConversationDetailsScreen: React.FC<
               { color: colors['lightTheme'].jetBlack },
             ]}
           >
-            {'Comments'}
+            {Strings.COMMENTS}
           </Text>
 
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
@@ -200,7 +201,7 @@ export const ConversationDetailsScreen: React.FC<
                 { color: colors['lightTheme'].jetBlack },
               ]}
             >
-              {'Latest First'}
+              {Strings.LATEST_FIRST}
             </Text>
             <Icon
               type={'feather'}

@@ -11,6 +11,7 @@ import {
 } from '../conversations-list';
 import { ConversationData, TagsIcon, TagsKey } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
+import { Strings } from '../../../locales';
 
 interface CurrentConversationCard {
   conversation: ConversationData;
@@ -130,7 +131,7 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
               { color: colors['lightTheme'].white },
             ]}
           >
-            {'Assign Team Member'}
+            {Strings.ASSIGN_TEAM_MEMBER_LOWER}
           </Text>
         </TouchableOpacity>
       ) : (
@@ -141,7 +142,7 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
               { color: colors['lightTheme'].dimGray },
             ]}
           >
-            {'Assigned to'}
+            {Strings.AASIGNED_TO}
           </Text>
           <Text
             style={[
@@ -162,7 +163,7 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
                 { color: colors['lightTheme'].brandiesBlue },
               ]}
             >
-              {'Modify'}
+              {Strings.MODIFY}
             </Text>
           </TouchableOpacity>
         </View>

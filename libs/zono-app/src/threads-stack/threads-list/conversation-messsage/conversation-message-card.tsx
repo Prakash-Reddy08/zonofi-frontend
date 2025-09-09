@@ -8,6 +8,7 @@ import { colors, globalStyles } from '../../../styles';
 import { Avatar, Text } from '../../../common';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../../assets';
+import { Strings } from '../../../locales';
 
 export interface ConversationMessageCardProps {
   message: MessagePayload;
@@ -80,7 +81,7 @@ export const ConversationMessageCard: React.FC<
                       { color: colors['lightTheme'].davysGrey },
                     ]}
                   >
-                    {'Customer'}
+                    {Strings.CUSTOMER}
                   </Text>
                 </View>
               )}
@@ -117,7 +118,7 @@ export const ConversationMessageCard: React.FC<
                   { color: colors['lightTheme'].red70Opacity },
                 ]}
               >
-                {'Message failed to send : '}
+                {`${Strings.MESSAGE_FAILED} : `}
                 <Text style={[globalStyles.ttHovesMedium14]}>
                   {stats?.error?.description}
                 </Text>

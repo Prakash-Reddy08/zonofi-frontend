@@ -11,6 +11,7 @@ import {
   StatusClassMap,
 } from '../conversations-list';
 import { camelCase, startCase } from 'lodash';
+import { Strings } from '../../../locales';
 
 interface ConversationInfoModalProps {
   conversation: ConversationData;
@@ -31,7 +32,7 @@ export const ConversationInfoModal = forwardRef(
     const conversationInfoData = [
       {
         key: 0,
-        label: 'Status',
+        label: Strings.STATUS,
         value: startCase(status),
         textColor: statusClass.color,
       },
@@ -39,7 +40,7 @@ export const ConversationInfoModal = forwardRef(
         ? [
             {
               key: 1,
-              label: 'Assignee',
+              label: Strings.ASSIGNEE,
               value: assignedTo
                 .map(({ teamMemberName }) => teamMemberName)
                 .join(', '),
@@ -51,7 +52,7 @@ export const ConversationInfoModal = forwardRef(
         ? [
             {
               key: 2,
-              label: 'Lead',
+              label: Strings.LEAD,
               value: startCase(camelCase(customerType)),
               textColor:
                 CustomerClassMap[customerType as CustomerTypeKey].color,
@@ -65,7 +66,7 @@ export const ConversationInfoModal = forwardRef(
         ? [
             {
               key: 3,
-              label: 'Tags',
+              label: Strings.TAGS,
               value: tags.map((tag) => startCase(camelCase(tag))).join(', '),
               textColor: colors['lightTheme'].jetBlack,
             },
@@ -97,7 +98,7 @@ export const ConversationInfoModal = forwardRef(
             ]}
           >
             <ModalHeaderWithClose
-              title={'Conversation Details'}
+              title={Strings.CONVERSATION_DETAILS}
               subTitle={customerName}
               handleClose={handleClose}
             />
@@ -109,7 +110,7 @@ export const ConversationInfoModal = forwardRef(
                 { color: colors['lightTheme'].dimGray },
               ]}
             >
-              {'PROPERTIES'}
+              {Strings.PROPERTIES}
             </Text>
 
             <View

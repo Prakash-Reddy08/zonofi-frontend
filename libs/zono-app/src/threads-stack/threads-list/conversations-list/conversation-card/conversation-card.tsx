@@ -67,7 +67,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       },
       {
         key: 'assign',
-        label: Strings.ASSIGN_MEMBERS,
+        label: Strings.ASSIGN_TEAM_MEMBER_LOWER,
         icon: <SVGS.UserPurpleFrame />,
         bgColor: colors['lightTheme'].lightPurple,
         borderStyles: {
