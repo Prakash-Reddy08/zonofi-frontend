@@ -39,27 +39,25 @@ export const GrowDashboardConversationView: React.FC<
           >
             {items.map((data, index) => (
               <GrowDashboardGroupContainer
-                key={data.groupId}
-                id={data.groupId}
+                key={data.id}
+                id={data.id}
                 categoryName={data?.name}
                 index={index}
                 onLoadMore={loadMoreGroupMembers}
               >
                 {getGroupAPIResponse?.isFetching ||
-                groupMetadata[data.groupId]?.isLoading ? (
+                groupMetadata[data.id]?.isLoading ? (
                   <LoadingSpinner size={'small'} />
                 ) : (
                   <>
-                    {(groupMembersData[data.groupId] || [])?.map(
-                      (data, index) => (
-                        <GrowDashboardCustomerCard
-                          key={data.id}
-                          data={data}
-                          index={index}
-                        />
-                      )
-                    )}
-                    {groupMetadata[data.groupId]?.isFetchingNew ? (
+                    {(groupMembersData[data.id] || [])?.map((data, index) => (
+                      <GrowDashboardCustomerCard
+                        key={data.id}
+                        data={data}
+                        index={index}
+                      />
+                    ))}
+                    {groupMetadata[data.id]?.isFetchingNew ? (
                       <LoadingSpinner size={'small'} />
                     ) : null}
                   </>

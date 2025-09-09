@@ -15,6 +15,8 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
+  DynamicSegmentRule,
+  SegmentRule,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 interface GroupSidebarProps {
@@ -122,8 +124,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         payload.type === 'ROUTE'
           ? 'Routes'
           : payload.type === 'CUSTOMER_LIFE_CYCLE'
-            ? 'Group'
-            : 'Segments'
+          ? 'Group'
+          : 'Segments'
       }?`,
       onClick: () => {
         deleteFolder({
@@ -152,6 +154,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     name: string;
     type: CustomerGroupType;
     emojiId: string;
+    isAutomatic?: boolean;
+    customerGroupRules?: SegmentRule[];
   }) => {
     renameGroup({
       groupId: payload.groupId,
@@ -162,8 +166,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         customerGroupType: payload.type,
         isActive: true,
         isDefaultLifeCycle: false,
-        isAutomatic: false,
-        customerGroupRules: [],
+        isAutomatic: payload?.isAutomatic ?? false,
+        customerGroupRules: payload?.customerGroupRules ?? [],
       },
     });
     setToastType('renameGroup');
@@ -179,15 +183,15 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         payload.type === 'ROUTE'
           ? 'Route'
           : payload.type === 'CUSTOMER_LIFE_CYCLE'
-            ? 'Group'
-            : 'Segment'
+          ? 'Group'
+          : 'Segment'
       }`,
       description: `Are you sure you want to delete this added ${
         payload.type === 'ROUTE'
           ? 'Route'
           : payload.type === 'CUSTOMER_LIFE_CYCLE'
-            ? 'Group'
-            : 'Segment'
+          ? 'Group'
+          : 'Segment'
       }?`,
       onClick: () => {
         deleteGroup({
@@ -261,15 +265,15 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         renameGroupRes?.data?.customerGroupType === 'ROUTE'
           ? 'Route'
           : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
-            ? 'Group'
-            : 'Segment'
+          ? 'Group'
+          : 'Segment'
       } renamed successfully`,
       errorMsg: `Failed to rename ${
         renameGroupRes?.data?.customerGroupType === 'ROUTE'
           ? 'Route'
           : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
-            ? 'Group'
-            : 'Segment'
+          ? 'Group'
+          : 'Segment'
       }`,
     },
     deleteGroup: {
@@ -278,8 +282,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
           ? deleteGroupRes?.data?.customerGroupType === 'ROUTE'
             ? 'Route'
             : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+            ? 'Group'
+            : 'Segment'
           : 'Group'
       } deleted successfully`,
       errorMsg: `Failed to delete ${
@@ -287,8 +291,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
           ? deleteGroupRes?.data?.customerGroupType === 'ROUTE'
             ? 'Route'
             : renameGroupRes?.data?.customerGroupType === 'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+            ? 'Group'
+            : 'Segment'
           : 'Group'
       }`,
     },
