@@ -8,7 +8,11 @@
   width: 360px;
   box-sizing: border-box;
   border: 1px solid #d9d9d9;
+  &:hover &-drag-icon {
+    opacity: 1;
+  }
   &-header {
+    cursor: move;
     display: flex;
     justify-content: space-between;
     align-items: center;

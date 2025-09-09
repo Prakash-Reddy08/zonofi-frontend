@@ -797,7 +797,7 @@ import MessageInputRight from './svgs/message-input-right-icon.svg';
 import NewConversation from './svgs/new-conversation.svg';
 import InProgressConversation from './svgs/in-progress-conversation.svg';
 import ClosedConversation from './svgs/closed-conversation.svg';
-
+import DragHandleBlack from './svgs/drag-handle-black.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1591,6 +1591,7 @@ export const SHARED_SVGS = {
   NewConversation,
   InProgressConversation,
   ClosedConversation,
+  DragHandleBlack,
 };
 
 export * from './svgs/sidebar-icons';

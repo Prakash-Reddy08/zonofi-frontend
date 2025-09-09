@@ -15,7 +15,7 @@ export const AddGroupDrawer: React.FC<AddGroupDrawerProps> = ({
       anchor="right"
       PaperProps={{
         sx: {
-          width: '45%',
+          width: '35%',
           overflowX: 'hidden',
           display: 'flex',
           flex: '1',
@@ -24,6 +24,7 @@ export const AddGroupDrawer: React.FC<AddGroupDrawerProps> = ({
           zIndex: 999999,
         },
       }}
+      onClose={onCloseDrawer}
       className="grow-dashboard-add-group"
     >
       <div className="grow-dashboard-add-group-header">
