@@ -2,7 +2,7 @@ import { Drawer } from '@mui/material';
 import './assign-team-member-drawer.scss';
 
 import { SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton } from '@zonofi/zo-components';
+import { ToastMessageProps, ZoButton } from '@zonofi/zo-components';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ConversationModalState, ModalContentItemData } from '../types';
 import { Avatar, SearchBar } from '../../components';
@@ -17,6 +17,7 @@ interface AssignTeamMemberDrawerProps {
   modalState: ConversationModalState;
   updateConversations: (item: ConversationData) => void;
   conversationId: string;
+  setToast: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
 }
 
 export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
@@ -25,8 +26,9 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
   modalState,
   updateConversations,
   conversationId,
+  setToast,
 }) => {
-  const { conversation, open, variant } = modalState;
+  const { conversation, open } = modalState;
 
   const assignedTeamMembers = useMemo(() => {
     return conversation?.metadata?.assignedTo ?? [];
@@ -36,8 +38,7 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
     assigned: assignedTeamMembers,
     open,
     updateConversations,
-    // toast,
-    // setToast,
+    setToast,
   });
 
   const [selectedTeamMember, setSelectedTeamMember] = useState<string>(

@@ -16,6 +16,8 @@ import { MessageList } from './message-list/message-list';
 import { MessageInput } from './message-input/message-input';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AssignTeamMemberDrawer } from './assign-team-member-drawer/assign-team-member-drawer';
+import { ToastMessageProps, ZoToast } from '@zonofi/zo-components';
+import { ReactComponent as InfoIcon } from '@zonofi/svg-icons/info.svg';
 
 interface GrowCustomerDetailsConversationProps {
   conversationId?: string;
@@ -42,6 +44,11 @@ export const GrowCustomerDetailsConversation: React.FC<
   } = useGetCommonConverationFunctions();
 
   const [open, setOpen] = useState<boolean>(false);
+  const [toast, setToast] = useState<ToastMessageProps>({
+    toastMessage: '',
+    displayToast: false,
+    type: 'success',
+  });
 
   return (
     <div className="grow-customer-details-conversation">
@@ -91,6 +98,14 @@ export const GrowCustomerDetailsConversation: React.FC<
         conversationId={conversationId}
         updateConversations={updateSelectedConversation}
         modalState={modalState}
+        setToast={setToast}
+      />
+      <ZoToast
+        toastMessage={toast?.toastMessage}
+        displayToast={toast?.displayToast}
+        type={toast.type}
+        toastTime={2.2}
+        startAdornment={<InfoIcon color="#249f6c" width={16} height={16} />}
       />
     </div>
   );
