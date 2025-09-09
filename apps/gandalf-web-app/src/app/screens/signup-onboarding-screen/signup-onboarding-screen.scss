@@ -4,7 +4,8 @@
   @include flexGap(column, 0px);
   width: 100%;
   flex: 1;
-  height: 100vh;
+  position: fixed;
+  height: 100%;
 
   &-header {
     @include flexGap(row, 0px);
