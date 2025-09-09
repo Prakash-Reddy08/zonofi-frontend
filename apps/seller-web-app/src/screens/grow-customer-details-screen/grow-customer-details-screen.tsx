@@ -8,6 +8,7 @@ import {
   GrowCustomerDetailsConversationsList,
   GrowCustomerDetailsExtraInfo,
   GrowCustomerDetailsLedger,
+  useGetConversationList,
 } from '@zonofi/grow-stack';
 import {
   CustomerGroupConversations,
@@ -21,6 +22,24 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const customerId = params?.get('id');
+
+  const {
+    conversationsData,
+    onScroll,
+    lastItemRef,
+    loadMoreData,
+    hasMoreData,
+    isLoading,
+    isPageLoading,
+    updateConversations,
+    chips,
+    appliedDateRange,
+    applyNewDateRange,
+    filterPage,
+    setFilterPage,
+    showFilter,
+    setShowFilter,
+  } = useGetConversationList();
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -72,46 +91,46 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     }
   }, [getCustomerDetailsAPIResponse]);
 
-  const data: CustomerGroupConversations[] = [
-    {
-      customerId: 'customerId',
-      workspaceId: 'workspaceId',
-      status: 'status',
-      createdAt: 'createdAt',
-      lastMessageAt: 'lastMessageAt',
-      summary:
-        'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
-      metadata: {
-        tags: ['tags'],
-        assignedTo: [
-          {
-            teamMemberName: 'teamMemberName',
-            teamMemberId: 'teamMemberId',
-          },
-        ],
-        customerType: 'customerType',
-      },
-    },
-    {
-      customerId: 'customerId',
-      workspaceId: 'workspaceId',
-      status: 'status',
-      createdAt: 'createdAt',
-      lastMessageAt: 'lastMessageAt',
-      summary:
-        'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
-      metadata: {
-        tags: ['open'],
-        assignedTo: [
-          {
-            teamMemberName: 'teamMemberName',
-            teamMemberId: 'teamMemberId',
-          },
-        ],
-        customerType: 'customerType',
-      },
-    },
-  ];
+  // const data: CustomerGroupConversations[] = [
+  //   {
+  //     customerId: 'customerId',
+  //     workspaceId: 'workspaceId',
+  //     status: 'status',
+  //     createdAt: 'createdAt',
+  //     lastMessageAt: 'lastMessageAt',
+  //     summary:
+  //       'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
+  //     metadata: {
+  //       tags: ['tags'],
+  //       assignedTo: [
+  //         {
+  //           teamMemberName: 'teamMemberName',
+  //           teamMemberId: 'teamMemberId',
+  //         },
+  //       ],
+  //       customerType: 'customerType',
+  //     },
+  //   },
+  //   {
+  //     customerId: 'customerId',
+  //     workspaceId: 'workspaceId',
+  //     status: 'status',
+  //     createdAt: 'createdAt',
+  //     lastMessageAt: 'lastMessageAt',
+  //     summary:
+  //       'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
+  //     metadata: {
+  //       tags: ['open'],
+  //       assignedTo: [
+  //         {
+  //           teamMemberName: 'teamMemberName',
+  //           teamMemberId: 'teamMemberId',
+  //         },
+  //       ],
+  //       customerType: 'customerType',
+  //     },
+  //   },
+  // ];
   return (
     <div className="grow-customer-details">
       {/* <div
@@ -141,15 +160,38 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
               onBackClick={onConversationBackClick}
             />
           ) : (
-            <>
-              <GrowCustomerDetailsConversationsList
-                data={data}
-                showFilters
-                setShowCustomerConversations={setShowCustomerConversations}
-                setConversationId={setConversationId}
-              />
-              <GrowCustomerDetailsConversationsList data={data} />
-            </>
+            <div className="grow-customer-details-body-right-conversations">
+              <div className="grow-customer-details-body-right-conversations-container">
+                <span className="primary-font-semibold seller-font-size-medium">
+                  All Conversations
+                </span>
+                <GrowCustomerDetailsConversationsList
+                  data={conversationsData}
+                  onScroll={onScroll}
+                  setShowCustomerConversations={setShowCustomerConversations}
+                  setConversationId={setConversationId}
+                  lastItemRef={lastItemRef}
+                  loadMoreData={loadMoreData}
+                  hasMoreData={hasMoreData}
+                  isLoading={isLoading}
+                />
+              </div>
+              <div className="grow-customer-details-body-right-conversations-container">
+                <span className="primary-font-semibold seller-font-size-medium">
+                  Closed Conversations
+                </span>
+                <GrowCustomerDetailsConversationsList
+                  data={conversationsData?.filter(
+                    (data) => data?.status === 'Close'
+                  )}
+                  onScroll={onScroll}
+                  setShowCustomerConversations={setShowCustomerConversations}
+                  setConversationId={setConversationId}
+                  lastItemRef={lastItemRef}
+                  loadMoreData={loadMoreData}
+                />
+              </div>
+            </div>
           )}
         </div>
       </div>

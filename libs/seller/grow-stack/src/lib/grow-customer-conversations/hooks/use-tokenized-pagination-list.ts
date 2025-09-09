@@ -165,6 +165,10 @@ export const useTokenizedPaginatedList = <T>({
     isInitialLoad.current = true;
   };
 
+  const loadMoreData = () => {
+    setCurrentToken(nextToken);
+  };
+
   const hasMoreData = hasMoreDataRef.current;
 
   return {
@@ -176,5 +180,6 @@ export const useTokenizedPaginatedList = <T>({
     resetAll,
     isPageLoading,
     hasMoreData,
+    loadMoreData,
   };
 };
