@@ -35,7 +35,7 @@ export const useConfigure = () => {
       },
       body: {
         ...(!_.isEmpty(priceLevel) ? { priceLevel: priceLevel } : {}),
-        includeProductCategories: Boolean(productCategory),
+        includeProductCategories: productCategory === 'true' ? true : false,
         orderStatus: {
           SubmittedByCustomer: orderOutbound.submitted,
           Approved: orderOutbound.accepted,
