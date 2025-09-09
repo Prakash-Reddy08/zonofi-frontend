@@ -7,7 +7,7 @@ import {
   WelcomeModal,
   ZonoMoneySimulator,
 } from '@zonofi/gandalf-components';
-import { MobileWhatsappSimulator } from '@zonofi/simulator';
+import { MobileWhatsappSimulator } from '@zonofi/gandalf-components';
 import { useSignupOnboardingScreen } from '@zonofi/gandalf-utilities';
 
 export const SignupOnboardingScreen: React.FC = () => {

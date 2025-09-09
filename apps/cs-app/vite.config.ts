@@ -25,7 +25,7 @@ function stripVQueryForDeps(): Plugin {
 
 export default defineConfig({
   server: {
-    port: 4200,
+    port: 4209,
     host: 'localhost',
     cors: true,
     hmr: true,
