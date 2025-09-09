@@ -13,8 +13,11 @@ import {
 import {
   CreateCustomerRequest,
   CustomerSearchResponse,
+  dispatch,
   getWorkspaceId,
+  updateWaConfig,
   useAppSelector,
+  useLazyGetWhatsappConfigQuery,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 
@@ -43,6 +46,28 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
 
   const [getCustomerDetailsAPI, getCustomerDetailsAPIResponse] =
     useLazySearchCustomerQuery();
+  const [updateCustomerAPI, updateCustomerAPIResponse] =
+    useOrgsUpdateCustomersMutation();
+
+  const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
+
+  const onSave = () => {
+    let updatedCustomer: CreateCustomerRequest = {
+      phone: customerData?.invite?.phone,
+      customerDetails: {
+        ...customerData,
+        ...customerData.invite,
+      },
+    };
+
+    updateCustomerAPI({
+      workspaceId: workspaceId,
+      inviteId: customerId,
+      body: {
+        ...updatedCustomer,
+      },
+    });
+  };
 
   const onBack = () => {
     navigate(ALL_ROUTES.GROW_DASHBOARD.path);
@@ -61,6 +86,16 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
       };
     });
   };
+
+  useEffect(() => {
+    getWaConfig({ sellerWorkspaceId: workspaceId });
+  }, []);
+
+  useEffect(() => {
+    if (getWaConfigResponse.isSuccess && getWaConfigResponse.data) {
+      dispatch(updateWaConfig(getWaConfigResponse.data));
+    }
+  }, [getWaConfigResponse]);
 
   useEffect(() => {
     if (customerId) {
