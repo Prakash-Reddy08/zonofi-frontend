@@ -11,7 +11,16 @@ import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 export const GrowCustomerDetailsExtraInfo: React.FC<{
   customerData: CustomerSearchResponse;
   updateCustomerDetails: (key: string, val: any) => void;
-}> = ({ customerData, updateCustomerDetails }) => {
+  isLoading: boolean;
+  isLoadingSave: boolean;
+  onSave: () => void;
+}> = ({
+  customerData,
+  updateCustomerDetails,
+  isLoading,
+  onSave,
+  isLoadingSave,
+}) => {
   const [value, setValue] = React.useState(0);
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -32,6 +41,9 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
         <GrowCustomerInfoTab
           customerData={customerData}
           updateCustomerDetails={updateCustomerDetails}
+          isLoading={isLoading}
+          onSave={onSave}
+          isLoadingSave={isLoadingSave}
         />
       )}
       {value === 1 && <GrowCustomerOrders />}
