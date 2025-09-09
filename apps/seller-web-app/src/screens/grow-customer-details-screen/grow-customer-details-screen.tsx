@@ -11,11 +11,13 @@ import {
   useGetConversationList,
 } from '@zonofi/grow-stack';
 import {
+  CreateCustomerRequest,
   CustomerGroupConversations,
   CustomerSearchResponse,
   getWorkspaceId,
   useAppSelector,
   useLazySearchCustomerQuery,
+  useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 
 export const GrowCustomerDetailsScreen: React.FC = () => {
@@ -44,16 +46,34 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [customerData, setCustomerData] = useState<CustomerSearchResponse>();
-
   const [conversationId, setConversationId] = useState<string>(
     'afe6040d-d1d2-4483-9a6f-b5efb377eab2'
   );
-
   const [showCustomerConversations, setShowCustomerConversations] =
     useState<boolean>(false);
 
   const [getCustomerDetailsAPI, getCustomerDetailsAPIResponse] =
     useLazySearchCustomerQuery();
+  const [updateCustomerAPI, updateCustomerAPIResponse] =
+    useOrgsUpdateCustomersMutation();
+
+  const onSave = () => {
+    let updatedCustomer: CreateCustomerRequest = {
+      phone: customerData?.invite?.phone,
+      customerDetails: {
+        ...customerData,
+        ...customerData.invite,
+      },
+    };
+
+    updateCustomerAPI({
+      workspaceId: workspaceId,
+      inviteId: customerId,
+      body: {
+        ...updatedCustomer,
+      },
+    });
+  };
 
   const onBack = () => {
     navigate(ALL_ROUTES.GROW_DASHBOARD.path);
@@ -73,15 +93,26 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     });
   };
 
+  const callCustomerDetails = () => {
+    getCustomerDetailsAPI({
+      workspaceId: workspaceId,
+      inviteId: customerId,
+      includeInactive: true,
+      includeCFA: false,
+      includeTeamMembers: true,
+    });
+  };
+
   useEffect(() => {
     if (customerId) {
-      getCustomerDetailsAPI({
-        workspaceId: workspaceId,
-        inviteId: customerId,
-        includeInactive: true,
-        includeCFA: false,
-        includeTeamMembers: true,
-      });
+      callCustomerDetails();
+      // getCustomerDetailsAPI({
+      //   workspaceId: workspaceId,
+      //   inviteId: customerId,
+      //   includeInactive: true,
+      //   includeCFA: false,
+      //   includeTeamMembers: true,
+      // });
     }
   }, [customerId]);
 
@@ -91,49 +122,9 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     }
   }, [getCustomerDetailsAPIResponse]);
 
-  // const data: CustomerGroupConversations[] = [
-  //   {
-  //     customerId: 'customerId',
-  //     workspaceId: 'workspaceId',
-  //     status: 'status',
-  //     createdAt: 'createdAt',
-  //     lastMessageAt: 'lastMessageAt',
-  //     summary:
-  //       'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
-  //     metadata: {
-  //       tags: ['tags'],
-  //       assignedTo: [
-  //         {
-  //           teamMemberName: 'teamMemberName',
-  //           teamMemberId: 'teamMemberId',
-  //         },
-  //       ],
-  //       customerType: 'customerType',
-  //     },
-  //   },
-  //   {
-  //     customerId: 'customerId',
-  //     workspaceId: 'workspaceId',
-  //     status: 'status',
-  //     createdAt: 'createdAt',
-  //     lastMessageAt: 'lastMessageAt',
-  //     summary:
-  //       'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
-  //     metadata: {
-  //       tags: ['open'],
-  //       assignedTo: [
-  //         {
-  //           teamMemberName: 'teamMemberName',
-  //           teamMemberId: 'teamMemberId',
-  //         },
-  //       ],
-  //       customerType: 'customerType',
-  //     },
-  //   },
-  // ];
   return (
     <div className="grow-customer-details">
-      {/* <div
+      <div
         className="grow-customer-details-header"
         onClick={(e) => {
           e.stopPropagation();
@@ -144,13 +135,26 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
         <span className="seller-font-size-heading primary-font-semibold">
           {customerData?.companyName ?? '-'}
         </span>
-      </div> */}
+      </div>
+      <span onClick={() => callCustomerDetails()}>Refresh</span>
       <div className="grow-customer-details-body">
         <div className="grow-customer-details-body-left">
-          <GrowCustomerDetailsLedger customerData={customerData} />
+          <GrowCustomerDetailsLedger
+            customerData={customerData}
+            isLoading={
+              getCustomerDetailsAPIResponse?.isLoading ||
+              getCustomerDetailsAPIResponse?.isFetching
+            }
+          />
           <GrowCustomerDetailsExtraInfo
             customerData={customerData}
             updateCustomerDetails={updateCustomerDetails}
+            onSave={onSave}
+            isLoadingSave={updateCustomerAPIResponse?.isLoading}
+            isLoading={
+              getCustomerDetailsAPIResponse?.isLoading ||
+              getCustomerDetailsAPIResponse?.isFetching
+            }
           />
         </div>
         <div className="grow-customer-details-body-right">
@@ -160,7 +164,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
               onBackClick={onConversationBackClick}
             />
           ) : (
-            <div className="grow-customer-details-body-right-conversations">
+            <>
               <div className="grow-customer-details-body-right-conversations-container">
                 <span className="primary-font-semibold seller-font-size-medium">
                   All Conversations
@@ -191,7 +195,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
                   loadMoreData={loadMoreData}
                 />
               </div>
-            </div>
+            </>
           )}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { Skeleton } from '@mui/material';
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 import { ZoButton } from '@zonofi/zo-components';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -6,7 +7,16 @@ import { useSearchParams } from 'react-router-dom';
 export const GrowCustomerInfoTab: React.FC<{
   customerData: CustomerSearchResponse;
   updateCustomerDetails: (key: string, val: any) => void;
-}> = ({ customerData, updateCustomerDetails }) => {
+  isLoading: boolean;
+  isLoadingSave: boolean;
+  onSave: () => void;
+}> = ({
+  customerData,
+  updateCustomerDetails,
+  isLoading,
+  onSave,
+  isLoadingSave,
+}) => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
 
@@ -22,15 +32,15 @@ export const GrowCustomerInfoTab: React.FC<{
         value: customerData?.distributorCode || '',
         name: 'distributorCode',
       },
-      {
-        label: 'Language',
-        value: customerData?.languageCode
-          ? customerData.languageCode === 'en'
-            ? 'English'
-            : 'Hindi'
-          : '-' || '',
-        name: 'languageCode',
-      },
+      // {
+      //   label: 'Language',
+      //   value: customerData?.languageCode
+      //     ? customerData.languageCode === 'en'
+      //       ? 'English'
+      //       : 'Hindi'
+      //     : '-' || '',
+      //   name: 'languageCode',
+      // },
       {
         label: 'Source',
         value: customerData?.importSource || '',
@@ -85,10 +95,24 @@ export const GrowCustomerInfoTab: React.FC<{
     [customerData]
   );
 
-  const onBlur = (key: string, val: string) => {
+  const onBlur = (key: string, val: any) => {
     console.log('key, val: ', key, val);
-    // updateCustomerDetails;
+    switch (key) {
+      case 'phone2':
+        let newKey = 'invite';
+        let newVal = {
+          ...customerData?.invite,
+          phone2: val,
+        };
+        updateCustomerDetails(newKey, newVal);
+        return;
+      default:
+        updateCustomerDetails(key, val);
+        return;
+    }
   };
+
+  console.log('customerData: ', customerData);
 
   return (
     <div className="grow-customer-details-info-tab">
@@ -109,6 +133,8 @@ export const GrowCustomerInfoTab: React.FC<{
                   name={i?.name}
                   disabled={false}
                   onBlur={onBlur}
+                  isLoading={isLoading}
+                  maxLength={i?.name === 'phone2' ? 10 : undefined}
                 />
               </div>
             );
@@ -132,8 +158,8 @@ export const GrowCustomerInfoTab: React.FC<{
                   inputVal={i?.value?.toString()}
                   name={i?.name}
                   disabled={true}
-                  minWidth={300}
                   onBlur={onBlur}
+                  isLoading={isLoading}
                 />
               </div>
             );
@@ -142,10 +168,11 @@ export const GrowCustomerInfoTab: React.FC<{
       </div>
       <div>
         <ZoButton
-          onClick={() => {}}
+          onClick={onSave}
           label={'Save Changes'}
           variant="primary"
           size="small"
+          isLoading={isLoadingSave}
         />
       </div>
     </div>
@@ -158,12 +185,16 @@ const Input = ({
   name,
   minWidth,
   onBlur,
+  isLoading,
+  maxLength,
 }: {
   name: string;
   inputVal: string;
   onBlur: (key: string, val: string) => void;
   disabled?: boolean;
   minWidth?: number;
+  isLoading: boolean;
+  maxLength?: number;
 }) => {
   const [val, setVal] = useState('');
 
@@ -173,21 +204,27 @@ const Input = ({
     }
   }, [inputVal]);
 
+  if (isLoading) {
+    return (
+      <Skeleton
+        animation="wave"
+        variant="text"
+        width={170}
+        height={16}
+        sx={{ padding: '3px 0' }}
+      />
+    );
+  }
+
   return (
     <input
       value={val}
       name={name}
       disabled={disabled}
+      maxLength={maxLength}
       onChange={(e) => setVal(e?.target?.value)}
       onBlur={(e) => onBlur(name, e?.target?.value)}
       className="primary-font-regular seller-font-size-regular"
-      style={
-        minWidth
-          ? {
-              minWidth: `${minWidth}px`,
-            }
-          : {}
-      }
     />
   );
 };
