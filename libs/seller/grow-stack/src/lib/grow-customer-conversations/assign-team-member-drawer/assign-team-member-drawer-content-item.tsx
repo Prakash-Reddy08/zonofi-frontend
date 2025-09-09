@@ -21,13 +21,24 @@ export const ModalContentItem: React.FC<ModalContentItemProps> = ({
   isSelected,
 }) => {
   return (
-    <div className="modal-contents-list-item" onClick={onPress}>
+    <div
+      className={`modal-contents-list-item ${isSelected ? 'selected' : ''}`}
+      onClick={onPress}
+    >
+      {showSelection &&
+        (isSelected ? (
+          <RadioButtonCheckedIcon className="checked-radio-icon" />
+        ) : (
+          <RadioButtonUncheckedIcon className="unchecked-radio-icon" />
+        ))}
       <div className="item-contents">
         {icon}
         <div
           className={`item-contents-info ${showDivider ? 'item-divider' : ''}`}
         >
-          <div className="item-contents-info-title">{title}</div>
+          <div className="item-contents-info-title primary-font-semibold">
+            {title}
+          </div>
           {description && (
             <span className="item-contents-info-description primary-font-regular">
               {description}
@@ -35,12 +46,6 @@ export const ModalContentItem: React.FC<ModalContentItemProps> = ({
           )}
         </div>
       </div>
-      {showSelection &&
-        (isSelected ? (
-          <RadioButtonCheckedIcon />
-        ) : (
-          <RadioButtonUncheckedIcon />
-        ))}
       {showArrow && <ArrowForwardIosIcon sx={{ color: '#262626' }} />}
     </div>
   );

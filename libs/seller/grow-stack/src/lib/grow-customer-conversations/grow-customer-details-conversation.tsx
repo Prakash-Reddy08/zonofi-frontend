@@ -64,12 +64,13 @@ export const GrowCustomerDetailsConversation: React.FC<
       {currentConversation && (
         <ConversationSummary
           findStatusCategory={findStatusCategory}
-          onAssignTeamMember={() =>
+          onAssignTeamMember={() => {
             onActionPress({
               action: 'assign',
               conversation: currentConversation,
-            })
-          }
+            });
+            setOpen(true);
+          }}
           {...currentConversation}
         />
       )}

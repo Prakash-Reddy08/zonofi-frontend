@@ -97,7 +97,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             ?.map((x) => (x?.title === 'CFA' ? 'Admin' : x?.title))
             ?.filter((y) => y?.length > 0)
         : ['Member'],
-    type: teamMember?.userType,
+    type: teamMember?.userType as UserType,
   });
   const [isEmailEdit, setIsEmailEdit] = useState(false);
   const [isMobileEdit, setIsMobileEdit] = useState(false);
