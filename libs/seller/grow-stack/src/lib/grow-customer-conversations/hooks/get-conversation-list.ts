@@ -82,8 +82,10 @@ export const useGetConversationList = () => {
     data: conversationsData,
     lastItemRef,
     isPageLoading,
-    nextToken,
     onScroll,
+    loadMoreData,
+    nextToken,
+    hasMoreData,
   } = useTokenizedPaginatedList<ConversationData>({
     fetchDataApiCall: getConversations,
     apiResponseData: conversations,
@@ -144,5 +146,7 @@ export const useGetConversationList = () => {
     setFilterPage,
     showFilter,
     setShowFilter,
+    loadMoreData,
+    hasMoreData,
   };
 };
