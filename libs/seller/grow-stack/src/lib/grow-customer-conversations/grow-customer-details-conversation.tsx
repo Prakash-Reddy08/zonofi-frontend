@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 import './grow-customer-details-conversation.scss';
 
-import { ReactComponent as ArrowBack } from '@zonofi/svg-icons/back-arrow.svg';
 import { ConversationSummary } from './conversation-summary/conversation-summary';
 import {
+  ConversationData,
   getChannel,
   getCurrentConversation,
   useAppSelector,
@@ -15,6 +15,7 @@ import {
 import { MessageList } from './message-list/message-list';
 import { MessageInput } from './message-input/message-input';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { AssignTeamMemberDrawer } from './assign-team-member-drawer/assign-team-member-drawer';
 
 interface GrowCustomerDetailsConversationProps {
   conversationId?: string;
@@ -24,24 +25,23 @@ interface GrowCustomerDetailsConversationProps {
 export const GrowCustomerDetailsConversation: React.FC<
   GrowCustomerDetailsConversationProps
 > = ({ conversationId = '', onBackClick = () => {} }) => {
-  // const navigate = useNavigate();
-  const currentConversation = useAppSelector(getCurrentConversation);
+  const currentConversation = useAppSelector(
+    getCurrentConversation
+  ) as ConversationData;
   const channel = useAppSelector(getChannel);
-
-  // useEffect(() => {
-  //   console.log('currentConversation', currentConversation);
-  //   if (conversationId !== currentConversation?.conversationId) {
-  //     dispatch(updateCurrentConversation(null));
-  //     navigate(-1);
-  //   }
-  // }, [conversationId, currentConversation]);
 
   const { messages, isLoading, handleSendMsg, oldestFirst, setOldestFirst } =
     useGetConversationMessageList({
       conversationId,
     });
-  const { findStatusCategory, onActionPress } =
-    useGetCommonConverationFunctions();
+  const {
+    findStatusCategory,
+    onActionPress,
+    modalState,
+    updateSelectedConversation,
+  } = useGetCommonConverationFunctions();
+
+  const [open, setOpen] = useState<boolean>(false);
 
   return (
     <div className="grow-customer-details-conversation">
@@ -83,6 +83,13 @@ export const GrowCustomerDetailsConversation: React.FC<
         channelId={channel?.id}
         conversationId={conversationId}
         handleSendMsg={handleSendMsg}
+      />
+      <AssignTeamMemberDrawer
+        openDrawer={open}
+        onClose={() => setOpen(false)}
+        conversationId={conversationId}
+        updateConversations={updateSelectedConversation}
+        modalState={modalState}
       />
     </div>
   );

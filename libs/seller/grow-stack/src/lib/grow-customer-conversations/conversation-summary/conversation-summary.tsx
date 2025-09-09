@@ -45,12 +45,17 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
         </div>
       )}
       {assignedTo.length === 0 ? (
-        <ZoButton
-          label={'Assign Team Member'}
+        <div
+          className="conversation-summary-assignee-btn"
           onClick={onAssignTeamMember}
-          className="conversation-summary-assign-btn"
-          startIcon={SHARED_SVGS.PlusIcon}
-        />
+        >
+          <img
+            src={SHARED_SVGS.AddTeamMember}
+            width={20}
+            height={20}
+            alt="add team member btn"
+          />
+        </div>
       ) : (
         <span className="conversation-summary-assignee">
           <span className="conversation-summary-assignee-text">

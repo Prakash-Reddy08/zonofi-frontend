@@ -11,7 +11,7 @@ import {
   useGetConversationList,
 } from '@zonofi/grow-stack';
 import {
-  CustomerGroupConversations,
+  CreateCustomerRequest,
   CustomerSearchResponse,
   getWorkspaceId,
   useAppSelector,
@@ -30,15 +30,6 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     loadMoreData,
     hasMoreData,
     isLoading,
-    isPageLoading,
-    updateConversations,
-    chips,
-    appliedDateRange,
-    applyNewDateRange,
-    filterPage,
-    setFilterPage,
-    showFilter,
-    setShowFilter,
   } = useGetConversationList();
 
   const workspaceId = useAppSelector(getWorkspaceId);
