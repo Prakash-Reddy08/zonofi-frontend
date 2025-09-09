@@ -213,7 +213,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
               item={item}
               onItemPress={() => {
                 dispatch(updateCurrentConversation(item));
-
                 // @ts-ignore
                 navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
                   screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,

@@ -73,10 +73,10 @@ export const CustomerClassMap: Record<
   },
 };
 
-const STATUS_MAP = getConversationStatusMap(store.getState());
-
 // 🔹 Utils
 export const findStatusCategory = (status: string): ConversationStatusGroup => {
+  const STATUS_MAP = getConversationStatusMap(store.getState());
+
   return (Object.entries(STATUS_MAP)?.find(([_, values]) =>
     values?.includes(status),
   )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;

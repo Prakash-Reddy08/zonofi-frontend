@@ -55,7 +55,7 @@ export const ConversationDetailsScreen: React.FC<
     conversationId = '',
     customerName = '',
     customerPhone = '',
-    metadata: { assignedTo = [], tags = [] },
+    metadata: { assignedTo = [] },
   } = currentConversation as ConversationData;
   const waConfig = useAppSelector(getWaConfig);
   const waConfigId = waConfig?.[0]?.id;
