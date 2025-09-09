@@ -68,18 +68,16 @@ export const GrowCustomerDetailsConversationsList: React.FC<
           );
         })}
         {isLoading ? (
-          hasMoreData ? (
-            <button
-              type="button"
-              onClick={loadMoreData}
-              className="load-more-button seller-font-size-regular primary-font-semibold"
-            >
-              Load More
-            </button>
-          ) : null
-        ) : (
           <ZoSpinner size="small" />
-        )}
+        ) : hasMoreData ? (
+          <button
+            type="button"
+            onClick={loadMoreData}
+            className="load-more-button seller-font-size-regular primary-font-semibold"
+          >
+            Load More
+          </button>
+        ) : null}
       </div>
     </div>
   );
