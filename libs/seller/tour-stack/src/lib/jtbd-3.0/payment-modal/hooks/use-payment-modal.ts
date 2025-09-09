@@ -129,7 +129,7 @@ export const usePaymentModal = () => {
       title: 'Auto-send ledgers',
     },
     {
-      icon: SHARED_SVGS.AutoPaymentsIcon,
+      icon: 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/AutoPayments_Icon.svg',
       title: 'Auto Payment reminders',
     },
     {
@@ -145,7 +145,7 @@ export const usePaymentModal = () => {
       title: 'CTWA Ads',
     },
     {
-      icon: SHARED_SVGS.PromoteOffersIcon,
+      icon: 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/PromoteOffers_Icon.svg',
       title: 'Promote offers',
     },
     {
