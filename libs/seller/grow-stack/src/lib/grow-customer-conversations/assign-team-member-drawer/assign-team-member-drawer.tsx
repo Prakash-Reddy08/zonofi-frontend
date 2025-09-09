@@ -3,7 +3,7 @@ import './assign-team-member-drawer.scss';
 
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ConversationModalState, ModalContentItemData } from '../types';
 import { Avatar, SearchBar } from '../../components';
 import { useAssignTeamMember } from '../hooks';
@@ -40,6 +40,17 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
     // setToast,
   });
 
+  const [selectedTeamMember, setSelectedTeamMember] = useState<string>(
+    teamMemberData?.[0]?.id || ''
+  );
+
+  useEffect(() => {
+    if (teamMemberData && teamMemberData?.length > 0) {
+      setSelectedTeamMember(teamMemberData?.[0]?.id);
+      console.log('teamMemberData : ', teamMemberData);
+    }
+  }, [teamMemberData]);
+
   const assignedData: ModalContentItemData[] = useMemo(
     () =>
       assignedTeamMembers?.length > 0
@@ -74,17 +85,17 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
             ? 'Member'
             : userType
         } • ${teamMemberRole?.[0]?.title}`,
+        isSelected: selectedTeamMember === id,
         onPress: () => {
-          onUpdateAssignee({ conversationId, teamMemberId: id });
-          onClose();
+          setSelectedTeamMember(id);
         },
       })),
-    [teamMemberData, conversationId]
+    [teamMemberData, conversationId, selectedTeamMember]
   );
 
   return (
     <Drawer
-      open={open}
+      open={openDrawer}
       onClose={() => {
         onClose?.();
       }}
@@ -120,22 +131,11 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
               className="assign-modal-search-bar"
             />
           </div>
-          <div className="assign-team-member-body-container-section">
-            <div className="assign-team-member-body-container-section-title primary-font-semibold seller-font-size-regular">
-              ASSIGNED
-            </div>
-            <ModalContentsList data={assignedData} showSelection={false} />
-          </div>
-          <div className="assign-team-member-body-container-section">
-            <div className="assign-team-member-body-container-section-title primary-font-semibold seller-font-size-regular">
-              SUGGESTED
-            </div>
-            <ModalContentsList
-              data={teamMembers}
-              showSelection={true}
-              emptyView={<></>}
-            />
-          </div>
+          <ModalContentsList
+            data={teamMembers}
+            showSelection={true}
+            emptyView={<></>}
+          />
         </div>
       </div>
       <div className="assign-team-member-footer">
@@ -148,7 +148,13 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
         <ZoButton
           label={'Modify'}
           className="primary-font-semiBold seller-font-size-medium assign-team-member-footer-modify"
-          onClick={() => {}}
+          onClick={() => {
+            onUpdateAssignee({
+              conversationId,
+              teamMemberId: selectedTeamMember,
+            });
+            onClose?.();
+          }}
           variant="primary"
         />
       </div>

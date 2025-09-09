@@ -28,6 +28,7 @@ export const ModalContentsList: React.FC<ModalContentsListProps> = ({
               showSelection={showSelection}
               showDivider={data.length - 1 !== index}
               showArrow={showArrow}
+              isSelected={item?.isSelected}
             />
           ))}
     </div>

@@ -27,7 +27,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   placeholderText = '',
   cancelButton,
   onLeftClick,
-  leftIcon = SHARED_SVGS.SearchIcon,
+  leftIcon = <SHARED_SVGS.Search color="#000000" width={20} height={20} />,
   handleClick = (e) => {},
   handleFocus = (e) => {},
   handleClear = (e) => {},
@@ -40,13 +40,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     <div className="search-bar-with-cancel">
       <div className={clsx('search-bar', className)}>
         {isString(leftIcon) ? (
-          <img src={leftIcon} alt="" onClick={onLeftClick} />
+          <img src={leftIcon} alt="" onClick={onLeftClick} color="#000000" />
         ) : (
           <div onClick={onLeftClick}>{leftIcon}</div>
         )}
         <input
           type="text"
-          className="search-input font-medium"
+          className="search-input primary-font-semibold"
           placeholder={placeholderText}
           value={searchKey}
           onChange={(e) => dispatch(updateSearchKey(e.target.value))}
