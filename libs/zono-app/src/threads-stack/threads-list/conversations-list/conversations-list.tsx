@@ -10,7 +10,6 @@ import {
   ListFilterKeys,
   MobileSiftScreen,
   updateCurrentConversation,
-  updateMobileFiltersByScreen,
   useAppSelector,
   useLazyGetConversationsQuery,
   useLazyGetConversationStatusesQuery,
@@ -116,19 +115,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.CONVERSATIONS,
-          }),
-        );
-        dispatch(
-          updateMobileFiltersByScreen({
-            screen: MobileSiftScreen.CONVERSATIONS,
-            filter: {
-              listFilter: {
-                [ListFilterKeys.ConversationStatus]: {
-                  multiSelect: false,
-                  value: [],
-                },
-              },
-            },
           }),
         );
       };
