@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, RefreshControl, View } from 'react-native';
+import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native';
 import {
   clearMobileAppliedFiltersByScreen,
   ConversationData,
@@ -12,14 +12,13 @@ import {
   updateCurrentConversation,
   useAppSelector,
   useLazyGetConversationsQuery,
-  useLazyGetConversationStatusesQuery,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
-import { EmptyStateView, ListShimmerLoader } from '../../../common';
+import { EmptyStateView, ListShimmerLoader, Text } from '../../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../../../constants';
 import { ChipFilter } from '../../../smart-filter';
 import { usePagination } from '../../../helpers';
@@ -29,11 +28,13 @@ import { ConversationCard } from './conversation-card';
 interface ConversationsListProps {
   onMorePress: (val: { id: string; name: string; status: string }) => void;
   onAssignMemberPress: (val: { id: string; name: string }) => void;
+  onCalendarPress?: () => void;
 }
 
 export const ConversationsList: React.FC<ConversationsListProps> = ({
   onMorePress,
   onAssignMemberPress,
+  onCalendarPress,
 }) => {
   const navigation = useNavigation();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -183,13 +184,94 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
     }
   };
 
+  const dateRange = [
+    {
+      id: 'today',
+      icon: 'T',
+      isIcon: false,
+      onPress: () => {},
+      isSelected: false,
+    },
+    {
+      id: 'yesterday',
+      icon: 'Y',
+      isIcon: false,
+      onPress: () => {},
+      isSelected: false,
+    },
+    {
+      id: 'custom',
+      icon: <SVGS.CalendarIcon />,
+      isIcon: true,
+      onPress: onCalendarPress,
+    },
+  ];
+
   return (
     <View style={[globalStyles.flex1]}>
-      <ChipFilter
-        screen={MobileSiftScreen.CONVERSATIONS}
-        filterKey={ListFilterKeys.ConversationStatus}
-        containerStyle={[{ backgroundColor: colors['lightTheme'].white }]}
-      />
+      <View
+        style={[
+          globalStyles.pL16,
+          globalStyles.pV10,
+          globalStyles.flexRowAlCenter,
+          { backgroundColor: colors['lightTheme'].white },
+        ]}
+      >
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.borderRd50,
+            { backgroundColor: colors['lightTheme'].snowColor },
+          ]}
+        >
+          {dateRange.map(({ id, icon, isSelected, isIcon, onPress }) => {
+            return (
+              <TouchableOpacity
+                key={id}
+                onPress={onPress}
+                style={[
+                  globalStyles.pV10,
+                  globalStyles.pL14,
+                  globalStyles.pR12,
+                  globalStyles.alCentJcCenter,
+                  {
+                    backgroundColor: isSelected
+                      ? colors['lightTheme'].brandiesBlue
+                      : undefined,
+                  },
+                  isSelected && globalStyles.borderRd50,
+                ]}
+              >
+                {isIcon ? (
+                  icon
+                ) : (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold14,
+                      {
+                        color: isSelected
+                          ? colors['lightTheme'].white
+                          : colors['lightTheme'].black,
+                      },
+                    ]}
+                  >
+                    {icon}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+        <ChipFilter
+          screen={MobileSiftScreen.CONVERSATIONS}
+          filterKey={ListFilterKeys.ConversationStatus}
+          containerStyle={[
+            globalStyles.pV0,
+            globalStyles.pT0,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+        />
+      </View>
 
       {isUndefined(nextToken) && config.loading ? (
         <ListShimmerLoader

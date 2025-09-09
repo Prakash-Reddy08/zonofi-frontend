@@ -25,6 +25,7 @@ interface SellerThreadsViewProps {
   onActiveCheckIn: () => void;
   onMorePress: (val: { id: string; name: string; status: string }) => void;
   onAssignMemberPress: (val: { id: string; name: string }) => void;
+  onCalendarPress: () => void;
 }
 
 const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
@@ -33,6 +34,7 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   onActiveCheckIn,
   onMorePress,
   onAssignMemberPress,
+  onCalendarPress,
 }) => {
   const pagerViewRef = React.useRef<PagerView>(null);
   const tabViewRef = React.useRef<ScrollView>(null);
@@ -87,6 +89,7 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
       <ConversationsList
         onMorePress={(val) => onMorePress(val)}
         onAssignMemberPress={(val) => onAssignMemberPress(val)}
+        onCalendarPress={onCalendarPress}
       />
     ),
     [ThreadsScreenTabs.Routes]: <RoutesList />,

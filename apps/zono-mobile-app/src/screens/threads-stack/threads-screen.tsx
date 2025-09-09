@@ -32,7 +32,7 @@ import { isAndroid } from '@zonofi/common';
 const THREADS_FILTER_SCREEN = (
   isSales: boolean,
 ): Record<ThreadsScreenTabs, MobileSiftScreen | undefined> => ({
-  [ThreadsScreenTabs.Conversations]: undefined,
+  [ThreadsScreenTabs.Conversations]: MobileSiftScreen.CONVERSATIONS,
   [ThreadsScreenTabs.Issues]: MobileSiftScreen.ISSUE_THREADS,
   [ThreadsScreenTabs.Customers]: isSales
     ? undefined
@@ -129,6 +129,7 @@ export const ThreadsScreen: React.FC<
         onActiveCheckIn={handleActiveCheckinModal}
         onMorePress={(val) => ref.current?.onChangeStatusModal(val)}
         onAssignMemberPress={(val) => ref.current?.onAssignMembersModal(val)}
+        onCalendarPress={() => ref.current?.onCalendarFilterPress()}
       />
       <ThreadsModalGroup ref={ref} filterScreen={filterScreen} />
     </ScreenWrapper>

@@ -4,6 +4,7 @@ import {
   AppliedTreeFilterItem,
   BooleanFilterKeys,
   ChannelTypeEnum,
+  ListFilterKeys,
   MobileSiftScreen,
   TreeFilterKeys,
   TreeInputData,
@@ -65,26 +66,29 @@ export const ThreadsModalGroup = forwardRef(
 
     useEffect(() => {
       if (filterScreen) {
-        dispatch(
-          updateMobileFiltersByScreen({
-            screen: filterScreen,
-            loading: true,
-            filter: {},
-          }),
-        );
-        const channelType =
-          filterScreen === MobileSiftScreen.ISSUE_THREADS
-            ? ChannelTypeEnum.ISSUETHREAD
-            : 'C';
-        fetchThreadFilters({
-          workspaceId,
-          body: {
-            filter: { channelType, status: {} },
-          },
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-        });
+        if (filterScreen === MobileSiftScreen.CONVERSATIONS) return;
+        else {
+          dispatch(
+            updateMobileFiltersByScreen({
+              screen: filterScreen,
+              loading: true,
+              filter: {},
+            }),
+          );
+          const channelType =
+            filterScreen === MobileSiftScreen.ISSUE_THREADS
+              ? ChannelTypeEnum.ISSUETHREAD
+              : 'C';
+          fetchThreadFilters({
+            workspaceId,
+            body: {
+              filter: { channelType, status: {} },
+            },
+            params: {
+              sellerWorkspaceId: workspaceId,
+            },
+          });
+        }
       }
     }, [filterScreen]);
 
@@ -102,6 +106,9 @@ export const ThreadsModalGroup = forwardRef(
       onAssignMembersModal: (val) => {
         setConversationItem(val);
         assignMembersModalRef?.current?.present();
+      },
+      onCalendarFilterPress: () => {
+        filterRef?.current?.openFilterModal();
       },
     }));
 
@@ -138,8 +145,13 @@ export const ThreadsModalGroup = forwardRef(
           <SmartFilter
             ref={filterRef}
             screen={filterScreen}
-            booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
+            booleanFilterFields={
+              filterScreen === MobileSiftScreen.CONVERSATIONS
+                ? []
+                : [BooleanFilterKeys.UnreadMessages]
+            }
             customAppliedFilter={{ treeFilter: appliedTreeFilters }}
+            hideFilters={[ListFilterKeys.ConversationStatus]}
           />
         )}
         <ChangeStatusModal
