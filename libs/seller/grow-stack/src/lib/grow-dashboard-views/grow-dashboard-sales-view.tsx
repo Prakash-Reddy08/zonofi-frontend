@@ -12,6 +12,8 @@ import {
   CreateGroupDrawer,
   GroupsWorkflowsDrawer,
 } from '@zonofi/commerce-groups-stack';
+import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
+import './grow-dashboard-views.scss';
 interface GrowDashboardSalesViewProps {
   id: string;
 }
@@ -43,6 +45,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     getKebabMenuOptions,
     setWarningModal,
     warningModal,
+    addGroupDrawerData,
   } = useGrowDashboardDrawers({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
@@ -53,6 +56,20 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
 
   return (
     <>
+      <div className="grow-dashboard-filters">
+        <div className="grow-dashboard-filters-left">
+          <div className="grow-dashboard-tag-filters">
+            <div className="grow-dashboard-tag-filters-item selected">All</div>
+            {getGroupAPIResponse?.data?.data?.available_filters?.statuses?.map(
+              (tag) => (
+                <div className="grow-dashboard-tag-filters-item">
+                  {tag?.value}
+                </div>
+              )
+            )}
+          </div>
+        </div>
+      </div>
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
           {(provided) => (
@@ -63,30 +80,32 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
             >
               {items.map((data, index) => (
                 <GrowDashboardGroupContainer
-                  key={data.groupId}
-                  id={data.groupId}
+                  key={data.id}
+                  id={data.id}
                   categoryName={data?.name}
                   index={index}
                   onLoadMore={loadMoreGroupMembers}
                   getKebabMenuOptions={getKebabMenuOptions}
                 >
                   {getGroupAPIResponse?.isFetching ||
-                  groupMetadata[data.groupId]?.isLoading ? (
+                  groupMetadata[data.id]?.isLoading ? (
                     <LoadingSpinner size={'small'} />
                   ) : (
                     <>
-                      {(groupMembersData[data.groupId] || [])?.map(
-                        (data, index) => (
-                          <GrowDashboardCustomerCard
-                            key={data.id}
-                            data={data}
-                            index={index}
-                          />
-                        )
-                      )}
-                      {groupMetadata[data.groupId]?.isFetchingNew ? (
-                        <LoadingSpinner size={'small'} />
-                      ) : null}
+                      {(groupMembersData[data.id] || [])?.map((data, index) => (
+                        <GrowDashboardCustomerCard
+                          key={data.id}
+                          data={data}
+                          index={index}
+                        />
+                      ))}
+                      <div className="grow-dashboard-load-more-btn">
+                        {groupMetadata[data.id]?.isFetchingNew ? (
+                          <LoadingSpinner size={'small'} />
+                        ) : (
+                          'Load more... (20 remaining)'
+                        )}
+                      </div>
                     </>
                   )}
                 </GrowDashboardGroupContainer>
@@ -143,6 +162,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
           warningIcon={SHARED_PNGS.DeleteFolder}
         />
       )}
+      {addGroupDrawerData?.open && <AddGroupDrawer onCloseDrawer={() => {}} />}
     </>
   );
 };

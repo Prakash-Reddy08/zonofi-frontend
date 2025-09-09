@@ -18,6 +18,7 @@ export const GrowDashboard: React.FC = () => {
     conversationId,
     getCustomerFunnelAPIResponse,
     tabs,
+    setTabs,
   } = useGrowDashboard();
   return getCustomerFunnelAPIResponse.isFetching ? (
     <LoadingSpinner size={'large'} />
@@ -27,8 +28,9 @@ export const GrowDashboard: React.FC = () => {
         activeTabId={activeTabId}
         setActiveTabId={setActiveTabId}
         tabs={tabs}
+        setTabs={setTabs}
       />
-      <div className="divider" />
+      {/* <div className="divider" /> */}
       {activeTabId === salesId ? (
         <GrowDashboardSalesView id={salesId} />
       ) : activeTabId === marketingId ? (

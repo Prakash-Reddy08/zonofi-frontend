@@ -40,7 +40,11 @@ export const GrowCustomerDetailsConversationsList: React.FC<
                 setConversationId('afe6040d-d1d2-4483-9a6f-b5efb377eab2');
               }}
             >
-              <GrowDashboardCustomerConversation data={item} />
+              <GrowDashboardCustomerConversation
+                gist={item?.summary || ''}
+                status={item?.status || ''}
+                tags={item?.metadata?.tags || []}
+              />
               <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
             </div>
           );

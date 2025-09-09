@@ -3,25 +3,27 @@ import { Chips, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './grow-dashboard-customer-conversation.scss';
 interface GrowDashboardCustomerConversationProps {
-  data: CustomerGroupConversations;
+  gist: string;
+  status: string;
+  tags: string[];
 }
 export const GrowDashboardCustomerConversation: React.FC<
   GrowDashboardCustomerConversationProps
-> = ({ data }) => {
+> = ({ gist, status, tags }) => {
   return (
     <div className="grow-dashboard-customer-conversation">
-      <img src={SHARED_SVGS.ChatGrey} alt="" />
+      <img src={SHARED_SVGS.ChatGrey} alt="" width={16} />
       <div className="grow-dashboard-customer-conversation-right">
         <div className="grow-dashboard-customer-conversation-right-top primary-font-regular">
-          {data?.summary ||
+          {gist ||
             'lorem ipsum dolor sit amet  asdkjfsklda flkasdjf sdjfkljklj'}
         </div>
         <div className="grow-dashboard-customer-conversation-right-middle">
-          {data?.status}
+          {status}
         </div>
         <div className="grow-dashboard-customer-conversation-right-bottom">
           <Chips
-            tags={data?.metadata?.tags?.map((tag) => ({
+            tags={tags?.map((tag) => ({
               text: tag,
             }))}
           />

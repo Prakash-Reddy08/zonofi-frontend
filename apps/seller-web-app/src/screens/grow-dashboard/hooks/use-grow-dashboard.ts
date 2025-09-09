@@ -53,5 +53,6 @@ export const useGrowDashboard = () => {
     conversationId,
     getCustomerFunnelAPIResponse,
     tabs,
+    setTabs,
   };
 };

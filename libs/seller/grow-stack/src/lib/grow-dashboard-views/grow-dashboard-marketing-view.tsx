@@ -68,30 +68,32 @@ export const GrowDashboardMarketingView: React.FC<
             >
               {items?.map((data, index) => (
                 <GrowDashboardGroupContainer
-                  key={data.groupId}
-                  id={data.groupId}
+                  key={data.id}
+                  id={data.id}
                   categoryName={data?.name}
                   index={index}
                   onLoadMore={loadMoreGroupMembers}
                   getKebabMenuOptions={getKebabMenuOptions}
                 >
                   {getGroupAPIResponse?.isFetching ||
-                  groupMetadata[data.groupId]?.isLoading ? (
+                  groupMetadata[data.id]?.isLoading ? (
                     <LoadingSpinner size={'small'} />
                   ) : (
                     <>
-                      {(groupMembersData[data.groupId] || [])?.map(
-                        (data, index) => (
-                          <GrowDashboardCustomerCard
-                            key={data.id}
-                            data={data}
-                            index={index}
-                          />
-                        )
-                      )}
-                      {groupMetadata[data.groupId]?.isFetchingNew ? (
-                        <LoadingSpinner size={'small'} />
-                      ) : null}
+                      {(groupMembersData[data.id] || [])?.map((data, index) => (
+                        <GrowDashboardCustomerCard
+                          key={data.id}
+                          data={data}
+                          index={index}
+                        />
+                      ))}
+                      <div className="grow-dashboard-load-more-btn">
+                        {groupMetadata[data.id]?.isFetchingNew ? (
+                          <LoadingSpinner size={'small'} />
+                        ) : (
+                          'Load more... (20 remaining)'
+                        )}
+                      </div>
                     </>
                   )}
                 </GrowDashboardGroupContainer>
