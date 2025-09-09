@@ -85,8 +85,6 @@ export const useMobileWhatsappSimulator = ({
       label: 'Send Hi 👋',
       onClick: () => {
         sendSampleQuestion('Hi 👋');
-        dispatch(updateShowGetOnWhatsappStrip(true));
-        dispatch(updateQuickUserActions({ key: 'sentHi', value: true }));
       },
       isUsed: quickUserActions?.sentHi,
     },
@@ -94,10 +92,6 @@ export const useMobileWhatsappSimulator = ({
       label: 'View Catalogue 📖',
       onClick: () => {
         sendSampleQuestion('View Catalogue 📖');
-        dispatch(updateShowGetOnWhatsappStrip(true));
-        dispatch(
-          updateQuickUserActions({ key: 'viewedCatalogue', value: true })
-        );
       },
       isUsed: quickUserActions?.viewedCatalogue,
     },
@@ -301,6 +295,19 @@ export const useMobileWhatsappSimulator = ({
         intent: 'trial',
         _id: msgUUID,
       });
+      if (msgText.trim() === 'Hi 👋' && !quickUserActions?.sentHi) {
+        dispatch(updateShowGetOnWhatsappStrip(true));
+        dispatch(updateQuickUserActions({ key: 'sentHi', value: true }));
+      }
+      if (
+        msgText.trim() === 'View Catalogue 📖' &&
+        !quickUserActions?.viewedCatalogue
+      ) {
+        dispatch(updateShowGetOnWhatsappStrip(true));
+        dispatch(
+          updateQuickUserActions({ key: 'viewedCatalogue', value: true })
+        );
+      }
       publishWhatsappMessage({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
