@@ -193,6 +193,7 @@ export const useCreateGroup = ({
     ) {
       const segmentRules = getGroupByIdReponse?.data?.customerGroupRules?.map(
         (item) => ({
+          id: item?.id,
           metricId: item?.metricId,
           metricPeriod:
             metricOptions?.metrics &&
