@@ -690,7 +690,7 @@ import Bysegments from './svgs/by-segments.svg';
 import Standard from './svgs/standard-icon.svg';
 import OnClickIcon from './svgs/on-click.svg';
 import BotMoreIcon from './svgs/bot-more-action.svg';
-import CustomerCountIcon from './svgs/CustomerCountIcon.svg';
+import CustomerCountIcon from './svgs/Customercounter.svg';
 
 import SendBlueIcon from './svgs/send-blue-icon.svg';
 import CampaignFacebook from './svgs/campaignFacebook.svg';
