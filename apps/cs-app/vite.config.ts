@@ -3,8 +3,6 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
-// import federation from '@originjs/vite-plugin-federation';
-import { federation } from '@module-federation/vite';
 import path from 'path';
 
 function stripVQueryForDeps(): Plugin {
@@ -202,6 +200,13 @@ export default ${variables.componentName};
     cssCodeSplit: false,
     sourcemap: true,
     rollupOptions: {
+      input: {
+        main: 'apps/cs-app/src/main.tsx',
+        launcher: 'apps/cs-app/src/launcher.ts',
+      },
+      output: {
+        entryFileNames: '[name].js', // This will generate launcher.js, main.js
+      },
       external: [],
     },
   },
