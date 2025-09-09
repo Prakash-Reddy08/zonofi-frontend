@@ -7,24 +7,15 @@ import {
   useLocation,
 } from 'react-router-dom';
 import {
-  BuildKnowledgeScreen,
   LoginSignupScreen,
   RetrainAgentScreen,
   SignupHomeScreen,
   SignupLaunchScreen,
   SignupOnboardingScreen,
-  TestAgentScreen,
   WabaSetupScreen,
 } from '../screens';
 import { usePreviousPath } from './use-previous-path';
-import {
-  AGENT_SETUP_ROUTE,
-  BUILD_KNOWLEDGE_ROUTES,
-  SIGNUP_ONBOARDING,
-  SIGNUP_ROUTES,
-  TEST_AGENT_ROUTES,
-  WABA_SETUP_ROUTES,
-} from '@zonofi/gandalf-utilities';
+import { SIGNUP_ONBOARDING, SIGNUP_ROUTES } from '@zonofi/gandalf-utilities';
 import React from 'react';
 import {
   getIsAuthenticated,
@@ -42,7 +33,6 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import { ViewSampleFileScreen } from '../screens/view-sample-file-screen/view-sample-file-screen';
-import { JTBDTourController } from '@zonofi/gandalf-components';
 
 export const AppNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -70,7 +60,9 @@ export const AppNavigator = () => {
 
       dispatch(onAuthSuccess(parsedData));
       dispatch(authenticate());
-      navigate(AGENT_SETUP_ROUTE.path);
+      if (location.pathname === '/' || location.pathname === '/get-started') {
+        navigate(SIGNUP_ONBOARDING.TEST_AGENT.path, { replace: true });
+      }
     }
   }, [encodedAuthData]);
 
@@ -122,7 +114,18 @@ export const AppNavigator = () => {
               path="/facebook-redirect-handler"
               element={<WabaSetupScreen />}
             />
-            <Route path="/" element={<Navigate to="/get-started" replace />} />
+            <Route
+              path="/"
+              element={
+                <Navigate to={SIGNUP_ONBOARDING.TEST_AGENT.path} replace />
+              }
+            />
+            <Route
+              path="*"
+              element={
+                <Navigate to={SIGNUP_ONBOARDING.TEST_AGENT.path} replace />
+              }
+            />
           </Routes>
         ) : (
           <Routes>
@@ -134,12 +137,8 @@ export const AppNavigator = () => {
               element={<WabaSetupScreen />}
             />
             <Route path="/get-started" element={<LoginSignupScreen />} />
-            <Route
-              path="/"
-              element={
-                <Navigate to={SIGNUP_ONBOARDING.TEST_AGENT.path} replace />
-              }
-            />
+            <Route path="/" element={<Navigate to="/get-started" replace />} />
+            <Route path="*" element={<Navigate to="/get-started" replace />} />
           </Routes>
         )}
         {/* <JTBDTourController /> */}

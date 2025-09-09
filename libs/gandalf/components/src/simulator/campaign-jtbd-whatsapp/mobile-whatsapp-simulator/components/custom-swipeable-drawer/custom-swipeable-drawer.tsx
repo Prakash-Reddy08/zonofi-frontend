@@ -5,6 +5,7 @@ interface CustomSwipeableDrawerProps {
   open: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  height?: string;
   maxHeight?: string;
   backdrop?: boolean;
   showHandle?: boolean;
@@ -14,22 +15,36 @@ export const CustomSwipeableDrawer: React.FC<CustomSwipeableDrawerProps> = ({
   open,
   onClose,
   children,
+  height,
   maxHeight = '50%',
   backdrop = true,
   showHandle = true,
 }) => {
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [startY, setStartY] = useState<number>(0);
-  const [translateY, setTranslateY] = useState<number>(0);
+  const [translateY, setTranslateY] = useState<number>(100); // Start closed
+  const [isVisible, setIsVisible] = useState<boolean>(false);
+  const [isClosing, setIsClosing] = useState<boolean>(false);
   const drawerRef = useRef<HTMLDivElement | null>(null);
 
+  const closeDrawer = () => {
+    setIsClosing(true);
+    setTranslateY(100);
+    setTimeout(() => {
+      setIsVisible(false);
+      setIsClosing(false);
+      onClose();
+    }, 300);
+  };
+
   const handleTouchStart = (e: React.TouchEvent) => {
+    if (isClosing) return;
     setIsDragging(true);
     setStartY(e.touches[0].clientY);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDragging) return;
+    if (!isDragging || isClosing) return;
 
     e.preventDefault();
     const touch = e.touches[0];
@@ -42,25 +57,25 @@ export const CustomSwipeableDrawer: React.FC<CustomSwipeableDrawerProps> = ({
   };
 
   const handleTouchEnd = () => {
-    if (!isDragging) return;
+    if (!isDragging || isClosing) return;
 
     setIsDragging(false);
 
     if (translateY > 30) {
-      setTranslateY(100);
-      setTimeout(onClose, 300);
+      closeDrawer();
     } else {
       setTranslateY(0);
     }
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
+    if (isClosing) return;
     setIsDragging(true);
     setStartY(e.clientY);
   };
 
   const handleMouseMove = (e: MouseEvent) => {
-    if (!isDragging) return;
+    if (!isDragging || isClosing) return;
 
     e.preventDefault();
     const deltaY = e.clientY - startY;
@@ -72,25 +87,32 @@ export const CustomSwipeableDrawer: React.FC<CustomSwipeableDrawerProps> = ({
   };
 
   const handleMouseUp = () => {
-    if (!isDragging) return;
+    if (!isDragging || isClosing) return;
 
     setIsDragging(false);
 
     if (translateY > 30) {
-      setTranslateY(100);
-      setTimeout(onClose, 300);
+      closeDrawer();
     } else {
       setTranslateY(0);
     }
   };
 
+  const handleBackdropClick = () => {
+    if (isClosing) return;
+    closeDrawer();
+  };
+
   useEffect(() => {
-    if (open) {
-      setTranslateY(0);
-    } else {
-      setTranslateY(100);
+    if (open && !isVisible && !isClosing) {
+      setIsVisible(true);
+      setTimeout(() => {
+        setTranslateY(0);
+      }, 10);
+    } else if (!open && isVisible && !isClosing) {
+      closeDrawer();
     }
-  }, [open]);
+  }, [open, isVisible, isClosing]);
 
   useEffect(() => {
     if (isDragging) {
@@ -102,9 +124,10 @@ export const CustomSwipeableDrawer: React.FC<CustomSwipeableDrawerProps> = ({
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging]);
+  }, [isDragging, startY, translateY, isClosing]);
 
-  if (!open && translateY === 100) return null;
+  // Don't render if not visible
+  if (!isVisible) return null;
 
   return (
     <>
@@ -112,9 +135,10 @@ export const CustomSwipeableDrawer: React.FC<CustomSwipeableDrawerProps> = ({
         <div
           className="custom-swipeable-drawer-backdrop"
           style={{
-            opacity: open ? 1 : 0,
+            opacity: open && !isClosing ? 1 : 0,
+            transition: 'opacity 0.3s ease-in-out',
           }}
-          onClick={onClose}
+          onClick={handleBackdropClick}
         />
       )}
 
@@ -122,6 +146,7 @@ export const CustomSwipeableDrawer: React.FC<CustomSwipeableDrawerProps> = ({
         className="custom-swipeable-drawer-body"
         ref={drawerRef}
         style={{
+          ...(height ? { height: height } : {}),
           maxHeight: maxHeight,
           transform: `translateY(${translateY}%)`,
           transition: isDragging ? 'none' : 'transform 0.3s ease-in-out',

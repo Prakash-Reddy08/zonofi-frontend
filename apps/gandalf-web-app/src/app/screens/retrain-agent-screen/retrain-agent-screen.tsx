@@ -70,30 +70,34 @@ export const RetrainAgentScreen: React.FC = () => {
             );
           })
         )}
-        <div
-          className="retrain-agent-screen-body-upload-section"
-          onClick={handleSelect}
-        >
-          <div className="retrain-agent-screen-body-upload-section-icon">
-            <img src={SVGS.AddBlueIcon} alt="" />
-          </div>
-          <div className="retrain-agent-screen-body-upload-section-text">
-            <span className="section-heading primary-font-semibold">
-              Upload Knowledge Files
-            </span>
-            <span className="section-description primary-font-regular">
-              File format are text .pdf and .docx up to 45 MB size.
-            </span>
-          </div>
-        </div>
-        <input
-          type="file"
-          ref={inputRef}
-          onChange={handleFileChange}
-          multiple
-          accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
-          style={{ display: 'none' }}
-        />
+        {!areFilesBeingFetched && (
+          <>
+            <div
+              className="retrain-agent-screen-body-upload-section"
+              onClick={handleSelect}
+            >
+              <div className="retrain-agent-screen-body-upload-section-icon">
+                <img src={SVGS.AddBlueIcon} alt="" />
+              </div>
+              <div className="retrain-agent-screen-body-upload-section-text">
+                <span className="section-heading primary-font-semibold">
+                  Upload Knowledge Files
+                </span>
+                <span className="section-description primary-font-regular">
+                  File format are text .pdf and .docx up to 45 MB size.
+                </span>
+              </div>
+            </div>
+            <input
+              type="file"
+              ref={inputRef}
+              onChange={handleFileChange}
+              multiple
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
+              style={{ display: 'none' }}
+            />
+          </>
+        )}
       </div>
       {!isEmpty(knowledgeFiles) && (
         <div className="retrain-agent-screen-footer">
@@ -104,7 +108,7 @@ export const RetrainAgentScreen: React.FC = () => {
           />
         </div>
       )}
-      {isEmpty(knowledgeFiles) && (
+      {isEmpty(knowledgeFiles) && !areFilesBeingFetched && (
         <div className="retrain-agent-screen-dialog">
           <span className="retrain-agent-screen-dialog-text primary-font-semibold">
             No knowledge file? Upload this sample to train the agent.

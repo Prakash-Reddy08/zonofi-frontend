@@ -4,7 +4,8 @@
   @include flexGap(column, 0px);
   width: 100%;
   flex: 1;
-  height: 100vh;
+  position: fixed;
+  height: 100%;
 
   &-header {
     @include flexGap(row, 0px);
@@ -100,8 +101,8 @@
 
   .signup-onboarding-screen-body-bottom-strip {
     @include flexGap(row, 8px);
-    padding: 8px 12px;
-    background-color: #2abb7f;
+    padding: 6px 12px;
+    background-color: #1dab62;
     justify-content: space-between;
     width: 100%;
     box-sizing: border-box;
