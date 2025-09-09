@@ -1165,5 +1165,6 @@
   "CONVERSATION_DETAILS": "Conversation Details",
   "PROPERTIES": "PROPERTIES",
   "STATUS": "Status",
-  "LEAD": "Lead"
+  "LEAD": "Lead",
+  "LATEST_CONVERSATION": "LATEST CONVERSATION"
 }

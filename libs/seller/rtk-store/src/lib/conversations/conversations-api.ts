@@ -13,13 +13,6 @@ import {
 } from './conversations-model';
 import { PublishMessagePayload } from '../channel';
 import { loadConversationStatusMap } from './conversations-slice';
-import {
-  InputItem,
-  ListFilterInput,
-  ListFilterKeys,
-  MobileSiftScreen,
-  updateMobileFiltersByScreen,
-} from '../filter';
 
 export const conversationApi = Api.injectEndpoints({
   endpoints: (build) => ({

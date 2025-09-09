@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, ScrollView, View } from 'react-native';
+import { BackHandler, Linking, ScrollView, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ConversationData,
@@ -26,6 +26,7 @@ import {
   Text,
   MessageInputBar,
   Strings,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { v4 as uuidv4 } from 'uuid';
@@ -88,12 +89,6 @@ export const ConversationDetailsScreen: React.FC<
     }
   }, [messagesApiResponse]);
 
-  const handleGoBack = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
-  };
-
   const isValidInputText = useCallback(() => {
     return !!messageInput.trim().length;
   }, [messageInput]);
@@ -148,6 +143,23 @@ export const ConversationDetailsScreen: React.FC<
       setMessageInput('');
       setSendLoader(false);
     }
+  };
+
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      handleGoBack,
+    );
+
+    return () => backHandler.remove();
+  }, []);
+
+  const handleGoBack = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+      screen: ZONOAPPROUTES.THREAD_SCREEN,
+    });
+    return true;
   };
 
   return (

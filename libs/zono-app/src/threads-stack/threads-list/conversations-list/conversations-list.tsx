@@ -41,7 +41,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
 
   const [fetchConversationsApi, conversationsApiResponse] =
     useLazyGetConversationsQuery();
-  const [fetchConversationStatuses] = useLazyGetConversationStatusesQuery();
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CONVERSATIONS),
   );
@@ -69,12 +68,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
     resetPageNo();
     setNextToken(undefined);
   }, [appliedFilters, refreshing]);
-
-  useEffect(() => {
-    fetchConversationStatuses({
-      sellerWorkspaceId: workspaceId,
-    });
-  }, [refreshing]);
 
   const conversationsListApiCall = () => {
     const appliedStatus =
@@ -237,11 +230,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
           )}
           onEndReachedThreshold={0.1}
           onEndReached={handleEndReached}
-          contentContainerStyle={[
-            globalStyles.pT12,
-            globalStyles.pB100,
-            globalStyles.pH12,
-          ]}
+          contentContainerStyle={[globalStyles.pT12, globalStyles.pB100]}
           ListFooterComponent={
             conversationsApiResponse.isFetching ? (
               <ActivityIndicator

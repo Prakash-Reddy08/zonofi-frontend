@@ -1,6 +1,8 @@
 import React from 'react';
+import { View } from 'react-native';
 import {
   AllCustomersChartCard,
+  ConversationCard,
   CustomersByOrderValueCard,
   DateRangeInString,
   globalStyles,
@@ -10,15 +12,22 @@ import {
   SalesLeaderBoard,
   useSellerHomeData,
   ZoAiInsightsCard,
+  ZONOAPPROUTES,
+  Text,
+  colors,
+  Strings,
 } from '@zonofi/zono-app';
 import {
   CustomersByOrderValueResponse,
   DailyInvoicesReportResponse,
   DailyPaymentsReportResponse,
+  dispatch,
   RevenueReportResponse,
   SalesLeaderBoardRes,
+  updateCurrentConversation,
   ZoAiReportResponse,
 } from '@zonofi/seller-rtk-store';
+import { useNavigation } from '@react-navigation/native';
 
 interface SellerHomeProps {
   dateRange: DateRangeInString;
@@ -26,6 +35,7 @@ interface SellerHomeProps {
 }
 
 const SellerHome: React.FC<SellerHomeProps> = ({ dateRange, isRefetch }) => {
+  const navigation = useNavigation();
   const {
     revenueReportData,
     zoAiReportData,
@@ -36,6 +46,7 @@ const SellerHome: React.FC<SellerHomeProps> = ({ dateRange, isRefetch }) => {
     customerByTopOrderValue,
     customerByBottomOrderValue,
     isLoading,
+    currentConversation,
   } = useSellerHomeData(dateRange, isRefetch);
 
   return isLoading ? (
@@ -48,6 +59,35 @@ const SellerHome: React.FC<SellerHomeProps> = ({ dateRange, isRefetch }) => {
       <ZoAiInsightsCard
         zoAiInsightsData={zoAiReportData as ZoAiReportResponse}
       />
+
+      {currentConversation && (
+        <View style={[globalStyles.pH4]}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold10,
+              globalStyles.mB18,
+              globalStyles.mL12,
+              globalStyles.mT2,
+              { color: colors['lightTheme'].secondaryBlack },
+            ]}
+          >
+            {Strings.LATEST_CONVERSATION}
+          </Text>
+          <ConversationCard
+            key={currentConversation?.conversationId}
+            item={currentConversation}
+            onItemPress={() => {
+              dispatch(updateCurrentConversation(currentConversation));
+              // @ts-ignore
+              navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+                screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,
+              });
+            }}
+            isEnable={false}
+            containerStyle={{ elevation: 3 }}
+          />
+        </View>
+      )}
 
       <QuickLinksGroup
         containerStyle={globalStyles.mT0}

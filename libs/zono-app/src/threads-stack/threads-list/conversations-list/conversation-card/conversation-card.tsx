@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import {
   ConversationData,
   CustomerTypeKey,
@@ -37,6 +37,8 @@ interface ConversationCardProps {
   onSwipeOpen?: () => void;
   onSwipeClose?: () => void;
   isOpen?: boolean;
+  isEnable?: boolean;
+  containerStyle?: ViewStyle;
 }
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
@@ -47,6 +49,8 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   onSwipeOpen,
   onSwipeClose,
   isOpen,
+  isEnable = true,
+  containerStyle,
 }) => {
   const statusClass = StatusClassMap[findStatusCategory(item?.status)];
   const { assignedTo = [], tags = [], customerType } = item?.metadata;
@@ -145,6 +149,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       friction={2}
       onSwipeableOpen={() => onSwipeOpen?.()}
       onSwipeableClose={() => onSwipeClose?.()}
+      enabled={isEnable}
     >
       <TouchableOpacity
         activeOpacity={0.7}
@@ -153,7 +158,9 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
           globalStyles.borderRd6,
           globalStyles.mB12,
           globalStyles.gap12,
+          globalStyles.mH12,
           { backgroundColor: colors['lightTheme'].white },
+          containerStyle,
         ]}
         onPress={() => onItemPress(item)}
       >
