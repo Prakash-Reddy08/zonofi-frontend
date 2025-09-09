@@ -1250,13 +1250,20 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                       isAutomatic &&
                       createGroupDrawerState.type === 'CUSTOMER_LIFE_CYCLE'
                         ? segmentDetailsState?.segmentRules?.map(
-                            ({ id, ...rest }) => ({
+                            ({ id, ...rest }, index) => ({
                               ...rest,
+                              sequence: index,
                               metricPeriod: metricOptions?.metrics?.[
                                 rest?.metricId
                               ]?.requiresTimePeriod
                                 ? rest.metricPeriod
                                 : null,
+                              groupOperator:
+                                segmentDetailsState?.segmentRules?.length ===
+                                index + 1
+                                  ? segmentDetailsState?.segmentRules[index - 1]
+                                      ?.groupOperator
+                                  : rest?.groupOperator,
                             })
                           )
                         : [],
