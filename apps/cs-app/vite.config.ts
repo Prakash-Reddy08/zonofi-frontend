@@ -201,11 +201,12 @@ export default ${variables.componentName};
     sourcemap: true,
     rollupOptions: {
       input: {
+        index: 'apps/cs-app/index.html',
         main: 'apps/cs-app/src/main.tsx',
         launcher: 'apps/cs-app/src/launcher.ts',
       },
       output: {
-        entryFileNames: '[name].js', // This will generate launcher.js, main.js
+        entryFileNames: 'assets/[name].js', // This will generate launcher.js, main.js
       },
       external: [],
     },
