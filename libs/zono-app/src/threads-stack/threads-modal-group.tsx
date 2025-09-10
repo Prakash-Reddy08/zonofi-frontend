@@ -2,7 +2,6 @@ import React, { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   AppliedTreeFilterItem,
-  BooleanFilterKeys,
   ChannelTypeEnum,
   ListFilterKeys,
   MobileSiftScreen,
@@ -159,11 +158,6 @@ export const ThreadsModalGroup = forwardRef(
           <SmartFilter
             ref={filterRef}
             screen={filterScreen}
-            booleanFilterFields={
-              filterScreen === MobileSiftScreen.CONVERSATIONS
-                ? []
-                : [BooleanFilterKeys.UnreadMessages]
-            }
             customAppliedFilter={{ treeFilter: appliedTreeFilters }}
             hideFilters={
               isFilterApplied ? [] : [ListFilterKeys.ConversationStatus]
