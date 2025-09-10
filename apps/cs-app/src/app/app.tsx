@@ -9,6 +9,8 @@ import {
   updateToken,
   updateUser,
   useLazyGetUserChannelGroupsQuery,
+  updateCurrentChannel,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 
 import { Provider as ReduxProvider } from 'react-redux';
@@ -24,6 +26,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 
 import { BrowserRouter } from 'react-router-dom';
 import { useIframeParams } from '../hooks/useIframeParams';
+import { getWorkspaces } from '../../../../libs/sync/sync-store/src/lib/workspace/slice';
 
 export default function App() {
   return (
@@ -36,7 +39,7 @@ export default function App() {
 }
 
 const Simulator = () => {
-  const userId = '4c7c8188-2fdb-4906-b288-f6d190a6d235';
+  // const userId = '4c7c8188-2fdb-4906-b288-f6d190a6d235';
 
   // Use the custom hook to get iframe parameters
   const {
@@ -67,6 +70,13 @@ const Simulator = () => {
     console.log('Theme:', theme);
   }, [urlParams, hashParams, parentParams, isInIframe, getParam, getAllParams]);
 
+  const sellerWorkspaceId = urlParams?.sellerWorkspaceId;
+  const channelId = urlParams?.channelId;
+  const userId = urlParams?.userId;
+  const token = urlParams?.token;
+  const refreshToken = urlParams?.refreshToken;
+  const localHostPort = urlParams?.localHostPort;
+
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
@@ -84,9 +94,22 @@ const Simulator = () => {
       sellerWorkspaceId: 'de0a1dc6-6593-4a1d-8604-7603ff733690',
     });
   }, []);
+  const [getWorkspaces] = useLazyGetWorkspaceQuery();
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated && token) {
+      dispatch(updateToken(token));
+      dispatch(updateRefreshToken(refreshToken));
+      dispatch(updateCurrentChannel(channelId));
+      getWorkspaces();
+
+      // dispatch(updateUser({
+      //   id: userId,
+      //   token: token,
+      //   refreshToken: refreshToken,
+      // }));
+    }
+    if (!isAuthenticated && !token) {
       dispatch(authenticate());
       dispatch(
         updateToken(

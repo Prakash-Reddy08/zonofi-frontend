@@ -62,7 +62,7 @@ export const useMobileWhatsappSimulator = () => {
 
   const { getChannelDetailsByCustomer } = useGetChannelDetails({
     onSuccess: (data) => {
-      dispatch(updateCurrentChannel(data?.id || ''));
+      // dispatch(updateCurrentChannel(data?.id || ''));
     },
   });
 
