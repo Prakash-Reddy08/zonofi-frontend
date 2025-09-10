@@ -1,0 +1,78 @@
+.growdashboardIntview {
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .whatsAppCRM {
+    padding: 8px 20px;
+    border: 1px solid #d9d9d9;
+    border-radius: 12px;
+    background-color: #D1F0FF;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      .desc {
+        font-size: 14px;
+        color: #8C8C8C;
+      }
+    }
+  }
+
+  .defaultFunnelSec {
+    position: relative;
+    padding: 0;
+    margin: 0;
+    height: 83vh;
+
+    .bgImg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .setUpYourFunnel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      background: linear-gradient(to top,
+          #ffffff 50%,
+          rgba(255, 255, 255, 0) 100%);
+      padding: 5% 20px;
+      border-radius: 12px;
+      width: 100%;
+
+      .dataSection {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        .title {
+          font-size: 16px;
+        }
+
+        .desc {
+          font-size: 14px;
+          color: #8C8C8C;
+          margin: 0 auto;
+        }
+
+        .buttonSec {
+          margin-top: 16px;
+        }
+      }
+
+
+
+    }
+  }
+
+}

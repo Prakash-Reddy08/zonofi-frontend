@@ -406,6 +406,10 @@ import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
 import { ReactComponent as DateIcon } from './svgs/date.svg';
 import { ReactComponent as AddCircleUnfilled } from './svgs/add_circle.svg';
 import AddCircleIcon from './svgs/add_circle.svg';
+import GrowWhatsappCrmIcon from './svgs/grow-whatsapp-crm-Icon.svg';
+import SetupDefaultFunelIcon from './svgs/setupDefaultFunelIcon.svg';
+import SettingsFunnelIcon from './svgs/Settings_Funnel.svg';
+import GrowDashboardInitViewBgImage from './pngs/GrowDashboardInitView_BgImage.png';
 import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.svg';
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview-bottom.svg';
@@ -828,6 +832,7 @@ export const SHARED_PNGS = {
   BankEmptyStateImage: BankEmptyStateImage,
   UpiEmptyStateImage: UpiEmptyStateImage,
   WhatsAppGrid: WhatsAppGrid,
+  GrowDashboardInitViewBgImage: GrowDashboardInitViewBgImage,
   BankAvatar,
   QRAvatar,
   NoVisits,
@@ -985,6 +990,9 @@ export const SHARED_SVGS = {
   DownArrowBlue: DownArrowBlue,
   AddCircleUnfilled: AddCircleUnfilled,
   AddCircleIcon,
+  GrowWhatsappCrmIcon,
+  SetupDefaultFunelIcon,
+  SettingsFunnelIcon,
   DateIcon,
   DownloadHistory,
   ListView: ListView,
