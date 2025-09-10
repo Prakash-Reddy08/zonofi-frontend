@@ -118,11 +118,17 @@ export const useSegmentDetails = () => {
       ...(searchKey ? { searchKey } : {}),
       rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
         ...(segmentDetailsState?.segmentRules?.length > 0
-          ? { groupOperator: item?.groupOperator }
+          ? {
+              groupOperator:
+                segmentDetailsState?.segmentRules?.length === index + 1
+                  ? segmentDetailsState?.segmentRules[index - 1]?.groupOperator
+                  : item?.groupOperator,
+            }
           : {}),
         sourceColumn: getAllMetricsReponse?.data?.find(
           (x) => x?.id === item?.metricId
         )?.sourceColumn,
+        sequence: index + 1,
         operator: item?.operator,
         value:
           item?.operator === 'BETWEEN'
