@@ -151,6 +151,7 @@ export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
         containerStyle={[
           globalStyles.pV0,
           globalStyles.pT0,
+          globalStyles.flex1,
           { backgroundColor: colors['lightTheme'].white },
         ]}
       />

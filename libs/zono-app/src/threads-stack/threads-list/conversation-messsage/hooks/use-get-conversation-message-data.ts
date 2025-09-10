@@ -84,7 +84,13 @@ export const useGetConversationMessageData = ({
       if (media.length) {
         try {
           const filePromises = media.map(async (file) => {
-            const { path, cUrl, cntType, name, provider } = file;
+            const {
+              path = '',
+              cUrl = '',
+              cntType = '',
+              name = '',
+              provider = '',
+            } = file;
             if (provider === 'redington' || path || cUrl) return file;
             const presignedUrl = await fetchMediaUrl({
               fileName: `/${name}`,
@@ -100,7 +106,9 @@ export const useGetConversationMessageData = ({
           const allFiles = await Promise.all(filePromises);
           setMedia(allFiles);
         } catch (error) {
-          console.error(error);
+          if (error) {
+            console.error(error);
+          }
         }
       }
     },
