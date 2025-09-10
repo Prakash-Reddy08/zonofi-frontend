@@ -85,6 +85,7 @@ const Simulator = () => {
     // logVerbosity: true,
   });
 
+  const [getWorkspacesReq, getWorkspacesRes] = useLazyGetWorkspaceQuery();
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
@@ -96,7 +97,6 @@ const Simulator = () => {
       });
     }
   }, [token, isAuthenticated]);
-  const [getWorkspaces] = useLazyGetWorkspaceQuery();
 
   useEffect(() => {
     console.log('isAuthenticated', isAuthenticated, token);
@@ -105,7 +105,7 @@ const Simulator = () => {
       dispatch(updateRefreshToken(refreshToken));
       dispatch(updateCurrentChannel(channelId));
       dispatch(authenticate());
-      getWorkspaces();
+      getWorkspacesReq();
 
       // dispatch(updateUser({
       //   id: userId,
@@ -241,6 +241,13 @@ const Simulator = () => {
     //   );
     // }
   }, [isAuthenticated, token]);
+
+  useEffect(() => {
+    if (getWorkspacesRes?.isSuccess && getWorkspacesRes?.data) {
+      dispatch(updateUser(getWorkspacesRes?.data?.[0]?.user));
+    }
+  }, [getWorkspacesRes]);
+
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
