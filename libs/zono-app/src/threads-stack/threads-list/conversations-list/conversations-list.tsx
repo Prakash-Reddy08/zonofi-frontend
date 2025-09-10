@@ -1,31 +1,22 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import {
-  clearMobileAppliedFiltersByScreen,
   ConversationData,
   dispatch,
-  getCurrentConversation,
-  getMobileAppliedFilterByScreen,
-  getWorkspaceId,
-  ListFilterKeys,
-  MobileSiftScreen,
   updateCurrentConversation,
-  useAppSelector,
-  useLazyGetConversationsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import moment from 'moment';
+import { useNavigation } from '@react-navigation/native';
 import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
 import { EmptyStateView, ListShimmerLoader, Text } from '../../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../../../constants';
-import { usePagination } from '../../../helpers';
 import { ActivityIndicator } from 'react-native-paper';
 import { ConversationCard } from './conversation-card';
 import { ConversationFilterComp } from './conversation-filter-comp';
 import { Strings } from '../../../locales';
 import { FilterSelectionItemOptions } from '../../../types';
+import { useConversationsList } from '../hooks';
 
 interface ConversationsListProps {
   onMorePress: (val: { id: string; name: string; status: string }) => void;
@@ -41,151 +32,19 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
   openAppliedFilters,
 }) => {
   const navigation = useNavigation();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const currentConversation = useAppSelector(getCurrentConversation);
+  const {
+    conversationsData,
+    nextToken,
+    refreshing,
+    onRefresh,
+    handleEndReached,
+    isPageLoading,
+    loading,
+  } = useConversationsList();
 
-  const [fetchConversationsApi, conversationsApiResponse] =
-    useLazyGetConversationsQuery();
-  const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.CONVERSATIONS),
-  );
-  const { config, paginate, resetPageNo } = usePagination();
+  const handleSwipeOpen = (id: string) => {};
 
-  const [refreshing, setRefreshing] = useState(false);
-  const [nextToken, setNextToken] = useState<string | undefined>(undefined);
-  const [conversationsData, setConversationsData] = useState<
-    ConversationData[]
-  >([]);
-  const [openConversationId, setOpenConversationId] = useState<string | null>(
-    null,
-  );
-
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    conversationsListApiCall();
-
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 500);
-  }, []);
-
-  useEffect(() => {
-    resetPageNo();
-    setNextToken(undefined);
-  }, [appliedFilters, refreshing]);
-
-  const conversationsListApiCall = () => {
-    const appliedStatus =
-      appliedFilters?.listFilter?.[ListFilterKeys.ConversationStatus]?.[0]?.id;
-
-    fetchConversationsApi({
-      sellerWorkspaceId: workspaceId,
-      limit: 20,
-      lastMessageAt: nextToken,
-      startDate: moment(appliedFilters?.dateRange?.startDate, 'DD-MM-YYYY')
-        .startOf('day')
-        .toISOString(),
-      endDate: moment(appliedFilters?.dateRange?.endDate, 'DD-MM-YYYY')
-        .startOf('day')
-        .toISOString(),
-      ...(appliedStatus === 'AssignedToMe'
-        ? { assignedToMe: true }
-        : appliedStatus
-          ? { category: appliedStatus }
-          : {}),
-    });
-  };
-
-  useFocusEffect(
-    useCallback(() => {
-      if (nextToken === 'stop') return;
-      conversationsListApiCall();
-    }, [appliedFilters, nextToken]),
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        resetPageNo();
-        setNextToken(undefined);
-
-        dispatch(
-          clearMobileAppliedFiltersByScreen({
-            screen: MobileSiftScreen.CONVERSATIONS,
-          }),
-        );
-      };
-    }, []),
-  );
-
-  useEffect(() => {
-    if (conversationsApiResponse.isSuccess && conversationsApiResponse.data) {
-      const newData = conversationsApiResponse.data.data ?? [];
-
-      setConversationsData((prevData) => {
-        if (isUndefined(nextToken)) {
-          return newData;
-        }
-        const existingIds = new Set(prevData.map((c) => c.conversationId));
-        const merged = [
-          ...prevData,
-          ...newData.filter((c) => !existingIds.has(c.conversationId)),
-        ];
-
-        return merged;
-      });
-    }
-  }, [conversationsApiResponse, nextToken]);
-
-  useEffect(() => {
-    if (currentConversation && currentConversation.conversationId) {
-      setConversationsData((prevData) =>
-        prevData.map((conv) =>
-          conv.conversationId === currentConversation.conversationId
-            ? {
-                ...conv,
-                status: currentConversation.status,
-                metadata: currentConversation.metadata,
-              }
-            : conv,
-        ),
-      );
-    }
-  }, [currentConversation]);
-
-  useEffect(() => {
-    paginate(
-      conversationsApiResponse,
-      conversationsApiResponse?.data?.data,
-      () => {},
-    );
-  }, [conversationsApiResponse]);
-
-  const handleEndReached = () => {
-    const data = conversationsApiResponse?.data;
-    if (!data) return;
-
-    const nextCursor = data.pagination?.nextCursor;
-
-    if (!nextCursor) {
-      setNextToken('stop');
-      return;
-    }
-
-    if (nextCursor.lastMessageAt) {
-      setNextToken(nextCursor.lastMessageAt);
-    }
-  };
-
-  const handleSwipeOpen = (id: string) => {
-    setOpenConversationId(id);
-  };
-
-  const handleSwipeClose = (id: string) => {
-    if (openConversationId === id) {
-      setOpenConversationId(null);
-    }
-  };
+  const handleSwipeClose = (id: string) => {};
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -195,7 +54,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
         openAppliedFilters={openAppliedFilters}
       />
 
-      {isUndefined(nextToken) && config.loading ? (
+      {isUndefined(nextToken) && loading ? (
         <ListShimmerLoader
           height={ACTUAL_HEIGHT * 0.15}
           width={ACTUAL_WIDTH * 0.94}
@@ -227,7 +86,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
               onAssignMemberPress={(id, name) =>
                 onAssignMemberPress({ id, name })
               }
-              isOpen={openConversationId === item.conversationId}
+              isOpen={false}
               onSwipeOpen={() => handleSwipeOpen(item.conversationId)}
               onSwipeClose={() => handleSwipeClose(item.conversationId)}
             />
@@ -236,7 +95,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
           onEndReached={handleEndReached}
           contentContainerStyle={[globalStyles.pT12, globalStyles.pB100]}
           ListFooterComponent={
-            conversationsApiResponse.isFetching ? (
+            isPageLoading ? (
               <ActivityIndicator
                 color={colors['lightTheme'].jetBlack}
                 size={'small'}
