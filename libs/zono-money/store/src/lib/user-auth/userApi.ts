@@ -1,6 +1,8 @@
 import {
   DocumentRequest,
   DocumentResponse,
+  FCMTokenRequest,
+  FCMTokenResponse,
   RecordEngagementRequest,
   RecordEngagementResponse,
   ResendOTPRequest,
@@ -157,6 +159,15 @@ export const userApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
+      query: (args) => {
+        return {
+          url: `/hub/communication-v2/api/fcm`,
+          body: args,
+          method: 'POST',
+        };
+      },
+    }),
   }),
   overrideExisting: false,
 });
@@ -174,4 +185,5 @@ export const {
   useResendOTPMutation,
   useVerifyOTPMutation,
   useLazyDeleteDocumentQuery,
+  useUpdateFCMTokenMutation,
 } = userApi;
