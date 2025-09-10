@@ -30,7 +30,11 @@ export const GrowCustomerDetailsConversation: React.FC<
   const currentConversation = useAppSelector(
     getCurrentConversation
   ) as ConversationData;
+
+  console.log('currentConversation: ', currentConversation, conversationId);
   const channel = useAppSelector(getChannel);
+
+  console.log('channel: ', channel);
 
   const { messages, isLoading, handleSendMsg, oldestFirst, setOldestFirst } =
     useGetConversationMessageList({

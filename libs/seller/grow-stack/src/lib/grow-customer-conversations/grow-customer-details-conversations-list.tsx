@@ -1,9 +1,14 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import './grow-customer-details-conversations-list.scss';
 import {
   ConversationData,
   dispatch,
+  getCustomerInvite,
+  getWorkspaceId,
+  updateChannel,
   updateCurrentConversation,
+  useAppSelector,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-conversation/grow-dashboard-customer-conversation';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -31,6 +36,26 @@ export const GrowCustomerDetailsConversationsList: React.FC<
   hasMoreData = false,
   isLoading = false,
 }) => {
+  const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const handleChannelUpdate = (customerId: string) => {
+    if (customerId && workspaceId) {
+      const payload = {
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        customerId,
+        channelType: 'C',
+      };
+      channelDetailsApi(payload)?.then((res) => {
+        if (res?.data) {
+          console.log('channelId : ', res?.data?.id);
+          dispatch(updateChannel(res.data));
+        }
+      });
+    }
+  };
+
   return (
     <div className="grow-customer-details-conversations">
       <div className="grow-customer-details-conversations-container">
@@ -51,6 +76,7 @@ export const GrowCustomerDetailsConversationsList: React.FC<
                 key={index}
                 className="grow-customer-details-conversations-container-item"
                 onClick={() => {
+                  handleChannelUpdate(item?.customerId || '');
                   setShowCustomerConversations(true);
                   setConversationId(item?.conversationId || '');
                   dispatch(updateCurrentConversation(item));

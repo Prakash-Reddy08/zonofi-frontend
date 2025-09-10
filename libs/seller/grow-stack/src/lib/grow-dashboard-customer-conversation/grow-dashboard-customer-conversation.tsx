@@ -1,6 +1,5 @@
-import { CustomerGroupConversations } from '@zonofi/seller-rtk-store';
-import { Chips, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
+import { Chips, SHARED_SVGS } from '@zonofi/shared';
 import './grow-dashboard-customer-conversation.scss';
 interface GrowDashboardCustomerConversationProps {
   gist: string;
