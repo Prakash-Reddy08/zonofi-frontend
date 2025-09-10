@@ -26,7 +26,6 @@ import { PersistGate } from 'redux-persist/integration/react';
 
 import { BrowserRouter } from 'react-router-dom';
 import { useIframeParams } from '../hooks/useIframeParams';
-import { getWorkspaces } from '../../../../libs/sync/sync-store/src/lib/workspace/slice';
 
 export default function App() {
   return (
