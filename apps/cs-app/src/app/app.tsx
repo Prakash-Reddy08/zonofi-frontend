@@ -89,11 +89,13 @@ const Simulator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   useEffect(() => {
-    getUserChannelGroups({
-      sellerWorkspaceId:
-        sellerWorkspaceId || 'de0a1dc6-6593-4a1d-8604-7603ff733690',
-    });
-  }, []);
+    if (token && isAuthenticated) {
+      getUserChannelGroups({
+        sellerWorkspaceId:
+          sellerWorkspaceId || 'de0a1dc6-6593-4a1d-8604-7603ff733690',
+      });
+    }
+  }, [token, isAuthenticated]);
   const [getWorkspaces] = useLazyGetWorkspaceQuery();
 
   useEffect(() => {
@@ -102,6 +104,7 @@ const Simulator = () => {
       dispatch(updateToken(token));
       dispatch(updateRefreshToken(refreshToken));
       dispatch(updateCurrentChannel(channelId));
+      dispatch(authenticate());
       getWorkspaces();
 
       // dispatch(updateUser({
