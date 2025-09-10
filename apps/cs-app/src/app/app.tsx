@@ -202,7 +202,7 @@ const Simulator = () => {
             height: '100%',
           }}
         >
-          <Button
+          {/* <Button
             onClick={handleClick}
             ref={setAnchor}
             aria-describedby="placement-popper"
@@ -220,9 +220,9 @@ const Simulator = () => {
             anchor={anchor}
             placement={'top-end'}
             offset={4}
-          >
-            <MobileWhatsappSimulator />
-          </BasePopup>
+          > */}
+          <MobileWhatsappSimulator />
+          {/* </BasePopup> */}
         </div>
       </div>
     </PubNubProvider>
