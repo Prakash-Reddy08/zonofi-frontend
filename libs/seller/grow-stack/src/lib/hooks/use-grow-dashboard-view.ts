@@ -11,6 +11,7 @@ import {
   CustomerFunnelGroups,
   useLazyGetFunnelGroupCustomerConversationsQuery,
   FunnelGroupCustomers,
+  CustomerFunnelResponse,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState, useCallback } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
@@ -23,6 +24,7 @@ export enum FunnelTypeEnum {
 interface UseGrowDashboardViewProps {
   funnelId: string;
   funnelType: FunnelTypeEnum;
+  funnelsData?: CustomerFunnelResponse['data']['funnels'];
 }
 
 interface GroupMembersData {
@@ -47,13 +49,20 @@ export interface CreateGroupDrawerState {
   groupId: string;
   isEdit: boolean;
 }
+export interface RemainingFunnelGroups {
+  funnelName: string;
+  funnelId: string;
+  groups: CustomerFunnelGroups[];
+}
 export const useGrowDashboardView = ({
   funnelId,
   funnelType,
+  funnelsData,
 }: UseGrowDashboardViewProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getGroupAPI, getGroupAPIResponse] =
     useLazyGetCustomerFunnelGroupsQuery();
+  const [getRemainingGroupsAPI] = useLazyGetCustomerFunnelGroupsQuery();
   const [updateCustomerFunnelGroupAPI, updateCustomerFunnelGroupAPIResponse] =
     useUpdateCustomerFunnelGroupMutation();
   const [
@@ -61,6 +70,9 @@ export const useGrowDashboardView = ({
     getGroupCustomerConversationsAPIResponse,
   ] = useLazyGetFunnelGroupCustomerConversationsQuery();
   const [items, setItems] = useState<CustomerFunnelGroups[]>([]);
+  const [remainingFunnelGroups, setRemainingFunnelGroups] = useState<
+    RemainingFunnelGroups[]
+  >([]);
   const [groupMembersData, setGroupMembersData] = useState<GroupMembersData>(
     {}
   );
@@ -368,6 +380,30 @@ export const useGrowDashboardView = ({
     });
   }, [funnelId]);
 
+  useEffect(() => {
+    if (funnelsData) {
+      const remainingFunnels = funnelsData?.filter(
+        (funnel) => funnel.id !== funnelId
+      );
+      remainingFunnels.forEach(async (data) => {
+        const groups = await getRemainingGroupsAPI({
+          sellerWorkspaceId: workspaceId,
+          params: {
+            funnelId: data.id,
+          },
+        }).unwrap();
+        setRemainingFunnelGroups((prev) => {
+          const newData = [...prev];
+          newData.push({
+            funnelId: data.id,
+            funnelName: data.name,
+            groups: groups.data?.groups || [],
+          });
+          return newData;
+        });
+      });
+    }
+  }, [funnelsData, funnelId]);
   return {
     getGroupAPIResponse,
     items,
@@ -375,5 +411,6 @@ export const useGrowDashboardView = ({
     groupMetadata,
     onDragEnd,
     loadMoreGroupMembers,
+    remainingFunnelGroups,
   };
 };

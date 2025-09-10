@@ -7,7 +7,6 @@ import {
 } from '@zonofi/zo-components';
 import { Draggable, Droppable } from '@hello-pangea/dnd';
 import { SHARED_SVGS } from '@zonofi/shared';
-
 interface GrowDashboardGroupContainerProps {
   children: React.ReactNode;
   categoryName: string;

@@ -20,11 +20,14 @@ import {
 import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
 import './grow-dashboard-views.scss';
 import { GrowFilters } from '../grow-filters/grow-filters';
+import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
 interface GrowDashboardSalesViewProps {
   id: string;
+  funnelsData: CustomerFunnelResponse['data']['funnels'];
 }
 export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
   id,
+  funnelsData,
 }) => {
   const {
     getGroupAPIResponse,
@@ -33,9 +36,11 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     groupMetadata,
     onDragEnd,
     loadMoreGroupMembers,
+    remainingFunnelGroups,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
+    funnelsData,
   });
   const {
     createGroupDrawerState,
@@ -112,6 +117,10 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                           key={data.id}
                           data={data}
                           index={index}
+                          groupsData={
+                            getGroupAPIResponse?.data?.data?.groups || []
+                          }
+                          remainingFunnelGroups={remainingFunnelGroups}
                         />
                       ))}
                       <div className="grow-dashboard-load-more-btn">
