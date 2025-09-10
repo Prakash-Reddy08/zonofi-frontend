@@ -35,7 +35,7 @@ import moment from 'moment';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { isEmpty } from 'lodash';
 
-const POLL_INTERVAL = 500;
+const POLL_INTERVAL = 1000;
 
 export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
@@ -43,6 +43,7 @@ export const ConversationDetailsScreen: React.FC<
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
   const pollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const pollCountRef = useRef(0);
 
   const [fetchMessagesApi, messagesApiResponse] =
     useLazyGetConversationMessageQuery();
@@ -94,17 +95,20 @@ export const ConversationDetailsScreen: React.FC<
   }, [messageInput]);
 
   const handleSendMsg = () => {
+    if (pollCountRef.current >= 5) return;
     fetchMessagesApi({ conversationId, sellerWorkspaceId: workspaceId })?.then(
       (res) => {
         const newLength = res?.data?.data?.length ?? 0;
 
         if (newLength === messagesState?.length) {
+          pollCountRef.current += 1;
           pollTimeoutRef.current = setTimeout(handleSendMsg, POLL_INTERVAL);
         } else {
           if (pollTimeoutRef.current) {
             clearTimeout(pollTimeoutRef.current);
             pollTimeoutRef.current = null;
           }
+          pollCountRef.current = 0;
         }
       },
     );
@@ -121,7 +125,6 @@ export const ConversationDetailsScreen: React.FC<
       type: MessageType.TEXT,
       source: 'system',
       sId: user?.id,
-      cId: '',
       cAt: moment().valueOf(),
       user: {
         firstName: user?.firstName ?? '',
@@ -137,7 +140,7 @@ export const ConversationDetailsScreen: React.FC<
 
     try {
       setListLoader(false);
-      await publishMessage('', message, [customerId]);
+      await publishMessage('', message, [customerId], conversationId);
       handleSendMsg();
     } finally {
       setMessageInput('');

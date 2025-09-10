@@ -43,6 +43,7 @@ export const usePublishMessage = () => {
     channel: string,
     message: MessagePayload,
     inviteIds?: string[],
+    conversationId?: string,
   ) => {
     const currentChannel = allChannels[channel];
     const { type: channelType, sellerWorkspaceId } = currentChannel || {};
@@ -54,6 +55,7 @@ export const usePublishMessage = () => {
         };
         if (inviteIds?.length) payload.inviteIds = inviteIds;
         else payload.channelId = channel;
+        if (conversationId) payload.conversationId = conversationId;
         if (waConfigId) {
           payload.message.waConfigId = waConfigId;
         }
@@ -71,16 +73,19 @@ export const usePublishMessage = () => {
             publisher: uuid,
           }),
         );
-        pubnub.publish({ channel, message }, async function (status) {
-          if (!status.error) {
-            await updateChannelMetaData(
-              pubnub,
-              channel,
-              message.text || message.type,
-            );
-            dispatch(updateScrollToBottom(true));
-          }
-        });
+        pubnub.publish(
+          { channel, message },
+          async function (status: { error: any }) {
+            if (!status.error) {
+              await updateChannelMetaData(
+                pubnub,
+                channel,
+                message.text || message.type,
+              );
+              dispatch(updateScrollToBottom(true));
+            }
+          },
+        );
       }
     } catch (error) {
       console.error(error);
