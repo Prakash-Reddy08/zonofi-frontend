@@ -93,15 +93,6 @@ const Simulator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   useEffect(() => {
-    if (token && isAuthenticated) {
-      getUserChannelGroups({
-        sellerWorkspaceId:
-          sellerWorkspaceId || 'de0a1dc6-6593-4a1d-8604-7603ff733690',
-      });
-    }
-  }, [token, isAuthenticated]);
-
-  useEffect(() => {
     console.log(
       'test: params: ',
       isAuthenticated,
@@ -257,6 +248,9 @@ const Simulator = () => {
   useEffect(() => {
     if (getWorkspacesRes?.isSuccess && getWorkspacesRes?.data) {
       dispatch(updateUser(getWorkspacesRes?.data?.[0]?.user));
+      getUserChannelGroups({
+        sellerWorkspaceId: getWorkspacesRes?.data?.[0]?.id,
+      });
     }
   }, [getWorkspacesRes]);
 
