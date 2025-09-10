@@ -97,6 +97,7 @@ const Simulator = () => {
   const [getWorkspaces] = useLazyGetWorkspaceQuery();
 
   useEffect(() => {
+    console.log('isAuthenticated', isAuthenticated, token);
     if (!isAuthenticated && token) {
       dispatch(updateToken(token));
       dispatch(updateRefreshToken(refreshToken));
@@ -236,7 +237,7 @@ const Simulator = () => {
     //     })
     //   );
     // }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, token]);
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {

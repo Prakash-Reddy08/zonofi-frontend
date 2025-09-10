@@ -45,6 +45,7 @@ function createIframe() {
 
   // Set the source with parameters
   const baseUrl = 'https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/';
+  // const baseUrl = 'http://localhost:4209/';
   iframe.src = buildIframeUrl(baseUrl, scriptParams);
 
   // Reset body styles
