@@ -21,9 +21,13 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
     TemplateComponents
   );
   return (
-    <div className="message-with-avatar">
+    <div
+      className={`message-with-avatar ${
+        props.message?.source === 'system' ? 'right' : 'left'
+      }`}
+    >
       <div
-        className={`message-card font-regular ${
+        className={`message-card primary-font-regular ${
           stats && stats?.error ? 'error' : ''
         }`}
       >
@@ -41,11 +45,11 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
         </div>
         <div className="msg-contents">
           <div className="msg-contents-header">
-            <span className="msg-contents-header-name font-semibold">
+            <span className="msg-contents-header-name primary-font-semibold">
               {userName}
               {isWhatsapp && <div className="customer-tag">Customer</div>}
             </span>
-            <span className="msg-contents-header-time font-regular">
+            <span className="msg-contents-header-time primary-font-regular">
               {msgTime}
             </span>
           </div>
@@ -59,8 +63,10 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
                 alt="failed to send info icon"
                 className="message-contents-error-icon"
               />
-              <span className="msg-contents-error-description font-regular">
-                <span className="font-semibold">Message failed to send :</span>{' '}
+              <span className="msg-contents-error-description primary-font-regular">
+                <span className="primary-font-semibold">
+                  Message failed to send :
+                </span>{' '}
                 {stats?.error?.description}
               </span>
             </div>

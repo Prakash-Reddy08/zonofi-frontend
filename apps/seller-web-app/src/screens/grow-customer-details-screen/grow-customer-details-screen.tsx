@@ -34,7 +34,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     loadMoreData,
     hasMoreData,
     isLoading,
-  } = useGetConversationList();
+  } = useGetConversationList({ customerId });
 
   const workspaceId = useAppSelector(getWorkspaceId);
 

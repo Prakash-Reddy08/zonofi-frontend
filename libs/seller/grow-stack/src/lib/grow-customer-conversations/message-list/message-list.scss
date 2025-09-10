@@ -1,8 +1,10 @@
 .conversation-msg-list {
   display: flex;
   flex-direction: column;
-  padding: 12px 12px 75px 12px;
+  padding: 12px;
+  box-sizing: border-box;
   gap: 16px;
+  width: 100%;
 
   &-header {
     display: flex;
