@@ -146,7 +146,8 @@ export const useMessageBotsList = ({
     return data?.data?.map((item, index) => {
       const condition = selectedTab === 1 || item?.intent === 'welcome';
       const kebabOptions = [
-        ...(item?.intent === 'welcome' && item?.isPlatForm
+        ...((item?.intent === 'welcome' || item?.intent === 'sales-welcome') &&
+        item?.isPlatForm
           ? [
               {
                 icon: SHARED_SVGS.CloneIcon,
