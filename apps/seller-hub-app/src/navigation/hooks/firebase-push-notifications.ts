@@ -11,7 +11,6 @@ import {
   useUpdateFCMTokenMutation,
 } from '@zonofi/zono-money-store';
 import { AppName, DevicePlatform } from '@zonofi/common/types/enum';
-import { getFirebaseMessaging } from '../../firebase';
 
 export const useFirebasePushNotifications = () => {
   const navigate = useNavigate();
@@ -36,10 +35,6 @@ export const useFirebasePushNotifications = () => {
 
       const notification = new Notification(payload.title, {
         body: payload.body,
-        icon: '/favicon.ico',
-        badge: '/badge-72x72.png',
-        tag: 'seller-notification',
-        requireInteraction: false,
         data: payload,
       });
 
@@ -68,11 +63,9 @@ export const useFirebasePushNotifications = () => {
     displayNotification,
   });
 
-  // Send FCM token to backend
-  const sendTokenToBackend = useCallback(
+  const updateFCM = useCallback(
     async (fcmToken: string) => {
       if (!token || !workspace) return;
-
       await updateFCMToken({
         appName: AppName.SELLER,
         token: fcmToken,
@@ -81,23 +74,8 @@ export const useFirebasePushNotifications = () => {
         sellerWorkspaceId: workspace,
       });
     },
-    [token, workspace, updateFCMToken, userId]
+    [token, updateFCMToken, userId, workspace]
   );
-
-  // Remove FCM token on logout/unmount
-  const removeTokenFromBackend = useCallback(async () => {
-    if (!token || !workspace || !fcmTokenRef.current) return;
-
-    await updateFCMToken({
-      appName: AppName.SELLER,
-      token: '',
-      userId: userId,
-      devicePlatform: DevicePlatform.WEB,
-      sellerWorkspaceId: workspace,
-    });
-
-    fcmTokenRef.current = null;
-  }, [token, workspace, updateFCMToken, userId]);
 
   // Initialize Firebase Messaging safely
   const initializeFirebase = useCallback(async () => {
@@ -105,7 +83,7 @@ export const useFirebasePushNotifications = () => {
 
     try {
       // Initialize Firebase messaging with service worker
-      const messaging = await getFirebaseMessaging();
+      const messaging = globalThis.sellerHubFirebaseMessaging;
       if (!messaging) {
         console.warn('Firebase messaging initialization failed');
         return;
@@ -125,7 +103,7 @@ export const useFirebasePushNotifications = () => {
       console.log({ fcmToken: fcmToken ?? 'not-found' });
       if (fcmToken) {
         fcmTokenRef.current = fcmToken;
-        await sendTokenToBackend(fcmToken);
+        await updateFCM(fcmToken);
       }
 
       // Listen for foreground messages
@@ -134,30 +112,30 @@ export const useFirebasePushNotifications = () => {
       console.error('Firebase initialization failed:', error);
       throw error; // Propagate error for debugging
     }
-  }, [getClientToken, addMessageListener, sendTokenToBackend]);
+  }, [getClientToken, addMessageListener, updateFCM]);
 
   // Initialize when user is authenticated
   useEffect(() => {
     if (isAuthenticated && workspace && token) {
       initializeFirebase();
     }
-  }, [isAuthenticated, workspace, token, initializeFirebase]);
+  }, [isAuthenticated, workspace, token]);
 
   // Cleanup on logout
   useEffect(() => {
     if (!isAuthenticated && fcmTokenRef.current) {
-      removeTokenFromBackend();
+      updateFCM('');
     }
-  }, [isAuthenticated, removeTokenFromBackend]);
+  }, [isAuthenticated]);
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (fcmTokenRef.current && token) {
-        removeTokenFromBackend();
+        updateFCM('');
       }
     };
-  }, [token, removeTokenFromBackend]);
+  }, [token]);
 
   return {
     messaging: messagingRef.current,

@@ -38,8 +38,12 @@ export const usePushNotificationService = <TData = MessagePayloadData>({
   const getClientToken = async (messaging: Messaging) => {
     try {
       // Check if service worker is ready
+      if (!('serviceWorker' in navigator)) {
+        console.error('Service workers are not supported in this browser');
+        return null;
+      }
+
       const registration = await navigator.serviceWorker.ready;
-      console.log('Service worker ready:', registration);
 
       const vapidKey = getConfigValue('FIREBASE_VAPID_KEY');
       if (!vapidKey) {
@@ -70,8 +74,6 @@ export const usePushNotificationService = <TData = MessagePayloadData>({
   const addMessageListener = (messaging: Messaging) => {
     if (messaging) {
       onMessage(messaging, (payload: FirebaseMessagePayload) => {
-        console.log(payload);
-
         const msgPayload = payload as MessagePayload<TData>;
 
         playNotificationSound();
