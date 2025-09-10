@@ -100,7 +100,6 @@ export const useFirebasePushNotifications = () => {
 
       // Get FCM token
       const fcmToken = await getClientToken(messaging);
-      console.log({ fcmToken: fcmToken ?? 'not-found' });
       if (fcmToken) {
         fcmTokenRef.current = fcmToken;
         await updateFCM(fcmToken);

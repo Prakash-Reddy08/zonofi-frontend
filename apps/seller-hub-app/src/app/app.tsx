@@ -5,7 +5,7 @@ import { AppNavigator } from '../navigation';
 import { persistor, store } from '@zonofi/zono-money-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { BrowserRouter } from 'react-router-dom';
-import { LoadingScreen } from '@zonofi/seller-hub';
+import { LoadingScreen, useInstaller } from '@zonofi/seller-hub';
 import { firebaseConfig } from '../firebase';
 import { initializeApp } from 'firebase/app';
 import { getMessaging } from 'firebase/messaging';
@@ -34,6 +34,8 @@ const getFirebaseMessaging = async () => {
 getFirebaseMessaging();
 
 export function App() {
+  useInstaller();
+
   return (
     <Provider store={store}>
       <PersistGate loading={<LoadingScreen />} persistor={persistor}>

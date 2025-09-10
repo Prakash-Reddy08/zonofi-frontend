@@ -74,6 +74,8 @@ export const usePushNotificationService = <TData = MessagePayloadData>({
   const addMessageListener = (messaging: Messaging) => {
     if (messaging) {
       onMessage(messaging, (payload: FirebaseMessagePayload) => {
+        console.log('push-notification-listener', payload);
+
         const msgPayload = payload as MessagePayload<TData>;
 
         playNotificationSound();
