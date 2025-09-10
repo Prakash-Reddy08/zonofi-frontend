@@ -2,6 +2,8 @@ import React from 'react';
 import { Chips, SHARED_SVGS } from '@zonofi/shared';
 import './grow-dashboard-customer-conversation.scss';
 import moment from 'moment';
+import { getStatus } from '../grow-customer-conversations/helpers';
+import { GetStatus } from '../components';
 interface GrowDashboardCustomerConversationProps {
   gist: string;
   status: string;
@@ -41,19 +43,6 @@ export const GrowDashboardCustomerConversation: React.FC<
     }
   };
 
-  const getStatus = () => {
-    if (status === 'Open') {
-      if (isAssigned) {
-        return 'Assigned';
-      }
-      return 'Open';
-    } else if (status === 'Close') {
-      return 'Closed';
-    } else {
-      return 'In Progress';
-    }
-  };
-
   return (
     <div className="grow-dashboard-customer-conversation">
       <img src={SHARED_SVGS.ChatGrey} alt="" width={16} />
@@ -69,30 +58,7 @@ export const GrowDashboardCustomerConversation: React.FC<
               {getTimeFromRaisedAt()}
             </span>
           </div>
-          <div className="grow-dashboard-customer-conversation-right-middle-item">
-            <div
-              className={`grow-dashboard-customer-conversation-right-middle-item-status-icon ${
-                status === 'Open'
-                  ? isAssigned
-                    ? 'assigned'
-                    : 'open'
-                  : 'closed'
-              }`}
-            />
-            <span
-              className={`grow-dashboard-customer-conversation-right-middle-item-status-text-${
-                status === 'Open'
-                  ? isAssigned
-                    ? 'assigned'
-                    : 'open'
-                  : status === 'Close'
-                  ? 'closed'
-                  : 'in-progress'
-              }`}
-            >
-              {getStatus()}
-            </span>
-          </div>
+          <GetStatus status={status} isAssigned={isAssigned} />
           {status !== 'Close' && (
             <div className="grow-dashboard-customer-conversation-right-middle-item">
               <img

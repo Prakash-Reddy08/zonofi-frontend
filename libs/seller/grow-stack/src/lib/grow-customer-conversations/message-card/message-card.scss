@@ -1,18 +1,12 @@
 .message-with-avatar {
   padding-left: 24px;
-
-  &.left {
-    align-self: flex-start;
-  }
-
-  &.right {
-    align-self: flex-end;
-  }
+  box-sizing: border-box;
+  width: 100%;
 
   .message-card {
     display: flex;
     flex-direction: row;
-    background: #ffffff;
+    background: #ECF0F5;
     border-radius: 6px;
     gap: 12px;
     font-size: 14px;

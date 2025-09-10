@@ -52,11 +52,14 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           onClick={onAssignTeamMember}
         >
           <img
-            src={SHARED_SVGS.AddTeamMember}
+            src={SHARED_SVGS.AssignTeamMemberBtn}
             width={20}
             height={20}
             alt="add team member btn"
           />
+          <span className="primary-font-semibold seller-font-size-small">
+            Assign Team Member
+          </span>
         </div>
       ) : (
         <span className="conversation-summary-assignee">
