@@ -5,7 +5,7 @@ import { Box } from '@mui/material';
 import { GrowCustomerOrders } from './tabs/grow-customer-orders/grow-customer-orders';
 import { GrowCustomerInvoices } from './tabs/grow-customer-invoices';
 import { GrowCustomerLedgers } from './tabs/grow-customer-ledgers';
-import { GrowCustomerInfoTab } from './tabs/grow-customer-info-tab';
+import { GrowCustomerInfoTab } from './tabs/grow-customer-info-tab/grow-customer-info-tab';
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 
 export const GrowCustomerDetailsExtraInfo: React.FC<{

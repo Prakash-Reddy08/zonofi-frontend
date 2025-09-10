@@ -113,7 +113,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
           {infoMap?.map((i) => {
             return (
               <div>
-                <span className="primary-font-semibold seller-font-size-regular">
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
                   {i?.label}:
                 </span>
                 {isLoading ? (

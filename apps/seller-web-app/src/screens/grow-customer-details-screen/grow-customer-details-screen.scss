@@ -115,10 +115,10 @@
         border: none;
         border-bottom: 1px solid #dfe0e0;
         background-color: inherit;
-        min-width: 130px;
+        min-width: 230px;
       }
 
-      span:nth-child(1) {
+      &-span {
         width: 150px;
       }
     }
