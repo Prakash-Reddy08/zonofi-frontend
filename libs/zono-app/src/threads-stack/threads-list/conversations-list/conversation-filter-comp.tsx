@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import moment, { Moment } from 'moment';
 import {
   useAppSelector,
@@ -12,19 +12,29 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
-import { Text } from '../../../common';
+import { Text, TouchableEvent } from '../../../common';
 import { DATE_RANGE_FILTER_STATES, DateRangeKeys } from '../../../constants';
-import { ChipFilter } from '../../../smart-filter';
+import {
+  ChipWithAppliedFilters,
+  hasAppliedFilters,
+} from '../../../smart-filter';
+import Icon from 'react-native-easy-icon';
 
 interface ConversationFilterCompProps {
   onCalendarPress?: () => void;
+  onFilterPress?: () => void;
 }
 
 export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
   onCalendarPress,
+  onFilterPress,
 }) => {
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CONVERSATIONS),
+  );
+  const hasAppliedFilter = hasAppliedFilters(
+    MobileSiftScreen.CONVERSATIONS,
+    appliedFilters,
   );
 
   const appliedStartDate: Moment | null = useMemo(() => {
@@ -38,8 +48,12 @@ export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
     [],
   );
 
-  const dateRange = useMemo(
-    () => [
+  const dateRange = useMemo(() => {
+    const isToday = appliedStartDate?.isSame(today, 'day');
+    const isYesterday = appliedStartDate?.isSame(yesterday, 'day');
+    const isCustom = !isToday && !isYesterday;
+
+    return [
       {
         id: 'today',
         icon: 'T',
@@ -59,7 +73,7 @@ export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
             }),
           );
         },
-        isSelected: appliedStartDate?.isSame(today, 'day'),
+        isSelected: isToday,
       },
       {
         id: 'yesterday',
@@ -80,81 +94,103 @@ export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
             }),
           );
         },
-        isSelected: appliedStartDate?.isSame(yesterday, 'day'),
+        isSelected: isYesterday,
       },
       {
         id: 'custom',
-        icon: <SVGS.CalendarIcon />,
+        icon: isCustom ? <SVGS.CalendarWhite /> : <SVGS.CalendarIcon />,
         isIcon: true,
         onPress: onCalendarPress,
+        isSelected: isCustom,
       },
-    ],
-    [appliedStartDate, today, yesterday, onCalendarPress],
-  );
+    ];
+  }, [appliedStartDate, onCalendarPress]);
 
   return (
-    <View
-      style={[
-        globalStyles.pL16,
-        globalStyles.pV10,
-        globalStyles.flexRowAlCenter,
-        { backgroundColor: colors['lightTheme'].white },
-      ]}
-    >
+    <>
       <View
         style={[
+          globalStyles.pH10,
+          globalStyles.pV10,
+          globalStyles.gap8,
           globalStyles.flexRowAlCenter,
-          globalStyles.borderRd50,
-          { backgroundColor: colors['lightTheme'].snowColor },
-        ]}
-      >
-        {dateRange.map(({ id, icon, isSelected, isIcon, onPress }) => (
-          <TouchableOpacity
-            key={id}
-            onPress={onPress}
-            style={[
-              globalStyles.pV10,
-              globalStyles.pH14,
-              globalStyles.alCentJcCenter,
-              {
-                backgroundColor: isSelected
-                  ? colors['lightTheme'].black
-                  : undefined,
-              },
-              isSelected && globalStyles.borderRd100,
-            ]}
-          >
-            {isIcon ? (
-              icon
-            ) : (
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold14,
-                  {
-                    color: isSelected
-                      ? colors['lightTheme'].white
-                      : colors['lightTheme'].black,
-                  },
-                ]}
-              >
-                {icon}
-              </Text>
-            )}
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      {/* Chip Filter */}
-      <ChipFilter
-        screen={MobileSiftScreen.CONVERSATIONS}
-        filterKey={ListFilterKeys.ConversationStatus}
-        containerStyle={[
-          globalStyles.pV0,
-          globalStyles.pT0,
-          globalStyles.flex1,
           { backgroundColor: colors['lightTheme'].white },
         ]}
-      />
-    </View>
+      >
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.borderRd50,
+            { backgroundColor: colors['lightTheme'].snowColor },
+          ]}
+        >
+          {dateRange.map(({ id, icon, isSelected, isIcon, onPress }) => (
+            <TouchableEvent
+              key={id}
+              onPress={onPress}
+              style={[
+                globalStyles.pH14,
+                globalStyles.alCentJcCenter,
+                {
+                  backgroundColor: isSelected
+                    ? colors['lightTheme'].black
+                    : undefined,
+                },
+                isSelected && globalStyles.borderRd100,
+                isSelected && globalStyles.WH36,
+              ]}
+            >
+              {isIcon ? (
+                icon
+              ) : (
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold14,
+                    {
+                      color: isSelected
+                        ? colors['lightTheme'].white
+                        : colors['lightTheme'].black,
+                    },
+                  ]}
+                >
+                  {icon}
+                </Text>
+              )}
+            </TouchableEvent>
+          ))}
+        </View>
+
+        {/* Chip Filter */}
+        <ChipWithAppliedFilters
+          screen={MobileSiftScreen.CONVERSATIONS}
+          filterKey={ListFilterKeys.ConversationStatus}
+          openFilters={() => {}}
+          appliedContainerStyle={{ ...globalStyles.mV0 }}
+        />
+
+        <TouchableEvent
+          style={[globalStyles.posRelative]}
+          onPress={onFilterPress}
+        >
+          <SVGS.FilterCircle />
+        </TouchableEvent>
+      </View>
+      {hasAppliedFilter && (
+        <TouchableEvent
+          onPress={() => onFilterPress?.()}
+          style={[
+            globalStyles.posAbsolute,
+            { zIndex: 999, right: -6, top: -6 },
+          ]}
+        >
+          <Icon
+            name="dot-single"
+            type="entypo"
+            color={colors['lightTheme'].red70Opacity}
+            size={42}
+          />
+        </TouchableEvent>
+      )}
+    </>
   );
 };

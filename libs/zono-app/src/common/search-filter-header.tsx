@@ -48,7 +48,7 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
         updateMobileSearchByScreen({
           screen,
           active: true,
-        })
+        }),
       );
   }, [handleSearch, screen]);
 

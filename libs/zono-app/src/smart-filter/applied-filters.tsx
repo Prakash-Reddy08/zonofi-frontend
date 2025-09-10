@@ -1,4 +1,4 @@
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import React, { useMemo } from 'react';
@@ -21,12 +21,14 @@ import moment from 'moment';
 
 interface AppliedFiltersProps extends FilterCommonProps {
   openFilters: (filter: FilterSelectionItemOptions) => void;
+  containerStyle?: ViewStyle;
 }
 
 export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
   hideFilters,
   screen,
   openFilters,
+  containerStyle,
 }) => {
   const { filters } = useAppSelector(getMobileFilterByScreen(screen));
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
@@ -45,7 +47,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
       const current = Object.entries(SORT_FILTERS[screen] || {}).find(
         ([_, value]) =>
           value.field === sortFilter.field &&
-          value.isDefault !== sortFilter.direction
+          value.isDefault !== sortFilter.direction,
       );
       if (current) {
         filterItems.push({
@@ -70,7 +72,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
           text: areDatesEqual(dateRange.startDate, dateRange.endDate)
             ? `${moment(dateRange.startDate).format('D MMM')}`
             : `${moment(dateRange.startDate).format('D MMM')} - ${moment(
-                dateRange.endDate
+                dateRange.endDate,
               ).format('D MMM')}`,
           onOpen: () => openFilters('Date Range'),
           onClear: () =>
@@ -167,7 +169,11 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
     >
       <ScrollView horizontal showsHorizontalScrollIndicator persistentScrollbar>
         {items.map((item, index) => (
-          <FilterItemChip key={index} {...item} />
+          <FilterItemChip
+            key={index}
+            {...item}
+            containerStyle={containerStyle}
+          />
         ))}
       </ScrollView>
     </View>
@@ -178,35 +184,36 @@ interface FilterItemChipProps {
   text: string;
   onOpen: () => void;
   onClear: () => void;
+  containerStyle?: ViewStyle;
 }
 
 const FilterItemChip: React.FC<FilterItemChipProps> = ({
   text,
   onOpen,
   onClear,
+  containerStyle,
 }) => {
   return (
     <View
       style={[
-        globalStyles.flexRowAlCenterJcCenter,
+        globalStyles.flexRowAlCenter,
         globalStyles.mH4,
-        globalStyles.pV4,
+        globalStyles.pV5,
         globalStyles.pH8,
         globalStyles.mV8,
+        globalStyles.borderRd50,
+        globalStyles.borderWidth1,
         {
           backgroundColor: colors['lightTheme'].white,
-          borderRadius: 50,
-          borderWidth: 1,
           borderColor: colors['lightTheme'].black,
         },
+        containerStyle,
       ]}
     >
       <TouchableOpacity onPress={onOpen}>
         <Text
           style={[
-            {
-              color: colors['lightTheme'].black,
-            },
+            { color: colors['lightTheme'].black },
             globalStyles.ttHovesDemiBold14,
             globalStyles.pR4,
           ]}

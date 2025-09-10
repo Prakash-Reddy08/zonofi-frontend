@@ -382,6 +382,9 @@ export const globalStyles = StyleSheet.create({
   mV10: {
     marginVertical: 10,
   },
+  mV0: {
+    marginVertical: 0,
+  },
   mV2: {
     marginVertical: 2,
   },
