@@ -15,6 +15,7 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
+  globalStyles,
 } from '@zonofi/shared';
 import {
   Criteria,
@@ -388,7 +389,16 @@ export const EditPriceList = () => {
               }}
               style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
             >
-              <SHARED_SVGS.EditIcon color="#33a7e8" height={24} width={24} />
+              <CustomSvg
+                svg={SHARED_SVGS.EditIcon}
+                colors={{
+                  fill: '#33A7E8',
+                }}
+                height={20}
+                width={20}
+                style={{ ...globalStyles.mR4 }}
+              />
+
               <span
                 style={{
                   ...theme.fontConfig.semiBold,
