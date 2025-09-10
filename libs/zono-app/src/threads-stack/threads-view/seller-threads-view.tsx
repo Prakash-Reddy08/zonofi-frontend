@@ -96,12 +96,6 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
     [ThreadsScreenTabs.Customers]: (
       <CustomersList onActiveCheckIn={onActiveCheckIn} />
     ),
-    [ThreadsScreenTabs.Issues]: (
-      <ThreadsList
-        type={ChannelCustomType.IssueThread}
-        screen={MobileSiftScreen.ISSUE_THREADS}
-      />
-    ),
     [ThreadsScreenTabs.Groups]: (
       <ThreadsList
         type={ChannelCustomType.GroupThread}

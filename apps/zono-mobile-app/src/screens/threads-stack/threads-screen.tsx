@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo } from 'react';
 import {
   BottomNavigationStackNavProps,
+  globalStyles,
   ScreenWrapper,
   ThreadsScreenTabs,
   useGetIsUserPermitted,
+  Text,
+  TouchableEvent,
 } from '@zonofi/zono-app';
 import {
   InviteUserType,
@@ -33,7 +36,6 @@ const THREADS_FILTER_SCREEN = (
   isSales: boolean,
 ): Record<ThreadsScreenTabs, MobileSiftScreen | undefined> => ({
   [ThreadsScreenTabs.Conversations]: MobileSiftScreen.CONVERSATIONS,
-  [ThreadsScreenTabs.Issues]: MobileSiftScreen.ISSUE_THREADS,
   [ThreadsScreenTabs.Customers]: isSales
     ? undefined
     : MobileSiftScreen.CUSTOMER_THREADS,
@@ -115,11 +117,28 @@ export const ThreadsScreen: React.FC<
         }}
         headerText={Strings.THREADS}
         subHeaderText={subHeaderText}
-        onSearchClick={handleSearchModalPress}
-        onFilterClick={!isDistributor && filterScreen && showFilter}
-        filterScreen={filterScreen}
-        onPlusIconPress={
-          isUserAllowedToAddCustomer && handleOpenAddCustomerModal
+        extraAction={
+          isUserAllowedToAddCustomer && (
+            <TouchableEvent
+              style={[
+                globalStyles.pH12,
+                globalStyles.pV6,
+                globalStyles.borderRd50,
+                globalStyles.borderWidth1,
+                { borderColor: colors['lightTheme'].black },
+              ]}
+              onPress={handleOpenAddCustomerModal}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {`+ ${Strings.ADD}`}
+              </Text>
+            </TouchableEvent>
+          )
         }
       />
       <ThreadsView

@@ -60,12 +60,6 @@ export const ThreadsTabNavigator = forwardRef(
           hasUnread: customerThreadUnreadCount > 0,
         };
 
-        data[ThreadsScreenTabs.Issues] = {
-          headerText: Strings.ISSUES,
-          hasUnread: issueThreadUnreadCount > 0,
-          eventType: TrackEventType.CLICK_ISSUES,
-        };
-
         data[ThreadsScreenTabs.Groups] = {
           headerText: Strings.GROUPS,
           hasUnread: groupThreadUnreadCount > 0,
