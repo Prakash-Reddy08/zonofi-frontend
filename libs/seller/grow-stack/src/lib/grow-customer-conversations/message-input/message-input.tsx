@@ -83,7 +83,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
       >
         <textarea
           placeholder={'Add a comment'}
-          className="message-input-input-text-area primary-fontregular"
+          className="message-input-input-text-area primary-font-regular"
           data-testid="message-input"
           onChange={handleInputChange}
           onKeyDown={handleKeyPress}

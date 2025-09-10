@@ -797,6 +797,8 @@ import InProgressConversation from './svgs/in-progress-conversation.svg';
 import ClosedConversation from './svgs/closed-conversation.svg';
 import DragHandleBlack from './svgs/drag-handle-black.svg';
 import AddTeamMember from './svgs/add-team-members.svg';
+import ClockIcon from './svgs/clock-icon.svg';
+import RaisedByPerson from './svgs/raised-by-person.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1591,6 +1593,8 @@ export const SHARED_SVGS = {
   ClosedConversation,
   DragHandleBlack,
   AddTeamMember,
+  ClockIcon,
+  RaisedByPerson,
 };
 
 export * from './svgs/sidebar-icons';

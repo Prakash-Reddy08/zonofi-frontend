@@ -69,6 +69,8 @@ export const GrowDashboardCustomerCard: React.FC<
                     gist={conversation?.gist || ''}
                     status={conversation?.status || ''}
                     tags={conversation?.tags || []}
+                    createdAt={conversation?.created_at || ''}
+                    customerName={conversation?.team_member_name || ''}
                   />
                 );
               })}

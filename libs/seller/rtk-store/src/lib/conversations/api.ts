@@ -20,11 +20,11 @@ export const conversationApi = Api.injectEndpoints({
       ConversationListResponse,
       ConversationListRequest
     >({
-      query({ sellerWorkspaceId, ...args }) {
+      query({ sellerWorkspaceId, customerId, ...args }) {
         return {
           url: `hub/communication-v2/api/conversations/${sellerWorkspaceId}`,
           method: 'GET',
-          params: { sellerWorkspaceId, ...args },
+          params: { sellerWorkspaceId, customerId, ...args },
         };
       },
     }),
