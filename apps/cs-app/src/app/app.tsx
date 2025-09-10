@@ -11,6 +11,8 @@ import {
   useLazyGetUserChannelGroupsQuery,
   updateCurrentChannel,
   useLazyGetWorkspaceQuery,
+  updateSimulatorInviteId,
+  updateLocalhostPort,
 } from '@zonofi/seller-rtk-store';
 
 import { Provider as ReduxProvider } from 'react-redux';
@@ -71,10 +73,11 @@ const Simulator = () => {
 
   const sellerWorkspaceId = urlParams?.sellerWorkspaceId;
   const channelId = urlParams?.channelId;
+  const inviteId = urlParams?.inviteId;
   const userId = urlParams?.userId;
   const token = urlParams?.token;
   const refreshToken = urlParams?.refreshToken;
-  const localHostPort = urlParams?.localHostPort;
+  const localHostPort = urlParams?.port;
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
@@ -99,11 +102,20 @@ const Simulator = () => {
   }, [token, isAuthenticated]);
 
   useEffect(() => {
-    console.log('isAuthenticated', isAuthenticated, token);
+    console.log(
+      'test: params: ',
+      isAuthenticated,
+      token,
+      inviteId,
+      refreshToken,
+      localHostPort
+    );
     if (!isAuthenticated && token) {
       dispatch(updateToken(token));
       dispatch(updateRefreshToken(refreshToken));
       dispatch(updateCurrentChannel(channelId));
+      dispatch(updateSimulatorInviteId(inviteId));
+      dispatch(updateLocalhostPort(localHostPort));
       dispatch(authenticate());
       getWorkspacesReq();
 

@@ -4,40 +4,39 @@ import { RootState } from '../root';
 export const SIMULATOR_FEATURE_KEY = 'simulator';
 
 interface SimulatorState {
-  apiCallReady?: boolean;
   localhostPort?: string;
+  simulatorInviteId: string;
 }
 
 const initialSimulatorState: SimulatorState = {
-  apiCallReady: false,
+  simulatorInviteId: '',
 };
 
 export const simulatorSlice = createSlice({
   name: SIMULATOR_FEATURE_KEY,
   initialState: initialSimulatorState,
   reducers: {
-    updateApiCallReady(state, action: PayloadAction<boolean>) {
-      state.apiCallReady = action.payload;
-    },
     updateLocalhostPort(state, action: PayloadAction<string>) {
-      state.apiCallReady = true;
       state.localhostPort = action.payload;
+    },
+    updateSimulatorInviteId(state, action: PayloadAction<string>) {
+      state.simulatorInviteId = action.payload;
     },
   },
 });
 
-export const { updateApiCallReady, updateLocalhostPort } =
+export const { updateLocalhostPort, updateSimulatorInviteId } =
   simulatorSlice.actions;
 
 export const simulatorSliceState = (rootState: RootState): SimulatorState =>
   rootState[SIMULATOR_FEATURE_KEY];
 
-export const getApiCallReady = createSelector(
-  simulatorSliceState,
-  (state) => state.apiCallReady
-);
-
 export const getLocalhostPort = createSelector(
   simulatorSliceState,
   (state) => state.localhostPort
+);
+
+export const getSimulatorInviteId = createSelector(
+  simulatorSliceState,
+  (state) => state.simulatorInviteId
 );
