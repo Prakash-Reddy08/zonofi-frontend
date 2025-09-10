@@ -20,29 +20,15 @@ import {
   updateShowTypingIndicator,
   upsertMessage,
   getUserId,
-  getFeedbackCount,
-  getShowAgentWorkingModal,
-  finService,
-  TrackEventType,
   updateFeedbackGoodCount,
   updateFeedbackBadCount,
-  getShowGetOnWhatsappStrip,
-  updateQuickUserActions,
-  updateShowGetOnWhatsappStrip,
-  getQuickUserActions,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMessageListCore } from '@zonofi/chats-common/components/message-list';
-// import { MenuItem } from '../../../common/interface';
+import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 
-interface useMobileWhatsappSimulatorProps {
-  setContentIndex?: (val: number) => void;
-}
-
-export const useMobileWhatsappSimulator = ({
-  setContentIndex,
-}: useMobileWhatsappSimulatorProps) => {
+export const useMobileWhatsappSimulator = () => {
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -54,9 +40,6 @@ export const useMobileWhatsappSimulator = ({
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [msgId, setMsgId] = useState<string>('');
   const [openWelcomeMenu, setOpenWelcomeMenu] = useState<boolean>(false);
-  const feedbackCount = useAppSelector(getFeedbackCount);
-  const showAgentWorkingModal = useAppSelector(getShowAgentWorkingModal);
-  const showGetOnWhatsappStrip = useAppSelector(getShowGetOnWhatsappStrip);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(
     getChannelMessages(channelId)
@@ -64,7 +47,6 @@ export const useMobileWhatsappSimulator = ({
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const userId = useAppSelector(getUserId);
-  const quickUserActions = useAppSelector(getQuickUserActions);
   const [getCampaignsListReq, getCampaignsListRes] =
     useGetAllCampaignsMutation();
   const [getCampaignCustomersReq, getCampaignCustomersRes] =
@@ -76,29 +58,7 @@ export const useMobileWhatsappSimulator = ({
   const { publishWhatsappMessage } = usePublishMessage();
 
   useMessageListCore({ channelId });
-
-  const userActions = [
-    {
-      label: 'Send Hi 👋',
-      onClick: () => {
-        sendSampleQuestion('Hi 👋');
-        dispatch(updateShowGetOnWhatsappStrip(true));
-        dispatch(updateQuickUserActions({ key: 'sentHi', value: true }));
-      },
-      isUsed: quickUserActions?.sentHi,
-    },
-    {
-      label: 'View Catalogue 📖',
-      onClick: () => {
-        sendSampleQuestion('View Catalogue 📖');
-        dispatch(updateShowGetOnWhatsappStrip(true));
-        dispatch(
-          updateQuickUserActions({ key: 'viewedCatalogue', value: true })
-        );
-      },
-      isUsed: quickUserActions?.viewedCatalogue,
-    },
-  ];
+  usePubnubListener();
 
   const { getChannelDetailsByCustomer } = useGetChannelDetails({
     onSuccess: (data) => {
@@ -168,10 +128,6 @@ export const useMobileWhatsappSimulator = ({
   };
 
   const onOpenWelcomeMenu = () => {
-    finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_PLUS_CLICK, {
-      name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
-    });
     setOpenWelcomeMenu(true);
   };
 
@@ -186,11 +142,6 @@ export const useMobileWhatsappSimulator = ({
   };
 
   const onMenuItemClick = (quickReply: string) => {
-    finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SELECT_MENU_OPTION, {
-      name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
-      selectedMenuItem: quickReply,
-    });
     setQuickReply(quickReply);
   };
 
@@ -211,12 +162,6 @@ export const useMobileWhatsappSimulator = ({
       name: customer?.name || '',
       customerPhone: customer?.telephone?.slice(1) || '',
       text: quickReply,
-      intent: 'trial',
-    });
-    finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SEND_MENU_OPTION, {
-      name: customer?.name || '',
-      customerPhone: customer?.telephone?.slice(1) || '',
-      sentMenuItem: quickReply,
       intent: 'trial',
     });
     setQuickReply('');
@@ -290,13 +235,6 @@ export const useMobileWhatsappSimulator = ({
   const sendWhatsappMessage = () => {
     if (!isEmpty(msgText.trim())) {
       const msgUUID = updateReduxStateForMessage();
-      finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SEND_MESSAGE, {
-        name: customer?.name || '',
-        customerPhone: customer?.telephone?.slice(1) || '',
-        messageText: msgText.trim(),
-        intent: 'trial',
-        _id: msgUUID,
-      });
       publishWhatsappMessage({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
@@ -399,13 +337,6 @@ export const useMobileWhatsappSimulator = ({
     }
   }, [getCustomerDetailsRes]);
 
-  // useEffect(() => {
-  //   if (channelDetails) {
-  //     console.log('test: channelDetails: ', channelDetails);
-  //     dispatch(updateCurrentChannel(channelDetails?.id));
-  //   }
-  // }, [channelDetails]);
-
   useEffect(() => {
     if (
       createTrialCampaignRes?.isSuccess &&
@@ -417,32 +348,8 @@ export const useMobileWhatsappSimulator = ({
 
   useEffect(() => {
     scrollToBottom();
-    // const latestMsg = groupedMessages[0];
-    // if (
-    //   typeof latestMsg !== 'string' &&
-    //   latestMsg?.message?.reply?.text?.toLowerCase().includes('hi') &&
-    //   latestMsg?.message?.template?.action?.button === 'Menu'
-    // ) {
-    //   dispatch(updateIsJTBDTourActive(true));
-    //   dispatch(updateCurrentTooltipId('welcome-menu'));
-    //   dispatch(updateCurrentTooltipIndex(0));
-    // }
-    console.log('test: groupedMessages: ', groupedMessages);
   }, [groupedMessages]);
 
-  useEffect(() => {
-    if (messages) {
-      if (
-        messages[messages?.length - 1]?.message?.template?.action?.parameters
-          ?.display_text === 'Order Now'
-      ) {
-        setContentIndex?.(2);
-      }
-    }
-    console.log('test: messages: ', messages);
-  }, [messages]);
-
-  // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
       if (typingTimeoutRef.current) {
@@ -454,8 +361,6 @@ export const useMobileWhatsappSimulator = ({
   return {
     chatContainerRef,
     containerRef,
-    customer,
-    feedbackCount,
     firmName: workspace?.spaceName || '',
     groupedMessages,
     handleKeyDown,
@@ -474,15 +379,9 @@ export const useMobileWhatsappSimulator = ({
     openWelcomeMenu,
     publishQuickReply,
     publishReaction,
-    publishWhatsappMessage,
-    scrollToBottom,
     sendSampleQuestion,
     sendWhatsappMessage,
-    setMenuItems,
     setMsgText,
-    showAgentWorkingModal,
-    showGetOnWhatsappStrip,
-    userActions,
     quickReply,
   };
 };
