@@ -55,6 +55,7 @@ export const AssignTeamMembersModal = forwardRef(
     const [assignTeamMembersData, setAssignTeamMembersData] = useState<
       TeamMember[]
     >([]);
+    const [loadingMemberId, setLoadingMemberId] = useState<string | null>(null);
 
     useEffect(() => {
       if (id) {
@@ -113,6 +114,7 @@ export const AssignTeamMembersModal = forwardRef(
       resetPageNo();
       setAssignTeamMembersData([]);
       dispatch(updateAlreadyAssignedMembers([]));
+      setLoadingMemberId(null);
       onClose?.();
     };
 
@@ -131,6 +133,7 @@ export const AssignTeamMembersModal = forwardRef(
     };
 
     const onTeamMemberPress = (item: TeamMember) => {
+      setLoadingMemberId(item.id);
       updateAssigneeApi({
         conversationId: id,
         sellerWorkspaceId: workspaceId,
@@ -157,6 +160,9 @@ export const AssignTeamMembersModal = forwardRef(
             }),
           );
         }, 100);
+      }
+      if (updateAssigneeApiResponse.isError) {
+        setLoadingMemberId(null);
       }
     }, [updateAssigneeApiResponse]);
 
@@ -322,6 +328,7 @@ export const AssignTeamMembersModal = forwardRef(
                         item={item}
                         onPress={onTeamMemberPress}
                         isNotLast={index !== suggestedMembers.length - 1}
+                        isLoading={loadingMemberId === item?.id}
                       />
                     )}
                     onEndReachedThreshold={0.1}

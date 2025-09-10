@@ -85,6 +85,7 @@ const SellerHome: React.FC<SellerHomeProps> = ({ dateRange, isRefetch }) => {
             }}
             isEnable={false}
             containerStyle={{ elevation: 3 }}
+            showRightArrow
           />
         </View>
       )}

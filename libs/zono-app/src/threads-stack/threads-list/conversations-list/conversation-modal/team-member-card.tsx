@@ -5,12 +5,14 @@ import { colors, globalStyles } from '../../../../styles';
 import { Strings } from '../../../../locales';
 import { TeamMember, UserType } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH } from '../../../../constants';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface TeamMemberCardProps {
   item: TeamMember;
   isNotLast?: boolean;
   onPress?: (member: TeamMember) => void;
   isDisable?: boolean;
+  isLoading?: boolean;
 }
 
 export const TeamMemberCard: React.FC<TeamMemberCardProps> = ({
@@ -18,6 +20,7 @@ export const TeamMemberCard: React.FC<TeamMemberCardProps> = ({
   isNotLast = false,
   onPress,
   isDisable = false,
+  isLoading = false,
 }) => {
   const { name = '', userType = '', mobile = '', teamMemberRole = [] } = item;
 
@@ -29,7 +32,15 @@ export const TeamMemberCard: React.FC<TeamMemberCardProps> = ({
         onPress={() => onPress?.(item)}
         disabled={isDisable}
       >
-        <Avatar size={40} title={name} />
+        {isLoading ? (
+          <ActivityIndicator
+            size="small"
+            color={colors['lightTheme'].jetBlack}
+            style={[globalStyles.pH20]}
+          />
+        ) : (
+          <Avatar size={40} title={name} />
+        )}
         <View style={[globalStyles.gap2]}>
           <Text
             style={[

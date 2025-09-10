@@ -39,6 +39,7 @@ interface ConversationCardProps {
   isOpen?: boolean;
   isEnable?: boolean;
   containerStyle?: ViewStyle;
+  showRightArrow?: boolean;
 }
 
 export const ConversationCard: React.FC<ConversationCardProps> = ({
@@ -51,6 +52,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   isOpen,
   isEnable = true,
   containerStyle,
+  showRightArrow = false,
 }) => {
   const statusClass = StatusClassMap[findStatusCategory(item?.status)];
   const { assignedTo = [], tags = [], customerType } = item?.metadata;
@@ -84,7 +86,8 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
 
     const styleAnimation = useAnimatedStyle(() => {
       return {
-        transform: [{ translateX: drag.value + 205 }],
+        transform: [{ translateX: drag.value + 185 }],
+        opacity: withTiming(drag.value === 0 ? 0 : 1, { duration: 200 }),
       };
     });
 
@@ -217,27 +220,34 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
         </View>
 
         {/* Customer info */}
-        <View style={[globalStyles.gap4]}>
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold16,
-              { color: colors['lightTheme'].jetBlack },
-            ]}
-          >
-            {item?.customerName}
-          </Text>
-          <Text
-            style={[
-              globalStyles.ttHovesRegular14,
-              {
-                color: colors['lightTheme'].davysGrey,
-                maxWidth: ACTUAL_WIDTH * 0.75,
-              },
-            ]}
-            numberOfLines={1}
-          >
-            {item?.summary ?? item?.lastMessage}
-          </Text>
+        <View
+          style={[globalStyles.gap4, globalStyles.flexRowAlCenterJcSpaceBetn]}
+        >
+          <View>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold16,
+                { color: colors['lightTheme'].jetBlack },
+              ]}
+            >
+              {item?.customerName}
+            </Text>
+            <Text
+              style={[
+                globalStyles.ttHovesRegular14,
+                {
+                  color: colors['lightTheme'].davysGrey,
+                  maxWidth: ACTUAL_WIDTH * 0.75,
+                },
+              ]}
+              numberOfLines={1}
+            >
+              {item?.summary ?? item?.lastMessage}
+            </Text>
+          </View>
+          {showRightArrow && (
+            <SVGS.ArrowForwardBlack style={{ marginRight: -5 }} />
+          )}
         </View>
 
         {/* Tags + CustomerType */}
