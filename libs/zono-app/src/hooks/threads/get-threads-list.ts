@@ -32,7 +32,7 @@ type FiltersPayload = Omit<ThreadsFilterRequest, 'channelType'>;
 export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(screen),
-    shallowEqual
+    shallowEqual,
   );
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const { fetchThreads, isLoadingThreads } = useGetThreads();
@@ -43,18 +43,20 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
 
   const filterUnreadThreads = useCallback(
     (threads: ChannelDetails[]): ChannelDetails[] => {
-      const isUnreadFilterApplied = booleanFilter.includes(
-        BooleanFilterKeys.UnreadMessages
-      );
+      const isUnreadFilterApplied =
+        restAppliedFilters.listFilter?.[ListFilterKeys.ThreadStatus]?.some(
+          (f) => f.id === 'unread',
+        ) ?? false;
+
       if (isUnreadFilterApplied) {
         const unread = threads.filter(
-          ({ id }) => unReadMessagesCount[id]?.count > 0
+          ({ id }) => unReadMessagesCount[id]?.count > 0,
         );
         return unread;
       }
       return threads;
     },
-    [booleanFilter, unReadMessagesCount]
+    [restAppliedFilters.listFilter, unReadMessagesCount],
   );
 
   const handleRequest = useCallback(
@@ -64,7 +66,7 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
         setThreads(filtered);
       });
     },
-    [fetchThreads, filterUnreadThreads]
+    [fetchThreads, filterUnreadThreads],
   );
 
   const fetchThreadsList = useCallback(
@@ -82,7 +84,7 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
         handleRequest({ type, ...rest });
       }
     },
-    [handleRequest, isFilterApplied, restAppliedFilters]
+    [handleRequest, isFilterApplied, restAppliedFilters],
   );
 
   return {
@@ -95,27 +97,27 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
 };
 
 export const buildCustomerThreadFilter = (
-  appliedFilters: AppliedFiltersData
+  appliedFilters: AppliedFiltersData,
 ): FiltersPayload => {
   const teamMember = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.TeamMembers
+    ListFilterKeys.TeamMembers,
   ) as string[];
   const cfas = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.Cfa
+    ListFilterKeys.Cfa,
   ) as string[];
   const divisions = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.Divisions
+    ListFilterKeys.Divisions,
   ) as string[];
   const routesIds = getSelectedFilterIds(
     appliedFilters,
-    TreeFilterKeys.Routes
+    TreeFilterKeys.Routes,
   ) as string[];
   const segmentsIds = getSelectedFilterIds(
     appliedFilters,
-    TreeFilterKeys.Segments
+    TreeFilterKeys.Segments,
   ) as string[];
 
   const statusFilters =
@@ -151,7 +153,7 @@ export const buildCustomerThreadFilter = (
 };
 
 const getCustomerStatusFilters = (
-  statusFilters: SectionAppliedItem[]
+  statusFilters: SectionAppliedItem[],
 ): ThreadStatusFilterRequest => {
   const filter: Record<string, string[]> = {};
 
@@ -165,19 +167,19 @@ const getCustomerStatusFilters = (
 };
 
 const buildIssueThreadFilter = (
-  appliedFilters: AppliedFiltersData
+  appliedFilters: AppliedFiltersData,
 ): FiltersPayload => {
   const teamMember = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.TeamMembers
+    ListFilterKeys.TeamMembers,
   ) as string[];
   const customers = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.Customers
+    ListFilterKeys.Customers,
   ) as string[];
   const transactionType = getSelectedFilterIds(
     appliedFilters,
-    ListFilterKeys.IssueType
+    ListFilterKeys.IssueType,
   ) as string[];
 
   return {
