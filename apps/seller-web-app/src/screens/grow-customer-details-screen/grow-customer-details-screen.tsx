@@ -8,13 +8,18 @@ import {
   GrowCustomerDetailsConversationsList,
   GrowCustomerDetailsExtraInfo,
   GrowCustomerDetailsLedger,
+  useGetConversationList,
 } from '@zonofi/grow-stack';
 import {
-  CustomerGroupConversations,
+  CreateCustomerRequest,
   CustomerSearchResponse,
+  dispatch,
   getWorkspaceId,
+  updateWaConfig,
   useAppSelector,
+  useLazyGetWhatsappConfigQuery,
   useLazySearchCustomerQuery,
+  useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 
 export const GrowCustomerDetailsScreen: React.FC = () => {
@@ -22,19 +27,48 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
 
+  const {
+    conversationsData,
+    onScroll,
+    lastItemRef,
+    loadMoreData,
+    hasMoreData,
+    isLoading,
+  } = useGetConversationList();
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [customerData, setCustomerData] = useState<CustomerSearchResponse>();
 
-  const [conversationId, setConversationId] = useState<string>(
-    'afe6040d-d1d2-4483-9a6f-b5efb377eab2'
-  );
+  const [conversationId, setConversationId] = useState<string>('');
 
   const [showCustomerConversations, setShowCustomerConversations] =
     useState<boolean>(false);
 
   const [getCustomerDetailsAPI, getCustomerDetailsAPIResponse] =
     useLazySearchCustomerQuery();
+  const [updateCustomerAPI, updateCustomerAPIResponse] =
+    useOrgsUpdateCustomersMutation();
+
+  const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
+
+  const onSave = () => {
+    let updatedCustomer: CreateCustomerRequest = {
+      phone: customerData?.invite?.phone,
+      customerDetails: {
+        ...customerData,
+        ...customerData.invite,
+      },
+    };
+
+    updateCustomerAPI({
+      workspaceId: workspaceId,
+      inviteId: customerId,
+      body: {
+        ...updatedCustomer,
+      },
+    });
+  };
 
   const onBack = () => {
     navigate(ALL_ROUTES.GROW_DASHBOARD.path);
@@ -54,15 +88,36 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     });
   };
 
+  const callCustomerDetails = () => {
+    getCustomerDetailsAPI({
+      workspaceId: workspaceId,
+      inviteId: customerId,
+      includeInactive: true,
+      includeCFA: false,
+      includeTeamMembers: true,
+    });
+  };
+
+  useEffect(() => {
+    getWaConfig({ sellerWorkspaceId: workspaceId });
+  }, []);
+
+  useEffect(() => {
+    if (getWaConfigResponse.isSuccess && getWaConfigResponse.data) {
+      dispatch(updateWaConfig(getWaConfigResponse.data));
+    }
+  }, [getWaConfigResponse]);
+
   useEffect(() => {
     if (customerId) {
-      getCustomerDetailsAPI({
-        workspaceId: workspaceId,
-        inviteId: customerId,
-        includeInactive: true,
-        includeCFA: false,
-        includeTeamMembers: true,
-      });
+      callCustomerDetails();
+      // getCustomerDetailsAPI({
+      //   workspaceId: workspaceId,
+      //   inviteId: customerId,
+      //   includeInactive: true,
+      //   includeCFA: false,
+      //   includeTeamMembers: true,
+      // });
     }
   }, [customerId]);
 
@@ -72,49 +127,9 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     }
   }, [getCustomerDetailsAPIResponse]);
 
-  const data: CustomerGroupConversations[] = [
-    {
-      customerId: 'customerId',
-      workspaceId: 'workspaceId',
-      status: 'status',
-      createdAt: 'createdAt',
-      lastMessageAt: 'lastMessageAt',
-      summary:
-        'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
-      metadata: {
-        tags: ['tags'],
-        assignedTo: [
-          {
-            teamMemberName: 'teamMemberName',
-            teamMemberId: 'teamMemberId',
-          },
-        ],
-        customerType: 'customerType',
-      },
-    },
-    {
-      customerId: 'customerId',
-      workspaceId: 'workspaceId',
-      status: 'status',
-      createdAt: 'createdAt',
-      lastMessageAt: 'lastMessageAt',
-      summary:
-        'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
-      metadata: {
-        tags: ['open'],
-        assignedTo: [
-          {
-            teamMemberName: 'teamMemberName',
-            teamMemberId: 'teamMemberId',
-          },
-        ],
-        customerType: 'customerType',
-      },
-    },
-  ];
   return (
     <div className="grow-customer-details">
-      {/* <div
+      <div
         className="grow-customer-details-header"
         onClick={(e) => {
           e.stopPropagation();
@@ -125,13 +140,25 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
         <span className="seller-font-size-heading primary-font-semibold">
           {customerData?.companyName ?? '-'}
         </span>
-      </div> */}
+      </div>
       <div className="grow-customer-details-body">
         <div className="grow-customer-details-body-left">
-          <GrowCustomerDetailsLedger customerData={customerData} />
+          <GrowCustomerDetailsLedger
+            customerData={customerData}
+            isLoading={
+              getCustomerDetailsAPIResponse?.isLoading ||
+              getCustomerDetailsAPIResponse?.isFetching
+            }
+          />
           <GrowCustomerDetailsExtraInfo
             customerData={customerData}
             updateCustomerDetails={updateCustomerDetails}
+            onSave={onSave}
+            isLoadingSave={updateCustomerAPIResponse?.isLoading}
+            isLoading={
+              getCustomerDetailsAPIResponse?.isLoading ||
+              getCustomerDetailsAPIResponse?.isFetching
+            }
           />
         </div>
         <div className="grow-customer-details-body-right">
@@ -142,13 +169,36 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
             />
           ) : (
             <>
-              <GrowCustomerDetailsConversationsList
-                data={data}
-                showFilters
-                setShowCustomerConversations={setShowCustomerConversations}
-                setConversationId={setConversationId}
-              />
-              <GrowCustomerDetailsConversationsList data={data} />
+              <div className="grow-customer-details-body-right-conversations-container">
+                <span className="primary-font-semibold seller-font-size-medium">
+                  All Conversations
+                </span>
+                <GrowCustomerDetailsConversationsList
+                  data={conversationsData}
+                  onScroll={onScroll}
+                  setShowCustomerConversations={setShowCustomerConversations}
+                  setConversationId={setConversationId}
+                  lastItemRef={lastItemRef}
+                  loadMoreData={loadMoreData}
+                  hasMoreData={hasMoreData}
+                  isLoading={isLoading}
+                />
+              </div>
+              <div className="grow-customer-details-body-right-conversations-container">
+                <span className="primary-font-semibold seller-font-size-medium">
+                  Closed Conversations
+                </span>
+                <GrowCustomerDetailsConversationsList
+                  data={conversationsData?.filter(
+                    (data) => data?.status === 'Close'
+                  )}
+                  onScroll={onScroll}
+                  setShowCustomerConversations={setShowCustomerConversations}
+                  setConversationId={setConversationId}
+                  lastItemRef={lastItemRef}
+                  loadMoreData={loadMoreData}
+                />
+              </div>
             </>
           )}
         </div>

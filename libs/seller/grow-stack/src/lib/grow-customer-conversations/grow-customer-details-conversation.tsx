@@ -1,15 +1,11 @@
-import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-
+import React, { useState } from 'react';
 import './grow-customer-details-conversation.scss';
 
-import { ReactComponent as ArrowBack } from '@zonofi/svg-icons/arrow_left.svg';
 import { ConversationSummary } from './conversation-summary/conversation-summary';
 import {
-  dispatch,
+  ConversationData,
   getChannel,
   getCurrentConversation,
-  updateCurrentConversation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -18,6 +14,10 @@ import {
 } from './hooks';
 import { MessageList } from './message-list/message-list';
 import { MessageInput } from './message-input/message-input';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { AssignTeamMemberDrawer } from './assign-team-member-drawer/assign-team-member-drawer';
+import { ToastMessageProps, ZoToast } from '@zonofi/zo-components';
+import { ReactComponent as InfoIcon } from '@zonofi/svg-icons/info.svg';
 
 interface GrowCustomerDetailsConversationProps {
   conversationId?: string;
@@ -27,45 +27,61 @@ interface GrowCustomerDetailsConversationProps {
 export const GrowCustomerDetailsConversation: React.FC<
   GrowCustomerDetailsConversationProps
 > = ({ conversationId = '', onBackClick = () => {} }) => {
-  // const navigate = useNavigate();
-  const currentConversation = useAppSelector(getCurrentConversation);
+  const currentConversation = useAppSelector(
+    getCurrentConversation
+  ) as ConversationData;
+
+  console.log('currentConversation: ', currentConversation, conversationId);
   const channel = useAppSelector(getChannel);
 
-  // useEffect(() => {
-  //   console.log('currentConversation', currentConversation);
-  //   if (conversationId !== currentConversation?.conversationId) {
-  //     dispatch(updateCurrentConversation(null));
-  //     navigate(-1);
-  //   }
-  // }, [conversationId, currentConversation]);
+  console.log('channel: ', channel);
 
   const { messages, isLoading, handleSendMsg, oldestFirst, setOldestFirst } =
     useGetConversationMessageList({
       conversationId,
     });
-  const { findStatusCategory, onActionPress } =
-    useGetCommonConverationFunctions();
+  const {
+    findStatusCategory,
+    onActionPress,
+    modalState,
+    updateSelectedConversation,
+  } = useGetCommonConverationFunctions();
+
+  const [open, setOpen] = useState<boolean>(false);
+  const [toast, setToast] = useState<ToastMessageProps>({
+    toastMessage: '',
+    displayToast: false,
+    type: 'success',
+  });
 
   return (
     <div className="grow-customer-details-conversation">
-      <ArrowBack
-        width={20}
-        height={20}
-        color="#000000"
-        className="grow-customer-details-conversation-back"
+      <div
+        className="grow-customer-details-conversation-header"
         onClick={() => {
-          onBackClick();
+          onBackClick?.();
         }}
-      />
+      >
+        <img
+          src={SHARED_SVGS.BackArrowLT}
+          alt="back arrow"
+          width={20}
+          height={20}
+        />
+        <span className="grow-customer-details-conversation-header-title primary-font-regular seller-font-size-regular">
+          Go back to all conversations
+        </span>
+      </div>
       {currentConversation && (
         <ConversationSummary
           findStatusCategory={findStatusCategory}
-          onAssignTeamMember={() =>
+          onAssignTeamMember={() => {
             onActionPress({
               action: 'assign',
               conversation: currentConversation,
-            })
-          }
+            });
+            setOpen(true);
+          }}
           {...currentConversation}
         />
       )}
@@ -79,6 +95,21 @@ export const GrowCustomerDetailsConversation: React.FC<
         channelId={channel?.id}
         conversationId={conversationId}
         handleSendMsg={handleSendMsg}
+      />
+      <AssignTeamMemberDrawer
+        openDrawer={open}
+        onClose={() => setOpen(false)}
+        conversationId={conversationId}
+        updateConversations={updateSelectedConversation}
+        modalState={modalState}
+        setToast={setToast}
+      />
+      <ZoToast
+        toastMessage={toast?.toastMessage}
+        displayToast={toast?.displayToast}
+        type={toast.type}
+        toastTime={2.2}
+        startAdornment={<InfoIcon color="#249f6c" width={16} height={16} />}
       />
     </div>
   );

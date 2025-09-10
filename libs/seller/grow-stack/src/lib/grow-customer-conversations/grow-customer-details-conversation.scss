@@ -8,8 +8,21 @@
   position: relative;
   overflow: auto;
 
-
   &-back {
     align-self: flex-start;
+  }
+
+  &-header {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    gap: 4px;
+    padding-block: 8px;
+    box-sizing: border-box;
+    cursor: pointer;
+
+    &-title {
+      color: #595959;
+    }
   }
 }

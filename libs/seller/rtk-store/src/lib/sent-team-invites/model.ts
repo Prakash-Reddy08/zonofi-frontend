@@ -127,7 +127,7 @@ export interface TeamMember {
   isArchive: boolean;
   createdDate: string;
   updatedDate: string;
-  userType: UserType;
+  userType: UserTypeZoGrow | UserType;
   senderWorkspace: {
     id: string;
     spaceName: string;

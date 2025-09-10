@@ -677,11 +677,9 @@ import { ReactComponent as SegmentsTabIcon } from './svgs/segments-icon.svg';
 import AiDrivenRepliesIcon from './svgs/AiDrivenReplies_Icon.svg';
 import AutoSendInvoicesIcon from './svgs/AutoSendInvoices_Icon.svg';
 import AutoSendLedgersIcon from './svgs/AutoSendLedgers_Icon.svg';
-import AutoPaymentsIcon from './svgs/AutoPayments_Icon.svg';
 import BoostSalesReachIcon from './svgs/BoostSalesReach_Icon.svg';
 import ManageEnquiriesicon from './svgs/manageEnquiries_icon.svg';
 import CTWAAdsIcon from './svgs/CTWAAds_Icon.svg';
-import PromoteOffersIcon from './svgs/PromoteOffers_Icon.svg';
 import EnhanceLoyaltyIcon from './svgs/EnhanceLoyalty_Icon.svg';
 import AnalyzeGrowthIcon from './svgs/AnalyzeGrowth_Icon.svg';
 import WhatsAppOrderingIcon from './svgs/WhatsAppOrdering_Icon.svg';
@@ -690,7 +688,7 @@ import Bysegments from './svgs/by-segments.svg';
 import Standard from './svgs/standard-icon.svg';
 import OnClickIcon from './svgs/on-click.svg';
 import BotMoreIcon from './svgs/bot-more-action.svg';
-import CustomerCountIcon from './svgs/CustomerCountIcon.svg';
+import CustomerCountIcon from './svgs/Customercounter.svg';
 
 import SendBlueIcon from './svgs/send-blue-icon.svg';
 import CampaignFacebook from './svgs/campaignFacebook.svg';
@@ -797,6 +795,8 @@ import MessageInputRight from './svgs/message-input-right-icon.svg';
 import NewConversation from './svgs/new-conversation.svg';
 import InProgressConversation from './svgs/in-progress-conversation.svg';
 import ClosedConversation from './svgs/closed-conversation.svg';
+import DragHandleBlack from './svgs/drag-handle-black.svg';
+import AddTeamMember from './svgs/add-team-members.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1545,11 +1545,9 @@ export const SHARED_SVGS = {
   AiDrivenRepliesIcon,
   AutoSendInvoicesIcon,
   AutoSendLedgersIcon,
-  AutoPaymentsIcon,
   BoostSalesReachIcon,
   ManageEnquiriesicon,
   CTWAAdsIcon,
-  PromoteOffersIcon,
   EnhanceLoyaltyIcon,
   AnalyzeGrowthIcon,
   WhatsAppOrderingIcon,
@@ -1591,6 +1589,8 @@ export const SHARED_SVGS = {
   NewConversation,
   InProgressConversation,
   ClosedConversation,
+  DragHandleBlack,
+  AddTeamMember,
 };
 
 export * from './svgs/sidebar-icons';
