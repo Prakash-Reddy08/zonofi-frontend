@@ -20,7 +20,6 @@ export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { fetchAndUploadLocalFiles, uploadLogFiles } = useUploadFiles();
-  const { fetchCompaniesData } = useCompanies();
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [isProductMapped, setIsProductMapped] = useState(false);
@@ -159,9 +158,6 @@ export const useSyncNowCustom = () => {
   }, [erpFileUploadAPIResponse]);
 
   const syncNow = async () => {
-    // Fetch companies data before sync
-    await fetchCompaniesData();
-
     // @ts-ignore
     const configData = await window.electron?.getPreferences();
     if (
@@ -320,9 +316,6 @@ export const useSyncNowCustom = () => {
   };
 
   const SyncOrderCustom = async (isManual?: boolean) => {
-    // Fetch companies data before sync
-    await fetchCompaniesData();
-
     // @ts-ignore
     const configDataOrder = await window.electron?.getPreferences();
     try {
