@@ -95,8 +95,6 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
       <ConversationsList
         onMorePress={(val) => onMorePress(val)}
         onAssignMemberPress={(val) => onAssignMemberPress(val)}
-        onFilterPress={onFilterPress}
-        openAppliedFilters={openAppliedFilters}
       />
     ),
     [ThreadsScreenTabs.Routes]: <RoutesList />,
@@ -117,6 +115,8 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
         ref={tabViewRef}
         selectedTab={selectedTab}
         onTabPress={handleTabPress}
+        onFilterPress={onFilterPress}
+        openAppliedFilters={openAppliedFilters}
       />
       <PagerView
         initialPage={0}

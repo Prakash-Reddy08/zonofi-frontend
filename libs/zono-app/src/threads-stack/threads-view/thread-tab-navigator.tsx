@@ -10,12 +10,19 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH } from '../../constants';
 import { TouchableEvent } from '../../common';
-import { InviteUserType, ThreadsScreenTabs } from '../../types';
+import {
+  FilterSelectionItemOptions,
+  InviteUserType,
+  ThreadsScreenTabs,
+} from '../../types';
 import { Strings } from '../../locales';
+import { ConversationFilterComp } from '../threads-list';
 
 interface ThreadsTabNavigatorProps {
   selectedTab: number;
   onTabPress: (val: number) => void;
+  onFilterPress?: () => void;
+  openAppliedFilters?: (filter: FilterSelectionItemOptions) => void;
 }
 
 const MIN_TAB_WIDTH = ACTUAL_WIDTH / 3;
@@ -24,6 +31,7 @@ interface ThreadsTabData {
   headerText: string;
   hasUnread: boolean;
   eventType?: TrackEventType;
+  chipFilterComp?: React.ReactNode;
 }
 
 export const ThreadsTabNavigator = forwardRef(
@@ -31,6 +39,8 @@ export const ThreadsTabNavigator = forwardRef(
     const workspace = useAppSelector(getWorkspace);
     const isBuyerAndSeller = workspace?.isBuyer && workspace?.isSeller;
     const loggedInUser = useGetLoggedInUserType();
+
+    const { onFilterPress, openAppliedFilters, selectedTab } = props;
 
     const {
       customerThreadUnreadCount,
@@ -51,6 +61,12 @@ export const ThreadsTabNavigator = forwardRef(
           data[ThreadsScreenTabs.Conversations] = {
             headerText: Strings.CONVERSATIONS,
             hasUnread: false,
+            chipFilterComp: (
+              <ConversationFilterComp
+                onFilterPress={onFilterPress}
+                openAppliedFilters={openAppliedFilters}
+              />
+            ),
           };
         }
 
@@ -73,6 +89,10 @@ export const ThreadsTabNavigator = forwardRef(
         issueThreadUnreadCount,
         loggedInUser,
       ]);
+
+    const activeChipFilter = useMemo(() => {
+      return Object.values(threadsData)[selectedTab]?.chipFilterComp ?? null;
+    }, [threadsData, selectedTab]);
 
     return (
       <View>
@@ -97,6 +117,7 @@ export const ThreadsTabNavigator = forwardRef(
             <ThreadsTab key={id} {...props} {...item} id={index} />
           ))}
         </ScrollView>
+        {activeChipFilter && <View>{activeChipFilter}</View>}
       </View>
     );
   },

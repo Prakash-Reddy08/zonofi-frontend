@@ -9,28 +9,22 @@ import { useNavigation } from '@react-navigation/native';
 import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../../../styles';
 import { SVGS } from '../../../assets';
-import { EmptyStateView, ListShimmerLoader, Text } from '../../../common';
+import { EmptyStateView, ListShimmerLoader } from '../../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../../../constants';
 import { ActivityIndicator } from 'react-native-paper';
 import { ConversationCard } from './conversation-card';
-import { ConversationFilterComp } from './conversation-filter-comp';
 import { Strings } from '../../../locales';
-import { FilterSelectionItemOptions } from '../../../types';
 import { useConversationsList } from '../hooks';
 import { LegendList } from '@legendapp/list';
 
 interface ConversationsListProps {
   onMorePress: (val: { id: string; name: string; status: string }) => void;
   onAssignMemberPress: (val: { id: string; name: string }) => void;
-  onFilterPress?: () => void;
-  openAppliedFilters?: (filter: FilterSelectionItemOptions) => void;
 }
 
 export const ConversationsList: React.FC<ConversationsListProps> = ({
   onMorePress,
   onAssignMemberPress,
-  onFilterPress,
-  openAppliedFilters,
 }) => {
   const navigation = useNavigation();
   const {
@@ -49,12 +43,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
 
   return (
     <View style={[globalStyles.flex1]}>
-      {/* chip fitler with date range */}
-      <ConversationFilterComp
-        onFilterPress={onFilterPress}
-        openAppliedFilters={openAppliedFilters}
-      />
-
       {isUndefined(nextToken) && loading ? (
         <ListShimmerLoader
           height={ACTUAL_HEIGHT * 0.15}
