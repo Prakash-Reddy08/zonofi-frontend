@@ -10,13 +10,10 @@ import {
   updateUser,
   useLazyGetUserChannelGroupsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  Unstable_Popup as BasePopup,
-  PopupPlacement,
-} from '@mui/base/Unstable_Popup';
+
 import { Provider as ReduxProvider } from 'react-redux';
 import './fonts.css';
-import { useAppSelector, getUserId } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
@@ -24,8 +21,9 @@ import { MobileWhatsappSimulator } from '@zonofi/simulator';
 import './app.scss';
 import React, { useEffect } from 'react';
 import { PersistGate } from 'redux-persist/integration/react';
-import { Button } from '@mui/material';
+
 import { BrowserRouter } from 'react-router-dom';
+import { useIframeParams } from '../hooks/useIframeParams';
 
 export default function App() {
   return (
@@ -39,6 +37,35 @@ export default function App() {
 
 const Simulator = () => {
   const userId = '4c7c8188-2fdb-4906-b288-f6d190a6d235';
+
+  // Use the custom hook to get iframe parameters
+  const {
+    urlParams,
+    hashParams,
+    parentParams,
+    isInIframe,
+    getParam,
+    getAllParams,
+  } = useIframeParams();
+
+  // Log all available parameters
+  useEffect(() => {
+    console.log('Is in iframe:', isInIframe);
+    console.log('URL Search Params:', urlParams);
+    console.log('URL Hash Params:', hashParams);
+    console.log('Parent Params:', parentParams);
+    console.log('All Params:', getAllParams());
+    console.log('Current URL:', window.location.href);
+
+    // Example: Get specific parameters
+    const customerId = getParam('customerId');
+    const workspaceId = getParam('workspaceId');
+    const theme = getParam('theme');
+
+    console.log('Customer ID:', customerId);
+    console.log('Workspace ID:', workspaceId);
+    console.log('Theme:', theme);
+  }, [urlParams, hashParams, parentParams, isInIframe, getParam, getAllParams]);
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),

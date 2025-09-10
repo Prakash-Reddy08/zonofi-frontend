@@ -1,13 +1,51 @@
+// Extract parameters from the current script tag
+function getScriptParameters() {
+  const scripts = document.getElementsByTagName('script');
+  const currentScript = scripts[scripts.length - 1]; // Get the current script (this launcher)
+
+  if (currentScript && currentScript.src) {
+    const url = new URL(currentScript.src);
+    const params = {};
+
+    // Extract all query parameters
+    url.searchParams.forEach((value, key) => {
+      params[key] = value;
+    });
+
+    console.log('Script parameters extracted:', params);
+    return params;
+  }
+
+  return {};
+}
+
+// Build iframe URL with parameters
+function buildIframeUrl(baseUrl, params) {
+  const url = new URL(baseUrl);
+
+  // Add parameters as query string
+  Object.keys(params).forEach((key) => {
+    url.searchParams.set(key, params[key]);
+  });
+
+  console.log('Built iframe URL:', url.toString());
+  return url.toString();
+}
+
 // Wait for DOM to be ready
 function createIframe() {
   console.log('createIframe function called');
+
+  // Extract parameters from script URL
+  const scriptParams = getScriptParameters();
 
   // Create an iframe element
   const iframe = document.createElement('iframe');
   console.log('Iframe created:', iframe);
 
-  // Set the source (use full URL with https://)
-  iframe.src = 'https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/';
+  // Set the source with parameters
+  const baseUrl = 'https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/';
+  iframe.src = buildIframeUrl(baseUrl, scriptParams);
 
   // Reset body styles
   document.body.style.margin = '0';
@@ -38,8 +76,44 @@ function createIframe() {
 
   console.log('Iframe styles applied:', iframe.style.cssText);
 
+  // Set up postMessage communication
+  const sendParametersToIframe = () => {
+    if (iframe.contentWindow) {
+      const message = {
+        type: 'INIT_PARAMS',
+        params: scriptParams,
+        source: 'launcher-script',
+      };
+
+      console.log('Sending parameters to iframe:', message);
+      iframe.contentWindow.postMessage(message, '*');
+    }
+  };
+
+  // Listen for iframe ready message
+  const handleIframeMessage = (event) => {
+    // In production, verify origin: event.origin === 'https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com'
+    console.log('Received message from iframe:', event.data);
+
+    if (event.data.type === 'IFRAME_READY') {
+      console.log('Iframe is ready, sending parameters...');
+      sendParametersToIframe();
+    }
+  };
+
+  // Add message listener
+  window.addEventListener('message', handleIframeMessage);
+
+  // Fallback: send parameters after iframe loads (in case IFRAME_READY message is missed)
+  iframe.addEventListener('load', () => {
+    console.log('Iframe loaded, sending parameters as fallback...');
+    setTimeout(sendParametersToIframe, 100); // Small delay to ensure iframe is ready
+  });
+
   // Append to the body
   document.body.appendChild(iframe);
+
+  console.log('Iframe created successfully with parameters:', scriptParams);
 }
 
 // Check if DOM is already loaded
