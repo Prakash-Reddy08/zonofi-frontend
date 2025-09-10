@@ -66,3 +66,4 @@ export * from './fin-service/finService';
 export * from './fin-service/finEnums';
 export * from './jtbd-3.0';
 export * from './signup-jtbd';
+export * from './simulator';
