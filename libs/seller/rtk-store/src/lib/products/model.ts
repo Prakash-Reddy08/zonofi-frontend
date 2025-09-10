@@ -24,6 +24,7 @@ export interface Products {
   statusCode?: number;
   input?: Input;
   priceList: Pricing[];
+  segmentsSummary: ProductSegment[];
   modifiedProducts: Product[];
   existingProductList: existingProductList[];
   totalRecords: number;
@@ -192,6 +193,11 @@ export interface Product {
   isModified?: boolean;
 }
 
+interface ProductSegment {
+  segmentId: string;
+  segmentName: string;
+}
+
 export interface ProductVariants {
   name: string;
   sku: string;
@@ -210,7 +216,7 @@ export interface ProductVariants {
   grossWeight?: number;
   netWeight?: number;
   volume?: number;
-
+  segments?: ProductSegment[];
   warrentyInformation?: string;
   condition?: string;
   facets?: Facet[];
