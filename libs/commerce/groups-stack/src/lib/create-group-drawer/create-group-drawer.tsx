@@ -1126,7 +1126,10 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                             rules?.metricName ===
                             'Number of days since last order'
                               ? ''
-                              : ``
+                              : rules.metricPeriod &&
+                                !_.isNull(rules.metricPeriod)
+                              ? `in Last ${rules.metricPeriod} days`
+                              : ''
                           }`}
                           fontSize="14px"
                           style={{

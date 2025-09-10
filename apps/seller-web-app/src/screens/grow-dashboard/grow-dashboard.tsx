@@ -32,9 +32,15 @@ export const GrowDashboard: React.FC = () => {
       />
       {/* <div className="divider" /> */}
       {activeTabId === salesId ? (
-        <GrowDashboardSalesView id={salesId} />
+        <GrowDashboardSalesView
+          id={salesId}
+          funnelsData={getCustomerFunnelAPIResponse?.data?.data?.funnels || []}
+        />
       ) : activeTabId === marketingId ? (
-        <GrowDashboardMarketingView id={marketingId} />
+        <GrowDashboardMarketingView
+          id={marketingId}
+          funnelsData={getCustomerFunnelAPIResponse?.data?.data?.funnels || []}
+        />
       ) : (
         <GrowDashboardConversationView id={conversationId} />
       )}
