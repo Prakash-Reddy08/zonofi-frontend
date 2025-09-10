@@ -7,6 +7,8 @@ import {
   store,
   updateRefreshToken,
   updateToken,
+  updateUser,
+  useLazyGetUserChannelGroupsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   Unstable_Popup as BasePopup,
@@ -23,6 +25,7 @@ import './app.scss';
 import React, { useEffect } from 'react';
 import { PersistGate } from 'redux-persist/integration/react';
 import { Button } from '@mui/material';
+import { BrowserRouter } from 'react-router-dom';
 
 export default function App() {
   return (
@@ -35,7 +38,7 @@ export default function App() {
 }
 
 const Simulator = () => {
-  const userId = useAppSelector(getUserId);
+  const userId = '4c7c8188-2fdb-4906-b288-f6d190a6d235';
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
@@ -46,38 +49,45 @@ const Simulator = () => {
     // logVerbosity: true,
   });
 
+  const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+
+  useEffect(() => {
+    getUserChannelGroups({
+      sellerWorkspaceId: 'de0a1dc6-6593-4a1d-8604-7603ff733690',
+    });
+  }, []);
 
   useEffect(() => {
     if (!isAuthenticated) {
       dispatch(authenticate());
       dispatch(
         updateToken(
-          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMTU4OWNlZGEtODFiOS00ZTNhLThhN2MtNGViOTY4ZDdlNTNmIiwid29ya3NwYWNlSWQiOiJhYmE5Yzc1MC1lYTM3LTRhMWYtOGQyNS0wMTRiMjIwOWI1MDUiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTc1NzQwNzYyOSwiZXhwIjoxNzU3NDA4ODI5fQ._cHcURgBxMIrOFdFFjpJPriL3JJ1r8I4tHjV3pTs8aw'
+          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNGM3YzgxODgtMmZkYi00OTA2LWIyODgtZjZkMTkwYTZkMjM1Iiwid29ya3NwYWNlSWQiOm51bGwsIndvcmtzcGFjZVJvbGVzIjpbImN1c3RvbWVyIl19LCJpYXQiOjE3NTc0MjAxNDcsImV4cCI6MTc1NzQyMTM0N30.nCrshJxxyYQfvdy850PDmeNIFvtnLK2hVhzJthcKXlc'
         )
       );
       dispatch(
         updateRefreshToken(
-          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMTU4OWNlZGEtODFiOS00ZTNhLThhN2MtNGViOTY4ZDdlNTNmIiwid29ya3NwYWNlSWQiOiJhYmE5Yzc1MC1lYTM3LTRhMWYtOGQyNS0wMTRiMjIwOWI1MDUiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTc1NzM1Mjk1MywiZXhwIjoxNzU5NzcyMTUzfQ.MxycK0B4ozoV8fldk_ilZMcyQ1a9L-jBjyTLZFbs7tw'
+          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNGM3YzgxODgtMmZkYi00OTA2LWIyODgtZjZkMTkwYTZkMjM1Iiwid29ya3NwYWNlSWQiOm51bGwsIndvcmtzcGFjZVJvbGVzIjpbImN1c3RvbWVyIl19LCJpYXQiOjE3NTc0MjAxNDcsImV4cCI6MTc1OTgzOTM0N30.M1C5INdG1xY6sFb5M1ylSSVC35xxbxHHrqOZolGuWP0'
         )
       );
       dispatch(
         addWorkspace([
           {
-            id: 'aba9c750-ea37-4a1f-8d25-014b2209b505',
-            teamOwnerInviteId: 'b6aeb6b9-652e-4795-95de-5db26ee26708',
-            spaceName: 'Kalavathi Traders',
-            code: 'KALA66985',
+            id: 'de0a1dc6-6593-4a1d-8604-7603ff733690',
+            teamOwnerInviteId: '4060182c-c92d-417c-91bb-7c73ad346353',
+            spaceName: 'Cs App Test Company',
+            code: 'CS A19728',
             location: null,
             address: {
               address1: '',
               address2: '',
               city: '',
               state: '',
+              pincode: '',
             },
-            userId: '1589ceda-81b9-4e3a-8a7c-4eb968d7e53f',
-            profilePic:
-              'https://zono-digital-qa-media.s3.ap-south-1.amazonaws.com/workspaces/aba9c750-ea37-4a1f-8d25-014b2209b505/customer/aba9c750-ea37-4a1f-8d25-014b2209b505/passport_photo/1/aba9c750-ea37-4a1f-8d25-014b2209b505.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIA4CMSZ232E52EHPCW%2F20250908%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20250908T173553Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEFkaCmFwLXNvdXRoLTEiRjBEAiA8NBzY0%2F9RkU90EwkGxM%2FSRY7dKXpaewTANBSuvsBoBAIgNcYXC6TiA5rDE7YT6lkzD%2F4lldlg%2BRb5Ltp%2ByXXEZQQq%2FwMIw%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAEGgw4Mjk3NzM0MzY2NjAiDNf5UQLlQ87gSsP29CrTA%2FO2jje9rEjiNlFn%2BvOLebzI%2Bc35FxF04GZMblzoWmhpcVzL4IfR%2FU8sZVXmEAaeBkel1%2FNjsZMrBNuBKvH1xAHPv4DtUkHB1MPgxWfBhpHrIhFbyLY%2Bob3zsoOCsLQpS42rl5%2Byjj0DvaKVwht3A6LRrF0AaTZXxRvwJxpOQKPWbqIY0EvYeGXWmX38%2FnLsK3Rxz%2BiYo91Mo5tbMPZLV%2FCyoJUodNwmiKyPwL1mPP%2FxqIAMg6%2B2jeOtyIEgfa6f150lpRJopni7cXKkQKmB6pgB3DbA2gj5JEPOKYYf9K8%2BRYP%2Ff8%2FqCz77sSlPVk9DH2Yg2L0S5pHzzoc1qehWsPb2iCMqVwq5E0%2BGvx3OTlNNnjmru%2FkV%2FyVo6tR%2FJmwSpNpv5HVLCSsHyHh%2BZOPJKO0DSLWg237FYRROrvFMbkeVq1wzQGzdLHJgrv4lLZ5pHG4IxtWbIBli0VxcoBG8nnaySvTf9qX%2Bae5GtfYsQ9bqzBoBMHy7rCF371vmmZx0TpH5T9077ZPfXcWPk6EpdJQIpZ5yr89yv7aDhTo%2FbMA8GLvMVrJwWJT1VyQ1DxOM6Mjuv20xOizw2qXgzfAgIRQKXkRU7MWycCC1JGdGyag9DppfMLej%2FMUGOqYB%2B4KbrVU7syPxc9r38fUZq95kiG10Aps4r6O1Hwm%2FEa0%2B0czb2cYMIDZRi2nngCMjnhfu9tX37YRNfQcpRoHFj9Vt%2BphZQJUuCVWblCYB5jecPXAZAxDnpEnUYPEg3Fpruz1qGtYMI24eQz6htqBL1unBvfiQIW22JHjBPCICojP5T04GHuFB%2BB4XhecV4UGu3%2BeMVS9BguG0mCNFK4IX9rFhPcISHQ%3D%3D&X-Amz-Signature=be1881c29d7f18aca970823b038157593b56ffbde425364156ff2415ec65c6e9&X-Amz-SignedHeaders=host',
+            userId: '4c7c8188-2fdb-4906-b288-f6d190a6d235',
+            profilePic: null,
             timeZone: 'Asia/Kolkata',
             isBuyer: null,
             isSeller: true,
@@ -87,33 +97,32 @@ const Simulator = () => {
             isoLanguageCode: 'en',
             isoCountryCode: 'IN',
             businessDetails: {
-              id: '7c7c82a2-76de-4384-a4e5-4994cb870506',
-              companyName: 'Kalavathi Traders',
-              companyEmail: 'kala1234@gmail.com',
+              id: '11b22e41-679a-41b1-b8c1-742262301507',
+              companyName: 'Cs App Test Company',
+              referenceCode: null,
+              companyEmail: null,
               gstin: null,
               businessPAN: null,
-              mobile: '0913030404040',
+              mobile: '0915757575757',
               physicalAddress: {
-                city: 'hyderabad',
-                state: 'TELANGANA',
-                neighborhood: '',
-                formatted: 'hyderabad',
-                suburb: '',
-                pinCode: '500060',
-                apartment: '',
-                country: '',
-                postcode: '',
+                address1: '',
+                address2: '',
+                city: '',
+                state: '',
+                pincode: '',
               },
               gstPortalUserName: null,
-              legalName: 'Kalavathi Traders',
-              workspaceId: 'aba9c750-ea37-4a1f-8d25-014b2209b505',
-              createdDate: '2025-05-19T08:15:58.000Z',
-              updatedDate: '2025-09-04T09:00:08.000Z',
+              gstPortalPassword: null,
+              legalName: 'CS App Test Company',
+              workspaceId: 'de0a1dc6-6593-4a1d-8604-7603ff733690',
+              createdDate: '2025-09-09T12:16:41.000Z',
+              updatedDate: '2025-09-09T12:16:41.000Z',
               isSandBox: false,
               isAutoInvoiceComm: true,
               communicationHierarchy: null,
               routeHierarchy: null,
-              companyRefCode: 'KALA66985',
+              companyRefCode: null,
+              accountStatus: 'IMP',
             },
             role: 'adm',
             isSelfService: true,
@@ -121,69 +130,68 @@ const Simulator = () => {
 
             //@ts-ignore
             user: {
-              firstName: 'Kalavathi Ch',
+              firstName: 'Cs App Test Contact',
               lastName: null,
-              mobile: '0913030404040',
+              mobile: '0915757575757',
               city: null,
               role: null,
+              otp: '2926',
+              emailOTP: null,
+              profilePic: null,
               contentType: null,
               address: null,
-              email: 'kala1234@gmail.com',
+              email: null,
               isVerified: true,
-              token: null,
+              isProfileUpdate: false,
+              token:
+                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNGM3YzgxODgtMmZkYi00OTA2LWIyODgtZjZkMTkwYTZkMjM1Iiwid29ya3NwYWNlSWQiOiJkZTBhMWRjNi02NTkzLTRhMWQtODYwNC03NjAzZmY3MzM2OTAiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTc1NzQyMDIwMCwiZXhwIjoxNzU3NDIxNDAwfQ.OasW3RnXPaQPOsw-PhrS6VSuMtFh6plKrVRLbmUW96c',
               refreshToken: null,
               integrationToken: null,
               subtitle: null,
-              registeredOn: '2025-06-10T09:12:10.000Z',
-              id: '1589ceda-81b9-4e3a-8a7c-4eb968d7e53f',
+              registeredOn: '2025-09-09T12:15:48.000Z',
+              createdAt: '2023-12-11T09:33:12.000Z',
+              updatedAt: '2025-09-09T12:16:40.000Z',
+              id: '4c7c8188-2fdb-4906-b288-f6d190a6d235',
               userType: null,
-              isEmailVerified: true,
+              isBotUser: false,
+              autoPopulateOTP: true,
+              isEmailVerified: false,
             },
             gstValidityEndDate: null,
-            isActivePlan: true,
-            whatsappConfigs: [
-              {
-                id: 'aba9c750-ea37-4a1f-8d25-014b2209b505_917893034036',
-                workspaceId: 'aba9c750-ea37-4a1f-8d25-014b2209b505',
-                createdDate: '2025-05-19T08:17:13.000Z',
-                updatedDate: '2025-07-31T09:30:19.000Z',
-                wabaId: '1172700227965601',
-                whatsappPhoneNoId: null,
-                whatsappPhoneNo: '917893034036',
-                namespaceId: null,
-                provider: 'redington',
-                sid: null,
-                active: false,
-              },
-              {
-                id: 'd0e879c3-5779-429c-b0eb-2c16a8cd33a3',
-                workspaceId: 'aba9c750-ea37-4a1f-8d25-014b2209b505',
-                createdDate: '2025-07-02T10:09:23.000Z',
-                updatedDate: '2025-08-21T05:12:59.000Z',
-                wabaId: '761036429922325',
-                whatsappPhoneNoId: null,
-                whatsappPhoneNo: '919100227721',
-                namespaceId: null,
-                provider: 'redington',
-                sid: null,
-                active: true,
-              },
-              {
-                id: 'f82d7cf5-e995-435b-bae9-289858639fb7',
-                workspaceId: 'aba9c750-ea37-4a1f-8d25-014b2209b505',
-                createdDate: '2025-08-21T12:57:36.000Z',
-                updatedDate: '2025-08-25T05:57:21.000Z',
-                wabaId: null,
-                whatsappPhoneNoId: null,
-                whatsappPhoneNo: null,
-                namespaceId: null,
-                provider: null,
-                sid: null,
-                active: true,
-              },
-            ],
+            balance: '0.00',
+            isActivePlan: false,
+            whatsappConfigs: [],
           },
         ])
+      );
+      dispatch(
+        updateUser({
+          mobile: '0915757575757',
+          firstName: '',
+          lastName: '',
+          email: null,
+          id: '4c7c8188-2fdb-4906-b288-f6d190a6d235',
+          role: null,
+          profilePic: '',
+          contentType: '',
+          systemFirstName: '',
+          systemLastName: '',
+          city: null,
+          subtitle: null,
+          registeredOn: '2025-09-09T12:15:48.000Z',
+          address: null,
+          userType: '',
+          token:
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNGM3YzgxODgtMmZkYi00OTA2LWIyODgtZjZkMTkwYTZkMjM1Iiwid29ya3NwYWNlSWQiOm51bGwsIndvcmtzcGFjZVJvbGVzIjpbImN1c3RvbWVyIl19LCJpYXQiOjE3NTc0MjAxNDcsImV4cCI6MTc1NzQyMTM0N30.nCrshJxxyYQfvdy850PDmeNIFvtnLK2hVhzJthcKXlc',
+          refreshToken:
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNGM3YzgxODgtMmZkYi00OTA2LWIyODgtZjZkMTkwYTZkMjM1Iiwid29ya3NwYWNlSWQiOm51bGwsIndvcmtzcGFjZVJvbGVzIjpbImN1c3RvbWVyIl19LCJpYXQiOjE3NTc0MjAxNDcsImV4cCI6MTc1OTgzOTM0N30.M1C5INdG1xY6sFb5M1ylSSVC35xxbxHHrqOZolGuWP0',
+          isVerified: true,
+          integrationToken: null,
+          isEmailVerified: false,
+          workspaceId: null,
+          workspaceRoles: ['adm'],
+          isOtpValid: true,
+        })
       );
     }
   }, [isAuthenticated]);
@@ -195,36 +203,38 @@ const Simulator = () => {
 
   return (
     <PubNubProvider client={pubnub}>
-      <div className="app-container">
-        <div
-          style={{
-            width: '100%',
-            height: '100%',
-          }}
-        >
-          {/* <Button
-            onClick={handleClick}
-            ref={setAnchor}
-            aria-describedby="placement-popper"
+      <BrowserRouter>
+        <div className="app-container">
+          <div
             style={{
-              position: 'fixed',
-              bottom: 20,
-              right: 30,
+              width: '100%',
+              height: '100%',
             }}
           >
-            Open Chat
-          </Button>
-          <BasePopup
-            id="placement-popper"
-            open={Boolean(anchor)}
-            anchor={anchor}
-            placement={'top-end'}
-            offset={4}
-          > */}
-          <MobileWhatsappSimulator />
-          {/* </BasePopup> */}
+            {/* <Button
+              onClick={handleClick}
+              ref={setAnchor}
+              aria-describedby="placement-popper"
+              style={{
+                position: 'fixed',
+                bottom: 20,
+                right: 30,
+              }}
+            >
+              Open Chat
+            </Button> */}
+            {/* <BasePopup
+              id="placement-popper"
+              open={Boolean(anchor)}
+              anchor={anchor}
+              placement={'top-end'}
+              offset={4}
+            > */}
+            <MobileWhatsappSimulator />
+            {/* </BasePopup> */}
+          </div>
         </div>
-      </div>
+      </BrowserRouter>
     </PubNubProvider>
   );
 };
