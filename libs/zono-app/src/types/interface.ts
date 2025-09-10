@@ -161,6 +161,7 @@ export interface ThreadScreenModalRef {
   }) => void;
   onAssignMembersModal: (val: { id: string; name: string }) => void;
   onConversationFilterPress: () => void;
+  openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
 }
 
 export interface ThreadDetailsModalRef {

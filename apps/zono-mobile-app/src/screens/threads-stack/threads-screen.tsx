@@ -149,8 +149,8 @@ export const ThreadsScreen: React.FC<
         onActiveCheckIn={handleActiveCheckinModal}
         onMorePress={(val) => ref.current?.onChangeStatusModal(val)}
         onAssignMemberPress={(val) => ref.current?.onAssignMembersModal(val)}
-        onCalendarPress={() => ref.current?.onConversationFilterPress()}
         onFilterPress={() => ref.current?.onConversationFilterPress()}
+        openAppliedFilters={(val) => ref.current?.openAppliedFilter(val)}
       />
       <ThreadsModalGroup ref={ref} filterScreen={filterScreen} />
     </ScreenWrapper>

@@ -19,15 +19,16 @@ import {
   hasAppliedFilters,
 } from '../../../smart-filter';
 import Icon from 'react-native-easy-icon';
+import { FilterSelectionItemOptions } from '../../../types';
 
 interface ConversationFilterCompProps {
-  onCalendarPress?: () => void;
   onFilterPress?: () => void;
+  openAppliedFilters?: (filter: FilterSelectionItemOptions) => void;
 }
 
 export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
-  onCalendarPress,
   onFilterPress,
+  openAppliedFilters,
 }) => {
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CONVERSATIONS),
@@ -100,11 +101,11 @@ export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
         id: 'custom',
         icon: isCustom ? <SVGS.CalendarWhite /> : <SVGS.CalendarIcon />,
         isIcon: true,
-        onPress: onCalendarPress,
+        onPress: () => openAppliedFilters?.('Date Range'),
         isSelected: isCustom,
       },
     ];
-  }, [appliedStartDate, onCalendarPress]);
+  }, [appliedStartDate]);
 
   return (
     <>
@@ -164,7 +165,7 @@ export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
         <ChipWithAppliedFilters
           screen={MobileSiftScreen.CONVERSATIONS}
           filterKey={ListFilterKeys.ConversationStatus}
-          openFilters={() => {}}
+          openFilters={(filter) => openAppliedFilters?.(filter)}
           appliedContainerStyle={{ ...globalStyles.mV0 }}
         />
 

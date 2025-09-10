@@ -25,19 +25,20 @@ import { ActivityIndicator } from 'react-native-paper';
 import { ConversationCard } from './conversation-card';
 import { ConversationFilterComp } from './conversation-filter-comp';
 import { Strings } from '../../../locales';
+import { FilterSelectionItemOptions } from '../../../types';
 
 interface ConversationsListProps {
   onMorePress: (val: { id: string; name: string; status: string }) => void;
   onAssignMemberPress: (val: { id: string; name: string }) => void;
-  onCalendarPress?: () => void;
   onFilterPress?: () => void;
+  openAppliedFilters?: (filter: FilterSelectionItemOptions) => void;
 }
 
 export const ConversationsList: React.FC<ConversationsListProps> = ({
   onMorePress,
   onAssignMemberPress,
-  onCalendarPress,
   onFilterPress,
+  openAppliedFilters,
 }) => {
   const navigation = useNavigation();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -190,8 +191,8 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
     <View style={[globalStyles.flex1]}>
       {/* chip fitler with date range */}
       <ConversationFilterComp
-        onCalendarPress={onCalendarPress}
         onFilterPress={onFilterPress}
+        openAppliedFilters={openAppliedFilters}
       />
 
       {isUndefined(nextToken) && config.loading ? (

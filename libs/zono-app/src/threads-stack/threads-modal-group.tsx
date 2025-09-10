@@ -9,6 +9,7 @@ import {
   TreeFilterKeys,
   TreeInputData,
   dispatch,
+  getMobileAppliedFilterByScreen,
   getMobileFilterByScreen,
   getWorkspaceId,
   store,
@@ -16,7 +17,7 @@ import {
   useAppSelector,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import { SmartFilter } from '../smart-filter';
+import { hasAppliedFilters, SmartFilter } from '../smart-filter';
 import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { ActiveCheckInModal } from '../sales-stack';
 import { Toast } from '../common';
@@ -44,6 +45,10 @@ export const ThreadsModalGroup = forwardRef(
           filterScreen || MobileSiftScreen.CUSTOMER_THREADS,
         ),
       ) || {};
+
+    const appliedFilters = useAppSelector(
+      getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen),
+    );
 
     const [customer, setCustomer] = useState<{
       name: string;
@@ -110,6 +115,9 @@ export const ThreadsModalGroup = forwardRef(
       onConversationFilterPress: () => {
         filterRef?.current?.openFilterModal();
       },
+      openAppliedFilter: (val) => {
+        filterRef?.current?.setFilterPage(val);
+      },
     }));
 
     const appliedTreeFilters = useMemo(() => {
@@ -139,6 +147,12 @@ export const ThreadsModalGroup = forwardRef(
       return appliedTree;
     }, [filters.treeFilter]);
 
+    const isFilterApplied = hasAppliedFilters(
+      filterScreen as MobileSiftScreen,
+      appliedFilters,
+      [ListFilterKeys.ConversationStatus],
+    );
+
     return (
       <>
         {filterScreen && (
@@ -151,6 +165,9 @@ export const ThreadsModalGroup = forwardRef(
                 : [BooleanFilterKeys.UnreadMessages]
             }
             customAppliedFilter={{ treeFilter: appliedTreeFilters }}
+            hideFilters={
+              isFilterApplied ? [] : [ListFilterKeys.ConversationStatus]
+            }
           />
         )}
         <ChangeStatusModal

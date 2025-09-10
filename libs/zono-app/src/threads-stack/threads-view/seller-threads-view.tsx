@@ -14,7 +14,11 @@ import {
   RoutesList,
   ThreadsList,
 } from '../threads-list';
-import { InviteUserType, ThreadsScreenTabs } from '../../types';
+import {
+  FilterSelectionItemOptions,
+  InviteUserType,
+  ThreadsScreenTabs,
+} from '../../types';
 import { ChannelCustomType } from '@zonofi/chats-common';
 
 const MAX_THREAD_TAB_WIDTH = 180;
@@ -25,8 +29,8 @@ interface SellerThreadsViewProps {
   onActiveCheckIn: () => void;
   onMorePress: (val: { id: string; name: string; status: string }) => void;
   onAssignMemberPress: (val: { id: string; name: string }) => void;
-  onCalendarPress: () => void;
   onFilterPress: () => void;
+  openAppliedFilters: (filter: FilterSelectionItemOptions) => void;
 }
 
 const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
@@ -35,8 +39,8 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   onActiveCheckIn,
   onMorePress,
   onAssignMemberPress,
-  onCalendarPress,
   onFilterPress,
+  openAppliedFilters,
 }) => {
   const pagerViewRef = React.useRef<PagerView>(null);
   const tabViewRef = React.useRef<ScrollView>(null);
@@ -91,8 +95,8 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
       <ConversationsList
         onMorePress={(val) => onMorePress(val)}
         onAssignMemberPress={(val) => onAssignMemberPress(val)}
-        onCalendarPress={onCalendarPress}
         onFilterPress={onFilterPress}
+        openAppliedFilters={openAppliedFilters}
       />
     ),
     [ThreadsScreenTabs.Routes]: <RoutesList />,
