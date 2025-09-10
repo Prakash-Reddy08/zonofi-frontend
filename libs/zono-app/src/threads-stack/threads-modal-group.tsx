@@ -160,7 +160,12 @@ export const ThreadsModalGroup = forwardRef(
             screen={filterScreen}
             customAppliedFilter={{ treeFilter: appliedTreeFilters }}
             hideFilters={
-              isFilterApplied ? [] : [ListFilterKeys.ConversationStatus]
+              isFilterApplied
+                ? [ListFilterKeys.ThreadStatus]
+                : [
+                    ListFilterKeys.ConversationStatus,
+                    ListFilterKeys.ThreadStatus,
+                  ]
             }
           />
         )}
