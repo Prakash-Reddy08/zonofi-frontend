@@ -35,9 +35,10 @@ export const ConversationMessagesScreen: React.FC = () => {
     }
   }, [conversationId, currentConversation]);
 
-  const { messages, isLoading, handleSendMsg } = useGetConversationMessageList({
-    conversationId,
-  });
+  const { messages, isLoading, handleSendMsg, oldestFirst, setOldestFirst } =
+    useGetConversationMessageList({
+      conversationId,
+    });
   const phoneNumber = currentConversation?.customerPhone?.slice(1);
   const {
     findStatusCategory,
@@ -79,7 +80,12 @@ export const ConversationMessagesScreen: React.FC = () => {
           {...currentConversation}
         />
       )}
-      <MessageList data={messages} isLoading={isLoading} />
+      <MessageList
+        data={messages}
+        isLoading={isLoading}
+        oldestFirst={oldestFirst}
+        setOldestFirst={setOldestFirst}
+      />
       <MessageInput
         channelId={channel?.id}
         conversationId={conversationId}

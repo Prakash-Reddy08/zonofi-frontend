@@ -170,10 +170,11 @@ export const useSyncNowCustom = () => {
       !configData?.settings?.isSyncInvoices &&
       !configData?.settings?.isSyncLedger &&
       !configData?.settings?.isSyncCfa &&
-      !configData?.settings?.isSyncDivisions
+      !configData?.settings?.isSyncDivisions &&
+      !configData?.settings?.isInvoicedDocumentCustom
     ) {
       toast.warn(
-        'Please select atleast one master for importing the file from configurations'
+        'Please select at least one master for importing the file from configurations'
       );
       return;
     }

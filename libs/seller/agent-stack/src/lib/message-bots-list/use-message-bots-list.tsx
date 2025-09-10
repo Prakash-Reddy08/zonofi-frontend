@@ -3,26 +3,36 @@ import {
   ColumnConfig,
   ListMessageBotsData,
   ListMessageBotsResponse,
+  MultiToastType,
+  dispatch,
   getRefreshToken,
   getToken,
+  getWorkspaceId,
+  updateActionToastData,
   useAppSelector,
+  useLazyCloneMessageBotsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenu } from '@zonofi/zo-components';
 import moment from 'moment';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 interface UseMessageBotsListProps {
   deleteMessageBot: (id: string) => void;
+  selectedTab: number;
 }
 export const useMessageBotsList = ({
   deleteMessageBot,
+  selectedTab,
 }: UseMessageBotsListProps) => {
   const navigate = useNavigate();
   const token = useAppSelector(getToken);
   const refreshToken = useAppSelector(getRefreshToken);
+  const [cloneMessageBot, cloneMessageBotResponse] =
+    useLazyCloneMessageBotsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
@@ -88,12 +98,40 @@ export const useMessageBotsList = ({
     );
   };
 
+  useEffect(() => {
+    if (cloneMessageBotResponse.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Bot Cloned Successfully',
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    }
+  }, [cloneMessageBotResponse]);
+
   const onClickSettings = (item: ListMessageBotsData) => {
     const params = new URLSearchParams();
     params.set('id', item.id);
+    params.set(
+      'intent',
+      item?.additionalSettings?.length > 0 ? 'welcome' : 'other'
+    );
+
     params.set('isPlatFormBot', String(item.isPlatForm));
 
     navigate(`${ALL_ROUTES.MESSAGE_BOTS_SETTING.path}?${params.toString()}`);
+  };
+
+  const onClickClone = (item: ListMessageBotsData) => {
+    cloneMessageBot({
+      templateId: item?.id,
+      params: {
+        sellerWorkspaceId: workspaceId,
+        workspaceId: workspaceId,
+      },
+    });
   };
 
   const onClickBotEdit = (id: string) => {
@@ -106,12 +144,27 @@ export const useMessageBotsList = ({
 
   const getData = (data: ListMessageBotsResponse) => {
     return data?.data?.map((item, index) => {
+      const condition = selectedTab === 1 || item?.intent === 'welcome';
       const kebabOptions = [
-        {
-          icon: SHARED_SVGS.SettingsBlack,
-          text: 'Settings',
-          onClick: () => onClickSettings(item),
-        },
+        ...(item?.intent === 'welcome' && item?.isPlatForm
+          ? [
+              {
+                icon: SHARED_SVGS.CloneIcon,
+                text: 'Clone',
+                onClick: () => onClickClone(item),
+              },
+            ]
+          : []),
+        ...(condition
+          ? [
+              {
+                icon: SHARED_SVGS.SettingsBlack,
+                text: 'Settings',
+                onClick: () => onClickSettings(item),
+              },
+            ]
+          : []),
+
         {
           icon: SHARED_SVGS.DeleteIcon,
           text: 'Delete',

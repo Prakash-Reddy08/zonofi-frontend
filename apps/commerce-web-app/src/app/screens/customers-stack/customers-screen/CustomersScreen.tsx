@@ -474,6 +474,12 @@ const Customers: React.FC = () => {
         (x) => x.selected
       );
 
+    const selectedCFAList: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
+        (x) => x.selected
+      );
+
     const selectRoutes =
       (appliedFilters?.treeInputItem &&
         traverseTreeData(
@@ -518,6 +524,12 @@ const Customers: React.FC = () => {
         divisionIds: selectedDivisions.map((x) => x.id),
       };
     }
+    if (selectedCFAList?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        cfaIds: selectedCFAList.map((x) => x?.id),
+      };
+    }
 
     if (mobileNumber?.length > 0) {
       payloadObj = { ...payloadObj, searchKey: mobileNumber };
@@ -558,6 +570,7 @@ const Customers: React.FC = () => {
       (selectedCustomers?.length > 0 ||
         selectedRoutes?.length > 0 ||
         selectedDivisions?.length > 0 ||
+        selectedCFAList?.length > 0 ||
         statusCode?.length > 0 ||
         onboardingStatus?.length > 0 ||
         customerCode?.length > 0 ||
@@ -1244,6 +1257,7 @@ const Customers: React.FC = () => {
             }}
             filter={{
               listInputItemOptions: [
+                ListInputItemOptions.cfa,
                 ListInputItemOptions.divisions,
                 // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,

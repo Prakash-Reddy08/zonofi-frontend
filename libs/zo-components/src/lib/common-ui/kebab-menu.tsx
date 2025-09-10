@@ -185,6 +185,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                   ? () => {}
                   : () => {
                       option?.onClick!();
+                      handleClose();
                     }
               }
             >

@@ -5,9 +5,11 @@ import {
   CustomerFunnelGroupsRequest,
   CustomerFunnelGroupsResponse,
   UpdateCustomerFunnelGroupRequest,
+  FunnelGroupCustomerConversationsResponse,
+  FunnelGroupCustomerConversationsRequest,
 } from './model';
 
-export const groupDashboardApi = Api.injectEndpoints({
+export const growDashboardApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getCustomerFunnels: builder.query<
       CustomerFunnelResponse,
@@ -16,7 +18,7 @@ export const groupDashboardApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId } = arg;
         return {
-          url: `/hub/orgs/api/customer-funnel/workspace/${sellerWorkspaceId}`,
+          url: `/api/v1/workspaces/${sellerWorkspaceId}/funnels`,
           method: 'GET',
           params: arg,
         };
@@ -28,7 +30,19 @@ export const groupDashboardApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/orgs/api/customer-funnel/${arg.funnelId}/groups`,
+          url: `/hub/api/v1/workspaces/${arg.sellerWorkspaceId}/funnels/groups`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    getFunnelGroupCustomerConversations: builder.query<
+      FunnelGroupCustomerConversationsResponse,
+      FunnelGroupCustomerConversationsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/api/v1/workspaces/${arg.sellerWorkspaceId}/conversations`,
           method: 'GET',
           params: arg.params,
         };
@@ -54,4 +68,5 @@ export const {
   useLazyGetCustomerFunnelsQuery,
   useLazyGetCustomerFunnelGroupsQuery,
   useUpdateCustomerFunnelGroupMutation,
-} = groupDashboardApi;
+  useLazyGetFunnelGroupCustomerConversationsQuery,
+} = growDashboardApi;

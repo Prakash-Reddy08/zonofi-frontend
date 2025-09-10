@@ -11,6 +11,7 @@ interface TouchableOpacityProps {
   onTouchEnd?: (event: React.TouchEvent<HTMLDivElement>) => void;
   onTouchCancel?: (event: React.TouchEvent<HTMLDivElement>) => void;
   allowAnimation?: boolean;
+  dataAction?: string;
 }
 
 export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
@@ -23,6 +24,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   onTouchEnd,
   onTouchCancel,
   allowAnimation = true,
+  dataAction = '',
 }) => {
   const rippleRef = useRef<HTMLDivElement>(null);
 
@@ -71,6 +73,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
       onTouchCancel={(e) => onTouchCancel?.(e)}
       onTouchStart={(e) => onTouchStart?.(e)}
       onTouchEnd={(e) => onTouchEnd?.(e)}
+      data-action={dataAction}
     >
       {children}
     </div>
