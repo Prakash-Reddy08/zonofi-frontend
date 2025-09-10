@@ -461,11 +461,13 @@ export const useSyncNowCustom = () => {
 
           return;
         }
+        setIsOrder(false);
       } else {
         toast.error('No valid orders found in the response.');
 
         // Upload log files
         await uploadLogFiles();
+        setIsOrder(false);
       }
     } catch (error) {
       console.error('Error in SyncOrderCustom:', error);
