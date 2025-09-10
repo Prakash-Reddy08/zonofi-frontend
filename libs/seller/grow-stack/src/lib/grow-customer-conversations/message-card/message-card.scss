@@ -1,6 +1,14 @@
 .message-with-avatar {
   padding-left: 24px;
 
+  &.left {
+    align-self: flex-start;
+  }
+
+  &.right {
+    align-self: flex-end;
+  }
+
   .message-card {
     display: flex;
     flex-direction: row;

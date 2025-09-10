@@ -3,7 +3,6 @@ import './grow-customer-details-conversations-list.scss';
 import {
   ConversationData,
   dispatch,
-  getCustomerInvite,
   getWorkspaceId,
   updateChannel,
   updateCurrentConversation,
@@ -56,8 +55,14 @@ export const GrowCustomerDetailsConversationsList: React.FC<
     }
   };
 
+  console.log('data : ', data);
+
   return (
-    <div className="grow-customer-details-conversations">
+    <div
+      className={`grow-customer-details-conversations ${
+        data?.length === 0 ? 'empty' : ''
+      }`}
+    >
       <div className="grow-customer-details-conversations-container">
         {/* {showFilters && (
           <div className="grow-customer-details-conversations-filters">
@@ -84,8 +89,11 @@ export const GrowCustomerDetailsConversationsList: React.FC<
               >
                 <GrowDashboardCustomerConversation
                   gist={item?.summary || ''}
+                  createdAt={item?.createdAt || ''}
+                  customerName={item?.customerName || ''}
                   status={item?.status || ''}
                   tags={item?.metadata?.tags || []}
+                  isAssigned={item?.isAssigned}
                 />
                 <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
               </div>

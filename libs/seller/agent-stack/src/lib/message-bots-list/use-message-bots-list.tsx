@@ -114,6 +114,11 @@ export const useMessageBotsList = ({
   const onClickSettings = (item: ListMessageBotsData) => {
     const params = new URLSearchParams();
     params.set('id', item.id);
+    params.set(
+      'intent',
+      item?.additionalSettings?.length > 0 ? 'welcome' : 'other'
+    );
+
     params.set('isPlatFormBot', String(item.isPlatForm));
 
     navigate(`${ALL_ROUTES.MESSAGE_BOTS_SETTING.path}?${params.toString()}`);
@@ -141,7 +146,8 @@ export const useMessageBotsList = ({
     return data?.data?.map((item, index) => {
       const condition = selectedTab === 1 || item?.intent === 'welcome';
       const kebabOptions = [
-        ...(item?.intent === 'welcome' && item?.isPlatForm
+        ...((item?.intent === 'welcome' || item?.intent === 'sales-welcome') &&
+        item?.isPlatForm
           ? [
               {
                 icon: SHARED_SVGS.CloneIcon,

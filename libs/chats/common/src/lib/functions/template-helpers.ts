@@ -8,15 +8,22 @@ import {
 import { OrderSubTag, PaymentSubTag, SupportSubTag } from '../types';
 import i18next from 'i18next';
 
-const extractSubtype = (url) => {
-  if (typeof url === 'object') url = url[0].url;
-  const pathParts = new URL(url)?.pathname?.split('/');
+const extractSubtype = (url: any): string => {
+  if (typeof url === 'object') url = url?.[0]?.url;
+
+  let pathParts: string[] = [];
+  try {
+    const parsedUrl = new URL(url, window.location.origin);
+    pathParts = parsedUrl.pathname.split('/');
+  } catch {
+    return 'official';
+  }
+
   const subtype = pathParts.find((part) =>
     ['official', 'provisional'].includes(part.toLowerCase())
   );
   return subtype || 'official';
 };
-
 export const generateMediaParams = (
   type: MessageType,
   data: any,

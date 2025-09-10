@@ -19,6 +19,10 @@
     gap: 4px;
     padding-block: 8px;
     box-sizing: border-box;
+    background-color: #ecf0f5;
+    position: sticky;
+    top: 0;
+    z-index: 999;
     cursor: pointer;
 
     &-title {
