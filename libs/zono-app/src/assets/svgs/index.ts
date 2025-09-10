@@ -292,8 +292,10 @@ import UserGrayFrame from './user-gray-frame.svg';
 import ConvoWhatsapp from './convo-whatsapp.svg';
 import SentMessage from './send-message.svg';
 import DocBlueIcon from './doc-icon.svg';
+import CalendarWhite from './calendar_white.svg';
 
 export const SVGS = {
+  CalendarWhite,
   DocBlueIcon,
   SentMessage,
   UserGrayFrame,

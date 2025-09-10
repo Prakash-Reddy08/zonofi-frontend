@@ -30,12 +30,14 @@ interface ConversationsListProps {
   onMorePress: (val: { id: string; name: string; status: string }) => void;
   onAssignMemberPress: (val: { id: string; name: string }) => void;
   onCalendarPress?: () => void;
+  onFilterPress?: () => void;
 }
 
 export const ConversationsList: React.FC<ConversationsListProps> = ({
   onMorePress,
   onAssignMemberPress,
   onCalendarPress,
+  onFilterPress,
 }) => {
   const navigation = useNavigation();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -187,7 +189,10 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
   return (
     <View style={[globalStyles.flex1]}>
       {/* chip fitler with date range */}
-      <ConversationFilterComp onCalendarPress={onCalendarPress} />
+      <ConversationFilterComp
+        onCalendarPress={onCalendarPress}
+        onFilterPress={onFilterPress}
+      />
 
       {isUndefined(nextToken) && config.loading ? (
         <ListShimmerLoader

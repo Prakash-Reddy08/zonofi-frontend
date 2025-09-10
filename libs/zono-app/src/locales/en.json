@@ -1167,5 +1167,6 @@
   "STATUS": "Status",
   "LEAD": "Lead",
   "LATEST_CONVERSATION": "LATEST CONVERSATION",
-  "NO_CONVERSATION": "No conversations found"
+  "NO_CONVERSATION": "No conversations found",
+  "THREADS_AND_CONVERSATIONS": "Threads & Conversations"
 }

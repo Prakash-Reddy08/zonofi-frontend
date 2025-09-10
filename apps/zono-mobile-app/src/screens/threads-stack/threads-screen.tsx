@@ -115,7 +115,7 @@ export const ThreadsScreen: React.FC<
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
-        headerText={Strings.THREADS}
+        headerText={Strings.THREADS_AND_CONVERSATIONS}
         subHeaderText={subHeaderText}
         extraAction={
           isUserAllowedToAddCustomer && (
@@ -140,6 +140,7 @@ export const ThreadsScreen: React.FC<
             </TouchableEvent>
           )
         }
+        truncateText={false}
       />
       <ThreadsView
         filterScreen={filterScreen}
@@ -148,7 +149,8 @@ export const ThreadsScreen: React.FC<
         onActiveCheckIn={handleActiveCheckinModal}
         onMorePress={(val) => ref.current?.onChangeStatusModal(val)}
         onAssignMemberPress={(val) => ref.current?.onAssignMembersModal(val)}
-        onCalendarPress={() => ref.current?.onCalendarFilterPress()}
+        onCalendarPress={() => ref.current?.onConversationFilterPress()}
+        onFilterPress={() => ref.current?.onConversationFilterPress()}
       />
       <ThreadsModalGroup ref={ref} filterScreen={filterScreen} />
     </ScreenWrapper>

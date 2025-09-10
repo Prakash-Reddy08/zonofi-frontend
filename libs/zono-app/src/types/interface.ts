@@ -160,7 +160,7 @@ export interface ThreadScreenModalRef {
     status: string;
   }) => void;
   onAssignMembersModal: (val: { id: string; name: string }) => void;
-  onCalendarFilterPress: () => void;
+  onConversationFilterPress: () => void;
 }
 
 export interface ThreadDetailsModalRef {

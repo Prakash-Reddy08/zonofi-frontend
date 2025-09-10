@@ -107,7 +107,7 @@ export const ThreadsModalGroup = forwardRef(
         setConversationItem(val);
         assignMembersModalRef?.current?.present();
       },
-      onCalendarFilterPress: () => {
+      onConversationFilterPress: () => {
         filterRef?.current?.openFilterModal();
       },
     }));
@@ -151,7 +151,6 @@ export const ThreadsModalGroup = forwardRef(
                 : [BooleanFilterKeys.UnreadMessages]
             }
             customAppliedFilter={{ treeFilter: appliedTreeFilters }}
-            hideFilters={[ListFilterKeys.ConversationStatus]}
           />
         )}
         <ChangeStatusModal

@@ -14,6 +14,7 @@ interface ThreadsViewProps {
   onMorePress: (val: { id: string; name: string; status: string }) => void;
   onAssignMemberPress: (val: { id: string; name: string }) => void;
   onCalendarPress: () => void;
+  onFilterPress: () => void;
 }
 
 export const ThreadsView: React.FC<ThreadsViewProps> = React.memo((props) => {
