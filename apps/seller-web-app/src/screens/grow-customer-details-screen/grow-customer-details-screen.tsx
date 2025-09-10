@@ -8,6 +8,7 @@ import {
   GrowCustomerDetailsConversationsList,
   GrowCustomerDetailsExtraInfo,
   GrowCustomerDetailsLedger,
+  EmptyConversation,
   useGetConversationList,
 } from '@zonofi/grow-stack';
 import {
@@ -173,31 +174,40 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
                 <span className="primary-font-semibold seller-font-size-medium">
                   All Conversations
                 </span>
-                <GrowCustomerDetailsConversationsList
-                  data={conversationsData}
-                  onScroll={onScroll}
-                  setShowCustomerConversations={setShowCustomerConversations}
-                  setConversationId={setConversationId}
-                  lastItemRef={lastItemRef}
-                  loadMoreData={loadMoreData}
-                  hasMoreData={hasMoreData}
-                  isLoading={isLoading}
-                />
+                {conversationsData?.length > 0 ? (
+                  <GrowCustomerDetailsConversationsList
+                    data={conversationsData}
+                    onScroll={onScroll}
+                    setShowCustomerConversations={setShowCustomerConversations}
+                    setConversationId={setConversationId}
+                    lastItemRef={lastItemRef}
+                    loadMoreData={loadMoreData}
+                    hasMoreData={hasMoreData}
+                    isLoading={isLoading}
+                  />
+                ) : (
+                  <EmptyConversation />
+                )}
               </div>
               <div className="grow-customer-details-body-right-conversations-container">
                 <span className="primary-font-semibold seller-font-size-medium">
                   Closed Conversations
                 </span>
-                <GrowCustomerDetailsConversationsList
-                  data={conversationsData?.filter(
-                    (data) => data?.status === 'Close'
-                  )}
-                  onScroll={onScroll}
-                  setShowCustomerConversations={setShowCustomerConversations}
-                  setConversationId={setConversationId}
-                  lastItemRef={lastItemRef}
-                  loadMoreData={loadMoreData}
-                />
+                {conversationsData?.filter((data) => data?.status === 'Close')
+                  .length > 0 ? (
+                  <GrowCustomerDetailsConversationsList
+                    data={conversationsData?.filter(
+                      (data) => data?.status === 'Close'
+                    )}
+                    onScroll={onScroll}
+                    setShowCustomerConversations={setShowCustomerConversations}
+                    setConversationId={setConversationId}
+                    lastItemRef={lastItemRef}
+                    loadMoreData={loadMoreData}
+                  />
+                ) : (
+                  <EmptyConversation />
+                )}
               </div>
             </>
           )}

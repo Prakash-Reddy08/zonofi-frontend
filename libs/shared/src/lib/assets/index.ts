@@ -799,6 +799,9 @@ import DragHandleBlack from './svgs/drag-handle-black.svg';
 import AddTeamMember from './svgs/add-team-members.svg';
 import ClockIcon from './svgs/clock-icon.svg';
 import RaisedByPerson from './svgs/raised-by-person.svg';
+import AssignTeamMemberBtn from './svgs/assign-team-members.svg';
+
+import EmptyConversation from './pngs/empty-conversation.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -953,6 +956,7 @@ export const SHARED_PNGS = {
   ZonoMoneySimulatorFooter,
   WabaSetupNudgeIcon,
   SFTPIcon,
+  EmptyConversation,
 };
 
 export const SHARED_SVGS = {
@@ -1595,6 +1599,7 @@ export const SHARED_SVGS = {
   AddTeamMember,
   ClockIcon,
   RaisedByPerson,
+  AssignTeamMemberBtn,
 };
 
 export * from './svgs/sidebar-icons';

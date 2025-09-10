@@ -21,16 +21,8 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
     TemplateComponents
   );
   return (
-    <div
-      className={`message-with-avatar ${
-        props.message?.source === 'system' ? 'right' : 'left'
-      }`}
-    >
-      <div
-        className={`message-card primary-font-regular ${
-          stats && stats?.error ? 'error' : ''
-        }`}
-      >
+    <div className="message-with-avatar">
+      <div className="message-card primary-font-regular">
         <div className="msg-avatar">
           {isWhatsapp ? (
             <img
@@ -40,7 +32,7 @@ export const MessageCard: React.FC<ConversationMessageProps> = ({
               width={40}
             />
           ) : (
-            <Avatar id={userId} title={userName} />
+            <Avatar id={userId} title={userName} size={32} />
           )}
         </div>
         <div className="msg-contents">

@@ -21,9 +21,6 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     sendMessage,
     handleInputChange: onInputChange,
     text,
-    isValidInputText,
-    loader,
-    inputDisabled,
   } = useMessageInput({
     channelId,
     conversationId,
@@ -68,39 +65,31 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   return (
-    <div className="message-input">
-      <div className="message-input-icon">
-        <Avatar
-          id={workspace?.id}
-          title={workspace?.profilePic || workspace?.spaceName}
-        />
-      </div>
-      <div
-        className="message-input-input"
-        style={{
-          alignItems: text ? 'flex-end' : 'center',
-        }}
-      >
-        <textarea
-          placeholder={'Add a comment'}
-          className="message-input-input-text-area primary-font-regular"
-          data-testid="message-input"
-          onChange={handleInputChange}
-          onKeyDown={handleKeyPress}
-          ref={inputRef}
-          rows={1}
-          value={text}
-        ></textarea>
-        <div className="message-input-input-right">
-          <img
-            src={SHARED_SVGS.MessageInputRight}
-            alt="Message Input Right"
-            width={18}
-            height={18}
+    <div className="message-input-container">
+      <div className="message-input">
+        <div className="message-input-icon">
+          <Avatar
+            id={workspace?.id}
+            title={workspace?.profilePic || workspace?.spaceName}
+            size={32}
           />
         </div>
-      </div>
-      <button
+        <div className="message-input-input">
+          <span className="message-input-input-label primary-font-semibold seller-font-size-small">
+            {workspace?.user?.firstName}(You)
+          </span>
+          <textarea
+            placeholder={'Add a comment'}
+            className="message-input-input-text-area primary-font-regular seller-font-size-regular"
+            data-testid="message-input"
+            onChange={handleInputChange}
+            onKeyDown={handleKeyPress}
+            ref={inputRef}
+            rows={1}
+            value={text}
+          ></textarea>
+        </div>
+        {/* <button
         aria-label="Send Message Button"
         className="message-input-send"
         onClick={sendMessage}
@@ -116,7 +105,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             color={isValidInputText() ? '#007AFF' : '#626F86'}
           />
         )}
-      </button>
+      </button> */}
+      </div>
     </div>
   );
 };
