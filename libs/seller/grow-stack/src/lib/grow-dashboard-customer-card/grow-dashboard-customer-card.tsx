@@ -2,19 +2,27 @@ import React from 'react';
 import './grow-dashboard-customer-card.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import { ALL_ROUTES } from '@zonofi/shared';
-import { FunnelGroupCustomers } from '@zonofi/seller-rtk-store';
+import {
+  CustomerFunnelGroups,
+  CustomerFunnelResponse,
+  FunnelGroupCustomers,
+} from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
 import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-conversation/grow-dashboard-customer-conversation';
+import { CustomerCardKebabMenu } from '../components/customer-card-kebab-menu/customer-card-kebab-menu';
+import { RemainingFunnelGroups } from '../hooks/use-grow-dashboard-view';
 
 interface GrowDashboardCustomerCardProps {
   data: FunnelGroupCustomers;
   index: number;
+  groupsData?: CustomerFunnelGroups[];
+  remainingFunnelGroups?: RemainingFunnelGroups[];
 }
 
 export const GrowDashboardCustomerCard: React.FC<
   GrowDashboardCustomerCardProps
-> = ({ data, index }) => {
+> = ({ data, index, groupsData, remainingFunnelGroups }) => {
   const draggableId = data.id;
   const navigate = useNavigate();
 
@@ -38,7 +46,7 @@ export const GrowDashboardCustomerCard: React.FC<
             ref={provided.innerRef}
             {...provided.draggableProps}
             className="grow-dashboard-customer-card"
-            onClick={goToDetails}
+            // onClick={goToDetails}
             style={{
               ...provided.draggableProps.style,
               transform: customTransform,
@@ -52,13 +60,19 @@ export const GrowDashboardCustomerCard: React.FC<
               {...provided.dragHandleProps}
             >
               <div className="grow-dashboard-customer-card-top-channel-details">
-                <ZoAvatar
-                  title={data?.name || ''}
-                  variant={AvatarSizeVariants.LARGE}
-                />
-                <div className="grow-dashboard-customer-card-top-channel-details-name primary-font-semibold">
-                  {data?.name || ''}
+                <div className="grow-dashboard-customer-card-top-channel-details-left">
+                  <ZoAvatar
+                    title={data?.name || ''}
+                    variant={AvatarSizeVariants.LARGE}
+                  />
+                  <div className="grow-dashboard-customer-card-top-channel-details-left-name primary-font-semibold">
+                    {data?.name || ''}
+                  </div>
                 </div>
+                <CustomerCardKebabMenu
+                  groupsData={groupsData || []}
+                  remainingFunnelGroups={remainingFunnelGroups || []}
+                />
               </div>
             </div>
             <div className="grow-dashboard-customer-card-bottom">
