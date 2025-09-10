@@ -642,7 +642,7 @@ import ExcelView from './pngs/excel-view.png';
 import GenerationFailedImage from './pngs/generation-failed-image.png';
 import LoadingAnimationLottie from './lotties/loading_animation_lottie.json';
 import PublishOnWhatsapp from './pngs/publish-on-whatsapp.png';
-import PublishOnWhatsappNew from './svgs/publish-on-whatsappNew.svg';
+import PublishOnWhatsappNew from './svgs/publish-on-whatsappNew1.svg';
 import PublishOnCtwa from './pngs/publish-on-ctwa.png';
 import PublishOnCtwaNew from './svgs/publish-on-ctwaNew.svg';
 import FacebookWhiteIcon from './svgs/facebook-icon.svg';
