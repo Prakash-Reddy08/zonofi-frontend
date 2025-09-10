@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlatList, RefreshControl, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import {
   ConversationData,
   dispatch,
@@ -17,6 +17,7 @@ import { ConversationFilterComp } from './conversation-filter-comp';
 import { Strings } from '../../../locales';
 import { FilterSelectionItemOptions } from '../../../types';
 import { useConversationsList } from '../hooks';
+import { LegendList } from '@legendapp/list';
 
 interface ConversationsListProps {
   onMorePress: (val: { id: string; name: string; status: string }) => void;
@@ -65,8 +66,9 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
           icon={<SVGS.NoProduct />}
         />
       ) : (
-        <FlatList
+        <LegendList
           data={conversationsData}
+          estimatedItemSize={180}
           showsVerticalScrollIndicator={false}
           keyExtractor={(item) => item?.conversationId}
           renderItem={({ item }: { item: ConversationData }) => (
