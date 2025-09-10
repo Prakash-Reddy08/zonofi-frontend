@@ -16,7 +16,7 @@ import {
   ThreadsScreenTabs,
 } from '../../types';
 import { Strings } from '../../locales';
-import { ConversationFilterComp } from '../threads-list';
+import { ConversationFilterComp, CustomerFilterComp } from '../threads-list';
 
 interface ThreadsTabNavigatorProps {
   selectedTab: number;
@@ -74,6 +74,7 @@ export const ThreadsTabNavigator = forwardRef(
         data[ThreadsScreenTabs.Customers] = {
           headerText: isBuyerAndSeller ? Strings.PARTIES : Strings.CUSTOMERS,
           hasUnread: customerThreadUnreadCount > 0,
+          chipFilterComp: <CustomerFilterComp />,
         };
 
         data[ThreadsScreenTabs.Groups] = {

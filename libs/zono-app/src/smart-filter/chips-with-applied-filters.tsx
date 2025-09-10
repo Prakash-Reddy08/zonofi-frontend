@@ -11,6 +11,7 @@ interface ChipWithAppliedFiltersProps {
   openFilters: (filter: FilterSelectionItemOptions) => void;
   filterKey: FilterSelectionItemOptions;
   appliedContainerStyle?: ViewStyle;
+  chipFilterItemStyle?: ViewStyle;
 }
 
 export const ChipWithAppliedFilters: React.FC<ChipWithAppliedFiltersProps> = ({
@@ -18,11 +19,12 @@ export const ChipWithAppliedFilters: React.FC<ChipWithAppliedFiltersProps> = ({
   openFilters,
   filterKey,
   appliedContainerStyle,
+  chipFilterItemStyle,
 }) => {
   return (
     <ScrollView
       horizontal
-      contentContainerStyle={[globalStyles.flexRowAlFlexStart]}
+      contentContainerStyle={[globalStyles.flexRowAlCenter]}
       showsHorizontalScrollIndicator={false}
     >
       <ChipFilter
@@ -36,6 +38,7 @@ export const ChipWithAppliedFilters: React.FC<ChipWithAppliedFiltersProps> = ({
         ]}
         hideUnselectedFilters={true}
         openFilters={openFilters}
+        chipFilterItemStyle={chipFilterItemStyle}
       />
       <AppliedFilters
         screen={screen}

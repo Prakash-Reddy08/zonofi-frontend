@@ -6,3 +6,4 @@ export * from './conversations-list';
 export * from './conversation-details';
 export * from './conversation-messsage';
 export * from './hooks';
+export * from './customers-list/customer-filter-comp';

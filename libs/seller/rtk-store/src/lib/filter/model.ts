@@ -379,6 +379,7 @@ export enum ListFilterKeys {
   PaymentType = 'Payment Type',
   DispatchStatus = 'Dispatch Status',
   ConversationStatus = 'Conversation Status',
+  ThreadStatus = 'Thread Status',
 }
 
 export enum SectionFilterKeys {

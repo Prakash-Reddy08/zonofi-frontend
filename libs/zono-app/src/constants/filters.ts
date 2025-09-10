@@ -140,6 +140,13 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       { id: 'Close', value: Strings.CLOSE, selected: false },
     ],
   },
+  [ListFilterKeys.ThreadStatus]: {
+    multiSelect: false,
+    value: [
+      { id: '', value: Strings.ALL, selected: true, isDefault: true },
+      { id: 'unread', value: Strings.UNREAD, selected: false },
+    ],
+  },
 };
 
 enum SortFilterKeys {
