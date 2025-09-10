@@ -1639,6 +1639,7 @@ export interface LedgerCustomerResponse {
     sNo: number;
     inviteId: string;
     customerName: string;
+    customerFirmName: string;
     customerCode: string;
     creditLimit: number;
     outstandingAmount: number;

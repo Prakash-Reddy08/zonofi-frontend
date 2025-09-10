@@ -243,8 +243,8 @@ export const SchemesScreen: React.FC = () => {
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
-          cfaFilter: findCfaId(),
-          divisionFilter: divisionFilter,
+          cfaFilter: cfaFilter ?? [],
+          divisionFilter: divisionFilter ?? [],
         },
         ...filter,
       },
@@ -695,6 +695,7 @@ export const SchemesScreen: React.FC = () => {
                 listInputItemOptions: [
                   ListInputItemOptions.schemeActiveStatus,
                   ListInputItemOptions.schemeType,
+                  ListInputItemOptions.cfa,
                   response?.data?.division?.length > 0
                     ? ListInputItemOptions.divisions
                     : null,

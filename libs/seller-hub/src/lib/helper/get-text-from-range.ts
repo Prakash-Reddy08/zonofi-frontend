@@ -28,5 +28,9 @@ export const getTextFromRange = (range: DateRangeState): string => {
     }
   }
 
-  return `${startDate.format('DD MMM, YY')} - ${endDate.format('DD MMM, YY')}`;
+  return `${startDate.format('DD MMM, YY')} ${
+    startDate.format('DD MMM, YY') === endDate.format('DD MMM, YY')
+      ? ''
+      : `- ${endDate.format('DD MMM, YY')}`
+  }`;
 };

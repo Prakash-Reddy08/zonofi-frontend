@@ -1,10 +1,24 @@
 import React from 'react';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { GrowDashboardGroupContainer } from '../grow-dashboard-group-container/grow-dashboard-group-container';
-import { useGrowDashboardView } from '../hooks/use-grow-dashboard-view';
-import { LoadingSpinner } from '@zonofi/shared';
+import {
+  FunnelTypeEnum,
+  useGrowDashboardView,
+} from '../hooks/use-grow-dashboard-view';
+import {
+  LoadingSpinner,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  WarningModal,
+} from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
-
+import {
+  CreateGroupDrawer,
+  GroupsWorkflowsDrawer,
+} from '@zonofi/commerce-groups-stack';
+import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
+import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
+import { GrowFilters } from '../grow-filters/grow-filters';
 interface GrowDashboardMarketingViewProps {
   id: string;
 }
@@ -21,6 +35,28 @@ export const GrowDashboardMarketingView: React.FC<
     loadMoreGroupMembers,
   } = useGrowDashboardView({
     funnelId: id,
+    funnelType: FunnelTypeEnum.MARKETING,
+  });
+  const {
+    createGroupDrawerState,
+    setCreateGroupDrawerState,
+    folders,
+    selectedParentFolderId,
+    setSelectedParentFolderId,
+    onCreateFolder,
+    onCreateGroup,
+    onUpdateGroup,
+    workFlowDrawerData,
+    setWorkFlowDrawerData,
+    getKebabMenuOptions,
+    setWarningModal,
+    warningModal,
+    addGroupDrawerData,
+    setAddGroupDrawerData,
+    onCreateNewGroup,
+  } = useGrowDashboardDrawers({
+    funnelId: id,
+    funnelType: FunnelTypeEnum.MARKETING,
   });
 
   if (!items.length) {
@@ -28,47 +64,127 @@ export const GrowDashboardMarketingView: React.FC<
   }
 
   return (
-    <DragDropContext onDragEnd={onDragEnd}>
-      <Droppable droppableId="groups" type="GROUP" direction="horizontal">
-        {(provided) => (
-          <div
-            {...provided.droppableProps}
-            ref={provided.innerRef}
-            className="grow-dashboard-categories-container"
-          >
-            {items.map((data, index) => (
-              <GrowDashboardGroupContainer
-                key={data.groupId}
-                id={data.groupId}
-                categoryName={data?.name}
-                index={index}
-                onLoadMore={loadMoreGroupMembers}
-              >
-                {getGroupAPIResponse?.isFetching ||
-                groupMetadata[data.groupId]?.isLoading ? (
-                  <LoadingSpinner size={'small'} />
-                ) : (
-                  <>
-                    {(groupMembersData[data.groupId] || [])?.map(
-                      (data, index) => (
+    <>
+      <GrowFilters
+        statuses={
+          getGroupAPIResponse?.data?.data?.available_filters?.statuses || []
+        }
+        teamMembers={
+          getGroupAPIResponse?.data?.data?.available_filters?.team_members || []
+        }
+        tags={getGroupAPIResponse?.data?.data?.available_filters?.tags || []}
+        onAddGroup={() => {
+          setAddGroupDrawerData({
+            open: true,
+            id: id,
+          });
+        }}
+        onEditWorkflow={() => {
+          setWorkFlowDrawerData({
+            open: true,
+            id,
+          });
+        }}
+      />
+      <DragDropContext onDragEnd={onDragEnd}>
+        <Droppable droppableId="groups" type="GROUP" direction="horizontal">
+          {(provided) => (
+            <div
+              {...provided.droppableProps}
+              ref={provided.innerRef}
+              className="grow-dashboard-categories-container"
+            >
+              {items?.map((data, index) => (
+                <GrowDashboardGroupContainer
+                  key={data.id}
+                  id={data.id}
+                  categoryName={data?.name}
+                  index={index}
+                  onLoadMore={loadMoreGroupMembers}
+                  getKebabMenuOptions={getKebabMenuOptions}
+                >
+                  {getGroupAPIResponse?.isFetching ||
+                  groupMetadata[data.id]?.isLoading ? (
+                    <LoadingSpinner size={'small'} />
+                  ) : (
+                    <>
+                      {(groupMembersData[data.id] || [])?.map((data, index) => (
                         <GrowDashboardCustomerCard
                           key={data.id}
                           data={data}
                           index={index}
                         />
-                      )
-                    )}
-                    {groupMetadata[data.groupId]?.isFetchingNew ? (
-                      <LoadingSpinner size={'small'} />
-                    ) : null}
-                  </>
-                )}
-              </GrowDashboardGroupContainer>
-            ))}
-            {provided.placeholder}
-          </div>
-        )}
-      </Droppable>
-    </DragDropContext>
+                      ))}
+                      <div className="grow-dashboard-load-more-btn">
+                        {groupMetadata[data.id]?.isFetchingNew ? (
+                          <LoadingSpinner size={'small'} />
+                        ) : (
+                          'Load more... (20 remaining)'
+                        )}
+                      </div>
+                    </>
+                  )}
+                </GrowDashboardGroupContainer>
+              ))}
+              {provided.placeholder}
+              <div
+                className="grow-dashboard-categories-container-add-group"
+                onClick={onCreateNewGroup}
+              >
+                <img src={SHARED_SVGS.AddCircleIcon} alt="" /> Add New Group
+              </div>
+            </div>
+          )}
+        </Droppable>
+      </DragDropContext>
+      {createGroupDrawerState?.open && (
+        <CreateGroupDrawer
+          createGroupDrawerState={createGroupDrawerState}
+          setCreateGroupDrawerState={setCreateGroupDrawerState}
+          selectedCustomerGroupType={'CUSTOMER_LIFE_CYCLE'}
+          folders={folders}
+          onCreateFolder={onCreateFolder}
+          onCreateGroup={onCreateGroup}
+          onUpdateGroup={onUpdateGroup}
+          selectedGroupId={selectedParentFolderId}
+          setSelectedGroupId={setSelectedParentFolderId}
+        />
+      )}
+      {workFlowDrawerData?.open && (
+        <GroupsWorkflowsDrawer
+          onCloseDrawer={() => {
+            setWorkFlowDrawerData({
+              open: false,
+              id: '',
+            });
+          }}
+          openWorkflowDrawer={workFlowDrawerData?.open}
+          folders={folders}
+          customerGroupId={workFlowDrawerData?.id}
+          setCreateGroupDrawerState={setCreateGroupDrawerState}
+        />
+      )}
+      {warningModal?.open && (
+        <WarningModal
+          open={warningModal?.open}
+          onClose={() => setWarningModal({ ...warningModal, open: false })}
+          heading={warningModal?.heading}
+          content={warningModal?.description}
+          primaryButton={{
+            text: 'Delete',
+            onPress: () => {
+              warningModal?.onClick && warningModal?.onClick();
+              setWarningModal({ ...warningModal, open: false });
+            },
+          }}
+          cancelButton={{
+            text: 'Cancel',
+            onPress: () => setWarningModal({ ...warningModal, open: false }),
+          }}
+          warningIcon={SHARED_PNGS.DeleteFolder}
+        />
+      )}
+      {addGroupDrawerData?.open && <AddGroupDrawer onCloseDrawer={() => {}} />}
+    </>
   );
 };

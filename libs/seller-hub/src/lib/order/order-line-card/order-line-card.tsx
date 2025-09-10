@@ -92,6 +92,9 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
         OrderProductUpdateType.QUANTITY
       );
     }
+    if (navigator.vibrate) {
+      navigator.vibrate(50);
+    }
   };
 
   const onPlusPress = () => {
@@ -102,6 +105,9 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
       },
       OrderProductUpdateType.QUANTITY
     );
+    if (navigator.vibrate) {
+      navigator.vibrate(50);
+    }
   };
 
   const onInputQuantityUpdate = () => {

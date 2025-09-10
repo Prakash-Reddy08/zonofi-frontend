@@ -1,5 +1,6 @@
 import { getConfigValue } from '@zonofi/common';
 import {
+  getActionToastData,
   getPaginationKey,
   getRefreshToken,
   getSearchKey,
@@ -25,6 +26,7 @@ export const useMessageBots = () => {
 
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
+  const actionToastData = useAppSelector(getActionToastData);
 
   const [listBotsAPI, listBotsAPIResponse] = useLazyListMessageBotsQuery();
   const [deleteMessageBotAPI, deleteMessageBotAPIResponse] =
@@ -122,5 +124,6 @@ export const useMessageBots = () => {
     setSelectedTab,
     handleKeyEnter,
     onCancelSearch,
+    actionToastData,
   };
 };

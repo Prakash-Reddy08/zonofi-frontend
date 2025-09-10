@@ -24,6 +24,11 @@ const base64ToPdfUri = (base64: string): string =>
 const getBaseFileName = (fileName: string): string =>
   fileName?.split('.').slice(0, -1).join('.') || 'unknown';
 
+const getUploadFileName = (
+  fileName: string,
+  isSftpUpload: boolean = false
+): string => (isSftpUpload ? fileName : getBaseFileName(fileName));
+
 const createPresignedUrlMap = (
   presignedUrls: PresignedUrlResponse[]
 ): Map<string, string> =>
@@ -84,17 +89,18 @@ export const useUploadFiles = () => {
   const uploadFileChunk = async (
     chunk: LocalFile[],
     presignedUrlMap: Map<string, string>,
-    folderPath: string
+    folderPath: string,
+    isSftpUpload: boolean = false
   ): Promise<UploadStatus[]> => {
     const uploadStatus: UploadStatus[] = [];
 
     for (const file of chunk) {
-      const baseFileName = getBaseFileName(file.fileName);
-      const presignedUrl = presignedUrlMap.get(baseFileName);
+      const keyFileName = getUploadFileName(file.fileName, isSftpUpload);
+      const presignedUrl = presignedUrlMap.get(keyFileName);
 
       if (!presignedUrl) {
         console.warn(
-          `No presigned URL found for file: ${file.fileName} (base: ${baseFileName})`
+          `No presigned URL found for file: ${file.fileName} (key: ${keyFileName})`
         );
         uploadStatus.push({ fileName: file.fileName, status: 'notSynced' });
         continue;
@@ -174,7 +180,9 @@ export const useUploadFiles = () => {
         );
 
         for (const chunk of fileChunks) {
-          const fileNames = chunk.map((file) => getBaseFileName(file.fileName));
+          const fileNames = chunk.map((file) =>
+            getUploadFileName(file.fileName, isSftpUpload)
+          );
 
           const uploadResponse = await uploadDocument({
             params: {
@@ -202,7 +210,8 @@ export const useUploadFiles = () => {
           const chunkUploadStatus = await uploadFileChunk(
             chunk,
             presignedUrlMap,
-            folderPath!
+            folderPath!,
+            isSftpUpload
           );
           allUploadStatus.push(...chunkUploadStatus);
         }

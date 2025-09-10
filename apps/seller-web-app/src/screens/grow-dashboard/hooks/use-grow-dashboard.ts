@@ -1,3 +1,4 @@
+import { GrowDashboardTabs } from '@zonofi/grow-stack';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -6,7 +7,8 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 export const useGrowDashboard = () => {
-  const [activeTab, setActiveTab] = useState(1);
+  const [activeTabId, setActiveTabId] = useState<string>('');
+  const [tabs, setTabs] = useState<GrowDashboardTabs[]>([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerFunnelsAPI, getCustomerFunnelAPIResponse] =
     useLazyGetCustomerFunnelsQuery();
@@ -16,7 +18,8 @@ export const useGrowDashboard = () => {
       marketingId: '',
       conversationId: '',
     };
-    getCustomerFunnelAPIResponse?.data?.forEach((i) => {
+
+    getCustomerFunnelAPIResponse?.data?.data?.funnels?.forEach((i) => {
       if (i.name === 'Marketing') {
         data['marketingId'] = i.id;
       }
@@ -27,6 +30,14 @@ export const useGrowDashboard = () => {
         data['conversationId'] = i.id;
       }
     });
+    setTabs(
+      [...(getCustomerFunnelAPIResponse?.data?.data?.funnels || [])].sort(
+        (a, b) => a.sequence - b.sequence
+      )
+    );
+    setActiveTabId(
+      (getCustomerFunnelAPIResponse?.data?.data?.funnels || [])?.[0]?.id || ''
+    );
     return data;
   }, [getCustomerFunnelAPIResponse]);
   useEffect(() => {
@@ -35,11 +46,13 @@ export const useGrowDashboard = () => {
     });
   }, []);
   return {
-    activeTab,
-    setActiveTab,
+    activeTabId,
+    setActiveTabId,
     salesId,
     marketingId,
     conversationId,
     getCustomerFunnelAPIResponse,
+    tabs,
+    setTabs,
   };
 };

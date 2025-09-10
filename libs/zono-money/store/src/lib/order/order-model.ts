@@ -1147,3 +1147,32 @@ export interface AddressParam {
   name: string;
   url: string;
 }
+
+export interface JsonSchema {
+  type: string;
+  required?: string[];
+  format?: string;
+  properties?: Record<string, JsonSchema>;
+  maxLength?: number;
+  minLength?: number;
+}
+
+export interface FieldDefinition {
+  required: boolean;
+  type: string;
+  format?: string;
+  constraints?: {
+    maxLength?: number;
+    minLength?: number;
+  };
+}
+
+export type SchemaFields = Record<string, FieldDefinition>;
+
+export interface CreateOrderNoteRequest {
+  sellerWorkspaceId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: JsonSchema;
+}

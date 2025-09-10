@@ -95,7 +95,7 @@ export const LedgerCustomerScreen: React.FC = () => {
           <ZoCustomerDetails
             customer={{
               id: item?.inviteId,
-              companyName: item?.customerName,
+              companyName: item?.customerFirmName || 'N/A',
               customerName: item?.customerName || 'N/A',
               isLocked: false,
             }}

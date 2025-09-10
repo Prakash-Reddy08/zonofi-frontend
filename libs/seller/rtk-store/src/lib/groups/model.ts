@@ -10,6 +10,21 @@ export enum TransitionRuleType {
   PREVENT_ALL_FROM = 'PREVENT_ALL_FROM', // Prevent movement from toGroup to all other groups
 }
 
+export interface CustomerGroupRules {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  segmentId: string;
+  groupId: string;
+  metricPeriod: string;
+  operator: string;
+  metricValue: string;
+  sequence: number;
+  groupOperator: string;
+  metricId: string;
+  query: string;
+}
+
 export interface CustomerGroupListItem {
   id: string;
   createdDate: string;
@@ -25,6 +40,7 @@ export interface CustomerGroupListItem {
   isDefaultLifeCycle: boolean;
   customerCount: number;
   segmentLastRefreshedAt: string;
+  customerGroupRules?: CustomerGroupRules[];
 }
 
 interface CustomerGroupItem {
@@ -362,20 +378,7 @@ export interface GetGroupByIdResponse {
   isActive: boolean;
   isAutomatic: boolean;
   isDefaultLifeCycle: boolean;
-  customerGroupRules: {
-    id: string;
-    createdDate: string;
-    updatedDate: string;
-    segmentId: string;
-    groupId: string;
-    metricPeriod: string;
-    operator: string;
-    metricValue: string;
-    sequence: number;
-    groupOperator: string;
-    metricId: string;
-    query: string;
-  }[];
+  customerGroupRules: CustomerGroupRules[];
 }
 export interface GetGroupByIdRequest {
   sellerWorkspaceId: string;

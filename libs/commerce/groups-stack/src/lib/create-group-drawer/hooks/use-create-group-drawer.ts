@@ -121,36 +121,34 @@ export const useCreateGroup = ({
   }, [createGroupDrawerState]);
 
   React.useEffect(() => {
-    if (createGroupDrawerState?.type === 'CUSTOMER_LIFE_CYCLE') {
-      if (groupId && !_.isEmpty(groupId)) {
-        getGroupById({
-          sellerWorkspaceId: workspaceId,
-          groupId,
-        });
-      } else {
-        setGroupName('');
-        setGroupDescription('');
-        setEmoji('😊');
-        onChange('segmentRules', [
-          {
-            id: uuidv4(),
-            metricId: '',
-            metricPeriod: '',
-            operator: '',
-            metricValue: '',
-            metricName: '',
-            valueFrom: '',
-            valueTo: '',
-            sequence: 1,
-            groupOperator: 'AND',
-          },
-        ]);
-      }
-      getAllMetrics({
+    if (groupId && !_.isEmpty(groupId)) {
+      getGroupById({
         sellerWorkspaceId: workspaceId,
-        active: true,
+        groupId,
       });
+    } else {
+      setGroupName('');
+      setGroupDescription('');
+      setEmoji('😊');
+      onChange('segmentRules', [
+        {
+          id: uuidv4(),
+          metricId: '',
+          metricPeriod: '',
+          operator: '',
+          metricValue: '',
+          metricName: '',
+          valueFrom: '',
+          valueTo: '',
+          sequence: 1,
+          groupOperator: 'AND',
+        },
+      ]);
     }
+    getAllMetrics({
+      sellerWorkspaceId: workspaceId,
+      active: true,
+    });
   }, [createGroupDrawerState]);
 
   React.useEffect(() => {
@@ -195,6 +193,7 @@ export const useCreateGroup = ({
     ) {
       const segmentRules = getGroupByIdReponse?.data?.customerGroupRules?.map(
         (item) => ({
+          id: item?.id,
           metricId: item?.metricId,
           metricPeriod:
             metricOptions?.metrics &&
@@ -220,29 +219,35 @@ export const useCreateGroup = ({
         setSelectedGroupId(getGroupByIdReponse?.data?.parentId);
       setGroupName(getGroupByIdReponse?.data?.name);
       setGroupDescription(getGroupByIdReponse?.data?.description);
-      setIsAutomatic(getGroupByIdReponse?.data?.isAutomatic);
+      setIsAutomatic(
+        createGroupDrawerState.type === 'CUSTOMER_LIFE_CYCLE'
+          ? getGroupByIdReponse?.data?.isAutomatic
+          : false
+      );
       setEmoji(getGroupByIdReponse?.data?.emojiId);
-      setSegmentDetailsState({
-        name: getGroupByIdReponse?.data?.name,
-        description: getGroupByIdReponse?.data?.description,
-        segmentRules:
-          segmentRules?.length > 0
-            ? segmentRules
-            : [
-                {
-                  id: uuidv4(),
-                  metricId: '',
-                  metricPeriod: '',
-                  operator: '',
-                  metricValue: '',
-                  metricName: '',
-                  valueFrom: '',
-                  valueTo: '',
-                  sequence: 1,
-                  groupOperator: 'AND',
-                },
-              ],
-      });
+      if (createGroupDrawerState.type === 'CUSTOMER_LIFE_CYCLE') {
+        setSegmentDetailsState({
+          name: getGroupByIdReponse?.data?.name,
+          description: getGroupByIdReponse?.data?.description,
+          segmentRules:
+            segmentRules?.length > 0
+              ? segmentRules
+              : [
+                  {
+                    id: uuidv4(),
+                    metricId: '',
+                    metricPeriod: '',
+                    operator: '',
+                    metricValue: '',
+                    metricName: '',
+                    valueFrom: '',
+                    valueTo: '',
+                    sequence: 1,
+                    groupOperator: 'AND',
+                  },
+                ],
+        });
+      }
     }
   }, [getGroupByIdReponse, metricOptions]);
 
