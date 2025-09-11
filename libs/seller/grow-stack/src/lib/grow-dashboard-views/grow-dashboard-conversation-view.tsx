@@ -57,9 +57,15 @@ export const GrowDashboardConversationView: React.FC<
                         index={index}
                       />
                     ))}
-                    {groupMetadata[data.id]?.isFetchingNew ? (
-                      <LoadingSpinner size={'small'} />
-                    ) : null}
+                    {(groupMembersData[data.id] || []).length > 0 && (
+                      <div className="grow-dashboard-load-more-btn">
+                        {groupMetadata[data.id]?.isFetchingNew ? (
+                          <LoadingSpinner size={'small'} />
+                        ) : (
+                          'Load more... (20 remaining)'
+                        )}
+                      </div>
+                    )}
                   </>
                 )}
               </GrowDashboardGroupContainer>

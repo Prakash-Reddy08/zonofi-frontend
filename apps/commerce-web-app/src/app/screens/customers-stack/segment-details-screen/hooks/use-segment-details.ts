@@ -118,11 +118,17 @@ export const useSegmentDetails = () => {
       ...(searchKey ? { searchKey } : {}),
       rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
         ...(segmentDetailsState?.segmentRules?.length > 0
-          ? { groupOperator: item?.groupOperator }
+          ? {
+              groupOperator:
+                segmentDetailsState?.segmentRules?.length === index + 1
+                  ? segmentDetailsState?.segmentRules[index - 1]?.groupOperator
+                  : item?.groupOperator,
+            }
           : {}),
         sourceColumn: getAllMetricsReponse?.data?.find(
           (x) => x?.id === item?.metricId
         )?.sourceColumn,
+        sequence: index + 1,
         operator: item?.operator,
         value:
           item?.operator === 'BETWEEN'
@@ -338,25 +344,30 @@ export const useSegmentDetails = () => {
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
         customerGroupType: 'DYNAMIC_SEGMENT',
-        customerGroupRules: segmentDetailsState?.segmentRules?.map((item) => ({
-          // id: item.id,
-          metricId: item.metricId,
-          metricPeriod:
-            metricOptions?.metrics &&
-            metricOptions?.metrics[item.metricId]?.requiresTimePeriod
-              ? item?.metricPeriod
-              : null,
-          operator: item.operator,
-          metricValue:
-            item?.metricValue && !_.isEmpty(item?.metricValue)
-              ? item?.metricValue
-              : `${item?.valueFrom},${item?.valueTo}`,
-          ...(item.operator === 'BETWEEN'
-            ? { valueFrom: item?.metricValue }
-            : { metricValue: item?.metricValue }),
-          sequence: item?.sequence,
-          groupOperator: item.groupOperator,
-        })),
+        customerGroupRules: segmentDetailsState?.segmentRules?.map(
+          (item, index) => ({
+            // id: item.id,
+            metricId: item.metricId,
+            metricPeriod:
+              metricOptions?.metrics &&
+              metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+                ? item?.metricPeriod
+                : null,
+            operator: item.operator,
+            metricValue:
+              item?.metricValue && !_.isEmpty(item?.metricValue)
+                ? item?.metricValue
+                : `${item?.valueFrom},${item?.valueTo}`,
+            ...(item.operator === 'BETWEEN'
+              ? { valueFrom: item?.metricValue }
+              : { metricValue: item?.metricValue }),
+            sequence: index + 1,
+            groupOperator:
+              segmentDetailsState?.segmentRules?.length === index + 1
+                ? segmentDetailsState?.segmentRules[index - 1]?.groupOperator
+                : item?.groupOperator,
+          })
+        ),
       },
     });
   };
@@ -372,26 +383,31 @@ export const useSegmentDetails = () => {
         isDefaultLifeCycle: false,
         isAutomatic: true,
         customerGroupType: 'DYNAMIC_SEGMENT',
-        customerGroupRules: segmentDetailsState?.segmentRules?.map((item) => ({
-          ...(getSegmentByIdReponse?.data?.customerGroupRules
-            ?.map((x) => x?.id)
-            .includes(item?.id)
-            ? { id: item?.id }
-            : {}),
-          segmentId,
-          metricPeriod: metricOptions?.metrics[item.metricId]
-            ?.requiresTimePeriod
-            ? item?.metricPeriod
-            : null,
-          operator: item?.operator,
-          metricValue:
-            item?.metricValue && !_.isEmpty(item?.metricValue)
-              ? item?.metricValue
-              : `${item?.valueFrom},${item?.valueTo}`,
-          sequence: item?.sequence,
-          groupOperator: item?.groupOperator ?? 'AND',
-          metricId: item?.metricId,
-        })),
+        customerGroupRules: segmentDetailsState?.segmentRules?.map(
+          (item, index) => ({
+            ...(getSegmentByIdReponse?.data?.customerGroupRules
+              ?.map((x) => x?.id)
+              .includes(item?.id)
+              ? { id: item?.id }
+              : {}),
+            segmentId,
+            metricPeriod: metricOptions?.metrics[item.metricId]
+              ?.requiresTimePeriod
+              ? item?.metricPeriod
+              : null,
+            operator: item?.operator,
+            metricValue:
+              item?.metricValue && !_.isEmpty(item?.metricValue)
+                ? item?.metricValue
+                : `${item?.valueFrom},${item?.valueTo}`,
+            sequence: index + 1,
+            groupOperator:
+              segmentDetailsState?.segmentRules?.length === index + 1
+                ? segmentDetailsState?.segmentRules[index - 1]?.groupOperator
+                : item?.groupOperator,
+            metricId: item?.metricId,
+          })
+        ),
       },
     });
   };

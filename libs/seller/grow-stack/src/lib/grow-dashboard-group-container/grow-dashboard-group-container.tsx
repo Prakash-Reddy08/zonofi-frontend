@@ -6,7 +6,7 @@ import {
   KebabMenuProps,
 } from '@zonofi/zo-components';
 import { Draggable, Droppable } from '@hello-pangea/dnd';
-
+import { SHARED_SVGS } from '@zonofi/shared';
 interface GrowDashboardGroupContainerProps {
   children: React.ReactNode;
   categoryName: string;
@@ -57,9 +57,11 @@ export const GrowDashboardGroupContainer: React.FC<
               <div className="grow-dashboard-group-container-header-name primary-font-semibold">
                 {categoryName}
               </div>
-              {/* <div className="grow-dashboard-group-container-header-count primary-font-bold">
-              {count}
-            </div> */}
+              <img
+                alt=""
+                src={SHARED_SVGS.DragHandleBlack}
+                className="grow-dashboard-group-container-drag-icon"
+              />
               <KebabMenu options={getKebabMenuOptions?.(id) || []} />
             </div>
 

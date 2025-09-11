@@ -1126,7 +1126,10 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                             rules?.metricName ===
                             'Number of days since last order'
                               ? ''
-                              : ``
+                              : rules.metricPeriod &&
+                                !_.isNull(rules.metricPeriod)
+                              ? `in Last ${rules.metricPeriod} days`
+                              : ''
                           }`}
                           fontSize="14px"
                           style={{
@@ -1250,13 +1253,20 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                       isAutomatic &&
                       createGroupDrawerState.type === 'CUSTOMER_LIFE_CYCLE'
                         ? segmentDetailsState?.segmentRules?.map(
-                            ({ id, ...rest }) => ({
+                            ({ id, ...rest }, index) => ({
                               ...rest,
+                              sequence: index + 1,
                               metricPeriod: metricOptions?.metrics?.[
                                 rest?.metricId
                               ]?.requiresTimePeriod
                                 ? rest.metricPeriod
                                 : null,
+                              groupOperator:
+                                segmentDetailsState?.segmentRules?.length ===
+                                index + 1
+                                  ? segmentDetailsState?.segmentRules[index - 1]
+                                      ?.groupOperator
+                                  : rest?.groupOperator,
                             })
                           )
                         : [],

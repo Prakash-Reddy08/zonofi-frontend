@@ -193,7 +193,7 @@ export interface Product {
   isModified?: boolean;
 }
 
-interface ProductSegment {
+export interface ProductSegment {
   segmentId: string;
   segmentName: string;
 }
@@ -690,6 +690,7 @@ export interface DownloadProductListRequest {
     skuCode: string;
     sortDirection: string;
     sortBy: string;
+    segmentIds?: string[];
     inventoryFilter: string;
     stockFilter: string;
     divisionIds: any[];

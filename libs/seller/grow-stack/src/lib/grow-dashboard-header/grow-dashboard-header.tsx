@@ -64,7 +64,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
           <img
             src={SHARED_SVGS.SettingsBlack}
             alt=""
-            onClick={() => setShowManageTabs(true)}
+            onClick={() => setShowManageTabs((prev) => !prev)}
           />
 
           {showManageTabs && (

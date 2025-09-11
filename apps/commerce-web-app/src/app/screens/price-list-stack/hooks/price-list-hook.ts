@@ -517,7 +517,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       const segmentValue =
         responseData?.segments?.map((segment, index) => {
           return {
-            id: index?.toString(),
+            id: segment.channelId,
             name: segment.channelName,
           };
         }) ?? [];

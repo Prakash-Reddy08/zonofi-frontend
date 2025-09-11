@@ -7,6 +7,7 @@ import {
   colors,
   ThemeContext,
   CustomBeacon,
+  globalStyles,
 } from '@zonofi/shared';
 import {
   Facet,
@@ -131,40 +132,63 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             </>
           ) : null}
         </div>
-        <span className="product-title-with-image-categories  primary-font-regular"></span>
 
-        <span
-          className="product-title-with-image-categories  primary-font-regular"
-          style={{ gap: '4px' }}
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+          }}
         >
-          {/* {product?.categories?.map(
+          <span
+            className="product-title-with-image-categories  primary-font-regular"
+            style={{ gap: '6px' }}
+          >
+            {visibleSegments.map((item, index) =>
+              item ? (
+                <SegmentItem key={index} mainText={item.segmentName} />
+              ) : null
+            )}
+            {moreSegments.length > 0 && <MoreSegments tags={moreSegments} />}
+          </span>
+          {product?.segments && product?.segments?.length > 0 && (
+            <div
+              style={{
+                width: 2,
+                height: 20,
+                backgroundColor: '#D9D9D9',
+                marginLeft: 8,
+                marginRight: 8,
+                display: 'inline-block',
+              }}
+            />
+          )}
+
+          <span
+            className="product-title-with-image-categories  primary-font-regular"
+            style={{ gap: '4px' }}
+          >
+            {/* {product?.categories?.map(
             (item: any) =>
               item &&
               getTagItem(item['categoryName'], 20, false, false, () => null)
           )} */}
 
-          {isEmpty(visibleTags) && (
-            <CategoriesModal productId={product?.productId || 0} />
-          )}
+            {isEmpty(visibleTags) && (
+              <CategoriesModal productId={product?.productId || 0} />
+            )}
 
-          {visibleSegments.map((item, index) =>
-            item ? (
-              <SegmentItem key={index} mainText={item.segmentName} />
-            ) : null
-          )}
-          {moreTags.length > 0 && <MoreSegments tags={moreSegments} />}
+            {visibleTags.map((item, index) =>
+              item ? (
+                <TagItem
+                  key={index}
+                  mainText={_.startCase(_.toLower(item.categoryName))}
+                />
+              ) : null
+            )}
 
-          {visibleTags.map((item, index) =>
-            item ? (
-              <TagItem
-                key={index}
-                mainText={_.startCase(_.toLower(item.categoryName))}
-              />
-            ) : null
-          )}
-
-          {moreTags.length > 0 && <MoreCategories tags={moreTags} />}
-        </span>
+            {moreTags.length > 0 && <MoreCategories tags={moreTags} />}
+          </span>
+        </div>
       </div>
       {activeTourTooltipIndex === 1 &&
         isTourActive &&
@@ -196,7 +220,7 @@ const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
       <span
         style={{
           color: bgColor?.color ?? colors.white.color,
-          fontSize: 12,
+          fontSize: 10,
           ...theme.fontConfig.regular,
         }}
       >
@@ -221,7 +245,7 @@ const SegmentItem: React.FC<{ mainText: string }> = ({ mainText }) => {
       <div
         style={{
           color: colors.white.color,
-          fontSize: 12,
+          fontSize: 10,
           ...theme.fontConfig.regular,
         }}
       >

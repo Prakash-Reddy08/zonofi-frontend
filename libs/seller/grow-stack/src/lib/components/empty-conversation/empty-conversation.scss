@@ -1,0 +1,22 @@
+.empty-conversation-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding-block: 40px;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border-radius: 8px;
+
+  .empty-conversation {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+
+    &-message {
+      color: #8c8c8c;
+    }
+  }
+}
