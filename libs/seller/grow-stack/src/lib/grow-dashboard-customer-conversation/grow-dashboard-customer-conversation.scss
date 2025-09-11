@@ -8,11 +8,13 @@
   background-color: #fff;
   margin: 12px;
   flex: 1;
+
   &-right {
     display: flex;
     flex-direction: column;
     gap: 4px;
     flex: 1;
+
     &-top {
       font-size: 16px;
       color: #454545;
@@ -23,6 +25,7 @@
       text-overflow: ellipsis;
       word-break: break-word;
     }
+
     &-middle {
       font-size: 12px;
       display: flex;

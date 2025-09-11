@@ -34,7 +34,11 @@ const CONVERSATION_FILTERS: ChipDataItem[] = [
   { id: ConversationStatusGroup.CLOSED, value: 'Closed', selected: false },
 ];
 
-export const useGetConversationList = () => {
+export const useGetConversationList = ({
+  customerId,
+}: {
+  customerId: string;
+}) => {
   const [fetchConversations, conversationsResponse] =
     useLazyGetConversationsQuery();
   const [fetchStatuses] = useLazyGetConversationStatusesQuery();
@@ -65,9 +69,10 @@ export const useGetConversationList = () => {
           : appliedStatus === 'assigned'
           ? { assignedToMe: true }
           : { category: appliedStatus }),
+        customerId: customerId,
       });
     },
-    [appliedDateRange, appliedStatus]
+    [appliedDateRange, appliedStatus, customerId]
   );
 
   useEffect(() => {
@@ -82,8 +87,10 @@ export const useGetConversationList = () => {
     data: conversationsData,
     lastItemRef,
     isPageLoading,
-    nextToken,
     onScroll,
+    loadMoreData,
+    nextToken,
+    hasMoreData,
   } = useTokenizedPaginatedList<ConversationData>({
     fetchDataApiCall: getConversations,
     apiResponseData: conversations,
@@ -144,5 +151,7 @@ export const useGetConversationList = () => {
     setFilterPage,
     showFilter,
     setShowFilter,
+    loadMoreData,
+    hasMoreData,
   };
 };

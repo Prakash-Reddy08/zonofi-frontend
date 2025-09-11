@@ -15,8 +15,39 @@ const updateSW = registerSW({
   },
 });
 
+// Register Firebase Cloud Messaging Service Worker
+const registerFirebaseServiceWorker = async () => {
+  if ('serviceWorker' in navigator) {
+    try {
+      const registration = await navigator.serviceWorker.register(
+        '/seller/firebase-messaging-sw.js'
+      );
+
+      console.log(
+        'Firebase Service Worker registered successfully:',
+        registration
+      );
+
+      // Wait for the service worker to be ready
+      await navigator.serviceWorker.ready;
+      console.log('Firebase Service Worker is ready');
+
+      return registration;
+    } catch (error) {
+      console.error('Firebase Service Worker registration failed:', error);
+      return null;
+    }
+  } else {
+    console.warn('Service workers are not supported in this browser');
+    return null;
+  }
+};
+
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
 );
 
-root.render(<App />);
+// Register Firebase service worker and then render the app
+registerFirebaseServiceWorker().then(() => {
+  root.render(<App />);
+});

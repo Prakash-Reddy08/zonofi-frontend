@@ -28,23 +28,35 @@
   &-body {
     display: flex;
     flex: 1;
-    gap: 15px;
+    gap: 10px;
     overflow: hidden;
 
     &-left {
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      flex: 0.6;
+      flex: 0.65;
       gap: 10px;
     }
 
     &-right {
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      flex: 0.4;
+      overflow: auto;
+      flex: 0.35;
       gap: 10px;
+
+      &-conversations {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+
+        &-container {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+      }
     }
   }
 
@@ -101,9 +113,10 @@
         border: none;
         border-bottom: 1px solid #dfe0e0;
         background-color: inherit;
+        min-width: 230px;
       }
 
-      span:nth-child(1) {
+      &-span {
         width: 150px;
       }
     }
@@ -131,21 +144,19 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    flex: 1;
+
     &-filters {
       display: flex;
       align-items: center;
       gap: 6px;
+
       &-item {
         cursor: pointer;
         border-radius: 50px;
         padding: 4px 8px;
         border: 1px solid #d9d9d9;
       }
-    }
-    &-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
     }
   }
 }

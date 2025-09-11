@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import moment from 'moment';
-import { DateRangeState } from '@zonofi/zono-money-store';
+import { DateRangeState } from '@zonofi/seller-rtk-store';
 import { useUrlDateRange } from './use-url-date-range';
 
 export const useCustomDateRange = (

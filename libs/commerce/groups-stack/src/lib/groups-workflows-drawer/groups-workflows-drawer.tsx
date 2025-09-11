@@ -226,7 +226,11 @@ export const GroupsWorkflowsDrawer: React.FC<GroupsWorkflowsDrawerProps> = ({
                       </span>
                     </Button>
                   }
-                  contentStyles={{ overflow: 'hidden', height: 494 }}
+                  contentStyles={{
+                    overflow: 'hidden',
+                    height: 494,
+                    width: 300,
+                  }}
                   open={transitionHover.id === item?.id && transitionHover.open}
                   event="click"
                   arrow={false}

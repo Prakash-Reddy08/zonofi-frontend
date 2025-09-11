@@ -1,4 +1,4 @@
-import { DateRangeState } from '@zonofi/zono-money-store';
+import { DateRangeState } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { DateRangeKeys } from '../../grow-customer-conversations/types';
 

@@ -457,13 +457,11 @@ export const useWhatsappManager = () => {
   };
 
   useEffect(() => {
-    if (
-      createWabaAccountApiResponse?.data?.message &&
-      createWabaAccountApiResponse?.isError
-    ) {
+    if (createWabaAccountApiResponse?.isError) {
       setErrorHandler({
         text: 'apiFailure',
-        message: createWabaAccountApiResponse?.data?.message,
+        //@ts-ignore
+        message: createWabaAccountApiResponse?.error?.data?.message,
       });
     }
   }, [createWabaAccountApiResponse]);
@@ -490,10 +488,11 @@ export const useWhatsappManager = () => {
         return;
 
       default:
-        setErrorHandler({
-          text: 'apiFailure',
-          message: 'Provided user name or password is incorrect.',
-        });
+      // return;
+      // setErrorHandler({
+      //   text: 'apiFailure',
+      //   message: 'Provided user name or password is incorrect.',
+      // });
     }
 
     createWabaAccountApi({
