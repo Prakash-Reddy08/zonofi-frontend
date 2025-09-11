@@ -34,8 +34,6 @@ export const useGrowCustomerDetailsScreen = () => {
     useLazySearchCustomerQuery();
   const [updateCustomerAPI, updateCustomerAPIResponse] =
     useOrgsUpdateCustomersMutation();
-  const [getGroupsByIdAPI, getGroupsByIdAPIResponse] =
-    useLazyGetAllGroupsQuery();
   const [toggleCustomerStatusAPI, toggleCustomerStatusAPIResponse] =
     useInActiveCustomerMutation();
 
@@ -140,26 +138,6 @@ export const useGrowCustomerDetailsScreen = () => {
       callCustomerDetails();
     }
   }, [updateCustomerAPIResponse, toggleCustomerStatusAPIResponse]);
-
-  useEffect(() => {
-    getGroupsByIdAPI({
-      sellerWorkspaceId: workspaceId,
-      customerGroupTypes: ['CUSTOMER_LIFE_CYCLE'],
-    });
-  }, []);
-
-  useEffect(() => {
-    if (getGroupsByIdAPIResponse?.isSuccess) {
-      setCustomerData((prev) => {
-        return {
-          ...prev,
-          lifecycleGroups: getGroupsByIdAPIResponse?.data?.filter(
-            (i) => i?.groupType === 'CUSTOMER_LIFE_CYCLE'
-          )?.[0]?.folders?.[0]?.customerGroups,
-        };
-      });
-    }
-  }, [getGroupsByIdAPIResponse]);
 
   return {
     onBack,

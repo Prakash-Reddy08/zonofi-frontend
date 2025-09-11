@@ -3,7 +3,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { useGrowCustomerDetailsLedger } from './use-grow-customer-details-ledger';
-import { GrowCustomerDettailsLedgerLifecycle } from './grow-customer-details-ledger-lifecycle';
+import { GrowCustomerDetailsLedgerLifecycle } from './grow-customer-details-ledger-lifecycle';
 
 export const GrowCustomerDetailsLedger: React.FC<{
   customerData: CustomerSearchResponse;
@@ -98,9 +98,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
           Customer Lifecycle Group
         </span>
         <div className="grow-customer-details-divider" />
-        <div className="grow-customer-details-info-column">
-          <GrowCustomerDettailsLedgerLifecycle />
-        </div>
+        <GrowCustomerDetailsLedgerLifecycle customerData={customerData} />
       </div>
     </div>
   );
