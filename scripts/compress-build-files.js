@@ -28,10 +28,7 @@ switch (appName) {
   case 'seller-hub-app':
     patterns = [
       `./dist/apps/seller-hub-app/assets/*.js`,
-      `./dist/apps/seller-hub-app/registerSW.js`,
-      `./dist/apps/seller-hub-app/sw.js`,
-      `./dist/apps/seller-hub-app/workbox-*.js`,
-      `./dist/apps/seller-hub-app/firebase-messaging-sw.js`,
+      `./dist/apps/seller-hub-app/*.js`,
     ];
     break;
 

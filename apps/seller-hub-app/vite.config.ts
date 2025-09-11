@@ -12,10 +12,7 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   filename: 'sw.js',
   injectManifest: {
     swSrc: 'apps/seller-hub-app/public/sw.js',
-    globPatterns: [
-      '**/*.{js,css,html,ico,png,svg}',
-      'firebase-messaging-sw.js',
-    ],
+    globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
   },
   includeAssets: [
@@ -30,12 +27,12 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     description: 'Seller Hub PWA App',
     icons: [
       {
-        src: '/seller/android-chrome-192x192.png',
+        src: '/seller/icon-192x192.png',
         sizes: '192x192',
         type: 'image/png',
       },
       {
-        src: '/seller/android-chrome-512x512.png',
+        src: '/seller/icon-512x512.png',
         sizes: '512x512',
         type: 'image/png',
       },
