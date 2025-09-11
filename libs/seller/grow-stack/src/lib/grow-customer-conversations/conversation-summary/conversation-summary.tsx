@@ -9,6 +9,9 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { GetStatus } from '../../components';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { AssignedTeamMembersModal } from '../assign-team-members-modal/assigned-team-members-modal';
+import { BorderDotStyle } from '@zonofi/seller-design-system';
+import { findTagType } from '../../helpers';
+import { TagsIcon } from '../constants';
 
 interface ConversationSummaryProps extends ConversationData {
   onAssignTeamMember: () => void;
@@ -29,21 +32,22 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
       <div className="conversation-summary-top">
         {summary && (
           <div className="conversation-summary-top-summary primary-font-semibold">
-            {summary}
+            {summary || 'NA'}
           </div>
         )}
-        {tags.length > 0 && (
-          <div className="conversation-summary-top-tags">
-            {tags.map((x, idx) => (
+        <div className="conversation-summary-top-tags">
+          {tags.map((x, idx) => {
+            const tagKey = findTagType(x);
+            return (
               <div
-                className="conversation-summary-top-tags-each primary-font-semibold"
+                className={`conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
                 key={idx}
               >
-                {startCase(camelCase(x))}
+                {TagsIcon[tagKey]} {startCase(camelCase(x))}
               </div>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </div>
       <div className="conversation-summary-divider" />
       <div className="conversation-summary-assignee">
