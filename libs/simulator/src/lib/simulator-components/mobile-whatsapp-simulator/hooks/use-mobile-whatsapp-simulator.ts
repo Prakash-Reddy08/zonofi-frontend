@@ -22,10 +22,11 @@ import {
   getSimulatorInviteId,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMessageListCore } from '@zonofi/chats-common/components/message-list';
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 import { useSearchParams } from 'react-router-dom';
+import { ReplyData } from '../../../common/interface';
 
 export const useMobileWhatsappSimulator = () => {
   const [searchParams] = useSearchParams();
@@ -41,6 +42,7 @@ export const useMobileWhatsappSimulator = () => {
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [msgId, setMsgId] = useState<string>('');
   const [openWelcomeMenu, setOpenWelcomeMenu] = useState<boolean>(false);
+  const [replyData, setReplyData] = useState<ReplyData | null>(null);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(
     getChannelMessages(channelId)
@@ -176,7 +178,7 @@ export const useMobileWhatsappSimulator = () => {
     });
   };
 
-  const updateReduxStateForMessage = (): string => {
+  const updateReduxStateForMessage = (rFor?: string): string => {
     const msgUUID = uuidv4();
     const msg = {
       channel: channelId,
@@ -190,6 +192,7 @@ export const useMobileWhatsappSimulator = () => {
           provider: 'zotok',
           wabaId: 'zotokmockwabaid',
         },
+        ...(rFor ? { rFor: rFor } : {}),
         type: 'text',
         text: msgText?.trim(),
         cAt: Date.now() + '0000',
@@ -211,14 +214,16 @@ export const useMobileWhatsappSimulator = () => {
 
   const sendWhatsappMessage = () => {
     if (!isEmpty(msgText.trim())) {
-      const msgUUID = updateReduxStateForMessage();
+      const msgUUID = updateReduxStateForMessage(replyData && replyData?.msgId);
       publishWhatsappMessage({
         name: customer?.name || '',
         customerPhone: customer?.telephone?.slice(1) || '',
         text: msgText.trim(),
         intent: 'trial',
         _id: msgUUID,
+        ...(replyData ? { contextId: replyData?.msgId } : {}),
       });
+      setReplyData(null);
       setMsgText('');
       scrollToBottom();
 
@@ -247,9 +252,66 @@ export const useMobileWhatsappSimulator = () => {
     }
   };
 
+  const scrollToItem = useCallback(
+    (key: string) => {
+      if (
+        !groupedMessages.some(
+          (msg) => typeof msg === 'object' && msg?.message?._id === key
+        )
+      ) {
+        console.warn('Message not found in allMessages, skipping scroll');
+        return;
+      }
+
+      const ref = chatContainerRef;
+      const item = ref?.current?.querySelector(
+        `[data-key="${key}"]`
+      ) as HTMLElement | null;
+
+      if (item && ref?.current) {
+        const parent = ref.current;
+
+        const parentHeight = parent.clientHeight;
+        const itemTop = item.offsetTop;
+        const itemHeight = item.clientHeight;
+
+        const scrollPosition = itemTop - parentHeight / 2 + itemHeight / 2;
+        parent.scrollTo({
+          top: scrollPosition,
+          behavior: 'smooth',
+        });
+        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        console.warn('Message element not found in DOM, skipping scroll');
+      }
+    },
+    [groupedMessages]
+  );
+
   const sendSampleQuestion = (val: string) => {
     setMsgText(val);
     inputRef?.current?.focus();
+  };
+
+  const clickOnReplyMessage = ({
+    key,
+    msgId,
+    replyForMessage,
+  }: {
+    key: string;
+    msgId: string;
+    replyForMessage: MessageEnvelope;
+  }) => {
+    inputRef?.current?.focus();
+    setReplyData({
+      key: key,
+      msgId: msgId,
+      replyForMessage: replyForMessage,
+    });
+  };
+
+  const closeReplyToMessage = () => {
+    setReplyData(null);
   };
 
   useEffect(() => {
@@ -288,8 +350,14 @@ export const useMobileWhatsappSimulator = () => {
     };
   }, []);
 
+  useEffect(() => {
+    console.log('test: replyData: ', replyData);
+  }, [replyData]);
+
   return {
     chatContainerRef,
+    clickOnReplyMessage,
+    closeReplyToMessage,
     containerRef,
     firmName: workspace?.spaceName || '',
     groupedMessages,
@@ -309,6 +377,8 @@ export const useMobileWhatsappSimulator = () => {
     openWelcomeMenu,
     publishQuickReply,
     publishReaction,
+    replyData,
+    scrollToItem,
     sendSampleQuestion,
     sendWhatsappMessage,
     setMsgText,

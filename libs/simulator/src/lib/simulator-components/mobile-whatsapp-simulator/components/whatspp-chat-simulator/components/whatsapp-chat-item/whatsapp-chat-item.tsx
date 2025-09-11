@@ -8,7 +8,7 @@ import { TemplateButtonTypeEnum } from '@zonofi/common/schema/message/enum';
 import { theme } from '@zonofi/common/theme/theme';
 import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
 
-import React from 'react';
+import React, { useState } from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
@@ -25,6 +25,11 @@ import { JTBD_SVGS } from '../../../../../../assets';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator?: (url: string) => void;
+  clickOnReplyMessage: (val: {
+    key: string;
+    msgId: string;
+    replyForMessage: MessageEnvelope;
+  }) => void;
   envelope: MessageEnvelope;
   key: string;
   onMenuClick: (val: any[], msgId: string) => void;
@@ -34,6 +39,7 @@ interface WhatsappChatItemProps {
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   changeToZonoMoneySimulator,
+  clickOnReplyMessage,
   envelope,
   key,
   onMenuClick,
@@ -63,6 +69,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     TemplateComponents(variant)
   );
   const isTourActive = useAppSelector(getIsTourActive);
+  const [msgHover, setMsgHover] = useState<boolean>(false);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
 
@@ -72,7 +79,28 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
       } primary-font-regular`}
       data-key={msgId}
+      onMouseEnter={() => setMsgHover(true)}
+      onMouseLeave={() => setMsgHover(false)}
+      onClick={() => {
+        clickOnReplyMessage({
+          key: key,
+          msgId: msgId,
+          replyForMessage: envelope,
+        });
+      }}
     >
+      {msgHover && variant === 'sender' && (
+        <div className="chat-item-action">
+          <img
+            src={JTBD_SVGS.ReplyIcon}
+            alt=""
+            className="chat-item-action-icon"
+          />
+          <span className="chat-item-action-text tertiary-font-regular">
+            Reply
+          </span>
+        </div>
+      )}
       <div
         className={`message-template tertiary-font-regular whatsapp-chat-item-body ${
           variant === 'sender' ? 'sender-chat-item' : 'receiver-chat-item'

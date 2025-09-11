@@ -170,3 +170,46 @@
     }
   }
 }
+
+/* Reply View styles */
+
+.message-body {
+  white-space: pre-line;
+  font-family: 'SF-Pro-Display-Regular' !important;
+
+  span {
+    font-family: 'SF-Pro-Display-Regular' !important;
+  }
+}
+
+.reply-view-container {
+  @include flexGap(row, 8px);
+  border-radius: 4px;
+  background: #0000001a;
+  padding: 12px;
+  margin: 6px 6px 0;
+  max-height: 75px;
+
+  .reply-view {
+    overflow: hidden;
+    cursor: pointer;
+    flex: 1;
+
+    .message-container {
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  &-close {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: #0000001e;
+    }
+  }
+}

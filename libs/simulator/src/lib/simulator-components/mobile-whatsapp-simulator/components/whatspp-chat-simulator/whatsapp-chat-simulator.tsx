@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { chatStyles } from '@zonofi/chats-common/styles';
 import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
 import { displayDateTime } from '@zonofi/common/functions/datetime-operations';
@@ -14,54 +14,26 @@ import {
 interface WhatsappChatSimulatorProps {
   changeToZonoMoneySimulator?: (url: string) => void;
   chatContainerRef: React.MutableRefObject<HTMLDivElement | null>;
+  clickOnReplyMessage: (val: {
+    key: string;
+    msgId: string;
+    replyForMessage: MessageEnvelope;
+  }) => void;
   groupedMessages: any[];
   onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
+  scrollToItem: (key: string) => void;
 }
 
 export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
   changeToZonoMoneySimulator,
   chatContainerRef,
+  clickOnReplyMessage,
   groupedMessages,
   onMenuClick,
   publishQuickReply,
+  scrollToItem,
 }) => {
-  const scrollToItem = useCallback(
-    (key: string) => {
-      if (
-        !groupedMessages.some(
-          (msg) => typeof msg === 'object' && msg?.message?._id === key
-        )
-      ) {
-        console.warn('Message not found in allMessages, skipping scroll');
-        return;
-      }
-
-      const ref = chatContainerRef;
-      const item = ref?.current?.querySelector(
-        `[data-key="${key}"]`
-      ) as HTMLElement | null;
-
-      if (item && ref?.current) {
-        const parent = ref.current;
-
-        const parentHeight = parent.clientHeight;
-        const itemTop = item.offsetTop;
-        const itemHeight = item.clientHeight;
-
-        const scrollPosition = itemTop - parentHeight / 2 + itemHeight / 2;
-        parent.scrollTo({
-          top: scrollPosition,
-          behavior: 'smooth',
-        });
-        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else {
-        console.warn('Message element not found in DOM, skipping scroll');
-      }
-    },
-    [groupedMessages]
-  );
-
   const isTyping = useAppSelector(getShowTypingIndicator);
 
   const typingIndicatorBubble = () => {
@@ -103,6 +75,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
           return (
             <WhatsappChatItem
               changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+              clickOnReplyMessage={clickOnReplyMessage}
               envelope={item}
               key={item.timetoken as string}
               onMenuClick={onMenuClick}

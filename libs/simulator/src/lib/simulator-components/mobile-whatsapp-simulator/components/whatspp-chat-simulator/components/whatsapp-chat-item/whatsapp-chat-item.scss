@@ -3,6 +3,36 @@
   min-width: 50px;
   position: relative;
 
+  .chat-item-action {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: absolute;
+    z-index: 9;
+    right: 10px;
+    top: -15px;
+    background: #ffffff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    box-shadow: 0 1px 12px 0 rgba(0, 0, 0, 0.18);
+    cursor: pointer;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
+
+    &-icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    &-text {
+      font-size: 14px;
+      line-height: 18px;
+      color: #262626;
+    }
+  }
+
   &-extra {
     font-size: 16px;
     line-height: 28px;

@@ -9,6 +9,7 @@ import {
 } from './components';
 import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { WhatsappChatSimulator } from './components/whatspp-chat-simulator/whatsapp-chat-simulator';
+import { ReplyView } from '@zonofi/chats-web/message-template/reply-view';
 
 interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator?: (url: string) => void;
@@ -19,6 +20,8 @@ export const MobileWhatsappSimulator: React.FC<
 > = ({ changeToZonoMoneySimulator }) => {
   const {
     chatContainerRef,
+    clickOnReplyMessage,
+    closeReplyToMessage,
     containerRef,
     firmName,
     groupedMessages,
@@ -36,8 +39,8 @@ export const MobileWhatsappSimulator: React.FC<
     openMenu,
     openWelcomeMenu,
     publishQuickReply,
-    publishReaction,
-    sendSampleQuestion,
+    replyData,
+    scrollToItem,
     sendWhatsappMessage,
     setMsgText,
     quickReply,
@@ -81,12 +84,31 @@ export const MobileWhatsappSimulator: React.FC<
         <WhatsappChatSimulator
           changeToZonoMoneySimulator={changeToZonoMoneySimulator}
           chatContainerRef={chatContainerRef}
+          clickOnReplyMessage={clickOnReplyMessage}
           groupedMessages={groupedMessages}
           onMenuClick={onMenuClick}
           publishQuickReply={publishQuickReply}
+          scrollToItem={scrollToItem}
         />
       </div>
       <div className="mobile-whatsapp-simulator-footer">
+        {replyData && (
+          <div className="reply-view-container">
+            <ReplyView
+              envelope={replyData?.replyForMessage}
+              replyData={replyData?.replyForMessage}
+              key={replyData?.key}
+              scrollToItem={scrollToItem}
+              msgId={replyData?.msgId}
+            />
+            <img
+              src={JTBD_SVGS.CloseBlackIcon}
+              alt=""
+              className="reply-view-container-close"
+              onClick={closeReplyToMessage}
+            />
+          </div>
+        )}
         <div className="chat-bar">
           <img
             src={JTBD_SVGS.AddGreenIcon}
