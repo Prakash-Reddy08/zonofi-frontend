@@ -39,7 +39,8 @@ const POLL_INTERVAL = 1000;
 
 export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  const { id: conversationId = '' } = route.params;
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
   const pollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -54,7 +55,6 @@ export const ConversationDetailsScreen: React.FC<
   const currentConversation = useAppSelector(getCurrentConversation);
   const {
     customerId = '',
-    conversationId = '',
     customerName = '',
     customerPhone = '',
     metadata: { assignedTo = [] },
@@ -81,7 +81,9 @@ export const ConversationDetailsScreen: React.FC<
   };
 
   useEffect(() => {
-    getMessages();
+    if (conversationId) {
+      getMessages();
+    }
   }, [conversationId]);
 
   useEffect(() => {

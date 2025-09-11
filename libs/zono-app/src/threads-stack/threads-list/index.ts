@@ -7,3 +7,4 @@ export * from './conversation-details';
 export * from './conversation-messsage';
 export * from './hooks';
 export * from './customers-list/customer-filter-comp';
+export * from './conversations-list/conversation-modal';

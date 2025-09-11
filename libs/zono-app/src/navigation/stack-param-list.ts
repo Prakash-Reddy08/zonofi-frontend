@@ -557,7 +557,7 @@ export type ThreadsStackParamList = {
       address?: string;
     };
   };
-  ConversationDetailsScreen: undefined;
+  ConversationDetailsScreen: { id: string };
 };
 
 /**
