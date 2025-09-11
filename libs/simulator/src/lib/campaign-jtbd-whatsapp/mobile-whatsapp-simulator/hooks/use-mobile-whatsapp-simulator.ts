@@ -11,17 +11,14 @@ import {
   getCurrentChannelId,
   getWorkspace,
   getWorkspaceId,
-  updateCurrentChannel,
   useAppSelector,
-  useCreateTrialCampaignMutation,
-  useGetAllCampaignsMutation,
-  useLazyGetCampaignCustomersQuery,
   useLazySearchCustomerQuery,
   updateShowTypingIndicator,
   upsertMessage,
   getUserId,
   updateFeedbackGoodCount,
   updateFeedbackBadCount,
+  getSimulatorInviteId,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -46,15 +43,10 @@ export const useMobileWhatsappSimulator = () => {
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const simulatorInviteId = useAppSelector(getSimulatorInviteId);
   const userId = useAppSelector(getUserId);
-  const [getCampaignsListReq, getCampaignsListRes] =
-    useGetAllCampaignsMutation();
-  const [getCampaignCustomersReq, getCampaignCustomersRes] =
-    useLazyGetCampaignCustomersQuery();
   const [getCustomerDetailsReq, getCustomerDetailsRes] =
     useLazySearchCustomerQuery();
-  const [createTrialCampaignReq, createTrialCampaignRes] =
-    useCreateTrialCampaignMutation();
   const { publishWhatsappMessage } = usePublishMessage();
 
   useMessageListCore({ channelId });
@@ -65,25 +57,6 @@ export const useMobileWhatsappSimulator = () => {
       // dispatch(updateCurrentChannel(data?.id || ''));
     },
   });
-
-  const createTrialCampaign = () => {
-    createTrialCampaignReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-        doPublish: false,
-      },
-    });
-  };
-
-  const getCampaignCustomers = (id: string) => {
-    getCampaignCustomersReq({
-      id: id,
-      workspaceId: workspaceId,
-      sellerWorkspaceId: workspaceId,
-      pageNo: 1,
-      pageSize: 20,
-    });
-  };
 
   const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
     const gMsgs = groupMessagesByDay(messages);
@@ -275,57 +248,16 @@ export const useMobileWhatsappSimulator = () => {
     inputRef?.current?.focus();
   };
 
-  const getCampaignsList = () => {
-    getCampaignsListReq({
-      workspaceId: workspaceId,
-      sellerWorkspaceId: workspaceId,
-      body: {},
-    });
-  };
-
   useEffect(() => {
-    getCampaignsList();
-  }, [workspaceId]);
-
-  useEffect(() => {
-    if (getCampaignsListRes?.isSuccess && getCampaignsListRes?.data) {
-      const data = getCampaignsListRes?.data?.data || [];
-      const trialCampaign = data?.find(
-        (item) => item?.name === 'Trial Campaign'
-      );
-      if (trialCampaign) {
-        getCampaignCustomers(trialCampaign?.id ?? '');
-      } else {
-        createTrialCampaign();
-      }
-    }
-  }, [getCampaignsListRes]);
-
-  useEffect(() => {
-    if (
-      getCampaignCustomersRes?.isSuccess &&
-      getCampaignCustomersRes?.data?.data?.customers?.length === 0
-    ) {
-      const data = getCampaignCustomersRes?.data?.data;
-      const isCustomerExists = data?.customers?.length > 0;
-      if (!isCustomerExists) {
-        createTrialCampaign();
-      }
-    } else if (
-      getCampaignCustomersRes?.isSuccess &&
-      getCampaignCustomersRes?.data
-    ) {
-      const data = getCampaignCustomersRes?.data?.data;
-      const customerId = data?.customers?.[0]?.inviteId ?? '';
-
+    if (simulatorInviteId && workspaceId) {
       getCustomerDetailsReq({
         workspaceId: workspaceId,
-        inviteId: customerId,
+        inviteId: simulatorInviteId,
         includeCFA: false,
         includeInactive: false,
       });
     }
-  }, [getCampaignCustomersRes]);
+  }, [simulatorInviteId, workspaceId]);
 
   useEffect(() => {
     if (getCustomerDetailsRes?.isSuccess) {
@@ -336,15 +268,6 @@ export const useMobileWhatsappSimulator = () => {
       );
     }
   }, [getCustomerDetailsRes]);
-
-  useEffect(() => {
-    if (
-      createTrialCampaignRes?.isSuccess &&
-      createTrialCampaignRes?.data?.statusCode === 201
-    ) {
-      getCampaignCustomers(createTrialCampaignRes?.data?.id);
-    }
-  }, [createTrialCampaignRes]);
 
   useEffect(() => {
     scrollToBottom();
