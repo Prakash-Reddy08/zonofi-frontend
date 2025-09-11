@@ -84,11 +84,10 @@ export const GrowCustomerDetailsConversationsList: React.FC<
                 >
                   <GrowDashboardCustomerConversation
                     gist={item?.summary || ''}
-                    createdAt={item?.createdAt || ''}
-                    customerName={item?.customerName || ''}
+                    lastMessagedAt={item?.createdAt || ''}
+                    assignedTo={item?.metadata?.assignedTo || []}
                     status={item?.status || ''}
                     tags={item?.metadata?.tags || []}
-                    isAssigned={item?.isAssigned}
                   />
                   <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
                 </div>

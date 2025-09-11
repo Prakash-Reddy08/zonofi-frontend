@@ -1,3 +1,5 @@
+@use './conversation-utils' as *;
+
 .grow-dashboard-customer-conversation {
   display: flex;
   flex-direction: row;
@@ -7,6 +9,7 @@
   padding: 8px 16px;
   box-sizing: border-box;
   background-color: #fff;
+  margin: 12px;
   flex: 1;
   cursor: pointer;
 
@@ -33,9 +36,8 @@
     }
 
     &-middle {
-      display: grid;
-      grid-template-columns: auto auto auto;
-      gap: 8px;
+      font-size: 12px;
+      display: flex;
       align-items: center;
       justify-content: flex-start;
 
@@ -57,6 +59,22 @@
           color: #249f6c;
         }
       }
+      gap: 8px;
     }
+    @include tags-styles($tag-bg, $tag-colors);
+    @include status-styles($statuses);
   }
+}
+.assignee-details {
+  gap: 4px;
+  display: flex;
+  align-items: center;
+  color: #249f6c;
+}
+.last-messaged-at {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: #8c8c8c;
+  font-size: 12px;
 }
