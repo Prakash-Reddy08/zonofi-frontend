@@ -7,24 +7,18 @@ import { MessageType } from '@zonofi/common/schema/message/enum';
 import { TemplateButtonTypeEnum } from '@zonofi/common/schema/message/enum';
 import { theme } from '@zonofi/common/theme/theme';
 import { useRenderTemplateUi } from '@zonofi/common/hooks/render-template-ui';
-import { getEmojiFromUnicode } from '@zonofi/chats-common/functions/emoji-handler';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import './whatsapp-chat-item.scss';
-// import { MenuItem } from '../../../../common/interface';
 import {
   dispatch,
-  finService,
   getIsTourActive,
-  TrackEventType,
   updateActiveTourTooltipIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { SIGNUP_ONBOARDING } from '@zonofi/gandalf-utilities';
-import { useNavigate } from 'react-router-dom';
 import { ReplyView } from '@zonofi/chats-web/message-template/reply-view';
 import { MessageLabel } from '@zonofi/chats-web/message-template/message-label';
 import { JTBD_SVGS } from '../../../../../../assets';
@@ -35,9 +29,7 @@ interface WhatsappChatItemProps {
   key: string;
   onMenuClick: (val: any[], msgId: string) => void;
   publishQuickReply: (contextId: string, text: string) => void;
-  publishReaction: (contextId: string, text: string, replyText: string) => void;
   scrollToItem: (key: string) => void;
-  sendSampleQuestion: (val: string) => void;
 }
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
@@ -46,9 +38,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
   key,
   onMenuClick,
   publishQuickReply,
-  publishReaction,
   scrollToItem,
-  sendSampleQuestion,
 }) => {
   const {
     variant,
@@ -64,9 +54,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     repliedForMessageData,
     msgType,
     deleted,
-    reactions,
     intent,
-    reply,
   } = useGetMessageData(envelope);
 
   const renderedComponents = useRenderTemplateUi(
@@ -74,18 +62,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     bannerData,
     TemplateComponents(variant)
   );
-  const navigate = useNavigate();
   const isTourActive = useAppSelector(getIsTourActive);
-  const feedback = getEmojiFromUnicode(reactions?.[0]?.emoji);
-
-  const [showFeedbackButtons, setShowFeedbackButtons] =
-    useState<boolean>(false);
-
-  useEffect(() => {
-    if (intent) {
-      setShowFeedbackButtons(intent === 'unknown' || intent?.endsWith('agent'));
-    }
-  }, [intent]);
 
   if (deleted || msgType === MessageType.CHANNEL_UPDATE) return null;
 
@@ -95,11 +72,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
       } primary-font-regular`}
       data-key={msgId}
-      style={
-        variant === 'sender' && showFeedbackButtons
-          ? { paddingBottom: '30px' }
-          : {}
-      }
     >
       <div
         className={`message-template tertiary-font-regular whatsapp-chat-item-body ${
@@ -136,77 +108,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           </span>
         )}
         {renderedComponents}
-        {intent?.endsWith('agent') ||
-          (intent === 'unknown' && variant === 'sender' && (
-            <>
-              <span className="whatsapp-chat-item-extra tertiary-font-regular">
-                -----------------------------------
-              </span>
-              <span className="whatsapp-chat-item-extra tertiary-font-regular">
-                Rate AI Agent Response
-              </span>
-            </>
-          ))}
-        {intent === MessageType?.TRIAL &&
-          (reply?.text === '👍' || reply?.text === '👎') && (
-            <div className="sample-questions-container">
-              {reply?.text === '👍'
-                ? buttons[0]?.menuItems?.slice(0, 3)?.map((item, index) => (
-                    <div
-                      key={index}
-                      className="sample-questions-container-item"
-                      onClick={() => sendSampleQuestion(item?.description)}
-                    >
-                      <span className="sample-question-text">
-                        {item?.description}
-                      </span>
-                      <img
-                        src={JTBD_SVGS.SendOutlinedIcon}
-                        alt=""
-                        width={20}
-                        height={20}
-                        className="sample-question-icon"
-                      />
-                    </div>
-                  ))
-                : reply?.text === '👎' && (
-                    <>
-                      <div
-                        className="sample-questions-container-item"
-                        onClick={() =>
-                          navigate(SIGNUP_ONBOARDING.RETRAIN_AGENT.path)
-                        }
-                      >
-                        <img
-                          src={JTBD_SVGS.UploadColorIcon}
-                          alt=""
-                          width={20}
-                          height={20}
-                          className="sample-question-icon"
-                        />
-                        <span className="sample-question-text">
-                          Retrain the AI Agent
-                        </span>
-                      </div>
-                      <div
-                        className="sample-questions-container-item"
-                        onClick={() => sendSampleQuestion('')}
-                      >
-                        <img
-                          src={JTBD_SVGS.QuestionBlueIcon}
-                          alt=""
-                          width={20}
-                          height={20}
-                          className="sample-question-icon"
-                        />
-                        <span className="sample-question-text">
-                          Try a different question
-                        </span>
-                      </div>
-                    </>
-                  )}
-            </div>
-          )}
         <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
         </span>
@@ -276,64 +177,6 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
           )}
         </div>
       </div>
-      {variant === 'sender' && showFeedbackButtons && (
-        <div className="whatsapp-chat-item-feedback tertiary-font-medium">
-          <div
-            className="feedback-button"
-            style={
-              feedback === '👎'
-                ? { display: 'none' }
-                : feedback === '👍'
-                ? { backgroundColor: '#2ABB7F', color: '#ffffff' }
-                : {}
-            }
-            onClick={() => {
-              if (!feedback) {
-                finService.trackEvent(
-                  TrackEventType.SIGNUP_SIMULATOR_GOOD_FEEDBACK
-                );
-                publishReaction(msgId, '👍', reply?.text || '');
-              }
-            }}
-          >
-            <span
-              className="feedback-button-emoji"
-              role="img"
-              aria-label="thumbs-up"
-            >
-              👍
-            </span>
-            <span className="feedback-button-text">Good</span>
-          </div>
-          <div
-            className="feedback-button"
-            style={
-              feedback === '👍'
-                ? { display: 'none' }
-                : feedback === '👎'
-                ? { backgroundColor: '#E35A38', color: '#ffffff' }
-                : {}
-            }
-            onClick={() => {
-              if (!feedback) {
-                finService.trackEvent(
-                  TrackEventType.SIGNUP_SIMULATOR_POOR_FEEDBACK
-                );
-                publishReaction(msgId, '👎', reply?.text || '');
-              }
-            }}
-          >
-            <span
-              className="feedback-button-emoji thumbs-down"
-              role="img"
-              aria-label="thumbs-down"
-            >
-              👎
-            </span>
-            <span className="feedback-button-text">Poor</span>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
