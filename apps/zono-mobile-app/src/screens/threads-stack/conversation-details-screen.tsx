@@ -42,7 +42,7 @@ export const ConversationDetailsScreen: React.FC<
 > = ({ navigation }) => {
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
-  const pollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const pollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pollCountRef = useRef(0);
 
   const [fetchMessagesApi, messagesApiResponse] =
@@ -110,7 +110,7 @@ export const ConversationDetailsScreen: React.FC<
           }
           pollCountRef.current = 0;
         }
-      },
+      }
     );
   };
 
@@ -151,7 +151,7 @@ export const ConversationDetailsScreen: React.FC<
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
-      handleGoBack,
+      handleGoBack
     );
 
     return () => backHandler.remove();
@@ -179,7 +179,7 @@ export const ConversationDetailsScreen: React.FC<
         }}
         onWhatsAppClick={() => {
           Linking.openURL(
-            `whatsapp://send?phone=${customerPhone?.slice(1) || ''}`,
+            `whatsapp://send?phone=${customerPhone?.slice(1) || ''}`
           );
         }}
         showActionsStyle={{ gap: 0 }}

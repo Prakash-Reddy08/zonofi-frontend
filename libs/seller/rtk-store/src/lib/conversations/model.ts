@@ -1,4 +1,5 @@
 import { MessagePayload } from '@zonofi/common/schema/message/inferface';
+
 export interface ConversationListRequest {
   sellerWorkspaceId: string;
   limit: number;
@@ -152,4 +153,53 @@ export interface PublishMessagePayloadZoGrow {
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;
+}
+
+export enum TagsKey {
+  ORDER = 'order',
+  FINANCIAL = 'financial',
+  SUPPORT = 'support',
+  PERSONAL = 'personal',
+  URGENT = 'urgent',
+  CUSTOM = 'custom',
+}
+
+export const TAGS_MAP: Record<TagsKey, string[]> = {
+  [TagsKey.ORDER]: [
+    'create_order',
+    'modify_order',
+    'cancel_order',
+    'order_enquiry',
+    'product_enquiry',
+    'delivery_enquiry',
+    'stock_update',
+    'negotiation',
+    'discount',
+  ],
+  [TagsKey.FINANCIAL]: [
+    'payment',
+    'invoice',
+    'ledger',
+    'return',
+    'credit_note',
+    'refund',
+  ],
+  [TagsKey.SUPPORT]: ['issue', 'support_request', 'query'],
+  [TagsKey.PERSONAL]: [],
+  [TagsKey.URGENT]: [],
+  [TagsKey.CUSTOM]: [],
+};
+
+export const TagsIcon: Record<TagsKey, string> = {
+  [TagsKey.ORDER]: '📦',
+  [TagsKey.FINANCIAL]: '💰',
+  [TagsKey.SUPPORT]: '🛠️',
+  [TagsKey.PERSONAL]: '✋',
+  [TagsKey.URGENT]: '🚨',
+  [TagsKey.CUSTOM]: '🖌️',
+};
+
+export enum CustomerTypeKey {
+  NEW = 'new',
+  NEW_LEAD = 'new_lead',
 }
