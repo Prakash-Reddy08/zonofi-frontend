@@ -18,14 +18,18 @@ import {
   getUserId,
   updateFeedbackGoodCount,
   updateFeedbackBadCount,
+  updateLocalhostPort,
   getSimulatorInviteId,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMessageListCore } from '@zonofi/chats-common/components/message-list';
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
+import { useSearchParams } from 'react-router-dom';
 
 export const useMobileWhatsappSimulator = () => {
+  const [searchParams] = useSearchParams();
+  const localhostPort = searchParams.get('port');
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -266,8 +270,11 @@ export const useMobileWhatsappSimulator = () => {
         getCustomerDetailsRes?.data?.inviteId ?? '',
         'C'
       );
+      if (localhostPort) {
+        dispatch(updateLocalhostPort(localhostPort));
+      }
     }
-  }, [getCustomerDetailsRes]);
+  }, [getCustomerDetailsRes, localhostPort]);
 
   useEffect(() => {
     scrollToBottom();
