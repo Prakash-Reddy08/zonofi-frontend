@@ -1,4 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
+import JSZip from 'jszip';
+import { saveAs } from 'file-saver';
 import {
   ColumnConfig,
   ListErpUploadsResponse,
@@ -370,18 +372,37 @@ export const useErpDataSyncList = () => {
   useEffect(() => {
     if (downloadFileAPIResponse?.isSuccess) {
       const filesData = downloadFileAPIResponse?.data;
-      console.log('filesData: ', filesData);
-      filesData?.forEach((fileData) => {
-        if (fileData?.url) {
-          const link = document.createElement('a');
-          link.href = fileData.url;
-          link.download =
-            fileData.fileName || `${downloadFileAPIResponse?.originalArgs?.id}`;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        }
-      });
+      if (filesData?.length) {
+        const zip = new JSZip();
+
+        Promise.all(
+          filesData.map(async (fileData, index) => {
+            if (!fileData?.url) return;
+
+            // Fetch file
+            const response = await fetch(fileData.url);
+            const blob = await response.blob();
+
+            // Ensure unique filename
+            let fileName =
+              fileData.fileName ||
+              `${downloadFileAPIResponse?.originalArgs?.id || 'file'}_${index}`;
+
+            // Add to zip
+            zip.file(fileName, blob);
+          })
+        )
+          .then(() => {
+            // Only generate once all files are added
+            return zip.generateAsync({ type: 'blob' });
+          })
+          .then((content) => {
+            saveAs(content, 'files.zip');
+          })
+          .catch((err) => {
+            console.error('❌ Error creating ZIP', err);
+          });
+      }
     }
   }, [downloadFileAPIResponse]);
 
