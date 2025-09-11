@@ -375,7 +375,8 @@ export const useGrowDashboardView = ({
     getGroupAPI({
       sellerWorkspaceId: workspaceId,
       params: {
-        funnelId,
+        funnel_id: funnelId,
+        sellerWorkspaceId: workspaceId,
       },
     });
   }, [funnelId]);
@@ -389,7 +390,8 @@ export const useGrowDashboardView = ({
         const groups = await getRemainingGroupsAPI({
           sellerWorkspaceId: workspaceId,
           params: {
-            funnelId: data.id,
+            sellerWorkspaceId: workspaceId,
+            funnel_id: data.id,
           },
         }).unwrap();
         setRemainingFunnelGroups((prev) => {
