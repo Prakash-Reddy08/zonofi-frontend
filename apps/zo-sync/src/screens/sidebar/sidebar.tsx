@@ -71,8 +71,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
       });
   };
 
-  useEffect(() => {}, []);
-
   return (
     <div className="sidebar_section">
       <div className="sidebar_topsection">
@@ -203,6 +201,33 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 }
               >
                 Ledgers
+              </a>
+            </li>
+            <li
+              className={`trialBalance ${
+                isActive('/home?screen=trialBalance') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('trialBalance', '/home?screen=trialBalance')
+                }
+              >
+                Trial Balance
+              </a>
+            </li>
+
+            <li
+              className={`orderInbound ${
+                isActive('/home?screen=orderInbound') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('orderInbound', '/home?screen=orderInbound')
+                }
+              >
+                Order Inbound
               </a>
             </li>
 
