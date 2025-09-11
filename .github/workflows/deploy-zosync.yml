@@ -23,9 +23,9 @@ on:
 
 jobs:
   build-and-publish:
-    name: ${{inputs.pod}}-ZoSync-${{inputs.env}}
+    name: ${{ github.event.inputs.pod }}-ZoSync-${{ github.event.inputs.env }}
     runs-on: ubuntu-latest
-    environment: ${{'zono-digital'}}-${{ github.event.inputs.env}}
+    environment: ${{ github.event.inputs.env }}-${{ github.event.inputs.env }}
 
     steps:
       - name: Print Environment
