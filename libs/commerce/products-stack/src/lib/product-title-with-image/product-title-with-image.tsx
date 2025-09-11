@@ -65,7 +65,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   const visibleSegments = segments.slice(0, visibleTagsCount);
 
   const moreTags = categories.slice(visibleTagsCount);
-  const moreSegments = segments.slice(0, visibleTagsCount);
+  const moreSegments = segments.slice(visibleTagsCount);
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
@@ -266,7 +266,11 @@ const MoreCategories: React.FC<{ tags: { categoryName: string }[] }> = ({
       trigger={
         <div
           className="more-chip-tags-count"
-          style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
+          style={{
+            ...theme.fontConfig.regular,
+            color: theme.text.primary,
+            zIndex: 99999999,
+          }}
         >
           {`+ ${tags.length}`}
         </div>
@@ -298,7 +302,11 @@ const MoreSegments: React.FC<{
       trigger={
         <div
           className="more-chip-tags-count"
-          style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
+          style={{
+            ...theme.fontConfig.regular,
+            color: theme.text.primary,
+            zIndex: 99999999,
+          }}
         >
           {`+ ${tags.length}`}
         </div>

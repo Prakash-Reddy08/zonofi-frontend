@@ -62,7 +62,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
 
   const visibleSegments = segments.slice(0, visibleTagsCount);
 
-  const moreSegments = segments.slice(0, visibleTagsCount);
+  const moreSegments = segments.slice(visibleTagsCount);
 
   const SegmentItem: React.FC<{ mainText: string }> = ({ mainText }) => {
     const backGrounds = colors.productSegmentGradients;
@@ -96,7 +96,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         trigger={
           <div
             className="more-chip-tags-count font-primary"
-            style={{ color: colors.white.color }}
+            style={{ color: colors.white.color, zIndex: 99999999 }}
           >
             {`+ ${tags.length}`}
           </div>
