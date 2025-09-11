@@ -46,6 +46,7 @@ export const MessageList: React.FC<MessageListProps> = ({
         channelId={channelId}
         conversationId={conversationId}
         handleSendMsg={handleSendMsg}
+        isLoading={isLoading}
       />
       {data.map(({ pubnubMessage, timetoken, stats }) => (
         <MessageCard
