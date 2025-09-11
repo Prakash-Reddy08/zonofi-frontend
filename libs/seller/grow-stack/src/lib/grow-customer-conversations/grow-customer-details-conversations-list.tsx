@@ -14,6 +14,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoSpinner } from '@zonofi/zo-components';
 
 interface GrowCustomerDetailsConversationsListProps {
+  showFilters?: boolean;
   data: ConversationData[];
   setShowCustomerConversations?: (val: boolean) => void;
   setConversationId?: (val: string) => void;
@@ -89,11 +90,10 @@ export const GrowCustomerDetailsConversationsList: React.FC<
               >
                 <GrowDashboardCustomerConversation
                   gist={item?.summary || ''}
-                  createdAt={item?.createdAt || ''}
-                  customerName={item?.customerName || ''}
+                  lastMessagedAt={item?.createdAt || ''}
                   status={item?.status || ''}
                   tags={item?.metadata?.tags || []}
-                  isAssigned={item?.isAssigned}
+                  assignedTo={item?.metadata?.assignedTo || []}
                 />
                 <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
               </div>
