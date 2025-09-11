@@ -20,7 +20,7 @@ export const ListSkeleton: React.FC<ListSkeletonProps> = ({
           variant="rounded"
           height={height}
           style={{ borderRadius: 8 }}
-          sx={{ bgcolor: '#d8d8d8' }}
+          sx={{ bgcolor: '#d0d0d0' }}
         />
       ))}
     </div>

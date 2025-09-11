@@ -9,8 +9,6 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
-import { GetStatus } from '../components';
-
 interface GrowDashboardCustomerConversationProps {
   gist: string;
   status: string;
@@ -67,7 +65,7 @@ export const GrowDashboardCustomerConversation: React.FC<
 
   return (
     <div className="grow-dashboard-customer-conversation">
-      <img src={SHARED_SVGS.ChatGrey} alt="" width={16} />
+      <img src={SHARED_SVGS.ChatGrey} alt="" width={20} height={20} />
       <div className="grow-dashboard-customer-conversation-right">
         <div className="grow-dashboard-customer-conversation-right-top primary-font-regular">
           {gist}

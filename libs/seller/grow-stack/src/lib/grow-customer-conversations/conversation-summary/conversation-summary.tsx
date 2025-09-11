@@ -69,7 +69,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
             onClick={() => setExpanded((prev) => !prev)}
           >
             <img src={SHARED_SVGS.TeamMembers} alt="team memmbers icon" />
-            <span className="conversation-summary-assignee-names">
+            <span className="conversation-summary-assignee-names primary-font-regular seller-font-size-small">
               {assignedTo
                 .map(({ teamMemberName }) => teamMemberName)
                 ?.slice(0, 2)
