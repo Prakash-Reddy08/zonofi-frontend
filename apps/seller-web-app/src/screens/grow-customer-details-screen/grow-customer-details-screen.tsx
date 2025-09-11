@@ -57,6 +57,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
         <div className="grow-customer-details-body-left">
           <GrowCustomerDetailsLedger
             customerData={customerData}
+            updateCustomerDetails={updateCustomerDetails}
             isLoading={
               getCustomerDetailsAPIResponse?.isLoading ||
               getCustomerDetailsAPIResponse?.isFetching
