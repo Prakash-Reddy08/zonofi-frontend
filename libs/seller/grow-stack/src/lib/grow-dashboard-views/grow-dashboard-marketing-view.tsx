@@ -123,13 +123,15 @@ export const GrowDashboardMarketingView: React.FC<
                           remainingFunnelGroups={remainingFunnelGroups}
                         />
                       ))}
-                      <div className="grow-dashboard-load-more-btn">
-                        {groupMetadata[data.id]?.isFetchingNew ? (
-                          <LoadingSpinner size={'small'} />
-                        ) : (
-                          'Load more... (20 remaining)'
-                        )}
-                      </div>
+                      {(groupMembersData[data.id] || []).length > 0 && (
+                        <div className="grow-dashboard-load-more-btn">
+                          {groupMetadata[data.id]?.isFetchingNew ? (
+                            <LoadingSpinner size={'small'} />
+                          ) : (
+                            'Load more... (20 remaining)'
+                          )}
+                        </div>
+                      )}
                     </>
                   )}
                 </GrowDashboardGroupContainer>

@@ -63,8 +63,17 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
   });
-  if (!items.length) {
-    return null;
+  if (getGroupAPIResponse?.isFetching) {
+    return (
+      <div
+        style={{
+          alignSelf: 'center',
+          justifySelf: 'center',
+        }}
+      >
+        <LoadingSpinner size={'large'} />
+      </div>
+    );
   }
 
   return (
@@ -123,13 +132,15 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                           remainingFunnelGroups={remainingFunnelGroups}
                         />
                       ))}
-                      <div className="grow-dashboard-load-more-btn">
-                        {groupMetadata[data.id]?.isFetchingNew ? (
-                          <LoadingSpinner size={'small'} />
-                        ) : (
-                          'Load more... (20 remaining)'
-                        )}
-                      </div>
+                      {(groupMembersData[data.id] || []).length > 0 && (
+                        <div className="grow-dashboard-load-more-btn">
+                          {groupMetadata[data.id]?.isFetchingNew ? (
+                            <LoadingSpinner size={'small'} />
+                          ) : (
+                            'Load more... (20 remaining)'
+                          )}
+                        </div>
+                      )}
                     </>
                   )}
                 </GrowDashboardGroupContainer>
