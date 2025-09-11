@@ -82,7 +82,7 @@ const SellerHome: React.FC<SellerHomeProps> = ({ dateRange, isRefetch }) => {
               navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
                 screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,
                 params: {
-                  id: currentConversation?.conversationId,
+                  conversationId: currentConversation?.conversationId,
                 },
               });
             }}

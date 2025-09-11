@@ -16,16 +16,17 @@ import { Strings } from '../../../locales';
 interface ConversationInfoModalProps {
   conversation: ConversationData;
   handleClose: () => void;
+  routeCustomerName?: string;
 }
 
 export const ConversationInfoModal = forwardRef(
   (props: ConversationInfoModalProps, ref: Ref<BottomSheetModal>) => {
-    const { conversation, handleClose } = props;
+    const { conversation, handleClose, routeCustomerName = '' } = props;
     const {
       customerName = '',
       status = '',
-      metadata: { assignedTo = [], tags = [], customerType = '' },
-    } = conversation as ConversationData;
+      metadata: { assignedTo = [], tags = [], customerType = '' } = {},
+    } = conversation ?? {};
 
     const statusClass = StatusClassMap[findStatusCategory(status)];
 
@@ -99,7 +100,7 @@ export const ConversationInfoModal = forwardRef(
           >
             <ModalHeaderWithClose
               title={Strings.CONVERSATION_DETAILS}
-              subTitle={customerName}
+              subTitle={customerName || routeCustomerName}
               handleClose={handleClose}
             />
 
@@ -160,5 +161,5 @@ export const ConversationInfoModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

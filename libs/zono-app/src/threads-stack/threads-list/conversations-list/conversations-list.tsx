@@ -69,7 +69,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
                 navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
                   screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,
                   params: {
-                    id: item?.conversationId,
+                    conversationId: item?.conversationId,
                   },
                 });
               }}
