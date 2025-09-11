@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import './zono-money-simulator.scss';
 import { JTBD_SVGS } from '../assets';
-import { CustomSwipeableDrawer } from '../campaign-jtbd-whatsapp/mobile-whatsapp-simulator/components';
+import { CustomSwipeableDrawer } from '../simulator-components/mobile-whatsapp-simulator/components';
 // import { JTBD_PNGS } from '../assets';
 
 interface ZonoMoneySimulatorProps {
