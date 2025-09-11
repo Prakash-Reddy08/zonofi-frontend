@@ -1,7 +1,7 @@
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import React from 'react';
 import './whatsapp-chat-menu.scss';
-import { MenuItem } from '../../../../common/interface';
+import { MenuItem } from '../../../common/interface';
 import { JTBD_SVGS } from '../../../../assets';
 
 interface WhatsappChatMenuProps {
