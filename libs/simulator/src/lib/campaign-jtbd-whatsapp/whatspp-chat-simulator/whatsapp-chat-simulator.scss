@@ -1,4 +1,4 @@
-@use '../../common/campaign-simulator-common.scss' as *;
+@use '../../common/common-styles.scss' as *;
 
 .whatsapp-chat-simulator {
   @include flexGap(column-reverse, 10px);
