@@ -63,6 +63,13 @@
     }
     @include tags-styles($tag-bg, $tag-colors);
     @include status-styles($statuses);
+
+    &-bottom {
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      align-items: center;
+    }
   }
 }
 .assignee-details {
