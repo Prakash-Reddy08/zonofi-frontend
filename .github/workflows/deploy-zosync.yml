@@ -100,7 +100,7 @@ jobs:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
       - name: Rename Executable
-        run: mv "dist/executables/ZoSync-Setup-0.0.93.exe" "dist/executables/ZoSync.exe"
+        run: mv "dist/executables/ZoSync-Setup-${{version}}.exe" "dist/executables/ZoSync.exe"
 
       - name: Archive Previous Executable in S3 (if exists)
         run: |
