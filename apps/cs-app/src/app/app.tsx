@@ -11,6 +11,7 @@ import {
   useLazyGetUserChannelGroupsQuery,
   updateCurrentChannel,
   useLazyGetWorkspaceQuery,
+  updateSimulatorInviteId,
 } from '@zonofi/seller-rtk-store';
 
 import { Provider as ReduxProvider } from 'react-redux';
@@ -71,10 +72,10 @@ const Simulator = () => {
 
   const sellerWorkspaceId = urlParams?.sellerWorkspaceId;
   const channelId = urlParams?.channelId;
+  const inviteId = urlParams?.inviteId;
   const userId = urlParams?.userId;
   const token = urlParams?.token;
   const refreshToken = urlParams?.refreshToken;
-  const localHostPort = urlParams?.localHostPort;
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
@@ -85,28 +86,25 @@ const Simulator = () => {
     // logVerbosity: true,
   });
 
+  const [getWorkspacesReq, getWorkspacesRes] = useLazyGetWorkspaceQuery();
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   useEffect(() => {
-    if (token && isAuthenticated) {
-      getUserChannelGroups({
-        sellerWorkspaceId:
-          sellerWorkspaceId || 'de0a1dc6-6593-4a1d-8604-7603ff733690',
-      });
-    }
-  }, [token, isAuthenticated]);
-  const [getWorkspaces] = useLazyGetWorkspaceQuery();
-
-  useEffect(() => {
-    console.log('isAuthenticated', isAuthenticated, token);
-    if (token) {
+    console.log(
+      'test: params: ',
+      isAuthenticated,
+      token,
+      inviteId,
+      refreshToken
+    );
+    if (!isAuthenticated && token) {
       dispatch(updateToken(token));
       dispatch(updateRefreshToken(refreshToken));
       dispatch(updateCurrentChannel(channelId));
+      dispatch(updateSimulatorInviteId(inviteId));
       dispatch(authenticate());
-      getWorkspaces();
-      console.log('getWorkspaces');
+      getWorkspacesReq();
 
       // dispatch(updateUser({
       //   id: userId,
@@ -242,6 +240,16 @@ const Simulator = () => {
     //   );
     // }
   }, [isAuthenticated, token]);
+
+  useEffect(() => {
+    if (getWorkspacesRes?.isSuccess && getWorkspacesRes?.data) {
+      dispatch(updateUser(getWorkspacesRes?.data?.[0]?.user));
+      getUserChannelGroups({
+        sellerWorkspaceId: getWorkspacesRes?.data?.[0]?.id,
+      });
+    }
+  }, [getWorkspacesRes]);
+
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
