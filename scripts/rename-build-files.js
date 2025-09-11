@@ -46,7 +46,11 @@ async function renameGzFilesInDir(dir) {
 
 async function renameSpecialFilesForSellerHub() {
   const parentDir = path.resolve('./dist/apps/seller-hub-app');
-  const staticFiles = ['registerSW.js.gz', 'sw.js.gz'];
+  const staticFiles = [
+    'registerSW.js.gz',
+    'sw.js.gz',
+    'firebase-messaging-sw.js.gz',
+  ];
 
   for (const fileName of staticFiles) {
     const gzPath = path.join(parentDir, fileName);

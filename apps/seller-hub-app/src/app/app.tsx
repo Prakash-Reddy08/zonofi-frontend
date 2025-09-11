@@ -36,10 +36,22 @@ getFirebaseMessaging();
 export function App() {
   useInstaller();
 
+  // Add this button to test notifications
+  const testNotification = () => {
+    if (Notification.permission === 'granted') {
+      new Notification('Manual Test', {
+        body: 'This is a manual notification test',
+      });
+    } else {
+      console.log('Permission not granted:', Notification.permission);
+    }
+  };
   return (
     <Provider store={store}>
       <PersistGate loading={<LoadingScreen />} persistor={persistor}>
         <BrowserRouter basename="/seller/">
+          <button onClick={testNotification}>Test Notification</button>
+
           <AppNavigator />
         </BrowserRouter>
       </PersistGate>

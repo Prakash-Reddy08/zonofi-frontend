@@ -18,8 +18,15 @@ import {
   Workspace,
 } from './userAuth.interface';
 import { zonoApi } from '../api';
-import { dispatch } from '../root/ReduxStore.store';
-import { updateLogInTracked, updateUserRoles } from './userAuth.slice';
+import {
+  getSellerWorkspaceId,
+  getUserAuthId,
+  logOut,
+  updateLogInTracked,
+  updateUserRoles,
+} from './userAuth.slice';
+import { AppName, DevicePlatform } from '@zonofi/common/types/enum';
+import { RootState } from '../root/ReduxStore.store';
 
 export const userApi = zonoApi.injectEndpoints({
   endpoints: (build) => ({
@@ -125,28 +132,32 @@ export const userApi = zonoApi.injectEndpoints({
     }),
     getUserPermissions: build.query<UserPermissionsResponse[], void>({
       query: () => {
-        dispatch(
-          userApi.endpoints.trackEvent.initiate({
-            eventType: 'log_in',
-          })
-        );
         return {
           url: 'workspaces/roles/details',
           method: 'GET',
         };
       },
+      async onQueryStarted(arg, { dispatch }) {
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: 'log_in',
+          })
+        );
+      },
     }),
-    trackEvent: build.mutation<void, { eventType: 'log_in' }>({
+    trackEvent: build.mutation<void, { eventType: 'log_in' | 'log_out' }>({
       query(arg) {
-        if (arg.eventType === 'log_in') {
-          dispatch(updateLogInTracked(true));
-        }
         return {
           url: `track`,
           method: 'POST',
           body: arg,
           keepalive: true,
         };
+      },
+      async onQueryStarted(arg, { dispatch }) {
+        if (arg.eventType === 'log_in') {
+          dispatch(updateLogInTracked(true));
+        }
       },
     }),
     deleteDocument: build.query<DocumentResponse[], DocumentRequest>({
@@ -168,6 +179,37 @@ export const userApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    logout: build.mutation<string, void>({
+      query() {
+        return {
+          url: 'logout',
+          method: 'PUT',
+          responseHandler(response) {
+            return response.text();
+          },
+        };
+      },
+      async onQueryStarted(arg, { dispatch, queryFulfilled, getState }) {
+        const state = getState() as RootState;
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: 'log_out',
+          })
+        );
+        dispatch(
+          userApi.endpoints.updateFCMToken.initiate({
+            appName: AppName.SELLER,
+            devicePlatform: DevicePlatform.WEB,
+            token: '',
+            userId: getUserAuthId(state),
+            sellerWorkspaceId: getSellerWorkspaceId(state),
+          })
+        );
+        queryFulfilled.then(() => {
+          dispatch(logOut());
+        });
+      },
+    }),
   }),
   overrideExisting: false,
 });
@@ -186,4 +228,5 @@ export const {
   useVerifyOTPMutation,
   useLazyDeleteDocumentQuery,
   useUpdateFCMTokenMutation,
+  useLogoutMutation,
 } = userApi;
