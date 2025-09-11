@@ -20,12 +20,17 @@ import { useNavigate } from 'react-router-dom';
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 import { SimulatorScreenEnum } from './enum';
 import { isEmpty } from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 export const useSignupOnboardingScreen = () => {
   usePubnubListener();
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const showOnboardingDialog = useAppSelector(getShowOnboardingModalSignup);
+
+  const encodedData = localStorage.getItem('authData');
+  const baseUrl = getConfigValue('APP_ENDPOINT');
+
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isPollingRef = useRef<boolean>(false);
@@ -148,7 +153,14 @@ export const useSignupOnboardingScreen = () => {
   };
 
   const navigateToLaunchScreen = () => {
-    navigate(SIGNUP_ONBOARDING.SIGNUP_LAUNCH.path);
+    const isMobile =
+      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+      window.innerWidth <= 768;
+    if (isMobile) {
+      navigate(SIGNUP_ONBOARDING.SIGNUP_LAUNCH.path);
+    } else {
+      window.location.href = `${baseUrl}/login?data=${encodedData}`;
+    }
   };
 
   const navigateToSignupHome = () => {
