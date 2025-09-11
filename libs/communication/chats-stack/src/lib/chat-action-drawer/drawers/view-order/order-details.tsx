@@ -18,14 +18,15 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
-  useGetProductsListMutation,
   useGetLoggedInUserType,
   useCancelOrderMutation,
+  SchemaFields,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
 import { ProductCard } from './product-card';
 import { ApproveFooter } from './approve-footer';
+import { OrderNoteDisplay } from '@zonofi/seller-design-system';
 
 interface OrderDetailsProps {
   data: OrderData;
@@ -94,6 +95,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   editOrderInParentDrawer,
   getOrder,
 }) => {
+  console.log('data : ', data);
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
 
@@ -340,6 +342,12 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         lines={filteredData}
       />
     ),
+    otherDetails: (
+      <OrderNoteDisplay
+        orderNoteData={data?.notes as SchemaFields}
+        shippingAddress={data?.shippingAddress || {}}
+      />
+    ),
     statusHistory: <div>Status History</div>,
   };
 
@@ -362,7 +370,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
   }, [allowEdit, data, searchKey]);
 
-  const tabs = isPO ? ['products', 'orderData'] : ['products'];
+  const tabs = isPO ? ['products', 'orderData', 'otherDetails'] : ['products'];
 
   useEffect(() => {
     if (fetchProductsResponse?.isSuccess) {
@@ -442,9 +450,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
             {tabs.map((tab, index) => (
               <span
                 key={index}
-                className={`tab ${
-                  selectedTab === tab ? 'selected' : ''
-                } comms-font-size-regular`}
+                className={`tab ${selectedTab === tab ? 'selected' : ''} comms-font-size-regular`}
                 onClick={() => setSelectedTab(tab)}
                 style={{
                   ...theme.fontConfig.semiBold,

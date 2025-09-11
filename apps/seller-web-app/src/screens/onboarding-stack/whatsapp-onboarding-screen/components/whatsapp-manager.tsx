@@ -15,11 +15,8 @@ import {
   getUserId,
   getWorkspaceId,
   updateActiveTourTooltipIndex,
-  updateShowChecklistCompletionModal,
   useAppSelector,
   getUserData,
-  Api,
-  useDeleteWabaAccountMutation,
 } from '@zonofi/seller-rtk-store';
 import { BookSlotDrawer, WabaSetupDrawer } from '@zonofi/seller-components';
 
@@ -38,10 +35,6 @@ import './waba-connection-status.scss';
 import { Tooltip } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { WABACreateDropdown } from './waba-create-dropdown';
-import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { getConfigValue } from '@zonofi/common';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
-import { finService } from '@zonofi/seller-rtk-store';
 
 interface ERPEventResponse {
   sellerWorkspaceId: string;
@@ -247,7 +240,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   item?.id,
                   !isCatalogueSynced,
                   item?.provider,
-                  item?.wabaId,
+                  item?.wabaId
                 );
               },
             },
@@ -315,7 +308,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   const wahakebabMenuOptions = (
     status: ConnectedUsersStatusEnum,
     id: string,
-    phoneNumber: string,
+    phoneNumber: string
   ) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
@@ -370,7 +363,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               navigate(
                 `${ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path}?id=${
                   item.wabaId
-                }&isCoexistence=${item.isCoexistence || false}`,
+                }&isCoexistence=${item.isCoexistence || false}`
               )
             }
             className="whataspp-manager-waba-id"
@@ -410,7 +403,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               options={wahakebabMenuOptions(
                 item?.status,
                 item?.id,
-                item?.whatsappPhoneNo,
+                item?.whatsappPhoneNo
               )}
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
@@ -922,8 +915,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                 data={
                   getWabaData(
                     connectedUserData?.filter(
-                      (x) => x?.provider === 'redington',
-                    ) ?? [],
+                      (x) => x?.provider === 'redington'
+                    ) ?? []
                   ) || []
                 }
                 customStyles={{
@@ -1010,7 +1003,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                 data={
                   getWahaData(
                     connectedUserData?.filter((x) => x?.provider === 'WAHA') ??
-                      [],
+                      []
                   ) || []
                 }
                 // overrideCellWidth={true}

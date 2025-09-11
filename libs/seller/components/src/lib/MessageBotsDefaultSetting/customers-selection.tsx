@@ -84,8 +84,8 @@ export const CustomerSelection: React.FC<CustomerSelectionProps> = ({
         getCustomerListAPIResponse?.data?.customers?.length
           ? SHARED_SVGS.CheckBoxBlueSVG
           : selectedData?.length > 0
-          ? SHARED_SVGS.Neutral
-          : SHARED_SVGS.CheckBoxDefault,
+            ? SHARED_SVGS.Neutral
+            : SHARED_SVGS.CheckBoxDefault,
       handleCheckboxClick: () => {
         if (selectedData?.length > 0) {
           setSelectedData([]);

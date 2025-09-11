@@ -97,8 +97,8 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               sellerWorkspaceId: workspaceId,
               groupId: item.id,
               body: { customerIds: [channel?.customerId as string] },
-            }).unwrap(),
-          ),
+            }).unwrap()
+          )
         );
       } finally {
         setAssignLoading(false);
@@ -187,7 +187,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
                 onItemPress={(_, updatedData) => {
                   setRouteSegmentList(updatedData);
                   const selectedItems = collectSelectedGroupChild(
-                    updatedData?.value,
+                    updatedData?.value
                   );
                   setSelectedItemsState(selectedItems);
                 }}
@@ -201,5 +201,5 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

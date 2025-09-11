@@ -16,11 +16,9 @@ import {
   ColumnConfig,
   ColumnKey,
   useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
-import {
-  useReactTableCell,
   useGetIsUserPermitted,
-} from '@zonofi/seller-utilities';
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
 import _ from 'lodash';
 import { TexWithTruncate } from '@zonofi/shared';
@@ -71,7 +69,7 @@ const getPoFilteredObj = (line: POLines): EditLineData => ({
     text:
       line?.productVariant?.translations &&
       isArray(line?.productVariant?.translations)
-        ? line?.productVariant?.translations[0]?.name ?? '-'
+        ? (line?.productVariant?.translations[0]?.name ?? '-')
         : '-',
     promotionId:
       line?.promotionIds && !_.isEmpty(line?.promotionIds)
@@ -270,8 +268,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         item?.sequence && isZeroSequence
           ? item?.sequence + 1
           : item?.sequence
-          ? item?.sequence
-          : index + 1
+            ? item?.sequence
+            : index + 1
       )?.toString();
 
       const isLineDiscountApplied = Number(item?.lineDiscount?.discount) > 0;
@@ -313,7 +311,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
             text={
               item?.productVariant?.translations &&
               isArray(item?.productVariant?.translations)
-                ? item?.productVariant?.translations[0]?.name ?? '-'
+                ? (item?.productVariant?.translations[0]?.name ?? '-')
                 : '-'
             }
             promotionId={
@@ -480,7 +478,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         invoicedItems:
           item?.invoiceLineSummary?.invoicedItem === 0
             ? item?.invoiceLineSummary?.invoicedItem
-            : item?.invoiceLineSummary?.invoicedItem ?? '-',
+            : (item?.invoiceLineSummary?.invoicedItem ?? '-'),
         invoicedValue: item?.invoiceLineSummary?.totalAmount || '-',
         actions:
           isLoading && editingLineId === item?.poFileLineId ? (

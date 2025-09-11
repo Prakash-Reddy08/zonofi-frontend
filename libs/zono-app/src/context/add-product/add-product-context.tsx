@@ -137,12 +137,12 @@ interface AddProductProviderProps {
 const AddProductProvider = ({ children }: AddProductProviderProps) => {
   // state
   const [product, setProduct] = React.useState(
-    initialFormData.product as IAddProduct,
+    initialFormData.product as IAddProduct
   );
   const [isProductDetailLoading, setIsProductDetailLoading] =
     React.useState<boolean>(true);
   const [productDetail, setProductDetail] = React.useState<ProductVariants>(
-    {} as ProductVariants,
+    {} as ProductVariants
   );
   const [images, setImages] = React.useState<UploadFile[]>([]);
   const [banners, setBanners] = React.useState<string[]>([]);
@@ -176,7 +176,7 @@ const AddProductProvider = ({ children }: AddProductProviderProps) => {
         setCurrentScreen(screen);
       }
     },
-    [currentScreen],
+    [currentScreen]
   );
 
   const onPopScreen = React.useCallback(() => {
@@ -243,7 +243,7 @@ const useAddProductContext = () => {
 
 // Define the type for the HOC
 const withAddProductProvider = <P extends object>(
-  Component: React.ComponentType<P>,
+  Component: React.ComponentType<P>
 ) => {
   const WrappedComponent: React.FC<P> = (props) => (
     <AddProductProvider>

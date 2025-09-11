@@ -152,7 +152,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                 )}
                 <View className="view-selected-items-container">
                   <Text className="view-selected-items-container-text font-semibold">
-                    View Selected
+                    Share Selected
                   </Text>
                   <Text className="view-selected-items-container-sub-text font-semibold">{`${
                     selectedProducts?.size

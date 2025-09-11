@@ -126,7 +126,7 @@ export const ThreadsTabNavigator = forwardRef(
         {activeChipFilter && <View>{activeChipFilter}</View>}
       </View>
     );
-  },
+  }
 );
 
 interface ThreadsTabProps extends ThreadsTabNavigatorProps {

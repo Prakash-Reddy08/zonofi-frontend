@@ -68,7 +68,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
 
   const isShowViewAllText = React.useMemo(
     () => customerData.data && customerData.data?.length > 5,
-    [customerData],
+    [customerData]
   );
 
   const getTreeChart = () => {
@@ -144,7 +144,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                   >
                     {Number(data?.purchasedValue) >= 0 &&
                       getCalculatedAmount(
-                        String(Number(data?.purchasedValue) / 100),
+                        String(Number(data?.purchasedValue) / 100)
                       )}
                   </Text>
                 </View>
@@ -242,7 +242,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                 ? customerData.data?.length
                 : customerData.data?.length > 5
                   ? 5
-                  : customerData.data?.length,
+                  : customerData.data?.length
             )
             .map((data, index) => (
               <View key={index}>
@@ -296,10 +296,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
                           },
                         ]}
                       >
-                        {`${
-                          Number(data?.purchasedValue) < 0 ? '-' : ''
-                        }${getCalculatedAmount(
-                          String(Math.abs(Number(data?.purchasedValue)) / 100),
+                        {`${Number(data?.purchasedValue) < 0 ? '-' : ''}${getCalculatedAmount(
+                          String(Math.abs(Number(data?.purchasedValue)) / 100)
                         )}`}
                       </Text>
                     </View>

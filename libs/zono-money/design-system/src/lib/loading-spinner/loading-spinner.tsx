@@ -1,17 +1,14 @@
 import React from 'react';
-import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { TailSpin } from 'react-loader-spinner';
 import { isNumber } from 'lodash';
 
 /* eslint-disable-next-line */
 export interface LoadingSpinnerProps {
   size?: number | 'small' | 'large' | undefined;
-  containerStyle?: StyleProp<ViewStyle>;
 }
 
 export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   size = 'large',
-  containerStyle,
 }) => {
   return (
     <TailSpin
@@ -22,16 +19,4 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
       }}
     />
   );
-  // return (
-  //   <ActivityIndicator
-  //     color={colors.lightGrey.color}
-  //     animating
-  //     size={size}
-  //     style={[styles.container, containerStyle]}
-  //   />
-  // );
 };
-
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-});

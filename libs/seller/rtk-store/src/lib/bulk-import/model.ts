@@ -863,6 +863,7 @@ export interface GetErpColumnMappingRequest {
     workspaceId: string;
     master: string;
     beatPlanType?: string;
+    headerRowNumber?: number;
   };
 }
 
@@ -886,6 +887,7 @@ export interface GetErpColumnMappingResponse {
   mandatoryColumns: MandatoryColumns;
   fileColumnNames: string[];
   fileData: any[];
+  headerRowNumber?: number;
 }
 
 export interface MappedFields {
@@ -910,6 +912,7 @@ export interface UpdateColumnMappingRequest {
     companyCode: string;
     notMappedFields?: string[];
     customAttributes?: Record<any, string>;
+    headerRowNumber?: number;
   };
   params: {
     erpSyncBatchId?: string;
@@ -942,6 +945,7 @@ export const mastersToCode = {
   BEATPLAN_MASTER: 'BeatPlan',
   DIVISION_MASTER: 'Division',
   TRIALBALANCE_MASTER: 'TrialBalance',
+  CART_INBOUND: 'Order',
 };
 
 export interface ListData {
@@ -987,6 +991,10 @@ export interface UpdateErpSyncSettingsRequest {
     };
     priceLevel?: string;
     includeProductCategories?: boolean;
+    orderStatus?: {
+      Approved: boolean;
+      SubmittedByCustomer: boolean;
+    };
   };
 }
 
@@ -1003,6 +1011,10 @@ export interface GetErpSyncSettingResponse {
     syncType: string;
     filesPath: string;
     frequency: string;
+  };
+  orderStatus: {
+    Approved: boolean;
+    SubmittedByCustomer: boolean;
   };
   priceLevel: string;
   erpSystemCode: string;
@@ -1184,6 +1196,7 @@ export interface GetPdfCoordinatesRequest {
   body: {
     fieldName: string;
     regex: string;
+    isCustomRegex?: boolean;
   };
   category?: string;
 }

@@ -30,7 +30,7 @@ interface ThreadsModalGroupProps {
 export const ThreadsModalGroup = forwardRef(
   (
     { filterScreen }: ThreadsModalGroupProps,
-    ref: Ref<ThreadScreenModalRef>,
+    ref: Ref<ThreadScreenModalRef>
   ) => {
     const filterRef = React.useRef<SmartFilterRef>(null);
     const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
@@ -41,12 +41,12 @@ export const ThreadsModalGroup = forwardRef(
     const { filters } =
       useAppSelector(
         getMobileFilterByScreen(
-          filterScreen || MobileSiftScreen.CUSTOMER_THREADS,
-        ),
+          filterScreen || MobileSiftScreen.CUSTOMER_THREADS
+        )
       ) || {};
 
     const appliedFilters = useAppSelector(
-      getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen),
+      getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
     );
 
     const [customer, setCustomer] = useState<{
@@ -77,7 +77,7 @@ export const ThreadsModalGroup = forwardRef(
               screen: filterScreen,
               loading: true,
               filter: {},
-            }),
+            })
           );
           const channelType =
             filterScreen === MobileSiftScreen.ISSUE_THREADS
@@ -149,7 +149,7 @@ export const ThreadsModalGroup = forwardRef(
     const isFilterApplied = hasAppliedFilters(
       filterScreen as MobileSiftScreen,
       appliedFilters,
-      [ListFilterKeys.ConversationStatus],
+      [ListFilterKeys.ConversationStatus]
     );
 
     return (
@@ -198,7 +198,7 @@ export const ThreadsModalGroup = forwardRef(
         <Toast />
       </>
     );
-  },
+  }
 );
 
 const traverseForSelected = (data: TreeInputData[], path: string[] = []) => {

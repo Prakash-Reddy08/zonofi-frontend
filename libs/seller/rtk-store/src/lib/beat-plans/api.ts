@@ -1,10 +1,7 @@
 import { Api } from '../api';
-import {
-  SiftScreenEnum,
-  mapDataToInputItems,
-  updateSiftByScreen,
-} from '../filter';
-
+import { mapDataToInputItems } from '../filter/helpers';
+import { SiftScreenEnum } from '../filter/model';
+import { updateSiftByScreen } from '../filter/slice';
 import {
   GetBeatPlanByRouteResponse,
   GetBeatPlanByRouteRequest,
@@ -150,21 +147,21 @@ export const beatPlansApi = Api.injectEndpoints({
             customerGroupsArray,
             'id',
             'name',
-            'false',
+            'false'
           )?.filter((x: any) => x.value);
 
           const customersList = mapDataToInputItems(
             customersArray,
             'id',
             'name',
-            'false',
+            'false'
           )?.filter((x: any) => x?.value);
 
           const teamMembersList = mapDataToInputItems(
             teamMembersArray,
             'id',
             'name',
-            'false',
+            'false'
           )?.filter((x: any) => x?.value);
 
           dispatch(
@@ -175,7 +172,7 @@ export const beatPlansApi = Api.injectEndpoints({
                 customers: customersList,
                 teamMembers: teamMembersList,
               },
-            }),
+            })
           );
         });
       },

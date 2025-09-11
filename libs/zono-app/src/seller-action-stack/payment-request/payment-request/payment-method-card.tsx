@@ -16,7 +16,7 @@ export interface PaymentMethodCardInterface {
 }
 
 export const PaymentMethodCard: React.FC<PaymentMethodCardInterface> = (
-  props,
+  props
 ) => {
   const { item, isLast = false, onPress, isSelected } = props;
   const isUPI = useMemo(() => item?.type === 'upi', [item?.type]);
@@ -38,7 +38,7 @@ export const PaymentMethodCard: React.FC<PaymentMethodCardInterface> = (
         } ${item?.ifscCode}`,
       },
     }),
-    [item],
+    [item]
   );
 
   const { icon, title, name, subText } = paymentConfig[isUPI ? 'upi' : 'bank'];

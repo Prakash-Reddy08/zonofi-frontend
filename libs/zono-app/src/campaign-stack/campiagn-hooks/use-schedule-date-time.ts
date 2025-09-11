@@ -41,7 +41,7 @@ export const useScheduleDateTime = () => {
         [modalState.isStart ? 'startDate' : 'endDate']: date,
       }));
     },
-    [modalState.isStart],
+    [modalState.isStart]
   );
 
   const onConfirmTime = useCallback(
@@ -54,13 +54,13 @@ export const useScheduleDateTime = () => {
         [modalState.isStart ? 'startTime' : 'endTime']: formattedTime,
       }));
     },
-    [modalState.isStart],
+    [modalState.isStart]
   );
 
   const validateSchedule = () => {
     const startDate_Time = formatDateTime(
       schedule.startDate,
-      schedule.startTime,
+      schedule.startTime
     );
     const endDate_Time = formatDateTime(schedule.endDate, schedule.endTime);
     const currentTime = moment();

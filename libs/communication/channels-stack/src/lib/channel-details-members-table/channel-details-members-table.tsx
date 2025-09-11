@@ -15,8 +15,6 @@ import {
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
-  getUser,
-  getUserData,
   getWorkspaceId,
   useAppSelector,
   useRemoveChannelMemberMutation,
@@ -25,6 +23,8 @@ import {
   ChannelTeamMember,
   IssueRole,
   useAddChannelMemberMutation,
+  getUserId,
+  getUserInviteId,
 } from '@zonofi/seller-rtk-store';
 import { MenuItem, Select, Switch } from '@mui/material';
 import { styled } from '@mui/system';
@@ -48,7 +48,7 @@ export const ChannelDetailsMembersTable: React.FC<
   const columns = useReactTableCell(columnConfig);
   const [removeChannelMember, removeResponse] =
     useRemoveChannelMemberMutation();
-  const userId = useAppSelector(getUser).id;
+  const userId = useAppSelector(getUserId);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [toast, setToast] = useState(false);
@@ -57,7 +57,7 @@ export const ChannelDetailsMembersTable: React.FC<
     description: '',
   });
 
-  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const inviteId = useAppSelector(getUserInviteId);
   const channel = useAppSelector(getCurrentChannel);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [selectedMember, setSelectedMember] = useState<SelectedMember>({

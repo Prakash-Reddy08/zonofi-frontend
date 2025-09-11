@@ -145,9 +145,7 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
                           addInfo?.erpOrderNumber ||
                           addInfo?.billingRefNumber ||
                           ''
-                        } - ${toTitleCase(
-                          getOrderVariant(addInfo?.status || 'Billed')
-                        )}`.trim(),
+                        } - ${toTitleCase(getOrderVariant(addInfo?.status || 'Billed'))}`.trim(),
                         45
                       )}
                 </Text>
@@ -226,11 +224,7 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
               <View>
                 <Text style={[styles.nameText, { color: theme.text.primary }]}>
                   {titleTruncate(
-                    ` ${
-                      connectedPOD.pod === 'pharmConnect'
-                        ? 'Return # '
-                        : 'Claim #'
-                    }${
+                    ` ${connectedPOD.pod === 'pharmConnect' ? 'Return # ' : 'Claim #'}${
                       addInfo?.returnOrderNumber ?? ''
                     } - ${getReturnStatusText(addInfo?.status ?? '')}`,
                     45
@@ -438,9 +432,7 @@ const getLedgerFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `${
-                    selectedPrincipal ?? ''
-                  } New Ledger Transactions - Uploaded`.trim(),
+                  `${selectedPrincipal ?? ''} New Ledger Transactions - Uploaded`.trim(),
                   40
                 )}
               </Text>

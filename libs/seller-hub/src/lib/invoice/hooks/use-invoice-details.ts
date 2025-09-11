@@ -60,9 +60,7 @@ export const useInvoiceDetails = () => {
 
     handleDownload(
       invoiceDocBlob,
-      `invoice-${fetchInvoiceApiResponse?.data?.id}-${moment(Date.now()).format(
-        'DD-MM-YYYY',
-      )}.pdf`,
+      `invoice-${fetchInvoiceApiResponse?.data?.id}-${moment(Date.now()).format('DD-MM-YYYY')}.pdf`,
       [
         () =>
           dispatch(
@@ -71,9 +69,9 @@ export const useInvoiceDetails = () => {
               type: ErrorVariants.SUCCESS,
               canDisplay: true,
               responseStatus: 'Success',
-            }),
+            })
           ),
-      ],
+      ]
     );
   };
 

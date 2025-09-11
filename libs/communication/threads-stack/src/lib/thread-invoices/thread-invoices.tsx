@@ -40,9 +40,7 @@ export const getInvoicePayload = (
   channel: ChannelDetails
 ) => {
   const requestObject: PaymentInvoicesPayloadProps = {
-    startDate: `${moment(startDate, 'DD/MM/YYYY').format(
-      'YYYY-MM-DD'
-    )} 00:00:00`,
+    startDate: `${moment(startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 00:00:00`,
     endDate: `${moment(endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`,
     pageNo: 1,
     pageSize: 100,

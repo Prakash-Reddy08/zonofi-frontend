@@ -122,9 +122,7 @@ export const CreateSchemePreview: React.FC<CreateSchemePreviewProps> = ({
             }}
           >
             <GetString
-              text={`${getFormattedAmount(
-                Number(selectedProduct?.price || '0') / 100
-              )} •`}
+              text={`${getFormattedAmount(Number(selectedProduct?.price || '0') / 100)} •`}
               fontColor="#8C8C8C"
               fontSize="16px"
               fontStyle="semibold"

@@ -29,7 +29,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
     const isManualOrdersEmpty = _.isEmpty(
       cartData
         ?.filter((x) => x.importSource === ImportSourceEnum.MANUAL)
-        ?.flatMap((x) => x.lines),
+        ?.flatMap((x) => x.lines)
     );
     return currentTabIndex === 0 ? isManualOrdersEmpty : _.isEmpty(selectedPos);
   }, [cartData, selectedPos, currentTabIndex]);

@@ -54,9 +54,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
         ${isLast ? 'last-card' : ''}`}
     >
       <View
-        className={`active-customer-card-content ${
-          isLast ? 'last-card-margin' : ''
-        }`}
+        className={`active-customer-card-content ${isLast ? 'last-card-margin' : ''}`}
       >
         <TouchableOpacity
           className="customer-selection"

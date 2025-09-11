@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './zo-toast.scss';
 
-interface ToastMessageProps {
+export interface ToastMessageProps {
   /**
    * Provide the message for the toast. This message should be displayed in the toast
    */
@@ -49,9 +49,12 @@ export const ZoToast: React.FC<ToastMessageProps> = ({
     if (displayToast) {
       setShowToast(true);
     }
-    const timer = setTimeout(() => {
-      setShowToast(false);
-    }, (toastTime + 0.2) * 1000);
+    const timer = setTimeout(
+      () => {
+        setShowToast(false);
+      },
+      (toastTime + 0.2) * 1000
+    );
 
     return () => clearTimeout(timer);
   }, [displayToast]);
@@ -70,7 +73,7 @@ export const ZoToast: React.FC<ToastMessageProps> = ({
         {startAdornment && (
           <span className="zo-toast-start-adornment">{startAdornment}</span>
         )}
-        <span className="primary-font-regular zo-toast-message">
+        <span className="primary-font-regular zo-toast-message font-regular">
           {toastMessage}
         </span>
         {endAdornment && (

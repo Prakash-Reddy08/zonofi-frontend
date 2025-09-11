@@ -19,6 +19,9 @@ import {
   getTourDataFromFirbase,
   getJTBDDataFromFirebase,
   JTBDTourData,
+  getTourProgress,
+  initializeUserChecklist,
+  initializeUserWorkspace,
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
@@ -26,12 +29,7 @@ import {
   NotificationPermissionPopUp,
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
-import {
-  getTourProgress,
-  initializeUserChecklist,
-  initializeUserWorkspace,
-  fetchJTBDData,
-} from '@zonofi/seller-tour-stack';
+import { fetchJTBDData } from '@zonofi/seller-tour-stack';
 import { LoadingSpinner } from '@zonofi/shared';
 
 declare global {

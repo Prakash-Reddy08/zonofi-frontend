@@ -103,7 +103,7 @@ export const UploadDispatchScreen: React.FC<
 
   const isError = React.useMemo(
     () => Object.values(uploadError).some(Boolean),
-    [uploadError],
+    [uploadError]
   );
 
   // Helper: dispatch error toast
@@ -114,7 +114,7 @@ export const UploadDispatchScreen: React.FC<
         message: errorMessage || Strings.SOMETHING_WENT_WRONG,
         responseStatus: 'Error',
         type: ErrorVariants.DANGER,
-      }),
+      })
     );
   }, []);
 
@@ -125,14 +125,14 @@ export const UploadDispatchScreen: React.FC<
         message: Strings.DISPATCH_CREATED_SUCCESS,
         responseStatus: 'Error',
         type: ErrorVariants.SUCCESS,
-      }),
+      })
     );
   }, []);
 
   // Helper: get DispatchNote type enum
   const getDispatchNoteEnum = React.useCallback(
     () => DispatchNoteEnum.INVOICE,
-    [],
+    []
   );
 
   // Called after file is parsed successfully
@@ -154,7 +154,7 @@ export const UploadDispatchScreen: React.FC<
         termsOfDelivery: response?.termsOfDelivery || prev?.termsOfDelivery,
       }));
     },
-    [],
+    []
   );
 
   // Handle document upload & parsing
@@ -184,10 +184,10 @@ export const UploadDispatchScreen: React.FC<
         activity,
         onUploadFileParseSuccess,
         () => setIsFileParsing(false),
-        `invoiceservice/dispatch-parser?workspaceId=${workspaceId}`,
+        `invoiceservice/dispatch-parser?workspaceId=${workspaceId}`
       );
     },
-    [channelId, selectedPrincipal, workspaceId, onUploadFileParseSuccess],
+    [channelId, selectedPrincipal, workspaceId, onUploadFileParseSuccess]
   );
 
   // Media action handlers
@@ -227,7 +227,7 @@ export const UploadDispatchScreen: React.FC<
     (params: Partial<UploadDispatchFrom>) => {
       setUploadForm((prev) => ({ ...prev, ...params }));
     },
-    [],
+    []
   );
 
   // Handle navigation params file upload on mount/update
@@ -308,7 +308,7 @@ export const UploadDispatchScreen: React.FC<
       try {
         const fileData = await ReactNativeBlobUtil.fs.readFile(
           uploadedDoc[0].path,
-          Encoding.BASE_64,
+          Encoding.BASE_64
         );
 
         // Upload file to S3 using presigned URL
@@ -337,7 +337,7 @@ export const UploadDispatchScreen: React.FC<
             navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
               screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
             }),
-          500,
+          500
         );
       } catch (error) {
         console.error('File upload error:', error);

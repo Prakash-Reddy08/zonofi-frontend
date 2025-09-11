@@ -500,8 +500,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 uri: !notInvited
                   ? SVGS.CheckBoxGrey
                   : isChecked
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck,
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
               }}
               style={[
                 {
@@ -912,8 +912,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           title: isLedgerFlow
             ? 'Go to Ledger'
             : isCfaReturnsToManualOrUploadReturnFlow
-            ? 'Place Return'
-            : 'Place Order',
+              ? 'Place Return'
+              : 'Place Order',
           image: (
             <Icon
               type="font-awesome5"
@@ -1111,8 +1111,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       selectedRows?.length === customersList?.length
         ? SVGS.Checked
         : selectedRows?.length > 0
-        ? SVGS.Neutral
-        : SVGS.DefaultCheck,
+          ? SVGS.Neutral
+          : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (selectedRows?.length > 0) {
         setSelectedRows([]);

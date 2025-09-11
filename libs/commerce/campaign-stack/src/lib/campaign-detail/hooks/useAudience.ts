@@ -1,9 +1,7 @@
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import '../../campaign-detail/campaign-detail.scss';
 import {
+  useGetIsUserPermitted,
   getPaginationKey,
   getSearchKey,
   getWorkspace,
@@ -169,13 +167,13 @@ export const useAudienceList = (props: AudienceListProps) => {
     campaignDetails?.audienceType === 'static'
       ? 'Customers'
       : !_.isUndefined(
-          campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
-        )
-      ? 'Dynamic Segments'
-      : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
-        'SEGMENT'
-      ? 'Segments'
-      : 'Routes';
+            campaignAudienceResponse?.data?.data?.data?.[0]?.dynamicSegmentId
+          )
+        ? 'Dynamic Segments'
+        : campaignAudienceResponse?.data?.data?.data?.[0]?.customerGroupType ===
+            'SEGMENT'
+          ? 'Segments'
+          : 'Routes';
 
   const getConfig = () => {
     switch (audienceType) {

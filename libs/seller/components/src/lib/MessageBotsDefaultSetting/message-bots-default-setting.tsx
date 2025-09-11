@@ -76,7 +76,9 @@ const DraggableMenuItem = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id });
+  } = useSortable({
+    id: item.id,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -112,7 +114,7 @@ const DraggableMenuItem = ({
           value={item?.comparisonOperator}
           renderValue={(selected) => {
             const label = Object.entries(ComparisonOperators).find(
-              ([key, value]) => value === selected,
+              ([key, value]) => value === selected
             )?.[1];
             return (
               <span className="primary-font-regular seller-font-size-medium">
@@ -215,7 +217,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    }),
+    })
   );
 
   return (
@@ -301,7 +303,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             handleUpdateLogicalCondition={(condition) =>
                               handleUpdateComparisonOperator(
                                 item.id,
-                                condition as any,
+                                condition as any
                               )
                             }
                             handleUpdateValue={(value) =>
@@ -379,7 +381,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             (item) => ({
                               value: item,
                               label: item,
-                            }),
+                            })
                           )}
                           onSelectValue={(val) => {
                             setAudienceOperator(val);
@@ -446,7 +448,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                             (item) => ({
                               value: item,
                               label: item,
-                            }),
+                            })
                           )}
                           onSelectValue={(val) => {
                             setAudienceOperator(val);
@@ -669,7 +671,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                               onChange: (e) =>
                                 handleRecurringChange(
                                   'repeatEvery',
-                                  e?.target?.value?.toString(),
+                                  e?.target?.value?.toString()
                                 ),
                               type: 'number',
                             }}
@@ -727,7 +729,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                 const weekDays = isIncludes
                                   ? recurringData.weekDays?.replace(
                                       item?.value,
-                                      '',
+                                      ''
                                     )
                                   : recurringData.weekDays + item?.value;
                                 handleRecurringChange('weekDays', weekDays);
@@ -746,7 +748,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                     ? '#32A7E8'
                                     : 'transparent',
                                 ...(recurringData.weekDays?.includes(
-                                  item?.value,
+                                  item?.value
                                 )
                                   ? {}
                                   : { border: '1px solid #D9D9D9' }),
@@ -789,7 +791,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                   handleRecurringChange('weekDays', '');
                                   handleRecurringChange(
                                     'triggerOnWeekDay',
-                                    null,
+                                    null
                                   );
                                 }}
                                 style={{
@@ -808,7 +810,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                   handleRecurringChange('weekDays', '');
                                   handleRecurringChange(
                                     'triggerOnWeekDay',
-                                    null,
+                                    null
                                   );
                                 }}
                               >
@@ -826,7 +828,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                   onChange: (e) =>
                                     handleRecurringChange(
                                       'triggerOnDay',
-                                      e?.target?.value?.toString(),
+                                      e?.target?.value?.toString()
                                     ),
                                   type: 'number',
                                   maxLength: 31,
@@ -875,18 +877,14 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                 onChange={() => {
                                   handleRecurringChange(
                                     'isTriggerOnDay',
-                                    false,
+                                    false
                                   );
                                   handleRecurringChange('weekDays', 'Monday');
                                   handleRecurringChange('triggerOnDay', '');
                                 }}
                                 style={{
                                   padding: '0px',
-                                  color: `${
-                                    recurringData?.isTriggerOnDay
-                                      ? '#758195'
-                                      : '#32A7E8'
-                                  }`,
+                                  color: `${recurringData?.isTriggerOnDay ? '#758195' : '#32A7E8'}`,
                                 }}
                               />
                               <div
@@ -894,7 +892,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                 onClick={() => {
                                   handleRecurringChange(
                                     'isTriggerOnDay',
-                                    false,
+                                    false
                                   );
                                   handleRecurringChange('weekDays', 'Monday');
                                   handleRecurringChange('triggerOnDay', '');
@@ -914,12 +912,12 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                 onSelectValue={(selctedValue) => {
                                   handleRecurringChange(
                                     'triggerOnWeekDay',
-                                    selctedValue,
+                                    selctedValue
                                   );
                                 }}
                                 renderValue={(selectedValue) => {
                                   const selectedDay = WeekDayTriggerOn.find(
-                                    (day) => day.value === selectedValue,
+                                    (day) => day.value === selectedValue
                                   )?.label;
                                   return (
                                     <div
@@ -943,7 +941,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                 onSelectValue={(selctedValue) => {
                                   handleRecurringChange(
                                     'weekDays',
-                                    selctedValue,
+                                    selctedValue
                                   );
                                 }}
                                 required={true}
@@ -1044,7 +1042,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                   }
                                 />
                               </div>
-                            ),
+                            )
                           )}
                         </div>
                       ) : (
@@ -1117,7 +1115,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                                   }
                                 />
                               </div>
-                            ),
+                            )
                           )}
                         </div>
                       ) : (
@@ -1186,7 +1184,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                 [...selectedSegments, ...selectedRoutes].map((item) => ({
                   id: item.id,
                   name: item.name,
-                })),
+                }))
               );
             }}
           />

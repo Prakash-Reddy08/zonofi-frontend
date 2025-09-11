@@ -27,8 +27,8 @@ export const PurchasePlan: React.FC<PaymentScreenProps> = ({
   isLoading,
   hostedPageId,
 }) => {
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<NodeJS.Timeout | number | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | number | null>(null);
   const [paymentStatusReq, paymentStatusRes] = useLazyGetPaymentStatusQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
@@ -96,6 +96,12 @@ export const PurchasePlan: React.FC<PaymentScreenProps> = ({
             height={'700px'}
             title="payments"
             sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+            style={{
+              maxWidth: '380px',
+              border: 0,
+              borderRadius: '8px',
+              margin: 0,
+            }}
           />
         )}
       </div>

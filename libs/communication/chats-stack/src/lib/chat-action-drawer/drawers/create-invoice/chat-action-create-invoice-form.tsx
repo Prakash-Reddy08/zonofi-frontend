@@ -6,7 +6,6 @@ import dayjs from 'dayjs';
 
 import InvoiceDipatchNoteForm from '../create-dispatch-note/components/invoice-dipatch-note-form';
 import getString from '../create-dispatch-note/components/getString';
-import { threadUploadInvoiceintitalProps } from './chat-action-create-invoice-drawer';
 
 import {
   LoadingSpinner,
@@ -46,6 +45,32 @@ interface OrderNumbers {
   orderValue: string;
   orderDate: string;
 }
+
+export const threadUploadInvoiceintitalProps = {
+  orderNumbers: [],
+  invoiceNumber: '',
+  invoiceAmount: '',
+  invoiceDate: new Date()?.toISOString(),
+  dueDate: '',
+  disableAmount: false,
+  note: '',
+  SenderPhoneNumber: '',
+  ShipToPhoneNumber: '',
+  SenderGstin: '',
+  buyersOrderNo: '',
+  deliveryNote: '',
+  deliveryNoteDate: '',
+  destination: '',
+  dispatchDocNo: '',
+  dispatchedThrough: '',
+  eWayBillNumber: '',
+  irn: '',
+  motorVehicleNo: '',
+  otherReferences: '',
+  paymentStatus: '',
+  termsOfDelivery: '',
+  totalAmount: '',
+};
 
 const fileOptionEnumDetails = (item: string) => {
   switch (item) {

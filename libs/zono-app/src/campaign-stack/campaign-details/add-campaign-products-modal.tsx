@@ -113,9 +113,7 @@ export const AddCampaignProductsModal = forwardRef(
         requireSearchBar
         requireBottomButton={toggleProductIds?.length > 0}
         bottomRightTitle={Strings.ADD}
-        bottomLeftTitle={`${getMetricValue(toggleProductIds?.length)} ${
-          Strings.ADD_PRODUCTS
-        }`}
+        bottomLeftTitle={`${getMetricValue(toggleProductIds?.length)} ${Strings.ADD_PRODUCTS}`}
         bottomButtonLoader={showLoader}
         onCrossIconPress={() => {
           dispatch(updateSearchKey(''));
@@ -123,5 +121,5 @@ export const AddCampaignProductsModal = forwardRef(
         onBottomButtonPress={() => onAddCampaignProuducts(toggleProductIds)}
       />
     );
-  },
+  }
 );

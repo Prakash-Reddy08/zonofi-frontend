@@ -4,11 +4,8 @@ import {
   globalStyles,
   ScreenWrapper,
   ThreadsScreenTabs,
-  useGetIsUserPermitted,
   Text,
   TouchableEvent,
-} from '@zonofi/zono-app';
-import {
   InviteUserType,
   Strings,
   ThreadScreenModalRef,
@@ -29,11 +26,12 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetWhatsappConfigQuery,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { isAndroid } from '@zonofi/common';
 
 const THREADS_FILTER_SCREEN = (
-  isSales: boolean,
+  isSales: boolean
 ): Record<ThreadsScreenTabs, MobileSiftScreen | undefined> => ({
   [ThreadsScreenTabs.Conversations]: MobileSiftScreen.CONVERSATIONS,
   [ThreadsScreenTabs.Customers]: isSales

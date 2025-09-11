@@ -11,7 +11,7 @@ interface StatusHistoryModalProps {
 export const StatusHistoryModal = React.forwardRef(
   (
     { status, type = 'order' }: StatusHistoryModalProps,
-    ref: Ref<BottomSheetModal>,
+    ref: Ref<BottomSheetModal>
   ) => {
     const snapPoints = React.useMemo(() => ['50%', '90%'], []);
 
@@ -33,5 +33,5 @@ export const StatusHistoryModal = React.forwardRef(
         />
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

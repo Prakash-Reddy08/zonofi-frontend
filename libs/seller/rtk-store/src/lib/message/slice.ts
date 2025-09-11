@@ -1,10 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ActionDrawer, GroupMessageTimestampsProps } from './model';
-import {
-  UnreadMessageCount,
-  getGroupMessageBoundryTimestamps,
-} from '../helpers';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionType,
@@ -13,7 +9,10 @@ import {
   MessageEnvelope,
 } from '@zonofi/common';
 import { GetWaGroupMessagesResponse } from '../waha/model';
-import { ChannelTypeEnum } from '../channel';
+import { ChannelTypeEnum } from '../channel/model';
+import { UnreadMessageCount } from '../utils/helpers/interfaces';
+import { getGroupMessageBoundryTimestamps } from './getGroupMessageBoundryTimestamps';
+
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
 interface SelectedMessageAction {

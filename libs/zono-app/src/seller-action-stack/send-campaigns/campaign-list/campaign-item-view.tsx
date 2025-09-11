@@ -156,9 +156,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
             {!isEmpty(item?.assets) ? (
               <Image
                 source={{
-                  uri: `${
-                    item?.assets?.[0]?.source
-                  }?timestamp=${new Date().getTime()}`,
+                  uri: `${item?.assets?.[0]?.source}?timestamp=${new Date().getTime()}`,
                 }}
                 style={[globalStyles.campaignImage]}
                 resizeMode="cover"
@@ -206,10 +204,10 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                       >
                         {`${moment(
                           item?.startDate,
-                          'DD-MM-YYYY HH:mm:ss',
+                          'DD-MM-YYYY HH:mm:ss'
                         ).format('MMM DD, hh:mm A')} - ${moment(
                           item?.endDate,
-                          'DD-MM-YYYY HH:mm:ss',
+                          'DD-MM-YYYY HH:mm:ss'
                         ).format('MMM DD, hh:mm A')}`}
                       </Text>
                       {showTargetCount && returnTargetCount()}

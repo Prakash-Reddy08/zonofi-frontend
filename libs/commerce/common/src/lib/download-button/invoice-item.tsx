@@ -18,7 +18,7 @@ export const InVoiceItem = ({
   const { handleInvoiceDownload, invoiceDetailsRes } = useHandleInvoiceDownload(
     {
       invoiceId: invoice?.id || invoice?.invoiceNumber || '',
-    },
+    }
   );
 
   return (

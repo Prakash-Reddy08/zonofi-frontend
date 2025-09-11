@@ -1,7 +1,4 @@
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { customersList } from '../configs/customers';
 import {
   getPaginationKey,
@@ -27,6 +24,7 @@ import {
   MetricData,
   useCampaignCustomerReportDownloadMutation,
   CampaignDetails,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -434,10 +432,10 @@ export const useCustomersList = (props: CustomersListProps) => {
               'DD/MM/YYYY'
             )
           : item?.metrics?.[0]?.ERROR?.dateTime
-          ? moment(item?.metrics?.[0]?.ERROR?.dateTime).format('DD/MM/YYYY')
-          : item?.metrics?.[0]?.error?.dateTime
-          ? moment(item?.metrics?.[0]?.error?.dateTime).format('DD/MM/YYYY')
-          : '-',
+            ? moment(item?.metrics?.[0]?.ERROR?.dateTime).format('DD/MM/YYYY')
+            : item?.metrics?.[0]?.error?.dateTime
+              ? moment(item?.metrics?.[0]?.error?.dateTime).format('DD/MM/YYYY')
+              : '-',
         sent:
           item?.metrics?.[0]?.MESSAGE_SENT ||
           item?.metrics?.[0]?.MESSAGE_DELIVERED ? (
@@ -493,10 +491,12 @@ export const useCustomersList = (props: CustomersListProps) => {
                 'DD/MM/YYYY'
               )
             : item?.metrics?.[i]?.ERROR?.dateTime
-            ? moment(item?.metrics?.[i]?.ERROR?.dateTime).format('DD/MM/YYYY')
-            : item?.metrics?.[i]?.error?.dateTime
-            ? moment(item?.metrics?.[i]?.error?.dateTime).format('DD/MM/YYYY')
-            : '-',
+              ? moment(item?.metrics?.[i]?.ERROR?.dateTime).format('DD/MM/YYYY')
+              : item?.metrics?.[i]?.error?.dateTime
+                ? moment(item?.metrics?.[i]?.error?.dateTime).format(
+                    'DD/MM/YYYY'
+                  )
+                : '-',
           sent:
             item?.metrics?.[i]?.MESSAGE_SENT ||
             item?.metrics?.[i]?.MESSAGE_DELIVERED ? (

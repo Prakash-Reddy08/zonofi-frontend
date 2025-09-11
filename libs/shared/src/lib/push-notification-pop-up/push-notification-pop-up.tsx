@@ -70,10 +70,10 @@ export const triggerToast = ({
         notificationType === NotificationTypeEnum.TEXT
           ? 'customer_thread'
           : notificationType === NotificationTypeEnum.REMINDER
-          ? 'reminder'
-          : notificationType === NotificationTypeEnum.WAPPGROUPSYNCED
-          ? 'wapp_groups_synced'
-          : 'transaction',
+            ? 'reminder'
+            : notificationType === NotificationTypeEnum.WAPPGROUPSYNCED
+              ? 'wapp_groups_synced'
+              : 'transaction',
     }
   );
 };
@@ -109,9 +109,7 @@ export const ToastContent: React.FC<any> = ({
         loggedInUserType === 'principal'
       ) {
         window.open(
-          `${CFA_COMMERCE_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(
-            poFileId
-          )}?customerId=${inviteId}`
+          `${CFA_COMMERCE_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(poFileId)}?customerId=${inviteId}`
         );
       }
     } else {

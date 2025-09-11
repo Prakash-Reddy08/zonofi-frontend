@@ -53,6 +53,7 @@ import { ColumnFilter } from '../column-filter/column-filter';
 import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
 import { Spinner } from '../loading-spinner/loading-spinner';
 import { ZoAvatar } from '@zonofi/zo-components';
+import { borderRadius } from '@mui/system';
 
 export type HeaderFeatures =
   | 'action'
@@ -78,7 +79,8 @@ export type HeaderFeatures =
   | 'text'
   | 'download'
   | 'scheduler'
-  | 'newDownload';
+  | 'newDownload'
+  | 'settings';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -132,6 +134,9 @@ export interface CustomHeaderProps {
     setOpen: (state: boolean) => void;
     dateSelectionRange: { startDate: Date; endDate: Date };
     setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
+  };
+  settings?: {
+    onSettingsOpen?: () => void;
   };
   pagination?: {
     startRecord: number;
@@ -222,6 +227,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   actionJsxElement,
   customHeaderStyles,
   refreshOnClickEvent,
+  settings = { onSettingsOpen: () => {} },
 }) => {
   const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
   const currentTheme = useContext(ThemeContext);
@@ -301,9 +307,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           ]}
         >
           <div
-            className={`heading ${
-              heading?.fontSize ? '' : 'custom-header-heading'
-            }`}
+            className={`heading ${heading?.fontSize ? '' : 'custom-header-heading'}`}
             id={heading?.fontSize ? undefined : 'custom-header-heading'}
             style={{
               fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -466,6 +470,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.SUPPLY_TRACKER,
                   SiftScreenEnum.CAMPAIGN_ATTEMPTS,
                   SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+                  SiftScreenEnum.TYPEBOT_USER_RESPONSES,
                 ].includes(SiftScreenType!) ? (
                   <SmartFilter
                     listInputItemOptions={filter.listInputItemOptions}
@@ -698,6 +703,33 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       ),
     },
     {
+      id: 'settings',
+      content: (
+        <Hoverable
+          style={{
+            borderRadius: '4px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '4px',
+          }}
+        >
+          {(hovered) => (
+            <SHARED_SVGS.SettingsIconComponent
+              width={24}
+              height={24}
+              color={`${hovered ? '#32A7E8' : ''}`}
+              style={hovered ? { backgroundColor: '#EBF6FD' } : {}}
+              onClick={() =>
+                settings?.onSettingsOpen && settings?.onSettingsOpen()
+              }
+            />
+          )}
+        </Hoverable>
+      ),
+    },
+    {
       id: 'edit',
       content: getToolTip(
         <div
@@ -849,7 +881,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   ];
 
   const containerHeight =
-    subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
+    subHeading && !subHeaderRight ? (customHeight ?? 100) : 60;
 
   //   useEffect(() => {
   //     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);

@@ -177,9 +177,7 @@ const CustomConfiguration: React.FC<Props> = ({
                     Automatic Sync
                   </label>
                   <label
-                    className={`custom-radio ${
-                      config?.syncType === 'Manual Sync' ? 'select' : ''
-                    }`}
+                    className={`custom-radio ${config?.syncType === 'Manual Sync' ? 'select' : ''}`}
                   >
                     <input
                       type="radio"

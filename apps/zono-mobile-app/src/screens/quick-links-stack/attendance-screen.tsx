@@ -53,7 +53,7 @@ export const AttendanceScreen: React.FC<
         endDate: endDate,
       });
     },
-    [setOpenDateRange, setDateRange],
+    [setOpenDateRange, setDateRange]
   );
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);

@@ -96,11 +96,11 @@ export const ChatActionCreateOrderHeader: React.FC<
     return currentPage === CurrentPage.THREADS
       ? currentChannel?.channelName
       : [
-          CurrentPage.SEARCH_AND_ADD_PRODUCT,
-          CurrentPage.CUSTOMERS_PAGE,
-        ].includes(currentPage)
-      ? selectedCustomer?.name
-      : '';
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
+        ? selectedCustomer?.name
+        : '';
   }, [currentChannel, currentPage, selectedCustomer]);
   return (
     <div className="chat-action-create-order-header">

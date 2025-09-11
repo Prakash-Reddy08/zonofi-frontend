@@ -194,13 +194,13 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const publishMessage = (amount: number, note?: string) => {
     const sentPaymentRequestPayload = !_.isUndefined(customerDetails?.invoices)
       ? customerDetails?.invoices
-      : selectedInvoices?.map((item) => ({
+      : (selectedInvoices?.map((item) => ({
           amount: item.invoiceAmount - item.paidAmount,
           inviteId: item.inviteId,
           invoiceId: item.id,
           docNumber: item.docNumber,
           invoiceDate: item.invoiceDate,
-        })) ?? [];
+        })) ?? []);
 
     let sortedPaymentRequestPayload = sentPaymentRequestPayload
       .sort((a, b) => {

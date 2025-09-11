@@ -132,12 +132,12 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
                 {isCatalogue
                   ? 'Catalogue'
                   : isPriceList
-                  ? 'Price List'
-                  : 'Campaign : ' + campaignName
-                  ? campaignName
-                  : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
-                  ? 'Campaign: Book Order'
-                  : 'Campaign: Get Quote'}
+                    ? 'Price List'
+                    : 'Campaign : ' + campaignName
+                      ? campaignName
+                      : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+                        ? 'Campaign: Book Order'
+                        : 'Campaign: Get Quote'}
               </span>
             </div>
           </div>
@@ -161,8 +161,8 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
                 isCatalogueViewToggleDisabled
                   ? SVGS.ViewToggleDisabled
                   : !listView
-                  ? SVGS.GridView
-                  : SVGS.ListView
+                    ? SVGS.GridView
+                    : SVGS.ListView
               }
               alt="list-view"
               onClick={() => {

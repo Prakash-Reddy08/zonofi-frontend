@@ -23,13 +23,13 @@ import {
   ZONOAPPROUTES,
   MappedPaymentDetailsState,
   usePaymentDetailsData,
-  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import {
   getSelectedPrincipalAccount,
   getUserData,
   useAppSelector,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 
 export const PaymentDetailsScreen: React.FC<
@@ -101,7 +101,7 @@ export const PaymentDetailsScreen: React.FC<
                 }
                 return acc;
               },
-              {} as Record<string, string | number>,
+              {} as Record<string, string | number>
             );
 
           const paramsData = {
@@ -123,7 +123,7 @@ export const PaymentDetailsScreen: React.FC<
         icon: <SVGS.EditBlack />,
       },
     ],
-    [paymentDetails],
+    [paymentDetails]
   );
 
   const onViewImagePress = useCallback(() => {

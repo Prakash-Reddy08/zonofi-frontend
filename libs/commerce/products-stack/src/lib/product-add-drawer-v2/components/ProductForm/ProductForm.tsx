@@ -24,7 +24,11 @@ import {
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
-import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
+import {
+  useGetCategoriesMutation,
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-rtk-store';
 import {
   CustomBeacon,
   CustomSvg,
@@ -33,12 +37,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
 import { Spinner } from '@zonofi/commerce-common';
-import _ from 'lodash';
 import { FacetCreator } from './facet-creator';
 
 interface ProductFormProps {
@@ -761,8 +760,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 isLoading
                   ? 'Adding...'
                   : isEdit
-                  ? 'Update Product'
-                  : 'Add Product'
+                    ? 'Update Product'
+                    : 'Add Product'
               }
               variant="primary"
               size="medium"

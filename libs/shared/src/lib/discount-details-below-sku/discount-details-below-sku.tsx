@@ -1,13 +1,14 @@
 import { Button } from '@mui/material';
-import { CustomSvg } from '../custom-svg/custom-svg';
 import * as React from 'react';
 import {
   DiscountDetails,
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
-import { useGetIsUserPermitted } from '../hooks/get-is-user-permitted';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import {
+  useGetIsUserPermitted,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '../assets';
 import { ThemeContext } from '../contexts/ThemeContext';
 

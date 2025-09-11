@@ -53,8 +53,8 @@ export const LedgerSummaryCard: React.FC<SummaryCardProps> = ({
           {heading === 'Total Orders' || heading === 'Total Invoiced Qty'
             ? value
             : Number(value) < 0
-            ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
-            : getCalculatedAmount(value)}
+              ? `-${getCalculatedAmount(Math.abs(Number(value)).toString())}`
+              : getCalculatedAmount(value)}
           {heading === 'Total Orders' ||
             (heading === 'Total Invoiced Qty' ? null : (
               <TogglePopUp

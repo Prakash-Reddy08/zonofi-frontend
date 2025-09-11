@@ -117,11 +117,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   titleTruncateLength = 18,
 }) => {
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen),
+    getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
   );
   const hasAppliedFilter = hasAppliedFilters(
     filterScreen as MobileSiftScreen,
-    appliedFilters,
+    appliedFilters
   );
 
   const onLayoutChange = (e: LayoutChangeEvent) => {
@@ -217,7 +217,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 {truncateText
                   ? titleTruncate(
                       getFormattedName(String(headerText)),
-                      titleTruncateLength,
+                      titleTruncateLength
                     )
                   : headerText}
               </Text>

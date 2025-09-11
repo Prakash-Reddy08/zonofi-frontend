@@ -111,8 +111,8 @@ export const InvoicesScreen: React.FC = () => {
     loggedInUserType === 'principal'
       ? 'principal'
       : loggedInUserType === 'cfa'
-      ? 'cfa'
-      : 'customer';
+        ? 'cfa'
+        : 'customer';
 
   useEffect(() => {
     if (publishToBotRes?.isSuccess) {
@@ -237,14 +237,10 @@ export const InvoicesScreen: React.FC = () => {
   const fetchInvoices = () => {
     let requestObject: InvoiceRequest = {
       endDate: !_.isEmpty(selectedDateFilters)
-        ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 23:59:59`
+        ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 23:59:59`
         : endDate,
       startDate: !_.isEmpty(selectedDateFilters)
-        ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          )} 00:00:00`
+        ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')} 00:00:00`
         : startDate,
       pageNo: pageNo,
       pageSize,
@@ -830,9 +826,7 @@ export const InvoicesScreen: React.FC = () => {
         <div
           className={`threads-order-drawer ${
             showInvoiceDrawer ? 'threads-order-drawer-open' : ''
-          } ${
-            actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
-          }`}
+          } ${actionDrawer?.animations ? 'threads-order-drawer-animation' : ''}`}
         >
           <ChatActionViewInvoiceDrawer isWindowComponent={false} />
         </div>

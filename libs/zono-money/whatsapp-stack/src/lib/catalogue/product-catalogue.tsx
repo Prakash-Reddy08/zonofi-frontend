@@ -179,9 +179,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
                   disableFocusRipple
                   disableElevation
                   sx={{ all: 'unset' }}
-                  className={`${
-                    btnDisabled && ' addToCart_disabled '
-                  } addToCart`}
+                  className={`${btnDisabled && ' addToCart_disabled '} addToCart`}
                   onClick={() => onAddToCart(item)}
                 >
                   {item?.updatingQty ? (

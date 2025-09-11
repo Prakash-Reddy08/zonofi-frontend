@@ -34,11 +34,11 @@ export const useManageReaction = (envelope: MessageEnvelope) => {
 
       return [...actions]
         .sort(
-          (a, b) => Number(b.actionTimetoken) - Number(a.actionTimetoken),
+          (a, b) => Number(b.actionTimetoken) - Number(a.actionTimetoken)
         )[0]
         ?.actionTimetoken?.toString();
     },
-    [reactions],
+    [reactions]
   );
 
   // Update token history when envelope reactions change
@@ -75,7 +75,7 @@ export const useManageReaction = (envelope: MessageEnvelope) => {
 
       return undefined;
     },
-    [getLatestTokenFromReactions],
+    [getLatestTokenFromReactions]
   );
 
   const updateReactionToken = useCallback((emojiId: string, token: string) => {
@@ -87,11 +87,11 @@ export const useManageReaction = (envelope: MessageEnvelope) => {
       const lastToken = getLastReactionToken(emojiId);
       console.debug(
         `Processing reactions update for emoji ${emojiId} with last token:`,
-        lastToken,
+        lastToken
       );
       return lastToken;
     },
-    [getLastReactionToken],
+    [getLastReactionToken]
   );
 
   const handleReaction = useCallback(
@@ -127,7 +127,7 @@ export const useManageReaction = (envelope: MessageEnvelope) => {
       updateReactionToken,
       waConfigId,
       workspaceId,
-    ],
+    ]
   );
 
   return { handleReaction };

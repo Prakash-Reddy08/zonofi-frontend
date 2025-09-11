@@ -47,13 +47,11 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
       const current = Object.entries(SORT_FILTERS[screen] || {}).find(
         ([_, value]) =>
           value.field === sortFilter.field &&
-          value.isDefault !== sortFilter.direction,
+          value.isDefault !== sortFilter.direction
       );
       if (current) {
         filterItems.push({
-          text: `Sort ${current[0]} : ${
-            current[1].display[sortFilter.direction]
-          }`,
+          text: `Sort ${current[0]} : ${current[1].display[sortFilter.direction]}`,
           onOpen: () => openFilters('Sort'),
           onClear: () => clearAppliedFiltersByType(screen, filters, 'Sort'),
         });
@@ -72,7 +70,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
           text: areDatesEqual(dateRange.startDate, dateRange.endDate)
             ? `${moment(dateRange.startDate).format('D MMM')}`
             : `${moment(dateRange.startDate).format('D MMM')} - ${moment(
-                dateRange.endDate,
+                dateRange.endDate
               ).format('D MMM')}`,
           onOpen: () => openFilters('Date Range'),
           onClear: () =>

@@ -17,7 +17,7 @@ interface CustomSelectProps {
   value: string;
   options: Option[];
   placeholder?: string;
-  onSelectValue: (value: string) => void;
+  onSelectValue: (value: string, isCustom?: boolean) => void;
   color: string;
   extractedValue?: string;
   onEditClick?: () => void;
@@ -49,9 +49,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   ).length;
   return (
     <div
-      className={`custom-select-container ${
-        error ? 'custom-select-error' : ''
-      }`}
+      className={`custom-select-container ${error ? 'custom-select-error' : ''}`}
     >
       <label className="custom-select-label primary-font-semibold">
         <span className="dot" style={{ backgroundColor: color }}></span>

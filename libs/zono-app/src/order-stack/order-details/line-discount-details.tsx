@@ -45,7 +45,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
             </Text>
             <Text>
               {getCalculatedAmount(
-                String(((price * qnty) / 100) * Number(discount?.discount)),
+                String(((price * qnty) / 100) * Number(discount?.discount))
               )}
             </Text>
           </Text>

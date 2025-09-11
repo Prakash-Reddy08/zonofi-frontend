@@ -7,7 +7,7 @@ export const getPromotionDetails = (
   baseQty: number,
   offer: number,
   maxQty = 999999,
-  promotionName = '',
+  promotionName = ''
 ) => {
   let backgroundColor = '';
   let textColor = '';
@@ -19,11 +19,11 @@ export const getPromotionDetails = (
       textColor = colors['lightTheme'].limeGreen;
       text = Strings.BUY_X_GET_Y_PERCENT_OFF.replace(
         'X',
-        baseQty.toString(),
+        baseQty.toString()
       ).replace('Y', offer.toString());
       description = Strings.BUY_X_GET_Y_PERCENT_OFF_DESC.replace(
         'X',
-        baseQty.toString(),
+        baseQty.toString()
       )
         .replace('Y', offer.toString())
         .replace('Z', maxQty.toString());
@@ -33,11 +33,11 @@ export const getPromotionDetails = (
       textColor = colors['lightTheme'].lightPurple;
       text = Strings.BUY_X_GET_Y.replace('X', baseQty.toString()).replace(
         'Y',
-        offer.toString(),
+        offer.toString()
       );
       description = Strings.BUY_X_GET_Y_FREE_DESC.replace(
         'X',
-        baseQty.toString(),
+        baseQty.toString()
       )
         .replace('Y', offer.toString())
         .replace('Z', maxQty.toString());

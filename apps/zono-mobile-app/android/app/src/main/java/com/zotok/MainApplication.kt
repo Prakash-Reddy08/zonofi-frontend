@@ -20,7 +20,6 @@ class MainApplication : Application(), ReactApplication {
         override fun getPackages(): List<ReactPackage> {
             val packages = PackageList(this).packages
             packages.add(ShareIntentPackage())
-            packages.add(QRCodeScannerPackage())
             return packages
         }
 

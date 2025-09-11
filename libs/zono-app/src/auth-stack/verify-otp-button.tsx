@@ -177,7 +177,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
                 firstName: invite?.name,
                 inviteUserType: invite?.userType,
                 newUser: true,
-              }),
+              })
             );
           } else {
             fetchPrincipalInvite().then(({ data: response }) => {

@@ -30,7 +30,6 @@ import {
   getCustomerInvite,
   getIsAuthenticated,
   getOtp,
-  getUser,
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useSendOTPMutation,
@@ -53,6 +52,7 @@ import {
   Hierarchy,
   CatalogueView,
   OrderSplitBy,
+  getUserId,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation } from 'react-router-dom';
@@ -104,7 +104,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [createConfigSettings] = useCreateConfigSettingsMutation();
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile ?? true;
-  const userId = useAppSelector(getUser).id;
+  const userId = useAppSelector(getUserId);
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const [fetchTeamInvites] = useLazyGetTeamInviteQuery();
@@ -554,10 +554,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <View style={styles.rowCenter}>
             <Text style={[styles.regular24, { paddingVertical: 10 }]}>
               {isMobile === true
-                ? `${Strings.MOBILE_PREFIX} ${value?.slice(
-                    0,
-                    5
-                  )} ${value?.slice(5)}`
+                ? `${Strings.MOBILE_PREFIX} ${value?.slice(0, 5)} ${value?.slice(5)}`
                 : value}
             </Text>
             {isMobile && !customerMobile && (

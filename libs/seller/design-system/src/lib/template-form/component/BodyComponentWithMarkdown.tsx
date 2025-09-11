@@ -299,10 +299,7 @@ export const BodyComponentWithMarkdown: React.FC<{
     variableValue: string
   ) => {
     if (cursorPosition) {
-      const variableText = `{{${variableName
-        ?.split(' ')
-        .join('_')
-        .toLowerCase()}}}`;
+      const variableText = `{{${variableName?.split(' ').join('_').toLowerCase()}}}`;
 
       const newValue =
         markdownValue?.slice(0, cursorPosition?.start) +
@@ -385,8 +382,8 @@ export const BodyComponentWithMarkdown: React.FC<{
             templateLanguage === 'en'
               ? 'in english'
               : templateLanguage === 'hi'
-              ? 'in hindi'
-              : ''
+                ? 'in hindi'
+                : ''
           }`,
           style: {
             fontFamily:

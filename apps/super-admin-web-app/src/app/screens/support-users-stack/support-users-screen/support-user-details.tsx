@@ -12,8 +12,8 @@ import {
   useUpdateTeamEmailMutation,
   useUpdateTeamMemberInviteMutation,
   useUpdateTeamMobileMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { ThemeContext, colors, fontConfig, imageTitle } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import {
@@ -391,9 +391,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
       updateMobile({
         workspaceId,
         inviteId: teamMember?.id,
-        newMobile: `${teamMember?.mobile?.slice(0, 3)}${
-          teamDetails?.mobileNumber
-        }`,
+        newMobile: `${teamMember?.mobile?.slice(0, 3)}${teamDetails?.mobileNumber}`,
       });
     } else {
       setPhoneStatus({

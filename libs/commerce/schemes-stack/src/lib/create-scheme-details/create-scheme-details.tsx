@@ -275,9 +275,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                           Number(option?.price || '0') / 100
                                         )} | Selling Price: ${getFormattedAmount(
                                           Number(option?.PTR || '0') / 100
-                                        )} |  Pack Size: ${
-                                          option?.packSize ?? '1'
-                                        }`}
+                                        )} |  Pack Size: ${option?.packSize ?? '1'}`}
                                       </span>
                                       <Tooltip
                                         title={(option?.facets || [])
@@ -290,9 +288,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                         <div className="primary-font-regular product-title-with-image-facets">
                                           {(option?.facets || [])?.map(
                                             (item, i, arr) => {
-                                              return `${item?.name}: ${
-                                                item?.values?.[0]?.facetValue
-                                              }${
+                                              return `${item?.name}: ${item?.values?.[0]?.facetValue}${
                                                 i < arr.length - 1 ? ' • ' : ''
                                               }`;
                                             }
@@ -311,9 +307,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                         }}
                                         style={{
                                           padding: '0px',
-                                          color: `${
-                                            !isSelected ? '#758195' : '#32A7E8'
-                                          }`,
+                                          color: `${!isSelected ? '#758195' : '#32A7E8'}`,
                                         }}
                                       />
                                     </div>
@@ -684,11 +678,11 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                     : '',
                                 value:
                                   createSchemeData?.schemeType == 'freeProduct'
-                                    ? createSchemeData?.slabs?.freeProduct[
+                                    ? (createSchemeData?.slabs?.freeProduct[
                                         index
-                                      ] ?? ''
-                                    : createSchemeData?.slabs
-                                        ?.discountPercentage[index] ?? '',
+                                      ] ?? '')
+                                    : (createSchemeData?.slabs
+                                        ?.discountPercentage[index] ?? ''),
                                 onChange: (e) => {
                                   if (
                                     createSchemeData?.schemeType ==

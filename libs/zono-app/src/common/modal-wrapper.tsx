@@ -214,5 +214,5 @@ export const ModalWrapper = forwardRef(
         {!!selectedThreads.length && <BottomSelectedMessage />}
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

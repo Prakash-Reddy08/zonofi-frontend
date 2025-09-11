@@ -27,6 +27,10 @@ import * as XLSX from 'xlsx';
 import * as fs from 'fs';
 import { CronJob } from 'cron';
 import { blobToBase64, convertToBlob } from './helpers';
+import {
+  saveVoucherNumbersToFile,
+  isVoucherNumberMatching,
+} from './helpers/voucher-helpers';
 import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
 import { initLogManager, writeLog } from './logging';
 
@@ -203,7 +207,7 @@ export default class App {
     const menu = Menu.buildFromTemplate(menuTemplate);
 
     // Set the menu for the application
-    Menu.setApplicationMenu(menu);
+    // Menu.setApplicationMenu(menu);
     App.mainWindow.setMenu(menu);
 
     // Debug: Log menu creation
@@ -314,19 +318,10 @@ export default class App {
           console.log(
             'Found automatic sync configuration, initializing cron jobs...'
           );
-
-          const selectedErpType = savedPreferences?.userData?.selectedErpType;
-          if (selectedErpType === 'TALLY') {
-            console.log('Initializing TALLY cron jobs...');
-            initializeSyncJob();
-            initializeTallySalesOrderSync();
-          } else if (selectedErpType === 'CUSTOM') {
-            console.log('Initializing CUSTOM cron jobs...');
-            initializeSyncNowJob();
-            initializeCustomSalesOrderSync();
-          } else {
-            console.log('Unknown ERP type:', selectedErpType);
-          }
+          initializeSyncJob();
+          initializeTallySalesOrderSync();
+          initializeSyncNowJob();
+          initializeCustomSalesOrderSync();
 
           console.log('Cron jobs initialized successfully on startup');
         } else {
@@ -527,6 +522,8 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
+          const savedPreferences = loadPreferences();
+          const currentCompanyName = savedPreferences?.settings?.companyName;
 
           console.log('hostname: ', hostname);
           if (response?.data) {
@@ -553,36 +550,50 @@ export default class App {
                 const maxAlterId = Math.max(...alterIds);
                 console.log('Highest ALTERID:', maxAlterId);
 
-                const savedPreferences = loadPreferences();
                 const currentCompany = savedPreferences?.settings?.companyName;
                 const currentCompanyName =
                   savedPreferences?.settings?.companyName;
 
-                if (currentCompanyName) {
-                  if (
-                    !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
-                    !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
-                    !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
-                      currentCompanyName
-                    ] ||
-                    savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
-                      currentCompanyName
-                    ] < maxAlterId
-                  ) {
-                    savePreferences({
-                      ...savedPreferences,
-                      TEMP_VOUCHERS_ALTERID: {
-                        ...savedPreferences.TEMP_VOUCHERS_ALTERID,
-                        [workspaceId]: {
-                          ...(savedPreferences.TEMP_VOUCHERS_ALTERID?.[
-                            workspaceId
-                          ] || {}),
-                          [currentCompanyName]: maxAlterId,
-                        },
+                const voucherNumbers = vouchers.map((voucher) => {
+                  return voucher?.VOUCHERNUMBER?.[0] || voucher?.VOUCHERNUMBER;
+                });
+                const extractedVoucherNumbers = voucherNumbers.filter(Boolean);
+
+                saveVoucherNumbersToFile(
+                  extractedVoucherNumbers,
+                  currentCompanyName,
+                  app.getPath('userData')
+                );
+
+                if (
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
+                    currentCompanyName
+                  ] ||
+                  savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
+                    currentCompanyName
+                  ] < maxAlterId
+                ) {
+                  savePreferences({
+                    ...savedPreferences,
+                    TEMP_VOUCHERS_ALTERID: {
+                      ...savedPreferences.TEMP_VOUCHERS_ALTERID,
+                      [workspaceId]: {
+                        ...(savedPreferences.TEMP_VOUCHERS_ALTERID?.[
+                          workspaceId
+                        ] || {}),
+                        [currentCompanyName]: maxAlterId,
                       },
-                    });
-                  }
+                    },
+                  });
                 }
+              } else {
+                saveVoucherNumbersToFile(
+                  [],
+                  currentCompanyName,
+                  app.getPath('userData')
+                );
               }
             });
             return response?.data;
@@ -595,6 +606,22 @@ export default class App {
         }
       }
     );
+
+    ipcMain.handle('voucherNumbersReset', async () => {
+      try {
+        const savedPreferences = loadPreferences();
+        const currentCompanyName = savedPreferences?.settings?.companyName;
+        saveVoucherNumbersToFile(
+          [],
+          currentCompanyName,
+          app.getPath('userData')
+        );
+        return { success: true };
+      } catch (error) {
+        console.error('Error resetting voucher numbers:', error);
+        return { success: false, error: error.message };
+      }
+    });
 
     ipcMain.handle(
       'getTrailBalance',
@@ -1232,7 +1259,9 @@ export default class App {
       const companyNamePrev = savedPreferences?.settings?.companyNamePrev;
 
       const processFilesInFolder = async (finalFolderPath) => {
+        console.log('Checking the folder path');
         if (!fs.existsSync(finalFolderPath)) {
+          console.log('Given path does not exist');
           return {
             success: false,
             message: `No invoice files found to sync`,
@@ -1254,6 +1283,7 @@ export default class App {
           console.log('Filtered files: ', validFiles);
 
           if (validFiles.length === 0) {
+            console.log('No valid files found');
             return {
               success: false,
               message: 'No invoice files found to sync.',
@@ -1277,10 +1307,18 @@ export default class App {
                     '.png': 'image/png',
                   }[ext] || 'application/octet-stream';
 
+                // Check if voucher number matches for PDF files
+                let isSftpUpload = false;
+                if (savedPreferences?.userData?.selectedErpType === 'TALLY') {
+                  const userDataPath = app.getPath('userData');
+                  isSftpUpload = !isVoucherNumberMatching(file, userDataPath);
+                }
+
                 return {
                   fileName: file,
                   base64Content,
                   fileType,
+                  isSftpUpload,
                 };
               } catch (error) {
                 console.error('Error processing file:', file, error);
@@ -1328,9 +1366,12 @@ export default class App {
 
         if (existsSync(companyNameFolderPath)) {
           finalFolderPath = companyNameFolderPath;
+          console.log('Folder path company', companyNameFolderPath);
         } else if (existsSync(companyGuidFolderPath)) {
+          console.log('Folder path guid', companyGuidFolderPath);
           finalFolderPath = companyGuidFolderPath;
         } else {
+          console.log('No company Folder path exist ');
           return {
             success: false,
             message: 'No company folder found',
@@ -1436,8 +1477,8 @@ export default class App {
                 ext === '.csv'
                   ? 'text/csv'
                   : ext === '.xls' || ext === '.xlsx'
-                  ? 'application/vnd.ms-excel'
-                  : 'unknown';
+                    ? 'application/vnd.ms-excel'
+                    : 'unknown';
 
               return {
                 fileName: file,
@@ -2302,8 +2343,11 @@ export default class App {
         currentCronJobTallySalesOrder = new CronJob(
           cronExpression,
           () => {
+            const nowIST = new Date().toLocaleString('en-IN', {
+              timeZone: 'Asia/Kolkata',
+            });
             console.log(
-              `Cron job executed at: ${getCurrentISTTime()} | Every ${frequencyInHours} hr for Tally Sales Order`
+              `Cron job executed at (IST): ${nowIST} | Every ${frequencyInHours} hr for Tally Sales Order`
             );
             triggerTallySalesOrderSync();
           },
@@ -2373,8 +2417,11 @@ export default class App {
       currentCronJobCustomSalesOrder = new CronJob(
         cronExpression,
         () => {
+          const nowIST = new Date().toLocaleString('en-IN', {
+            timeZone: 'Asia/Kolkata',
+          });
           console.log(
-            `Cron job triggered every ${frequencyInHours} hr for Custom Sales Order`
+            `Cron job executed at (IST): ${nowIST} | Every ${frequencyInHours} hr for Custom Sales Order`
           );
           triggerCustomSalesOrderSync();
         },
@@ -2431,8 +2478,11 @@ export default class App {
       currentCronJobSyncNow = new CronJob(
         cronExpression,
         () => {
+          const nowIST = new Date().toLocaleString('en-IN', {
+            timeZone: 'Asia/Kolkata',
+          });
           console.log(
-            `Cron job triggered every ${frequencyInHours} hr for Custom`
+            `Cron job executed at (IST): ${nowIST} | Every ${frequencyInHours} hr for Custom`
           );
           notifyRendererToSyncNow();
         },

@@ -124,11 +124,7 @@ export const Details = (props: DetailsProps) => {
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
-                {`${
-                  countryCode?.startsWith('0')
-                    ? `+${countryCode.slice(1)}`
-                    : countryCode
-                }`}
+                {`${countryCode?.startsWith('0') ? `+${countryCode.slice(1)}` : countryCode}`}
               </span>
             )}
             {!editPhnEmail ? (

@@ -19,16 +19,14 @@ export const useUpdateNavigateMethodsInStore = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const selectedPrincipalName = useAppSelector(
-    getPrincipalWorkspaceDetails,
+    getPrincipalWorkspaceDetails
   ).spaceName;
   const userType = useGetLoggedInUserType();
   const navigateFunctions: NavigateFunctions = {
     navigateToOrders: () => {
       if (userType === 'distributor') {
         return navigate(
-          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(
-            selectedPrincipalName,
-          ),
+          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName)
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
@@ -41,8 +39,8 @@ export const useUpdateNavigateMethodsInStore = () => {
       if (userType === 'distributor') {
         return navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_LIST.method(
-            selectedPrincipalName,
-          ),
+            selectedPrincipalName
+          )
         );
       } else {
         return navigate(PRINCIPAL_COMMERCE_APP_ROUTES.TRACK_PO_LIST);
@@ -66,8 +64,8 @@ export const useUpdateNavigateMethodsInStore = () => {
       if (userType === 'distributor') {
         return navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
-            selectedPrincipalName,
-          ),
+            selectedPrincipalName
+          )
         );
       } else {
         return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER, {
@@ -142,8 +140,8 @@ export const useUpdateNavigateMethodsInStore = () => {
       if (userType === 'distributor') {
         return navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.method(
-            selectedPrincipalName,
-          ),
+            selectedPrincipalName
+          )
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER, {
@@ -158,8 +156,8 @@ export const useUpdateNavigateMethodsInStore = () => {
       if (userType === 'distributor') {
         return navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.method(
-            selectedPrincipalName,
-          ),
+            selectedPrincipalName
+          )
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER, {

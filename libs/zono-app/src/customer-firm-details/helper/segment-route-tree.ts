@@ -27,7 +27,7 @@ export const buildGroupTree = (folders: FolderItem[]): TreeNode[] =>
   });
 
 export const collectSelectedGroupChild = (
-  groups: TreeNode[],
+  groups: TreeNode[]
 ): { id: string; value: string }[] => {
   const result: { id: string; value: string }[] = [];
 
@@ -46,7 +46,7 @@ export const collectSelectedGroupChild = (
 
 export const filterTreeBySearchKey = (
   groups: TreeFilterInputItem['value'],
-  searchKey: string,
+  searchKey: string
 ): TreeFilterInputItem['value'] => {
   return groups
     .map((item) => {

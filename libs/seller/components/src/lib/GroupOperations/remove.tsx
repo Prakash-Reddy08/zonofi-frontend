@@ -294,8 +294,8 @@ const Item = (props: any) => {
             ? theme.drawer.background
             : theme.primary
           : theme.enableEdit
-          ? theme.drawer.background
-          : theme.primary,
+            ? theme.drawer.background
+            : theme.primary,
         paddingBottom: 10,
       }}
     >
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginLeft: '2.4%',
     fontSize: 12,
-    font: 'normal normal normal 12px/16px Fira Sans',
+    // font: 'normal normal normal 12px/16px Fira Sans',
   },
   row: {
     flexDirection: 'row',

@@ -51,13 +51,13 @@ export const usePaymentDetailsData = () => {
     // Process invoices
     if (paymentData.paymentInvoiceMap?.length) {
       updates.mappedPaymentInvoice = paymentData.paymentInvoiceMap.map(
-        (item) => item.invoice,
+        (item) => item.invoice
       ) as Invoice[];
     }
 
     // Process payment mode
     const modeKey = Object.keys(PaymentModeType).find(
-      (key) => key === paymentData.paymentMode.toUpperCase(),
+      (key) => key === paymentData.paymentMode.toUpperCase()
     ) as keyof typeof PaymentModeType;
     const mode = PaymentModeType[modeKey];
 
@@ -75,7 +75,7 @@ export const usePaymentDetailsData = () => {
       ...(paymentTypeFields[mode] || []),
     ].map((field) => {
       const responseKey = Object.keys(paymentData).find(
-        (key) => key.toLowerCase() === field.key.toLowerCase(),
+        (key) => key.toLowerCase() === field.key.toLowerCase()
       );
 
       // For paymentTime field, use our formatted time value
@@ -91,9 +91,7 @@ export const usePaymentDetailsData = () => {
           value = String(mode);
           break;
         case PaymentFieldKeys.AMOUNT_PAID:
-          value = `${Strings.RUPEE_SIGN} ${formatToIndianCurrency(
-            String(value),
-          )}`;
+          value = `${Strings.RUPEE_SIGN} ${formatToIndianCurrency(String(value))}`;
           break;
         case PaymentFieldKeys.PAYMENT_DATE: {
           let formattedDate = 'N/A';

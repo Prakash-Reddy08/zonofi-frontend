@@ -42,7 +42,7 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
   const hasSortFilters = useMemo(() => !isEmpty(sortFilter), [sortFilter]);
   const hasDateRangeFilter = useMemo(
     () => !isUndefined(dateRange),
-    [dateRange],
+    [dateRange]
   );
 
   const allFilters = useMemo(() => {
@@ -61,7 +61,7 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
     (index: number) => {
       onPressOption(index);
     },
-    [onPressOption],
+    [onPressOption]
   );
 
   useEffect(() => {
@@ -87,7 +87,7 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
         />
       );
     },
-    [hasSortFilters, onSelectFilter, screen, selectedFilter],
+    [hasSortFilters, onSelectFilter, screen, selectedFilter]
   );
 
   return (

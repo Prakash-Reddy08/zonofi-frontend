@@ -13,7 +13,7 @@
       }
     },
     "publish": {
-      "command": "node tools/scripts/publish.mjs zo-types {args.ver} {args.tag}",
+      "command": "node tools/publish-lib.mjs zo-types {args.ver} {args.tag}",
       "dependsOn": ["build"]
     },
     "lint": {

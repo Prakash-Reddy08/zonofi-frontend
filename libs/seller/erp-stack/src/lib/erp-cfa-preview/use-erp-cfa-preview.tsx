@@ -23,7 +23,7 @@ export const useERPCfasPreview = () => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [editedRecords, setEditedRecords] = useState<BulkImportDataRecord[]>(
-    [],
+    []
   );
 
   const [uploadBatchDetailsAPI, uploadBatchDetailsAPIResponse] =
@@ -102,7 +102,7 @@ export const useERPCfasPreview = () => {
 
         const originalRecord =
           uploadBatchDetailsAPIResponse?.data?.records?.filter(
-            (i) => i?.id === element?.id,
+            (i) => i?.id === element?.id
           )?.[0];
 
         let isEdited = originalRecord?.toBeProcessed !== element?.toBeProcessed;
@@ -111,7 +111,7 @@ export const useERPCfasPreview = () => {
           tempEditedRecords.push(element);
         } else {
           tempEditedRecords = tempEditedRecords?.filter(
-            (i) => i?.id !== element?.id,
+            (i) => i?.id !== element?.id
           );
         }
       }
@@ -136,7 +136,7 @@ export const useERPCfasPreview = () => {
 
         const originalRecord =
           uploadBatchDetailsAPIResponse?.data?.records?.filter(
-            (i) => i?.id === element?.id,
+            (i) => i?.id === element?.id
           )?.[0];
 
         let isEdited = originalRecord?.toBeProcessed !== element?.toBeProcessed;
@@ -145,7 +145,7 @@ export const useERPCfasPreview = () => {
           tempEditedRecords.push(element);
         } else {
           tempEditedRecords = tempEditedRecords?.filter(
-            (i) => i?.id !== element?.id,
+            (i) => i?.id !== element?.id
           );
         }
       }
@@ -192,14 +192,14 @@ export const useERPCfasPreview = () => {
     '',
     () => {},
     undefined,
-    isAllChecked ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault,
+    isAllChecked ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault
   );
 
   const toggleSelection = (item: BulkImportDataRecord) => {
     let temp = { ...item };
     temp = { ...temp, toBeProcessed: !item?.toBeProcessed };
     const originalRecord = uploadBatchDetailsAPIResponse?.data?.records?.filter(
-      (i) => i?.id === temp?.id,
+      (i) => i?.id === temp?.id
     )?.[0];
     const isEdited = originalRecord?.toBeProcessed !== temp?.toBeProcessed;
 
@@ -260,7 +260,7 @@ export const useERPCfasPreview = () => {
             />
           ),
         };
-      },
+      }
     );
   }, [uploadBatchDetailsAPIResponse, editedRecords]);
 

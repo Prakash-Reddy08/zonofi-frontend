@@ -47,7 +47,7 @@ export const ContactToCustomerListComponent: React.FC<
             ...item.customerDetails,
             email: String(item.customerDetails?.email),
           },
-        })),
+        }))
     );
 
     const payload = {
@@ -77,7 +77,7 @@ export const ContactToCustomerListComponent: React.FC<
           message: bulkCustomersUploadApiResponse.data.message,
           responseStatus: 'WARNING',
           type: ErrorVariants.WARNING,
-        }),
+        })
       );
     }
   }, [bulkCustomersUploadApiResponse]);
@@ -131,11 +131,7 @@ export const ContactToCustomerListComponent: React.FC<
               selectedCustomerIds?.length > 9
                 ? selectedCustomerIds?.length
                 : `0${selectedCustomerIds?.length}`
-            } ${
-              selectedCustomerIds?.length > 1
-                ? Strings.CUSTOMERS
-                : Strings.CUSTOMER
-            }`}
+            } ${selectedCustomerIds?.length > 1 ? Strings.CUSTOMERS : Strings.CUSTOMER}`}
             onNextActionPress={onAddingBulkCustomersPress}
             showLoader={bulkCustomersUploadApiResponse.isLoading}
           />

@@ -91,7 +91,8 @@ export const PaymentNudge: React.FC = () => {
       <div className="waba-nudge-container">
         <Z_SVGS.WarningBlack width={20} height={20} />
         <span className="waba-nudge-container-text primary-font-semibold">
-          Your WhatsApp Business Account is not set up yet! Please set up now.{' '}
+          Your WhatsApp Business Account is not set up yet! Please set up
+          now.{' '}
         </span>
         <Button
           className="waba-nudge-container-topup-btn primary-font-regular"

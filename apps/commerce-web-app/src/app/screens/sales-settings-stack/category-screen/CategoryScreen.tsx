@@ -561,8 +561,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                             const errorType = isEmpty
                               ? 'required'
                               : isInvalid
-                              ? 'invalid'
-                              : '';
+                                ? 'invalid'
+                                : '';
                             item?.name !== 'description' &&
                               inputMethods[item?.name]({
                                 value: inputItem[item?.name]?.value,
@@ -583,8 +583,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                             inputItem[item?.name]?.errorType === 'required'
                               ? 'Required field'
                               : inputItem[item?.name]?.errorType === 'invalid'
-                              ? 'Invalid'
-                              : null
+                                ? 'Invalid'
+                                : null
                           }
                         />
                       </View>

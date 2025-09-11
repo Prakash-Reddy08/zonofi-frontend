@@ -603,9 +603,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
           : 'Access Successfully Updated';
       const descriptionMessage = `We have successfully ${
         accessDetails.actionType === ActionType.ADD_ACCESS ? 'added' : 'updated'
-      } ${selectedWorkspace?.spaceName} access for ${
-        location.state.headerText
-      } user`;
+      } ${selectedWorkspace?.spaceName} access for ${location.state.headerText} user`;
       setToastState({
         isOpen: true,
         title: titleMessage,

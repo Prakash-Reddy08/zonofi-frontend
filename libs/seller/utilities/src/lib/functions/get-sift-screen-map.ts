@@ -7,7 +7,7 @@ import {
 
 interface RouteSiftMap {
   [
-    key: typeof PRINCIPAL_COMMERCE_APP_ROUTES[keyof typeof PRINCIPAL_COMMERCE_APP_ROUTES]
+    key: (typeof PRINCIPAL_COMMERCE_APP_ROUTES)[keyof typeof PRINCIPAL_COMMERCE_APP_ROUTES]
   ]: SiftScreenEnum;
 }
 
@@ -35,6 +35,8 @@ export const routeSiftMap: RouteSiftMap = {
   [PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_SCREEN]:
     SiftScreenEnum.PAYMENTS_SCREEN,
   [CFA_COMMERCE_APP_ROUTES.GROUP_SEGMENTS]: SiftScreenEnum.GROUPS_SCREEN,
+  [ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.path]:
+    SiftScreenEnum.TYPEBOT_USER_RESPONSES,
 };
 
 export const getSiftKey = (pathname: keyof RouteSiftMap): SiftScreenEnum => {

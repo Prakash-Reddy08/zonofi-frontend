@@ -220,9 +220,7 @@ export const ReceiveOrderChart = (props) => {
         const filteredData =
           receivedOrdersResponse?.data?.data?.otif_received_orders_details?.map(
             (order, index) => ({
-              name: `${pascalCase(
-                receivedOrdersResponse?.data?.data?.groupby_flag
-              )} ${getDate(
+              name: `${pascalCase(receivedOrdersResponse?.data?.data?.groupby_flag)} ${getDate(
                 receivedOrdersResponse?.data?.data?.groupby_flag,
                 order
               )}`,
@@ -241,9 +239,7 @@ export const ReceiveOrderChart = (props) => {
         const filteredData =
           receivedOrdersResponse?.data?.data?.otif_received_orders_details?.map(
             (order, index) => ({
-              name: `${pascalCase(
-                receivedOrdersResponse?.data?.data?.groupby_flag
-              )} ${getDate(
+              name: `${pascalCase(receivedOrdersResponse?.data?.data?.groupby_flag)} ${getDate(
                 receivedOrdersResponse?.data?.data?.groupby_flag,
                 order
               )}`,

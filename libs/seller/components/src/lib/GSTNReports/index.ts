@@ -12,5 +12,4 @@ export { default as HSNTable } from './hsnTable';
 export { default as InvoiceRegister } from './InvoiceRegister';
 export { default as NilTable } from './nilTable';
 export { default as ReactTable } from './ReactTable';
-export { default as ReportsContainer } from './ReportsContainer';
 export { default as Sidebar } from './Sidebar';

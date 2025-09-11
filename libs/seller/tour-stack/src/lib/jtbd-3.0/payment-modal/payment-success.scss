@@ -1,9 +1,10 @@
 .payment-success-modal {
-  padding: 24px;
+  padding: 20px 40px 40px;
   display: flex;
   flex-direction: column;
   flex: 1;
   overflow: hidden;
+
   .header {
     display: flex;
     align-items: center;
@@ -34,8 +35,9 @@
     justify-content: center;
     text-align: center;
     align-items: center;
-    padding: 36px;
+    padding: 12px 36px;
     gap: 12px;
+
     .success-icon {
       font-size: 2rem;
       margin-bottom: 12px;
@@ -45,6 +47,7 @@
       width: 100%;
       background: linear-gradient(93deg, #32a7e8 6.97%, #8c3cff 113.11%);
     }
+
     .payment-success-explore-btn {
       width: 100%;
       border: none;

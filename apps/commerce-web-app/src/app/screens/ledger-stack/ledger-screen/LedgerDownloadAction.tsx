@@ -54,7 +54,7 @@ export const LedgerDownloadAction: React.FC<Props> = ({
         type: '',
       });
       const startDate = moment(dateSelectionRange?.startDate).format(
-        'DD_MM_YYYY',
+        'DD_MM_YYYY'
       );
       const endDate = moment(dateSelectionRange?.endDate).format('DD_MM_YYYY');
 

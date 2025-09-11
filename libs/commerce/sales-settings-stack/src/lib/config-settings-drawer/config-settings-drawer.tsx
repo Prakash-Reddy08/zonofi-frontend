@@ -41,8 +41,8 @@ import {
   dispatch,
   showToast,
   CatalogueView,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface Details {
   id: string;
@@ -391,7 +391,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         header={
           module === 'Mfa' ? Strings.USER_SETTINGS : Strings.MANAGE_SETTINGS
         }
-        subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
+        subHeader={!_.isEmpty(selectedId) ? (details?.title ?? '') : ''}
         onClose={() => {
           setUpdatedSettings([]);
           onClose();

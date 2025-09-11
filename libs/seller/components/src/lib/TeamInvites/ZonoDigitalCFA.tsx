@@ -15,11 +15,11 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useUpdateTeamMemberInviteMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { ToastObj } from './TeamInviteList';
 import { ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { isEmpty } from 'lodash';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface CFAProps {
   teamMember: TeamMember;
@@ -202,11 +202,11 @@ export const ZonoDigitalCFA: React.FC<CFAProps> = ({
               cfaSearchAPIResponse?.isFetching
                 ? [{ label: '', value: '' }]
                 : !isEmpty(cfaSearchList)
-                ? cfaSearchList.map((cfa) => ({
-                    label: cfa.supplierName,
-                    value: cfa.id,
-                  }))
-                : [{ label: '', value: '' }]
+                  ? cfaSearchList.map((cfa) => ({
+                      label: cfa.supplierName,
+                      value: cfa.id,
+                    }))
+                  : [{ label: '', value: '' }]
             }
             style={{
               marginBottom: 5,

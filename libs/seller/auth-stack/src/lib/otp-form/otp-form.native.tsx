@@ -231,9 +231,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({ value }) => {
         <View style={{ paddingVertical: hp(2) }}>
           <Text style={styles.regularText14}>{Strings.WE_SENT_CODE_ON}</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-            <Text style={styles.regularText16}>
-              {`${Strings.MOBILE_PREFIX} ${value}`}
-            </Text>
+            <Text
+              style={styles.regularText16}
+            >{`${Strings.MOBILE_PREFIX} ${value}`}</Text>
             <Button
               style={styles.editButtonStyle}
               onPress={() => {}}
@@ -302,9 +302,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({ value }) => {
               showSeparator
               timeLabels={{ m: '', s: '' }}
             />
-            <Text style={styles.expireText}>
-              {`(${Strings.OTP_WILL_EXPIRE})`}
-            </Text>
+            <Text
+              style={styles.expireText}
+            >{`(${Strings.OTP_WILL_EXPIRE})`}</Text>
           </View>
         )}
       </View>

@@ -142,7 +142,7 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
         <div className="contact-info-section primary-font-regular">
           <img src={SHARED_SVGS.InfoIconBlack} alt="" />
           The mobile number and email provided above are your login credentials
-          and cannot be edited. For any further assistance, please contact Zötok
+          and cannot be edited. For any further assistance, please contact ZöTok
           support.
         </div>
       </div>

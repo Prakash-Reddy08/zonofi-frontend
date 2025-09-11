@@ -253,10 +253,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
             </View>
             <Text style={styles.regular24}>
               {isMobile
-                ? `${Strings.MOBILE_PREFIX} ${mobileNumber.slice(
-                    0,
-                    5
-                  )} ${mobileNumber.slice(5)}`
+                ? `${Strings.MOBILE_PREFIX} ${mobileNumber.slice(0, 5)} ${mobileNumber.slice(5)}`
                 : email}
             </Text>
             <Text style={styles.regular12}>

@@ -67,7 +67,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
                   showsHorizontalScrollIndicator={false}
                   onScroll={(e) => {
                     const index = Math.round(
-                      e.nativeEvent.contentOffset.x / baseOptions.width,
+                      e.nativeEvent.contentOffset.x / baseOptions.width
                     );
                     setCurrentImageIndex(index);
                   }}

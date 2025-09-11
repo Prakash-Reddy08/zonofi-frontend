@@ -11,6 +11,7 @@ import {
   useUpdateTeamMobileMutation,
   getUserId,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/seller-design-system';
 import {
@@ -21,7 +22,6 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ThemeContext,
   imageTitle,
@@ -320,9 +320,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       updateMobile({
         workspaceId,
         inviteId: teamMember?.id,
-        newMobile: `${teamMember?.mobile?.slice(0, 3)}${
-          teamDetails?.mobileNumber
-        }`,
+        newMobile: `${teamMember?.mobile?.slice(0, 3)}${teamDetails?.mobileNumber}`,
       });
     } else {
       setPhoneStatus({

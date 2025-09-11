@@ -40,7 +40,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
 
   const customerWorkspaceId =
     loggedInUserType === 'distributor'
-      ? selectedPrincipalWorkspaceId ?? ''
+      ? (selectedPrincipalWorkspaceId ?? '')
       : workspaceId;
 
   const [isHovered, setIsHovered] = useState(false);
@@ -142,9 +142,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
             {getContent('New product added | ')}{' '}
-            {`${data?.productName ?? '-'} | ${
-              data?.changes?.quantity?.newValue ?? '-'
-            }`}{' '}
+            {`${data?.productName ?? '-'} | ${data?.changes?.quantity?.newValue ?? '-'}`}{' '}
             Qty
           </Text>
           {getTime(data?.time, data?.userName)}
@@ -159,13 +157,9 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`${data?.oldProductName ?? '-'} | ${
-              data?.changes?.quantity?.oldValue ?? '-'
-            } `}
+            {`${data?.oldProductName ?? '-'} | ${data?.changes?.quantity?.oldValue ?? '-'} `}
             {getContent('remapped to')}
-            {`${data?.productName ?? '-'} | ${
-              data?.changes?.quantity?.newValue ?? '-'
-            } `}
+            {`${data?.productName ?? '-'} | ${data?.changes?.quantity?.newValue ?? '-'} `}
           </Text>
           {getTime(data?.time, data?.userName)}
         </View>

@@ -81,7 +81,7 @@ const CampaignCustomerViewComponent: React.FC<
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
-          }),
+          })
         );
       },
     });
@@ -94,12 +94,12 @@ const CampaignCustomerViewComponent: React.FC<
   };
 
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS),
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS)
   );
 
   const metricName = getSelectedFilterValues(
     appliedFilters,
-    ListFilterKeys.CampaignMetrics,
+    ListFilterKeys.CampaignMetrics
   )[0];
 
   return (
@@ -126,11 +126,9 @@ const CampaignCustomerViewComponent: React.FC<
           placeholderText={Strings.SEARCH_CUSTOMER}
           metricLabel={
             !metricName
-              ? `${getMetricValue(campaignCustomerData?.length)} ${
-                  Strings.CUSTOMERS
-                }`
+              ? `${getMetricValue(campaignCustomerData?.length)} ${Strings.CUSTOMERS}`
               : `${getMetricValue(
-                  campaignCustomerData?.length,
+                  campaignCustomerData?.length
                 )}/${getMetricValue(Number(totalCustomer))} ${metricName}`
           }
           childStyle={{

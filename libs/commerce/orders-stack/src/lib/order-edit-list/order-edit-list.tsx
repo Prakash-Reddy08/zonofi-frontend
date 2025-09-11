@@ -124,8 +124,8 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             item?.sequence === 0
               ? item?.sequence + 1
               : item?.sequence
-              ? item?.sequence + 1
-              : '-',
+                ? item?.sequence + 1
+                : '-',
           skuCode: {
             title: item?.skuCode ?? '-',
             image: <></>,

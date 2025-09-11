@@ -118,9 +118,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
                             {`${promotion?.slab?.length} Slab(s) • Code: ${promotion?.promotionCode} • `}
                             {type && (
                               <span
-                                className={`scheme-type-${
-                                  type === 'free' ? 'free' : 'discount'
-                                }`}
+                                className={`scheme-type-${type === 'free' ? 'free' : 'discount'}`}
                               >
                                 {type === 'free'
                                   ? 'Free Product'
@@ -208,9 +206,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             return (
               <div className="details-tab-item seller-font-size-regular">
                 <div className="details-tab-item-header">
-                  <span className="details-tab-item-header primary-font-semibold">
-                    {`Schemes`}
-                  </span>
+                  <span className="details-tab-item-header primary-font-semibold">{`Schemes`}</span>
                 </div>
 
                 {product.promotions?.map((item, index) => {

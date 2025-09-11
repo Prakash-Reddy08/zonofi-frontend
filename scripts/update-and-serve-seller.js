@@ -51,10 +51,10 @@ const shouldUpdate =
 // 1. Update remotes-map.ts
 try {
   execSync(
-    `node scripts/update-remotes.js ${envArgs} ${
-      devRemotesArg ? devRemotesArg : ''
-    }`,
-    { stdio: 'inherit' }
+    `node scripts/update-remotes.js ${envArgs} ${devRemotesArg ? devRemotesArg : ''}`,
+    {
+      stdio: 'inherit',
+    }
   );
   console.log('Updated remotes-map.json');
 } catch (error) {
@@ -85,7 +85,7 @@ const envFile = envFiles[env];
 try {
   console.log(`🚀 Serving ${env}...`);
   execSync(
-    `NODE_OPTIONS=\"--max-old-space-size=28000\" npx env-cmd -f ${envFile} nx serve seller-web-app --configuration=development`,
+    `NODE_OPTIONS=\"--max-old-space-size=18000\" npx env-cmd -f ${envFile} nx serve seller-web-app --configuration=development`,
     { stdio: 'inherit' }
   );
 } catch (err) {

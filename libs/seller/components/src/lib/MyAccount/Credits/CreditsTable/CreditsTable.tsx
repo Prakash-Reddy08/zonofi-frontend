@@ -64,7 +64,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
     '',
     () => {},
     '',
-    () => {},
+    () => {}
   );
 
   const typeObject = {

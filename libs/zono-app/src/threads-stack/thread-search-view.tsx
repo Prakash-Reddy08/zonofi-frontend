@@ -103,7 +103,7 @@ export const ThreadSearchView: React.FC = () => {
           inviteId: data?.customerId,
           principalWorkspaceId: sellerWorkspaceId,
           spaceName: data?.channelName,
-        }),
+        })
       );
     }
     //@ts-ignore
@@ -146,14 +146,12 @@ export const ThreadSearchView: React.FC = () => {
             ),
             descText: thread?.name || thread?.customer?.companyName || '-',
             subDescText: thread?.customer?.phone
-              ? `+91 ${thread?.customer?.phone?.slice(3)} | ${
-                  thread?.customer?.name
-                }`
+              ? `+91 ${thread?.customer?.phone?.slice(3)} | ${thread?.customer?.name}`
               : '-',
             onPress: () => routeToConversationScreen(thread.id),
             isloading: loader && loadingUserId === thread.id,
           })) || [],
-    [searchThreadsRes.data, loader, loadingUserId, customersResponse],
+    [searchThreadsRes.data, loader, loadingUserId, customersResponse]
   );
 
   const threadSearch: ThreadDetailItemProps[] =

@@ -314,9 +314,9 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                                 schemeResponse?.data?.pts ?? '-',
                                 schemeResponse?.data?.promotionType ===
                                   'buy_x_get_y_free'
-                                  ? schemeResponse?.data?.qtyY ?? '-'
-                                  : schemeResponse?.data?.discountPercentage ??
-                                      '-',
+                                  ? (schemeResponse?.data?.qtyY ?? '-')
+                                  : (schemeResponse?.data?.discountPercentage ??
+                                      '-'),
                                 schemeResponse?.data?.minimumQty ?? '-',
                                 '-'
                               )}

@@ -223,7 +223,11 @@ export const useInvoicePDFViewer = () => {
     return highlightAreas.filter((area) => area.category === category);
   };
 
-  const updateOptionsAndGetCoordinates = (value: string, index: number) => {
+  const updateOptionsAndGetCoordinates = (
+    value: string,
+    index: number,
+    isCustom?: boolean
+  ) => {
     const updatedOptions = [...invoiceDetailsOptions];
     updatedOptions.forEach((opt) => {
       if (opt.extractedValue === '') {
@@ -243,6 +247,7 @@ export const useInvoicePDFViewer = () => {
       body: {
         fieldName: updatedOptions[index]?.label?.replace(/\s/g, ''), // removing spaces
         regex: value,
+        isCustomRegex: isCustom,
       },
       category: updatedOptions[index]?.label,
     });
@@ -293,6 +298,21 @@ export const useInvoicePDFViewer = () => {
         })),
       },
     });
+  };
+  const clearAllSelections = () => {
+    setSelectedHighlightData({});
+    setInvoiceDetailsOptions((prev) => {
+      return prev.map((option) => {
+        return {
+          ...option,
+          selectedOption: '',
+          extractedValue: '',
+          error: false,
+        };
+      });
+    });
+    setHighlightAreas([]);
+    setEditModeCategory(null);
   };
   useEffect(() => {
     getInvoiceTemplateAPI({
@@ -450,5 +470,6 @@ export const useInvoicePDFViewer = () => {
     noOfMissingMandatoryFields,
     updatePdfMappingAPIResponse,
     toastMessage,
+    clearAllSelections,
   };
 };

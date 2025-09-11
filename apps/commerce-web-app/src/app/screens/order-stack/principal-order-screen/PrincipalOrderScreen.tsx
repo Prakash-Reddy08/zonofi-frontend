@@ -48,16 +48,18 @@ import {
   ColumnKey,
   updateMultipleColumnsState,
   ColumnConfig,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
-  useGetIsUserPermitted,
   UseTableConfigSelector,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Mode,
+  OrderNoteDrawer,
 } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import _, { isEmpty } from 'lodash';
@@ -105,11 +107,14 @@ export const PrincipalOrderScreen: React.FC = () => {
     selectedTab === 0
       ? ScreenNameEnums.ORDER_LIST
       : selectedTab === 1
-      ? ScreenNameEnums.ORDERS_WAITING_FOR_APPROVAL_LIST
-      : selectedTab === 2
-      ? ScreenNameEnums.DRAFT_ORDERS_LIST
-      : ScreenNameEnums.IMPORTED_ORDERS_LIST
+        ? ScreenNameEnums.ORDERS_WAITING_FOR_APPROVAL_LIST
+        : selectedTab === 2
+          ? ScreenNameEnums.DRAFT_ORDERS_LIST
+          : ScreenNameEnums.IMPORTED_ORDERS_LIST
   );
+  const [open, setOpen] = useState<boolean>(false);
+  const [mode, setMode] = useState<Mode>(Mode.JSON);
+
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
   //   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
@@ -185,9 +190,7 @@ export const PrincipalOrderScreen: React.FC = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     navigate(
-      `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
-        orderId
-      )}?customerId=${customerId}`,
+      `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(orderId)}?customerId=${customerId}`,
       {
         state: { selectedTab, pageNo, pageSize, importSource },
       }
@@ -699,11 +702,13 @@ export const PrincipalOrderScreen: React.FC = () => {
                     'filter',
                     'columns',
                     'calendar',
+                    'settings',
                     'other',
                     'break',
                     'pagination',
                   ]
             }
+            settings={{ onSettingsOpen: () => setOpen(true) }}
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
@@ -748,8 +753,8 @@ export const PrincipalOrderScreen: React.FC = () => {
                   ? selectedTab === 0
                     ? fetchCfaOrdersList('enter')
                     : selectedTab === 1
-                    ? getWFCOrders('enter')
-                    : getDraftOrders('enter')
+                      ? getWFCOrders('enter')
+                      : getDraftOrders('enter')
                   : () => {},
               isLoading: responseSearch?.isLoading,
               onCancelSearch: () => {
@@ -893,6 +898,12 @@ export const PrincipalOrderScreen: React.FC = () => {
             setHandleCheckBox={setHandleCheckBox}
           />
         )}
+        <OrderNoteDrawer
+          open={open}
+          closeDrawer={() => setOpen(false)}
+          mode={mode}
+          setMode={setMode}
+        />
       </LinearGradientCard>
     </View>
   );

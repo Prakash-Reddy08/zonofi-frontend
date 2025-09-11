@@ -15,8 +15,8 @@ import {
   dispatch,
   getFieldError,
   useAppSelector,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '../hooks';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { AnimatedPicker } from './animated-picker';
@@ -288,7 +288,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
             onSavePress={handleSave}
             loader={loading}
             isDisabled={Object.values(validationStatus)?.some(
-              (value) => value === false,
+              (value) => value === false
             )}
           />
         )}

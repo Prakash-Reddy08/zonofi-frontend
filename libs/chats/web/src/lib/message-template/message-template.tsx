@@ -147,9 +147,7 @@ const MessageTemplateView = forwardRef(
     return (
       <div
         ref={ref}
-        className={`message-template ${variant} ${msgType} ${
-          connectedThread ? 'have-reply' : ''
-        }`}
+        className={`message-template ${variant} ${msgType} ${connectedThread ? 'have-reply' : ''}`}
         style={{
           ...(customStyles || {}),
           background: failedToSend
@@ -196,9 +194,7 @@ const MessageTemplateView = forwardRef(
                     className="user-name-number comms-font-size-mini"
                     style={{ color: '#B0B0B0' }}
                   >
-                    {`+${whatsappPhoneNo?.slice(0, 2)} ${whatsappPhoneNo?.slice(
-                      2
-                    )}`}
+                    {`+${whatsappPhoneNo?.slice(0, 2)} ${whatsappPhoneNo?.slice(2)}`}
                   </div>
                 ) : null}
               </div>

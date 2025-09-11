@@ -50,5 +50,5 @@ export const CreateOrderModal = React.forwardRef(
         threadActionData={createOrderActions}
       />
     );
-  },
+  }
 );

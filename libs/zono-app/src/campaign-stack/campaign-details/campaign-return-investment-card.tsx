@@ -28,9 +28,7 @@ export const CampaignReturnOnInvest: React.FC<CampaignReturnOnInvestProps> = ({
       label: Strings.CAMPAIGN_BUDGET,
     },
     {
-      value: `${Strings.RUPEE_SIGN}${formatToIndianCurrency(
-        getMetricValue(ROIData?.totalReturn),
-      )}`,
+      value: `${Strings.RUPEE_SIGN}${formatToIndianCurrency(getMetricValue(ROIData?.totalReturn))}`,
       label: Strings.TOTAL_RETURN,
     },
   ];

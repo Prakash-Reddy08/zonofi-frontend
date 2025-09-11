@@ -19,6 +19,7 @@ import {
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
+import ArrowBack from '@zonofi/svg-icons/arrow_left.svg';
 import { useNavigate } from 'react-router-dom';
 
 export const GeneralPricingScreen: React.FC = () => {
@@ -59,6 +60,7 @@ export const GeneralPricingScreen: React.FC = () => {
     <BaseLayout
       headerProps={{
         title: 'Global Product Prices',
+        usingBaseLayout: !sharing,
         rightIcons: [
           {
             icon: <SearchIcon color="#ffffff" />,
@@ -75,7 +77,7 @@ export const GeneralPricingScreen: React.FC = () => {
             ? [
                 {
                   icon: <ShareIcon color="#ffffff" />,
-                  onPress: () => setSharing((prev) => !prev),
+                  onPress: () => setSharing(true),
                 },
               ]
             : []),

@@ -15,11 +15,9 @@ import {
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
   useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
-} from '@zonofi/seller-tour-stack';
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
 interface CampaignDetailsHeaderProps {

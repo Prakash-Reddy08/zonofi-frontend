@@ -49,16 +49,14 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
     }
     const index = filters.findIndex((filter) => filter === filterPage);
     setCurrentIndex(index === -1 ? 0 : index);
-  }, [filterPage]);
+  }, [filterPage, hasSortFilters]);
 
   return (
     <View className="filter-modal-left-box">
       {hasSortFilters && (
         <TouchableOpacity
           onPress={() => setCurrentIndex(0)}
-          className={`filter-modal-left-box-item ${
-            currentIndex === 0 ? 'selected-item-bg' : ''
-          }`}
+          className={`filter-modal-left-box-item ${currentIndex === 0 ? 'selected-item-bg' : ''}`}
         >
           <Text
             className={`filter-modal-left-box-text ${
@@ -82,14 +80,13 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
         </View>
       )}
       {allFilters?.map((item, index) => {
-        const isActive = currentIndex === index;
+        const idx = hasSortFilters ? index + 1 : index;
+        const isActive = currentIndex === idx;
         return (
           <TouchableOpacity
             key={item}
             onPress={() => setCurrentIndex(index)}
-            className={`filter-modal-left-box-item ${
-              isActive ? 'selected-item-bg' : ''
-            }`}
+            className={`filter-modal-left-box-item ${isActive ? 'selected-item-bg' : ''}`}
           >
             <Text
               className={`filter-modal-left-box-text ${

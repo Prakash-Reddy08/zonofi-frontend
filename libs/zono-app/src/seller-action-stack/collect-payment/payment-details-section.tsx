@@ -84,7 +84,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 date={
                   currentValue
                     ? new Date(
-                        String(currentValue).split('/').reverse().join('-'),
+                        String(currentValue).split('/').reverse().join('-')
                       )
                     : new Date()
                 }
@@ -128,7 +128,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
             );
         }
       },
-      [paymentDetails, showDatePicker, showTimePicker],
+      [paymentDetails, showDatePicker, showTimePicker]
     );
 
     const renderPaymentFields = useMemo(() => {
@@ -139,7 +139,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
         : [];
 
       const narrationIndex = paymentModeFields.findIndex(
-        (field) => field.key === PaymentFieldKeys.NARRATION,
+        (field) => field.key === PaymentFieldKeys.NARRATION
       );
       const narrationField =
         narrationIndex >= 0
@@ -206,5 +206,5 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
         </View>
       </View>
     );
-  },
+  }
 );

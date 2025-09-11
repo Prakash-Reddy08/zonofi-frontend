@@ -21,12 +21,12 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
   const { text, description } = getPromotionDetails(
     item?.promotionType,
     item?.minQtyASC,
-    offer,
+    offer
   );
 
   const { dates, color, status } = getSchemeStartEndDates(
     item?.startsAt,
-    item?.endsAt,
+    item?.endsAt
   );
 
   return (

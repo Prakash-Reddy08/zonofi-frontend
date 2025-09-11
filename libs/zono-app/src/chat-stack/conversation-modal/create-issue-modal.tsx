@@ -57,7 +57,7 @@ export const CreateIssueModal = forwardRef(
       (id) => {
         id && onSuccess(id);
         onCloseModal();
-      },
+      }
     );
 
     const [fetchTeamMembers, fetchTeamMembersResponse] =
@@ -92,7 +92,7 @@ export const CreateIssueModal = forwardRef(
       paginate(
         fetchTeamMembersResponse,
         fetchTeamMembersResponse?.data?.data ?? [],
-        parseData,
+        parseData
       );
     }, [fetchTeamMembersResponse]);
 
@@ -108,7 +108,7 @@ export const CreateIssueModal = forwardRef(
             message: Strings.FAILED_TO_CREATE_ISSUE_THREAD,
             canDisplay: true,
             responseStatus: '',
-          }),
+          })
         );
         onCloseModal();
       }
@@ -127,7 +127,7 @@ export const CreateIssueModal = forwardRef(
           })),
         },
       ],
-      [teamMembers],
+      [teamMembers]
     );
 
     const onItemPress = (id: string) => {
@@ -179,5 +179,5 @@ export const CreateIssueModal = forwardRef(
         loading={loader}
       />
     );
-  },
+  }
 );

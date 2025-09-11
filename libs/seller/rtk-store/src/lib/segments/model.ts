@@ -1,4 +1,4 @@
-import { SiftScreenEnum } from '../filter';
+import { SiftScreenEnum } from '../filter/model';
 
 export interface GetSegmentListRequest {
   sellerWorkspaceId: string;
@@ -97,7 +97,7 @@ export interface DynamicSegmentRule {
   id?: string;
   metricId: string;
   metricName: string;
-  metricPeriod?: string;
+  metricPeriod?: string | null;
   valueFrom?: string;
   valueTo?: string;
   operator: string;

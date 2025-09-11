@@ -114,7 +114,7 @@ export const OrderLineDetailModal = React.forwardRef(
                     header={Strings.GROSS_AMOUNT}
                     sub={getFormattedAmount(
                       Number(orderLine?.total || 0) -
-                        Number(orderLine?.lineTax || 0),
+                        Number(orderLine?.lineTax || 0)
                     )}
                   />
                 </View>
@@ -132,15 +132,13 @@ export const OrderLineDetailModal = React.forwardRef(
                   containerStyle={globalStyles.flex1}
                   header={Strings.TAX}
                   subColor={colors['lightTheme'].danger}
-                  sub={`+ ${getFormattedAmount(
-                    Number(orderLine?.lineTax || '0'),
-                  )}`}
+                  sub={`+ ${getFormattedAmount(Number(orderLine?.lineTax || '0'))}`}
                 />
                 <HeaderWithSub
                   containerStyle={globalStyles.flex1}
                   header={Strings.TOTAL_AMNT.slice(0, -2)}
                   sub={getFormattedAmount(
-                    orderLine?.discountedTotal || orderLine?.total || 0,
+                    orderLine?.discountedTotal || orderLine?.total || 0
                   )}
                 />
               </View>
@@ -159,5 +157,5 @@ export const OrderLineDetailModal = React.forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

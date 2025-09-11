@@ -28,11 +28,9 @@ export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
     {
       icon: <SVGS.ThreadGray />,
       name: Strings.ORDER_ID,
-      value: `${
-        data?.orderNumber || Strings.NOT_AVAILABLE
-      } • ${Strings.X_SKUS.replace(
+      value: `${data?.orderNumber || Strings.NOT_AVAILABLE} • ${Strings.X_SKUS.replace(
         'X',
-        data?.skuCount || '0',
+        data?.skuCount || '0'
       )} • ${getCalculatedAmount(data?.totalWithTax?.toString() || '0')}`,
     },
     ...(data?.orderedBy
@@ -80,11 +78,7 @@ export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
           { color: colors['lightTheme'].primaryTextBlack },
         ]}
       >
-        {`Order from ${
-          isDistributor
-            ? selectedPrincipal?.spaceName
-            : data?.customerName || '-'
-        }`}
+        {`Order from ${isDistributor ? selectedPrincipal?.spaceName : data?.customerName || '-'}`}
       </Text>
       <View style={[globalStyles.gap8]}>
         {infoLines.map((line, index) => (

@@ -58,12 +58,12 @@ export const useFooter = (props: FooterProps) => {
         return campaignData?.audienceType === 'static'
           ? !isEmpty(customersIds)
           : campaignData?.audienceType === 'dynamic'
-          ? campaignData?.selectedTab === 0
-            ? !_.isEmpty(campaignData?.dynamicSegmentIds)
-            : campaignData?.selectedTab === 1
-            ? !_.isEmpty(campaignData?.customerSegmentIds)
-            : !_.isEmpty(campaignData?.routeIds)
-          : !_.isEmpty(campaignData?.AddId);
+            ? campaignData?.selectedTab === 0
+              ? !_.isEmpty(campaignData?.dynamicSegmentIds)
+              : campaignData?.selectedTab === 1
+                ? !_.isEmpty(campaignData?.customerSegmentIds)
+                : !_.isEmpty(campaignData?.routeIds)
+            : !_.isEmpty(campaignData?.AddId);
       case 'Settings':
         return (
           (!campaignData?.scheduleEnable ||

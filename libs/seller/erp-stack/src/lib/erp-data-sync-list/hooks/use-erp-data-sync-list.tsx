@@ -274,15 +274,13 @@ export const useErpDataSyncList = () => {
             onClick={() => {
               columnMappingFailed
                 ? navigate(
-                    `${
-                      ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
-                    }?${params?.toString()}`
+                    `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}?${params?.toString()}`
                   )
                 : isActive
-                ? navigate(
-                    `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
-                  )
-                : null;
+                  ? navigate(
+                      `${ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&status=${item?.status}`
+                    )
+                  : null;
             }}
           >
             <span

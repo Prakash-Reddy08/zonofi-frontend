@@ -465,3 +465,24 @@ export interface DownloadReturnOrderBody {
   downloadContentType: string;
   sortDirection: string;
 }
+
+export enum CategoryEnum {
+  NotExpired = 'NE',
+  Expired = 'E',
+}
+
+export enum AllReturnTypes {
+  IncorrectProduct = 'IP',
+  RejectedByPolicy = 'RBP',
+  NotSold = 'NS',
+  NotReceived = 'NR',
+  Damaged = 'D',
+  NonDamaged = 'ND',
+  PurchaseReturn = 'PR',
+  NearExpiry = 'NE',
+}
+
+export enum ReturnOrderLineStatusEnum {
+  Accepted = 'ACCEPTED',
+  Rejected = 'REJECTED',
+}

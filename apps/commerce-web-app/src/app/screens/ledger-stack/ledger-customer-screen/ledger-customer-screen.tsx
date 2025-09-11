@@ -20,6 +20,7 @@ import {
   getSearchKey,
   getWorkspaceId,
   updateLedgerCreditLimit,
+  updateLedgerLastUpdatedDate,
   updateSearchActive,
   updateSearchKey,
   updateSelectedCustomerDetails,
@@ -61,7 +62,7 @@ export const LedgerCustomerScreen: React.FC = () => {
     setSortBy,
     sortDirection,
     setSortDirection,
-    SHARED_SVGS.SortIcon,
+    SHARED_SVGS.SortIcon
   );
 
   const onGoToLedger = (item: {
@@ -76,11 +77,12 @@ export const LedgerCustomerScreen: React.FC = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateLedgerCreditLimit(item?.creditLimit));
+    dispatch(updateLedgerLastUpdatedDate(item?.lastUpdatedDate));
     dispatch(
       updateSelectedCustomerDetails({
         id: item?.inviteId,
         name: item?.customerName ?? '',
-      }),
+      })
     );
     navigate(`${location.pathname}/${item?.inviteId}`);
   };
@@ -93,7 +95,7 @@ export const LedgerCustomerScreen: React.FC = () => {
           <ZoCustomerDetails
             customer={{
               id: item?.inviteId,
-              companyName: item?.customerName,
+              companyName: item?.customerFirmName || 'N/A',
               customerName: item?.customerName || 'N/A',
               isLocked: false,
             }}
@@ -146,7 +148,7 @@ export const LedgerCustomerScreen: React.FC = () => {
         filters: {
           inviteIds: [
             ...fetchCustomerByKeyAPIResponse?.data?.customers?.map(
-              (i) => i?.id,
+              (i) => i?.id
             ),
           ],
         },
@@ -202,7 +204,7 @@ export const LedgerCustomerScreen: React.FC = () => {
             lastPage:
               Math.ceil(
                 (fetchLedgerCustomersAPIResponse?.data?.totalRecord || 0) /
-                  pageSize,
+                  pageSize
               ) || 0,
             setPageSize: setPageSize,
             pageSize: pageSize,

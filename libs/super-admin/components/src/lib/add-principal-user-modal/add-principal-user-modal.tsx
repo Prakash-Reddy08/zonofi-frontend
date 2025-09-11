@@ -228,9 +228,7 @@ export const AddPrincipalUserModal: React.FC<AddPrincipalUserModalProps> = ({
             <img
               src={SUPER_SVGS.ArrowDown}
               alt=""
-              className={`company-address-toggler-icon ${
-                showAddressFields ? 'rotate' : ''
-              }`}
+              className={`company-address-toggler-icon ${showAddressFields ? 'rotate' : ''}`}
             />
           </div>
           {showAddressFields && (

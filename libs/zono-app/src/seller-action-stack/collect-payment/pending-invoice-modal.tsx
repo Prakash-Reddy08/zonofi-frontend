@@ -99,7 +99,7 @@ export const PendingInvoicesModal = React.forwardRef(
               onPress={handleContinuePress}
               text={Strings.CONTINUE}
               gradientColor={Object.values(
-                colors['lightTheme'].secondaryGradient,
+                colors['lightTheme'].secondaryGradient
               )}
               disabled={isEmpty(allSelectedPendingInvoices)}
             />
@@ -107,5 +107,5 @@ export const PendingInvoicesModal = React.forwardRef(
         </ScreenWrapper>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

@@ -26,11 +26,11 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
 }) => {
   const { dates } = getSchemeStartEndDates(
     schemeItem?.startsAt,
-    schemeItem?.endsAt,
+    schemeItem?.endsAt
   );
   const { status: statusText } = getSchemeStatusConfig(
     schemeItem?.startsAt,
-    schemeItem?.endsAt,
+    schemeItem?.endsAt
   );
 
   const promotionType = schemeItem.promotionType;
@@ -43,8 +43,8 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
       JSON.parse(
         isBuyXGetY
           ? (schemeItem.variantIdsX ?? '[0]')
-          : (schemeItem.productVariantIds ?? '[0]'),
-      )[0],
+          : (schemeItem.productVariantIds ?? '[0]')
+      )[0]
     ),
     baseUom: schemeItem.baseUom ? schemeItem.baseUom : '-',
     minOrderQty:

@@ -11,9 +11,9 @@
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "importHelpers": true,
-    "target": "es2015",
+    "target": "es2022",
     "module": "esnext",
-    "lib": ["es2017", "dom"],
+    "lib": ["es2022", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "noUnusedLocals": false,
@@ -74,9 +74,6 @@
       "@zonofi/commerce-reports-stack": [
         "libs/commerce/reports-stack/src/index.ts"
       ],
-      "@zonofi/commerce-returns-stack": [
-        "libs/commerce/returns-stack/src/index.ts"
-      ],
       "@zonofi/commerce-sales-settings-stack": [
         "libs/commerce/sales-settings-stack/src/index.ts"
       ],
@@ -103,6 +100,7 @@
       ],
       "@zonofi/gandalf-components": ["libs/gandalf/components/src/index.ts"],
       "@zonofi/gandalf-utilities": ["libs/gandalf/utilities/src/index.ts"],
+      "@zonofi/grow-stack": ["libs/seller/grow-stack/src/index.ts"],
       "@zonofi/i18n": ["libs/i18n/src/index.ts"],
       "@zonofi/sales-team-stack": [
         "libs/commerce/sales-team-stack/src/index.ts"
@@ -119,7 +117,6 @@
         "libs/seller/onboarding-stack/src/index.ts"
       ],
       "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
-      "@zonofi/seller-rtk-store/*": ["libs/seller/rtk-store/src/lib/*"],
       "@zonofi/seller-sign-up-stack": [
         "libs/seller/sign-up-stack/src/index.ts"
       ],
@@ -130,7 +127,7 @@
       "@zonofi/super-admin-components": [
         "libs/super-admin/components/src/index.ts"
       ],
-      "@zonofi/support": ["libs/support/src/index.ts"],
+      "@zonofi/support-components": ["libs/support/src/index.ts"],
       "@zonofi/svg-icons/*": ["libs/svg-kit/src/icons/*"],
       "@zonofi/svg-kit/*": ["libs/svg-kit/src/assets/*"],
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],

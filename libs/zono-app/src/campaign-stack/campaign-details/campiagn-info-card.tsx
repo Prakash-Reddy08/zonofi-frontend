@@ -37,7 +37,7 @@ export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
   const renderShimmerPlaceholder = (
     height: number,
     width: number,
-    shimmerStyle: ViewStyle,
+    shimmerStyle: ViewStyle
   ) => (
     <ShimmerView
       height={height}
@@ -98,7 +98,7 @@ export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
             renderShimmerPlaceholder(item.height, item.width, {
               ...globalStyles.mV4,
               ...globalStyles.borderRd6,
-            }),
+            })
           )
         ) : (
           <>

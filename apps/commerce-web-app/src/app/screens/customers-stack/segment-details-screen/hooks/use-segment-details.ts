@@ -2,10 +2,10 @@ import {
   DynamicSegmentState,
   getWorkspaceId,
   useAppSelector,
-  useCreateSegmentMutation,
   useLazyGetAllMetricsQuery,
-  useLazyGetSegmentByIdQuery,
-  useUpdateSegmentMutation,
+  useLazyGetGroupByIdQuery,
+  useCreateGroupMutation,
+  useUpdateGroupMutation,
   getNavigateFunctions,
   useGetSegmentCustomersMutation,
   getSearchKey,
@@ -16,6 +16,7 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
+  useLazyGetGroupMembersQuery,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
@@ -34,6 +35,7 @@ const segmentDetailsInitialState = {
 interface MetricValueOptions {
   metricDays: { value: string; label: string }[];
   metricOperator: { value: string; label: string }[];
+  requiresTimePeriod: boolean;
 }
 
 interface MetricOptions {
@@ -43,21 +45,24 @@ interface MetricOptions {
   };
 }
 export const useSegmentDetails = () => {
-  const [getSegmentById, getSegmentByIdReponse] = useLazyGetSegmentByIdQuery();
+  const [getSegmentById, getSegmentByIdReponse] = useLazyGetGroupByIdQuery();
   const [getAllMetrics, getAllMetricsReponse] = useLazyGetAllMetricsQuery();
   const [segmentDetailsState, setSegmentDetailsState] =
     useState<DynamicSegmentState>(segmentDetailsInitialState);
 
-  const [createSegment, createSegmentResponse] = useCreateSegmentMutation();
-  const [updateSegment, updateSegmentResponse] = useUpdateSegmentMutation();
+  const [createSegment, createSegmentResponse] = useCreateGroupMutation();
+  const [updateSegment, updateSegmentResponse] = useUpdateGroupMutation();
+
   const [getSegmentCustomer, getSegmentCustomerResponse] =
     useGetSegmentCustomersMutation();
+
+  const [getGroupMembers, groupMembersRes] = useLazyGetGroupMembersQuery();
   const location = useLocation();
   const segmentId = location?.pathname?.includes('segments/')
     ? location?.pathname?.split('segments/')?.[1]
     : location?.pathname?.includes('create')
-    ? ''
-    : location?.pathname?.split('segment/')?.[1];
+      ? ''
+      : location?.pathname?.split('segment/')?.[1];
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -86,15 +91,15 @@ export const useSegmentDetails = () => {
   const fetchSegmentCustomers = (searchKey?: string) => {
     const segments = appliedSiftFilters?.segments;
     const routes = appliedSiftFilters?.routes;
-    getSegmentCustomer({
-      filters: {
-        ...(routes ? { routes: routes } : {}),
-        ...(segments ? { segments: segments } : {}),
-      },
+    getGroupMembers({
+      // filters: {
+      //   ...(routes ? { routes: routes } : {}),
+      //   ...(segments ? { segments: segments } : {}),
+      // },
       sellerWorkspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: pageSize,
-      segmentIds: [segmentId],
+      groupId: segmentId,
       ...(searchKey ? { searchKey } : {}),
     });
   };
@@ -112,7 +117,9 @@ export const useSegmentDetails = () => {
       },
       ...(searchKey ? { searchKey } : {}),
       rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
-        ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+        ...(segmentDetailsState?.segmentRules?.length > 0
+          ? { groupOperator: item?.groupOperator }
+          : {}),
         sourceColumn: getAllMetricsReponse?.data?.find(
           (x) => x?.id === item?.metricId
         )?.sourceColumn,
@@ -121,9 +128,9 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        ...(item?.metricName !== 'Number of days since last order'
-          ? { period: Number(item?.metricPeriod) }
-          : { period: null }),
+        period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+          ? Number(item?.metricPeriod)
+          : null,
       })),
     });
   };
@@ -132,7 +139,7 @@ export const useSegmentDetails = () => {
     if (!_.isEmpty(segmentId)) {
       getSegmentById({
         sellerWorkspaceId: workspaceId,
-        segmentId,
+        groupId: segmentId,
       });
       location?.pathname?.includes('segment/') && setIsEdit(true);
     } else if (_.isEmpty(segmentDetailsState?.segmentRules)) {
@@ -159,10 +166,11 @@ export const useSegmentDetails = () => {
   }, []);
 
   useEffect(() => {
-    // if (!_.isEmpty(segmentId)) {
-    //   fetchSegmentCustomers();
+    if (!_.isEmpty(segmentId)) {
+      fetchSegmentCustomers();
+    }
     // } else {
-    fetchFilteredSegmentCustomers();
+    // fetchFilteredSegmentCustomers();
     // }
   }, [pageNo, pageSize, appliedSiftFilters]);
 
@@ -227,8 +235,11 @@ export const useSegmentDetails = () => {
         ...(routes ? { routes: routes } : {}),
         ...(segments ? { segments: segments } : {}),
       },
+
       rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
-        ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+        ...(segmentDetailsState?.segmentRules?.length > 0
+          ? { groupOperator: item?.groupOperator }
+          : {}),
         sourceColumn: getAllMetricsReponse?.data?.find(
           (x) => x?.id === item?.metricId
         )?.sourceColumn,
@@ -237,16 +248,18 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        ...(item?.metricName !== 'Number of days since last order'
-          ? { period: Number(item?.metricPeriod) }
-          : { period: null }),
+        period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+          ? Number(item?.metricPeriod)
+          : null,
       })),
     });
 
     getSegmentCustomersFilter({
       sellerWorkspaceId: workspaceId,
       rules: segmentDetailsState?.segmentRules?.map((item, index) => ({
-        ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+        ...(segmentDetailsState?.segmentRules?.length > 0
+          ? { groupOperator: item?.groupOperator }
+          : {}),
         sourceColumn: getAllMetricsReponse?.data?.find(
           (x) => x?.id === item?.metricId
         )?.sourceColumn,
@@ -255,9 +268,9 @@ export const useSegmentDetails = () => {
           item?.operator === 'BETWEEN'
             ? [Number(item?.valueFrom), Number(item?.valueTo)]
             : Number(item?.metricValue),
-        ...(item?.metricName !== 'Number of days since last order'
-          ? { period: Number(item?.metricPeriod) }
-          : {}),
+        period: metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+          ? Number(item?.metricPeriod)
+          : null,
       })),
       filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
     });
@@ -299,7 +312,14 @@ export const useSegmentDetails = () => {
           label: getMetricOperator(x),
           value: x,
         }));
-        metrics = { ...metrics, [item?.id]: { metricDays, metricOperator } };
+        metrics = {
+          ...metrics,
+          [item?.id]: {
+            metricDays,
+            metricOperator,
+            requiresTimePeriod: item?.requiresTimePeriod,
+          },
+        };
       });
       setMetricOptions({
         metricNames,
@@ -312,15 +332,20 @@ export const useSegmentDetails = () => {
     createSegment({
       sellerWorkspaceId: workspaceId,
       body: {
+        isActive: true,
+        isDefaultLifeCycle: false,
+        isAutomatic: true,
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
-        workspaceId,
-        segmentRules: segmentDetailsState?.segmentRules?.map((item) => ({
-          id: item.id,
+        customerGroupType: 'DYNAMIC_SEGMENT',
+        customerGroupRules: segmentDetailsState?.segmentRules?.map((item) => ({
+          // id: item.id,
           metricId: item.metricId,
-          ...(item?.metricName !== 'Number of days since last order'
-            ? { metricPeriod: item?.metricPeriod }
-            : { period: null }),
+          metricPeriod:
+            metricOptions?.metrics &&
+            metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+              ? item?.metricPeriod
+              : null,
           operator: item.operator,
           metricValue:
             item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -339,22 +364,25 @@ export const useSegmentDetails = () => {
   const onUpdateSegment = () => {
     updateSegment({
       sellerWorkspaceId: workspaceId,
-      segmentId: segmentId,
+      groupId: segmentId,
       body: {
-        id: segmentId,
-        // createdDate: '',
-        // updatedDate: '',
         name: segmentDetailsState?.name,
         description: segmentDetailsState?.description,
         isActive: true,
-        workspaceId,
-        customerCount: 0,
-        segmentRules: segmentDetailsState?.segmentRules?.map((item) => ({
-          id: item?.id,
+        isDefaultLifeCycle: false,
+        isAutomatic: true,
+        customerGroupType: 'DYNAMIC_SEGMENT',
+        customerGroupRules: segmentDetailsState?.segmentRules?.map((item) => ({
+          ...(getSegmentByIdReponse?.data?.customerGroupRules
+            ?.map((x) => x?.id)
+            .includes(item?.id)
+            ? { id: item?.id }
+            : {}),
           segmentId,
-          ...(item?.metricName !== 'Number of days since last order'
-            ? { metricPeriod: item?.metricPeriod }
-            : { period: null }),
+          metricPeriod: metricOptions?.metrics[item.metricId]
+            ?.requiresTimePeriod
+            ? item?.metricPeriod
+            : null,
           operator: item?.operator,
           metricValue:
             item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -370,7 +398,7 @@ export const useSegmentDetails = () => {
 
   useEffect(() => {
     if (getSegmentByIdReponse?.data && getSegmentByIdReponse?.isSuccess) {
-      const segmentRules = getSegmentByIdReponse?.data?.segmentRules?.map(
+      const segmentRules = getSegmentByIdReponse?.data?.customerGroupRules?.map(
         (item) => ({
           id: item?.id,
           metricId: item?.metricId,
@@ -396,26 +424,27 @@ export const useSegmentDetails = () => {
         description: getSegmentByIdReponse?.data?.description,
         segmentRules: segmentRules,
       });
-      getSegmentFilterdCustomers({
-        sellerWorkspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        rules: segmentRules?.map((item, index) => ({
-          ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
-          sourceColumn: getAllMetricsReponse?.data?.find(
-            (x) => x?.id === item?.metricId
-          )?.sourceColumn,
-          operator: item?.operator,
-          value:
-            item?.operator === 'BETWEEN'
-              ? //@ts-ignore
-                [Number(item?.valueFrom), Number(item?.valueTo)]
-              : Number(item?.metricValue),
-          ...(item?.metricName !== 'Number of days since last order'
-            ? { period: Number(item?.metricPeriod) }
-            : { period: null }),
-        })),
-      });
+      fetchSegmentCustomers();
+      // getSegmentFilterdCustomers({
+      //   sellerWorkspaceId: workspaceId,
+      //   pageNo: pageNo,
+      //   pageSize: pageSize,
+      //   rules: segmentRules?.map((item, index) => ({
+      //     ...(index > 0 ? { groupOperator: item?.groupOperator } : {}),
+      //     sourceColumn: getAllMetricsReponse?.data?.find(
+      //       (x) => x?.id === item?.metricId
+      //     )?.sourceColumn,
+      //     operator: item?.operator,
+      //     value:
+      //       item?.operator === 'BETWEEN'
+      //         ? //@ts-ignore
+      //           [Number(item?.valueFrom), Number(item?.valueTo)]
+      //         : Number(item?.metricValue),
+      //     ...(item?.metricName !== 'Number of days since last order'
+      //       ? { period: Number(item?.metricPeriod) }
+      //       : { period: null }),
+      //   })),
+      // });
       getSegmentCustomersFilter({
         sellerWorkspaceId: workspaceId,
         rules: segmentRules?.map((item, index) => ({
@@ -429,9 +458,11 @@ export const useSegmentDetails = () => {
               ? //@ts-ignore
                 [Number(item?.valueFrom), Number(item?.valueTo)]
               : Number(item?.metricValue),
-          ...(item?.metricName !== 'Number of days since last order'
-            ? { period: Number(item?.metricPeriod) }
-            : { period: null }),
+          period:
+            metricOptions?.metrics &&
+            metricOptions?.metrics[item.metricId]?.requiresTimePeriod
+              ? Number(item?.metricPeriod)
+              : null,
         })),
         filterScreen: SiftScreenEnum.SEGMENTS_DETAILS_SCREEN,
       });
@@ -439,15 +470,14 @@ export const useSegmentDetails = () => {
   }, [getSegmentByIdReponse, metricOptions]);
 
   useEffect(() => {
-    if (
-      getSegmentCustomerResponse?.data &&
-      getSegmentCustomerResponse?.isSuccess
-    ) {
-      setTotalCount(getSegmentCustomerResponse?.data?.totalRecords);
-      setStartRecord(getSegmentCustomerResponse?.data?.startRecord);
-      setEndRecord(getSegmentCustomerResponse?.data?.endRecord);
+    if (groupMembersRes?.data && groupMembersRes?.isSuccess) {
+      setTotalCount(
+        groupMembersRes?.data?.totalCount ?? groupMembersRes?.data?.totalRecords
+      );
+      setStartRecord(groupMembersRes?.data?.startRecord);
+      setEndRecord(groupMembersRes?.data?.endRecord);
     }
-  }, [getSegmentCustomerResponse]);
+  }, [groupMembersRes]);
 
   useEffect(() => {
     if (
@@ -468,7 +498,7 @@ export const useSegmentDetails = () => {
         (item) =>
           !_.isEmpty(item?.metricId) &&
           (!_.isEmpty(item?.metricPeriod) ||
-            item?.metricName === 'Number of days since last order') &&
+            !metricOptions?.metrics[item.metricId]?.requiresTimePeriod) &&
           (!_.isEmpty(item?.metricValue) ||
             (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
           !_.isEmpty(item?.operator)
@@ -484,9 +514,9 @@ export const useSegmentDetails = () => {
   const columns = useReactTableCell(customersConfig);
 
   const segmentCustomersData = {
-    data: getSegmentCustomerResponse?.data?.customers,
-    isLoading: getSegmentCustomerResponse?.isLoading,
-    isError: getSegmentCustomerResponse?.isError,
+    data: groupMembersRes?.data?.customerGroupMembers,
+    isLoading: groupMembersRes?.isLoading,
+    isError: groupMembersRes?.isError,
   };
 
   const segmentFilterdCustomerData = {
@@ -511,7 +541,7 @@ export const useSegmentDetails = () => {
     (item) =>
       !_.isEmpty(item?.metricId) &&
       (!_.isEmpty(item?.metricPeriod) ||
-        item?.metricName === 'Number of days since last order') &&
+        !metricOptions?.metrics[item.metricId]?.requiresTimePeriod) &&
       (!_.isEmpty(item?.metricValue) ||
         (!_.isEmpty(item?.valueFrom) && !_.isEmpty(item?.valueTo))) &&
       !_.isEmpty(item?.operator)

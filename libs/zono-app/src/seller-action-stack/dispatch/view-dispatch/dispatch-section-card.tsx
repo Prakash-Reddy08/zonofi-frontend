@@ -97,7 +97,7 @@ export const DispatchSectionCard: React.FC<DispatchSectionCardProps> = ({
                   </Text>
                 </View>
               </View>
-            ),
+            )
           )}
         </View>
       ) : (

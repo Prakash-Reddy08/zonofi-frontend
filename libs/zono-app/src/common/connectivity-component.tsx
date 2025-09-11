@@ -28,7 +28,7 @@ export const ConnectivityComponent: React.FC<
             params: curr?.params,
           },
         ],
-      }),
+      })
     );
   };
 
