@@ -10,8 +10,10 @@ import {
   getWaConfig,
   getWorkspaceId,
   updateAlreadyAssignedMembers,
+  updateCurrentConversation,
   useAppSelector,
   useLazyGetConversationMessageQuery,
+  useLazyGetConversationsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -40,11 +42,7 @@ const POLL_INTERVAL = 1000;
 export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
 > = ({ navigation, route }) => {
-  const {
-    conversationId = '',
-    customerId: routeCustomerId = '',
-    customerName: routeCustomerName = '',
-  } = route?.params;
+  const { conversationId = '', isNotification = false } = route?.params;
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
   const pollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -52,6 +50,8 @@ export const ConversationDetailsScreen: React.FC<
 
   const [fetchMessagesApi, messagesApiResponse] =
     useLazyGetConversationMessageQuery();
+  const [fetchConversationsApi, conversationsApiResponse] =
+    useLazyGetConversationsQuery();
   const { publishMessage } = usePublishMessage();
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -71,6 +71,26 @@ export const ConversationDetailsScreen: React.FC<
   const [messageInput, setMessageInput] = useState('');
   const [listLoader, setListLoader] = useState(true);
   const [sendLoader, setSendLoader] = useState(false);
+
+  useEffect(() => {
+    if (isNotification && conversationId) {
+      fetchConversationsApi({
+        sellerWorkspaceId: workspaceId,
+        limit: 1,
+        conversationId: conversationId,
+      });
+    }
+  }, [isNotification, conversationId]);
+
+  useEffect(() => {
+    if (
+      conversationsApiResponse.isSuccess &&
+      conversationsApiResponse.data?.data
+    ) {
+      const currentConversation = conversationsApiResponse.data?.data[0];
+      dispatch(updateCurrentConversation(currentConversation));
+    }
+  }, [conversationsApiResponse]);
 
   useEffect(() => {
     return () => {
@@ -147,12 +167,7 @@ export const ConversationDetailsScreen: React.FC<
 
     try {
       setListLoader(false);
-      await publishMessage(
-        '',
-        message,
-        [customerId ?? routeCustomerId],
-        conversationId
-      );
+      await publishMessage('', message, [customerId], conversationId);
       handleSendMsg();
     } finally {
       setMessageInput('');
@@ -183,7 +198,7 @@ export const ConversationDetailsScreen: React.FC<
       backgroundColor={colors['lightTheme'].white}
     >
       <TopHeader
-        headerText={customerName || routeCustomerName}
+        headerText={customerName}
         onGoBack={handleGoBack}
         onClikInfoIcon={() => conversationInfoModalRef.current?.present()}
         onshowCallClick={() => {
@@ -264,14 +279,13 @@ export const ConversationDetailsScreen: React.FC<
           assignMembersModalRef?.current?.dismiss();
         }}
         id={conversationId}
-        name={customerName || routeCustomerName}
+        name={customerName}
       />
 
       <ConversationInfoModal
         ref={conversationInfoModalRef}
         handleClose={() => conversationInfoModalRef.current?.dismiss()}
         conversation={currentConversation as ConversationData}
-        routeCustomerName={routeCustomerName}
       />
     </ScreenWrapper>
   );
