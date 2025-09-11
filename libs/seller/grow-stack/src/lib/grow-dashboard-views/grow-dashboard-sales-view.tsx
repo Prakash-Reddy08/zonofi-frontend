@@ -21,13 +21,22 @@ import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
 import './grow-dashboard-views.scss';
 import { GrowFilters } from '../grow-filters/grow-filters';
 import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
+import { ZoToast } from '@zonofi/zo-components';
 interface GrowDashboardSalesViewProps {
   id: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
+  setToastState: React.Dispatch<
+    React.SetStateAction<{
+      isOpen: boolean;
+      message: string;
+      type: 'success' | 'failure';
+    }>
+  >;
 }
 export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
   id,
   funnelsData,
+  setToastState,
 }) => {
   const {
     getGroupAPIResponse,
@@ -41,6 +50,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
     funnelsData,
+    setToastState,
   });
   const {
     createGroupDrawerState,
@@ -204,6 +214,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
         />
       )}
       {addGroupDrawerData?.open && <AddGroupDrawer onCloseDrawer={() => {}} />}
+      <ZoToast toastMessage="Hello" displayToast={true} />
     </>
   );
 };

@@ -41,8 +41,8 @@ export const GrowCustomerDetailsConversationsList: React.FC<
               }}
             >
               <GrowDashboardCustomerConversation
-                gist={item?.summary || ''}
-                status={item?.status || ''}
+                gist={item?.lastMessage || ''}
+                status={item?.metadata?.status || ''}
                 tags={item?.metadata?.tags || []}
               />
               <img src={SHARED_SVGS.ArrowRightGrey} alt="" />

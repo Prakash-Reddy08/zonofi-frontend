@@ -36,18 +36,18 @@ export const growDashboardApi = Api.injectEndpoints({
         };
       },
     }),
-    getFunnelGroupCustomerConversations: builder.query<
-      FunnelGroupCustomerConversationsResponse,
-      FunnelGroupCustomerConversationsRequest
-    >({
-      query(arg) {
-        return {
-          url: `/api/v1/workspaces/${arg.sellerWorkspaceId}/conversations`,
-          method: 'GET',
-          params: arg.params,
-        };
-      },
-    }),
+    // getFunnelGroupCustomerConversations: builder.query<
+    //   FunnelGroupCustomerConversationsResponse,
+    //   FunnelGroupCustomerConversationsRequest
+    // >({
+    //   query(arg) {
+    //     return {
+    //       url: `/api/v1/workspaces/${arg.sellerWorkspaceId}/conversations`,
+    //       method: 'GET',
+    //       params: arg.params,
+    //     };
+    //   },
+    // }),
     updateCustomerFunnelGroup: builder.mutation<
       any,
       UpdateCustomerFunnelGroupRequest
@@ -68,5 +68,5 @@ export const {
   useLazyGetCustomerFunnelsQuery,
   useLazyGetCustomerFunnelGroupsQuery,
   useUpdateCustomerFunnelGroupMutation,
-  useLazyGetFunnelGroupCustomerConversationsQuery,
+  // useLazyGetFunnelGroupCustomerConversationsQuery,
 } = growDashboardApi;

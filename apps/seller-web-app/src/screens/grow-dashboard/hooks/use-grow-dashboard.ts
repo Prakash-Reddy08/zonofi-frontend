@@ -12,6 +12,15 @@ export const useGrowDashboard = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerFunnelsAPI, getCustomerFunnelAPIResponse] =
     useLazyGetCustomerFunnelsQuery();
+  const [toastState, setToastState] = useState<{
+    isOpen: boolean;
+    message: string;
+    type: 'success' | 'failure';
+  }>({
+    isOpen: false,
+    message: '',
+    type: 'success',
+  });
   const { salesId, marketingId, conversationId } = useMemo(() => {
     const data = {
       salesId: '',
@@ -54,5 +63,7 @@ export const useGrowDashboard = () => {
     getCustomerFunnelAPIResponse,
     tabs,
     setTabs,
+    toastState,
+    setToastState,
   };
 };

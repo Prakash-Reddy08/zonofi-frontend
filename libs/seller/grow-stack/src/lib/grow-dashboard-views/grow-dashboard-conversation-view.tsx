@@ -9,10 +9,17 @@ import { LoadingSpinner } from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
 interface GrowDashboardConversationViewProps {
   id: string;
+  setToastState: React.Dispatch<
+    React.SetStateAction<{
+      isOpen: boolean;
+      message: string;
+      type: 'success' | 'failure';
+    }>
+  >;
 }
 export const GrowDashboardConversationView: React.FC<
   GrowDashboardConversationViewProps
-> = ({ id }) => {
+> = ({ id, setToastState }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -23,6 +30,7 @@ export const GrowDashboardConversationView: React.FC<
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.CONVERSATION,
+    setToastState,
   });
   if (!items.length) {
     return null;

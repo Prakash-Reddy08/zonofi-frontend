@@ -298,20 +298,24 @@ export interface CustomerGroupMember {
   conversations: CustomerGroupConversations[];
 }
 export interface CustomerGroupConversations {
+  conversationId: string;
   customerId: string;
-  workspaceId: string;
-  status: string;
-  createdAt: string;
+  customerName: string;
+  customerPhone: string;
+  isAssigned: boolean;
+  lastMessage: string;
   lastMessageAt: string;
-  summary: string;
   metadata: {
-    tags: string[];
-    assignedTo?: {
+    assignedTo: {
       teamMemberName: string;
       teamMemberId: string;
     }[];
-    customerType?: string;
+    tags: string[];
+    status: string;
   };
+  status: string;
+  workspaceId: string;
+  createdAt: string;
 }
 export interface GetGroupMembersRequest {
   groupId: string;

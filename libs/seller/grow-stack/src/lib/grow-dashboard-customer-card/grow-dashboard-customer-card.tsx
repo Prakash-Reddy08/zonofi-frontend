@@ -4,8 +4,7 @@ import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import { ALL_ROUTES } from '@zonofi/shared';
 import {
   CustomerFunnelGroups,
-  CustomerFunnelResponse,
-  FunnelGroupCustomers,
+  CustomerGroupMember,
 } from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
@@ -14,7 +13,7 @@ import { CustomerCardKebabMenu } from '../components/customer-card-kebab-menu/cu
 import { RemainingFunnelGroups } from '../hooks/use-grow-dashboard-view';
 
 interface GrowDashboardCustomerCardProps {
-  data: FunnelGroupCustomers;
+  data: CustomerGroupMember;
   index: number;
   groupsData?: CustomerFunnelGroups[];
   remainingFunnelGroups?: RemainingFunnelGroups[];
@@ -80,9 +79,9 @@ export const GrowDashboardCustomerCard: React.FC<
                 return (
                   <GrowDashboardCustomerConversation
                     key={conversationIndex}
-                    gist={conversation?.gist || ''}
-                    status={conversation?.status || ''}
-                    tags={conversation?.tags || []}
+                    gist={conversation?.lastMessage || ''}
+                    status={conversation?.metadata?.status || ''}
+                    tags={conversation?.metadata?.tags || []}
                   />
                 );
               })}

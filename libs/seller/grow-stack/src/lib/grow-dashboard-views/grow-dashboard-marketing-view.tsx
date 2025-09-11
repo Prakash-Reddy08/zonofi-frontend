@@ -23,11 +23,18 @@ import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
 interface GrowDashboardMarketingViewProps {
   id: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
+  setToastState: React.Dispatch<
+    React.SetStateAction<{
+      isOpen: boolean;
+      message: string;
+      type: 'success' | 'failure';
+    }>
+  >;
 }
 
 export const GrowDashboardMarketingView: React.FC<
   GrowDashboardMarketingViewProps
-> = ({ id, funnelsData }) => {
+> = ({ id, funnelsData, setToastState }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -40,6 +47,7 @@ export const GrowDashboardMarketingView: React.FC<
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
     funnelsData,
+    setToastState,
   });
   const {
     createGroupDrawerState,
