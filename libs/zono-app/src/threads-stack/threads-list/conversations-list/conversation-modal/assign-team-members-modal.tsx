@@ -106,9 +106,15 @@ export const AssignTeamMembersModal = forwardRef(
       paginate(
         fetchTeamMembersResponse,
         fetchTeamMembersResponse?.data?.data,
-        () => {},
+        () => {}
       );
     }, [fetchTeamMembersResponse]);
+
+    useEffect(() => {
+      return () => {
+        handleClose();
+      };
+    }, []);
 
     const handleClose = () => {
       resetPageNo();
@@ -147,9 +153,8 @@ export const AssignTeamMembersModal = forwardRef(
         updateAssigneeApiResponse.data?.data
       ) {
         dispatch(
-          updateCurrentConversation(updateAssigneeApiResponse.data?.data),
+          updateCurrentConversation(updateAssigneeApiResponse.data?.data)
         );
-        handleClose();
         setTimeout(() => {
           dispatch(
             showToast({
@@ -157,7 +162,7 @@ export const AssignTeamMembersModal = forwardRef(
               message: updateAssigneeApiResponse.data?.message,
               responseStatus: 'Success',
               type: ErrorVariants.SUCCESS,
-            }),
+            })
           );
         }, 100);
       }
@@ -170,7 +175,7 @@ export const AssignTeamMembersModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={['90%']}
+        snapPoints={['94%']}
         enablePanDownToClose={false}
         enableDynamicSizing={false}
         onBackdropPress={handleClose}
@@ -357,5 +362,5 @@ export const AssignTeamMembersModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );
