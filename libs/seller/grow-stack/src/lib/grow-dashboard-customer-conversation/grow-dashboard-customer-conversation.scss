@@ -5,11 +5,13 @@
   align-items: flex-start;
   background-color: #fff;
   flex: 1;
+
   &-right {
     display: flex;
     flex-direction: column;
     gap: 4px;
     flex: 1;
+
     &-top {
       font-size: 16px;
       color: #454545;
@@ -20,8 +22,29 @@
       text-overflow: ellipsis;
       word-break: break-word;
     }
+
     &-middle {
-      font-size: 12px;
+      display: grid;
+      grid-template-columns: auto auto auto;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-start;
+
+      &-item {
+        display: flex;
+        flex-direction: row;
+        gap: 2px;
+        align-items: center;
+        justify-content: flex-start;
+
+        &-time {
+          color: #8c8c8c;
+        }
+
+        &-assignedBy-text {
+          color: #249f6c;
+        }
+      }
     }
   }
 }

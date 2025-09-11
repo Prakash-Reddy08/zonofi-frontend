@@ -44,16 +44,16 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   devOptions: {
     enabled: true,
   },
-  // strategies: 'injectManifest',
   workbox: {
-    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 5 MB
+    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
     cleanupOutdatedCaches: true,
     clientsClaim: true,
     skipWaiting: true,
+    globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
     runtimeCaching: [
       {
-        urlPattern: /^.*index\.html$/, // Always fetch fresh HTML
-        handler: 'NetworkFirst', // 🔑 ensures network wins if online
+        urlPattern: /^.*index\.html$/,
+        handler: 'NetworkFirst',
         options: {
           cacheName: 'html-cache',
         },
@@ -85,17 +85,6 @@ export default defineConfig({
     nxViteTsPaths(),
     VitePWA({
       ...manifestForPlugIn,
-      // srcDir: '.',
-      // // filename: 'custom-sw.js',
-      // injectManifest: {
-      //   globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-      //   maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-      // },
-      // injectRegister: false,
-      // devOptions: {
-      //   enabled: false,
-      //   type: 'module',
-      // },
     }),
   ],
   resolve: {

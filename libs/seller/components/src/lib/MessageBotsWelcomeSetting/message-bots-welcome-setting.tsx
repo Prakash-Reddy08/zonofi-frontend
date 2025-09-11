@@ -34,6 +34,7 @@ const DraggableMenuItem = ({
   onRemove,
   onChangeOption,
   selectedLanguage,
+  updateSelectedOptionDescription,
 }: {
   item: BotSettingsOptionInfo;
   remainingListOfOptions: BotSettingsOptionInfo[];
@@ -42,6 +43,7 @@ const DraggableMenuItem = ({
   selectedLanguage:
     | keyof BotSettingsOptionInfo['title']
     | keyof BotSettingsOptionInfo['description'];
+  updateSelectedOptionDescription: (value: string) => void;
 }) => {
   const {
     attributes,
@@ -93,8 +95,24 @@ const DraggableMenuItem = ({
         <ZoInputText
           name="menu-option-description"
           onBlur={(e) => {}}
+          inputFieldProps={{
+            name: 'Name',
+            value: item?.description?.[selectedLanguage],
+            onChange: (e) => {
+              if (e?.target?.value?.length < 73) {
+                updateSelectedOptionDescription(e?.target?.value);
+              }
+            },
+            style: {
+              width: '100%',
+            },
+          }}
           value={item?.description?.[selectedLanguage]}
+          endAdornment={
+            <div>{item?.description?.[selectedLanguage]?.length}/72</div>
+          }
         />
+        {}
       </div>
       <div>
         <SHARED_SVGS.DeleteIcon
@@ -281,6 +299,24 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                             onRemove={() => onDeleteOption(item?.id)}
                             onChangeOption={(newId) => {
                               updateSelectedOptions(item?.id, newId);
+                            }}
+                            updateSelectedOptionDescription={(
+                              updateDescriptionValue
+                            ) => {
+                              setSelectedOptions((prev) =>
+                                prev.map((opt) =>
+                                  opt.id === item?.id
+                                    ? {
+                                        ...opt,
+                                        description: {
+                                          ...opt.description,
+                                          [selectedLanguage]:
+                                            updateDescriptionValue, // updates en or hi
+                                        },
+                                      }
+                                    : opt
+                                )
+                              );
                             }}
                           />
                         ))}

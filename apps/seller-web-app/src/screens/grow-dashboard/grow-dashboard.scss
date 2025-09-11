@@ -25,5 +25,16 @@
     gap: 8px;
     overflow-x: auto;
     flex-wrap: nowrap;
+    &-add-group {
+      cursor: pointer;
+      align-items: center;
+      background-color: #c3cbd5;
+      gap: 16px 12px;
+      border-radius: 8px;
+      padding: 12px;
+      width: 360px;
+      display: flex;
+      height: max-content;
+    }
   }
 }

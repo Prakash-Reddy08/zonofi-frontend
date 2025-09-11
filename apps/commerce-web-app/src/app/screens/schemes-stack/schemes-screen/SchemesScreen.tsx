@@ -242,8 +242,8 @@ export const SchemesScreen: React.FC = () => {
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
-          cfaFilter: cfaId,
-          divisionFilter: divisionFilter,
+          cfaFilter: cfaFilter ?? [],
+          divisionFilter: divisionFilter ?? [],
         },
         ...filter,
       },

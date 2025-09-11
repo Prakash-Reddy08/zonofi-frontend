@@ -5,13 +5,22 @@ import { Box } from '@mui/material';
 import { GrowCustomerOrders } from './tabs/grow-customer-orders/grow-customer-orders';
 import { GrowCustomerInvoices } from './tabs/grow-customer-invoices';
 import { GrowCustomerLedgers } from './tabs/grow-customer-ledgers';
-import { GrowCustomerInfoTab } from './tabs/grow-customer-info-tab';
+import { GrowCustomerInfoTab } from './tabs/grow-customer-info-tab/grow-customer-info-tab';
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 
 export const GrowCustomerDetailsExtraInfo: React.FC<{
   customerData: CustomerSearchResponse;
   updateCustomerDetails: (key: string, val: any) => void;
-}> = ({ customerData, updateCustomerDetails }) => {
+  isLoading: boolean;
+  isLoadingSave: boolean;
+  onSave: () => void;
+}> = ({
+  customerData,
+  updateCustomerDetails,
+  isLoading,
+  onSave,
+  isLoadingSave,
+}) => {
   const [value, setValue] = React.useState(0);
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -32,6 +41,9 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
         <GrowCustomerInfoTab
           customerData={customerData}
           updateCustomerDetails={updateCustomerDetails}
+          isLoading={isLoading}
+          onSave={onSave}
+          isLoadingSave={isLoadingSave}
         />
       )}
       {value === 1 && <GrowCustomerOrders />}

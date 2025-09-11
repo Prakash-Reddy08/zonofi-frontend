@@ -153,6 +153,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               newEntry: false,
               isLocked: false,
             }}
+            wrapperStyles={{ padding: 0 }}
             index={index}
             onClick={() => {}}
           />

@@ -193,6 +193,7 @@ export const useCreateGroup = ({
     ) {
       const segmentRules = getGroupByIdReponse?.data?.customerGroupRules?.map(
         (item) => ({
+          id: item?.id,
           metricId: item?.metricId,
           metricPeriod:
             metricOptions?.metrics &&
@@ -218,29 +219,35 @@ export const useCreateGroup = ({
         setSelectedGroupId(getGroupByIdReponse?.data?.parentId);
       setGroupName(getGroupByIdReponse?.data?.name);
       setGroupDescription(getGroupByIdReponse?.data?.description);
-      setIsAutomatic(getGroupByIdReponse?.data?.isAutomatic);
+      setIsAutomatic(
+        createGroupDrawerState.type === 'CUSTOMER_LIFE_CYCLE'
+          ? getGroupByIdReponse?.data?.isAutomatic
+          : false
+      );
       setEmoji(getGroupByIdReponse?.data?.emojiId);
-      setSegmentDetailsState({
-        name: getGroupByIdReponse?.data?.name,
-        description: getGroupByIdReponse?.data?.description,
-        segmentRules:
-          segmentRules?.length > 0
-            ? segmentRules
-            : [
-                {
-                  id: uuidv4(),
-                  metricId: '',
-                  metricPeriod: '',
-                  operator: '',
-                  metricValue: '',
-                  metricName: '',
-                  valueFrom: '',
-                  valueTo: '',
-                  sequence: 1,
-                  groupOperator: 'AND',
-                },
-              ],
-      });
+      if (createGroupDrawerState.type === 'CUSTOMER_LIFE_CYCLE') {
+        setSegmentDetailsState({
+          name: getGroupByIdReponse?.data?.name,
+          description: getGroupByIdReponse?.data?.description,
+          segmentRules:
+            segmentRules?.length > 0
+              ? segmentRules
+              : [
+                  {
+                    id: uuidv4(),
+                    metricId: '',
+                    metricPeriod: '',
+                    operator: '',
+                    metricValue: '',
+                    metricName: '',
+                    valueFrom: '',
+                    valueTo: '',
+                    sequence: 1,
+                    groupOperator: 'AND',
+                  },
+                ],
+        });
+      }
     }
   }, [getGroupByIdReponse, metricOptions]);
 
