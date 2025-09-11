@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import './signup-launch-screen.scss';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 import { getConfigValue } from '@zonofi/common';
+import { finService, TrackEventType } from '@zonofi/seller-rtk-store';
 
 export const SignupLaunchScreen: React.FC = () => {
   const encodedData = localStorage.getItem('authData');
@@ -51,6 +52,9 @@ export const SignupLaunchScreen: React.FC = () => {
   };
 
   const openOnWhatsapp = () => {
+    finService.trackEvent(TrackEventType.SIGNUP_SIMULATOR_SEND_ON_WHATSAPP, {
+      whatsappText: whatsappText,
+    });
     const whatsappUrl = `https://wa.me/${919100886619}?text=${whatsappText}`;
     window.open(whatsappUrl, '_blank');
   };
