@@ -202,10 +202,10 @@ export const useMobileWhatsappSimulator = () => {
         intent: '',
       },
       messageType: null,
-      uuid: userId,
+      uuid: uuidv4(),
       timetoken: Date.now() + '0000',
     };
-    dispatch(upsertMessage({ msg }));
+    dispatch(upsertMessage({ ...msg }));
     return msgUUID;
   };
 
