@@ -1,41 +1,77 @@
 import { useMemo, useCallback, useEffect, useState } from 'react';
 import {
-  ConversationAssignee,
   ConversationData,
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
-  UserType,
   UserTypeZoGrow,
   useUpdateAssigneeMutation,
 } from '@zonofi/seller-rtk-store';
 import { ToastMessageProps } from '@zonofi/zo-components/toast/zo-toast';
+import { ConversationModalState } from '../types';
 
 interface AssignTeamMembersPayload {
-  assigned: ConversationAssignee[];
-  open: boolean;
   updateConversations: (item: ConversationData) => void;
-  toast?: ToastMessageProps;
   setToast?: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
+  modalState: ConversationModalState;
 }
 
 export const useAssignTeamMember = ({
-  assigned,
-  open,
   updateConversations,
-  toast = {} as ToastMessageProps,
+  modalState,
   setToast = () => {},
 }: AssignTeamMembersPayload) => {
-  const [fetchTeamMembers, teamMembersResponse] =
-    useLazyGetChannelMembersSentInviteQuery();
+  const { conversation, open } = modalState;
+
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [updateAssignee, updateAssigneeResponse] = useUpdateAssigneeMutation();
   const searchKey = useAppSelector(getSearchKey);
 
-  const assignedTeamMembers = useMemo(
-    () => assigned.map(({ teamMemberId }) => teamMemberId),
-    [assigned]
+  const [fetchTeamMembers, teamMembersResponse] =
+    useLazyGetChannelMembersSentInviteQuery();
+  const [updateAssignee, updateAssigneeResponse] = useUpdateAssigneeMutation();
+
+  const [selectedTeamMember, setSelectedTeamMember] = useState<{
+    id: string;
+    title: string;
+  }>({ id: '', title: '' });
+
+  const onUpdateAssignee = ({
+    teamMemberId,
+    conversationId,
+    teamMemberName,
+  }: {
+    teamMemberId: string;
+    conversationId: string;
+    teamMemberName: string;
+  }) => {
+    updateAssignee({
+      conversationId,
+      sellerWorkspaceId: workspaceId,
+      teamMemberId,
+    })?.then((res) => {
+      setToast((prev) => ({
+        ...prev,
+        toastMessage: `${teamMemberName} has been assgined as a team member successfully`,
+        displayToast: true,
+        type: 'success',
+      }));
+    });
+  };
+
+  const assignedTeamMembers = useMemo(() => {
+    return conversation?.metadata?.assignedTo ?? [];
+  }, [conversation?.metadata?.assignedTo]);
+
+  const assigned = useMemo(() => {
+    return assignedTeamMembers?.map(({ teamMemberId }) => teamMemberId) ?? [];
+  }, [assignedTeamMembers]);
+
+  const teamMemberData = useMemo(
+    () =>
+      teamMembersResponse.data?.data.filter((x) => !assigned.includes(x.id)) ??
+      [],
+    [teamMembersResponse.data, assigned]
   );
 
   const getTeamMembers = useCallback(() => {
@@ -59,34 +95,15 @@ export const useAssignTeamMember = ({
     if (open) getTeamMembers();
   }, [open, searchKey, workspaceId]);
 
-  const teamMemberData = useMemo(
-    () =>
-      teamMembersResponse.data?.data.filter(
-        (x) => !assignedTeamMembers.includes(x.id)
-      ) ?? [],
-    [teamMembersResponse.data, assignedTeamMembers]
-  );
-
-  const onUpdateAssignee = ({
-    teamMemberId,
-    conversationId,
-  }: {
-    teamMemberId: string;
-    conversationId: string;
-  }) => {
-    updateAssignee({
-      conversationId,
-      sellerWorkspaceId: workspaceId,
-      teamMemberId,
-    })?.then(() => {
-      setToast((prev) => ({
-        ...prev,
-        toastMessage: 'Assigned team member successfully',
-        displayToast: true,
-        type: 'success',
-      }));
-    });
-  };
+  useEffect(() => {
+    if (teamMemberData && teamMemberData?.length > 0) {
+      setSelectedTeamMember({
+        id: teamMemberData?.[0]?.id,
+        title: teamMemberData?.[0]?.name,
+      });
+      console.log('teamMemberData : ', teamMemberData);
+    }
+  }, [teamMemberData]);
 
   useEffect(() => {
     if (updateAssigneeResponse.isSuccess && updateAssigneeResponse.data?.data) {
@@ -97,6 +114,8 @@ export const useAssignTeamMember = ({
   return {
     teamMemberData,
     onUpdateAssignee,
-    toast,
+    assignedTeamMembers,
+    selectedTeamMember,
+    setSelectedTeamMember,
   };
 };

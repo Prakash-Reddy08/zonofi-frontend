@@ -45,6 +45,7 @@ import { beatPlanSlice } from '../beat-plans/slice';
 import { jtbdTourSlice } from '../jtbd-3.0';
 import { conversationSlice } from '../conversations';
 import { dateStateSlice } from '../date';
+import { commonDataSlice } from '../common';
 
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
@@ -93,6 +94,7 @@ const appReducer = combineReducers({
   [jtbdTourSlice.name]: jtbdTourSlice.reducer,
   [conversationSlice.name]: conversationSlice.reducer,
   [dateStateSlice.name]: dateStateSlice?.reducer,
+  [commonDataSlice.name]: commonDataSlice?.reducer,
 });
 
 export default appReducer;

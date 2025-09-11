@@ -1,32 +1,3 @@
-.grow-dashboard-filters {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  &-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    .grow-dashboard-tag-filters {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      &-item {
-        padding: 4px 10px;
-        border-radius: 50px;
-        background-color: #f5f5f5;
-        font-size: 14px;
-        width: 54;
-        border: 1px solid #d9d9d9;
-        cursor: pointer;
-        &.selected {
-          background: #ceeaf9;
-          color: #000;
-          border: 1px solid #32a7e8;
-        }
-      }
-    }
-  }
-}
 .grow-dashboard-load-more-btn {
   display: flex;
   align-items: center;

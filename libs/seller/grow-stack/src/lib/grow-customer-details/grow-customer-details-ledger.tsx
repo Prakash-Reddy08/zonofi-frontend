@@ -1,3 +1,4 @@
+import { Skeleton } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   CustomerSearchResponse,
@@ -10,7 +11,8 @@ import { useSearchParams } from 'react-router-dom';
 
 export const GrowCustomerDetailsLedger: React.FC<{
   customerData: CustomerSearchResponse;
-}> = ({ customerData }) => {
+  isLoading: boolean;
+}> = ({ customerData, isLoading }) => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
 
@@ -18,6 +20,13 @@ export const GrowCustomerDetailsLedger: React.FC<{
 
   const [fetchLedgerSummaryAPI, fetchLedgerSummaryAPIResponse] =
     useLazyGetLedgerTrailBalanceSummaryQuery();
+
+  const isLoadingLedger = useMemo(
+    () =>
+      fetchLedgerSummaryAPIResponse?.isLoading ||
+      fetchLedgerSummaryAPIResponse?.isFetching,
+    [fetchLedgerSummaryAPIResponse]
+  );
 
   const infoMap = useMemo(
     () => [
@@ -27,7 +36,10 @@ export const GrowCustomerDetailsLedger: React.FC<{
       },
       {
         label: 'Phone No.',
-        value: `+91 ${customerData?.invite?.phone?.slice(3)}` || '-',
+        value:
+          (customerData?.invite?.phone &&
+            `+91 ${customerData?.invite?.phone?.slice(3)}`) ||
+          '-',
       },
       {
         label: 'Email ID',
@@ -61,13 +73,21 @@ export const GrowCustomerDetailsLedger: React.FC<{
           <span className="seller-font-size-small grow-customer-details-grey-color">
             Credit Limit
           </span>
-          <span>{getFormattedAmount(ledgerMap?.credit ?? 0) || '-'}</span>
+          {isLoading ? (
+            <Skeleton animation="wave" variant="text" width={50} height={18} />
+          ) : (
+            <span>{getFormattedAmount(ledgerMap?.credit ?? 0)}</span>
+          )}
         </div>
         <div className="grow-customer-details-ledger-details-container">
           <span className="seller-font-size-small grow-customer-details-grey-color">
             Opening Balance
           </span>
-          <span>{getFormattedAmount(ledgerMap?.openingBal ?? 0)}</span>
+          {isLoadingLedger ? (
+            <Skeleton animation="wave" variant="text" width={50} height={18} />
+          ) : (
+            <span>{getFormattedAmount(ledgerMap?.openingBal ?? 0)}</span>
+          )}
         </div>
         <div className="grow-customer-details-ledger-details-container">
           <span className="seller-font-size-small grow-customer-details-grey-color">
@@ -75,7 +95,13 @@ export const GrowCustomerDetailsLedger: React.FC<{
               ? 'To Receive'
               : 'To Pay'}
           </span>
-          <span>{getFormattedAmount(ledgerMap?.credit ?? 0)}</span>
+          {isLoadingLedger ? (
+            <Skeleton animation="wave" variant="text" width={50} height={18} />
+          ) : (
+            <span>
+              {getFormattedAmount(ledgerMap?.outStandingBalance ?? 0)}
+            </span>
+          )}
         </div>
       </div>
       <div className="grow-customer-details-info">
@@ -87,15 +113,25 @@ export const GrowCustomerDetailsLedger: React.FC<{
           {infoMap?.map((i) => {
             return (
               <div>
-                <span className="primary-font-semibold seller-font-size-regular">
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
                   {i?.label}:
                 </span>
-                <input
-                  name={i?.label}
-                  value={i?.value}
-                  disabled
-                  className="primary-font-regular seller-font-size-regular"
-                />
+                {isLoading ? (
+                  <Skeleton
+                    animation="wave"
+                    variant="text"
+                    width={170}
+                    height={16}
+                    sx={{ padding: '3px 0' }}
+                  />
+                ) : (
+                  <input
+                    name={i?.label}
+                    value={i?.value}
+                    disabled
+                    className="primary-font-regular seller-font-size-regular"
+                  />
+                )}
               </div>
             );
           })}

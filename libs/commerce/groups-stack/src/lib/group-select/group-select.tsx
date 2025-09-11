@@ -142,6 +142,7 @@ export const GroupSelect: React.FC<GroupSelectProps> = ({
                     onSelect(group.id, TransitionRuleType.SPECIFIC)
                   }
                   sx={{
+                    padding: '4px 16px',
                     pl: (level + 1) * 2,
                     cursor: isDisabled ? 'default' : 'pointer',
                     opacity: isDisabled ? 0.5 : 1,

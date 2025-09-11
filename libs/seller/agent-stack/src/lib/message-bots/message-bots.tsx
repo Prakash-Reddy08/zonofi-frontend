@@ -12,11 +12,16 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  ToastNew,
 } from '@zonofi/shared';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { ZoButton } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
 import { useNavigate } from 'react-router-dom';
+import {
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 
 export const MessageBots: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -34,6 +39,7 @@ export const MessageBots: React.FC = () => {
     setSelectedTab,
     handleKeyEnter,
     onCancelSearch,
+    actionToastData,
   } = useMessageBots();
 
   const navigate = useNavigate();
@@ -138,6 +144,7 @@ export const MessageBots: React.FC = () => {
           }
           data={listBotsAPIResponse?.data}
           deleteMessageBot={deleteMessageBot}
+          selectedTab={selectedTab}
         />
       ) : (
         <EmptyViewNew
@@ -165,6 +172,15 @@ export const MessageBots: React.FC = () => {
               }}
             />
           }
+        />
+      )}
+
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
         />
       )}
     </div>

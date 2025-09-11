@@ -24,19 +24,21 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   const statusClassName = StatusClassMap[findStatusCategory(status)];
 
   return (
-    <div className="conversation-summary font-semibold">
+    <div className="conversation-summary primary-font-semibold">
       <div className={`conversation-status status-details ${statusClassName}`}>
         {startCase(status)}
       </div>
       <div className="conversation-summary-divider" />
       {summary && (
-        <div className="conversation-summary-summary font-bold">{summary}</div>
+        <div className="conversation-summary-summary primary-font-bold">
+          {summary}
+        </div>
       )}
       {tags.length > 0 && (
         <div className="conversation-summary-tags">
           {tags.map((x, idx) => (
             <div
-              className="conversation-summary-tags-each font-semibold"
+              className="conversation-summary-tags-each primary-font-semibold"
               key={idx}
             >
               {startCase(camelCase(x))}
@@ -45,22 +47,30 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
         </div>
       )}
       {assignedTo.length === 0 ? (
-        <ZoButton
-          label={'Assign Team Member'}
+        <div
+          className="conversation-summary-assignee-btn"
           onClick={onAssignTeamMember}
-          className="conversation-summary-assign-btn"
-          startIcon={SHARED_SVGS.PlusIcon}
-        />
+        >
+          <img
+            src={SHARED_SVGS.AssignTeamMemberBtn}
+            width={20}
+            height={20}
+            alt="add team member btn"
+          />
+          <span className="primary-font-semibold seller-font-size-small">
+            Assign Team Member
+          </span>
+        </div>
       ) : (
         <span className="conversation-summary-assignee">
-          <span className="conversation-summary-assignee-text">
+          <span className="conversation-summary-assignee-text primary-font-regular">
             Assigned to
           </span>
           <span className="conversation-summary-assignee-names">
             {assignedTo.map(({ teamMemberName }) => teamMemberName).join(', ')}
           </span>
           <span
-            className="conversation-summary-assignee-modify"
+            className="conversation-summary-assignee-modify primary-font-regular"
             onClick={onAssignTeamMember}
           >
             Modify

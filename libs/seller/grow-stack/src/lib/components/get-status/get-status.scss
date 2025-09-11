@@ -1,0 +1,42 @@
+.status {
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+  align-items: center;
+
+  &-icon {
+    display: flex;
+    box-sizing: border-box;
+    width: 6px;
+    height: 6px;
+    align-self: center;
+
+    &.assigned {
+      background-color: #0067ff;
+    }
+    &.open {
+      background-color: #8c3cff;
+    }
+    &.close {
+      background-color: #249f6c;
+    }
+    &.in-progress {
+      background-color: #b57900;
+    }
+  }
+
+  &-text {
+    &-assigned {
+      color: #0067ff;
+    }
+    &-open {
+      color: #8c3cff;
+    }
+    &-close {
+      color: #249f6c;
+    }
+    &-in-progress {
+      color: #b57900;
+    }
+  }
+}
