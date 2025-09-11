@@ -34,25 +34,58 @@ export const DebugAssets: React.FC = () => {
 
       document.body.removeChild(testElement);
     });
+
+    // Also test font files directly
+    console.log('Testing direct font file access...');
+    const fontUrls = [
+      '/assets/fonts/SF-Pro-Display-Regular-7dc04ac1.otf',
+      '/assets/fonts/SF-Pro-Display-Medium-05865eda.otf',
+    ];
+
+    fontUrls.forEach((url) => {
+      fetch(url)
+        .then((response) => {
+          console.log(
+            `Font ${url}: ${response.ok ? 'ACCESSIBLE' : 'FAILED'} (${
+              response.status
+            })`
+          );
+          console.log(`Content-Type: ${response.headers.get('content-type')}`);
+          console.log(
+            `CORS headers: ${response.headers.get(
+              'access-control-allow-origin'
+            )}`
+          );
+        })
+        .catch((error) => {
+          console.error(`Font ${url}: ERROR`, error);
+        });
+    });
   };
 
   const testSVGLoading = () => {
     console.log('Testing SVG loading...');
 
-    // Test some common SVG paths from simulator
+    // Test actual SVG paths that should exist
     const svgPaths = [
-      '/assets/svgs/add-blue-icon',
-      '/assets/svgs/back-blue-icon',
-      '/assets/svgs/send-green-icon',
+      '/assets/svgs/add-blue-icon-a82b00b4.svg',
+      '/assets/svgs/back-blue-icon-caed93a9.svg',
+      '/assets/svgs/send-green-icon-1901d729.svg',
     ];
 
     svgPaths.forEach((path) => {
-      fetch(`${path}.svg`)
+      fetch(path)
         .then((response) => {
           console.log(
             `SVG ${path}: ${response.ok ? 'LOADED' : 'FAILED'} (${
               response.status
             })`
+          );
+          console.log(`Content-Type: ${response.headers.get('content-type')}`);
+          console.log(
+            `CORS headers: ${response.headers.get(
+              'access-control-allow-origin'
+            )}`
           );
           return response.text();
         })
@@ -65,9 +98,30 @@ export const DebugAssets: React.FC = () => {
     });
   };
 
+  const testGeneralInfo = () => {
+    console.log('=== ASSET DEBUG INFO ===');
+    console.log(`Current URL: ${window.location.href}`);
+    console.log(`Base URL: ${window.location.origin}`);
+    console.log(`User Agent: ${navigator.userAgent}`);
+
+    // Test basic asset access
+    fetch('/assets/style-c7fe7c69.css')
+      .then((response) => {
+        console.log(
+          `CSS file: ${response.ok ? 'ACCESSIBLE' : 'FAILED'} (${
+            response.status
+          })`
+        );
+      })
+      .catch((error) => {
+        console.error('CSS file: ERROR', error);
+      });
+  };
+
   React.useEffect(() => {
     // Run tests after component mounts
     setTimeout(() => {
+      testGeneralInfo();
       testFontLoading();
       testSVGLoading();
     }, 1000);
@@ -85,17 +139,24 @@ export const DebugAssets: React.FC = () => {
         fontSize: '12px',
         zIndex: 9999,
         borderRadius: '4px',
+        maxWidth: '300px',
       }}
     >
-      <div>Debug: Check console for asset loading results</div>
+      <div>🔍 Asset Debug - Check Console</div>
       <button
         onClick={testFontLoading}
         style={{ marginRight: '5px', fontSize: '10px' }}
       >
         Test Fonts
       </button>
-      <button onClick={testSVGLoading} style={{ fontSize: '10px' }}>
+      <button
+        onClick={testSVGLoading}
+        style={{ marginRight: '5px', fontSize: '10px' }}
+      >
         Test SVGs
+      </button>
+      <button onClick={testGeneralInfo} style={{ fontSize: '10px' }}>
+        General Info
       </button>
     </div>
   );

@@ -27,11 +27,21 @@ import { PersistGate } from 'redux-persist/integration/react';
 
 import { BrowserRouter } from 'react-router-dom';
 import { useIframeParams } from '../hooks/useIframeParams';
+import { DebugAssets } from '../debug-assets';
+import { loadFonts } from '../font-loader';
 
 export default function App() {
+  useEffect(() => {
+    // Load fonts when app starts
+    loadFonts().then((result) => {
+      console.log('Font loading result:', result);
+    });
+  }, []);
+
   return (
     <ReduxProvider store={store}>
       <PersistGate loading={<div>Loading...</div>} persistor={persistor}>
+        <DebugAssets />
         <Simulator />
       </PersistGate>
     </ReduxProvider>
