@@ -438,4 +438,11 @@ export const colors = {
     { background: '#CCEFE0', color: '#135439' },
     { background: '#F7CFC5', color: '#631805' },
   ],
+  productSegmentGradients: [
+    { backgroundOne: '#AA4B4B', backgroundTwo: '#793232' },
+    { backgroundOne: '#527A5F', backgroundTwo: '#47855C' },
+    { backgroundOne: '#7A5F52', backgroundTwo: '#855C47' },
+    { backgroundOne: '#7A7452', backgroundTwo: '#857A47' },
+    { backgroundOne: '#527A7A', backgroundTwo: '#478585' },
+  ],
 };

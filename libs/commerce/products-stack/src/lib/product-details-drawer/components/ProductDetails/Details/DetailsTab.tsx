@@ -3,7 +3,12 @@ import React from 'react';
 import ProductHeader from './ProductHeader';
 import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
 import './DetailsTab.scss';
-import { CategoryFilterItem, Facet, Promotion } from '@zonofi/seller-rtk-store';
+import {
+  CategoryFilterItem,
+  Facet,
+  Promotion,
+  ProductSegment,
+} from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { ProductInfoTooltip } from '../product-info-tooltip/product-info-tooltip';
 import moment from 'moment';
@@ -21,6 +26,7 @@ export interface Product {
   packSizeValue: string;
   boxQuantity: string;
   isFreeProduct?: boolean;
+  segments: ProductSegment[];
   qtyMultiplier?: any;
   maxOrderQty?: any;
   expiryDate?: string;
