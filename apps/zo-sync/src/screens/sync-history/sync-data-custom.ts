@@ -12,6 +12,7 @@ import {
   useGetSalesOrdersMutation,
 } from '@zonofi/sync-store';
 import { useUploadFiles } from '../helper/presignedUrl';
+import { convertToString } from '../helper/utils';
 import { textAlign } from '@mui/system';
 import { useCompanies } from '../companies/useCompanies';
 
@@ -19,7 +20,6 @@ export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { fetchAndUploadLocalFiles, uploadLogFiles } = useUploadFiles();
-  const { fetchCompaniesData } = useCompanies();
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [isProductMapped, setIsProductMapped] = useState(false);
@@ -158,9 +158,6 @@ export const useSyncNowCustom = () => {
   }, [erpFileUploadAPIResponse]);
 
   const syncNow = async () => {
-    // Fetch companies data before sync
-    await fetchCompaniesData();
-
     // @ts-ignore
     const configData = await window.electron?.getPreferences();
     if (
@@ -319,9 +316,6 @@ export const useSyncNowCustom = () => {
   };
 
   const SyncOrderCustom = async (isManual?: boolean) => {
-    // Fetch companies data before sync
-    await fetchCompaniesData();
-
     // @ts-ignore
     const configDataOrder = await window.electron?.getPreferences();
     try {
@@ -377,30 +371,61 @@ export const useSyncNowCustom = () => {
         response.length &&
         selectedErpType === 'CUSTOM'
       ) {
+        const allNotesFields = new Set<string>();
+        response.forEach((order: any) => {
+          if (order.notes && typeof order.notes === 'object') {
+            Object.keys(order.notes).forEach((field) =>
+              allNotesFields.add(field)
+            );
+          }
+        });
+
         const formattedData = response.flatMap(
           (order: any) =>
-            order.lines?.map((line: any) => ({
-              OrderID: order?.id || '',
-              OrderNumber: order?.refOrderNumber || '',
-              poNumber: order?.poNumber || '',
-              OrderDate: order?.date || '',
-              Status: order?.state || '',
-              CustomerName: order?.customerFirmName || '',
-              customerCode: order?.customerCode || '',
-              cfaName: order?.cfaCode || '',
-              ProductTitle: line?.name || '',
-              SKUCode: line?.sku || '',
-              Price: line?.listPrice || '',
-              OrderedQTY: line?.quantity || '',
-              LineTotal: line?.linePrice || '',
-              LineTax: line?.proratedLineTax || '',
-              LineTotalWithTax: line?.linePriceWithTax || '',
-              LineTaxCategory: line?.taxCategory || '',
-              LineDiscount: line?.discount || '',
-              OrderedAMT: line?.proratedLinePriceWithTax || '',
-              OrderSavings: order?.discount || '',
-              NetOrderValue: order?.subTotalWithTax || '',
-            })) || []
+            order.lines?.map((line: any) => {
+              const baseData = {
+                OrderID: order?.id || '',
+                OrderNumber: order?.refOrderNumber || '',
+                poNumber: order?.poNumber || '',
+                OrderDate: order?.date || '',
+                Status: (order?.state || '')
+                  .replace(/By.*$/, '')
+                  .replace(/^Approved$/, 'Accepted'),
+                CustomerName: order?.customerFirmName || '',
+                customerCode: order?.customerCode || '',
+                cfaName: order?.cfaCode || '',
+                ProductTitle: line?.name || '',
+                SKUCode: line?.sku || '',
+                Price: line?.listPrice || '',
+                OrderedQTY: line?.quantity || '',
+                LineTotal: line?.linePrice || '',
+                LineTax: line?.proratedLineTax || '',
+                LineTotalWithTax: line?.linePriceWithTax || '',
+                LineTaxCategory: line?.taxCategory || '',
+                LineDiscount: line?.discount || '',
+                OrderedAMT: line?.proratedLinePriceWithTax || '',
+                OrderSavings: order?.discount || '',
+                NetOrderValue: order?.subTotalWithTax || '',
+                Facets: `"${JSON.stringify(line?.facets || [])
+                  .replace(/\\/g, '\\\\')
+                  .replace(/"/g, '\\"')}"`,
+
+                shippingAddress: `"${JSON.stringify(
+                  order?.shippingAddress || {}
+                )
+                  .replace(/\\/g, '\\\\')
+                  .replace(/"/g, '\\"')}"`,
+                billingAddress: `"${JSON.stringify(order?.billingAddress || {})
+                  .replace(/\\/g, '\\\\')
+                  .replace(/"/g, '\\"')}"`,
+              };
+              const notesData: Record<string, string> = {};
+              allNotesFields.forEach((field) => {
+                notesData[field] = convertToString(order?.notes?.[field]);
+              });
+
+              return { ...baseData, ...notesData };
+            }) || []
         );
 
         console.log('Formatted Data for Excel:', formattedData);
@@ -436,11 +461,13 @@ export const useSyncNowCustom = () => {
 
           return;
         }
+        setIsOrder(false);
       } else {
         toast.error('No valid orders found in the response.');
 
         // Upload log files
         await uploadLogFiles();
+        setIsOrder(false);
       }
     } catch (error) {
       console.error('Error in SyncOrderCustom:', error);
