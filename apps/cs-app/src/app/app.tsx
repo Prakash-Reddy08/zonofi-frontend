@@ -1,8 +1,5 @@
 import {
-  addWorkspace,
-  authenticate,
   dispatch,
-  getIsAuthenticated,
   persistor,
   store,
   updateRefreshToken,
@@ -16,7 +13,6 @@ import {
 
 import { Provider as ReduxProvider } from 'react-redux';
 import './fonts.css';
-import { useAppSelector } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
@@ -88,22 +84,14 @@ const Simulator = () => {
 
   const [getWorkspacesReq, getWorkspacesRes] = useLazyGetWorkspaceQuery();
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   useEffect(() => {
-    console.log(
-      'test: params: ',
-      isAuthenticated,
-      token,
-      inviteId,
-      refreshToken
-    );
-    if (!isAuthenticated && token) {
+    console.log('test: params: ', token, inviteId, refreshToken);
+    if (token) {
       dispatch(updateToken(token));
       dispatch(updateRefreshToken(refreshToken));
       dispatch(updateCurrentChannel(channelId));
       dispatch(updateSimulatorInviteId(inviteId));
-      dispatch(authenticate());
       getWorkspacesReq();
 
       // dispatch(updateUser({
@@ -239,7 +227,7 @@ const Simulator = () => {
     //     })
     //   );
     // }
-  }, [isAuthenticated, token]);
+  }, [token]);
 
   useEffect(() => {
     if (getWorkspacesRes?.isSuccess && getWorkspacesRes?.data) {
