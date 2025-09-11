@@ -208,7 +208,21 @@ export const useMessageBotsList = ({
             View
           </span>
         ),
-        action: <KebabMenu options={kebabOptions} />,
+        action: (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'center',
+            }}
+          >
+            {selectedTab === 1 || item?.intent === 'welcome' ? (
+              <KebabMenu options={kebabOptions} />
+            ) : (
+              '-'
+            )}
+          </div>
+        ),
       };
     });
   };
