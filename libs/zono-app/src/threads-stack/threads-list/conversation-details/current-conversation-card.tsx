@@ -135,7 +135,14 @@ export const CurrentConversationCard: React.FC<CurrentConversationCard> = ({
           </Text>
         </TouchableOpacity>
       ) : (
-        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.gap4,
+            globalStyles.flexShrink1,
+            globalStyles.flexWrap,
+          ]}
+        >
           <Text
             style={[
               globalStyles.ttHovesMedium12,

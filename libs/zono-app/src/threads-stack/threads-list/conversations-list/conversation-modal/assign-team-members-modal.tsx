@@ -110,12 +110,6 @@ export const AssignTeamMembersModal = forwardRef(
       );
     }, [fetchTeamMembersResponse]);
 
-    useEffect(() => {
-      return () => {
-        handleClose();
-      };
-    }, []);
-
     const handleClose = () => {
       resetPageNo();
       setAssignTeamMembersData([]);
@@ -155,6 +149,7 @@ export const AssignTeamMembersModal = forwardRef(
         dispatch(
           updateCurrentConversation(updateAssigneeApiResponse.data?.data)
         );
+        handleClose();
         setTimeout(() => {
           dispatch(
             showToast({
@@ -180,6 +175,7 @@ export const AssignTeamMembersModal = forwardRef(
         enableDynamicSizing={false}
         onBackdropPress={handleClose}
         handleComponent={null}
+        onDismiss={handleClose}
       >
         <View
           style={[
@@ -262,8 +258,10 @@ export const AssignTeamMembersModal = forwardRef(
                           isNotLast={index !== assignedMembers.length - 1}
                         />
                       )}
-                      contentContainerStyle={[globalStyles.pB40]}
-                      style={[globalStyles.pT16]}
+                      contentContainerStyle={[
+                        assignedMembers.length > 3 ? globalStyles.pB26 : null,
+                      ]}
+                      style={[globalStyles.pT16, globalStyles.pB12]}
                     />
                   )}
                 </View>
@@ -340,7 +338,7 @@ export const AssignTeamMembersModal = forwardRef(
                     )}
                     onEndReachedThreshold={0.1}
                     onEndReached={handleEndReached}
-                    contentContainerStyle={[globalStyles.pB80]}
+                    contentContainerStyle={[globalStyles.pB60]}
                     style={[
                       globalStyles.pR10,
                       globalStyles.pL4,
