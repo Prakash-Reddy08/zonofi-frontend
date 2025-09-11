@@ -4,6 +4,7 @@ import './grow-dashboard-customer-conversation.scss';
 import moment from 'moment';
 import { getStatus } from '../grow-customer-conversations/helpers';
 import { GetStatus } from '../components';
+import { ArrowRight } from '@mui/icons-material';
 interface GrowDashboardCustomerConversationProps {
   gist: string;
   status: string;
@@ -45,16 +46,15 @@ export const GrowDashboardCustomerConversation: React.FC<
 
   return (
     <div className="grow-dashboard-customer-conversation">
-      <img src={SHARED_SVGS.ChatGrey} alt="" width={16} />
+      <img src={SHARED_SVGS.ChatGrey} alt="" width={20} height={20} />
       <div className="grow-dashboard-customer-conversation-right">
-        <div className="grow-dashboard-customer-conversation-right-top primary-font-regular">
-          {gist ||
-            'lorem ipsum dolor sit amet  asdkjfsklda flkasdjf sdjfkljklj'}
+        <div className="grow-dashboard-customer-conversation-right-top primary-font-regular seller-font-size-regular">
+          {gist || 'NA'}
         </div>
-        <div className="grow-dashboard-customer-conversation-right-middle primary-font-regular seller-font-size-small">
+        <div className="grow-dashboard-customer-conversation-right-middle primary-font-regular">
           <div className="grow-dashboard-customer-conversation-right-middle-item">
             <img src={SHARED_SVGS.ClockIcon} alt="issue raised at icon" />
-            <span className="grow-dashboard-customer-conversation-right-middle-item-time">
+            <span className="grow-dashboard-customer-conversation-right-middle-item-time seller-font-size-small">
               {getTimeFromRaisedAt()}
             </span>
           </div>
@@ -64,6 +64,8 @@ export const GrowDashboardCustomerConversation: React.FC<
               <img
                 src={SHARED_SVGS.RaisedByPerson}
                 alt="issue raised at icon"
+                width={12}
+                height={12}
               />
               <span className="grow-dashboard-customer-conversation-right-middle-item-assignedBy-text">
                 {customerName}

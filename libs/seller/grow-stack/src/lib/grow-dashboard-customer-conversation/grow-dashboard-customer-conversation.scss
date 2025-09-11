@@ -1,15 +1,24 @@
 .grow-dashboard-customer-conversation {
   display: flex;
   flex-direction: row;
-  gap: 8px;
-  align-items: flex-start;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  box-sizing: border-box;
   background-color: #fff;
   flex: 1;
+  cursor: pointer;
+
+  img {
+    align-self: flex-start;
+  }
 
   &-right {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    align-items: flex-start;
     flex: 1;
 
     &-top {
@@ -35,7 +44,10 @@
         flex-direction: row;
         gap: 2px;
         align-items: center;
-        justify-content: flex-start;
+
+        img {
+          align-self: center;
+        }
 
         &-time {
           color: #8c8c8c;
