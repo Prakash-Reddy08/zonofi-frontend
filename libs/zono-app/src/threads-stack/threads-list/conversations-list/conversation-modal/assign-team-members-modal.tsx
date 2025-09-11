@@ -31,7 +31,7 @@ import { isEmpty, uniqBy } from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
 import { TeamMemberCard } from './team-member-card';
 import { CampaignCustomerLoader } from '../../../../campaign-stack';
-import { NumberProp } from 'react-native-svg';
+import { ACTUAL_WIDTH } from '../../../../constants';
 
 interface AssignTeamMembersModalProps {
   id: string;
@@ -175,7 +175,7 @@ export const AssignTeamMembersModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={['94%']}
+        snapPoints={['96%']}
         enablePanDownToClose={false}
         enableDynamicSizing={false}
         onBackdropPress={handleClose}
@@ -249,14 +249,25 @@ export const AssignTeamMembersModal = forwardRef(
                       containerStyle={{ ...globalStyles.borderRdTop12 }}
                     />
                   ) : (
-                    assignedMembers.map((item, index) => (
-                      <TeamMemberCard
-                        key={item.id}
-                        item={item}
-                        isDisable
-                        isNotLast={index !== assignedMembers.length - 1}
+                    <View
+                      style={{
+                        maxHeight: ACTUAL_WIDTH * 0.45,
+                      }}
+                    >
+                      <BottomSheetFlatList
+                        data={assignedMembers}
+                        keyExtractor={(item) => item.id}
+                        renderItem={({ item, index }) => (
+                          <TeamMemberCard
+                            key={item.id}
+                            item={item}
+                            isDisable
+                            isNotLast={index !== assignedMembers.length - 1}
+                          />
+                        )}
+                        showsVerticalScrollIndicator={false}
                       />
-                    ))
+                    </View>
                   )}
                 </View>
               ) : (
@@ -322,13 +333,7 @@ export const AssignTeamMembersModal = forwardRef(
                   <BottomSheetFlatList
                     data={suggestedMembers}
                     keyExtractor={(item) => item?.id}
-                    renderItem={({
-                      item,
-                      index,
-                    }: {
-                      item: TeamMember;
-                      index: NumberProp;
-                    }) => (
+                    renderItem={({ item, index }) => (
                       <TeamMemberCard
                         item={item}
                         onPress={onTeamMemberPress}
