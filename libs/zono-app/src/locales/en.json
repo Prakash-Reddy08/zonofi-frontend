@@ -1169,5 +1169,6 @@
   "LATEST_CONVERSATION": "LATEST CONVERSATION",
   "NO_CONVERSATION": "No conversations found",
   "THREADS_AND_CONVERSATIONS": "Threads & Conversations",
-  "UNREAD": "Unread"
+  "UNREAD": "Unread",
+  "CLOSED": "Closed"
 }

@@ -137,7 +137,7 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
         value: Strings.IN_PROGRESS,
         selected: false,
       },
-      { id: 'Close', value: Strings.CLOSE, selected: false },
+      { id: 'Close', value: Strings.CLOSED, selected: false },
     ],
   },
   [ListFilterKeys.ThreadStatus]: {
