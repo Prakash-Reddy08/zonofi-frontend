@@ -108,6 +108,18 @@ export const useMessageBotsList = ({
           type: MultiToastType.SUCCESS,
         })
       );
+    } else if (cloneMessageBotResponse?.isError) {
+      const error = cloneMessageBotResponse.error as any; // cast to access response details
+      if (error?.status === 400 || error?.status === 404) {
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: error?.data?.message || 'Bad Request',
+            description: '',
+            type: MultiToastType.ERROR,
+          })
+        );
+      }
     }
   }, [cloneMessageBotResponse]);
 
