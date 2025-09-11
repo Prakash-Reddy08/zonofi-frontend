@@ -68,6 +68,9 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
                 // @ts-ignore
                 navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
                   screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,
+                  params: {
+                    conversationId: item?.conversationId,
+                  },
                 });
               }}
               onMorePress={(id, name, status) =>

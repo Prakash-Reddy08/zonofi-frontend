@@ -39,7 +39,12 @@ const POLL_INTERVAL = 1000;
 
 export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  const {
+    conversationId = '',
+    customerId: routeCustomerId = '',
+    customerName: routeCustomerName = '',
+  } = route?.params;
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
   const pollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -54,11 +59,11 @@ export const ConversationDetailsScreen: React.FC<
   const currentConversation = useAppSelector(getCurrentConversation);
   const {
     customerId = '',
-    conversationId = '',
     customerName = '',
     customerPhone = '',
-    metadata: { assignedTo = [] },
-  } = currentConversation as ConversationData;
+    metadata: { assignedTo = [] } = {},
+  } = currentConversation ?? {};
+
   const waConfig = useAppSelector(getWaConfig);
   const waConfigId = waConfig?.[0]?.id;
 
@@ -81,7 +86,9 @@ export const ConversationDetailsScreen: React.FC<
   };
 
   useEffect(() => {
-    getMessages();
+    if (conversationId) {
+      getMessages();
+    }
   }, [conversationId]);
 
   useEffect(() => {
@@ -140,7 +147,12 @@ export const ConversationDetailsScreen: React.FC<
 
     try {
       setListLoader(false);
-      await publishMessage('', message, [customerId], conversationId);
+      await publishMessage(
+        '',
+        message,
+        [customerId ?? routeCustomerId],
+        conversationId
+      );
       handleSendMsg();
     } finally {
       setMessageInput('');
@@ -171,7 +183,7 @@ export const ConversationDetailsScreen: React.FC<
       backgroundColor={colors['lightTheme'].white}
     >
       <TopHeader
-        headerText={customerName}
+        headerText={customerName || routeCustomerName}
         onGoBack={handleGoBack}
         onClikInfoIcon={() => conversationInfoModalRef.current?.present()}
         onshowCallClick={() => {
@@ -252,13 +264,14 @@ export const ConversationDetailsScreen: React.FC<
           assignMembersModalRef?.current?.dismiss();
         }}
         id={conversationId}
-        name={customerName}
+        name={customerName || routeCustomerName}
       />
 
       <ConversationInfoModal
         ref={conversationInfoModalRef}
         handleClose={() => conversationInfoModalRef.current?.dismiss()}
         conversation={currentConversation as ConversationData}
+        routeCustomerName={routeCustomerName}
       />
     </ScreenWrapper>
   );

@@ -90,6 +90,17 @@ export const useNotificationServices = () => {
       navigateToOrdersList(data.status);
     }
 
+    if (data?.conversationId) {
+      NavigationService.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,
+        params: {
+          conversationId: data?.conversationId,
+          customerId: data?.customerId,
+          customerName: data?.customerName,
+        },
+      });
+    }
+
     if (typeof data?.id === 'string' || typeof data?.orderId === 'string') {
       navigateToOrderDetailScreen(
         data?.principalWorkspaceId,

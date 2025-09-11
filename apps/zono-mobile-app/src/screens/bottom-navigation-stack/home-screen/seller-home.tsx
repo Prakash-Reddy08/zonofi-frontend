@@ -81,6 +81,9 @@ const SellerHome: React.FC<SellerHomeProps> = ({ dateRange, isRefetch }) => {
               // @ts-ignore
               navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
                 screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,
+                params: {
+                  conversationId: currentConversation?.conversationId,
+                },
               });
             }}
             isEnable={false}
