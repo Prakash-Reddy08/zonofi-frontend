@@ -86,7 +86,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           ) : (
             <>
               <div className="grow-customer-details-body-right-conversations-container">
-                <span className="primary-font-semibold seller-font-size-medium">
+                <span className="primary-font-semibold seller-font-size-sub-heading">
                   All Conversations
                 </span>
                 <GrowCustomerDetailsConversationsList
@@ -101,7 +101,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
                 />
               </div>
               <div className="grow-customer-details-body-right-conversations-container">
-                <span className="primary-font-semibold seller-font-size-medium">
+                <span className="primary-font-semibold seller-font-size-sub-heading">
                   Closed Conversations
                 </span>
                 <GrowCustomerDetailsConversationsList
