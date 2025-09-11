@@ -7,7 +7,7 @@ frontend:
         - 'nvm use 22'
         - 'export NODE_OPTIONS="--max-old-space-size=6144"'
         - 'yarn install'
-        - 'echo "Checking font files before build..."'''
+        - 'echo "Checking font files before build..."'
         - 'find apps/cs-app/src/assets/fonts -name "*.otf" -exec file {} \;'
         - 'echo "Checking SVG files before build..."'
         - 'find libs/simulator/src/assets/svgs -name "*.svg" | head -5 | xargs file'
