@@ -1,5 +1,9 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ConversationData, ConversationStatusGroup } from './model';
+import {
+  ConversationAssignee,
+  ConversationData,
+  ConversationStatusGroup,
+} from './model';
 import { RootState } from '../root';
 import { ChannelDetails } from '../channel';
 
@@ -10,6 +14,7 @@ export interface ConversationSliceState {
   currentConversation: ConversationData | null;
   channel: ChannelDetails;
   waConfig: any;
+  alreadyAssignedMembers: ConversationAssignee[];
 }
 
 export const initialConversationDataState: ConversationSliceState = {
@@ -21,6 +26,7 @@ export const initialConversationDataState: ConversationSliceState = {
   currentConversation: null,
   channel: {} as ChannelDetails,
   waConfig: {},
+  alreadyAssignedMembers: [],
 };
 
 export const conversationSlice = createSlice({
@@ -45,6 +51,12 @@ export const conversationSlice = createSlice({
     updateWaConfig(state, action: PayloadAction<string>) {
       state.waConfig = action.payload;
     },
+    updateAlreadyAssignedMembers(
+      state,
+      action: PayloadAction<ConversationAssignee[]>
+    ) {
+      state.alreadyAssignedMembers = action.payload;
+    },
   },
 });
 
@@ -53,6 +65,7 @@ export const {
   updateCurrentConversation,
   updateChannel,
   updateWaConfig,
+  updateAlreadyAssignedMembers,
 } = conversationSlice.actions;
 
 export const getConversationSliceState = (
@@ -77,4 +90,9 @@ export const getChannel = createSelector(
 export const getWaConfig = createSelector(
   getConversationSliceState,
   (state) => state.waConfig
+);
+
+export const getAssignedMembers = createSelector(
+  getConversationSliceState,
+  (state) => state.alreadyAssignedMembers
 );

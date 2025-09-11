@@ -236,8 +236,8 @@ export const useGroups = () => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
     };
 
     const selectedCustomers: InputItem[] =
@@ -434,8 +434,8 @@ export const useGroups = () => {
     selectedCustomerGroupType === 'ROUTE'
       ? routes
       : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-      ? customerLifeCycleFolders
-      : segments;
+        ? customerLifeCycleFolders
+        : segments;
 
   const onCreateGroup = (payload: {
     name: string;
@@ -500,7 +500,7 @@ export const useGroups = () => {
             groupOperator:
               payload?.segmentRules?.length === index + 1
                 ? payload?.segmentRules[index - 1]?.groupOperator
-                : item?.groupOperator ?? 'AND',
+                : (item?.groupOperator ?? 'AND'),
             metricId: item?.metricId,
           })) ?? [],
       },
@@ -609,8 +609,8 @@ export const useGroups = () => {
             selectedCustomerGroupType === 'ROUTE'
               ? 'Route'
               : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                ? 'Group'
+                : 'Segment'
           } created successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -631,8 +631,8 @@ export const useGroups = () => {
             selectedCustomerGroupType === 'ROUTE'
               ? 'Route'
               : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                ? 'Group'
+                : 'Segment'
           }`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -656,9 +656,9 @@ export const useGroups = () => {
             updateGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : updateGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                  'CUSTOMER_LIFE_CYCLE'
+                ? 'Group'
+                : 'Segment'
           } updated successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
@@ -679,9 +679,9 @@ export const useGroups = () => {
             updateGroupResponse?.data?.customerGroupType === 'ROUTE'
               ? 'Route'
               : updateGroupResponse?.data?.customerGroupType ===
-                'CUSTOMER_LIFE_CYCLE'
-              ? 'Group'
-              : 'Segment'
+                  'CUSTOMER_LIFE_CYCLE'
+                ? 'Group'
+                : 'Segment'
           }`,
           description: '',
           type: MultiToastType.SUCCESS,

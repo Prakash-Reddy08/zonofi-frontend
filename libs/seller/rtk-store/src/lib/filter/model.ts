@@ -347,6 +347,7 @@ export enum MobileSiftScreen {
   CAMPAIGN_PRODUCTS = 'Campaign Products',
   CUSTOMERS = 'Customers',
   DAYBOOK = 'Daybook',
+  CONVERSATIONS = 'Conversations',
 }
 
 export enum BooleanFilterKeys {
@@ -380,6 +381,8 @@ export enum ListFilterKeys {
   PaymentMode = 'Payment Mode',
   PaymentType = 'Payment Type',
   DispatchStatus = 'Dispatch Status',
+  ConversationStatus = 'Conversation Status',
+  ThreadStatus = 'Thread Status',
 }
 
 export enum SectionFilterKeys {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
+  ConversationData,
   CustomersByOrderValueResponse,
   DailyInvoicesReportResponse,
   DailyPaymentsReportResponse,
@@ -18,6 +19,8 @@ import {
   useDailyInvoicesReportMutation,
   useDailyPaymentsReportMutation,
   useGetSalesLeaderBoardMutation,
+  useLazyGetConversationStatusesQuery,
+  useLazyGetConversationsQuery,
   useReceivedOrdersReportMutation,
   useRevenueReportMutation,
   useTopCustomersByOrderValueMutation,
@@ -35,11 +38,12 @@ interface SellerHomeData {
   salesLeaderBoardData: SalesLeaderBoardRes | null;
   customerByTopOrderValue: CustomersByOrderValueResponse | null;
   customerByBottomOrderValue: CustomersByOrderValueResponse | null;
+  currentConversation: ConversationData | null;
 }
 
 export const useSellerHomeData = (
   dateRange: DateRangeInString,
-  isRefetch: boolean
+  isRefetch: boolean,
 ) => {
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -55,6 +59,7 @@ export const useSellerHomeData = (
     salesLeaderBoardData: null,
     customerByTopOrderValue: null,
     customerByBottomOrderValue: null,
+    currentConversation: null,
   });
 
   const prevDateRangeRef = useRef<DateRangeInString | null>(null);
@@ -68,6 +73,8 @@ export const useSellerHomeData = (
   const [sellerCustomerByTopOrderValue] = useTopCustomersByOrderValueMutation();
   const [sellerCustomerByBottomOrderValue] =
     useTopCustomersByOrderValueMutation();
+  const [fetchConversationStatuses] = useLazyGetConversationStatusesQuery();
+  const [fetchConversationsApi] = useLazyGetConversationsQuery();
 
   const fetchSellerHomeApis = useCallback(async () => {
     const payload = {
@@ -78,6 +85,10 @@ export const useSellerHomeData = (
     };
 
     try {
+      await fetchConversationStatuses({
+        sellerWorkspaceId: workspaceId,
+      });
+
       const zoAiReportData = await fetchZoAiReport({
         dueDate: new Date().toISOString(),
         sellerWorkspaceId: workspaceId,
@@ -116,8 +127,15 @@ export const useSellerHomeData = (
           sortDirection: SortDirection.ASCENDING,
           pageNo: 1,
           pageSize: 10,
-        }
+        },
       ).unwrap();
+
+      const currentConversationData = await fetchConversationsApi({
+        sellerWorkspaceId: workspaceId,
+        limit: 1,
+        startDate: dateRange?.startDate,
+        endDate: dateRange?.endDate,
+      }).unwrap();
 
       setData({
         zoAiReportData,
@@ -128,6 +146,7 @@ export const useSellerHomeData = (
         salesLeaderBoardData,
         customerByTopOrderValue,
         customerByBottomOrderValue,
+        currentConversation: currentConversationData?.data?.[0] || [],
       });
     } catch (error) {
       console.error('Error in API calls:', error);
@@ -139,14 +158,14 @@ export const useSellerHomeData = (
   useFocusEffect(
     useCallback(() => {
       if (isDistributorFlow) dispatch(updateIsDistributorFlow(false));
-    }, [isDistributorFlow])
+    }, [isDistributorFlow]),
   );
 
   useFocusEffect(
     useCallback(() => {
       fetchSellerHomeApis();
       prevDateRangeRef.current = dateRange;
-    }, [])
+    }, []),
   );
 
   useEffect(() => {

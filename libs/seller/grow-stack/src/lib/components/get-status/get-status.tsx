@@ -25,8 +25,8 @@ export const GetStatus: React.FC<GetStatusProps> = ({
               ? 'assigned'
               : 'open'
             : status === 'Close'
-            ? 'closed'
-            : 'in-progress'
+              ? 'closed'
+              : 'in-progress'
         }`}
       >
         {getStatus(status, isAssigned)}

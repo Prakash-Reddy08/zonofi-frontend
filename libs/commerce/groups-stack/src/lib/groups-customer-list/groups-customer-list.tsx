@@ -451,8 +451,8 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                   selectedCustomerGroupType === 'ROUTE'
                     ? 'route'
                     : selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-                    ? 'Group'
-                    : 'Segment'
+                      ? 'Group'
+                      : 'Segment'
                 }`
           }
           textContainerStyles={{
@@ -513,9 +513,9 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                             selectedCustomerGroupType === 'ROUTE'
                               ? 'Route'
                               : selectedCustomerGroupType ===
-                                'CUSTOMER_LIFE_CYCLE'
-                              ? 'Group'
-                              : 'Segment'
+                                  'CUSTOMER_LIFE_CYCLE'
+                                ? 'Group'
+                                : 'Segment'
                           }`
                         : 'Assign'
                     }

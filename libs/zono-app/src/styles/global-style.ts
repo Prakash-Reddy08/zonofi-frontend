@@ -271,6 +271,9 @@ export const globalStyles = StyleSheet.create({
   m8: {
     margin: 8,
   },
+  m12: {
+    margin: 12,
+  },
   m16: {
     margin: 16,
   },
@@ -378,6 +381,9 @@ export const globalStyles = StyleSheet.create({
   },
   mV10: {
     marginVertical: 10,
+  },
+  mV0: {
+    marginVertical: 0,
   },
   mV2: {
     marginVertical: 2,
@@ -650,6 +656,9 @@ export const globalStyles = StyleSheet.create({
   },
   pH14: {
     paddingHorizontal: 14,
+  },
+  pH15: {
+    paddingHorizontal: 16,
   },
   pH16: {
     paddingHorizontal: 16,

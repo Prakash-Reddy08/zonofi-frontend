@@ -2,13 +2,13 @@ import React, { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   AppliedTreeFilterItem,
-  BooleanFilterKeys,
   ChannelTypeEnum,
-  EntityType,
+  ListFilterKeys,
   MobileSiftScreen,
   TreeFilterKeys,
   TreeInputData,
   dispatch,
+  getMobileAppliedFilterByScreen,
   getMobileFilterByScreen,
   getWorkspaceId,
   store,
@@ -16,13 +16,12 @@ import {
   useAppSelector,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import { SmartFilter } from '../smart-filter';
+import { hasAppliedFilters, SmartFilter } from '../smart-filter';
 import { SmartFilterRef, ThreadScreenModalRef } from '../types';
-import { useNavigation } from '@react-navigation/native';
 import { ActiveCheckInModal } from '../sales-stack';
 import { Toast } from '../common';
 import { CustomerSuccessModal } from '../customer-stack';
-import { FeedsModal } from '../bottom-navigation-stack/feeds-modal';
+import { AssignTeamMembersModal, ChangeStatusModal } from './threads-list';
 
 interface ThreadsModalGroupProps {
   filterScreen?: MobileSiftScreen;
@@ -33,16 +32,22 @@ export const ThreadsModalGroup = forwardRef(
     { filterScreen }: ThreadsModalGroupProps,
     ref: Ref<ThreadScreenModalRef>
   ) => {
-    const navigation = useNavigation();
     const filterRef = React.useRef<SmartFilterRef>(null);
     const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
     const customerSuccessModalRef = React.useRef<BottomSheetModal>(null);
+    const moreOptionModalRef = React.useRef<BottomSheetModal>(null);
+    const assignMembersModalRef = React.useRef<BottomSheetModal>(null);
+
     const { filters } =
       useAppSelector(
         getMobileFilterByScreen(
           filterScreen || MobileSiftScreen.CUSTOMER_THREADS
         )
       ) || {};
+
+    const appliedFilters = useAppSelector(
+      getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
+    );
 
     const [customer, setCustomer] = useState<{
       name: string;
@@ -51,31 +56,43 @@ export const ThreadsModalGroup = forwardRef(
     }>({
       name: '',
     });
+    const [conversationItem, setConversationItem] = useState<{
+      id: string;
+      name: string;
+      status?: string;
+    }>({
+      id: '',
+      name: '',
+      status: '',
+    });
     const [fetchThreadFilters] = useGetThreadFiltersMutation();
     const workspaceId = getWorkspaceId(store.getState());
 
     useEffect(() => {
       if (filterScreen) {
-        dispatch(
-          updateMobileFiltersByScreen({
-            screen: filterScreen,
-            loading: true,
-            filter: {},
-          })
-        );
-        const channelType =
-          filterScreen === MobileSiftScreen.ISSUE_THREADS
-            ? ChannelTypeEnum.ISSUETHREAD
-            : 'C';
-        fetchThreadFilters({
-          workspaceId,
-          body: {
-            filter: { channelType, status: {} },
-          },
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-        });
+        if (filterScreen === MobileSiftScreen.CONVERSATIONS) return;
+        else {
+          dispatch(
+            updateMobileFiltersByScreen({
+              screen: filterScreen,
+              loading: true,
+              filter: {},
+            })
+          );
+          const channelType =
+            filterScreen === MobileSiftScreen.ISSUE_THREADS
+              ? ChannelTypeEnum.ISSUETHREAD
+              : 'C';
+          fetchThreadFilters({
+            workspaceId,
+            body: {
+              filter: { channelType, status: {} },
+            },
+            params: {
+              sellerWorkspaceId: workspaceId,
+            },
+          });
+        }
       }
     }, [filterScreen]);
 
@@ -85,6 +102,20 @@ export const ThreadsModalGroup = forwardRef(
       onCustomerSuccessModal: (val) => {
         setCustomer(val);
         customerSuccessModalRef.current?.present();
+      },
+      onChangeStatusModal: (val) => {
+        setConversationItem(val);
+        moreOptionModalRef?.current?.present();
+      },
+      onAssignMembersModal: (val) => {
+        setConversationItem(val);
+        assignMembersModalRef?.current?.present();
+      },
+      onConversationFilterPress: () => {
+        filterRef?.current?.openFilterModal();
+      },
+      openAppliedFilter: (val) => {
+        filterRef?.current?.setFilterPage(val);
       },
     }));
 
@@ -115,16 +146,53 @@ export const ThreadsModalGroup = forwardRef(
       return appliedTree;
     }, [filters.treeFilter]);
 
+    const isFilterApplied = hasAppliedFilters(
+      filterScreen as MobileSiftScreen,
+      appliedFilters,
+      [ListFilterKeys.ConversationStatus]
+    );
+
     return (
       <>
         {filterScreen && (
           <SmartFilter
             ref={filterRef}
             screen={filterScreen}
-            booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
             customAppliedFilter={{ treeFilter: appliedTreeFilters }}
+            hideFilters={
+              isFilterApplied
+                ? [ListFilterKeys.ThreadStatus]
+                : [
+                    ListFilterKeys.ConversationStatus,
+                    ListFilterKeys.ThreadStatus,
+                  ]
+            }
           />
         )}
+        <ChangeStatusModal
+          ref={moreOptionModalRef}
+          {...conversationItem}
+          status={conversationItem?.status ?? ''}
+          onClose={() => {
+            setConversationItem({
+              id: '',
+              name: '',
+              status: '',
+            });
+            moreOptionModalRef?.current?.dismiss();
+          }}
+        />
+        <AssignTeamMembersModal
+          ref={assignMembersModalRef}
+          {...conversationItem}
+          onClose={() => {
+            setConversationItem({
+              id: '',
+              name: '',
+            });
+            assignMembersModalRef?.current?.dismiss();
+          }}
+        />
         <ActiveCheckInModal ref={activeCheckInModalRef} variant="threads" />
         <CustomerSuccessModal ref={customerSuccessModalRef} {...customer} />
         <Toast />

@@ -1119,10 +1119,10 @@ const Customers: React.FC = () => {
               isLedgerFlow)
               ? 'cfaSelectCustomer'
               : cfaView
-              ? 'cfaCustomers'
-              : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
-              ? 'cfaSelectCustomer'
-              : 'customers',
+                ? 'cfaCustomers'
+                : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
+                  ? 'cfaSelectCustomer'
+                  : 'customers',
           toggleColumns: columnsData,
         })
       );
@@ -1213,10 +1213,10 @@ const Customers: React.FC = () => {
                 (isCfaReturnsToManualOrUploadReturnFlow
                   ? 'Find customer & create return'
                   : isCfaOrdersToManualOrderFlow
-                  ? 'Find Customer & add to cart'
-                  : isLedgerFlow
-                  ? 'Select Customer & Go to Ledger'
-                  : ''),
+                    ? 'Find Customer & add to cart'
+                    : isLedgerFlow
+                      ? 'Select Customer & Go to Ledger'
+                      : ''),
             }}
             tabs={{
               setSelectedTab: (e) => {
@@ -1319,8 +1319,8 @@ const Customers: React.FC = () => {
                     />,
                   ]
                 : loggedInUser !== 'distributor'
-                ? []
-                : []
+                  ? []
+                  : []
             }
           />
           <AppliedSmartFilterView

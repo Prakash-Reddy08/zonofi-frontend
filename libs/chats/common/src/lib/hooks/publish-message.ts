@@ -42,7 +42,8 @@ export const usePublishMessage = () => {
   const publishMessage = async (
     channel: string,
     message: MessagePayload,
-    inviteIds?: string[]
+    inviteIds?: string[],
+    conversationId?: string,
   ) => {
     const currentChannel = allChannels[channel];
     const { type: channelType, sellerWorkspaceId } = currentChannel || {};
@@ -54,6 +55,7 @@ export const usePublishMessage = () => {
         };
         if (inviteIds?.length) payload.inviteIds = inviteIds;
         else payload.channelId = channel;
+        if (conversationId) payload.conversationId = conversationId;
         if (waConfigId) {
           payload.message.waConfigId = waConfigId;
         }
@@ -69,18 +71,21 @@ export const usePublishMessage = () => {
             message,
             timetoken: Date.now() + '0000',
             publisher: uuid,
-          })
+          }),
         );
-        pubnub.publish({ channel, message }, async function (status) {
-          if (!status.error) {
-            await updateChannelMetaData(
-              pubnub,
-              channel,
-              message.text || message.type
-            );
-            dispatch(updateScrollToBottom(true));
-          }
-        });
+        pubnub.publish(
+          { channel, message },
+          async function (status: { error: any }) {
+            if (!status.error) {
+              await updateChannelMetaData(
+                pubnub,
+                channel,
+                message.text || message.type,
+              );
+              dispatch(updateScrollToBottom(true));
+            }
+          },
+        );
       }
     } catch (error) {
       console.error(error);
@@ -91,7 +96,7 @@ export const usePublishMessage = () => {
     sellerWorkspaceId: string,
     message: any,
     onSuccess?: (params?: PublishToBotRes) => void,
-    onError?: (error?: any) => void
+    onError?: (error?: any) => void,
   ) => {
     const formData = new FormData();
 

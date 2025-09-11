@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  ScreenWrapper,
-  ThreadsScreenTabs,
-  ThreadsStackNavProps,
-} from '@zonofi/zono-app';
+import { ScreenWrapper, ThreadsStackNavProps } from '@zonofi/zono-app';
 import {
   Strings,
   ThreadsList,

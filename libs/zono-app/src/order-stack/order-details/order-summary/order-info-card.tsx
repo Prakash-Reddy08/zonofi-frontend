@@ -46,7 +46,7 @@ export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
       ? [
           {
             icon: <SVGS.Tag />,
-            name: Strings.TAGS,
+            name: `${Strings.TAGS}:`,
             isTags: true,
             tags: data?.tags || [],
             onPressTags,
