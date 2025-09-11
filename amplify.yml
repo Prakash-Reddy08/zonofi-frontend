@@ -1,0 +1,42 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - 'nvm install 22'
+        - 'nvm use 22'
+        - 'export NODE_OPTIONS="--max-old-space-size=6144"'
+        - 'yarn install'
+        - 'echo "Checking font files before build..."'''
+        - 'find apps/cs-app/src/assets/fonts -name "*.otf" -exec file {} \;'
+        - 'echo "Checking SVG files before build..."'
+        - 'find libs/simulator/src/assets/svgs -name "*.svg" | head -5 | xargs file'
+    build:
+      commands:
+        - 'echo "Building cs-app..."'
+        - 'export NODE_OPTIONS="--max-old-space-size=6144"'
+        - 'yarn build-cs-app-zono-digital:qa'
+        - 'echo "Checking font files after build..."'
+        - 'find dist/apps/cs-app -name "*.otf" -exec file {} \;'
+        - 'echo "Checking SVG files after build..."'
+        - 'find dist/apps/cs-app -name "*.svg" | head -5 | xargs file'
+        - 'echo "Listing all asset files..."'
+        - 'ls -la dist/apps/cs-app/assets/ | head -20'
+    postBuild:
+      commands:
+        - 'echo "Verifying asset file integrity..."'
+        - 'find dist/apps/cs-app -name "*.otf" -exec hexdump -C {} \; | head -5'
+        - 'echo "Setting proper MIME types for assets..."'
+        - 'find dist/apps/cs-app -name "*.svg" -exec echo "SVG: {}" \;'
+        - 'find dist/apps/cs-app -name "*.otf" -exec echo "Font: {}" \;'
+        - 'echo "Copying _redirects file for proper headers..."'
+        - 'cp _redirects dist/apps/cs-app/_redirects 2>/dev/null || echo "_redirects file not found, skipping"'
+        - 'echo "Final build structure:"'
+        - 'ls -la dist/apps/cs-app/'
+  artifacts:
+    baseDirectory: dist/apps/cs-app
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*

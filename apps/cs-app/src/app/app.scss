@@ -43,19 +43,23 @@
 }
 
 .tertiary-font-regular {
-  font-family: 'SF-Pro-Display-Regular' !important;
+  font-family: 'SF-Pro-Display-Regular', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
 }
 
 .tertiary-font-medium {
-  font-family: 'SF-Pro-Display-Medium' !important;
+  font-family: 'SF-Pro-Display-Medium', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
 }
 
 .tertiary-font-semibold {
-  font-family: 'SF-Pro-Display-Semibold' !important;
+  font-family: 'SF-Pro-Display-Semibold', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
 }
 
 .tertiary-font-bold {
-  font-family: 'SF-Pro-Display-Bold' !important;
+  font-family: 'SF-Pro-Display-Bold', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
 }
 
 @media screen and (max-width: 1366px) {

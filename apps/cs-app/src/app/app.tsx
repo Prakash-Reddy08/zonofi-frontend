@@ -100,12 +100,13 @@ const Simulator = () => {
 
   useEffect(() => {
     console.log('isAuthenticated', isAuthenticated, token);
-    if (!isAuthenticated && token) {
+    if (token) {
       dispatch(updateToken(token));
       dispatch(updateRefreshToken(refreshToken));
       dispatch(updateCurrentChannel(channelId));
       dispatch(authenticate());
       getWorkspaces();
+      console.log('getWorkspaces');
 
       // dispatch(updateUser({
       //   id: userId,

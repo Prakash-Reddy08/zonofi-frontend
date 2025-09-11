@@ -1,0 +1,16 @@
+# Custom headers for font and SVG files
+/assets/fonts/*  
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET
+  Access-Control-Allow-Headers: Content-Type
+
+/assets/svgs/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET
+  Access-Control-Allow-Headers: Content-Type
+  Content-Type: image/svg+xml
+
+# Fallback for SPA
+/*    /index.html   200 

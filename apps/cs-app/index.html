@@ -8,9 +8,18 @@
 
   <!-- <meta name="viewport" content="width=device-width, initial-scale=1" /> -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  
+  <!-- Improve asset loading -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
 
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
+  <!-- Preload critical fonts -->
+  <link rel="preload" href="/src/assets/fonts/SF-Pro-Display-Regular.otf" as="font" type="font/otf" crossorigin="anonymous">
+  <link rel="preload" href="/src/assets/fonts/SF-Pro-Display-Medium.otf" as="font" type="font/otf" crossorigin="anonymous">
+  
   <link rel="stylesheet" href="/src/styles.scss" />
 </head>
 

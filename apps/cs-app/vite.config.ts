@@ -48,12 +48,17 @@ export default defineConfig({
               name: 'removeViewBox',
               active: false,
             },
+            {
+              name: 'removeDimensions',
+              active: false,
+            },
           ],
         },
         exportType: 'default',
         namedExport: 'ReactComponent',
-        ref: false,
+        ref: true,
         titleProp: true,
+        descProp: true,
         template: (variables, { tpl }) => {
           return tpl`
 ${variables.imports};
@@ -68,6 +73,7 @@ export default ${variables.componentName};
         },
       },
       include: '**/*.svg',
+      exclude: [],
     }),
     react(),
     nxViteTsPaths(),
@@ -199,6 +205,7 @@ export default ${variables.componentName};
     minify: false,
     cssCodeSplit: false,
     sourcemap: true,
+    assetsInlineLimit: 0, // Prevent font files from being inlined as base64
     rollupOptions: {
       input: {
         index: 'apps/cs-app/index.html',
@@ -207,6 +214,27 @@ export default ${variables.componentName};
       },
       output: {
         entryFileNames: 'assets/[name].js', // This will generate launcher.js, main.js
+        chunkFileNames: 'assets/[name]-[hash].js',
+        assetFileNames: (assetInfo) => {
+          // Ensure font files keep their original names and extensions
+          if (
+            assetInfo.name?.endsWith('.otf') ||
+            assetInfo.name?.endsWith('.ttf') ||
+            assetInfo.name?.endsWith('.woff') ||
+            assetInfo.name?.endsWith('.woff2')
+          ) {
+            return 'assets/fonts/[name]-[hash][extname]';
+          }
+          // Ensure SVG files are properly named
+          if (assetInfo.name?.endsWith('.svg')) {
+            return 'assets/svgs/[name]-[hash][extname]';
+          }
+          // Handle other image files
+          if (assetInfo.name?.match(/\.(png|jpg|jpeg|gif|webp|ico)$/)) {
+            return 'assets/images/[name]-[hash][extname]';
+          }
+          return 'assets/[name]-[hash][extname]';
+        },
       },
       external: [],
     },
