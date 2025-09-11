@@ -11,18 +11,21 @@
   &-drag-icon {
     opacity: 0;
   }
-  &:hover &-drag-icon {
-    opacity: 1;
-  }
   &-header {
     cursor: move;
     display: flex;
     justify-content: space-between;
     align-items: center;
 
+    &:hover .grow-dashboard-group-container-drag-icon {
+      opacity: 1;
+    }
     &-name {
       color: #000;
       font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     &-count {
       color: #595959;

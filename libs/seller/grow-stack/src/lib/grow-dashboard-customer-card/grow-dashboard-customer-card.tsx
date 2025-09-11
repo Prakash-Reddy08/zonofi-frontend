@@ -1,7 +1,7 @@
 import React from 'react';
 import './grow-dashboard-customer-card.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import {
   CustomerFunnelGroups,
   CustomerGroupMember,
@@ -54,10 +54,14 @@ export const GrowDashboardCustomerCard: React.FC<
                 : '1px solid #D9D9D9',
             }}
           >
-            <div
-              className="grow-dashboard-customer-card-top"
-              {...provided.dragHandleProps}
-            >
+            <div className="grow-dashboard-customer-card-drag-handle">
+              <img
+                src={SHARED_SVGS.DragHandleBlack}
+                alt=""
+                {...provided.dragHandleProps}
+              />
+            </div>
+            <div className="grow-dashboard-customer-card-top">
               <div className="grow-dashboard-customer-card-top-channel-details">
                 <div className="grow-dashboard-customer-card-top-channel-details-left">
                   <ZoAvatar
@@ -75,16 +79,26 @@ export const GrowDashboardCustomerCard: React.FC<
               </div>
             </div>
             <div className="grow-dashboard-customer-card-bottom">
-              {data?.conversations?.map((conversation, conversationIndex) => {
-                return (
-                  <GrowDashboardCustomerConversation
-                    key={conversationIndex}
-                    gist={conversation?.lastMessage || ''}
-                    status={conversation?.metadata?.status || ''}
-                    tags={conversation?.metadata?.tags || []}
-                  />
-                );
-              })}
+              {data?.conversations?.data?.map(
+                (conversation, conversationIndex) => {
+                  return (
+                    <>
+                      <GrowDashboardCustomerConversation
+                        key={conversationIndex}
+                        gist={conversation?.lastMessage || ''}
+                        status={conversation?.metadata?.status || ''}
+                        tags={conversation?.metadata?.tags || []}
+                        assignedTo={conversation?.metadata?.assignedTo || []}
+                        lastMessagedAt={conversation?.lastMessageAt || ''}
+                      />
+                      {conversationIndex !==
+                        data?.conversations?.data?.length - 1 && (
+                        <div className="grow-dashboard-customer-card-bottom-divider" />
+                      )}
+                    </>
+                  );
+                }
+              )}
             </div>
           </div>
         );

@@ -798,6 +798,8 @@ import NewConversation from './svgs/new-conversation.svg';
 import InProgressConversation from './svgs/in-progress-conversation.svg';
 import ClosedConversation from './svgs/closed-conversation.svg';
 import DragHandleBlack from './svgs/drag-handle-black.svg';
+import { ReactComponent as UserFilledComponent } from './svgs/user-filled.svg';
+import ClockIconGrey from './svgs/clock-new-grey.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1592,6 +1594,8 @@ export const SHARED_SVGS = {
   InProgressConversation,
   ClosedConversation,
   DragHandleBlack,
+  UserFilledComponent,
+  ClockIconGrey,
 };
 
 export * from './svgs/sidebar-icons';

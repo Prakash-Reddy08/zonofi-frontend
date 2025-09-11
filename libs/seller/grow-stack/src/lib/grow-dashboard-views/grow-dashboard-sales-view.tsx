@@ -21,7 +21,6 @@ import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
 import './grow-dashboard-views.scss';
 import { GrowFilters } from '../grow-filters/grow-filters';
 import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
-import { ZoToast } from '@zonofi/zo-components';
 interface GrowDashboardSalesViewProps {
   id: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
@@ -124,6 +123,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                   categoryName={data?.name}
                   index={index}
                   onLoadMore={loadMoreGroupMembers}
+                  emoji={data?.icon}
                   getKebabMenuOptions={getKebabMenuOptions}
                 >
                   {getGroupAPIResponse?.isFetching ||
@@ -142,15 +142,20 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                           remainingFunnelGroups={remainingFunnelGroups}
                         />
                       ))}
-                      {(groupMembersData[data.id] || []).length > 0 && (
-                        <div className="grow-dashboard-load-more-btn">
-                          {groupMetadata[data.id]?.isFetchingNew ? (
-                            <LoadingSpinner size={'small'} />
-                          ) : (
-                            'Load more... (20 remaining)'
-                          )}
-                        </div>
-                      )}
+                      {(groupMembersData[data.id] || []).length > 0 &&
+                        groupMetadata[data.id]?.pageNo <
+                          (groupMetadata[data.id]?.totalPages || 0) && (
+                          <div className="grow-dashboard-load-more-btn">
+                            {groupMetadata[data.id]?.isFetchingNew ? (
+                              <LoadingSpinner size={'small'} />
+                            ) : (
+                              `Load more... (${
+                                (groupMetadata[data.id]?.totalCount || 0) -
+                                (groupMetadata[data.id]?.endRecord || 0)
+                              } remaining)`
+                            )}
+                          </div>
+                        )}
                     </>
                   )}
                 </GrowDashboardGroupContainer>
@@ -214,7 +219,6 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
         />
       )}
       {addGroupDrawerData?.open && <AddGroupDrawer onCloseDrawer={() => {}} />}
-      <ZoToast toastMessage="Hello" displayToast={true} />
     </>
   );
 };

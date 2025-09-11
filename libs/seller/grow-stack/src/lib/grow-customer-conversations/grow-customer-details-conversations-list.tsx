@@ -4,7 +4,7 @@ import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-co
 import { SHARED_SVGS } from '@zonofi/shared';
 
 interface GrowCustomerDetailsConversationsListProps {
-  data: CustomerGroupConversations[];
+  data: CustomerGroupConversations['data'];
   showFilters?: boolean;
   setShowCustomerConversations?: (val: boolean) => void;
   setConversationId?: (val: string) => void;
@@ -44,6 +44,8 @@ export const GrowCustomerDetailsConversationsList: React.FC<
                 gist={item?.lastMessage || ''}
                 status={item?.metadata?.status || ''}
                 tags={item?.metadata?.tags || []}
+                assignedTo={item?.metadata?.assignedTo || []}
+                lastMessagedAt={item?.lastMessageAt || ''}
               />
               <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
             </div>

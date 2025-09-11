@@ -72,46 +72,6 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     }
   }, [getCustomerDetailsAPIResponse]);
 
-  const data: CustomerGroupConversations[] = [
-    {
-      customerId: 'customerId',
-      workspaceId: 'workspaceId',
-      status: 'status',
-      createdAt: 'createdAt',
-      lastMessageAt: 'lastMessageAt',
-      summary:
-        'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
-      metadata: {
-        tags: ['tags'],
-        assignedTo: [
-          {
-            teamMemberName: 'teamMemberName',
-            teamMemberId: 'teamMemberId',
-          },
-        ],
-        customerType: 'customerType',
-      },
-    },
-    {
-      customerId: 'customerId',
-      workspaceId: 'workspaceId',
-      status: 'status',
-      createdAt: 'createdAt',
-      lastMessageAt: 'lastMessageAt',
-      summary:
-        'lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj lorem ipsum dolor sit amet asdkjfsklda flkasdjf sdjfkljklj ',
-      metadata: {
-        tags: ['open'],
-        assignedTo: [
-          {
-            teamMemberName: 'teamMemberName',
-            teamMemberId: 'teamMemberId',
-          },
-        ],
-        customerType: 'customerType',
-      },
-    },
-  ];
   return (
     <div className="grow-customer-details">
       {/* <div
@@ -143,12 +103,12 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           ) : (
             <>
               <GrowCustomerDetailsConversationsList
-                data={data}
+                data={[]}
                 showFilters
                 setShowCustomerConversations={setShowCustomerConversations}
                 setConversationId={setConversationId}
               />
-              <GrowCustomerDetailsConversationsList data={data} />
+              <GrowCustomerDetailsConversationsList data={[]} />
             </>
           )}
         </div>

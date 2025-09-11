@@ -112,6 +112,7 @@ export const GrowDashboardMarketingView: React.FC<
                   id={data.id}
                   categoryName={data?.name}
                   index={index}
+                  emoji={data?.icon}
                   onLoadMore={loadMoreGroupMembers}
                   getKebabMenuOptions={getKebabMenuOptions}
                 >
@@ -131,15 +132,20 @@ export const GrowDashboardMarketingView: React.FC<
                           remainingFunnelGroups={remainingFunnelGroups}
                         />
                       ))}
-                      {(groupMembersData[data.id] || []).length > 0 && (
-                        <div className="grow-dashboard-load-more-btn">
-                          {groupMetadata[data.id]?.isFetchingNew ? (
-                            <LoadingSpinner size={'small'} />
-                          ) : (
-                            'Load more... (20 remaining)'
-                          )}
-                        </div>
-                      )}
+                      {(groupMembersData[data.id] || []).length > 0 &&
+                        groupMetadata[data.id]?.pageNo <
+                          (groupMetadata[data.id]?.totalPages || 0) && (
+                          <div className="grow-dashboard-load-more-btn">
+                            {groupMetadata[data.id]?.isFetchingNew ? (
+                              <LoadingSpinner size={'small'} />
+                            ) : (
+                              `Load more... (${
+                                (groupMetadata[data.id]?.totalCount || 0) -
+                                (groupMetadata[data.id]?.endRecord || 0)
+                              } remaining)`
+                            )}
+                          </div>
+                        )}
                     </>
                   )}
                 </GrowDashboardGroupContainer>

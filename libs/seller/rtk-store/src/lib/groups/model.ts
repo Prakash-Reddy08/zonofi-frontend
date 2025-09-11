@@ -295,27 +295,39 @@ export interface CustomerGroupMember {
   mobileNumber: string;
   totalPaymentValue: string;
   daysSinceLastOrder: string;
-  conversations: CustomerGroupConversations[];
+  conversations: CustomerGroupConversations;
 }
 export interface CustomerGroupConversations {
-  conversationId: string;
-  customerId: string;
-  customerName: string;
-  customerPhone: string;
-  isAssigned: boolean;
-  lastMessage: string;
-  lastMessageAt: string;
-  metadata: {
-    assignedTo: {
-      teamMemberName: string;
-      teamMemberId: string;
-    }[];
-    tags: string[];
+  success: boolean;
+  data: {
+    conversationId: string;
+    customerId: string;
+    customerName: string;
+    customerPhone: string;
+    isAssigned: boolean;
+    lastMessage: string;
+    lastMessageAt: string;
+    metadata: {
+      assignedTo: {
+        teamMemberName: string;
+        teamMemberId: string;
+      }[];
+      tags: string[];
+      status: string;
+    };
     status: string;
+    workspaceId: string;
+    createdAt: string;
+  }[];
+  pagination: {
+    hasMore: boolean;
+    nextCursor: {
+      lastMessageAt: string;
+      startKey: string;
+    };
+    total: number;
   };
-  status: string;
-  workspaceId: string;
-  createdAt: string;
+  message: string;
 }
 export interface GetGroupMembersRequest {
   groupId: string;
