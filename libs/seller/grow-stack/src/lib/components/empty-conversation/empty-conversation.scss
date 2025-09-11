@@ -7,6 +7,8 @@
   box-sizing: border-box;
   background-color: #ffffff;
   border-radius: 8px;
+  flex: 1;
+  border: 1px solid #dfe0e0;
 
   .empty-conversation {
     display: flex;

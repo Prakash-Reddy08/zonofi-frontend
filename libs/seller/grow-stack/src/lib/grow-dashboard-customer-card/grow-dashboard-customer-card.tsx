@@ -45,7 +45,6 @@ export const GrowDashboardCustomerCard: React.FC<
             ref={provided.innerRef}
             {...provided.draggableProps}
             className="grow-dashboard-customer-card"
-            // onClick={goToDetails}
             style={{
               ...provided.draggableProps.style,
               transform: customTransform,
@@ -61,7 +60,10 @@ export const GrowDashboardCustomerCard: React.FC<
                 {...provided.dragHandleProps}
               />
             </div>
-            <div className="grow-dashboard-customer-card-top">
+            <div
+              className="grow-dashboard-customer-card-top"
+              onClick={goToDetails}
+            >
               <div className="grow-dashboard-customer-card-top-channel-details">
                 <div className="grow-dashboard-customer-card-top-channel-details-left">
                   <ZoAvatar
@@ -78,7 +80,10 @@ export const GrowDashboardCustomerCard: React.FC<
                 />
               </div>
             </div>
-            <div className="grow-dashboard-customer-card-bottom">
+            <div
+              className="grow-dashboard-customer-card-bottom"
+              onClick={goToDetails}
+            >
               {data?.conversations?.data?.map(
                 (conversation, conversationIndex) => {
                   return (
