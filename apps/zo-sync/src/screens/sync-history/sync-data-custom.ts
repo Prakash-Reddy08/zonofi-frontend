@@ -13,8 +13,6 @@ import {
 } from '@zonofi/sync-store';
 import { useUploadFiles } from '../helper/presignedUrl';
 import { convertToString } from '../helper/utils';
-import { textAlign } from '@mui/system';
-import { useCompanies } from '../companies/useCompanies';
 
 export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -62,6 +60,8 @@ export const useSyncNowCustom = () => {
       'PRICE_LIST',
       'CFA_MASTER',
       'DIVISION_MASTER',
+      'TRIALBALANCE_MASTER',
+      'ORDER_INBOUND',
     ];
 
     try {
@@ -168,6 +168,8 @@ export const useSyncNowCustom = () => {
       !configData?.settings?.isSyncLedger &&
       !configData?.settings?.isSyncCfa &&
       !configData?.settings?.isSyncDivisions &&
+      !configData?.settings?.isSyncTrialBalance &&
+      !configData?.settings?.isSyncOrderInbound &&
       !configData?.settings?.isInvoicedDocumentCustom
     ) {
       toast.warn(
@@ -188,6 +190,8 @@ export const useSyncNowCustom = () => {
         'PRICE_LIST',
         'CFA_MASTER',
         'DIVISION_MASTER',
+        'TRIALBALANCE_MASTER',
+        'ORDER_INBOUND',
       ];
 
       const mappedMasters = allMasters.filter(
@@ -204,6 +208,8 @@ export const useSyncNowCustom = () => {
         LEDGER_DETAILS: 'Ledger',
         CFA_MASTER: 'CFA',
         DIVISION_MASTER: 'Division',
+        TRIALBALANCE_MASTER: 'Trial Balance',
+        ORDER_INBOUND: 'Order_Inbound',
       };
 
       const missingMasters = [
@@ -228,6 +234,12 @@ export const useSyncNowCustom = () => {
         configData?.settings?.isSyncDivisions &&
           !mappedMasters.includes('DIVISION_MASTER') &&
           'DIVISION_MASTER',
+        configData?.settings?.isSyncTrialBalance &&
+          !mappedMasters.includes('TRIALBALANCE_MASTER') &&
+          'TRIALBALANCE_MASTER',
+        configData?.settings?.isSyncOrderInbound &&
+          !mappedMasters.includes('ORDER_INBOUND') &&
+          'ORDER_INBOUND',
       ].filter(Boolean);
 
       // @ts-ignore
@@ -289,6 +301,7 @@ export const useSyncNowCustom = () => {
                 workspaceId: sellerWorkspaceIdUserData || workspaceId,
                 body: formData,
               });
+              toast.success(`Upload successful`);
               uploadLogFiles();
             } else {
               toast.warn(`Sync failed! No files found in the selected folder`);
