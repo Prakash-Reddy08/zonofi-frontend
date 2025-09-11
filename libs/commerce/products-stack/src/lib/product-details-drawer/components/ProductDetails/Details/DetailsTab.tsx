@@ -186,7 +186,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
                             <span className="primary-font-regular details-tab-item-scheme-container-body-slab-item-heading">
                               Max Qty
                             </span>
-                            <span>{sl?.from || '-'}</span>
+                            <span>{sl?.to || '-'}</span>
                           </div>
                           {promotion?.promotionType === 'product_discount' ? (
                             <div className="details-tab-item-scheme-container-body-slab-item">
