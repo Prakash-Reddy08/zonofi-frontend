@@ -559,8 +559,7 @@ export type ThreadsStackParamList = {
   };
   ConversationDetailsScreen: {
     conversationId: string;
-    customerId?: string;
-    customerName?: string;
+    isNotification?: boolean;
   };
 };
 

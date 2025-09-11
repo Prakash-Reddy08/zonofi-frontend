@@ -1,17 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { BackHandler, Linking, ScrollView, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ConversationData,
-  ConversationMessage,
   dispatch,
-  getCurrentConversation,
-  getUserData,
-  getWaConfig,
-  getWorkspaceId,
   updateAlreadyAssignedMembers,
-  useAppSelector,
-  useLazyGetConversationMessageQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -27,138 +20,33 @@ import {
   MessageInputBar,
   Strings,
   ZONOAPPROUTES,
+  useConversationDetails,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
-import { v4 as uuidv4 } from 'uuid';
-import { MessagePayload, MessageType } from '@zonofi/common';
-import moment from 'moment';
-import { usePublishMessage } from '@zonofi/chats-common';
 import { isEmpty } from 'lodash';
-
-const POLL_INTERVAL = 1000;
 
 export const ConversationDetailsScreen: React.FC<
   ThreadsStackNavProps<'ConversationDetailsScreen'>
 > = ({ navigation, route }) => {
-  const {
-    conversationId = '',
-    customerId: routeCustomerId = '',
-    customerName: routeCustomerName = '',
-  } = route?.params;
+  const { conversationId = '', isNotification = false } = route?.params;
   const assignMembersModalRef = useRef<BottomSheetModal>(null);
   const conversationInfoModalRef = useRef<BottomSheetModal>(null);
-  const pollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pollCountRef = useRef(0);
 
-  const [fetchMessagesApi, messagesApiResponse] =
-    useLazyGetConversationMessageQuery();
-  const { publishMessage } = usePublishMessage();
-
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const user = useAppSelector(getUserData);
-  const currentConversation = useAppSelector(getCurrentConversation);
   const {
-    customerId = '',
+    currentConversation,
+    messagesState,
+    messageInput,
+    setMessageInput,
+    sendLoader,
+    onSendMessagePress,
+    listLoading,
+  } = useConversationDetails(conversationId, isNotification);
+
+  const {
     customerName = '',
     customerPhone = '',
     metadata: { assignedTo = [] } = {},
   } = currentConversation ?? {};
-
-  const waConfig = useAppSelector(getWaConfig);
-  const waConfigId = waConfig?.[0]?.id;
-
-  const [messagesState, setMessagesState] = useState<ConversationMessage[]>([]);
-  const [messageInput, setMessageInput] = useState('');
-  const [listLoader, setListLoader] = useState(true);
-  const [sendLoader, setSendLoader] = useState(false);
-
-  useEffect(() => {
-    return () => {
-      if (pollTimeoutRef.current) {
-        clearTimeout(pollTimeoutRef.current);
-        pollTimeoutRef.current = null;
-      }
-    };
-  }, []);
-
-  const getMessages = () => {
-    fetchMessagesApi({ conversationId, sellerWorkspaceId: workspaceId });
-  };
-
-  useEffect(() => {
-    if (conversationId) {
-      getMessages();
-    }
-  }, [conversationId]);
-
-  useEffect(() => {
-    if (messagesApiResponse.isSuccess && messagesApiResponse.data?.data) {
-      setMessagesState(messagesApiResponse.data.data ?? []);
-    }
-  }, [messagesApiResponse]);
-
-  const isValidInputText = useCallback(() => {
-    return !!messageInput.trim().length;
-  }, [messageInput]);
-
-  const handleSendMsg = () => {
-    if (pollCountRef.current >= 5) return;
-    fetchMessagesApi({ conversationId, sellerWorkspaceId: workspaceId })?.then(
-      (res) => {
-        const newLength = res?.data?.data?.length ?? 0;
-
-        if (newLength === messagesState?.length) {
-          pollCountRef.current += 1;
-          pollTimeoutRef.current = setTimeout(handleSendMsg, POLL_INTERVAL);
-        } else {
-          if (pollTimeoutRef.current) {
-            clearTimeout(pollTimeoutRef.current);
-            pollTimeoutRef.current = null;
-          }
-          pollCountRef.current = 0;
-        }
-      }
-    );
-  };
-
-  const onSendMessagePress = async () => {
-    setSendLoader(true);
-    if (!isValidInputText()) return;
-
-    const messageId = uuidv4() as string;
-    const message: MessagePayload = {
-      _id: messageId,
-      text: messageInput,
-      type: MessageType.TEXT,
-      source: 'system',
-      sId: user?.id,
-      cAt: moment().valueOf(),
-      user: {
-        firstName: user?.firstName ?? '',
-        lastName: user?.lastName ?? '',
-        mobile: user?.mobile ?? '',
-        email: user?.email ?? '',
-        id: user?.id,
-      },
-      waConfigId,
-      chnType: 'C',
-      _v: 2,
-    };
-
-    try {
-      setListLoader(false);
-      await publishMessage(
-        '',
-        message,
-        [customerId ?? routeCustomerId],
-        conversationId
-      );
-      handleSendMsg();
-    } finally {
-      setMessageInput('');
-      setSendLoader(false);
-    }
-  };
 
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -183,7 +71,7 @@ export const ConversationDetailsScreen: React.FC<
       backgroundColor={colors['lightTheme'].white}
     >
       <TopHeader
-        headerText={customerName || routeCustomerName}
+        headerText={customerName}
         onGoBack={handleGoBack}
         onClikInfoIcon={() => conversationInfoModalRef.current?.present()}
         onshowCallClick={() => {
@@ -241,12 +129,7 @@ export const ConversationDetailsScreen: React.FC<
         <ScrollView showsVerticalScrollIndicator={false}>
           <ConversationMessageList
             messages={messagesState}
-            loading={
-              listLoader &&
-              (messagesApiResponse.isUninitialized ||
-                messagesApiResponse.isLoading ||
-                messagesApiResponse.isFetching)
-            }
+            loading={listLoading}
           />
         </ScrollView>
       </View>
@@ -264,14 +147,13 @@ export const ConversationDetailsScreen: React.FC<
           assignMembersModalRef?.current?.dismiss();
         }}
         id={conversationId}
-        name={customerName || routeCustomerName}
+        name={customerName}
       />
 
       <ConversationInfoModal
         ref={conversationInfoModalRef}
         handleClose={() => conversationInfoModalRef.current?.dismiss()}
         conversation={currentConversation as ConversationData}
-        routeCustomerName={routeCustomerName}
       />
     </ScreenWrapper>
   );

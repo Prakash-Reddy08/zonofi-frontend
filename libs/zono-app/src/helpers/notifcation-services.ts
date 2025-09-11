@@ -95,8 +95,7 @@ export const useNotificationServices = () => {
         screen: ZONOAPPROUTES.CONVERSATION_DETAILS_SCREEN,
         params: {
           conversationId: data?.conversationId,
-          customerId: data?.customerId,
-          customerName: data?.customerName,
+          isNotification: true,
         },
       });
     }

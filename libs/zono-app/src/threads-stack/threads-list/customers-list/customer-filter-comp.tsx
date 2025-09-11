@@ -1,10 +1,6 @@
 import { View } from 'react-native';
-import { FilterSelectionItemOptions } from '../../../types';
 import { colors, globalStyles } from '../../../styles';
-import {
-  ChipWithAppliedFilters,
-  hasAppliedFilters,
-} from '../../../smart-filter';
+import { ChipFilter, hasAppliedFilters } from '../../../smart-filter';
 import {
   getMobileAppliedFilterByScreen,
   ListFilterKeys,
@@ -19,23 +15,21 @@ import Icon from 'react-native-easy-icon';
 
 interface CustomerFilterCompProps {
   onFilterPress?: () => void;
-  openAppliedFilters?: (filter: FilterSelectionItemOptions) => void;
 }
 
 export const CustomerFilterComp: React.FC<CustomerFilterCompProps> = ({
   onFilterPress,
-  openAppliedFilters,
 }) => {
   const navigation = useNavigation();
 
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS),
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS)
   );
 
   const hasAppliedFilter = hasAppliedFilters(
     MobileSiftScreen.CONVERSATIONS,
     appliedFilters,
-    [ListFilterKeys.ThreadStatus],
+    [ListFilterKeys.ThreadStatus]
   );
 
   const handleSearchModalPress = () => {
@@ -64,11 +58,16 @@ export const CustomerFilterComp: React.FC<CustomerFilterCompProps> = ({
           <SVGS.SearchCircle />
         </TouchableEvent>
 
-        <ChipWithAppliedFilters
+        <ChipFilter
           screen={MobileSiftScreen.CUSTOMER_THREADS}
           filterKey={ListFilterKeys.ThreadStatus}
-          openFilters={(filter) => openAppliedFilters?.(filter)}
-          appliedContainerStyle={{ ...globalStyles.mV0 }}
+          containerStyle={{
+            ...globalStyles.flex1,
+            ...globalStyles.pH0,
+            ...globalStyles.pV0,
+            ...globalStyles.pT0,
+            backgroundColor: colors['lightTheme'].white,
+          }}
           chipFilterItemStyle={{
             width: ACTUAL_WIDTH * 0.3575,
           }}

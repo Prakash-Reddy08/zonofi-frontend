@@ -1169,5 +1169,6 @@
   "LATEST_CONVERSATION": "हाल की बातचीत",
   "NO_CONVERSATION": "कोई बातचीत नहीं मिली",
   "THREADS_AND_CONVERSATIONS": "थ्रेड्स और बातचीत",
-  "UNREAD": "अपठित"
+  "UNREAD": "अपठित",
+  "CLOSED": "बंद"
 }

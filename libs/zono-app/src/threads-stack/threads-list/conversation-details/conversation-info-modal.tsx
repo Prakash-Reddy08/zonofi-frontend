@@ -16,12 +16,11 @@ import { Strings } from '../../../locales';
 interface ConversationInfoModalProps {
   conversation: ConversationData;
   handleClose: () => void;
-  routeCustomerName?: string;
 }
 
 export const ConversationInfoModal = forwardRef(
   (props: ConversationInfoModalProps, ref: Ref<BottomSheetModal>) => {
-    const { conversation, handleClose, routeCustomerName = '' } = props;
+    const { conversation, handleClose } = props;
     const {
       customerName = '',
       status = '',
@@ -100,7 +99,7 @@ export const ConversationInfoModal = forwardRef(
           >
             <ModalHeaderWithClose
               title={Strings.CONVERSATION_DETAILS}
-              subTitle={customerName || routeCustomerName}
+              subTitle={customerName}
               handleClose={handleClose}
             />
 

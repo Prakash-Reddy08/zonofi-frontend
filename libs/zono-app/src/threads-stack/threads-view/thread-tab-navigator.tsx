@@ -74,12 +74,7 @@ export const ThreadsTabNavigator = forwardRef(
         data[ThreadsScreenTabs.Customers] = {
           headerText: isBuyerAndSeller ? Strings.PARTIES : Strings.CUSTOMERS,
           hasUnread: customerThreadUnreadCount > 0,
-          chipFilterComp: (
-            <CustomerFilterComp
-              onFilterPress={onFilterPress}
-              openAppliedFilters={openAppliedFilters}
-            />
-          ),
+          chipFilterComp: <CustomerFilterComp onFilterPress={onFilterPress} />,
         };
 
         data[ThreadsScreenTabs.Groups] = {

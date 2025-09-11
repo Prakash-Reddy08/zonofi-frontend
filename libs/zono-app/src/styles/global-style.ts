@@ -790,7 +790,7 @@ export const globalStyles = StyleSheet.create({
     paddingBottom: 4,
   },
   pB6: {
-    paddingBottom: 8,
+    paddingBottom: 6,
   },
   pB7: {
     paddingBottom: 6,
@@ -830,6 +830,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB50: {
     paddingBottom: 50,
+  },
+  pB60: {
+    paddingBottom: 60,
   },
   pB70: {
     paddingBottom: 70,

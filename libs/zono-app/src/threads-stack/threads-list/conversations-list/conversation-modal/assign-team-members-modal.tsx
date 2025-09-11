@@ -31,7 +31,7 @@ import { isEmpty, uniqBy } from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
 import { TeamMemberCard } from './team-member-card';
 import { CampaignCustomerLoader } from '../../../../campaign-stack';
-import { NumberProp } from 'react-native-svg';
+import { ACTUAL_WIDTH } from '../../../../constants';
 
 interface AssignTeamMembersModalProps {
   id: string;
@@ -106,7 +106,7 @@ export const AssignTeamMembersModal = forwardRef(
       paginate(
         fetchTeamMembersResponse,
         fetchTeamMembersResponse?.data?.data,
-        () => {},
+        () => {}
       );
     }, [fetchTeamMembersResponse]);
 
@@ -147,7 +147,7 @@ export const AssignTeamMembersModal = forwardRef(
         updateAssigneeApiResponse.data?.data
       ) {
         dispatch(
-          updateCurrentConversation(updateAssigneeApiResponse.data?.data),
+          updateCurrentConversation(updateAssigneeApiResponse.data?.data)
         );
         handleClose();
         setTimeout(() => {
@@ -157,7 +157,7 @@ export const AssignTeamMembersModal = forwardRef(
               message: updateAssigneeApiResponse.data?.message,
               responseStatus: 'Success',
               type: ErrorVariants.SUCCESS,
-            }),
+            })
           );
         }, 100);
       }
@@ -170,11 +170,12 @@ export const AssignTeamMembersModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={['90%']}
+        snapPoints={['96%']}
         enablePanDownToClose={false}
         enableDynamicSizing={false}
         onBackdropPress={handleClose}
         handleComponent={null}
+        onDismiss={handleClose}
       >
         <View
           style={[
@@ -234,8 +235,10 @@ export const AssignTeamMembersModal = forwardRef(
                 <View
                   style={[
                     globalStyles.borderRd12,
-                    !config.loading && globalStyles.pV16,
-                    { backgroundColor: colors['lightTheme'].white },
+                    {
+                      backgroundColor: colors['lightTheme'].white,
+                      maxHeight: ACTUAL_WIDTH * 0.5,
+                    },
                   ]}
                 >
                   {pageNo === 1 && config.loading ? (
@@ -244,14 +247,22 @@ export const AssignTeamMembersModal = forwardRef(
                       containerStyle={{ ...globalStyles.borderRdTop12 }}
                     />
                   ) : (
-                    assignedMembers.map((item, index) => (
-                      <TeamMemberCard
-                        key={item.id}
-                        item={item}
-                        isDisable
-                        isNotLast={index !== assignedMembers.length - 1}
-                      />
-                    ))
+                    <BottomSheetFlatList
+                      data={assignedMembers}
+                      keyExtractor={(item) => item.id}
+                      renderItem={({ item, index }) => (
+                        <TeamMemberCard
+                          key={item.id}
+                          item={item}
+                          isDisable
+                          isNotLast={index !== assignedMembers.length - 1}
+                        />
+                      )}
+                      contentContainerStyle={[
+                        assignedMembers.length > 3 ? globalStyles.pB26 : null,
+                      ]}
+                      style={[globalStyles.pT16, globalStyles.pB12]}
+                    />
                   )}
                 </View>
               ) : (
@@ -317,13 +328,7 @@ export const AssignTeamMembersModal = forwardRef(
                   <BottomSheetFlatList
                     data={suggestedMembers}
                     keyExtractor={(item) => item?.id}
-                    renderItem={({
-                      item,
-                      index,
-                    }: {
-                      item: TeamMember;
-                      index: NumberProp;
-                    }) => (
+                    renderItem={({ item, index }) => (
                       <TeamMemberCard
                         item={item}
                         onPress={onTeamMemberPress}
@@ -333,8 +338,7 @@ export const AssignTeamMembersModal = forwardRef(
                     )}
                     onEndReachedThreshold={0.1}
                     onEndReached={handleEndReached}
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={[globalStyles.pB80]}
+                    contentContainerStyle={[globalStyles.pB60]}
                     style={[
                       globalStyles.pR10,
                       globalStyles.pL4,
@@ -357,5 +361,5 @@ export const AssignTeamMembersModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );
