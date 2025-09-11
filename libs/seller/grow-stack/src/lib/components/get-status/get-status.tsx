@@ -12,20 +12,26 @@ export const GetStatus: React.FC<GetStatusProps> = ({
   isAssigned = false,
 }) => {
   return (
-    <div className="status">
+    <div className="status primary-font-regular seller-font-size-small">
       <div
         className={`status-icon ${
-          status === 'Open' ? (isAssigned ? 'assigned' : 'open') : 'closed'
+          status === 'Open'
+            ? 'open'
+            : status === 'Close'
+            ? 'closed'
+            : status === 'Assgined'
+            ? 'assigned'
+            : 'in-progress'
         }`}
       />
       <span
         className={`status-text-${
           status === 'Open'
-            ? isAssigned
-              ? 'assigned'
-              : 'open'
+            ? 'open'
             : status === 'Close'
             ? 'closed'
+            : status === 'Assgined'
+            ? 'assigned'
             : 'in-progress'
         }`}
       >
