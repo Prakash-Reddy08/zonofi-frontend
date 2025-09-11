@@ -2,7 +2,6 @@ import React, { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   AppliedTreeFilterItem,
-  ChannelTypeEnum,
   ListFilterKeys,
   MobileSiftScreen,
   TreeFilterKeys,
@@ -79,14 +78,10 @@ export const ThreadsModalGroup = forwardRef(
               filter: {},
             })
           );
-          const channelType =
-            filterScreen === MobileSiftScreen.ISSUE_THREADS
-              ? ChannelTypeEnum.ISSUETHREAD
-              : 'C';
           fetchThreadFilters({
             workspaceId,
             body: {
-              filter: { channelType, status: {} },
+              filter: { channelType: 'C', status: {} },
             },
             params: {
               sellerWorkspaceId: workspaceId,
