@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import './grow-customer-details-screen.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { useSearchParams } from 'react-router-dom';
 import {
   GrowCustomerDetailsConversation,
   GrowCustomerDetailsConversationsList,
@@ -11,20 +10,9 @@ import {
   EmptyConversation,
   useGetConversationList,
 } from '@zonofi/grow-stack';
-import {
-  CreateCustomerRequest,
-  CustomerSearchResponse,
-  dispatch,
-  getWorkspaceId,
-  updateWaConfig,
-  useAppSelector,
-  useLazyGetWhatsappConfigQuery,
-  useLazySearchCustomerQuery,
-  useOrgsUpdateCustomersMutation,
-} from '@zonofi/seller-rtk-store';
+import { useGrowCustomerDetailsScreen } from './use-grow-cusotmer-details-screen';
 
 export const GrowCustomerDetailsScreen: React.FC = () => {
-  const navigate = useNavigate();
   const [params] = useSearchParams();
   const customerId = params?.get('id');
 
@@ -37,96 +25,19 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     isLoading,
   } = useGetConversationList({ customerId });
 
-  const workspaceId = useAppSelector(getWorkspaceId);
-
-  const [customerData, setCustomerData] = useState<CustomerSearchResponse>();
-
-  const [conversationId, setConversationId] = useState<string>('');
-
-  const [showCustomerConversations, setShowCustomerConversations] =
-    useState<boolean>(false);
-
-  const [getCustomerDetailsAPI, getCustomerDetailsAPIResponse] =
-    useLazySearchCustomerQuery();
-  const [updateCustomerAPI, updateCustomerAPIResponse] =
-    useOrgsUpdateCustomersMutation();
-
-  const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
-
-  const onSave = () => {
-    let updatedCustomer: CreateCustomerRequest = {
-      phone: customerData?.invite?.phone,
-      customerDetails: {
-        ...customerData,
-        ...customerData.invite,
-      },
-    };
-
-    updateCustomerAPI({
-      workspaceId: workspaceId,
-      inviteId: customerId,
-      body: {
-        ...updatedCustomer,
-      },
-    });
-  };
-
-  const onBack = () => {
-    navigate(ALL_ROUTES.GROW_DASHBOARD.path);
-  };
-
-  const onConversationBackClick = () => {
-    setShowCustomerConversations(false);
-    setConversationId('');
-  };
-
-  const updateCustomerDetails = (key: string, val: any) => {
-    setCustomerData((prevData) => {
-      return {
-        ...prevData,
-        [key]: val,
-      };
-    });
-  };
-
-  const callCustomerDetails = () => {
-    getCustomerDetailsAPI({
-      workspaceId: workspaceId,
-      inviteId: customerId,
-      includeInactive: true,
-      includeCFA: false,
-      includeTeamMembers: true,
-    });
-  };
-
-  useEffect(() => {
-    getWaConfig({ sellerWorkspaceId: workspaceId });
-  }, []);
-
-  useEffect(() => {
-    if (getWaConfigResponse.isSuccess && getWaConfigResponse.data) {
-      dispatch(updateWaConfig(getWaConfigResponse.data));
-    }
-  }, [getWaConfigResponse]);
-
-  useEffect(() => {
-    if (customerId) {
-      callCustomerDetails();
-      // getCustomerDetailsAPI({
-      //   workspaceId: workspaceId,
-      //   inviteId: customerId,
-      //   includeInactive: true,
-      //   includeCFA: false,
-      //   includeTeamMembers: true,
-      // });
-    }
-  }, [customerId]);
-
-  useEffect(() => {
-    if (getCustomerDetailsAPIResponse?.isSuccess) {
-      setCustomerData(getCustomerDetailsAPIResponse?.data);
-    }
-  }, [getCustomerDetailsAPIResponse]);
+  const {
+    onBack,
+    onSave,
+    customerData,
+    getCustomerDetailsAPIResponse,
+    updateCustomerDetails,
+    updateCustomerAPIResponse,
+    showCustomerConversations,
+    conversationId,
+    onConversationBackClick,
+    setShowCustomerConversations,
+    setConversationId,
+  } = useGrowCustomerDetailsScreen();
 
   return (
     <div className="grow-customer-details">
