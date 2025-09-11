@@ -1,11 +1,12 @@
 .grow-customer-details-conversations {
   display: flex;
   flex-direction: column;
+  gap: 8px;
   align-items: center;
   justify-content: flex-start;
   width: 100%;
   overflow: auto;
-  padding-bottom: 8px;
+  padding-block: 16px;
   box-sizing: border-box;
   border-radius: 10px;
   border: 1px solid #d9d9d9;

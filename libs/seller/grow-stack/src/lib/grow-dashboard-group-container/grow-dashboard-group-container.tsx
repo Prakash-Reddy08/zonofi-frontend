@@ -16,6 +16,7 @@ interface GrowDashboardGroupContainerProps {
   getKebabMenuOptions?: (
     groupId: string
   ) => KebabMenuProps['options'] | KebabMenuCampaignProps['options'];
+  emoji: string;
 }
 
 export const GrowDashboardGroupContainer: React.FC<
@@ -27,6 +28,7 @@ export const GrowDashboardGroupContainer: React.FC<
   index,
   onLoadMore,
   getKebabMenuOptions,
+  emoji,
 }) => {
   return (
     <Draggable draggableId={id} index={index}>
@@ -55,6 +57,9 @@ export const GrowDashboardGroupContainer: React.FC<
               {...provided.dragHandleProps}
             >
               <div className="grow-dashboard-group-container-header-name primary-font-semibold">
+                <div className="grow-dashboard-group-container-header-name-icon">
+                  {emoji}
+                </div>
                 {categoryName}
               </div>
               <img
