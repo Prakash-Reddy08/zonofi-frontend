@@ -239,8 +239,10 @@ export const AssignTeamMembersModal = forwardRef(
                 <View
                   style={[
                     globalStyles.borderRd12,
-                    !config.loading && globalStyles.pV16,
-                    { backgroundColor: colors['lightTheme'].white },
+                    {
+                      backgroundColor: colors['lightTheme'].white,
+                      maxHeight: ACTUAL_WIDTH * 0.5,
+                    },
                   ]}
                 >
                   {pageNo === 1 && config.loading ? (
@@ -249,25 +251,20 @@ export const AssignTeamMembersModal = forwardRef(
                       containerStyle={{ ...globalStyles.borderRdTop12 }}
                     />
                   ) : (
-                    <View
-                      style={{
-                        maxHeight: ACTUAL_WIDTH * 0.45,
-                      }}
-                    >
-                      <BottomSheetFlatList
-                        data={assignedMembers}
-                        keyExtractor={(item) => item.id}
-                        renderItem={({ item, index }) => (
-                          <TeamMemberCard
-                            key={item.id}
-                            item={item}
-                            isDisable
-                            isNotLast={index !== assignedMembers.length - 1}
-                          />
-                        )}
-                        showsVerticalScrollIndicator={false}
-                      />
-                    </View>
+                    <BottomSheetFlatList
+                      data={assignedMembers}
+                      keyExtractor={(item) => item.id}
+                      renderItem={({ item, index }) => (
+                        <TeamMemberCard
+                          key={item.id}
+                          item={item}
+                          isDisable
+                          isNotLast={index !== assignedMembers.length - 1}
+                        />
+                      )}
+                      contentContainerStyle={[globalStyles.pB40]}
+                      style={[globalStyles.pT16]}
+                    />
                   )}
                 </View>
               ) : (
@@ -343,7 +340,6 @@ export const AssignTeamMembersModal = forwardRef(
                     )}
                     onEndReachedThreshold={0.1}
                     onEndReached={handleEndReached}
-                    showsVerticalScrollIndicator={false}
                     contentContainerStyle={[globalStyles.pB80]}
                     style={[
                       globalStyles.pR10,
