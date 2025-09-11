@@ -1,7 +1,21 @@
-/*    /index.html   200
+# Static font files - serve directly
+/assets/fonts/*.otf  200!
+/assets/fonts/*.ttf  200!
+/assets/fonts/*.woff 200!
+/assets/fonts/*.woff2 200!
 
-# Font files with proper headers
-/assets/fonts/*  200  0  Cache-Control:public,max-age=31536000,immutable  Access-Control-Allow-Origin:*
+# Static SVG files - serve directly  
+/assets/svgs/*.svg   200!
 
-# SVG files with proper headers  
-/assets/svgs/*   200  0  Cache-Control:public,max-age=31536000,immutable  Access-Control-Allow-Origin:*  Content-Type:image/svg+xml 
+# Static image files - serve directly
+/assets/images/*.png 200!
+/assets/images/*.jpg 200!
+/assets/images/*.jpeg 200!
+/assets/images/*.gif 200!
+/assets/images/*.webp 200!
+
+# All other static assets - serve directly
+/assets/*            200!
+
+# SPA fallback for routes - must be last
+/*  /index.html  200 
