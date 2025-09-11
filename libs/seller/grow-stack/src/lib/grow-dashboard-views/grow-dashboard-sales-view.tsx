@@ -145,7 +145,10 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                       {(groupMembersData[data.id] || []).length > 0 &&
                         groupMetadata[data.id]?.pageNo <
                           (groupMetadata[data.id]?.totalPages || 0) && (
-                          <div className="grow-dashboard-load-more-btn">
+                          <div
+                            className="grow-dashboard-load-more-btn"
+                            onClick={() => loadMoreGroupMembers(data.id)}
+                          >
                             {groupMetadata[data.id]?.isFetchingNew ? (
                               <LoadingSpinner size={'small'} />
                             ) : (
