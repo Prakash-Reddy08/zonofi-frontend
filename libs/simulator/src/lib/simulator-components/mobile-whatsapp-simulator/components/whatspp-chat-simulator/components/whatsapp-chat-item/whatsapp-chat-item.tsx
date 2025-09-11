@@ -23,11 +23,11 @@ import {
   updateActiveTourTooltipIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { JTBD_SVGS } from '../../../../assets';
 import { SIGNUP_ONBOARDING } from '@zonofi/gandalf-utilities';
 import { useNavigate } from 'react-router-dom';
 import { ReplyView } from '@zonofi/chats-web/message-template/reply-view';
 import { MessageLabel } from '@zonofi/chats-web/message-template/message-label';
+import { JTBD_SVGS } from '../../../../../../assets';
 
 interface WhatsappChatItemProps {
   changeToZonoMoneySimulator?: (url: string) => void;

@@ -1,6 +1,5 @@
 import React from 'react';
 import './mobile-whatsapp-simulator.scss';
-import { WhatsappChatSimulator } from '../whatspp-chat-simulator/whatsapp-chat-simulator';
 import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
 import {
   CustomInputTextArea,
@@ -9,6 +8,7 @@ import {
   WhatsappChatMenu,
 } from './components';
 import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
+import { WhatsappChatSimulator } from './components/whatspp-chat-simulator/whatsapp-chat-simulator';
 
 interface MobileWhatsappSimulatorProps {
   changeToZonoMoneySimulator?: (url: string) => void;
