@@ -15,6 +15,11 @@ on:
           - qa
           - prod
         default: qa
+      version:
+        type: string
+        description: 'Version for deployment'
+        required: true
+        default: '0.0.93'
 
 jobs:
   build-and-publish:
