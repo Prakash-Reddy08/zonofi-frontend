@@ -12,8 +12,8 @@ import {
 import React from 'react';
 import { PrimarySidebarItem } from '../helpers/types';
 import { isString } from 'lodash';
-import { useNavigate } from 'react-router-dom';
-import { SidebarIcons } from '@zonofi/shared';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { SidebarIcons, ALL_ROUTES } from '@zonofi/shared';
 import { Tooltip } from '../tooltip';
 
 export interface PrimaryTabsProps {
@@ -26,6 +26,7 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
   selectedKey,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount
   ).spaceName;
@@ -45,6 +46,8 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
     }
   };
 
+  const isHelp = location.pathname === ALL_ROUTES.JTBD_PAGE.path;
+
   return (
     <div className="primary-items-list">
       {sidebarItems.map((item) => {
@@ -55,12 +58,12 @@ export const PrimaryTabs: React.FC<PrimaryTabsProps> = ({
           <Tooltip key={key} title={displayText}>
             <div
               className={`primary-item ${
-                isSelected ? 'is-active-primary' : ''
+                isSelected && !isHelp ? 'is-active-primary' : ''
               }`}
               onClick={() => onItemPress(item)}
             >
               {Icon && <Icon height={24} width={24} />}
-              {isSelected && (
+              {isSelected && !isHelp && (
                 <div className="primary-font-regular p-item-text">
                   {displayText}
                 </div>

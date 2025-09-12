@@ -1,13 +1,15 @@
 import React from 'react';
-import { theme } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
 import {
   FileParams,
-  MessageTemplateProps,
   TemplateComponentsProps,
+  theme,
+  useRenderTemplateUi,
+} from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+import {
+  MessageTemplateProps,
   chatStyles,
   useGetMessageData,
-  useRenderComponent,
 } from '@zonofi/chats-common';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Text } from '../text';
@@ -20,7 +22,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   const { variant, userName, userNameColor, template, msgId } =
     useGetMessageData(envelope);
 
-  const renderedComponents = useRenderComponent(
+  const renderedComponents = useRenderTemplateUi(
     template,
     null,
     TemplateComponents
@@ -41,10 +43,12 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
 
 const TemplateComponents: TemplateComponentsProps = {
   header: (_: string, text: string) => (
-    <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
+    <Text key={'header'} style={[chatStyles.fontSemiBold14Primary]}>
+      {text}
+    </Text>
   ),
   image: (_: string, text: string, file: FileParams[] = []) => (
-    <View>
+    <View key={'image'}>
       {text.length > 0 && (
         <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
       )}
@@ -54,10 +58,23 @@ const TemplateComponents: TemplateComponentsProps = {
       </Text>
     </View>
   ),
-  body: (_: string, text: string) => <MessageBody text={text} />,
-  footer: (_: string, text: string) => <MessageBody text={text} />,
+  video: (_: string, text: string, file: FileParams[] = []) => (
+    <View key={'video'}>
+      {text.length > 0 && (
+        <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
+      )}
+      <Text style={[chatStyles.fontRegular14Primary]}>
+        <Icon type={'entypo'} name={'video'} color={theme.text.secondary} />
+        {file?.length > 1 ? `${file.length} Videos` : 'Video'}
+      </Text>
+    </View>
+  ),
+  body: (_: string, text: string) => <MessageBody key={'body'} text={text} />,
+  footer: (_: string, text: string) => (
+    <MessageBody key={'footer'} text={text} />
+  ),
   document: (_: string, text: string, file: FileParams[] = []) => (
-    <View>
+    <View key={'document'}>
       {text.length > 0 && (
         <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
       )}

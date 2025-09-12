@@ -28,6 +28,8 @@ import {
   MobileSiftApplied,
   MobileSearch,
   ListInputItemOptionsWithSearch,
+  CalendarInputItem,
+  AppliedFiltersData,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
@@ -135,6 +137,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.PAYMENTS_REPORT]: undefined,
     [SiftScreenEnum.SUPPLY_TRACKER]: undefined,
     [SiftScreenEnum.BEAT_PLANS_SCREEN]: undefined,
+    [SiftScreenEnum.CAMPAIGN_ATTEMPTS]: undefined,
     [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
     [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
@@ -160,6 +163,7 @@ const initialState: FiltersState = {
     },
     [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS]: undefined,
     [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS_DETAILS]: undefined,
+    [SiftScreenEnum.TYPEBOT_USER_RESPONSES]: undefined,
   },
   threadsFilters: {
     transactionStatus: {
@@ -476,6 +480,7 @@ export const filtersSlice = createSlice({
         stringInputItem,
         booleanInputItem,
         treeInputItem,
+        calendarInputItem,
       } = filters;
       if (!isUndefined(listInputItem) && !isEmpty(listInputItem)) {
         const listInput = { ...listInputItem };
@@ -524,6 +529,12 @@ export const filtersSlice = createSlice({
           treeInput.Segments = clearSelectedTreeFilters(treeInput?.Segments);
         }
         filters.treeInputItem = treeInput;
+      }
+      if (!isUndefined(calendarInputItem) && !isEmpty(calendarInputItem)) {
+        const calendarInput = { ...calendarInputItem };
+        filters.calendarInputItem = Object.fromEntries(
+          Object.entries(calendarInput)?.map(([k, _v]) => [k, ''])
+        ) as CalendarInputItem;
       }
       state.filters = filters;
     },
@@ -647,6 +658,7 @@ export const filtersSlice = createSlice({
       }>
     ) {
       const currentSiftValue = state.sift[action.payload.screen];
+      console.log('currentSiftValue', currentSiftValue);
       if (currentSiftValue) {
         currentSiftValue[action.payload.key] = action.payload.value;
       }
@@ -719,12 +731,16 @@ export const filtersSlice = createSlice({
       state,
       action: PayloadAction<{
         screen: MobileSiftScreen;
+        customHandler?: AppliedFiltersData;
       }>
     ) {
-      const { screen } = action.payload;
+      const { screen, customHandler } = action.payload;
       const filters = { ...state.mobileFilters[screen]?.filters };
       const appliedFilters = applySelectedFilters(filters);
-      state.appliedMobileFilters[screen] = appliedFilters;
+      state.appliedMobileFilters[screen] = {
+        ...appliedFilters,
+        ...customHandler,
+      };
     },
     clearMobileAppliedFiltersByScreen(
       state,

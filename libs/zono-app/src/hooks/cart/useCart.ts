@@ -15,7 +15,7 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface callCartAPIProps {
   workspaceId: string;

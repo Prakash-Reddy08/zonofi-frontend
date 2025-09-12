@@ -67,11 +67,7 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
   const handleSelect = (cust: CustomerData) => {
     if (existedIds.includes(cust.id)) return;
     const name = cust.name || '';
-    onChange(
-      cust.id,
-      name,
-      cust?.routes?.map((x) => x?.channelName ?? '') ?? []
-    );
+    onChange(cust.id, name, cust?.routes?.map((x) => x?.name ?? '') ?? []);
     setAnchor(null);
   };
 

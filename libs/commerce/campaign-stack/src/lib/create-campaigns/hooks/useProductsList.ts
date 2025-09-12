@@ -22,13 +22,15 @@ import {
   getWorkspace,
   useAppSelector,
   useGetProductsListMutation,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 
 import { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
 import {} from '../CreateCampaigns';
 import _ from 'lodash';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { parsedProductsList } from '../configs/parsedProducts';
 
 interface ProductListHookProps {
@@ -76,8 +78,9 @@ export const useProductsList = (props: ProductListHookProps) => {
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const workspace = useAppSelector(getWorkspace);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
-  const [params] = useSearchParams();
-  const campaignId = params?.get('id') || '';
+
+  const location = useLocation();
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
 
   const productsData = [
     ...(campaignProductsResponse?.data?.data?.products ?? []),
@@ -106,13 +109,24 @@ export const useProductsList = (props: ProductListHookProps) => {
       if (campaignId) {
         addProductSuccess();
       }
+    } else if (createCampaignResponse.isError) {
+      setOpenProductsDrawer(false);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          //@ts-ignore
+          title: createCampaignResponse?.error?.data?.message ?? '',
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createCampaignResponse]);
 
   const checkboxData = {
     checkboxIcon: (() => {
       if (!campaignData.draftProductIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
 
       const currentPageIds =
@@ -131,7 +145,7 @@ export const useProductsList = (props: ProductListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;
@@ -172,7 +186,7 @@ export const useProductsList = (props: ProductListHookProps) => {
   const parsedCheckboxData = {
     checkboxIcon: (() => {
       if (!assignedParsedProductIds?.length) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
 
       const currentPageIds =
@@ -183,7 +197,7 @@ export const useProductsList = (props: ProductListHookProps) => {
       ).length;
 
       if (currentPageSelectedCount === 0) {
-        return SHARED_SVGS.CheckBoxDefault;
+        return SHARED_SVGS.UncheckedBox;
       }
       if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;
@@ -398,6 +412,7 @@ export const useProductsList = (props: ProductListHookProps) => {
         productsData?.map((x) => x?.productVariants?.[0]?.productVariantId)
       );
       onChange('totalProducts', campaignProductsResponse?.data?.data?.total);
+      onChange('productsData', campaignProductsResponse?.data?.data?.products);
     }
   }, [campaignProductsResponse]);
 

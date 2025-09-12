@@ -15,11 +15,17 @@ import {
   dispatch,
   MultiToastType,
   useDeleteWabaAccountMutation,
+  useReSyncWhatsappCatalogueMutation,
+  useToggleWhatsappCatalogueMutation,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
 import { wahaConfig } from '../config/waha-config';
-import { wabaConfig } from '../config/waba-config';
+import {
+  wabaCloudAccountCatalogConfig,
+  wabaConfig,
+} from '../config/waba-config';
 import _ from 'lodash';
 
 export interface UserList {
@@ -33,6 +39,8 @@ export interface WabaAccountDetails {
   mobileNumber: number;
   password: string;
   email: string;
+  wabaId: string;
+  wabaType: string;
 }
 
 export const useWhatsappManager = () => {
@@ -49,7 +57,10 @@ export const useWhatsappManager = () => {
 
   const [getConnectedUsersById, getConnectedUsersByIdResponse] =
     useLazyGetConnectedUsersDataApiQuery();
-
+  const [syncWhatsappCatalogueApi, syncWhatsappCatalogueApiResponse] =
+    useReSyncWhatsappCatalogueMutation();
+  const [toggleWhatsappCatalogueAPI, toggleWhatsappCatalogueAPIResponse] =
+    useToggleWhatsappCatalogueMutation();
   const [deleteUserEntry, deleteUserEntryResonse] =
     useDeleteUserEntryMutation();
   const [makeWabaAsDefault, makeWabaAsDefaultResponse] =
@@ -74,6 +85,8 @@ export const useWhatsappManager = () => {
       mobileNumber: null,
       password: '',
       email: '',
+      wabaId: '',
+      wabaType: '',
     });
   const [userList, setUserList] = useState<UserList[]>([]);
   const [isEdit, setIsEdit] = useState<boolean>(false);
@@ -82,6 +95,7 @@ export const useWhatsappManager = () => {
   const [timeIntervalId, setTimeIntervalId] = useState<any>();
   const [getCalltimeIntervalId, setGetCalltimeIntervalId] = useState<any>();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceData = useAppSelector(getWorkspace);
   const [isQrConnectfetched, seIsQrConnectfetched] = useState({
     fetched: false,
     success: false,
@@ -217,6 +231,37 @@ export const useWhatsappManager = () => {
     fetchUpdateWahaQrCodeApi(id);
   };
 
+  const reSyncWhatsappCatalogue = (wabaId: string) => {
+    syncWhatsappCatalogueApi({
+      body: {
+        wabaId: wabaId,
+        workspaceId: workspaceId,
+        catalogueName: workspaceData?.spaceName ?? '',
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+  const toggleWhatsappCatalogue = (
+    waconfigId: string,
+    enable: boolean,
+    provider: string,
+    wabaId: string
+  ) => {
+    toggleWhatsappCatalogueAPI({
+      body: {
+        waConfigId: waconfigId,
+        workspaceId,
+        provider,
+        isCatalogueSyncEnable: enable,
+        wabaId,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
   useEffect(() => {
     if (
       (isLinkWhatsappOpen &&
@@ -398,9 +443,28 @@ export const useWhatsappManager = () => {
     () => {}
   );
 
+  const wabaCloudAccountCatalogColumn = useReactTableCell(
+    wabaCloudAccountCatalogConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {}
+  );
+
   const handleValidationError = (text, message) => {
     setErrorHandler({ text, message });
   };
+
+  useEffect(() => {
+    if (createWabaAccountApiResponse?.isError) {
+      setErrorHandler({
+        text: 'apiFailure',
+        //@ts-ignore
+        message: createWabaAccountApiResponse?.error?.data?.message,
+      });
+    }
+  }, [createWabaAccountApiResponse]);
 
   const handleConnectWabaAccount = () => {
     switch (true) {
@@ -409,18 +473,26 @@ export const useWhatsappManager = () => {
         return;
 
       case !wabaAccountDetails?.email:
-        handleValidationError('WABAID', 'WABAID is required.');
+        handleValidationError('email', 'Email is required.');
         return;
 
       case !wabaAccountDetails?.password:
         handleValidationError('password', 'Password is required.');
         return;
 
+      case !wabaAccountDetails?.wabaId:
+        handleValidationError('wabaId', 'WABAID is required');
+        return;
+      case !wabaAccountDetails?.wabaType:
+        handleValidationError('wabaType', 'WABA Type is required');
+        return;
+
       default:
-        setErrorHandler({
-          text: 'apiFailure',
-          message: 'Provided user name or password is incorrect.',
-        });
+      // return;
+      // setErrorHandler({
+      //   text: 'apiFailure',
+      //   message: 'Provided user name or password is incorrect.',
+      // });
     }
 
     createWabaAccountApi({
@@ -431,6 +503,8 @@ export const useWhatsappManager = () => {
         projectId: wabaAccountDetails?.projectId,
         provider: 'redington',
         email: wabaAccountDetails?.email,
+        wabaId: wabaAccountDetails?.wabaId,
+        isCoexistence: wabaAccountDetails?.wabaType === 'Co-existence',
       },
       params: {
         sellerWorkspaceId: workspaceId,
@@ -504,7 +578,33 @@ export const useWhatsappManager = () => {
       }
     }
   }, [getConnectedUsersByIdResponse]);
-
+  useEffect(() => {
+    if (syncWhatsappCatalogueApiResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
+  }, [syncWhatsappCatalogueApiResponse]);
+  useEffect(() => {
+    if (toggleWhatsappCatalogueAPIResponse?.isSuccess) {
+      if (
+        toggleWhatsappCatalogueAPIResponse?.originalArgs?.body
+          ?.isCatalogueSyncEnable
+      ) {
+        syncWhatsappCatalogueApi({
+          body: {
+            wabaId:
+              toggleWhatsappCatalogueAPIResponse?.originalArgs?.body?.wabaId,
+            workspaceId: workspaceId,
+            catalogueName: workspaceData?.spaceName,
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+      } else {
+        fetchConnectedUsersData();
+      }
+    }
+  }, [toggleWhatsappCatalogueAPIResponse]);
   return {
     phoneNumber,
     setPhoneNumber,
@@ -523,6 +623,7 @@ export const useWhatsappManager = () => {
       getConnectedUsersDataResponse?.isUninitialized,
     wahaColumns,
     wabaColumns,
+    wabaCloudAccountCatalogColumn,
     wabaAccountDetails,
     onChange,
     handleConnectWabaAccount,
@@ -546,5 +647,7 @@ export const useWhatsappManager = () => {
     setErrorHandler,
     deleteWabaAccountApi,
     deleteWabaAccountApiResponse,
+    reSyncWhatsappCatalogue,
+    toggleWhatsappCatalogue,
   };
 };

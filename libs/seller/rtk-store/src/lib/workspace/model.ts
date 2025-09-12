@@ -17,6 +17,7 @@ export interface Workspace {
   isoLanguageCode: string;
   isoCountryCode: string;
   businessDetails?: WorkSpaceBusinessDetails;
+  industry?: string;
   workspaceMembers: WorkspaceMember[];
   client: Client[];
   principal: Principal[];
@@ -31,6 +32,8 @@ export interface Workspace {
   user?: User;
   hostedPaymentPageUrl?: string;
   teamOwnerInviteId?: string;
+  isActivePlan?: boolean;
+  whatsappConfigs?: any[];
 }
 
 export interface Address {
@@ -387,3 +390,12 @@ export interface FlushChannelDataRequest {
 }
 
 export interface FlushChannelDataResponse {}
+
+export interface OrgsDocumentRequest {
+  sellerWorkspaceId: string;
+  body: {
+    documentType: string;
+    mimeType: string;
+    entityId: string;
+  };
+}

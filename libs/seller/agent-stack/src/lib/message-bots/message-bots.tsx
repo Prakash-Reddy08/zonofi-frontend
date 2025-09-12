@@ -4,16 +4,24 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { MessageBotsList } from '../message-bots-list/message-bots-list';
 import { useMessageBots } from './use-message-bots';
 import { Button } from '@mui/material';
+
 import {
+  ALL_ROUTES,
   EmptyViewNew,
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
+  ToastNew,
 } from '@zonofi/shared';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { ZoButton } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
+import { useNavigate } from 'react-router-dom';
+import {
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 
 export const MessageBots: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -26,7 +34,15 @@ export const MessageBots: React.FC = () => {
     listBotsAPIResponse,
     onCreateNewBot,
     deleteMessageBot,
+    tabs,
+    selectedTab,
+    setSelectedTab,
+    handleKeyEnter,
+    onCancelSearch,
+    actionToastData,
   } = useMessageBots();
+
+  const navigate = useNavigate();
 
   const createNewBotButton = () => {
     return (
@@ -64,10 +80,15 @@ export const MessageBots: React.FC = () => {
     <div className="message-bots">
       <div className="message-bots-header">
         <CustomHeader
-          left={['heading']}
-          right={['search', 'break', 'other', 'break', 'pagination']}
+          left={['tabs']}
+          right={['search', 'other', 'break', 'pagination']}
           heading={{
             text: 'Message Bots',
+          }}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
           }}
           pagination={{
             startRecord: listBotsAPIResponse?.data?.meta?.skip + 1 ?? 0,
@@ -81,7 +102,35 @@ export const MessageBots: React.FC = () => {
             pageSize: pageSize,
             setPageSize: setPageSize,
           }}
-          extraJSXElements={[createNewBotButton()]}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: () => null,
+            onCancelSearch: onCancelSearch,
+            searchData: [],
+            showSearchCard: false,
+            isLoading: false,
+            showEnterIcon: true,
+            placeholderText: 'Search by Customer Name, Customer Code',
+          }}
+          extraJSXElements={[
+            <div
+              className="bot-more-action"
+              onClick={() => {
+                navigate(ALL_ROUTES.BOTLIBRARY?.path);
+              }}
+            >
+              <img
+                src={SHARED_SVGS?.flowBotIcon}
+                alt="botIcon"
+                width={20}
+                height={20}
+              />
+              <span className="bot-more-action-text primary-font-regular">
+                Flows Library
+              </span>
+            </div>,
+            createNewBotButton(),
+          ]}
         />
       </div>
       {listBotsAPIResponse?.isUninitialized ||
@@ -95,6 +144,7 @@ export const MessageBots: React.FC = () => {
           }
           data={listBotsAPIResponse?.data}
           deleteMessageBot={deleteMessageBot}
+          selectedTab={selectedTab}
         />
       ) : (
         <EmptyViewNew
@@ -122,6 +172,15 @@ export const MessageBots: React.FC = () => {
               }}
             />
           }
+        />
+      )}
+
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
         />
       )}
     </div>

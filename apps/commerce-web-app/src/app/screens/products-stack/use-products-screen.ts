@@ -47,6 +47,9 @@ import {
   getUserId,
   getSearchActive,
   ScreenNameEnums,
+  isOpenDrawerParentProps,
+  useGenerateCatalogPDFMutation,
+  SelectedTemplateType,
 } from '@zonofi/seller-rtk-store';
 import { HeaderFeatures, ToastType } from '@zonofi/seller-design-system';
 import {
@@ -54,7 +57,7 @@ import {
   useGetIsUserPermitted,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 
@@ -68,6 +71,8 @@ interface TostMsg {
 
 export const useProductScreen = ({ extraComponents }) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const tab = Number(searchParams.get('tab'));
   const {
     userViewPreference,
     updatePreferences,
@@ -90,6 +95,8 @@ export const useProductScreen = ({ extraComponents }) => {
 
   const [downloadProductsListFile, downloadProductsListFileResponse] =
     useLazyDownloadGeneratedProductListQuery();
+  const [generateCatalogPDFReq, generateCatalogPDFRes] =
+    useGenerateCatalogPDFMutation();
 
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -119,9 +126,15 @@ export const useProductScreen = ({ extraComponents }) => {
     open: false,
     type: 'new',
   });
+  const [isOpenParentDrawer, setIsOpenParentDrawer] =
+    useState<isOpenDrawerParentProps>({
+      open: false,
+      productId: undefined,
+    });
   const [selectedId, setSelectedId] = useState(0);
   const [selectedProductId, setSelectedProductId] = useState<number>(0);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [selectedVariantsIds, setSelectedVariantsIds] = useState<number[]>([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   const [toast, setToast] = useState(false);
@@ -148,8 +161,15 @@ export const useProductScreen = ({ extraComponents }) => {
   const [selectedTab, setSelectedTab] = useState(
     location.state?.selectedTab ?? 0
   );
+  const [shareCatalogueOpen, setShareCatalogueOpen] = useState<boolean>(false);
+  const [openTemplateDrawer, setOpenTemplateDrawer] = useState<boolean>(false);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [categoryActionType, setCategoryActionType] = useState<string>('');
+  const [selectedTemplate, setSelectedTemplate] =
+    useState<SelectedTemplateType | null>(null);
+  const [isGenerationSuccess, setIsGenerationSuccess] =
+    useState<boolean>(false);
+  const [isGenerationFailed, setIsGenerationFailed] = useState<boolean>(false);
   const loggedInUserType = useGetLoggedInUserType();
   const tabs = [
     { tabName: 'Products', tabIcon: '' },
@@ -256,19 +276,43 @@ export const useProductScreen = ({ extraComponents }) => {
     return '';
   }, [enableProducts, disableProducts, categoryActionType, categoryEdit]);
 
-  console.log(
-    'isLoading: ',
-    isLoading,
-    productsResponse?.isLoading,
-    productSearchResponse?.isLoading,
-    // productDetailsAPIResponse?.isLoading,
-    getConfigAPIResponse?.isFetching,
-    getConfigAPIResponse?.isLoading
-  );
+  const onClickParentSKU = (productId: number) => {
+    setIsOpenParentDrawer({
+      open: true,
+      productId: productId,
+    });
+  };
 
   const onSelectPage = (pageSize: number) => {
     // dispatch(updatePaginationKey(pageSize));
     updatePreferences({ pageSize, pageNo: 1 });
+  };
+
+  const onOpenTemplateDrawer = () => {
+    setOpenTemplateDrawer(true);
+  };
+
+  const onCloseTemplateDrawer = () => {
+    setOpenTemplateDrawer(false);
+  };
+
+  const closeTemplateFooter = () => {
+    setShareCatalogueOpen(false);
+  };
+
+  const generateCataloguePDF = () => {
+    const productVariantIds = selectedIds.map((num) => num.toString());
+
+    generateCatalogPDFReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        templateName: selectedTemplate,
+        productVariantIds: productVariantIds,
+      },
+    });
+    setOpenTemplateDrawer(false);
   };
 
   const postAddToCartItems = () => {
@@ -319,6 +363,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -340,6 +385,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -432,6 +478,7 @@ export const useProductScreen = ({ extraComponents }) => {
           ?.filter((x) => x.selected)
           .map((x) => x.id),
         categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+        segmentIds: getSelectedIds(ListInputItemOptions.ProductSegments),
         cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
         schemeType: selectedSchemes
           ?.filter((x) => x.selected)
@@ -476,6 +523,7 @@ export const useProductScreen = ({ extraComponents }) => {
         includeCollections: true,
         includeCategoryCodesList: true,
         includeCFAs: true,
+        groupByProduct: true,
       },
     };
     if (eventType === 'searchTerm') {
@@ -574,6 +622,7 @@ export const useProductScreen = ({ extraComponents }) => {
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+        segmentIds: getSelectedIds(ListInputItemOptions.ProductSegments),
         statusFilter: selectedStatus
           ?.filter((x) => x.selected)
           .map((x) => x.id)
@@ -612,28 +661,29 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedProductVariantId: number,
     selectedProductId?: number
   ) => {
-    const selectedProduct = productsResponse?.data?.products?.find(
-      (product) => {
-        return (
-          product?.productVariants[0]?.productVariantId ===
-          selectedProductVariantId
-        );
-      }
-    );
+    let selectedProduct = null;
+    let selectedVariant = null;
+
+    productsResponse?.data?.products?.forEach((product) => {
+      product?.productVariants?.forEach((variant) => {
+        if (variant?.productVariantId === selectedProductVariantId) {
+          selectedProduct = product;
+          selectedVariant = variant;
+        }
+      });
+    });
     disableEnableProduct({
       workspaceId,
       body: {
-        parentSku: selectedProduct?.productVariants?.[0]?.sku,
+        parentSku: selectedProduct?.parentSku,
         name: selectedProduct?.productVariants?.[0]?.name,
         id: selectedProductId,
         productVariants: [
           {
-            ...selectedProduct?.productVariants?.[0],
+            ...selectedVariant,
             assets: undefined,
-            quantity: Number(
-              selectedProduct?.productVariants?.[0]?.quantity ?? 0
-            ),
-            enabled: !selectedProduct?.productVariants?.[0]?.enabled,
+            quantity: Number(selectedVariant?.quantity ?? 0),
+            enabled: !selectedVariant?.enabled,
           },
         ],
         customFields: {},
@@ -659,7 +709,7 @@ export const useProductScreen = ({ extraComponents }) => {
     disableEnableProduct({
       workspaceId,
       body: {
-        parentSku: selectedProducts[0]?.productVariants[0]?.sku,
+        parentSku: selectedProducts[0]?.parentSku,
         name: selectedProducts[0]?.productVariants[0]?.name,
         productVariants: selectedProductVariants,
         customFields: {},
@@ -846,6 +896,14 @@ export const useProductScreen = ({ extraComponents }) => {
   ]);
 
   useEffect(() => {
+    if (tab) {
+      setSelectedTab(tab);
+    } else {
+      setSelectedTab(0);
+    }
+  }, [tab]);
+
+  useEffect(() => {
     setSelectedRows([]);
   }, [pageNo]);
 
@@ -981,7 +1039,15 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [disableEnableProductResponse]);
   useEffect(() => {
     setSelectedIds([]);
-  }, [enableProducts, disableProducts]);
+  }, [enableProducts, disableProducts, shareCatalogueOpen]);
+
+  useEffect(() => {
+    if (generateCatalogPDFRes?.isSuccess) {
+      setIsGenerationSuccess(true);
+    } else if (generateCatalogPDFRes?.isError) {
+      setIsGenerationFailed(true);
+    }
+  }, [generateCatalogPDFRes]);
 
   return {
     searchKey,
@@ -1062,5 +1128,26 @@ export const useProductScreen = ({ extraComponents }) => {
     setShowBulkUploadSuccessModal,
     onViewUploadStatus,
     updatePreferences,
+    isOpenParentDrawer,
+    setIsOpenParentDrawer,
+    onClickParentSKU,
+    selectedVariantsIds,
+    setSelectedVariantsIds,
+    shareCatalogueOpen,
+    setShareCatalogueOpen,
+    openTemplateDrawer,
+    setOpenTemplateDrawer,
+    onOpenTemplateDrawer,
+    onCloseTemplateDrawer,
+    generateCataloguePDF,
+    closeTemplateFooter,
+    selectedTemplate,
+    setSelectedTemplate,
+    isGeneratingPDF: generateCatalogPDFRes?.isLoading,
+    isGenerationSuccess,
+    isGenerationFailed,
+    setIsGenerationFailed,
+    setIsGenerationSuccess,
+    generatedPdfLink: generateCatalogPDFRes?.data,
   };
 };

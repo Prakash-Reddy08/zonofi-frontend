@@ -1,5 +1,5 @@
 {
-  "name": "@zonofi/i18n",
+  "name": "i18n",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/i18n/src",
   "projectType": "library",

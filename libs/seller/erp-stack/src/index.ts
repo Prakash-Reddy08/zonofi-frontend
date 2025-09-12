@@ -13,3 +13,6 @@ export * from './lib/detail-wrapper/detail-wrapper';
 export * from './lib/integration-cards/integration-cards';
 export * from './lib/integration-detail/integration-detail';
 export * from './lib/helpers/available-apps';
+export * from './lib/erp-beat-preview/erp-beat-preview';
+export * from './lib/erp-cfa-preview/erp-cfa-preview';
+export * from './lib/erp-division-preview/erp-division-preview';

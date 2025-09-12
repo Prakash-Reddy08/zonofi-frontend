@@ -1,4 +1,4 @@
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import {
   InputKeyboardType,
   PaymentFieldKeys,
@@ -102,8 +102,9 @@ export const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
         : field
     ),
     {
-      key: PaymentFieldKeys.INSTRUMENT_NUMBER,
+      key: PaymentFieldKeys.BANK_REFERENCE,
       label: Strings.UTR_NO,
+      required: true,
     },
   ],
   [PaymentModeType.CHQ]: [

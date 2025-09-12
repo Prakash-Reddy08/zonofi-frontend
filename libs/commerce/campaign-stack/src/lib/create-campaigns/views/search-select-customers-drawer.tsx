@@ -221,7 +221,10 @@ export const SearchSelectCustomersDrawer: React.FC<
         <div
           style={{
             margin: '12px 16px',
-            height: '90%',
+            flex: 1,
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColumn,
+            overflow: 'hidden',
             backgroundColor: '#FFF',
           }}
         >

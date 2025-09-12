@@ -1,22 +1,27 @@
 import React from 'react';
-import { colors, displayDateTime, theme } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
 import {
   BannerTypeKeys,
-  ChatSVGS,
+  colors,
+  displayDateTime,
   FileParams,
+  TemplateButtonTypeEnum,
+  TemplateComponentsProps,
+  theme,
+  useRenderTemplateUi,
+} from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+import {
+  ChatSVGS,
   MessageTemplateProps,
   MessageVariant,
-  TemplateComponentsProps,
   chatStyles,
   isOrderSubTag,
   isPaymentSubTag,
   useGetMessageData,
   useGetTagActions,
   useGetTotalMessageCount,
-  useRenderComponent,
 } from '@zonofi/chats-common';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Text } from '../text';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { ImageView } from './image-view';
@@ -30,6 +35,7 @@ import { Banner } from './banner';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from '../touchable-event';
 import { ActionButton, MessageTag } from '../message-tags';
+import { VideoView } from './video-view';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -82,7 +88,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     }
   }, [connectedThread]);
 
-  const renderedComponents = useRenderComponent(
+  const renderedComponents = useRenderTemplateUi(
     template,
     bannerData,
     TemplateComponents(variant, onLongPress),
@@ -226,36 +232,56 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             )}
           </View>
         )}
-        {buttons.map(
-          (
-            { text, onPress, color = theme.text.highlight, disabled = false },
-            index
-          ) => {
-            return (
-              <TouchableEvent
-                key={index}
+        {buttons.map(({ text, disabled = false, navigateTo, type }, index) => {
+          return (
+            <TouchableEvent
+              key={index}
+              style={[
+                conversationStyles.flexRowAlCenterJcCenter,
+                styles.actionButton,
+              ]}
+              onPress={() => {
+                if (navigateTo) Linking.openURL(navigateTo);
+              }}
+              disabled={disabled}
+            >
+              {type !== TemplateButtonTypeEnum.SYSTEM && (
+                <Icon
+                  name={
+                    type === TemplateButtonTypeEnum.INTERACTIVE
+                      ? 'list'
+                      : type === TemplateButtonTypeEnum.URL
+                      ? 'launch'
+                      : 'reply'
+                  }
+                  type={
+                    type === TemplateButtonTypeEnum.INTERACTIVE
+                      ? 'feather'
+                      : type === TemplateButtonTypeEnum.URL
+                      ? 'material'
+                      : 'entypo'
+                  }
+                  size={16}
+                  color={
+                    disabled ? theme.text.secondary : colors.mountainMeadow
+                  }
+                />
+              )}
+              <Text
                 style={[
-                  conversationStyles.flexRowAlCenterJcCenter,
-                  styles.actionButton,
+                  chatStyles.fontSemiBold14Highlight,
+                  {
+                    color: disabled
+                      ? theme.text.secondary
+                      : colors.mountainMeadow,
+                  },
                 ]}
-                eventType={
-                  text.toLowerCase().replace(/ /g, '_') as TrackEventType
-                }
-                onPress={onPress}
-                disabled={disabled}
               >
-                <Text
-                  style={[
-                    chatStyles.fontSemiBold14Highlight,
-                    { color: disabled ? theme.text.secondary : color },
-                  ]}
-                >
-                  {text}
-                </Text>
-              </TouchableEvent>
-            );
-          }
-        )}
+                {text}
+              </Text>
+            </TouchableEvent>
+          );
+        })}
       </View>
       {!isUndefined(connectedThread) && (
         <Divider style={styles.issueThreadDivider} />
@@ -297,19 +323,21 @@ const TemplateComponents = (
   variant: MessageVariant,
   onLongPress: () => void
 ): TemplateComponentsProps => ({
-  header: (_: string, text: string) => (
-    <Text
-      style={[
-        styles.header,
-        styles[`${variant}Header`],
-        chatStyles.fontSemiBold14Primary,
-      ]}
-    >
-      {text}
-    </Text>
-  ),
+  header: (_: string, text: string) =>
+    text.length > 0 ? (
+      <Text
+        key={'header'}
+        style={[
+          styles.header,
+          styles[`${variant}Header`],
+          chatStyles.fontSemiBold14Primary,
+        ]}
+      >
+        {text}
+      </Text>
+    ) : null,
   image: (templateName: string, text: string, file?: FileParams[]) => (
-    <View>
+    <View key={'image'}>
       {text.length > 0 && (
         <Text
           style={[
@@ -333,10 +361,30 @@ const TemplateComponents = (
       ))}
     </View>
   ),
-  body: (_: string, text: string) => <MessageBody text={text} />,
-  footer: (_: string, text: string) => <MessageBody text={text} />,
+  video: (_: string, text: string, file?: FileParams[]) => (
+    <View key={'video'}>
+      {text.length > 0 && (
+        <Text
+          style={[
+            styles.header,
+            styles[`${variant}Header`],
+            chatStyles.fontSemiBold14Primary,
+          ]}
+        >
+          {text}
+        </Text>
+      )}
+      {file?.map(({ link }, index) => (
+        <VideoView key={index} link={link} />
+      ))}
+    </View>
+  ),
+  body: (_: string, text: string) => <MessageBody key={'body'} text={text} />,
+  footer: (_: string, text: string) => (
+    <MessageBody key={'footer'} text={text} />
+  ),
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <View>
+    <View key={'document'}>
       {text.length > 0 && (
         <Text
           style={[
@@ -359,7 +407,7 @@ const TemplateComponents = (
     </View>
   ),
   banner: (type: string, text: string) => (
-    <Banner type={type as BannerTypeKeys} timetoken={text} />
+    <Banner key={'banner'} type={type as BannerTypeKeys} timetoken={text} />
   ),
   button: (_x: string, _y: string) => null,
 });

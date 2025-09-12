@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getWorkspace,
   getWorkspaceId,
   ListData,
+  MasterEnum,
   useAppSelector,
   useErpFileUploadMutation,
   useGetErpColumnMappingMutation,
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { MasterEnum } from '../ERPDataSyncPreview/model';
 import { camelCase, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncColumnMappingConfig } from '../ERPColumnMapping/hooks/column-mapping';
@@ -31,7 +31,7 @@ export const useProductUpload = () => {
       value: string;
     }[]
   >([]);
-
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
@@ -45,7 +45,7 @@ export const useProductUpload = () => {
     () => {},
     ''
   );
-
+  const isInitialRender = useRef(true);
   const steps: Steps[] = useMemo(() => {
     return ['Upload File', 'Column Mapping', 'Products'];
   }, []);
@@ -87,7 +87,9 @@ export const useProductUpload = () => {
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return getErpColumnMappingResponse?.data?.masterColumnNames?.length;
+      return Object.keys(
+        getErpColumnMappingResponse?.data?.masterColumnNames || {}
+      )?.length;
     }
     return 0;
   }, [getErpColumnMappingResponse]);
@@ -176,7 +178,11 @@ export const useProductUpload = () => {
     const columnMapping = {};
     listData?.forEach((i) => {
       if (i?.selectedFileColumn?.value) {
-        columnMapping[i?.masterColumn] = i?.selectedFileColumn?.value;
+        columnMapping[
+          (getErpColumnMappingResponse?.data?.masterColumnNames || {})[
+            i?.masterColumn
+          ]
+        ] = i?.selectedFileColumn?.value;
       }
     });
 
@@ -193,7 +199,19 @@ export const useProductUpload = () => {
       },
     });
   };
-
+  const onRowNumberChange = (rowNumber: number) => {
+    setRowNumber(rowNumber);
+    if (rowNumber > 0) {
+      getErpColumnMappingRequest({
+        params: {
+          erpSyncBatchId: params.get('erpSyncBatchId') || '',
+          master: MasterEnum.DIVISION_MASTER,
+          workspaceId,
+          headerRowNumber: rowNumber,
+        },
+      });
+    }
+  };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
       // navigateToProductsPage();
@@ -238,6 +256,13 @@ export const useProductUpload = () => {
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
       if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
+      if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
         // !getErpColumnMappingResponse?.data?.mandatoryColumns ||
@@ -258,34 +283,34 @@ export const useProductUpload = () => {
         const requiredColumns =
           getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryColumns;
         setListData(() => {
-          return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
-            (i, index) => {
-              let selectedVal = null;
-              if (
-                getErpColumnMappingResponse?.data?.columnMapping?.[i] &&
-                getErpColumnMappingResponse?.data?.fileColumnNames?.includes(
-                  getErpColumnMappingResponse?.data?.columnMapping?.[i]
-                )
-              ) {
-                selectedVal = {
-                  label:
-                    getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
-                  value:
-                    getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
-                };
-              }
-              return {
-                id: index,
-                masterColumn: i,
-                masterColumnLabel: startCase(camelCase(i)),
-                selectedFileColumn: selectedVal,
-                // type: 'Type: Value - 13 Char',
-                type: '',
-                required: requiredColumns?.includes(i),
-                error: false,
+          return Object.entries(
+            getErpColumnMappingResponse?.data?.masterColumnNames || {}
+          )?.map(([i, value], index) => {
+            let selectedVal = null;
+            if (
+              getErpColumnMappingResponse?.data?.columnMapping?.[i] &&
+              getErpColumnMappingResponse?.data?.fileColumnNames?.includes(
+                getErpColumnMappingResponse?.data?.columnMapping?.[i]
+              )
+            ) {
+              selectedVal = {
+                label:
+                  getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
+                value:
+                  getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
               };
             }
-          );
+            return {
+              id: index,
+              masterColumn: i,
+              masterColumnLabel: i,
+              selectedFileColumn: selectedVal,
+              // type: 'Type: Value - 13 Char',
+              type: '',
+              required: requiredColumns?.includes(value),
+              error: false,
+            };
+          });
         });
       }
     }
@@ -316,5 +341,8 @@ export const useProductUpload = () => {
     showWarning,
     setShowWarning,
     onUpdateColumnMapping,
+    rowNumber,
+    setRowNumber,
+    onRowNumberChange,
   };
 };

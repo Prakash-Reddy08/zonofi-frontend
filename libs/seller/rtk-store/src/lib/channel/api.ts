@@ -38,20 +38,27 @@ import {
   ListMessageBotsResponse,
   UpdateMessageBotSettingRequest,
   DeleteMessageBotRequest,
-  GetDynamicSegmentsResponse,
-  GetDynamicSegmentsRequest,
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
+  WhatsappWebhookRequest,
+  SendWhatsappMessageResponse,
+  SendWhatsappMessageRequest,
+  GetBotResponsesRequest,
+  GetBotResponsesResponse,
 } from './model';
 import {
   commsSlice,
+  updateChannelGroups,
   updateChannelMemberRoleLoader,
+  updateZoaiChannel,
   upsertChannel,
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
 import { updateShowRoutes } from '../thread';
+import { isNull } from 'lodash';
+import { SiftScreenEnum, updateSiftByScreen } from '../filter';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -643,6 +650,19 @@ export const communicationApi = Api.injectEndpoints({
           cache: 'no-cache',
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
+        queryFulfilled
+          .then((response) => {
+            const userId = (getState() as any)?.userAuth?.userData
+              ?.id as string;
+            const data = response.data.filter((x) => !isNull(x)) || [];
+            const groups = data.filter((x) => x.includes(userId));
+            const zoai = data.find((x) => !x.includes(userId));
+            dispatch(updateChannelGroups(groups));
+            if (zoai) dispatch(updateZoaiChannel(zoai));
+          })
+          .catch((e) => console.error('getUserChannelGroups', e));
+      },
     }),
     getChannelByFolder: builder.query<
       ChannelByFolder[],
@@ -677,6 +697,16 @@ export const communicationApi = Api.injectEndpoints({
       },
     }),
 
+    cloneMessageBots: builder.query<ListMessageBotsResponse, any>({
+      query(args) {
+        return {
+          url: `hub/bot/api/v1/clone/${args?.templateId}`,
+          method: 'POST',
+          body: args?.params,
+        };
+      },
+    }),
+
     deleteMessageBot: builder.mutation<any, DeleteMessageBotRequest>({
       query(arg) {
         return {
@@ -698,18 +728,7 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    getDynamicSegments: builder.query<
-      GetDynamicSegmentsResponse,
-      GetDynamicSegmentsRequest
-    >({
-      query(arg) {
-        return {
-          url: `hub/orgs/api/segment`,
-          method: 'GET',
-          params: arg?.params,
-        };
-      },
-    }),
+
     getMediaFromRedington: builder.query<
       { url: string },
       RedingtonMediaRequest
@@ -730,6 +749,41 @@ export const communicationApi = Api.injectEndpoints({
           method: 'GET',
           params: args.params,
         };
+      },
+    }),
+    sendWhatsappMessage: builder.mutation<
+      SendWhatsappMessageResponse,
+      SendWhatsappMessageRequest
+    >({
+      query: (args) => ({
+        url: `hub/bot/api/v1/zotok-mock`,
+        method: 'POST',
+        params: args.params,
+        body: args.body,
+      }),
+    }),
+    getBotResponses: builder.query<
+      GetBotResponsesResponse,
+      GetBotResponsesRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebot/results/${arg?.id}`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+      onQueryStarted(req, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(
+            updateSiftByScreen({
+              screen: SiftScreenEnum.TYPEBOT_USER_RESPONSES,
+              filters: {
+                customers: [],
+              },
+            })
+          );
+        });
       },
     }),
   }),
@@ -767,9 +821,11 @@ export const {
   useLazyGetChannelByFolderQuery,
   useGetCampaignCustomTemplatesMutation,
   useLazyListMessageBotsQuery,
+  useLazyCloneMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
   useDeleteMessageBotMutation,
-  useLazyGetDynamicSegmentsQuery,
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
+  useSendWhatsappMessageMutation,
+  useLazyGetBotResponsesQuery,
 } = communicationApi;

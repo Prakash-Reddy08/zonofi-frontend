@@ -1,0 +1,19 @@
+.cfa-details-drawer {
+  display: flex;
+  flex-direction: column;
+
+  &-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+  }
+
+  &-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: auto;
+  }
+}

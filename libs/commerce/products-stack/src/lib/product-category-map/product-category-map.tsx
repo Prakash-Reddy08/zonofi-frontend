@@ -62,12 +62,14 @@ interface TostMsg {
 
 interface ProductCategoryMapProps {
   selectedIds: number[];
+  selectedVariantIds: number[];
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
   fetchProducts: () => void;
   setCategoryEdit: React.Dispatch<React.SetStateAction<boolean>>;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   categoryActionType: string;
   selectedCategories: CategoryFilterItem[];
+  setSelectedVariantsIds?: React.Dispatch<React.SetStateAction<number[]>>;
 }
 
 type ExtendedCategory = {
@@ -86,6 +88,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
   setToastMsg,
   categoryActionType,
   selectedCategories,
+  setSelectedVariantsIds,
+  selectedVariantIds,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -120,7 +124,6 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
     setSelectedCategoryCodes([]);
     setSelectedCategoryIds([]);
   }, []);
-
   React.useEffect(() => {
     const isIncludes =
       mapProductCategoryResponse?.data &&
@@ -137,6 +140,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         fetchProducts();
       }, 3800);
       setSelectedIds([]);
+      setSelectedVariantsIds?.([]);
       setCategoryEdit(false);
       setToastMsg({
         toast: true,
@@ -146,6 +150,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       });
     } else if (mapProductCategoryResponse?.isError) {
       setSelectedIds([]);
+      setSelectedVariantsIds?.([]);
       setCategoryEdit(false);
       setToastMsg({
         toast: true,
@@ -155,6 +160,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
       });
     } else if (mapProductCategoryResponse?.isSuccess && !isIncludes) {
       setSelectedIds([]);
+      setSelectedVariantsIds?.([]);
       setCategoryEdit(false);
       setToastMsg({
         toast: true,
@@ -177,12 +183,14 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         title: ToastType.SUCCESS,
       });
       setSelectedIds([]);
+      setSelectedVariantsIds?.([]);
       setCategoryEdit(false);
       setTimeout(() => {
         fetchProducts();
       }, 3800);
     } else if (unmapCategoriesFromProdutRes?.error) {
       setSelectedIds([]);
+      setSelectedVariantsIds?.([]);
       setCategoryEdit(false);
       setToastMsg({
         toast: true,
@@ -437,6 +445,10 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                   selectedCategoryCodes?.includes(item?.categoryCode) &&
                   !_.isEmpty(selectedCategoryCodes)
                     ? SVGS.Checked
+                    : selectedCategories.find(
+                        (x) => x?.categoryCode === item?.categoryCode
+                      ) && categoryActionType === 'assign'
+                    ? SVGS.CheckBoxGrey
                     : SVGS.DefaultCheck
                 }
                 style={{
@@ -446,6 +458,13 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 }}
                 alt=""
                 onClick={() => {
+                  if (
+                    selectedCategories.find(
+                      (x) => x?.categoryCode === item?.categoryCode
+                    ) &&
+                    categoryActionType === 'assign'
+                  )
+                    return;
                   onClickCategory(item);
                 }}
               />
@@ -602,7 +621,10 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           >{`${selectedIds.length} Products Selected`}</Text>
           {selectedIds.length > 0 && (
             <TouchableOpacity
-              onPress={() => setSelectedIds([])}
+              onPress={() => {
+                setSelectedIds([]);
+                setSelectedVariantsIds?.([]);
+              }}
               style={[
                 styles[''],
                 {
@@ -638,7 +660,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            paddingRight: 0,
+            paddingRight: 50,
           }}
         >
           <TouchableOpacity disabled={selectedIds.length === 0}>
@@ -776,7 +798,10 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 const props = {
                   workspaceId,
                   sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
-                  productVariantIds: selectedIds,
+                  productIds: selectedIds.filter(
+                    (id, i) => selectedIds.indexOf(id) === i
+                  ),
+                  productVariantIds: [],
                 };
                 if (categoryActionType === 'assign') {
                   if (!_.isEmpty(selectedCategoryCodes)) {
@@ -896,6 +921,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 ]}
                 onPress={() => {
                   setSelectedIds([]);
+                  setSelectedVariantsIds?.([]);
                   setCategoryEdit(false);
                 }}
               >

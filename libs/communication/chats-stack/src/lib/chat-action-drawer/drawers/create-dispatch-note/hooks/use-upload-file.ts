@@ -5,7 +5,7 @@ import {
   useAppSelector,
   useLazyGetDispatchNoteParsedDataQuery,
 } from '@zonofi/seller-rtk-store';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
 import { DispatchNoteState } from '../create-dispatch-note';
@@ -91,7 +91,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       const activity = {
         type: 'upload',
         intent: 'invoice',
-        conversation: { id: uuid.v4() },
+        conversation: { id: uuidv4() },
         channelId: currentChannel?.id,
         inviteId: currentChannel?.customerId,
         workspaceId: workspaceId,

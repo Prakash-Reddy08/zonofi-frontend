@@ -16,6 +16,8 @@ export interface WabaAccountDetails {
   mobileNumber: number;
   password: string;
   email: string;
+  wabaId: string;
+  wabaType: string;
 }
 
 interface WhatappAddWabaAccountDrawerProps {
@@ -23,6 +25,7 @@ interface WhatappAddWabaAccountDrawerProps {
   onClose: () => void;
   width: string;
   options: option[];
+  wabaTypeOptions: option[];
   handleConnect: () => void;
   handleCreate: () => void;
   isSuccess: boolean;
@@ -54,6 +57,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
   wabaAccountDetails,
   wabaResponse,
   errorHandler,
+  wabaTypeOptions,
 }) => {
   const [showPassword, setShowPassword] = React.useState<boolean>(false);
 
@@ -130,13 +134,13 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
 
             <div className="add-waba-account-drawer-body-input">
               <ZoInputText
-                title="WABA ID"
-                name="WABAID"
+                title="Email"
+                name="email"
                 onBlur={() => {}}
                 required={true}
-                error={errorHandler?.text === 'WABAID'}
+                error={errorHandler?.text === 'email'}
                 inputFieldProps={{
-                  name: 'WABAID',
+                  name: 'email',
                   value: wabaAccountDetails?.email || '',
                   onChange: (e) => onChange('email', e.target.value),
                   type: 'email',
@@ -145,7 +149,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 customZoInputContainerStyle={{
                   gap: 4,
                 }}
-                placeholder="WABAID@email.com"
+                placeholder="example@gmail.com"
               />
               <ZoInputText
                 title="Password"
@@ -171,6 +175,41 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 customZoInputContainerStyle={{
                   gap: 4,
                 }}
+              />
+            </div>
+
+            <div
+              className="add-waba-account-drawer-body-input"
+              //   style={{ width: '49%' }}
+            >
+              <ZoInputText
+                title="WABA ID"
+                name="WABAID"
+                onBlur={() => {}}
+                required={true}
+                error={errorHandler?.text === 'WABAID'}
+                inputFieldProps={{
+                  name: 'WABAID',
+                  value: wabaAccountDetails?.wabaId || '',
+                  onChange: (e) => onChange('wabaId', e.target.value),
+                  type: 'wabaId',
+                  style: { fontSize: 14 },
+                }}
+                customZoInputContainerStyle={{
+                  gap: 4,
+                }}
+                placeholder="WABAID"
+              />
+              <ZoSelect
+                title="WABA Type"
+                options={wabaTypeOptions}
+                required={true}
+                placeholder="Select WABA Type"
+                onSelectValue={(value) => {
+                  onChange('wabaType', value);
+                }}
+                error={errorHandler?.text === 'wabaType'}
+                value={wabaAccountDetails?.wabaType || ''}
               />
             </div>
 

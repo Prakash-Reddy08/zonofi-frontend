@@ -16,8 +16,10 @@ import {
   useAppSelector,
   useEventTracking,
   useLazyGenerateEmbeddedSignupLinkQuery,
+  updateIsWabaSetupDrawerOpen,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_PNGS, SHARED_SVGS, finService } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { finService } from '@zonofi/seller-rtk-store';
 import EmbeddedLinkCard from './components/embedded-signup-link';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
@@ -30,6 +32,7 @@ interface WabaSetupDrawerProps {
   wabaSetupFailed: boolean;
   setWabaSetupDone: (value: boolean) => void;
   setWabaSetupFailed: (value: boolean) => void;
+  setBookSlotDrawerOpen?: (value: boolean) => void;
 }
 
 export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
@@ -41,6 +44,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   wabaSetupFailed,
   setWabaSetupDone,
   setWabaSetupFailed,
+  setBookSlotDrawerOpen,
 }) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const workspaceDetails = useAppSelector(getWorkspace);
@@ -273,32 +277,46 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
           </div>
         )}
         {!embeddedSignupLink && (
-          <ZoButton
-            variant="primary"
-            label="Generate Link"
-            className="waba-setup-primary-button tour-waba-embedded-signup-card"
-            style={{ marginTop: '0px', width: '340px' }}
-            isLoading={generateEmbeddedSignupLinkResponse.isLoading}
-            onClick={() => {
-              trackEvent(JTBDEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED);
-              generateEmbeddedSignupLink({
-                sellerWorkspaceId: sellerWorkspaceId,
-              });
-              finService.trackEvent('waba-generate-link', {
-                user_id: userData?.id,
-                email: userData?.email,
-                name: userData?.firstName + ' ' + userData?.lastName,
-                sellerWorkspaceId: workspaceId,
-              });
-              if (isTourActive) {
-                const checklistItemId = tourDataFromFirebase?.find(
-                  (tour) => tour.order === activeChecklistItemIndex
-                )?.id;
-                checklistItemId && updateTourProgress(checklistItemId);
-              }
-            }}
-            type="button"
-          />
+          <>
+            <ZoButton
+              variant="primary"
+              label="I will do it myself"
+              className="waba-setup-primary-button tour-waba-embedded-signup-card"
+              style={{ marginTop: '0px', width: '340px' }}
+              isLoading={generateEmbeddedSignupLinkResponse.isLoading}
+              onClick={() => {
+                trackEvent(JTBDEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED);
+                dispatch(updateIsWabaSetupDrawerOpen(true));
+                onClose();
+                // generateEmbeddedSignupLink({
+                //   sellerWorkspaceId: sellerWorkspaceId,
+                // });
+                finService.trackEvent('waba-generate-link', {
+                  user_id: userData?.id,
+                  email: userData?.email,
+                  name: userData?.firstName + ' ' + userData?.lastName,
+                  sellerWorkspaceId: workspaceId,
+                });
+                if (isTourActive) {
+                  const checklistItemId = tourDataFromFirebase?.find(
+                    (tour) => tour.order === activeChecklistItemIndex
+                  )?.id;
+                  checklistItemId && updateTourProgress(checklistItemId);
+                }
+              }}
+              type="button"
+            />
+            <ZoButton
+              variant="secondary"
+              label="Need Help in Sign up Book Slot"
+              style={{ marginTop: '5px', width: '340px' }}
+              isLoading={generateEmbeddedSignupLinkResponse.isLoading}
+              onClick={() => {
+                setBookSlotDrawerOpen?.(true);
+              }}
+              type="button"
+            />
+          </>
         )}
       </>
     );

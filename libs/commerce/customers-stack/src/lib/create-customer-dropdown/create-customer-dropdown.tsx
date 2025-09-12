@@ -11,12 +11,8 @@ import {
   getUserData,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import {
-  CustomBeacon,
-  CustomSvg,
-  SHARED_SVGS,
-  finService,
-} from '@zonofi/shared';
+import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { finService } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { Button } from '@mui/material';
 
@@ -72,7 +68,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setPopup(false);
-        setSelectedAction('');
+        // setSelectedAction('');
       }
     };
 
@@ -80,13 +76,22 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!isOpenDrawer.open && isOpenDrawer.type === 'new') {
+      setSelectedAction('');
+    }
+  }, [isOpenDrawer.open, isOpenDrawer.type]);
+
   return (
     <div ref={dropdownRef} style={{ position: 'relative' }}>
       <div
         className="create-customer-button tour-add-customer-selector"
         onClick={() => {
           setPopup(!popup);
-          setSelectedAction('');
+          // setSelectedAction('');
+          if (!isOpenDrawer.open && isOpenDrawer.type === 'new') {
+            setSelectedAction('');
+          }
           setFormEdited(false);
           finService.trackEvent('customer-add', {
             user_id: userData?.id,
@@ -288,7 +293,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               Download Customers
             </Text>
           </div>
-          <div
+          {/* <div
             className="create-customer-pop-up-item"
             onClick={() => {
               setSelectedAction(
@@ -305,7 +310,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             >
               Beat Plans
             </div>
-          </div>
+          </div> */}
 
           <div
             className="create-customer-pop-up-item"

@@ -60,7 +60,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading heading">
-            {isLoginScreen ? 'Login to Zötok!' : 'Join Zötok in Seconds'}
+            {isLoginScreen ? 'Login to ZöTok!' : 'Join ZöTok in Seconds'}
           </span>
           <span className="primary-font-regular seller-font-size-medium sub-heading">
             {isLoginScreen
@@ -71,7 +71,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
         <div className="sign-up-now-inputs">
           {!showOtpInput && (
             <ZoInputText
-              title={'Mobile Number / Email Id'}
+              title={
+                !isLoginScreen ? 'Mobile Number' : 'Mobile Number / Email Id'
+              }
               name={'email'}
               required={true}
               startAdornment={isEmail ? '' : '+91'}
@@ -99,7 +101,15 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   }
                   console.log(errorMessage, value, '23 errorMessage');
                   inputErrors?.isError && validateInput(value);
-                  setLoginVal(value);
+                  if (!isLoginScreen && isNaN(Number(value))) {
+                    setErrorMessage('Please enter a valid mobile number');
+                  } else if (isLoginScreen) {
+                    setErrorMessage('');
+                    setLoginVal(value);
+                  } else if (!isLoginScreen && !isNaN(Number(value))) {
+                    setErrorMessage('');
+                    setLoginVal(value);
+                  }
                 },
                 maxLength: !isEmail ? 10 : undefined,
               }}

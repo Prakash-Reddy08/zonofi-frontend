@@ -17,12 +17,14 @@ import {
 import {
   ActionData,
   ChatActionType,
+  GenerateLinkParams,
   MessageActionType,
   MessageActionValue,
   MessageEnvelope,
   MessageType,
   OrderMessage,
   PaymentMessage,
+  TemplateKeys,
   displayDateTime,
   hash,
   theme,
@@ -47,7 +49,7 @@ import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useMemo, useRef } from 'react';
-import { TemplateKeys, ThreadInfo } from '../types';
+import { ThreadInfo } from '../types';
 
 interface TextActionButtons {
   text: string;
@@ -168,7 +170,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const channelMessagesSelector = getChannelMessages(channel);
   const messages = channelMessagesSelector(store.getState());
   const repliedForMessage = messages?.find(
-    (x) => !isUndefined(rFor) && x.message._id === rFor
+    (x) => !isUndefined(rFor) && !isEmpty(rFor) && x.message._id === rFor
   ) as MessageEnvelope;
   const repliedForMessageData = message?.replyData;
   const { msgActions, actionsLoading, messageTag } =
@@ -216,8 +218,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isBot = userName === 'bot';
   const isWhatsapp = source === 'whatsapp';
 
-  const { template, buttons } = useGetTemplateFromData(envelope);
-  // console.log(timetoken, template, buttons);
+  const { template, buttons, systemButtons } = useGetTemplateFromData(envelope);
+  console.log(timetoken, template, buttons, systemButtons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   const reactions = actions?.['reaction'] || {};
   const reactionList = processReactions(reactions);
@@ -297,6 +299,26 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       onPress: () => {},
       color: 'green',
     },
+  };
+
+  const getWarningVarName = (val: string) => {
+    const varName = val?.toLowerCase()?.includes('ledger')
+      ? 'Legder balance'
+      : val?.toLowerCase()?.includes('invoice')
+      ? 'Invoice records'
+      : 'Outstanding records';
+
+    console.log('varName : ', varName);
+
+    return varName;
+  };
+
+  const getPaymentErpNudgeButtonWarningText = (val: string) => {
+    const varName = getWarningVarName(val);
+
+    console.log('varName : ', varName);
+
+    return `${varName} unavailable as it’s not integrated. Integrate your ERP to view it.`;
   };
 
   const isTextMessage = Object.keys(template)?.[0] === 'text';
@@ -388,7 +410,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     ); // Ensure we never return "0"
   }
 
-  const generateFileUrlPayload = (mimeType: 'image' | 'document') => {
+  const generateFileUrlPayload = (
+    mimeType: 'image' | 'document'
+  ): GenerateLinkParams => {
     if (msgType === MessageType.MEDIA && media?.[0]?.provider === 'redington') {
       return {
         id: media?.[0]?._id,
@@ -411,6 +435,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     failedToSend,
     msgTime,
     buttons,
+    systemButtons,
     shortText,
     template,
     isForwarded,
@@ -444,5 +469,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     reactions: reactionList,
     channelId: channel,
     generateFileUrlPayload,
+    customerId,
+    getPaymentErpNudgeButtonWarningText,
+    getWarningVarName,
   };
 };

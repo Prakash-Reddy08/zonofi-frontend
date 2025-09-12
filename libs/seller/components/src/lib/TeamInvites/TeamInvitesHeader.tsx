@@ -109,7 +109,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     teamDetailsInitialState
   );
   const [toast, setToast] = useState(false);
-  const userTypeOptions = ['CFA', 'Sales', 'Member'];
+  const userTypeOptions = ['CFA', 'Member'];
   // const userTypeOptions = ['CFA', 'Member'];
   const userTypesOpt = ['Member (Default)'];
   const [toastMessage, setToastMessage] = useState<ToastObj>();
@@ -394,7 +394,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         phone: `091${teamDetails?.mobileNumber}`,
         userType:
           teamDetails?.type === 'Member (Default)'
-            ? 'Member'
+            ? 'M'
+            : teamDetails?.type === 'Member'
+            ? 'M'
             : teamDetails?.type,
         roleIds: roles,
         divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
@@ -1174,26 +1176,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               </>
             );
           })}
-
-          {teamDetails?.type === 'Sales' &&
-            renderCFADivisionSelector(
-              'Select division name',
-              divisions,
-              setDivisions,
-              divisionsList,
-              setDivisionsList,
-              'name',
-              12,
-              'Division',
-              divisionSearchInput,
-              setDivisionSearchInput,
-              selectedDivision,
-              setSelectedDivision,
-              divisionsDropDownShown,
-              setDivisionsDropDownShown,
-              selectedDivisions,
-              setSelectedDivisions
-            )}
 
           {teamDetails?.type === 'CFA' &&
             renderCFADivisionSelector(

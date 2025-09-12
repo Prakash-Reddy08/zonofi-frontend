@@ -1,5 +1,6 @@
 import { ValidationRule } from '@zonofi/common';
 import { InputKeyboardType } from './enum';
+import { CheckoutNotes, ShippingAddress } from '@zonofi/zono-money-store';
 
 export interface PaymentErrorBottomSheetModalRef {
   showBottomSheetModal: () => void;
@@ -82,6 +83,14 @@ export interface OrderData {
   userType: string;
   totalQuantity: number;
   poFileIds?: string[];
+  facets?: {
+    facetName: string;
+    facetValue: string;
+    facetValueCode: string;
+  }[];
+  notes?: CheckoutNotes;
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
 }
 
 export interface OrderDataLine {
@@ -115,6 +124,11 @@ export interface OrderDataLine {
   moqError?: boolean;
   productImage?: string;
   isLoading?: boolean;
+  facets?: {
+    facetName: string;
+    facetValue: string;
+    facetValueCode: string;
+  }[];
 }
 export interface FallBackScreenProps {
   image: string;

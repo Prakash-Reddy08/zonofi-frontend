@@ -8,12 +8,16 @@ import {
   logOut,
   updateSelectedErpType,
   useAppSelector,
+  useGetErpColumnMappingMutation,
+  getUserData,
 } from '@zonofi/sync-store';
 import { ZO_SVGS } from '../../assets/svg';
 
 export const Syncfiles: React.FC = () => {
   const selectedOption = useAppSelector(getSelectedErpType);
   const navigate = useNavigate();
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  const userDetails = useAppSelector(getUserData);
 
   const setSelectedOption = (newVal: string) => {
     dispatch(
@@ -41,11 +45,46 @@ export const Syncfiles: React.FC = () => {
     }
   }, []);
 
-  const handleNavigate = () => {
+  const handleNavigate = async () => {
     localStorage.setItem('selectedOption', selectedOption);
 
     if (selectedOption === 'TALLY') {
       navigate(`/home?screen=companies`);
+    } else if (selectedOption === 'CUSTOM') {
+      const masters = [
+        'CUSTOMER_MASTER',
+        'PRODUCT_MASTER',
+        'LEDGER_DETAILS',
+        'INVOICE_INBOUND',
+        'PRICE_LIST',
+        'CFA_MASTER',
+        'DIVISION_MASTER',
+        'TRIALBALANCE_MASTER',
+        'ORDER_INBOUND',
+      ];
+
+      try {
+        const responses = await Promise.allSettled(
+          masters.map((master) =>
+            erpColumnMapping({
+              params: { master, workspaceId: userDetails.workspaceId },
+            }).unwrap()
+          )
+        );
+
+        const hasMappings = responses.some(
+          (result) => result.status === 'fulfilled' && result.value?.isMapped
+        );
+
+        if (hasMappings) {
+          navigate(`/home?screen=syncHistory`);
+        } else {
+          navigate('/CustomInstruction');
+        }
+      } catch (error) {
+        console.error('Error fetching column mappings:', error);
+        navigate('/CustomInstruction');
+      }
     } else {
       navigate(`/home?screen=syncHistory`);
     }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useGroupsSideBar } from './hooks/use-groups-side-bar';
-import { CustomerGroupType } from '@zonofi/seller-rtk-store';
+import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
 import { FormControl, Input, InputAdornment } from '@mui/material';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { GroupsSidebarPanel } from './groups-side-bar-panel';
@@ -15,6 +15,8 @@ interface GroupsSideBarProps {
     React.SetStateAction<{
       open: boolean;
       type: CustomerGroupType;
+      groupId: string;
+      isEdit: boolean;
     }>
   >;
   setSelectedGroupId: React.Dispatch<React.SetStateAction<string>>;
@@ -29,12 +31,14 @@ interface GroupsSideBarProps {
       id: string;
       emojiId: string;
       name: string;
+      isAutomatic: boolean;
     }>
   >;
   selectedMember: {
     id: string;
     emojiId: string;
     name: string;
+    isAutomatic: boolean;
   };
   setWarningModal: React.Dispatch<
     React.SetStateAction<{
@@ -45,6 +49,18 @@ interface GroupsSideBarProps {
       varient: string;
     }>
   >;
+  lastPath: string;
+  setOpenWorkflowDrawer: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      id: string;
+    }>
+  >;
+  foldersData: {
+    data: FolderItem[];
+    isLoading: boolean;
+    isError: boolean;
+  };
 }
 
 export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
@@ -54,13 +70,15 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
   selectedGroupId,
   setSelectedCustomerGroupType,
   selectedCustomerGroupType,
+  setOpenWorkflowDrawer,
   createGroupResponse,
   setSelectedMember,
   selectedMember,
   setWarningModal,
+  foldersData,
+  lastPath,
 }) => {
   const {
-    foldersData,
     onCreateFolder,
     onMoveFolder,
     onDeleteFolder,
@@ -70,10 +88,16 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
     onDeleteGroup,
     searchText,
     setSearchText,
-  } = useGroupsSideBar({ createGroupResponse, setWarningModal });
+    finalData,
+  } = useGroupsSideBar({
+    createGroupResponse,
+    setWarningModal,
+    lastPath,
+    foldersData,
+  });
 
   const options = {
-    foldersData,
+    foldersData: finalData,
     onCreateFolder,
     onMoveFolder,
     onDeleteFolder,
@@ -89,6 +113,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
     setSelectedMember,
     selectedMember,
     selectedGroupId,
+    setOpenWorkflowDrawer,
   };
   return (
     <div className="groups-side-bar">
@@ -102,7 +127,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
             display: 'flex',
             justifyContent: 'center',
             flex: 1,
-            margin: '10px 16px',
+            margin: '13px 16px',
             width: 'auto',
             border: '1px solid #D9D9D9',
             borderRadius: 6,

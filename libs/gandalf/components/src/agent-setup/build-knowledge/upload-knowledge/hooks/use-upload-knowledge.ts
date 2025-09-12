@@ -1,22 +1,22 @@
 import {
-  BUILD_KNOWLEDGE_ROUTES,
   TEST_AGENT_ROUTES,
   updateAgentFlowProgress,
 } from '@zonofi/gandalf-utilities';
 import {
   embedFiles,
   getWorkspaceId,
-  updateObj,
   ListZoFileResponse,
   useAppSelector,
   useCreateZoFileObjectsMutation,
   useEmbedFileMutation,
   useListZoFilePrefixesMutation,
   useUpdateZoFileObjectsMutation,
+  getWorkspace,
+  useGetIndexingStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { toast } from 'react-toastify';
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 
 export const useUploadKnowledge = ({
@@ -27,6 +27,11 @@ export const useUploadKnowledge = ({
   upgradeKnowledge: boolean;
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const searchParams = useMemo(
+    () => new URLSearchParams(location.search),
+    [location.search]
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -35,11 +40,23 @@ export const useUploadKnowledge = ({
   );
   const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
   const [s3Keys, setS3Keys] = useState<string[]>([]);
+  const [isFileUploading, setIsFileUploading] = useState<boolean>(false);
+  const [initialFileCount, setInitialFileCount] = useState<number | null>(null);
+
+  // Training states
+  const [isTraining, setIsTraining] = useState<boolean>(false);
+  const [trainingCompleted, setTrainingCompleted] = useState<boolean>(false);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
   const [fetchFilesReq, fetchFilesRes] = useListZoFilePrefixesMutation();
   const [fileActionReq, fileActionRes] = useUpdateZoFileObjectsMutation();
+  const [getIndexingStatusReq, getIndexingStatusRes] =
+    useGetIndexingStatusMutation();
 
+  const workspaceData = useAppSelector(getWorkspace);
   const performAction = useCallback((action: string, suffix: string) => {
     fileActionReq({
       params: {
@@ -59,6 +76,7 @@ export const useUploadKnowledge = ({
   }, []);
 
   const deleteKnowledgeFile = useCallback((suffix: string) => {
+    setFiles((prevFiles) => prevFiles.filter((file) => file.name !== suffix));
     performAction('delete', suffix);
   }, []);
 
@@ -88,7 +106,7 @@ export const useUploadKnowledge = ({
         documentType: 'knowledge',
       },
     });
-  }, []);
+  }, [workspaceId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const goBack = () => {
     navigate(-1);
@@ -114,14 +132,48 @@ export const useUploadKnowledge = ({
   };
 
   const startAgentTraining = () => {
+    updateAgentFlowProgress(1);
+    setIsTraining(true);
+    setTrainingCompleted(false);
     embedFilesReq({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       files: embedFilesObj,
     });
-    // onAgentSuccess();
   };
+
+  const startTrainingPolling = useCallback(() => {
+    const pollApi = async () => {
+      try {
+        await getIndexingStatusReq({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            s3Keys: s3Keys,
+          },
+        });
+      } catch (error) {
+        console.log('Polling error: ', error);
+      }
+    };
+
+    if (s3Keys.length > 0) {
+      pollApi();
+      intervalRef.current = setInterval(pollApi, 3000);
+
+      timeoutRef.current = setTimeout(() => {
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+        }
+        setTrainingCompleted(true);
+        toast.error('Training timeout - please try again');
+      }, 60000);
+    } else {
+      setTrainingCompleted(true);
+    }
+  }, [s3Keys, workspaceId, getIndexingStatusReq]);
 
   const uploadFilesToS3 = () => {
     const uploadReq = files.map((file) => {
@@ -140,6 +192,7 @@ export const useUploadKnowledge = ({
         uploadReq: uploadReq,
       },
     });
+    setIsFileUploading(true);
   };
 
   const viewKnowledgeFile = useCallback((suffix: string) => {
@@ -169,18 +222,22 @@ export const useUploadKnowledge = ({
               });
 
               if (!uploadToS3Response.ok) {
+                toast.error('Failed to upload file to S3');
                 throw new Error('Failed to upload file to S3');
               }
             } catch (e) {
-              //do something
+              toast.error('Error occured file uploading the files');
             } finally {
               fetchFiles();
+              setIsFileUploading(false);
             }
           })
         );
 
         setEmbedFilesObj(extractedObjects);
         setS3Keys(keys);
+      } else {
+        toast.error('Error occured while uploading the files');
       }
     };
     uploadFiles();
@@ -188,34 +245,98 @@ export const useUploadKnowledge = ({
 
   useEffect(() => {
     if (embedFilesRes?.isSuccess) {
-      updateS3Keys(s3Keys);
-      upgradeKnowledge
-        ? navigate(TEST_AGENT_ROUTES.AGENT_TRAINING.path)
-        : navigate(BUILD_KNOWLEDGE_ROUTES.AGENT_TRAINING.path);
+      // Start training polling instead of navigating
+      startTrainingPolling();
+      console.log('test: api success');
     } else if (embedFilesRes?.isError) {
-      upgradeKnowledge
-        ? navigate(TEST_AGENT_ROUTES.AGENT_TRAINING.path)
-        : navigate(BUILD_KNOWLEDGE_ROUTES.AGENT_TRAINING.path);
+      setIsTraining(false);
+      toast.error('Failed to start agent training');
     }
-  }, [embedFilesRes, navigate]);
+  }, [embedFilesRes, startTrainingPolling]);
+
+  // Handle indexing status polling response
+  useEffect(() => {
+    if (getIndexingStatusRes?.isSuccess && getIndexingStatusRes?.data) {
+      const allIndexed = getIndexingStatusRes.data.data.every((item) =>
+        item.tags.some((tag) => tag.Key === 'indexed' && tag.Value === 'true')
+      );
+
+      if (allIndexed) {
+        if (intervalRef.current) clearInterval(intervalRef.current);
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        setTrainingCompleted(true);
+        toast.success('Agent training completed successfully!');
+      }
+    } else if (getIndexingStatusRes?.isError) {
+      console.log('Indexing status error:', getIndexingStatusRes.error);
+    }
+  }, [getIndexingStatusRes]);
+
+  // Cleanup intervals on unmount
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
 
   useEffect(() => {
-    fetchFiles();
+    fetchFilesReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        documentType: 'knowledge',
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!isEmpty(files)) uploadFilesToS3();
   }, [files]);
 
+  const onUseSampleFile = async () => {
+    try {
+      const fileName = `${workspaceData?.industry}.txt`;
+      const fileUrl = `https://zotok-marketing.s3.ap-south-1.amazonaws.com/bot-traning-files/${fileName}`;
+
+      // Fetch the file from the URL
+      const response = await fetch(fileUrl);
+      if (!response.ok) {
+        throw new Error('Failed to fetch sample file');
+      }
+
+      const blob = await response.blob();
+      const file = new File([blob], fileName, {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      });
+
+      setFiles([file]);
+    } catch (error) {
+      toast.error('Failed to load sample file');
+      console.error('Error loading sample file:', error);
+    }
+  };
+
   useEffect(() => {
     if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
-      setKnowledgeFiles(
-        fetchFilesRes?.data?.data?.files?.filter(
-          (item) => item?.name !== 'readMe.txt'
-        )
+      const filteredFiles = fetchFilesRes?.data?.data?.files?.filter(
+        (item) => item?.name !== 'readMe.txt'
       );
+
+      // Set initial file count on first load when upgradeKnowledge is true
+      if (initialFileCount === null && searchParams.get('upgrade')) {
+        setInitialFileCount(filteredFiles?.length || 0);
+      }
+
+      setKnowledgeFiles(filteredFiles);
     }
-  }, [fetchFilesRes]);
+  }, [
+    fetchFilesRes?.data,
+    fetchFilesRes?.isSuccess,
+    searchParams.get('upgrade'),
+  ]);
 
   useEffect(() => {
     if (fileActionRes?.isSuccess) {
@@ -229,7 +350,10 @@ export const useUploadKnowledge = ({
             break;
           case 'delete':
             toast.success('Deleted Successfully');
-            fetchFiles();
+            // Add a small delay to ensure server has processed the delete
+            setTimeout(() => {
+              fetchFiles();
+            }, 500);
             break;
           default:
             break;
@@ -238,8 +362,17 @@ export const useUploadKnowledge = ({
     }
   }, [fileActionRes]);
 
+  let isUploadAndTrainAgentDisabled = false;
+
+  // Check if this is an upgrade flow and no new files have been added
+  if (searchParams.get('upgrade') && initialFileCount !== null) {
+    const currentFileCount = knowledgeFiles.length;
+    // Disable button if no new files have been added since initial load
+    isUploadAndTrainAgentDisabled = currentFileCount <= initialFileCount;
+  }
+
   return {
-    areFilesBeingFetched: fetchFilesRes?.isLoading,
+    areFilesBeingFetched: fetchFilesRes?.isLoading || isFileUploading,
     deleteKnowledgeFile,
     downloadKnowledgeFile,
     goBack,
@@ -250,5 +383,9 @@ export const useUploadKnowledge = ({
     navigateToTestAgent,
     startAgentTraining,
     viewKnowledgeFile,
+    onUseSampleFile,
+    isTraining,
+    trainingCompleted,
+    isUploadAndTrainAgentDisabled,
   };
 };

@@ -1,0 +1,22 @@
+.generating-pdf-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  padding: 48px;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+
+  &-animation {
+    width: 195px;
+    height: 179px;
+  }
+
+  &-text {
+    color: #091e42;
+    font-size: 20px;
+    text-align: center;
+  }
+}

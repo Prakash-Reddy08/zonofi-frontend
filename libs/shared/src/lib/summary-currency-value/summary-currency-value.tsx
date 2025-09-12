@@ -10,9 +10,34 @@ interface SummaryCurrencyValue {
   popupLabel: string;
 }
 
+export function formatIndianCurrencyShort(num: number): string {
+  const absoluteNum = Math.abs(num);
+
+  let formatted = '';
+  let suffix = '';
+
+  if (absoluteNum >= 1_00_00_000) {
+    // Crores
+    formatted = (num / 1_00_00_000).toFixed(2);
+    suffix = 'Cr';
+  } else if (absoluteNum >= 1_00_000) {
+    // Lakhs
+    formatted = (num / 1_00_000).toFixed(2);
+    suffix = 'L';
+  } else if (absoluteNum >= 1_000) {
+    // Thousands
+    formatted = (num / 1_000).toFixed(2);
+    suffix = 'K';
+  } else {
+    // Less than 1000
+    formatted = num.toFixed(2);
+  }
+
+  return `₹${formatted}${suffix}`;
+}
 const getAmountFormatted = (amt?: number | null) => {
   if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
-    return currencyFormat.format(amt);
+    return '₹' + formatIndianCurrencyShort(amt);
   }
   return '₹0';
 };
@@ -33,11 +58,11 @@ export const SummaryCurrencyValue: React.FC<SummaryCurrencyValue> = ({
         }}
         className=" seller-font-size-heading-large"
       >
-        {currencyFormatNotation?.format(value ? value?.toString() : '0')}
+        {formatIndianCurrencyShort(value || 0)}
       </span>
       <TogglePopUp
         heading={popupLabel}
-        value={getAmountFormatted(value) ?? '0'}
+        value={value ? '₹' + value?.toString() : '0'}
       />
     </div>
   );

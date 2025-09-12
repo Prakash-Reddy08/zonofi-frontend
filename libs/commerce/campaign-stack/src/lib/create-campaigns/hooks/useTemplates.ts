@@ -10,11 +10,12 @@ import {
   updateSearchActive,
   updateSearchKey,
   dispatch,
+  CampaignActionType,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
 import _ from 'lodash';
-export const useTemplates = () => {
+export const useTemplates = (actionType: CampaignActionType) => {
   const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
     useGetCampaignCustomTemplatesMutation();
 
@@ -35,7 +36,9 @@ export const useTemplates = () => {
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
   React.useEffect(() => {
-    getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
+    if (actionType === CampaignActionType.TEMPLATE_VIEW) {
+      getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
+    }
   }, []);
   const templates = [
     SelectedTemplate.ALL,
@@ -49,12 +52,16 @@ export const useTemplates = () => {
     selectedLanguage: string,
     searchKey: string
   ) => {
+    const approvedCampaigns =
+      getCustomTemplatesResponse?.data?.filter(
+        (x) => x?.status !== 'REJECTED'
+      ) ?? [];
     let dataToUse =
       templateType === SelectedTemplate.CUSTOM
-        ? getCustomTemplatesResponse?.data?.filter((x) => x?.isCustomized)
+        ? approvedCampaigns?.filter((x) => x?.isCustomized)
         : templateType === SelectedTemplate.ALL
-        ? getCustomTemplatesResponse?.data
-        : getCustomTemplatesResponse?.data?.filter((x) => !x?.isCustomized);
+        ? approvedCampaigns
+        : approvedCampaigns?.filter((x) => !x?.isCustomized);
 
     const data =
       dataToUse?.map((campaign) => {
@@ -104,13 +111,19 @@ export const useTemplates = () => {
             const carouselBody_ = x?.components?.find(
               (y) => y?.type === 'BODY'
             );
+
             const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
+            const carouselButtons =
+              x?.components
+                ?.find((y) => y?.type === 'BUTTONS')
+                ?.buttons?.map((x) => x?.text) ?? [];
             const productDescription =
               x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
 
             return {
               imgUrl,
               productDescription: productDescription,
+              carouselButtons,
               messages: bodyTextValues?.map((x, index) => ({
                 id: `message${index}`,
                 value: x,
@@ -118,26 +131,21 @@ export const useTemplates = () => {
             };
           }) ?? [];
 
-        const messages = campaignBody?.example?.body_text?.[0]
-          ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-              id: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : CampaignMessage.CUSTOM_MESSAGE,
-              value: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : '',
-              msgId: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : `customTemplate${index}`,
-              isActive: false,
-            }))
-          : [];
+        const messages = (bodyTextValues ?? []).map((value, index) => {
+          const key = value.replace(/^{{|}}$/g, '');
+
+          const isPredefined = Object.values(CampaignMessage).includes(
+            key as CampaignMessage
+          );
+
+          return {
+            id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
+            value: isPredefined ? key : '',
+            msgId: isPredefined ? key : `customTemplate${index}`,
+            isActive: false,
+          };
+        });
+
         const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
         return {
           campaignTitle: convertKebabToRegular(

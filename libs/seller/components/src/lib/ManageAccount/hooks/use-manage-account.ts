@@ -132,13 +132,13 @@ export const useManageAccount = () => {
           dispatch(removeCustomerThreads());
           toastMsg = 'All Customers has been Deleted';
         } else if (currentSubType === DataFlushEnum.TRAILCUSTOMERS) {
-          toastMsg = 'Trail Customers has been Deleted';
+          toastMsg = 'Trial Customers has been Deleted';
         }
       } else if (currentSelection === DataFlushEnum.PRODUCTS) {
         if (currentSubType === DataFlushEnum.ALLPRODUCTS) {
           toastMsg = 'All Products has been Deleted';
         } else if (currentSubType === DataFlushEnum.TRAILPRODUCTS) {
-          toastMsg = 'Trail Products has been Deleted';
+          toastMsg = 'Trial Products has been Deleted';
         }
       } else if (currentSelection === DataFlushEnum.ALLDATA) {
         toastMsg = 'All Data has been Deleted';

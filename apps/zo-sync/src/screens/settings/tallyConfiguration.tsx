@@ -4,6 +4,25 @@ import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
 import { ZO_SVGS } from '../../assets/svg';
 
+const AlterIdWarningTooltip: React.FC<{
+  isVisible: boolean;
+  onClose: () => void;
+}> = ({ isVisible, onClose }) => {
+  if (!isVisible) return null;
+
+  return (
+    <div className="alter-id-warning-tooltip" onClick={onClose}>
+      <div className="tooltip-content">
+        <span className="warning-icon">⚠️</span>
+        <span className="warning-text">
+          Warning: Changing Alter ID may affect synced data. Proceed with
+          caution.
+        </span>
+      </div>
+    </div>
+  );
+};
+
 interface Props {
   config: any;
   voucherStartDate: Date | null;
@@ -58,8 +77,32 @@ const TallyConfiguration: React.FC<Props> = ({
   handleInvoicedFolderChange,
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
+  const [showAlterIdWarning, setShowAlterIdWarning] = useState(false);
+  const [warningTimeout, setWarningTimeout] = useState<NodeJS.Timeout | null>(
+    null
+  );
+
   const lastYear = new Date();
   lastYear.setFullYear(lastYear.getFullYear() - 2);
+
+  const showWarning = () => {
+    clearTimeout(warningTimeout);
+    setShowAlterIdWarning(true);
+    setWarningTimeout(setTimeout(() => setShowAlterIdWarning(false), 3000));
+  };
+
+  const handleAlterIdChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    showWarning();
+    onChangeVal(e.target.name, e.target.value);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (warningTimeout) {
+        clearTimeout(warningTimeout);
+      }
+    };
+  }, [warningTimeout]);
 
   const CustomDateInput = React.forwardRef(
     ({ value, onClick, displayValue, configKey }: any, ref) => (
@@ -104,6 +147,10 @@ const TallyConfiguration: React.FC<Props> = ({
 
   return (
     <>
+      <AlterIdWarningTooltip
+        isVisible={showAlterIdWarning}
+        onClose={() => setShowAlterIdWarning(false)}
+      />
       <div className="tallySettingTopSectioon">
         <h3 className="head">Sync details</h3>
         <div className="tallyDetails">
@@ -307,11 +354,10 @@ const TallyConfiguration: React.FC<Props> = ({
                 <input
                   type="text"
                   id="productAlterId"
+                  name="productAlterId"
                   placeholder="Enter"
                   value={config?.productAlterId}
-                  onChange={(e) =>
-                    onChangeVal('productAlterId', e?.target?.value)
-                  }
+                  onChange={handleAlterIdChange}
                   disabled={
                     !config?.isProductMaster || config?.isVoucherProductMaster
                   }
@@ -417,7 +463,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="masterAlter">
+              {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
@@ -429,17 +475,16 @@ const TallyConfiguration: React.FC<Props> = ({
                 <input
                   type="text"
                   id="voucherProductAlterID"
+                  name="voucherProductAlterID"
                   placeholder="Enter"
                   value={config?.voucherProductAlterID}
-                  onChange={(e) =>
-                    onChangeVal('voucherProductAlterID', e?.target?.value)
-                  }
+                  onChange={handleAlterIdChange}
                   disabled={!config.isVoucherProductMaster}
                   className={
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
                   }
                 />
-              </div>
+              </div> */}
             </div>
             <div
               className="line"
@@ -558,11 +603,10 @@ const TallyConfiguration: React.FC<Props> = ({
                 <input
                   type="text"
                   id="customerAlterId"
+                  name="customerAlterId"
                   placeholder="Enter"
                   value={config?.customerAlterId}
-                  onChange={(e) =>
-                    onChangeVal('customerAlterId', e?.target?.value)
-                  }
+                  onChange={handleAlterIdChange}
                   disabled={
                     !config.isCustomerMaster || config?.isVoucherCustomerMaster
                   }
@@ -671,7 +715,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="masterAlter">
+              {/* <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
@@ -683,17 +727,16 @@ const TallyConfiguration: React.FC<Props> = ({
                 <input
                   type="text"
                   id="voucherCustomerAlterId"
+                  name="voucherCustomerAlterId"
                   placeholder="Enter"
                   value={config?.voucherCustomerAlterId}
-                  onChange={(e) =>
-                    onChangeVal('voucherCustomerAlterId', e?.target?.value)
-                  }
+                  onChange={handleAlterIdChange}
                   disabled={!config.isVoucherCustomerMaster}
                   className={
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
                   }
                 />
-              </div>
+              </div> */}
             </div>
             <div
               className="line"
@@ -809,11 +852,10 @@ const TallyConfiguration: React.FC<Props> = ({
                 <input
                   type="text"
                   id="voucherAlterId"
+                  name="voucherAlterId"
                   placeholder="Enter"
                   value={config?.voucherAlterId}
-                  onChange={(e) =>
-                    onChangeVal('voucherAlterId', e?.target?.value)
-                  }
+                  onChange={handleAlterIdChange}
                   disabled={!config.isSyncVoucher}
                   className={!config.isSyncVoucher ? 'disabled-field' : ''}
                 />
@@ -891,14 +933,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   placeholder="Enter batch size"
                   value={config?.batchSize || ''}
                   onChange={(e) => {
-                    const numericValue = Math.min(
-                      parseInt(e.target.value) || 0,
-                      5000
-                    );
+                    const inputValue = parseInt(e.target.value) || 0;
+                    const numericValue = Math.min(inputValue, 2000);
                     setBatchSizeError(
-                      numericValue > 5000
-                        ? 'Batch size cannot exceed 5000.'
-                        : ''
+                      inputValue > 2000 ? 'Batch size cannot exceed 2500.' : ''
                     );
                     onChangeVal('batchSize', numericValue);
                   }}
@@ -1019,6 +1057,21 @@ const TallyConfiguration: React.FC<Props> = ({
               </div>
             </div>
           </div>
+        </div>
+      </div>
+      <div className="tallySettingTopSectioon">
+        <h3 className="head">Logs</h3>
+        <div className="form-group rotate arrow" style={{ width: '360px' }}>
+          <label htmlFor="logRotation">Log Rotation Policy:</label>
+          <select
+            id="logRotation"
+            value={config?.logRotation}
+            onChange={(e) => onChangeVal('logRotation', e.target.value)}
+          >
+            <option value="7">7 days</option>
+            <option value="15">15 days</option>
+            <option value="30">30 days</option>
+          </select>
         </div>
       </div>
       <div className="savebutton">

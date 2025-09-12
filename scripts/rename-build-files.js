@@ -1,45 +1,51 @@
-const fs = require('fs');
+const fs = require('fs/promises');
 const path = require('path');
 
 const appName = process.argv[2];
 
-let directoryPath;
-if (appName === 'web-app') {
-  directoryPath = `./dist/apps/web-app`;
-} else if (appName === 'gandalf') {
-  directoryPath = `./dist/apps/gandalf-web-app/assets`;
-} else if (appName === 'zotok-seller-app') {
-  directoryPath = `./dist/apps/zotok-seller-app/assets`;
-} else {
-  directoryPath = `./dist/apps/${appName}-web-app`;
+if (!appName) {
+  console.error('❌ Please provide the app name as an argument.');
+  process.exit(1);
 }
 
-fs.readdir(directoryPath, (err, files) => {
-  if (err) {
-    console.error('Error reading directory:', err);
-    return;
-  }
+let directoryPath = [];
+if (appName === 'web-app') {
+  directoryPath.push(path.resolve('./dist/apps/web-app'));
+} else if (appName === 'gandalf') {
+  directoryPath.push(path.resolve('./dist/apps/gandalf-web-app/assets'));
+} else if (appName === 'seller-hub-app') {
+  directoryPath.push(path.resolve('./dist/apps/seller-hub-app/assets'));
+  directoryPath.push(path.resolve('./dist/apps/seller-hub-app'));
+} else {
+  directoryPath.push(path.resolve(`./dist/apps/${appName}-web-app`));
+}
 
-  files.forEach((file) => {
-    const filePath = path.join(directoryPath, file);
+async function renameGzFilesInDir(dir) {
+  try {
+    const files = await fs.readdir(dir);
 
-    // Check if the file has a '.gz' extension
-    if (path.extname(file).toLowerCase() === '.gz') {
-      console.log(file);
-      const fileNameWithoutExtension = path.parse(file).name;
+    for (const file of files) {
+      if (path.extname(file).toLowerCase() === '.gz') {
+        const gzPath = path.join(dir, file);
+        const targetPath = path.join(dir, path.basename(file, '.gz'));
 
-      // Rename the file without the extension
-      fs.rename(
-        filePath,
-        path.join(directoryPath, fileNameWithoutExtension),
-        (err) => {
-          if (err) {
-            console.error(`Error renaming ${file}:`, err);
-          } else {
-            console.log(`Renamed ${file} to ${fileNameWithoutExtension}`);
-          }
+        try {
+          await fs.rename(gzPath, targetPath);
+          console.log(`✅ Renamed ${file} → ${path.basename(targetPath)}`);
+        } catch (err) {
+          console.error(`❌ Error renaming ${file}:`, err);
         }
-      );
+      }
     }
-  });
-});
+  } catch (err) {
+    console.error(`❌ Error reading directory "${dir}":`, err);
+  }
+}
+
+async function run() {
+  for (const dir of directoryPath) {
+    await renameGzFilesInDir(dir);
+  }
+}
+
+run();

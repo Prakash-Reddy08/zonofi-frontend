@@ -5,7 +5,11 @@ import {
 } from '../helpers/tally-voucher-customer-payload';
 import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
 import moment from 'moment';
-import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+import {
+  replaceXmlSpecialCharacters,
+  addLedgerTags,
+  sanitizeCompanyName,
+} from '../helpers/xml-helpers';
 interface TallyVoucherCustomersAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
   hostname: string;
@@ -30,7 +34,8 @@ export const TallyVoucherCustomersAPI = async ({
   let groupNames = null;
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
-
+  const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
+  const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
   console.log('newFromDate', newFromDate);
 
@@ -38,11 +43,9 @@ export const TallyVoucherCustomersAPI = async ({
     //@ts-ignore
     voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
       hostname,
-      xmlReqData: tallyCustomersGroupRequestPayload(
-        companyName || pref?.settings?.currentSyncCompany
-      ),
-      workspaceId,
-      companyGuid,
+      xmlReqData: tallyCustomersGroupRequestPayload(replacedCompanyName),
+      workspaceId: pref?.userData?.workspaceId,
+      companyGuid: replacedCompanyName,
     });
 
     console.log(
@@ -56,7 +59,7 @@ export const TallyVoucherCustomersAPI = async ({
       getTallyVoucherCustomer(
         newFromDate,
         VOUCHERS_CUSTOMERS_ALTERID,
-        companyName || pref?.settings?.currentSyncCompany
+        replacedCompanyName
       )
     );
 
@@ -66,14 +69,15 @@ export const TallyVoucherCustomersAPI = async ({
       xmlReqData: getTallyVoucherCustomer(
         newFromDate,
         VOUCHERS_CUSTOMERS_ALTERID,
-        companyName || pref?.settings?.currentSyncCompany
+        replacedCompanyName
       ),
-      workspaceId,
-      companyGuid,
+      workspaceId: pref?.userData?.workspaceId,
+      companyGuid: replacedCompanyName,
     });
 
     if (response) {
       VoucherCustomersResponse = await replaceXmlSpecialCharacters(response);
+      VoucherCustomersResponse = addLedgerTags(VoucherCustomersResponse);
     }
 
     console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);

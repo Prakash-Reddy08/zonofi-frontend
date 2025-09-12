@@ -1,0 +1,64 @@
+export interface Company {
+  name: string;
+  guid: string;
+}
+
+export interface SyncConfirmation {
+  open: boolean;
+  type: 'order' | 'importData';
+}
+
+export interface Preferences {
+  settings?: {
+    companyName?: string;
+    companyGuid?: string;
+    companyNamePrev?: string;
+    companyGuidPrev?: string;
+    ipAddress?: string;
+    port?: string;
+    syncType?: string;
+    isInvoicedDocuments?: boolean;
+    isProductMaster?: boolean;
+    isCustomerMaster?: boolean;
+    isVoucherProductMaster?: boolean;
+    isVoucherCustomerMaster?: boolean;
+    isSalesOrder?: boolean;
+    latestAuditLogDate?: number;
+    salesOrderDate?: number;
+    disconnectedCompanies?: Company[];
+  };
+  userData?: {
+    workspaceId?: string;
+    selectedErpType?: string;
+    code?: string;
+  };
+}
+
+export interface SalesOrder {
+  id: number;
+  poFileId: string;
+  date: string;
+  state: string;
+  userType: string;
+  documentDate: string;
+  customerCode: string;
+  customerFirmName: string;
+  subTotal: number;
+  subTotalWithTax: number;
+  taxAmount: number;
+  total: number;
+  totalWithTax: number;
+  cfaCode: string;
+  refOrderNumber: string;
+  totalQuantity: number;
+  discount: number;
+  customerPhoneNumber: string;
+  poNumber: string;
+  lines: any[];
+  auditLogData?: {
+    auditLogTimestamp: number;
+  };
+  status?: string;
+  syncType?: string;
+  error?: string;
+}

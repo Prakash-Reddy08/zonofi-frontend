@@ -8,7 +8,7 @@ import {
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Animated } from 'react-native';
-import { TopHeader } from '../DistributorHome/TopHeader';
+import { TopHeader } from '../TopHeader/TopHeader';
 import { LatestActivityReport } from '../LatestActivityReport/LatestActivityReport';
 import './CompanyHome.scss';
 import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';

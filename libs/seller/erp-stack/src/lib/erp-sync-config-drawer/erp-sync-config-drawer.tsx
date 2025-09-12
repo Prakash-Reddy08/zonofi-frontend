@@ -6,7 +6,7 @@ import { Configure } from './views/configure';
 import { Mapping } from './views/mapping';
 import { Download } from './views/download';
 import './erp-sync-config-drawer.scss';
-import { MasterEnum } from '../integration-detail/integration-detail';
+import { MasterEnum } from '@zonofi/seller-rtk-store';
 
 interface ErpSyncConfigDrawerProps {
   open: boolean;

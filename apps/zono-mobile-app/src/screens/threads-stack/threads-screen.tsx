@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   BottomNavigationStackNavProps,
   ScreenWrapper,
@@ -77,6 +77,12 @@ export const ThreadsScreen: React.FC<
   const handleActiveCheckinModal = () => {
     ref.current?.onOpenActiveCheckInModal();
   };
+
+  useEffect(() => {
+    if (route.params.newCustomer) {
+      ref.current?.onCustomerSuccessModal(route.params.newCustomer);
+    }
+  }, [route.params]);
 
   return (
     <ScreenWrapper

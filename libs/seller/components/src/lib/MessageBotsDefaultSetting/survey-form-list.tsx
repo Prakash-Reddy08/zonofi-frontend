@@ -53,24 +53,24 @@ export const SurveyFormList: React.FC<SurveyFormListProps> = ({
     });
   }, [searchText, pageNo]);
   useEffect(() => {
-    setSelectedData(selectedSurveyFormList);
+    setSelectedData(selectedSurveyFormList || []);
   }, [selectedSurveyFormList]);
-  //   useEffect(() => {
-  //     if (!searchText) return () => {};
-  //     setPageNo(1);
-  //     const timer = setTimeout(() => {
-  //       surveyFormsListAPI({
-  //           params: {
-  //         workspaceId: workspaceId,
-  //           sellerWorkspaceId: workspaceId,
-  //           searchKey: searchText,
-  //           pageNo: 1,
-  //           pageSize: 20,
-  //         },
-  //       });
-  //     }, 400);
-  //     return () => clearTimeout(timer);
-  //   }, [searchText]);
+  useEffect(() => {
+    if (!searchText) return () => {};
+    setPageNo(1);
+    const timer = setTimeout(() => {
+      surveyFormsListAPI({
+        params: {
+          workspaceId: workspaceId,
+          sellerWorkspaceId: workspaceId,
+          searchKey: searchText,
+          pageNo: 1,
+          pageSize: 20,
+        },
+      });
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchText]);
 
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
@@ -106,7 +106,7 @@ export const SurveyFormList: React.FC<SurveyFormListProps> = ({
     ) {
       setDynamicSegmentsData((prevData) => ({
         ...surveyFormsListAPIResponse?.data,
-        segments: [
+        data: [
           ...(surveyFormsListAPIResponse?.originalArgs?.params?.pageNo === 1
             ? []
             : prevData?.data || []),
@@ -122,7 +122,7 @@ export const SurveyFormList: React.FC<SurveyFormListProps> = ({
         <img src={SHARED_SVGS.CloseIconNew} alt="" onClick={onClose} />
       </div>
       <div className="survey-form-container-content">
-        {/* <div className="survey-form-container-content-search-container">
+        <div className="survey-form-container-content-search-container">
           <ZoInputText
             placeholder="Search dynamic segment"
             startAdornment={<img src={SHARED_SVGS.searchIcon} alt="" />}
@@ -135,7 +135,7 @@ export const SurveyFormList: React.FC<SurveyFormListProps> = ({
             name=""
             onBlur={() => {}}
           />
-        </div> */}
+        </div>
         <div className="survey-form-container-content-segments">
           {surveyFormsListAPIResponse?.isLoading ? (
             <TableSkeleton columnCount={3} />

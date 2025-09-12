@@ -9,6 +9,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+
   &-campaign-page {
     display: flex;
     flex: 1;
@@ -63,14 +64,14 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    flex: 0.5;
+    scrollbar-width: none;
   }
 
   display: flex;
   flex-direction: column;
   gap: 8px;
   overflow-y: scroll;
-  padding-bottom: 60px;
+
   &-card {
     flex-direction: column;
     padding: 16px;
@@ -122,6 +123,7 @@
   padding-left: 12px;
   border-radius: 8px;
   width: 100%;
+
   &-categories {
     display: flex;
     flex-direction: row;
@@ -153,7 +155,6 @@
 }
 
 .campaign-mobile-preview {
-  flex: 0.5;
   display: flex;
   justify-content: center;
 
@@ -162,30 +163,32 @@
     flex-direction: column;
     gap: 8px;
     width: 92%;
-    margin-left: 10px;
     overflow-wrap: anywhere;
     height: max-content;
     background-color: #ffffff;
     box-shadow: 0px 1px 0.5px #0b141a21;
     border-radius: 8px 8px 8px 0px;
+    overflow: hidden;
   }
 
   &-img {
-    border-radius: 8px;
-    margin-left: 8px;
-    margin-right: 8px;
-    margin-top: 10px;
-    background-color: #ebf6fd;
+    border-radius: 6px;
+    margin-left: 4px;
+    margin-right: 4px;
+    margin-top: 4px;
+    background-color: #F5F5F5;
     display: flex;
     align-items: center;
-    border: 1px dashed #cfd3d8;
+    border: 0px dashed #cfd3d8;
     justify-content: center;
   }
+
   &-hr-line {
     background-color: #0b141a21;
     height: 1px;
     width: 100%;
   }
+
   &-bottom-button {
     color: #2abb7f;
     height: 28px;
@@ -196,15 +199,18 @@
     cursor: default;
   }
 }
+
 .campaign-mobile-preview-carousel-name {
   border-radius: 12px 12px 12px 0px;
   box-shadow: 0px 1px 0px 0px rgba(0, 0, 0, 0.16);
   padding: 12px;
   margin-bottom: 4px;
+  margin-right: 12px;
   background-color: #fff;
 }
+
 .campaign-mobile-preview-carousel-container {
   display: flex;
   overflow: scroll;
-  max-width: 320px;
+  scrollbar-width: none;
 }

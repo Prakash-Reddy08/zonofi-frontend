@@ -1,0 +1,116 @@
+.sales-team-container {
+  background-color: #fff;
+  border-radius: 8px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-top: 4px;
+
+  &-table {
+    display: flex;
+  }
+}
+
+.sales-team-container-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &-right {
+    display: flex;
+    flex-direction: column;
+
+    &-name {
+      color: #262626;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    &-below {
+      display: flex;
+      flex-direction: row;
+      color: #8c8c8c;
+      gap: 2px;
+      font-size: 12px;
+      line-height: 16px;
+    }
+  }
+}
+
+.sales-team-text {
+  color: #595959;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sales-team-role {
+  display: flex;
+  padding: 2px 4px;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  border-radius: 4px;
+  color: #262626;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.sales-team-beat-plan {
+  color: #32a7e8;
+  line-height: 16px;
+  text-align: center;
+  font-size: 12px;
+  cursor: pointer;
+
+  &-count {
+    font-size: 12px;
+  }
+}
+
+.fixActionColumn.product-data-table.tour-campaign-data-table .generic-table.table tr td:first-child {
+  padding-left: 28px !important;
+}
+
+.fixActionColumn.product-data-table.tour-campaign-data-table {
+  height: 92vh !important;
+}
+
+
+.sales-team-loader-container {
+  flex: 1;
+  display: flex;
+}
+
+.sales-team-assign-plan-container {
+  display: flex;
+  flex-direction: column;
+  padding: 2px;
+  gap: 4px;
+  box-shadow: 1px 4px 8px #ccc;
+  background: white;
+
+  &-each {
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
+  }
+}
+
+span.last-update-section {
+  display: flex;
+  flex-direction: column;
+
+  .date {
+    color: #262626;
+  }
+
+  .time {
+    color: #8c8c8c;
+    font-size: 12px;
+  }
+}

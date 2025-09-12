@@ -69,6 +69,22 @@ export interface BulkImportDataResponse {
   dateFilter?: string[];
 }
 
+export interface BeatPlanSchedules {
+  id: string;
+  customerName: string;
+  customerId?: boolean;
+  routeName: any;
+  routeId: any;
+  scheduledDate: string;
+  createdAt: string;
+  updatedAt: string;
+  beatPlanId: string;
+  upload_status: any;
+  toBeProcessed: boolean;
+  mdmerror?: BulkImportDataMdmerror;
+  scheduleStatus?: string;
+}
+
 export interface BulkImportDataRecord {
   id: string;
   name: string;
@@ -265,6 +281,15 @@ export interface BulkImportDataRecord {
   email?: string;
   cityName?: string;
   postalCode?: string;
+  beatPlanSchedules?: BeatPlanSchedules[];
+  teamMemberName?: string;
+  teamMemberId?: string;
+  beatType?: string;
+  headDivisionCode?: string;
+  fromDate?: string;
+  toDate?: string;
+  openingBalance?: number;
+  closingBalance?: number;
 }
 
 export interface ERPMappingSuggested {
@@ -615,6 +640,7 @@ export interface ERPUploadBatchUpdateRequest {
     mapping_criteria?: any;
     mapping_selected?: any;
     toBeProcessed: boolean;
+    beatPlanSchedules?: Partial<BeatPlanSchedules>[];
   }[];
   params: {
     isConfirmed: boolean;
@@ -836,6 +862,8 @@ export interface GetErpColumnMappingRequest {
     erpSyncBatchId?: string;
     workspaceId: string;
     master: string;
+    beatPlanType?: string;
+    headerRowNumber?: number;
   };
 }
 
@@ -847,7 +875,7 @@ export interface GetErpColumnMappingResponse {
   workspaceId: string;
   master: string;
   erpSystemId: string;
-  masterColumnNames: string[];
+  masterColumnNames: Record<string, string>;
   columnMapping:
     | CustomerMasterColumnsForMapping
     | ProductMasterColumnsForMapping
@@ -859,6 +887,7 @@ export interface GetErpColumnMappingResponse {
   mandatoryColumns: MandatoryColumns;
   fileColumnNames: string[];
   fileData: any[];
+  headerRowNumber?: number;
 }
 
 export interface MappedFields {
@@ -882,6 +911,8 @@ export interface UpdateColumnMappingRequest {
       | LedgerMasterColumnsForMapping;
     companyCode: string;
     notMappedFields?: string[];
+    customAttributes?: Record<any, string>;
+    headerRowNumber?: number;
   };
   params: {
     erpSyncBatchId?: string;
@@ -899,6 +930,9 @@ export const codeToMaster = {
   PriceList: 'PRICE_LIST',
   Order: 'CART_INBOUND',
   Cfa: 'CFA_MASTER',
+  BeatPlan: 'BEATPLAN_MASTER',
+  Division: 'DIVISION_MASTER',
+  TrialBalance: 'TRIALBALANCE_MASTER',
 };
 
 export const mastersToCode = {
@@ -908,6 +942,10 @@ export const mastersToCode = {
   LEDGER_DETAILS: 'Ledger',
   PRICE_LIST: 'PriceList',
   CFA_MASTER: 'Cfa',
+  BEATPLAN_MASTER: 'BeatPlan',
+  DIVISION_MASTER: 'Division',
+  TRIALBALANCE_MASTER: 'TrialBalance',
+  CART_INBOUND: 'Order',
 };
 
 export interface ListData {
@@ -953,6 +991,10 @@ export interface UpdateErpSyncSettingsRequest {
     };
     priceLevel?: string;
     includeProductCategories?: boolean;
+    orderStatus?: {
+      Approved: boolean;
+      SubmittedByCustomer: boolean;
+    };
   };
 }
 
@@ -969,6 +1011,10 @@ export interface GetErpSyncSettingResponse {
     syncType: string;
     filesPath: string;
     frequency: string;
+  };
+  orderStatus: {
+    Approved: boolean;
+    SubmittedByCustomer: boolean;
   };
   priceLevel: string;
   erpSystemCode: string;
@@ -989,6 +1035,8 @@ export enum AppListCodes {
 
 export interface GetAppsListResponse {
   apps: AppTabList[];
+  invoiceUploaded?: boolean;
+  lastUpdatedAt?: string;
 }
 
 export interface AppTabList {
@@ -1048,6 +1096,7 @@ export interface GetCredentialsResponse {
     createdAt: string;
     updatedAt: string;
     clientId: string;
+    clientSecret: string;
     userId: string;
     teamMember?: {
       employeeName: string;
@@ -1092,4 +1141,118 @@ export interface DeleteApiKeyResponse {
     error: string;
     statusCode: number;
   };
+}
+
+export enum MasterEnum {
+  'BATCH_MASTER' = 'BATCH_MASTER',
+  'CFA_MASTER' = 'CFA_MASTER',
+  'CUSTOMER_MASTER' = 'CUSTOMER_MASTER',
+  'DIVISION_MASTER' = 'DIVISION_MASTER',
+  'HEADER_DIVISION_MASTER' = 'Head HEADER_DIVISION_MASTER',
+  'PRODUCT_MASTER' = 'PRODUCT_MASTER',
+  'LEDGER_DETAILS' = 'LEDGER_DETAILS',
+  'ORDER_INBOUND' = 'ORDER_INBOUND',
+  'RETURN_ORDER_INBOUND' = 'RETURN_ORDER_INBOUND',
+  'INVOICE_INBOUND' = 'INVOICE_INBOUND',
+  'PRICE_LIST' = 'PRICE_LIST',
+  'CART_INBOUND' = 'CART_INBOUND',
+  'BEATPLAN_MASTER' = 'BEATPLAN_MASTER',
+  'TRIALBALANCE_MASTER' = 'TRIALBALANCE_MASTER',
+}
+
+export interface UploadInvoicePdfTemplateRequest {
+  sellerWorkspaceId: string;
+  body: FormData;
+  params: {
+    companyCode: string;
+  };
+}
+
+export interface GetInvoicePdfTemplateResponse {
+  workspaceId: string;
+  mappings: {
+    value: string;
+    regex: string;
+    coordinates: Coordinates;
+    percentages: Percentages;
+    page: number;
+    fieldName: string;
+  }[];
+  updatedAt: string;
+  fileUrl: string;
+  pdfParsingFields: {
+    'Customer Name': Array<string>;
+    'Invoice Date': Array<string>;
+    'Due Date': Array<string>;
+    'Invoice Amount': Array<string>;
+    'Invoice Number': Array<string>;
+  };
+}
+export interface GetInvoicePdfTemplateRequest {
+  sellerWorkspaceId: string;
+}
+export interface GetPdfCoordinatesRequest {
+  sellerWorkspaceId: string;
+  body: {
+    fieldName: string;
+    regex: string;
+    isCustomRegex?: boolean;
+  };
+  category?: string;
+}
+export interface GetPdfCoordinatesResponse {
+  matches: {
+    value: string;
+    regex: string;
+    coordinates: Coordinates;
+    percentages: Percentages;
+    page: number;
+  }[];
+}
+
+export interface UpdateInvoicePdfTemplateMappingRequest {
+  workspaceId: string;
+  body: {
+    fields: {
+      fieldName: string;
+      page: number;
+      value: string;
+      coordinates: Coordinates;
+      percentages: Percentages;
+      regex: string;
+    }[];
+  };
+}
+
+export interface Coordinates {
+  x0: number;
+  top: number;
+  x1: number;
+  bottom: number;
+}
+
+export interface Percentages {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+export interface GetSFTPCredentialsResponse {
+  host: string;
+  port: number;
+  username: string;
+}
+
+export interface GetColumnMappingStatusResponse {
+  structuredColumnMappingStats: {
+    master: MasterEnum;
+    totalColumns: number;
+    mappedColumns: number;
+    unmappedColumns: number;
+    isMapped: boolean;
+  }[];
+  unstructuredColumnMappingStats: {
+    master: MasterEnum;
+    isMapped: boolean;
+  }[];
 }

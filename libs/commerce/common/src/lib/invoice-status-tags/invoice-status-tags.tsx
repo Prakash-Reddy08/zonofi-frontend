@@ -31,7 +31,7 @@ export const InvoiceStatusTags: React.FC<InvoiceStatusTagsProps> = ({
       <Text
         style={[
           styles.tagText,
-          { color: color, fontSize, ...theme.fontConfig.bold },
+          { color: color, fontSize, ...theme.fontConfig.regular },
         ]}
       >
         {mainText}
@@ -43,43 +43,43 @@ export const InvoiceStatusTags: React.FC<InvoiceStatusTagsProps> = ({
     switch (status) {
       case PaymentCodes.All_Payments:
         return getTag(
-          'All PAYMENTS',
+          'All Payments',
           theme.orderStatusTags.submitted.backgroundColor,
           theme.orderStatusTags.submitted.text
         );
       case PaymentCodes.Cancelled:
         return getTag(
-          'CANCELLED',
+          'Cancelled',
           theme.orderStatusTags.cancelled.backgroundColor,
           theme.orderStatusTags.cancelled.text
         );
       case PaymentCodes.PartiallyPaid:
         return getTag(
-          'PARTIALLY PAID',
+          'Partially Paid',
           theme.orderStatusTags.waiting.backgroundColor,
           theme.orderStatusTags.waiting.text
         );
       case PaymentCodes.OverDue:
         return getTag(
-          'OVER DUE',
+          'Over Due',
           theme.orderStatusTags.cancelled.backgroundColor,
           theme.orderStatusTags.cancelled.text
         );
       case PaymentCodes.Paid:
         return getTag(
-          'PAID',
+          'Paid',
           theme.orderStatusTags.submitted.backgroundColor,
           theme.orderStatusTags.submitted.text
         );
       case PaymentCodes.Pending:
         return getTag(
-          'PENDING',
+          'Pending',
           theme.orderStatusTags.waiting.backgroundColor,
           theme.orderStatusTags.waiting.text
         );
       case PaymentCodes.UnPaid:
         return getTag(
-          'UN PAID',
+          'Un Paid',
           theme.orderStatusTags.waiting.backgroundColor,
           theme.orderStatusTags.waiting.text
         );

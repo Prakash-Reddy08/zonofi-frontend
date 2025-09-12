@@ -88,24 +88,27 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
         return (
           <span
             style={{
-              ...theme.fontConfig.semiBold,
+              ...theme.fontConfig.regular,
               fontSize: 16,
-              color: '#6BBE4D',
+              color: '#2ABB7F',
               alignItems: 'center',
               justifyContent: 'center',
               display: 'flex',
               gap: '4px',
             }}
           >
-            <img
+            {/* <img
               alt=""
               src={SHARED_SVGS.Verified}
               style={{ marginRight: 4, height: 16 }}
+            /> */}
+            <SHARED_SVGS.VerificationSuccess
+              style={{ marginRight: 4, marginTop: 2, height: 20 }}
             />
             Assigned
             <SHARED_SVGS.DeleteIcon
-              color="#808285"
-              style={{ marginLeft: 12, height: 20, cursor: 'pointer' }}
+              color="#DD360C"
+              style={{ marginLeft: 8, height: 20, cursor: 'pointer' }}
               onClick={() => {
                 onRemoveMember();
               }}

@@ -1,3 +1,4 @@
+import { getAgentFlowProgress } from './../../../../../tour-stack/src/lib/firebase-controller';
 import {
   authenticate,
   ConfigModule,
@@ -28,14 +29,16 @@ import {
   getWorkspaceId,
   useLazyGetTeamInviteQuery,
   TeamInvite,
+  getAgentDataFromFirebase,
+  AgentFlowOptIn,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
-  finService,
 } from '@zonofi/shared';
-import { useCallback, useEffect, useState } from 'react';
+import { finService } from '@zonofi/seller-rtk-store';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
@@ -69,6 +72,7 @@ export const useSignUpNow = ({
 
   const mobileOtpFromStore = useAppSelector(getOtp);
 
+  const [firebaseLoading, setFirebaseLoading] = useState(true);
   const [loginVal, setLoginVal] = useState<string>();
   const [otpToLogin, setOtpToLogin] = useState<string>('');
   const [showOtpInput, setShowOtpInput] = useState<boolean>(false);
@@ -91,6 +95,7 @@ export const useSignUpNow = ({
     useLazyGetAllAssignedCustomersQuery();
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
 
   const [timer, setTimer] = useState<number>(120);
   const [resendEnabled, setResendEnabled] = useState<boolean>(false);
@@ -109,7 +114,8 @@ export const useSignUpNow = ({
       return emailRegex.test(email);
     };
 
-    if (sellerDetails.isEmail) {
+    // Only allow email validation on login screen
+    if (sellerDetails.isEmail && isLoginScreen) {
       const isValid = isValidEmail(val);
       setInputErrors({
         isError: !isValid,
@@ -117,10 +123,17 @@ export const useSignUpNow = ({
       });
       return isValid;
     } else {
-      const isValid = val?.length === 10;
+      // For non-login screens, only allow mobile numbers
+      const isNumeric = /^\d+$/.test(val);
+      const isValid = isNumeric && val?.length === 10;
+
       setInputErrors({
         isError: !isValid,
-        errorMsg: isValid ? '' : 'Invalid Mobile Number',
+        errorMsg: !isNumeric
+          ? 'Only numbers allowed'
+          : !isValid
+          ? 'Invalid Mobile Number'
+          : '',
       });
       return isValid;
     }
@@ -143,15 +156,15 @@ export const useSignUpNow = ({
       };
     }
     if (isValid) {
-      finService.trackEvent(
-        isLoginScreen ? 'login-get-otp' : 'signup-get-otp',
-        {
-          user_id: userData?.id,
-          email: userData?.email,
-          name: userData?.firstName + ' ' + userData?.lastName,
-          sellerWorkspaceId: workspaceId,
-        }
-      );
+      // finService.trackEvent(
+      //   isLoginScreen ? 'login-get-otp' : 'signup-get-otp',
+      //   {
+      //     user_id: userData?.id,
+      //     email: userData?.email,
+      //     name: userData?.firstName + ' ' + userData?.lastName,
+      //     sellerWorkspaceId: workspaceId,
+      //   }
+      // );
       sendOtpAPI({ ...payload });
     }
   }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
@@ -172,15 +185,6 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     }
-    finService.trackEvent(
-      isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp',
-      {
-        user_id: userData?.id,
-        email: userData?.email,
-        name: userData?.firstName + ' ' + userData?.lastName,
-        sellerWorkspaceId: workspaceId,
-      }
-    );
   }, [loginVal, otpToLogin]);
   const resendOTPInput = () => {
     !sellerDetails.isEmail
@@ -238,6 +242,24 @@ export const useSignUpNow = ({
 
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
+      console.log(
+        'verifyOtpAPIResponse: ',
+        verifyOtpAPIResponse,
+        isLoginScreen
+      );
+      finService.trackEvent(
+        isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp',
+        {
+          user_id: userData?.id,
+          email: userData?.email,
+          name: userData?.firstName + ' ' + userData?.lastName,
+          sellerWorkspaceId: workspaceId,
+        }
+      );
+
+      const encodedAuthData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
+      localStorage.setItem('encodedAuthData', encodedAuthData);
+
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
       } else if (isLoginScreen) {
@@ -329,7 +351,7 @@ export const useSignUpNow = ({
             getUserPermissions();
           }
         }
-      } else if (!isLoginScreen) {
+      } else if (!isLoginScreen || !verifyOtpAPIResponse?.data?.workspaceId) {
         if (!sellerDetails.isEmail) {
           onUpdateValue('phoneNumber', loginVal || '');
         } else {
@@ -375,8 +397,31 @@ export const useSignUpNow = ({
   useEffect(() => {
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
-        dispatch(authenticate());
-        navigate(ALL_ROUTES.HOME_PAGE.path);
+        if (!firebaseLoading) {
+          console.log('firebaseLoading: ', firebaseLoading);
+          // if (
+          //   workspacesResponse.data?.[0]?.isSelfService &&
+          //   agentDataFromFirebase &&
+          //   agentDataFromFirebase?.length > 0 &&
+          //   !agentDataFromFirebase?.find(
+          //     (i): i is AgentFlowOptIn => 'optedIn' in i
+          //   )?.optedIn
+          // ) {
+          //   console.log(
+          //     'btoa encoded data : ',
+          //     btoa(JSON.stringify(verifyOtpAPIResponse?.data))
+          //   );
+          //   window.location.href = `https://signup${
+          //     process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
+          //   }.zotok.ai/login?data=${btoa(
+          //     JSON.stringify(verifyOtpAPIResponse?.data)
+          //   )}`;
+          // } else {
+          dispatch(authenticate());
+          navigate(ALL_ROUTES.HOME_PAGE.path);
+          // }
+        }
+
         // if (
         //   fromURL &&
         //   fromURL !== '/' &&
@@ -401,6 +446,16 @@ export const useSignUpNow = ({
 
         // navigate('/team-member-accept-invite');
       }
+    }
+  }, [workspacesResponse, agentDataFromFirebase, firebaseLoading]);
+
+  useEffect(() => {
+    if (workspacesResponse?.isSuccess) {
+      setFirebaseLoading(true);
+      getAgentFlowProgress()?.finally(() => {
+        console.log('setting firebaseloading to false');
+        setFirebaseLoading(false);
+      });
     }
   }, [workspacesResponse]);
 

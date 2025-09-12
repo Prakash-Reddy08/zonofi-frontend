@@ -12,7 +12,7 @@ import { RefreshControl } from 'react-native';
 import { RouteItem } from './route-item';
 import { ItemSeparator } from '../list-common/item-separator';
 import { ListEmptyComponent } from '../list-common/list-empty-component';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { ThreadsListLoader } from '../list-common/threads-list-loader';
 
 export const RoutesList: React.FC = () => {
@@ -42,10 +42,10 @@ export const RoutesList: React.FC = () => {
       estimatedItemSize={180}
       data={response.data || []}
       renderItem={({
-        item: { routeId, route },
+        item: { routeId, route, id },
       }: {
         item: RouteScheduleResponse;
-      }) => <RouteItem id={routeId} routeName={route?.name} />}
+      }) => <RouteItem id={routeId} scheduleId={id} routeName={route?.name} />}
       keyExtractor={(item) => item.id}
       ItemSeparatorComponent={ItemSeparator}
       ListEmptyComponent={

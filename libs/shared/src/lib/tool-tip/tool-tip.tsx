@@ -6,6 +6,10 @@ import {
 
 export const Tooltip: React.FC<MUITooltipProps> = React.memo(
   ({ children, ...props }) => {
-    return <MUITooltip {...props}>{children}</MUITooltip>;
+    return (
+      <MUITooltip sx={{ zIndex: 9999999999999 }} {...props}>
+        {children}
+      </MUITooltip>
+    );
   }
 );

@@ -15,6 +15,7 @@ import {
   mappedTemplateSchema,
   messageTemplateSchema,
   noIntentTemplateSchema,
+  parameterSchema,
   templateComponents,
   templateSchema,
 } from './template-schema';
@@ -24,7 +25,14 @@ import {
 } from './list-message-schema';
 import { invoiceArraySchema } from './payment-schema';
 import { campaignSchema } from './campaign-schema';
-import { interactiveSchema } from './interactive-template-schema';
+import {
+  buttonsActionSchema,
+  ctaUrlSchema,
+  flowActionSchema,
+  interactiveSchema,
+  listActionSchema,
+} from './interactive-template-schema';
+import { TemplateButtonTypeEnum } from './enum';
 
 export type MessageEnvelope = z.infer<typeof messageEnvelopeSchema>;
 
@@ -65,3 +73,30 @@ export type NoIntentTemplate = z.infer<typeof noIntentTemplateSchema>;
 export type CampaignMessage = z.infer<typeof campaignSchema>;
 
 export type WhatsAppInteractive = z.infer<typeof interactiveSchema>;
+
+export type InteractiveListAction = z.infer<typeof listActionSchema>;
+
+export type InteractiveButtonAction = z.infer<typeof buttonsActionSchema>;
+
+export type InteractiveCtaUrlAction = z.infer<typeof ctaUrlSchema>;
+
+export type InteractiveFlowAction = z.infer<typeof flowActionSchema>;
+
+export type Parameters = z.infer<typeof parameterSchema>;
+
+export interface MenuItem {
+  title: string;
+  description: string;
+}
+export interface TemplateButtons {
+  type: TemplateButtonTypeEnum;
+  text: string;
+  onPress: () => void;
+  color?: string;
+  condition: boolean;
+  isLoading?: boolean;
+  disabled?: boolean;
+  permissions: string[];
+  navigateTo?: string;
+  menuItems?: MenuItem[];
+}

@@ -45,10 +45,14 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   CUSTOMER_GROUP_SETTINGS: '/admin/customer-group-config',
   PRODUCTS_UPLOAD_HISTORY: '/admin/products/history',
   CUSTOMERS_UPLOAD_HISTORY: '/admin/customers/history',
-  CUSTOMER_BEAT_PLAN_SCREEN: '/admin/beat-plan',
-  CUSTOMER_BEAT_PLAN_ROUTE: '/admin/beat-plan/create/route',
-  CUSTOMER_BEAT_PLAN_CUSTOMER: '/admin/beat-plan/create/customer',
-  CUSTOMER_BEAT_PLAN_EDIT: '/admin/beat-plan/edit/:id',
+
+  FIELD_OPS_DASHBOARD: '/admin/field-ops/dashboard',
+  FIELD_OPS_BEAT_PLAN: '/admin/field-ops/beat-plan/schedules',
+  FIELD_OPS_PLANS: '/admin/field-ops/plans',
+  FIELD_OPS_BEAT_PLAN_ROUTE: '/admin/field-ops/beat-plan/create/route',
+  FIELD_OPS_BEAT_PLAN_CUSTOMER: '/admin/field-ops/beat-plan/create/customer',
+  FIELD_OPS_BEAT_PLAN_EDIT: '/admin/field-ops/beat-plan/edit/:id',
+  FIELD_OPS_SALES_TEAM: '/admin/field-ops/sales-team',
   //   CUSTOMERS_UPLOAD: '/admin/customers/upload',
 };
 
@@ -56,7 +60,8 @@ export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/sales/orders/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: any) => `/admin/sales/track-po/${id}`,
   RETURNS_VIEW_DETAILS: (id: any) => `/admin/sales/returns/${id}`,
-  CUSTOMER_BEAT_PLAN_EDIT: (id: any) => `/admin/beat-plan/edit/${id}`,
+  FIELD_OPS_BEAT_PLAN_EDIT: (id: any) =>
+    `/admin/field-ops/beat-plan/edit/${id}`,
   LEDGERS_PAYMENT_DETAILS: (paymentId: any) =>
     `/admin/sales/ledgers/${paymentId}`,
 };

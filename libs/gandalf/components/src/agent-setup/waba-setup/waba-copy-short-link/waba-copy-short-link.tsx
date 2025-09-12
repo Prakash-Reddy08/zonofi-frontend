@@ -6,13 +6,16 @@ import {
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
+import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 
 interface WabaCopyShortLinkProps {
   onBackClick: () => void;
+  onSkipClick: () => void;
 }
 
 export const WabaCopyShortLink: React.FC<WabaCopyShortLinkProps> = ({
   onBackClick,
+  onSkipClick,
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -87,13 +90,14 @@ export const WabaCopyShortLink: React.FC<WabaCopyShortLinkProps> = ({
         </div>
         <div className="waba-copy-short-link-container-body">
           <img
-            src={PNGS.WarningIcon}
+            src={SVGS.FacebookIcon}
             alt=""
             className="waba-copy-short-link-container-header-icon"
+            width={93}
           />
           <div className="waba-copy-short-link-container-header-text">
             <span className="waba-copy-short-link-container-header-text-heading primary-font-bold">
-              As Per Facebook Guidelines WABA Signup is not supported in Mobile
+              WABA signup is not supported in mobile browser.
             </span>
             <span className="waba-copy-short-link-container-header-text-description primary-font-regular">
               This action can't be completed in a mobile browser as per Facebook
@@ -156,20 +160,18 @@ export const WabaCopyShortLink: React.FC<WabaCopyShortLinkProps> = ({
                       onClick={handleShare}
                     />
                   </div>
-
-                  {/* <FaExternalLinkAlt className="embedded-signup-icon" /> */}
                 </a>
               )}
             </div>
-            <div
-              className="notification-space primary-font-regular"
-              style={{
-                height: '24px',
-                marginTop: '8px',
-                fontSize: '14px',
-              }}
-            >
-              {copied && (
+            {copied && (
+              <div
+                className="notification-space primary-font-regular"
+                style={{
+                  height: '24px',
+                  marginTop: '8px',
+                  fontSize: '14px',
+                }}
+              >
                 <div
                   style={{
                     color: '#32A7E8',
@@ -177,8 +179,8 @@ export const WabaCopyShortLink: React.FC<WabaCopyShortLinkProps> = ({
                 >
                   Link copied to clipboard!
                 </div>
-              )}
-            </div>
+              </div>
+            )}
             <div className="embedded-signup-description-2 primary-font-regular">
               If the link is not working,{' '}
               <span
@@ -194,6 +196,14 @@ export const WabaCopyShortLink: React.FC<WabaCopyShortLinkProps> = ({
               </span>{' '}
               to regenerate the link.
             </div>
+            <ZoButton
+              variant="secondary"
+              isLoading={false}
+              onClick={onSkipClick}
+              label={'I’ll do it Later'}
+              style={{ border: '1px solid #32A7E8' }}
+              className=""
+            />
           </div>
         </div>
       </div>

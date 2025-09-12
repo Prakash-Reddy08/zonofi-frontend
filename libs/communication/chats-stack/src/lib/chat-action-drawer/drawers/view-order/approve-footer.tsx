@@ -16,6 +16,8 @@ import {
   MultiToastType,
   actionToastContent,
   OrderDiscount,
+  updateCurrentTooltipIndex,
+  getIsJTBDTourActive,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, SHARED_SVGS, colors, CustomSvg } from '@zonofi/shared';
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
@@ -87,6 +89,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
@@ -522,10 +525,15 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                   ? '#4481b4c2 0px 0px 10px 1px'
                   : 'none',
             }}
-            onClick={handleApprove}
+            onClick={() => {
+              handleApprove();
+              if (isJtbdTourActive) {
+                dispatch(updateCurrentTooltipIndex(10));
+              }
+            }}
             ref={approveBtnRef}
             onKeyDown={(e) => keyboardHandler(-1, false, e, true)}
-            className="comms-font-size-regular"
+            className="comms-font-size-regular jtbd-order-checkout-button"
           >
             <COMMS_SVGS.DoneTick style={{ width: 16, height: 12 }} />
             Accept

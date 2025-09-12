@@ -14,6 +14,7 @@ export enum CampaignActionType {
   'CAMPAIGN_EDIT' = 'Campaign Edit',
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
+  'AUDIENCE_EDIT' = 'Audience Edit',
   'PREVIEW' = 'Preview',
   'UPLOAD_CUSTOMER' = 'Upload Customer',
   'SEARCH_AND_ADD' = 'Search And Add',
@@ -49,6 +50,10 @@ export enum CampaignMessageEnum {
   TOO_MANY_REQUEST = 'TOO_MANY_REQUEST',
   INVALID_REQUEST = 'INVALID_REQUEST',
   UNKNOWN_ERROR = 'UNKNOWN_ERROR',
+  Total_Impressions = 'Total Impressions',
+  Total_Engaged = 'Total Engaged',
+  Total_Sent = 'Total Sent',
+  Total_Ordered = 'Total Ordered',
   INVALID_RECIPIENT = 'INVALID_RECIPIENT',
   INCAPABLE_RECIPIENT = 'INCAPABLE_RECIPIENT',
   RECIPIENT_BLOCKED = 'RECIPIENT_BLOCKED',
@@ -226,9 +231,12 @@ export interface CampaignItem {
   createdDate: string;
   updatedDate: string;
   startDate: string;
+  adId?: string;
+  postId?: string;
   endDate: string;
   code: string;
   name: string;
+  isCTWAEnabled?: boolean;
   customers?: customer[];
   description: string;
   imagePreview: string;
@@ -243,6 +251,7 @@ export interface CampaignItem {
   productVariantsCount: number;
   publishedDate: string;
   type: string;
+  audienceType?: string;
 }
 
 export enum CampaignMessage {
@@ -252,6 +261,7 @@ export enum CampaignMessage {
   SELLER_WABA_NUMBER = 'seller_waba_number',
   SELLER_WABA_NUMBER_WA_ME_LINK = 'seller_waba_number_wa_me_link',
   CAMPAIGN_NAME = 'campaign_name',
+  PRODUCT = 'product',
   CUSTOM_MESSAGE = 'custom_message',
 }
 
@@ -276,7 +286,7 @@ export interface CreateCampaignResponse {
 export interface CampaignListRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
-  body: {
+  body?: {
     status?: string[];
     imagePreview?: string[];
     type?: string[];
@@ -425,6 +435,83 @@ interface FunnelCount {
   percentage: number;
 }
 
+const bjfnbd = {
+  campaignName: 'Ganesh Chavithi offers',
+  description: null,
+  type: 'ORDER',
+  schedule: null,
+  status: 'Not Published',
+  customerCount: 0,
+  productCount: 3,
+  createdDate: '2025-08-04T10:59:09.000Z',
+  updatedDate: '2025-08-04T10:59:20.000Z',
+  publishedDate: '',
+  campaignFunnel: {},
+  returnOnInvestments: {
+    campaignBudget: 0,
+    totalReturn: 0,
+  },
+  startDate: '',
+  endDate: '',
+  adId: null,
+  postId: null,
+  isCTWAEnabled: false,
+  timeZone: 'Asia/Kolkata',
+  template: {
+    id: '757006936911996',
+    name: 'send_campaign_template',
+    status: 'APPROVED',
+    category: 'MARKETING',
+    language: 'en',
+    components: [
+      {
+        type: 'HEADER',
+        format: 'IMAGE',
+        example: {
+          header_handle: [
+            'https://scontent.whatsapp.net/v/t61.29466-34/490584431_757006943578662_4938603442881829162_n.png?ccb=1-7&_nc_sid=8b1bef&_nc_ohc=NgLGteGqpA4Q7kNvwHgPw3W&_nc_oc=AdlttCifAmNrR7HlfugR62Zs4zhj_WG3Y9lTFD2i4_ykFBI6s8wawGd7pxwWchiSV4o&_nc_zt=3&_nc_ht=scontent.whatsapp.net&edm=AH51TzQEAAAA&_nc_gid=Wm09YS-8F9nOXssdTmi4-A&oh=01_Q5Aa2AEcAMvcN4FOcsmmCFiaWubwH6708DyWobmJ8xMZn_HIzA&oe=68B80BE7',
+          ],
+        },
+      },
+      {
+        text: '*{{1}}*\n\nAmazing Offer on *{{2}}*\n\n🔥 *Hurry up !!! Get your exclusive quote today.*\n\nTeam\n*{{3}}*',
+        type: 'BODY',
+        example: {
+          body_text: [
+            [
+              '{{customer_contact_name}}',
+              'Ganesh Chathurdhi',
+              '{{seller_firm_name}}',
+            ],
+          ],
+        },
+      },
+      {
+        type: 'BUTTONS',
+        buttons: [
+          {
+            text: 'Know More',
+            type: 'QUICK_REPLY',
+          },
+          {
+            text: 'Maybe Later',
+            type: 'QUICK_REPLY',
+          },
+        ],
+      },
+    ],
+    isCustomized: false,
+    quality_score: {
+      date: 1752056389,
+      score: 'UNKNOWN',
+    },
+    rejected_reason: 'NONE',
+  },
+  dynamicSegments: [],
+  customerGroups: [],
+  teamMemberIds: [],
+};
+
 export interface CampaignDetails {
   campaignName: string;
   status: PublishStatus;
@@ -437,8 +524,13 @@ export interface CampaignDetails {
   description: string;
   type: string;
   productView: string;
-  template: string;
+  template: WhatsappTemplateData;
+  teamMembers: {
+    memberId: string;
+    memberName: any;
+  }[];
   source: string;
+  audienceType: 'static' | 'dynamic';
   schedule: {
     startDate: string;
     endDate: string;
@@ -450,8 +542,15 @@ export interface CampaignDetails {
     scheduleId: string;
   };
   imagePreview: string;
+  isCTWAEnabled: boolean;
   productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
+  dynamicSegments: any[];
+  customerGroups: {
+    customerGroupId: string;
+    customerGroupType: string;
+    customerGroupName: string;
+  }[];
   returnOnInvestments: ReturnOnInvestmentsDetails;
   adId: string;
   postId: string;
@@ -512,7 +611,7 @@ export interface CampaignCustomer {
   customerCode: string;
   totalReturn: number;
   metric?: MetricData;
-  customerChannels: CustomerSegment[];
+  customerChannels?: CustomerSegment[];
 }
 export interface CampaignCustomersData {
   customers: CampaignCustomer[];
@@ -783,6 +882,8 @@ export interface PublishCampaignRequest {
   sellerWorkspaceId: string;
   body: {
     campaignId: string;
+    customerGroupIds?: string[];
+    segmentIds?: string[];
     sendAll?: boolean;
     customerIds?: string[];
   };
@@ -795,6 +896,7 @@ export interface CampaignTemplate {
   productList: {
     imgUrl: string;
     productDescription: string;
+    carouselButtons: string[];
     messages: { id: string; value: string }[];
   }[];
   messages: {
@@ -867,6 +969,8 @@ export interface CampaignCustomerReportDownloadRequest {
   filters: {
     campaignStatus?: string[];
     segments?: string[];
+    routes?: string[];
+    dynamicSegments?: string[];
   };
 }
 
@@ -957,10 +1061,13 @@ export interface CampaignDataProps {
   customersIds?: string[];
   draftCustomerIds?: string[];
   draftProductIds?: number[];
+  draftTeamMemberIds?: string[];
+  teamMembers?: { name: string; id: string }[];
   uri?: string;
   imageUri?: string;
   scheduleId?: string;
   fileError?: boolean;
+  selectedTemplate?: CampaignTemplate;
   uploadFile?: File | undefined;
   publishNow: boolean;
   status?: PublishStatus;
@@ -975,23 +1082,32 @@ export interface CampaignDataProps {
   endDate?: any;
   startTime?: any;
   endTime?: any;
+  selectedTab?: number;
   totalCustomers?: number;
   totalProducts?: number;
   buttons?: string[];
+  productsData?: Product[];
   headerDetails?: {
     campaignHeaderFormat: string;
     headerText: string;
     dataUrl: any;
   };
+  audienceType?: 'static' | 'dynamic' | 'ctwa';
   footerText?: string;
   isfooterIncludes?: boolean;
+  teamMemberEnable?: boolean;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];
     productDescription: string;
+    carouselButtons: string[];
   }[];
   dateError: string;
   campaignFrequencyEnable?: boolean;
+  isSubscribed?: boolean;
+  dynamicSegmentIds?: string[];
+  customerSegmentIds?: string[];
+  routeIds?: string[];
   campaignFrequency?: {
     startDate: any;
     startTime: any;
@@ -1002,5 +1118,139 @@ export interface CampaignDataProps {
     isTriggerOnDay: boolean;
     triggerOnDay: string;
     triggerOnWeekDay: string;
+  };
+}
+
+export interface CreateTrialCampaignRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface CreateTrialCampaignResponse {
+  id: string;
+  message: string;
+  statusCode: number;
+}
+
+export interface CampaignAudienceResponse {
+  statusCode: number;
+  message: string;
+  data: {
+    data: {
+      id: number;
+      createdAt: string;
+      dynamicSegmentId?: string;
+      customerGroupId?: string;
+      customerGroupType?: 'SEGMENT' | 'ROUTE';
+      customerId?: string;
+      name: string;
+    }[];
+    total: number;
+    pageNo: string;
+    pageSize: string;
+    totalPages: number;
+    startRecord: number;
+    endRecord: number;
+  };
+}
+
+export interface CampaignAudienceRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  id: string;
+  pageNo: number;
+  pageSize: number;
+  searchKey?: string;
+}
+
+export interface CampaignAttemptCustomer {
+  stats?: MetricData;
+  firstName?: string;
+  firmName?: string;
+  customerName?: string;
+  phoneNumber?: string;
+  mobileNo?: string;
+  customerCode: string;
+  lastName?: string;
+  id: string;
+
+  sNo?: string;
+
+  sent?: JSX.Element;
+  name: JSX.Element;
+  impressions?: JSX.Element;
+  engaged?: JSX.Element;
+  ordered?: JSX.Element;
+  isFooter?: boolean;
+  addedDate?: string;
+}
+
+export interface CampaignAttemptsResponse {
+  statusCode: number;
+  message: string;
+  data: {
+    attempts: {
+      id: string;
+      customers: CampaignAttemptCustomer[];
+      metrics: {
+        'Total Impressions': number;
+        'Total Sent': number;
+        'Total Engaged': number;
+        'Total Ordered': number;
+      };
+      endRecord: number;
+      startRecord: number;
+      totalItems: number;
+      totalPages: number;
+    };
+    attemptsSummary: {
+      id: string;
+      attemptDate: string;
+    }[];
+    filters: {
+      dynamicSegments: {
+        id: string;
+        name: string;
+      }[];
+      routes: {
+        id: string;
+        name: string;
+      }[];
+      segments: {
+        id: string;
+        name: string;
+      }[];
+      campaignStatus: {
+        key: string;
+        formattedKey: string;
+      }[];
+    };
+  };
+}
+
+export interface CampaignAttemptsRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  campaignId: string;
+  attemptId?: string;
+  pageNo: number;
+  pageSize: number;
+  campaignStatusList?: string[];
+  dynamicSegmentsList?: string[];
+  routesList?: string[];
+  segmentsList?: string[];
+}
+
+export interface DeleteCampaignAudienceResponse {}
+export interface DeleteCampaignAudienceRequest {
+  campaignId: string;
+  workspaceId: string;
+  sellerWorkspaceId?: string;
+  body: {
+    audienceType: 'static' | 'dynamic';
+    customerGroupIds?: string[];
+    dynamicSegmentIds?: string[];
+    customerIds?: string[];
   };
 }

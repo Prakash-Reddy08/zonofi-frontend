@@ -12,6 +12,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
 } from '@zonofi/shared';
+
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export const useUpdateNavigateMethodsInStore = () => {
@@ -82,7 +83,10 @@ export const useUpdateNavigateMethodsInStore = () => {
       navigate(ALL_ROUTES.CUSTOMERS_UPLOAD.path);
     },
     navigateToBeatPlans: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_SCREEN);
+      navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS);
+    },
+    navigateToSalesTeam: () => {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_SALES_TEAM);
     },
     navigateToSyncCustomers: () => {
       navigate(CFA_COMMERCE_APP_ROUTES.SYNC_CUSTOMERS);
@@ -102,8 +106,8 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToUploadProducts: () => {
       navigate(ALL_ROUTES.PRODUCTS_UPLOAD.path);
     },
-    navigateToGroups: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.GROUPS);
+    navigateToGroupSegments: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.GROUP_SEGMENTS);
     },
 
     navigateToUploadProductsHistory: () => {
@@ -113,7 +117,7 @@ export const useUpdateNavigateMethodsInStore = () => {
       navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
     },
     navigateToUploadDivisions: () => {
-      navigate(ALL_ROUTES.DIVISIONS_BULK_FILE_UPLOAD.path);
+      navigate(ALL_ROUTES.DIVISION_UPLOAD.path);
     },
 
     navigateToUploadHeadDivisions: () => {
@@ -129,7 +133,7 @@ export const useUpdateNavigateMethodsInStore = () => {
     },
 
     navigateToUploadCfa: () => {
-      navigate(ALL_ROUTES.CFA_BULK_FILE_UPLOAD.path);
+      navigate(ALL_ROUTES.CFA_UPLOAD.path);
     },
 
     navigateToCreateManualReturn: () => {

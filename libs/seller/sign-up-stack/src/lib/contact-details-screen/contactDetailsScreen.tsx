@@ -10,7 +10,8 @@ import {
   getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg, finService } from '@zonofi/shared';
+import { CustomSvg } from '@zonofi/shared';
+import { finService } from '@zonofi/seller-rtk-store';
 
 interface ContactDetailsScreenProps {
   goBack: () => void;
@@ -69,7 +70,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
         name: userData?.firstName + ' ' + userData?.lastName,
         sellerWorkspaceId: workspaceId,
       });
-      console.log('Continue with contact details');
+      console.log('Continue with contact details main');
       setBusinessCategory();
     }
   };

@@ -38,6 +38,7 @@ export const SchemesScreenSearchView: React.FC<
             });
           }}
           schemeItem={item}
+          isHideAddToCartOrOrder={true}
         />
       )}
       onEndReached={handleEndReached}

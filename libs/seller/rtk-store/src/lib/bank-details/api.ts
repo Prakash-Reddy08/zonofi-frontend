@@ -82,7 +82,7 @@ export const bankDetailsApi = Api.injectEndpoints({
         };
       },
     }),
-    getBillingSummary: builder.query<
+    getBillingSummary: builder.mutation<
       GetBillingSummaryResponse,
       GetBillingSummaryRequest
     >({
@@ -106,5 +106,5 @@ export const {
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,
   useLazyHealthApiQuery,
-  useLazyGetBillingSummaryQuery,
+  useGetBillingSummaryMutation,
 } = bankDetailsApi;

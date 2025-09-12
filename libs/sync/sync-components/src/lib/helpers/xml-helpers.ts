@@ -14,7 +14,6 @@ const sanitizeObject = (obj: any): any => {
     for (const key in obj) {
       if (shouldSanitizeTag(key)) {
         if (typeof obj[key] === 'string') {
-          // Decode first to avoid double encoding, then encode once
           result[key] = encodeXML(decodeXML(obj[key]));
         } else {
           result[key] = sanitizeObject(obj[key]);
@@ -36,7 +35,7 @@ export const replaceXmlSpecialCharacters = async (
   try {
     const parser = new Parser({ explicitArray: false, mergeAttrs: true });
     const builder = new Builder({
-      renderOpts: { pretty: false },
+      renderOpts: { pretty: true, indent: '  ' },
       xmldec: { version: '1.0', encoding: 'UTF-8' },
     });
 
@@ -46,7 +45,301 @@ export const replaceXmlSpecialCharacters = async (
     return rebuilt;
   } catch (error) {
     console.error('Error processing XML:', error);
-    // Fallback to original XML string if parsing fails
     return xmlData;
   }
+};
+
+export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
+  const ledgerNamesSet = new Set<string>();
+
+  try {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
+
+    const parseError = xmlDoc.getElementsByTagName('parsererror');
+    if (parseError.length > 0) {
+      throw new Error('XML parsing failed with DOMParser');
+    }
+
+    const voucherNodes = xmlDoc.getElementsByTagName('VOUCHER');
+    console.log('Found VOUCHER count:', voucherNodes.length);
+
+    for (let i = 0; i < voucherNodes.length; i++) {
+      const voucher = voucherNodes[i];
+
+      const ledgerEntries = voucher.getElementsByTagName('LEDGERENTRIES.LIST');
+      console.log(
+        `Voucher ${i + 1} has ${ledgerEntries.length} LEDGERENTRIES.LIST nodes`
+      );
+
+      for (let j = 0; j < ledgerEntries.length; j++) {
+        const ledgerNameElement =
+          ledgerEntries[j].getElementsByTagName('LEDGERNAME')[0];
+
+        if (ledgerNameElement) {
+          const ledgerName = ledgerNameElement.textContent?.trim();
+          if (ledgerName) {
+            ledgerNamesSet.add(ledgerName);
+          }
+        }
+      }
+    }
+
+    if (ledgerNamesSet.size === 0) {
+      console.log(
+        'No ledger names found with DOMParser, trying regex fallback...'
+      );
+      const ledgerNameRegex = /<LEDGERNAME[^>]*>([^<]+)<\/LEDGERNAME>/gi;
+      let match;
+
+      while ((match = ledgerNameRegex.exec(xmlData)) !== null) {
+        const ledgerName = match[1].trim();
+        if (ledgerName) {
+          ledgerNamesSet.add(ledgerName);
+        }
+      }
+    }
+
+    const result = Array.from(ledgerNamesSet);
+    console.log('Total unique ledger names found:', result.length);
+    return result;
+  } catch (error) {
+    console.error('Error parsing XML: ', error);
+
+    // Fallback to regex if DOMParser fails
+    console.log('Trying regex fallback due to parsing error...');
+    const ledgerNameRegex = /<LEDGERNAME[^>]*>([^<]+)<\/LEDGERNAME>/gi;
+    let match;
+
+    while ((match = ledgerNameRegex.exec(xmlData)) !== null) {
+      const ledgerName = match[1].trim();
+      if (ledgerName) {
+        ledgerNamesSet.add(ledgerName);
+      }
+    }
+
+    return Array.from(ledgerNamesSet);
+  }
+};
+
+export const extractGroupNames = (xmlData: string): string[] => {
+  try {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
+    const groupElements = xmlDoc.getElementsByTagName('GROUP');
+
+    const groupNames: string[] = [];
+    for (let i = 0; i < groupElements.length; i++) {
+      const groupName = groupElements[i].getAttribute('NAME');
+      if (groupName) {
+        groupNames.push(groupName.replace(/&/g, '&amp;'));
+      }
+    }
+    return groupNames;
+  } catch (error) {
+    console.error('Error parsing XML with DOMParser: ', error);
+    return [];
+  }
+};
+
+export const combineXmlResponses = (responses: string[]): string => {
+  if (!responses || responses.length === 0) {
+    return '';
+  }
+
+  let combinedXmlData = '<ENVELOPE><BODY><DATA>';
+  const allCollections: string[] = [];
+
+  responses.forEach((response) => {
+    try {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(response, 'application/xml');
+
+      // Get all COLLECTION elements from this response
+      const collectionElements = xmlDoc.querySelectorAll('COLLECTION');
+
+      collectionElements.forEach((collectionElement) => {
+        allCollections.push(collectionElement.outerHTML);
+      });
+    } catch (error) {
+      console.error('Error parsing XML response for combining:', error);
+    }
+  });
+
+  // Combine all collections
+  combinedXmlData += allCollections.join('');
+  combinedXmlData += '</DATA></BODY></ENVELOPE>';
+
+  return combinedXmlData;
+};
+
+export const addTrialBalanceTags = (
+  xmlResponse: string,
+  date: string
+): string => {
+  try {
+    const dataCollectionRegex = /<DATA[^>]*>(\s*)<COLLECTION/i;
+    const match = dataCollectionRegex.exec(xmlResponse);
+
+    if (match) {
+      const dataTagEnd = match.index + match[0].indexOf('<COLLECTION');
+      const beforeData = xmlResponse.substring(0, dataTagEnd);
+      const afterData = xmlResponse.substring(dataTagEnd);
+
+      const currentDate = new Date()
+        .toISOString()
+        .slice(0, 10)
+        .replace(/-/g, '');
+
+      const formattedDate = date.replace(/-/g, '');
+
+      const tagsToInsert = `
+        <TYPE>LEDGER_TRIAL_BALANCE</TYPE>
+        <FROMDATE>${formattedDate}</FROMDATE>
+        <TODATE>${currentDate}</TODATE>`;
+
+      return beforeData + tagsToInsert + afterData;
+    } else {
+      console.log(
+        'DATA and COLLECTION tags not found in trial balance response, returning original response'
+      );
+      return xmlResponse;
+    }
+  } catch (error) {
+    console.error('Error adding trial balance tags:', error);
+    return xmlResponse;
+  }
+};
+
+export const addStockItemTags = (xmlResponse: string): string => {
+  try {
+    const dataCollectionRegex = /<DATA[^>]*>(\s*)<COLLECTION/i;
+    const match = dataCollectionRegex.exec(xmlResponse);
+
+    if (match) {
+      const dataTagEnd = match.index + match[0].indexOf('<COLLECTION');
+      const beforeData = xmlResponse.substring(0, dataTagEnd);
+      const afterData = xmlResponse.substring(dataTagEnd);
+
+      const tagsToInsert = `<TYPE>STOCK_ITEMS</TYPE>`;
+
+      return beforeData + tagsToInsert + afterData;
+    } else {
+      console.log(
+        'DATA and COLLECTION tags not found in stock item response, returning original response'
+      );
+      return xmlResponse;
+    }
+  } catch (error) {
+    console.error('Error adding stock item tags:', error);
+    return xmlResponse;
+  }
+};
+
+export const addLedgerTags = (xmlResponse: string): string => {
+  try {
+    const dataCollectionRegex = /<DATA[^>]*>(\s*)<COLLECTION/i;
+    const match = dataCollectionRegex.exec(xmlResponse);
+
+    if (match) {
+      const dataTagEnd = match.index + match[0].indexOf('<COLLECTION');
+      const beforeData = xmlResponse.substring(0, dataTagEnd);
+      const afterData = xmlResponse.substring(dataTagEnd);
+
+      const tagsToInsert = `<TYPE>LEDGERS</TYPE>`;
+
+      return beforeData + tagsToInsert + afterData;
+    } else {
+      console.log(
+        'DATA and COLLECTION tags not found in ledger response, returning original response'
+      );
+      return xmlResponse;
+    }
+  } catch (error) {
+    console.error('Error adding ledger tags:', error);
+    return xmlResponse;
+  }
+};
+
+export const addVoucherTags = (xmlResponse: string): string => {
+  try {
+    const dataCollectionRegex = /<DATA[^>]*>(\s*)<COLLECTION/i;
+    const match = dataCollectionRegex.exec(xmlResponse);
+
+    if (match) {
+      const dataTagEnd = match.index + match[0].indexOf('<COLLECTION');
+      const beforeData = xmlResponse.substring(0, dataTagEnd);
+      const afterData = xmlResponse.substring(dataTagEnd);
+
+      const tagsToInsert = `<TYPE>VOUCHERS</TYPE>`;
+
+      return beforeData + tagsToInsert + afterData;
+    } else {
+      console.log(
+        'DATA and COLLECTION tags not found in voucher response, returning original response'
+      );
+      return xmlResponse;
+    }
+  } catch (error) {
+    console.error('Error adding voucher tags:', error);
+    return xmlResponse;
+  }
+};
+
+export const combineCustomerGroupsAndTrialBalance = (
+  customerGroupsResponse: string,
+  trialBalanceResponse: string
+): string => {
+  try {
+    let combinedContent = '';
+
+    // Extract content from customer groups response
+    if (customerGroupsResponse) {
+      const dataMatch = customerGroupsResponse.match(
+        /<DATA[^>]*>[\s\S]*?<\/DATA>/
+      );
+      if (dataMatch && dataMatch[0]) {
+        combinedContent += dataMatch[0].trim();
+      }
+    }
+
+    // Extract content from trial balance response
+    if (trialBalanceResponse) {
+      const dataMatch = trialBalanceResponse.match(
+        /<DATA[^>]*>[\s\S]*?<\/DATA>/
+      );
+      if (dataMatch && dataMatch[0]) {
+        combinedContent += dataMatch[0].trim();
+      }
+    }
+
+    return `<ENVELOPE><BODY>${combinedContent}</BODY></ENVELOPE>`;
+  } catch (error) {
+    console.error('Error combining responses:', error);
+    return trialBalanceResponse || '';
+  }
+};
+
+export const replaceSpecialCharacters = (
+  voucherTypeNames: string[]
+): string[] => {
+  if (!Array.isArray(voucherTypeNames)) return [];
+  return voucherTypeNames.map((name) =>
+    (name || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;')
+  );
+};
+
+export const sanitizeCompanyName = (companyName: string): string => {
+  if (!companyName || typeof companyName !== 'string') return '';
+  return companyName
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 };

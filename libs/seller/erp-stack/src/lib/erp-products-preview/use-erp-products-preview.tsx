@@ -276,7 +276,7 @@ export const useERPProductsPreview = () => {
         return {
           update: renderCheckbox(item, false),
           productName: item?.name,
-          sku: item?.parentSku,
+          sku: item?.productVariants_sku,
           sellingPrice: getFormattedAmount(
             item?.productVariants_listPrice / 100
           ),

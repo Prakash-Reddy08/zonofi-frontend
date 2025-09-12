@@ -7,7 +7,7 @@ interface ChatDetailsHeaderProps {
   onClose?: (value: React.SetStateAction<boolean>) => void;
   goBack: () => void;
   isBackShow: boolean;
-  headerText: string;
+  headerText: string | React.ReactNode;
   showClose?: boolean;
 }
 export const ChatDetailsHeader: React.FC<ChatDetailsHeaderProps> = ({
@@ -37,7 +37,10 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeaderProps> = ({
         )}
 
         <div
-          style={{ marginLeft: isBackShow ? 0 : 16 }}
+          style={{
+            marginLeft: isBackShow ? 0 : 16,
+            ...theme.fontConfig.regular,
+          }}
           className="pn-header__left__text comms-font-size-regular"
         >
           {headerText}

@@ -1,0 +1,11 @@
+.screen-container {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.screen-children {
+  flex: 1;
+  position: relative;
+  background-color: var(--gray-100);
+  overflow: auto;
+}

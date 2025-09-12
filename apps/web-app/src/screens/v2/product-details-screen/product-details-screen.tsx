@@ -1,7 +1,7 @@
 // ProductDetails.jsx
 import React from 'react';
 import './product-details-screen.scss';
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import {
   MoqErrorSnackBar,
   ProductDetailsContent,
@@ -28,48 +28,56 @@ export const ProductDetailsScreen = () => {
     showImageGallery,
     setShowImageGallery,
     hideImages,
+    getProductDetailsResponse,
+    facets,
+    onSelectFacet,
   } = useProductDetails();
 
   return (
     <>
       <div className="product-details">
-        <ProductDetailsHeader
-          productName={productDetails.title}
-          totalCartItems={totalCartItems}
-        />
-        {!hideImages && (
-          <ProductDetailsImageGallery
-            images={productDetails.images}
-            setShowImageGallery={setShowImageGallery}
-          />
-        )}
-        <ProductDetailsContent
-          productDetails={productDetails}
-          hidePrice={hidePrice}
-          hideImages={hideImages}
-        />
-        <div className="product-details-footer-container">
-          {addedToCart && (
-            <div className="added-to-cart font-primary">
-              <img src={SVGS.CheckGreenIcon} alt="added-to-cart" />
-              Added To Cart
-            </div>
-          )}
-          <ProductFooter
-            productDetails={productDetails}
-            onAddToCart={onAddToCart}
-            onIncrement={onIncrement}
-            onDecrement={onDecrement}
-            isLoading={isLoading}
-            onChangeQuantity={onChangeQuantity}
-            isMoqError={isMoqError}
-            onDelete={onDelete}
-          />
-        </div>
-        {isMoqError && (
-          <div className="moq-error-snackbar-container">
-            <MoqErrorSnackBar number={productDetails.details.moq} />
+        {getProductDetailsResponse?.isLoading ? (
+          <div className="product-details-loading">
+            <LoadingSpinner />
           </div>
+        ) : (
+          <>
+            <ProductDetailsHeader
+              productName={productDetails.title}
+              totalCartItems={totalCartItems}
+            />
+            <div className="product-details-body">
+              {!hideImages && (
+                <ProductDetailsImageGallery
+                  images={productDetails.images}
+                  setShowImageGallery={setShowImageGallery}
+                />
+              )}
+              <ProductDetailsContent
+                productDetails={productDetails}
+                hidePrice={hidePrice}
+                hideImages={hideImages}
+                facets={facets}
+                onSelectFacet={onSelectFacet}
+              />
+            </div>
+            <ProductFooter
+              productDetails={productDetails}
+              onAddToCart={onAddToCart}
+              onIncrement={onIncrement}
+              onDecrement={onDecrement}
+              isLoading={isLoading}
+              onChangeQuantity={onChangeQuantity}
+              isMoqError={isMoqError}
+              onDelete={onDelete}
+              addedToCart={addedToCart}
+            />
+            {isMoqError && (
+              <div className="moq-error-snackbar-container">
+                <MoqErrorSnackBar number={productDetails.details.moq} />
+              </div>
+            )}
+          </>
         )}
       </div>
       {showImageGallery && (
@@ -82,7 +90,7 @@ export const ProductDetailsScreen = () => {
               const urlObj = new URL(image ?? '');
               if (urlObj) {
                 urlObj.searchParams.set('width', '500');
-                urlObj.searchParams.set('height', '500');
+                urlObj.searchParams.delete('height', '500');
                 newImage = urlObj.toString();
               }
             }

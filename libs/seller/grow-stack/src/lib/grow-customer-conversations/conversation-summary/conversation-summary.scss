@@ -1,0 +1,67 @@
+@use '../conversation-utils' as *;
+
+.conversation-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 20px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-bottom: 1px solid #f0f0f0;
+
+  &-top {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+
+    &-summary {
+      font-size: 20px;
+      color: #262626;
+    }
+
+    &-tags {
+      @include tags-styles($tag-bg, $tag-colors);
+      @include status-styles($statuses);
+
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      justify-content: flex-start;
+      align-self: flex-start;
+      align-items: center;
+    }
+  }
+
+  &-divider {
+    width: 100%;
+    border-top: 1px dashed #bfbfbf;
+    stroke-linecap: square;
+  }
+
+  &-assignee {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    align-items: center;
+    position: relative;
+
+    &-btn {
+      display: flex;
+      flex-direction: row;
+      gap: 2px;
+      padding: 2px 4px;
+      box-sizing: border-box;
+      background-color: #ebf6fd;
+      color: #32a7e8;
+      align-items: center;
+      cursor: pointer;
+
+      &.green {
+        background-color: #eaf8f2;
+        color: #249f6c;
+      }
+    }
+  }
+}

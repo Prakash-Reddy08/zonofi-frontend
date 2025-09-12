@@ -1,6 +1,7 @@
 import { Button } from '@mui/material';
 import React from 'react';
 import { SHARED_SVGS, CustomSvg, LoadingSpinner } from '@zonofi/shared';
+import { TailSpin } from 'react-loader-spinner';
 
 interface ButtonProps {
   /**
@@ -39,6 +40,7 @@ interface ButtonProps {
   border?: string;
   borderRadius?: string;
   icon?: any;
+  endIcon?: any;
   styles?: React.CSSProperties;
   font?: 'regular' | 'semibold' | 'bold';
   isLoading?: boolean;
@@ -81,7 +83,9 @@ export const DualButton = (props: DualButtonProps) => {
         startIcon={
           props?.primary?.showTick && <img src={SHARED_SVGS.TickDoneCheck} />
         }
-        className={`${primary?.font ? font : 'primary-font-regular'}`}
+        className={`${
+          primary?.font ? font : 'primary-font-regular'
+        } campaign-btn`}
         style={{
           fontSize: primary.fontSize || '14px',
           color: primary.fontColor || 'white',
@@ -119,7 +123,14 @@ export const DualButton = (props: DualButtonProps) => {
       >
         {primary.isLoading ? (
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <LoadingSpinner size={'small'} />
+            <TailSpin
+              height={25}
+              color="#fff"
+              width={25}
+              wrapperStyle={{
+                padding: '8px',
+              }}
+            />
             <div style={{ fontSize: 14 }} className="primary-font-regular">
               {primary?.loadingText}
             </div>
@@ -128,6 +139,7 @@ export const DualButton = (props: DualButtonProps) => {
           <>
             {primary.icon && primary.icon}
             {primary.text}
+            {primary.endIcon && primary.endIcon}
           </>
         )}
       </Button>

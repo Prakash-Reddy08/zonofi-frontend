@@ -1,21 +1,12 @@
 import {
   CampaignDetails,
-  dispatch,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  updateActiveTourTooltipIndex,
   useAppSelector,
   getUserData,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import {
-  CustomSvg,
-  SHARED_SVGS,
-  globalStyles,
-  TexWithTruncate,
-  CustomBeacon,
-  finService,
-} from '@zonofi/shared';
+import { globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
 import moment from 'moment';
@@ -27,13 +18,11 @@ interface CampaignInformationProps {
     isLoading: boolean;
     data?: CampaignDetails;
   };
-  onCampaignEdit: () => void;
   isRefreshing: boolean;
 }
 
 export const CampaignInformation: React.FC<CampaignInformationProps> = ({
   campaginDetails,
-  onCampaignEdit,
   isRefreshing,
 }) => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
@@ -47,7 +36,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
     <div className="campaign-detail-info">
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Campaign Name"
+          text="Audience Type"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"
@@ -55,13 +44,74 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
         {isRefreshing ? (
           <Skeleton width={150} />
         ) : (
-          <TexWithTruncate
-            title={campaginDetails?.data?.campaignName ?? '-'}
-            truncateValue={20}
+          <GetString
+            text={
+              campaginDetails?.data?.isCTWAEnabled
+                ? 'CTWA'
+                : campaginDetails?.data?.audienceType === 'static'
+                ? 'Standard'
+                : campaginDetails?.data?.audienceType === 'dynamic'
+                ? 'Segments'
+                : ''
+            }
           />
         )}
       </div>
-      <div className="campaign-detail-info-desc">
+      {campaginDetails?.data?.isCTWAEnabled && (
+        <>
+          <div className="campaign-detail-info-desc">
+            <GetString
+              text="Ad ID"
+              fontStyle="semibold"
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+            {isRefreshing ? (
+              <Skeleton width={150} />
+            ) : (
+              <GetString text={campaginDetails?.data?.adId ?? '-'} />
+            )}
+          </div>
+          <div className="campaign-detail-info-desc">
+            <GetString
+              text="Post ID"
+              fontStyle="semibold"
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+            {isRefreshing ? (
+              <Skeleton width={150} />
+            ) : (
+              <GetString text={campaginDetails?.data?.postId ?? '-'} />
+            )}
+          </div>
+        </>
+      )}
+
+      <>
+        <div className="campaign-detail-info-desc">
+          <GetString
+            text="Assign To"
+            fontStyle="semibold"
+            fontSize="12px"
+            fontColor="#8C8C8C"
+          />
+          {isRefreshing ? (
+            <Skeleton width={150} />
+          ) : (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <GetString text={'-'} />
+            </div>
+          )}
+        </div>
+      </>
+
+      {/* <div className="campaign-detail-info-desc">
         <GetString
           text="Type"
           fontStyle="semibold"
@@ -81,31 +131,9 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             }
           />
         )}
-      </div>
-      <div className="campaign-detail-info-desc">
-        <GetString
-          text="View"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
-        {isRefreshing ? (
-          <Skeleton width={150} />
-        ) : (
-          <GetString
-            text={
-              campaginDetails?.data?.productView
-                ? campaginDetails?.data?.productView === 'LIST'
-                  ? 'One Frame'
-                  : campaginDetails?.data?.productView === 'CUSTOM'
-                  ? 'Custom'
-                  : 'Carousel'
-                : '-'
-            }
-          />
-        )}
-      </div>
-      <div className="campaign-detail-info-desc">
+      </div> */}
+
+      {/* <div className="campaign-detail-info-desc">
         <GetString
           text="Customers"
           fontStyle="semibold"
@@ -134,31 +162,11 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             text={campaginDetails?.data?.productCount?.toString() ?? '-'}
           />
         )}
-      </div>
+      </div> */}
+
       <div className="campaign-detail-info-desc">
         <GetString
-          text="Created Date"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
-        {isRefreshing ? (
-          <Skeleton width={100} />
-        ) : (
-          <GetString
-            text={
-              campaginDetails?.data?.createdDate
-                ? moment(campaginDetails?.data?.createdDate).format(
-                    'Do MMM, YYYY'
-                  )
-                : '-'
-            }
-          />
-        )}
-      </div>
-      <div className="campaign-detail-info-desc">
-        <GetString
-          text="Published Date"
+          text="Recent Publish date"
           fontStyle="semibold"
           fontSize="12px"
           fontColor="#8C8C8C"
@@ -198,33 +206,51 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
           />
         )}
       </div>
-      {!isRefreshing && isUserPermittedToEditCampaign && (
-        <div
-          className="campaign-detail-info-edit tour-campaign-edit-button"
-          onClick={() => {
-            onCampaignEdit();
-            finService.trackEvent('campaign-view-edit', {
-              user_id: userData?.id,
-              email: userData?.email,
-              name: userData?.firstName + ' ' + userData?.lastName,
-              sellerWorkspaceId: workspaceId,
-            });
-            dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-          }}
-        >
-          <SHARED_SVGS.EditIcon color={'#32A7E8'} />
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Team Member"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={50} />
+        ) : campaginDetails?.data?.startDate ? (
           <GetString
-            text="Edit"
-            fontStyle="semibold"
-            fontSize="14px"
-            fontColor="#32A7E8"
-            style={globalStyles.mL2}
+            text={campaginDetails?.data?.teamMembers?.[0]?.memberName || '-'}
           />
-          {isTourActive && activeTourTooltipIndex === 7 && (
-            <CustomBeacon style={{ top: '50%', left: '-10%' }} />
-          )}
-        </div>
-      )}
+        ) : (
+          <GetString text="-" />
+        )}
+      </div>
+
+      <div className="campaign-detail-info-desc">
+        <GetString
+          text="Schedule From - To"
+          fontStyle="semibold"
+          fontSize="12px"
+          fontColor="#8C8C8C"
+        />
+        {isRefreshing ? (
+          <Skeleton width={50} />
+        ) : campaginDetails?.data?.startDate ? (
+          <GetString
+            text={`${moment(
+              campaginDetails?.data?.startDate,
+              'DD-MM-YYYY HH:mm:ss'
+            ).format('DD MMM, hh:mm A')} - ${
+              campaginDetails?.data?.endDate
+                ? moment(
+                    campaginDetails?.data?.endDate,
+                    'DD-MM-YYYY HH:mm:ss'
+                  ).format('DD MMM, hh:mm A')
+                : 'NA'
+            }`}
+          />
+        ) : (
+          <GetString text="-" />
+        )}
+      </div>
     </div>
   );
 };

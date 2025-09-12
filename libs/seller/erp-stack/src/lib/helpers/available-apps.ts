@@ -1,3 +1,4 @@
+import { getS3AssetUrl } from '@zonofi/common';
 import { AppListCodes } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 
@@ -15,7 +16,7 @@ export interface AvailableApps {
 export const availableIntegrationApps: AvailableApps[] = [
   {
     id: AppListCodes.ZOTOKAPIS,
-    title: "Zötok API's",
+    title: "ZoSync API's",
     subtitle: 'Zötok',
     description:
       'Securely connect your applications to Zötok with comprehensive API access for smooth data exchange.',
@@ -27,7 +28,7 @@ export const availableIntegrationApps: AvailableApps[] = [
   {
     id: AppListCodes.ZOSYNC,
     title: 'ZoSync',
-    subtitle: 'ZoSync',
+    subtitle: 'Zötok',
     description:
       'Download the ZoSync tool for seamless custom sync between your local files and the Zötok platform.',
     logoSrc: SHARED_SVGS.ZotokAppsLogo,
@@ -52,7 +53,7 @@ export const availableIntegrationApps: AvailableApps[] = [
     subtitle: 'Zoho',
     description:
       'Connect your Zoho account to sync CRM, inventory, and finance data with the Zötok ecosystem.',
-    logoSrc: SHARED_SVGS.ZohoIcon,
+    logoSrc: getS3AssetUrl('zoho-icon.svg'),
     isInstalled: false,
     isVisible: false,
     isAvailable: false,

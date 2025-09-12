@@ -15,6 +15,7 @@
     background-color: #ffffff;
     flex: 1;
     padding-bottom: 70px;
+    align-items: center;
 
     &-header {
       @include flexGap(column, 16px);

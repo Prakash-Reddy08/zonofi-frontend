@@ -15,7 +15,7 @@ import { useLazyGetAllStatesQuery } from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
 // import { Tooltip } from '@zonofi/shared/tooltip/tooltip';
 // import { CustomSvg, Tooltip } from '@zonofi/shared';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { ZoSelect } from '../zo-select-temp/zo-select-temp';
 import { JTBDEventType } from '@zonofi/seller-rtk-store';
 import { useEventTracking } from '@zonofi/gandalf-utilities';
@@ -25,12 +25,14 @@ interface CompanyDetailsScreenProps {
   setShowContactDetails: () => void;
   sellerDetails: SellerDetails;
   onUpdateValue: (key: string, value: string) => void;
+  navigateToBusinessCategory: () => void;
 }
 
 export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
   goBack,
   setShowContactDetails,
   sellerDetails,
+  navigateToBusinessCategory,
   onUpdateValue,
 }) => {
   const [isEditingAddress, setIsEditingAddress] = useState(false);
@@ -41,10 +43,18 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
   }>({});
   const { trackEvent } = useEventTracking();
   const validateFields = () => {
-    const newErrors: { companyName?: string; pinCode?: string } = {};
+    const newErrors: {
+      companyName?: string;
+      pinCode?: string;
+      contactName?: string;
+    } = {};
 
     if (sellerDetails?.pinCode && sellerDetails.pinCode?.length !== 6) {
       newErrors.pinCode = 'Pin Code must be 6 digits';
+    }
+
+    if (!sellerDetails?.contactName?.trim()) {
+      newErrors.contactName = 'Contact name is required';
     }
 
     setErrors(newErrors);
@@ -170,7 +180,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
           </div>
           <div className="detailsTrade_sec_wrapper">
             <CustomSvg
-              svg={SVGS.TradeIconComponent}
+              svg={SVGS.UserIconComponent}
               height={20}
               width={20}
               colors={{
@@ -180,14 +190,15 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
             />
             <div className="detailsTrade_sec">
               <ZoInputText
-                title="Trade Name"
-                placeholder="Enter Trade Name"
-                value={sellerDetails?.tradeName}
+                title="Contact Name"
+                placeholder="Enter Contact Name"
+                value={sellerDetails?.contactName}
+                required={true}
                 onBlur={() => {}}
                 inputFieldProps={{
-                  value: sellerDetails?.tradeName,
+                  value: sellerDetails?.contactName,
                   onChange: (e: { target: { value: string } }) =>
-                    onUpdateValue('tradeName', e.target.value),
+                    onUpdateValue('contactName', e.target.value),
                 }}
                 name={''}
                 extraTitle={
@@ -357,14 +368,23 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
           <ZoButton
             label="Continue"
             endIcon={
-              <span style={{ display: 'flex', alignItems: 'center' }}>
-                <img
-                  src={SVGS.ArrowRight}
-                  width={20}
-                  height={20}
-                  className="ArrowRight"
-                />
-              </span>
+              <SVGS.RightArrowComponent
+                // height={20}
+                // width={20}
+                fill={
+                  isEmpty(sellerDetails?.companyName) ||
+                  isEmpty(sellerDetails?.contactName)
+                    ? '#454545'
+                    : '#FFFFFF'
+                }
+                stroke={
+                  isEmpty(sellerDetails?.companyName) ||
+                  isEmpty(sellerDetails?.contactName)
+                    ? '#454545'
+                    : '#FFFFFF'
+                }
+                className="GstinIcon"
+              />
             }
             // onClick={() => console.log('Continue with company details')}
             onClick={() => {
@@ -372,11 +392,15 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 trackEvent(JTBDEventType.SIGNUP_COMPANY_DETAILS_PROVIDED, {
                   ...sellerDetails,
                 });
-                setShowContactDetails();
+                navigateToBusinessCategory();
+                // setShowContactDetails();
               }
             }}
             className="sign-up-now-btn"
-            disabled={sellerDetails?.companyName?.length === 0}
+            disabled={
+              sellerDetails?.companyName?.length === 0 ||
+              sellerDetails?.contactName?.length === 0
+            }
           />
         </div>
       </div>

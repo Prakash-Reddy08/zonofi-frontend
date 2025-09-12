@@ -3,6 +3,7 @@ import {
   ReinviteRequest,
   RevokeRequest,
   TeamMember,
+  TeamMembersResponse,
   TeamInvitesRequest,
   UpdateRoleRequest,
   UpdateTeamInvitesRequest,
@@ -24,6 +25,9 @@ import {
   GetTeamMemberDetailResponse,
   AddPrincipalUserRequest,
   AddPrincipalUserResponse,
+  DeleteTeaMemberRequest,
+  DeleteTeamMemberResponse,
+  GetPrincipalUserResponse,
 } from './model';
 import { sentTeamInvitesSlice } from './slice';
 
@@ -31,28 +35,37 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
   // tagTypes: [''],
   endpoints: (builder) => ({
     getChannelMembersSentInvite: builder.query<
-      TeamMember[],
+      TeamMembersResponse,
       TeamMembersRequest
     >({
-      query: (args) => ({
-        url: `hub/orgs/api/team/list?includeTeamCustomersMapping=${true}&&includePendingInvites=${
-          args.includePendingInvites !== undefined
-            ? args.includePendingInvites
-            : true
-        }`,
-        params: {
-          ...(args.searchKey ? { searchKey: args.searchKey } : {}),
-          sellerWorkspaceId: args.workspaceId,
-        },
-        method: 'GET',
-      }),
+      query: (args) => {
+        const { userType, workspaceId, ...rest } = args;
+        const params = new URLSearchParams();
+
+        if (workspaceId) params.append('sellerWorkspaceId', workspaceId);
+        Object.entries(rest).forEach(([key, value]) => {
+          if (typeof value !== 'undefined') {
+            params.append(key, String(value));
+          }
+        });
+
+        userType?.forEach((type) => params.append('userType', type));
+
+        return {
+          url: `hub/orgs/api/team/list?${params.toString()}`,
+          method: 'GET',
+          cache: 'no-cache',
+        };
+      },
       providesTags: ['TeamInvites', 'teamMemberList'],
 
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
             dispatch(
-              sentTeamInvitesSlice.actions.updateTeamMembers(response.data)
+              sentTeamInvitesSlice.actions.updateTeamMembers(
+                response.data?.data
+              )
             );
           })
           .catch((x) => {
@@ -91,6 +104,18 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
       },
       invalidatesTags: ['TeamInvites'],
     }),
+    deleteTeamMember: builder.mutation<
+      DeleteTeamMemberResponse,
+      DeleteTeaMemberRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/orgs/api/team/${args.teamId}`,
+          method: 'DELETE',
+          params: args.params,
+        };
+      },
+    }),
     addSupportUser: builder.mutation<any, any>({
       query(params) {
         return {
@@ -100,6 +125,24 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    getSupportUser: builder.query<any, any>({
+      query(args) {
+        return {
+          url: `/admin/user/${args?.supportUserId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    updateSupportUser: builder.mutation<any, any>({
+      query(params) {
+        return {
+          url: `/admin/user/edit`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
+
     inactiveSupportUser: builder.mutation<any, any>({
       query(params) {
         return {
@@ -176,6 +219,23 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
           url: 'admin/workspaces',
           method: 'GET',
           params: args,
+        };
+      },
+    }),
+    getPrincipalUser: builder.query<GetPrincipalUserResponse, any>({
+      query(args) {
+        return {
+          url: `admin/workspace/details/${args?.principalUserId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    updatePrincipalUser: builder.mutation<any, any>({
+      query(args) {
+        return {
+          url: `admin/workspace/details/update`,
+          method: 'POST',
+          body: args?.payload,
         };
       },
     }),
@@ -269,4 +329,9 @@ export const {
   useLazyTeamsSearchQuery,
   useLazyGetTeamMemberDetailQuery,
   useCretePrincipalUserMutation,
+  useDeleteTeamMemberMutation,
+  useLazyGetPrincipalUserQuery,
+  useUpdatePrincipalUserMutation,
+  useLazyGetSupportUserQuery,
+  useUpdateSupportUserMutation,
 } = sentTeamsInvitesApi;

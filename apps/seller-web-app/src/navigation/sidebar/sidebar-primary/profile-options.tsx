@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ALL_ROUTES, Strings, SUPPORT_USER_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, SUPPORT_USER_ROUTES } from '@zonofi/shared';
 import { PopoverItem } from '../popover-item';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -14,10 +14,11 @@ import {
   useLogoutMutation,
   getIsLoggedInOnBehalf,
   getEvents,
+  clearDataOnWorkspaceSwitch,
 } from '@zonofi/seller-rtk-store';
 import { AccountIcon } from '@zonofi/seller-components';
 import { isEmpty } from 'lodash';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { usePubNub } from 'pubnub-react';
 import { Tooltip } from '../tooltip';
 
@@ -46,6 +47,17 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
     () => events.some(({ isRead }) => isRead),
     [events]
   );
+  const removeQueryParams = (url) => {
+    try {
+      const cleanUrl = new URL(url);
+      return cleanUrl.origin + cleanUrl.pathname;
+    } catch {
+      return '';
+    }
+  };
+  const cleanUrl = workspace?.profilePic
+    ? removeQueryParams(workspace?.profilePic)
+    : '';
 
   const handleOpen = (
     event: React.MouseEvent<HTMLElement, MouseEvent>,
@@ -87,44 +99,44 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
       dispatch(logOut());
       navigate('/login');
     } else {
+      clearDataOnWorkspaceSwitch();
       dispatch(clearWorkspaceData());
       dispatch(switchUserDataToSupperUserData());
       navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
     }
     pubnub.unsubscribeAll();
   };
-
+  const location = useLocation();
   return (
     <div className="profile-options">
-      <PopoverItem
-        anchorEl={anchorEl.help}
-        trigger={
-          <Tooltip title="Help">
-            <Z_SVGS.Help
-              color="#DCDFE4"
-              height={'24px'}
-              width={'24px'}
-              cursor="pointer"
-            />
-          </Tooltip>
+      <div
+        onClick={() => {
+          navigate(ALL_ROUTES.JTBD_PAGE.path);
+        }}
+        className={
+          location.pathname === ALL_ROUTES.JTBD_PAGE.path ? 'is-selected' : ''
         }
-        handleOpen={(e) => handleOpen(e, 'help')}
-        handleClose={() => handleClose('help')}
       >
-        <div className="help-content">
-          <span className="heading-text primary-font-semibold">
-            Contact us:
-          </span>
-          <div className="content-row">
-            <span className="content-text">{`Email: ${Strings.ZONO_DIGITAL_EMAIL}`}</span>
-            <Copy text={Strings.ZONO_DIGITAL_EMAIL} />
-          </div>
-          <div className="content-row">
-            <span className="content-text">{`Phone: ${Strings.ZONO_DIGITAL_CONTACT}`}</span>
-            <Copy text={Strings.ZONO_DIGITAL_CONTACT} />
-          </div>
-        </div>
-      </PopoverItem>
+        <img
+          src={Z_SVGS.Book}
+          alt="book"
+          height={'24px'}
+          width={'24px'}
+          style={{ cursor: 'pointer' }}
+        />
+      </div>
+      <div
+        onClick={() => {
+          navigate(ALL_ROUTES.JTBD_PAGE.path);
+        }}
+      >
+        <Z_SVGS.Help
+          color="#DCDFE4"
+          height={'24px'}
+          width={'24px'}
+          cursor="pointer"
+        />
+      </div>
       {!['super-admin', 'support'].includes(loggedInUserType) && (
         <Tooltip title="Feeds">
           <img
@@ -141,10 +153,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
       <PopoverItem
         anchorEl={anchorEl.profile}
         trigger={
-          !isEmpty(workspace?.profilePic) ? (
+          !isEmpty(cleanUrl) ? (
             <img
               alt="profilePhoto"
-              src={workspace?.profilePic}
+              src={cleanUrl}
               width={'24px'}
               height={'24px'}
               style={{ border: '1px solid white', borderRadius: '50%' }}
@@ -158,10 +170,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
       >
         <div className="profile-content">
           <div className="profile-section user-section">
-            {!isEmpty(workspace?.profilePic) && (
+            {!isEmpty(cleanUrl) && (
               <img
                 alt="profilePhoto"
-                src={workspace?.profilePic}
+                src={cleanUrl}
                 width={'34px'}
                 height={'34px'}
                 style={{
@@ -200,27 +212,6 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
           />
         </div>
       </PopoverItem>
-    </div>
-  );
-};
-
-const Copy: React.FC<{ text: string }> = ({ text }) => {
-  const handleCopy = async (text: string) => {
-    navigator.clipboard.writeText(text);
-  };
-
-  return (
-    <div
-      onClick={() => handleCopy(text)}
-      style={{
-        height: '20px',
-        width: '20px',
-        marginLeft: '5px',
-        marginTop: '5px',
-        cursor: 'pointer',
-      }}
-    >
-      <img src={Z_SVGS.Copy} alt="copy" style={{ height: 16, width: 13 }} />
     </div>
   );
 };

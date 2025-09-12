@@ -13,6 +13,7 @@ import {
   ERPMappingSuggested,
   ErrorVariants,
   ListErpUploadsStatus,
+  MasterEnum,
   ProductVariants,
   dispatch,
   getAppliedFilters,
@@ -34,7 +35,6 @@ import {
   MappingStatusTag,
   TextPair,
 } from '@zonofi/seller-erp-stack';
-import { MasterEnum } from '../model';
 
 export const useErpProductView = (
   onContinue,
@@ -476,7 +476,7 @@ export const useErpProductView = (
         productName: getProductDetails(item, isMapped, mappedTo),
         sku: (
           <TextPair
-            firstText={item?.parentSku}
+            firstText={item?.productVariants_sku}
             secondText={isMapped ? mappedTo?.sku : 'N/A'}
           />
         ),

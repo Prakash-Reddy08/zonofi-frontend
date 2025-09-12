@@ -44,9 +44,6 @@ export const useBuildKnowledgeScreen = () => {
 
   const navigateToHome = async () => {
     navigate(AGENT_SETUP_ROUTE.path);
-    if (stepFromPath === '/agentReady') {
-      await updateAgentFlowProgress(1);
-    }
   };
 
   const onAgentSuccess = () => {
@@ -54,8 +51,8 @@ export const useBuildKnowledgeScreen = () => {
   };
 
   const navigateToTestAgent = async () => {
+    console.log('updating agent flow progress');
     navigate(TEST_AGENT_ROUTES.TEST_AGENT.path);
-    await updateAgentFlowProgress(1);
   };
 
   return {

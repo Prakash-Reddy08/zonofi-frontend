@@ -61,4 +61,9 @@ export type ThreadCustomerKey = 'details';
 export interface isOpenDrawerProps {
   open: boolean;
   type: 'edit' | 'details' | 'new';
+  productName?: string;
+}
+export interface isOpenDrawerParentProps {
+  open: boolean;
+  productId: number;
 }

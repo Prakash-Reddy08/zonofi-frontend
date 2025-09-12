@@ -13,19 +13,19 @@ import Popup from 'reactjs-popup';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
-  TeamMember,
   useUpdateCustomerMutation,
   useDeleteCustomerMutation,
   useGetLoggedInUserType,
   ColumnKey,
   ColumnConfig,
+  SuperAdminTeamMember,
 } from '@zonofi/seller-rtk-store';
 import { SupportUserDetailsDrawer } from './support-user-details-drawer';
 import './style.css';
 import { hash, titleTruncate } from '@zonofi/common';
 
 interface TeamInvitesListProps {
-  teamInvitesList: TeamMember[];
+  teamInvitesList: SuperAdminTeamMember[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
@@ -169,7 +169,8 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
   const [modal, setModal] = useState(false);
   const [openOptionsId, setOpenOptionsId] = useState('');
   const [actionType, setActionType] = useState<ActionType>();
-  const [selectedTeamMember, setSelectedMember] = useState<TeamMember>();
+  const [selectedTeamMember, setSelectedMember] =
+    useState<SuperAdminTeamMember>();
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
   const optionsRef = useRef() as any;
@@ -495,9 +496,9 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
     },
   ];
 
-  const getRowCellDataMap = (teamInvitesList: TeamMember[]) => {
+  const getRowCellDataMap = (teamInvitesList: SuperAdminTeamMember[]) => {
     console.log('teamInvitesList => ', teamInvitesList);
-    return teamInvitesList?.map((item: TeamMember) => {
+    return teamInvitesList?.map((item: SuperAdminTeamMember) => {
       return {
         user: (
           <View style={styles.profileContainer}>

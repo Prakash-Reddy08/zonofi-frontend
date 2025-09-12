@@ -19,7 +19,12 @@ interface SmartFilterProps extends FilterCommonProps, InitializeFiltersInput {}
 
 export const SmartFilter = forwardRef(
   (
-    { screen, hideFilters, ...initializeFilterInput }: SmartFilterProps,
+    {
+      screen,
+      hideFilters,
+      customAppliedFilter,
+      ...initializeFilterInput
+    }: SmartFilterProps,
     ref: Ref<SmartFilterRef>
   ) => {
     const snapPoints = React.useMemo(() => ['50%', '90%'], []);
@@ -60,6 +65,7 @@ export const SmartFilter = forwardRef(
           item={filterPage}
           handleCloseModalPress={handleCloseModalPress}
           hideFilters={hideFilters}
+          customAppliedFilter={customAppliedFilter}
         />
       </BottomSheetModalWrapper>
     );

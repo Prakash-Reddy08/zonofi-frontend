@@ -111,6 +111,26 @@ export const useERPDataSyncSetup = (goToList) => {
       title: 'Cfa Master',
       onClick: () => onSelectAnyMaster('cfa'),
     },
+    {
+      id: 'division',
+      title: 'Division Master',
+      onClick: () => onSelectAnyMaster('division'),
+    },
+    {
+      id: 'customer beat plan',
+      title: 'Customer Beat Plan',
+      onClick: () => onSelectAnyMaster('customer beat plan'),
+    },
+    {
+      id: 'route beat plan',
+      title: 'Route Beat Plan',
+      onClick: () => onSelectAnyMaster('route beat plan'),
+    },
+    {
+      id: 'trial balance',
+      title: 'Trial Balance',
+      onClick: () => onSelectAnyMaster('trial balance'),
+    },
   ];
 
   const openFileSelector = (selectedMaster?: string) => {
@@ -177,7 +197,12 @@ export const useERPDataSyncSetup = (goToList) => {
     ) {
       Object.keys(uploadedFiles)?.forEach((key) => {
         let file = uploadedFiles?.[key];
-        formData.append('files', file, `${key}-${file?.name}`);
+        let newKey = key;
+        if (key?.endsWith('beat plan')) {
+          const type = key?.split(' ')[0];
+          newKey = `beatplan-${type}`;
+        }
+        formData.append('files', file, `${newKey}-${file?.name}`);
       });
     }
 

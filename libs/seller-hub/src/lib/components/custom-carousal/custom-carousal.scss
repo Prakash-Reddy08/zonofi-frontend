@@ -1,0 +1,78 @@
+.custom-carousal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  width: 100%;
+  overflow-x: hidden;
+  min-height: fit-content;
+  position: relative;
+
+  &-items {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    width: 100%;
+    transition: all 0.3s ease-in-out;
+    position: relative;
+
+    &-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+
+      &-img {
+        height: auto;
+        object-fit: cover;
+      }
+    }
+  }
+
+  &-controlls {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-between;
+
+    &-arrows {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 6px 16px;
+      box-sizing: border-box;
+      border-radius: 40px;
+      background-color: #f0f0f0;
+    }
+
+    &-state {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 1;
+      padding-inline: 16px;
+      box-sizing: border-box;
+      transition: all 0.3s ease-in-out;
+
+      &-dots {
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        gap: 4px;
+        flex: 1;
+        justify-content: space-around;
+        align-items: center;
+
+        &-dot {
+          height: 4px;
+          background-color: #d9d9d9;
+
+          &.active {
+            background-color: #32a7e8;
+          }
+        }
+      }
+    }
+  }
+}

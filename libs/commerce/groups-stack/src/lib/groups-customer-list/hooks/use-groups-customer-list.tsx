@@ -12,6 +12,7 @@ import {
   MultiToastType,
   getAppliedFilters,
   clearAppliedFilter,
+  useMoveGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -26,11 +27,19 @@ interface CreateGroupDrawerProps {
   };
   addGroupMemberResponse: any;
   fetchAllGroups: any;
+  selectedGroupId: string;
 }
 
 export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
-  const { selectedMember, addGroupMemberResponse, fetchAllGroups } = props;
+  const {
+    selectedMember,
+    addGroupMemberResponse,
+    fetchAllGroups,
+    selectedGroupId,
+  } = props;
   const [getGroupMembers, groupMembersRes] = useLazyGetGroupMembersQuery();
+  const [moveGroupMembers, moveGroupMembersResponse] =
+    useMoveGroupMembersMutation();
 
   const [deleteGroupMembers, deleteGroupMembersRes] =
     useDeleteGroupMembersMutation();
@@ -43,6 +52,7 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   const searchText = useAppSelector(getSearchKey);
   const appliedSiftFilters = useAppSelector(getAppliedFilters);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [toGroupId, setToGroupId] = useState('');
 
   const fetchGroupMembers = (searchKey?: string) => {
     if (!selectedMember?.id) return;
@@ -193,11 +203,54 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
         setSelectedIds(newSelectedIds);
       } else {
         const newSelectedIds = [...(selectedIds ?? []), ...currentPageIds];
-
         setSelectedIds(newSelectedIds);
       }
     },
   };
+
+  const onMoveGroupMembers = (payload: {
+    toGroupId: string;
+    customerIds: string[];
+  }) => {
+    moveGroupMembers({
+      sellerWorkspaceId: workspaceId,
+      body: {
+        fromGroupId: selectedGroupId,
+        toGroupId: payload?.toGroupId,
+        customerIds: payload?.customerIds,
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (moveGroupMembersResponse?.isSuccess && moveGroupMembersResponse?.data) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${
+            selectedIds?.length === 1
+              ? 'customer'
+              : `${selectedIds?.length} customers`
+          } moved successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      setSelectedIds([]);
+      fetchGroupMembers();
+      fetchAllGroups();
+    } else if (moveGroupMembersResponse?.isError) {
+      setSelectedIds([]);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to move customers`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [moveGroupMembersResponse]);
 
   const columns = useReactTableCell(
     customersConfig,
@@ -225,5 +278,8 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
     pageNo,
     pageSize,
     isSearchEntered: searchText && searchText?.length > 0,
+    onMoveGroupMembers,
+    toGroupId,
+    setToGroupId,
   };
 };

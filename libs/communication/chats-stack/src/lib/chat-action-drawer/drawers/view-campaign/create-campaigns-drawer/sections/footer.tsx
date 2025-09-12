@@ -3,7 +3,6 @@ import React from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { isEmpty } from 'lodash';
 import { useFooter } from '../hooks/useFooter';
-import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { CampaignActionType, EditLineData } from '@zonofi/seller-rtk-store';
 import { fileData } from '../hooks/useCreateCampaign';
@@ -47,14 +46,6 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         return isEmpty(campaignData.productsIds) ? (
           <div />
         ) : (
-          // <GetString
-          //   text={'Add New Product'}
-          //   fontSize="16px"
-          //   fontStyle="semibold"
-          //   fontColor="#32A7E8"
-          //   style={{ cursor: 'pointer' }}
-          //   onClick={() => setOpenAddProductDrawer({ open: true, type: 'new' })}
-          // />
           <GetString
             text={`${campaignData?.productsIds?.length} Products Selected`}
             fontStyle="semibold"
@@ -64,16 +55,6 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         return isEmpty(campaignData?.customersIds) ? (
           <div />
         ) : (
-          // <GetString
-          //   text={'Create New Customer'}
-          //   fontSize="16px"
-          //   fontStyle="semibold"
-          //   fontColor="#32A7E8"
-          //   onClick={() => {
-          //     setOpenCustomerDrawer({ open: true, type: 'new' });
-          //   }}
-          //   style={{ cursor: 'pointer' }}
-          // />
           <GetString
             text={`${campaignData?.customersIds?.length} Customers Selected`}
             fontStyle="semibold"
@@ -146,14 +127,6 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         customerDetailsResponse={undefined}
         getCustomerDetailsIsLoading={false}
         getCustomerDetailsIsError={false}
-      />
-      <ProductAddDrawer
-        isOpenDrawer={openAddProductDrawer}
-        setIsOpenDrawer={setOpenAddProductDrawer}
-        getProducts={() => null}
-        productDetailsResponse={[]}
-        productDetailsResponseIsLoading={false}
-        productDetailsDivisionSummary={undefined}
       />
     </>
   );

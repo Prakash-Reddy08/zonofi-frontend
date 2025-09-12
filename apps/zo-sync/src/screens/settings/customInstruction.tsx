@@ -20,6 +20,8 @@ const CustomInstruction = () => {
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
   const [isCfaMapped, setIsCfaMapped] = useState(false);
   const [isDivisionMapped, setIsDivisionMapped] = useState(false);
+  const [isTrialBalanceMapped, setIsTrialBalanceMapped] = useState(false);
+  const [isOrderInboundMapped, setIsOrderInboundMapped] = useState(false);
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showError, setShowError] = useState(false);
@@ -74,6 +76,8 @@ const CustomInstruction = () => {
       'PRICE_LIST',
       'CFA_MASTER',
       'DIVISION_MASTER',
+      'TRIALBALANCE_MASTER',
+      'ORDER_INBOUND',
     ];
 
     Promise.all(
@@ -110,9 +114,15 @@ const CustomInstruction = () => {
             case 'CFA_MASTER':
               setIsCfaMapped(isMapped);
               break;
-            // case 'DIVISION_MASTER':
-            //   setIsDivisionMapped(isMapped);
-            //   break;
+            case 'DIVISION_MASTER':
+              setIsDivisionMapped(isMapped);
+              break;
+            case 'TRIALBALANCE_MASTER':
+              setIsTrialBalanceMapped(isMapped);
+              break;
+            case 'ORDER_INBOUND':
+              setIsOrderInboundMapped(isMapped);
+              break;
             default:
               break;
           }
@@ -139,7 +149,9 @@ const CustomInstruction = () => {
     isInvoiceMapped ||
     isPriceListMapped ||
     isCfaMapped ||
-    isDivisionMapped;
+    isDivisionMapped ||
+    isTrialBalanceMapped ||
+    isOrderInboundMapped;
 
   return (
     <div className="instrutionMain">
@@ -206,6 +218,8 @@ const CustomInstruction = () => {
                   <li>Invoices</li>
                   <li>CFA</li>
                   <li>Divisions</li>
+                  <li>Trial Balance</li>
+                  <li>Order_Inbound</li>
                 </ul>
                 <h5>Step 3:</h5>
                 <p>

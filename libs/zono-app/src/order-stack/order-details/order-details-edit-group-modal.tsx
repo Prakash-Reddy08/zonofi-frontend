@@ -28,7 +28,7 @@ import { OrderSummaryModal } from './order-summary-modal';
 import { OrderTagModal } from './order-tag-modal';
 import { Image, ImageSourcePropType } from 'react-native';
 import { PNGS } from '../../assets';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface OrderDetailsEditModalGroupProps {
   status?: string;

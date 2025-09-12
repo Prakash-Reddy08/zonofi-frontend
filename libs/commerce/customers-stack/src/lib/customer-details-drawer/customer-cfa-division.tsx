@@ -11,11 +11,18 @@ import {
   Menu,
   MenuItem,
   IconButton,
+  ListItemSecondaryAction,
+  Avatar,
+  ListItemText,
+  Typography,
+  TextField,
+  InputAdornment,
+  Checkbox,
 } from '@mui/material';
 import MoreVert from '@mui/icons-material/MoreVert';
 import './customer-cfa-division.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
+import { AvatarSizeVariants, ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import {
   DivisionDaum,
   getActiveTourTooltipIndex,
@@ -25,6 +32,7 @@ import {
   useLazyGetDivisionsQuery,
   useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 const DivisionComponent = (props: {
   index: number;
@@ -41,6 +49,7 @@ const DivisionComponent = (props: {
   const [expanded, setExpanded] = useState(false);
   // const [divisions, setDivisions] = useState(props.data.divisions);
   const [viewMore, setViewMore] = useState(false);
+  const avatarColors = ['#F9D5FE', '#FDF7BC', '#FFE1D9', '#E5EFFF', '#FEE2BE'];
   const {
     index,
     expandedIndex,
@@ -52,6 +61,9 @@ const DivisionComponent = (props: {
   const isExpanded = expandedIndex === index; // Check if this is the open accordion
   const [divisions, setDivisions] = useState(data.divisions);
   const [isDeleted, setIsDeleted] = useState(false);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
+  const [selectDivisionsDrownAction, setSelectedDivisionsDrowAction] =
+    useState(false);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -59,6 +71,8 @@ const DivisionComponent = (props: {
   const [getDivisionsResponse, setGetDivisionsResponse] = useState<
     DivisionDaum[]
   >([]);
+
+  const [searchTerm, setSearchTerm] = useState('');
 
   const [isEditing, setIsEditing] = useState(false);
   const selectedDivisionString = useMemo(() => {
@@ -106,8 +120,10 @@ const DivisionComponent = (props: {
   useEffect(() => {
     divisionsAPI({
       workspaceId: workspaceId,
+      sortBy: 'createdDate',
+      searchKey: searchTerm,
     });
-  }, []);
+  }, [searchTerm]);
 
   useEffect(() => {
     if (divisionsAPIResponse?.isSuccess) {
@@ -189,11 +205,11 @@ const DivisionComponent = (props: {
         expanded={isExpanded}
         onChange={() => setExpandedIndex(isExpanded ? null : index)}
         style={{
-          width: '100%',
           boxShadow: 'none',
           border: '1px solid #ddd',
           borderRadius: 12,
           ...theme.fontConfig.regular,
+          padding: 16,
         }}
       >
         <AccordionSummary
@@ -204,49 +220,52 @@ const DivisionComponent = (props: {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            padding: 0,
           }}
         >
-          <div style={{ display: 'flex' }}>
-            <div className="avatar-container">
-              {/* <span
-                style={{
-                  textDecoration: 'none',
-                }}
-              >
-                <Avatar
-                  title={props.data.name}
-                  cfa={true}
-                  profileUrl={''}
-                  size={32}
-                />
-              </span> */}
-              <span className="avatar_icon">
-                <ZoAvatar
-                  title={props.data.name}
-                  shape="round"
-                  variant={AvatarSizeVariants.LARGE}
-                />
-              </span>
-            </div>
-            <div className="details-container">
-              <div className="cfaDetails">
-                <span className="name_unlock_sec">
-                  <span className="name">{props.data.name}</span>
-                  {/* <span className="unlocked">
-                    <img src={SHARED_SVGS.UnLockIconNew} />
-                    Unlocked
-                  </span> */}
-                </span>
-                <span className="mobile_divisionNumber">
-                  {/* <span className="mobile">+91 7893541511</span>
-                  <span className="pointer">•</span> */}
-                  <span className="divisionnumber">
-                    {props.data.divisions.length} Divisions
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Avatar sx={{ bgcolor: avatarColors[index % avatarColors.length] }}>
+              <img src={SVGS.Map} width={18} />
+            </Avatar>
+            <ListItemText
+              onClick={() => {
+                // supplier?.id && handleToggle(supplier?.id);
+              }}
+              style={{ cursor: 'pointer', margin: 0 }}
+              primary={
+                <Typography
+                  variant="subtitle1"
+                  fontWeight="bold"
+                  style={{ marginBottom: '2px' }}
+                >
+                  <span className="cfa-division-name{">{data?.name}</span>
+                  <span title={data?.isLocked ? 'Locked' : 'Unlocked'}>
+                    <span className="icon" style={{ marginLeft: '8px' }}>
+                      {data?.isLocked ? (
+                        <span className="locked">
+                          <img src={SHARED_SVGS.LockIconNew} />
+                          Locked
+                        </span>
+                      ) : (
+                        <span className="unlocked">
+                          <img src={SHARED_SVGS.UnLockIconNew} />
+                          Unlocked
+                        </span>
+                      )}
+                    </span>
                   </span>
-                </span>
-                {/* <span className='cfaCode'>#{props.data.cfaCode}</span> */}
-              </div>
-            </div>
+                </Typography>
+              }
+              secondary={
+                <Typography variant="body2" color="text.secondary">
+                  <span className="mobile">+91 {data?.mobile}</span>
+                  <span className="pointer">•</span>
+                  <span className="divisionnumber">
+                    {data?.divisions.length} Divisions
+                  </span>
+                </Typography>
+              }
+            />
           </div>
           {/* More Options (⋮) - Separate from AccordionSummary */}
           <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -268,15 +287,15 @@ const DivisionComponent = (props: {
               {isExpanded ? (
                 <img
                   src={SHARED_SVGS.SelectArrowUp}
-                  width={16}
-                  height={16}
+                  width={20}
+                  height={20}
                   alt="Expand Less"
                 />
               ) : (
                 <img
                   src={SHARED_SVGS.SelectArrowDown}
-                  width={16}
-                  height={16}
+                  width={20}
+                  height={20}
                   alt="Expand More"
                 />
               )}
@@ -307,10 +326,57 @@ const DivisionComponent = (props: {
         </AccordionSummary>
 
         <AccordionDetails className="accDetails">
-          {/* <span className='divisionCount'>
-            Divisions ({props.data.divisions.length})
-          </span> */}
           {isEditing ? (
+            <div>
+              <div className="listItems-edit">
+                <span
+                  className="listItems-edit-header primary-font-semibold"
+                  style={{ margin: 0 }}
+                >
+                  Edit Divisions
+                </span>
+                <div
+                  className="listItems-edit-select"
+                  style={{ width: '100%' }}
+                  onClick={() => {
+                    setSelectedDivisionsDrowAction(!selectDivisionsDrownAction);
+                  }}
+                >
+                  <span className="listItems-edit-select-text primary-font-regular">
+                    Select Divisions
+                  </span>
+                  <ListItemSecondaryAction>
+                    <IconButton>
+                      {selectDivisionsDrownAction ? (
+                        // <ExpandLessIcon />
+                        <img
+                          src={SHARED_SVGS.SelectArrowUp}
+                          width={16}
+                          height={16}
+                          style={{ marginTop: 45 }}
+                          alt=""
+                        />
+                      ) : (
+                        // <ExpandMoreIcon />
+                        <img
+                          src={SHARED_SVGS.SelectArrowDown}
+                          width={16}
+                          style={{ marginTop: 45 }}
+                          height={16}
+                          alt=""
+                        />
+                      )}
+                    </IconButton>
+                  </ListItemSecondaryAction>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <span className="divisionCount">
+              Divisions ({divisions.length})
+            </span>
+          )}
+          {/* {isEditing ? (
             <div
               style={{
                 display: 'flex',
@@ -343,120 +409,270 @@ const DivisionComponent = (props: {
             <span className="divisionCount">
               Divisions ({divisions.length})
             </span>
-          )}
-          {isEditing ? (
-            <div
-              className="accDetails_Sec"
-              style={{ overflow: 'scroll', maxHeight: '370px' }}
-            >
-              {' '}
-              {getDivisionsResponse.map(
-                (i: {
-                  name: string | null | undefined;
-                  code: string | null | undefined;
-                  isActive: boolean | null | undefined;
-                  id: string;
-                }) => {
-                  const isSelected = selectedDivisions.includes(i?.id || '');
+          )} */}
+
+          <div
+            className="accDetails_Sec"
+            style={{ overflow: 'scroll', maxHeight: '370px' }}
+          >
+            {data.divisions.map(
+              (i: {
+                name: string | null | undefined;
+                code: string | null | undefined;
+                isActive: boolean | null | undefined;
+              }) => {
+                // const isSelected = selectedDivisions.includes(i.name || '');
+                return (
+                  // <div className='detailsSec'>
+                  //   <span className='name'>{i?.name}</span>
+                  //   {/* <span className='code'>{i?.code}</span> */}
+                  //   {/* <span className='status'>
+                  //     {<CustomerCfaDivisionTag isActive={i.isActive} />}
+                  //   </span> */}
+                  // </div>
+                  <div
+                    className="detailsSec primary-font-regualr"
+                    key={i.name}
+                    // onClick={() => {
+                    //   if (isEditing) {
+                    //     if (isSelected) {
+                    //       setSelectedDivisions(
+                    //         selectedDivisions.filter(
+                    //           (name) => name !== i.name
+                    //         )
+                    //       );
+                    //     } else {
+                    //       setSelectedDivisions([
+                    //         ...selectedDivisions,
+                    //         i.name || '',
+                    //       ]);
+                    //     }
+                    //   }
+                    // }}
+                  >
+                    <span className="name">{i.name}</span>
+                  </div>
+                );
+              }
+            )}
+          </div>
+        </AccordionDetails>
+        {selectDivisionsDrownAction && (
+          <div
+            style={{
+              position: 'absolute',
+              top: '91%',
+              left: '16px',
+              right: '16px',
+              zIndex: 1000,
+              display:
+                selectDivisionsDrownAction && isEditing ? 'block' : 'none',
+            }}
+            className="select-divisions-popup"
+          >
+            <div style={{ padding: '0px 16px 4px 16px' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '0px',
+                  paddingBottom: '12px',
+                }}
+                className="division_head_sec"
+              >
+                <div className="title-with-tooltip">
+                  <span className="select-divisions-popup-title primary-font-semibold">
+                    Selected Divisions ({selectedDivisions?.length || 0}/
+                    {getDivisionsResponse?.length})
+                  </span>
+                  {/* <CustomerDetailsTooltip tooltipKey="division" /> */}
+                </div>
+                {selectedDivisions?.length > 0 && (
+                  <span
+                    className="clear_division primary-font-regular"
+                    onClick={() => {
+                      setSelectedDivisions([]);
+                    }}
+                    style={{ cursor: 'pointer', color: '#DD360C' }}
+                  >
+                    Clear Selection
+                  </span>
+                )}
+              </div>
+              <TextField
+                variant="outlined"
+                fullWidth
+                placeholder="Search"
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      {/* <SearchIcon /> */}
+                      <img
+                        src={SHARED_SVGS.SearchIconNew}
+                        width={20}
+                        alt="unchecked"
+                      />
+                    </InputAdornment>
+                  ),
+                }}
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    height: '36px',
+                    fontFamily: "'Seogoe-UI-VF', sans-serif",
+                    fontSize: '14px',
+                    borderColor: '#d9d9d9',
+                    borderRadius: '6px',
+                    padding: '8px',
+                  },
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#d9d9d9',
+                  },
+                  '& .MuiOutlinedInput-root.Mui-focused': {
+                    '& .MuiOutlinedInput-notchedOutline': {
+                      borderColor: '#32A7E8',
+                    },
+                  },
+                  '&:hover .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#b3b3b3',
+                  },
+                }}
+              />
+              <div
+                className="supplier_division_sec"
+                style={{
+                  paddingLeft: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  paddingTop: '8px',
+                  maxHeight: '200px',
+                  overflow: 'scroll',
+                  gap: '2px',
+                }}
+              >
+                <div
+                  onChange={() => {
+                    if (selectedDivisions?.length > 0) {
+                      setSelectedDivisions([]);
+                    } else {
+                      const getDivisionResIds =
+                        getDivisionsResponse?.map((each) => each?.id) ?? [];
+                      setSelectedDivisions(getDivisionResIds);
+                    }
+                  }}
+                >
+                  <Checkbox
+                    edge="start"
+                    checked={
+                      selectedDivisions?.length > 0 &&
+                      selectedDivisions?.length === getDivisionsResponse?.length
+                    }
+                    sx={{
+                      color: '#CCCCCC',
+                      transform: 'scale(0.9)',
+                      '&.MuiCheckbox-indeterminate': {
+                        color: '#32A7E8',
+                      },
+                      '&.Mui-checked': {
+                        color: '#32A7E8',
+                      },
+                      '&.MuiCheckbox-root': {
+                        borderRadius: '6px',
+                      },
+                    }}
+                  />
+                  <span className="primary-font-regular">Select All</span>
+                </div>
+
+                {getDivisionsResponse?.map((division, index) => {
+                  const isSelected = (selectedDivisions || []).some((div) =>
+                    division?.id?.includes(div)
+                  );
+
                   return (
-                    <div
-                      className="detailsSec"
-                      key={i.name}
-                      onClick={() => {
-                        if (isEditing) {
+                    <div key={index}>
+                      <Checkbox
+                        edge="start"
+                        checked={isSelected}
+                        onChange={() => {
                           if (isSelected) {
-                            setSelectedDivisions(
-                              selectedDivisions.filter(
-                                (eachSelectedId) => eachSelectedId !== i?.id
-                              )
-                            );
+                            const filterSelectDivision =
+                              selectedDivisions?.filter(
+                                (each) => each !== division?.id
+                              );
+                            setSelectedDivisions(filterSelectDivision);
                           } else {
-                            setSelectedDivisions([
-                              ...selectedDivisions,
-                              i.id || '',
+                            setSelectedDivisions((prev) => [
+                              ...prev,
+                              division?.id,
                             ]);
                           }
-                        }
-                      }}
-                      style={{
-                        border: '1px solid #d9d9d9',
-
-                        backgroundColor: isSelected ? '#CEEAF9' : '#fff',
-                        // borderRadius: 6,
-                        // marginBottom: 8,
-                        // padding: 8,
-                        cursor: isEditing ? 'pointer' : 'default',
-                        // borderRadius: 6,
-                        // marginBottom: 8,
-                        // padding: 8,
-
-                        transition: 'all 0.2s ease',
-                      }}
-                    >
-                      <span className="name">{i.name}</span>
+                        }}
+                        sx={{
+                          color: '#CCCCCC',
+                          transform: 'scale(0.9)',
+                          '&.MuiCheckbox-indeterminate': {
+                            color: '#32A7E8',
+                          },
+                          '&.Mui-checked': {
+                            color: '#32A7E8',
+                          },
+                          '&.MuiCheckbox-root': {
+                            borderRadius: '6px',
+                          },
+                        }}
+                      />
+                      <span className="primary-font-regular">
+                        {division?.name}
+                      </span>
                     </div>
                   );
-                }
-              )}
+                })}
+              </div>
             </div>
-          ) : (
-            <div
-              className="accDetails_Sec"
-              style={{ overflow: 'scroll', maxHeight: '370px' }}
-            >
-              {data.divisions.map(
-                (i: {
-                  name: string | null | undefined;
-                  code: string | null | undefined;
-                  isActive: boolean | null | undefined;
-                }) => {
-                  // const isSelected = selectedDivisions.includes(i.name || '');
-                  return (
-                    // <div className='detailsSec'>
-                    //   <span className='name'>{i?.name}</span>
-                    //   {/* <span className='code'>{i?.code}</span> */}
-                    //   {/* <span className='status'>
-                    //     {<CustomerCfaDivisionTag isActive={i.isActive} />}
-                    //   </span> */}
-                    // </div>
-                    <div
-                      className="detailsSec"
-                      key={i.name}
-                      // onClick={() => {
-                      //   if (isEditing) {
-                      //     if (isSelected) {
-                      //       setSelectedDivisions(
-                      //         selectedDivisions.filter(
-                      //           (name) => name !== i.name
-                      //         )
-                      //       );
-                      //     } else {
-                      //       setSelectedDivisions([
-                      //         ...selectedDivisions,
-                      //         i.name || '',
-                      //       ]);
-                      //     }
-                      //   }
-                      // }}
-                      style={{
-                        border: '1px solid #d9d9d9',
-                        backgroundColor: '#fff',
-                        // borderRadius: 6,
-                        // marginBottom: 8,
-                        // padding: 8,
-                        cursor: 'default',
-                        transition: 'all 0.2s ease',
-                      }}
-                    >
-                      <span className="name">{i.name}</span>
-                    </div>
-                  );
-                }
-              )}
+            <div className="cfa-division-footer-container">
+              <ZoButton
+                label={'Save'}
+                onClick={() => {
+                  setIsEditing(false);
+                  updateSelectedCfa();
+                }}
+                style={{
+                  display: 'flex',
+                  padding: '4px 8px',
+                  justifyContent: 'center',
+                  width: '42px',
+                  height: '24px',
+                  alignItems: 'center',
+                  borderRadius: '4px',
+                  backgroundColor: '#32A7E8',
+                }}
+              />
+              <ZoButton
+                label={'Cancel'}
+                onClick={() => {
+                  setSelectedDivisionsDrowAction(false);
+                  setSelectedDivisions([]);
+                }}
+                style={{
+                  display: 'flex',
+                  padding: '4px 8px',
+                  justifyContent: 'center',
+                  width: '52px',
+                  height: '24px',
+                  alignItems: 'center',
+                  borderRadius: '4px',
+                  backgroundColor: 'transparent',
+                }}
+              />
             </div>
-          )}
-        </AccordionDetails>
-        {isEditing && (
+          </div>
+        )}
+
+        {/* {isEditing && (
           <div
             className="edit-buttons"
             style={{
@@ -504,7 +720,7 @@ const DivisionComponent = (props: {
               Save
             </button>
           </div>
-        )}
+        )} */}
       </Accordion>
       <div className="moreVert_icon">
         <div ref={menuRef}>
@@ -555,10 +771,15 @@ const DivisionComponent = (props: {
               //   setAnchorEl(null);
               //   console.log("Delete clicked");
               // }}
+              // onMouseDown={(e) => {
+              //   e.stopPropagation();
+              //   setAnchorEl(null);
+              //   handleDeleteCfaDivision();
+              // }}
               onMouseDown={(e) => {
                 e.stopPropagation();
                 setAnchorEl(null);
-                handleDeleteCfaDivision();
+                setShowDeletePopup(true);
               }}
               disabled={customerDetails?.customerCfaDivisionCodes?.length === 1}
               sx={{
@@ -577,6 +798,49 @@ const DivisionComponent = (props: {
               Delete
             </MenuItem>
           </Menu>
+          {showDeletePopup && (
+            <div className="deletePopupWrapper">
+              <div className="deletePopup">
+                <h4>Delete CFA</h4>
+                <p>
+                  Customer will not have access to this CFA are you sure you
+                  want to proceed?
+                </p>
+                <div className="popupButtons">
+                  <button
+                    className="cancel"
+                    onClick={() => setShowDeletePopup(false)}
+                    style={{
+                      padding: '6px 12px',
+                      backgroundColor: '#fff',
+                      border: '1px solid #ccc',
+                      borderRadius: 4,
+                      fontWeight: '600',
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="delete"
+                    onClick={() => {
+                      setShowDeletePopup(false);
+                      handleDeleteCfaDivision();
+                    }}
+                    style={{
+                      padding: '6px 12px',
+                      backgroundColor: '#DD360C',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: 4,
+                      fontWeight: '600',
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

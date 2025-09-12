@@ -9,6 +9,7 @@ import { useParams } from 'react-router-dom';
 import {
   getCustomerInvite,
   useAppSelector,
+  useContinueChatMutation,
   useLazyGetSurveyFormByIdQuery,
   useSubmitSurveyFormMutation,
 } from '@zonofi/zono-money-store';
@@ -28,7 +29,7 @@ export const SurveyFormScreen: React.FC = () => {
     useLazyGetSurveyFormByIdQuery();
   const [submitSurveyFormAPI, submitSurveyFormAPIResponse] =
     useSubmitSurveyFormMutation();
-
+  const [continueChatAPI] = useContinueChatMutation();
   const survey = useMemo(() => {
     const model = new Model(formJson);
     model.showCompletedPage = false;
@@ -79,6 +80,21 @@ export const SurveyFormScreen: React.FC = () => {
     };
   }, [survey]);
 
+  useEffect(() => {
+    if (submitSurveyFormAPIResponse?.isSuccess) {
+      continueChatAPI({
+        sessionId: inviteData?.buyer?.waSessionId,
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          prefilledVariables: {
+            formAnswerId: submitSurveyFormAPIResponse?.data?.id,
+          },
+        },
+      });
+    }
+  }, [submitSurveyFormAPIResponse]);
   console.log('formJson: ', formJson);
 
   return (

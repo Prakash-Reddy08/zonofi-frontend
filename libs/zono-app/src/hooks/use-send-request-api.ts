@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import moment from 'moment';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import {
   ErrorVariants,
   getCurrentChannel,
@@ -11,14 +11,14 @@ import {
   useTrackEventMutation,
   TrackEventType,
   dispatch,
+  updateAllSelectedItem,
 } from '@zonofi/seller-rtk-store';
 import { NavigationProp } from '@react-navigation/native';
 import { MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 interface UseSendActionParams {
-  allSelectedItems: any[];
   navigation: NavigationProp<any>;
   successScreen?: string;
   trackeventType?: TrackEventType;
@@ -27,7 +27,6 @@ interface UseSendActionParams {
 }
 
 export const useSendAction = ({
-  allSelectedItems,
   navigation,
   successScreen = '',
   trackeventType,
@@ -42,7 +41,7 @@ export const useSendAction = ({
 
   const handleSentPress = useCallback(async () => {
     dispatch(updateLoaderState(true));
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
 
     const message: MessagePayload = {
       cId: channelId,
@@ -82,9 +81,10 @@ export const useSendAction = ({
           type: ErrorVariants.WARNING,
         })
       );
+    } finally {
+      dispatch(updateAllSelectedItem({}));
     }
   }, [
-    allSelectedItems,
     channel,
     userDetails,
     dispatch,

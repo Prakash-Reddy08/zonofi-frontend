@@ -1,0 +1,81 @@
+import React, { ReactNode, useRef, MouseEvent } from 'react';
+import './touchable-opacity.scss';
+
+interface TouchableOpacityProps {
+  children?: ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+  disabled?: boolean;
+  onPress?: (event: MouseEvent<HTMLDivElement, globalThis.MouseEvent>) => void;
+  onTouchStart?: (event: React.TouchEvent<HTMLDivElement>) => void;
+  onTouchEnd?: (event: React.TouchEvent<HTMLDivElement>) => void;
+  onTouchCancel?: (event: React.TouchEvent<HTMLDivElement>) => void;
+  allowAnimation?: boolean;
+  dataAction?: string;
+}
+
+export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
+  children,
+  className = '',
+  style = {},
+  disabled = false,
+  onPress,
+  onTouchStart,
+  onTouchEnd,
+  onTouchCancel,
+  allowAnimation = true,
+  dataAction = '',
+}) => {
+  const rippleRef = useRef<HTMLDivElement>(null);
+
+  const createRipple = (event: MouseEvent<HTMLDivElement>) => {
+    if (disabled) return;
+
+    const container = rippleRef.current;
+    if (!container) return;
+
+    const circle = document.createElement('span');
+    const diameter = Math.max(container.clientWidth, container.clientHeight);
+    const radius = diameter / 2;
+
+    circle.style.width = circle.style.height = `${diameter}px`;
+    circle.style.left = `${
+      event.clientX - container.getBoundingClientRect().left - radius
+    }px`;
+    circle.style.top = `${
+      event.clientY - container.getBoundingClientRect().top - radius
+    }px`;
+    circle.className = 'ripple';
+
+    const existingRipple = container.getElementsByClassName('ripple')[0];
+    if (existingRipple) {
+      existingRipple.remove();
+    }
+
+    container.appendChild(circle);
+  };
+
+  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!disabled) {
+      event.stopPropagation();
+      allowAnimation && createRipple(event);
+      onPress?.(event);
+    }
+  };
+
+  return (
+    <div
+      ref={rippleRef}
+      className={`touchable-opacity ${className}`}
+      onClick={handleClick}
+      tabIndex={disabled ? -1 : 0}
+      style={style}
+      onTouchCancel={(e) => onTouchCancel?.(e)}
+      onTouchStart={(e) => onTouchStart?.(e)}
+      onTouchEnd={(e) => onTouchEnd?.(e)}
+      data-action={dataAction}
+    >
+      {children}
+    </div>
+  );
+};

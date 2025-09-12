@@ -36,6 +36,7 @@ import {
   useLazyGetUserSupportListQuery,
   useUpdateTeamMemberInviteMutation,
   useGetLoggedInUserType,
+  SuperAdminTeamMember,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
@@ -44,7 +45,7 @@ import Popup from 'reactjs-popup';
 import { hash, titleTruncate } from '@zonofi/common';
 
 interface TeamInvitesListProps {
-  teamInvitesList: TeamMember[];
+  teamInvitesList: SuperAdminTeamMember[];
   teamMember: any;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   onClose: () => void;
@@ -195,7 +196,8 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   const [modal, setModal] = useState(false);
   const [openOptionsId, setOpenOptionsId] = useState('');
   const [actionType, setActionType] = useState<ActionType>();
-  const [selectedTeamMember, setSelectedMember] = useState<TeamMember>();
+  const [selectedTeamMember, setSelectedMember] =
+    useState<SuperAdminTeamMember>();
   const [selectedTeamMemberIndex, setSelectedTeamMemberIndex] = useState(-1);
   const [fetchCFA, CFAResponse] = useLazyGetAllCfaLocationsQuery();
 
@@ -327,7 +329,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
 
   const updateAssignedCustomer = (
     actionType: ActionType,
-    teamMember: TeamMember,
+    teamMember: SuperAdminTeamMember,
     isActive?: boolean
   ) => {
     switch (actionType) {
@@ -677,7 +679,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
     />
   );
 
-  const getRowCellDataMap = (teamInvitesList: TeamMember) => {
+  const getRowCellDataMap = (teamInvitesList: SuperAdminTeamMember) => {
     return teamInvitesList?.workspaceRoles?.map((item: any, index) => {
       return {
         customers: (

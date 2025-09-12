@@ -2,7 +2,6 @@ import { DualButton, GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { isEmpty } from 'lodash';
 import { useFooter } from '../hooks/useFooter';
-import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import {
   CampaignActionType,
@@ -91,7 +90,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
             </span>
           </div>
         );
-      case 'Customers':
+      case 'Audience':
         return isEmpty(campaignData?.customersIds) ? (
           <div />
         ) : (
@@ -120,7 +119,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
             </span>
           </div>
         );
-      case 'Preview':
+      case 'Settings':
         return (
           <div style={{ alignSelf: 'center' }}>
             {!_.isEmpty(campaignData?.dateError) &&
@@ -239,14 +238,6 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         customerDetailsResponse={undefined}
         getCustomerDetailsIsLoading={false}
         getCustomerDetailsIsError={false}
-      />
-      <ProductAddDrawer
-        isOpenDrawer={openAddProductDrawer}
-        setIsOpenDrawer={setOpenAddProductDrawer}
-        getProducts={() => null}
-        productDetailsResponse={[]}
-        productDetailsResponseIsLoading={false}
-        productDetailsDivisionSummary={undefined}
       />
     </>
   );

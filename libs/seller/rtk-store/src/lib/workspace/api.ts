@@ -14,6 +14,7 @@ import {
   DataFlushRequest,
   FlushChannelDataRequest,
   FlushChannelDataResponse,
+  OrgsDocumentRequest,
 } from './model';
 import { addWorkspace } from './slice';
 
@@ -22,7 +23,7 @@ export const workspaceApi = Api.injectEndpoints({
     getWorkspace: builder.query<Workspace[], void>({
       query() {
         return {
-          url: `workspaces?includeBalance=true`,
+          url: `workspaces?includeBalance=true&includeWhatsAppConfigs=true`,
           method: 'GET',
         };
       },
@@ -74,6 +75,26 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+
+    uploadOrgsWorkspaceDocuments: builder.mutation<
+      {
+        presignedUrl: {
+          presignedUrl: string;
+        };
+      },
+      OrgsDocumentRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, body } = arg;
+        return {
+          url: `hub/orgs/api/docs/presignedurl/${sellerWorkspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
+
     qrCodeWorkspaceDocuments: builder.mutation<
       { presignedUrl: string },
       DocumentRequest
@@ -91,9 +112,9 @@ export const workspaceApi = Api.injectEndpoints({
       query(arg) {
         const { workspaceId, ...params } = arg;
         return {
-          url: `workspaces/documents/${workspaceId}`,
+          url: `hub/orgs/api/workspace/documents`,
           method: 'GET',
-          params: params,
+          params: { ...params, sellerWorkspaceId: workspaceId },
         };
       },
     }),
@@ -150,6 +171,16 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    workspaceDelete: builder.query<DataFlushResponse, DataFlushRequest>({
+      query(args) {
+        return {
+          url: `admin/data-flush`,
+          method: 'DELETE',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
     flushChannelData: builder.mutation<
       FlushChannelDataResponse,
       FlushChannelDataRequest
@@ -180,5 +211,7 @@ export const {
   useLazyGetSignedUrlListQuery,
   useLazyGetBillingAndPlanDetailsQuery,
   useLazyDataFlushQuery,
+  useLazyWorkspaceDeleteQuery,
   useFlushChannelDataMutation,
+  useUploadOrgsWorkspaceDocumentsMutation,
 } = workspaceApi;

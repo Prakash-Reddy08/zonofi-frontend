@@ -11,10 +11,10 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
-  useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionCreateInvoiceDrawer,
   ChatActionInvoicesDrawer,
@@ -34,6 +34,7 @@ import {
   ChatActionSendDispatchNotesDrawer,
   ChatActionSendOrderReceiptDrawer,
   ChatActionSendPaymentReceipt,
+  SurveyDetailsDrawer,
 } from './drawers';
 
 import { ChatActionSendPaymentRequest } from '@zonofi/commerce-common';
@@ -58,7 +59,6 @@ export const ChatActionDrawer: React.FC = () => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const [trackEventAPI] = useTrackEventMutation();
   const { type, suggestions, timetoken } = actionDrawer;
 
   React.useEffect(() => {
@@ -80,7 +80,7 @@ export const ChatActionDrawer: React.FC = () => {
     console.log('atleast i am here', type, data, text, isBot, onSuccess);
 
     try {
-      const messageId = uuid.v4() as string;
+      const messageId = uuidv4() as string;
 
       const message: MessagePayload = {
         cId: channelId,
@@ -115,7 +115,7 @@ export const ChatActionDrawer: React.FC = () => {
           //@ts-ignore
           const trackEventType = messageTypeEventTypeConfig[type];
           if (trackEventType) {
-            trackEventAPI({ eventType: trackEventType });
+            finService.trackEvent(trackEventType);
           }
           if (timetoken)
             pubnub.addMessageAction({
@@ -136,7 +136,7 @@ export const ChatActionDrawer: React.FC = () => {
         };
         const trackEventType = messageTypeEventTypeConfig[type];
         if (trackEventType) {
-          trackEventAPI({ eventType: trackEventType });
+          finService.trackEvent(trackEventType);
         }
         await publishBotMessage(sellerWorkspaceId, data, onSuccess);
       }
@@ -216,6 +216,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionMessageInfoDrawer />;
     case ChatActionType.REVIEW_AND_ACCEPT_PAYMENT:
       return <ReviewAcceptPaymentDrawer />;
+    case ChatActionType.SURVAY_FORM_ANSWERS:
+      return <SurveyDetailsDrawer />;
     default:
       return null;
   }

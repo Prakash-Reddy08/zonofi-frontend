@@ -5,7 +5,6 @@ export * from './csvToJson';
 export { default as localStorage } from './localstorage';
 export { default as UploadToS3New } from './uploadtoS3';
 export { default as UploadToS3 } from './uploadtoS3Old';
-export { default as NavigationService } from './NavigationService';
 export { default as DocumentDownloader } from './DocumentDownloader';
 export { default as InteractionManager } from './InteractionManager';
 export * from './createUUID';

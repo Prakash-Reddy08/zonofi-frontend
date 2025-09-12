@@ -1,4 +1,3 @@
-export * from './get-query-param';
 export * from './enum';
 export * from './interfaces';
 export * from './action-toast-content';

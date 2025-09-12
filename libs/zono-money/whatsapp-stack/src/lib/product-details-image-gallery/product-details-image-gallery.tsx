@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { PNGS, SVGS } from '@zonofi/zono-money-design-system';
 import React, { useState } from 'react';
 import './product-details-image-gallery.scss';
 interface ProductDetailsImageGalleryProps {
@@ -39,8 +39,8 @@ export const ProductDetailsImageGallery: React.FC<
   const getModifiedImageUrl = (url: string) => {
     try {
       const urlObj = new URL(url);
-      urlObj.searchParams.set('width', '700');
-      urlObj.searchParams.set('height', '700');
+      urlObj.searchParams.set('width', '512');
+      urlObj.searchParams.delete('height');
       return urlObj.toString();
     } catch {
       return url;
@@ -63,6 +63,14 @@ export const ProductDetailsImageGallery: React.FC<
             e.currentTarget.src = SVGS.DefaultProduct;
           }}
         />
+        {/* <img
+          src={PNGS.RosePinkImage}
+          alt=""
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = SVGS.DefaultProduct;
+          }}
+        /> */}
       </div>
 
       <div className="image-dots">

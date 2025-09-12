@@ -1,0 +1,48 @@
+.assignTeamMemberSec {
+  border-radius: 8px;
+}
+
+.assignTeamMemberSec {
+  .profileContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    .teamCol {
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .teamRow {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+    }
+  }
+}
+
+.assignTeamMemberSec .generic-table.table tr td {
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.assignTeamMemberSec .generic-table.table tr th {
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+.assignTeamMemberSec .generic-table.table tr:hover {
+  background-color: #ebf6fd;
+}
+
+@media screen and (max-width: 1440px) {
+  .assignTeamMemberSec #generic-table-cell-text .profileContainer .teamCol .teamRow .title {
+    font-size: 14px !important;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .assignTeamMemberSec #generic-table-cell-text .profileContainer .teamCol .teamRow .title {
+    font-size: 16px !important;
+  }
+}

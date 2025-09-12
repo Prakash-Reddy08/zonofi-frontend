@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import {
   ErrorVariants,
@@ -14,7 +14,10 @@ import {
   useAssignTeamMemberOrCustomerMutation,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
+import { Strings } from '../../locales';
+import { uniqBy } from 'lodash';
+import { usePagination } from '../../helpers';
 
 export const useAssignMember = (inviteId: string) => {
   const navigation = useNavigation();
@@ -27,6 +30,8 @@ export const useAssignMember = (inviteId: string) => {
     useLazyGetChannelMembersSentInviteQuery();
   const [assignTeamMember, assignTeamMemberResponse] =
     useAssignTeamMemberOrCustomerMutation();
+  const { config, nextPage, pageNo, paginate, stopPagination, resetPageNo } =
+    usePagination();
 
   const [teamMemberData, setTeamMemberData] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -39,40 +44,51 @@ export const useAssignMember = (inviteId: string) => {
 
   useEffect(() => {
     fetchTeamMembers({
-      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
       includeInactive: true,
       includePendingInvites: true,
-      includeTeamCustomersMapping: true,
+      searchKey: searchedKey,
+      page: pageNo,
+      pageSize: 20,
+      userType: ['TeamOwner', 'CFA', 'M'],
     })
       .unwrap()
       .finally(() => setLoading(false));
-  }, []);
+  }, [searchedKey, pageNo]);
+
+  const parseData = useCallback(() => {
+    const teamMemberData =
+      fetchTeamMembersResponse?.data?.data?.filter(
+        (item) => item.userType !== null && item.userId !== userData.id
+      ) || [];
+    setTeamMemberData((prevData) => {
+      const mergedData =
+        pageNo === 1 ? teamMemberData : [...prevData, ...teamMemberData];
+      if (fetchTeamMembersResponse?.data?.totalPages === pageNo)
+        stopPagination();
+      return uniqBy(mergedData, 'id');
+    });
+  }, [fetchTeamMembersResponse]);
 
   useEffect(() => {
-    if (fetchTeamMembersResponse.isSuccess && fetchTeamMembersResponse.data) {
-      const teamMemberData = fetchTeamMembersResponse.data;
-      const notTheAdminData = teamMemberData?.filter(
-        (item) => item.userType !== null && item.userId !== userData.id
-      );
+    paginate(
+      fetchTeamMembersResponse,
+      fetchTeamMembersResponse?.data?.data ?? [],
+      parseData
+    );
+  }, [fetchTeamMembersResponse]);
 
-      if (searchedKey?.length > 2) {
-        const filteredData = notTheAdminData?.filter((teamMember) => {
-          return (
-            teamMember?.name
-              ?.toLowerCase()
-              ?.includes(searchedKey?.toLowerCase()) ||
-            teamMember?.mobile?.includes(searchedKey) ||
-            teamMember?.userType
-              ?.toLowerCase()
-              ?.includes(searchedKey?.toLowerCase())
-          );
-        });
-        setTeamMemberData(filteredData);
-      } else {
-        setTeamMemberData(notTheAdminData);
-      }
+  useEffect(() => {
+    resetPageNo();
+  }, [searchedKey]);
+
+  const onListEndReached = () => {
+    if (pageNo === fetchTeamMembersResponse.data?.totalPages) {
+      stopPagination();
+    } else {
+      nextPage();
     }
-  }, [fetchTeamMembersResponse, searchedKey]);
+  };
 
   const onItemPress = (item: TeamMember) => {
     dispatch(updateAllSelectedItem(item));
@@ -131,5 +147,8 @@ export const useAssignMember = (inviteId: string) => {
     onAssignTeamMember,
     memberLoading: loading || fetchTeamMembersResponse?.isLoading,
     isLoading: assignTeamMemberResponse.isLoading,
+    onListEndReached,
+    totalTeamMembers: fetchTeamMembersResponse?.data?.totalRecords ?? 0,
+    resetPageNo,
   };
 };

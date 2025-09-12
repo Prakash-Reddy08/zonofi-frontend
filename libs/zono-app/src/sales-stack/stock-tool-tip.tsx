@@ -2,7 +2,8 @@ import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from '../common';
 import { dispatch, updateShowStockToolTip } from '@zonofi/seller-rtk-store';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
+import { Strings } from '../locales';
 
 export const StockToolTip: React.FC = () => {
   return (

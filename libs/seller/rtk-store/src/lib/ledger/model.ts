@@ -260,3 +260,16 @@ export interface ActivitiesCount {
   teamActivities: number;
   claimedActivities: number;
 }
+
+export interface GetLedgerTrailBalanceSummaryRequest {
+  inviteId: string;
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}
+
+export interface GetLedgerTrailBalanceSummaryResponse {
+  closingBalance: number;
+  netBalance: number;
+  openingBalance: number;
+}

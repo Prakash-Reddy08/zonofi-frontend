@@ -20,3 +20,4 @@ export * from './update-last-visited-time';
 export * from './get-threads';
 export * from './get-threads-list-from-api';
 export * from './handling-media-download';
+export * from './get-unread-count';

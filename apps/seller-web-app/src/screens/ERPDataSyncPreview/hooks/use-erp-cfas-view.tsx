@@ -7,6 +7,7 @@ import {
   ColumnConfig,
   ERPMappingSuggested,
   ErrorVariants,
+  MasterEnum,
   dispatch,
   getAppliedFilters,
   getSearchKey,
@@ -25,30 +26,8 @@ import {
   TextPair,
   confirmModalDataCustomer,
 } from '@zonofi/seller-erp-stack';
-import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from './getTaskStatus';
 import { ERPDataSyncCfasConfig } from '../configs/cfas';
-import { MasterEnum } from '../model';
-interface tableListType {
-  id: string;
-  rowType: 'parent' | 'child';
-  code: string;
-  name: string;
-  productSku: string;
-  productTitle: string;
-  productPts: string;
-  productPtr: string;
-  priceListItems: string;
-  toBeProcessed: boolean;
-  sNo: string;
-  customers: {
-    customerId: string;
-    customerName: string;
-  }[];
-  mapping_status: BulkRecordMappingStatus;
-  upload_status: string;
-  mdmerror: BulkImportDataMdmerror;
-}
 
 export const useErpCfasView = (onContinue, uploadBatchId, isLastPage) => {
   const { theme } = useContext(ThemeContext);

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, FlatList } from 'react-native';
 import { isEmpty } from 'lodash';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { AddItemsView, Divider, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { CampaignProductItem } from './campaign-product-item';

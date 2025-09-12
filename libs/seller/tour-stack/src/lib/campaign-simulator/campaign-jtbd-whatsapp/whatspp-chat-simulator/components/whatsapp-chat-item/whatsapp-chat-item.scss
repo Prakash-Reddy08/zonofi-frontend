@@ -1,0 +1,108 @@
+.whatsapp-chat-item {
+  background-color: #ffffff;
+  max-width: 250px;
+  min-width: 50px;
+  border-radius: 12px 12px 0px 12px;
+
+  &.extra-padding {
+    padding: 12px 8px;
+  }
+
+  &.sender {
+    border-radius: 12px 12px 12px 0px;
+  }
+
+  &-time {
+    font-size: 9px;
+    color: #00000040;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 6px;
+    margin-right: 4px;
+  }
+
+  &.flexColumnAlEnd {
+    display: flex;
+    flex-direction: column;
+    align-self: flex-end;
+  }
+
+  &.flexColumnAlStart {
+    display: flex;
+    flex-direction: column;
+    align-self: flex-start;
+  }
+
+  .message-template {
+    .message-body {
+      font-family: 'SF-Pro-Display-Regular' !important;
+
+      span {
+        font-family: 'SF-Pro-Display-Regular' !important;
+      }
+    }
+  }
+
+  &-erp {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-radius: 6px;
+    align-items: center;
+    width: 100%;
+
+    &-warning {
+      display: flex;
+      flex-direction: row;
+      gap: 2px;
+      padding: 4px;
+      box-sizing: border-box;
+      background-color: #fcebe7;
+      border-radius: 6px;
+      width: 90%;
+
+      &-text {
+        font-size: 10px;
+        line-height: 14px;
+        color: #595959;
+        white-space: pre-wrap;
+      }
+    }
+  }
+
+  &-button-container {
+    display: flex;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+
+    &-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      box-sizing: border-box;
+      border: 1px solid #249f6c;
+      color: #249f6c;
+      font-size: 14px;
+      line-height: 20px;
+      text-align: center;
+      border-radius: 4px;
+      align-self: center;
+      width: 100%;
+    }
+  }
+
+  .message-item .image-wrapper {
+    margin-top: 0px !important;
+  }
+}
+
+.divider {
+  display: flex;
+  width: 100%;
+  height: 1px;
+  background-color: #f0f0f0;
+}

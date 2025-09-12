@@ -174,6 +174,12 @@ export enum SellerDetailsBusinessCategory {
   RETAILER = 'RETAILER',
 }
 
+export enum SellerDetailsAccountStatus {
+  LIV = 'LIV',
+  IMP = 'IMP',
+  HLD = 'HLD',
+}
+
 export enum SellerDetailsIndustry {
   AGRICULTURE = 'AGRICULTURE',
   FMCG = 'FMCG',
@@ -184,6 +190,9 @@ export enum SellerDetailsIndustry {
   SCENTS_AND_FRAGRANCES = 'SCENTS_AND_FRAGRANCES',
   OTHERS = 'OTHERS',
   DAIRY = 'DAIRY',
+  FASHION_AND_RETAIL = 'FASHION_AND_RETAIL',
+  HEALTHCARE = 'HEALTHCARE',
+  MANUFACTURING = 'MANUFACTURING',
 }
 
 export interface GSTDetailsResponse {
@@ -215,6 +224,23 @@ export interface BusinessPlanDetailsResponse {
   page_context: PageContext;
 }
 
+export interface BusinessPlanDetailsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface SendAgreementDetailsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    isAgreementAccepted: boolean;
+    name: string;
+    email: string;
+    ipAddress: string;
+  };
+}
 export interface Plan {
   plan_code: string;
   plan_id: string;
@@ -380,4 +406,9 @@ export interface TopUpResponse {
   zohoPaymentId: null;
   zohoPlanCode: null;
   zohoWebhookPayload: null;
+}
+
+export interface SubscribePlanRequest {
+  body: { plan: { plan_code: string }; workspaceId: string };
+  params: { sellerWorkspaceId: string };
 }

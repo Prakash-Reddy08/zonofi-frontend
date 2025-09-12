@@ -5,7 +5,11 @@ import {
   getTallyVoucherProductsWithDateRange,
 } from '../helpers/tally-voucher-product-payload';
 import moment from 'moment';
-import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+import {
+  replaceXmlSpecialCharacters,
+  addStockItemTags,
+  sanitizeCompanyName,
+} from '../helpers/xml-helpers';
 
 interface TallyAPIVoucherProductsProps {
   VOUCHERS_PRODUCTS_ALTERID: string;
@@ -28,6 +32,8 @@ export const TallyAPIVoucherProducts = async ({
 }: TallyAPIVoucherProductsProps) => {
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
+  const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
+  const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
   let voucherProductsResponse = null;
   console.log('fromDate', fromDate);
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
@@ -37,7 +43,7 @@ export const TallyAPIVoucherProducts = async ({
     getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      companyName || pref?.settings?.currentSyncCompany
+      replacedCompanyName
     )
   );
 
@@ -47,15 +53,16 @@ export const TallyAPIVoucherProducts = async ({
     xmlReqData: getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      companyName || pref?.settings?.currentSyncCompany
+      replacedCompanyName
     ),
-    workspaceId,
-    companyGuid,
+    workspaceId: pref?.userData?.workspaceId,
+    companyGuid: replacedCompanyName,
   });
   if (voucherProductsResponse) {
     voucherProductsResponse = await replaceXmlSpecialCharacters(
       voucherProductsResponse
     );
+    voucherProductsResponse = addStockItemTags(voucherProductsResponse);
   }
   return { voucherProductsResponse };
 };

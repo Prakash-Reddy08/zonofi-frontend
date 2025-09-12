@@ -2,7 +2,6 @@ import {
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
-  finService,
   CustomBeacon,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef } from 'react';
@@ -17,8 +16,13 @@ import {
   useAppSelector,
   getUserData,
   getWorkspaceId,
+  JTBDEventType,
+  getIsJTBDTourActive,
+  getCurrentTooltipIndex,
+  getCurrentTooltipId,
 } from '@zonofi/seller-rtk-store';
 import './create-product-dropdown.scss';
+import { finService } from '@zonofi/seller-rtk-store';
 
 // ✅ Import Material-UI Components
 import { Button } from '@mui/material';
@@ -37,6 +41,7 @@ interface CreateProductDropdownProps {
   setDisableProducts: (val: boolean) => void;
   goToUploadProductHistory: () => void;
   setIsOpenDownloads: (val: boolean) => void;
+  setShareCatalogueOpen?: (val: boolean) => void;
 }
 
 export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
@@ -52,12 +57,16 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   setDisableProducts,
   goToUploadProductHistory,
   setIsOpenDownloads,
+  setShareCatalogueOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -81,7 +90,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         onClick={() => {
           setPopup(!popup);
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-          finService.trackEvent('product-add', {
+          finService.trackEvent(JTBDEventType.PRODUCT_ADD, {
             user_id: userData?.id,
             email: userData?.email,
             name: userData?.firstName + ' ' + userData?.lastName,
@@ -124,6 +133,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         {activeTourTooltipIndex === 7 && isTourActive && (
           <CustomBeacon style={{ top: '5%', left: '50%' }} />
         )}
+        {currentTooltipIndex === 0 &&
+          currentTooltipId === 'add-product' &&
+          isJTBDTourActive && (
+            <CustomBeacon style={{ top: '30%', left: '63%' }} />
+          )}
       </div>
       {popup && (
         <div className="primary-font-regular create-product-pop-up">
@@ -176,6 +190,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 fill: '#000',
               }}
             />
+            {currentTooltipIndex === 0 &&
+              currentTooltipId === 'manage-prices' &&
+              isJTBDTourActive && (
+                <CustomBeacon style={{ top: '30%', left: '80%' }} />
+              )}
             <Text
               style={[
                 {
@@ -258,6 +277,25 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             </Text>
           </div>
           <div
+            className="primary-font-regular create-product-pop-up-item tour-product-dropdown-add-button"
+            onClick={() => {
+              setShareCatalogueOpen?.(true);
+              setPopup(false);
+            }}
+          >
+            <img src={SHARED_SVGS.ShareIcon} alt="" width={18} height={18} />
+            <Text
+              style={[
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
+                {
+                  paddingLeft: 8,
+                },
+              ]}
+            >
+              Share Catalogue
+            </Text>
+          </div>
+          <div
             style={{
               width: '100%',
               height: '1px',
@@ -290,7 +328,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               Assign Category
             </Text>
           </div>
-          <div
+          {/* <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setEnableProducts(true);
@@ -318,7 +356,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             >
               Enable Products
             </Text>
-          </div>
+          </div> */}
           <div
             style={{
               width: '100%',
@@ -327,7 +365,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               marginBlock: '4px',
             }}
           />
-          <div
+          {/* <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setDisableProducts(true);
@@ -355,7 +393,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             >
               Disable Products
             </Text>
-          </div>
+          </div> */}
           <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {

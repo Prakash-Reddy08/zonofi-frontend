@@ -12,6 +12,10 @@ export const useConfigure = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [priceLevel, setPriceLevel] = useState('');
   const [productCategory, setProductCategory] = useState<string>('false');
+  const [orderOutbound, setOrderOutbound] = useState({
+    accepted: false,
+    submitted: false,
+  });
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
     toastType: ToastType.WARNING,
@@ -24,28 +28,18 @@ export const useConfigure = () => {
   const [getErpSyncSettings, erpSyncSettingsResponse] =
     useLazyGetErpSyncSettingsQuery();
 
-  const updateConfig = () => {
-    if (!_.isEmpty(priceLevel)) {
-      updateErpSyncSettings({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          priceLevel: priceLevel,
-        },
-      });
-    }
-  };
-
-  const isSaveDisabled = _.isEmpty(priceLevel);
-
   const onUpdateProductCategory = () => {
     updateErpSyncSettings({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        includeProductCategories: Boolean(productCategory),
+        ...(!_.isEmpty(priceLevel) ? { priceLevel: priceLevel } : {}),
+        includeProductCategories: productCategory === 'true' ? true : false,
+        orderStatus: {
+          SubmittedByCustomer: orderOutbound.submitted,
+          Approved: orderOutbound.accepted,
+        },
       },
     });
   };
@@ -82,6 +76,12 @@ export const useConfigure = () => {
       setProductCategory(
         String(erpSyncSettingsResponse?.data?.includeProductCategories)
       );
+      setOrderOutbound({
+        accepted: erpSyncSettingsResponse?.data?.orderStatus?.Approved ?? false,
+        submitted:
+          erpSyncSettingsResponse?.data?.orderStatus?.SubmittedByCustomer ??
+          false,
+      });
     }
   }, [erpSyncSettingsResponse]);
 
@@ -90,12 +90,12 @@ export const useConfigure = () => {
   return {
     priceLevel,
     setPriceLevel,
-    updateConfig,
-    isSaveDisabled,
     toastMsg,
     setToastMsg,
     productCategory,
     setProductCategory,
     onUpdateProductCategory,
+    orderOutbound,
+    setOrderOutbound,
   };
 };

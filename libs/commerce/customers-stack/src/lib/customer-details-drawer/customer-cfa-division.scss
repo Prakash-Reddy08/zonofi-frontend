@@ -9,8 +9,8 @@
     }
 
     .MuiAccordionSummary-content {
-      margin: 20px 0;
       justify-content: space-between;
+      margin: '0px !important';
     }
 
     .details-container {
@@ -56,10 +56,7 @@
   }
 
   #panel-content {
-    padding: 0 16px;
-
     .divisionCount {
-      margin-top: 8px;
       display: block;
       font-size: 12px;
     }
@@ -71,13 +68,16 @@
       margin-top: 8px;
 
       .detailsSec {
-        font-size: 12px;
         display: flex;
-        gap: 4px;
-        background-color: #fff;
         padding: 4px 8px;
-        border: 1px solid #d9d9d9;
-        border-radius: 50px;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        border-radius: var(--Radious-md, 4px);
+        background-color: var(--Web-Colours-Text-grey3, #f0f0f0);
+        color: #000;
+        font-size: 14px;
+        line-height: 20px;
       }
 
       .status:hover .hoverText {
@@ -99,9 +99,8 @@
   .accDetails {
     width: calc(100% - 32px);
     margin: 0 auto;
-    background-color: #f0f0f0;
-    margin-bottom: 16px;
     border-radius: 6px;
+    padding: 0px;
   }
 }
 
@@ -124,4 +123,113 @@
     color: #dd360c;
     border-top: 1px solid #f0f0f0;
   }
+}
+
+.deletePopupWrapper {
+  position: absolute;
+  width: 100%;
+  right: 0;
+  background-color: white;
+  border: 1px solid #d9d9d9;
+  box-shadow: 0px 2px 12px #ccc;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  z-index: 99;
+  text-align: center;
+  border-radius: 8px;
+  max-width: 388px;
+  margin-top: 4px;
+  font-family: 'Segoe-UI-VF';
+
+  h4 {
+    padding: 0 0 8px;
+    margin: 0;
+    font-size: 14px;
+    color: #000;
+    font-weight: 600;
+  }
+
+  p {
+    font-size: 14px;
+    color: #595959;
+    line-height: 20px;
+    padding: 0 0 16px;
+    margin: 0;
+  }
+
+  .popupButtons {
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    font-family: 'Segoe-UI-VF';
+
+    .cancel {
+      border: 1px solid #32a7e8;
+      border-radius: 4px;
+      padding: 6px 12px;
+      color: #32a7e8;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: capitalize;
+      min-width: 104px;
+    }
+
+    .delete {
+      border: 1px solid #dd360c;
+      background-color: #dd360c;
+      border-radius: 4px;
+      padding: 6px 12px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: capitalize;
+      min-width: 104px;
+    }
+  }
+}
+.cfa-division-name {
+  padding: 0;
+  margin: 0;
+}
+.icon {
+  padding: 0;
+
+  .locked {
+    display: inline-block;
+    font-size: 12px;
+    background: #fcebe7;
+    padding: 2px 4px;
+    border-radius: 4px;
+    color: #dd360c;
+
+    img {
+      position: relative;
+      top: 3px;
+      padding-right: 2px;
+    }
+  }
+
+  .unlocked {
+    display: inline-block;
+    font-size: 12px;
+    background: #eaf8f2;
+    padding: 2px 4px;
+    border-radius: 4px;
+    color: #2abb7f;
+
+    img {
+      position: relative;
+      top: 3px;
+      padding-right: 2px;
+    }
+  }
+}
+
+.css-eqpfi5-MuiAccordionSummary-content {
+  margin: 0px !important;
 }

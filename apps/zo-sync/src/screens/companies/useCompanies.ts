@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+import { isEmpty } from 'lodash';
 
 import {
   tallyCompaniesRequestPayload,
@@ -60,6 +62,27 @@ export const useCompanies = () => {
     })();
   }, []);
 
+  const onRefresh = async () => {
+    // @ts-ignore
+    const latestPref = await window.electron?.getPreferences();
+    const config = latestPref?.settings;
+    setRefreshing(true);
+
+    if (isEmpty(config?.ipAddress)) {
+      toast.error('Please enter the IP address in settings.', {
+        position: 'top-right',
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      setRefreshing(false);
+      return;
+    }
+    await fetchCompaniesData();
+  };
+
   const fetchCompaniesData = async () => {
     // @ts-ignore
     const latestPref = await window.electron?.getPreferences();
@@ -84,10 +107,9 @@ export const useCompanies = () => {
             xmlReqData: tallyActiveCompanyRequestPayload,
           }),
         ]);
-        if (process.env.NX_APP_ENV === 'QA') {
-          console.log('companiesResponse', companiesResponse);
-          console.log('activeCompaniesResponse', activeCompaniesResponse);
-        }
+
+        console.log('companiesResponse', companiesResponse);
+        console.log('activeCompaniesResponse', activeCompaniesResponse);
 
         const parser = new DOMParser();
         const companiesXml = parser.parseFromString(
@@ -116,7 +138,7 @@ export const useCompanies = () => {
 
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
-        const previousCompanyName = pref?.settings?.previousSyncCompany || '';
+        const previousCompanyName = pref?.settings?.companyNamePrev || '';
         const activeCompanyGUID =
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > GUID')
             ?.textContent || '';
@@ -170,6 +192,12 @@ export const useCompanies = () => {
             isTallyConnected: false,
           })
         );
+
+        const disconnectedCompanies =
+          pref?.settings?.disconnectedCompanies ?? [];
+        setCompaniesList(disconnectedCompanies);
+        setSelectedCompany(null);
+
         setLoading(false);
         console.error('Error fetching companies:', error);
       } finally {
@@ -199,5 +227,6 @@ export const useCompanies = () => {
     matchedCompanyName,
     selectedCompany,
     setSelectedCompany,
+    onRefresh,
   };
 };

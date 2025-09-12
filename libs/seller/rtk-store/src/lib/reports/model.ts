@@ -1547,3 +1547,111 @@ export interface DownloadDynamicSegmentsDetailsRequest {
   };
   format: string;
 }
+
+export interface WeeklySalesReportRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    month: string;
+    routeId: string;
+    dynamicSegmentId: string;
+  };
+}
+export interface WeeklySalesReportResponse {
+  week: {
+    name: string;
+    startDate: string;
+    endDate: string;
+    totalSales: string;
+    meetingsPlanned: string;
+    meetingsAchieved: string;
+    totalFieldSales: string;
+    totalInvoiceValue: string;
+    routeId: string;
+    route: string;
+    dynamicSegmentId: string;
+    dynamicSegment: string;
+    totalSalesValue: string;
+  }[];
+}
+export interface MonthlySalesReportRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    month: string;
+    routeId: string;
+  };
+}
+
+export interface salesManReportRequest {
+  params?: {
+    sellerWorkspaceId: string;
+  };
+  payload: {
+    teamMemberId: string[];
+    period?: string;
+  };
+}
+export interface MonthlySalesReportResponse {
+  route: MonthlySalesReportRoute;
+}
+
+export interface MonthlySalesReportRoute {
+  name: string;
+  route?: MonthlySalesReportRoute[];
+  metrics: MonthlySalesReportMetrics;
+}
+
+export interface MonthlySalesReportMetrics {
+  totalSales: string;
+  totalSalesPercentInc: string;
+  totalSalesValue: string;
+  totalSalesValuePercentInc: string;
+  totalFieldSales: string;
+  totalFieldSalesPercentInc: string;
+  totalFieldSalesValue: string;
+  totalFieldSalesValuePercentInc: string;
+  totalInvoices: string;
+  totalInvoicesPercentInc: string;
+  totalInvoiceValue: string;
+  totalInvoiceValuePercentInc: string;
+  meetingsPlanned: string;
+  meetingsPlannedPercentInc: string;
+  meetingsAchieved: string;
+  meetingsAchievedPercentInc: string;
+  prevTotalSales: string;
+  prevTotalSalesValue: string;
+  prevTotalFieldSales: string;
+  prevTotalFieldSalesValue: string;
+  prevTotalInvoices: string;
+  prevTotalInvoiceValue: string;
+  prevMeetingsPlanned: string;
+  prevMeetingsAchieved: string;
+}
+
+export interface LedgerCustomerResponse {
+  startRecord: number;
+  endRecord: number;
+  totalRecord: number;
+  data: {
+    sNo: number;
+    inviteId: string;
+    customerName: string;
+    customerFirmName: string;
+    customerCode: string;
+    creditLimit: number;
+    outstandingAmount: number;
+    lastUpdatedDate: string;
+  }[];
+}
+
+export interface LedgerCustomerRequest {
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+  filters: { inviteIds: string[] };
+  sortBy: string;
+  sortOrder: string;
+}

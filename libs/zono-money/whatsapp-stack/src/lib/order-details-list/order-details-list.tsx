@@ -53,12 +53,20 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     openProductDetails,
     hidePrice,
   } = useOrderDetailsList(orderDetails, isCart, showImage, showPrice);
+
   const showPrices = useMemo(
     () =>
       [
         OrderStatusEnum.DRAFT,
         OrderStatusEnum.ADDING_ITEMS,
         OrderStatusEnum.ORDER_CREATED,
+        OrderStatusEnum.SUBMITTED_BY_SALES,
+        OrderStatusEnum.SUBMITTED_BY_CFA,
+        OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+        OrderStatusEnum.SUBMITTED,
+        OrderStatusEnum.ORDER_SUBMITTED,
+        OrderStatusEnum.SUBMITTEDBYCUSTOMER,
+        OrderStatusEnum.SUBMITTED_2,
       ].includes(orderDetails?.status as any)
         ? showPrice
         : true,
@@ -90,6 +98,15 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             )}
             <div className="order-details-line-item-container-info">
               <span className="font-primary">{item?.title}</span>
+              <div className="order-details-line-item-container-info-facets">
+                {item?.facets?.map((f, i) => {
+                  return (
+                    <span key={i}>
+                      {f?.facetName}: {f?.facetValue}
+                    </span>
+                  );
+                })}
+              </div>
               {!isNumber(item.productVariantId) && (
                 <span className="font-primary order-details-line-item-container-info-unmapped-product">
                   Unmapped

@@ -1,6 +1,7 @@
 import {
   CampaignDetails,
   CampaignMessage,
+  Product,
   WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
@@ -17,7 +18,10 @@ import {
   TexWithTruncate,
   ThemeContext,
 } from '@zonofi/shared';
-import { processText } from '../../create-campaigns/mobile-preview';
+import {
+  processProductText,
+  processText,
+} from '../../create-campaigns/mobile-preview';
 import '../chat-action-view-campaign-drawer.scss';
 import { getFileNameFromUrl } from '@zonofi/common';
 
@@ -26,6 +30,7 @@ interface AnalyticsProps {
     isLoading: boolean;
     data?: CampaignDetails;
   };
+  productsData: Product[];
 }
 
 const campaignInitialState: CampaignDataProps = {
@@ -69,7 +74,7 @@ const campaignInitialState: CampaignDataProps = {
   dateError: '',
 };
 
-export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
+export const Analytics: React.FC<AnalyticsProps> = ({ data, productsData }) => {
   const [campaignData, setCampaignData] =
     useState<CampaignDataProps>(campaignInitialState);
 
@@ -78,7 +83,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
   useEffect(() => {
     if (data?.data) {
       const data_ = data.data;
-      const campaign = JSON.parse(data_?.template) as WhatsappTemplateData;
+      const campaign = data_?.template;
       const campaignBody = campaign?.components?.find(
         (x) => x?.type === 'BODY'
       );
@@ -123,10 +128,15 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
           const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
           const productDescription =
             x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
+          const carouselButtons =
+            x?.components
+              ?.find((y) => y?.type === 'BUTTONS')
+              ?.buttons?.map((x) => x?.text) ?? [];
 
           return {
             imgUrl,
             productDescription: productDescription,
+            carouselButtons,
             messages: bodyTextValues?.map((x, index) => ({
               id: `message${index}`,
               value: x,
@@ -176,20 +186,30 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
       ) {
         dateError = 'Start Date cannot be later than End Date';
       }
+      const productView = campaign?.isCustomized
+        ? 'CUSTOM'
+        : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
+          campaign?.name?.includes('carousel')
+        ? 'GALLERY'
+        : 'LIST';
+
+      const imgUrl =
+        campaign?.components?.find((y) => y?.type === 'HEADER')?.example
+          ?.header_handle?.[0] ?? '';
 
       setCampaignData({
         campaignName: data_?.campaignName ?? '',
         campaignDescription: campaignDescription ?? '',
         messages,
         campaignType: data_.type,
-        productView: data_.productView,
+        productView: productView,
         templateDescription: campaignBody?.text ?? '',
         productsIds: [],
         customersIds: [],
         headerDetails,
         buttons,
         footerText,
-        imageUri: data_?.source,
+        imageUri: data_.source,
         status: data_?.status,
         fileError: false,
         publishNow: false,
@@ -348,7 +368,10 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
               : '-'}
           </div>
         </div>
-        <MobilePreview campaignData={campaignData} />
+        <MobilePreview
+          campaignData={campaignData}
+          productsData={productsData}
+        />
       </div>
     </div>
   );
@@ -356,22 +379,34 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
 
 const MobilePreview = ({
   campaignData,
+  productsData,
 }: {
   campaignData: CampaignDataProps;
+  productsData: Product[];
 }) => {
   const { theme } = useContext(ThemeContext);
-  const renderCarousItem = (product: {
-    imgUrl: string;
-    productDescription: string;
-    messages: {
-      id: string;
-      value: string;
-    }[];
-  }) => {
+  const renderCarousItem = (
+    item: Product,
+    templateProduct: {
+      imgUrl: string;
+      productDescription: string;
+      carouselButtons: string[];
+      messages: {
+        id: string;
+        value: string;
+      }[];
+    }
+  ) => {
+    const product = item.productVariants?.[0];
     return (
       <div
         className="view-campaign-mobile-preview-msg-template"
-        style={{ ...globalStyles.mR8, minWidth: 210, marginLeft: 0 }}
+        style={{
+          ...globalStyles.mR8,
+          minWidth: 210,
+          marginLeft: 0,
+          width: '100%',
+        }}
       >
         <div
           className="campaign-analytics-mobile-preview-img"
@@ -380,17 +415,30 @@ const MobilePreview = ({
             marginTop: 6,
             backgroundColor: 'transparent',
             border: 'none',
+            ...(product?.assets?.[0]?.redirectUrl ? { height: '140px' } : {}),
           }}
         >
-          <img
-            src={SHARED_SVGS.Image}
-            alt="Uploaded"
-            style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: 16,
-            }}
-          />
+          {product?.assets?.[0]?.redirectUrl ? (
+            <img
+              src={product?.assets?.[0]?.redirectUrl}
+              alt="Uploaded"
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 16,
+              }}
+            />
+          ) : (
+            <img
+              src={SHARED_SVGS.DefaultProduct}
+              alt="Uploaded"
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 16,
+              }}
+            />
+          )}
         </div>
 
         <div
@@ -400,17 +448,21 @@ const MobilePreview = ({
             ...globalStyles.mT4,
           }}
         >
-          <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} />
-          {/* <div>
-                {processProductText(
-                  {
-                    messages: product?.messages?.map((x) => x?.value),
-                    productDescription: product?.productDescription ?? '',
-                  },
-                  theme
-                )}
-              </div> */}
+          {/* <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} /> */}
+          <div>
+            {processProductText(
+              {
+                messages: [
+                  product?.name,
+                  (Number(product?.price) / 100)?.toString(),
+                ],
+                productDescription: templateProduct?.productDescription ?? '',
+              },
+              theme
+            )}
+          </div>
         </div>
+
         <div
           className="campaign-mobile-preview-hr-line"
           style={globalStyles.mT12}
@@ -423,7 +475,12 @@ const MobilePreview = ({
           }}
         >
           <img src={SHARED_SVGS.ArrowLeftIcon} />
-          <span style={{ ...globalStyles.mL3 }}>Order Now</span>
+          <span style={{ ...globalStyles.mL3 }}>
+            {' '}
+            {templateProduct?.carouselButtons?.[0]
+              ? templateProduct?.carouselButtons?.[0]
+              : 'Order Now'}
+          </span>
         </div>
         <div className="campaign-mobile-preview-hr-line" />
         <div
@@ -435,7 +492,12 @@ const MobilePreview = ({
           }}
         >
           <img src={SHARED_SVGS.View} />
-          <span style={{ ...globalStyles.mL3 }}>View Catalogue</span>
+          <span style={{ ...globalStyles.mL3 }}>
+            {' '}
+            {templateProduct?.carouselButtons?.[1]
+              ? templateProduct?.carouselButtons?.[1]
+              : 'View Catalogue'}
+          </span>
         </div>
       </div>
     );
@@ -477,7 +539,8 @@ const MobilePreview = ({
               messages: campaignData?.messages,
               templateDescription: campaignData?.templateDescription ?? '',
             },
-            theme
+            theme,
+            true
           )}
         </div>
       </div>
@@ -644,7 +707,8 @@ const MobilePreview = ({
               messages: campaignData?.messages,
               templateDescription: campaignData?.templateDescription ?? '',
             },
-            theme
+            theme,
+            true
           )}
         </div>
       </div>
@@ -692,26 +756,35 @@ const MobilePreview = ({
   ) : (
     <div
       className="view-campaign-mobile-preview-msg-template"
-      style={{ backgroundColor: 'transparent' }}
+      style={{ backgroundColor: 'transparent', width: '100%' }}
     >
-      <div className="campaign-mobile-preview-carousel-name">
+      <div
+        className="campaign-mobile-preview-carousel-name"
+        style={{ width: '56%', alignSelf: 'center', ...globalStyles.mR0 }}
+      >
         <div>
           {processText(
             {
               messages: campaignData?.messages,
               templateDescription: campaignData?.templateDescription ?? '',
             },
-            theme
+            theme,
+            true
           )}
         </div>
       </div>
 
-      <div className="campaign-mobile-preview-carousel-container">
-        {campaignData?.productList && campaignData?.productList?.length > 0
-          ? campaignData?.productList?.map((product) =>
-              renderCarousItem(product)
-            )
-          : null}
+      <div
+        className="campaign-mobile-preview-carousel-container"
+        style={{ marginLeft: '20%', width: '80%' }}
+      >
+        {productsData
+          ?.slice(0, campaignData?.productList?.length)
+          ?.map((product, index) => {
+            return campaignData?.productList
+              ? renderCarousItem(product, campaignData?.productList?.[index])
+              : null;
+          })}
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { colors, globalStyles } from '../../../styles';
 import { formatAddress, getFormattedName } from '../../../helpers';
 import Icon from 'react-native-easy-icon';
 import { isEmpty, isNil } from 'lodash';
-import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_WIDTH } from '../../../constants';
 
 interface CustomerVariantContentsProps {
   customerName?: string;
@@ -17,6 +17,11 @@ interface CustomerVariantContentsProps {
 export const CustomerVariantContents: React.FC<
   CustomerVariantContentsProps
 > = ({ isLoading = false, companyName, customerName, mobile, address }) => {
+  const getFormattedPhone = (phone = '') => {
+    if (!phone) return '';
+    return `+${phone.slice(1, 3)} ${phone.slice(3)}`;
+  };
+
   return (
     <>
       <View
@@ -32,23 +37,37 @@ export const CustomerVariantContents: React.FC<
             globalStyles.mR4,
             { color: colors['lightTheme'].primaryTextBlack },
           ]}
+          numberOfLines={1}
         >
           {getFormattedName(companyName)}
         </Text>
+
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium12,
+              { color: colors['lightTheme'].textPrimaryGrey },
+            ]}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
+            {customerName ? getFormattedName(customerName) : ''}
+          </Text>
+        </View>
+
         <Text
           style={[
             globalStyles.ttHovesMedium12,
             { color: colors['lightTheme'].textPrimaryGrey },
           ]}
-          numberOfLines={2}
         >
-          {getNameAndPhone(customerName, mobile)}
+          {getFormattedPhone(mobile)}
         </Text>
         {!isNil(address) && !Object.values(address).every((x) => isEmpty(x)) ? (
           <View style={[globalStyles.flexRowAlCenter]}>
             <Icon
-              type={'feather'}
-              name={'map-pin'}
+              type="feather"
+              name="map-pin"
               color={colors['lightTheme'].textPrimaryGrey}
               style={[globalStyles.mR3]}
               size={13}
@@ -70,6 +89,7 @@ export const CustomerVariantContents: React.FC<
           <View />
         )}
       </View>
+
       {isLoading ? (
         <ActivityIndicator
           size={20}
@@ -85,13 +105,4 @@ export const CustomerVariantContents: React.FC<
       )}
     </>
   );
-};
-
-const getNameAndPhone = (name = '', phone = '') => {
-  let result = name;
-  if (!isEmpty(result))
-    result =
-      result + ` ${Strings.DOT_SEPERATOR_M}${result.length < 30 ? ' ' : '\n'}`;
-  result += `+${phone.slice(1, 3)} ${phone.slice(3)}`;
-  return result;
 };

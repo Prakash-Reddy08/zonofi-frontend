@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import DateSelectionOption from '../Home/DateFilter/DateSelectionOption';
-import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
+import { ReportsDateSelectionOptionsArray } from './helpers';
 
 interface DaySelectionOptionGroupProps {
   getSelectedId: (selectedId: string) => void;

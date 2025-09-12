@@ -18,6 +18,7 @@ export const Companies: React.FC = () => {
     previousGuid,
     config,
     matchedCompanyName,
+    onRefresh,
   } = useCompanies();
 
   const {
@@ -31,16 +32,18 @@ export const Companies: React.FC = () => {
     checkCompanyName,
     orderLoading,
     handleCancelSync,
+    showCompanyGuidDialog,
+    companyNameFromPref,
+    handleCompanyGuidDialogConfirm,
+    handleCompanyGuidDialogCancel,
   } = useSyncData();
 
   const [uploadedBatches, setUploadedBatches] = useState(0);
   const [totalBatches, setTotalBatches] = useState(0);
-  const [currentSyncCompany, setCurrentSyncCompany] = useState<string>('');
-  const [previousSyncCompany, setPreviousSyncCompany] = useState<string>('');
-  const [currentSyncCompanyGuid, setCurrentSyncCompanyGuid] =
-    useState<string>('');
-  const [previousSyncCompanyGuid, setPreviousSyncCompanyGuid] =
-    useState<string>('');
+  const [companyName, setCompanyName] = useState<string>('');
+  const [companyNamePrev, setcompanyNamePrev] = useState<string>('');
+  const [companyGuid, setCompanyGuid] = useState<string>('');
+  const [companyGuidPrev, setCompanyGuidPrev] = useState<string>('');
   const [selectedCompany, setSelectedCompany] = useState(null);
 
   useEffect(() => {
@@ -51,23 +54,17 @@ export const Companies: React.FC = () => {
         if (preferences?.settings) {
           setUploadedBatches(Number(preferences.settings.uploadedBatches) || 0);
           setTotalBatches(Number(preferences.settings.totalBatches) || 0);
-          setCurrentSyncCompany(preferences.settings.currentSyncCompany || '');
-          setPreviousSyncCompany(
-            preferences.settings.previousSyncCompany || ''
-          );
-          setCurrentSyncCompanyGuid(
-            preferences.settings.currentSyncCompanyGuid || ''
-          );
-          setPreviousSyncCompanyGuid(
-            preferences.settings.previousSyncCompanyGuid || ''
-          );
+          setCompanyName(preferences.settings.companyName || '');
+          setcompanyNamePrev(preferences.settings.companyNamePrev || '');
+          setCompanyGuid(preferences.settings.companyGuid || '');
+          setCompanyGuidPrev(preferences.settings.companyGuidPrev || '');
         }
       } catch (error) {
         console.error('Error fetching preferences:', error);
       }
     };
     updateBatchCounts();
-    const interval = setInterval(updateBatchCounts, 1000);
+    const interval = setInterval(updateBatchCounts, 500);
 
     return () => clearInterval(interval);
   }, []);
@@ -77,11 +74,20 @@ export const Companies: React.FC = () => {
     <div className="companies">
       {showSyncConfirmation.open && (
         <WarningModal
-          message={`You're switching from ${previousSyncCompany} to ${currentSyncCompany}. Would you like to continue with the sync?`}
+          message={`You're switching from ${companyNamePrev} to ${companyName}. Would you like to continue with the sync?`}
           onConfirm={() =>
             confirmCompany(checkCompanyGUID, checkCompanyName, selectedCompany)
           }
           onCancel={handleCancelSync}
+          hideWarning={false}
+        />
+      )}
+      {showCompanyGuidDialog && (
+        <WarningModal
+          message={`Do you wish to proceed with syncing the active company ${companyNameFromPref} from Tally?`}
+          onConfirm={handleCompanyGuidDialogConfirm}
+          onCancel={handleCompanyGuidDialogCancel}
+          hideWarning={true}
         />
       )}
 
@@ -132,7 +138,7 @@ export const Companies: React.FC = () => {
           </ul>
           <div className="head_right">
             <ul>
-              {/* <li className="syncnow">
+              <li className="syncnow">
                 <ToolTip
                   title={
                     Syncing
@@ -141,8 +147,8 @@ export const Companies: React.FC = () => {
                   }
                 >
                   <button
-                    onClick={() => SyncData(true, false, companiesList[0])}
-                    disabled={Syncing}
+                    onClick={() => SyncData(true, false, null, true)}
+                    disabled={Syncing || orderLoading}
                   >
                     {Syncing ? 'Syncing...' : 'Import Data'}
                   </button>
@@ -157,18 +163,18 @@ export const Companies: React.FC = () => {
                   }
                 >
                   <button
-                    onClick={() => SyncOrder(true)}
-                    disabled={orderLoading}
+                    onClick={() => SyncOrder(true, false, null, true)}
+                    disabled={Syncing || orderLoading}
                   >
                     {orderLoading ? 'Exporting...' : 'Export Orders'}
                   </button>
                 </ToolTip>
               </li>
 
-              <span className="Refreshpipeline">|</span> */}
+              <span className="Refreshpipeline">|</span>
               <li className="refresh">
                 <ToolTip title="Click to get available company">
-                  <button onClick={fetchCompaniesData}>
+                  <button onClick={onRefresh}>
                     {Refreshing ? 'Refreshing...' : 'Refresh'}
                   </button>
                 </ToolTip>
@@ -198,13 +204,13 @@ export const Companies: React.FC = () => {
                   return 1;
                 return 0;
               })
-              .map((company) => {
+              .map((company, index) => {
                 const isActive = company.status === 'Connected';
                 const isMatch = company.guid === previousGuid;
 
                 return (
                   <li
-                    key={company.id}
+                    key={`${company.id}-${company.name}-${company.status}-${index}`}
                     className={`company-item ${
                       isActive ? 'connected' : 'disconnected'
                     }`}
@@ -219,14 +225,24 @@ export const Companies: React.FC = () => {
                         </span>
                       </div>
                       <div className="title">
-                        <h2>
+                        <h2
+                          className={
+                            company.name === companyNamePrev
+                              ? 'last-synced-company'
+                              : ''
+                          }
+                        >
                           {typeof company?.name === 'string'
                             ? company?.name
                             : ''}
                         </h2>
-                        {company.name === previousSyncCompany && (
+                        {company.name === companyNamePrev && (
                           <div className="sync-warning">
-                            <h3 className="infoCompany">Last Synced.</h3>
+                            <h3 className="infoCompany">
+                              {Syncing && company.name === companyName
+                                ? 'Syncing...'
+                                : 'Last Synced.'}
+                            </h3>
                           </div>
                         )}
 
@@ -267,12 +283,6 @@ export const Companies: React.FC = () => {
                       </div>
                     </div>
 
-                    {Syncing && company.name === currentSyncCompany && (
-                      <span className="sync-status">
-                        {company.name} Syncing...
-                      </span>
-                    )}
-
                     {isActive && uploadedBatches < totalBatches && (
                       <div className="progress-container">
                         Importing
@@ -296,13 +306,19 @@ export const Companies: React.FC = () => {
                         title={
                           company.status === 'Disconnected'
                             ? 'Company is disconnected'
+                            : Syncing || orderLoading
+                            ? 'Sync operation in progress, please wait...'
                             : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
                         }
                       >
                         <span
                           className="arrow down"
                           onClick={() => {
-                            if (company.status !== 'Disconnected') {
+                            if (
+                              company.status !== 'Disconnected' &&
+                              !Syncing &&
+                              !orderLoading
+                            ) {
                               setSelectedCompany(company);
                               SyncData(true, false, company);
                             }
@@ -315,16 +331,24 @@ export const Companies: React.FC = () => {
                             height: '32px',
                             borderRadius: '50%',
                             backgroundColor:
-                              company.status === 'Disconnected'
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
                                 ? '#e0e0e0'
                                 : '#f5f5f5',
                             cursor:
-                              company.status === 'Disconnected'
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
                                 ? 'not-allowed'
                                 : 'pointer',
                             transition: 'background-color 0.2s',
                             opacity:
-                              company.status === 'Disconnected' ? '0.5' : '1',
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
+                                ? '0.5'
+                                : '1',
                           }}
                         >
                           <img
@@ -338,13 +362,19 @@ export const Companies: React.FC = () => {
                         title={
                           company.status === 'Disconnected'
                             ? 'Company is disconnected'
+                            : Syncing || orderLoading
+                            ? 'Sync operation in progress, please wait...'
                             : 'Click to Export Sales Orders'
                         }
                       >
                         <span
                           className="arrow up"
                           onClick={() => {
-                            if (company.status !== 'Disconnected') {
+                            if (
+                              company.status !== 'Disconnected' &&
+                              !Syncing &&
+                              !orderLoading
+                            ) {
                               setSelectedCompany(company);
                               SyncOrder(true, false, company);
                             }
@@ -357,16 +387,24 @@ export const Companies: React.FC = () => {
                             height: '32px',
                             borderRadius: '50%',
                             backgroundColor:
-                              company.status === 'Disconnected'
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
                                 ? '#e0e0e0'
                                 : '#f5f5f5',
                             cursor:
-                              company.status === 'Disconnected'
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
                                 ? 'not-allowed'
                                 : 'pointer',
                             transition: 'background-color 0.2s',
                             opacity:
-                              company.status === 'Disconnected' ? '0.5' : '1',
+                              company.status === 'Disconnected' ||
+                              Syncing ||
+                              orderLoading
+                                ? '0.5'
+                                : '1',
                           }}
                         >
                           <img

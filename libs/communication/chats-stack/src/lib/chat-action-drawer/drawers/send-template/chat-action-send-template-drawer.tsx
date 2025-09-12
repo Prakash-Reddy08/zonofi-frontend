@@ -6,7 +6,7 @@ import {
   ThemeContext,
   globalStyles,
 } from '@zonofi/shared';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import {
   CampaignMessage,
   TemplateFormat,
@@ -543,7 +543,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   const { type, timetoken } = actionDrawer;
 
   const createPayload = () => {
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
 
     const replaceCustomTokens = (bodyText: string[], inputValues: string[]) => {
       let valueIndex = 0;

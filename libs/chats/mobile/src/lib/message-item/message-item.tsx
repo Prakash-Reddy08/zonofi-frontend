@@ -1,7 +1,8 @@
-import { MessageType, theme } from '@zonofi/common';
+import { colors, MessageType, theme } from '@zonofi/common';
 import React, { useRef } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import {
+  chatStyles,
   isOrderSubTag,
   isPaymentSubTag,
   MessageItemProps,
@@ -15,6 +16,9 @@ import { ChannelUpdateMessage } from './channel-update-message';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { MessageReactions } from '../message-reactions';
 import { MoreActions } from '../message-tags';
+import { TouchableEvent } from '../touchable-event';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
+import { Text } from '../text';
 
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
@@ -49,6 +53,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     reactions,
     channelId,
     subTagValue,
+    systemButtons,
   } = useGetMessageData(envelope);
 
   const isOrderTag = isOrderSubTag(subTagValue || '');
@@ -75,7 +80,18 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
         onLongPress={onLongPress}
       >
         <View
-          style={[conversationStyles.flexRowAlEnd, styles[`${variant}Root`]]}
+          style={[
+            conversationStyles.flexRowAlEnd,
+            styles[`${variant}Root`],
+            ...(systemButtons.length > 0
+              ? [
+                  styles.templateContainer,
+                  variant === 'receiver'
+                    ? { borderBottomLeftRadius: 0 }
+                    : { borderBottomRightRadius: 0 },
+                ]
+              : []),
+          ]}
         >
           {isIssue && <View style={[styles.issueMarker]} />}
           <MessageTemplate
@@ -87,6 +103,33 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             }
             onMoreActionsPress={() => tagActionsModalRef?.current?.present()}
           />
+          <View style={[styles.systemButtonContainer]}>
+            {systemButtons.map(({ text, onPress, disabled = false }, index) => {
+              return (
+                <TouchableEvent
+                  key={index}
+                  style={[
+                    conversationStyles.flexRowAlCenterJcCenter,
+                    styles.systemButton,
+                  ]}
+                  eventType={
+                    text.toLowerCase().replace(/ /g, '_') as TrackEventType
+                  }
+                  onPress={onPress}
+                  disabled={disabled}
+                >
+                  <Text
+                    style={[
+                      chatStyles.fontSemiBold14Highlight,
+                      { color: disabled ? theme.text.secondary : colors.white },
+                    ]}
+                  >
+                    {text}
+                  </Text>
+                </TouchableEvent>
+              );
+            })}
+          </View>
         </View>
         {reactions.length > 0 && <MessageReactions reactions={reactions} />}
       </Pressable>
@@ -113,6 +156,14 @@ export const styles = StyleSheet.create({
     marginVertical: 4,
     gap: 2,
     paddingHorizontal: 12,
+  },
+  templateContainer: {
+    backgroundColor: colors.catalinaBlue,
+    borderWidth: 1,
+    borderColor: colors.catalinaBlue,
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    borderRadius: 12,
   },
   senderRoot: { justifyContent: 'flex-end' },
   receiverRoot: { justifyContent: 'flex-start' },
@@ -151,6 +202,16 @@ export const styles = StyleSheet.create({
     width: 250,
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  systemButtonContainer: {
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    gap: 8,
+  },
+  systemButton: {
+    padding: 12,
+    backgroundColor: colors.textHighlight,
+    borderRadius: 4,
   },
 });
 

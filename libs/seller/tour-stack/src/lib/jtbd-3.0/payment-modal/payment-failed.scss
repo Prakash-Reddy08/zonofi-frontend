@@ -1,0 +1,74 @@
+.payment-failed-modal {
+  padding: 20px 40px 40px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    text-align: center;
+    font-size: 24px;
+    font-style: normal;
+    line-height: 32px;
+    margin-bottom: 22px;
+  }
+
+  .content {
+    display: flex;
+    flex: 1;
+    gap: 20px;
+    justify-content: space-between;
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid #d9d9d9;
+    background: linear-gradient(274deg, #fff 37.14%, #ceeaf9 92.43%);
+
+    .payment-plan-card {
+      gap: 16px;
+    }
+
+    .failed-info {
+      padding: 12px 36px;
+    }
+  }
+
+  .failed-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    align-items: center;
+    padding: 36px;
+    gap: 12px;
+
+    .failed-icon {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .payment-failed-setup-btn {
+      width: 100%;
+      background: linear-gradient(93deg, #32a7e8 6.97%, #8c3cff 113.11%);
+    }
+
+    .payment-failed-explore-btn {
+      width: 100%;
+      border: none;
+    }
+  }
+}
+
+.payment-failed-error-container {
+  display: flex;
+  align-self: stretch;
+  padding: 12px;
+  justify-content: center;
+  align-items: center;
+  background: #fcebe7;
+  margin-top: 12px;
+}

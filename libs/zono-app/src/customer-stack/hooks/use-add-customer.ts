@@ -17,9 +17,9 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ImportSourceEnum } from '../../types';
 
 export const useAddCustomer = ({
-  onCustomerSuccess,
+  route,
 }: {
-  onCustomerSuccess?: () => void;
+  route?: { id: string; name: string };
 }) => {
   const navigation = useNavigation();
 
@@ -113,7 +113,7 @@ export const useAddCustomer = ({
         createCustomersAPIResponse,
         navigation,
         loggedInUserType,
-        onCustomerSuccess
+        route
       );
     }
   }, [createCustomersAPIResponse]);

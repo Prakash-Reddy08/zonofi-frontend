@@ -38,6 +38,9 @@ interface SingleSelectProps {
    * Value for drop down
    */
   value: any;
+  error?: boolean;
+  helperText?: string;
+  showIcon?: boolean;
   /**
    * Callback function to be called on select of item from drop down list.
    */
@@ -94,6 +97,7 @@ interface SingleSelectProps {
   fontSize?: number;
   renderValue?: (selected: string) => React.JSX.Element;
   titleClassName?: string;
+  onSearchKeyEnter?: (text: string) => void;
 }
 
 const uncheckedIcon = (
@@ -175,12 +179,15 @@ export function ZoSelect(props: SingleSelectProps) {
     titleClassName,
     fontSize,
     isSearch = false,
+    helperText = '',
+    showIcon = false,
+    error = false,
+    onSearchKeyEnter,
   } = props;
 
   const [borderColor, setBorderColor] = useState('#626F86');
   const [val, setVal] = useState('');
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -200,9 +207,9 @@ export function ZoSelect(props: SingleSelectProps) {
   const handleChange = (e: any) => {
     const selectedValue = e.target.value;
     if (required && !selectedValue) {
-      setError(true);
+      // setError(true);
     } else {
-      setError(false);
+      // setError(false);
       onSelectValue(selectedValue);
     }
     setVal(selectedValue);
@@ -233,6 +240,12 @@ export function ZoSelect(props: SingleSelectProps) {
     return options;
   }, [isSearch, searchTerm, options]);
 
+  useEffect(() => {
+    if (searchTerm && onSearchKeyEnter) {
+      onSearchKeyEnter(searchTerm);
+    }
+  }, [searchTerm]);
+
   const menuProps: Partial<MuiMenuProps> = {
     PaperProps: { sx: { ...customMenuStyles } },
     MenuListProps: {
@@ -257,7 +270,13 @@ export function ZoSelect(props: SingleSelectProps) {
               : `select_title ${val ? 'active' : ''}`
           }
           style={{
-            color: open ? '#32a7e8' : !titleClassName ? '#000000' : undefined,
+            color: open
+              ? '#32a7e8'
+              : error
+              ? 'red'
+              : !titleClassName
+              ? '#000000'
+              : undefined,
           }}
         >
           {title}
@@ -267,6 +286,7 @@ export function ZoSelect(props: SingleSelectProps) {
       <Select
         labelId="select-label"
         name={'State'}
+        error={error}
         id={'hello'}
         required={required}
         value={val?.includes('_') ? convertCamelCaseToRegularCase(val) : val}
@@ -326,6 +346,7 @@ export function ZoSelect(props: SingleSelectProps) {
             color: val ? '#8C8C8C' : '#bfbfbf',
             fontSize: '16px',
             padding: '10px',
+            fontFamily: 'Segoe-UI-VF',
             paddingRight: '0px',
             zIndex: 99,
             ...selectInputStyle,
@@ -479,6 +500,25 @@ export function ZoSelect(props: SingleSelectProps) {
           </MenuItem>
         ))}
       </Select>
+      {helperText && error && (
+        <div
+          className={`zo-select__helper-text ${
+            error ? 'zo-select__helper--error' : ''
+          }`}
+        >
+          {showIcon && (
+            <span className="zo-select__helper-icon">
+              <img
+                src={error ? SHARED_SVGS.InputInfoError : SHARED_SVGS.InputInfo}
+                alt={error ? 'Error Icon' : 'Info Icon'}
+                width={18}
+                height={18}
+              />
+            </span>
+          )}
+          {helperText}
+        </div>
+      )}
     </div>
   );
 }

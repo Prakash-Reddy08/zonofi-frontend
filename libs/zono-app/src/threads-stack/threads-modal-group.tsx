@@ -1,22 +1,28 @@
-import React, { Ref, forwardRef, useEffect } from 'react';
+import React, { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  AppliedTreeFilterItem,
   BooleanFilterKeys,
   ChannelTypeEnum,
   EntityType,
   MobileSiftScreen,
+  TreeFilterKeys,
+  TreeInputData,
   dispatch,
+  getMobileFilterByScreen,
   getWorkspaceId,
   store,
   updateMobileFiltersByScreen,
+  useAppSelector,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import { FeedsModal } from '../bottom-navigation-stack';
 import { SmartFilter } from '../smart-filter';
 import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import { ActiveCheckInModal } from '../sales-stack';
 import { Toast } from '../common';
+import { CustomerSuccessModal } from '../customer-stack';
+import { FeedsModal } from '../bottom-navigation-stack/feeds-modal';
 
 interface ThreadsModalGroupProps {
   filterScreen?: MobileSiftScreen;
@@ -24,48 +30,92 @@ interface ThreadsModalGroupProps {
 
 export const ThreadsModalGroup = forwardRef(
   (
-    {
-      filterScreen = MobileSiftScreen.CUSTOMER_THREADS,
-    }: ThreadsModalGroupProps,
+    { filterScreen }: ThreadsModalGroupProps,
     ref: Ref<ThreadScreenModalRef>
   ) => {
     const navigation = useNavigation();
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<SmartFilterRef>(null);
     const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
+    const customerSuccessModalRef = React.useRef<BottomSheetModal>(null);
+    const { filters } =
+      useAppSelector(
+        getMobileFilterByScreen(
+          filterScreen || MobileSiftScreen.CUSTOMER_THREADS
+        )
+      ) || {};
 
+    const [customer, setCustomer] = useState<{
+      name: string;
+      address?: string;
+      routeName?: string;
+    }>({
+      name: '',
+    });
     const [fetchThreadFilters] = useGetThreadFiltersMutation();
     const workspaceId = getWorkspaceId(store.getState());
 
     useEffect(() => {
-      dispatch(
-        updateMobileFiltersByScreen({
-          screen: filterScreen,
-          loading: true,
-          filter: {},
-        })
-      );
-      const channelType =
-        filterScreen === MobileSiftScreen.ISSUE_THREADS
-          ? ChannelTypeEnum.ISSUETHREAD
-          : 'C';
-
-      fetchThreadFilters({
-        workspaceId,
-        body: {
-          filter: { channelType, status: {} },
-        },
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-      });
+      if (filterScreen) {
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: filterScreen,
+            loading: true,
+            filter: {},
+          })
+        );
+        const channelType =
+          filterScreen === MobileSiftScreen.ISSUE_THREADS
+            ? ChannelTypeEnum.ISSUETHREAD
+            : 'C';
+        fetchThreadFilters({
+          workspaceId,
+          body: {
+            filter: { channelType, status: {} },
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+      }
     }, [filterScreen]);
 
     React.useImperativeHandle(ref, () => ({
       onShowFeedsModal: () => feedsModalRef?.current?.present(),
       onShowFilterModal: () => filterRef?.current?.openFilterModal(),
       onOpenActiveCheckInModal: () => activeCheckInModalRef?.current?.present(),
+      onCustomerSuccessModal: (val) => {
+        setCustomer(val);
+        customerSuccessModalRef.current?.present();
+      },
     }));
+
+    const appliedTreeFilters = useMemo(() => {
+      const treeFilters = filters.treeFilter || {};
+      const routes = treeFilters[TreeFilterKeys.Routes]?.value || [];
+      const segments = treeFilters[TreeFilterKeys.Segments]?.value || [];
+      const selectedRoutes = traverseForSelected(routes);
+      const selectedSegments = traverseForSelected(segments);
+      const appliedRoutes = selectedRoutes.map((x) => {
+        x.unshift('Routes');
+        return {
+          id: x.join('#'),
+          value: x.slice(-1)[0],
+        };
+      });
+      const appliedSegments = selectedSegments.map((x) => {
+        x.unshift('Segments');
+        return {
+          id: x.join('#'),
+          value: x.slice(-1)[0],
+        };
+      });
+      const appliedTree: Partial<AppliedTreeFilterItem> = {
+        [TreeFilterKeys.Routes]: appliedRoutes,
+        [TreeFilterKeys.Segments]: appliedSegments,
+      };
+      return appliedTree;
+    }, [filters.treeFilter]);
 
     return (
       <>
@@ -74,14 +124,35 @@ export const ThreadsModalGroup = forwardRef(
           entityTypes={[EntityType.Order, EntityType.Claim]}
           navigation={navigation}
         />
-        <SmartFilter
-          ref={filterRef}
-          screen={filterScreen}
-          booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
-        />
+        {filterScreen && (
+          <SmartFilter
+            ref={filterRef}
+            screen={filterScreen}
+            booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
+            customAppliedFilter={{ treeFilter: appliedTreeFilters }}
+          />
+        )}
         <ActiveCheckInModal ref={activeCheckInModalRef} variant="threads" />
+        <CustomerSuccessModal ref={customerSuccessModalRef} {...customer} />
         <Toast />
       </>
     );
   }
 );
+
+const traverseForSelected = (data: TreeInputData[], path: string[] = []) => {
+  const result: string[][] = [];
+  data
+    .filter(({ selected }) => selected)
+    .forEach(({ id, data }) => {
+      const currentPath = [...path, id];
+
+      if (!data || data.length === 0) {
+        result.push(currentPath);
+      } else {
+        const childResults = traverseForSelected(data, currentPath);
+        result.push(...childResults);
+      }
+    });
+  return result;
+};

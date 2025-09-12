@@ -16,6 +16,7 @@ export interface KebabMenuProps {
     onClick?: () => void;
     isDivider?: boolean;
     disabled?: boolean;
+    className?: string;
   }[];
   CamId?: string;
   payload?: any;
@@ -42,6 +43,7 @@ export interface KebabMenuCampaignProps {
     onClick?: ([campaignId]?: string, name?: string) => void;
     isDivider?: boolean;
     disabled?: boolean;
+    className?: string;
   }[];
   optionsForNotPublished?: {
     text?: string;
@@ -77,6 +79,7 @@ export interface KebabMenuCamapaignDetailsProps {
         >;
     onClick?: ([campaignId]: string, name: string) => void;
     disabled?: boolean;
+    styles?: React.CSSProperties;
   };
 }
 
@@ -133,12 +136,12 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
+        autoFocus={false}
         anchorOrigin={anchorOrigin}
         transformOrigin={transformOrigin}
         slotProps={{
           paper: {
             style: {
-              width: '200px',
               left: '780px',
               height: 'auto',
               ...(styles ? styles : {}),
@@ -182,13 +185,14 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                   ? () => {}
                   : () => {
                       option?.onClick!();
+                      handleClose();
                     }
               }
             >
               <GetString
                 className={`kebab-menu-option seller-font-regular ${
                   option?.disabled ? 'kebab-menu-option-disabled' : ''
-                }`}
+                } ${option?.className}`}
                 text={option?.text || ''}
                 fontColor={option.fontColor}
                 Icon={option.icon}

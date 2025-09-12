@@ -171,26 +171,26 @@ export enum IssueTransactionType {
 
 export interface ChannelDetails {
   id: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   channelName: string;
-  linkedWorkspaceId: string;
-  accessType: string;
+  linkedWorkspaceId?: string;
+  accessType?: string;
   profilePic?: string;
-  updatedBy: null;
-  emojiId: string;
-  description: string;
+  updatedBy?: null;
+  emojiId?: string;
+  description?: string;
   ownerId?: string | null;
   isDefault?: boolean;
-  appId: string;
-  channelType: string;
+  appId?: string;
+  channelType?: string;
   channelSubType?: string;
   customerId?: string;
   customerName?: string;
   companyName?: string;
   transactionType?: IssueTransactionType;
   channelRole?: string;
-  workspaceId: string;
+  workspaceId?: string;
   folderId?: string;
   role?: ChannelMemberRole;
   customers?: ChannelCustomer[];
@@ -200,12 +200,12 @@ export interface ChannelDetails {
   latestMessageTimeToken?: string;
   latestTransactionMessage?: string;
   type: string;
-  isActive: boolean;
+  isActive?: boolean;
   latestWaMessageTimeToken?: string;
   status?: boolean;
   sellerWorkspaceId?: string;
   action?: string;
-  unreadCount: number;
+  unreadCount?: number;
   isLockedCustomer?: boolean;
   customerInfo?: CustomerSearchResponse;
   customerIsLoading?: boolean;
@@ -217,6 +217,8 @@ export interface ChannelDetails {
   optedOut?: boolean;
   customerCode?: string;
   lastVisitedTimeToken: string;
+  beatPlanScheduleCustomerId?: string;
+  beatPlanScheduleRouteId?: string;
 }
 
 export interface ThreadTagListItem {
@@ -568,6 +570,8 @@ export interface ListMessageBotsRequest {
   includeAnalytics?: boolean;
   timeFilter?: 'last24h' | 'last7Days' | 'last30Days' | 'last90Days';
   includeScheduleOptions?: boolean;
+  isPlatForm?: boolean;
+  isTemplate?: boolean;
 }
 
 export interface ScheduleOptions {
@@ -600,6 +604,7 @@ export interface ListMessageBotsData {
   name: string;
   folderId: any;
   publicId?: string;
+  description?: string;
   workspaceId: string;
   isArchived: boolean;
   isClosed: boolean;
@@ -616,6 +621,7 @@ export interface ListMessageBotsData {
     timeFilter: string;
   };
   scheduleOptions?: ScheduleOptions;
+  tags?: string[];
 }
 
 export interface MessageBotSettings {
@@ -667,6 +673,7 @@ export interface MenuOption {
     hi: string;
   };
   name?: string;
+  formId?: string;
 }
 
 export interface WelcomeMessage {
@@ -824,24 +831,6 @@ export interface GetDynamicSegmentsRequest {
   };
 }
 
-export interface GetDynamicSegmentsResponse {
-  segments: {
-    id: string;
-    createdDate: string;
-    updatedDate: string;
-    name: string;
-    description: string;
-    isActive: boolean;
-    workspaceId: string;
-    customerCount: string;
-    segmentLastRefreshedAt: string;
-  }[];
-  totalCount: number;
-  startRecord: number;
-  endRecord: number;
-  totalPages: number;
-}
-
 export const WeekDayTriggerOn = [
   {
     label: 'First',
@@ -904,4 +893,132 @@ export interface GetRoutesSegmentsRequest {
     sellerWorkspaceId: string;
     customerGroupType: CustomerGroupTypeEnum;
   };
+}
+
+export interface WhatsappWebhookRequest {
+  object: string;
+  entry: Entry[];
+}
+
+interface Entry {
+  id: string;
+  changes: Change[];
+}
+
+interface Change {
+  value: Value;
+  field: string;
+}
+
+interface Value {
+  messaging_product: string;
+  metadata: Metadata;
+  contacts: Contact[];
+  messages: Message[];
+}
+
+interface Message {
+  from: string;
+  id: string;
+  timestamp: string;
+  text: Text;
+  type: string;
+  context: { id: string };
+}
+
+interface Text {
+  body: string;
+}
+
+interface Contact {
+  profile: Profile;
+  wa_id: string;
+}
+
+interface Profile {
+  name: string;
+}
+
+interface Metadata {
+  display_phone_number: string;
+  phone_number_id: string;
+}
+
+export interface SendWhatsappMessageResponse {
+  message: string;
+}
+
+export interface SendWhatsappMessageRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    object: string;
+    entry: {
+      id: string;
+      changes: {
+        value: {
+          messaging_product: string;
+          metadata: {
+            display_phone_number: string;
+            phone_number_id: string;
+            workspace_id: string;
+          };
+          contacts: {
+            profile: {
+              name: string;
+            };
+            wa_id: string;
+          }[];
+          messages: {
+            from: string;
+            id: string;
+            timestamp: string;
+            type: string;
+            context?: {
+              id?: string;
+            };
+
+            text: {
+              body: string;
+            };
+          }[];
+        };
+        field: string;
+      }[];
+    }[];
+  };
+}
+
+export interface GetBotResponsesRequest {
+  params: {
+    sellerWorkspaceId: string;
+    workspaceId: string;
+    cursor?: string;
+    inviteIds?: string[];
+    pageSize?: number;
+  };
+  id: string;
+}
+export interface GetBotResponsesResponse {
+  data: {
+    id: string;
+    createdAt: string;
+    typebotId: string;
+    variables: {
+      id: string;
+      name: string;
+      value: string;
+      isSessionVariable: boolean;
+    }[];
+    metadata: {
+      name: string;
+    };
+    isCompleted: boolean;
+    hasStarted: boolean;
+    isArchived: boolean;
+    lastChatSessionId: any;
+  }[];
+  nextCursor?: string;
+  previousCursors?: string[];
 }

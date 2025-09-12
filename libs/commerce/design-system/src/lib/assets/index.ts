@@ -6,6 +6,7 @@ import Upload from './pngs/upload.png';
 import Upload2X from './pngs/Upload2x.png';
 import LeftArrow from './pngs/icon-left-back-grey.png';
 import SelectCustomersImage from './pngs/select-customers-image.png';
+import AddMemberImage from './pngs/add-member.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
 import EscIcon from './svgs/EscIcon.svg';
@@ -80,6 +81,7 @@ import OtherNoProducts from './svgs/OtherNoProducts.svg';
 import FilterBlue from './svgs/filterBlue.svg';
 import NoCFA from './svgs/NoCFA.svg';
 import NoSchemeIcon from './svgs/NoSchemeIcon.svg';
+import NewCalenderIcon from './svgs/newCalenderIcon.svg';
 import Ascending from './svgs/Assending.svg';
 import Descending from './svgs/Decending.svg';
 import Search from './svgs/search.svg';
@@ -185,6 +187,7 @@ import MenuIcon from './svgs/menu-icon.svg';
 import AddImage from './svgs/add-image.svg';
 import AddImageBlue from './svgs/add-image-blue.svg';
 import DragMoveGrab from './svgs/drag-move-grab.svg';
+import CheckboxCheckedDisabled from './svgs/checkbox-checked-disabled.svg';
 export const SVGS = {
   DownloadCircle: DownloadCircle,
   EscIcon: EscIcon,
@@ -260,6 +263,7 @@ export const SVGS = {
   CommingSoon: CommingSoon,
   Active: Active,
   NoSchemeIcon: NoSchemeIcon,
+  NewCalenderIcon,
   Ascending: Ascending,
   Descending: Descending,
   Search: Search,
@@ -363,6 +367,7 @@ export const SVGS = {
   DragMoveGrab,
   AddImageBlue,
   LeftArrowIcon,
+  CheckboxCheckedDisabled,
 };
 
 export const PNGS = {
@@ -374,5 +379,6 @@ export const PNGS = {
   Upload2X: Upload2X,
   LeftArrow,
   SelectCustomersImage,
+  AddMemberImage,
   NoProductImage,
 };

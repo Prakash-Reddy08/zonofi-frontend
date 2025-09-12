@@ -3,7 +3,7 @@ import { View, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
 import { Text } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 interface Props {
   containerStyles?: StyleProp<ViewStyle>;

@@ -1,6 +1,10 @@
 //@ts-nocheck
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AGENT_SETUP_ROUTE, WABA_SETUP_ROUTES } from '../navigation';
+import {
+  AGENT_SETUP_ROUTE,
+  SIGNUP_ROUTES,
+  WABA_SETUP_ROUTES,
+} from '../navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAppSelector,
@@ -8,10 +12,13 @@ import {
   getWorkspaceId,
   useEmbeddedSignupCallbackMutation,
   useLazyGenerateEmbeddedSignupLinkQuery,
-  useTrackEventMutation,
+  finService,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
-import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
+import {
+  updateAgentFlowProgress,
+  updateOptedInstatus,
+} from '../gandalf-firebase-controller';
 import { endsWith } from 'lodash';
 
 export const useWabaSetupScreen = () => {
@@ -30,7 +37,6 @@ export const useWabaSetupScreen = () => {
     useEmbeddedSignupCallbackMutation();
   const [generateEmbeddedSignupLinkReq, generateEmbeddedSignupLinkRes] =
     useLazyGenerateEmbeddedSignupLinkQuery();
-  const [trackEventAPI] = useTrackEventMutation();
 
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
@@ -98,14 +104,18 @@ export const useWabaSetupScreen = () => {
     navigate(WABA_SETUP_ROUTES.WABA_COPY_SHORT_LINK.path);
   };
 
+  const navigateToSkipLauchPage = () => {
+    updateOptedInstatus();
+    finService.trackEvent(TrackEventType.SIGNUP_DEPLOYMENT_STARTED);
+    navigate(WABA_SETUP_ROUTES.WABA_SKIP_LAUNCH.path);
+  };
+
   const updateMobileNumber = (phoneNumber: string) => {
     setMobileNumber(phoneNumber);
   };
 
   const launchWhatsAppSignup2 = () => {
-    trackEventAPI({
-      eventType: TrackEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED,
-    });
+    finService.trackEvent(TrackEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED);
     const redirectUrl = 'https://signup-qa.zotok.ai/facebook-redirect-handler';
     const state = JSON.stringify({
       esLinkId: esLinkId,
@@ -352,5 +362,6 @@ export const useWabaSetupScreen = () => {
     wabaData,
     goToWabaGenerateLink,
     goToWabaCopyShortLink,
+    navigateToSkipLauchPage,
   };
 };

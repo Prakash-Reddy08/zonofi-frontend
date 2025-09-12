@@ -3,7 +3,11 @@ import {
   getTallyProductsWithAlterId,
   getTallyProductsWithDateRange,
 } from '../helpers/tally-product-payload';
-import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+import {
+  replaceXmlSpecialCharacters,
+  addStockItemTags,
+  sanitizeCompanyName,
+} from '../helpers/xml-helpers';
 
 interface TallyProductAPIProps {
   PRODUCT_ALTERID: string;
@@ -25,6 +29,8 @@ export const TallyProductAPI = async ({
   // toast.info('Initiated fetching Products from Tally');
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
+  const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
+  const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
 
   let productsResponse = null;
   if (
@@ -34,21 +40,25 @@ export const TallyProductAPI = async ({
   ) {
     const xmlPayload = getTallyProductsWithAlterId(
       PRODUCT_ALTERID,
-      companyName || pref?.settings?.currentSyncCompany
+      replacedCompanyName
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
     //@ts-ignore
     productsResponse = await window.electron.getStockItems({
       hostname,
       xmlReqData: xmlPayload,
-      workspaceId,
-      companyName: companyName || pref?.settings?.currentSyncCompany,
+      workspaceId: pref?.userData?.workspaceId,
+      companyName: replacedCompanyName,
     });
   } else {
+    // @ts-ignore
+    const prefs = await window.electron?.getPreferences();
+    const resolvedCompanyName = companyName || prefs?.settings?.companyNamePrev;
+    const replacedCompanyNames = sanitizeCompanyName(resolvedCompanyName || '');
     const xmlPayload = getTallyProductsWithDateRange(
       fromDate,
       toDate,
-      companyName || pref?.settings?.currentSyncCompany
+      replacedCompanyNames
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
 
@@ -56,13 +66,15 @@ export const TallyProductAPI = async ({
     productsResponse = await window.electron.getStockItems({
       hostname,
       xmlReqData: xmlPayload,
-      workspaceId,
+      workspaceId: pref?.userData?.workspaceId,
+      companyName: replacedCompanyNames,
     });
     console.log('productsResponse: ', productsResponse);
   }
 
   if (productsResponse) {
     productsResponse = await replaceXmlSpecialCharacters(productsResponse);
+    productsResponse = addStockItemTags(productsResponse);
   }
   console.log('productsResponseAfterReplacement', productsResponse);
 

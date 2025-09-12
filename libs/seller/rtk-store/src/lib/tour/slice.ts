@@ -11,9 +11,16 @@ interface initialTourState {
   activeTourModuleIndex: number;
   activeTourTooltipIndex: number;
   tourDataFromFirebase: FirebaseTourProgress[];
-
+  activeModuleIndex: number;
+  homePageModal: boolean;
   checklistSidebarCompletionStatus: any;
   showChecklistCompletionModal: 1 | 2 | 3 | 4 | null;
+
+  showInitialTopupModal: boolean;
+  showSplashScreenWelcomeModal: boolean;
+
+  infoModal: string | null;
+  overlay: boolean;
 }
 
 export const initialTourState: initialTourState = {
@@ -23,15 +30,20 @@ export const initialTourState: initialTourState = {
   activeTourModuleIndex: 0,
   activeTourTooltipIndex: 0,
   tourDataFromFirebase: [],
-
+  activeModuleIndex: 1,
+  homePageModal: false,
   checklistSidebarCompletionStatus: {},
   showChecklistCompletionModal: null,
+  showInitialTopupModal: true,
+  showSplashScreenWelcomeModal: false,
+  infoModal: null,
+  overlay: false,
 };
 
 export const tourChecklistToModuleMap = [
   [1, 2, 3],
   [4, 5, 6],
-  [7, 8, 9],
+  [7, 8],
 ];
 
 export const tourSlice = createSlice({
@@ -60,11 +72,29 @@ export const tourSlice = createSlice({
     updateActiveTourTooltipIndex(state, action: PayloadAction<number>) {
       state.activeTourTooltipIndex = action.payload;
     },
+    updateTourHomePageModal(state, action: PayloadAction<any>) {
+      state.homePageModal = action.payload;
+    },
     updateShowChecklistCompletionModal(state, action: PayloadAction<any>) {
       state.showChecklistCompletionModal = action.payload;
     },
     updateActiveTourModuleIndex(state, action: PayloadAction<number>) {
       state.activeTourModuleIndex = action.payload;
+    },
+    updateShowInitialTopupModal(state, action: PayloadAction<boolean>) {
+      state.showInitialTopupModal = action.payload;
+    },
+    updateActiveModuleIndex(state, action: PayloadAction<number>) {
+      state.activeModuleIndex = action.payload;
+    },
+    updateSpashScreenWelcomeModal(state, action: PayloadAction<boolean>) {
+      state.showSplashScreenWelcomeModal = action.payload;
+    },
+    updateInfoModal(state, action: PayloadAction<string | null>) {
+      state.infoModal = action.payload;
+    },
+    updateOverlay(state, action: PayloadAction<boolean>) {
+      state.overlay = action.payload;
     },
   },
 });
@@ -78,6 +108,12 @@ export const {
   updateActiveChecklistItemIndex,
   updateTourDataFromFirebase,
   updateActiveTourModuleIndex,
+  updateShowInitialTopupModal,
+  updateActiveModuleIndex,
+  updateTourHomePageModal,
+  updateSpashScreenWelcomeModal,
+  updateInfoModal,
+  updateOverlay,
 } = tourSlice.actions;
 
 export const getTourSliceState = (rootState: RootState): initialTourState =>
@@ -90,6 +126,11 @@ export const getIsTourActive = createSelector(
 export const getTourDataFromFirbase = createSelector(
   getTourSliceState,
   (state) => state.tourDataFromFirebase
+);
+
+export const getHomeTourModal = createSelector(
+  getTourSliceState,
+  (state) => state.homePageModal
 );
 export const getActiveChecklistItemIndexDB = createSelector(
   getTourSliceState,
@@ -120,4 +161,28 @@ export const getActiveTourModuleIndex = createSelector(
 export const getShowChecklistCompletionModal = createSelector(
   getTourSliceState,
   (state) => state.showChecklistCompletionModal
+);
+export const getShowInitialTopupModal = createSelector(
+  getTourSliceState,
+  (state) => state.showInitialTopupModal
+);
+
+export const getActiveModuleIndex = createSelector(
+  getTourSliceState,
+  (state) => state.activeTourModuleIndex
+);
+
+export const getSpashScreenWelcomeModal = createSelector(
+  getTourSliceState,
+  (state) => state.showSplashScreenWelcomeModal
+);
+
+export const getInfoModal = createSelector(
+  getTourSliceState,
+  (state) => state.infoModal
+);
+
+export const getOverlay = createSelector(
+  getTourSliceState,
+  (state) => state.overlay
 );

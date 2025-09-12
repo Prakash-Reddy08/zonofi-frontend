@@ -4,7 +4,7 @@ import {
   SecondarySidebarItem,
   SellerPrimarySidebarKeys,
 } from '../helpers/types';
-import { SHARED_SVGS, SidebarIcons, finService } from '@zonofi/shared';
+import { SHARED_SVGS, SidebarIcons } from '@zonofi/shared';
 import {
   clearAllMessageData,
   clearAppliedFilter,
@@ -18,6 +18,7 @@ import {
   useGetLoggedInUserType,
   getWorkspaceId,
   getUserData,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { isString } from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -56,7 +57,9 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
   ).spaceName;
 
   const sidebarItems = useMemo(() => {
-    let items = SecondarySidebar[selectedKey as SellerPrimarySidebarKeys];
+    let items = SecondarySidebar[
+      selectedKey as SellerPrimarySidebarKeys
+    ].filter(({ isHidden }) => !isHidden);
     if (loggedInUserType === 'cfa' && selectedKey === 'sales') {
       items = items.filter(({ key }) => key !== 'cfa');
     }

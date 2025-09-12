@@ -1,8 +1,6 @@
 import React, { useEffect } from 'react';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import {
-  AppName,
-  DevicePlatform,
   User,
   authenticate,
   dispatch,
@@ -26,7 +24,9 @@ import messaging from '@react-native-firebase/messaging';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../navigation';
+import { Strings } from '../locales';
 import { Platform } from 'react-native';
+import { AppName, DevicePlatform } from '@zonofi/common';
 
 interface VerifyOtpButtonProps {
   mfaStatus: boolean;

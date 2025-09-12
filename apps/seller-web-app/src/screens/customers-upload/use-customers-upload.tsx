@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getWorkspace,
   getWorkspaceId,
   ListData,
+  MasterEnum,
   useAppSelector,
   useErpFileUploadMutation,
   useErpUploadBatchUpdateMutation,
@@ -10,8 +11,7 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { MasterEnum } from '../ERPDataSyncPreview/model';
-import { camelCase, isNull, isUndefined, startCase } from 'lodash';
+import { camelCase, isEmpty, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncColumnMappingConfig } from '../ERPColumnMapping/hooks/column-mapping';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
@@ -32,7 +32,7 @@ export const useCustomersUpload = () => {
       value: string;
     }[]
   >([]);
-
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
@@ -46,7 +46,7 @@ export const useCustomersUpload = () => {
     () => {},
     ''
   );
-
+  const isInitialRender = useRef(true);
   const steps: Steps[] = useMemo(() => {
     return ['Upload File', 'Column Mapping', 'Customers'];
   }, []);
@@ -80,15 +80,26 @@ export const useCustomersUpload = () => {
 
   const mappedValue = useMemo(() => {
     if (listData?.length !== 0) {
-      return listData?.filter((i) => !isUndefined(i?.selectedFileColumn?.value))
+      return listData?.filter((i) => !isEmpty(i?.selectedFileColumn?.value))
         ?.length;
     }
     return 0;
   }, [JSON.stringify(listData)]);
-
+  console.log(listData, 'listData');
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return getErpColumnMappingResponse?.data?.masterColumnNames?.length;
+      const { masterColumnNames } = getErpColumnMappingResponse.data || {};
+      let count = 0;
+      if (masterColumnNames) {
+        Object.entries(masterColumnNames).forEach(([key, value]) => {
+          if (key === 'customAttributes') {
+            count += Object.entries(value).length;
+          } else {
+            count += 1;
+          }
+        });
+      }
+      return count;
     }
     return 0;
   }, [getErpColumnMappingResponse]);
@@ -177,9 +188,24 @@ export const useCustomersUpload = () => {
     const columnMapping = {};
     listData?.forEach((i) => {
       if (i?.selectedFileColumn?.value) {
-        columnMapping[i?.masterColumn] = i?.selectedFileColumn?.value;
+        columnMapping[
+          (getErpColumnMappingResponse?.data?.masterColumnNames || {})[
+            i?.masterColumn
+          ]
+        ] = i?.selectedFileColumn?.value;
       }
     });
+
+    const customAttributes: Record<string, any> = {};
+    listData
+      ?.filter((i) => {
+        return i?.type === 'custom';
+      })
+      ?.forEach((i) => {
+        if (i?.selectedFileColumn?.value) {
+          customAttributes[i?.masterColumn] = i?.selectedFileColumn?.value;
+        }
+      });
 
     updateColumnMappingAPI({
       params: {
@@ -191,10 +217,23 @@ export const useCustomersUpload = () => {
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
+        customAttributes: customAttributes,
       },
     });
   };
-
+  const onRowNumberChange = (rowNumber: number) => {
+    setRowNumber(rowNumber);
+    if (rowNumber > 0) {
+      getErpColumnMappingRequest({
+        params: {
+          erpSyncBatchId: params.get('erpSyncBatchId') || '',
+          master: MasterEnum.DIVISION_MASTER,
+          workspaceId,
+          headerRowNumber: rowNumber,
+        },
+      });
+    }
+  };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
       // navigateToCustomersPage();
@@ -233,10 +272,17 @@ export const useCustomersUpload = () => {
         },
       });
     }
-  }, [activeStep, workspaceId]);
+  }, [activeStep]);
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
+      if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
       if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
@@ -254,39 +300,83 @@ export const useCustomersUpload = () => {
           };
         });
       });
-      if (getErpColumnMappingResponse?.data?.masterColumnNames) {
-        const requiredColumns =
-          getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryColumns;
-        setListData(() => {
-          return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
-            (i, index) => {
-              let selectedVal = null;
-              if (
-                getErpColumnMappingResponse?.data?.columnMapping?.[i] &&
-                getErpColumnMappingResponse?.data?.fileColumnNames?.includes(
-                  getErpColumnMappingResponse?.data?.columnMapping?.[i]
-                )
-              ) {
-                selectedVal = {
-                  label:
-                    getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
-                  value:
-                    getErpColumnMappingResponse?.data?.columnMapping?.[i] || '',
-                };
-              }
+      const {
+        columnMapping,
+        fileColumnNames,
+        masterColumnNames,
+        mandatoryColumns,
+      } = getErpColumnMappingResponse?.data || {};
+
+      if (masterColumnNames) {
+        const requiredColumnsSet = new Set(mandatoryColumns?.mandatoryColumns);
+        const newListData = Object.entries(masterColumnNames)
+          ?.filter(([i, value]) => {
+            return i !== 'customAttributes';
+          })
+          ?.map(([columnLabel, columnDBName], index) => {
+            if (columnMapping) {
               return {
                 id: index,
-                masterColumn: i,
-                masterColumnLabel: startCase(camelCase(i)),
-                selectedFileColumn: selectedVal,
-                // type: 'Type: Value - 13 Char',
+                masterColumn: columnLabel,
+                masterColumnLabel: columnLabel,
+                selectedFileColumn: {
+                  label: columnMapping[columnDBName] || '',
+                  value: columnMapping[columnDBName] || '',
+                },
                 type: '',
-                required: requiredColumns?.includes(i),
+                required: requiredColumnsSet.has(columnDBName),
                 error: false,
               };
             }
-          );
-        });
+            return {
+              id: index,
+              masterColumn: columnLabel,
+              masterColumnLabel: columnLabel,
+              selectedFileColumn: {
+                label: '',
+                value: '',
+              },
+              type: '',
+              required: requiredColumnsSet.has(columnDBName),
+              error: false,
+            };
+          });
+
+        let customAttributesFields = [];
+
+        if (masterColumnNames['customAttributes']) {
+          customAttributesFields = Object?.entries?.(
+            masterColumnNames['customAttributes']
+          )?.map(([column, value], index) => {
+            if (columnMapping) {
+              return {
+                id: index + newListData?.length,
+                masterColumn: column,
+                masterColumnLabel: column,
+                selectedFileColumn: {
+                  label: columnMapping?.['customAttributes']?.[value] || '',
+                  value: columnMapping?.['customAttributes']?.[value] || '',
+                },
+                type: 'custom',
+                required: requiredColumnsSet.has(value),
+                error: false,
+              };
+            }
+            return {
+              id: index + newListData?.length,
+              masterColumn: column,
+              masterColumnLabel: column,
+              selectedFileColumn: {
+                label: '',
+                value: '',
+              },
+              type: 'custom',
+              required: requiredColumnsSet.has(value),
+              error: false,
+            };
+          });
+        }
+        setListData([...newListData, ...customAttributesFields]);
       }
     }
     if (getErpColumnMappingResponse?.isError) {
@@ -316,5 +406,8 @@ export const useCustomersUpload = () => {
     showWarning,
     setShowWarning,
     onUpdateColumnMapping,
+    rowNumber,
+    setRowNumber,
+    onRowNumberChange,
   };
 };

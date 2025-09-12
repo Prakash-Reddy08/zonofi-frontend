@@ -36,7 +36,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { fontWeight } from '@mui/system';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig> | undefined,
@@ -195,6 +194,7 @@ export const useReactTableCell = (
                 cursor: 'pointer',
                 opacity: headerExtra.disabled ? 0.5 : 1,
               }}
+              alt=""
             />
           </div>
         );
@@ -249,7 +249,6 @@ export const useReactTableCell = (
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
-        fontWeight: 600,
       },
       sortIcon: {
         width: 10,
@@ -294,6 +293,7 @@ export const useReactTableCell = (
                   width: checkboxData?.checkboxWidth || 16,
                   marginRight: '12px',
                 }}
+                alt=""
               />
             </TouchableOpacity>
           )}

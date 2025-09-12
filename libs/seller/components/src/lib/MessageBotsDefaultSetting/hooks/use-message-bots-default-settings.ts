@@ -41,7 +41,7 @@ interface RecurringData {
 
 interface useMessageBotsDefaultSettingsProps {}
 
-export const useMessageBotsDefaultSettings = () => {
+export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
   const [params] = useSearchParams();
   const botId = params.get('id');
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -88,11 +88,11 @@ export const useMessageBotsDefaultSettings = () => {
   const [
     selectedSurveyFormsInWelcomeMenu,
     setSelectedSurveyFormsInWelcomeMenu,
-  ] = useState<{ id: string; name: string } | null>(null);
+  ] = useState<{ id: string; name: string }[]>([]);
   const [
     selectedSurveyFormsInSupportMenu,
     setSelectedSurveyFormsInSupportMenu,
-  ] = useState<{ id: string; name: string } | null>(null);
+  ] = useState<{ id: string; name: string }[]>([]);
   const [audienceOperator, setAudienceOperator] =
     useState<DefaultBotOperatorEnum>(DefaultBotOperatorEnum.AND);
   const [scheduleData, setScheduleData] = useState<ScheduleData>({
@@ -342,20 +342,19 @@ export const useMessageBotsDefaultSettings = () => {
               },
               ...(enableSurveyFormInWelcomeMenu &&
               selectedSurveyFormsInWelcomeMenu
-                ? [
-                    {
-                      id: 'survey_form',
-                      title: {
-                        en: selectedSurveyFormsInWelcomeMenu?.name,
-                        hi: selectedSurveyFormsInWelcomeMenu?.name,
-                      },
-                      description: {
-                        en: 'Please fill the form',
-                        hi: 'Please fill the form',
-                      },
-                      name: selectedSurveyFormsInWelcomeMenu?.name,
+                ? selectedSurveyFormsInWelcomeMenu.map((item) => ({
+                    id: 'survey_form',
+                    title: {
+                      en: item?.name,
+                      hi: item?.name,
                     },
-                  ]
+                    description: {
+                      en: 'Please fill the form',
+                      hi: 'Please fill the form',
+                    },
+                    name: item?.name,
+                    formId: item?.id,
+                  }))
                 : []),
             ],
             salesCheckInMenuOptions: [
@@ -427,34 +426,21 @@ export const useMessageBotsDefaultSettings = () => {
               },
               ...(enableSurveyFormInSupportMenu &&
               selectedSurveyFormsInSupportMenu
-                ? [
-                    {
-                      id: 'survey_form',
-                      title: {
-                        en: selectedSurveyFormsInSupportMenu?.name,
-                        hi: selectedSurveyFormsInSupportMenu?.name,
-                      },
-                      description: {
-                        en: 'Please fill the form',
-                        hi: 'Please fill the form',
-                      },
-                      name: selectedSurveyFormsInSupportMenu?.name,
+                ? selectedSurveyFormsInSupportMenu.map((item) => ({
+                    id: 'survey_form',
+                    title: {
+                      en: item?.name,
+                      hi: item?.name,
                     },
-                  ]
+                    description: {
+                      en: 'Please fill the form',
+                      hi: 'Please fill the form',
+                    },
+                    name: item?.name,
+                    formId: item?.id,
+                  }))
                 : []),
             ],
-            ...(enableSurveyFormInWelcomeMenu &&
-            selectedSurveyFormsInWelcomeMenu
-              ? {
-                  salesParentFormId: selectedSurveyFormsInWelcomeMenu?.id,
-                }
-              : {}),
-            ...(enableSurveyFormInSupportMenu &&
-            selectedSurveyFormsInSupportMenu
-              ? {
-                  salesCheckInFormId: selectedSurveyFormsInWelcomeMenu?.id,
-                }
-              : {}),
           },
         },
       ];
@@ -521,16 +507,16 @@ export const useMessageBotsDefaultSettings = () => {
     });
   };
 
-  //   const removeWelcomeMenuSurveyFormItem = (id: string) => {
-  //     setSelectedSurveyFormsInWelcomeMenu((prev) => {
-  //       return prev.filter((item) => item.id !== id);
-  //     });
-  //   };
-  //   const removeSupportMenuSurveyFormItem = (id: string) => {
-  //     setSelectedSurveyFormsInSupportMenu((prev) => {
-  //       return prev.filter((item) => item.id !== id);
-  //     });
-  //   };
+  const removeWelcomeMenuSurveyFormItem = (id: string) => {
+    setSelectedSurveyFormsInWelcomeMenu((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
+  const removeSupportMenuSurveyFormItem = (id: string) => {
+    setSelectedSurveyFormsInSupportMenu((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
 
   const fetchData = async (search: string) => {
     const response = await surveyFormsListAPI({
@@ -554,6 +540,7 @@ export const useMessageBotsDefaultSettings = () => {
       id: botId,
       includeAdditionalSettings: true,
       includeScheduleOptions: true,
+      isPlatForm: isPlatFormBot ?? false,
     });
   }, [botId]);
   useEffect(() => {
@@ -661,24 +648,32 @@ export const useMessageBotsDefaultSettings = () => {
           fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings?.[0]
             ?.settings;
         if (settings) {
-          const surveyFormWelcome = settings?.salesParentMenuOptions?.find(
+          const surveyFormWelcome = settings?.salesParentMenuOptions?.filter(
             (item) => item.id === 'survey_form'
           );
           if (surveyFormWelcome) {
-            setSelectedSurveyFormsInWelcomeMenu({
-              id: surveyFormWelcome.id,
-              name: surveyFormWelcome?.name || '',
-            });
+            setSelectedSurveyFormsInWelcomeMenu(
+              surveyFormWelcome.map((item) => {
+                return {
+                  id: item.formId,
+                  name: item?.name || '',
+                };
+              })
+            );
             setEnableSurveyFormInWelcomeMenu(true);
           }
-          const surveyFormSupport = settings?.salesCheckInMenuOptions?.find(
+          const surveyFormSupport = settings?.salesCheckInMenuOptions?.filter(
             (item) => item.id === 'survey_form'
           );
           if (surveyFormSupport) {
-            setSelectedSurveyFormsInSupportMenu({
-              id: surveyFormSupport.id,
-              name: surveyFormSupport?.name || '',
-            });
+            setSelectedSurveyFormsInSupportMenu(
+              surveyFormSupport.map((item) => {
+                return {
+                  id: item.formId,
+                  name: item?.name || '',
+                };
+              })
+            );
             setEnableSurveyFormInSupportMenu(true);
           }
         }
@@ -761,5 +756,7 @@ export const useMessageBotsDefaultSettings = () => {
     surveyFormModalType,
     setSurveyFormModalType,
     fetchData,
+    removeWelcomeMenuSurveyFormItem,
+    removeSupportMenuSurveyFormItem,
   };
 };

@@ -9,6 +9,7 @@ import {
   BulkImportDataRecord,
   BulkImportStatus,
   ColumnConfig,
+  MasterEnum,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
@@ -21,7 +22,6 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../products-upload-batch-details-table-config';
-import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import {
   getHistoryTaskTag,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -361,7 +361,7 @@ export const useErpProductsUploadBatchDetails = () => {
           update: renderCheckbox(item, false),
           sNo: getProductsPreviewAPIResponse?.data?.startRecord + index,
           productName: item.name || '-',
-          sku: item?.parentSku,
+          sku: item?.productVariants_sku,
           description: item?.description || '-',
           mappingStatus: (
             <MappingStatusTag

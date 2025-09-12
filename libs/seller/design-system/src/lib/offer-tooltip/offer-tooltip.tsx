@@ -1,28 +1,24 @@
 import {
   CustomPopUp,
   CustomSvg,
-  DetailsItem,
   LoadingSpinner,
   SHARED_LOTTIES,
   Tag,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Player } from '@lottiefiles/react-lottie-player';
-import { View, Image, Text } from 'react-native';
+import { View, Text } from 'react-native';
 import { Z_SVGS } from '../assets';
 import {
   getPrincipalWorkspaceDetails,
   useLazyGetSchemeQuery,
   useAppSelector,
-  SchemeTypes,
+  Slab,
 } from '@zonofi/seller-rtk-store';
 import { Button } from '../button/button';
 import _ from 'lodash';
-import { getFormattedAmount } from '@zonofi/common';
-import { Tooltip } from 'react-bootstrap';
-import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 import './offer-tooltip.scss';
 import { getToolTip } from '../tool-tip/tool-tip';
@@ -47,7 +43,15 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
-  const [schemeData, setSchemeData] = useState({
+  const [schemeData, setSchemeData] = useState<{
+    id: any;
+    promotionType: any;
+    promotionCode: any;
+    ptr: any;
+    startsAt: any;
+    endsAt: any;
+    slabs: Slab[];
+  }>({
     id: 0,
     promotionType: '',
     promotionCode: '',
@@ -57,18 +61,28 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
     slabs: [],
   });
 
-  const extractValuesFromSlabs = (slabs) =>
+  const extractValuesFromSlabs = (slabs: Slab[]) =>
     slabs
       ?.map((slab) => {
-        const args = slab.args.reduce(
+        const args: Record<string, string> = slab.args.reduce(
           (acc, { name, value }) => ({ ...acc, [name]: value }),
           {}
         );
 
         if (slab.code === 'buy_x_get_y_free') {
-          return [args.qtyXFrom, args.qtyXTo, args.qtyY];
+          return [
+            args?.['qtyXFrom'],
+            args?.['qtyXTo'],
+            args?.['qtyY'],
+            slab.code,
+          ];
         } else if (slab.code === 'contains_products') {
-          return [args.minimumQty, args.maximumQty, args.discount];
+          return [
+            args?.['minimumQty'],
+            args?.['maximumQty'],
+            args?.['discount'],
+            slab.code,
+          ];
         }
 
         return null;
@@ -93,7 +107,10 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       });
     }
   }, [schemeResponse]);
-  const updatedSlabs = extractValuesFromSlabs(schemeData?.slabs);
+
+  const updatedSlabs = useMemo(() => {
+    return extractValuesFromSlabs(schemeData?.slabs);
+  }, [schemeData]);
 
   const schemeDetailsListArr: any[] = [
     {
@@ -235,9 +252,12 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
                 </span>
               </div>
               <div className="each-container-ele-qty">
-                <span className="each-container-ele-qty-heading">Free Qty</span>
+                <span className="each-container-ele-qty-heading">
+                  {each?.[3] === 'buy_x_get_y_free' ? 'Free Qty' : 'Discount'}
+                </span>
                 <span className="each-container-ele-qty-details">
                   {each?.[2] ?? ''}
+                  {each?.[3] === 'buy_x_get_y_free' ? '' : '%'}
                 </span>
               </div>
             </div>
@@ -274,36 +294,6 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         outerStyle={{ width: '50%' }}
       />
     </>
-  );
-
-  const contents = () => (
-    <View
-      style={[
-        { backgroundColor: theme.primary },
-        {
-          padding: 16,
-          width: 390,
-          maxWidth: 390,
-          gap: 8,
-        },
-      ]}
-    >
-      {schemeResponse.isFetching ? (
-        <View
-          style={{
-            width: 200,
-            height: 200,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <LoadingSpinner size={'small'} />
-        </View>
-      ) : (
-        // eslint-disable-next-line react/jsx-no-useless-fragment
-        <>{offerMissed ? offerNotAppliedView() : offerAppliedView()}</>
-      )}
-    </View>
   );
 
   return (
@@ -351,6 +341,9 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       }
       event="hover"
       arrow={true}
+      arrowStyles={{
+        backgroundColor: '#fff',
+      }}
       color={
         ['Free Product', 'Offer', 'Discount'].includes(variant)
           ? variant === 'Free Product'
@@ -360,7 +353,17 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       }
       onOpen={() => setHighlight(true)}
       onClose={() => setHighlight(false)}
-      content={contents()}
+      content={
+        <div className="offer-tooltip-container">
+          {schemeResponse.isFetching ? (
+            <div className="offer-tooltip-loading">
+              <LoadingSpinner size={'small'} />
+            </div>
+          ) : (
+            <>{offerMissed ? offerNotAppliedView() : offerAppliedView()}</>
+          )}
+        </div>
+      }
     />
   );
 };

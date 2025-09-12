@@ -1,69 +1,92 @@
 import {
   DocumentRequest,
   DocumentResponse,
+  FCMTokenRequest,
+  FCMTokenResponse,
   RecordEngagementRequest,
   RecordEngagementResponse,
-  SendOtpResponse,
-  UserAuthResponse,
+  ResendOTPRequest,
+  ResendOTPResponse,
+  SendOTPRequest,
+  SendOTPResponse,
+  UserData,
+  UserPermissionsResponse,
+  UserTokens,
   ValidateGstInRequest,
   ValidateGstInResponse,
-} from '.';
+  VerifyOTPRequest,
+  Workspace,
+} from './userAuth.interface';
 import { zonoApi } from '../api';
-
-interface sendOtpParams {
-  mobileNumber: string;
-  isResend: boolean;
-}
-
-interface verifyOtpParams {
-  mobile: string;
-  otp: string;
-  inviteId?: string;
-  changeRequest?: boolean;
-}
-
-interface UserAuthMutationResponse extends UserAuthResponse {
-  alertMessage?: string;
-  loginAttemptsLeftmessage?: string;
-  message?: string;
-  attemptsLeft?: number;
-}
+import {
+  getSellerWorkspaceId,
+  getUserAuthId,
+  logOut,
+  updateLogInTracked,
+  updateUserRoles,
+} from './userAuth.slice';
+import { AppName, DevicePlatform } from '@zonofi/common/types/enum';
+import { RootState } from '../root/ReduxStore.store';
 
 export const userApi = zonoApi.injectEndpoints({
   endpoints: (build) => ({
-    sendOtp: build.query<SendOtpResponse, sendOtpParams>({
-      query: (args) => {
-        const { mobileNumber, isResend } = args;
-
-        return isResend
-          ? {
-              url: 'sendotp',
-              body: { mobile: mobileNumber, loginType: 'RESEND' },
-              method: 'POST',
-            }
-          : {
-              url: 'sendotp',
-              body: { mobile: mobileNumber },
-              method: 'POST',
-            };
-      },
-    }),
-    createUser: build.mutation<UserAuthMutationResponse, verifyOtpParams>({
-      query: (verifyOtpParams) => {
+    sendOTP: build.mutation<SendOTPResponse, SendOTPRequest>({
+      query: (SendOTPRequest) => {
         return {
-          url: 'buyer/verifyotp',
-          body: verifyOtpParams,
+          url: 'sendotp',
+          body: SendOTPRequest,
           method: 'POST',
         };
       },
-      invalidatesTags: ['User'],
     }),
-    getGuestToken: build.query<string, { inviteId: string }>({
-      query: (input) => ({
-        url: `user/guestToken/${input?.inviteId}`,
-        method: 'GET',
-        responseHandler: (response) => response.text(),
-      }),
+    resendOTP: build.mutation<ResendOTPResponse, ResendOTPRequest>({
+      query: (ResendOTPRequest) => {
+        return {
+          url: 'resend-otp',
+          body: ResendOTPRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    verifyOTP: build.mutation<UserData, VerifyOTPRequest>({
+      query: (VerifyOTPRequest) => {
+        return {
+          url: 'verifyotp',
+          body: VerifyOTPRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    getUser: build.query<UserData, any>({
+      query: (args) => {
+        return {
+          url: 'users/me',
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
+    regenerateToken: build.mutation<
+      UserTokens,
+      { refreshToken: string; token: string; workspaceId?: string }
+    >({
+      query(arg) {
+        return {
+          url: 'regenerate/token',
+          body: arg,
+          method: 'POST',
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            response?.data?.workspaceRoles &&
+              dispatch(updateUserRoles(response?.data?.workspaceRoles));
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     validateKycGst: build.query<ValidateGstInResponse, ValidateGstInRequest>({
       query(payload: ValidateGstInRequest) {
@@ -78,14 +101,13 @@ export const userApi = zonoApi.injectEndpoints({
         };
       },
     }),
-
     getDocuments: build.query<DocumentResponse[], DocumentRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
         return {
-          url: `workspaces/documents/${workspaceId}`,
+          url: `hub/orgs/api/workspace/documents`,
           method: 'GET',
-          params: params,
+          params: { ...params, sellerWorkspaceId: workspaceId },
         };
       },
     }),
@@ -100,15 +122,111 @@ export const userApi = zonoApi.injectEndpoints({
         body: RecordEngagementRequest,
       }),
     }),
+    getWorkspace: build.query<Workspace[], void>({
+      query() {
+        return {
+          url: `workspaces`,
+          method: 'GET',
+        };
+      },
+    }),
+    getUserPermissions: build.query<UserPermissionsResponse[], void>({
+      query: () => {
+        return {
+          url: 'workspaces/roles/details',
+          method: 'GET',
+        };
+      },
+      async onQueryStarted(arg, { dispatch }) {
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: 'log_in',
+          })
+        );
+      },
+    }),
+    trackEvent: build.mutation<void, { eventType: 'log_in' | 'log_out' }>({
+      query(arg) {
+        return {
+          url: `track`,
+          method: 'POST',
+          body: arg,
+          keepalive: true,
+        };
+      },
+      async onQueryStarted(arg, { dispatch }) {
+        if (arg.eventType === 'log_in') {
+          dispatch(updateLogInTracked(true));
+        }
+      },
+    }),
+    deleteDocument: build.query<DocumentResponse[], DocumentRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `workspaces/documents/delete/${workspaceId}`,
+          method: 'POST',
+          params: params,
+        };
+      },
+    }),
+    updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
+      query: (args) => {
+        return {
+          url: `/hub/communication-v2/api/fcm`,
+          body: args,
+          method: 'POST',
+        };
+      },
+    }),
+    logout: build.mutation<string, void>({
+      query() {
+        return {
+          url: 'logout',
+          method: 'PUT',
+          responseHandler(response) {
+            return response.text();
+          },
+        };
+      },
+      async onQueryStarted(arg, { dispatch, queryFulfilled, getState }) {
+        const state = getState() as RootState;
+        dispatch(
+          userApi.endpoints.trackEvent.initiate({
+            eventType: 'log_out',
+          })
+        );
+        dispatch(
+          userApi.endpoints.updateFCMToken.initiate({
+            appName: AppName.SELLER,
+            devicePlatform: DevicePlatform.WEB,
+            token: '',
+            userId: getUserAuthId(state),
+            sellerWorkspaceId: getSellerWorkspaceId(state),
+          })
+        );
+        queryFulfilled.then(() => {
+          dispatch(logOut());
+        });
+      },
+    }),
   }),
   overrideExisting: false,
 });
 
 export const {
-  useLazySendOtpQuery,
-  useCreateUserMutation,
-  useLazyGetGuestTokenQuery,
   useLazyValidateKycGstQuery,
   useLazyGetDocumentsQuery,
   useRecordEngagementMutation,
+  useLazyGetWorkspaceQuery,
+  useLazyGetUserPermissionsQuery,
+  useTrackEventMutation,
+  useLazyGetUserQuery,
+  useRegenerateTokenMutation,
+  useSendOTPMutation,
+  useResendOTPMutation,
+  useVerifyOTPMutation,
+  useLazyDeleteDocumentQuery,
+  useUpdateFCMTokenMutation,
+  useLogoutMutation,
 } = userApi;

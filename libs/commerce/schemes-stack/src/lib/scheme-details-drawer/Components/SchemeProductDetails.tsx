@@ -1,6 +1,6 @@
-import { GetScheme } from '@zonofi/seller-rtk-store';
-import { ProductImage, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
+import { GetScheme } from '@zonofi/seller-rtk-store';
+import { ProductImage, SegmentTag } from '@zonofi/shared';
 
 interface SchemeProductDetailsProps {
   schemeDetails: GetScheme | undefined;
@@ -12,17 +12,14 @@ export const SchemeProductDetails: React.FC<SchemeProductDetailsProps> = ({
   const schemeProductDetailsList: any[] = [
     {
       label: 'Price',
-      amount: schemeDetails?.ptr
-        ? `₹ ${(Number(schemeDetails?.ptr) / 100).toFixed(2)}`
+      amount: schemeDetails?.pts
+        ? `₹ ${(Number(schemeDetails?.pts) / 100).toFixed(2)}`
         : '-',
     },
     {
       label: 'Price with Margin',
-      amount: schemeDetails?.pts
-        ? `₹ ${(
-            (Number(schemeDetails?.pts) - Number(schemeDetails?.ptr)) /
-            100
-          ).toFixed(2)}`
+      amount: schemeDetails?.ptr
+        ? `₹ ${(Number(schemeDetails?.ptr) / 100).toFixed(2)}`
         : '',
     },
     {
@@ -51,6 +48,16 @@ export const SchemeProductDetails: React.FC<SchemeProductDetailsProps> = ({
               {schemeDetails?.category}
             </span>
           )}
+          <span
+            className="product-title-with-image-categories  primary-font-regular"
+            style={{ gap: '6px' }}
+          >
+            {schemeDetails?.segments && schemeDetails?.segments?.length > 0
+              ? schemeDetails?.segments?.map((item, index) => (
+                  <SegmentTag key={index} mainText={item.segmentName} />
+                ))
+              : null}
+          </span>
         </div>
       </div>
       <div>

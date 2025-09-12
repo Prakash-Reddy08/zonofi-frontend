@@ -144,7 +144,8 @@ export interface assignCategoryToProductResponse {}
 export interface assignCategoryToProductRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
-  productVariantIds: number[];
+  productIds?: number[];
+  productVariantIds?: number[];
   categoryIds: number[];
 }
 export interface removeCategoryResponse {

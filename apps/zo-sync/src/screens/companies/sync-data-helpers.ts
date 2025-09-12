@@ -1,0 +1,489 @@
+import { isEmpty, isNull, isUndefined } from 'lodash';
+import {
+  tallyActiveCompanyRequestPayload,
+  TallyAPIProductsCustomers,
+  TallyAPIVouchers,
+  TallyVouchersProductsCustomersAPI,
+} from '@zonofi/sync-components';
+import { toast } from 'react-toastify';
+import moment from 'moment-timezone';
+import {
+  ToastPosition,
+  Timezone,
+  DateFormat,
+  MimeType,
+  FileName,
+  SyncType,
+  ErpSystem,
+  SyncMode,
+} from './enums';
+import {
+  getToastPosition,
+  getTimezone,
+  getDateFormat,
+  getMimeType,
+  getFileName,
+  getSyncType,
+  getErpSystem,
+  getSyncMode,
+} from './utils';
+import { Company, Preferences } from './types';
+
+// Utility functions
+export const getCurrentTimestamp = (): string => {
+  return moment
+    .tz(getTimezone(Timezone.ASIA_KOLKATA))
+    .format(getDateFormat(DateFormat.TIMESTAMP));
+};
+
+export const buildHostname = (ipAddress?: string, port?: string): string => {
+  if (!port) return '';
+  return ipAddress ? `http://${ipAddress}:${port}` : `http://localhost:${port}`;
+};
+
+export const createFormData = (xmlData: string): FormData => {
+  const blob = new Blob([xmlData], { type: getMimeType(MimeType.XML) });
+  const formData = new FormData();
+  formData.append('files', blob, getFileName(FileName.TALLY));
+  return formData;
+};
+
+export const hasVoucherInCombinedData = (data: string): boolean => {
+  return data && /<VOUCHER\b[^>]*>/.test(data);
+};
+
+export const updateAlterIds = async (
+  workspaceId: string,
+  companyNamePrev: string,
+  companyGuidPrev: string
+): Promise<void> => {
+  const alterIdParams = {
+    workspaceId,
+    companyNamePrev,
+    companyGuidPrev,
+  };
+
+  // @ts-ignore
+  await window.electron.setAlterId1(alterIdParams);
+  // @ts-ignore
+  await window.electron.setAlterId2(alterIdParams);
+  // @ts-ignore
+  await window.electron.setAlterId3(alterIdParams);
+};
+
+export const updateAlterIdsForVouchers = async (
+  workspaceId: string,
+  companyNamePrev: string,
+  companyGuidPrev: string
+): Promise<void> => {
+  const alterIdParams = {
+    workspaceId,
+    companyNamePrev,
+    companyGuidPrev,
+  };
+
+  // @ts-ignore
+  await window.electron.setAlterId4(alterIdParams);
+  // @ts-ignore
+  await window.electron.setAlterId5(alterIdParams);
+  // @ts-ignore
+  await window.electron.setDate();
+  // @ts-ignore
+  await window.electron.setDateVoucherProduct();
+};
+
+export const parseActiveCompanies = (
+  response: string
+): { name: string; guid: string } => {
+  const parser = new DOMParser();
+  const xml = parser.parseFromString(
+    response,
+    getMimeType(MimeType.XML) as DOMParserSupportedType
+  );
+
+  const guidElement = xml.querySelector('COLLECTION > COMPANY > GUID');
+  const nameElement = xml.querySelector('COLLECTION > COMPANY > NAME');
+
+  return {
+    name: nameElement?.textContent || '',
+    guid: guidElement?.textContent || '',
+  };
+};
+
+export const isCompanyDifferent = (prefs: Preferences): boolean => {
+  const { companyName, companyNamePrev } = prefs.settings || {};
+  return (
+    !isEmpty(companyNamePrev) &&
+    !isUndefined(companyNamePrev) &&
+    companyName !== companyNamePrev
+  );
+};
+
+export const shouldShowConfirmation = (
+  skipCompanyCheck: boolean,
+  isManual: boolean,
+  syncType: string,
+  isDifferentCompany: boolean
+): boolean => {
+  return (
+    !skipCompanyCheck &&
+    (isManual || syncType === SyncMode.MANUAL_SYNC) &&
+    isDifferentCompany
+  );
+};
+
+export const getSelectedCompanyFromPreferences =
+  async (): Promise<Company | null> => {
+    // @ts-ignore
+    const pref = await window.electron?.getPreferences();
+
+    if (pref?.settings?.companyNamePrev) {
+      return {
+        name: pref.settings.companyNamePrev,
+        guid: pref.settings.companyGuidPrev || '',
+      };
+    }
+    return null;
+  };
+
+export const getActiveCompanyInfo = async (
+  pref: Preferences
+): Promise<{ name: string; guid: string }> => {
+  const hostname = buildHostname(pref.settings?.ipAddress, pref.settings?.port);
+
+  // @ts-ignore
+  const response = await window.electron.getActiveCompanies({
+    hostname,
+    xmlReqData: tallyActiveCompanyRequestPayload,
+  });
+
+  return parseActiveCompanies(response);
+};
+
+export const updateCompanyPreferences = async (
+  selectedCompany: Company | string
+): Promise<void> => {
+  // @ts-ignore
+  const preference = await window.electron?.getPreferences();
+
+  // @ts-ignore
+  await window.electron?.setPreferences({
+    ...preference,
+    settings: {
+      ...preference?.settings,
+      companyName:
+        typeof selectedCompany === 'string'
+          ? selectedCompany
+          : selectedCompany?.name || preference?.settings?.companyName,
+      companyGuid:
+        typeof selectedCompany === 'string'
+          ? undefined
+          : selectedCompany?.guid || preference?.settings?.companyGuid,
+    },
+  });
+};
+
+export const updatePreviousCompanyPreferences = async (
+  finalSelectedCompany
+): Promise<void> => {
+  // @ts-ignore
+  const preferences = await window.electron?.getPreferences();
+
+  // @ts-ignore
+  await window.electron?.setPreferences({
+    ...preferences,
+    settings: {
+      ...preferences?.settings,
+      companyNamePrev:
+        preferences?.settings?.companyName || finalSelectedCompany?.name,
+      companyGuidPrev:
+        preferences?.settings?.companyGuid || finalSelectedCompany?.guid,
+    },
+  });
+};
+
+export const uploadErpFile = async (
+  xmlData: string,
+  pref: Preferences,
+  successMessage: string,
+  erpFileUploadAPI: any,
+  erpSystemCode: string,
+  companyCode: string,
+  sellerWorkspaceId: string
+): Promise<void> => {
+  const formData = createFormData(xmlData);
+
+  await erpFileUploadAPI({
+    params: {
+      syncType: getSyncType(SyncType.AUTOMATIC),
+      erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
+      companyCode: companyCode || pref?.userData?.code,
+    },
+    workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+    body: formData,
+  })
+    ?.unwrap()
+    ?.then(async (res) => {
+      console.log('ERP file upload response:', res);
+      toast.success(successMessage);
+
+      // @ts-ignore
+      const latestPref = await window.electron.getPreferences();
+      await updateAlterIds(
+        latestPref?.userData?.workspaceId || '',
+        latestPref?.settings?.companyNamePrev || '',
+        latestPref?.settings?.companyGuidPrev || ''
+      );
+    });
+};
+
+export const createVoucherUploadCallback = (
+  pref: Preferences,
+  erpFileUploadAPI: any,
+  erpSystemCode: string,
+  companyCode: string,
+  sellerWorkspaceId: string
+) => {
+  return async (data: string): Promise<void> => {
+    const formData = createFormData(data);
+
+    // Only show toast for voucher data, not trial balance data
+    if (hasVoucherInCombinedData(data)) {
+      toast.info('Initiated uploading Vouchers');
+    }
+
+    await erpFileUploadAPI({
+      params: {
+        syncType: getSyncType(SyncType.AUTOMATIC),
+        erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
+        companyCode: companyCode || pref?.userData?.code,
+      },
+      workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+      body: formData,
+    })
+      ?.unwrap()
+      ?.then(async (res) => {
+        console.log('Voucher upload response:', res);
+        if (hasVoucherInCombinedData(data)) {
+          toast.success('Successfully synced Invoices');
+        }
+
+        // @ts-ignore
+        const latestPref = await window.electron.getPreferences();
+        await updateAlterIds(
+          latestPref?.userData?.workspaceId || '',
+          latestPref?.settings?.companyNamePrev || '',
+          latestPref?.settings?.companyGuidPrev || ''
+        );
+      });
+  };
+};
+
+export const handleCompanySelection = async (
+  selectedCompany?: Company
+): Promise<Company | null> => {
+  if (!selectedCompany) {
+    return await getSelectedCompanyFromPreferences();
+  }
+  return selectedCompany;
+};
+
+export const handleCompanyConfirmation = async (
+  skipCompanyCheck: boolean,
+  isManual: boolean,
+  pref: Preferences,
+  activeCompanyName: string,
+  activeCompanyGUID: string,
+  isDifferentCompany: boolean,
+  setActiveCompanyGUID: (guid: string | null) => void,
+  setActiveCompanyName: (name: string | null) => void,
+  setShowSyncConfirmation: (confirmation: any) => void
+): Promise<boolean> => {
+  if (
+    shouldShowConfirmation(
+      skipCompanyCheck,
+      isManual,
+      pref?.settings?.syncType,
+      isDifferentCompany
+    )
+  ) {
+    setActiveCompanyGUID(activeCompanyGUID);
+    setActiveCompanyName(activeCompanyName);
+    setShowSyncConfirmation({ open: true, type: 'importData' });
+    return true; // Should stop execution
+  }
+  return false; // Should continue execution
+};
+
+export const handleInvoiceDocuments = async (
+  pref: Preferences,
+  fetchAndUploadLocalFiles: any
+): Promise<void> => {
+  if (pref?.settings?.isInvoicedDocuments) {
+    await fetchAndUploadLocalFiles('INVOICE_INBOUND');
+  }
+};
+
+export const handleProductsAndCustomers = async (
+  pref: Preferences,
+  config: any,
+  selectedCompany: Company,
+  erpFileUploadAPI: any,
+  erpSystemCode: string,
+  companyCode: string,
+  sellerWorkspaceId: string
+): Promise<void> => {
+  const { combinedXmlDataProductsCustomers, validDataMap } =
+    await TallyAPIProductsCustomers({
+      workspaceId: pref?.userData?.workspaceId,
+      config: {
+        ...config,
+        isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
+        isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
+      },
+      selectedCompany: selectedCompany?.name,
+      selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
+    });
+
+  if (
+    !isNull(combinedXmlDataProductsCustomers) &&
+    ((pref?.settings?.isProductMaster &&
+      !pref?.settings?.isVoucherProductMaster) ||
+      (pref?.settings?.isCustomerMaster &&
+        !pref?.settings?.isVoucherCustomerMaster))
+  ) {
+    let successMessage = '';
+    if (validDataMap.product && validDataMap.customer) {
+      successMessage = 'Successfully synced Products & Customers';
+    } else if (validDataMap.product) {
+      successMessage = 'Successfully synced Products';
+    } else if (validDataMap.customer) {
+      successMessage = 'Successfully synced Customers';
+    }
+
+    await uploadErpFile(
+      combinedXmlDataProductsCustomers,
+      pref,
+      successMessage,
+      erpFileUploadAPI,
+      erpSystemCode,
+      companyCode,
+      sellerWorkspaceId
+    );
+  }
+};
+
+export const handleVouchersWithProductsCustomers = async (
+  pref: Preferences,
+  config: any,
+  selectedCompany: Company,
+  erpFileUploadAPI: any,
+  erpSystemCode: string,
+  companyCode: string,
+  sellerWorkspaceId: string
+): Promise<void> => {
+  const { combinedXmlDataVouchersProductsCustomers, validDataMaps } =
+    await TallyVouchersProductsCustomersAPI({
+      workspaceId: pref?.userData?.workspaceId,
+      config,
+      selectedCompany: selectedCompany?.name,
+      selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
+    });
+
+  if (
+    (!isNull(combinedXmlDataVouchersProductsCustomers) &&
+      pref?.settings?.isVoucherCustomerMaster) ||
+    pref?.settings?.isVoucherProductMaster
+  ) {
+    let successMessage = '';
+    if (validDataMaps?.voucherCustomer && validDataMaps?.voucherProduct) {
+      successMessage = 'Successfully synced Vouchers Customers and products';
+    } else if (validDataMaps?.voucherProduct) {
+      successMessage = 'Successfully synced Vouchers Products';
+    } else if (validDataMaps?.voucherCustomer) {
+      successMessage = 'Successfully synced Vouchers Customers';
+    }
+
+    const formData = createFormData(combinedXmlDataVouchersProductsCustomers);
+    await erpFileUploadAPI({
+      params: {
+        syncType: getSyncType(SyncType.AUTOMATIC),
+        erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
+        companyCode: companyCode || pref?.userData?.code,
+      },
+      workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+      body: formData,
+    })
+      ?.unwrap()
+      ?.then(async (res) => {
+        console.log('Vouchers products-customers upload response:', res);
+        toast.success(successMessage);
+
+        // @ts-ignore
+        const latestPref = await window.electron.getPreferences();
+        await updateAlterIdsForVouchers(
+          latestPref?.userData?.workspaceId || '',
+          latestPref?.settings?.companyNamePrev || '',
+          latestPref?.settings?.companyGuidPrev || ''
+        );
+      });
+  }
+};
+
+export const handleVouchers = async (
+  pref: Preferences,
+  config: any,
+  selectedCompany: Company,
+  erpFileUploadAPI: any,
+  erpSystemCode: string,
+  companyCode: string,
+  sellerWorkspaceId: string
+): Promise<void> => {
+  const uploadVoucherDataCallback = createVoucherUploadCallback(
+    pref,
+    erpFileUploadAPI,
+    erpSystemCode,
+    companyCode,
+    sellerWorkspaceId
+  );
+  await TallyAPIVouchers({
+    workspaceId: pref?.userData?.workspaceId,
+    config,
+    selectedCompany: selectedCompany?.name,
+    selectedCompanyGuid: selectedCompany?.guid || pref?.settings?.companyGuid,
+    uploadVoucherDataCallback,
+  });
+};
+
+export const handleManualSyncCompletion = async (
+  isManual: boolean
+): Promise<void> => {
+  if (isManual) {
+    // @ts-ignore
+    const latestPref = await window.electron?.getPreferences();
+    // @ts-ignore
+    await window.electron?.setPreferences({
+      ...latestPref,
+      settings: {
+        ...latestPref?.settings,
+        companyNamePrev: latestPref?.settings?.companyName || '',
+        companyGuidPrev: latestPref?.settings?.companyGuid || '',
+      },
+    });
+  }
+};
+
+export const handleNavigationAfterSync = (
+  erpSystemCode: string,
+  config: any,
+  navigate: any,
+  isManual?: boolean
+): void => {
+  if (
+    erpSystemCode === getErpSystem(ErpSystem.TALLY) &&
+    config.syncType === 'Automatic Sync' &&
+    isManual === true
+  ) {
+    navigate('/home?screen=syncHistory');
+  }
+};

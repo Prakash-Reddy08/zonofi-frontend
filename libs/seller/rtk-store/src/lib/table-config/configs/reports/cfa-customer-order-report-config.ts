@@ -41,7 +41,6 @@ export const cfaCustomerOrderReportConfig: Record<
   refOrderNumber: {
     name: 'Order Number',
     sortField: 'refordernumbers',
-    isVisible: false,
   },
   totalOrderValue: {
     name: 'Total Order Value',

@@ -14,53 +14,49 @@ import {
   getChannelById,
 } from '@zonofi/seller-rtk-store';
 import {
-  getFormattedAmount,
   InvoiceMessage,
   OrderMessage,
   PaymentMessage,
   MsgTemplate,
   messageTemplateSchema,
   TemplateParams,
-  TemplateComponents,
   templateParams,
   MessageType,
-  InvoiceListItem,
-  Media,
   ChatActionType,
   MessageEnvelope,
   MessageActionType,
   PaymentInvoiceData,
   invoiceArraySchema,
-  ImageFileExtentions,
   isWeb,
   noIntentTemplateSchema,
   NoIntentTemplate,
   textSchema,
-  CampaignMessage,
   interactiveSchema,
-  WhatsAppInteractive,
-  TemplateComponent,
-  TemplateParameters,
+  TemplateButtons,
+  TemplateButtonTypeEnum,
+  getInteractiveTemplateWithButtons,
+  getUnknownTemplate,
+  getTextTemplate,
+  TemplateKeys,
+  getNoIntentTemplate,
+  getValidTemplate,
+  getButtonsFromTemplate,
+  getMediaTemplateFromObject,
 } from '@zonofi/common';
-import moment from 'moment';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
-import { TemplateButtonKeys, TemplateKeys } from '../types';
+import { TemplateButtonKeys } from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 import {
+  getCampaignParams,
   getCampaignStatus,
+  getInvoiceTemplateParams,
+  getListTemplateParams,
   getMessageActionsData,
-  getValidTemplate,
+  getOrderTemplateParams,
+  getPaymentTemplateParams,
+  getTemplateKey,
 } from '../functions';
-
-interface TemplateButtons {
-  text: string;
-  onPress: () => void;
-  color?: string;
-  condition: boolean;
-  isLoading?: boolean;
-  disabled?: boolean;
-  permissions: string[];
-}
+import i18next from 'i18next';
 
 interface ButtonPayload {
   customerId: string;
@@ -68,6 +64,7 @@ interface ButtonPayload {
   suggestions?: string[];
   status?: string;
   orderType?: string;
+  formAnswerId?: string;
 }
 
 const onButtonPress = (
@@ -76,7 +73,7 @@ const onButtonPress = (
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
-    const { customerId, entityId, suggestions, status } = payload;
+    const { customerId, entityId, suggestions, status, formAnswerId } = payload;
     dispatch(
       updateChatActionDrawer({
         open: true,
@@ -85,6 +82,7 @@ const onButtonPress = (
         entityId,
         orderStatus: status,
         suggestions,
+        formAnswerId,
       })
     );
   }
@@ -105,9 +103,9 @@ const TemplateButtonsMap = (
   props: MessageEnvelope | ButtonPayload,
   isLoading?: boolean,
   buttonText?: string
-): Record<TemplateButtonKeys, TemplateButtons> => ({
+): Record<TemplateButtonKeys, Omit<TemplateButtons, 'type'>> => ({
   view_order: {
-    text: buttonText || 'View Order',
+    text: buttonText || i18next.t('chats:VIEW_ORDER'),
     onPress: () => {
       if (isWeb()) {
         onButtonPress('view_order', props);
@@ -119,38 +117,38 @@ const TemplateButtonsMap = (
     permissions: [],
   },
   upload_invoice: {
-    text: 'Upload Invoice',
+    text: i18next.t('chats:UPLOAD_INVOICE'),
     onPress: () => onButtonPress(ChatActionType.CREATE_INVOICE, props),
     condition: !isDistrbutor,
     permissions: [],
   },
   view_campaign: {
-    text: 'View Campaign',
+    text: i18next.t('chats:VIEW_CAMPAIGN'),
     onPress: () => onButtonPress(ChatActionType.VIEW_CAMPAIGN, props),
     condition: !isDistrbutor,
     permissions: [],
   },
   create_order: {
-    text: buttonText || 'Create Order',
+    text: buttonText || i18next.t('chats:CREATE_ORDER'),
     onPress: () => onButtonPress(ChatActionType.CREATE_ORDER, props),
     condition: !isDistrbutor,
     permissions: [],
   },
   view_invoice: {
-    text: 'View Invoice',
+    text: i18next.t('chats:VIEW_INVOICE'),
     onPress: () => onButtonPress(ChatActionType.VIEW_INVOICE, props),
     condition: true,
     permissions: [],
   },
   download_invoice: {
-    text: 'Download Invoice',
+    text: i18next.t('chats:DOWNLOAD_INVOICE'),
     onPress: () => onButtonPress('download_invoice', props),
     condition: true,
     isLoading: isLoading,
     permissions: [],
   },
   accept_payment: {
-    text: 'Review & Confirm Payment',
+    text: i18next.t('chats:REVIEW_CONFIRM_PAYMENT'),
     onPress: () =>
       onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
     condition: !isDistrbutor,
@@ -160,7 +158,7 @@ const TemplateButtonsMap = (
     permissions: ['payments_write'],
   },
   reject_payment: {
-    text: 'Payment Not Received',
+    text: i18next.t('chats:PAYMENT_NOT_RECEIVED'),
     onPress: () => onButtonPress('reject_payment', props),
     color: '#EA0500',
     condition: !isDistrbutor,
@@ -170,581 +168,24 @@ const TemplateButtonsMap = (
     permissions: ['payments_write'],
   },
   review_invoice: {
-    text: 'Review Invoices',
+    text: i18next.t('chats:REVIEW_INVOICES'),
     onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
     condition: true,
     permissions: [],
   },
   view_dispatch: {
-    text: 'View Dispatch',
+    text: i18next.t('chats:VIEW_DISPATCH'),
     onPress: () => onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE, props),
     condition: true,
     permissions: [],
   },
+  view_survey_response: {
+    text: 'View Response',
+    onPress: () => onButtonPress(ChatActionType.SURVAY_FORM_ANSWERS, props),
+    condition: isWeb() && Object.values(props as ButtonPayload).every((x) => x),
+    permissions: [],
+  },
 });
-
-const getTextTemplate = (text: string): MsgTemplate => {
-  return {
-    text: {
-      params: [],
-      components: [{ type: 'BODY', text: text }],
-    },
-  };
-};
-
-const getUnknownTemplate = (text: string): MsgTemplate => {
-  if (!isEmpty(text)) return getTextTemplate(text);
-  return {
-    unknown: {
-      params: [],
-      components: [
-        { type: 'BODY', text: 'Content for this message is unavailable' },
-      ],
-    },
-  };
-};
-
-const getNoIntentTemplate = (
-  url: string,
-  type: 'document' | 'image',
-  text: string,
-  filename?: string
-): MsgTemplate => {
-  return {
-    media: {
-      params: [
-        {
-          type: 'header',
-          parameters: [
-            { type: type, [type]: { link: url, filename: filename } },
-          ],
-        },
-      ],
-      components: [
-        {
-          type: 'HEADER',
-          format:
-            type === 'image'
-              ? 'IMAGE'
-              : type === 'document'
-              ? 'DOCUMENT'
-              : undefined,
-        },
-        { type: 'BODY', text: text },
-      ],
-    },
-  };
-};
-
-const getMediaTemplateFromObject = (
-  media: Media[],
-  text: string,
-  fileUrl?: string
-): MsgTemplate => {
-  const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
-    type: 'header',
-    parameters: [
-      cntType?.includes('image') || ImageFileExtentions.includes(cntType)
-        ? {
-            type: 'image',
-            image: { link: path || cUrl || fileUrl, filename: name },
-          }
-        : {
-            type: 'document',
-            document: { link: path || cUrl || fileUrl, filename: name },
-          },
-    ],
-  })) as TemplateParams;
-  const mediaComponents = media.map(({ cntType }) =>
-    cntType?.includes('image')
-      ? {
-          type: 'HEADER',
-          format: 'IMAGE',
-        }
-      : { type: 'HEADER', format: 'DOCUMENT' }
-  ) as TemplateComponents;
-
-  const captionValue = (media: Media[]) => {
-    const caption = media.find(({ caption }) => caption)?.caption;
-    return caption;
-  };
-
-  return {
-    media: {
-      params: mediaParams,
-      components: [
-        ...mediaComponents,
-        { type: 'BODY', text: captionValue(media) || text },
-      ],
-    },
-  };
-};
-
-const getOrderTemplateParams = (
-  data: OrderMessage,
-  sellerName: string
-): Partial<Record<TemplateKeys, TemplateParams>> => {
-  return {
-    new_order_created: [
-      {
-        type: 'header',
-        parameters: [
-          {
-            type: 'image',
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Draft+Order.png',
-            },
-          },
-        ],
-      },
-      {
-        type: 'body',
-        parameters: [
-          {
-            type: 'text',
-            text:
-              data?.orderLines
-                ?.map((line) => `${line?.skuName} - ${line?.quantity}`)
-                .join('\n') || '',
-          },
-          { type: 'text', text: '' },
-          { type: 'text', text: data?.itemCount?.toString() || '-' },
-          { type: 'text', text: '' },
-          { type: 'text', text: sellerName },
-        ],
-      },
-    ],
-    order_submitted: [
-      {
-        type: 'header',
-        parameters: [
-          {
-            type: 'image',
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+Received.png',
-            },
-          },
-        ],
-      },
-      {
-        type: 'body',
-        parameters: [
-          { type: 'text', text: data?.refOrderNumber || '-' },
-          { type: 'text', text: data?.itemCount?.toString() || '-' },
-          {
-            type: 'text',
-            text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
-              Number(data?.orderSaving)
-                ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
-                  )}`
-                : ''
-            } ${
-              Number(data?.tax)
-                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                : ''
-            }`,
-          },
-          {
-            type: 'text',
-            text: getFormattedAmount(Number(data?.netAmount) || 0),
-          },
-          { type: 'text', text: sellerName },
-        ],
-      },
-    ],
-    order_modified: [
-      {
-        type: 'header',
-        parameters: [
-          {
-            type: 'image',
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+modified.png',
-            },
-          },
-        ],
-      },
-      {
-        type: 'body',
-        parameters: [
-          { type: 'text', text: data?.refOrderNumber || '-' },
-          { type: 'text', text: data?.itemCount?.toString() || '-' },
-          {
-            type: 'text',
-            text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
-              Number(data?.orderSaving)
-                ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
-                  )}`
-                : ''
-            } ${
-              Number(data?.tax)
-                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                : ''
-            }`,
-          },
-          {
-            type: 'text',
-            text: getFormattedAmount(Number(data?.netAmount) || 0),
-          },
-          { type: 'text', text: sellerName },
-        ],
-      },
-    ],
-    order_confirmed_seller: [
-      {
-        type: 'header',
-        parameters: [
-          {
-            type: 'image',
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/ORDER+Confirmed.png',
-            },
-          },
-        ],
-      },
-      {
-        type: 'body',
-        parameters: [
-          { type: 'text', text: data?.refOrderNumber || '-' },
-          { type: 'text', text: data?.itemCount?.toString() || '-' },
-          {
-            type: 'text',
-            text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
-              Number(data?.orderSaving)
-                ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
-                  )}`
-                : ''
-            } ${
-              Number(data?.tax)
-                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                : ''
-            }`,
-          },
-          {
-            type: 'text',
-            text: getFormattedAmount(Number(data?.netAmount) || 0),
-          },
-          { type: 'text', text: sellerName },
-        ],
-      },
-    ],
-  };
-};
-
-const getInvoiceTemplateParams = (
-  data: InvoiceMessage,
-  sellerName: string
-): Partial<Record<TemplateKeys, TemplateParams>> => {
-  return {
-    invoice: [
-      {
-        type: 'header',
-        parameters: [
-          {
-            type: 'image',
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Group+377488.png',
-            },
-          },
-        ],
-      },
-      {
-        type: 'body',
-        parameters: [
-          { type: 'text', text: data?.refOrderNumber || '-' },
-          { type: 'text', text: data?.invoiceNumber || '-' },
-          {
-            type: 'text',
-            text: getFormattedAmount(Number(data?.invoiceAmount) || 0),
-          },
-          {
-            type: 'text',
-            text: data?.invoiceDate
-              ? moment(data?.invoiceDate).format('DD/MM/YYYY')
-              : '-',
-          },
-          {
-            type: 'text',
-            text: data?.dueDate
-              ? moment(data?.dueDate).format('DD/MM/YYYY')
-              : '-',
-          },
-          { type: 'text', text: sellerName },
-        ],
-      },
-    ],
-  };
-};
-
-const getPaymentTemplateParams = (
-  data: PaymentMessage,
-  sellerName: string,
-  customerName: string,
-  fileUrl: string = ''
-): Partial<Record<TemplateKeys, TemplateParams>> => {
-  const invoice = isArray(data?.invoice) ? data?.invoice : [];
-  return {
-    payment_request_with_invoices: [
-      {
-        type: 'body',
-        parameters: [
-          {
-            text: customerName,
-            type: 'text',
-          },
-          {
-            text: getFormattedAmount(data?.amount),
-            type: 'text',
-          },
-          {
-            text:
-              `${invoice
-                ?.map(({ docNumber }) => docNumber)
-                .slice(0, 2)
-                .join(', ')}${(invoice || [])?.length > 2 ? ', ...' : ''}` ||
-              '-',
-
-            type: 'text',
-          },
-          {
-            text: invoice[0]?.invoiceDate || '-',
-            type: 'text',
-          },
-          {
-            text: sellerName,
-            type: 'text',
-          },
-          {
-            text: '   ',
-            type: 'text',
-          },
-        ],
-      },
-      {
-        type: 'header',
-        parameters: [
-          {
-            image: {
-              link: fileUrl,
-            },
-            type: 'image',
-          },
-        ],
-      },
-    ],
-    payment_confirmation: [
-      {
-        type: 'body',
-        parameters: [
-          {
-            text: moment(data.paymentDate)
-              .add(-5, 'hours')
-              .add(-30, 'minutes')
-              .format('DD/MM/YYYY, h:mm a'),
-            type: 'text',
-          },
-          {
-            text: getFormattedAmount(data?.amountReceived || 0),
-            type: 'text',
-          },
-          {
-            text: data?.bankTransactionId || '-',
-            type: 'text',
-          },
-          {
-            text: data?.upiId || '-',
-            type: 'text',
-          },
-          {
-            text: data?.paymentRefCode || '-',
-            type: 'text',
-          },
-          {
-            text: sellerName,
-            type: 'text',
-          },
-        ],
-      },
-      {
-        type: 'header',
-        parameters: [
-          {
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/MicrosoftTeams-image(1).png',
-            },
-            type: 'image',
-          },
-        ],
-      },
-    ],
-    payment_request_with_amount: [
-      {
-        type: 'body',
-        parameters: [
-          {
-            text: customerName,
-            type: 'text',
-          },
-          {
-            text: getFormattedAmount(data?.amount),
-            type: 'text',
-          },
-          {
-            text: sellerName,
-            type: 'text',
-          },
-        ],
-      },
-      {
-        type: 'header',
-        parameters: [
-          {
-            image: {
-              link: fileUrl,
-            },
-            type: 'image',
-          },
-        ],
-      },
-    ],
-  };
-};
-
-const getListTemplateParams = (
-  data: any
-): Partial<Record<TemplateKeys, TemplateParams>> => {
-  if (!isArray(data)) return { invoice_list: [] };
-  return {
-    invoice_list: [
-      {
-        type: 'header',
-        parameters: [{ type: 'text', text: data?.length?.toString() }],
-      },
-      {
-        type: 'body',
-        parameters: [
-          {
-            type: 'text',
-            text: data
-              ?.map(
-                (item: InvoiceListItem, index) =>
-                  `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
-                    item.docNumber
-                  } | Due Date: ${moment(item.dueDate).format(
-                    'Do MMM'
-                  )} | Amount: ${getFormattedAmount(
-                    Number(item.invoiceAmount)
-                  )}`
-              )
-              .join('\n'),
-          },
-        ],
-      },
-    ],
-  };
-};
-
-const getCampaignParams = (
-  data: CampaignMessage
-): Partial<Record<TemplateKeys, TemplateParams>> => {
-  return {
-    campaign: [
-      {
-        type: 'body',
-        parameters: [
-          {
-            text: data.sellerName,
-            type: 'text',
-          },
-          {
-            text: `*${data.name}*`,
-            type: 'text',
-          },
-          {
-            text: data.description,
-            type: 'text',
-          },
-        ],
-      },
-      {
-        type: 'header',
-        parameters: [
-          {
-            image: {
-              link: data.assetUrl,
-            },
-            type: 'image',
-          },
-        ],
-      },
-    ],
-  };
-};
-
-const getTemplateKey = (
-  status: string,
-  templateName?: string
-): TemplateKeys | undefined => {
-  switch (status.toLowerCase()) {
-    case 'addingitems':
-      return 'new_order_created';
-    case 'submittedbycustomer':
-      return 'order_submitted';
-    case 'modified':
-      return 'order_modified';
-    case 'approved':
-      return 'order_confirmed_seller';
-    case 'invoice':
-      return 'invoice';
-    case 'requestwithinvoice':
-      return 'payment_request_with_invoices';
-    case 'requestwithoutinvoice':
-      return 'payment_request_with_amount';
-    case 'snt':
-      return 'payment_received';
-    case MessageType.INVOICE_LIST.toLowerCase():
-      return 'invoice_list';
-    case MessageType.CAMPAIGN.toLowerCase():
-      return 'campaign';
-    case MessageType.DISPATCH.toLowerCase():
-      return 'dispatch';
-    case MessageType.FORWARD.toLowerCase():
-    case MessageType.ISSUE.toLowerCase():
-      return 'media';
-    default:
-      if (templateName?.includes('campaign')) return 'campaign';
-      if (templateName?.includes('order')) return 'new_order_created';
-      return undefined;
-  }
-};
-
-const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
-  const { body, header, footer } = template || {};
-  const { text = '' } = body || {};
-  const { text: footerText = '' } = footer || {};
-  const textComponent = { type: 'BODY', text: `${text}\n\n${footerText}` };
-  const headerComponent = {
-    type: 'HEADER',
-    format: 'IMAGE',
-  } as TemplateComponent;
-  const components: TemplateComponents = [];
-  const params: TemplateParams = [];
-  if (header) components.push(headerComponent);
-  params.push({
-    type: 'header',
-    parameters: [header as TemplateParameters],
-  });
-  if (textComponent) components.push(textComponent);
-  return {
-    interative: {
-      params: params,
-      components: components,
-    },
-  };
-};
 
 const updateTemplateTypeButtonsMap = (
   map: Record<TemplateKeys, TemplateButtonKeys[]>,
@@ -757,7 +198,11 @@ const updateTemplateTypeButtonsMap = (
 
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
-): { template: MsgTemplate; buttons: TemplateButtons[] } => {
+): {
+  template: MsgTemplate;
+  buttons: TemplateButtons[];
+  systemButtons: TemplateButtons[];
+} => {
   const { message, channel: channelId, actions } = envelope || {};
 
   const {
@@ -770,6 +215,8 @@ export const useGetTemplateFromData = (
     sType,
     intent,
     fileUrl,
+    formAnswerId,
+    formId,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
@@ -844,6 +291,11 @@ export const useGetTemplateFromData = (
       customerId: msgCustomerId,
       entityId: msgData?.dispatchId,
     },
+    view_survey_response: {
+      customerId: msgCustomerId,
+      entityId: formId,
+      formAnswerId,
+    },
   };
 
   const sellerName = useMemo(() => {
@@ -865,15 +317,17 @@ export const useGetTemplateFromData = (
   const getButtons = (templateName: string) => {
     if (templateName in ButtonsTypeMap) {
       const tmpName = templateName as TemplateKeys;
-      const buttons = ButtonsTypeMap[tmpName].map(
-        (x) =>
-          TemplateButtonsMap(
-            loggedInUserType === 'distributor',
-            buttonPropsMap[x],
-            action === x && isLoading,
-            getCampaignStatus(tmpName, statusMap)?.text
-          )[x]
-      );
+      const buttons = ButtonsTypeMap[tmpName]
+        .map(
+          (x) =>
+            TemplateButtonsMap(
+              loggedInUserType === 'distributor',
+              buttonPropsMap[x],
+              action === x && isLoading,
+              getCampaignStatus(tmpName, statusMap)?.text
+            )[x]
+        )
+        .map((item) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
       return buttons.filter(
         ({ permissions, condition }) =>
           condition &&
@@ -886,7 +340,9 @@ export const useGetTemplateFromData = (
 
   const hasMsgData = !isUndefined(msgData) && !isNull(msgData);
 
-  const msgType = hasMsgData
+  const msgType = formId
+    ? 'survey-form'
+    : hasMsgData
     ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
       ? 'Modified'
       : msgData.status === 'sendPaymentRequest'
@@ -903,17 +359,22 @@ export const useGetTemplateFromData = (
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
-  // console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
+  console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
   if (type === MessageType.CHANNEL_UPDATE) {
-    return { template: getTextTemplate(text), buttons: [] };
+    return { template: getTextTemplate(text), buttons: [], systemButtons: [] };
   } else if (type === MessageType.INTERACTIVE) {
     if (interactiveSchema.safeParse(originalTemplate).success) {
+      const interactive = getInteractiveTemplateWithButtons(originalTemplate);
       return {
-        template: getInteractiveTemplate(originalTemplate),
-        buttons: [],
+        ...interactive,
+        systemButtons: templateName ? getButtons(templateName) : [],
       };
     } else {
-      return { template: getUnknownTemplate(''), buttons: [] };
+      return {
+        template: getUnknownTemplate(''),
+        buttons: [],
+        systemButtons: [],
+      };
     }
   } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
@@ -923,7 +384,7 @@ export const useGetTemplateFromData = (
       const { caption, filename, url } = currentTemplate?.[1] || {};
       const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';
       const temp = getNoIntentTemplate(url, type, caption, filename);
-      return { template: temp, buttons: [] };
+      return { template: temp, buttons: [], systemButtons: [] };
     }
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
@@ -931,10 +392,11 @@ export const useGetTemplateFromData = (
     );
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = templateName ?? Object.keys(template)?.[0];
-      const buttons = getButtons(curr);
+      const templateButtons = getButtonsFromTemplate(template) || [];
+      const buttons = getButtons(curr) || [];
       // console.log('messageTemplateSchema', envelope?.timetoken);
 
-      return { template, buttons };
+      return { template, buttons: templateButtons, systemButtons: buttons };
     }
     if (
       templateParams.safeParse(Object.values(template)?.[0]?.params).success
@@ -952,7 +414,8 @@ export const useGetTemplateFromData = (
             components: templateComponents,
           },
         },
-        buttons,
+        buttons: [],
+        systemButtons: buttons,
       };
     }
   }
@@ -991,9 +454,14 @@ export const useGetTemplateFromData = (
       return {
         template: getMediaTemplateFromObject(media, text, fileUrl),
         buttons: [],
+        systemButtons: [],
       };
     } else if (templateName === 'unknown' && !isEmpty(text)) {
-      return { template: getUnknownTemplate(text), buttons: [] };
+      return {
+        template: getUnknownTemplate(text),
+        buttons: [],
+        systemButtons: [],
+      };
     }
 
     if (templateName) {
@@ -1005,7 +473,8 @@ export const useGetTemplateFromData = (
         template: {
           [templateName]: { params, components },
         },
-        buttons,
+        buttons: [],
+        systemButtons: buttons,
       };
     }
   }
@@ -1013,7 +482,12 @@ export const useGetTemplateFromData = (
     return {
       template: getMediaTemplateFromObject(media, text, fileUrl),
       buttons: [],
+      systemButtons: templateName ? getButtons(templateName) : [],
     };
   }
-  return { template: getUnknownTemplate(text), buttons: [] };
+  return {
+    template: getUnknownTemplate(text),
+    buttons: [],
+    systemButtons: templateName ? getButtons(templateName) : [],
+  };
 };

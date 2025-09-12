@@ -6,7 +6,7 @@
   &-heading {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 10px;
 
     .heading {
       color: #262626;
@@ -17,8 +17,6 @@
     }
 
     .sub-heading-with-icons {
-      margin-top: 8px;
-      margin-bottom: 40px;
       display: flex;
       width: 100%;
       align-items: flex-start;
@@ -32,7 +30,7 @@
       box-sizing: border-box;
       justify-content: flex-start;
       width: 100%;
-      padding: 8px 12px;
+      padding: 4px;
       align-items: center;
       gap: 8px;
       align-self: stretch;

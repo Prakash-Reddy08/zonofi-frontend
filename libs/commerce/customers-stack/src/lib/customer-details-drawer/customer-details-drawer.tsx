@@ -12,6 +12,8 @@ import {
   getIsTourActive,
   InputCfa,
   OutputCfa,
+  getActionToastData,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -21,6 +23,7 @@ import {
   SHARED_SVGS,
   CustomBeacon,
   CustomSvg,
+  Tooltip,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Drawer } from '@mui/material';
@@ -32,6 +35,7 @@ import './customer-details-drawer.scss';
 import { CustomFieldsView } from './common';
 import { TailSpin } from 'react-loader-spinner';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import { MultiToast } from '@zonofi/seller-design-system';
 export interface CustomerDetailsDrawer {
   open: boolean;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
@@ -67,6 +71,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   assignActionHandler,
 }) => {
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const actionToastData = useAppSelector(getActionToastData);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -346,83 +351,89 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               }}
             >
               {onClickEdit ? (
+                <Tooltip title="Edit" arrow>
+                  <div
+                    className={`customer-details-drawer-edit-icon ${
+                      [2, 5].includes(currentTourStepIndex) && isTourActive
+                        ? 'customer-details-drawer-edit-icon-disabled'
+                        : ''
+                    }`}
+                    onClick={() => {
+                      if (isTourActive) {
+                        if (![2, 5].includes(currentTourStepIndex)) {
+                          currentTourStepIndex === 3 &&
+                            dispatch(
+                              updateActiveTourTooltipIndex(
+                                currentTourStepIndex + 1
+                              )
+                            );
+                          onClickEdit &&
+                            onClickEdit(selectedId, customerCode ?? '');
+                          setIsCustomerDetailsDrawerOpen?.(false);
+                        }
+                      } else {
+                        onClickEdit &&
+                          onClickEdit(selectedId, customerCode ?? '');
+                      }
+                    }}
+                  >
+                    <SHARED_SVGS.EditIcon
+                      color={
+                        isTourActive && currentTourStepIndex === 2
+                          ? '#8c8c8c'
+                          : 'black'
+                      }
+                    />
+                    {currentTourStepIndex === 3 && isTourActive && (
+                      <CustomBeacon style={{ top: '16.5%', left: '-30%' }} />
+                    )}
+                  </div>
+                </Tooltip>
+              ) : null}
+              <Tooltip title="Close" arrow>
                 <div
-                  className={`customer-details-drawer-edit-icon ${
-                    [2, 5].includes(currentTourStepIndex) && isTourActive
-                      ? 'customer-details-drawer-edit-icon-disabled'
+                  className={`customer-details-drawer-close-icon ${
+                    [2, 3].includes(currentTourStepIndex) && isTourActive
+                      ? 'customer-details-drawer-close-icon-disabled'
                       : ''
-                  }`}
+                  } tour-customer-drawer-close-icon`}
                   onClick={() => {
                     if (isTourActive) {
-                      if (![2, 5].includes(currentTourStepIndex)) {
-                        currentTourStepIndex === 3 &&
+                      if (![2, 3].includes(currentTourStepIndex)) {
+                        setIsCustomerDetailsDrawerOpen?.(false);
+                        if (currentTourStepIndex === 5) {
                           dispatch(
                             updateActiveTourTooltipIndex(
                               currentTourStepIndex + 1
                             )
                           );
-                        onClickEdit &&
-                          onClickEdit(selectedId, customerCode ?? '');
-                        setIsCustomerDetailsDrawerOpen?.(false);
+                          const checklistItemId = tourDataFromFirebase?.find(
+                            (tour) => tour.order === currentChecklistItemIndex
+                          )?.id;
+                          checklistItemId &&
+                            updateTourProgress(checklistItemId);
+                        }
                       }
                     } else {
-                      onClickEdit &&
-                        onClickEdit(selectedId, customerCode ?? '');
+                      setIsCustomerDetailsDrawerOpen?.(false);
+                      closeDrawer();
                     }
                   }}
                 >
-                  <SHARED_SVGS.EditIcon
-                    color={
-                      isTourActive && currentTourStepIndex === 2
-                        ? '#8c8c8c'
-                        : 'black'
-                    }
+                  <CustomSvg
+                    svg={SHARED_SVGS.CloseIconNewComp}
+                    colors={{
+                      fill:
+                        isTourActive && [2, 3].includes(currentTourStepIndex)
+                          ? '#8c8c8c'
+                          : '#000',
+                    }}
                   />
-                  {currentTourStepIndex === 3 && isTourActive && (
-                    <CustomBeacon style={{ top: '16.5%', left: '-125%' }} />
+                  {isTourActive && currentTourStepIndex === 5 && (
+                    <CustomBeacon style={{ top: '70%', left: '25%' }} />
                   )}
                 </div>
-              ) : null}
-
-              <div
-                className={`customer-details-drawer-close-icon ${
-                  [2, 3].includes(currentTourStepIndex) && isTourActive
-                    ? 'customer-details-drawer-close-icon-disabled'
-                    : ''
-                } tour-customer-drawer-close-icon`}
-                onClick={() => {
-                  if (isTourActive) {
-                    if (![2, 3].includes(currentTourStepIndex)) {
-                      setIsCustomerDetailsDrawerOpen?.(false);
-                      if (currentTourStepIndex === 5) {
-                        dispatch(
-                          updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                        );
-                        const checklistItemId = tourDataFromFirebase?.find(
-                          (tour) => tour.order === currentChecklistItemIndex
-                        )?.id;
-                        checklistItemId && updateTourProgress(checklistItemId);
-                      }
-                    }
-                  } else {
-                    setIsCustomerDetailsDrawerOpen?.(false);
-                    closeDrawer();
-                  }
-                }}
-              >
-                <CustomSvg
-                  svg={SHARED_SVGS.CloseIconNewComp}
-                  colors={{
-                    fill:
-                      isTourActive && [2, 3].includes(currentTourStepIndex)
-                        ? '#8c8c8c'
-                        : '#000',
-                  }}
-                />
-                {isTourActive && currentTourStepIndex === 5 && (
-                  <CustomBeacon style={{ top: '70%', left: '25%' }} />
-                )}
-              </div>
+              </Tooltip>
             </div>
           </div>
           <TabNavigator
@@ -430,6 +441,21 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
             setSelectedTab={setSelectedTab}
             backgroundColor="white"
           />
+          {actionToastData.visibility && (
+            <MultiToast
+              toastsInfoList={[
+                {
+                  open: actionToastData.visibility,
+                  onClose: () =>
+                    dispatch(updateActionToastDataVisibility(false)),
+                  toastType: actionToastData.type,
+                  title: actionToastData.title,
+                  description: actionToastData.description,
+                  showButton: false,
+                },
+              ]}
+            />
+          )}
         </div>
       )}
     </Drawer>

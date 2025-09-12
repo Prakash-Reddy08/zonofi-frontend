@@ -1,0 +1,20 @@
+.field-ops-dashboard-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+.field-ops-dashboard-screen {
+  display: flex;
+  flex-direction: column;
+  margin: 8px;
+  background-color: #fff;
+  margin-top: 0px;
+  border: 1px solid #d9d9d9;
+  border-radius: 12px;
+  border-top-left-radius: 0px;
+  border-top-right-radius: 0px;
+  flex: 1;
+  overflow-y: auto;
+  gap: 4px;
+}

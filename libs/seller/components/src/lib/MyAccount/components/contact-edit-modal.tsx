@@ -52,7 +52,17 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
             value={userDetails.username}
             placeholder="Contact Name"
             required={true}
-            startAdornment={<img src={SHARED_SVGS.UserIcon} alt="" />}
+            startAdornment={
+              <img
+                width={20}
+                src={SHARED_SVGS.UserIcon}
+                alt=""
+                style={{
+                  filter:
+                    'brightness(0) saturate(100%) invert(15%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(100%) contrast(100%)',
+                }}
+              />
+            }
             // endAdornment={getImageIcon(SVGS.InputPlaceHolder)}
             onBlur={() => {}}
             inputFieldProps={{
@@ -83,7 +93,9 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
               userDetails?.phone?.length - 10
             )}${userDetails?.phone?.slice(3)}`}
             placeholder="Mobile Number"
-            startAdornment={<SHARED_SVGS.PhoneIcon color="#676769" />}
+            startAdornment={
+              <SHARED_SVGS.PhoneIcon color="#262626" width={20} height={20} />
+            }
             required={true}
             disabled={true}
             inputFieldProps={{
@@ -99,7 +111,17 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
             placeholder="Email Id"
             required={true}
             disabled={true}
-            startAdornment={<img src={SHARED_SVGS.Email} alt="" />}
+            startAdornment={
+              <img
+                width={16}
+                src={SHARED_SVGS.Email}
+                alt=""
+                style={{
+                  filter:
+                    'brightness(0) saturate(100%) invert(15%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(100%) contrast(100%)',
+                }}
+              />
+            }
             inputFieldProps={{
               onChange: (e) => {
                 const newValue = e.target.value;
@@ -120,7 +142,7 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
         <div className="contact-info-section primary-font-regular">
           <img src={SHARED_SVGS.InfoIconBlack} alt="" />
           The mobile number and email provided above are your login credentials
-          and cannot be edited. For any further assistance, please contact Zötok
+          and cannot be edited. For any further assistance, please contact ZöTok
           support.
         </div>
       </div>

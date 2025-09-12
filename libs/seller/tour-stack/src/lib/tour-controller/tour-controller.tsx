@@ -40,10 +40,10 @@ export const TourController: React.FC = () => {
         disableScrolling
         debug
         spotlightClicks={false}
-        disableOverlayClose={true}
+        disableOverlayClose={false}
+        disableScrollParentFix={true}
         steps={steps}
         callback={(data) => {
-          console.log('react-joyride : ', data);
           const { action, index, type, status, step } = data;
 
           if (status === 'running') {

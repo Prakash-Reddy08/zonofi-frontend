@@ -3,18 +3,23 @@ import { useOrderDetailsScreen } from './hooks/useOrderDetailsScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import {
   MoqErrorSnackBar,
+  onClickBackToWhatsapp,
   OrderDetailsEmptyCart,
   OrderDetailsList,
+  OrderDetailsOtherTab,
   OrderDetailsSummary,
   OrderStatusTag,
 } from '@zonofi/zono-money-whatsapp-stack';
 import './order-details-screen.scss';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { getIsSimulation, useAppSelector } from '@zonofi/zono-money-store';
+import { Button } from '@mui/material';
+import { sendWAEventToParent } from '@zonofi/zono-money-helpers';
 
 export const OrderDetailsScreenV2: React.FC = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const isCart = location.pathname?.includes('cart');
+  const isSimulation = useAppSelector(getIsSimulation);
   const {
     orderDetails,
     onChangeQuantity,
@@ -37,7 +42,11 @@ export const OrderDetailsScreenV2: React.FC = () => {
     moqError,
     hideGoBack,
     primaryActionBtnText,
+    selectedSection,
+    setSelectedSection,
+    formatShippingAddress,
   } = useOrderDetailsScreen();
+
   if (error?.show) {
     return (
       <div className="order-details-screen-v2-error-screen font-primary">
@@ -97,48 +106,102 @@ export const OrderDetailsScreenV2: React.FC = () => {
 
       {!isLoading && (
         <div className="order-details-body">
-          <div className="order-details-line-items-container">
-            <div className="order-details-line-items-header font-primary-semibold">
-              <img src={SVGS.CartBox} />
-              <span>
-                {orderDetails?.lines?.length < 10
-                  ? orderDetails?.lines?.length.toString().padStart(2, '0')
-                  : orderDetails?.lines?.length}{' '}
-                items
-              </span>
-            </div>
-            <div className="order-details-line-items">
-              <OrderDetailsList
-                orderDetails={orderDetails}
-                onDecrement={onDecrement}
-                onDelete={onDelete}
-                onIncrement={onIncrement}
-                onChangeQuantity={onChangeQuantity}
-                showImage={showImage}
-                showPrice={showPrice}
-                showOrderEdit={showOrderEdit}
-                isCart={isCart}
-              />
-            </div>
+          <div className="order-details-sections">
+            <span
+              className={`order-details-sections-item font-primary ${
+                selectedSection === 0 ? 'selected-section' : ''
+              }`}
+              onClick={() => {
+                if (selectedSection !== 0) {
+                  setSelectedSection(0);
+                }
+              }}
+            >
+              Items
+            </span>
+            <span
+              className={`order-details-sections-item font-primary ${
+                selectedSection === 1 ? 'selected-section' : ''
+              }`}
+              onClick={() => {
+                if (selectedSection !== 1) {
+                  setSelectedSection(1);
+                }
+              }}
+            >
+              Other Details
+            </span>
           </div>
-          <OrderDetailsSummary
-            orderDetails={orderDetails}
-            showOrderEdit={showOrderEdit}
-          />
-          {moqError.isError && (
-            <div className="order-details-moq-error-container">
-              <MoqErrorSnackBar number={moqError.quantity} />
-            </div>
+          {selectedSection === 0 && (
+            <>
+              <div className="order-details-line-items-container">
+                <div className="order-details-line-items-header font-primary-semibold">
+                  <img src={SVGS.CartBox} />
+                  <span>
+                    {orderDetails?.lines?.length < 10
+                      ? orderDetails?.lines?.length.toString().padStart(2, '0')
+                      : orderDetails?.lines?.length}{' '}
+                    items
+                  </span>
+                </div>
+                <div className="order-details-line-items">
+                  <OrderDetailsList
+                    orderDetails={orderDetails}
+                    onDecrement={onDecrement}
+                    onDelete={onDelete}
+                    onIncrement={onIncrement}
+                    onChangeQuantity={onChangeQuantity}
+                    showImage={showImage}
+                    showPrice={showPrice}
+                    showOrderEdit={showOrderEdit}
+                    isCart={isCart}
+                  />
+                </div>
+              </div>
+              <OrderDetailsSummary
+                orderDetails={orderDetails}
+                showOrderEdit={showOrderEdit}
+                showPrice={showPrice}
+              />
+              {isSimulation && !showOrderEdit && (
+                <button
+                  className="backto_whatsapp font-primary-semibold"
+                  onClick={() =>
+                    onClickBackToWhatsapp({
+                      isSimulation: isSimulation,
+                      sendEventToParent: () => {
+                        sendWAEventToParent({ orderSuccessful: true });
+                      },
+                    })
+                  }
+                >
+                  Back to WhatsApp
+                </button>
+              )}
+              {moqError.isError && (
+                <div className="order-details-moq-error-container">
+                  <MoqErrorSnackBar number={moqError.quantity} />
+                </div>
+              )}
+            </>
+          )}
+          {selectedSection === 1 && (
+            <OrderDetailsOtherTab
+              orderDetails={orderDetails}
+              formatShippingAddress={formatShippingAddress}
+            />
           )}
         </div>
       )}
 
       {!isLoading && showOrderEdit && (
         <div className="order-details-footer">
-          <span className="order-details-footer-warning">
-            Estimate for your requirement will be available after the
-            confirmation!
-          </span>
+          {!isSimulation && (
+            <span className="order-details-footer-warning">
+              Estimate for your requirement will be available after the
+              confirmation!
+            </span>
+          )}
           <div
             className="order-details-footer-btn  font-primary-semibold"
             onClick={isSubmitting ? () => {} : onConfirm}

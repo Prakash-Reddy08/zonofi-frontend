@@ -30,6 +30,7 @@ import {
   CustomBeacon,
   CustomSvg,
   SHARED_SVGS,
+  Tooltip,
   globalStyles,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -127,6 +128,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       listHeadDivisionAPI(selectedPrincipal.sellerId);
       listDivisionAPI({
         workspaceId: selectedPrincipal.sellerId,
+        sortBy: 'createdDate',
       });
     }
   }, [selectedPrincipal?.sellerId]);
@@ -263,31 +265,37 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 Auto Fill Data
               </div>
               {currentTourStepIndex === 8 && isTourActive && (
-                <CustomBeacon style={{ top: 0, left: '-25%' }} />
+                <CustomBeacon style={{ top: 0, left: '-20%' }} />
               )}
             </div>
           ) : null}
-
-          <CustomSvg
-            svg={SHARED_SVGS.CloseIconNewComp}
-            colors={{
-              fill: [4, 8, 9].includes(currentTourStepIndex)
-                ? '#8C8C8C'
-                : '#000',
-            }}
-            className={`customer-add-drawer-close-button ${
-              [4, 8, 9].includes(currentTourStepIndex) && isTourActive
-                ? 'customer-add-drawer-close-button-disabled'
-                : ''
-            } tour-customer-drawer-close-icon`}
-            onClick={() => {
-              if (isTourActive) {
-                ![4, 8, 9].includes(currentTourStepIndex) && onCancel();
-              } else {
-                onCancel();
-              }
-            }}
-          />
+          <Tooltip title="Close" arrow>
+            <div
+              style={{ cursor: 'pointer' }}
+              className={`customer-add-drawer-close-button-wrapper`}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.CloseIconNewComp}
+                colors={{
+                  fill: [4, 8, 9].includes(currentTourStepIndex)
+                    ? '#8C8C8C'
+                    : '#000',
+                }}
+                className={`customer-add-drawer-close-button ${
+                  [4, 8, 9].includes(currentTourStepIndex) && isTourActive
+                    ? 'customer-add-drawer-close-button-disabled'
+                    : ''
+                } tour-customer-drawer-close-icon`}
+                onClick={() => {
+                  if (isTourActive) {
+                    ![4, 8, 9].includes(currentTourStepIndex) && onCancel();
+                  } else {
+                    onCancel();
+                  }
+                }}
+              />
+            </div>
+          </Tooltip>
         </div>
       </div>
 

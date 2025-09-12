@@ -93,8 +93,7 @@ export const processProductText = (
   },
   theme: Theme
 ) => {
-  // const messages = productData?.messages;
-  const messages = ['Product Name', '0'];
+  const messages = productData?.messages;
   const processedText = productData?.productDescription
     ?.split('\n\n')
     .map((segment, index) => {
@@ -103,7 +102,7 @@ export const processProductText = (
           const message =
             `<span style="color: #1F1F1F;font-weight:600">${`${
               messages[parseInt(number) - 1]
-            }`}</span>` ||
+            }`}</span><br/>` ||
             `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message;
         })
@@ -166,7 +165,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
         >
           {/* <img
             src={product?.imgUrl}
-            alt="Uploaded"
+            alt="Uploaded" 
             style={{
               width: '80%',
               height: '100%',
@@ -192,7 +191,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           }}
         >
           <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} />
-          {/* <div>
+          <div>
             {processProductText(
               {
                 messages: product?.messages?.map((x) => x?.value),
@@ -200,7 +199,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               },
               theme
             )}
-          </div> */}
+          </div>
         </div>
         <div
           className="campaign-mobile-preview-hr-line"
@@ -279,7 +278,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     templateDescription:
                       selectedTemplate?.templateDescription ?? '',
                   },
-                  theme
+                  theme,
+                  true
                 )}
               </div>
             </div>
@@ -467,7 +467,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     templateDescription:
                       selectedTemplate?.templateDescription ?? '',
                   },
-                  theme
+                  theme,
+                  true
                 )}
               </div>
             </div>
@@ -522,7 +523,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     templateDescription:
                       selectedTemplate?.templateDescription ?? '',
                   },
-                  theme
+                  theme,
+                  true
                 )}
               </div>
             </div>

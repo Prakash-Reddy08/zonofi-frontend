@@ -5,10 +5,10 @@ import { Text, TouchableEvent } from '../../../common';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_WIDTH } from '../../../constants';
 import { getFormattedAmount } from '@zonofi/common';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
-
+import { Strings } from '../../../locales';
 interface AcceptOrSubmitButtonProps {
   netOrderValue: string;
   isSubmitOrder?: boolean;

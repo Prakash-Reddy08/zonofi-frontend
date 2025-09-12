@@ -49,7 +49,7 @@ export const DispatchDestinationEditSection: React.FC<Props> = ({
       key: 'destinationAddress',
       placeHolder: Strings.ENTER_PROVIDE_ADDRESS,
       type: InputType.TEXT,
-      icon: <SVGS.LocationBlack />,
+      icon: <SVGS.LocationBlack fill={colors['lightTheme'].black} />,
     },
     {
       type: InputType.CHECKBOX,

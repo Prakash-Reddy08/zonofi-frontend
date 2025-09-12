@@ -1,18 +1,5 @@
+import { AppName, DevicePlatform } from '@zonofi/common';
 import { Permission } from '../sent-team-invites/model';
-
-export enum AppName {
-  SELLER = 'SELLER',
-  FIELD_COLLECT = 'FIELD_COLLECT',
-  ZONO_MONEY = 'ZONO_MONEY',
-  ZONO_DIGITAL = 'zono-digital',
-}
-
-export enum DevicePlatform {
-  ANDROID = 'ANDROID',
-  IOS = 'IOS',
-  WEB = 'WEB',
-  APP = 'APP',
-}
 
 export interface User {
   newUser?: boolean;
@@ -375,6 +362,7 @@ interface Workspace {
   defaultCurrencyCode: string;
   isoLanguageCode: string | null;
   isoCountryCode: string;
+  businessDetails?: any;
 }
 
 interface WorkspaceRole {
@@ -408,6 +396,7 @@ export interface MappedWorskpaceForSupportResponse {
   mobile: string;
   role: string;
   profilePic?: string;
+  workspaceAccessCount?: string;
   workspaceRoles: WorkspaceRoleEntry[];
   statusCode?: number;
   responseStatus?: string;
@@ -512,6 +501,8 @@ export enum TrackEventType {
   SIGNUP_TESTED_KNOWLEDGE = 'signup-tested-knowledge',
   SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED = 'signup-waba-embedded-signup-started',
   SIGNUP_WABA_SETUP_COMPLETE = 'signup-waba-setup-complete',
+  SIGNUP_DEPLOYMENT_STARTED = 'signup-deployment-started',
+  SIGNUP_DESKTOP_LOGIN = 'signup-desktop-login',
   TOPUP_VIEW = 'topup-view',
   TOPUP_INITIATED = 'topup-intiated',
   TOPUP_SUCCESS = 'topup-success',
@@ -543,6 +534,7 @@ export enum JTBDEventType {
   SIGNUP_GSTIN_NOT_PROVIDED = 'signup-gstin-not-provided',
   SIGNUP_FIRM_DETAILS_PROVIDED = 'signup-firm-details-provided',
   SIGNUP_COMPANY_DETAILS_PROVIDED = 'signup-company-details-provided',
+  SIGNUP_COMPANY_DETAILS_NO_GSTIN = 'signup-company-details-no-gstin',
   SIGNUP_CONTACT_DETAILS_PROVIDED = 'signup-contact-details-provided',
   SIGNUP_BUSINESS_CATEGORY_SELECTED = 'signup-business-category-selected',
   SIGNUP_INDUSTRY_SELECTED = 'signup-industry-selected',
@@ -554,10 +546,12 @@ export enum JTBDEventType {
   LOGIN_VERIFY_OTP = 'login-verify-otp',
   SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED = 'signup-waba-embedded-signup-started ',
   SIGNUP_WABA_SETUP_COMPLETE = 'signup-waba-setup-complete ',
+  SIGNUP_DEPLOYMENT_STARTED = 'signup-deployment-started',
 }
 
 export interface TrackEventRequest {
   eventType: TrackEventType;
+  event?: Record<string, unknown>;
 }
 
 interface workspace {

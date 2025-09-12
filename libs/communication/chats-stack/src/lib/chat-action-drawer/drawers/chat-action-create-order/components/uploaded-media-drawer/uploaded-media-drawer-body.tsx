@@ -97,9 +97,11 @@ export const UploadedMediaDrawerBody: React.FC<
   };
 
   const { images, others, text } = categorizeFiles(referenceFiles);
+
   useEffect(() => {
     setLoading({});
   }, [tab]);
+
   if (tab === 0) {
     return (
       <div className="uploaded-media-drawer-body">
@@ -158,6 +160,13 @@ export const UploadedMediaDrawerBody: React.FC<
             const fileType = fileName?.includes('.')
               ? fileName?.split('.')?.pop()?.toLowerCase()
               : 'unknown';
+
+            console.log(
+              'obj url : ',
+              obj?.url,
+              'encodedURIComponent : ',
+              encodeURIComponent(obj?.url)
+            );
             const getViewerUrl = (extension: string) => {
               switch (extension?.toLowerCase()) {
                 case 'xlsx':
@@ -209,10 +218,10 @@ export const UploadedMediaDrawerBody: React.FC<
                           <div className="pdf-container-loader">Loading...</div>
                         )
                       )}
-                      {['xlsx', 'xls'].includes(fileType || '') ? (
+                      {['xlsx', 'xls', 'csv'].includes(fileType || '') ? (
                         <iframe
                           src={`${getViewerUrl(fileType || '')}`}
-                          title="PDF Preview"
+                          title="Excel Preview"
                           onLoad={() =>
                             setLoading((prev) => ({
                               ...prev,

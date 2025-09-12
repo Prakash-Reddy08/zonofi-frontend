@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import React, { useMemo } from 'react';
@@ -12,7 +12,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isUndefined } from 'lodash';
 import { SORT_FILTERS } from '../constants';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Text } from '../common/text';
 import { FilterCommonProps } from './interface';
 import { FilterSelectionItemOptions } from '../types';

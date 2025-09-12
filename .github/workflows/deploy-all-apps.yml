@@ -17,6 +17,10 @@ on:
         type: boolean
         required: true
         default: false
+      zono-digital-signup:
+        type: boolean
+        required: true
+        default: false
       zono-digital-seller:
         type: boolean
         required: true
@@ -30,6 +34,10 @@ on:
         required: true
         default: false
       zono-digital-zono-money:
+        type: boolean
+        required: true
+        default: false
+      zono-digital-zotok-seller:
         type: boolean
         required: true
         default: false
@@ -67,6 +75,17 @@ jobs:
           https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy-comms.yml/dispatches \
           -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.env }}", "pod": "zono-digital"}}'
 
+      - name: zono-digital-signup
+        if: github.event.inputs.zono-digital-signup == 'true'
+        run: |
+          curl -L \
+          -X POST \
+          -H "Accept: application/vnd.github+json" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+          -H "X-GitHub-Api-Version: 2022-11-28" \
+          https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy-signup.yml/dispatches \
+          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.env }}", "pod": "zono-digital"}}'
+      
       - name: zono-digital-seller
         if: github.event.inputs.zono-digital-seller == 'true'
         run: |
@@ -109,4 +128,15 @@ jobs:
           -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
           -H "X-GitHub-Api-Version: 2022-11-28" \
           https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy-zono-money.yml/dispatches \
+          -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.env }}", "pod": "zono-digital"}}'
+
+      - name: zono-digital-zotok-seller
+        if: github.event.inputs.zono-digital-zotok-seller == 'true'
+        run: |
+          curl -L \
+          -X POST \
+          -H "Accept: application/vnd.github+json" \
+          -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+          -H "X-GitHub-Api-Version: 2022-11-28" \
+          https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy-zotok-seller.yml/dispatches \
           -d '{"ref":"${{ github.ref }}","inputs":{"env": "${{ github.event.inputs.env }}", "pod": "zono-digital"}}'

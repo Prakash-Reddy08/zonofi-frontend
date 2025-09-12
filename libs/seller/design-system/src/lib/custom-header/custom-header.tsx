@@ -53,6 +53,7 @@ import { ColumnFilter } from '../column-filter/column-filter';
 import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
 import { Spinner } from '../loading-spinner/loading-spinner';
 import { ZoAvatar } from '@zonofi/zo-components';
+import { borderRadius } from '@mui/system';
 
 export type HeaderFeatures =
   | 'action'
@@ -78,7 +79,8 @@ export type HeaderFeatures =
   | 'text'
   | 'download'
   | 'scheduler'
-  | 'newDownload';
+  | 'newDownload'
+  | 'settings';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -133,6 +135,9 @@ export interface CustomHeaderProps {
     dateSelectionRange: { startDate: Date; endDate: Date };
     setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
   };
+  settings?: {
+    onSettingsOpen?: () => void;
+  };
   pagination?: {
     startRecord: number;
     endRecord: number;
@@ -185,6 +190,7 @@ export interface CustomHeaderProps {
   onAddAction?: () => void;
   actionJsxElement?: JSX.Element;
   customHeaderStyles?: StyleProp<ViewStyle>;
+  refreshOnClickEvent?: () => void;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -220,6 +226,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   onAddAction,
   actionJsxElement,
   customHeaderStyles,
+  refreshOnClickEvent,
+  settings = { onSettingsOpen: () => {} },
 }) => {
   const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
   const currentTheme = useContext(ThemeContext);
@@ -399,7 +407,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ) : !isSearchActive ? (
           <Hoverable>
             {(isHovered) => (
-              <Tooltip title="Search">
+              <Tooltip title="Search" arrow>
                 <TouchableOpacity
                   style={[
                     {
@@ -447,10 +455,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: filter ? (
         <Hoverable>
           {(hovered) => (
-            <Tooltip title="Filter">
+            <Tooltip title="Filter" arrow>
               <View
                 style={{
-                  paddingHorizontal: 8,
+                  paddingHorizontal: 4,
                 }}
               >
                 {![
@@ -462,7 +470,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   SiftScreenEnum.INVOICE_REPORTS,
                   SiftScreenEnum.PAYMENTS_REPORT,
                   SiftScreenEnum.SUPPLY_TRACKER,
+                  SiftScreenEnum.CAMPAIGN_ATTEMPTS,
                   SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+                  SiftScreenEnum.TYPEBOT_USER_RESPONSES,
                 ].includes(SiftScreenType!) ? (
                   <SmartFilter
                     listInputItemOptions={filter.listInputItemOptions}
@@ -518,6 +528,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 onPress={() => {
                   dispatch(clearAppliedFilter());
                   dispatch(updateRefreshTemplateList(true));
+                  refreshOnClickEvent && refreshOnClickEvent();
                 }}
               >
                 {/* <Image
@@ -554,20 +565,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'columns',
       content: columnsFilter ? (
-        <View
-          style={[
-            {
-              backgroundColor: iconViewColor,
-              borderColor: iconViewColor,
-            },
-          ]}
+        <div
+          style={{
+            backgroundColor: iconViewColor,
+            borderColor: iconViewColor,
+            zIndex: 100,
+          }}
         >
           <ColumnFilter
             columns={columnsFilter.columns}
             setColumns={columnsFilter.setColumns}
             iconSize={20}
           />
-        </View>
+        </div>
       ) : null,
     },
     {
@@ -695,6 +705,33 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       ),
     },
     {
+      id: 'settings',
+      content: (
+        <Hoverable
+          style={{
+            borderRadius: '4px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '4px',
+          }}
+        >
+          {(hovered) => (
+            <SHARED_SVGS.SettingsIconComponent
+              width={24}
+              height={24}
+              color={`${hovered ? '#32A7E8' : ''}`}
+              style={hovered ? { backgroundColor: '#EBF6FD' } : {}}
+              onClick={() =>
+                settings?.onSettingsOpen && settings?.onSettingsOpen()
+              }
+            />
+          )}
+        </Hoverable>
+      ),
+    },
+    {
       id: 'edit',
       content: getToolTip(
         <div
@@ -728,11 +765,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'calendar',
       content: calendar ? (
-        <CalendarComponent
-          iconViewColor={iconViewColor}
-          calendar={calendar}
-          iconSize={iconSize}
-        />
+        <div style={{ paddingRight: 4, paddingLeft: 4 }}>
+          <CalendarComponent
+            iconViewColor={iconViewColor}
+            calendar={calendar}
+            iconSize={iconSize}
+          />
+        </div>
       ) : null,
     },
     {
@@ -946,6 +985,7 @@ const styles = StyleSheet.create({
     maxWidth: '110vw',
     paddingVertical: 5,
     width: '100%',
+    zIndex: 100,
   },
   heading: {
     marginRight: 10,

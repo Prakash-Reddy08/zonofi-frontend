@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   globalStyles,
   Strings,
@@ -9,17 +9,40 @@ import {
   ThreadsModalGroup,
   ThreadScreenModalRef,
   colors,
+  useGetIsUserPermitted,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const RouteCustomersScreen: React.FC<
   ThreadsStackNavProps<'RouteCustomersScreen'>
 > = ({ route, navigation }) => {
-  const { name } = route.params;
+  const { name, newCustomer, id } = route.params;
   const ref = React.useRef<ThreadScreenModalRef>(null);
+  const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
+
+  const handleAddCustomer = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+      screen: ZONOAPPROUTES.ADD_CUSTOMER_SCREEN,
+      params: { route: { id, name } },
+    });
+  };
 
   const handleActiveCheckinModal = () => {
     ref.current?.onOpenActiveCheckInModal();
   };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (newCustomer) {
+        ref.current?.onCustomerSuccessModal({
+          ...newCustomer,
+          routeName: name,
+        });
+      }
+    }, [newCustomer, name])
+  );
 
   return (
     <ScreenWrapper
@@ -32,6 +55,7 @@ export const RouteCustomersScreen: React.FC<
         headerText={`${name} ${Strings.ROUTE}`}
         onGoBack={() => navigation.goBack()}
         showBorderBottom={true}
+        onPlusIconPress={isUserAllowedToAddCustomer && handleAddCustomer}
       />
       <RouteCustomersList onActiveCheckIn={handleActiveCheckinModal} />
       <ThreadsModalGroup ref={ref} />

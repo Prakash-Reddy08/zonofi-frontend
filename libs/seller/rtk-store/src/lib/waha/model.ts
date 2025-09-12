@@ -10,7 +10,9 @@ export interface CreateLinkApiRequest {
     projectId?: string;
     password?: string;
     email?: string;
+    wabaId?: string;
     disableMessageEventWebhooks?: boolean;
+    isCoexistence?: boolean;
   };
   params: {
     sellerWorkspaceId: string;
@@ -51,6 +53,8 @@ export interface GetConnectedUsersApiResponse {
   displayName: string;
   profilePic?: string;
   projectId: string | null;
+  isCatalogueSyncEnable?: boolean;
+  isCoexistence?: boolean;
 }
 
 interface WaConfig {
@@ -145,6 +149,7 @@ export interface GenerateEmbeddedSignupLinkResponse {
   success: boolean;
   message: string;
   esLink: string;
+  esLinkID: string;
 }
 
 export interface GenerateEmbeddedSignupLinkRequest {
@@ -286,4 +291,27 @@ export interface EmbeddedSignupCallbackRequest {
 export interface EmbeddedSignupCallbackResponse {
   message: string;
   requestId: number;
+}
+
+export interface ReSyncWhatsappCatalogueRequest {
+  body: {
+    wabaId: string;
+    workspaceId: string;
+    catalogueName: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+export interface ToggleWhatsappCatalogueRequest {
+  body: {
+    waConfigId: string;
+    workspaceId: string;
+    isCatalogueSyncEnable: boolean;
+    provider: string;
+    wabaId?: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
 }

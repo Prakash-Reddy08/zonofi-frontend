@@ -6,12 +6,16 @@ import {
   PoFile,
   Product,
   SelectedLine,
+  dispatch,
   getChatActionDrawer,
   getCurrentChannel,
   getSelectedCustomerDetails,
+  getUserInviteId,
   getWorkspaceId,
+  updateChatActionDrawer,
   useAppSelector,
   useGetCfaProductsListMutation,
+  usePublishToBotMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined, set } from 'lodash';
@@ -20,6 +24,8 @@ import { scrollToItem } from '@zonofi/shared';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { v4 as uuidv4 } from 'uuid';
+import { ChatActionType } from '@zonofi/common';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -80,6 +86,7 @@ interface useCreateOrderWorkbookProps {
     customerId: string,
     actionIntention?: ActionIntention
   ) => void;
+  replaceUnmappedProductAPIResponse: any;
 }
 export enum CurrentPage {
   THREADS = 'THREADS',
@@ -105,20 +112,24 @@ export const useCreateOrderWorkbook = ({
   setTriggerFooterKeyboardEvents,
   setFooterFocusedAction,
   onChangePrice,
+  replaceUnmappedProductAPIResponse,
 }: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const tdRef = useRef<HTMLTableCellElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
   const dropdownListItemsRef = useRef<any[]>([]);
 
+  const userInviteId = useAppSelector(getUserInviteId);
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { orderText } = actionDrawer;
 
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const isUserAllowedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
   ]);
+  const [selected, setSelected] = useState<number>(0);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showKeys, setShowKeys] = useState(true);
   const [searchKey, setSearchKey] = useState('');
@@ -133,7 +144,7 @@ export const useCreateOrderWorkbook = ({
   >(null);
   const [listProductsAPI, listProductsAPIResponse] =
     useGetCfaProductsListMutation();
-
+  const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
   const currentPage: CurrentPage = useMemo(() => {
@@ -718,9 +729,44 @@ export const useCreateOrderWorkbook = ({
 
   useEffect(() => {
     if (workspaceId) {
-      callCartAPI();
+      if (orderText) {
+        const activity = {
+          type: 'create',
+          intent: 'order',
+          conversation: { id: uuidv4() },
+          channelId: currentChannel?.id,
+          inviteId: customerId,
+          workspaceId: workspaceId,
+          sellerInviteId: userInviteId,
+          text: orderText,
+        };
+        const formData = new FormData();
+        formData.append('activity', JSON.stringify(activity));
+        publishToBotAPI({
+          body: { formData: formData, sellerWorkspaceId: workspaceId },
+        })
+          .unwrap()
+          .then((res: any) => {
+            dispatch(
+              updateChatActionDrawer({
+                open: true,
+                type: ChatActionType.CREATE_ORDER,
+                customerId,
+                orderText: undefined,
+              })
+            );
+          });
+      } else {
+        callCartAPI();
+      }
     }
   }, [workspaceId]);
+
+  useEffect(() => {
+    if (publishToBotAPIResponse?.isSuccess) {
+      callCartAPI();
+    }
+  }, [publishToBotAPIResponse]);
 
   useEffect(() => {
     if (activeRow !== -1 && triggerFooterKeyboardEvent) {
@@ -728,6 +774,7 @@ export const useCreateOrderWorkbook = ({
       setFooterFocusedAction(null);
     }
   }, [activeRow, triggerFooterKeyboardEvent]);
+
   useEffect(() => {
     const lines = productsInCart?.map((line) => {
       return {
@@ -862,6 +909,7 @@ export const useCreateOrderWorkbook = ({
       window.removeEventListener('scroll', calculateDropdownPosition);
     };
   }, [activeCell, activeRow, footerRef, dropdownRef, tableRef, showDropdown]);
+
   useEffect(() => {
     const calculateDropdownHeight = () => {
       if (!dropdownRef.current || !tableRef.current) return;
@@ -890,6 +938,7 @@ export const useCreateOrderWorkbook = ({
     showDropdown,
     dropdownPosition,
   ]);
+
   useEffect(() => {
     if (
       listProductsAPIResponse?.isSuccess &&
@@ -901,6 +950,23 @@ export const useCreateOrderWorkbook = ({
       }
     }
   }, [listProductsAPIResponse, showDropdown]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: any) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (replaceUnmappedProductAPIResponse?.isSuccess) {
+      setActiveCell(2);
+    }
+  }, [replaceUnmappedProductAPIResponse]);
 
   return {
     showKeys,
@@ -943,5 +1009,9 @@ export const useCreateOrderWorkbook = ({
     isUserAllowedToEditPrice,
     tableRef,
     dropDownMaxHeight,
+    publishToBotAPIResponse,
+    selected,
+    setSelected,
+    customerId,
   };
 };

@@ -7,7 +7,8 @@ import { OrderActivity, OrderImportSourceEnum } from '@zonofi/seller-rtk-store';
 import { ActivityProps } from './types';
 import { SVGS } from '../../assets';
 import { useNavigation } from '@react-navigation/native';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
+import { Strings } from '../../locales';
 
 export type OrderActivityProps = ActivityProps & OrderActivity;
 

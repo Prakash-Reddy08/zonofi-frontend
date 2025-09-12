@@ -42,6 +42,8 @@ import {
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Mode,
+  OrderNoteDrawer,
 } from '@zonofi/seller-design-system';
 import {
   UseTableConfigSelector,
@@ -132,6 +134,9 @@ export const OrderScreen: React.FC = () => {
   const trackPoColumnConfig = useAppSelector(
     getConfigByTableKey('customerTrackPO')
   );
+
+  const [open, setOpen] = useState<boolean>(false);
+  const [mode, setMode] = useState<Mode>(Mode.JSON);
 
   //TODO: whole screen has to be revamped
   const [sortBy, setSortBy] = useState('orderDate');
@@ -710,9 +715,11 @@ export const OrderScreen: React.FC = () => {
               'filter',
               'columns',
               'calendar',
+              'settings',
               'other',
               'pagination',
             ]}
+            settings={{ onSettingsOpen: () => setOpen(true) }}
             filter={{
               listInputItemOptions:
                 loggedInUserType === 'distributor'
@@ -881,6 +888,12 @@ export const OrderScreen: React.FC = () => {
               subHeader={''}
             />
           )}
+          <OrderNoteDrawer
+            open={open}
+            closeDrawer={() => setOpen(false)}
+            mode={mode}
+            setMode={setMode}
+          />
         </View>
       </LinearGradientCard>
     </View>

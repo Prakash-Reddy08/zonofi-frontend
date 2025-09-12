@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Analytics } from '../views/analytics';
 import { CampaignDatePicker } from '../views/campaign-date-picker';
 import moment from 'moment';
-import { CampaignDetails } from '@zonofi/seller-rtk-store';
+import { CampaignDetails, Product } from '@zonofi/seller-rtk-store';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 interface CampaignAnalyticsProps {
@@ -12,11 +12,13 @@ interface CampaignAnalyticsProps {
     isLoading: boolean;
     data?: CampaignDetails;
   };
+  productList: Product[];
 }
 
 export const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
   datePicker,
   campaginDetails,
+  productList,
 }) => {
   const analyticsTab = [
     {
@@ -54,7 +56,6 @@ export const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
             </div>
           ))}
         </div>
-        <div className="campaign-analytics-hr-line" />
         {/* <div className="campaign-analytics-date-picker-wrapper">
           <GetString
             text={`${moment(datePicker.startDate).format(
@@ -70,7 +71,9 @@ export const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
           />
         </div> */}
       </div>
-      {selectedTab === 'Analytics' && <Analytics data={campaginDetails} />}
+      {selectedTab === 'Analytics' && (
+        <Analytics data={campaginDetails} productsData={productList} />
+      )}
     </div>
   );
 };

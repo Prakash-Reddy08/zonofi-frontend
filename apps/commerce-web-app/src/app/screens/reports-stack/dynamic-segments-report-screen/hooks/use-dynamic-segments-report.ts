@@ -7,14 +7,12 @@ import {
   useDownloadDynamicSegmentsDetailsMutation,
   useListDynamicSegmentsMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  PRINCIPAL_COMMERCE_APP_ROUTES,
-  useReactTableCell,
-} from '@zonofi/shared';
+import { PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import { convertUTCToIST } from '@zonofi/common';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 interface Countdown {
   hours: number;

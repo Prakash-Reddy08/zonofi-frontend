@@ -10,7 +10,7 @@ import React, {
 import { ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import './zoey-footer.scss';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import {
   getUserData,
   getZoeyChannel,
@@ -34,7 +34,7 @@ export const ZoeyFooter: React.FC = () => {
   const sendMessage = async () => {
     if (loader || sendBtnDisabled) return;
     try {
-      const messageId = uuid.v4() as string;
+      const messageId = uuidv4() as string;
       const message = {
         _id: messageId,
         text: value,

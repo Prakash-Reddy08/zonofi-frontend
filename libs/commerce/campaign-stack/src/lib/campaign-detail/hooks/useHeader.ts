@@ -1,4 +1,5 @@
-import { SHARED_SVGS, finService } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { CampaignActionType, finService } from '@zonofi/seller-rtk-store';
 import { useState } from 'react';
 import {
   PublishStatus,
@@ -6,7 +7,7 @@ import {
   getUserData,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { getConfigValue } from '@zonofi/common';
 
@@ -14,12 +15,14 @@ interface HeaderProps {
   onPublish: () => void;
   isPublished: boolean;
   customerCount?: number;
+  onEdit: () => void;
+  onDelete: () => void;
+  isAllowDelete: boolean;
 }
 
 export const useHeader = (props: HeaderProps) => {
-  const { onPublish, isPublished, customerCount } = props;
+  const { onPublish, isPublished, onEdit, onDelete, isAllowDelete } = props;
   const [openAction, setOpenAction] = useState(false);
-  const [params] = useSearchParams();
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
       return {
@@ -30,16 +33,13 @@ export const useHeader = (props: HeaderProps) => {
 
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
-  const campaignId = params?.get('id') || '';
+  const location = useLocation();
+  const campaignId = location?.pathname?.split('/')?.at(-1) || '';
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const getBaseUrl = () => {
-    if (getConfigValue('APP_ENV') === 'PROD') {
-      return 'https://mobile.zotok.ai';
-    } else {
-      return 'https://mobile-qa.zotok.ai';
-    }
+    return getConfigValue('BUYER_APP');
   };
 
   const shareUrl = (campaignId: string) => {
@@ -72,25 +72,26 @@ export const useHeader = (props: HeaderProps) => {
 
   const actionButtonOptions = {
     options: [
-      ...(isUserPermittedToPublishCampaign && customerCount && customerCount > 0
-        ? [
-            {
-              text: isPublished ? 'Resend' : 'Publish',
-              onClick: () => {
-                finService.trackEvent('campaign-publish', {
-                  user_id: userData?.id,
-                  email: userData?.email,
-                  name: userData?.firstName + ' ' + userData?.lastName,
-                  sellerWorkspaceId: workspaceId,
-                });
-                onPublish();
-              },
-              icon: isPublished
-                ? SHARED_SVGS.ResendIcon
-                : SHARED_SVGS.RightBlack,
-            },
-          ]
-        : []),
+      {
+        text: 'Modify',
+        onClick: () => {
+          onEdit();
+        },
+        icon: SHARED_SVGS.EditIcon,
+      },
+      {
+        text: isPublished ? 'Resend' : 'Publish',
+        onClick: () => {
+          finService.trackEvent('campaign-publish', {
+            user_id: userData?.id,
+            email: userData?.email,
+            name: userData?.firstName + ' ' + userData?.lastName,
+            sellerWorkspaceId: workspaceId,
+          });
+          onPublish();
+        },
+        icon: isPublished ? SHARED_SVGS.ResendIcon : SHARED_SVGS.RightBlack,
+      },
       {
         text: 'Share',
         onClick: () => {
@@ -98,6 +99,17 @@ export const useHeader = (props: HeaderProps) => {
         },
         icon: SHARED_SVGS.ShareIcon,
       },
+      ...(isAllowDelete
+        ? [
+            {
+              text: 'Delete',
+              onClick: () => {
+                onDelete();
+              },
+              icon: SHARED_SVGS.TrashIcon,
+            },
+          ]
+        : []),
     ],
   };
 

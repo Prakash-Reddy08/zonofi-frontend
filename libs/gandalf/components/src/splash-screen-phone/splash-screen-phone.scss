@@ -11,11 +11,33 @@
   overflow: hidden;
 
   &-header {
+    display: flex;
     background-color: #ffffff;
     box-sizing: border-box;
     padding: 8px 16px;
+    padding-top: 16px;
     position: fixed;
     width: 100%;
+    justify-content: space-between;
+    z-index: 9;
+
+    &-image {
+      height: 25px;
+    }
+
+    &-button {
+      background-color: transparent;
+      width: fit-content;
+      color: #32a7e8;
+      border: 0px;
+      height: fit-content;
+      padding: 0px;
+      font-weight: 700;
+
+      &:hover {
+        background-color: transparent;
+      }
+    }
   }
 
   &-body {
@@ -25,6 +47,46 @@
     padding-top: 62px;
     padding-left: 8%;
     padding-right: 8%;
+    position: relative;
+
+    .navigate-left {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50px;
+      border: 1px solid #000000;
+      cursor: pointer;
+      width: 35px;
+      height: 35px;
+      position: absolute;
+      left: 30px;
+      top: 230px;
+
+      &-icon {
+        width: 16px;
+        height: 16px;
+        transform: rotate(180deg);
+      }
+    }
+
+    .navigate-right {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50px;
+      border: 1px solid #000000;
+      cursor: pointer;
+      width: 35px;
+      height: 35px;
+      position: absolute;
+      right: 30px;
+      top: 240px;
+
+      &-icon {
+        width: 16px;
+        height: 16px;
+      }
+    }
 
     &-image {
       width: 100%;
@@ -53,6 +115,10 @@
       text-align: center;
       white-space: nowrap;
       flex: 1;
+
+      .line-break {
+        display: inline;
+      }
 
       &-heading {
         color: #262626;
@@ -89,17 +155,92 @@
     }
 
     &-input {
-      @include flexGap(row, 8px);
-      flex: 1;
+      @include flexGap(column, 8px);
       width: 100%;
-      padding: 20px;
+      padding: 10px 20px;
+      height: 100px;
       box-sizing: border-box;
       background-color: #132c45;
-      align-items: flex-end;
+      justify-content: center;
+
+      .input-container {
+        @include flexGap(row, 8px);
+      }
 
       .input-button {
         border: 0px;
         width: fit-content;
+      }
+    }
+
+    &-error {
+      @include flexGap(row, 4px);
+      align-items: center;
+
+      &-icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      &-text {
+        color: #dd360c;
+      }
+    }
+  }
+}
+
+@media screen and (min-width: 600px) {
+  .splash-screen-phone {
+    border-radius: 8px;
+    position: relative;
+    flex: unset;
+    height: 760px;
+    width: 100%;
+
+    &-header {
+      position: unset;
+    }
+
+    &-body {
+      flex-direction: row;
+      justify-content: center;
+
+      .navigate-left {
+        display: flex;
+      }
+
+      .navigate-right {
+        display: flex;
+      }
+
+      &-image {
+        width: unset;
+      }
+    }
+
+    &-footer {
+      position: absolute;
+
+      .line-break {
+        display: none;
+      }
+
+      &-navigation {
+        .navigate-left {
+          display: flex;
+        }
+
+        .navigate-right {
+          display: flex;
+        }
+      }
+
+      &-text {
+        flex: unset;
+      }
+
+      &-buttons {
+        flex: unset;
       }
     }
   }

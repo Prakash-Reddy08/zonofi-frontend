@@ -5,10 +5,10 @@ import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import { Modal, ScrollView } from 'react-native';
 import {
-  TeamMember,
   useGetLoggedInUserType,
   getConfigByTableKey,
   useAppSelector,
+  SuperAdminTeamMember,
 } from '@zonofi/seller-rtk-store';
 import { SupportUserDetails } from './support-user-details';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -22,7 +22,7 @@ export interface SupportUserDetailsDrawerProps {
   teamInvitesList: any[];
   open: boolean;
   onClose: () => void;
-  teamMember: TeamMember;
+  teamMember: SuperAdminTeamMember;
   selectedTab: number;
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
   setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;

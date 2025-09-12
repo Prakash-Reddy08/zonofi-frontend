@@ -10,11 +10,16 @@ import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
 import {
   ActionIntention,
+  cartSummary,
   DiscountType,
   POLineData,
   SelectedLine,
+  UpdatedLine,
 } from '@zonofi/seller-rtk-store';
-import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
+import {
+  DiscountDetailsBelowSKU,
+  OrderNoteDisplay,
+} from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 
 interface CreateOrderWorkbookProps {
@@ -75,6 +80,10 @@ interface CreateOrderWorkbookProps {
   footerFocusedAction: FooterFocusedAction | null;
   setTriggerFooterKeyboardEvents: (val: boolean) => void;
   setFooterFocusedAction: (val: FooterFocusedAction | null) => void;
+  replaceUnmappedProductAPIResponse: any;
+  orderNotes: Record<string, any>;
+  setOrderNotes: (val: Record<string, any>) => void;
+  shippingAddress: any;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
@@ -95,6 +104,10 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   setTriggerFooterKeyboardEvents,
   setFooterFocusedAction,
   onChangePrice,
+  replaceUnmappedProductAPIResponse,
+  orderNotes,
+  setOrderNotes,
+  shippingAddress,
 }) => {
   const {
     dataRows,
@@ -132,6 +145,10 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     isUserAllowedToEditPrice,
     tableRef,
     dropDownMaxHeight,
+    publishToBotAPIResponse,
+    selected,
+    setSelected,
+    customerId,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -150,12 +167,14 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     setTriggerFooterKeyboardEvents,
     setFooterFocusedAction,
     onChangePrice,
+    replaceUnmappedProductAPIResponse,
   });
 
   const discountRef = useRef<any>(null);
   if (
-    cartAPIResponse?.isLoading &&
-    cartAPIResponse?.originalArgs?.isFirstCall
+    (cartAPIResponse?.isLoading &&
+      cartAPIResponse?.originalArgs?.isFirstCall) ||
+    publishToBotAPIResponse?.isLoading
   ) {
     return <TableSkeleton columnCount={3} />;
   }
@@ -163,6 +182,28 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   return (
     <div className="create-order-workbook">
       <div className="create-order-workbook-keys">
+        <div className="create-order-workbook-keys-tabs">
+          <div
+            className={`create-order-workbook-keys-tabs-tab ${
+              selected === 0 ? 'selected' : ''
+            }`}
+            onClick={() => setSelected(0)}
+          >
+            <span className="primary-font-regular seller-font-size-regular">
+              Items
+            </span>
+          </div>
+          <div
+            className={`create-order-workbook-keys-tabs-tab  ${
+              selected === 1 ? 'selected' : ''
+            }`}
+            onClick={() => setSelected(1)}
+          >
+            <span className="primary-font-regular seller-font-size-regular">
+              Other Details
+            </span>
+          </div>
+        </div>
         <div
           className={`create-order-workbook-keys-left primary-font-regular ${
             showKeys ? 'show' : 'hide'
@@ -195,275 +236,309 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
           {showKeys ? 'Hide' : 'Show'}
         </span>
       </div>
-      <div className="create-order-workbook-table-root primary-font-regular">
-        <table className="create-order-workbook-table" ref={tableRef}>
-          <thead>
-            <tr className="create-order-workbook-table-head-row primary-font-regular">
-              <th>#</th>
-              <th>Product Title</th>
-              <th>Price</th>
-              <th>Discount</th>
-              <th>Qty</th>
-              <th>Total</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {dataRows?.map((row, rowIndex) => {
-              const discountApplied = row?.discountedPrice !== row?.price;
-              return (
-                <tr key={rowIndex}>
-                  <td>{rowIndex + 1}</td>
-                  <td
-                    className={
-                      activeCell === 1 && activeRow === rowIndex
-                        ? `create-order-workbook-table-title-active`
-                        : 'create-order-workbook-table-title'
-                    }
-                    ref={
-                      activeCell === 1 && activeRow === rowIndex ? tdRef : null
-                    }
-                  >
-                    <ProductInputField
-                      initialVal={row?.productTitle}
-                      rowIndex={rowIndex}
-                      inputActive={activeCell === 1 && activeRow === rowIndex}
-                      onChange={(e) => {
-                        onProductTitleChange(e, rowIndex);
-                      }}
-                      setActiveRow={setActiveRow}
-                      setActiveCell={() => setActiveCell(1)}
-                      handleKeyPress={(e: any) => {
-                        handleKeyPress(e, rowIndex);
-                      }}
-                      setShowDropdown={setShowDropdown}
-                      isUnmappedProduct={row?.isUnmappedProduct}
-                    />
-                  </td>
-                  <td
-                    className={`price-input-field ${
-                      activeCell === 2 && activeRow === rowIndex
-                        ? 'create-order-workbook-table-title-active'
-                        : 'create-order-workbook-table-title'
-                    }`}
-                    onClick={() => {
-                      if (row?.discountedPrice === undefined) return;
-                      setActiveRow(rowIndex);
-                      setActiveCell(2);
-                    }}
-                  >
-                    {activeCell === 2 &&
-                    activeRow === rowIndex &&
-                    isUserAllowedToEditPrice &&
-                    row?.discountedPrice !== undefined ? (
-                      <PriceInputField
-                        initialVal={row?.discountedPrice || 0}
+      {selected === 0 ? (
+        <div className="create-order-workbook-table-root primary-font-regular">
+          <table className="create-order-workbook-table" ref={tableRef}>
+            <thead>
+              <tr className="create-order-workbook-table-head-row primary-font-regular">
+                <th>#</th>
+                <th>Product Title</th>
+                <th>Price</th>
+                <th>Discount</th>
+                <th>Qty</th>
+                <th>Total</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dataRows?.map((row, rowIndex) => {
+                const discountApplied = row?.discountedPrice !== row?.price;
+                return (
+                  <tr key={rowIndex}>
+                    <td>{rowIndex + 1}</td>
+                    <td
+                      className={
+                        activeCell === 1 && activeRow === rowIndex
+                          ? `create-order-workbook-table-title-active`
+                          : 'create-order-workbook-table-title'
+                      }
+                      ref={
+                        activeCell === 1 && activeRow === rowIndex
+                          ? tdRef
+                          : null
+                      }
+                    >
+                      <ProductInputField
+                        initialVal={row?.productTitle}
                         rowIndex={rowIndex}
-                        inputActive={activeCell === 2 && activeRow === rowIndex}
+                        inputActive={activeCell === 1 && activeRow === rowIndex}
                         onChange={(e) => {
-                          onPriceChange(e, rowIndex);
+                          onProductTitleChange(e, rowIndex);
                         }}
                         setActiveRow={setActiveRow}
-                        setActiveCell={() => {
-                          setActiveCell(2);
-                        }}
+                        setActiveCell={() => setActiveCell(1)}
                         handleKeyPress={(e: any) => {
                           handleKeyPress(e, rowIndex);
                         }}
-                        onPriceBlur={onPriceBlur}
+                        setShowDropdown={setShowDropdown}
+                        isUnmappedProduct={row?.isUnmappedProduct}
                       />
-                    ) : discountApplied ? (
-                      <div className="create-order-workbook-table-discount">
-                        <span>{getFormattedAmount(row?.discountedPrice)}</span>
-                        <span className="create-order-workbook-table-strike-price">
-                          {getFormattedAmount(row?.price)}
-                        </span>
-                      </div>
-                    ) : !isUndefined(row?.price) ? (
-                      isUndefined(row?.productVariantId) ? (
-                        '-'
-                      ) : (
-                        getFormattedAmount(row?.price)
-                      )
-                    ) : (
-                      ''
-                    )}
-                  </td>
-                  <td
-                    className={
-                      activeCell === 3 && activeRow === rowIndex
-                        ? `create-order-workbook-table-title-active`
-                        : 'create-order-workbook-table-title'
-                    }
-                  >
-                    {row?.productVariantId ? (
-                      <button
-                        ref={(button) => {
-                          if (
-                            openDiscountForRowIndex !== rowIndex &&
-                            button &&
-                            activeCell === 3 &&
-                            activeRow === rowIndex
-                          ) {
-                            button.focus();
+                    </td>
+                    <td
+                      className={`price-input-field ${
+                        activeCell === 2 && activeRow === rowIndex
+                          ? 'create-order-workbook-table-title-active'
+                          : 'create-order-workbook-table-title'
+                      }`}
+                      onClick={() => {
+                        if (row?.discountedPrice === undefined) return;
+                        setActiveRow(rowIndex);
+                        setActiveCell(2);
+                      }}
+                    >
+                      {activeCell === 2 &&
+                      activeRow === rowIndex &&
+                      isUserAllowedToEditPrice &&
+                      row?.discountedPrice !== undefined ? (
+                        <PriceInputField
+                          initialVal={row?.discountedPrice || 0}
+                          rowIndex={rowIndex}
+                          inputActive={
+                            activeCell === 2 && activeRow === rowIndex
                           }
-                        }}
-                        onKeyDown={(e) => {
-                          if (
-                            (e.shiftKey && e.code === 'Tab') ||
-                            e.key === 'Tab' ||
-                            e.key === 'Enter'
-                          ) {
-                            e.currentTarget.blur();
-                            e.preventDefault();
-                          }
-                          handleKeyPress(e, rowIndex);
-                        }}
-                      >
-                        <DiscountDetailsBelowSKU
-                          handleApplyDiscount={(val) =>
-                            onApplyDiscount(val, rowIndex)
-                          }
-                          discountDetails={{
-                            oldPrice: row?.price || 0,
-                            discount: row?.discount,
-                            newPrice: row?.discountedPrice || 0,
-                            quantity: row?.qty,
-                            lineDiscount: row?.discountType
-                              ? {
-                                  discount: row?.discount?.toString() || '',
-                                  discountType: row?.discountType,
-                                }
-                              : undefined,
+                          onChange={(e) => {
+                            onPriceChange(e, rowIndex);
                           }}
-                          customButton={(handleOpen) => (
-                            <COMMS_SVGS.DiscountTag
-                              ref={activeRow === rowIndex ? discountRef : null}
-                              onClick={handleOpen}
-                              className="create-order-workbook-table-discount-icon"
-                            />
-                          )}
-                          discountRef={
-                            activeRow === rowIndex ? discountRef : null
-                          }
-                          showPopOver={openDiscountForRowIndex === rowIndex}
-                          setOpenDiscountForRowIndex={
-                            setOpenDiscountForRowIndex
-                          }
+                          setActiveRow={setActiveRow}
+                          setActiveCell={() => {
+                            setActiveCell(2);
+                          }}
+                          handleKeyPress={(e: any) => {
+                            handleKeyPress(e, rowIndex);
+                          }}
+                          onPriceBlur={onPriceBlur}
                         />
-                      </button>
-                    ) : (
-                      ''
-                    )}
-                  </td>
-                  <td
-                    className={
-                      activeCell === 4 && activeRow === rowIndex
-                        ? `create-order-workbook-table-title-active`
-                        : 'create-order-workbook-table-title'
-                    }
-                  >
-                    {row?.qty === 0 ? (
-                      ''
-                    ) : (
-                      <QtyInputField
-                        initialVal={row?.qty}
-                        rowIndex={rowIndex}
-                        inputActive={activeCell === 4 && activeRow === rowIndex}
-                        onChange={(e) => {
-                          onQtyChange(e, rowIndex);
-                        }}
-                        setActiveRow={setActiveRow}
-                        setActiveCell={() => setActiveCell(4)}
-                        handleKeyPress={(e: any) => {
-                          handleKeyPress(e, rowIndex);
-                        }}
-                        onQuantityBlur={onQuantityBlur}
-                      />
-                    )}
-                  </td>
-                  <td className="create-order-workbook-table-grey-text">
-                    {!isUndefined(row?.total)
-                      ? isUndefined(row?.productVariantId)
-                        ? '-'
-                        : getFormattedAmount(row?.total)
-                      : ''}
-                  </td>
-                  <td
-                    className={
-                      activeCell === 6 && activeRow === rowIndex
-                        ? `create-order-workbook-table-delete-active`
-                        : 'create-order-workbook-table-delete'
-                    }
-                  >
-                    {row?.isLoading ? (
-                      <TailSpin height={20} width={20} />
-                    ) : row?.productVariantId || row?.poFileLineId ? (
-                      <button
-                        ref={(button) => {
-                          if (
-                            button &&
-                            activeCell === 6 &&
-                            activeRow === rowIndex
-                          ) {
-                            button.focus();
+                      ) : discountApplied ? (
+                        <div className="create-order-workbook-table-discount">
+                          <span>
+                            {getFormattedAmount(row?.discountedPrice)}
+                          </span>
+                          <span className="create-order-workbook-table-strike-price">
+                            {getFormattedAmount(row?.price)}
+                          </span>
+                        </div>
+                      ) : !isUndefined(row?.price) ? (
+                        isUndefined(row?.productVariantId) ? (
+                          '-'
+                        ) : (
+                          getFormattedAmount(row?.price)
+                        )
+                      ) : (
+                        ''
+                      )}
+                    </td>
+                    <td
+                      className={
+                        activeCell === 3 && activeRow === rowIndex
+                          ? `create-order-workbook-table-title-active`
+                          : 'create-order-workbook-table-title'
+                      }
+                    >
+                      {row?.productVariantId ? (
+                        <button
+                          ref={(button) => {
+                            if (
+                              openDiscountForRowIndex !== rowIndex &&
+                              button &&
+                              activeCell === 3 &&
+                              activeRow === rowIndex
+                            ) {
+                              button.focus();
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (
+                              (e.shiftKey && e.code === 'Tab') ||
+                              e.key === 'Tab' ||
+                              e.key === 'Enter'
+                            ) {
+                              e.currentTarget.blur();
+                              e.preventDefault();
+                            }
+                            handleKeyPress(e, rowIndex);
+                          }}
+                        >
+                          <DiscountDetailsBelowSKU
+                            handleApplyDiscount={(val) =>
+                              onApplyDiscount(val, rowIndex)
+                            }
+                            discountDetails={{
+                              oldPrice: row?.price || 0,
+                              discount: row?.discount,
+                              newPrice: row?.discountedPrice || 0,
+                              quantity: row?.qty,
+                              lineDiscount: row?.discountType
+                                ? {
+                                    discount: row?.discount?.toString() || '',
+                                    discountType: row?.discountType,
+                                  }
+                                : undefined,
+                            }}
+                            customButton={(handleOpen) => (
+                              <COMMS_SVGS.DiscountTag
+                                ref={
+                                  activeRow === rowIndex ? discountRef : null
+                                }
+                                onClick={handleOpen}
+                                className="create-order-workbook-table-discount-icon"
+                              />
+                            )}
+                            discountRef={
+                              activeRow === rowIndex ? discountRef : null
+                            }
+                            showPopOver={openDiscountForRowIndex === rowIndex}
+                            setOpenDiscountForRowIndex={
+                              setOpenDiscountForRowIndex
+                            }
+                          />
+                        </button>
+                      ) : (
+                        ''
+                      )}
+                    </td>
+                    <td
+                      className={
+                        activeCell === 4 && activeRow === rowIndex
+                          ? `create-order-workbook-table-title-active`
+                          : 'create-order-workbook-table-title'
+                      }
+                    >
+                      {row?.qty === 0 ? (
+                        ''
+                      ) : (
+                        <QtyInputField
+                          initialVal={row?.qty}
+                          rowIndex={rowIndex}
+                          inputActive={
+                            activeCell === 4 && activeRow === rowIndex
                           }
-                        }}
-                        onKeyDown={(e) => {
-                          if (
-                            (e.shiftKey && e.code === 'Tab') ||
-                            e.key === 'Tab' ||
-                            e.key === 'Enter'
-                          ) {
-                            e.preventDefault();
-                          }
-                          console.log(e.key);
-                          handleKeyPress(e, rowIndex);
-                        }}
-                        // onFocus={() => setActiveCell(6)}
-                        onClick={() => onDeleteProduct(rowIndex)}
-                      >
-                        <ChatSVGS.Delete />
-                      </button>
-                    ) : (
-                      ''
-                    )}
-                  </td>
+                          onChange={(e) => {
+                            onQtyChange(e, rowIndex);
+                          }}
+                          setActiveRow={setActiveRow}
+                          setActiveCell={() => setActiveCell(4)}
+                          handleKeyPress={(e: any) => {
+                            handleKeyPress(e, rowIndex);
+                          }}
+                          onQuantityBlur={onQuantityBlur}
+                        />
+                      )}
+                    </td>
+                    <td className="create-order-workbook-table-grey-text">
+                      {!isUndefined(row?.total)
+                        ? isUndefined(row?.productVariantId)
+                          ? '-'
+                          : getFormattedAmount(row?.total)
+                        : ''}
+                    </td>
+                    <td
+                      className={
+                        activeCell === 6 && activeRow === rowIndex
+                          ? `create-order-workbook-table-delete-active`
+                          : 'create-order-workbook-table-delete'
+                      }
+                    >
+                      {row?.isLoading ? (
+                        <TailSpin height={20} width={20} />
+                      ) : row?.productVariantId || row?.poFileLineId ? (
+                        <button
+                          ref={(button) => {
+                            if (
+                              button &&
+                              activeCell === 6 &&
+                              activeRow === rowIndex
+                            ) {
+                              button.focus();
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (
+                              (e.shiftKey && e.code === 'Tab') ||
+                              e.key === 'Tab' ||
+                              e.key === 'Enter'
+                            ) {
+                              e.preventDefault();
+                            }
+                            console.log(e.key);
+                            handleKeyPress(e, rowIndex);
+                          }}
+                          // onFocus={() => setActiveCell(6)}
+                          onClick={() => onDeleteProduct(rowIndex)}
+                        >
+                          <ChatSVGS.Delete />
+                        </button>
+                      ) : (
+                        ''
+                      )}
+                    </td>
 
-                  {activeCell === 1 &&
-                    activeRow === rowIndex &&
-                    showDropdown && (
-                      <CreateOrderWorkbookDropdown
-                        dropdownRef={dropdownRef}
-                        onSelectProduct={onSelectProduct}
-                        onReplaceProduct={onReplaceProduct}
-                        isLoading={listProductsAPIResponse?.isLoading}
-                        searchKey={searchKey}
-                        total={listProductsAPIResponse?.data?.total || 0}
-                        productsList={listProductsAPIResponse?.data?.products}
-                        addingToCart={addToCartAPIResponse?.isLoading}
-                        pvidAddingToCart={
-                          addToCartAPIResponse?.originalArgs?.body?.lines?.[0]
-                            ?.productVariantId
-                        }
-                        dataRows={dataRows}
-                        activeProductItem={activeProductItem}
-                        dropdownListItemsRef={dropdownListItemsRef}
-                        className={
-                          dropdownPosition === 'top'
-                            ? 'dropdown-top'
-                            : 'dropdown-bottom'
-                        }
-                        activeRow={activeRow}
-                        dropDownMaxHeight={dropDownMaxHeight}
-                      />
-                    )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                    {activeCell === 1 &&
+                      activeRow === rowIndex &&
+                      showDropdown && (
+                        <CreateOrderWorkbookDropdown
+                          dropdownRef={dropdownRef}
+                          onSelectProduct={onSelectProduct}
+                          onReplaceProduct={onReplaceProduct}
+                          isLoading={listProductsAPIResponse?.isLoading}
+                          searchKey={searchKey}
+                          total={listProductsAPIResponse?.data?.total || 0}
+                          productsList={listProductsAPIResponse?.data?.products}
+                          addingToCart={
+                            addToCartAPIResponse?.isLoading ||
+                            editOrderResponse?.isLoading ||
+                            replaceUnmappedProductAPIResponse?.isLoading
+                          }
+                          pvidAddingToCart={
+                            addToCartAPIResponse?.originalArgs?.body?.lines?.[0]
+                              ?.productVariantId ||
+                            editOrderResponse?.originalArgs?.body?.lines?.[0]
+                              ?.productVariantId ||
+                            replaceUnmappedProductAPIResponse?.originalArgs
+                              ?.body?.lines?.[0]?.productVariantId
+                          }
+                          dataRows={dataRows}
+                          activeProductItem={activeProductItem}
+                          dropdownListItemsRef={dropdownListItemsRef}
+                          className={
+                            dropdownPosition === 'top'
+                              ? 'dropdown-top'
+                              : 'dropdown-bottom'
+                          }
+                          activeRow={activeRow}
+                          dropDownMaxHeight={dropDownMaxHeight}
+                        />
+                      )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <OrderNoteDisplay
+          orderNoteData={orderNotes}
+          customerId={customerId}
+          lines={productsInCart?.map(
+            (line) =>
+              ({
+                quantity: line?.quantity,
+                productVariantId: line?.productVariantId,
+                unitPrice: line?.unitPrice,
+              } as UpdatedLine)
+          )}
+          shippingAddress={shippingAddress}
+        />
+      )}
     </div>
   );
 };

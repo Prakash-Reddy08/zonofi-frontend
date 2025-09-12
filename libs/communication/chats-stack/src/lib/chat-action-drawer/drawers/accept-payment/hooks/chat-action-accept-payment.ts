@@ -41,7 +41,7 @@ import utc from 'dayjs/plugin/utc';
 import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
 import { useContext, useState, useEffect, useMemo } from 'react';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 
 dayjs.extend(utc);
 export interface PaymentDetails {
@@ -410,7 +410,7 @@ export const useAcceptPayment = () => {
       const activity = {
         type: 'upload',
         intent: 'payment',
-        conversation: { id: uuid.v4() },
+        conversation: { id: uuidv4() },
         channelId: currentChannel?.id,
         inviteId: currentChannel?.customerId,
         workspaceId: workspaceId,
@@ -491,7 +491,7 @@ export const useAcceptPayment = () => {
       const activity = {
         type: 'upload',
         intent: 'payment',
-        conversation: { id: uuid.v4() },
+        conversation: { id: uuidv4() },
         channelId: currentChannel?.id,
         inviteId: currentChannel?.customerId,
         workspaceId: workspaceId,

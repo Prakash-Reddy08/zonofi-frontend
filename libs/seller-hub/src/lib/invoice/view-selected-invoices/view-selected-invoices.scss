@@ -1,0 +1,48 @@
+.view-selected-invoice {
+  flex: 1;
+  gap: 8px;
+  background-color: #f0f0f0;
+  overflow: hidden;
+
+  &-header {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: flex-end;
+    padding: 12px 12px 0px 16px;
+    box-sizing: border-box;
+    gap: 4px;
+
+    &-text {
+      font-size: 10px;
+      line-height: 14px;
+      color: #595959;
+    }
+  }
+
+  &-wrapper {
+    flex: 1;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    overflow: hidden;
+
+    &-content {
+      gap: 16px;
+      align-items: center;
+      padding: 12px 16px 100px 16px;
+      box-sizing: border-box;
+      overflow: auto;
+      width: 100%;
+    }
+  }
+
+  &-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 8px 12px;
+    box-shadow: 0px -2px 6px 0px var(--black-20);
+    background-color: var(--white);
+  }
+}

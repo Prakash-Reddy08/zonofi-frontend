@@ -1,0 +1,16 @@
+/* Reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Segoe-UI-VF;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  border: none;
+  outline: none;
+}

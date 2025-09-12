@@ -40,9 +40,8 @@ import {
 } from './model';
 import { Api } from '../api/root-api';
 import _, { camelCase, startCase } from 'lodash';
-import { getQueryParams } from '../helpers';
 import { updateReceivedPaymentsData } from './slice';
-import { getConfigValue, isWeb } from '@zonofi/common';
+import { getConfigValue, getQueryParams, isWeb } from '@zonofi/common';
 import {
   InputItem,
   ListFilterInput,

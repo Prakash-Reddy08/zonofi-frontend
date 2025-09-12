@@ -12,7 +12,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isUndefined } from 'lodash';
 import { useCallback, useMemo, useState } from 'react';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import {
   UploadToS3,
@@ -99,7 +99,7 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
     if (loader) return;
     try {
       if (!isValidInputText()) return;
-      const messageId = uuid.v4() as string;
+      const messageId = uuidv4() as string;
       let message = {
         _id: messageId,
         text,
@@ -130,7 +130,7 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
           await Promise.all(
             file?.map(async (f) => {
               const { file } = f;
-              const fileId = uuid.v4() as string;
+              const fileId = uuidv4() as string;
               const fileInfo: Media = {
                 _id: fileId,
                 name: file.name,

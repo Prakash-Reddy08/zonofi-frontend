@@ -8,9 +8,9 @@ import {
 import { PromotionTag } from '../../cart-stack';
 import { colors, globalStyles } from '../../styles';
 import { formatToIndianCurrency } from '../../helpers';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { NewTag, ProductImageCard, Text } from '../../common';
-
+import { Strings } from '../../locales';
 type CampaignProductItemProps = {
   item: ProductVariants;
   onCampaignProductPress?: (id: number) => void;

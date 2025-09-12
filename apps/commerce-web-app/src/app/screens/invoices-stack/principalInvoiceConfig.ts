@@ -37,7 +37,8 @@ export const principalInvoiceScreenConfig: Record<
   },
   customerName: {
     name: 'Customer Name',
-    field: 'avatarNameStatus',
+    isComponent: true,
+    // field: 'avatarNameStatus',
   },
   // amountPaid: {
   //   name: 'Amount Paid',

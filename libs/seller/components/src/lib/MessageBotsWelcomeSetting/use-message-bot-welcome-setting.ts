@@ -15,6 +15,7 @@ import { useSearchParams } from 'react-router-dom';
 export const useMessageBotWelcomeSetting = () => {
   const [params] = useSearchParams();
   const botId = params.get('id');
+  const isPlatForm = params.get('isPlatFormBot');
   const workspaceId = useAppSelector(getWorkspaceId);
   const variableOptions = useMemo(
     () => [
@@ -158,6 +159,17 @@ export const useMessageBotWelcomeSetting = () => {
           hi: 'चुनें कि आप मुझसे किस भाषा में बात करना चाहेंगे।',
         },
       },
+      {
+        id: 'download_catalog',
+        title: {
+          en: 'Download Catalog',
+          hi: 'कैटलॉग डाउनलोड करें',
+        },
+        description: {
+          en: 'Download the pdf containing all products',
+          hi: 'सभी उत्पादों की जानकारी वाला पीडीएफ डाउनलोड करें।',
+        },
+      },
     ];
     const idsToRemove = selectedOptions?.map((item) => item?.id);
     return options?.filter((i) => !idsToRemove?.includes(i?.id));
@@ -250,6 +262,7 @@ export const useMessageBotWelcomeSetting = () => {
       sellerWorkspaceId: workspaceId,
       id: botId || 'welcome',
       includeAdditionalSettings: true,
+      isPlatForm: isPlatForm === 'true' ? true : false,
     });
   }, [botId]);
 

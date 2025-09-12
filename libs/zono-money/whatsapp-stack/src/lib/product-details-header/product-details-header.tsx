@@ -3,6 +3,7 @@ import React from 'react';
 import './product-details-header.scss';
 import { CartIcon } from '../cart-icon/cart-icon';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+
 interface ProductDetailsHeaderProps {
   productName?: string;
   totalCartItems: number;

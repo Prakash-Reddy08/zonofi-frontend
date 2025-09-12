@@ -141,13 +141,21 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   if (!productDetails) {
     return <div>No product details found</div>;
   }
-
+  const formatCurrency = (value: string | number): string => {
+    if (!value) return '';
+    const number = parseFloat(value.toString().replace(/,/g, ''));
+    if (isNaN(number)) return '';
+    return new Intl.NumberFormat('en-IN', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(number);
+  };
   const transformedProduct = {
     sku: productDetails.sku || '-',
     name: productDetails.name || '-',
     packSize: productDetails.packSize?.toString() || '-',
     taxCategory: productDetails.taxCategory?.name || '-',
-    price: `₹${(productDetails.price / 100).toFixed(2)}`,
+    price: `₹${formatCurrency((productDetails.price / 100).toFixed(2))}`,
     tags: [],
     description: productDetails.shortDescription || '-',
     hsnCode: productDetails.hsnCode || '-',
@@ -164,12 +172,14 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     volume: productDetails?.volume || '-',
     redirectUrl: productDetails?.assets?.[0]?.redirectUrl || '-',
     MRP: productDetails?.MRP
-      ? `₹${(productDetails.MRP / 100).toFixed(2)}`
+      ? `₹${formatCurrency((productDetails.MRP / 100).toFixed(2))}`
       : '-',
+    segments: productDetails?.segments || [],
     promotions: productDetails?.promotions,
     collections: productDetails?.collections,
-    boxQuantity: productDetails?.quantity?.toString() || '-',
+    boxQuantity: productDetails?.caseSize?.toString() || '-',
     categories: productDetails?.categories || [],
+    facets: productDetails?.facets || [],
     // isFreeProduct: productDetails.isFreeProduct || false
   };
 

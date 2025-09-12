@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('getTallyVoucherCustomers', payload),
   getCustomers: async (payload) => ipcRenderer.invoke('getCustomers', payload),
   getVouchers: async (payload) => ipcRenderer.invoke('getVouchers', payload),
+  getTrailBalance: async (payload) =>
+    ipcRenderer.invoke('getTrailBalance', payload),
   getVoucherAlterIds: async (payload) =>
     ipcRenderer.invoke('getVoucherAlterIds', payload),
   getVoucherAlterIdsAfter: async (payload) =>
@@ -56,6 +58,7 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('saveSalesOrdersCSV', payload),
   saveSalesOrdersJson: async (payload) =>
     ipcRenderer.invoke('saveSalesOrdersJson', payload),
+  voucherNumbersReset: async () => ipcRenderer.invoke('voucherNumbersReset'),
   onSyncData: (callback) => {
     ipcRenderer.removeAllListeners('sync-data');
     ipcRenderer.on('sync-data', (_, data) => {
@@ -105,4 +108,6 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('get-sales-data', timestamp, erpSystemCode),
   createExcelFile: (fileName, status) =>
     ipcRenderer.invoke('createExcelFile', fileName, status),
+  getLogManager: async () => ipcRenderer.invoke('getLogManager'),
+  readLogFile: async (filePath) => ipcRenderer.invoke('readLogFile', filePath),
 });

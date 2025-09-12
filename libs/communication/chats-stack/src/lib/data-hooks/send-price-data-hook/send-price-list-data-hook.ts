@@ -18,7 +18,7 @@ import {
   usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 
 export interface PriceListItemForPayload {
   productVariantId: number;
@@ -183,7 +183,7 @@ export const useChatActionSendPriceList =
         JSON.stringify({
           type: 'send_price_list',
           intent: 'price_list',
-          conversation: { id: uuid.v4() },
+          conversation: { id: uuidv4() },
           channelId: currentChannel?.id,
           inviteId: currentChannel?.customerId,
           workspaceId: sellerWorkspaceId,

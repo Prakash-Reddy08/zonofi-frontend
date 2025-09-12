@@ -195,7 +195,7 @@ const CFAsTab: React.FC<{
       };
       // Create minimal update payload
       const updateBody = {
-        parentSku: productVariant.sku,
+        parentSku: existingProduct?.parentSku,
         name: productVariant.name,
         id: productId,
         productVariants: [updatedVariant],

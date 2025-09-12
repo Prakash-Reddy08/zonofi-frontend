@@ -1,0 +1,79 @@
+export enum SortDirection {
+  Ascending = 'ASC',
+  Descending = 'DESC',
+}
+
+export enum FilterRoute {
+  Order = 'Order',
+  Product = 'Product',
+  Pricing = 'Pricing',
+  Payment = 'Payment',
+  Invoice = 'Invoice',
+  Conversation = 'Conversation',
+}
+
+export enum SortOptionKey {
+  Date = 'By Date',
+  OrderAmount = 'By Order Amount',
+  OrderSavings = 'By Order Savings',
+  Price = 'By Price',
+}
+
+export enum ListFilterKey {
+  Cfa = 'CFAs',
+  OrderTags = 'Order Tags',
+  Schemes = 'Schemes',
+  PaymentType = 'Payment Type',
+  PaymentMode = 'Payment Mode',
+}
+
+export interface SortOption {
+  field: string;
+  display: Record<SortDirection, string>;
+  isDefault?: SortDirection;
+  selected: SortDirection | false;
+}
+
+export interface FilterValue {
+  id: string;
+  label: string;
+  isDefault?: boolean;
+  selected: boolean;
+}
+
+export type SortOptionsMap = {
+  [key: string]: SortOption;
+};
+
+export interface ListFilterOption {
+  multiSelect: boolean;
+  values: FilterValue[];
+}
+
+export type ListFiltersMap = {
+  [key in ListFilterKey]: ListFilterOption;
+};
+
+export interface FiltersPayload {
+  sortOptions?: SortOptionsMap;
+  listFilter?: Partial<ListFiltersMap>;
+}
+
+export type RouteFilterState = {
+  [key in FilterRoute]?: {
+    loading: boolean;
+    filters: FiltersPayload;
+  };
+};
+
+export interface AppliedFilters {
+  sortOptions?: {
+    field: string;
+    direction: SortDirection;
+  };
+  listFilter?: Partial<Record<ListFilterKey, string[]>>;
+}
+
+export type AppliedFilterState = {
+  [key in FilterRoute]?: AppliedFilters;
+};

@@ -6,6 +6,8 @@
     "declaration": false,
     "strict": false,
     "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "importHelpers": true,
@@ -101,7 +103,11 @@
       ],
       "@zonofi/gandalf-components": ["libs/gandalf/components/src/index.ts"],
       "@zonofi/gandalf-utilities": ["libs/gandalf/utilities/src/index.ts"],
+      "@zonofi/grow-stack": ["libs/seller/grow-stack/src/index.ts"],
       "@zonofi/i18n": ["libs/i18n/src/index.ts"],
+      "@zonofi/sales-team-stack": [
+        "libs/commerce/sales-team-stack/src/index.ts"
+      ],
       "@zonofi/seller-agent-stack": ["libs/seller/agent-stack/src/index.ts"],
       "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
@@ -109,6 +115,7 @@
         "libs/seller/design-system/src/index.ts"
       ],
       "@zonofi/seller-erp-stack": ["libs/seller/erp-stack/src/index.ts"],
+      "@zonofi/seller-hub": ["libs/seller-hub/src/index.ts"],
       "@zonofi/seller-onboarding-stack": [
         "libs/seller/onboarding-stack/src/index.ts"
       ],
@@ -125,7 +132,8 @@
         "libs/super-admin/components/src/index.ts"
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
-      "@zonofi/svg-kit/*": ["libs/svg-kit/src/*"],
+      "@zonofi/svg-icons/*": ["libs/svg-kit/src/icons/*"],
+      "@zonofi/svg-kit/*": ["libs/svg-kit/src/assets/*"],
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
       "@zonofi/sync-store": ["libs/sync/sync-store/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
@@ -137,10 +145,10 @@
       ],
       "@zonofi/zono-money-helpers": ["libs/zono-money/helpers/src/index.ts"],
       "@zonofi/zono-money-store": ["libs/zono-money/store/src/index.ts"],
+      "@zonofi/zono-money-tour": ["libs/zono-money/tour/src/index.ts"],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
-      "@zonofi/zotok-app": ["libs/zotok-app/src/index.ts"],
       "commerce/groups-stack": ["libs/commerce/groups-stack/src/index.ts"],
       "groups-stack": ["commerce/src/index.ts"]
     }

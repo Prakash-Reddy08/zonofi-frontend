@@ -6,6 +6,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { SecondarySidebarItem, SellerPrimarySidebarKeys } from './types';
+import { getConfigValue } from '@zonofi/common';
 
 export const SecondarySidebar: Record<
   SellerPrimarySidebarKeys,
@@ -13,6 +14,19 @@ export const SecondarySidebar: Record<
 > = {
   [SellerPrimarySidebarKeys.Home]: [],
   [SellerPrimarySidebarKeys.Sales]: [
+    {
+      key: 'grow',
+      path: ALL_ROUTES.GROW_DASHBOARD.path,
+      displayText: 'Grow',
+      permissions: [],
+      icon: 'Grow',
+      section: 'section1',
+      activePaths: [
+        ALL_ROUTES.GROW_DASHBOARD.path,
+        ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path,
+      ],
+      isHidden: getConfigValue('APP_ENV') !== 'QA',
+    },
     {
       key: 'threads',
       path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
@@ -44,12 +58,15 @@ export const SecondarySidebar: Record<
       section: 'section1',
       activePaths: [
         ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
+        ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.path,
         ALL_ROUTES.AI_AGENT_TASKS.path,
         ALL_ROUTES.AI_AGENT_KNOWLEDGE.path,
         ALL_ROUTES.AI_AGENT_GUIDANCE.path,
         ALL_ROUTES.AI_AGENT_AUDIENCE.path,
         ALL_ROUTES.AI_AGENT_SETTINGS.path,
         ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
+        ALL_ROUTES.BOTLIBRARY.path,
+        ALL_ROUTES.AI_AGENT_WORKFLOWS_RESPONSES.path,
       ],
     },
     {
@@ -62,7 +79,7 @@ export const SecondarySidebar: Record<
       trackFinEvent: 'customer-list-view',
       activePaths: [
         CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
-        CFA_COMMERCE_APP_ROUTES.GROUPS,
+        CFA_COMMERCE_APP_ROUTES.GROUP_SEGMENTS,
         CFA_COMMERCE_APP_ROUTES.SEGMENTS_LIST,
         CFA_COMMERCE_APP_ROUTES.SEGMENT_VIEW_DETAILS,
         CFA_COMMERCE_APP_ROUTES.SEGMENT_CREATE,
@@ -123,14 +140,31 @@ export const SecondarySidebar: Record<
       activePaths: [CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST],
     },
     {
-      key: 'channels',
-      path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
-      displayText: 'Channels',
-      permissions: [],
-      icon: 'Channels',
+      key: 'fieldOps',
+      path: CFA_COMMERCE_APP_ROUTES.FIELD_OPS_DASHBOARD,
+      displayText: 'Field Ops',
+      permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
+      icon: 'FieldOps',
       section: 'section3',
-      activePaths: [ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path],
+      activePaths: [
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_DASHBOARD,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_ROUTES,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_SALES_TEAM,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_CUSTOMER,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_EDIT,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_ROUTE,
+      ],
     },
+    // {
+    //   key: 'channels',
+    //   path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
+    //   displayText: 'Channels',
+    //   permissions: [],
+    //   icon: 'Channels',
+    //   section: 'section3',
+    //   activePaths: [ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path],
+    // },
     {
       key: 'schemes',
       path: CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
@@ -323,15 +357,14 @@ export const SecondarySidebar: Record<
       path: ALL_ROUTES.FILE_MANAGER.path,
       activePaths: [ALL_ROUTES.FILE_MANAGER.path],
     },
-    {
-      key: 'gstPortal',
-      section: 'section2',
-      displayText: 'GST Portal',
-      permissions: [],
-      icon: 'GstPortal',
-      path: ALL_ROUTES.CREDENTIALS.path,
-      activePaths: [ALL_ROUTES.CREDENTIALS.path],
-    },
+    // {
+    //   key: 'gstPortal',
+    //   section: 'section2',
+    //   displayText: 'GST Portal',
+    //   permissions: [],
+    //   icon: 'GstPortal',
+    //   path: ALL_ROUTES.CREDENTIALS.path,
+    // },
     {
       key: 'configSettings',
       section: 'section2',
@@ -351,14 +384,13 @@ export const SecondarySidebar: Record<
       icon: 'Threads',
       activePaths: [ALL_ROUTES.THREAD_BASE_ROUTE.path],
     },
-    {
-      key: 'channels',
-      path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
-      displayText: 'Channels',
-      permissions: [],
-      icon: 'Channels',
-      activePaths: [ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path],
-    },
+    // {
+    //   key: 'channels',
+    //   path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
+    //   displayText: 'Channels',
+    //   permissions: [],
+    //   icon: 'Channels',
+    // },
     {
       key: 'orders',
       path: CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method,

@@ -4,17 +4,19 @@ import {
   ChatActions,
   useGetChatActions,
 } from './chat-action-menu';
+import i18next from 'i18next';
 
 interface TagsActionsProps {
   title?: string;
   chatActionId: ChatActions;
   icon?: string;
+  onPress?: () => void;
 }
 
 const OrderTagActions: TagsActionsProps[] = [
   { icon: 'EditOutline', chatActionId: 'createOrder' },
   {
-    title: 'Send Order',
+    title: i18next.t('chats:SEND_ORDERS'),
     icon: 'Send',
     chatActionId: 'sendOrderReceipt',
   },
@@ -29,7 +31,7 @@ const OrderTagActions: TagsActionsProps[] = [
 
 const PaymentTagActions: TagsActionsProps[] = [
   {
-    title: 'Upload Payment',
+    title: i18next.t('chats:UPLOAD_PAYMENT'),
     icon: 'FileUpload',
     chatActionId: 'uploadPayment',
   },
@@ -48,11 +50,16 @@ const PaymentTagActions: TagsActionsProps[] = [
 export const useGetTagActions = ({
   channelId,
   tagType,
+  actionEvents,
 }: {
   channelId: string;
   tagType: 'order' | 'payment' | '';
+  actionEvents?: Partial<Record<ChatActions, () => void>>;
 }): { quick: ChatActionItems[]; more: ChatActionItems[] } => {
-  const chatActions = useGetChatActions({ channelId, actionEvents: {} });
+  const chatActions = useGetChatActions({
+    channelId,
+    actionEvents: actionEvents || {},
+  });
   const chatActionsMap = Object.fromEntries(
     chatActions.map((action) => [action.id, action])
   );

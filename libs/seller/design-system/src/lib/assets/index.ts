@@ -160,6 +160,7 @@ import InfoIcon from './svgs/infoIcon.svg';
 import InfoIcon2 from './svgs/infoIcon2.svg';
 import InfoIcon3 from './svgs/infoIcon3.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
+import Book from './svgs/book.svg';
 import LogoutCircle from './svgs/logout.svg';
 import LogoutCircleRed from './svgs/logout-circle-red.svg';
 import Profile from './svgs/profile.svg';
@@ -245,6 +246,7 @@ import ERPSuccess from './svgs/erp-list-status-icons-2.svg';
 import ERPNotProcessed from './svgs/erp-list-status-icons-3.svg';
 import { ReactComponent as FreeProduct } from './svgs/free_product.svg';
 import { ReactComponent as DiscountOffer } from './svgs/discount_offer.svg';
+import { ReactComponent as EditIconBlack } from './svgs/edit-icon.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -426,6 +428,7 @@ export const Z_SVGS = {
   GSReturns: GSReturns,
   GSSchemes: GSSchemes,
   Help: Help,
+  Book: Book,
   LogoutCircleRed: LogoutCircleRed,
   Profile: Profile,
   LogoutCircle: LogoutCircle,
@@ -477,6 +480,7 @@ export const Z_SVGS = {
   ERPNotProcessed,
   FreeProduct,
   DiscountOffer,
+  EditIconBlack,
 };
 
 export const Z_PNGS = {

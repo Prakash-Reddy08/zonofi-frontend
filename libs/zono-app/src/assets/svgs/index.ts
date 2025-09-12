@@ -241,6 +241,8 @@ import CheckinSuccessBlack from './checkin_success_black.svg';
 import CheckinFailed from './checkin_fail.svg';
 import TripStockIssue from './stock-entry.svg';
 import CustomerGroup from './customer_group.svg';
+import Language from './language.svg';
+import { LanguageSymbols } from './language-symbols';
 import CFAsBlack from './cfas_black.svg';
 import BankIcon from './bank_icon.svg';
 import UploadFile from './upload_file.svg';
@@ -260,6 +262,8 @@ import Document from './document.svg';
 import CreateOrder from './create_order.svg';
 import SmallCross from './small-close.svg';
 import DispatchNote from './dispatch-note.svg';
+import Company from './firm_company.svg';
+import Map from './map.svg';
 
 import DispatchAddress from './dispatch-note/dispatch-address.svg';
 import DispatchBox from './dispatch-note/dispatch-box.svg';
@@ -277,6 +281,7 @@ import DispatchWeight from './dispatch-note/dispatch-weight.svg';
 import DispatchWheel from './dispatch-note/dispatch-wheel.svg';
 import NoProductColored from './no_product_colored.svg';
 import NoCustomerColored from './no_customer_colored.svg';
+import Share from './share.svg';
 
 export const SVGS = {
   NoCustomerColored,
@@ -558,5 +563,10 @@ export const SVGS = {
   CheckinFailed,
   TripStockIssue,
   CustomerGroup,
+  Language,
+  ...LanguageSymbols,
   Logo,
+  Company,
+  Map,
+  Share,
 };

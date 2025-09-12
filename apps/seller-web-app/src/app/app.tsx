@@ -14,17 +14,17 @@ import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
+import { getMessaging } from 'firebase/messaging';
 import { firebaseConfig } from '../firebase.config';
-import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
 import { setChonkyDefaults } from 'chonky';
 import { ChonkyIconFA } from 'chonky-icon-fontawesome';
 import i18n from 'i18next';
-import { TourController } from '@zonofi/seller-tour-stack';
 import { initReactI18next } from 'react-i18next';
 import { i18nNamespaces, i18nResources } from '@zonofi/i18n';
+import { Controller } from './controller';
 
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
 
@@ -94,7 +94,7 @@ const App: React.FC = () => {
   return (
     <Suspense
       fallback={
-        <div className="app-fallback">
+        <div className="app-loading">
           <LoadingSpinner size={'large'} />
         </div>
       }
@@ -105,7 +105,7 @@ const App: React.FC = () => {
             <ThemeContextProvider>
               <Router>
                 <Routes />
-                <TourController />
+                <Controller />
               </Router>
             </ThemeContextProvider>
             <ToastComponent />

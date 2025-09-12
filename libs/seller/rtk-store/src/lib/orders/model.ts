@@ -1,5 +1,5 @@
 import { OrderImportSourceEnum, OrderStatusEnum } from '../helpers';
-import { Asset, Cfa } from '../products';
+import { Asset, Cfa, Facet } from '../products';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',
@@ -54,7 +54,7 @@ export interface CreateOrderResponse {
   taxAmount: number;
   lines: LineData[];
   poFile: OrderDetailPoFile;
-  facets: Facet3[];
+  facets: Facet[];
   estimatedDeliveryDate: any;
   invoice: Invoice3;
   divisions?: Divisions[];
@@ -74,6 +74,8 @@ export interface CreateOrderResponse {
   showPrice: boolean;
   distributorFirmName?: string;
   tags?: { id: number; name: string }[];
+  shippingAddress: any;
+  notes?: Record<string, any>;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -99,16 +101,6 @@ export enum OrderedUserType {
   CUSTOMER_2 = 'Customer',
 }
 
-export interface Facet3 {
-  facetName: string;
-  facetValues: FacetValue2[];
-}
-
-export interface FacetValue2 {
-  facetValue: string;
-  facetValueCode: string;
-  product: number;
-}
 export interface PrincipalWorkspaceDetails {
   sellerId: string;
   customerId: string;
@@ -179,7 +171,7 @@ export interface OrderLine {
   uom: string;
   orderLineHistory: any[];
   productVariantAttribute: any;
-  facets: Facet2[];
+  facets: Facet[];
   discountedUnitPriceWithTax: string;
   proratedUnitPriceWithTax: string;
   adjustments: {
@@ -423,6 +415,7 @@ export interface ProductVariant {
   languageCode: string;
   name: string;
   assetUrl: string;
+  facetValues: FacetValues[];
 }
 
 export interface ProductVariantPrice {
@@ -765,19 +758,6 @@ export interface Status {
   WAITING_FOR_CONFIRMATION: string;
 }
 
-export interface Facet {
-  facetName: string;
-  facetValues: FacetValue[];
-  facetValueCode: string;
-}
-
-export interface FacetValue {
-  facetValueCode: string;
-  facetValue: string;
-  facetName: string;
-  products: number;
-}
-
 export interface ListOrderRequest {
   params: {
     workspaceId: string;
@@ -984,23 +964,6 @@ export interface OrderLineItem {
   description?: string;
 }
 
-export interface Facet {
-  facetName: string;
-  facetValue: string;
-  facetValueCode: string;
-}
-
-export interface Facet2 {
-  facetName: string;
-  facetValues: FacetValue[];
-  facetValueCode: string;
-}
-
-export interface FacetValue {
-  facetValue: string;
-  facetValueCode: string;
-  product: number;
-}
 export interface AddItemToActiveOrderRequest {
   customerId: string;
   sellerWorkspaceId: string;
@@ -1008,6 +971,7 @@ export interface AddItemToActiveOrderRequest {
   fullFillmentLocationId?: string;
   poFileId?: string;
   lines: Line[];
+  notes?: Record<string, any>;
 }
 
 export interface Line {
@@ -1238,6 +1202,16 @@ export interface cartSummary {
   totalOrderValue: number;
   grossOrderNumber: number;
 }
+export interface FacetValues {
+  id: number;
+  code: string;
+  name: string;
+  facet: {
+    id: number;
+    code: string;
+    name: string;
+  };
+}
 export interface POLines {
   poFileLinesId?: string;
   errorMessage?: string;
@@ -1275,6 +1249,7 @@ export interface POLines {
     packSize?: number;
     productVariantId?: number;
     assetUrl?: string;
+    facetValues?: FacetValues[];
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -1402,6 +1377,7 @@ export interface PoOrderDetailsResponse {
   customerName: string;
   customerFirmName?: string;
   total: string;
+  ShippingAddress: any;
   totalWithTax: string;
   tax: string;
   discount: string;
@@ -1409,6 +1385,7 @@ export interface PoOrderDetailsResponse {
   discountedPrice: string;
   discountedPriceWithTax: string;
   userType: string;
+  shippingAddress: any;
   userName: string;
   companyName: string;
   orderedBy: string;
@@ -1428,6 +1405,7 @@ export interface PoOrderDetailsResponse {
     parsedOutput: string;
   }[];
   subTotal?: string;
+  notes?: Record<string, any>;
 }
 
 export interface PoDetailsSummaryData {
@@ -1729,9 +1707,10 @@ export interface ProductTitle {
 export interface UpdateOrderRequest {
   workspaceId: string;
   body: {
-    orderId?: string;
+    orderId?: number | string;
     customerId: string;
     lines?: UpdatedLine[];
+    notes?: Record<string, any>;
     poFileId?: string;
     discount?: number;
     discountType?: DiscountType;
@@ -1747,9 +1726,11 @@ export enum ActionIntention {
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
+  orderId?: number;
+  customerId?: string;
   quantity: number;
   orderLineId?: number;
-  unitPrice?: number;
+  unitPrice?: number | null | string;
   discount?: number;
   discountType?: DiscountType;
   operator?: 'minus' | 'add';
@@ -2395,4 +2376,50 @@ export interface CreateTagResponse {
   updatedAt: string;
   isArchived: boolean;
   id: number;
+}
+
+export interface CreateTrailOrderRequest {
+  customerId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface CreateTrailOrderResponse {}
+
+export interface Properties {
+  type: string;
+  minLength?: number;
+  maxLength?: number;
+  properties: Properties;
+  required: string[];
+}
+
+export type OrderNoteProperties = Record<string, Properties>;
+
+export interface JsonSchema {
+  type: string;
+  required?: string[];
+  format?: string;
+  properties?: Record<string, JsonSchema>;
+  maxLength?: number;
+  minLength?: number;
+}
+
+export interface FieldDefinition {
+  required: boolean;
+  type: string;
+  format?: string;
+  constraints?: {
+    maxLength?: number;
+    minLength?: number;
+  };
+}
+
+export type SchemaFields = Record<string, FieldDefinition>;
+
+export interface CreateOrderNoteRequest {
+  sellerWorkspaceId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: JsonSchema;
 }

@@ -91,7 +91,7 @@ import {
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 interface SortBy {
@@ -126,7 +126,6 @@ const traverseTreeData = (data: TreeInput[]): string[] => {
       selectedIds.push(...traverseTreeData(item.TreeData));
     }
   });
-
   return selectedIds;
 };
 
@@ -290,7 +289,7 @@ const Customers: React.FC = () => {
       const { pageNo, pageSize, additionalColumns } = userViewPreference;
       return {
         pageNo: pageNo || 1,
-        pageSize: pageSize || 10,
+        pageSize: pageSize || 20,
         additionalColumns: additionalColumns || [],
       };
     }, [userViewPreference]);
@@ -317,7 +316,7 @@ const Customers: React.FC = () => {
   useEffect(() => {
     switch (selectedTab) {
       case 1:
-        goToGroups();
+        goToGroupSegments();
         break;
       case 2:
         goToSegments();
@@ -475,6 +474,12 @@ const Customers: React.FC = () => {
         (x) => x.selected
       );
 
+    const selectedCFAList: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.cfa]?.filter(
+        (x) => x.selected
+      );
+
     const selectRoutes =
       (appliedFilters?.treeInputItem &&
         traverseTreeData(
@@ -519,6 +524,12 @@ const Customers: React.FC = () => {
         divisionIds: selectedDivisions.map((x) => x.id),
       };
     }
+    if (selectedCFAList?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        cfaIds: selectedCFAList.map((x) => x?.id),
+      };
+    }
 
     if (mobileNumber?.length > 0) {
       payloadObj = { ...payloadObj, searchKey: mobileNumber };
@@ -559,6 +570,7 @@ const Customers: React.FC = () => {
       (selectedCustomers?.length > 0 ||
         selectedRoutes?.length > 0 ||
         selectedDivisions?.length > 0 ||
+        selectedCFAList?.length > 0 ||
         statusCode?.length > 0 ||
         onboardingStatus?.length > 0 ||
         customerCode?.length > 0 ||
@@ -756,8 +768,8 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToSegments();
   };
 
-  const goToGroups = () => {
-    navigateFunctions.navigateToGroups();
+  const goToGroupSegments = () => {
+    navigateFunctions.navigateToGroupSegments();
   };
 
   const goToBeatPlans = () => {
@@ -805,15 +817,32 @@ const Customers: React.FC = () => {
         : 'from customer';
     const textStyle = {
       ...theme.fontConfig.regular,
-      fontSize: 14,
-      color: theme.text.tertiary,
+      fontSize: 16,
+      color: theme.text.primary,
     };
 
     return (
       <div style={styles.addActionSubHeaderContainer}>
-        <div style={textStyle}>{firstText}</div>
-        <Avatar size={24} cfa={true} title={assignedTeamMembers.name} />
-        <div style={textStyle}>{assignedTeamMembers.name}</div>
+        <div
+          style={{
+            fontSize: '16px',
+            ...theme.fontConfig.regular,
+            fontWeight: 400,
+          }}
+        >
+          {firstText}
+        </div>
+        {/* <Avatar size={24} cfa={true} title={assignedTeamMembers.name} /> */}
+        <ZoAvatar title={assignedTeamMembers.name} />
+        <div
+          style={{
+            fontSize: '16px',
+            ...theme.fontConfig.regular,
+            fontWeight: 400,
+          }}
+        >
+          {assignedTeamMembers.name}
+        </div>
       </div>
     );
   };
@@ -1130,8 +1159,9 @@ const Customers: React.FC = () => {
   }, [customerOutstandingResponse]);
 
   useEffect(() => {
-    updateTourItemsThroughNormalFlow(isTourActive, tourDataFromFirebase, 1);
-  }, [tourDataFromFirebase]);
+    if (!isTourActive)
+      updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 1);
+  }, [tourDataFromFirebase, isTourActive]);
 
   const leftContent: HeaderFeatures[] =
     selectedAction ||
@@ -1227,6 +1257,7 @@ const Customers: React.FC = () => {
             }}
             filter={{
               listInputItemOptions: [
+                ListInputItemOptions.cfa,
                 ListInputItemOptions.divisions,
                 // ListInputItemOptions.groups,
                 ListInputItemOptions.customerStatus,
@@ -1239,6 +1270,7 @@ const Customers: React.FC = () => {
               treeInputItemOptions: [
                 TreeInputItemOptions.threadRoutes,
                 TreeInputItemOptions.threadSegments,
+                TreeInputItemOptions.threadCustomerLifeCycleGroups,
               ],
               sales: editIcon,
             }}
@@ -1573,7 +1605,7 @@ const styles = StyleSheet.create({
   addActionSubHeaderContainer: {
     display: 'flex',
     alignItems: 'center',
-    gap: 4,
+    gap: 8,
   },
   buttonStyle: {
     flexDirection: 'row',

@@ -228,7 +228,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
 
   React.useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
-      const data = teamMemberResponse?.data?.filter(
+      const data = teamMemberResponse?.data?.data?.filter(
         (i) => i?.userId !== userId
       );
       setFilteredTeamMembers(data);
@@ -333,7 +333,7 @@ export const AddMembers: React.FC<AddMembersProps> = ({
       fetchCustomersList();
     } else {
       if (searchTerm && searchTerm?.length > 1) {
-        const data = teamMemberResponse?.data?.filter(
+        const data = teamMemberResponse?.data?.data?.filter(
           (i) => i?.userId !== userId
         );
         const filteredList = searchTerm
@@ -350,7 +350,8 @@ export const AddMembers: React.FC<AddMembersProps> = ({
         setFilteredTeamMembers(filteredList ?? []);
       } else {
         const data =
-          teamMemberResponse?.data?.filter((i) => i?.userId !== userId) || [];
+          teamMemberResponse?.data?.data?.filter((i) => i?.userId !== userId) ||
+          [];
         setFilteredTeamMembers(data ?? []);
       }
     }
@@ -459,7 +460,9 @@ export const AddMembers: React.FC<AddMembersProps> = ({
               ))}
             </div>,
           ]}
-          extraMessage={`  Members (${teamMemberResponse?.data?.length ?? 0})`}
+          extraMessage={`  Members (${
+            teamMemberResponse?.data?.data?.length ?? 0
+          })`}
         />
         <AppliedSmartFilterView />
       </div>

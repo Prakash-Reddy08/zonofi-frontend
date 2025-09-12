@@ -1,16 +1,13 @@
 import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
 import {
   ChannelDetails,
-  CustomerScheduleResponse,
   getMobileAppliedFilterByScreen,
   getUserData,
-  getWorkspaceId,
   MobileSiftScreen,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyGetCustomerScheduleQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CustomerItem } from './customer-item';
 import { LegendList } from '@legendapp/list';
 import { useGetThreadsList } from '../../../hooks';
@@ -21,6 +18,8 @@ import { ItemSeparator } from '../list-common/item-separator';
 import { ThreadsListLoader } from '../list-common/threads-list-loader';
 import { ListEmptyComponent } from '../list-common/list-empty-component';
 import { FooterLoader } from '../list-common/footer-loader';
+import { isUndefined } from 'lodash';
+import { useGetSalesCustomers } from './get-sales-customers';
 
 interface CustomersListProps {
   onActiveCheckIn?: () => void;
@@ -33,14 +32,15 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     useRoute<RouteProp<BottomNavigationStackParamList, 'ThreadsScreen'>>();
 
   const loggedInUser = useGetLoggedInUserType();
-  const isSales = loggedInUser === 'sales';
-  const [fetchCustomerSchedule, customerScheduleResponse] =
-    useLazyGetCustomerScheduleQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS)
+  );
+
+  const isSalesList = useMemo(
+    () => loggedInUser === 'sales' && !isUndefined(teamMemberId),
+    [teamMemberId, loggedInUser]
   );
 
   const onRefresh = useCallback(() => {
@@ -48,16 +48,23 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     setTimeout(() => setRefreshing(false), 1000);
   }, []);
 
+  const {
+    customers,
+    fetchSalesCustomer,
+    onSaleListEnd,
+    isSalesCustomerLoading,
+    pageNo,
+    isPageLoading,
+  } = useGetSalesCustomers();
+
   const { fetchThreadsList, isLoadingThreads, threads, isFilterApplied } =
     useGetThreadsList({
       screen: MobileSiftScreen.CUSTOMER_THREADS,
     });
 
-  const getData = ({ refresh }: { refresh: boolean }) => {
-    if (isSales) {
-      if (teamMemberId) {
-        fetchCustomerSchedule({ sellerWorkspaceId: workspaceId, teamMemberId });
-      }
+  const getData = ({ refresh }: { refresh?: boolean }) => {
+    if (isSalesList) {
+      fetchSalesCustomer({ refresh });
     } else {
       fetchThreadsList({ type: ChannelCustomType.CustomerThread, refresh });
     }
@@ -66,7 +73,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   useFocusEffect(
     useCallback(() => {
       getData({ refresh: true });
-    }, [isFilterApplied, appliedFilters])
+    }, [isFilterApplied, appliedFilters, pageNo])
   );
 
   useEffect(() => {
@@ -76,38 +83,12 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   }, [refreshing, params?.refetch]);
 
   const onEndReached = () => {
-    if (!isSales && threads.length !== 0) {
+    if (isSalesList) {
+      onSaleListEnd();
+    } else if (threads.length !== 0) {
       getData({ refresh: false });
     }
   };
-
-  const renderCustomerItem = ({
-    item: {
-      companyName,
-      isActive,
-      name,
-      phone,
-      physicalAddress,
-      id,
-      beatPlanScheduleCustomerId,
-      beatPlanScheduleRouteId,
-    },
-  }: {
-    item: CustomerScheduleResponse;
-  }) => (
-    <CustomerItem
-      varient={'customer'}
-      customerId={id}
-      customerName={name}
-      companyName={companyName}
-      isActive={isActive}
-      mobile={phone}
-      address={physicalAddress}
-      onActiveCheckIn={onActiveCheckIn}
-      beatPlanScheduleCustomerId={beatPlanScheduleCustomerId}
-      beatPlanScheduleRouteId={beatPlanScheduleRouteId}
-    />
-  );
 
   const renderThreadItem = ({
     item: {
@@ -131,28 +112,30 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       latestMessage={latestMessage}
       threadTags={threadTags}
       latestMessageTimeToken={latestMessageTimeToken}
+      onActiveCheckIn={onActiveCheckIn}
     />
   );
 
   if (
-    isSales
-      ? customerScheduleResponse.isUninitialized ||
-        customerScheduleResponse.isFetching ||
-        customerScheduleResponse.isLoading
+    isSalesList
+      ? pageNo === 1 && isSalesCustomerLoading
       : threads.length === 0 && isLoadingThreads
   )
     return <ThreadsListLoader />;
 
-  if (isSales)
+  if (isSalesList)
     return (
       <LegendList
-        data={customerScheduleResponse.data?.data || []}
+        data={customers}
         estimatedItemSize={180}
-        renderItem={renderCustomerItem}
+        renderItem={renderThreadItem}
         keyExtractor={(item) => item.id}
         ItemSeparatorComponent={ItemSeparator}
         ListEmptyComponent={<ListEmptyComponent />}
         recycleItems
+        onEndReachedThreshold={0.5}
+        onEndReached={onEndReached}
+        ListFooterComponent={<FooterLoader isLoading={isPageLoading} />}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }

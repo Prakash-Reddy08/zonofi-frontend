@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import {
   CustomerStackNavProps,
@@ -18,7 +18,6 @@ import {
   TouchableEvent,
   ZONOAPPROUTES,
   Divider,
-  SuccessModal,
 } from '@zonofi/zono-app';
 import {
   isIos,
@@ -27,19 +26,13 @@ import {
   nameLenValidation,
   valueRequired,
 } from '@zonofi/common';
-import { upperCase } from 'lodash';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const AddCustomerScreen: React.FC<
   CustomerStackNavProps<'AddCustomerScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const { subHeaderText } = useGetHeaderText();
   const inputRef = useRef<AnimatedTextInputRef>(null);
-  const successRef = useRef<BottomSheetModal>(null);
-
-  const onCustomerSuccess = () => {
-    successRef.current?.present();
-  };
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -105,7 +98,7 @@ export const AddCustomerScreen: React.FC<
     onAddCustomerPress,
     hasBothDefaultCfasAndDivision,
     isLoading,
-  } = useAddCustomer({ onCustomerSuccess });
+  } = useAddCustomer(route?.params ?? {});
 
   const validateCustomerForm = (): boolean => {
     const { contactName, companyName, mobile, customerCode } = newCustomerInfo;
@@ -128,7 +121,9 @@ export const AddCustomerScreen: React.FC<
       <TopHeader
         headerText={Strings.CUSTOMER_ADD}
         onCrossPress={onGoBack}
-        subHeaderText={subHeaderText}
+        subHeaderText={
+          route?.params?.route ? route?.params?.route?.name : subHeaderText
+        }
         truncateText={false}
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
@@ -142,85 +137,95 @@ export const AddCustomerScreen: React.FC<
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {upperCase(Strings.CUSTOMER_DETAILS)}
+          {Strings.CUSTOMER_DETAILS.toUpperCase()}
         </Text>
 
-        <View
-          style={[
-            globalStyles.pH12,
-            globalStyles.pT20,
-            globalStyles.pB20,
-            globalStyles.borderRd12,
-            globalStyles.mB24,
-            { backgroundColor: colors['lightTheme'].white },
-          ]}
+        <KeyboardAwareScrollView
+          enableOnAndroid
+          extraScrollHeight={20}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          // contentContainerStyle={[globalStyles.flexGrow1, globalStyles.p16]}
         >
-          {inputs.map((item, index) => (
-            <AnimatedTextInput
-              key={item.key}
-              ref={inputRef}
-              value={newCustomerInfo[item.key as keyof typeof newCustomerInfo]}
-              label={`${item.label}`}
-              onChangeText={(text) => {
-                onChangeText(text, item.key);
-              }}
-              onValidate={(isValid) => {
-                if (isValid === errors[item.key as keyof typeof errors]) {
-                  onValidateError(isValid, item.key);
-                }
-              }}
-              placeholder={item?.placeholder}
-              placeholderTextColor={colors['lightTheme'].ashGray}
-              textInputheight={isIos() ? 28 : 50}
-              maxLength={item?.maxLength}
-              containerStyle={[
-                globalStyles.width100,
-                globalStyles.alignSelfCenter,
-                item.multiline ? null : globalStyles.height55,
-                globalStyles.pV0,
-                index !== inputs.length - 1 && globalStyles.mB24,
-              ]}
-              keyboardType={item.keyboardType}
-              displayError={true}
-              prefix={item?.prefix || ''}
-              prefixTextStyle={[
-                globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-              validationRules={item.validationRules}
-              labelText={globalStyles.ttHovesMedium14.fontFamily}
-              bordercolor={colors['lightTheme'].dimGray}
-              labeltextColor={colors['lightTheme'].textSecondary}
-              textFontStyle={globalStyles.ttHovesMedium16}
-              displayErrorTop={globalStyles.mT2}
-              errorTextStyle={[
-                globalStyles.ttHovesMedium12,
-                globalStyles.textAlignLeft,
-                { color: colors['lightTheme'].danger },
-              ]}
-              needErrorIcon
-              requireCount={item.requireCount}
-              multiline={item.multiline}
-            />
-          ))}
-          <TouchableEvent
-            onPress={() =>
-              navigation.navigate(ZONOAPPROUTES.ADDRESS_LOCATION_SCREEN)
-            }
-            style={[globalStyles.flexRowAlCenter, globalStyles.mT10]}
+          <View
+            style={[
+              globalStyles.pH12,
+              globalStyles.pT20,
+              globalStyles.pB20,
+              globalStyles.borderRd12,
+              globalStyles.mB24,
+              { backgroundColor: colors['lightTheme'].white },
+            ]}
           >
-            <SVGS.CurrentLocationMarker />
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                globalStyles.mL4,
-                { color: colors['lightTheme'].brandiesBlue },
-              ]}
+            {inputs.map((item, index) => (
+              <AnimatedTextInput
+                key={item.key}
+                ref={inputRef}
+                value={
+                  newCustomerInfo[item.key as keyof typeof newCustomerInfo]
+                }
+                label={`${item.label}`}
+                onChangeText={(text) => {
+                  onChangeText(text, item.key);
+                }}
+                onValidate={(isValid) => {
+                  if (isValid === errors[item.key as keyof typeof errors]) {
+                    onValidateError(isValid, item.key);
+                  }
+                }}
+                placeholder={item?.placeholder}
+                placeholderTextColor={colors['lightTheme'].ashGray}
+                textInputheight={isIos() ? 28 : 50}
+                maxLength={item?.maxLength}
+                containerStyle={[
+                  globalStyles.width100,
+                  globalStyles.alignSelfCenter,
+                  item.multiline ? null : globalStyles.height55,
+                  globalStyles.pV0,
+                  index !== inputs.length - 1 && globalStyles.mB24,
+                ]}
+                keyboardType={item.keyboardType}
+                displayError={true}
+                prefix={item?.prefix || ''}
+                prefixTextStyle={[
+                  globalStyles.ttHovesMedium16,
+                  { color: colors['lightTheme'].textPrimary },
+                ]}
+                validationRules={item.validationRules}
+                labelText={globalStyles.ttHovesMedium14.fontFamily}
+                bordercolor={colors['lightTheme'].dimGray}
+                labeltextColor={colors['lightTheme'].textSecondary}
+                textFontStyle={globalStyles.ttHovesMedium16}
+                displayErrorTop={globalStyles.mT2}
+                errorTextStyle={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.textAlignLeft,
+                  { color: colors['lightTheme'].danger },
+                ]}
+                needErrorIcon
+                requireCount={item.requireCount}
+                multiline={item.multiline}
+              />
+            ))}
+            <TouchableEvent
+              onPress={() =>
+                navigation.navigate(ZONOAPPROUTES.ADDRESS_LOCATION_SCREEN)
+              }
+              style={[globalStyles.flexRowAlCenter, globalStyles.mT10]}
             >
-              {Strings.USE_MY_CURRENT_LOCATION}
-            </Text>
-          </TouchableEvent>
-        </View>
+              <SVGS.CurrentLocationMarker />
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.mL4,
+                  { color: colors['lightTheme'].brandiesBlue },
+                ]}
+              >
+                {Strings.USE_MY_CURRENT_LOCATION}
+              </Text>
+            </TouchableEvent>
+          </View>
+        </KeyboardAwareScrollView>
         <View
           style={[
             globalStyles.posAbsolute,
@@ -244,20 +249,6 @@ export const AddCustomerScreen: React.FC<
           />
         </View>
       </View>
-      <SuccessModal
-        ref={successRef}
-        primaryText={Strings.CUSTOMER_CREATION_SUCCESS}
-        secondaryText={Strings.REACH_OUT_TO_HEAD_OFFICE}
-        primaryBtn={{
-          text: Strings.BACK_TO_THREADS,
-          onPress: () =>
-            // @ts-ignore
-            navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-              screen: ZONOAPPROUTES.THREAD_SCREEN,
-              params: { refetch: true },
-            }),
-        }}
-      />
     </ScreenWrapper>
   );
 };

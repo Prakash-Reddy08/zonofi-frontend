@@ -9,7 +9,7 @@ const RemoteApp = React.lazy(() =>
   })
 );
 
-export const CommsWebAppScreen: React.FC = () => {
+const CommsWebAppScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 

@@ -1,13 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import './home-screen-new.scss';
-import { ChartSkeleton, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  ChartSkeleton,
+  CustomSvg,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { LinearProgress } from '@mui/material';
 import { ChecklistCards } from './components/checklist-cards';
 import { useHomeScreenNew } from './hooks/use-home-screen-new';
-import { OnboardingPopup } from '../../Onboarding-Popup/onboarding-popup';
+import { WelcomeSplashScreenModal } from '../welcome-splash-screen/welcome-spash-screen';
+import { useNavigate } from 'react-router-dom';
 import {
-  getTourDataFromFirbase,
+  dispatch,
+  updateActiveTourModuleIndex,
+  updateActiveTourTooltipIndex,
+  updateIsTourActive,
+  updateActiveChecklistItemIndex,
   useAppSelector,
+  getSpashScreenWelcomeModal,
+  updateSpashScreenWelcomeModal,
 } from '@zonofi/seller-rtk-store';
 
 export interface HomeScreenNewProps {
@@ -19,52 +31,26 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   newSellerName,
   isLoading,
 }) => {
-  const { onResetTour, calculateCompletionPercentage } = useHomeScreenNew();
+  const { calculateCompletionPercentage } = useHomeScreenNew();
 
-  // const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const showSplashScreenWelcomeModal = useAppSelector(
+    getSpashScreenWelcomeModal
+  );
 
-  // const [showPopup, setShowPopup] = useState<boolean>(false);
-
-  // useEffect(() => {
-  //   if (
-  //     tourDataFromFirebase &&
-  //     tourDataFromFirebase?.length > 0 &&
-  //     tourDataFromFirebase?.every((i) => i?.status === 'pending')
-  //   ) {
-  //     setShowPopup(true);
-  //   } else {
-  //     setShowPopup(false);
-  //   }
-  // }, [tourDataFromFirebase]);
+  // const [showPopup, setShowPopup] = useState(() => {
+  //   const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
+  //   return !hasSeenPopup;
+  // });
 
   // const handleClosePopup = () => {
   //   setShowPopup(false);
+  //   localStorage.setItem('hasSeenOnboardingPopup', 'true');
   // };
-
-  const [showPopup, setShowPopup] = useState(() => {
-    const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
-    return !hasSeenPopup;
-  });
-
-  const handleClosePopup = () => {
-    setShowPopup(false);
-    localStorage.setItem('hasSeenOnboardingPopup', 'true');
-  };
+  const navigate = useNavigate();
 
   return (
     <div className="home-screen-new-wrapper">
-      {showPopup && (
-        <OnboardingPopup
-          onClose={handleClosePopup}
-          newSellerName={newSellerName}
-        />
-      )}
-
-      <div
-        className={`home-screen-new primary-font-regular ${
-          showPopup ? 'blurred-content' : ''
-        }`}
-      >
+      <div className={`home-screen-new primary-font-regular`}>
         <div className="home-screen-new-header">
           <span className="home-screen-new-header-heading primary-font-semibold">
             {`Hello, ${newSellerName}.`}
@@ -94,7 +80,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
             </div>
             {isLoading ? (
               <div className="home-screen-new-container-body-loader">
-                <ChartSkeleton />
                 <ChartSkeleton />
                 <ChartSkeleton />
                 <ChartSkeleton />
@@ -151,6 +136,24 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           </div>
         </div>
       </div>
+      {showSplashScreenWelcomeModal && (
+        <WelcomeSplashScreenModal
+          open={showSplashScreenWelcomeModal}
+          onClose={() => {
+            dispatch(updateSpashScreenWelcomeModal(false));
+          }}
+          secondaryButton={{
+            onPress: () => {
+              dispatch(updateSpashScreenWelcomeModal(false));
+              dispatch(updateIsTourActive(true));
+              dispatch(updateActiveTourTooltipIndex(0));
+              dispatch(updateActiveTourModuleIndex(0));
+              dispatch(updateActiveChecklistItemIndex(0));
+              navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+            },
+          }}
+        />
+      )}
     </div>
   );
 };

@@ -29,6 +29,12 @@ const ProductsUpload = lazy(() =>
 const CustomersUpload = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.CustomersUpload }))
 );
+const CfasUpload = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.CFAUpload }))
+);
+const DivisionsUpload = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.DivisionsUpload }))
+);
 const ErpProductsUploadBatchDetails = lazy(() =>
   import('../../../screens').then((m) => ({
     default: m.ErpProductsUploadBatchDetails,
@@ -40,13 +46,31 @@ const ErpCustomersUploadBatchDetails = lazy(() =>
   }))
 );
 const SurveyScreen = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.SurveyScreen }))
+  import('../../../screens/survey-screen/survey-screen').then((m) => ({
+    default: m.SurveyScreen,
+  }))
 );
 const SurveyDetailsScreen = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.SurveyDetailsScreen }))
+  import('../../../screens/survey-details-screen/survey-details-screen').then(
+    (m) => ({ default: m.SurveyDetailsScreen })
+  )
 );
 const SurveyCreateScreen = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.SurveyCreateScreen }))
+  import('../../../screens/survey-creator-screen/survey-creator-screen').then(
+    (m) => ({ default: m.SurveyCreateScreen })
+  )
+);
+const BeatUpload = lazy(() =>
+  import('../../../screens/beat-upload/beat-upload').then((m) => ({
+    default: m.BeatUpload,
+  }))
+);
+const CampaignJTBDCreation = lazy(() =>
+  import(
+    '../../../screens/campaign-jtbd-creation/campaign-jtbd-creation/campaign-jtbd-creation'
+  ).then((m) => ({
+    default: m.CampaignJTBDCreation,
+  }))
 );
 
 const nonDistrubutorRoutes = [
@@ -74,6 +98,16 @@ const nonDistrubutorRoutes = [
     value: ALL_ROUTES.PRODUCTS_UPLOAD.path,
     element: ProductsUpload,
     permissions: ALL_ROUTES.PRODUCTS_UPLOAD.permissions,
+  },
+  {
+    value: ALL_ROUTES.CFA_UPLOAD.path,
+    element: CfasUpload,
+    permissions: ALL_ROUTES.CFA_UPLOAD.permissions,
+  },
+  {
+    value: ALL_ROUTES.DIVISION_UPLOAD.path,
+    element: DivisionsUpload,
+    permissions: ALL_ROUTES.DIVISION_UPLOAD.permissions,
   },
   {
     value: ALL_ROUTES.CUSTOMERS_UPLOAD.path,
@@ -114,6 +148,16 @@ const nonDistrubutorRoutes = [
     value: ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path,
     element: SalesMemberDetailsFromReportScreen,
     permissions: ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.permissions,
+  },
+  {
+    value: ALL_ROUTES.BEAT_UPLOAD_SCREEN.path,
+    element: BeatUpload,
+    permissions: ALL_ROUTES.BEAT_UPLOAD_SCREEN.permissions,
+  },
+  {
+    value: ALL_ROUTES.CAMPAIGN_JTBD_CREATION.path,
+    element: CampaignJTBDCreation,
+    permissions: ALL_ROUTES.CAMPAIGN_JTBD_CREATION.permissions,
   },
 ];
 

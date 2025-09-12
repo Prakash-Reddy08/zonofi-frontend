@@ -1,8 +1,4 @@
-import { MessageEnvelope } from '@zonofi/common';
-import {
-  DocumentRequest,
-  RedingtonMediaRequest,
-} from '@zonofi/seller-rtk-store';
+import { FileParams, MessageEnvelope } from '@zonofi/common';
 
 // CONVERSATION
 export interface ConversationProps {
@@ -101,18 +97,6 @@ export interface MessageTemplateProps {
   >;
   timetoken?: string;
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
-}
-
-export type GenerateLinkParams =
-  | Omit<DocumentRequest, 'workspaceId'>
-  | Omit<RedingtonMediaRequest, 'workspaceId'>
-  | undefined;
-
-export interface FileParams {
-  link?: string;
-  filename?: string;
-  caption?: string;
-  generateLinkParams: GenerateLinkParams;
 }
 
 export interface ImageViewProps extends FileParams {

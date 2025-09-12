@@ -15,6 +15,8 @@ import {
   Schemes,
   SchemesRequest,
   CreateSchemeDiscountRequest,
+  CreateTrailSchemeResponse,
+  CreateTrailSchemeRequest,
 } from './model';
 
 export const schemesApi = Api.injectEndpoints({
@@ -151,6 +153,26 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
     }),
+    updateProductScheme: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/scheme/v2/update/${arg?.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
+          method: 'POST',
+          body: arg?.payload,
+        };
+      },
+    }),
+    createTrailScheme: builder.mutation<
+      CreateTrailSchemeResponse,
+      CreateTrailSchemeRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/scheme/productdiscount/trial/${arg.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
@@ -159,4 +181,6 @@ export const {
   useCreateProductDiscountMutation,
   useLazyGetSchemeQuery,
   useGetAllSchemesMutation,
+  useCreateTrailSchemeMutation,
+  useUpdateProductSchemeMutation,
 } = schemesApi;

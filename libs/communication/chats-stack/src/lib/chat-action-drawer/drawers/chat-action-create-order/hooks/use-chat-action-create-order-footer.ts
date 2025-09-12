@@ -1,6 +1,7 @@
 import {
   getChatActionDrawer,
   getCurrentChannel,
+  getIsJTBDTourActive,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   PoFile,
@@ -24,6 +25,7 @@ export const useChatActionCreateOrderFooter = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
   const { entityId: orderId, orderStatus } = actionDrawer;
   const popupRef = useRef<PopupActions>(null);
 
@@ -105,6 +107,7 @@ export const useChatActionCreateOrderFooter = ({
     }
   }, [updatePOFileAPIResponse]);
   return {
+    isJtbdTourActive,
     discountInputValue,
     setDiscountInputVaue,
     discountType,

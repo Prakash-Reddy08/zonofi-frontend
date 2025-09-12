@@ -70,7 +70,6 @@ import {
   updateAllAssignedCustomers,
 } from './slice';
 import { dispatch } from '../root';
-import { getQueryParams } from '../helpers';
 import {
   ListInputItemOptions,
   TreeInputItemOptions,
@@ -79,6 +78,7 @@ import {
   mapDataToInputItems,
 } from '../filter';
 import { traverseFilterTree } from './helpers';
+import { getQueryParams } from '@zonofi/common';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -160,6 +160,8 @@ export const customersApi = Api.injectEndpoints({
               customerSegment = [],
               divisions = [],
               routes = [],
+              cfa = [],
+              customerLifeCycleGroups = [],
             } = data || {};
             const divisionsInputItems = divisions.map(({ id, name }) => ({
               id,
@@ -183,6 +185,19 @@ export const customersApi = Api.injectEndpoints({
                 key: TreeInputItemOptions.threadSegments,
               })
             );
+            const cfaInputItems = mapDataToInputItems(
+              cfa,
+              'id',
+              'supplierName'
+            );
+
+            dispatch(
+              addListInputItems({
+                inputItems: cfaInputItems,
+                key: ListInputItemOptions.cfa,
+              })
+            );
+
             const routesInput = traverseFilterTree(routes, 'Routes');
             dispatch(
               addTreeInputItems({
@@ -190,8 +205,18 @@ export const customersApi = Api.injectEndpoints({
                 key: TreeInputItemOptions.threadRoutes,
               })
             );
+            const customerLifeCycleGroupsInput = traverseFilterTree(
+              customerLifeCycleGroups,
+              'Lifecycle'
+            );
+            dispatch(
+              addTreeInputItems({
+                inputItems: customerLifeCycleGroupsInput,
+                key: TreeInputItemOptions.threadCustomerLifeCycleGroups,
+              })
+            );
           })
-          .catch((error) => console.log('thread filter error', error));
+          .catch((error) => console.log('customer filter error', error));
       },
     }),
 
@@ -610,6 +635,15 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getTeamMemberCustomers: builder.query<any, any>({
+      query(args) {
+        return {
+          url: `hub/orgs/api/team-member/customers`,
+          params: args.params,
+          method: 'GET',
+        };
+      },
+    }),
     getAllAssignedCustomers: builder.query<
       AllCustomersAssignedResponse,
       AllCustomersAssignedParams
@@ -777,7 +811,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: `/hub/reports/api/v1/customer-outstanding-report`,
+          url: `/hub/reports/api/v1/customer-metrics-report`,
           method: 'POST',
           params: args.params,
           body: args.body,
@@ -828,6 +862,7 @@ export const {
   useInitiateCustomerListDownloadMutation,
   useLazyDownloadedCustomersHistoryQuery,
   useLazyDownloadGeneratedCustomerListQuery,
+  useLazyGetTeamMemberCustomersQuery,
   useAddCustomersMutation,
   useLazyGetCustomerFilterQuery,
   useCreateNewCustomerMutation,

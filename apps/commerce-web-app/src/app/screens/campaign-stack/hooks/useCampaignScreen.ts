@@ -6,11 +6,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
-import {
-  CFA_COMMERCE_APP_ROUTES,
-  SHARED_SVGS,
-  finService,
-} from '@zonofi/shared';
+import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import {
   ListInputItemOptions,
@@ -40,11 +36,23 @@ import {
   getAllConnectedWabaAccounts,
   useLazyGetConnectedUsersDataApiQuery,
   ScreenNameEnums,
+  getIsTourActive,
+  getActiveTourTooltipIndex,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
+  updateShowChecklistCompletionModal,
+  updateActiveTourTooltipIndex,
+  useDeleteCampaignMutation,
+  getUserPermissions,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
 import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 export const useCampaingScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -58,6 +66,7 @@ export const useCampaingScreen = () => {
     getUserViewPreferenceResponse,
     pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.CAMPAIGN_LIST);
+  const userPermissions = useAppSelector(getUserPermissions);
 
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
@@ -106,10 +115,16 @@ export const useCampaingScreen = () => {
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DAY_WISE)
   );
 
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
   const [openCreateCampaign, setOpenCreateCampaign] = useState(false);
+  const [viewCampaignGraph, setViewCampaignGraph] = useState<boolean>(false);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
@@ -119,6 +134,16 @@ export const useCampaingScreen = () => {
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.TEMPLATE_VIEW
   );
+
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
+
+  const [deleteCampaign, deleteCampaignResponse] = useDeleteCampaignMutation();
 
   const columns = useReactTableCell(
     campaignConfig,
@@ -136,9 +161,7 @@ export const useCampaingScreen = () => {
   const navigate = useNavigate();
 
   const getBaseUrl = () => {
-    return getConfigValue('APP_ENV') === 'PROD'
-      ? 'https://mobile.zotok.ai'
-      : 'https://mobile-qa.zotok.ai';
+    return getConfigValue('BUYER_APP');
   };
 
   const shareUrll = (campaignId: string, name: string) => {
@@ -190,10 +213,23 @@ export const useCampaingScreen = () => {
   };
 
   useEffect(() => {
+    if (deleteCampaignResponse?.isSuccess) {
+      getAllCampaignList();
+    }
+  }, [deleteCampaignResponse]);
+
+  useEffect(() => {
     if (connectedWabaAccounts.length === 0) {
       getConnectedWabaWahaAccounts({ sellerWorkspaceId: workspaceId });
     }
   }, []);
+
+  const deleteCampaignItem = (campaignId: string) => {
+    deleteCampaign({
+      workspaceId: workspaceId,
+      campaignId: campaignId,
+    });
+  };
 
   // useEffect(() => {
   //   finService.trackEvent('campaign-list-view');
@@ -207,6 +243,23 @@ export const useCampaingScreen = () => {
               {
                 text: 'Resend ',
                 onClick: (campaignId, name) => {
+                  if (isTourActive) {
+                    if (activeTourStepIndex === 10) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                      );
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (item) => item?.order === activeChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                    }
+                  } else {
+                    updateTourItemsThroughNormalFlow(
+                      false,
+                      tourDataFromFirebase,
+                      9
+                    );
+                  }
                   setCampaignId(campaignId);
                   onClickPublish(campaignId);
                 },
@@ -221,6 +274,23 @@ export const useCampaingScreen = () => {
           },
           icon: SHARED_SVGS.ShareIcon,
         },
+        {
+          text: 'Delete',
+
+          onClick: (campaignId: string, name: string) => {
+            setWarningModal({
+              open: true,
+              heading: `Delete Campaign`,
+              description: `Are you sure you want to delete ${name} campaign`,
+
+              onClick: () => {
+                deleteCampaignItem(campaignId);
+              },
+              varient: 'delete',
+            });
+          },
+          icon: SHARED_SVGS.DeleteNewIcon,
+        },
       ],
       optionsForNotPublished: [
         ...(isUserPermittedToPublishCampaign && customersCount > 0
@@ -228,6 +298,23 @@ export const useCampaingScreen = () => {
               {
                 text: 'Publish ',
                 onClick: (campaignId, name) => {
+                  if (isTourActive) {
+                    if (activeTourStepIndex === 10) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                      );
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (item) => item?.order === activeChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                    }
+                  } else {
+                    updateTourItemsThroughNormalFlow(
+                      false,
+                      tourDataFromFirebase,
+                      9
+                    );
+                  }
                   setCampaignId(campaignId);
                   onClickPublish(campaignId);
                 },
@@ -242,6 +329,23 @@ export const useCampaingScreen = () => {
             shareUrll(campaignId, name);
           },
           icon: SHARED_SVGS.ShareIcon,
+        },
+        {
+          text: 'Delete',
+
+          onClick: (campaignId: string, name: string) => {
+            setWarningModal({
+              open: true,
+              heading: `Delete Campaign`,
+              description: `Are you sure you want to delete ${name} campaign`,
+
+              onClick: () => {
+                deleteCampaignItem(campaignId);
+              },
+              varient: 'delete',
+            });
+          },
+          icon: SHARED_SVGS.DeleteNewIcon,
         },
       ],
     };
@@ -506,5 +610,9 @@ export const useCampaingScreen = () => {
     searchKey,
     setCampaignId,
     updatePreferences,
+    warningModal,
+    setWarningModal,
+    setViewCampaignGraph,
+    viewCampaignGraph,
   };
 };

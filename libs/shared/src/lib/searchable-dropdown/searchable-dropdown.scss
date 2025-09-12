@@ -6,31 +6,14 @@
 
   &__input-container {
     position: relative;
-    // border-radius: 6px;
-    // border: 1px solid #d9d9d9;
-    background-color: white;
-    overflow: hidden;
-
-    // &:hover {
-    //   border: 1px solid #000;
-    // }
-
-    // &:focus {
-    //   border: 1px solid #32a7e8;
-    // }
-  }
-
-  &__input {
-    width: 100%;
-    padding: 10px 12px;
-    border: none;
-    font-size: 16px;
-    outline: none;
     border-radius: 6px;
     border: 1px solid #d9d9d9;
-    box-sizing: border-box;
-    font-family: 'Seogoe-UI-VF';
-
+    background-color: white;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 12px;
     &:focus {
       border: 1px solid #32a7e8;
     }
@@ -38,7 +21,15 @@
     &:hover {
       border: 1px solid #000;
     }
+  }
 
+  &__input {
+    width: 100%;
+    border: none;
+    font-size: 16px;
+    outline: none;
+    font-family: 'Seogoe-UI-VF';
+    flex: 1;
     &:focus::placeholder {
       color: #bfbfbf;
     }
@@ -55,20 +46,8 @@
     }
   }
 
-  &__toggle-button {
-    position: absolute;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    padding: 0 0.75rem;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-  }
-
   &__toggle-icon {
+    cursor: pointer;
     width: 20px;
     height: 20px;
     color: #4a5568;

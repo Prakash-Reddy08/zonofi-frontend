@@ -14,8 +14,11 @@ import { customersSlice } from '../customers';
 import { divisionSlice } from '../division/slice';
 import { configSlice } from '../config';
 import { tripSlice } from '../trip';
+import { tourSlice } from '../tour';
 import { store as signupStore } from './signupStore';
 import createDebugger from 'redux-flipper';
+import { jtbdTourSlice } from '../jtbd-3.0';
+import { commonDataSlice } from '../common';
 
 // ✅ Redux Persist Config
 const persistConfig = {
@@ -30,6 +33,9 @@ const persistConfig = {
     divisionSlice.name,
     configSlice.name,
     tripSlice.name,
+    tourSlice.name,
+    jtbdTourSlice.name,
+    commonDataSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
   // stateReconciler: autoMergeLevel2,

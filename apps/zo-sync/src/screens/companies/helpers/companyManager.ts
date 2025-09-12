@@ -21,15 +21,17 @@ export const processCompanies = async (
   activeCompanyGUID: string,
   pref: any
 ) => {
-  // Get all company names from Tally API response
-  const tallyCompanyNames = new Set([
-    ...fetchedCompanies.map((company) => company.name),
-    ...fetchedActiveCompanies.map((company) => company.name),
+  // Get all companies from Tally API response
+  const tallyCompanies = new Set([
+    ...fetchedCompanies.map((company) => `${company.name}-${company.guid}`),
+    ...fetchedActiveCompanies.map(
+      (company) => `${company.name}-${company.guid}`
+    ),
   ]);
 
   // Find companies that exist in preferences but not in Tally API
   const disconnectedCompanies = existingCompanies
-    .filter((company) => !tallyCompanyNames.has(company.name))
+    .filter((company) => !tallyCompanies.has(`${company.name}-${company.guid}`))
     .map((company) => ({
       ...company,
       id: company.guid || `disconnected-${company.name}`,
@@ -39,15 +41,19 @@ export const processCompanies = async (
   // Combine new companies from Tally API
   const newCompanies = [...fetchedCompanies, ...fetchedActiveCompanies];
 
-  // Create a map of existing companies by GUID
+  // Create a map of existing companies using composite key (name-guid) to preserve all companies
   const existingCompaniesMap = new Map(
-    existingCompanies.map((company) => [company.guid, company])
+    existingCompanies.map((company) => [
+      `${company.name}-${company.guid}`,
+      company,
+    ])
   );
 
   // Add new companies to the map, preserving existing ones
   newCompanies.forEach((company) => {
-    if (!existingCompaniesMap.has(company.guid)) {
-      existingCompaniesMap.set(company.guid, company);
+    const companyIdentifier = `${company.name}-${company.guid}`;
+    if (!existingCompaniesMap.has(companyIdentifier)) {
+      existingCompaniesMap.set(companyIdentifier, company);
     }
   });
 
@@ -64,6 +70,7 @@ export const processCompanies = async (
       companyGuid: activeCompanyGUID,
       companyNames: allCompanies.map((company) => company.name),
       companies: allCompanies,
+      disconnectedCompanies: disconnectedCompanies,
     },
   });
 
@@ -75,16 +82,18 @@ export const processCompanies = async (
       companyGuid: activeCompanyGUID,
       companyNames: allCompanies.map((company) => company.name),
       companies: allCompanies,
+      disconnectedCompanies: disconnectedCompanies,
     })
   );
 
-  // Create a map of companies by GUID to ensure uniqueness
+  // Create a map of companies using composite key to ensure uniqueness while preserving all companies
   const companiesMap = new Map<string, Company>();
 
   // Add active companies
   fetchedActiveCompanies.forEach((company) => {
     if (company.guid) {
-      companiesMap.set(company.guid, {
+      const companyIdentifier = `${company.name}-${company.guid}`;
+      companiesMap.set(companyIdentifier, {
         ...company,
         status: company.name === previousCompanyName ? 'Connected' : 'Active',
       });
@@ -93,18 +102,25 @@ export const processCompanies = async (
 
   // Add inactive companies
   fetchedCompanies.forEach((company) => {
-    if (company.guid && !companiesMap.has(company.guid)) {
-      companiesMap.set(company.guid, {
-        ...company,
-        status: 'Inactive',
-      });
+    if (company.guid) {
+      const companyIdentifier = `${company.name}-${company.guid}`;
+      if (!companiesMap.has(companyIdentifier)) {
+        companiesMap.set(companyIdentifier, {
+          ...company,
+          status:
+            company.name === previousCompanyName ? 'Connected' : 'Inactive',
+        });
+      }
     }
   });
 
   // Add disconnected companies
   disconnectedCompanies.forEach((company) => {
-    if (company.guid && !companiesMap.has(company.guid)) {
-      companiesMap.set(company.guid, company);
+    if (company.guid) {
+      const companyIdentifier = `${company.name}-${company.guid}`;
+      if (!companiesMap.has(companyIdentifier)) {
+        companiesMap.set(companyIdentifier, company);
+      }
     }
   });
 

@@ -49,6 +49,7 @@ export interface RecentThreadSearcList {
 
 export interface CommsState {
   channelGroups: string[];
+  zoaiChannel: string;
   channels: Record<string, ChannelDetails>;
   appChannels: Record<string, ChannelDetails>;
   waChannels: Record<string, ChannelDetails>;
@@ -79,6 +80,7 @@ export interface CommsState {
 
 export const initialCommsState: CommsState = {
   channelGroups: [],
+  zoaiChannel: '',
   channels: {},
   appChannels: {},
   waChannels: {},
@@ -261,26 +263,13 @@ export const commsSlice = createSlice({
         const updatedData = { ...(oldData || {}), ...newData };
         if (updatedData.channelType === 'C')
           updatedData.type = ChannelTypeEnum.CUSTOMERTHREAD;
-        const {
-          type,
-          channelName,
-          channelSubType,
-          customerId = '',
-        } = updatedData;
+        const { type, customerId = '' } = updatedData;
 
         const targetState =
-          channelName === 'zo.ai'
-            ? state.zoai
-            : type === ChannelTypeEnum.APP
-            ? state.appChannels
-            : channelSubType === 'WA'
-            ? state.waChannels
-            : type === ChannelTypeEnum.CUSTOMERTHREAD
+          type === ChannelTypeEnum.CUSTOMERTHREAD
             ? state.customerThreads
             : type === ChannelTypeEnum.ISSUETHREAD
             ? state.issueThreads
-            : type === ChannelTypeEnum.GROUPTHREAD
-            ? state.groupThreads
             : state.channels;
 
         if (JSON.stringify(targetState[cId]) !== JSON.stringify(updatedData))
@@ -379,6 +368,9 @@ export const commsSlice = createSlice({
     updateChannelGroups(state, action: PayloadAction<string[]>) {
       state.channelGroups = action.payload;
     },
+    updateZoaiChannel(state, action: PayloadAction<string>) {
+      state.zoaiChannel = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -445,11 +437,6 @@ export const commsSlice = createSlice({
         state.whatsappTemplateData = action.payload;
       }
     );
-    builder.addMatcher(
-      communicationApi.endpoints.getUserChannelGroups.matchFulfilled,
-      (state, action) =>
-        commsSlice.caseReducers.updateChannelGroups(state, action)
-    );
   },
 });
 
@@ -476,6 +463,8 @@ export const {
   updateGreaterThanChannelsFetchedForNotFoundChannel,
   updateLessThanChannelsFetchedForNotFoundChannel,
   removeCustomerThreads,
+  updateChannelGroups,
+  updateZoaiChannel,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -638,7 +627,7 @@ export const getIsSessionStarted = createSelector(
 
 export const getZoeyChannel = createSelector(
   getCommsSliceState,
-  (state) => Object.keys(state.zoai)?.[0]
+  (state) => state.zoaiChannel
 );
 
 export const getCommonThreads = createSelector(

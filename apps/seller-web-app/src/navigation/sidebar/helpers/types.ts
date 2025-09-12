@@ -1,4 +1,5 @@
-import { SidebarIcons, FIN_EVENTS } from '@zonofi/shared';
+import { SidebarIcons } from '@zonofi/shared';
+import { FIN_EVENTS } from '@zonofi/seller-rtk-store';
 
 type SidebarPath = string | ((val: string) => string);
 
@@ -27,6 +28,7 @@ export interface SecondarySidebarItem {
   section?: SecondarySidebarSections;
   trackFinEvent?: FIN_EVENTS;
   activePaths: string[];
+  isHidden?: boolean;
 }
 
 type SalesItemsKeys =
@@ -39,11 +41,13 @@ type SalesItemsKeys =
   | 'invoices'
   | 'payments'
   | 'ledgers'
+  | 'fieldOps'
   | 'channels'
   | 'schemes'
   | 'pricelist'
   | 'returns'
-  | 'surveys';
+  | 'surveys'
+  | 'grow';
 
 type ReportKey =
   | 'customerAnalysis'

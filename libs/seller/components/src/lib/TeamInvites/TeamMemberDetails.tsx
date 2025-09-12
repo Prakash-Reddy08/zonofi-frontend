@@ -97,13 +97,13 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             ?.map((x) => (x?.title === 'CFA' ? 'Admin' : x?.title))
             ?.filter((y) => y?.length > 0)
         : ['Member'],
-    type: teamMember?.userType,
+    type: teamMember?.userType as UserType,
   });
   const [isEmailEdit, setIsEmailEdit] = useState(false);
   const [isMobileEdit, setIsMobileEdit] = useState(false);
   const userId = useAppSelector(getUserId);
 
-  const userTypeOptions = ['CFA', 'Sales', 'Member'];
+  const userTypeOptions = ['CFA', 'Member'];
   const loggedInUserType = useGetLoggedInUserType();
   const userTypesOpt = ['Member'];
   const userRoleOptions = ['Member', 'Admin'];
@@ -336,7 +336,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     if (saveActive) {
       updateTeamMember({
         workspaceId,
-        userType: teamDetails?.type,
+        userType: teamDetails?.type === 'Member' ? 'M' : teamDetails?.type,
         roleIds: roles,
         inviteId: teamMember?.id,
         teamMemberDetails: {
@@ -693,7 +693,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               showDropdown={typeDropDownShown}
               setShowDropdown={setTypeDropDownShown}
-              selectedValue={teamDetails?.type}
+              selectedValue={teamDetails?.type === 'CFA' ? 'CFA' : 'Member'}
               labelStyles={{
                 color: isEdit ? theme.input.placeHolder : '#808285',
               }}

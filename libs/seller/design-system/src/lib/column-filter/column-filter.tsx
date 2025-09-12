@@ -1,6 +1,13 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { ColumnKey } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, ThemeContext, useOuterClick } from '@zonofi/shared';
+import {
+  CustomSvg,
+  Hoverable,
+  SHARED_SVGS,
+  ThemeContext,
+  Tooltip,
+  useOuterClick,
+} from '@zonofi/shared';
 import './column-filter.scss';
 import { ZoInputText } from '@zonofi/zo-components';
 
@@ -53,25 +60,64 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   });
   return (
     <div className="column-filter-wrapper">
-      <div
-        className={`column-filter-icon`}
-        style={
-          highlight
-            ? theme.filterButton.selected
-            : theme.filterButton.unselected
-        }
-        onClick={() => {
-          setOpen(!open);
-          setHighlight(!open);
-        }}
-      >
-        <img
-          src={SHARED_SVGS.CustomColumnsNew}
-          alt="columns"
-          width={iconSize}
-          height={iconSize}
-        />
-      </div>
+      {/* <Tooltip title="Column Filter" arrow>
+        <div
+          className={`column-filter-icon`}
+          style={
+            highlight
+              ? theme.filterButton.selected
+              : theme.filterButton.unselected
+          }
+          onClick={() => {
+            setOpen(!open);
+            setHighlight(!open);
+          }}
+        >
+          <img
+            src={SHARED_SVGS.CustomColumnsNew}
+            alt="columns"
+            width={iconSize}
+            height={iconSize}
+          />
+        </div>
+      </Tooltip> */}
+      <Hoverable>
+        {(isHovered) => (
+          <div
+            style={{
+              backgroundColor: isHovered ? '#EBF6FD' : 'transparent',
+              borderRadius: 4,
+              padding: 1,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            onClick={() => {
+              setOpen(!open);
+              setHighlight(!open);
+            }}
+          >
+            <Tooltip title="Column Filter" arrow>
+              <div
+                className="column-filter-icon"
+                style={{
+                  ...(highlight
+                    ? theme.filterButton.selected
+                    : theme.filterButton.unselected),
+                }}
+              >
+                <CustomSvg
+                  svg={SHARED_SVGS.CustomColumnsNew}
+                  colors={{ fill: open || isHovered ? '#32A7E8' : '#262626' }}
+                  height={20}
+                  width={20}
+                />
+              </div>
+            </Tooltip>
+          </div>
+        )}
+      </Hoverable>
 
       {open && (
         <div
@@ -101,7 +147,9 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
 
           <div className="column-filter-list">
             {filteredItems.length === 0 ? (
-              <div className="empty-items">No items found</div>
+              <div className="empty-items" style={theme.fontConfig.regular}>
+                No items found
+              </div>
             ) : (
               filteredItems.map((item) => {
                 const itemId = item.key;

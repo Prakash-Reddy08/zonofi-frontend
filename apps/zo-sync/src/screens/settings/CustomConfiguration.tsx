@@ -27,6 +27,8 @@ interface Props {
   isPriceListMapped: boolean;
   isCfaMapped: boolean;
   isDivisionMapped: boolean;
+  isTrialBalanceMapped: boolean;
+  isOrderInboundMapped: boolean;
 }
 
 const CustomConfiguration: React.FC<Props> = ({
@@ -45,6 +47,8 @@ const CustomConfiguration: React.FC<Props> = ({
   isPriceListMapped,
   isCfaMapped,
   isDivisionMapped,
+  isTrialBalanceMapped,
+  isOrderInboundMapped,
   salesOrderDate,
   isSyncing,
   isChanged,
@@ -121,11 +125,21 @@ const CustomConfiguration: React.FC<Props> = ({
       name: 'CFA',
       isMapped: isCfaMapped,
     },
-    // {
-    //   icon: ZO_SYNC_PNGS.divisionIcon,
-    //   name: 'Divisions',
-    //   isMapped: isDivisionMapped,
-    // },
+    {
+      icon: ZO_SYNC_PNGS.divisionIcon,
+      name: 'Divisions',
+      isMapped: isDivisionMapped,
+    },
+    {
+      icon: ZO_SYNC_PNGS.trialBalance,
+      name: 'Trial Balance',
+      isMapped: isTrialBalanceMapped,
+    },
+    {
+      icon: ZO_SYNC_PNGS.orderInbound,
+      name: 'Order Inbound',
+      isMapped: isOrderInboundMapped,
+    },
   ];
 
   const [openSalesOrder, setOpenSalesOrder] = useState(false);
@@ -320,7 +334,7 @@ const CustomConfiguration: React.FC<Props> = ({
                     />
                     CFA
                   </label>
-                  {/* <label>
+                  <label>
                     <input
                       type="checkbox"
                       checked={config.isSyncDivisions}
@@ -329,7 +343,27 @@ const CustomConfiguration: React.FC<Props> = ({
                       }
                     />
                     Divisions
-                  </label> */}
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={config.isSyncTrialBalance}
+                      onChange={(e) =>
+                        onChangeVal('isSyncTrialBalance', e.target.checked)
+                      }
+                    />
+                    Trial Balance
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={config.isSyncOrderInbound}
+                      onChange={(e) =>
+                        onChangeVal('isSyncOrderInbound', e.target.checked)
+                      }
+                    />
+                    Order Inbound
+                  </label>
                 </div>
               </div>
             </div>
@@ -428,10 +462,7 @@ const CustomConfiguration: React.FC<Props> = ({
               {/* Sales Order Date Picker */}
               <div className="form-group">
                 <label htmlFor="salesOrderDate">Sales Order Date:</label>
-                <div
-                  className="my-date-container"
-                  onClick={() => setOpenSalesOrder(!openSalesOrder)}
-                >
+                <div className="my-date-container">
                   <DatePicker
                     showMonthDropdown
                     showYearDropdown
@@ -447,6 +478,7 @@ const CustomConfiguration: React.FC<Props> = ({
                           'salesOrderDate',
                           selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
                         );
+                        setOpenSalesOrder(false);
                       }
                     }}
                     onChangeRaw={(e) => {
@@ -495,11 +527,13 @@ const CustomConfiguration: React.FC<Props> = ({
                     onClickOutside={() => setOpenSalesOrder(false)}
                   />
 
-                  <img
-                    src={ZO_SVGS.Calendar}
-                    alt="Calendar Icon"
-                    className="calendar-icon"
-                  />
+                  <div onClick={() => setOpenSalesOrder(!openSalesOrder)}>
+                    <img
+                      src={ZO_SVGS.Calendar}
+                      alt="Calendar Icon"
+                      className="calendar-icon"
+                    />
+                  </div>
                 </div>
               </div>
               {/* Export Data Checkbox */}
@@ -516,6 +550,24 @@ const CustomConfiguration: React.FC<Props> = ({
                 />
                 <span style={{ fontSize: '14px' }}>Sales Order</span>
               </div>
+            </div>
+          </div>
+          <div className="customTopSection">
+            <h3 className="head">Logs</h3>
+            <div
+              className="form-group rotate custom arrow"
+              style={{ width: '410px' }}
+            >
+              <label htmlFor="logRotation">Log Rotation Policy:</label>
+              <select
+                id="logRotation"
+                value={config?.logRotation}
+                onChange={(e) => onChangeVal('logRotation', e.target.value)}
+              >
+                <option value="7">7 days</option>
+                <option value="15">15 days</option>
+                <option value="30">30 days</option>
+              </select>
             </div>
           </div>
 

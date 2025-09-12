@@ -72,7 +72,7 @@ export interface CreateTeamMemberDropDown {
   type: TeamMemberInputField;
 }
 
-export interface TeamMember {
+export interface SuperAdminTeamMember {
   endDate?: string;
   startDate?: string;
   workspaceRole?: any;
@@ -106,10 +106,66 @@ export interface TeamMember {
   teamCustomers?: AssignedCustomer[];
 }
 
+export interface TeamMember {
+  TotalSales: string;
+  beatPlanning?: string;
+  beatPlansCount: number;
+  mobile: string;
+  name: string;
+  employeeCode: string;
+  userId: string;
+  userRole: string;
+  id: string;
+  inviteStatus: InviteStatus;
+  cityName: string;
+  profilePic: any;
+  address: string;
+  email: string;
+  inviteType: string;
+  role: string;
+  isActive: boolean;
+  isArchive: boolean;
+  createdDate: string;
+  updatedDate: string;
+  userType: UserTypeZoGrow | UserType;
+  senderWorkspace: {
+    id: string;
+    spaceName: string;
+    userName: string;
+    profilePic: string;
+    companyName: string;
+  };
+  teamMemberRole: {
+    id: string;
+    title: string;
+    slug: string;
+  }[];
+  cfas: Cfas[];
+  divisions: Division_[];
+  teamCustomers?: number;
+}
+
+export interface TeamMembersResponse {
+  data: TeamMember[];
+  page: number;
+  pageSize: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
+}
+
 export enum UserType {
   CFA = 'CFA',
   SALES = 'Sales',
   MEMBER = 'Member',
+}
+
+export enum UserTypeZoGrow {
+  CFA = 'CFA',
+  SALES = 'Sales',
+  MEMBER = 'M',
+  OWNER = 'TeamOwner',
 }
 
 enum InviteStatus {
@@ -173,6 +229,16 @@ export interface CustomerGroup {
 export interface TeamInvitesRequest {
   senderWorkspaceId: string;
   invites: TeamInvites[];
+}
+export interface DeleteTeaMemberRequest {
+  teamId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface DeleteTeamMemberResponse {
+  message: string;
 }
 
 export interface TeamInvites {
@@ -378,6 +444,7 @@ export interface CustomerWorkspace {
   isSeller: boolean;
   isBuyer: boolean;
   customerCount?: number;
+  accountStatus?: string;
 }
 
 export interface MappingReportWorkspace {
@@ -411,11 +478,18 @@ interface Customer {
 }
 
 export interface TeamMembersRequest {
-  workspaceId: string;
+  sellerWorkspaceId?: string;
+  workspaceId?: string;
   includePendingInvites?: boolean;
   includeInactive?: boolean;
   includeTeamCustomersMapping?: boolean;
   searchKey?: string;
+  page?: number;
+  inviteIds?: string;
+  pageSize?: number;
+  includeCfaAndDivisions?: boolean;
+  includeBeatPlanCount?: boolean;
+  userType?: string[];
 }
 
 export interface teamsSearchResponse {
@@ -543,10 +617,13 @@ export type AddPrincipalUserRequest = {
     pincode?: string;
   };
   firstName: string;
+  gstin?: string;
+  workspaceId?: string;
   companyEmail?: string;
   email: string;
   businessCategory: string;
   industry: string;
+  accountStatus?: string;
   gstValidityEndDate?: string;
   isTrialDataNeeded?: boolean;
 };
@@ -597,3 +674,97 @@ export type AddPrincipalUserResponse = {
   hostedPaymentPageUrl: string;
   message: string;
 };
+
+export interface GetPrincipalUserResponse {
+  workspace: PrincipalUserWorkspace;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface PrincipalUserWorkspace {
+  id: string;
+  spaceName: string;
+  code: string;
+  location: number[];
+  address: any;
+  userId: string;
+  createdDate: string;
+  updatedDate: string;
+  updatedBy: any;
+  profilePic: string;
+  timeZone: string;
+  isBuyer: boolean;
+  isSeller: boolean;
+  businessCategory: any;
+  industry: any;
+  gstValidityEndDate: any;
+  isLive: boolean;
+  defaultCurrencyCode: string;
+  isoLanguageCode: string;
+  isoCountryCode: string;
+  isSelfOnboarded: boolean;
+  user: PrincipalUserDetails;
+  businessDetails: PrincipalUserBusinessDetails;
+}
+
+export interface PrincipalUserDetails {
+  firstName: string;
+  lastName: string;
+  mobile: string;
+  city: any;
+  role: any;
+  otp: string;
+  emailOTP: any;
+  profilePic: any;
+  contentType: any;
+  address: any;
+  email: string;
+  isVerified: boolean;
+  isProfileUpdate: boolean;
+  token: any;
+  refreshToken: any;
+  integrationToken: any;
+  subtitle: any;
+  registeredOn: string;
+  createdAt: string;
+  updatedAt: string;
+  id: string;
+  userType: any;
+  isBotUser: boolean;
+  autoPopulateOTP: boolean;
+  isEmailVerified: boolean;
+}
+
+export interface PrincipalUserBusinessDetails {
+  id: string;
+  companyName: string;
+  referenceCode: any;
+  companyEmail: string;
+  gstin: string;
+  businessPAN: any;
+  mobile: any;
+  physicalAddress: PrincipalUserPhysicalAddress;
+  gstPortalUserName: any;
+  gstPortalPassword: any;
+  legalName: string;
+  workspaceId: string;
+  createdDate: string;
+  updatedDate: string;
+  isSandBox: boolean;
+  isAutoInvoiceComm: boolean;
+  communicationHierarchy: any;
+  routeHierarchy: any;
+  companyRefCode: string;
+  accountStatus: string;
+}
+
+export interface PrincipalUserPhysicalAddress {
+  pincode: string;
+  address1: string;
+  postcode: string;
+  city: string;
+  state: string;
+  neighborhood: string;
+  formatted: string;
+  suburb: string;
+}

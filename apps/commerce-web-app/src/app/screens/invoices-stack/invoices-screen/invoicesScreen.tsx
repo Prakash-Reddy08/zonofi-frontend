@@ -16,7 +16,9 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  CustomSvg,
   EmptyViewNew,
+  Hoverable,
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
@@ -38,7 +40,6 @@ import {
   getPrincipalWorkspaceDetails,
   useGetLoggedInUserType,
   InvoiceRequest,
-  useTrackEventMutation,
   getChatActionDrawer,
   getWorkspaceId,
   getSelectedPrincipalAccount,
@@ -95,7 +96,6 @@ export const InvoicesScreen: React.FC = () => {
     useState<boolean>(false);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [fetchInvoiceSummary, invoiceSummary] = useLazyGetDaybookSummaryQuery();
-  const [trackEventAPI] = useTrackEventMutation();
   const { timetoken } = actionDrawer;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
@@ -295,26 +295,33 @@ export const InvoicesScreen: React.FC = () => {
         )} 00:00:00`,
         ...(inviteId ? { inviteId } : []),
       },
-      workspaceId: selectedPrincipal.sellerId,
+      workspaceId: selectedPrincipal.sellerId || workspaceId,
     });
   };
 
   const summaryData = [
     {
       id: InvoicePaymentSummaryStatus.All_Payments,
-      amount: invoiceSummary?.data?.total?.toString() ?? '0',
+      amount:
+        invoicesResponse?.data?.aggregation?.totalInvoiceAmount?.toString() ??
+        '0',
     },
     {
       id: InvoicePaymentSummaryStatus.Paid,
-      amount: invoiceSummary?.data?.paid.toString() ?? '0',
+      amount:
+        invoicesResponse?.data?.aggregation?.totalPaidAmount?.toString() ?? '0',
     },
     {
       id: InvoicePaymentSummaryStatus.UnPaid,
-      amount: invoiceSummary?.data?.unpaid.toString() ?? '0',
+      amount:
+        (
+          (invoicesResponse?.data?.aggregation?.totalInvoiceAmount || 0) -
+          (invoicesResponse?.data?.aggregation?.totalPaidAmount || 0)
+        ).toString() ?? '0',
     },
     {
       id: InvoicePaymentSummaryStatus.OverDue,
-      amount: invoiceSummary?.data?.overdue.toString() ?? '0',
+      amount: invoicesResponse?.data?.aggregation?.dueAmount?.toString() ?? '0',
     },
   ];
 
@@ -383,10 +390,6 @@ export const InvoicesScreen: React.FC = () => {
     setShowSearchCard(false);
     getInvoicesSearchList('keyEnter');
   };
-
-  useEffect(() => {
-    getInvoiceSummary();
-  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
     const handleEscapeKey = (event: KeyboardEvent) => {
@@ -525,97 +528,145 @@ export const InvoicesScreen: React.FC = () => {
             </Text>
             <InvoiceSummaryCardGroup summaryData={summaryData} />
           </View>
-          <View
+          <div
             style={{
-              paddingHorizontal: 20,
-              paddingVertical: 4,
+              padding: '4px 20px',
               marginLeft: 8,
               marginRight: 8,
               backgroundColor: '#ffffff',
               borderRadius: 4,
+              zIndex: 999,
             }}
           >
-            <CustomHeader
-              left={[]}
-              right={[
-                'search',
-                'filter',
-                'columns',
-                'calendar',
-                'other',
-                'pagination',
-              ]}
-              filter={{
-                listInputItemOptions:
-                  loggedInUserType === 'distributor'
-                    ? [ListInputItemOptions.invoiceStatus]
-                    : [
-                        ListInputItemOptions.invoiceStatus,
-                        ListInputItemOptions.cfaPrincipalCustomers,
-                      ],
-                stringInputItemOptions: [],
-              }}
-              calendar={{
-                dateSelectionRange: dateSelectionRange,
-                setDateSelectionRange: setDateSelectionRange,
-                open: openCalender,
-                setOpen: setOpenCalender,
-              }}
-              pagination={{
-                startRecord: startRecord,
-                endRecord: endRecord,
-                totalRecords: totalCount,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(totalCount / pageSize),
-                pageSize: pageSize,
-                setPageSize: onSelectPage,
-              }}
-              search={{
-                renderSearchCard: () => null,
-                handleKeyEnter: handleKeyEnter,
-                showSearchCard: false,
-                searchData: searchResponse?.data?.invoices ?? [],
-                isLoading: searchResponse?.isLoading,
-                showEnterIcon: true,
-                onCancelSearch: () => dispatch(updateSearchKey('')),
-                placeholderText: 'Search by customer name, Invoice Number',
-              }}
-              columnsFilter={{
-                columns: additionalColumns,
-                setColumns: (val) => {
-                  dispatch(
-                    updateColumnToggleState({
-                      key: `${loginType}Invoice`,
-                      toggleColumn: val.key,
-                    })
-                  );
-                },
-              }}
-              extraJSXElements={[
-                <Tooltip title="Payment Reminder">
-                  <img
-                    src={SHARED_SVGS.ReminderIcon}
-                    alt=""
-                    onClick={() => {
-                      setOpenPaymentReminderDrawer(true);
-                    }}
+            <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
+              <CustomHeader
+                left={[]}
+                right={[
+                  'search',
+                  'filter',
+                  'columns',
+                  'calendar',
+                  'other',
+                  'break',
+                  'pagination',
+                ]}
+                filter={{
+                  listInputItemOptions:
+                    loggedInUserType === 'distributor'
+                      ? [ListInputItemOptions.invoiceStatus]
+                      : [
+                          ListInputItemOptions.invoiceStatus,
+                          ListInputItemOptions.cfaPrincipalCustomers,
+                        ],
+                  stringInputItemOptions: [],
+                }}
+                calendar={{
+                  dateSelectionRange: dateSelectionRange,
+                  setDateSelectionRange: setDateSelectionRange,
+                  open: openCalender,
+                  setOpen: setOpenCalender,
+                }}
+                pagination={{
+                  startRecord: startRecord,
+                  endRecord: endRecord,
+                  totalRecords: totalCount,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  lastPage: Math.ceil(totalCount / pageSize),
+                  pageSize: pageSize,
+                  setPageSize: onSelectPage,
+                }}
+                search={{
+                  renderSearchCard: () => null,
+                  handleKeyEnter: handleKeyEnter,
+                  showSearchCard: false,
+                  searchData: searchResponse?.data?.invoices ?? [],
+                  isLoading: searchResponse?.isLoading,
+                  showEnterIcon: true,
+                  onCancelSearch: () => dispatch(updateSearchKey('')),
+                  placeholderText: 'Search by customer name, Invoice Number',
+                }}
+                columnsFilter={{
+                  columns: additionalColumns,
+                  setColumns: (val) => {
+                    dispatch(
+                      updateColumnToggleState({
+                        key: `${loginType}Invoice`,
+                        toggleColumn: val.key,
+                      })
+                    );
+                  },
+                }}
+                extraJSXElements={[
+                  // <Tooltip title="Payment Reminder" arrow>
+                  //   <img
+                  //     src={SHARED_SVGS.ReminderIcon}
+                  //     alt=""
+                  //     onClick={() => {
+                  //       setOpenPaymentReminderDrawer(true);
+                  //     }}
+                  //     style={{
+                  //       padding: '0px 8px',
+                  //       width: '22px',
+                  //       height: '22px',
+                  //       cursor: 'pointer',
+                  //     }}
+                  //   />
+                  // </Tooltip>,
+                  <Hoverable key="reminder-hover">
+                    {(isHovered) => (
+                      <Tooltip title="Payment Reminder" arrow>
+                        <div
+                          onClick={() => setOpenPaymentReminderDrawer(true)}
+                          style={{
+                            backgroundColor: isHovered
+                              ? '#EBF6FD'
+                              : 'transparent',
+                            borderRadius: 4,
+                            padding: 5,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          {/* <img
+                          src={SHARED_SVGS.ReminderIcon}
+                          alt="reminder"
+                          style={{
+                            width: '22px',
+                            height: '22px',
+                          }}
+                        /> */}
+                          <CustomSvg
+                            svg={SHARED_SVGS.ReminderIconNew}
+                            colors={{ fill: isHovered ? '#32A7E8' : '#262626' }}
+                            height={24}
+                            width={24}
+                          />
+                        </div>
+                      </Tooltip>
+                    )}
+                  </Hoverable>,
+                  <div
                     style={{
-                      padding: '0px 8px',
-                      width: '22px',
-                      height: '22px',
-                      cursor: 'pointer',
+                      width: 2,
+                      height: 20,
+                      backgroundColor: theme.filter.divider,
+                      marginLeft: 8,
+                      marginRight: 8,
+                      display: 'inline-block',
                     }}
-                  />
-                </Tooltip>,
-                <InvoiceBulkActionsDropdown
-                  setBulkInvoiceDownload={setBulkInvoiceDownload}
-                  setBulkPaymentRequest={setBulkPaymentRequest}
-                />,
-              ]}
-            />
+                  />,
+                  <InvoiceBulkActionsDropdown
+                    setBulkInvoiceDownload={setBulkInvoiceDownload}
+                    setBulkPaymentRequest={setBulkPaymentRequest}
+                  />,
+                ]}
+              />
+            </div>
             <AppliedSmartFilterView />
-          </View>
+          </div>
 
           <div
             style={{

@@ -15,6 +15,7 @@ import {
   TableSkeleton,
   ThemeContext,
   colors,
+  globalStyles,
 } from '@zonofi/shared';
 import {
   Criteria,
@@ -24,6 +25,7 @@ import {
 import {
   dispatch,
   getConfigByTableKey,
+  getPaginationKey,
   getSearchKey,
   getWorkspaceId,
   updateMultipleColumnsState,
@@ -60,6 +62,7 @@ interface EditColumnData {
 
 export const EditPriceList = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [cfaNames, setCfaNames] = useState([]);
   const [segments, setSegments] = useState([]);
   const [tableData, setTableData] = useState<EditColumnData[]>([]);
@@ -88,6 +91,10 @@ export const EditPriceList = () => {
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const pagination = useAppSelector(getPaginationKey);
+
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
   const columnConfig = useAppSelector(
     getConfigByTableKey('priceProductListConfig2')
   );
@@ -115,6 +122,7 @@ export const EditPriceList = () => {
   }, [searchKey, tableData]);
 
   const priceListId = useLocation().state.id;
+  const totalProducts = location?.state?.totalProducts || 20;
 
   useEffect(() => {
     if (!selectedPrincipal && !priceListId) return;
@@ -122,6 +130,8 @@ export const EditPriceList = () => {
     priceListDetails({
       productPriceList: {
         sellerWorkspaceId: selectedPrincipal,
+        pageNo: pageNo,
+        pageSize: pageSize,
       },
       dispatchFilters: false,
       includeAllProducts: false,
@@ -131,8 +141,8 @@ export const EditPriceList = () => {
     return () => {
       abortController.abort();
     };
-  }, [selectedPrincipal, priceListId, priceListDetails]);
-  console.log(segments, 'segments');
+  }, [selectedPrincipal, priceListId, pageNo, pageSize]);
+
   useEffect(() => {
     if ((priceListDetailsResponse.isSuccess, priceListDetailsResponse?.data)) {
       const details = priceListDetailsResponse?.data?.priceList?.[0];
@@ -368,13 +378,27 @@ export const EditPriceList = () => {
               onClick={() => {
                 !disableEdit &&
                   navigate(
-                    `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`
+                    `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`,
+                    {
+                      state: {
+                        totalProducts: totalProducts,
+                      },
+                    }
                   );
                 removeSearchKey();
               }}
               style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
             >
-              <SHARED_SVGS.EditIcon color="#33a7e8" height={24} width={24} />
+              <CustomSvg
+                svg={SHARED_SVGS.EditIcon}
+                colors={{
+                  fill: '#33A7E8',
+                }}
+                height={20}
+                width={20}
+                style={{ ...globalStyles.mR4 }}
+              />
+
               <span
                 style={{
                   ...theme.fontConfig.semiBold,
@@ -414,12 +438,25 @@ export const EditPriceList = () => {
         <div className="edit-column-header">
           <CustomHeader
             left={['heading']}
-            right={['search', 'other']}
+            right={['search', 'break', 'pagination']}
             heading={{ text: 'Price List' }}
+            pagination={{
+              startRecord: priceListDetailsResponse?.data?.startRecord || 0,
+              endRecord: priceListDetailsResponse?.data?.endRecord || 0,
+              totalRecords: priceListDetailsResponse?.data?.totalRecords || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage:
+                Math.ceil(
+                  (priceListDetailsResponse?.data?.totalRecords || 0) / pageSize
+                ) || 0,
+              setPageSize: setPageSize,
+              pageSize: pageSize,
+            }}
             subHeaderRight={true}
             subHeading={{
               text: `${countModifiedIndices} of ${
-                priceListDetailsResponse?.data?.products?.length || 0
+                priceListDetailsResponse?.data?.totalRecords || 0
               } showing modified`,
             }}
             search={{

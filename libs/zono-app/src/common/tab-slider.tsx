@@ -1,6 +1,5 @@
 import { StyleProp, StyleSheet, TextStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { PanGestureHandler } from 'react-native-gesture-handler';
 import Animated, {
   SharedValue,
   runOnJS,
@@ -12,6 +11,7 @@ import Animated, {
   useAnimatedReaction,
 } from 'react-native-reanimated';
 import React, { Ref, forwardRef } from 'react';
+import { PanGestureHandler } from 'react-native-gesture-handler';
 
 interface TabSliderProps {
   texts: string[];

@@ -39,6 +39,9 @@ import {
 } from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { ChatActionType, getFormattedAmount } from '@zonofi/common';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
+import './invoices-list.scss';
+
 interface Loaders {
   pdf: boolean;
   message: boolean;
@@ -381,14 +384,36 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         // coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
         // docType: item?.docType,
         status: <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />,
-        customerName: {
-          companyName: item?.customerName ? item.customerName : '-',
-          profilePic: '',
-          status: '',
-          isHyperLink: false,
-          onClick: () => {},
-          textOverflowLimit: 25,
-        },
+        // customerName: {
+        //   companyName: item?.customerName ? item.customerName : '-',
+        //   profilePic: '',
+        //   status: '',
+        //   isHyperLink: false,
+        //   onClick: () => { },
+        //   textOverflowLimit: 25,
+        // },
+        customerName: (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <ZoAvatar
+              title={item?.customerName ? item.customerName : ''}
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
+            <span
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: '16px',
+                color: '#454545',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                maxWidth: 180,
+              }}
+            >
+              {item?.customerName ?? '-'}
+            </span>
+          </div>
+        ),
         dueDate: !_.isNull(item?.dueDate)
           ? moment(item?.dueDate).format('Do MMM, YYYY')
           : '-',
@@ -458,7 +483,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     <AllInclusiveTable
       columns={columns}
       data={getRowCellDataMap(invoicesList ?? []) ?? []}
-      wrapperClassName="fixActionColumn"
+      wrapperClassName="fixActionColumn invoice-data-table"
       minHeight={'76vh'}
       maxHeight={'76vh'}
     />

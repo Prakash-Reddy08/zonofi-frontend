@@ -268,7 +268,7 @@ export const threadApi = Api.injectEndpoints({
               }
             })
             .catch((error) => {
-              console.log('thread filter error', error);
+              console.log('thread list error', error);
             });
       },
       transformResponse: (response: any) => {

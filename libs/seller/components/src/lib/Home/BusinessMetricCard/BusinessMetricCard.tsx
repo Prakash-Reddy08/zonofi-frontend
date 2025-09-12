@@ -29,9 +29,35 @@ import { capitalize, isNull, isUndefined } from 'lodash';
 import { currencyFormat } from '@zonofi/common';
 import { ZoSelect } from '@zonofi/zo-components';
 
+export function formatIndianCurrencyShort(num: number): string {
+  const absoluteNum = Math.abs(num);
+
+  let formatted = '';
+  let suffix = '';
+
+  if (absoluteNum >= 1_00_00_000) {
+    // Crores
+    formatted = (num / 1_00_00_000).toFixed(2);
+    suffix = 'Cr';
+  } else if (absoluteNum >= 1_00_000) {
+    // Lakhs
+    formatted = (num / 1_00_000).toFixed(2);
+    suffix = 'L';
+  } else if (absoluteNum >= 1_000) {
+    // Thousands
+    formatted = (num / 1_000).toFixed(2);
+    suffix = 'K';
+  } else {
+    // Less than 1000
+    formatted = num.toFixed(2);
+  }
+
+  return `${formatted}${suffix}`;
+}
+
 const getAmountFormatted = (amt?: number | null) => {
   if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
-    return currencyFormat.format(amt);
+    return formatIndianCurrencyShort(amt);
   }
   return '₹0';
 };
@@ -250,7 +276,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         ) : (
           <div className="bussiness-metric-card-content">
             {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-            BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT ||
+            metricsData?.type === BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT ||
             metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
             metricsData?.type ===
               BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ? (

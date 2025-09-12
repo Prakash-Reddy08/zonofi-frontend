@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { Button } from '@mui/material';
-import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import './survey-form-screen.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
@@ -8,7 +7,6 @@ import { getCustomerInvite } from '@zonofi/zono-money-store';
 import { onClickBackToWhatsapp } from '@zonofi/zono-money-whatsapp-stack';
 
 export const SurveySuccessful: React.FC = () => {
-  const { theme } = useContext(ThemeContext);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, waConfig } = inviteDetails;
 

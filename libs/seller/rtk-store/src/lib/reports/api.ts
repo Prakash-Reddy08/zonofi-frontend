@@ -103,6 +103,13 @@ import {
   GetDynamicSegmentsDetailsRequest,
   GetDynamicSegmentsDetailsResponse,
   DownloadDynamicSegmentsDetailsRequest,
+  WeeklySalesReportResponse,
+  WeeklySalesReportRequest,
+  MonthlySalesReportResponse,
+  MonthlySalesReportRequest,
+  salesManReportRequest,
+  LedgerCustomerResponse,
+  LedgerCustomerRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -411,7 +418,7 @@ export const reportsApi = Api.injectEndpoints({
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: [],
+                  customers: [],
                   cfa: fulfillmentsInputItems,
                 },
               })
@@ -575,7 +582,7 @@ export const reportsApi = Api.injectEndpoints({
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: [],
+                  customers: [],
                   cfa: fulfillmentsInputItems,
                   salesmen: salesManInputItems,
                   // tags: tagsItems,
@@ -796,7 +803,7 @@ export const reportsApi = Api.injectEndpoints({
                   refOrderNumber: orderNumberDataInputItems,
                   dueDate: dueDateDataInputItems,
                   dispatchDate: dispatchDateDataInputItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
@@ -939,7 +946,7 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   category: categoriesInputItems,
                   division: divisionInputItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
@@ -1010,7 +1017,7 @@ export const reportsApi = Api.injectEndpoints({
                   district: districtInputItems,
                   state: stateInputItems,
                   pincode: pincodeInputItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
@@ -1089,7 +1096,7 @@ export const reportsApi = Api.injectEndpoints({
               updateSiftByScreen({
                 screen: request?.filterScreen,
                 filters: {
-                  customer: [],
+                  customers: [],
                   paymentStatus: paymentStatusInputItems,
                   // orderNumber: orderNumberInputItems,
                 },
@@ -1171,7 +1178,7 @@ export const reportsApi = Api.injectEndpoints({
                 filters: {
                   fulfillments: fulfillmentsInputItems,
                   tags: tagsItems,
-                  customer: [],
+                  customers: [],
                 },
               })
             );
@@ -1344,6 +1351,57 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    getWeeklySalesReport: builder.mutation<
+      WeeklySalesReportResponse,
+      WeeklySalesReportRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/reports/api/v1/field-ops/weekly-sales-report`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
+    getMonthlySalesReport: builder.mutation<
+      MonthlySalesReportResponse,
+      MonthlySalesReportRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/reports/api/v1/field-ops/monthly-sales-report`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
+    salesManReport: builder.mutation<any, salesManReportRequest>({
+      query(args) {
+        return {
+          url: `/hub/reports/api/v1/salesmen-metrics-report`,
+          method: 'POST',
+          params: args?.params,
+          body: args?.payload,
+        };
+      },
+    }),
+    ledgerCustomer: builder.mutation<
+      LedgerCustomerResponse,
+      LedgerCustomerRequest
+    >({
+      query(args) {
+        return {
+          url: `/hub/reports/api/v1/ledger`,
+          method: 'POST',
+          params: {
+            sellerWorkspaceId: args?.sellerWorkspaceId,
+          },
+          body: args,
+        };
+      },
+    }),
   }),
 });
 
@@ -1403,4 +1461,8 @@ export const {
   useListDynamicSegmentsMutation,
   useGetDynamicSegmentsDetailsMutation,
   useDownloadDynamicSegmentsDetailsMutation,
+  useGetWeeklySalesReportMutation,
+  useGetMonthlySalesReportMutation,
+  useSalesManReportMutation,
+  useLedgerCustomerMutation,
 } = reportsApi;

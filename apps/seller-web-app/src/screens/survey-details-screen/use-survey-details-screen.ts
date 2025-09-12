@@ -110,10 +110,20 @@ export const useSurveyDetailsScreen = () => {
     const allData = fetchSurveyDetailsAPIResponse?.data?.formAnswers || [];
 
     return allData.map((item, index) => {
+      let responseBy = '';
+      if (item?.submittedBy !== null) {
+        if (item?.submittedBy === item?.teamMemberId) {
+          responseBy = item?.teamMemberName;
+        } else {
+          responseBy = item?.customerName;
+        }
+      } else {
+        responseBy = item?.customerName;
+      }
       const row: Record<string, any> = {
         sNo: index + 1,
         responseBy: {
-          title: item?.customerName || '<NA>',
+          title: responseBy || '<NA>',
           isHyperLink: true,
           navigate: () => {
             onClickNavigate(index);

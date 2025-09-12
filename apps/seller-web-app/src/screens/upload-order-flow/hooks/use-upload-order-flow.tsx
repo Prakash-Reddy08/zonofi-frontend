@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BulkImportDataMdmerror,
   getWorkspace,
   getWorkspaceId,
   ListData,
+  MasterEnum,
   useAppSelector,
   useErpFileUploadMutation,
   useErpUploadBatchDetailsMutation,
@@ -13,7 +14,6 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import { camelCase, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncColumnMappingConfig } from '../../ERPColumnMapping/hooks/column-mapping';
@@ -45,6 +45,7 @@ export const useUploadOrderFlow = () => {
       value: string;
     }[]
   >([]);
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
@@ -63,6 +64,7 @@ export const useUploadOrderFlow = () => {
     () => {},
     ''
   );
+  const isInitialRender = useRef(true);
   const onFileUpload = (uploadedFile: File) => {
     const formData = new FormData();
     formData.append('files', uploadedFile, `order-${uploadedFile?.name}`);
@@ -116,7 +118,9 @@ export const useUploadOrderFlow = () => {
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return getErpColumnMappingResponse?.data?.masterColumnNames?.length;
+      return Object.keys(
+        getErpColumnMappingResponse?.data?.masterColumnNames || {}
+      )?.length;
     }
     return 0;
   }, [getErpColumnMappingResponse]);
@@ -265,7 +269,11 @@ export const useUploadOrderFlow = () => {
     const columnMapping = {};
     listData?.forEach((i) => {
       if (i?.selectedFileColumn?.value) {
-        columnMapping[i?.masterColumn] = i?.selectedFileColumn?.value;
+        columnMapping[
+          (getErpColumnMappingResponse?.data?.masterColumnNames || {})[
+            i?.masterColumn
+          ]
+        ] = i?.selectedFileColumn?.value;
       }
     });
 
@@ -278,8 +286,23 @@ export const useUploadOrderFlow = () => {
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
+        headerRowNumber: rowNumber,
       },
     });
+  };
+
+  const onRowNumberChange = (rowNumber: number) => {
+    setRowNumber(rowNumber);
+    if (rowNumber > 0) {
+      getErpColumnMappingRequest({
+        params: {
+          erpSyncBatchId: params.get('erpSyncBatchId') || '',
+          master: MasterEnum.DIVISION_MASTER,
+          workspaceId,
+          headerRowNumber: rowNumber,
+        },
+      });
+    }
   };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
@@ -373,6 +396,13 @@ export const useUploadOrderFlow = () => {
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
       if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
+      if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
         // !getErpColumnMappingResponse?.data?.mandatoryColumns ||
@@ -395,20 +425,20 @@ export const useUploadOrderFlow = () => {
         const requiredColumns =
           getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryColumns;
         setListData(() => {
-          return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
-            (i, index) => {
-              return {
-                id: index,
-                masterColumn: i,
-                masterColumnLabel: startCase(camelCase(i)),
-                selectedFileColumn: null,
-                // type: 'Type: Value - 13 Char',
-                type: '',
-                required: requiredColumns?.includes(i),
-                error: false,
-              };
-            }
-          );
+          return Object.entries(
+            getErpColumnMappingResponse?.data?.masterColumnNames || {}
+          )?.map(([i, value], index) => {
+            return {
+              id: index,
+              masterColumn: i,
+              masterColumnLabel: i,
+              selectedFileColumn: null,
+              // type: 'Type: Value - 13 Char',
+              type: '',
+              required: requiredColumns?.includes(value),
+              error: false,
+            };
+          });
         });
       }
     }
@@ -461,5 +491,8 @@ export const useUploadOrderFlow = () => {
     createBulkOrder,
     updateRecordAPIResponse,
     erpBatchDetailsAPIResponse,
+    rowNumber,
+    setRowNumber,
+    onRowNumberChange,
   };
 };

@@ -17,6 +17,9 @@ import {
   CustomSvg,
   EmptyViewNew,
   CustomBeacon,
+  VideoThumbnail,
+  WarningModal,
+  Tooltip,
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
@@ -28,7 +31,7 @@ import {
   KebabMenu,
   ZoButton,
 } from '@zonofi/zo-components';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   DayWiseReport,
   RevenueBreakdown,
@@ -36,24 +39,21 @@ import {
 import {
   PublishStatus,
   SiftScreenEnum,
-  updateEpochTimeWithScreen,
   dispatch,
   EpochScreenType,
   useAppSelector,
-  getActiveChecklistItemIndex,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
-import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
+import Popup from 'reactjs-popup';
+import { SVGS } from '@zonofi/commerce-design-system';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
-  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const {
     columns,
@@ -81,167 +81,257 @@ export const CampaignScreen: React.FC<{}> = () => {
     searchKey,
     setCampaignId,
     updatePreferences,
+    setWarningModal,
+    warningModal,
+    viewCampaignGraph,
+    setViewCampaignGraph,
   } = useCampaingScreen();
 
-  useEffect(() => {
-    updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 7);
-  }, [tourDataFromFirebase]);
-
   const getColumnData = () => {
-    return campaignListResponse?.data?.data?.map((item, index) => ({
-      name: (
-        <div
-          className="campaign-screen-container-img-desc"
-          onClick={() => {
-            navigate(
-              `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
-            );
-            if (isTourActive && activeTourTooltipIndex === 1) {
-              dispatch(
-                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-              );
-            }
-          }}
-        >
-          <img
-            alt="img"
-            src={
-              item?.assets[0]?.source &&
-              (item?.imagePreview === 'LIST' ||
-                item?.template?.components?.find((x) => x?.type === 'HEADER')
-                  ?.format === 'IMAGE')
-                ? item?.assets[0]?.source
-                : SHARED_SVGS.CampaignDefaultImg
-            }
-            width={'52px'}
-            height={'52px'}
-            className="campaign-screen-container-img-desc-imgTag"
-          />
+    return campaignListResponse?.data?.data?.map((item, index) => {
+      const format = item?.template?.components?.find(
+        (x) => x?.type === 'HEADER'
+      )?.format;
 
-          <div className="campaign-screen-container-product-desc">
-            <TexWithTruncate
-              title={item.name}
-              truncateValue={28}
-              // color={'#32A7E8'}
-              color={'#000'}
-              textWithHover={true}
-              fontSize={14}
-              fontStyle="semibold"
-            />
-            <CampaignDescription templateDetails={item?.template} />
+      console.log(item?.createdDate, 'return the createDate');
+      return {
+        name: (
+          <div
+            className="campaign-screen-container-img-desc"
+            onClick={() => {
+              navigate(`/admin/campaign/details/${item.id}`);
+              if (isTourActive && activeTourTooltipIndex === 1) {
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }
+            }}
+          >
+            {format === 'VIDEO' ? (
+              <VideoThumbnail
+                src={item?.assets?.[0]?.source}
+                height={50}
+                width={55}
+              />
+            ) : (
+              <img
+                alt="img"
+                src={
+                  item?.assets[0]?.source &&
+                  (item?.imagePreview === 'LIST' || format === 'IMAGE')
+                    ? item?.assets[0]?.source
+                    : SHARED_SVGS.CampaignDefaultImg
+                }
+                width={'52px'}
+                height={'52px'}
+                className="campaign-screen-container-img-desc-imgTag"
+              />
+            )}
 
-            <div className="campaign-screen-container-date-desc">
-              <CustomSvg
-                svg={SHARED_SVGS.SchedulerIcon}
-                height={16}
-                width={16}
-                colors={{
-                  fill: '#8C8C8C',
-                }}
-              />
-              <GetString
-                text={`${
-                  item?.startDate && !_.isEmpty(item?.startDate)
-                    ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-                        'DD MMM, hh:mm A'
-                      )
-                    : '-'
-                } to ${
-                  item?.endDate && !_.isEmpty(item?.endDate)
-                    ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format(
-                        'DD MMM YYYY hh:mm A'
-                      )
-                    : '-'
-                } `}
-                fontSize="12px"
-                fontColor="#8C8C8C"
-                style={{ whiteSpace: 'nowrap' }}
-              />
-              <div className="campaign-screen-container-vr-line" />
-              <CustomSvg
-                svg={SHARED_SVGS.CustomersIcon}
-                height={16}
-                width={16}
-                colors={{
-                  fill: '#8C8C8C',
-                }}
-              />
-              <GetString
-                text={`${item?.customersCount}  `}
-                fontSize="12px"
-                fontColor="#8C8C8C"
-                style={{ whiteSpace: 'nowrap' }}
-              />
-              <div className="campaign-screen-container-vr-line" />
-              <CustomSvg
-                svg={SHARED_SVGS.ProductIcon}
-                height={16}
-                width={16}
-                colors={{
-                  fill: '#8C8C8C',
-                }}
-              />
-              <GetString
-                text={` ${item?.productVariantsCount}`}
-                fontSize="12px"
-                fontColor="#8C8C8C"
-                style={{ whiteSpace: 'nowrap' }}
-              />
+            <div className="campaign-screen-container-product-desc">
+              <div className="campaign-ctwa-container">
+                <TexWithTruncate
+                  title={item.name}
+                  truncateValue={28}
+                  // color={'#32A7E8'}
+                  color={'#000'}
+                  textWithHover={true}
+                  fontSize={14}
+                  fontStyle="semibold"
+                />
+                {item?.startDate && (
+                  <Popup
+                    trigger={
+                      <div>
+                        <CustomSvg
+                          svg={SHARED_SVGS.SchedulerIcon}
+                          height={20}
+                          width={20}
+                          colors={{
+                            fill: '#8C8C8C',
+                          }}
+                        />
+                      </div>
+                    }
+                    on={['hover']}
+                    closeOnEscape
+                    arrow={false}
+                    arrowStyle={{ display: 'none' }}
+                    // position={['bottom left', 'top left']}
+                  >
+                    <div className="campaign-schedule-container-details">
+                      <span className="campaign-schedule-container-details-schedule primary-font-regular">
+                        Scheduled From - To
+                      </span>
+                      <span className="campaign-schedule-container-details-date primary-font-regular">
+                        {moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+                          'DD MMM, hh:mm A'
+                        )}
+                        -{' '}
+                        {moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
+                          'DD MMM, hh:mm A'
+                        )}
+                      </span>
+                    </div>
+                  </Popup>
+                )}
+                {item?.isCTWAEnabled && (
+                  <Popup
+                    trigger={
+                      <div style={{}}>
+                        {' '}
+                        <img
+                          src={SHARED_SVGS?.CampaignFacebook}
+                          alt="campaignFacebook"
+                        />
+                      </div>
+                    }
+                    on={['hover']}
+                    closeOnEscape
+                    arrow={false}
+                    arrowStyle={{ display: 'none' }}
+                    position={['bottom left', 'top left']}
+                  >
+                    <div className="campaign-ctwa-container-details">
+                      <span className="campaign-ctwa-container-details-header primary-font-regular">
+                        CTWA Enabled
+                      </span>
+                      <div className="campaign-ctwa-container-details-ad">
+                        <span className="campaign-ctwa-container-details-ad-title primary-font-regular">
+                          Ad Id
+                        </span>
+                        <span className="campaign-ctwa-container-details-add-value primary-font-regular">
+                          {item?.adId ?? '-'}
+                        </span>
+                      </div>
+                      <div className="campaign-ctwa-container-details-ad">
+                        <span className="campaign-ctwa-container-details-ad-title primary-font-regular">
+                          Post Id
+                        </span>
+                        <span className="campaign-ctwa-container-details-add-value primary-font-regular">
+                          {item?.postId ?? '-'}
+                        </span>
+                      </div>
+                    </div>
+                  </Popup>
+                )}
+              </div>
+
+              <CampaignDescription templateDetails={item?.template} />
+
+              <div className="campaign-screen-container-date-desc">
+                <img src={SVGS.NewCalenderIcon} height={16} width={16} alt="" />
+                <GetString
+                  text={` Created on ${
+                    item?.createdDate && !_.isEmpty(item?.createdDate)
+                      ? moment
+                          .utc(item?.createdDate)
+                          .local()
+                          .format('DD MMM, hh:mm A')
+                      : '-'
+                  } `}
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                  style={{ whiteSpace: 'nowrap' }}
+                />
+                <div className="campaign-screen-container-vr-line" />
+                <CustomSvg
+                  svg={SHARED_SVGS.CustomersIcon}
+                  height={16}
+                  width={16}
+                  colors={{
+                    fill: '#8C8C8C',
+                  }}
+                />
+                <GetString
+                  text={`${item?.customersCount}  `}
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                  style={{ whiteSpace: 'nowrap' }}
+                />
+                <div className="campaign-screen-container-vr-line" />
+                <CustomSvg
+                  svg={SHARED_SVGS.ProductIcon}
+                  height={16}
+                  width={16}
+                  colors={{
+                    fill: '#8C8C8C',
+                  }}
+                />
+                <GetString
+                  text={` ${item?.productVariantsCount}`}
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                  style={{ whiteSpace: 'nowrap' }}
+                />
+              </div>
             </div>
+            {isTourActive &&
+              [1, 9].includes(activeTourTooltipIndex) &&
+              index === 0 && (
+                <CustomBeacon style={{ top: '50%', left: '50%' }} />
+              )}
           </div>
-          {isTourActive &&
-            [1, 9].includes(activeTourTooltipIndex) &&
-            index === 0 && <CustomBeacon style={{ top: '50%', left: '50%' }} />}
-        </div>
-      ),
-      type: item?.type
-        ? item?.type
-            ?.toLowerCase()
-            .replace(/(^\w|\s\w)/g, (match) => match?.toUpperCase())
-        : '-',
-      view: item?.imagePreview
-        ? item?.imagePreview === 'LIST'
-          ? 'One Frame'
-          : item?.imagePreview === 'CUSTOM'
-          ? 'Custom'
-          : 'Carousel'
-        : '-',
-      target: item?.customersCount || '-',
-      sent: item?.metric.sent || '-',
-      impressions: item?.metric?.impressions || '-',
-      engaged: item?.metric?.engaged || '-',
-      ordered: item?.metric?.ordered || '-',
-      roi: '-',
-      status: (
-        <GetStatus
-          text={item?.status}
-          bgColor={getColor(item?.status).bgColor}
-          fontColor={getColor(item?.status).fontColor}
-        />
-      ),
-      actions: (
-        <div className="campaign-screen-container-resend-btn">
-          <KebabMenu
-            options={
-              item?.status === PublishStatus.PUBLISHED
-                ? kebabMenuOptions(
-                    item?.customersCount ? item?.customersCount : 0
-                  ).options.map((option) => ({
-                    ...option,
-                    onClick: () => option.onClick(item.id, item?.name),
-                  }))
-                : kebabMenuOptions(
-                    item?.customersCount ? item?.customersCount : 0
-                  ).optionsForNotPublished.map((option) => ({
-                    ...option,
-                    onClick: () => option.onClick(item.id, item?.name),
-                  }))
-            }
-            CamId={item?.id}
-          />{' '}
-        </div>
-      ),
-    }));
+        ),
+        type: item?.isCTWAEnabled
+          ? 'CTWA'
+          : item?.audienceType === 'static'
+          ? 'Standard'
+          : item?.audienceType === 'dynamic'
+          ? 'Segments'
+          : '',
+
+        target: item?.customersCount || '-',
+        sent: item?.metric.sent || '-',
+        impressions: item?.metric?.impressions || '-',
+        engaged: item?.metric?.engaged || '-',
+        ordered: item?.metric?.ordered || '-',
+        roi: '-',
+        status: (
+          <GetStatus
+            text={item?.status}
+            bgColor={getColor(item?.status).bgColor}
+            fontColor={getColor(item?.status).fontColor}
+          />
+        ),
+        actions: (
+          <div className="campaign-screen-container-resend-btn">
+            <KebabMenu
+              options={
+                item?.status === PublishStatus.PUBLISHED
+                  ? kebabMenuOptions(
+                      item?.customersCount ? item?.customersCount : 0
+                    ).options.map((option) => ({
+                      ...option,
+                      ...(option.text === 'Delete'
+                        ? { fontColor: '#DD360C' }
+                        : {}),
+                      onClick: () => option.onClick(item.id, item?.name),
+                    }))
+                  : kebabMenuOptions(
+                      item?.customersCount ? item?.customersCount : 0
+                    ).optionsForNotPublished.map((option) => ({
+                      ...option,
+                      ...(option.text === 'Delete'
+                        ? { fontColor: '#DD360C' }
+                        : {}),
+                      onClick: () => option.onClick(item.id, item?.name),
+                    }))
+              }
+              CamId={item?.id}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
+            />{' '}
+          </div>
+        ),
+      };
+    });
   };
 
   const CreateCampaignModule = () => {
@@ -269,53 +359,52 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   return (
     <>
-      <div
-        className="campaign-screen"
-        style={{ overflow: openCreateCampaign ? 'unset' : 'scroll' }}
-      >
+      <div className="campaign-screen">
         {!openCreateCampaign ? (
           <div className="campaign-screen-container tour-campaign-screen">
-            <div className="campaign-screen-container-graph-container">
-              <div className="campaign-screen-container-graph">
-                <div className="campaign-screen-container-graph-header">
-                  <GetString
-                    text={'Revenue Trends'}
-                    fontStyle="semibold"
-                    fontSize="14px"
-                  />
-                  <CustomDateDropdown
-                    epochScreenType={EpochScreenType.CAMPAIGN_DAY_WISE}
-                    background={'shaded'}
-                  />
-                </div>
-                <DayWiseReport
-                  data={campaignDayWiseReport?.data}
-                  isDataLoading={campaignDayWiseReport?.isLoading}
-                  isDataEmpty={campaignDayWiseReport?.isDataEmpty}
-                />
-              </div>
-              <div
-                className="campaign-screen-container-graph"
-                style={globalStyles.mR0}
-              >
-                <div className="campaign-screen-container-graph-header">
-                  <GetString
-                    text={'Overall Revenue'}
-                    fontStyle="semibold"
-                    fontSize="14px"
-                  />
-                  <CustomDateDropdown
-                    epochScreenType={EpochScreenType.REVENUE_BREAKDOWN}
-                    background={'shaded'}
+            {viewCampaignGraph && (
+              <div className="campaign-screen-container-graph-container">
+                <div className="campaign-screen-container-graph">
+                  <div className="campaign-screen-container-graph-header">
+                    <GetString
+                      text={'Revenue Trends'}
+                      fontStyle="semibold"
+                      fontSize="14px"
+                    />
+                    <CustomDateDropdown
+                      epochScreenType={EpochScreenType.CAMPAIGN_DAY_WISE}
+                      background={'shaded'}
+                    />
+                  </div>
+                  <DayWiseReport
+                    data={campaignDayWiseReport?.data}
+                    isDataLoading={campaignDayWiseReport?.isLoading}
+                    isDataEmpty={campaignDayWiseReport?.isDataEmpty}
                   />
                 </div>
-                <RevenueBreakdown
-                  data={revenueBreakdownData?.data}
-                  totalOrderValue={revenueBreakdownData?.totalOrderValue}
-                  isDataLoading={revenueBreakdownData?.isLoading}
-                />
+                <div
+                  className="campaign-screen-container-graph"
+                  style={globalStyles.mR0}
+                >
+                  <div className="campaign-screen-container-graph-header">
+                    <GetString
+                      text={'Overall Revenue'}
+                      fontStyle="semibold"
+                      fontSize="14px"
+                    />
+                    <CustomDateDropdown
+                      epochScreenType={EpochScreenType.REVENUE_BREAKDOWN}
+                      background={'shaded'}
+                    />
+                  </div>
+                  <RevenueBreakdown
+                    data={revenueBreakdownData?.data}
+                    totalOrderValue={revenueBreakdownData?.totalOrderValue}
+                    isDataLoading={revenueBreakdownData?.isLoading}
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="campaign-screen-container-view">
               <CustomHeader
@@ -323,12 +412,33 @@ export const CampaignScreen: React.FC<{}> = () => {
                 right={[
                   'search',
                   'filter',
+                  'text',
                   'calendar',
                   'break',
                   'other',
                   'break',
                   'pagination',
                 ]}
+                textJsxElement={
+                  <div
+                    className="view-campaign-graph-container"
+                    onClick={() => setViewCampaignGraph(!viewCampaignGraph)}
+                  >
+                    <Tooltip
+                      title={viewCampaignGraph ? 'Hide Graph' : 'Show Graph'}
+                      arrow
+                    >
+                      <img
+                        src={
+                          viewCampaignGraph
+                            ? SHARED_SVGS?.CampaignGraphHide
+                            : SHARED_SVGS?.CampaignGraphView
+                        }
+                        alt="CampaignGraphView"
+                      />
+                    </Tooltip>
+                  </div>
+                }
                 headingStyle={{
                   fontFamily: 'Segoe-UI-SemiBold',
                   marginLeft: 12,
@@ -418,24 +528,26 @@ export const CampaignScreen: React.FC<{}> = () => {
                         width: '730px',
                       }}
                       button={
-                        <ZoButton
-                          onClick={() => {
-                            setOpenCreateCampaign(true);
-                          }}
-                          label={'Create'}
-                          startIcon={
-                            <img
-                              src={SHARED_SVGS.IconPlus}
-                              width={20}
-                              height={20}
-                            />
-                          }
-                          style={{
-                            width: '100px',
-                            color: '#ffffff',
-                            fontSize: '14px',
-                          }}
-                        />
+                        isUserPermittedToCreateCampaign ? (
+                          <ZoButton
+                            onClick={() => {
+                              setOpenCreateCampaign(true);
+                            }}
+                            label={'Create'}
+                            startIcon={
+                              <img
+                                src={SHARED_SVGS.IconPlus}
+                                width={20}
+                                height={20}
+                              />
+                            }
+                            style={{
+                              width: '100px',
+                              color: '#ffffff',
+                              fontSize: '14px',
+                            }}
+                          />
+                        ) : null
                       }
                     />
                   )
@@ -517,6 +629,24 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       /> */}
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.Delete}
+      />
       <SuccessModal
         open={successModal}
         onClose={() => {
@@ -546,11 +676,8 @@ export const CampaignScreen: React.FC<{}> = () => {
         primaryButton={{
           text: 'View Campaign',
           onPress: () => {
-            console.log('triggered27', campaignId);
             if (campaignId) {
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
-              );
+              navigate(`/admin/campaign/details/${campaignId}`);
             }
           },
         }}

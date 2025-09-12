@@ -1,4 +1,9 @@
 import { Api } from '../api';
+import {
+  SiftScreenEnum,
+  mapDataToInputItems,
+  updateSiftByScreen,
+} from '../filter';
 
 import {
   GetBeatPlanByRouteResponse,
@@ -20,6 +25,13 @@ import {
   RouteScheduleResponse,
   GetBeatBlanByIdResponse,
   GetBeatBlanByIdRequest,
+  GetBeatPlansResponse,
+  GetBeatPlansRequest,
+  GetBeatPlanCalenderResponse,
+  GetBeatPlansFilterResponse,
+  GetBeatPlansFilterRequest,
+  GetBeatPlanDayViewResponse,
+  GetBeatPlanDayViewRequest,
 } from './model';
 
 export const beatPlansApi = Api.injectEndpoints({
@@ -49,6 +61,123 @@ export const beatPlansApi = Api.injectEndpoints({
           method: 'GET',
           params: params,
         };
+      },
+    }),
+
+    getBeatPlanListView: builder.mutation<
+      GetBeatPlansResponse,
+      GetBeatPlansRequest
+    >({
+      query(arg) {
+        const { body, ...otherPramas } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/schedule-list-view`,
+          method: 'POST',
+          params: otherPramas,
+          body,
+        };
+      },
+    }),
+
+    getBeatPlanCalenderView: builder.mutation<
+      GetBeatPlanCalenderResponse,
+      GetBeatPlansRequest
+    >({
+      query(arg) {
+        const { body, ...otherPramas } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/schedule-calendar-view`,
+          method: 'POST',
+          params: otherPramas,
+          body,
+        };
+      },
+    }),
+
+    getBeatPlanDayView: builder.mutation<
+      GetBeatPlanDayViewResponse,
+      GetBeatPlanDayViewRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/calendar/day-view`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body,
+        };
+      },
+    }),
+
+    getBeatPlansFilters: builder.mutation<
+      GetBeatPlansFilterResponse,
+      GetBeatPlansFilterRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/calendar/filters`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body,
+        };
+      },
+
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const { data } = response;
+          const customerGroupsArray =
+            data?.customerGroups?.map((group) => ({
+              id: group.customerGroupId,
+              name: group.customerGroupName,
+              eitherOr: true,
+              selected: false,
+            })) ?? [];
+          const customersArray = data?.customers.map((customer) => ({
+            id: customer.inviteId,
+            name: customer.companyName,
+            eitherOr: true,
+            selected: false,
+          }));
+          const teamMembersArray = data?.teamMembers?.map((member) => ({
+            id: member.teamMemberId,
+            name: member.employeeName,
+            eitherOr: true,
+            selected: false,
+          }));
+
+          const customerGroupList = mapDataToInputItems(
+            customerGroupsArray,
+            'id',
+            'name',
+            'false'
+          )?.filter((x: any) => x.value);
+
+          const customersList = mapDataToInputItems(
+            customersArray,
+            'id',
+            'name',
+            'false'
+          )?.filter((x: any) => x?.value);
+
+          const teamMembersList = mapDataToInputItems(
+            teamMembersArray,
+            'id',
+            'name',
+            'false'
+          )?.filter((x: any) => x?.value);
+
+          dispatch(
+            updateSiftByScreen({
+              screen: SiftScreenEnum.BEAT_PLANS_SCREEN,
+              filters: {
+                customerGroups: customerGroupList,
+                customers: customersList,
+                teamMembers: teamMembersList,
+              },
+            })
+          );
+        });
       },
     }),
 
@@ -138,7 +267,7 @@ export const beatPlansApi = Api.injectEndpoints({
       },
     }),
     getCustomerSchedule: builder.query<
-      { data: CustomerScheduleResponse[] },
+      CustomerScheduleResponse,
       GetScheduleRequest
     >({
       query: (args) => ({
@@ -173,4 +302,8 @@ export const {
   useLazyGetRouteScheduleQuery,
   useUpdateBeatPlanMutation,
   useLazyGetBeatBlanByIdQuery,
+  useGetBeatPlanCalenderViewMutation,
+  useGetBeatPlanListViewMutation,
+  useGetBeatPlanDayViewMutation,
+  useGetBeatPlansFiltersMutation,
 } = beatPlansApi;

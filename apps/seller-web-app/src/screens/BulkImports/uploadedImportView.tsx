@@ -13,7 +13,7 @@ import { BulkUploadHeader } from '@zonofi/commerce-bulk-upload-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUploadedBulkFileView } from './hooks/useUploadedBulkFileView';
 import { PriceListAssignedCustomerList } from '@zonofi/commerce-price-list-stack';
-import { MasterEnum } from '../ERPDataSyncPreview/model';
+import { MasterEnum } from '@zonofi/seller-rtk-store';
 
 export const UploadedBulkFileView: React.FC = () => {
   const { theme } = useContext(ThemeContext);

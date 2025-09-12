@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef } from 'react';
+import React, { useContext, useState, useRef, useCallback } from 'react';
 import { TouchableOpacity, View, Text, StyleSheet, Image } from 'react-native';
 import {
   ThemeContext,
@@ -32,6 +32,8 @@ import {
   updateSearchActive,
   dispatch,
   updateSearchKey,
+  useLazyGetTeamMemberCustomersQuery,
+  useDeleteTeamMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import { isEmpty } from 'lodash';
@@ -39,6 +41,7 @@ import WarningModal from '../Settings/warningModal';
 import { getTag } from '../MyAccount/selectDropDown';
 import { titleTruncate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
+import { connectFirestoreEmulator } from 'firebase/firestore';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -86,6 +89,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const [modal, setModal] = useState(false);
   const [selectedTeamMember, setSelectedMember] = useState<TeamMember>();
   const [updateTeam, updateTeamResponse] = useUpdateTeamMemberInviteMutation();
+  const [deleteTeamMember, deleteTeamMemberResponse] =
+    useDeleteTeamMemberMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
@@ -98,27 +103,16 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     'team_member_write',
   ]);
 
-  /* ... assigned customers to a team member related prps START ...*/
-  const [assignedCustomerToTeamMember, setAssignedCustomerToTeamMember] =
-    useState<{
-      teamMemberId: string;
-      name: string;
-      actionType: 'Remove' | 'Assign';
-      customerList: AssignedCustomer[];
-    }>({
-      teamMemberId: '',
-      actionType: 'Remove',
-      name: '',
-      customerList: [],
-    });
-  /* ... assigned customers to a team member related props END...*/
+  const [teamMemberDetails, setTeamMemberDetails] = useState({
+    teamMemberId: '',
+    actionType: 'Remove',
+    name: '',
+    customerList: [],
+  });
 
-  const toggleAssignedCustomerToMemberAction = () => {
-    setAssignedCustomerToTeamMember((prev) => ({
-      ...prev,
-      actionType: prev.actionType === 'Assign' ? 'Remove' : 'Assign',
-    }));
-  };
+  /* ... assigned customers to a team member related prps START ...*/
+
+  /* ... assigned customers to a team member related props END...*/
 
   React.useEffect(() => {
     if (toast) {
@@ -133,19 +127,25 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   );
 
   React.useEffect(() => {
-    if (
-      !isEmpty(teamInvitesList) &&
-      assignedCustomerToTeamMember.teamMemberId
-    ) {
-      setAssignedCustomerToTeamMember((prev) => ({
-        ...prev,
-        customerList:
-          teamInvitesList.find(
-            (teamMember) => teamMember?.id === prev?.teamMemberId
-          )?.teamCustomers ?? [],
-      }));
+    setOpenWarningModal(false);
+    if (deleteTeamMemberResponse?.isSuccess) {
+      setOpenOptionsId('');
+      setToastMessage({
+        message: 'delete member successfully',
+        title: ToastType.SUCCESS,
+      });
+      setToast(true);
+      fetchTeams();
+    } else {
+      setToastMessage({
+        //@ts-ignore
+        message: updateTeamResponse?.error?.data?.message,
+        title: ToastType.ERROR,
+      });
+      setToast(true);
     }
-  }, [teamInvitesList]);
+  }, [deleteTeamMemberResponse]);
+
   React.useEffect(() => {
     setOpenWarningModal(false);
     if (
@@ -154,37 +154,20 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       updateTeamResponse?.data?.status === 'updated'
     ) {
       setOpenOptionsId('');
-      if (actionType === ActionType.DELETE_USER) {
-        setToastMessage({
-          message: 'delete member successfully',
-          title: ToastType.SUCCESS,
-        });
-        setToast(true);
-      } else if (actionType === ActionType.SUSPEND_ACCESS) {
-        setToastMessage({
-          message: updateTeamResponse?.data?.teamMember?.invite?.isActive
-            ? 'Re-Activate member successfully'
-            : 'Suspend member successfully',
-          title: ToastType.SUCCESS,
-        });
-        setToast(true);
-      }
+      setToastMessage({
+        message: updateTeamResponse?.data?.teamMember?.invite?.isActive
+          ? 'Re-Activate member successfully'
+          : 'Suspend member successfully',
+        title: ToastType.SUCCESS,
+      });
+      setToast(true);
     } else {
-      if (actionType === ActionType.DELETE_USER) {
-        setToastMessage({
-          //@ts-ignore
-          message: updateTeamResponse?.error?.data?.message,
-          title: ToastType.ERROR,
-        });
-        setToast(true);
-      } else if (actionType === ActionType.SUSPEND_ACCESS) {
-        setToastMessage({
-          //@ts-ignore
-          message: updateTeamResponse?.error?.data?.message,
-          title: ToastType.ERROR,
-        });
-        setToast(true);
-      }
+      setToastMessage({
+        //@ts-ignore
+        message: updateTeamResponse?.error?.data?.message,
+        title: ToastType.ERROR,
+      });
+      setToast(true);
     }
   }, [updateTeamResponse]);
 
@@ -221,13 +204,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   ) => {
     switch (actionType) {
       case ActionType.DELETE_USER:
-        updateTeam({
-          workspaceId,
-          teamMemberDetails: {
-            employeeCode: teamMember?.employeeCode,
+        deleteTeamMember({
+          teamId: teamMember?.id,
+          params: {
+            sellerWorkspaceId: workspaceId,
           },
-          isArchive: true,
         });
+
         break;
       case ActionType.SUSPEND_ACCESS:
         updateTeam({
@@ -551,7 +534,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           <View style={styles.container3}>
             {isUserAllowedToUpdateTeamMember &&
             item?.userId !== userId &&
-            item?.inviteType !== 'teamowner' ? (
+            item?.inviteType !== 'teamowner' &&
+            key !== 'name' ? (
               <TouchableOpacity
                 style={[
                   styles.buttonStyle,
@@ -699,14 +683,21 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           ),
         customer: {
           text: 'Assign',
-          value: item?.teamCustomers?.length,
+          value: item?.teamCustomers,
           hide: item?.inviteType === 'teamowner',
           onPress: () => {
-            setAssignedCustomerToTeamMember({
+            setTeamMemberDetails({
               teamMemberId: item.id,
-              actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+              actionType: 'Assign',
               name: item?.name ?? '',
-              customerList: item?.teamCustomers ?? [],
+              customerList: [],
+            });
+
+            setToastMsg({
+              toast: false,
+              toastType: ToastType.SUCCESS,
+              msg: '',
+              title: '',
             });
             setOpenAddActionModal(true);
             dispatch(updateSearchActive(false));
@@ -736,7 +727,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
 
   const AddActionSubHeader = () => {
     const firstText =
-      assignedCustomerToTeamMember.actionType === 'Assign'
+      teamMemberDetails.actionType === 'Assign'
         ? 'to team member'
         : 'from team member';
     const textStyle = {
@@ -748,12 +739,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     return (
       <div style={styles.addActionSubHeaderContainer}>
         <div style={textStyle}>{firstText}</div>
-        <Avatar
-          size={24}
-          cfa={true}
-          title={assignedCustomerToTeamMember.name}
-        />
-        <div style={textStyle}>{assignedCustomerToTeamMember.name}</div>
+        <Avatar size={24} cfa={true} title={teamMemberDetails.name} />
+        <div style={textStyle}>{teamMemberDetails.name}</div>
       </div>
     );
   };
@@ -815,17 +802,23 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       />
       <AddActionModal
         isOpen={openAddActionModal}
-        onClose={() => setOpenAddActionModal(false)}
+        onClose={() => {
+          setOpenAddActionModal(false);
+          setTeamMemberDetails((prev) => ({
+            ...prev,
+            customerList: [],
+          }));
+        }}
         headerText={'Manage customers'}
         subHeader={<AddActionSubHeader />}
       >
         <AssignCustomerToTeamMember
-          assignedCustomerList={assignedCustomerToTeamMember.customerList}
-          teamMemberId={assignedCustomerToTeamMember.teamMemberId}
-          actionType={assignedCustomerToTeamMember.actionType}
+          teamMemberId={teamMemberDetails.teamMemberId}
+          actionType={teamMemberDetails?.actionType}
           handlePostAction={fetchTeams}
           setToastMsg={setToastMsg}
           toastMsg={toastMsg}
+          openAddActionModal={openAddActionModal}
         />
       </AddActionModal>
     </>

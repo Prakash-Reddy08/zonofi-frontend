@@ -9,7 +9,7 @@ import { TeamMember } from './model';
 import { RootState } from '../root';
 
 export const sentTeamInvitesAdapter = createEntityAdapter({
-  selectId: (invite: TeamMember) => invite.id,
+  selectId: (data: TeamMember) => data?.id,
 });
 
 interface State {
@@ -45,7 +45,10 @@ export const sentTeamInvitesSlice = createSlice({
     builder.addMatcher(
       sentTeamsInvitesApi.endpoints.getChannelMembersSentInvite.matchFulfilled,
       (state, action) => {
-        sentTeamInvitesSlice.caseReducers.addSentTeamInvite(state, action);
+        sentTeamInvitesSlice.caseReducers.addSentTeamInvite(
+          state,
+          action.payload?.data
+        );
       }
     );
   },

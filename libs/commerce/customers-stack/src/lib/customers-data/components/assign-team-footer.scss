@@ -1,0 +1,17 @@
+.assign-team-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #132C45;
+  padding: 12px 20px;
+  border-top: 1px solid #eee;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  border-radius: 12px;
+
+  .left {
+    display: flex;
+    align-items: center;
+  }
+}

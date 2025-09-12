@@ -8,21 +8,24 @@ import {
   GetAppsListResponse,
   getWorkspace,
   getWorkspaceId,
+  MasterEnum,
   showToast,
   useAppSelector,
   useChangeApiKeyStatusMutation,
   useDeleteApiKeyMutation,
   useErpFileUploadMutation,
   useGenerateCredentialsMutation,
+  useGenerateSFTPPasswordMutation,
   useInstallAppMutation,
   useLazyGetCredentialsQuery,
+  useLazyGetSFTPCredentialsQuery,
   useUninstallAppMutation,
+  useUploadInvoicePdfTemplateMutation,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
-import { MasterEnum } from './integration-detail';
 import { capitalize } from 'lodash';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
@@ -67,7 +70,17 @@ export const useIntegrationDetail = ({
   const [unInstallAppAPI, unInstallAppAPIResponse] = useUninstallAppMutation();
   const [openConfigSettings, setOpenConfigSettings] = useState(false);
   const [selectedMaster, setSelectedMaster] = useState<MasterEnum>();
-  const integration = availableIntegrations.find((item) => item.id === id);
+  const [uploadInvoiceApi, uploadInvoiceApiResponse] =
+    useUploadInvoicePdfTemplateMutation();
+  const [isPreview, setIsPreview] = useState(false);
+  const [showInvoicePdfParser, setShowInvoicePdfParser] = useState(false);
+  const [showSFTPCredentialsDrawer, setShowSFTPCredentialsDrawer] =
+    useState(false);
+  const [getSFTPCredentialsAPI, getSFTPCredentialsAPIResponse] =
+    useLazyGetSFTPCredentialsQuery();
+  const [generateSFTPPasswordAPI, generateSFTPPasswordAPIResponse] =
+    useGenerateSFTPPasswordMutation();
+  const integration = availableIntegrations.find((item) => item?.id === id);
 
   const metadata = useMemo(() => {
     switch (id) {
@@ -173,6 +186,21 @@ export const useIntegrationDetail = ({
         sellerWorkspaceId: workspaceId,
       },
     });
+  };
+
+  const onClickGenerateSftpCredentials = () => {
+    if (
+      getSFTPCredentialsAPIResponse?.isError ||
+      !getSFTPCredentialsAPIResponse?.data
+    ) {
+      generateSFTPPasswordAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    } else {
+      setShowSFTPCredentialsDrawer(true);
+    }
   };
   const getDescription = () => {
     switch (id) {
@@ -311,17 +339,18 @@ export const useIntegrationDetail = ({
       getCredentialsResponse?.data?.records?.map((item, index) => {
         return {
           sNo: (getCredentialsResponse?.data?.startRecord || 0) + index,
-          apiKey: item.clientId,
+          apiKey: item?.clientId,
+          apiSecrect: item?.clientSecret,
           status: (
             <div
               className={`primary-font-regular api-key-status ${
-                item.isActive ? 'active' : 'inactive'
+                item?.isActive ? 'active' : 'inactive'
               }`}
             >
-              {item.isActive ? 'Active' : 'Deactivated'}
+              {item?.isActive ? 'Active' : 'Deactivated'}
             </div>
           ),
-          createdDate: moment(item.createdAt).format('DD/MM/YYYY, hh:mm A'),
+          createdDate: moment(item?.createdAt).format('DD/MM/YYYY, hh:mm A'),
           createdBy: (
             <div className="apps-integration-customer-detail primary-font-regular">
               <ZoAvatar title={item?.teamMember?.employeeName || 'Unknown'} />
@@ -330,7 +359,6 @@ export const useIntegrationDetail = ({
           ),
           actions: (
             <KebabMenu
-              styles={{ width: '100%' }}
               options={[
                 {
                   icon: SHARED_SVGS.CloneIcon,
@@ -339,8 +367,9 @@ export const useIntegrationDetail = ({
                 },
                 {
                   icon: SHARED_SVGS.DeactivateIconRed,
-                  text: item.isActive ? 'Deactivate' : 'Activate',
-                  onClick: () => onChangeStatus(item?.clientId, !item.isActive),
+                  text: item?.isActive ? 'Deactivate' : 'Activate',
+                  onClick: () =>
+                    onChangeStatus(item?.clientId, !item?.isActive),
                 },
                 {
                   icon: SHARED_SVGS.DeleteIcon,
@@ -354,6 +383,38 @@ export const useIntegrationDetail = ({
       }) || []
     );
   };
+
+  const openInvoicePdfUpload = () => {
+    getDocumentAsync({
+      type: 'application/pdf',
+      multiple: false,
+    })
+      .then(handleFileResult)
+      .catch(console.log);
+  };
+  const handleFileResult = (result: any) => {
+    const file = result?.output?.[0]?.file;
+
+    if (!file) return;
+    const formData = new FormData();
+
+    formData.append('file', file);
+
+    uploadInvoiceApi({
+      params: {
+        companyCode: workspaceCode,
+      },
+      sellerWorkspaceId: workspaceId,
+      body: formData,
+    });
+  };
+  useEffect(() => {
+    getSFTPCredentialsAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
   useEffect(() => {
     if (installAppAPIResponse?.isSuccess) {
       setIsInstallModalOpen(false);
@@ -361,6 +422,11 @@ export const useIntegrationDetail = ({
     }
   }, [installAppAPIResponse]);
 
+  useEffect(() => {
+    if (uploadInvoiceApiResponse?.isSuccess) {
+      setShowInvoicePdfParser(true);
+    }
+  }, [uploadInvoiceApiResponse]);
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
       if (selectedMaster) {
@@ -413,6 +479,16 @@ export const useIntegrationDetail = ({
       navigateToAppsTab?.();
     }
   }, [unInstallAppAPIResponse]);
+
+  useEffect(() => {
+    if (generateSFTPPasswordAPIResponse.isSuccess) {
+      getSFTPCredentialsAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }
+  }, [generateSFTPPasswordAPIResponse]);
   return {
     integration,
     metadata,
@@ -441,5 +517,15 @@ export const useIntegrationDetail = ({
     setOpenConfigSettings,
     onDownloadZosync,
     selectedMaster,
+    openInvoicePdfUpload,
+    showInvoicePdfParser,
+    setShowInvoicePdfParser,
+    isPreview,
+    setIsPreview,
+    onClickGenerateSftpCredentials,
+    showSFTPCredentialsDrawer,
+    setShowSFTPCredentialsDrawer,
+    getSFTPCredentialsAPIResponse,
+    generateSFTPPasswordAPIResponse,
   };
 };

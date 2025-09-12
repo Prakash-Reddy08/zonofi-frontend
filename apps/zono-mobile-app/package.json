@@ -76,7 +76,6 @@
     "uuid": "*",
     "pubnub": "*",
     "moment-timezone": "*",
-    "react-native-uuid": "*",
     "pubnub-react": "*",
     "redux-flipper": "*",
     "react-native-shadow-2": "*",
@@ -96,6 +95,10 @@
     "rn-emoji-keyboard": "*",
     "react-native-element-dropdown": "*",
     "@legendapp/list": "*",
-    "dayjs": "*"
+    "dayjs": "*",
+    "i18next": "*",
+    "react-i18next": "*",
+    "react-native-video": "*",
+    "firebase": "*"
   }
 }

@@ -19,10 +19,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { lowerCase } from 'lodash';
 import { MediaFile } from '../../../types';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
 import { useNavigation } from '@react-navigation/native';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { transformProductVariants } from '../transform-products-variants';
+import { Strings } from '../../../locales';
 
 const imagePickerConfig = {
   cropping: true,

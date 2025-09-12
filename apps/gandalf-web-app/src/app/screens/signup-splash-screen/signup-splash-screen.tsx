@@ -10,37 +10,101 @@ import { SIGNUP_ROUTES } from '@zonofi/gandalf-utilities';
 import { SellerDetails } from '@zonofi/zo-types';
 
 const SPLASH_SCREENS: {
-  description: string;
-  heading: string;
+  description: JSX.Element;
+  heading: JSX.Element;
   imageUrl: string;
 }[] = [
   {
-    description:
-      'Delivered directly through GenAI on WhatsApp <br /> for instant, personalised engagement.',
-    heading:
-      'Achieve a 5–15% increase in <br /> attributable sales acceleration',
+    description: (
+      <span className="splash-screen-footer-text-description primary-font-regular">
+        Delivered directly through GenAI on WhatsApp{' '}
+        <span className="line-break">
+          <br />
+        </span>{' '}
+        for instant, personalised engagement.
+      </span>
+    ),
+    heading: (
+      <span className="splash-screen-footer-text-heading primary-font-bold">
+        Achieve a 5–15% increase in{' '}
+        <span className="line-break">
+          <br />
+        </span>{' '}
+        attributable sales acceleration
+      </span>
+    ),
     imageUrl: PNGS.Splash1,
   },
   {
-    description: 'Using differentiated channel communication',
-    heading:
-      'Increase reach to 1.5x - 2x <br /> customers with same salesforce',
+    description: (
+      <span className="splash-screen-footer-text-description primary-font-regular">
+        Using differentiated channel communication
+      </span>
+    ),
+    heading: (
+      <span className="splash-screen-footer-text-heading primary-font-bold">
+        Increase reach to 1.5x - 2x{' '}
+        <span className="line-break">
+          <br />
+        </span>{' '}
+        customers with same salesforce
+      </span>
+    ),
     imageUrl: PNGS.Splash2,
   },
   {
-    description:
-      'Send bulk messages, use GenAI bot to <br /> respond on price, availability, scheme etc.',
-    heading: 'Enable two-way <br /> conversation to collect 24X7 orders',
+    description: (
+      <span className="splash-screen-footer-text-description primary-font-regular">
+        Send bulk messages, use GenAI bot to{' '}
+        <span className="line-break">
+          <br />
+        </span>{' '}
+        respond on price, availability, scheme etc.
+      </span>
+    ),
+    heading: (
+      <span className="splash-screen-footer-text-heading primary-font-bold">
+        Enable two-way{' '}
+        <span className="line-break">
+          <br />
+        </span>{' '}
+        conversation to collect 24X7 orders
+      </span>
+    ),
     imageUrl: PNGS.Splash3,
   },
   {
-    description: 'One Click  sync with Tally/ ERPs to WhatsApp',
-    heading: 'Send automated info on <br /> orders, invoices, payments, ledger',
+    description: (
+      <span className="splash-screen-footer-text-description primary-font-regular">
+        One Click sync with Tally/ ERPs to WhatsApp
+      </span>
+    ),
+    heading: (
+      <span className="splash-screen-footer-text-heading primary-font-bold">
+        Send automated info on{' '}
+        <span className="line-break">
+          <br />
+        </span>{' '}
+        orders, invoices, payments, ledger
+      </span>
+    ),
     imageUrl: PNGS.Splash4,
   },
   {
-    description: 'For Zero Leakage schemes & targeted messaging',
-    heading: 'Use Secondary <br /> Sales Data on WhatsApp',
+    description: (
+      <span className="splash-screen-footer-text-description primary-font-regular">
+        For Zero Leakage schemes & targeted messaging
+      </span>
+    ),
+    heading: (
+      <span className="splash-screen-footer-text-heading primary-font-bold">
+        Use Secondary{' '}
+        <span className="line-break">
+          <br />
+        </span>{' '}
+        Sales Data on WhatsApp
+      </span>
+    ),
     imageUrl: PNGS.Splash5,
   },
 ];
@@ -48,18 +112,51 @@ const SPLASH_SCREENS: {
 interface SignupSplashScreenProps {
   onUpdateValue?: (key: string, value: string | boolean) => void;
   sellerDetails?: SellerDetails;
+  setSellerDetails?: React.Dispatch<React.SetStateAction<SellerDetails>>;
 }
-
 export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
   onUpdateValue,
   sellerDetails,
+  setSellerDetails,
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [screenNumber, setScreenNumber] = useState<number>(0);
   const splashScreen = SPLASH_SCREENS[screenNumber];
   const path = location.pathname;
+  const searchParams = new URLSearchParams(location.search);
+
+  const utmSource = searchParams.get('utm_source');
+  const utmMedium = searchParams.get('utm_medium');
+  const utmCampaign = searchParams.get('utm_campaign');
+  const utmTerm = searchParams.get('utm_term');
+  const utmId = searchParams.get('utm_id');
+  const utmContent = searchParams.get('utm_content');
+  const fcId = searchParams.get('fbclid');
+  const gcId = searchParams.get('gclid');
+  const utmCampaignIdRes = searchParams.get('campaignid');
+  const adId = searchParams.get('ad_id');
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
+
+  React.useEffect(() => {
+    const fullUrl = window.location.href;
+    setSellerDetails((prev) => {
+      return {
+        ...prev,
+        utmSource: utmSource || '',
+        utmMedium: utmMedium || '',
+        utmCampaign: utmCampaign || '',
+        utmCampaignId: utmCampaignIdRes || '',
+        x_fclid: fcId || '',
+        x_gclid: gcId || '',
+        utmTerm: utmTerm || '',
+        utmId: utmId || '',
+        x_ad_id: adId || '',
+        utmContent: utmContent || '',
+        referenceLink: fullUrl || '',
+      };
+    });
+  }, []);
 
   const goBack = () => {
     screenNumber === 0
@@ -84,17 +181,6 @@ export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
   return (
     <div className="signup-splash-screen">
       {stepFromPath === 'get-started' ? (
-        <SplashScreen
-          description={splashScreen.description}
-          goBack={goBack}
-          goToNextScreen={goToNextScreen}
-          heading={splashScreen.heading}
-          imageUrl={splashScreen.imageUrl}
-          primaryBtnText={screenNumber === 4 ? 'Signup' : 'Next'}
-          screenNumber={screenNumber}
-          secondaryBtnText={screenNumber === 0 ? 'Skip' : 'Back'}
-        />
-      ) : (
         <SplashScreenPhone
           description={splashScreen.description}
           goBack={goToPreviousScreen}
@@ -106,6 +192,17 @@ export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
           screenNumber={screenNumber}
           secondaryBtnText={screenNumber === 0 ? 'Skip' : 'Back'}
           sellerDetails={sellerDetails}
+        />
+      ) : (
+        <SplashScreen
+          description={splashScreen.description}
+          goBack={goBack}
+          goToNextScreen={goToNextScreen}
+          heading={splashScreen.heading}
+          imageUrl={splashScreen.imageUrl}
+          primaryBtnText={screenNumber === 4 ? 'Signup' : 'Next'}
+          screenNumber={screenNumber}
+          secondaryBtnText={screenNumber === 0 ? 'Skip' : 'Back'}
         />
       )}
     </div>

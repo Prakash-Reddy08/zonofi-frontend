@@ -14,7 +14,7 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ data }) => {
     { header: 'SKU Count', value: data?.skuCount || '0' },
     {
       header: 'Total Order Value',
-      value: getFormattedAmount(data?.total + data?.discount),
+      value: getFormattedAmount(data?.total),
     },
     {
       header: '(-) Scheme Savings',

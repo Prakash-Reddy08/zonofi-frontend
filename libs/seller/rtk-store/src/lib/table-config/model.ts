@@ -167,11 +167,14 @@ export type ChatActionSendInvoicesColumnKey =
   | 'action';
 
 export type ChatActionViewInvoiceColumnKey =
-  | 'skuCode'
+  // | 'skuCode'
   | 'productTitle'
   // | 'batchAndExpiryDate'
   // | 'pts'
-  | 'orderedQuantity'
+  | 'totalAmount'
+  | 'discount'
+  | 'price'
+  // | 'orderedQuantity'
   | 'invoicedQuantity'
   | 'taxAmount'
   | 'invoicedAmount';
@@ -333,6 +336,7 @@ export type PrincipalUserColumnKey =
   | 'mobile'
   | 'email'
   | 'gst'
+  | 'accountStatus'
   | 'action';
 export type MappingReportColumnKey =
   | 'sellername'
@@ -924,7 +928,8 @@ export type CfaProductColumnKey =
   | 'scheme'
   | 'margin'
   | 'taxCategory'
-  | 'packSize';
+  | 'packSize'
+  | 'productWithImage';
 
 export type ProductCFATabTabelKey = 'cfaWithImage' | 'moq' | 'stock' | 'action';
 
@@ -1383,15 +1388,18 @@ export type UPIIdColumnKey =
   | 'settings';
 
 export type SupportCustomersColumnKey =
+  | 'action'
   | 'customerName'
   | 'customerCode'
   | 'select'
+  | 'accountStatus'
   | 'role';
 
 export type SupportUserManageAccessColumnKey =
   | 'access'
   | 'role'
   | 'expiryDate'
+  | 'accountStatus'
   | 'action';
 export type CommsCustomersColumnKey =
   | 'customerName'

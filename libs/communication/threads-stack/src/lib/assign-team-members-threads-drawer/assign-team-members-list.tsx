@@ -75,34 +75,34 @@ export const AssignTeamMembersList: React.FC = () => {
 
   useEffect(() => {
     if (teamMembersResponse?.isSuccess && selectedTeamMember) {
-      const findTM = teamMembersResponse?.data?.find(
+      const findTM = teamMembersResponse?.data?.data?.find(
         (item) => item.id === selectedTeamMember?.id
       );
       findTM && setSelectedTeamMember(findTM);
     }
     if (teamMembersResponse?.isSuccess) {
       let map = customerAssignedTeamMembersMap;
-      teamMembersResponse?.data?.map((tm) => {
+      teamMembersResponse?.data?.data?.map((tm) => {
         if (tm?.teamCustomers) {
-          tm?.teamCustomers?.map((tCustomer) => {
-            //@ts-ignore
-            if (!map[tCustomer?.id]) {
-              //@ts-ignore
-              map[tCustomer?.id] = [{ id: tm?.id, name: tm?.name }];
-            } else {
-              //@ts-ignore
-              console.log('im here', map, tCustomer, tm);
-              //@ts-ignore
-              const newTeamMembersArray = map[tCustomer?.id];
-              newTeamMembersArray.push({ id: tm?.id, name: tm?.name });
-              const uniqueArray = newTeamMembersArray.filter(
-                (obj, index, self) =>
-                  index === self.findIndex((o) => o.id === obj.id)
-              );
-              //@ts-ignore
-              map[tCustomer?.id] = uniqueArray;
-            }
-          });
+          // tm?.teamCustomers?.map((tCustomer) => {
+          //   //@ts-ignore
+          //   if (!map[tCustomer?.id]) {
+          //     //@ts-ignore
+          //     map[tCustomer?.id] = [{ id: tm?.id, name: tm?.name }];
+          //   } else {
+          //     //@ts-ignore
+          //     console.log('im here', map, tCustomer, tm);
+          //     //@ts-ignore
+          //     const newTeamMembersArray = map[tCustomer?.id];
+          //     newTeamMembersArray.push({ id: tm?.id, name: tm?.name });
+          //     const uniqueArray = newTeamMembersArray.filter(
+          //       (obj, index, self) =>
+          //         index === self.findIndex((o) => o.id === obj.id)
+          //     );
+          //     //@ts-ignore
+          //     map[tCustomer?.id] = uniqueArray;
+          //   }
+          // });
         }
       });
       console.log(map, 'mai hu map');
@@ -247,7 +247,7 @@ export const AssignTeamMembersList: React.FC = () => {
         isLoading={false}
         selectedTeamMember={{
           name: selectedTeamMember?.name || '',
-          customerCount: selectedTeamMember?.teamCustomers?.length || 0,
+          customerCount: selectedTeamMember?.teamCustomers,
         }}
         teamMemberCount={2}
         customerSearchText={customerSearchText}
@@ -256,18 +256,19 @@ export const AssignTeamMembersList: React.FC = () => {
       <div className="assign-team-member-main-content">
         <AssignTeamMembersListLeft
           salesMembers={
-            teamMembersResponse?.data?.filter(
+            teamMembersResponse?.data?.data?.filter(
               (tm) => tm.userType === 'Sales'
             ) || []
           }
           teamMembers={
-            teamMembersResponse?.data?.filter(
+            teamMembersResponse?.data?.data?.filter(
               (tm) => tm.userType === 'Member'
             ) || []
           }
           cfas={
-            teamMembersResponse?.data?.filter((tm) => tm.userType === 'CFA') ||
-            []
+            teamMembersResponse?.data?.data?.filter(
+              (tm) => tm.userType === 'CFA'
+            ) || []
           }
           selectedMemberId={selectedTeamMember?.id || ''}
           isLoading={teamMembersResponse?.isLoading}
@@ -281,20 +282,13 @@ export const AssignTeamMembersList: React.FC = () => {
             <TableSkeleton columnCount={3} />
           ) : ( */}
           <AssignTeamMembersTable
-            customersList={selectedTeamMember?.teamCustomers || []}
+            customersList={[]}
             selectedCustomers={selectedCustomers}
             setSelectedCustomers={setSelectedCustomers}
-            teamMembers={teamMembersResponse?.data || []}
+            teamMembers={teamMembersResponse?.data?.data || []}
             isReassignAPILoading={false}
             selectedTeamMemberId={selectedTeamMember?.id || ''}
-            customerData={
-              customerData.filter(
-                (item) =>
-                  !selectedTeamMember?.teamCustomers
-                    ?.map((item) => item.id)
-                    ?.includes(item?.id)
-              ) ?? []
-            }
+            customerData={[]}
             updateName={() => {}}
             onSubmit={() => {}}
             handleLoadMoreCustomers={() => {

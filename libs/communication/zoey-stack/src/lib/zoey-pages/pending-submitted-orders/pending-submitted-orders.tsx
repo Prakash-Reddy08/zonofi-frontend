@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import './pending-submitted-orders.scss';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { ZoeyPageContainer, ZoeyPageCustomHeader } from '../../zoey-components';
 import {
   dispatch,
@@ -115,7 +115,7 @@ export const PendingSubmittedOrders: React.FC = () => {
     //   logZoAIAction(payload2);
     // };
     return () => {
-      const messageId = uuid.v4() as string;
+      const messageId = uuidv4() as string;
 
       const textMessage = `${acceptedOrderIds.length} Orders have been accepted`;
       const message: MessagePayload = {
@@ -382,7 +382,7 @@ export const PendingSubmittedOrders: React.FC = () => {
     //   logZoAIAction(payload2);
     // };
     return () => {
-      const messageId = uuid.v4() as string;
+      const messageId = uuidv4() as string;
 
       const textMessage = `${acceptedOrderIds.length} Orders have been accepted`;
       const message: MessagePayload = {

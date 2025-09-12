@@ -36,13 +36,13 @@ if (appName === 'web' && env === 'qa') {
   invalidationId = 'E13R5WA1R0NV16';
 }
 
-if (appName === 'zotok-seller-app' && env === 'qa') {
+if (appName === 'seller-hub-app' && env === 'qa') {
   s3Bucket = `s3://stage.app.zono.money/seller`;
-  appName = 'zotok-seller-app';
+  appName = 'seller-hub-app';
   invalidationId = 'E27K3YZF80Q5LX';
-} else if (appName === 'zotok-seller-app' && env === 'prod') {
+} else if (appName === 'seller-hub-app' && env === 'prod') {
   s3Bucket = `s3://app.zono.money/seller`;
-  appName = 'zotok-seller-app';
+  appName = 'seller-hub-app';
   invalidationId = 'E3TYZII8GE4RBI';
 }
 
@@ -82,21 +82,28 @@ if (appName === '') {
     --content-encoding gzip`;
 }
 
-if (appName === 'zotok-seller-app') {
+let command4 = '';
+
+if (appName === 'seller-hub-app') {
   // Modify commands for web app case
-  command1 = `aws s3 cp dist/apps/zotok-seller-app/ ${s3Bucket} \
+  command1 = `aws s3 cp dist/apps/seller-hub-app/ ${s3Bucket} \
     --cache-control max-age=0 \
     --recursive \
     --exclude '*.js' \
     --region ${region}`;
 
-  command2 = `aws s3 cp dist/apps/zotok-seller-app/ ${s3Bucket} \
+  command2 = `aws s3 cp dist/apps/seller-hub-app/ ${s3Bucket} \
     --cache-control max-age=0 \
     --recursive \
     --exclude '*' \
     --include '*.js' \
     --region ${region} \
     --content-encoding gzip`;
+
+  command4 = `aws s3 cp dist/apps/seller-hub-app/index.html ${s3Bucket} \
+    --cache-control "no-cache, no-store, must-revalidate" \
+    --content-type text/html \
+    --region ${region}`;
 }
 
 try {
@@ -108,6 +115,9 @@ try {
 
   // Execute the third command
   execSync(command3, { stdio: 'inherit' });
+
+  // Execute the fourth command
+  if (command4.length > 0) execSync(command4, { stdio: 'inherit' });
 
   // Display success message
   console.log('Upload and invalidation completed successfully.');

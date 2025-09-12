@@ -1,13 +1,15 @@
 import React from 'react';
-import { theme } from '@zonofi/common';
-import Icon from 'react-native-easy-icon';
 import {
   FileParams,
-  MessageTemplateProps,
   TemplateComponentsProps,
+  theme,
+  useRenderTemplateUi,
+} from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
+import {
+  MessageTemplateProps,
   chatStyles,
   useGetMessageData,
-  useRenderComponent,
 } from '@zonofi/chats-common';
 import { isNaN } from 'lodash';
 import { MessageBody } from './message-body';
@@ -23,7 +25,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   const { variant, userName, userNameColor, template } =
     useGetMessageData(envelope);
 
-  const renderedComponents = useRenderComponent(
+  const renderedComponents = useRenderTemplateUi(
     template,
     null,
     TemplateComponents
@@ -39,7 +41,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   return (
     <div
       className="reply-view"
-      style={{ borderLeftColor: userNameColor }}
+      style={{ borderLeftColor: '#632BB5' }}
       onClick={() => {
         console.log(
           'msgId : ',
@@ -107,6 +109,15 @@ const TemplateComponents: TemplateComponentsProps = {
       <div className="message-container" style={theme.fontConfig.regular}>
         <Icon type={'material'} name={'image'} color={theme.text.secondary} />
         {file?.length > 1 ? `${file.length} Images` : 'Image'}
+      </div>
+    </div>
+  ),
+  video: (_: string, text: string, file: FileParams[] = []) => (
+    <div className={`comms-font-size-regular`}>
+      {text.length > 0 && <div style={theme.fontConfig.semiBold}>{text}</div>}
+      <div className="message-container" style={theme.fontConfig.regular}>
+        <Icon type={'entypo'} name={'video'} color={theme.text.secondary} />
+        {file?.length > 1 ? `${file.length} Videos` : 'Video'}
       </div>
     </div>
   ),

@@ -1,11 +1,12 @@
 .column-filter-wrapper {
   position: relative;
   display: inline-block;
+  z-index: 100;
 }
 
 .column-filter-icon {
   border-radius: 6px;
-  border: 1px solid;
+  // border: 1px solid;
   padding: 6px;
   cursor: pointer;
   display: flex;
@@ -15,7 +16,7 @@
   position: absolute;
   top: 100%;
   right: 0;
-  z-index: 100;
+  z-index: 111;
   border: 1px solid;
   border-radius: 6px;
   padding: 10px;

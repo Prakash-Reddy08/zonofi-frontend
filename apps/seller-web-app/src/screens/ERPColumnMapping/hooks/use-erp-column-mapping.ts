@@ -1,5 +1,5 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from './column-mapping';
 import {
   ListData,
@@ -11,7 +11,7 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { camelCase, isNull, isUndefined, startCase } from 'lodash';
+import { camelCase, isEmpty, isNull, isUndefined, startCase } from 'lodash';
 import { ALL_ROUTES } from '@zonofi/shared';
 
 export const useErpColumnMapping = () => {
@@ -32,12 +32,12 @@ export const useErpColumnMapping = () => {
       value: string;
     }[]
   >([]);
-
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
   const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
     useUpdateColumnMappingMutation();
-
+  const isInitialRender = useRef(true);
   const columns = useReactTableCell(
     ERPDataSyncColumnMappingConfig,
     () => {},
@@ -106,7 +106,7 @@ export const useErpColumnMapping = () => {
 
   const mappedValue = useMemo(() => {
     if (listData?.length !== 0) {
-      return listData?.filter((i) => !isUndefined(i?.selectedFileColumn?.value))
+      return listData?.filter((i) => !isEmpty(i?.selectedFileColumn?.value))
         ?.length;
     }
     return 0;
@@ -114,7 +114,18 @@ export const useErpColumnMapping = () => {
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return getErpColumnMappingResponse?.data?.masterColumnNames?.length;
+      const { masterColumnNames } = getErpColumnMappingResponse.data || {};
+      let count = 0;
+      if (masterColumnNames) {
+        Object.entries(masterColumnNames).forEach(([key, value]) => {
+          if (key === 'customAttributes') {
+            count += Object.entries(value).length;
+          } else {
+            count += 1;
+          }
+        });
+      }
+      return count;
     }
     return 0;
   }, [getErpColumnMappingResponse]);
@@ -147,9 +158,22 @@ export const useErpColumnMapping = () => {
     const columnMapping = {};
     listData?.forEach((i) => {
       if (i?.selectedFileColumn?.value) {
-        columnMapping[i?.masterColumn] = i?.selectedFileColumn?.value;
+        columnMapping[
+          getErpColumnMappingResponse?.data?.masterColumnNames[i?.masterColumn]
+        ] = i?.selectedFileColumn?.value;
       }
     });
+
+    const customAttributes: Record<string, any> = {};
+    listData
+      ?.filter((i) => {
+        return i?.type === 'custom';
+      })
+      ?.forEach((i) => {
+        if (i?.selectedFileColumn?.value) {
+          customAttributes[i?.masterColumn] = i?.selectedFileColumn?.value;
+        }
+      });
 
     updateColumnMappingAPI({
       params: {
@@ -160,12 +184,27 @@ export const useErpColumnMapping = () => {
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
+        customAttributes: customAttributes,
+        headerRowNumber: rowNumber,
       },
     });
   };
-
+  const onRowNumberChange = (rowNumber: number) => {
+    setRowNumber(rowNumber);
+    if (rowNumber > 0) {
+      getErpColumnMappingRequest({
+        params: {
+          erpSyncBatchId: params.get('erpSyncBatchId') || '',
+          master: codeToMaster[activeStep],
+          workspaceId,
+          headerRowNumber: rowNumber,
+        },
+      });
+    }
+  };
   useEffect(() => {
     if (activeStep && activeStep !== 'ERROR') {
+      isInitialRender.current = true;
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: erpSyncBatchId,
@@ -178,6 +217,13 @@ export const useErpColumnMapping = () => {
 
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
+      if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
       if (
         !getErpColumnMappingResponse?.data?.fileColumnNames ||
         !getErpColumnMappingResponse?.data?.masterColumnNames ||
@@ -197,26 +243,94 @@ export const useErpColumnMapping = () => {
           }
         );
       });
-      if (getErpColumnMappingResponse?.data?.masterColumnNames) {
-        const requiredColumns =
-          getErpColumnMappingResponse?.data?.mandatoryColumns?.mandatoryColumns;
-        setListData(() => {
-          return getErpColumnMappingResponse?.data?.masterColumnNames?.map(
-            (i, index) => {
-              return {
-                id: index,
-                masterColumn: i,
-                masterColumnLabel: startCase(camelCase(i)),
-                selectedFileColumn: null,
-                // type: 'Type: Value - 13 Char',
-                type: '',
-                required: requiredColumns?.includes(i),
-                error: false,
-              };
-            }
-          );
+
+      const {
+        columnMapping,
+        fileColumnNames,
+        masterColumnNames,
+        mandatoryColumns,
+      } = getErpColumnMappingResponse?.data || {};
+
+      const requiredColumnsSet = new Set(
+        mandatoryColumns?.mandatoryColumns || []
+      );
+
+      const newListData = Object.entries(masterColumnNames)
+        ?.filter(([i, value]) => {
+          return i !== 'customAttributes';
+        })
+        ?.map(([columnLabel, columnDBName], index) => {
+          if (columnMapping) {
+            return {
+              id: index,
+              masterColumn: columnLabel,
+              masterColumnLabel: columnLabel,
+              selectedFileColumn: {
+                label: columnMapping[columnDBName] || '',
+                value: columnMapping[columnDBName] || '',
+              },
+              type: '',
+              required: requiredColumnsSet.has(columnDBName),
+              error: false,
+            };
+          }
+          return {
+            id: index,
+            masterColumn: columnLabel,
+            masterColumnLabel: columnLabel,
+            selectedFileColumn: {
+              label: '',
+              value: '',
+            },
+            type: '',
+            required: requiredColumnsSet.has(columnDBName),
+            error: false,
+          };
+        });
+
+      let customAttributesFields: {
+        id: number;
+        masterColumn: string;
+        masterColumnLabel: string;
+        selectedFileColumn: { label: any; value: any };
+        type: string;
+        required: boolean;
+        error: boolean;
+      }[] = [];
+
+      if (masterColumnNames['customAttributes']) {
+        customAttributesFields = Object?.entries?.(
+          masterColumnNames['customAttributes']
+        )?.map(([column, value], index) => {
+          if (columnMapping) {
+            return {
+              id: index + newListData?.length,
+              masterColumn: column,
+              masterColumnLabel: column,
+              selectedFileColumn: {
+                label: columnMapping?.['customAttributes']?.[value] || '',
+                value: columnMapping?.['customAttributes']?.[value] || '',
+              },
+              type: 'custom',
+              required: requiredColumnsSet.has(value),
+              error: false,
+            };
+          }
+          return {
+            id: index + newListData?.length,
+            masterColumn: column,
+            masterColumnLabel: column,
+            selectedFileColumn: {
+              label: '',
+              value: '',
+            },
+            type: 'custom',
+            required: requiredColumnsSet.has(value),
+            error: false,
+          };
         });
       }
+      setListData([...newListData, ...customAttributesFields]);
     }
     if (getErpColumnMappingResponse?.isError) {
       setActiveStep('ERROR');
@@ -264,5 +378,8 @@ export const useErpColumnMapping = () => {
     mappedValue,
     totalValue,
     percentage,
+    rowNumber,
+    setRowNumber,
+    onRowNumberChange,
   };
 };

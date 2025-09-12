@@ -549,7 +549,7 @@ export const useAssignMembers = ({
   };
   useEffect(() => {
     if (!searchTerm && selectedTab === 1)
-      setFilteredTeamMembers(getTeamMembersAPIResponse.data || []);
+      setFilteredTeamMembers(getTeamMembersAPIResponse.data?.data || []);
     if (!searchTerm) return;
     const timeout = setTimeout(() => {
       if (searchTerm) {

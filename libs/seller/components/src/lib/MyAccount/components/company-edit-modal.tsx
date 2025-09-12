@@ -99,7 +99,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
               name="firmName"
               title="Company Name"
               value={firmDetails?.firmName}
-              disabled={isDisabled}
+              disabled={true}
               required={true}
               onBlur={() => {}}
               inputFieldProps={{
@@ -304,13 +304,18 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
             dateFeildStyleProps={{ paddingRight: 28 }}
             startAdornment={<img alt="icon" src={SHARED_SVGS.CalendarIcon} />}
             inputFieldProps={{ padding: '6px 8px' }}
+            inputSx={{
+              '&.Mui-disabled .MuiOutlinedInput-notchedOutline': {
+                borderColor: '#d9d9d9',
+              },
+            }}
           />
         </div>
         <div className="info-section primary-font-regular">
           <img src={SHARED_SVGS.InfoIconBlack} alt="" />
           The Company Name, GSTIN, and Valid Till date are verified credentials
           from the GST portal and cannot be edited. For any further assistance,
-          please contact Zötok Support.
+          please contact ZöTok Support.
         </div>
         <div className="company-address">
           <div className="company-address-title primary-font-semibold">
@@ -324,6 +329,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
               disabled={isDisabled}
               required={true}
               onBlur={() => {}} // Remove highlight on blur
+              startAdornment={<img alt="icon" src={SHARED_SVGS.MapIconNew} />}
               inputFieldProps={{
                 onChange: (e) => {
                   const newValue = e.target.value;
@@ -375,7 +381,13 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                       },
                     });
                   },
+                  maxLength: 6,
                 }}
+                endAdornment={
+                  <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                    {firmDetails?.physicalAddress?.pinCode?.length || 0}/6
+                  </span>
+                }
               />
               <ErrorMessage
                 message={addressErrorMsg?.pincode.msg}

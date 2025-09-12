@@ -1,3 +1,5 @@
+import { store } from '../root/ReduxStore.store';
+
 export interface OrderDetailsRequest {
   workspaceId: string;
   orderId: number;
@@ -47,6 +49,9 @@ export interface OrderDetailsResponse {
   estimatedDeliveryDate: null;
   showPrice: boolean;
   invoiceSummary: OrderInvoiceSummary;
+  notes?: CheckoutNotes;
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
 }
 
 export interface Division {
@@ -73,6 +78,8 @@ export interface LineDiscount {
 }
 
 export interface OrderLine {
+  discountType?: DiscountType;
+  discount?: number;
   productVariantId?: number;
   poFileLineId?: string;
   packSize?: number;
@@ -136,6 +143,16 @@ export interface OrderProduct {
   packSize: number;
   productVariantId: number;
   assetUrl: string;
+  facetValues: {
+    id: number;
+    code: string;
+    name: string;
+    facet: {
+      id: number;
+      code: string;
+      name: string;
+    };
+  }[];
 }
 
 export interface TaxLine {
@@ -192,6 +209,11 @@ export interface POLineData {
   assetUrl: string;
   freeQuantity: number;
   promotionName: string;
+  facets?: {
+    facetName: string;
+    facetValue: string;
+    facetValueCode: string;
+  }[];
 }
 
 export interface PoFile {
@@ -262,6 +284,9 @@ export interface PoOrderDetailsResponse {
   customerName: string;
   customerFirmName: string;
   tags: any[];
+  notes?: CheckoutNotes;
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
 }
 
 export interface AllStatus {
@@ -514,6 +539,9 @@ export interface OrderCheckoutRequest {
   customerId: string;
   sellerWorkspaceId: string;
   poFileIds?: string[];
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
+  notes?: CheckoutNotes;
 }
 
 export interface CheckoutOrder {
@@ -805,6 +833,9 @@ export interface POFileDetailsByIdResponse {
     taxCategory: string;
   }[];
   freeQuantity: number;
+  notes?: CheckoutNotes;
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
 }
 
 export interface GetCartRequest {
@@ -885,6 +916,7 @@ export interface ListOrderRequest {
     startDate?: string;
     endDate?: string;
     includeSummary?: boolean;
+    orderLine?: any[];
     filterModel?: {
       divisionIds?: string[];
       headDivisionIds?: string[];
@@ -1003,4 +1035,144 @@ export interface UpdatePOStatusRequest {
 export interface AcceptOrderRequest {
   orderId?: number;
   status: string;
+}
+
+export type OrderRootState = ReturnType<typeof store.getState>;
+
+export interface OrderDataLine {
+  price: number;
+  newQty: number;
+  quantity: number;
+  title?: string;
+  packSize?: string | number;
+  productVariantId: number;
+}
+
+export interface OrderDataSummary {
+  total: number;
+  discount: number;
+  totalWithTax: number;
+  tax: number;
+  lines: OrderDataLine[];
+}
+
+export interface OrderFilterRequest {
+  workspaceId: string;
+  customerId: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  includeSummary?: boolean;
+  includeInvoice?: boolean;
+  includeCustomer?: boolean;
+  includeStatus?: boolean;
+  includeCFA?: boolean;
+  includeTeamCustomersMapping?: boolean;
+  includeDivision?: boolean;
+  searchKeyword?: string;
+  startDate: string;
+  endDate: string;
+  filterModel?: {
+    divisionIds?: string[];
+    headDivisionIds?: string[];
+    cfaIds?: string[];
+    status?: string[];
+    customerIds?: string[];
+    importSource?: string;
+    tagIds?: number[];
+  };
+  skip?: number;
+}
+
+export interface OrderFilterResponse {
+  status: {
+    status: string;
+    statusCount: number;
+  }[];
+  divisions: {
+    divisionId: string;
+    divisionName: string;
+  }[];
+  fulfillments: {
+    cfaIds: string;
+    cfaName: string;
+  }[];
+  tags: {
+    tagId: string;
+    tagName: string;
+  }[];
+  headDivisions: {
+    headDivisionId: string;
+    headDivisionName: string;
+  };
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
+  sourceFilter: {
+    [key: string]: string;
+  };
+  userType: {
+    [key: string]: string;
+  };
+}
+
+export interface OrderSearchParameter {
+  parameterId: string;
+  value: string;
+  updateSearchValue?: string | string[];
+}
+
+export interface ShippingAddress {
+  fullName?: string;
+  company?: string;
+  streetLine1?: string;
+  streetLine2?: string;
+  city?: string;
+  province?: string;
+  postalCode?: string;
+  countryCode?: string;
+  phoneNumber?: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+export type CheckoutNotes = Record<string, any>;
+
+export interface AddressParam {
+  latitude: number;
+  longitude: number;
+  address: string;
+  name: string;
+  url: string;
+}
+
+export interface JsonSchema {
+  type: string;
+  required?: string[];
+  format?: string;
+  properties?: Record<string, JsonSchema>;
+  maxLength?: number;
+  minLength?: number;
+}
+
+export interface FieldDefinition {
+  required: boolean;
+  type: string;
+  format?: string;
+  constraints?: {
+    maxLength?: number;
+    minLength?: number;
+  };
+}
+
+export type SchemaFields = Record<string, FieldDefinition>;
+
+export interface CreateOrderNoteRequest {
+  sellerWorkspaceId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: JsonSchema;
 }

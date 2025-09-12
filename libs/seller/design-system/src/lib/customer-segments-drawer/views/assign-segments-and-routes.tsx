@@ -4,6 +4,8 @@ import {
   addToken,
   AssignRouterCustomer,
   Channel,
+  CustomerGroupListItem,
+  RootCustomerGroups,
 } from '@zonofi/seller-rtk-store';
 import { useAssignSegmentsAndRoutes } from '../hooks/useAssignSegmentsAndRoutes';
 import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routes';
@@ -22,8 +24,9 @@ interface AssignSegmentsAndRoutesProps {
     selectedRoutes,
     selectedSegments,
   }: {
-    selectedSegments: Channel[];
-    selectedRoutes: Channel[];
+    selectedSegments: CustomerGroupListItem[];
+
+    selectedRoutes: CustomerGroupListItem[];
   }) => void;
 }
 export const AssignSegmentsAndRoutes: React.FC<

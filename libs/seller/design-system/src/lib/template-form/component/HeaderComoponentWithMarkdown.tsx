@@ -460,7 +460,11 @@ export const HeaderComponentWithMarkdown: React.FC<{
                             lineHeight: '16px',
                           }}
                         >
-                          Drop File here or{' '}
+                          {selectedHeaderFormat === 'VIDEO'
+                            ? 'Drop Video here or'
+                            : selectedHeaderFormat === 'IMAGE'
+                            ? 'Drop Image here or'
+                            : 'Drop File here or'}{' '}
                           <span
                             className="primary-font-semibold"
                             style={{ color: '#32A7E8', cursor: 'pointer' }}
@@ -550,7 +554,11 @@ export const HeaderComponentWithMarkdown: React.FC<{
                         alignSelf: 'flex-start',
                       }}
                     >
-                      JPG,PNG,PDF Upto 5MB
+                      {selectedHeaderFormat === 'VIDEO'
+                        ? 'MP4,3gp Upto 16MB'
+                        : selectedHeaderFormat === 'IMAGE'
+                        ? 'JPG,PNG Upto 5MB'
+                        : 'PDF, XLSX, CSV Upto 100MB'}
                     </span>
                   )}
                 </div>

@@ -21,11 +21,14 @@ import {
   useGetProductsListMutation,
   useGetLoggedInUserType,
   useCancelOrderMutation,
+  SchemaFields,
+  UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
 import { ProductCard } from './product-card';
 import { ApproveFooter } from './approve-footer';
+import { OrderNoteDisplay } from '@zonofi/seller-design-system';
 
 interface OrderDetailsProps {
   data: OrderData;
@@ -94,6 +97,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
   editOrderInParentDrawer,
   getOrder,
 }) => {
+  console.log('data : ', data);
   const { theme } = React.useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
 
@@ -340,6 +344,20 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
         lines={filteredData}
       />
     ),
+    otherDetails: (
+      <OrderNoteDisplay
+        orderNoteData={data?.notes as SchemaFields}
+        lines={data?.lines?.map(
+          (line) =>
+            ({
+              quantity: line?.quantity,
+              productVariantId: line?.productVariantId,
+              unitPrice: line?.price,
+            } as UpdatedLine)
+        )}
+        shippingAddress={data?.shippingAddress || {}}
+      />
+    ),
     statusHistory: <div>Status History</div>,
   };
 
@@ -362,7 +380,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     }
   }, [allowEdit, data, searchKey]);
 
-  const tabs = isPO ? ['products', 'orderData'] : ['products'];
+  const tabs = isPO ? ['products', 'orderData', 'otherDetails'] : ['products'];
 
   useEffect(() => {
     if (fetchProductsResponse?.isSuccess) {

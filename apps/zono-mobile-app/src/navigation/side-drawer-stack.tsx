@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Platform } from 'react-native';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import { getUserChannelGroups, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
+  LanguageSelectionModal,
   ErrorBoundary,
   SideDrawer,
   ZONOAPPROUTES,
@@ -13,12 +14,14 @@ import {
 import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { BottomNavigationStack } from './bottom-navigation-stack';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
 
 export const SideDrawerStack: React.FC = () => {
   const pubnub = usePubNub();
   const channelGroups = useAppSelector(getUserChannelGroups);
+  const ref = useRef<BottomSheetModal>(null);
 
   usePubnubListener();
 
@@ -62,13 +65,19 @@ export const SideDrawerStack: React.FC = () => {
           drawerType: 'slide',
           overlayColor: 'transparent',
         }}
-        drawerContent={(props) => <SideDrawer {...props} />}
+        drawerContent={(props) => (
+          <SideDrawer
+            {...props}
+            onLanguageSelectionPress={() => ref.current?.present()}
+          />
+        )}
       >
         <Drawer.Screen
           name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}
           component={BottomNavigationStack}
         />
       </Drawer.Navigator>
+      <LanguageSelectionModal ref={ref} />
     </ErrorBoundary>
   );
 };

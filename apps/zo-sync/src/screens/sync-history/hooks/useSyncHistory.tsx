@@ -396,7 +396,6 @@ export const useSyncHistory = () => {
 
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
-      console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
       //@ts-ignore
       window.electron
         .moveLocalFiles({

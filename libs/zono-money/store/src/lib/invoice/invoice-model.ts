@@ -1,127 +1,3 @@
-import { store } from '../root/ReduxStore.store';
-
-export interface PartyAccountBookResponse {
-  customers: CustomersEntity[];
-  totalRecords: number;
-  startRecord: number;
-  endRecord: number;
-  statusCode: number;
-  responseStatus: string;
-}
-
-export enum InvoiceStatus {
-  all = 'all',
-  overdue = 'overdue',
-  due = 'due',
-  unpaid = 'unpaid',
-  paid = 'paid',
-  new = 'new',
-}
-
-export interface PendingInvoiceRequestParams {
-  sellerWorkspaceId: string;
-  teamMemberId: string;
-  startDate: string;
-  endDate: string;
-  pageSize?: number;
-  pageNo?: number;
-  type?: string;
-}
-
-export interface InvoiceSummary {
-  totalInvoicesAmount: number;
-  totalPaidInvoiceAmount: number;
-  totalUnpaidInvoiceAmount: number;
-}
-export interface PendingInvoiceResponse {
-  invoices: Invoice[];
-  summary: InvoiceSummary;
-  totalInvoices: number;
-  startRecord: number;
-  endRecord: number;
-  statusCode: number;
-  responseStatus: string;
-}
-
-export enum InvoiceStatusCode {
-  overdue = 'OD',
-  due = 'D',
-  unpaid = 'UD',
-  paid = 'PD',
-  new = 'N',
-  partiallyPaid = 'PP',
-}
-
-export interface BusinessDetails {
-  id: string;
-  companyEmail?: string;
-  companyName?: any;
-  gstin: string;
-  businessPAN?: any;
-  mobile?: any;
-  physicalAddress?: any;
-  gstPortalUserName?: any;
-  gstPortalPassword?: any;
-  legalName?: any;
-  workspaceId: string;
-  createdDate: string;
-  updatedDate: string;
-  isSandBox: boolean;
-  communicationHierarchy: string;
-}
-
-export interface IsoCode {
-  isoCountryCode: string;
-  startFY: string;
-  endFY: string;
-  createdDate?: any;
-  updatedDate?: any;
-}
-
-export interface PaymentDetails {
-  amountToPay: number;
-  canPay?: boolean;
-  selectedUPIOption?: SelectedUPIApp;
-}
-
-export interface workspaceDetails {
-  id: string;
-  spaceName: string;
-  location: number[];
-  address?: Address;
-  userId: string;
-  createdDate: string;
-  updatedDate: string;
-  updatedBy?: any;
-  profilePic?: any;
-  timeZone?: any;
-  defaultCurrencyCode?: any;
-  isoLanguageCode?: any;
-  isoCountryCode: string;
-  businessDetails: BusinessDetails;
-  isoCode: IsoCode;
-}
-export interface Address {
-  neighborhood: string;
-  suburb: string;
-  apartment: string;
-  postcode: string;
-  city: string;
-  state: string;
-  country: string;
-}
-export interface InvoiceBysellerRequest {
-  sellerWorkspaceId?: string;
-  inviteId?: string;
-  pageNo?: number;
-  pageSize?: number;
-  sortBy?: string;
-  sortDirection?: string;
-  startDate?: string;
-  endDate?: string;
-  invoiceStatus?: string;
-}
-
 export interface Invoice {
   id: string;
   createdDate: string;
@@ -148,7 +24,13 @@ export interface Invoice {
   narration?: string;
   workspaceId: string;
   inviteId: string;
-  docs?: string;
+  docs?: {
+    doctype: string;
+    filename: string;
+    mimetype: string;
+    subtype: string;
+    url: string;
+  }[];
   info?: string;
   url?: string;
   linkedWorkspacesId: string;
@@ -160,6 +42,7 @@ export interface Invoice {
   erpOrderNmber?: string;
   description?: string;
   dueInDays?: number;
+  messageStatus?: any;
 }
 
 export interface InvoiceLine {
@@ -176,6 +59,16 @@ export interface InvoiceLine {
   SGSTAmount: number;
   CGSTAmount: number;
   IGSTAmount: number;
+  CGSTRate: number;
+  GSTRate: number;
+  SGSTRate: number;
+  TCSAmount: number;
+  TCSRate: number;
+  TDSAmount: number;
+  TDSRate: number;
+  UTGSTAmount: number;
+  UTGSTRate: number;
+  IGSTRate: number;
   lineDiscount: number;
   batchId: string;
   name: string;
@@ -194,7 +87,7 @@ export interface InvoiceLine {
   productTitle?: string;
 }
 
-export interface InvPayment {
+interface InvPayment {
   invoiceId: string;
   id: string;
   amountPaid: number;
@@ -216,258 +109,26 @@ export interface InvPayment {
   instrumentDate: string;
   instrumentNumber: string;
 }
-
-export interface ListInvoices {
-  invoices: Invoice[];
-  totalInvoices: number;
-  startRecord: number;
-  endRecord: number;
-}
-
-export interface PartyAccountBookRequest {
-  inviteId?: string;
-  sellerWorkspaceId?: string;
-  includeOverDue: boolean;
-}
-export interface InvoiceResponse {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  referenceInvoiceNumber: string;
-  supTyp: string;
-  invoiceDate: string;
-  dueDate?: string;
-  invoiceAmount: number;
-  paidAmount: number;
-  irn: string;
-  customerName: string;
-  docType: string;
-  docNumber: string;
-  status: string;
-  invoiceStatus: string;
+export interface InvoiceDetailsRequest {
   workspaceId: string;
-  inviteId: string;
-  linkedWorkspacesId: string;
-  outStandingAmount: number;
-  statusCode: number;
-  responseStatus: string;
-  payments?: paymentHistoryDetails[];
-}
-
-export interface paymentHistoryDetails {
   invoiceId: string;
-  id: string;
-  amountPaid: number;
-  paymenDate: string;
-  amountCleared: number;
-  paymentRefCode: string;
-  paymentMode: string;
-  status: string;
+  customerId?: string;
 }
 
-export interface SellerInvoiceRequest {
-  inviteId?: string;
+export interface InvoiceListRequest {
+  endDate?: string;
+  startDate?: string;
   pageNo?: number;
   pageSize?: number;
   sortBy?: string;
   sortDirection?: string;
-  startDate?: string;
-  endDate?: string;
-  invoiceStatus?: string;
-}
-
-export interface BuyerPartyBookAccountRequest {
-  buyerWorkspaceId: string;
-}
-
-export interface BuyerPartyBookAccountResponse {
-  outStandingBalance: number;
-  overDueAmount?: number;
-  statusCode: number;
-  responseStatus: string;
-}
-
-export interface SellerInvoiceResponse {
-  invoices: SellerInvoice[];
-  totalInvoices: number;
-  startRecord: number;
-  endRecord: number;
-  statusCode: number;
-  responseStatus: string;
-}
-
-export interface SellerInvoice {
-  outstandingAmount: string;
-  oldestInvoiceDate: string;
-  latestInvoiceDate: string;
-  oldestDueDate: string;
-  latestDueDate: string;
-  sellerWorksapce: SellerWorksapce;
-  inviteId: string;
-}
-
-export interface SellerWorksapce {
-  id: string;
-  spaceName: string;
-}
-
-export interface AggregatedInvoiceDetailsResponse {
-  paid: number;
-  unpaid: number;
-  overdue: number;
-  total: number;
-  invoiceCount: number;
-  customerCount: number;
-  unpaidCustomerCount: number;
-  unpaidInvoiceCount: number;
-  statusCode: number;
-  responseStatus: string;
-}
-
-export interface AggregatedInvoiceDetailsRequestParams {
-  workspaceId: string;
-  teamMemberId: string;
-  customerGroupId?: string;
-  startDate?: string;
-  endDate?: string;
-}
-
-export interface CustomerRoutesResponse {
-  customerGroupName: string;
-  customerGroupId: string;
-}
-
-export interface CustomerRoutesParams {
   workspaceId: string;
   inviteId?: string;
-  hierarchy: string;
-}
-
-export interface CustomerGroupParams {
-  sellerWorkspaceId: string;
-  teamMemberId: string;
-  customerGroupId: string | undefined;
-  includeLastPayment: boolean;
-  includeDueInvoice: boolean;
-  includeLastPaidInvoice: boolean;
-  includeOverDue: boolean;
+  invoiceStatus?: string[];
   searchKey?: string;
-}
-
-export interface CustomerGroupResponse {
-  customers?: CustomersEntity[] | null;
-  totalRecords: number;
-  startRecord: number;
-  endRecord: number;
-  statusCode: number;
-  responseStatus: string;
-}
-export interface CustomersEntity {
-  sellerWorkspaceId: string;
-  buyerWorkspaceId: string;
-  inviteId: string;
-  companyName: string;
-  address: string;
-  city: string;
-  phone: string;
-  email: string;
-  outStandingBalance: number;
-  overdueAmount: number;
-  lastPayment?: LastPayment | null;
-  dueInvoice?: DueInvoice | null;
-  lastPaidInvoice?: LastPaidInvoice | null;
-}
-export interface LastPayment {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  sellerWorkspaceId: string;
-  buyerWorkspaceId: string;
-  inviteId: string;
-  paymentDate: string;
-  amountPaid: number;
-  allocatedAmount: number;
-  currencyCode: string;
-  status: string;
-  paymentType: string;
-  paymentMode: string;
-  paymentProvider?: string | null;
-  proofOfPayment?: null;
-  approvedBy?: null;
-  createdBy: string;
-  paymentRefCode: string;
-  instrumentNumber?: string | null;
-  instrumentDate?: string | null;
-  bankName?: string | null;
-  bankAccountNumber?: string | null;
-  bankReference?: string | null;
-  channel?: null;
-  cardNumber?: null;
-  cardNetwork?: null;
-  cardType?: null;
-  bankCode?: null;
-  upiId?: string | null;
-  narration?: null;
-  source: string;
-  teamMemberId?: string | null;
-  docNumber?: string | undefined;
-}
-
-export interface LastPaidInvoice {
-  id: string;
-  createdDate: Date;
-  updatedDate: Date;
-  referenceInvoiceNumber: string;
-  supTyp: string;
-  invoiceDate: Date;
-  dueDate: Date;
-  invoiceAmount: number;
-  paidAmount: number;
-  irn: string;
-  customerName: string;
-  docType: string;
-  gstin?: any;
-  docNumber: string;
-  status: string;
-  invoiceStatus: string;
-  narration?: any;
-  workspaceId: string;
-  inviteId: string;
-  linkedWorkspacesId: string;
-}
-export interface DueInvoice {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  referenceInvoiceNumber: string;
-  supTyp: string;
-  invoiceDate: string;
-  dueDate: string;
-  invoiceAmount: number;
-  paidAmount: number;
-  irn: string;
-  customerName: string;
-  docType: string;
-  gstin?: null;
-  docNumber: string;
-  status: string;
-  invoiceStatus: string;
-  workspaceId: string;
-  inviteId: string;
-  linkedWorkspacesId: string;
-}
-
-export interface UnpaidInvoiceItem {
-  docNumber: string;
-  invoiceAmount: number;
-}
-
-export type InvoiceRootState = ReturnType<typeof store.getState>;
-
-export interface InvoiceDetailsRequest {
-  workspaceId: string;
-  invoiceId: string;
-  customerId: string;
+  dispatchFilter?: boolean;
+  body?: { invoiceIds?: string[]; docNumbers?: string[] };
+  filterPending?: boolean;
 }
 
 export interface InvoiceList {
@@ -494,14 +155,319 @@ export interface InvoiceRequest {
   sortDirection?: string;
   workspaceId: string;
   inviteId?: string;
-  invoiceStatus?: string;
+  invoiceStatus?: string[];
   searchKey?: string;
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
 }
 
-export enum SelectedUPIApp {
-  GPAY = 'gpay',
-  PHONEPE = 'phonepe',
-  PAYTM = 'paytm',
-  OTHERS = 'others',
+export interface InvoiceParsedDataRequest {
+  sellerWorkspaceId?: string;
+  body: any;
 }
+export interface InvoiceParsedDataResponse {
+  invoiceNumber?: string;
+  invoiceDate?: string;
+  invoiceAmount?: string;
+  dueDate?: string;
+  note?: string;
+  totalAmount: string;
+  deliveryNote: string;
+  motorVehicleNo: string;
+  otherReferences: string;
+  buyersOrderNo: string;
+  dispatchDocNo: string;
+  deliveryNoteDate: string;
+  dispatchedThrough: string;
+  destination: string;
+  lrNo: string;
+  Pincode?: string;
+  termsOfDelivery: string;
+  paymentStatus: string;
+  transactionDate: string;
+  transactionTime: string;
+  upiTransactionId: string;
+  bankTransactionId: string;
+  SenderPhoneNumber: string;
+  ShipToPhoneNumber: string;
+  SenderGstin: string;
+  irn: string;
+  eWayBillNumber: string;
+  paymentMode: string;
+  upiId: string;
+  bankReference: string;
+  amountPaid: string;
+  paymentDate: string;
+}
+
+export interface DispatchNoteState {
+  dispatchId: string;
+  awbLrDocketNumber: string;
+  dispatchDate: string;
+  totalBox: string;
+  totalWeight: string;
+  transporterName: string;
+  vehicleNumber: string;
+  driverName: string;
+  driverPhoneNumber: string;
+  city: string;
+  pincode: string;
+  fullAddress: string;
+  customerMaster: boolean;
+  deliveryTerms: string;
+  selectedOrder: string[];
+  selectedInvoice: string[];
+  selectedDocType: string;
+  selectedFileType: string;
+  uri: string;
+  isFileUploading: boolean;
+  isDispatchSelected: boolean;
+  isFileUploaded: boolean;
+}
+
+export const dispatchNoteInitialState: DispatchNoteState = {
+  dispatchId: '',
+  awbLrDocketNumber: '',
+  dispatchDate: '',
+  totalBox: '',
+  totalWeight: '',
+  transporterName: '',
+  vehicleNumber: '',
+  driverName: '',
+  driverPhoneNumber: '',
+  city: '',
+  pincode: '',
+  fullAddress: '',
+  customerMaster: false,
+  deliveryTerms: '',
+  selectedOrder: [],
+  selectedInvoice: [],
+  selectedDocType: '',
+  selectedFileType: '',
+  uri: '',
+  isFileUploading: false,
+  isDispatchSelected: false,
+  isFileUploaded: false,
+};
+
+export type ChannelMemberRole = 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
+
+export enum IssueTransactionType {
+  DISPATCH = 'dispatch',
+  ORDER = 'order',
+  INVOICE = 'invoice',
+  PAYMENT = 'payment',
+  UNKNOWN = 'unknown',
+}
+
+export enum DispatchNoteEnum {
+  INVOICE = 'invoice',
+  LORRY_RECEIPT = 'lorry_receipt',
+  COURIER_RECEIPT = 'courier_receipt',
+  E_WAY_BILL = 'e_way_bill',
+  DELIVERY_CHALLAN = 'delivery_challan',
+}
+
+export enum IssueRole {
+  ASSIGNED = 'assigned',
+  WATCHER = 'watcher',
+  CREATOR = 'creator',
+}
+
+export interface ChannelCustomer {
+  name?: string;
+  inviteId: string;
+  distributorCode?: string;
+  companyName?: string;
+  stateName?: string;
+  cityName?: null;
+  phone?: string;
+  employeeName?: string;
+  team?: CustomerTeam[];
+}
+
+export interface CustomerTeam {
+  createdDate: string;
+  employeeName: string | null;
+  id: string;
+  inviteType: string;
+  invitedUserId: string;
+  invitedWorkspaceId: string;
+  isActive: number;
+  isArchive: number;
+  phone: string;
+  phone2: string | null;
+  role: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  status: string;
+  updatedDate: string;
+  userType: string | null;
+}
+
+export interface ChannelTeamMember {
+  teamMemberRole?: any;
+  inviteId: string;
+  employeeCode?: string;
+  employeeName?: string;
+  cityName?: null | string;
+  stateName?: null | string;
+  isActive?: boolean;
+  mobile?: string;
+  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
+  userId?: string;
+  phone?: string;
+  issueRole?: IssueRole;
+  companyName?: string;
+}
+
+export interface CompanyTeamMembers {
+  cityName: string;
+  companyName: string;
+  employeeCode: string;
+  employeeName: string;
+  fulfillmentLocationId: string;
+  inviteId: string;
+  stateName: string;
+  role?: string;
+}
+
+export interface ChannelDetailsRequest {
+  workspaceId: string;
+  channelId?: string;
+  sellerWorkspaceId: string;
+  customerId?: string;
+  channelType?: string;
+  random?: number;
+}
+
+export interface ItemList {
+  sku: string;
+  erpOrderNumber?: string;
+  Qty?: number;
+  Unit?: string;
+  UnitPrice?: number;
+  lineTotal?: number;
+  lineTotalWithTax?: number;
+  lineDiscount?: number;
+  ptrDiscAmt?: number;
+  Discount?: number;
+  AssAmt?: number;
+  GstRt?: number;
+  CgstAmt?: number;
+  IgstAmt?: number;
+  SgstAmt?: number;
+  batchNo?: string;
+  expiryDate?: string;
+  packSize?: number;
+  divisionCode?: string;
+  TDSRate?: number;
+  TCSRate?: number;
+  TDSAmount?: number;
+  TCSAmount?: number;
+  UTGSTRate?: number;
+  UTGSTAmount?: number;
+  discountPercent?: number;
+  MRP?: number;
+  PTR?: number;
+  productTitle?: string;
+  freeQuantity?: number;
+}
+
+export interface ChannelDetails {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  channelName: string;
+  linkedWorkspaceId: string;
+  accessType: string;
+  profilePic?: string;
+  updatedBy: null;
+  emojiId: string;
+  description: string;
+  ownerId?: string | null;
+  isDefault?: boolean;
+  appId: string;
+  channelType: string;
+  channelSubType?: string;
+  customerId?: string;
+  customerName?: string;
+  companyName?: string;
+  transactionType?: IssueTransactionType;
+  channelRole?: string;
+  workspaceId: string;
+  folderId?: string;
+  role?: ChannelMemberRole;
+  customers?: ChannelCustomer[];
+  teamMembers?: ChannelTeamMember[];
+  companyTeamMembers?: CompanyTeamMembers[];
+  latestMessage?: string;
+  latestMessageTimeToken?: string;
+  latestTransactionMessage?: string;
+  type: string;
+  isActive: boolean;
+  latestWaMessageTimeToken?: string;
+  status?: boolean;
+  sellerWorkspaceId?: string;
+  action?: string;
+  unreadCount: number;
+  isLockedCustomer?: boolean;
+  customerInfo?: any;
+  customerIsLoading?: boolean;
+  totalMessageCount?: number;
+  issueStatus?: string;
+  phoneNumber?: string;
+  threadTags?: any[];
+  marketingMessageLimitExhausted?: boolean;
+  optedOut?: boolean;
+  customerCode?: string;
+  lastVisitedTimeToken: string;
+}
+
+export interface DispatchNoteParsedDataRequest {
+  workspaceId?: string;
+  body: any;
+}
+
+export interface DispatchNoteParsedDataResponse {
+  parsedText: {
+    response: {
+      extracted_data: Record<string, string>;
+    };
+  };
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface InvoiceSearchParameter {
+  parameterId: string;
+  value: string;
+  updateSearchValue?: string | string[];
+}
+
+export interface SendInvoiceRequest {
+  body: {
+    inviteIds: string[];
+    sellerWorkspaceId: string;
+    message: {
+      type: string;
+      _id: string;
+      cAt: string;
+      chnType: string;
+      _v: number;
+      source: string;
+      data: {
+        id: string;
+        docNumber: string;
+        dueDate: string;
+        invoiceAmount: number;
+        docs: string[];
+        invoiceDate: string;
+      }[];
+    };
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface SendInvoiceResponse {}

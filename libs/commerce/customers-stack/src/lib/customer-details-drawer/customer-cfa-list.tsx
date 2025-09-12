@@ -43,6 +43,7 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
             overflow: 'scroll',
             maxHeight: '80vh',
             padding: 16,
+            height: '100%',
           }}
         >
           <View

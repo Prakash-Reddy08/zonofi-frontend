@@ -6,13 +6,16 @@ import {
   dispatch,
   getSearchKey,
   getSelectedPrincipalAccount,
+  getUserData,
   getWorkspaceId,
   updateSelectedPrincipal,
   useAppSelector,
   useCreateThreadMutation,
+  useGetLoggedInUserType,
+  useLazyGetCustomerScheduleQuery,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { ThreadDetailItemProps } from './thread-detail-item';
 import { upperCase } from 'lodash';
 import { colors, globalStyles } from '../styles';
@@ -22,25 +25,32 @@ import {
 } from './thread-detail-section';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../locales';
 
 export const ThreadSearchView: React.FC = () => {
   const navigation = useNavigation();
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
   const [loader, setLoader] = useState(false);
+  const loggedInUser = useGetLoggedInUserType();
+  const isSales = loggedInUser === 'sales';
   const [fetchSearchThreads, searchThreadsRes] = useLazySearchThreadsQuery();
+  const [fetchCustomers, customersResponse] = useLazyGetCustomerScheduleQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const teamMemberId = useAppSelector(getUserData).inviteId;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
   const [createThread, threadResponse] = useCreateThreadMutation();
-  const { getChannelDetails } = useGetChannelDetails({
-    onSuccess: (data) => {
-      handleChannelResponse(data);
-    },
-    onError: () => {
-      setLoader(false);
-      setLoadingUserId('');
-    },
-  });
+
+  const { getChannelDetails, getChannelDetailsByCustomer } =
+    useGetChannelDetails({
+      onSuccess: (data) => {
+        handleChannelResponse(data);
+      },
+      onError: () => {
+        setLoader(false);
+        setLoadingUserId('');
+      },
+    });
 
   const onCreateThread = (inviteId: string) => {
     setLoader(true);
@@ -50,15 +60,27 @@ export const ThreadSearchView: React.FC = () => {
 
   React.useEffect(() => {
     if (searchKey?.length) {
-      fetchSearchThreads({
-        searchKey,
-        sellerWorkspaceId: workspaceId,
-      });
+      if (isSales && teamMemberId) {
+        fetchCustomers({
+          sellerWorkspaceId: workspaceId,
+          teamMemberId,
+          searchKey,
+          pageNo: 1,
+          pageSize: 40,
+        });
+      } else {
+        fetchSearchThreads({
+          searchKey,
+          sellerWorkspaceId: workspaceId,
+        });
+      }
     }
   }, [searchKey]);
 
   const customerThreadsCount =
-    searchThreadsRes.data?.customerThreads?.length || 0;
+    searchThreadsRes.data?.customerThreads?.length ||
+    customersResponse?.data?.data?.length ||
+    0;
   const threadsCount =
     searchThreadsRes.data?.groupsAndIssueThreads?.length || 0;
   const membersCount = searchThreadsRes.data?.teamMembers?.length || 0;
@@ -69,7 +91,8 @@ export const ThreadSearchView: React.FC = () => {
   const routeToConversationScreen = (id: string) => {
     setLoader(true);
     setLoadingUserId(id);
-    getChannelDetails(id);
+    if (isSales) getChannelDetailsByCustomer(id, 'C');
+    else getChannelDetails(id);
   };
 
   const handleChannelResponse = (data?: ChannelDetails) => {
@@ -90,29 +113,47 @@ export const ThreadSearchView: React.FC = () => {
   };
 
   const customerSearch: ThreadDetailItemProps[] = React.useMemo(
-    () => [
-      ...(searchThreadsRes.data?.customerThreads?.map((thread) => ({
-        leftIcon: (
-          <Avatar
-            size={42}
-            styles={{
-              marginHorizontal: 0,
-              backgroundColor: colors['lightTheme'].cerulean,
-            }}
-            title={thread?.name || thread?.customer?.companyName}
-          />
-        ),
-        descText: thread?.name || thread?.customer?.companyName || '-',
-        subDescText: thread?.customer?.phone
-          ? `+91 ${thread?.customer?.phone?.slice(3)} | ${
-              thread?.customer?.name
-            }`
-          : '-',
-        onPress: () => routeToConversationScreen(thread.id),
-        isloading: loader && loadingUserId === thread.id,
-      })) || []),
-    ],
-    [searchThreadsRes.data, loader, loadingUserId]
+    () =>
+      isSales
+        ? customersResponse?.data?.data?.map((item) => ({
+            leftIcon: (
+              <Avatar
+                size={42}
+                styles={{
+                  marginHorizontal: 0,
+                  backgroundColor: colors['lightTheme'].cerulean,
+                }}
+                title={item.companyName}
+              />
+            ),
+            descText: item?.name || '-',
+            subDescText: item?.phone
+              ? `+91 ${item?.phone?.slice(3)} | ${item?.name}`
+              : '-',
+            onPress: () => routeToConversationScreen(item.id),
+            isloading: loader && loadingUserId === item.id,
+          })) || []
+        : searchThreadsRes.data?.customerThreads?.map((thread) => ({
+            leftIcon: (
+              <Avatar
+                size={42}
+                styles={{
+                  marginHorizontal: 0,
+                  backgroundColor: colors['lightTheme'].cerulean,
+                }}
+                title={thread?.name || thread?.customer?.companyName}
+              />
+            ),
+            descText: thread?.name || thread?.customer?.companyName || '-',
+            subDescText: thread?.customer?.phone
+              ? `+91 ${thread?.customer?.phone?.slice(3)} | ${
+                  thread?.customer?.name
+                }`
+              : '-',
+            onPress: () => routeToConversationScreen(thread.id),
+            isloading: loader && loadingUserId === thread.id,
+          })) || [],
+    [searchThreadsRes.data, loader, loadingUserId, customersResponse]
   );
 
   const threadSearch: ThreadDetailItemProps[] =
@@ -182,6 +223,7 @@ export const ThreadSearchView: React.FC = () => {
       searchListHeader={(item, index) => {
         return (
           <Text
+            key={index}
             style={[
               globalStyles.pV8,
               globalStyles.pH20,

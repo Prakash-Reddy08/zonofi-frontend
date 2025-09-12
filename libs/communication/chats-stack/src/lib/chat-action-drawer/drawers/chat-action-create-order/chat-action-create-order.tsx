@@ -122,6 +122,9 @@ export const ChatActionCreateOrder: React.FC = () => {
     setShowCancelPopup,
     onChangePrice,
     handleDownloadXLSX,
+    orderNotes,
+    setOrderNotes,
+    shippingAddress,
   } = useChatActionCreateOrder();
 
   return (
@@ -170,6 +173,9 @@ export const ChatActionCreateOrder: React.FC = () => {
                     cartAPIResponse={cartAPIResponse}
                     onDelete={onDelete}
                     onReplace={onReplace}
+                    orderNotes={orderNotes}
+                    setOrderNotes={setOrderNotes}
+                    shippingAddress={shippingAddress}
                     onChangeQuantity={onChangeQuantity}
                     editOrderResponse={editOrderResponse}
                     footerRef={footerRef}
@@ -184,6 +190,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                     }
                     setFooterFocusedAction={setFooterFocusedAction}
                     onChangePrice={onChangePrice}
+                    replaceUnmappedProductAPIResponse={addToCartAPIResponse}
                   />
                 ) : tab === 1 && campaignId ? (
                   <CreateOrderRecommendedProducts

@@ -10,13 +10,21 @@ import {
   dispatch,
   findCfaId,
   getActionToastData,
+  getCurrentTooltipId,
+  getCurrentTooltipIndex,
+  getIsJTBDTourActive,
+  getWorkspaceId,
   updateActionToastDataVisibility,
+  updateIsSchemesEmpty,
+  useCreateTrailSchemeMutation,
+  useUpdateProductSchemeMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
   CFA_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   colors,
+  CustomBeacon,
   CustomPopUp,
   CustomSvg,
   EmptyViewNew,
@@ -106,6 +114,7 @@ export const SchemesScreen: React.FC = () => {
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const loggedInUserType = useGetLoggedInUserType();
@@ -116,6 +125,10 @@ export const SchemesScreen: React.FC = () => {
     useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
+  const [schemeUpdateApi, schemeUpdateAPIResponse] =
+    useUpdateProductSchemeMutation();
+  const [createTrailSchemeReq, createTrailSchemeRes] =
+    useCreateTrailSchemeMutation();
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActiveManualPOOrderLines);
 
@@ -132,6 +145,9 @@ export const SchemesScreen: React.FC = () => {
   const principalColumnConfig = useAppSelector(
     getConfigByTableKey('principalSchemes')
   );
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
 
   const actionToastData = useAppSelector(getActionToastData);
 
@@ -172,6 +188,26 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [appliedFilters?.calendarInputItem]);
 
+  const updateSchemeDetails = (
+    shouldDelete = false,
+    isActive = false,
+    promotionCode = ''
+  ) => {
+    const schemeObj = {
+      promotionCode: promotionCode,
+    };
+    if (shouldDelete) {
+      schemeObj['isDeleted'] = true;
+      schemeObj['enabled'] = isActive;
+    } else {
+      schemeObj['enabled'] = !isActive;
+    }
+    schemeUpdateApi({
+      workspaceId: workspaceId,
+      payload: schemeObj,
+    });
+  };
+
   const getData = (
     filter: {
       promotionType: string;
@@ -180,8 +216,8 @@ export const SchemesScreen: React.FC = () => {
     divisionFilter: string[],
     cfaFilter: string[],
     dispatchFilters?: boolean,
-    startDate?: Date,
-    endDate?: Date
+    startDate?: Date | string,
+    endDate?: Date | string
   ) => {
     if (sortBy === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
@@ -198,13 +234,17 @@ export const SchemesScreen: React.FC = () => {
         sortBy: sortBy,
         includeCFA: true,
         includeProducts: true,
-        startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
-        endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
+        startDate: startDate
+          ? moment(startDate?.toString()).format('YYYY-MM-DD')
+          : '',
+        endDate: endDate
+          ? moment(endDate?.toString()).format('YYYY-MM-DD')
+          : '',
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
-          cfaFilter: findCfaId(),
-          divisionFilter: divisionFilter,
+          cfaFilter: cfaFilter ?? [],
+          divisionFilter: divisionFilter ?? [],
         },
         ...filter,
       },
@@ -224,10 +264,8 @@ export const SchemesScreen: React.FC = () => {
       : [];
     const startDate = selectedDateFilters?.[0]
       ? dateSelectionRange?.startDate
-      : moment().subtract(30, 'days').toDate();
-    const endDate = selectedDateFilters?.[0]
-      ? dateSelectionRange?.endDate
-      : moment().toDate();
+      : '';
+    const endDate = selectedDateFilters?.[0] ? dateSelectionRange?.endDate : '';
 
     const selectedDivisions = getSelectedIds(ListInputItemOptions.divisions);
     const selectedCFAs = getSelectedIds(ListInputItemOptions.cfa);
@@ -269,7 +307,7 @@ export const SchemesScreen: React.FC = () => {
         setShowSearchCard(true);
         handleSearch('searchTerm');
       }
-      if (searchTerm.length === 0) {
+      if (searchTerm.length === 0 || schemeUpdateAPIResponse?.isSuccess) {
         setSchemeFilters();
       }
     },
@@ -284,6 +322,7 @@ export const SchemesScreen: React.FC = () => {
       editIcon,
       tokenValue,
       searchTerm,
+      schemeUpdateAPIResponse,
     ] // dependencies
   );
 
@@ -497,6 +536,12 @@ export const SchemesScreen: React.FC = () => {
                 >
                   <span style={{ color: '#fff' }}>+</span>
                 </View>
+                {currentTooltipIndex === 0 &&
+                  currentTooltipId === 'add-schemes' &&
+                  isJTBDTourActive &&
+                  !isEmpty(schemesData) && (
+                    <CustomBeacon style={{ top: '30%', left: '80%' }} />
+                  )}
                 <Text
                   style={{
                     color: '#33A7E8',
@@ -606,8 +651,16 @@ export const SchemesScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    console.log('isOpenDrawer: ', isOpenDrawer);
-  }, [isOpenDrawer]);
+    if (isEmpty(schemesData)) {
+      dispatch(updateIsSchemesEmpty(true));
+    }
+  }, [schemesData]);
+
+  useEffect(() => {
+    if (createTrailSchemeRes?.isSuccess && createTrailSchemeRes?.data) {
+      setSchemeFilters();
+    }
+  }, [createTrailSchemeRes]);
 
   return (
     <>
@@ -642,6 +695,7 @@ export const SchemesScreen: React.FC = () => {
                 listInputItemOptions: [
                   ListInputItemOptions.schemeActiveStatus,
                   ListInputItemOptions.schemeType,
+                  ListInputItemOptions.cfa,
                   response?.data?.division?.length > 0
                     ? ListInputItemOptions.divisions
                     : null,
@@ -666,7 +720,19 @@ export const SchemesScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             extraJSXElements={
-              isUserPermittedToCreateSchemes ? [<CreateSchemeDropdown />] : []
+              isUserPermittedToCreateSchemes
+                ? [
+                    <div
+                      className={`${
+                        !isEmpty(schemesData)
+                          ? 'jtbd-add-trail-schemes-button'
+                          : ''
+                      }`}
+                    >
+                      <CreateSchemeDropdown />
+                    </div>,
+                  ]
+                : []
             }
             iconViewColor={theme.table.linearGradient.primary}
           />
@@ -698,6 +764,7 @@ export const SchemesScreen: React.FC = () => {
               setSelectedIds={setSelectedIds}
               setSelectedRows={setSelectedRows}
               isFilterSelected={isFilterSelected}
+              updateSchemeDetails={updateSchemeDetails}
               selectedRows={selectedRows}
               sortDirection={sortDirection}
               setSortBy={setSortBy}
@@ -748,20 +815,84 @@ export const SchemesScreen: React.FC = () => {
                 'No schemes created yet. Schemes help promote products with offers, discounts, or free units'
               }
               button={
-                <ZoButton
-                  onClick={() => {
-                    navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
-                  }}
-                  label={'Add Scheme'}
-                  startIcon={
-                    <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
-                  }
+                <div
+                  className="schemes-empty-view-buttons"
                   style={{
-                    width: '140px',
-                    color: '#ffffff',
-                    fontSize: '14px',
+                    display: 'flex',
+                    gap: '16px',
+                    alignItems: 'center',
                   }}
-                />
+                >
+                  <div
+                    style={{
+                      position: 'relative',
+                      cursor: 'pointer',
+                    }}
+                    className="jtbd-add-trail-schemes-button"
+                    onClick={() => {
+                      createTrailSchemeReq({ workspaceId: workspaceId });
+                    }}
+                  >
+                    <span
+                      className="primary-font-regular"
+                      style={{
+                        display: 'flex',
+                        gap: '8px',
+                        color: '#ffffff',
+                        fontSize: '14px',
+                        position: 'absolute',
+                        top: '11px',
+                        left: '16px',
+                        zIndex: 9,
+                      }}
+                    >
+                      <img
+                        alt=""
+                        src={SHARED_SVGS.BulbWithSettings}
+                        width={20}
+                        height={20}
+                      />
+                      Add Trial Schemes
+                    </span>
+                    <ZoButton
+                      onClick={() => {
+                        navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
+                      }}
+                      label={'Add Trial Schemes'}
+                      startIcon={
+                        <img
+                          alt=""
+                          src={SHARED_SVGS.BulbWithSettings}
+                          width={20}
+                          height={20}
+                        />
+                      }
+                      style={{
+                        borderRadius: '50px',
+                        background:
+                          'conic-gradient(from 90deg at 50% 50%, var(--Web-Colours-Secoundary-Purple-p-p6, #8C3CFF) 56.18286967277527deg, var(--Web-Colours-Primary-Cyan-p-prim-c6, #32A7E8) 135.17964363098145deg, var(--Web-Colours-Secoundary-Green-p-g6, #2ABB7F) 203.57414960861206deg, var(--Web-Colours-Primary-Blue-p-blu6, #0067FF) 269.7537088394165deg, var(--Web-Colours-Text-black9, #262626) 344.45024728775024deg)',
+                        filter: 'blur(4px)',
+                        width: 'fit-content',
+                        height: 'fit-content',
+                      }}
+                    />
+                  </div>
+                  <span className="">or</span>
+                  <ZoButton
+                    onClick={() => {
+                      navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
+                    }}
+                    label={'Add Scheme'}
+                    startIcon={
+                      <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                    }
+                    style={{
+                      width: '140px',
+                      color: '#ffffff',
+                      fontSize: '14px',
+                    }}
+                  />
+                </div>
               }
             />
           )}

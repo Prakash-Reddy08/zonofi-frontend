@@ -36,7 +36,17 @@ import {
   CancelOrderRequest,
   UpdatePOStatusRequest,
   AcceptOrderRequest,
+  OrderFilterResponse,
+  OrderFilterRequest,
+  CreateOrderNoteRequest,
 } from './order-model';
+import {
+  FilterRoute,
+  FilterValue,
+  ListFilterKey,
+  ListFiltersMap,
+  updateFiltersByRoute,
+} from '../filter';
 
 export interface NotifyToBuyerRequest {
   sellerWorkspaceId: string;
@@ -56,6 +66,56 @@ export const OrderApi = zonoApi.injectEndpoints({
           sellerWorkspaceId: args.params.workspaceId,
         },
       }),
+    }),
+    ordersFilters: builder.mutation<OrderFilterResponse, OrderFilterRequest>({
+      query: (args) => ({
+        url: `hub/commerce-v2/order-filter?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          const cfaValues: FilterValue[] = (data.fulfillments || []).map(
+            (item) => ({
+              id: item?.cfaIds,
+              label: item?.cfaName,
+              selected: false,
+            })
+          );
+
+          const tagValues: FilterValue[] = (data.tags || []).map((item) => ({
+            id: item.tagId,
+            label: item.tagName,
+            selected: false,
+          }));
+
+          const listFilter: Partial<ListFiltersMap> = {};
+          if (cfaValues.length > 0) {
+            listFilter[ListFilterKey.Cfa] = {
+              multiSelect: true,
+              values: cfaValues,
+            };
+          }
+          if (tagValues.length > 0) {
+            listFilter[ListFilterKey.OrderTags] = {
+              multiSelect: true,
+              values: tagValues,
+            };
+          }
+
+          dispatch(
+            updateFiltersByRoute({
+              route: FilterRoute.Order,
+              filter: {
+                listFilter,
+              },
+            })
+          );
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
     }),
     getOrderDetails: builder.mutation<
       OrderDetailsResponse,
@@ -185,9 +245,12 @@ export const OrderApi = zonoApi.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId } = arg;
         return {
-          url: `hub/commerce-v2/orders/checkout/${sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/checkout/${sellerWorkspaceId}`,
           method: 'POST',
           body: arg,
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
         };
       },
     }),
@@ -361,6 +424,25 @@ export const OrderApi = zonoApi.injectEndpoints({
         },
       }),
     }),
+    getOrderNote: builder.query<any, { sellerWorkspaceId: string }>({
+      query(args) {
+        return {
+          url: `hub/commerce-v2/orders/metaSchema/${args.sellerWorkspaceId}`,
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
+    createOrderNote: builder.mutation<any, CreateOrderNoteRequest>({
+      query(args) {
+        return {
+          url: `hub/commerce-v2/orders/metaSchema/${args.sellerWorkspaceId}`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -386,4 +468,7 @@ export const {
   useCancelOrderMutation,
   useUpdatePOStatusMutation,
   useAcceptOrderMutation,
+  useOrdersFiltersMutation,
+  useLazyGetOrderNoteQuery,
+  useCreateOrderNoteMutation,
 } = OrderApi;

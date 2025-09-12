@@ -23,7 +23,7 @@ export const useOrderDetailsList = (
     try {
       const urlObj = new URL(url);
       urlObj.searchParams.set('width', '100');
-      urlObj.searchParams.set('height', '100');
+      urlObj.searchParams.delete('height');
       return urlObj.toString();
     } catch {
       return url;
@@ -50,7 +50,7 @@ export const useOrderDetailsList = (
       navigate(
         `${
           WEBROUTES.PRODUCT_DETAILS
-        }/${productVariantId}?source=order&orderId=${orderId}${
+        }/?pvId=${productVariantId}&source=order&orderId=${orderId}${
           hidePrice ? '&hp=true' : ''
         }${hideAddToCart ? '&hideAddToCart=true' : ''}${
           !showImage ? '&hImg=true' : ''
@@ -69,7 +69,7 @@ export const useOrderDetailsList = (
       }
       const navigationLink = `${
         WEBROUTES.PRODUCT_DETAILS
-      }/${productVariantId}?${queryParams.toString()}`;
+      }/?pvId=${productVariantId}&${queryParams.toString()}`;
       navigate(navigationLink);
     }
   };

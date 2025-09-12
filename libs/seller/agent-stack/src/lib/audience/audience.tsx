@@ -102,7 +102,9 @@ export const Audience: React.FC = () => {
           ) : null,
           sno: (
             <span className="primary-font-regular">
-              {audienceResponse?.data?.startRecord ?? 1 + index}
+              {audienceResponse?.data?.startRecord
+                ? audienceResponse?.data?.startRecord + index
+                : 1 + index}
             </span>
           ),
           customer: (

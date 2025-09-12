@@ -4,7 +4,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { InviteUserType } from '../../types';
-import { BuyerThreadsList } from './buyer-threads-list';
 import { SellerThreadsView } from './seller-threads-view';
 
 interface ThreadsViewProps {

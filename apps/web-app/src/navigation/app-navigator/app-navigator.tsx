@@ -3,8 +3,6 @@ import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import {
   InviteLoadingScreen,
-  ViewInvoiceScreen,
-  ReviewInvoicesScreen,
   OrderSuccessfull,
   Opps,
   CatalogScreen,
@@ -18,8 +16,12 @@ import {
   EmbeddedSignupScreen,
   SurveyFormScreen,
 } from '../../screens';
+import { getIsTourActive, useAppSelector } from '@zonofi/zono-money-store';
+import { TourController } from '@zonofi/zono-money-tour';
 
 export const AppNavigator: React.FC = () => {
+  const isTourActive = useAppSelector(getIsTourActive);
+
   return (
     <BrowserRouter>
       <Routes>
@@ -51,7 +53,7 @@ export const AppNavigator: React.FC = () => {
           path={WEBROUTES.PRODUCT_DETAILS}
           element={<ProductDetailsScreen />}
         >
-          <Route path=":productVariantId" element={<ProductDetailsScreen />} />
+          <Route path=":productId" element={<ProductDetailsScreen />} />
         </Route>
         <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreenV2 />}>
           <Route path=":orderId" element={<OrderDetailsScreenV2 />} />
@@ -72,22 +74,14 @@ export const AppNavigator: React.FC = () => {
           <Route path=":formId" element={<SurveyFormScreen />} />
         </Route>
 
-        {/* Not Sure - Start */}
-        <Route path={WEBROUTES.INVOICE_SCREEN} element={<ViewInvoiceScreen />}>
-          <Route path=":invoiceId" element={<ViewInvoiceScreen />} />
-        </Route>
-        <Route
-          path={WEBROUTES.REVIEW_INVOICES}
-          element={<ReviewInvoicesScreen />}
-        />
-        {/* Not Sure - End */}
-
         <Route
           path={WEBROUTES.UNAUTHORIZED_SCREEN}
           element={<UnauthorizedScreen />}
         />
         <Route path={WEBROUTES.ERROR_SCREEN} element={<ErrorScreenV2 />} />
       </Routes>
+
+      {isTourActive && <TourController />}
     </BrowserRouter>
   );
 };

@@ -54,20 +54,6 @@ export type ActiveStep =
   | 'Products'
   | 'Invoices';
 
-export enum MasterEnum {
-  'BATCH_MASTER' = 'BATCH_MASTER',
-  'CFA_MASTER' = 'CFA_MASTER',
-  'CUSTOMER_MASTER' = 'CUSTOMER_MASTER',
-  'DIVISION_MASTER' = 'DIVISION_MASTER',
-  'HEADER_DIVISION_MASTER' = 'Head HEADER_DIVISION_MASTER',
-  'PRODUCT_MASTER' = 'PRODUCT_MASTER',
-  'LEDGER_DETAILS' = 'LEDGER_DETAILS',
-  'ORDER_INBOUND' = 'ORDER_INBOUND',
-  'RETURN_ORDER_INBOUND' = 'RETURN_ORDER_INBOUND',
-  'INVOICE_INBOUND' = 'INVOICE_INBOUND',
-  'PRICE_LIST' = 'PRICE_LIST',
-  'CART_INBOUND' = 'CART_INBOUND',
-}
 export enum MasterToStepperEnum {
   'BATCH_MASTER' = 'Batchs',
   'CFA_MASTER' = 'CFAs',
@@ -81,4 +67,6 @@ export enum MasterToStepperEnum {
   'RETURN_ORDER_INBOUND' = 'Returns',
   'INVOICE_INBOUND' = 'Invoices',
   'PRICE_LIST' = 'Price List',
+  'BEATPLAN_MASTER' = 'Beat Plan',
+  'TRIALBALANCE_MASTER' = 'Trial Balance',
 }

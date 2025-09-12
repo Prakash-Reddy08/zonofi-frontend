@@ -28,6 +28,7 @@ import {
   getConfigByTableKey,
   ModifiedList,
   getSearchActive,
+  Facet,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
@@ -62,6 +63,7 @@ interface ColumnData {
   price?: string;
   ptr?: string;
   isModified?: boolean;
+  facets?: Facet[];
 }
 interface InputSet {
   id: string;
@@ -186,6 +188,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     setSortDirection,
     SHARED_SVGS.SortIcon
   );
+  const totalProducts = location?.state?.totalProducts || 20;
 
   const handleInputChange = useCallback(
     (
@@ -514,7 +517,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       const segmentValue =
         responseData?.segments?.map((segment, index) => {
           return {
-            id: index?.toString(),
+            id: segment.channelId,
             name: segment.channelName,
           };
         }) ?? [];
@@ -641,6 +644,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
             price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
             ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
+            facets: pvItems.facets || [],
           };
         });
       setColumnData(data);
@@ -664,6 +668,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 PTR: any;
                 mPrice: any;
                 mPTR: any;
+                facets: any[];
               },
               index: number
             ) => ({
@@ -681,6 +686,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               price: ((items.mPrice || 0) / 100)?.toString() || '',
               ptr: ((items.mPTR || 0) / 100)?.toString() || '',
               isPreviouslyModified: true,
+              facets: items.facets || [],
             })
           );
 
@@ -725,6 +731,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
           price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
           ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
+          facets: pvItems.facets || [],
         };
       });
     setColumnData(data);
@@ -748,6 +755,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           price: ((items.mPrice || 0) / 100)?.toString() || '',
           ptr: ((items.mPTR || 0) / 100)?.toString() || '',
           isPreviouslyModified: true,
+          facets: items.facets || [],
         }));
 
       setModifiedData(previousModifiedData);
@@ -823,6 +831,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       priceListDetails({
         productPriceList: {
           sellerWorkspaceId: selectedPrincipal,
+          pageNo: 1,
+          pageSize: totalProducts,
         },
         dispatchFilters: false,
         priceListId: priceListId,

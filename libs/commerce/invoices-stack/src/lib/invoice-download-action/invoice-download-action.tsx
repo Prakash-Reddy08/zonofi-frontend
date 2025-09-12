@@ -9,6 +9,7 @@ import {
   SHARED_SVGS,
   ThemeContext,
   colors,
+  useHandleInvoiceDownload,
 } from '@zonofi/shared';
 import {
   StyleSheet,
@@ -135,6 +136,9 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
     (x) => x?.id === downLoadOptions?.invoiceIds[0]
   );
   const [closeHovered, setCloseHovered] = useState<boolean>(false);
+  const { handleInvoiceDownload } = useHandleInvoiceDownload({
+    invoiceId: downLoadOptions?.invoiceIds[0] ?? '',
+  });
 
   useEffect(() => {
     if (
@@ -263,15 +267,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   );
 
   const fetchDownload = () => {
-    downLoadOptions &&
-      downloadInvoice({
-        workspaceId: selectedPrincipal.sellerId,
-        body: {
-          ...downLoadOptions,
-          downloadType: downloadType,
-          includeHeaders: includeHeaders,
-        },
-      });
+    downLoadOptions && handleInvoiceDownload();
   };
 
   const sendInvoiceClick = () => {

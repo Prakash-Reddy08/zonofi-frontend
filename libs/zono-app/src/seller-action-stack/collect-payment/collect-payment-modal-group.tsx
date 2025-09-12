@@ -1,13 +1,19 @@
 import { Ref, forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { CollectMediaItem, CollectPaymentModalRef } from '../../types';
+import {
+  CollectMediaItem,
+  CollectPaymentModalRef,
+  InviteUserType,
+} from '../../types';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CollectPaymentModal } from './collect-payment-modals/collect-payment-modal';
 import { PaymentFileAction } from './collect-payment-modals/payment-file-action-modal';
 import { DeleteFileAction } from './collect-payment-modals/delete-action-modal';
 import { ViewImageModal } from './collect-payment-modals/view-image-modal';
 import { SuccessModal } from '../../modals';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../../locales';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 interface CollectPaymentModalGroupProps {
   handleUploadPic?: (media: CollectMediaItem[]) => void;
@@ -28,6 +34,7 @@ export const CollectPaymentModalGroup = forwardRef(
       showParseAction = true,
       showDeleteAction = true,
     } = props;
+    const loggedInUserType = useGetLoggedInUserType();
     const [selectedMediaFile, setSelectedMediaFile] =
       useState<CollectMediaItem | null>(null);
     const [type, setType] = useState<string>('');
@@ -111,19 +118,23 @@ export const CollectPaymentModalGroup = forwardRef(
               }
             },
           }}
-          secondaryBtn={{
-            text: Strings.VIEW_PAYMENTS,
-            onPress: () => {
-              successModalRef.current?.dismiss();
-              // @ts-ignore
-              navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-                screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
-                params: {
-                  id: 2,
-                },
-              });
-            },
-          }}
+          secondaryBtn={
+            loggedInUserType !== InviteUserType.SALES_LOWER
+              ? {
+                  text: Strings.VIEW_PAYMENTS,
+                  onPress: () => {
+                    successModalRef.current?.dismiss();
+                    // @ts-ignore
+                    navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+                      screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+                      params: {
+                        id: 2,
+                      },
+                    });
+                  },
+                }
+              : undefined
+          }
         />
       </>
     );

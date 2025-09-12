@@ -9,6 +9,7 @@ import {
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ListData,
+  MasterEnum,
   codeToMaster,
   getWorkspace,
   getWorkspaceId,
@@ -17,13 +18,13 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
 import { useLocation } from 'react-router-dom';
 import { ColumnMappingDropDown, TextPair } from '../../helpers';
-import { MasterEnum } from '../../integration-detail/integration-detail';
+import { ZoInputText } from '@zonofi/zo-components';
 
 interface MappingProps {
   onMappingComplete: () => any;
@@ -47,12 +48,12 @@ export const Mapping: React.FC<MappingProps> = ({
       value: string;
     }[]
   >([]);
-
+  const [rowNumber, setRowNumber] = useState<number>(1);
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
   const [updateColumnMappingAPI, updateColumnMappingAPIResponse] =
     useUpdateColumnMappingMutation();
-
+  const isInitialRender = useRef(true);
   const columns = useReactTableCell(
     ERPDataSyncColumnMappingConfig,
     () => {},
@@ -110,7 +111,11 @@ export const Mapping: React.FC<MappingProps> = ({
         sNo: index + 1,
         masterColumns: (
           <div className="erp-mapping-master-column">
-            <TextPair firstText={firstText} secondText={item?.type} />
+            <TextPair
+              firstText={firstText}
+              secondText={item?.type}
+              style={{ display: 'flex', flexDirection: 'column' }}
+            />
           </div>
         ),
         arrow: <img src={Z_SVGS.RightArrow} />,
@@ -179,7 +184,16 @@ export const Mapping: React.FC<MappingProps> = ({
 
   const totalValue = useMemo(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
-      return getErpColumnMappingResponse?.data?.masterColumnNames?.length;
+      if (
+        getErpColumnMappingResponse?.data?.headerRowNumber &&
+        isInitialRender.current
+      ) {
+        setRowNumber(getErpColumnMappingResponse?.data?.headerRowNumber);
+        isInitialRender.current = false;
+      }
+      return Object.entries(
+        getErpColumnMappingResponse?.data?.masterColumnNames || {}
+      ).length;
     }
     return 0;
   }, [getErpColumnMappingResponse]);
@@ -212,34 +226,69 @@ export const Mapping: React.FC<MappingProps> = ({
     const columnMapping: Record<string, any> = {};
     listData?.forEach((i) => {
       if (i?.selectedFileColumn?.value) {
-        columnMapping[i?.masterColumn] = i?.selectedFileColumn?.value;
+        columnMapping[
+          (getErpColumnMappingResponse?.data?.masterColumnNames || {})[
+            i?.masterColumn
+          ]
+        ] = i?.selectedFileColumn?.value;
       }
     });
 
+    const customAttributes: Record<string, any> = {};
+    listData
+      ?.filter((i) => {
+        return i?.type === 'custom';
+      })
+      ?.forEach((i) => {
+        if (i?.selectedFileColumn?.value) {
+          customAttributes[i?.masterColumn] = i?.selectedFileColumn?.value;
+        }
+      });
+
     updateColumnMappingAPI({
       params: {
-        // @ts-ignore
-        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
+        master: selectedMaster.endsWith('Beat Plan')
+          ? codeToMaster['BeatPlan']
+          : selectedMaster.startsWith('Trial')
+          ? codeToMaster['TrialBalance']
+          : // @ts-ignore
+            codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {
         companyCode: workspaceCode,
         columnMapping: columnMapping,
+        customAttributes: customAttributes,
+        headerRowNumber: rowNumber,
       },
     });
   };
 
-  useEffect(() => {
+  const getColumnMapping = (headerRowNumber: number) => {
     const params = new URLSearchParams(location.search);
     const latestErpId = params.get('id');
+    let master = selectedMaster?.split(' ')?.[0];
+    let beatType = null;
+    if (selectedMaster.endsWith('Beat Plan')) {
+      master = 'BeatPlan';
+      beatType = selectedMaster?.split(' ')?.[0]?.toLowerCase();
+    } else if (selectedMaster.startsWith('Trial')) {
+      master = 'TrialBalance';
+    }
+
     getErpColumnMappingRequest({
       params: {
         // @ts-ignore
-        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
+        master: codeToMaster[master],
         workspaceId,
+        ...(beatType ? { beatPlanType: beatType } : {}),
         ...(latestErpId ? { erpSyncBatchId: latestErpId } : {}),
+        headerRowNumber,
       },
     });
+  };
+  useEffect(() => {
+    getColumnMapping(rowNumber);
   }, [selectedMaster]);
 
   useEffect(() => {
@@ -283,14 +332,18 @@ export const Mapping: React.FC<MappingProps> = ({
         mandatoryColumns,
       } = data || {};
 
-      if (!masterColumnNames.length) {
+      if (!Object.values(masterColumnNames).length) {
         setError(true);
         return;
       }
       setError(false);
 
       const combinedOptions = [
-        ...(columnMapping ? Object.values(columnMapping) : []),
+        ...(columnMapping ? Object.values(columnMapping) : []).filter(
+          (item) => {
+            return typeof item !== 'object';
+          }
+        ),
         ...(fileColumnNames ? fileColumnNames : []),
       ];
 
@@ -305,36 +358,83 @@ export const Mapping: React.FC<MappingProps> = ({
       const requiredColumnsSet = new Set(
         mandatoryColumns?.mandatoryColumns || []
       );
-      const newListData = masterColumnNames?.map((column, index) => {
-        if (columnMapping) {
+
+      const newListData = Object.entries(masterColumnNames)
+        ?.filter(([i, value]) => {
+          return i !== 'customAttributes';
+        })
+        ?.map(([columnLabel, columnDBName], index) => {
+          if (columnMapping) {
+            return {
+              id: index,
+              masterColumn: columnLabel,
+              masterColumnLabel: columnLabel,
+              selectedFileColumn: {
+                label: columnMapping[columnDBName] || '',
+                value: columnMapping[columnDBName] || '',
+              },
+              type: '',
+              required: requiredColumnsSet.has(columnDBName),
+              error: false,
+            };
+          }
+          return {
+            id: index,
+            masterColumn: columnLabel,
+            masterColumnLabel: columnLabel,
+            selectedFileColumn: {
+              label: '',
+              value: '',
+            },
+            type: '',
+            required: requiredColumnsSet.has(columnDBName),
+            error: false,
+          };
+        });
+
+      let customAttributesFields: {
+        id: number;
+        masterColumn: string;
+        masterColumnLabel: string;
+        selectedFileColumn: { label: any; value: any };
+        type: string;
+        required: boolean;
+        error: boolean;
+      }[] = [];
+
+      if (masterColumnNames['customAttributes']) {
+        customAttributesFields = Object?.entries?.(
+          masterColumnNames['customAttributes']
+        )?.map(([column, value], index) => {
+          if (columnMapping) {
+            return {
+              id: index,
+              masterColumn: column,
+              masterColumnLabel: column,
+              selectedFileColumn: {
+                label: columnMapping?.['customAttributes']?.[value] || '',
+                value: columnMapping?.['customAttributes']?.[value] || '',
+              },
+              type: 'custom',
+              required: requiredColumnsSet.has(value),
+              error: false,
+            };
+          }
           return {
             id: index,
             masterColumn: column,
-            masterColumnLabel: startCase(camelCase(column)),
+            masterColumnLabel: column,
             selectedFileColumn: {
-              label: columnMapping[column] || '',
-              value: columnMapping[column] || '',
+              label: '',
+              value: '',
             },
-            type: '',
-            required: requiredColumnsSet.has(column),
+            type: 'custom',
+            required: requiredColumnsSet.has(value),
             error: false,
           };
-        }
-        return {
-          id: index,
-          masterColumn: column,
-          masterColumnLabel: startCase(camelCase(column)),
-          selectedFileColumn: {
-            label: '',
-            value: '',
-          },
-          type: '',
-          required: requiredColumnsSet.has(column),
-          error: false,
-        };
-      });
-
-      setListData(newListData);
+        });
+      }
+      setListData([...newListData, ...customAttributesFields]);
     }
   }, [getErpColumnMappingResponse]);
 
@@ -428,6 +528,34 @@ export const Mapping: React.FC<MappingProps> = ({
                 sx={{ margin: 0 }}
               />
             </MenuItem>
+            <MenuItem key={'division'} value={'Division Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Division Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'customer beat plan'} value={'Customer Beat Plan'}>
+              <ListItemText
+                disableTypography
+                primary={'Customer Beat Plan'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'route beat plan'} value={'Route Beat Plan'}>
+              <ListItemText
+                disableTypography
+                primary={'Route Beat Plan'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'trial balance'} value={'Trial Balance'}>
+              <ListItemText
+                disableTypography
+                primary={'Trial Balance'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
           </Select>
         </div>
       </div>
@@ -468,6 +596,27 @@ export const Mapping: React.FC<MappingProps> = ({
               />
             </div>
           </div> */}
+          <div className="column-mapping-row-input primary-font-regular">
+            <img src={SHARED_SVGS.InfoIconBlack} alt="" />
+            Header starts from Row
+            <ZoInputText
+              customZoInputContainerStyle={{
+                width: '44px',
+              }}
+              name=""
+              onBlur={() => {}}
+              inputFieldProps={{
+                onChange: (e) => {
+                  setRowNumber(e.target.valueAsNumber);
+                  if (e.target.valueAsNumber && e.target.valueAsNumber > 0) {
+                    getColumnMapping(e.target.valueAsNumber);
+                  }
+                },
+                type: 'number',
+                value: rowNumber,
+              }}
+            />
+          </div>
           <div className="erp-config-mapping-table">
             <AllInclusiveTable
               columns={columns}

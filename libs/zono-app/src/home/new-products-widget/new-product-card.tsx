@@ -8,12 +8,12 @@ import {
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Image, View } from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
+import { Image, TouchableOpacity, View } from 'react-native';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { Tag, Text } from '../../common';
 import { getFormattedName } from '../../helpers';
+import { Strings } from '../../locales';
 
 const IMAGE_SIZE = 50;
 

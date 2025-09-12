@@ -4,7 +4,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import { CustomSvg } from '../custom-svg/custom-svg';
 import { SHARED_SVGS } from '../assets';
 import { globalStyles } from '../styles/global-style';
-
+import './add-action-header.scss';
 interface AddActionHeaderProps {
   onClose: () => void;
   headerText?: string;
@@ -23,7 +23,9 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
       style={{
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
-        ...globalStyles.mB12,
+        marginBottom: '12px',
+        padding: '16px',
+        backgroundColor: '#fff',
       }}
     >
       <div
@@ -48,11 +50,21 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
               color={theme.text.primary}
             />
           </div> */}
-          <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {/* <span
+              style={{
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+              onClick={onClose}
+            >
+              <img sizes="24px" src={SHARED_SVGS.LeftArrow} />
+            </span> */}
             <div
               style={{
-                ...theme.fontConfig.bold,
-                fontSize: 20,
+                ...theme.fontConfig.semiBold,
+                fontSize: 16,
                 color: theme.text.primary,
               }}
             >
@@ -60,10 +72,9 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
             </div>
             <div
               style={{
-                ...globalStyles.flex1,
                 ...theme.fontConfig.regular,
-                fontSize: 14,
-                color: theme.text.tertiary,
+                fontSize: 16,
+                color: theme.text.primary,
               }}
             >
               {subHeader}
@@ -71,10 +82,14 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
           </div>
         </div>
 
-        <div style={{ cursor: 'pointer' }} onClick={onClose}>
+        <div
+          className="addActionHeadCloseIcon"
+          style={{ cursor: 'pointer', padding: '8px' }}
+          onClick={onClose}
+        >
           <CustomSvg
-            svg={SHARED_SVGS.CloseIcon}
-            colors={{ fill: theme.closeIcon }}
+            svg={SHARED_SVGS.CloseIconNewComp}
+            colors={{ fill: '#000' }}
           />
         </div>
       </div>
