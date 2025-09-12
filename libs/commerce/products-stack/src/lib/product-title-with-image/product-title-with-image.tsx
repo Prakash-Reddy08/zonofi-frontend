@@ -8,6 +8,7 @@ import {
   ThemeContext,
   CustomBeacon,
   globalStyles,
+  SegmentTag,
 } from '@zonofi/shared';
 import {
   Facet,
@@ -16,6 +17,7 @@ import {
   ProductVariants,
   SchemeTypes,
   useAppSelector,
+  ProductSegmentMetric,
 } from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
@@ -145,7 +147,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           >
             {visibleSegments.map((item, index) =>
               item ? (
-                <SegmentItem key={index} mainText={item.segmentName} />
+                <SegmentTag key={index} mainText={item.segmentName} />
               ) : null
             )}
             {moreSegments.length > 0 && <MoreSegments tags={moreSegments} />}
@@ -230,31 +232,6 @@ const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
   );
 };
 
-const SegmentItem: React.FC<{ mainText: string }> = ({ mainText }) => {
-  const backGrounds = colors.productSegmentGradients;
-  const bgColor = backGrounds[mainText.length % backGrounds.length];
-  const { theme } = useContext(ThemeContext);
-
-  return (
-    <div
-      className="product-segment-tag"
-      style={{
-        backgroundImage: `linear-gradient(90deg, ${bgColor.backgroundOne} 5.66%, ${bgColor.backgroundTwo} 93.86%)`,
-      }}
-    >
-      <div
-        style={{
-          color: colors.white.color,
-          fontSize: 10,
-          ...theme.fontConfig.regular,
-        }}
-      >
-        {mainText}
-      </div>
-    </div>
-  );
-};
-
 // **Popup for More Categories**
 const MoreCategories: React.FC<{ tags: { categoryName: string }[] }> = ({
   tags,
@@ -293,7 +270,7 @@ const MoreCategories: React.FC<{ tags: { categoryName: string }[] }> = ({
 };
 
 const MoreSegments: React.FC<{
-  tags: { segmentName: string; segmentId: string }[];
+  tags: { segmentName: ProductSegmentMetric; segmentId: string }[];
 }> = ({ tags }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -321,7 +298,7 @@ const MoreSegments: React.FC<{
         style={{ width: 'auto', minWidth: '80px' }}
       >
         {tags.map((tag, index) => (
-          <SegmentItem key={index} mainText={tag.segmentName} />
+          <SegmentTag key={index} mainText={tag.segmentName} />
         ))}
       </div>
     </Popup>

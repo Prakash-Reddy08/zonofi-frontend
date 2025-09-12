@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './product-title-with-image.scss';
 import {
   ProductImage,
+  SegmentTag,
   TexWithTruncate,
   Tooltip,
   colors,
@@ -13,6 +14,7 @@ import {
   Scheme,
   SchemeProduct,
   SchemeTypes,
+  ProductSegmentMetric,
 } from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
@@ -64,32 +66,8 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
 
   const moreSegments = segments.slice(visibleTagsCount);
 
-  const SegmentItem: React.FC<{ mainText: string }> = ({ mainText }) => {
-    const backGrounds = colors.productSegmentGradients;
-    const bgColor = backGrounds[mainText.length % backGrounds.length];
-
-    return (
-      <div
-        className="product-segment-tag"
-        style={{
-          backgroundImage: `linear-gradient(90deg, ${bgColor.backgroundOne} 5.66%, ${bgColor.backgroundTwo} 93.86%)`,
-        }}
-      >
-        <div
-          style={{
-            color: colors.white.color,
-            fontSize: 10,
-          }}
-          className="font-primary"
-        >
-          {mainText}
-        </div>
-      </div>
-    );
-  };
-
   const MoreSegments: React.FC<{
-    tags: { segmentName: string; segmentId: string }[];
+    tags: { segmentName: ProductSegmentMetric; segmentId: string }[];
   }> = ({ tags }) => {
     return (
       <Popup
@@ -111,7 +89,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           style={{ width: 'auto', minWidth: '80px' }}
         >
           {tags.map((tag, index) => (
-            <SegmentItem key={index} mainText={tag.segmentName} />
+            <SegmentTag key={index} mainText={tag.segmentName} />
           ))}
         </div>
       </Popup>
@@ -256,7 +234,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           >
             {visibleSegments.map((item, index) =>
               item ? (
-                <SegmentItem key={index} mainText={item.segmentName} />
+                <SegmentTag key={index} mainText={item.segmentName} />
               ) : null
             )}
             {moreSegments.length > 0 && <MoreSegments tags={moreSegments} />}

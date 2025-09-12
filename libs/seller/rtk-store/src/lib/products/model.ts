@@ -1,6 +1,14 @@
 import { Location } from '../cfa';
 import { existingProductList, Pricing } from '../price-list';
 
+export enum ProductSegmentMetric {
+  NON_MOVING = 'Non Moving',
+  NEW_LAUNCH = 'New Lanuch',
+  SLOW_MOVING = 'Slow Moving',
+  FAST_MOVING = 'Fast Moving',
+  TOP_GROSSING = 'Top Grossing',
+}
+
 export interface CategoryFilterItem {
   categoryCode: string;
   categoryId: number;
@@ -195,7 +203,7 @@ export interface Product {
 
 export interface ProductSegment {
   segmentId: string;
-  segmentName: string;
+  segmentName: ProductSegmentMetric;
 }
 
 export interface ProductVariants {
