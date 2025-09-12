@@ -21,9 +21,17 @@
       border: 1px solid #32a7e8;
     }
 
-    &-checkbox {
+    .checked-radio-icon {
       width: 20px;
       height: 20px;
+      fill: #32a7e8;
+      flex-shrink: 0;
+    }
+
+    .unchecked-radio-icon {
+      width: 20px;
+      height: 20px;
+      fill: #8C8C8C;
       flex-shrink: 0;
     }
 

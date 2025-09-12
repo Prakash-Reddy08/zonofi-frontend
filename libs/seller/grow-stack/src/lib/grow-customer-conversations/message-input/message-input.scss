@@ -69,10 +69,16 @@
         padding: 6px 12px;
         box-sizing: border-box;
         border: none;
+        min-width: 76px;
+        flex-shrink: 0;
         color: #ffffff;
 
         &:disabled {
           background-color: #8c8c8c !important;
+        }
+
+        &-spinner {
+          color: #ffffff;
         }
       }
       &-info {
