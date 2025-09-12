@@ -54,6 +54,24 @@ export const useGrowDashboard = () => {
       sellerWorkspaceId: workspaceId,
     });
   }, []);
+
+  useEffect(() => {
+    let timer: any;
+    if (toastState.isOpen) {
+      timer = setTimeout(() => {
+        setToastState({
+          isOpen: false,
+          message: '',
+          type: 'success',
+        });
+      }, 3200);
+    }
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
+  }, [toastState]);
   return {
     activeTabId,
     setActiveTabId,

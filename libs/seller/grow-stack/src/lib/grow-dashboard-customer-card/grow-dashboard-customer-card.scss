@@ -47,7 +47,18 @@
     flex-direction: column;
     &-divider {
       border: 1px solid #f0f0f0;
-      width: --webkit-fill-available;
+    }
+    &-show-more {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #32a7e8;
+      padding: 8px;
+    }
+    &-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 }

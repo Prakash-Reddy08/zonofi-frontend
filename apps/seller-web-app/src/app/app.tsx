@@ -84,7 +84,12 @@ const App: React.FC = () => {
     loadFacebookSDK();
   }, []);
 
-  if (!i18nReady) return <div>Loading...</div>;
+  if (!i18nReady)
+    return (
+      <div className="app-fallback">
+        <LoadingSpinner size={'large'} />
+      </div>
+    );
 
   return (
     <Suspense
