@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  overflow: auto;
   width: 100%;
 
   &-item {
@@ -15,6 +16,10 @@
     background-color: #ffffff;
     border-bottom: 1px solid #f0f0f0;
     cursor: pointer;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
 
     &.selected {
       background-color: #ebf6fd;
