@@ -1170,5 +1170,6 @@
   "NO_CONVERSATION": "No conversations found",
   "THREADS_AND_CONVERSATIONS": "Threads & Conversations",
   "UNREAD": "Unread",
-  "CLOSED": "Closed"
+  "CLOSED": "Closed",
+  "ITEMS": "Items"
 }
