@@ -58,8 +58,10 @@ export const ConversationListScreen: React.FC = () => {
         ],
       }}
       screenProps={{ onScroll }}
+      filterProps={{
+        chipFilters: <ChipFilters sections={chips} />,
+      }}
     >
-      <ChipFilters sections={chips} />
       <ConversationList
         data={conversationsData}
         onActionPress={onActionPress}

@@ -1453,6 +1453,7 @@ export interface CustomerFilters {
   routes: CustomerGroupFilter[];
   customerSegment: CustomerGroupFilter[];
   divisions: Division[];
+  cfa: CfaData[];
   customerLifeCycleGroups: CustomerGroupFilter[];
 }
 

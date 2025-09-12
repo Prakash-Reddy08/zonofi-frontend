@@ -82,7 +82,7 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
 
   const title = titleTruncate(
     channel?.channelName ?? channel?.customerName ?? '',
-    50,
+    50
   );
   function refreshCustomerScreen(): void {
     setSegmentDrawerType(null);
@@ -134,11 +134,11 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
       fetchLatestInvoices({
         startDate: `${moment(
           new Date(moment().subtract(1, 'month').format('YYYY-MM-DD')),
-          'DD/MM/YYYY',
+          'DD/MM/YYYY'
         ).format('YYYY-MM-DD')} 00:00:00`,
         endDate: `${moment(
           new Date(moment().format('YYYY-MM-DD')),
-          'DD/MM/YYYY',
+          'DD/MM/YYYY'
         ).format('YYYY-MM-DD')} 23:59:59`,
         pageNo: 1,
         pageSize: 2,
@@ -199,7 +199,7 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
     marginRight: number,
     marginBottom: number,
     width: number,
-    height: number,
+    height: number
   ) => {
     return (
       <div
@@ -290,11 +290,11 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
 
   const customerDetails = useMemo(() => {
     return {
-      name: channel?.customerIsLoading ? '-----' : (customer?.name ?? 'N/A'),
+      name: channel?.customerIsLoading ? '-----' : customer?.name ?? 'N/A',
       mobile: channel?.customerIsLoading
         ? '-----'
         : customer?.phone || customer?.mobile || customer?.telephone,
-      email: channel?.customerIsLoading ? '-----' : (customer?.email ?? 'N/A'),
+      email: channel?.customerIsLoading ? '-----' : customer?.email ?? 'N/A',
     };
   }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);
 
@@ -308,7 +308,7 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
           new Date(b?.documentDate).getTime() -
             new Date(a?.documentDate).getTime() ||
           parseInt(b?.documentDate.slice(-3)) -
-            parseInt(a?.documentDate.slice(-3)),
+            parseInt(a?.documentDate.slice(-3))
       )
       ?.slice(0, 2) ?? [];
 
@@ -319,7 +319,7 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
           new Date(b?.invoiceDate).getTime() -
             new Date(a?.invoiceDate).getTime() ||
           parseInt(b?.invoiceDate.slice(-3)) -
-            parseInt(a?.invoiceDate.slice(-3)),
+            parseInt(a?.invoiceDate.slice(-3))
       )
       ?.slice(0, 2) ?? [];
   const latestPayments =
@@ -329,7 +329,7 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
           new Date(b?.paymentDate).getTime() -
             new Date(a?.paymentDate).getTime() ||
           parseInt(b?.paymentDate?.slice(-3)) -
-            parseInt(a?.paymentDate?.slice(-3)),
+            parseInt(a?.paymentDate?.slice(-3))
       )
       ?.slice(0, 2) ?? [];
 
@@ -409,20 +409,20 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
                 5,
                 8,
                 16,
-                16,
+                16
               )}
               {renderDetailItem(
                 channel?.customerIsLoading
                   ? '-----'
                   : customerDetails?.mobile
-                    ? formatPhoneNumber(customerDetails?.mobile)
-                    : 'N/A',
+                  ? formatPhoneNumber(customerDetails?.mobile)
+                  : 'N/A',
                 SHARED_SVGS.PhoneIcon,
                 0,
                 4,
                 8,
                 16,
-                16,
+                16
               )}
             </div>
 
@@ -433,7 +433,7 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
               8.6,
               0,
               11,
-              13,
+              13
             )}
             <div
               style={{
@@ -591,12 +591,12 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
         >
           {summaryData?.updatedAt &&
             `Last updated at ${moment(new Date(summaryData?.updatedAt)).format(
-              'Do MMM, YYYY',
+              'Do MMM, YYYY'
             )}`}
         </div>
         <div className="thread-summary-cards">
           {cards?.map?.((x) =>
-            renderSummaryCard(x?.heading, x?.value?.toString(), x?.color),
+            renderSummaryCard(x?.heading, x?.value?.toString(), x?.color)
           )}
         </div>
 
@@ -639,7 +639,7 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
                     isShowhr,
                     50,
                     SelectedTabEnum.DETAILS,
-                    false,
+                    false
                   );
                 })}
               </div>
@@ -672,7 +672,7 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
               isShowhr,
               50,
               SelectedTabEnum.DETAILS,
-              false,
+              false
             );
           })}
         </div>
@@ -702,7 +702,7 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
               isShowhr,
               50,
               SelectedTabEnum.DETAILS,
-              false,
+              false
             );
           })}
         </div>

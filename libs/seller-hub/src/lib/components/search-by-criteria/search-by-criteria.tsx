@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View } from '../../common';
 import { SVGS } from '../../assets';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
@@ -27,6 +27,7 @@ interface SearchByCriteriaProps {
   onSearchCancel: () => void;
   searchKey?: string;
   setSearchKey?: (val: string) => void;
+  onRemoveSearchKey?: () => void;
 }
 
 export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
@@ -37,6 +38,7 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   onSearchCancel,
   searchKey = '',
   setSearchKey = () => {},
+  onRemoveSearchKey = () => {},
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
   const open = Boolean(anchorEl);
@@ -56,6 +58,12 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
     onUpdateSearchParameter(id, '');
     handleClose();
   };
+
+  useEffect(() => {
+    if (searchKey?.length === 0) {
+      onRemoveSearchKey();
+    }
+  }, [searchKey]);
 
   return (
     <div className="search-by-criteria">
@@ -88,7 +96,10 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             {searchKey && (
               <CrossIcon
                 color="#000"
-                onClick={() => setSearchKey('')}
+                onClick={() => {
+                  setSearchKey('');
+                  onRemoveSearchKey();
+                }}
                 height={16}
                 width={16}
                 className="cross-icon"

@@ -642,7 +642,7 @@ import ExcelView from './pngs/excel-view.png';
 import GenerationFailedImage from './pngs/generation-failed-image.png';
 import LoadingAnimationLottie from './lotties/loading_animation_lottie.json';
 import PublishOnWhatsapp from './pngs/publish-on-whatsapp.png';
-import PublishOnWhatsappNew from './svgs/publish-on-whatsappNew.svg';
+import PublishOnWhatsappNew from './svgs/publish-on-whatsappNew1.svg';
 import PublishOnCtwa from './pngs/publish-on-ctwa.png';
 import PublishOnCtwaNew from './svgs/publish-on-ctwaNew.svg';
 import FacebookWhiteIcon from './svgs/facebook-icon.svg';
@@ -677,11 +677,9 @@ import { ReactComponent as SegmentsTabIcon } from './svgs/segments-icon.svg';
 import AiDrivenRepliesIcon from './svgs/AiDrivenReplies_Icon.svg';
 import AutoSendInvoicesIcon from './svgs/AutoSendInvoices_Icon.svg';
 import AutoSendLedgersIcon from './svgs/AutoSendLedgers_Icon.svg';
-import AutoPaymentsIcon from './svgs/AutoPayments_Icon.svg';
 import BoostSalesReachIcon from './svgs/BoostSalesReach_Icon.svg';
 import ManageEnquiriesicon from './svgs/manageEnquiries_icon.svg';
 import CTWAAdsIcon from './svgs/CTWAAds_Icon.svg';
-import PromoteOffersIcon from './svgs/PromoteOffers_Icon.svg';
 import EnhanceLoyaltyIcon from './svgs/EnhanceLoyalty_Icon.svg';
 import AnalyzeGrowthIcon from './svgs/AnalyzeGrowth_Icon.svg';
 import WhatsAppOrderingIcon from './svgs/WhatsAppOrdering_Icon.svg';
@@ -690,7 +688,7 @@ import Bysegments from './svgs/by-segments.svg';
 import Standard from './svgs/standard-icon.svg';
 import OnClickIcon from './svgs/on-click.svg';
 import BotMoreIcon from './svgs/bot-more-action.svg';
-import CustomerCountIcon from './svgs/CustomerCountIcon.svg';
+import CustomerCountIcon from './svgs/Customercounter.svg';
 
 import SendBlueIcon from './svgs/send-blue-icon.svg';
 import CampaignFacebook from './svgs/campaignFacebook.svg';
@@ -788,7 +786,25 @@ import BilledOrder from './svgs/billed-order.svg';
 import DispatchedOrder from './svgs/dispatched-order.svg';
 import OrderIconBlack from './svgs/order-new.svg';
 import ChatGrey from './svgs/chat-grey.svg';
+import Move from './svgs/move.svg';
 import alertIcon from './svgs/alertIcon.svg';
+import ArrowRightGrey from './svgs/arrow-right-grey.svg';
+import WhatsappIcon from './svgs/whatsapp.svg';
+import ErrorInfoIcon from './svgs/error-info.svg';
+import MessageInputRight from './svgs/message-input-right-icon.svg';
+import NewConversation from './svgs/new-conversation.svg';
+import InProgressConversation from './svgs/in-progress-conversation.svg';
+import ClosedConversation from './svgs/closed-conversation.svg';
+import DragHandleBlack from './svgs/drag-handle-black.svg';
+import { ReactComponent as UserFilledComponent } from './svgs/user-filled.svg';
+import ClockIconGrey from './svgs/clock-new-grey.svg';
+import AddTeamMember from './svgs/add-team-members.svg';
+import ClockIcon from './svgs/clock-icon.svg';
+import RaisedByPerson from './svgs/raised-by-person.svg';
+import AssignTeamMemberBtn from './svgs/assign-team-members.svg';
+import TeamMembers from './svgs/team-members.svg';
+
+import EmptyConversation from './pngs/empty-conversation.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -943,6 +959,7 @@ export const SHARED_PNGS = {
   ZonoMoneySimulatorFooter,
   WabaSetupNudgeIcon,
   SFTPIcon,
+  EmptyConversation,
 };
 
 export const SHARED_SVGS = {
@@ -1537,11 +1554,9 @@ export const SHARED_SVGS = {
   AiDrivenRepliesIcon,
   AutoSendInvoicesIcon,
   AutoSendLedgersIcon,
-  AutoPaymentsIcon,
   BoostSalesReachIcon,
   ManageEnquiriesicon,
   CTWAAdsIcon,
-  PromoteOffersIcon,
   EnhanceLoyaltyIcon,
   AnalyzeGrowthIcon,
   WhatsAppOrderingIcon,
@@ -1574,7 +1589,23 @@ export const SHARED_SVGS = {
   ChatGrey,
   WhatsappOutlinedIcon,
   NotifyCustomersIcon,
+  Move,
   alertIcon,
+  ArrowRightGrey,
+  WhatsappIcon,
+  ErrorInfoIcon,
+  MessageInputRight,
+  NewConversation,
+  InProgressConversation,
+  ClosedConversation,
+  DragHandleBlack,
+  UserFilledComponent,
+  ClockIconGrey,
+  AddTeamMember,
+  ClockIcon,
+  RaisedByPerson,
+  AssignTeamMemberBtn,
+  TeamMembers,
 };
 
 export * from './svgs/sidebar-icons';

@@ -8,29 +8,55 @@ import {
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
 import { LoadingSpinner } from '@zonofi/shared';
+import { ZoToast } from '@zonofi/zo-components';
 
 export const GrowDashboard: React.FC = () => {
   const {
-    activeTab,
-    setActiveTab,
+    activeTabId,
+    setActiveTabId,
     salesId,
     marketingId,
     conversationId,
     getCustomerFunnelAPIResponse,
+    tabs,
+    setTabs,
+    toastState,
+    setToastState,
   } = useGrowDashboard();
   return getCustomerFunnelAPIResponse.isFetching ? (
     <LoadingSpinner size={'large'} />
   ) : (
     <div className="grow-dashboard primary-font-regular">
-      <GrowDashboardHeader activeTab={activeTab} setActiveTab={setActiveTab} />
-      <div className="divider" />
-      {activeTab === 1 ? (
-        <GrowDashboardSalesView id={salesId} />
-      ) : activeTab === 2 ? (
-        <GrowDashboardMarketingView id={marketingId} />
+      <GrowDashboardHeader
+        activeTabId={activeTabId}
+        setActiveTabId={setActiveTabId}
+        tabs={tabs}
+        setTabs={setTabs}
+      />
+      {/* <div className="divider" /> */}
+      {activeTabId === salesId ? (
+        <GrowDashboardSalesView
+          id={salesId}
+          funnelsData={getCustomerFunnelAPIResponse?.data?.data?.funnels || []}
+          setToastState={setToastState}
+        />
+      ) : activeTabId === marketingId ? (
+        <GrowDashboardMarketingView
+          id={marketingId}
+          funnelsData={getCustomerFunnelAPIResponse?.data?.data?.funnels || []}
+          setToastState={setToastState}
+        />
       ) : (
-        <GrowDashboardConversationView id={conversationId} />
+        <GrowDashboardConversationView
+          id={conversationId}
+          setToastState={setToastState}
+        />
       )}
+      <ZoToast
+        toastMessage={toastState.message}
+        displayToast={toastState.isOpen}
+        type={toastState.type}
+      />
     </div>
   );
 };

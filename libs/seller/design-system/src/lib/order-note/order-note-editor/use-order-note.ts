@@ -5,7 +5,6 @@ import {
   useLazyGetOrderNoteQuery,
   getWorkspaceId,
   JsonSchema,
-  POLines,
   useEditOrderMutation,
   UpdateOrderRequest,
 } from '@zonofi/seller-rtk-store';

@@ -17,8 +17,9 @@ import { SettingInstructions } from '../setting-instructions/setting-instruction
 import './home.scss';
 
 export const Home: React.FC = () => {
+  const [pref, setPref] = useState<any>(null);
   const [currScreen, setCurrScreen] = useState<string>('companies');
-  const erpSystemCode = useAppSelector(getSelectedErpType);
+  // const erpSystemCode = useAppSelector(getSelectedErpType);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -28,13 +29,21 @@ export const Home: React.FC = () => {
     setCurrScreen(erpSystemCode);
   }, [location]);
 
+  useEffect(() => {
+    (async () => {
+      // @ts-ignore
+      const result = await window?.electron?.getPreferences();
+      setPref(result);
+    })();
+  }, []);
+
   const handleScreenChange = (screen: string) => {
     setCurrScreen(screen);
     navigate(`/home?screen=${screen}`);
   };
 
   const renderScreen = () => {
-    if (erpSystemCode === 'CUSTOM') {
+    if (pref?.userData?.selectedErpType === 'CUSTOM') {
       switch (currScreen) {
         case 'syncHistory':
           return <Synchistory />;

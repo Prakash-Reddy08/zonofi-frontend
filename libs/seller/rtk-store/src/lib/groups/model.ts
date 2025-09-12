@@ -10,6 +10,21 @@ export enum TransitionRuleType {
   PREVENT_ALL_FROM = 'PREVENT_ALL_FROM', // Prevent movement from toGroup to all other groups
 }
 
+export interface CustomerGroupRules {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  segmentId: string;
+  groupId: string;
+  metricPeriod: string;
+  operator: string;
+  metricValue: string;
+  sequence: number;
+  groupOperator: string;
+  metricId: string;
+  query: string;
+}
+
 export interface CustomerGroupListItem {
   id: string;
   createdDate: string;
@@ -25,6 +40,7 @@ export interface CustomerGroupListItem {
   isDefaultLifeCycle: boolean;
   customerCount: number;
   segmentLastRefreshedAt: string;
+  customerGroupRules?: CustomerGroupRules[];
 }
 
 interface CustomerGroupItem {
@@ -279,23 +295,39 @@ export interface CustomerGroupMember {
   mobileNumber: string;
   totalPaymentValue: string;
   daysSinceLastOrder: string;
-  conversations: CustomerGroupConversations[];
+  conversations: CustomerGroupConversations;
 }
 export interface CustomerGroupConversations {
-  customerId: string;
-  workspaceId: string;
-  status: string;
-  createdAt: string;
-  lastMessageAt: string;
-  summary: string;
-  metadata: {
-    tags: string[];
-    assignedTo?: {
-      teamMemberName: string;
-      teamMemberId: string;
-    }[];
-    customerType?: string;
+  success: boolean;
+  data: {
+    conversationId: string;
+    customerId: string;
+    customerName: string;
+    customerPhone: string;
+    isAssigned: boolean;
+    lastMessage: string;
+    lastMessageAt: string;
+    metadata: {
+      assignedTo: {
+        teamMemberName: string;
+        teamMemberId: string;
+      }[];
+      tags: string[];
+      status: string;
+    };
+    status: string;
+    workspaceId: string;
+    createdAt: string;
+  }[];
+  pagination: {
+    hasMore: boolean;
+    nextCursor: {
+      lastMessageAt: string;
+      startKey: string;
+    };
+    total: number;
   };
+  message: string;
 }
 export interface GetGroupMembersRequest {
   groupId: string;
@@ -362,20 +394,7 @@ export interface GetGroupByIdResponse {
   isActive: boolean;
   isAutomatic: boolean;
   isDefaultLifeCycle: boolean;
-  customerGroupRules: {
-    id: string;
-    createdDate: string;
-    updatedDate: string;
-    segmentId: string;
-    groupId: string;
-    metricPeriod: string;
-    operator: string;
-    metricValue: string;
-    sequence: number;
-    groupOperator: string;
-    metricId: string;
-    query: string;
-  }[];
+  customerGroupRules: CustomerGroupRules[];
 }
 export interface GetGroupByIdRequest {
   sellerWorkspaceId: string;
