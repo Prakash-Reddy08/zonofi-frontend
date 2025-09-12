@@ -10,15 +10,12 @@ import {
 import { JTBD_PNGS, JTBD_SVGS } from '../../assets';
 import { WhatsappChatSimulator } from './components/whatspp-chat-simulator/whatsapp-chat-simulator';
 import { ReplyView } from '@zonofi/chats-web/message-template/reply-view';
+import { ZonoMoneySimulator } from '../../zono-money-simulator/zono-money-simulator';
+import { SimulatorScreenEnum } from '../../common/interface';
 
-interface MobileWhatsappSimulatorProps {
-  changeToZonoMoneySimulator?: (url: string) => void;
-}
-
-export const MobileWhatsappSimulator: React.FC<
-  MobileWhatsappSimulatorProps
-> = ({ changeToZonoMoneySimulator }) => {
+export const MobileWhatsappSimulator: React.FC = () => {
   const {
+    changeToZonoMoneySimulator,
     chatContainerRef,
     clickOnReplyMessage,
     closeReplyToMessage,
@@ -43,7 +40,10 @@ export const MobileWhatsappSimulator: React.FC<
     scrollToItem,
     sendWhatsappMessage,
     setMsgText,
+    setSimulatorScreen,
+    simulatorScreen,
     quickReply,
+    zonoMoneyUrl,
   } = useMobileWhatsappSimulator();
 
   return (
@@ -178,6 +178,13 @@ export const MobileWhatsappSimulator: React.FC<
           />
         </CustomSwipeableDrawer>
       )}
+      <ZonoMoneySimulator
+        onClose={() => {
+          setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
+        }}
+        open={simulatorScreen === SimulatorScreenEnum.ZONOMONEY}
+        zonoMoneyUrl={zonoMoneyUrl}
+      />
     </div>
   );
 };
