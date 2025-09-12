@@ -22,7 +22,6 @@ import {
   useLazyGetUserPermissionsQuery,
   updateUserPermissions,
   authenticate,
-  logOut,
   clearCollectPaymentSuccess,
   clearSelectedItemsMap,
   updateWorkspaces,
@@ -31,7 +30,11 @@ import {
 import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
 import { useFirebasePushNotifications } from './firebase-push-notifications';
 
-export const useAppInitialization = () => {
+interface Props {
+  displayNotification: (msg: string) => void;
+}
+
+export const useAppInitialization = ({ displayNotification }: Props) => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const token = useAppSelector(getToken);
   const workspace = useAppSelector(getSellerWorkspaceId);
@@ -50,7 +53,9 @@ export const useAppInitialization = () => {
   const originalUrlPath = useRef<string | null>(null);
 
   // Initialize Firebase Push Notifications
-  useFirebasePushNotifications();
+  useFirebasePushNotifications({
+    displayNotificationSetup: displayNotification,
+  });
 
   // Extract query parameters
   const queryParams = {
