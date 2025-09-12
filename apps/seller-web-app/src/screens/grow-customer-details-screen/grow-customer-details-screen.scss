@@ -131,6 +131,14 @@
         width: 150px;
       }
     }
+
+    &-row {
+      display: flex;
+      flex-direction: row;
+      padding: 3px 5px;
+      align-items: center;
+      gap: 10px;
+    }
   }
 
   &-divider {

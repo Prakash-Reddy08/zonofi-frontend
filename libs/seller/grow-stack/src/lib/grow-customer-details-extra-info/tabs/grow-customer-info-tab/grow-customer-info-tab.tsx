@@ -100,7 +100,7 @@ export const GrowCustomerInfoTab: React.FC<{
         Address
       </span>
       <div className="grow-customer-details-divider" />
-      <span className="primary-font-semibold seller-font-size-regular  grow-customer-details-info-column">
+      <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-row">
         {showShippingAddress ? 'Show' : 'Hide'} shipping address
         <ZoSwitch
           checked={showShippingAddress}
