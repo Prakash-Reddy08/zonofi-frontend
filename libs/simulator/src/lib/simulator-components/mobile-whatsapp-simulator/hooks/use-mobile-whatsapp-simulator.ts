@@ -15,7 +15,6 @@ import {
   useLazySearchCustomerQuery,
   updateShowTypingIndicator,
   upsertMessage,
-  getUserId,
   updateFeedbackGoodCount,
   updateFeedbackBadCount,
   updateLocalhostPort,
@@ -26,7 +25,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMessageListCore } from '@zonofi/chats-common/components/message-list';
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 import { useSearchParams } from 'react-router-dom';
-import { ReplyData } from '../../../common/interface';
+import { ReplyData, SimulatorScreenEnum } from '../../../common/interface';
 
 export const useMobileWhatsappSimulator = () => {
   const [searchParams] = useSearchParams();
@@ -43,6 +42,10 @@ export const useMobileWhatsappSimulator = () => {
   const [msgId, setMsgId] = useState<string>('');
   const [openWelcomeMenu, setOpenWelcomeMenu] = useState<boolean>(false);
   const [replyData, setReplyData] = useState<ReplyData | null>(null);
+  const [zonoMoneyUrl, setZonoMoneyUrl] = useState<string>('');
+  const [simulatorScreen, setSimulatorScreen] = useState<SimulatorScreenEnum>(
+    SimulatorScreenEnum.WHATSAPP
+  );
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(
     getChannelMessages(channelId)
@@ -50,7 +53,6 @@ export const useMobileWhatsappSimulator = () => {
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const simulatorInviteId = useAppSelector(getSimulatorInviteId);
-  const userId = useAppSelector(getUserId);
   const [getCustomerDetailsReq, getCustomerDetailsRes] =
     useLazySearchCustomerQuery();
   const { publishWhatsappMessage } = usePublishMessage();
@@ -154,6 +156,12 @@ export const useMobileWhatsappSimulator = () => {
       text: text,
       contextId: contextId,
     });
+  };
+
+  const changeToZonoMoneySimulator = (url: string) => {
+    const separator = url.includes('?') ? '&' : '?';
+    setZonoMoneyUrl(`${url}${separator}isSimulation=true`);
+    setSimulatorScreen(SimulatorScreenEnum.ZONOMONEY);
   };
 
   const publishReaction = (
@@ -355,6 +363,7 @@ export const useMobileWhatsappSimulator = () => {
   }, [replyData]);
 
   return {
+    changeToZonoMoneySimulator,
     chatContainerRef,
     clickOnReplyMessage,
     closeReplyToMessage,
@@ -382,6 +391,9 @@ export const useMobileWhatsappSimulator = () => {
     sendSampleQuestion,
     sendWhatsappMessage,
     setMsgText,
+    setSimulatorScreen,
+    simulatorScreen,
     quickReply,
+    zonoMoneyUrl,
   };
 };
