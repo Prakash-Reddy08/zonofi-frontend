@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   ComOrderData,
@@ -20,6 +20,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
+  ACTUAL_WIDTH,
   AddProductToOrderModalType,
   ListShimmerLoader,
   MediaReferencesComponent,
@@ -32,9 +33,8 @@ import {
   ProductEditCard,
   ScreenWrapper,
   Strings,
+  TabView,
   Text,
-  TopHeader,
-  TouchableEvent,
   ZONOAPPROUTES,
   colors,
   getFormattedNumber,
@@ -50,6 +50,10 @@ import moment from 'moment';
 import PagerView from 'react-native-pager-view';
 import { ActivityIndicator } from 'react-native-paper';
 
+const SLIDER_MARGIN = 25;
+const SLIDER_HEIGHT = 36;
+const SAFE_MARGINS = SLIDER_MARGIN * 2;
+
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ navigation, route }) => {
@@ -61,8 +65,6 @@ export const OrderDetailsEditScreen: React.FC<
     fromCreateOrder: isCreateOrderFlow,
   } = route.params || {};
   const isPOFile = React.useMemo(() => isNaN(Number(orderId)), [orderId]);
-
-  const pagerViewRef = useRef<PagerView>(null);
 
   // local, redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -89,7 +91,6 @@ export const OrderDetailsEditScreen: React.FC<
   const [editLines, setEditLines] = React.useState<ComOrderDataLine[]>(
     data?.lines || []
   );
-  const [selectedTab, setSelectedTab] = useState<number>(0);
 
   const [orderDetailsSummary, setOrderDetailsSummary] =
     React.useState<ComOrderData>(data);
@@ -318,153 +319,116 @@ export const OrderDetailsEditScreen: React.FC<
     );
   };
 
-  const onTabChange = useCallback(
-    (tabIndex: number, isSwipe = false) => {
-      if (isSwipe) pagerViewRef.current?.setPage(tabIndex);
-      setSelectedTab(tabIndex);
-    },
-    [setSelectedTab]
-  );
-
-  const handleTabPress = useCallback(
-    (tab: number) => onTabChange(tab, true),
-    [onTabChange]
-  );
-
-  const tabs = [
-    { key: 'items', label: Strings.ITEMS },
-    { key: 'others', label: Strings.ORDER_DETAILS },
+  const scenelist = [
+    { key: 'first', title: Strings.ITEMS },
+    { key: 'second', title: Strings.ORDER_DETAILS },
   ];
+
+  const renderList = (route: { key: any }) => {
+    switch (route.key) {
+      case 'first':
+        return (
+          <View key={route.key} style={[globalStyles.flex1]}>
+            {poOrderSourceFiles.length > 0 && (
+              <MediaReferencesComponent
+                sourceFiles={poOrderSourceFiles}
+                onViewPress={() =>
+                  //@ts-ignore
+                  navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+                    screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
+                  })
+                }
+                onItemPress={(item) => {
+                  //@ts-ignore
+                  navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+                    screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
+                    params: { data: item },
+                  });
+                }}
+              />
+            )}
+            <RenderHeader />
+            <FlashList
+              data={isLoading ? [] : editLines}
+              renderItem={({ item }) => {
+                return (
+                  <ProductEditCard
+                    data={item}
+                    onSave={onSaveChanges}
+                    onDelete={onDelete}
+                    isEditable={allowEdit}
+                    isRemapable={
+                      allowEdit &&
+                      data?.importSource !== OrderImportSourceEnum.MANUAL
+                    }
+                    onRemap={onOpenRemapProductModal}
+                    onOpenDiscountModal={onOpenDiscountModal}
+                    onOpenOrderLineDetailModal={onOpenOrderLineDetailModal}
+                  />
+                );
+              }}
+              estimatedItemSize={40}
+              keyboardShouldPersistTaps={'never'}
+              ListEmptyComponent={
+                isLoading ? (
+                  <ActivityIndicator size={'small'} style={globalStyles.mT16} />
+                ) : null
+              }
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ ...globalStyles.pB10 }}
+            />
+          </View>
+        );
+      case 'second':
+        return <View key={route.key} style={[globalStyles.flex1]}></View>;
+      default:
+        return null;
+    }
+  };
 
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
       backgroundColor={colors['lightTheme'].white}
     >
-      <TopHeader
-        headerText={Strings.ORDER_DETAILS}
-        subHeaderText={subHeaderText}
-        showActions={poFileResponse.isSuccess || orderResponse.isSuccess}
-        onGoBack={onGoBack}
-        onAddIconClick={allowEdit && onOpenAddProductModal}
-        onReorderClick={
-          !isUndefined(orderDetailsSummary?.status) &&
-          getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
-          !isDaybook &&
-          handleReorderClick
-        }
-      />
-      <View style={{ backgroundColor: colors['lightTheme'].white }}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[
-            globalStyles.flexRowAlCenter,
-            { backgroundColor: colors['lightTheme'].white },
-          ]}
-        >
-          {tabs.map((tab, index) => {
-            const isActive = selectedTab === index;
-            return (
-              <TouchableEvent
-                key={tab.key}
-                onPress={() => handleTabPress(index)}
-              >
-                <View
-                  style={[
-                    globalStyles.flexRowAlCenterJcCenter,
-                    globalStyles.pT6,
-                    globalStyles.pB16,
-                    globalStyles.pH20,
-                    globalStyles.borderBWith2,
-                    {
-                      borderBottomColor: isActive
-                        ? colors['lightTheme'].black
-                        : colors['lightTheme'].transparent,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium16,
-                      {
-                        color: isActive
-                          ? colors['lightTheme'].black
-                          : colors['lightTheme'].dimGray,
-                      },
-                    ]}
-                  >
-                    {tab.label}
-                  </Text>
-                </View>
-              </TouchableEvent>
-            );
-          })}
-        </ScrollView>
-      </View>
-      <PagerView
-        style={[globalStyles.flex1]}
-        initialPage={0}
-        ref={pagerViewRef}
-        onPageSelected={(e) => {
-          onTabChange(e.nativeEvent.position);
+      <TabView
+        currScreenName={ZONOAPPROUTES.ORDER_DETAILS_SCREEN}
+        SceneList={scenelist}
+        renderScene={renderList}
+        tabBarConfig={{
+          height: SLIDER_HEIGHT,
+          safeMargins: SAFE_MARGINS,
+          tabContainerStyle: { marginTop: 20 },
+          tabsTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
+          tabSliderTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
+          tabViewBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
+          tabSliderBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
+          tabViewTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
+          internalItemPaddingHorizontal: 20,
+          showHeader: true,
+          onPlusIconPress: allowEdit && onOpenAddProductModal,
+          onReorderClick:
+            !isUndefined(orderDetailsSummary?.status) &&
+            getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
+            !isDaybook &&
+            handleReorderClick,
         }}
-        useNext={false}
-      >
-        <View key={'items'} style={[globalStyles.flex1]}>
-          {poOrderSourceFiles.length > 0 && (
-            <MediaReferencesComponent
-              sourceFiles={poOrderSourceFiles}
-              onViewPress={() =>
-                //@ts-ignore
-                navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-                  screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
-                })
-              }
-              onItemPress={(item) => {
-                //@ts-ignore
-                navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-                  screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
-                  params: { data: item },
-                });
-              }}
-            />
-          )}
-          <RenderHeader />
-          <FlashList
-            data={isLoading ? [] : editLines}
-            renderItem={({ item }) => {
-              return (
-                <ProductEditCard
-                  data={item}
-                  onSave={onSaveChanges}
-                  onDelete={onDelete}
-                  isEditable={allowEdit}
-                  isRemapable={
-                    allowEdit &&
-                    data?.importSource !== OrderImportSourceEnum.MANUAL
-                  }
-                  onRemap={onOpenRemapProductModal}
-                  onOpenDiscountModal={onOpenDiscountModal}
-                  onOpenOrderLineDetailModal={onOpenOrderLineDetailModal}
-                />
-              );
-            }}
-            estimatedItemSize={40}
-            keyboardShouldPersistTaps={'never'}
-            ListEmptyComponent={
-              isLoading ? (
-                <ActivityIndicator size={'small'} style={globalStyles.mT16} />
-              ) : null
-            }
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ ...globalStyles.pB10 }}
-          />
-        </View>
-
-        <View key={'others'} style={[globalStyles.flex1]}></View>
-      </PagerView>
-
+        headerProps={{
+          headerText: Strings.ORDER_DETAILS,
+          showNavigator: true,
+          headerTextWidth: ACTUAL_WIDTH * 0.7,
+          truncateText: false,
+          onGoBack: onGoBack,
+          subHeaderText: subHeaderText,
+          showAddIcon: true,
+          showReorder: true,
+        }}
+      />
       {isRenderFooter && <RenderFooter />}
       <OrderDetailsEditModalGroup
         ref={orderDetailsEditModalGroupRef}
