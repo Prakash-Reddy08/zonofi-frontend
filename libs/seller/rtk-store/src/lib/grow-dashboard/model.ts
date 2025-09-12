@@ -76,10 +76,11 @@ export interface UpdateCustomerFunnelGroupRequest {
     action: string;
     data: {
       funnelId: string;
-      groups: {
+      groups?: {
         groupId: string;
         sequence: number;
       }[];
+      groupIds?: string[];
     };
   };
   params: {
@@ -194,5 +195,23 @@ export interface MoveCustomerToDifferentGroupRequest {
     fromGroupId: string;
     toGroupId: string;
     customerIds: string[];
+  };
+}
+
+export interface GetAvailableGroupsResponse {
+  success: boolean;
+  data: {
+    id: string;
+    name: string;
+    customerGroupType: string;
+    emojiId: string;
+    isAutomatic: boolean;
+    customerCount: number;
+  }[];
+}
+export interface GetAvailableGroupsRequest {
+  funnelId: string;
+  params: {
+    sellerWorkspaceId: string;
   };
 }

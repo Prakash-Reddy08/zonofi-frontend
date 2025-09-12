@@ -1,7 +1,7 @@
 import React from 'react';
 import './grow-dashboard-customer-card.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
-import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
 import {
   CustomerFunnelGroups,
   CustomerGroupMember,
@@ -10,18 +10,40 @@ import { Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
 import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-conversation/grow-dashboard-customer-conversation';
 import { CustomerCardKebabMenu } from '../components/customer-card-kebab-menu/customer-card-kebab-menu';
-import { RemainingFunnelGroups } from '../hooks/use-grow-dashboard-view';
+import {
+  GroupCustomerMetadata,
+  RemainingFunnelGroups,
+} from '../hooks/use-grow-dashboard-view';
 
 interface GrowDashboardCustomerCardProps {
   data: CustomerGroupMember;
   index: number;
   groupsData?: CustomerFunnelGroups[];
   remainingFunnelGroups?: RemainingFunnelGroups[];
+  onLoadMore?: ({
+    customerId,
+    groupId,
+    lastMessageAt,
+  }: {
+    groupId: string;
+    customerId: string;
+    lastMessageAt: string;
+  }) => Promise<void>;
+  groupCustomerMetadata?: GroupCustomerMetadata;
+  groupId?: string;
 }
 
 export const GrowDashboardCustomerCard: React.FC<
   GrowDashboardCustomerCardProps
-> = ({ data, index, groupsData, remainingFunnelGroups }) => {
+> = ({
+  data,
+  index,
+  groupsData,
+  remainingFunnelGroups,
+  onLoadMore,
+  groupCustomerMetadata,
+  groupId,
+}) => {
   const draggableId = data.id;
   const navigate = useNavigate();
 
@@ -63,7 +85,10 @@ export const GrowDashboardCustomerCard: React.FC<
             </div>
             <div className="grow-dashboard-customer-card-top">
               <div className="grow-dashboard-customer-card-top-channel-details">
-                <div className="grow-dashboard-customer-card-top-channel-details-left">
+                <div
+                  className="grow-dashboard-customer-card-top-channel-details-left"
+                  onClick={goToDetails}
+                >
                   <ZoAvatar
                     title={data?.name || ''}
                     variant={AvatarSizeVariants.LARGE}
@@ -99,6 +124,22 @@ export const GrowDashboardCustomerCard: React.FC<
                   );
                 }
               )}
+              {Boolean(
+                groupCustomerMetadata?.[groupId || ''][data.id]?.nextCursor
+                  ?.lastMessageAt
+              ) &&
+              !groupCustomerMetadata?.[groupId || ''][data.id]
+                ?.isFetchingNew ? (
+                <div className="grow-dashboard-customer-card-bottom-show-more">
+                  <img src={SHARED_SVGS.ArrowDownBlue} width={12} alt="" />
+                  Show More
+                </div>
+              ) : groupCustomerMetadata?.[groupId || ''][data.id]
+                  ?.isFetchingNew ? (
+                <div className="grow-dashboard-customer-card-bottom-loading">
+                  <LoadingSpinner size={'small'} color="#32A7E8" />
+                </div>
+              ) : null}
             </div>
           </div>
         );

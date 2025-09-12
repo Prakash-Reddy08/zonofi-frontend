@@ -41,9 +41,6 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
 
   return (
     <div className="grow-dashboard-header">
-      <span className="grow-dashboard-header-title primary-font-semibold">
-        Grow Dashboard
-      </span>
       <div className="grow-dashboard-header-options">
         <div className="grow-dashboard-header-options-tabs">
           {tabs.map((tab) => (
