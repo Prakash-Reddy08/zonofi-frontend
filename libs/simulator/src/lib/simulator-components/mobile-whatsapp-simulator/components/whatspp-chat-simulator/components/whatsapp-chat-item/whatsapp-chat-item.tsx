@@ -81,16 +81,18 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
       data-key={msgId}
       onMouseEnter={() => setMsgHover(true)}
       onMouseLeave={() => setMsgHover(false)}
-      onClick={() => {
-        clickOnReplyMessage({
-          key: key,
-          msgId: msgId,
-          replyForMessage: envelope,
-        });
-      }}
     >
       {msgHover && variant === 'sender' && (
-        <div className="chat-item-action">
+        <div
+          className="chat-item-action"
+          onClick={() => {
+            clickOnReplyMessage({
+              key: key,
+              msgId: msgId,
+              replyForMessage: envelope,
+            });
+          }}
+        >
           <img
             src={JTBD_SVGS.ReplyIcon}
             alt=""
