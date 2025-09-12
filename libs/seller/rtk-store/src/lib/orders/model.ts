@@ -1707,7 +1707,7 @@ export interface ProductTitle {
 export interface UpdateOrderRequest {
   workspaceId: string;
   body: {
-    orderId?: number;
+    orderId?: number | string;
     customerId: string;
     lines?: UpdatedLine[];
     notes?: Record<string, any>;
