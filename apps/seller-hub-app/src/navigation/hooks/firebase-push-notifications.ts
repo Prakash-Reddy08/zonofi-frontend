@@ -15,7 +15,13 @@ import {
   SELLER_WEBAPP_ROUTES,
 } from '@zonofi/seller-hub';
 
-export const useFirebasePushNotifications = () => {
+interface Props {
+  displayNotificationSetup: (msg: string) => void;
+}
+
+export const useFirebasePushNotifications = ({
+  displayNotificationSetup,
+}: Props) => {
   const navigate = useNavigate();
 
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -36,6 +42,8 @@ export const useFirebasePushNotifications = () => {
     }) => {
       if (Notification.permission !== 'granted') return;
 
+      displayNotificationSetup(payload.body);
+
       const notification = new Notification(payload.title, {
         body: payload.body,
         data: payload,
@@ -49,7 +57,10 @@ export const useFirebasePushNotifications = () => {
         notification.close();
       };
 
-      setTimeout(() => notification.close(), 5000);
+      setTimeout(() => {
+        notification.close();
+        displayNotificationSetup('');
+      }, 5000);
     },
     []
   );
