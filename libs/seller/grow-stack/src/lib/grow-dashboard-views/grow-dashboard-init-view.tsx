@@ -1,11 +1,32 @@
-import React from 'react';
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import React, { useState } from 'react';
+import { SHARED_PNGS, SHARED_SVGS, SHARED_LOTTIES } from '@zonofi/shared';
 import './grow-dashboard-init-view.scss';
 import { ZoButton } from '@zonofi/zo-components';
+import { Player } from '@lottiefiles/react-lottie-player';
 
 export const GrowDashboardInitView: React.FC = () => {
-  const handleClick = () => {
-    alert('ZoButton clicked!');
+  const [openPopup, setOpenPopup] = useState(false);
+  const [popupStep, setPopupStep] = useState<'funnels' | 'loading' | 'success'>(
+    'funnels'
+  );
+
+  const handleOpenPopup = () => {
+    setOpenPopup(true);
+    setPopupStep('funnels');
+  };
+
+  const handleLoading = () => {
+    setPopupStep('loading');
+
+    // Simulate loading for 30 seconds
+    setTimeout(() => {
+      setPopupStep('success');
+    }, 5000);
+  };
+
+  const handleClosePopup = () => {
+    setOpenPopup(false);
+    setPopupStep('funnels');
   };
 
   return (
@@ -47,7 +68,7 @@ export const GrowDashboardInitView: React.FC = () => {
                 shape="squared"
                 label="Setup Funnel"
                 startIcon={<img src={SHARED_SVGS.SettingsFunnelIcon} />}
-                onClick={handleClick}
+                onClick={handleOpenPopup}
                 className="font-semiBold"
                 style={{ width: '144px', fontWeight: 500 }}
               />
@@ -55,6 +76,128 @@ export const GrowDashboardInitView: React.FC = () => {
           </div>
         </div>
       </div>
+      {openPopup && (
+        <div className="popup-overlay-funnel">
+          <div className={`popup-content ${popupStep}`}>
+            {popupStep === 'funnels' && (
+              <>
+                <h2 className="popup-title">Setup Default Funnels</h2>
+                <ul className="popup-list">
+                  {[
+                    {
+                      title: 'Marketing',
+                      desc: 'Organize and reorder your funnels to match the way your team works.',
+                      icon: SHARED_SVGS.MarketingFunelIcon,
+                      className: 'popup-marketing',
+                    },
+                    {
+                      title: 'Sales',
+                      desc: 'Organize and reorder your funnels to match the way your team works.',
+                      icon: SHARED_SVGS.SalesFunelIcon,
+                      className: 'popup-sales',
+                    },
+                    {
+                      title: 'Conversations',
+                      desc: 'Organize and reorder your funnels to match the way your team works.',
+                      icon: SHARED_SVGS.ConversationsFunelIcon,
+                      className: 'popup-conversations',
+                    },
+                  ].map((item, i) => (
+                    <li key={i} className={`popup-list-item ${item.className}`}>
+                      <div className="listItemSec">
+                        <img
+                          src={item.icon}
+                          alt={`${item.title} icon`}
+                          className="popup-icon"
+                        />
+                        <div className="popup-text">
+                          <p className="popup-item-title primary-font-semibold">
+                            {item.title}
+                          </p>
+                          <p className="popup-item-desc primary-font-semibold">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="popup-footer">
+                  <ZoButton
+                    variant="primary"
+                    size="medium"
+                    shape="squared"
+                    label="Ok, Got it"
+                    onClick={handleLoading}
+                    className="okGotit"
+                    style={{ width: '370px', fontWeight: 500 }}
+                  />
+                </div>
+              </>
+            )}
+
+            {popupStep === 'loading' && (
+              <div className="popup-loading">
+                <span className="popup-status-icon">
+                  <Player
+                    src={SHARED_LOTTIES.GrowSetupLoaderLottie}
+                    loop
+                    autoplay
+                    style={{ width: '150px', height: '150px' }}
+                  />
+                </span>
+                <span className="contentSec">
+                  <span className="popup-status-title primary-font-bold">
+                    Your ZoGrow Board is getting ready…
+                  </span>
+                  <span className="popup-status-desc">
+                    We're analyzing and fetching customer data from your manual
+                    groups. Once the data is processed, your automatic groups
+                    will be populated.
+                  </span>
+                  <span className="popup-status-note">
+                    Note: ZoGrow data is updated automatically twice a day.
+                  </span>
+                </span>
+              </div>
+            )}
+
+            {popupStep === 'success' && (
+              <div className="popup-success">
+                <span className="popup-status-icon">
+                  <img
+                    width={194}
+                    src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/success.gif"
+                    alt="Success"
+                  />
+                </span>
+                <span className="contentSec">
+                  <span className="popup-status-title primary-font-bold">
+                    Your ZoGrow Board is getting ready…
+                  </span>
+                  <span className="popup-status-desc">
+                    We're analyzing and fetching customer data from your manual
+                    groups. Once the data is processed, your automatic groups
+                    will be populated.
+                  </span>
+                  <span className="popup-status-note">
+                    Note: ZoGrow data is updated automatically twice a day.
+                  </span>
+                </span>
+                <ZoButton
+                  variant="primary"
+                  size="medium"
+                  shape="squared"
+                  label="Go to ZoGrow"
+                  onClick={handleClosePopup}
+                  className="okGotit"
+                  style={{ width: '370px', fontWeight: 500 }}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
