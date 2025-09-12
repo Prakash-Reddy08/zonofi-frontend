@@ -8,6 +8,8 @@ import {
   getWorkspaceId,
   updateWaConfig,
   useAppSelector,
+  useInActiveCustomerMutation,
+  useLazyGetAllGroupsQuery,
   useLazyGetWhatsappConfigQuery,
   useLazySearchCustomerQuery,
   useOrgsUpdateCustomersMutation,
@@ -32,15 +34,28 @@ export const useGrowCustomerDetailsScreen = () => {
     useLazySearchCustomerQuery();
   const [updateCustomerAPI, updateCustomerAPIResponse] =
     useOrgsUpdateCustomersMutation();
+  const [toggleCustomerStatusAPI, toggleCustomerStatusAPIResponse] =
+    useInActiveCustomerMutation();
 
   const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
 
   const onSave = () => {
     let updatedCustomer: CreateCustomerRequest = {
+      senderWorkspaceId: workspaceId,
       phone: customerData?.invite?.phone,
+      inviteId: customerData?.inviteId,
       customerDetails: {
-        ...customerData,
-        ...customerData.invite,
+        name: customerData?.name,
+        companyName: customerData?.companyName,
+        telephone: customerData?.telephone,
+        email: customerData?.email,
+        customerCode: customerData?.distributorCode,
+        physicalAddress: customerData?.physicalAddress,
+        shippingAddress: customerData?.shippingAddress,
+        postalCode: customerData?.postalCode,
+        languageCode: customerData?.languageCode,
+        countryCode: customerData?.countryId,
+        cityName: customerData?.cityName,
       },
     };
 
@@ -50,6 +65,11 @@ export const useGrowCustomerDetailsScreen = () => {
       body: {
         ...updatedCustomer,
       },
+    });
+
+    toggleCustomerStatusAPI({
+      isActive: customerData?.invite?.isActive,
+      workspaceId: customerData?.inviteId,
     });
   };
 
@@ -110,6 +130,15 @@ export const useGrowCustomerDetailsScreen = () => {
     }
   }, [getCustomerDetailsAPIResponse]);
 
+  useEffect(() => {
+    if (
+      updateCustomerAPIResponse?.isSuccess &&
+      toggleCustomerStatusAPIResponse?.isSuccess
+    ) {
+      callCustomerDetails();
+    }
+  }, [updateCustomerAPIResponse, toggleCustomerStatusAPIResponse]);
+
   return {
     onBack,
     onSave,
@@ -117,6 +146,7 @@ export const useGrowCustomerDetailsScreen = () => {
     getCustomerDetailsAPIResponse,
     updateCustomerDetails,
     updateCustomerAPIResponse,
+    toggleCustomerStatusAPIResponse,
     showCustomerConversations,
     conversationId,
     onConversationBackClick,

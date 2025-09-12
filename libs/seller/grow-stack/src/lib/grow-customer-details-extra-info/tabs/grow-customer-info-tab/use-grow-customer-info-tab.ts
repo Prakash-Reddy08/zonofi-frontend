@@ -12,13 +12,18 @@ export const useGrowCustomerInfoTab = ({
     () => [
       {
         label: 'Phone No. 2',
-        value: customerData?.invite?.phone2 || '',
+        value:
+          (customerData?.invite?.phone2 &&
+            `+91 ${customerData?.invite?.phone2?.slice(3)}`) ||
+          '-',
         name: 'phone2',
+        disabled: true,
       },
       {
         label: 'Cust. Code',
         value: customerData?.distributorCode || '',
         name: 'distributorCode',
+        disabled: true,
       },
       // {
       //   label: 'Language',
@@ -96,7 +101,7 @@ export const useGrowCustomerInfoTab = ({
         let newKey = 'invite';
         let newVal = {
           ...customerData?.invite,
-          phone2: val,
+          phone2: `091${val}`,
         };
         updateCustomerDetails(newKey, newVal);
         return;

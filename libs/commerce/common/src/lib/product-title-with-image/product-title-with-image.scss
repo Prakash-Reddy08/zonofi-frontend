@@ -87,3 +87,37 @@
   display: inline-block;
   max-width: calc(100% - 60px);
 }
+
+
+
+.product-segment-tag {
+  display: inline-block;
+  padding: 6px 20px;
+  color: white;
+  font-size: 20px;
+  font-family: sans-serif;
+  text-align: center;
+  border-radius: 4px; 
+  position: relative;
+}
+
+/* circular cut-outs */
+.product-segment-tag::before,
+.product-segment-tag::after {
+  content: "";
+  position: absolute;
+  top: 30%;
+  width: 15px;
+  height: 12px;
+  background: white; /* page background */
+  border-radius: 20px;
+  transform: translateY(-10%);
+}
+
+.product-segment-tag::before {
+  left: -10px; /* half outside */
+}
+
+.product-segment-tag::after {
+  right: -10px;
+}

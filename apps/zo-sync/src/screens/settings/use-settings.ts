@@ -71,6 +71,8 @@ export const useSettings = () => {
     isSyncLedger: false,
     isSyncCfa: false,
     isSyncDivisions: false,
+    isSyncTrialBalance: false,
+    isSyncOrderInbound: false,
     isAll: false,
     latestAuditLogDate: null,
     productAlterId: '0',
@@ -117,6 +119,8 @@ export const useSettings = () => {
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
   const [isCfaMapped, setIsCfaMapped] = useState(false);
   const [isDivisionMapped, setIsDivisionMapped] = useState(false);
+  const [isTrialBalanceMapped, setIsTrialBalanceMapped] = useState(false);
+  const [isOrderInboundMapped, setIsOrderInboundMapped] = useState(false);
 
   const getDataFromPrefAndUpdateStore = async () => {
     //@ts-ignore
@@ -202,6 +206,8 @@ export const useSettings = () => {
           isSyncInvoices: pref?.settings?.isSyncInvoices,
           isSyncLedger: pref?.settings?.isSyncLedger,
           isSyncDivisions: pref?.settings?.isSyncDivisions,
+          isSyncTrialBalance: pref?.settings?.isSyncTrialBalance,
+          isSyncOrderInbound: pref?.settings?.isSyncOrderInbound,
           isSyncCfa: pref?.settings?.isSyncCfa,
           isAll: pref?.settings?.isAll,
           isTallyConnected: pref?.settings?.isTallyConnected,
@@ -366,6 +372,8 @@ export const useSettings = () => {
             isSyncInvoices: config?.isSyncInvoices,
             isSyncLedger: config?.isSyncLedger,
             isSyncDivisions: config?.isSyncDivisions,
+            isSyncTrialBalance: config?.isSyncTrialBalance,
+            isSyncOrderInbound: config?.isSyncOrderInbound,
             isSyncCfa: config?.isSyncCfa,
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
@@ -486,6 +494,8 @@ export const useSettings = () => {
     !isLedgerMapped && 'Ledgers',
     !isCfaMapped && 'CFA',
     !isDivisionMapped && 'Divisions',
+    !isTrialBalanceMapped && 'Trial Balance',
+    !isOrderInboundMapped && 'Order Inbound',
   ].filter(Boolean) as string[];
 
   const handleCheckConfiguration = () => {
@@ -495,9 +505,13 @@ export const useSettings = () => {
       'LEDGER_DETAILS',
       'INVOICE_INBOUND',
       'PRICE_LIST',
+      'CFA_MASTER',
+      'DIVISION_MASTER',
+      'TRIALBALANCE_MASTER',
+      'ORDER_INBOUND',
     ];
 
-    Promise.all(
+    Promise.allSettled(
       masters.map((master) =>
         erpColumnMapping({
           params: {
@@ -507,10 +521,11 @@ export const useSettings = () => {
         }).unwrap()
       )
     )
-      .then((responses) => {
-        responses.forEach((response, index) => {
+      .then((results) => {
+        results.forEach((result, index) => {
           const master = masters[index];
-          const isMapped = response?.isMapped === true;
+          const isMapped =
+            result.status === 'fulfilled' && result.value?.isMapped === true;
 
           switch (master) {
             case 'CUSTOMER_MASTER':
@@ -528,14 +543,25 @@ export const useSettings = () => {
             case 'PRICE_LIST':
               setIsPriceListMapped(isMapped);
               break;
+            case 'CFA_MASTER':
+              setIsCfaMapped(isMapped);
+              break;
+            case 'DIVISION_MASTER':
+              setIsDivisionMapped(isMapped);
+              break;
+            case 'TRIALBALANCE_MASTER':
+              setIsTrialBalanceMapped(isMapped);
+              break;
+            case 'ORDER_INBOUND':
+              setIsOrderInboundMapped(isMapped);
+              break;
             default:
               break;
           }
         });
 
-        // Check if all masters are mapped
-        const allMapped = responses.every(
-          (response) => response?.isMapped === true
+        const allMapped = results.every(
+          (r) => r.status === 'fulfilled' && r.value?.isMapped === true
         );
         setIsAllMapped(allMapped);
       })
@@ -607,6 +633,8 @@ export const useSettings = () => {
       isSyncInvoices: getSettingsConfig?.isSyncInvoices,
       isSyncLedger: getSettingsConfig?.isSyncLedger,
       isSyncDivisions: getSettingsConfig?.isSyncDivisions,
+      isSyncTrialBalance: getSettingsConfig?.isSyncTrialBalance,
+      isSyncOrderInbound: getSettingsConfig?.isSyncOrderInbound,
       isSyncCfa: getSettingsConfig?.isSyncCfa,
       isAll: getSettingsConfig?.isAll,
       customerAlterId: getSettingsConfig?.customerAlterId,
@@ -632,9 +660,11 @@ export const useSettings = () => {
           'PRICE_LIST',
           'CFA_MASTER',
           'DIVISION_MASTER',
+          'TRIALBALANCE_MASTER',
+          'ORDER_INBOUND',
         ];
 
-        const responses = await Promise.all(
+        const results = await Promise.allSettled(
           masters.map((master) =>
             erpColumnMapping({
               params: {
@@ -645,9 +675,10 @@ export const useSettings = () => {
           )
         );
 
-        responses.forEach((response, index) => {
+        results.forEach((result, index) => {
           const master = masters[index];
-          const isMapped = response?.isMapped === true;
+          const isMapped =
+            result.status === 'fulfilled' && result.value?.isMapped === true;
 
           switch (master) {
             case 'CUSTOMER_MASTER':
@@ -671,15 +702,21 @@ export const useSettings = () => {
             case 'DIVISION_MASTER':
               setIsDivisionMapped(isMapped);
               break;
+            case 'TRIALBALANCE_MASTER':
+              setIsTrialBalanceMapped(isMapped);
+              break;
+            case 'ORDER_INBOUND':
+              setIsOrderInboundMapped(isMapped);
+              break;
             default:
               break;
           }
         });
 
-        const mappedMaster = responses.some(
-          (response) => response?.isMapped === true
+        const allMapped = results.every(
+          (r) => r.status === 'fulfilled' && r.value?.isMapped === true
         );
-        setIsAllMapped(mappedMaster);
+        setIsAllMapped(allMapped);
         // handleCheckConfiguration();
       } catch (error) {
         console.error('Error fetching column mappings:', error);
@@ -691,7 +728,7 @@ export const useSettings = () => {
     if (workspaceId && selectedErpType === 'CUSTOM') {
       fetchMappings();
     }
-  }, [workspaceId]);
+  }, [workspaceId, selectedErpType]);
 
   useEffect(() => {
     if (isAllMapped) {
@@ -813,6 +850,8 @@ export const useSettings = () => {
     isPriceListMapped,
     isCfaMapped,
     isDivisionMapped,
+    isTrialBalanceMapped,
+    isOrderInboundMapped,
     getDataFromPrefAndUpdateStore,
     saveChangesNavigation,
     handleSubmit,

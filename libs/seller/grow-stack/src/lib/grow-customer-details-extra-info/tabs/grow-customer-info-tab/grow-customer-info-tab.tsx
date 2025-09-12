@@ -47,7 +47,7 @@ export const GrowCustomerInfoTab: React.FC<{
                 <Input
                   inputVal={i?.value?.toString()}
                   name={i?.name}
-                  disabled={false}
+                  disabled={i?.disabled}
                   onBlur={onBlur}
                   isLoading={isLoading}
                   maxLength={i?.name === 'phone2' ? 10 : undefined}
@@ -65,8 +65,8 @@ export const GrowCustomerInfoTab: React.FC<{
                     {i?.label}:
                   </span>
                   <Switch
-                    checked={true}
-                    onChange={() => onBlur('isActive', !i?.value)}
+                    checked={i?.value}
+                    onChange={() => onBlur('isActive', i?.value)}
                   />
                 </div>
               );
@@ -113,7 +113,7 @@ export const GrowCustomerInfoTab: React.FC<{
           })}
         </div>
       </div>
-      <div>
+      <div className="grow-customer-details-info-tab-footer">
         <ZoButton
           onClick={onSave}
           label={'Save Changes'}
@@ -128,7 +128,7 @@ export const GrowCustomerInfoTab: React.FC<{
 
 const Input = ({
   inputVal,
-  disabled,
+  disabled = false,
   name,
   minWidth,
   onBlur,

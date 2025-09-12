@@ -33,7 +33,7 @@ switch (appName) {
     break;
 
   default:
-    patterns = [`/dist/apps/${appName}-web-app/*.js`];
+    patterns = [`./dist/apps/${appName}-web-app/*.js`];
     break;
 }
 
@@ -50,10 +50,18 @@ function gzipFile(file) {
       .pipe(gzip)
       .pipe(output)
       .on('finish', () => {
-        console.log(
-          `✅ Compressed: ${path.relative('.', file)} → ${path.basename(dest)}`
-        );
-        resolve();
+        try {
+          fs.unlinkSync(file); // delete original file
+          console.log(
+            `✅ Compressed & deleted: ${path.relative(
+              '.',
+              file
+            )} → ${path.basename(dest)}`
+          );
+          resolve();
+        } catch (err) {
+          reject(`Failed to delete ${file}: ${err.message}`);
+        }
       })
       .on('error', reject);
   });
@@ -76,7 +84,7 @@ async function compressFiles() {
     try {
       await gzipFile(file);
     } catch (e) {
-      console.error(`❌ Failed to compress ${file}:`, e.message);
+      console.error(`❌ Failed to compress ${file}:`, e);
     }
   }
 

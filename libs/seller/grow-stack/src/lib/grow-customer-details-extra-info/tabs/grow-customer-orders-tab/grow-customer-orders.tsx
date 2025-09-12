@@ -6,7 +6,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 import moment from 'moment';
 import _ from 'lodash';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
 import './grow-customer-orders.scss';
 import { useGrowCustomerOrders } from './use-grow-customer-orders';
 
@@ -126,6 +126,8 @@ export const GrowCustomerOrders: React.FC = () => {
       </div>
       {isLoading ? (
         <TableSkeleton columnCount={4} />
+      ) : ordersList?.length === 0 ? (
+        <EmptyView header="No Orders Found" image="" />
       ) : (
         <AllInclusiveTable
           wrapperClassName="order-data-table"
