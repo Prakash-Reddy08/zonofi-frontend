@@ -13,8 +13,6 @@
 }
 .assign-team-member-body {
   display: flex;
-  justify-content: center;
-  align-items: center;
   background-color: #ecf0f5;
   padding: 12px;
   box-sizing: border-box;
@@ -29,7 +27,6 @@
     border-radius: 6px;
     box-sizing: border-box;
     background-color: #ffffff;
-    border-radius: 12px;
     width: 100%;
 
     &-search-container {
