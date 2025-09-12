@@ -63,7 +63,7 @@ export enum MasterToStepperEnum {
   'PRODUCT_MASTER' = 'Products',
   'LEDGER_DETAILS' = 'Ledgers',
   'ORDER_INBOUND' = 'Orders',
-  'CART_INBOUND' = 'Orders',
+  'CART_INBOUND' = 'Cart Orders',
   'RETURN_ORDER_INBOUND' = 'Returns',
   'INVOICE_INBOUND' = 'Invoices',
   'PRICE_LIST' = 'Price List',
