@@ -60,7 +60,9 @@ export const useConversationDetails = (
       conversationsApiResponse.isSuccess &&
       conversationsApiResponse.data?.data
     ) {
-      const conversation = conversationsApiResponse.data?.data[0];
+      const conversation = Array.isArray(conversationsApiResponse.data.data[0])
+        ? conversationsApiResponse.data.data[0][0]
+        : conversationsApiResponse.data.data[0];
       dispatch(updateCurrentConversation(conversation));
     }
   }, [conversationsApiResponse]);
