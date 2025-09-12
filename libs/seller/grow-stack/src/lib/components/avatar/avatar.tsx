@@ -64,6 +64,7 @@ export const Avatar: React.FC<AvatarProps> = ({
     </MUIAvatar>
   ) : (
     <MUIAvatar
+      className="primary-font-regular seller-font-size-small"
       sx={{
         ...mergedStyle,
         bgcolor: backgroundColor,

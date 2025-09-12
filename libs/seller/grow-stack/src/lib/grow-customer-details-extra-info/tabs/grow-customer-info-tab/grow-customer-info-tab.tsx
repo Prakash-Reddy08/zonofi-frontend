@@ -1,8 +1,10 @@
-import { Skeleton } from '@mui/material';
+import { Skeleton, Switch } from '@mui/material';
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 import { ZoButton } from '@zonofi/zo-components';
-import React, { useEffect, useMemo, useState } from 'react';
+import { isBoolean } from 'lodash';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useGrowCustomerInfoTab } from './use-grow-customer-info-tab';
 
 export const GrowCustomerInfoTab: React.FC<{
   customerData: CustomerSearchResponse;
@@ -20,97 +22,11 @@ export const GrowCustomerInfoTab: React.FC<{
   const [params] = useSearchParams();
   const customerId = params?.get('id');
 
-  const otherDetails = useMemo(
-    () => [
-      {
-        label: 'Phone No. 2',
-        value: customerData?.invite?.phone2 || '',
-        name: 'phone2',
-      },
-      {
-        label: 'Cust. Code',
-        value: customerData?.distributorCode || '',
-        name: 'distributorCode',
-      },
-      // {
-      //   label: 'Language',
-      //   value: customerData?.languageCode
-      //     ? customerData.languageCode === 'en'
-      //       ? 'English'
-      //       : 'Hindi'
-      //     : '-' || '',
-      //   name: 'languageCode',
-      // },
-      {
-        label: 'Source',
-        value: customerData?.importSource || '',
-        name: 'importSource',
-      },
-      {
-        label: 'GST Number',
-        value: customerData?.gstin || '',
-        name: 'gstin',
-      },
-      {
-        label: 'CST Number',
-        value: customerData?.CSTNumber || '',
-        name: 'CSTNumber',
-      },
-      {
-        label: 'Credit Limit',
-        value: customerData?.grossCreditLimit || '',
-        name: 'grossCreditLimit',
-      },
-      {
-        label: 'Credit Days',
-        value: '',
-        name: '',
-      },
-      {
-        label: 'Price List',
-        value: '',
-        name: '',
-      },
-    ],
-    [customerData]
-  );
-
-  const address = useMemo(
-    () => [
-      {
-        label: 'Physical Address',
-        value:
-          `${Object.values(customerData?.physicalAddress || {}).join(', ')}` ||
-          '',
-        name: '',
-      },
-      {
-        label: 'Shipping Address',
-        value:
-          `${Object.values(customerData?.shippingAddress || {}).join(', ')}` ||
-          '',
-        name: '',
-      },
-    ],
-    [customerData]
-  );
-
-  const onBlur = (key: string, val: any) => {
-    console.log('key, val: ', key, val);
-    switch (key) {
-      case 'phone2':
-        let newKey = 'invite';
-        let newVal = {
-          ...customerData?.invite,
-          phone2: val,
-        };
-        updateCustomerDetails(newKey, newVal);
-        return;
-      default:
-        updateCustomerDetails(key, val);
-        return;
-    }
-  };
+  const { onBlur, otherDetails1, otherDetails2, address } =
+    useGrowCustomerInfoTab({
+      customerData,
+      updateCustomerDetails,
+    });
 
   console.log('customerData: ', customerData);
 
@@ -122,10 +38,42 @@ export const GrowCustomerInfoTab: React.FC<{
       <div className="grow-customer-details-divider" />
       <div className="grow-customer-details-info-tab-container">
         <div className="grow-customer-details-info-column">
-          {otherDetails?.map((i) => {
+          {otherDetails1?.map((i) => {
             return (
               <div>
-                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black">
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black grow-customer-details-info-column-span">
+                  {i?.label}:
+                </span>
+                <Input
+                  inputVal={i?.value?.toString()}
+                  name={i?.name}
+                  disabled={i?.disabled}
+                  onBlur={onBlur}
+                  isLoading={isLoading}
+                  maxLength={i?.name === 'phone2' ? 10 : undefined}
+                />
+              </div>
+            );
+          })}
+        </div>
+        <div className="grow-customer-details-info-column">
+          {otherDetails2?.map((i) => {
+            if (i?.name === 'isActive' && isBoolean(i?.value)) {
+              return (
+                <div>
+                  <span className="primary-font-semibold seller-font-size-regular  grow-customer-details-info-column-span">
+                    {i?.label}:
+                  </span>
+                  <Switch
+                    checked={i?.value}
+                    onChange={() => onBlur('isActive', i?.value)}
+                  />
+                </div>
+              );
+            }
+            return (
+              <div>
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                   {i?.label}:
                 </span>
                 <Input
@@ -140,7 +88,6 @@ export const GrowCustomerInfoTab: React.FC<{
             );
           })}
         </div>
-        <div className="grow-customer-details-info-column"></div>
       </div>
       <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color">
         Address
@@ -151,7 +98,7 @@ export const GrowCustomerInfoTab: React.FC<{
           {address?.map((i) => {
             return (
               <div>
-                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black">
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                   {i?.label}:
                 </span>
                 <Input
@@ -166,7 +113,7 @@ export const GrowCustomerInfoTab: React.FC<{
           })}
         </div>
       </div>
-      <div>
+      <div className="grow-customer-details-info-tab-footer">
         <ZoButton
           onClick={onSave}
           label={'Save Changes'}
@@ -181,7 +128,7 @@ export const GrowCustomerInfoTab: React.FC<{
 
 const Input = ({
   inputVal,
-  disabled,
+  disabled = false,
   name,
   minWidth,
   onBlur,

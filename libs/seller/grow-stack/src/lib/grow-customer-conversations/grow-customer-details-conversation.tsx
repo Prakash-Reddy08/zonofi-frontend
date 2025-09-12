@@ -13,7 +13,6 @@ import {
   useGetConversationMessageList,
 } from './hooks';
 import { MessageList } from './message-list/message-list';
-import { MessageInput } from './message-input/message-input';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AssignTeamMemberDrawer } from './assign-team-member-drawer/assign-team-member-drawer';
 import { ToastMessageProps, ZoToast } from '@zonofi/zo-components';
@@ -68,34 +67,39 @@ export const GrowCustomerDetailsConversation: React.FC<
           width={20}
           height={20}
         />
-        <span className="grow-customer-details-conversation-header-title primary-font-regular seller-font-size-regular">
-          Go back to all conversations
+        <span className="grow-customer-details-conversation-header-title primary-font-regular seller-font-size-sub-heading">
+          Conversation Details
         </span>
       </div>
-      {currentConversation && (
-        <ConversationSummary
-          findStatusCategory={findStatusCategory}
-          onAssignTeamMember={() => {
-            onActionPress({
-              action: 'assign',
-              conversation: currentConversation,
-            });
-            setOpen(true);
-          }}
-          {...currentConversation}
+      <div className="grow-customer-details-conversation-body">
+        {currentConversation && (
+          <ConversationSummary
+            findStatusCategory={findStatusCategory}
+            onAssignTeamMember={() => {
+              onActionPress({
+                action: 'assign',
+                conversation: currentConversation,
+              });
+              setOpen(true);
+            }}
+            {...currentConversation}
+          />
+        )}
+        <MessageList
+          data={messages}
+          isLoading={isLoading}
+          oldestFirst={oldestFirst}
+          setOldestFirst={setOldestFirst}
+          channelId={channel?.id}
+          conversationId={conversationId}
+          handleSendMsg={handleSendMsg}
         />
-      )}
-      <MessageList
-        data={messages}
-        isLoading={isLoading}
-        oldestFirst={oldestFirst}
-        setOldestFirst={setOldestFirst}
-      />
-      <MessageInput
+      </div>
+      {/* <MessageInput
         channelId={channel?.id}
         conversationId={conversationId}
         handleSendMsg={handleSendMsg}
-      />
+      /> */}
       <AssignTeamMemberDrawer
         openDrawer={open}
         onClose={() => setOpen(false)}
@@ -109,7 +113,14 @@ export const GrowCustomerDetailsConversation: React.FC<
         displayToast={toast?.displayToast}
         type={toast.type}
         toastTime={2.2}
-        startAdornment={<InfoIcon color="#249f6c" width={16} height={16} />}
+        startAdornment={
+          <img
+            src={SHARED_SVGS.TickDoneCheckGreen}
+            width={16}
+            height={16}
+            alt="success icon in toast"
+          />
+        }
       />
     </div>
   );

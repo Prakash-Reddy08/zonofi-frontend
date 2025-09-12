@@ -3,9 +3,9 @@ export * from './lib/grow-dashboard-group-container/grow-dashboard-group-contain
 export * from './lib/grow-dashboard-views/grow-dashboard-sales-view';
 export * from './lib/grow-dashboard-views/grow-dashboard-marketing-view';
 export * from './lib/grow-dashboard-views/grow-dashboard-conversation-view';
-export * from './lib/grow-customer-details/grow-customer-details-ledger';
+export * from './lib/grow-customer-details-ledger/grow-customer-details-ledger';
 export * from './lib/grow-customer-conversations/grow-customer-details-conversations-list';
-export * from './lib/grow-customer-details/grow-customer-details-extra-info';
+export * from './lib/grow-customer-details-extra-info/grow-customer-details-extra-info';
 export * from './lib/grow-customer-conversations';
 export * from './lib/components';
 export * from './lib/grow-dashboard-views/grow-dashboard-init-view';

@@ -21,9 +21,9 @@ export const ModalContentsList: React.FC<ModalContentsListProps> = ({
     <div className="modal-contents-list">
       {isEmpty(data)
         ? emptyView
-        : data.map((item, index) => (
+        : data?.map((item, index) => (
             <ModalContentItem
-              key={index}
+              key={item?.id}
               {...item}
               showSelection={showSelection}
               showDivider={data.length - 1 !== index}

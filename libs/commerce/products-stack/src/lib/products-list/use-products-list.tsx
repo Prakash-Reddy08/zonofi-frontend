@@ -1357,15 +1357,15 @@ export const useProductsList = ({
                         ? SVGS.Checked
                         : SVGS.DefaultCheck,
 
-                    /**
-                         *   ? SVGS.CheckBoxGrey
-                          : categoryActionType === 'remove' &&
-                            product?.categories?.length === 0
-                            ? SVGS.CheckBoxGrey
-                            : selectedIds?.includes(product?.productVariantId)
-                              ? SVGS.Checked
-                              : SVGS.DefaultCheck,
-                         */
+                    // /**
+                    //      *   ? SVGS.CheckBoxGrey
+                    //       : categoryActionType === 'remove' &&
+                    //         product?.categories?.length === 0
+                    //         ? SVGS.CheckBoxGrey
+                    //         : selectedIds?.includes(product?.productVariantId)
+                    //           ? SVGS.Checked
+                    //           : SVGS.DefaultCheck,
+                    //      */
                   }}
                   style={{
                     height: 16,

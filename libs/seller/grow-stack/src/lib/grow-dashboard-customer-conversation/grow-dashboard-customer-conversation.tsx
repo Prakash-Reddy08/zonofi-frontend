@@ -1,116 +1,86 @@
-import React from 'react';
-import { Chips, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
+import React, { useCallback } from 'react';
 import './grow-dashboard-customer-conversation.scss';
-import moment from 'moment';
+import { TagsIcon } from './constants';
+import { camelCase, startCase } from 'lodash';
+import {
+  ConversationStatusGroup,
+  getConversationStatusMap,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { titleTruncate } from '@zonofi/common';
+import { findTagType, StatusClassMap, timeAgo } from '../helpers';
 interface GrowDashboardCustomerConversationProps {
   gist: string;
   status: string;
   tags: string[];
-  createdAt?: string;
-  customerName?: string;
-  isAssigned?: boolean;
+  assignedTo: {
+    teamMemberName: string;
+    teamMemberId: string;
+  }[];
+  lastMessagedAt: string;
 }
+
+// Example:
+console.log(timeAgo(Date.now() - 60 * 1000)); // "1m"
+console.log(timeAgo(Date.now() - 2 * 24 * 60 * 60 * 1000)); // "2d"
+
 export const GrowDashboardCustomerConversation: React.FC<
   GrowDashboardCustomerConversationProps
-> = ({
-  gist,
-  status,
-  tags,
-  createdAt = '',
-  customerName = '',
-  isAssigned = false,
-}) => {
-  const getTimeFromRaisedAt = () => {
-    const date = moment(new Date(createdAt).toISOString());
-    const currentDate = moment(new Date().toISOString());
-    const currentHrs = currentDate.hour();
-    const currentMin = currentDate.minute();
-    const currentSec = currentDate.second();
-    const dateHrs = date.hour();
-    const dateMin = date.minute();
-    const dateSec = date.second();
-    const diffHrs = currentHrs - dateHrs;
-    const diffMin = currentMin - dateMin;
-    const diffSec = currentSec - dateSec;
-    if (diffHrs > 0) {
-      return `${diffHrs}h`;
-    } else if (diffMin > 0) {
-      return `${diffMin}m`;
-    } else {
-      return `${diffSec}s`;
-    }
-  };
+> = ({ gist, status, tags, assignedTo, lastMessagedAt }) => {
+  const statusMap = useAppSelector(getConversationStatusMap);
 
-  const getStatus = () => {
-    if (status === 'Open') {
-      if (isAssigned) {
-        return 'Assigned';
-      }
-      return 'Open';
-    } else if (status === 'Close') {
-      return 'Closed';
-    } else {
-      return 'In Progress';
-    }
-  };
+  const findStatusCategory = useCallback(
+    (status: string): ConversationStatusGroup => {
+      return (Object.entries(statusMap).find(([_, values]) =>
+        values.includes(status)
+      )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;
+    },
+    [statusMap]
+  );
+  const statusClassName = StatusClassMap[findStatusCategory(status)];
 
   return (
     <div className="grow-dashboard-customer-conversation">
-      <img src={SHARED_SVGS.ChatGrey} alt="" width={16} />
+      <img src={SHARED_SVGS.ChatGrey} alt="" width={20} height={20} />
       <div className="grow-dashboard-customer-conversation-right">
-        <div className="grow-dashboard-customer-conversation-right-top primary-font-regular">
-          {gist ||
-            'lorem ipsum dolor sit amet  asdkjfsklda flkasdjf sdjfkljklj'}
+        <div className="grow-dashboard-customer-conversation-right-top primary-font-regular seller-font-size-regular">
+          {gist || 'NA'}
         </div>
-        <div className="grow-dashboard-customer-conversation-right-middle primary-font-regular seller-font-size-small">
-          <div className="grow-dashboard-customer-conversation-right-middle-item">
-            <img src={SHARED_SVGS.ClockIcon} alt="issue raised at icon" />
-            <span className="grow-dashboard-customer-conversation-right-middle-item-time">
-              {getTimeFromRaisedAt()}
-            </span>
+        <div className="grow-dashboard-customer-conversation-right-middle">
+          {lastMessagedAt && (
+            <div className="last-messaged-at primary-font-regular seller-font-size-small">
+              <img src={SHARED_SVGS.ClockIconGrey} alt="" width={12} />
+              {timeAgo(lastMessagedAt)}
+            </div>
+          )}
+          <div
+            className={`status-details ${statusClassName} primary-font-regular seller-font-size-small`}
+          >
+            <div className={`marker ${statusClassName}`} />
+            {startCase(status)}
           </div>
-          <div className="grow-dashboard-customer-conversation-right-middle-item">
-            <div
-              className={`grow-dashboard-customer-conversation-right-middle-item-status-icon ${
-                status === 'Open'
-                  ? isAssigned
-                    ? 'assigned'
-                    : 'open'
-                  : 'closed'
+          {assignedTo?.length > 0 && (
+            <div className="assignee-details primary-font-regular seller-font-size-small">
+              <SHARED_SVGS.UserFilledComponent color="#249F6C" />
+              {`${titleTruncate(assignedTo?.[0]?.teamMemberName, 20)}${
+                assignedTo.length - 1 > 0 ? ` + ${assignedTo.length - 1}` : ''
               }`}
-            />
-            <span
-              className={`grow-dashboard-customer-conversation-right-middle-item-status-text-${
-                status === 'Open'
-                  ? isAssigned
-                    ? 'assigned'
-                    : 'open'
-                  : status === 'Close'
-                  ? 'closed'
-                  : 'in-progress'
-              }`}
-            >
-              {getStatus()}
-            </span>
-          </div>
-          {status !== 'Close' && (
-            <div className="grow-dashboard-customer-conversation-right-middle-item">
-              <img
-                src={SHARED_SVGS.RaisedByPerson}
-                alt="issue raised at icon"
-              />
-              <span className="grow-dashboard-customer-conversation-right-middle-item-assignedBy-text">
-                {customerName}
-              </span>
             </div>
           )}
         </div>
         <div className="grow-dashboard-customer-conversation-right-bottom">
-          <Chips
-            tags={tags?.map((tag) => ({
-              text: tag,
-            }))}
-          />
+          {tags.map((x, idx) => {
+            const tagKey = findTagType(x);
+            return (
+              <div
+                className={`conversation-tags-${tagKey} primary-font-semibold seller-font-size-small`}
+                key={idx}
+              >
+                {TagsIcon[tagKey]} {startCase(camelCase(x))}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

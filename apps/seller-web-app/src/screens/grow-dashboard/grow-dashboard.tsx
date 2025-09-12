@@ -9,6 +9,7 @@ import {
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
 import { LoadingSpinner } from '@zonofi/shared';
+import { ZoToast } from '@zonofi/zo-components';
 
 export const GrowDashboard: React.FC = () => {
   const {
@@ -20,28 +21,44 @@ export const GrowDashboard: React.FC = () => {
     getCustomerFunnelAPIResponse,
     tabs,
     setTabs,
+    toastState,
+    setToastState,
   } = useGrowDashboard();
   return getCustomerFunnelAPIResponse.isFetching ? (
     <LoadingSpinner size={'large'} />
   ) : (
-    // <div className="grow-dashboard primary-font-regular">
-    //   <GrowDashboardHeader
-    //     activeTabId={activeTabId}
-    //     setActiveTabId={setActiveTabId}
-    //     tabs={tabs}
-    //     setTabs={setTabs}
-    //   />
-    //   {/* <div className="divider" /> */}
-    //   {activeTabId === salesId ? (
-    //     <GrowDashboardSalesView id={salesId} />
-    //   ) : activeTabId === marketingId ? (
-    //     <GrowDashboardMarketingView id={marketingId} />
-    //   ) : (
-    //     <GrowDashboardConversationView id={conversationId} />
-    //   )}
-    // </div>
     <div className="grow-dashboard primary-font-regular">
-      <GrowDashboardInitView />
+      {/* <GrowDashboardInitView /> */}
+      <GrowDashboardHeader
+        activeTabId={activeTabId}
+        setActiveTabId={setActiveTabId}
+        tabs={tabs}
+        setTabs={setTabs}
+      />
+      {/* <div className="divider" /> */}
+      {activeTabId === salesId ? (
+        <GrowDashboardSalesView
+          id={salesId}
+          funnelsData={getCustomerFunnelAPIResponse?.data?.data?.funnels || []}
+          setToastState={setToastState}
+        />
+      ) : activeTabId === marketingId ? (
+        <GrowDashboardMarketingView
+          id={marketingId}
+          funnelsData={getCustomerFunnelAPIResponse?.data?.data?.funnels || []}
+          setToastState={setToastState}
+        />
+      ) : (
+        <GrowDashboardConversationView
+          id={conversationId}
+          setToastState={setToastState}
+        />
+      )}
+      <ZoToast
+        toastMessage={toastState.message}
+        displayToast={toastState.isOpen}
+        type={toastState.type}
+      />
     </div>
   );
 };

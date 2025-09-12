@@ -39,7 +39,7 @@ const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
       <span
         style={{
           color: bgColor?.color ?? colors.white.color,
-          fontSize: 12,
+          fontSize: 10,
           ...theme.fontConfig.regular,
         }}
       >
@@ -89,6 +89,31 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
       return SHARED_SVGS.DefaultProduct;
     }
   };
+
+  const SegmentItem: React.FC<{ mainText: string }> = ({ mainText }) => {
+    const backGrounds = colors.productSegmentGradients;
+    const bgColor = backGrounds[mainText.length % backGrounds.length];
+
+    return (
+      <div
+        className="product-segment-tag"
+        style={{
+          backgroundImage: `linear-gradient(90deg, ${bgColor.backgroundOne} 5.66%, ${bgColor.backgroundTwo} 93.86%)`,
+        }}
+      >
+        <div
+          style={{
+            color: colors.white.color,
+            fontSize: 10,
+          }}
+          className="font-primary"
+        >
+          {mainText}
+        </div>
+      </div>
+    );
+  };
+
   const getTag = (text: string, image: string, index: number) => {
     return (
       <Tag
@@ -183,12 +208,44 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
           <h2>{product.name}</h2>
           <div className="price">{product.price}</div>
           <div className="tags">
-            {product.categories?.map((category) => (
-              <TagItem
-                mainText={_.startCase(_.toLower(category?.categoryName || ''))}
-                key={category.categoryCode}
-              />
-            ))}
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <span
+                className="product-title-with-image-categories  primary-font-regular"
+                style={{ gap: '6px' }}
+              >
+                {product?.segments.map((item, index) =>
+                  item ? (
+                    <SegmentItem key={index} mainText={item.segmentName} />
+                  ) : null
+                )}
+              </span>
+              {product?.segments?.length > 0 && (
+                <div
+                  style={{
+                    width: 2,
+                    height: 20,
+                    backgroundColor: '#D9D9D9',
+                    marginLeft: 8,
+                    marginRight: 8,
+                    display: 'inline-block',
+                  }}
+                />
+              )}
+
+              {product.categories?.map((category) => (
+                <TagItem
+                  mainText={_.startCase(
+                    _.toLower(category?.categoryName || '')
+                  )}
+                  key={category.categoryCode}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>

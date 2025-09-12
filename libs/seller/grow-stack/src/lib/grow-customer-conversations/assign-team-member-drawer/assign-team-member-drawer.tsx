@@ -3,7 +3,7 @@ import './assign-team-member-drawer.scss';
 
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ToastMessageProps, ZoButton } from '@zonofi/zo-components';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { ConversationModalState, ModalContentItemData } from '../types';
 import { Avatar, SearchBar } from '../../components';
 import { useAssignTeamMember } from '../hooks';
@@ -28,34 +28,23 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
   conversationId,
   setToast,
 }) => {
-  const { conversation, open } = modalState;
-
-  const assignedTeamMembers = useMemo(() => {
-    return conversation?.metadata?.assignedTo ?? [];
-  }, [conversation?.metadata?.assignedTo]);
-
-  const { teamMemberData, onUpdateAssignee } = useAssignTeamMember({
-    assigned: assignedTeamMembers,
-    open,
+  const {
+    teamMemberData,
+    onUpdateAssignee,
+    assignedTeamMembers,
+    selectedTeamMember,
+    setSelectedTeamMember,
+  } = useAssignTeamMember({
     updateConversations,
     setToast,
+    modalState,
   });
-
-  const [selectedTeamMember, setSelectedTeamMember] = useState<string>(
-    teamMemberData?.[0]?.id || ''
-  );
-
-  useEffect(() => {
-    if (teamMemberData && teamMemberData?.length > 0) {
-      setSelectedTeamMember(teamMemberData?.[0]?.id);
-      console.log('teamMemberData : ', teamMemberData);
-    }
-  }, [teamMemberData]);
 
   const assignedData: ModalContentItemData[] = useMemo(
     () =>
       assignedTeamMembers?.length > 0
-        ? assignedTeamMembers.map(({ teamMemberId, teamMemberName }) => ({
+        ? assignedTeamMembers?.map(({ teamMemberId, teamMemberName }) => ({
+            id: teamMemberId,
             title: teamMemberName,
             icon: <Avatar id={teamMemberId} title={teamMemberName} />,
             onPress: () => {},
@@ -76,7 +65,8 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
 
   const teamMembers: ModalContentItemData[] = useMemo(
     () =>
-      teamMemberData.map(({ id, name, mobile, userType, teamMemberRole }) => ({
+      teamMemberData?.map(({ id, name, mobile, userType, teamMemberRole }) => ({
+        id: id,
         title: name,
         icon: <Avatar id={id} title={name} />,
         description: `+${mobile.slice(1, 3)} ${mobile.slice(3)} • ${
@@ -86,12 +76,12 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
             ? 'Member'
             : userType
         } • ${teamMemberRole?.[0]?.title}`,
-        isSelected: selectedTeamMember === id,
+        isSelected: selectedTeamMember?.id === id,
         onPress: () => {
-          setSelectedTeamMember(id);
+          setSelectedTeamMember({ id, title: name });
         },
       })),
-    [teamMemberData, conversationId, selectedTeamMember]
+    [teamMemberData, selectedTeamMember]
   );
 
   return (
@@ -152,7 +142,8 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
           onClick={() => {
             onUpdateAssignee({
               conversationId,
-              teamMemberId: selectedTeamMember,
+              teamMemberId: selectedTeamMember?.id,
+              teamMemberName: selectedTeamMember?.title,
             });
             onClose?.();
           }}

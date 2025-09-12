@@ -5,11 +5,11 @@
   border-radius: 8px;
   padding: 12px 6px;
   gap: 12px;
-  width: 360px;
+  min-width: 360px;
   box-sizing: border-box;
   border: 1px solid #d9d9d9;
-  &:hover &-drag-icon {
-    opacity: 1;
+  &-drag-icon {
+    opacity: 0;
   }
   &-header {
     cursor: move;
@@ -17,9 +17,15 @@
     justify-content: space-between;
     align-items: center;
 
+    &:hover .grow-dashboard-group-container-drag-icon {
+      opacity: 1;
+    }
     &-name {
       color: #000;
       font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     &-count {
       color: #595959;

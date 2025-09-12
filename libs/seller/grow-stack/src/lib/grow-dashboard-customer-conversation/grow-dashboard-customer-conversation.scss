@@ -1,15 +1,27 @@
+@use './conversation-utils' as *;
+
 .grow-dashboard-customer-conversation {
   display: flex;
   flex-direction: row;
-  gap: 8px;
-  align-items: flex-start;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  box-sizing: border-box;
   background-color: #fff;
+  margin: 12px;
   flex: 1;
+  cursor: pointer;
+
+  img {
+    align-self: flex-start;
+  }
 
   &-right {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    align-items: flex-start;
     flex: 1;
 
     &-top {
@@ -24,9 +36,8 @@
     }
 
     &-middle {
-      display: grid;
-      grid-template-columns: auto auto auto;
-      gap: 8px;
+      font-size: 12px;
+      display: flex;
       align-items: center;
       justify-content: flex-start;
 
@@ -35,53 +46,42 @@
         flex-direction: row;
         gap: 2px;
         align-items: center;
-        justify-content: flex-start;
+
+        img {
+          align-self: center;
+        }
 
         &-time {
           color: #8c8c8c;
         }
 
-        &-status {
-          &-icon {
-            display: flex;
-            box-sizing: border-box;
-            width: 6px;
-            height: 6px;
-            align-self: center;
-
-            &.assigned {
-              background-color: #0067ff;
-            }
-            &.open {
-              background-color: #8c3cff;
-            }
-            &.close {
-              background-color: #249f6c;
-            }
-            &.in-progress {
-              background-color: #b57900;
-            }
-          }
-
-          &-text {
-            &-assigned {
-              color: #0067ff;
-            }
-            &-open {
-              color: #8c3cff;
-            }
-            &-close {
-              color: #249f6c;
-            }
-            &-in-progress {
-              color: #b57900;
-            }
-          }
-        }
         &-assignedBy-text {
           color: #249f6c;
         }
       }
+      gap: 8px;
+    }
+    @include tags-styles($tag-bg, $tag-colors);
+    @include status-styles($statuses);
+
+    &-bottom {
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      align-items: center;
     }
   }
+}
+.assignee-details {
+  gap: 4px;
+  display: flex;
+  align-items: center;
+  color: #249f6c;
+}
+.last-messaged-at {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: #8c8c8c;
+  font-size: 12px;
 }

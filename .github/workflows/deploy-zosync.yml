@@ -4,11 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       pod:
-        type: choice
         description: 'Pod for deployment'
         required: true
-        options:
-          - zono-digital
         default: zono-digital
       env:
         type: choice
@@ -18,12 +15,17 @@ on:
           - qa
           - prod
         default: qa
+      version:
+        type: string
+        description: 'Version for deployment'
+        required: true
+        default: '0.0.93'
 
 jobs:
   build-and-publish:
-    name: ${{inputs.pod}}-ZoSync-${{inputs.env}}
+    name: ${{ github.event.inputs.pod }}-ZoSync-${{ github.event.inputs.env }}
     runs-on: ubuntu-latest
-    environment: ${{'zono-digital'}}-${{ github.event.inputs.env}}
+    environment: ${{ github.event.inputs.pod }}-${{ github.event.inputs.env }}
 
     steps:
       - name: Print Environment
@@ -49,6 +51,10 @@ jobs:
         uses: actions/setup-node@v2
         with:
           node-version: '20.17.0'
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT
 
       - name: Cache dependencies
         uses: actions/cache@v4
@@ -83,6 +89,10 @@ jobs:
           sudo apt update
           sudo apt install -y wine64 wine32
 
+      - name: To reduce the app size
+        run: |
+          yarn update-package.json
+
       - name: Make Executable
         run: |
           yarn make-zo-sync-executable:win
@@ -90,16 +100,23 @@ jobs:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
       - name: Rename Executable
-        run: mv "dist/executables/Zo Sync Setup 0.0.86.exe" "dist/executables/ZoSync-${{ github.event.inputs.env}}.exe"
+        run: mv "dist/executables/ZoSync-Setup-${{ github.event.inputs.version }}.exe" "dist/executables/ZoSync.exe"
 
-      - name: Empty S3 Directory Before Upload in QA or Exit in Prod
+      - name: Archive Previous Executable in S3 (if exists)
         run: |
-          if [ "${{ github.event.inputs.env }}" == "qa" ]; then
-            aws s3 rm s3://zono-digital-zosync/${{ github.event.inputs.env }}/ --recursive
+          DATE=$(date +%Y-%m-%d)
+          FILE="ZoSync.exe"
+          S3_BASE="s3://zono-digital-zosync/${{ github.event.inputs.env }}"
+          ARCHIVE_PATH="$S3_BASE/archive/$DATE/"
+
+          # Check if file exists in base path
+          if aws s3 ls "$S3_BASE/$FILE" > /dev/null; then
+            echo "Archiving existing executable to $ARCHIVE_PATH"
+            aws s3 mv "$S3_BASE/$FILE" "$ARCHIVE_PATH"
           else
-            exit 1
+            echo "No existing executable found to archive."
           fi
 
       - name: Upload to S3
         run: |
-          aws s3 cp dist/executables/ZoSync-${{ github.event.inputs.env}}.exe s3://zono-digital-zosync/${{ github.event.inputs.env}}/
+          aws s3 cp dist/executables/ZoSync.exe s3://zono-digital-zosync/${{ github.event.inputs.env }}/
