@@ -126,10 +126,7 @@ export const useMessageBotsList = ({
   const onClickSettings = (item: ListMessageBotsData) => {
     const params = new URLSearchParams();
     params.set('id', item.id);
-    params.set(
-      'intent',
-      item?.additionalSettings?.length > 0 ? 'welcome' : 'other'
-    );
+    params.set('intent', item?.intent || '');
 
     params.set('isPlatFormBot', String(item.isPlatForm));
 
