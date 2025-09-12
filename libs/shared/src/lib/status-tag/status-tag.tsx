@@ -1,6 +1,7 @@
 import React from 'react';
 import { fontConfig } from '../fonts/fonts';
 import './status-tag.scss';
+import { ProductSegmentMetric } from '@zonofi/seller-rtk-store';
 
 interface StatusTagProps {
   mainText: string;
@@ -38,14 +39,6 @@ export const StatusTag: React.FC<StatusTagProps> = ({
     </div>
   );
 };
-
-enum ProductSegmentMetric {
-  NON_MOVING = 'Non Moving',
-  NEW_LAUNCH = 'New Launch',
-  SLOW_MOVING = 'Slow Moving',
-  FAST_MOVING = 'Fast Moving',
-  TOP_GROSSING = 'Top Grossing',
-}
 
 const getProductSegmentColorGradient = (
   metric: ProductSegmentMetric

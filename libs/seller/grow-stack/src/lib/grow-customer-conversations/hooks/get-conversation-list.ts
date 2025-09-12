@@ -11,10 +11,9 @@ import {
   useCustomDateRange,
   useTokenizedPaginatedList,
   useUrlDateRange,
-} from '.';
+} from '../hooks';
 import { ChipDataItem, ChipFilterSection } from '../types';
 import moment from 'moment';
-import { getTextFromRange } from '../helpers';
 
 export const StatusClassMap: Record<string, string> = {
   [ConversationStatusGroup.OPEN]: 'open',

@@ -22,6 +22,7 @@ import {
   useCancelOrderMutation,
   SchemaFields,
   useGetIsUserPermitted,
+  UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import { OrderRawData } from './order-raw-data';
 import { ProductCard } from './product-card';

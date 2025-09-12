@@ -19,7 +19,6 @@ import { productsSlice } from '../products';
 import { dayBookSlice } from '../daybook';
 import { customersSlice } from '../customers';
 import { filtersSlice } from '../filter/slice';
-import { importsSlice } from '../imports';
 import { tableConfigSlice } from '../table-config';
 import { returnsSlice } from '../returns';
 import { superAdminSlice } from '../super-admin';
@@ -33,7 +32,7 @@ import { divisionSlice } from '../division/slice';
 import { priceListSlice } from '../price-list/slice';
 import { threadSlice } from '../thread';
 import { salesSlice } from '../sales';
-import { campaignSlice } from '../campaigns';
+import { campaignSlice } from '../campaigns/slice';
 import { buyerToSellerSlice } from '../buyer-to-seller';
 import { configSlice } from '../config';
 import { tripSlice } from '../trip';
@@ -71,7 +70,6 @@ const appReducer = combineReducers({
   [schemesSlice.name]: schemesSlice.reducer,
   [productsSlice.name]: productsSlice.reducer,
   [dayBookSlice.name]: dayBookSlice.reducer,
-  [importsSlice.name]: importsSlice.reducer,
   [returnsSlice.name]: returnsSlice.reducer,
   [superAdminSlice.name]: superAdminSlice.reducer,
   [commsSlice.name]: commsSlice.reducer,

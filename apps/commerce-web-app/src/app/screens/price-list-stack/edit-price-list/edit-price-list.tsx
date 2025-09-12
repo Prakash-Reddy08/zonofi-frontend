@@ -4,6 +4,7 @@ import Icon from 'react-native-easy-icon';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
+  CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
