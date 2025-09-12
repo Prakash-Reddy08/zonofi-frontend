@@ -1,13 +1,17 @@
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
-import { useMemo } from 'react';
+import { camelCase, startCase } from 'lodash';
+import { useMemo, useState } from 'react';
 
 export const useGrowCustomerInfoTab = ({
   customerData,
   updateCustomerDetails,
 }: {
   customerData: CustomerSearchResponse;
-  updateCustomerDetails: (key: string, val: any) => void;
+  updateCustomerDetails: (key: string, val: any, key2?: string) => void;
 }) => {
+  const [showShippingAddress, setShowShippingAddress] =
+    useState<boolean>(false);
+
   const otherDetails1 = useMemo(
     () => [
       {
@@ -74,27 +78,60 @@ export const useGrowCustomerInfoTab = ({
     [customerData]
   );
 
-  const address = useMemo(
+  const physicalAddress = useMemo(
     () => [
+      ...(Object.entries(
+        customerData?.physicalAddress ??
+          ({} as { address1: string; address2: string })
+      )?.map(([key, value]) => ({
+        label: startCase(camelCase(key)),
+        value: value || '',
+        name: key,
+      })) || []),
       {
-        label: 'Physical Address',
-        value:
-          `${Object.values(customerData?.physicalAddress || {}).join(', ')}` ||
-          '',
-        name: '',
+        label: 'PinCode',
+        value: customerData?.postalCode || '',
+        name: 'postalCode',
       },
       {
-        label: 'Shipping Address',
-        value:
-          `${Object.values(customerData?.shippingAddress || {}).join(', ')}` ||
-          '',
-        name: '',
+        label: 'City',
+        value: customerData?.cityName || '',
+        name: 'city',
+      },
+      {
+        label: 'State',
+        value: customerData?.stateDetails?.name || '',
+        name: 'state',
+      },
+      {
+        label: 'Country Code',
+        value: customerData?.countryCode || '',
+        name: 'countryCode',
       },
     ],
     [customerData]
   );
+  const shippingAddress = useMemo(
+    () =>
+      Object.entries(
+        customerData?.shippingAddress ??
+          ({} as {
+            shippingAddress1: string;
+            shippingAddress2: string;
+            pincode: string;
+            city: string;
+            state: string;
+            countryCode: string;
+          })
+      )?.map(([key, value]) => ({
+        label: startCase(camelCase(key)),
+        value: value || '',
+        name: key,
+      })),
+    [customerData?.shippingAddress]
+  );
 
-  const onBlur = (key: string, val: any) => {
+  const onBlur = (key: string, val: any, key2?: string) => {
     console.log('key, val: ', key, val);
     switch (key) {
       case 'phone2':
@@ -103,7 +140,7 @@ export const useGrowCustomerInfoTab = ({
           ...customerData?.invite,
           phone2: `091${val}`,
         };
-        updateCustomerDetails(newKey, newVal);
+        updateCustomerDetails(newKey, newVal, key2);
         return;
       case 'isActive':
         newKey = 'invite';
@@ -111,10 +148,10 @@ export const useGrowCustomerInfoTab = ({
           ...customerData?.invite,
           isActive: val,
         };
-        updateCustomerDetails(newKey, newVal);
+        updateCustomerDetails(newKey, newVal, key2);
         return;
       default:
-        updateCustomerDetails(key, val);
+        updateCustomerDetails(key, val, key2);
         return;
     }
   };
@@ -123,6 +160,9 @@ export const useGrowCustomerInfoTab = ({
     otherDetails1,
     otherDetails2,
     onBlur,
-    address,
+    physicalAddress,
+    shippingAddress,
+    showShippingAddress,
+    setShowShippingAddress,
   };
 };

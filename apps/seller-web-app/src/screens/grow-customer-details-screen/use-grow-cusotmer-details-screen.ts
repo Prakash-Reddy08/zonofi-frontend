@@ -54,7 +54,7 @@ export const useGrowCustomerDetailsScreen = () => {
         shippingAddress: customerData?.shippingAddress,
         postalCode: customerData?.postalCode,
         languageCode: customerData?.languageCode,
-        countryCode: customerData?.countryId,
+        countryCode: customerData?.countryCode,
         cityName: customerData?.cityName,
       },
     };
@@ -82,12 +82,26 @@ export const useGrowCustomerDetailsScreen = () => {
     setConversationId('');
   };
 
-  const updateCustomerDetails = (key: string, val: any) => {
+  const updateCustomerDetails = (key: string, val: any, key2?: string) => {
+    console.log('key, val, key2: ', key, val, key2);
     setCustomerData((prevData) => {
-      return {
-        ...prevData,
-        [key]: val,
-      };
+      return key2
+        ? key2 === 'address1' || key2 === 'address2'
+          ? {
+              ...prevData,
+              physicalAddress: {
+                ...prevData?.physicalAddress,
+                [key]: val,
+              },
+            }
+          : {
+              ...prevData,
+              [key2]: { ...prevData[key2], [key]: val },
+            }
+        : {
+            ...prevData,
+            [key]: val,
+          };
     });
   };
 
