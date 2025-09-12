@@ -4,8 +4,6 @@ import { Avatar } from '../../components';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useMessageInput } from '../hooks/use-message-input';
 import { CircularProgress } from '@mui/material';
-import { SHARED_SVGS } from '@zonofi/shared';
-import { ReactComponent as SendMessage } from '@zonofi/svg-icons/send-message.svg';
 
 interface MessageInputProps {
   channelId: string;
@@ -93,7 +91,16 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             onClick={sendMessage}
             disabled={text?.length === 0}
           >
-            {isLoading ? <CircularProgress size={20} /> : 'Submit'}
+            {isLoading ? (
+              <CircularProgress
+                size={20}
+                classes={{
+                  svg: 'message-input-input-activity-send-spinner',
+                }}
+              />
+            ) : (
+              'Submit'
+            )}
           </button>
           <span className="message-input-input-activity-info primary-font-regular seller-font-size-medium">
             or press “Ctrl+Enter”

@@ -56,6 +56,7 @@ export const GrowDashboard: React.FC = () => {
         toastMessage={toastState.message}
         displayToast={toastState.isOpen}
         type={toastState.type}
+        toastTime={3}
       />
     </div>
   );

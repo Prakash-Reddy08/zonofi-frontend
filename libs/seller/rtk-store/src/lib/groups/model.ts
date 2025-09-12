@@ -1,3 +1,5 @@
+import { ConversationPagination } from '../conversations';
+
 export type CustomerGroupType =
   | 'ROUTE'
   | 'SEGMENT'
@@ -319,14 +321,7 @@ export interface CustomerGroupConversations {
     workspaceId: string;
     createdAt: string;
   }[];
-  pagination: {
-    hasMore: boolean;
-    nextCursor: {
-      lastMessageAt: string;
-      startKey: string;
-    };
-    total: number;
-  };
+  pagination: ConversationPagination;
   message: string;
 }
 export interface GetGroupMembersRequest {

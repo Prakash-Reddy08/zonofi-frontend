@@ -1,6 +1,6 @@
-import { GetScheme } from '@zonofi/seller-rtk-store';
-import { ProductImage, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
+import { GetScheme } from '@zonofi/seller-rtk-store';
+import { ProductImage, SegmentTag } from '@zonofi/shared';
 
 interface SchemeProductDetailsProps {
   schemeDetails: GetScheme | undefined;
@@ -48,6 +48,16 @@ export const SchemeProductDetails: React.FC<SchemeProductDetailsProps> = ({
               {schemeDetails?.category}
             </span>
           )}
+          <span
+            className="product-title-with-image-categories  primary-font-regular"
+            style={{ gap: '6px' }}
+          >
+            {schemeDetails?.segments && schemeDetails?.segments?.length > 0
+              ? schemeDetails?.segments?.map((item, index) => (
+                  <SegmentTag key={index} mainText={item.segmentName} />
+                ))
+              : null}
+          </span>
         </div>
       </div>
       <div>

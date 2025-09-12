@@ -4,6 +4,7 @@ import { Chip } from '@mui/material';
 import { Product } from './DetailsTab';
 import {
   SHARED_SVGS,
+  SegmentTag,
   Tag,
   ThemeContext,
   colors,
@@ -88,30 +89,6 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
       console.warn(`Invalid image URL: ${url}`, error);
       return SHARED_SVGS.DefaultProduct;
     }
-  };
-
-  const SegmentItem: React.FC<{ mainText: string }> = ({ mainText }) => {
-    const backGrounds = colors.productSegmentGradients;
-    const bgColor = backGrounds[mainText.length % backGrounds.length];
-
-    return (
-      <div
-        className="product-segment-tag"
-        style={{
-          backgroundImage: `linear-gradient(90deg, ${bgColor.backgroundOne} 5.66%, ${bgColor.backgroundTwo} 93.86%)`,
-        }}
-      >
-        <div
-          style={{
-            color: colors.white.color,
-            fontSize: 10,
-          }}
-          className="font-primary"
-        >
-          {mainText}
-        </div>
-      </div>
-    );
   };
 
   const getTag = (text: string, image: string, index: number) => {
@@ -220,7 +197,7 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
               >
                 {product?.segments.map((item, index) =>
                   item ? (
-                    <SegmentItem key={index} mainText={item.segmentName} />
+                    <SegmentTag key={index} mainText={item.segmentName} />
                   ) : null
                 )}
               </span>

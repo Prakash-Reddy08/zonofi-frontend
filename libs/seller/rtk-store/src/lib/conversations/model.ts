@@ -39,7 +39,7 @@ interface ConversationMetadata {
   customerType?: 'new' | 'new_lead';
 }
 
-interface ConversationPagination {
+export interface ConversationPagination {
   hasMore: boolean;
   nextCursor: NextCursor;
   total: number;

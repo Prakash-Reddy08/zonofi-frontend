@@ -15,6 +15,7 @@ import { useSearchParams } from 'react-router-dom';
 export const useMessageBotWelcomeSetting = () => {
   const [params] = useSearchParams();
   const botId = params.get('id');
+  const isPlatForm = params.get('isPlatFormBot');
   const workspaceId = useAppSelector(getWorkspaceId);
   const variableOptions = useMemo(
     () => [
@@ -261,7 +262,7 @@ export const useMessageBotWelcomeSetting = () => {
       sellerWorkspaceId: workspaceId,
       id: botId || 'welcome',
       includeAdditionalSettings: true,
-      isPlatForm: true,
+      isPlatForm: isPlatForm === 'true' ? true : false,
     });
   }, [botId]);
 

@@ -306,6 +306,8 @@ export const Mapping: React.FC<MappingProps> = ({
           case MasterEnum.PRICE_LIST:
             return 'Price List';
           case MasterEnum.CART_INBOUND:
+            return 'Cart Order Master';
+          case MasterEnum.ORDER_INBOUND:
             return 'Order Master';
           default:
             return 'Customer Master';
@@ -314,6 +316,7 @@ export const Mapping: React.FC<MappingProps> = ({
       setSelectedMaster(master());
     }
   }, [defaultSelectedMaster]);
+
   useEffect(() => {
     if (!getErpColumnMappingResponse) return;
 
@@ -339,7 +342,11 @@ export const Mapping: React.FC<MappingProps> = ({
       setError(false);
 
       const combinedOptions = [
-        ...(columnMapping ? Object.values(columnMapping) : []),
+        ...(columnMapping ? Object.values(columnMapping) : []).filter(
+          (item) => {
+            return typeof item !== 'object';
+          }
+        ),
         ...(fileColumnNames ? fileColumnNames : []),
       ];
 
@@ -514,6 +521,13 @@ export const Mapping: React.FC<MappingProps> = ({
               <ListItemText
                 disableTypography
                 primary={'Order Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'cart'} value={'Cart Order Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Cart Order Master'}
                 sx={{ margin: 0 }}
               />
             </MenuItem>
