@@ -14,3 +14,4 @@ export * from './auth';
 export * from './invoice';
 export * from './conversations';
 export * from './payment-request';
+export * from './notification';

@@ -1,0 +1,70 @@
+import React, { createContext, useContext, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+interface NotificationData {
+  title: string;
+  body: string;
+  navigationPath?: string;
+}
+
+interface NotificationToastContextType {
+  showToast: boolean;
+  notificationData: NotificationData;
+  onShowToast: (data: NotificationData) => void;
+  onCloseToast: () => void;
+  onToastClick: () => void;
+}
+
+const NotificationToastContext =
+  createContext<NotificationToastContextType | null>(null);
+
+export const NotificationToastProvider: React.FC<{
+  children: React.ReactNode;
+}> = ({ children }) => {
+  const navigate = useNavigate();
+  const [showToast, setShowToast] = useState(false);
+  const [notificationData, setNotificationData] = useState<NotificationData>({
+    title: '',
+    body: '',
+  });
+
+  const onShowToast = useCallback((data: NotificationData) => {
+    setNotificationData(data);
+    setShowToast(true);
+  }, []);
+
+  const onCloseToast = useCallback(() => {
+    setShowToast(false);
+  }, []);
+
+  const onToastClick = useCallback(() => {
+    if (notificationData.navigationPath) {
+      navigate(notificationData.navigationPath);
+    }
+    setShowToast(false);
+  }, [notificationData, navigate]);
+
+  return (
+    <NotificationToastContext.Provider
+      value={{
+        showToast,
+        notificationData,
+        onShowToast,
+        onCloseToast,
+        onToastClick,
+      }}
+    >
+      {children}
+    </NotificationToastContext.Provider>
+  );
+};
+
+export const useNotificationToast = () => {
+  const ctx = useContext(NotificationToastContext);
+  if (!ctx) {
+    throw new Error(
+      'useNotificationToast must be used inside NotificationToastProvider'
+    );
+  }
+  return ctx;
+};
