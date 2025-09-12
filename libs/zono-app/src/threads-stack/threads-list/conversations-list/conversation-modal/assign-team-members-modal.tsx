@@ -353,6 +353,7 @@ export const AssignTeamMembersModal = forwardRef(
                         />
                       ) : null
                     }
+                    keyboardShouldPersistTaps={'handled'}
                   />
                 )}
               </View>
