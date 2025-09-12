@@ -8,6 +8,7 @@ import moment from 'moment';
 import {
   replaceXmlSpecialCharacters,
   addStockItemTags,
+  sanitizeCompanyName,
 } from '../helpers/xml-helpers';
 
 interface TallyAPIVoucherProductsProps {
@@ -31,6 +32,8 @@ export const TallyAPIVoucherProducts = async ({
 }: TallyAPIVoucherProductsProps) => {
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
+  const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
+  const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
   let voucherProductsResponse = null;
   console.log('fromDate', fromDate);
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
@@ -40,7 +43,7 @@ export const TallyAPIVoucherProducts = async ({
     getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      companyName || pref?.settings?.companyNamePrev
+      replacedCompanyName
     )
   );
 
@@ -50,10 +53,10 @@ export const TallyAPIVoucherProducts = async ({
     xmlReqData: getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      companyName || pref?.settings?.companyNamePrev
+      replacedCompanyName
     ),
     workspaceId: pref?.userData?.workspaceId,
-    companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
+    companyGuid: replacedCompanyName,
   });
   if (voucherProductsResponse) {
     voucherProductsResponse = await replaceXmlSpecialCharacters(
