@@ -1,7 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { groupMessagesByDay } from '@zonofi/chats-common/functions/group-messages-by-day';
 import { useGetChannelDetails } from '@zonofi/chats-common/hooks/get-channel-details';
-import { usePublishMessage } from '@zonofi/chats-common/hooks/publish-message';
 import { MessageEnvelope } from '@zonofi/common/schema/message/inferface';
 import { MessageType } from '@zonofi/common/schema/message/enum';
 import {
@@ -19,6 +18,8 @@ import {
   updateFeedbackBadCount,
   updateLocalhostPort,
   getSimulatorInviteId,
+  getToken,
+  SendWhatsappMessageRequest,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -26,6 +27,21 @@ import { useMessageListCore } from '@zonofi/chats-common/components/message-list
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 import { useSearchParams } from 'react-router-dom';
 import { ReplyData, SimulatorScreenEnum } from '../../../common/interface';
+import axios from 'axios';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+
+interface PublishWhatsapp {
+  name: string;
+  customerPhone: string;
+  text?: string;
+  type?: string;
+  intent?: string;
+  reaction?: string;
+  replyText?: string;
+  contextId?: string;
+  passContextId?: boolean;
+  _id?: string;
+}
 
 export const useMobileWhatsappSimulator = () => {
   const [searchParams] = useSearchParams();
@@ -50,15 +66,103 @@ export const useMobileWhatsappSimulator = () => {
   const messages = useAppSelector(
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
+  const token = useAppSelector(getToken);
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const simulatorInviteId = useAppSelector(getSimulatorInviteId);
   const [getCustomerDetailsReq, getCustomerDetailsRes] =
     useLazySearchCustomerQuery();
-  const { publishWhatsappMessage } = usePublishMessage();
 
   useMessageListCore({ channelId });
   usePubnubListener();
+
+  const zotokMockApiCall = (req: SendWhatsappMessageRequest) => {
+    const baseUrl = localhostPort
+      ? `http://localhost:${localhostPort}`
+      : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
+    const url = `${baseUrl}/bot/api/v1/zotok-mock`;
+    axios.post(url, req.body, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: req.params,
+    });
+  };
+
+  const publishWhatsappMessage = async ({
+    name,
+    customerPhone,
+    text,
+    type = 'text',
+    intent,
+    reaction,
+    replyText,
+    contextId,
+    passContextId = true,
+    _id = `campaign-jtbd-${uuidv4()}`,
+  }: PublishWhatsapp) => {
+    zotokMockApiCall({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        object: 'whatsapp_business_account',
+        entry: [
+          {
+            id: '518047538061874',
+            changes: [
+              {
+                field: 'messages',
+                value: {
+                  messaging_product: 'whatsapp',
+                  metadata: {
+                    display_phone_number:
+                      workspace?.user?.mobile?.slice(1) ?? '',
+                    phone_number_id: '482675131604344',
+                    workspace_id: workspaceId,
+                  },
+                  contacts: [
+                    {
+                      profile: { name },
+                      wa_id: customerPhone,
+                    },
+                  ],
+                  messages: [
+                    {
+                      from: customerPhone,
+                      id: _id,
+                      timestamp: `${Math.floor(Date.now() / 1000)}`,
+                      type: type,
+                      ...(contextId
+                        ? {
+                            context: {
+                              ...(passContextId ? { id: contextId } : {}),
+                              ...(type === 'reaction'
+                                ? { text: replyText }
+                                : {}),
+                            },
+                          }
+                        : {}),
+                      ...(text ? { text: { body: text } } : {}),
+                      ...(type === 'reaction'
+                        ? {
+                            reaction: {
+                              message_id: contextId,
+                              emoji: reaction,
+                            },
+                          }
+                        : {}),
+                      ...(intent ? { intent: intent } : {}),
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    });
+  };
 
   const { getChannelDetailsByCustomer } = useGetChannelDetails({
     onSuccess: (data) => {

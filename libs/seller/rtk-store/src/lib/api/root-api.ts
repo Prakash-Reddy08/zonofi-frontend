@@ -17,8 +17,6 @@ import {
   getIsLoggedInOnBehalf,
   getLoggedInOnBehalfWorkspaceId,
   getWorkspaceId,
-  getLocalhostPort,
-  RootState,
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
 
@@ -27,37 +25,18 @@ interface RefreshTokenResponse {
   token: string;
 }
 
+const baseQuery = fetchBaseQuery({
+  baseUrl: getConfigValue('API_ENDPOINT'),
+  prepareHeaders: (headers) => {
+    const accessToken = getToken(store.getState());
+    if (!headers.has('authorization') && accessToken) {
+      headers.set('authorization', `Bearer ${accessToken}`);
+    }
+    return headers;
+  },
+});
+
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
-
-const dynamicBaseQuery: BaseQueryFn<
-  string | FetchArgs,
-  unknown,
-  FetchBaseQueryError,
-  any,
-  FetchBaseQueryMeta
-> = async (args, api, extraOptions) => {
-  const state = api.getState() as RootState;
-
-  // 🔑 build baseUrl dynamically from state (or args if you prefer)
-  const localhostPort = getLocalhostPort(state);
-  console.log('test: localhostPort: ', localhostPort);
-  const baseUrl = localhostPort
-    ? `http://localhost:${localhostPort}/`
-    : getConfigValue('API_ENDPOINT');
-
-  const rawBaseQuery = fetchBaseQuery({
-    baseUrl,
-    prepareHeaders: (headers) => {
-      const accessToken = getToken(state);
-      if (!headers.has('authorization') && accessToken) {
-        headers.set('authorization', `Bearer ${accessToken}`);
-      }
-      return headers;
-    },
-  });
-
-  return rawBaseQuery(args, api, extraOptions);
-};
 
 export const baseQueryWithReauth: BaseQueryFn<
   string | FetchArgs,
@@ -66,14 +45,15 @@ export const baseQueryWithReauth: BaseQueryFn<
   any,
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
-  let result = await dynamicBaseQuery(args, api, extraOptions);
-  const state = api.getState() as RootState;
-  const refreshToken = getRefreshToken(state);
-  const accessToken = getToken(state);
-  const isInvite = getIsInvite(state);
-  const workspaceId = getWorkspaceId(state);
-  const isLoggedInOnBehalf = getIsLoggedInOnBehalf(state);
-  const loggedInOnBehalfWorkspaceId = getLoggedInOnBehalfWorkspaceId(state);
+  let result = await baseQuery(args, api, extraOptions);
+  const refreshToken = getRefreshToken(store.getState());
+  const accessToken = getToken(store.getState());
+  const isInvite = getIsInvite(store.getState());
+  const workspaceId = getWorkspaceId(store.getState());
+  const isLoggedInOnBehalf = getIsLoggedInOnBehalf(store.getState());
+  const loggedInOnBehalfWorkspaceId = getLoggedInOnBehalfWorkspaceId(
+    store.getState()
+  );
 
   const shouldAttemptRefresh =
     !isInvite &&
@@ -83,7 +63,7 @@ export const baseQueryWithReauth: BaseQueryFn<
     api.endpoint !== 'verifyOTP';
 
   if (shouldAttemptRefresh) {
-    const refreshResult = await dynamicBaseQuery(
+    const refreshResult = await baseQuery(
       {
         url: isLoggedInOnBehalf
           ? 'regenerate/supportToken'
@@ -104,7 +84,7 @@ export const baseQueryWithReauth: BaseQueryFn<
       //@ts-ignore
       const tokens: RefreshTokenResponse = refreshResult.data;
       api.dispatch(onRefreshToken(tokens));
-      result = await dynamicBaseQuery(args, api, extraOptions);
+      result = await baseQuery(args, api, extraOptions);
     } else {
       api.dispatch(logOut());
     }
