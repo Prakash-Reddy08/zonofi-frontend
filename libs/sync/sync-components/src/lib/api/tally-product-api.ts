@@ -6,6 +6,7 @@ import {
 import {
   replaceXmlSpecialCharacters,
   addStockItemTags,
+  sanitizeCompanyName,
 } from '../helpers/xml-helpers';
 
 interface TallyProductAPIProps {
@@ -28,6 +29,8 @@ export const TallyProductAPI = async ({
   // toast.info('Initiated fetching Products from Tally');
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
+  const resolvedCompanyName = companyName || pref?.settings?.companyNamePrev;
+  const replacedCompanyName = sanitizeCompanyName(resolvedCompanyName || '');
 
   let productsResponse = null;
   if (
@@ -37,7 +40,7 @@ export const TallyProductAPI = async ({
   ) {
     const xmlPayload = getTallyProductsWithAlterId(
       PRODUCT_ALTERID,
-      companyName || pref?.settings?.companyNamePrev
+      replacedCompanyName
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
     //@ts-ignore
@@ -45,15 +48,17 @@ export const TallyProductAPI = async ({
       hostname,
       xmlReqData: xmlPayload,
       workspaceId: pref?.userData?.workspaceId,
-      companyName: companyName || pref?.settings?.companyNamePrev,
+      companyName: replacedCompanyName,
     });
   } else {
     // @ts-ignore
-    const pref = await window.electron?.getPreferences();
+    const prefs = await window.electron?.getPreferences();
+    const resolvedCompanyName = companyName || prefs?.settings?.companyNamePrev;
+    const replacedCompanyNames = sanitizeCompanyName(resolvedCompanyName || '');
     const xmlPayload = getTallyProductsWithDateRange(
       fromDate,
       toDate,
-      companyName || pref?.settings?.companyName
+      replacedCompanyNames
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
 
@@ -62,7 +67,7 @@ export const TallyProductAPI = async ({
       hostname,
       xmlReqData: xmlPayload,
       workspaceId: pref?.userData?.workspaceId,
-      companyName: companyName || pref?.settings?.companyNamePrev,
+      companyName: replacedCompanyNames,
     });
     console.log('productsResponse: ', productsResponse);
   }

@@ -333,3 +333,13 @@ export const replaceSpecialCharacters = (
       .replace(/'/g, '&#039;')
   );
 };
+
+export const sanitizeCompanyName = (companyName: string): string => {
+  if (!companyName || typeof companyName !== 'string') return '';
+  return companyName
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};
