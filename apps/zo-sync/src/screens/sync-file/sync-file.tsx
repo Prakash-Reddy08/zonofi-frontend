@@ -57,6 +57,10 @@ export const Syncfiles: React.FC = () => {
         'LEDGER_DETAILS',
         'INVOICE_INBOUND',
         'PRICE_LIST',
+        'CFA_MASTER',
+        'DIVISION_MASTER',
+        'TRIALBALANCE_MASTER',
+        'ORDER_INBOUND',
       ];
 
       try {

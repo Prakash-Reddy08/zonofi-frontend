@@ -188,7 +188,7 @@ export const useTeamMembers = (props: TeamMembersProps) => {
             beatPlanning: Number(each?.beatPlanning) ?? 0,
             isActive: each?.isActive ?? false,
             beatPlansCount: Number(each?.beatPlansCount) ?? 0,
-            userType: each?.userType,
+            userType: each?.userType as UserType,
             lastUpdateDate: each?.updatedDate,
           };
         }

@@ -7,6 +7,14 @@ import svgr from 'vite-plugin-svgr';
 
 export const manifestForPlugIn: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
+  strategies: 'injectManifest',
+  srcDir: 'public',
+  filename: 'sw.js',
+  injectManifest: {
+    swSrc: 'apps/seller-hub-app/public/sw.js',
+    globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+  },
   includeAssets: [
     'favicon.ico',
     'favicon-16x16.png',
@@ -19,12 +27,12 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
     description: 'Seller Hub PWA App',
     icons: [
       {
-        src: '/seller/android-chrome-192x192.png',
+        src: '/seller/icon-192x192.png',
         sizes: '192x192',
         type: 'image/png',
       },
       {
-        src: '/seller/android-chrome-512x512.png',
+        src: '/seller/icon-512x512.png',
         sizes: '512x512',
         type: 'image/png',
       },
@@ -43,22 +51,7 @@ export const manifestForPlugIn: Partial<VitePWAOptions> = {
   },
   devOptions: {
     enabled: true,
-  },
-  // strategies: 'injectManifest',
-  workbox: {
-    maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 5 MB
-    cleanupOutdatedCaches: true,
-    clientsClaim: true,
-    skipWaiting: true,
-    runtimeCaching: [
-      {
-        urlPattern: /^.*index\.html$/, // Always fetch fresh HTML
-        handler: 'NetworkFirst', // 🔑 ensures network wins if online
-        options: {
-          cacheName: 'html-cache',
-        },
-      },
-    ],
+    type: 'module',
   },
 };
 
@@ -85,17 +78,6 @@ export default defineConfig({
     nxViteTsPaths(),
     VitePWA({
       ...manifestForPlugIn,
-      // srcDir: '.',
-      // // filename: 'custom-sw.js',
-      // injectManifest: {
-      //   globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-      //   maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-      // },
-      // injectRegister: false,
-      // devOptions: {
-      //   enabled: false,
-      //   type: 'module',
-      // },
     }),
   ],
   resolve: {
@@ -112,5 +94,8 @@ export default defineConfig({
   },
   optimizeDeps: {
     include: ['survey-creator-core', 'survey-core'],
+  },
+  build: {
+    sourcemap: true, // 👈 enables source maps in production build
   },
 });

@@ -242,8 +242,8 @@ export const SchemesScreen: React.FC = () => {
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
-          cfaFilter: cfaId,
-          divisionFilter: divisionFilter,
+          cfaFilter: cfaFilter ?? [],
+          divisionFilter: divisionFilter ?? [],
         },
         ...filter,
       },
@@ -459,8 +459,8 @@ export const SchemesScreen: React.FC = () => {
         productVariantId: Number(
           JSON.parse(
             isBuyXGetY
-              ? item.variantIdsX ?? '[0]'
-              : item.productVariantIds ?? '[0]'
+              ? (item.variantIdsX ?? '[0]')
+              : (item.productVariantIds ?? '[0]')
           )[0]
         ),
         quantity: item?.minimumQty,

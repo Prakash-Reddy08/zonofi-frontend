@@ -1,29 +1,26 @@
 import React, { ChangeEvent, KeyboardEvent, useRef, useState } from 'react';
 import './message-input.scss';
 import { Avatar } from '../../components';
-import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
+import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useMessageInput } from '../hooks/use-message-input';
 import { CircularProgress } from '@mui/material';
-import { SHARED_SVGS } from '@zonofi/shared';
-import { ReactComponent as SendMessage } from '@zonofi/svg-icons/send-message.svg';
 
 interface MessageInputProps {
   channelId: string;
   conversationId: string;
   handleSendMsg: () => void;
+  isLoading?: boolean;
 }
 export const MessageInput: React.FC<MessageInputProps> = ({
   channelId,
   conversationId,
   handleSendMsg,
+  isLoading,
 }) => {
   const {
     sendMessage,
     handleInputChange: onInputChange,
     text,
-    isValidInputText,
-    loader,
-    inputDisabled,
   } = useMessageInput({
     channelId,
     conversationId,
@@ -57,7 +54,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 
   const handleKeyPress = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     try {
-      if (event.key === 'Enter' && !event.shiftKey) {
+      if (event.ctrlKey && event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
         sendMessage();
         inputRef.current?.setAttribute('rows', '1');
@@ -73,17 +70,13 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         <Avatar
           id={workspace?.id}
           title={workspace?.profilePic || workspace?.spaceName}
+          size={32}
         />
       </div>
-      <div
-        className="message-input-input"
-        style={{
-          alignItems: text ? 'flex-end' : 'center',
-        }}
-      >
+      <div className="message-input-input">
         <textarea
           placeholder={'Add a comment'}
-          className="message-input-input-text-area primary-fontregular"
+          className="message-input-input-text-area primary-font-regular seller-font-size-regular"
           data-testid="message-input"
           onChange={handleInputChange}
           onKeyDown={handleKeyPress}
@@ -91,32 +84,29 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           rows={1}
           value={text}
         ></textarea>
-        <div className="message-input-input-right">
-          <img
-            src={SHARED_SVGS.MessageInputRight}
-            alt="Message Input Right"
-            width={18}
-            height={18}
-          />
+        <div className="message-input-input-activity">
+          <button
+            aria-label="Send Message Button"
+            className={`message-input-input-activity-send primary-font-semibold seller-font-size-medium`}
+            onClick={sendMessage}
+            disabled={text?.length === 0}
+          >
+            {isLoading ? (
+              <CircularProgress
+                size={20}
+                classes={{
+                  svg: 'message-input-input-activity-send-spinner',
+                }}
+              />
+            ) : (
+              'Submit'
+            )}
+          </button>
+          <span className="message-input-input-activity-info primary-font-regular seller-font-size-medium">
+            or press “Ctrl+Enter”
+          </span>
         </div>
       </div>
-      <button
-        aria-label="Send Message Button"
-        className="message-input-send"
-        onClick={sendMessage}
-        disabled={inputDisabled}
-        title="Send Message"
-      >
-        {loader ? (
-          <CircularProgress size={20} />
-        ) : (
-          <SendMessage
-            width={24}
-            height={24}
-            color={isValidInputText() ? '#007AFF' : '#626F86'}
-          />
-        )}
-      </button>
     </div>
   );
 };

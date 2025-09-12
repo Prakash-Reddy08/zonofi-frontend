@@ -168,7 +168,7 @@ export const Synchistory: React.FC = () => {
             {erpSystemCode === 'CUSTOM' && (
               <ToolTip
                 title={
-                  isSyncing
+                  isOrder
                     ? 'Exporting in progress, please wait...'
                     : 'Click to Export Sales Orders'
                 }
@@ -179,7 +179,7 @@ export const Synchistory: React.FC = () => {
                   type="button"
                   disabled={isOrder}
                 >
-                  {isSyncing ? 'Exporting Order...' : 'Export Order'}
+                  {isOrder ? 'Exporting Order...' : 'Export Order'}
                 </button>
               </ToolTip>
             )}

@@ -67,7 +67,8 @@ export interface CustomerFunnelGroups {
 export interface CustomerFunnelGroupsRequest {
   sellerWorkspaceId: string;
   params: {
-    funnelId: string;
+    funnel_id: string;
+    sellerWorkspaceId: string;
   };
 }
 export interface UpdateCustomerFunnelGroupRequest {

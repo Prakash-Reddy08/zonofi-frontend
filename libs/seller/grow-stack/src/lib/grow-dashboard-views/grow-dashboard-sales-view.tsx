@@ -5,7 +5,12 @@ import {
   useGrowDashboardView,
 } from '../hooks/use-grow-dashboard-view';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
-import { LoadingSpinner, SHARED_PNGS, WarningModal } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  WarningModal,
+} from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
 import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
 import {
@@ -14,11 +19,23 @@ import {
 } from '@zonofi/commerce-groups-stack';
 import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
 import './grow-dashboard-views.scss';
+import { GrowFilters } from '../grow-filters/grow-filters';
+import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
 interface GrowDashboardSalesViewProps {
   id: string;
+  funnelsData: CustomerFunnelResponse['data']['funnels'];
+  setToastState: React.Dispatch<
+    React.SetStateAction<{
+      isOpen: boolean;
+      message: string;
+      type: 'success' | 'failure';
+    }>
+  >;
 }
 export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
   id,
+  funnelsData,
+  setToastState,
 }) => {
   const {
     getGroupAPIResponse,
@@ -27,9 +44,12 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     groupMetadata,
     onDragEnd,
     loadMoreGroupMembers,
+    remainingFunnelGroups,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
+    funnelsData,
+    setToastState,
   });
   const {
     createGroupDrawerState,
@@ -46,30 +66,48 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     setWarningModal,
     warningModal,
     addGroupDrawerData,
+    onCreateNewGroup,
+    setAddGroupDrawerData,
   } = useGrowDashboardDrawers({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
   });
-  if (!items.length) {
-    return null;
+  if (getGroupAPIResponse?.isFetching) {
+    return (
+      <div
+        style={{
+          alignSelf: 'center',
+          justifySelf: 'center',
+        }}
+      >
+        <LoadingSpinner size={'large'} />
+      </div>
+    );
   }
 
   return (
     <>
-      <div className="grow-dashboard-filters">
-        <div className="grow-dashboard-filters-left">
-          <div className="grow-dashboard-tag-filters">
-            <div className="grow-dashboard-tag-filters-item selected">All</div>
-            {getGroupAPIResponse?.data?.data?.available_filters?.statuses?.map(
-              (tag) => (
-                <div className="grow-dashboard-tag-filters-item">
-                  {tag?.value}
-                </div>
-              )
-            )}
-          </div>
-        </div>
-      </div>
+      <GrowFilters
+        statuses={
+          getGroupAPIResponse?.data?.data?.available_filters?.statuses || []
+        }
+        teamMembers={
+          getGroupAPIResponse?.data?.data?.available_filters?.team_members || []
+        }
+        tags={getGroupAPIResponse?.data?.data?.available_filters?.tags || []}
+        onAddGroup={() => {
+          setAddGroupDrawerData({
+            open: true,
+            id: id,
+          });
+        }}
+        onEditWorkflow={() => {
+          setWorkFlowDrawerData({
+            open: true,
+            id,
+          });
+        }}
+      />
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
           {(provided) => (
@@ -85,6 +123,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                   categoryName={data?.name}
                   index={index}
                   onLoadMore={loadMoreGroupMembers}
+                  emoji={data?.icon}
                   getKebabMenuOptions={getKebabMenuOptions}
                 >
                   {getGroupAPIResponse?.isFetching ||
@@ -97,20 +136,40 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                           key={data.id}
                           data={data}
                           index={index}
+                          groupsData={
+                            getGroupAPIResponse?.data?.data?.groups || []
+                          }
+                          remainingFunnelGroups={remainingFunnelGroups}
                         />
                       ))}
-                      <div className="grow-dashboard-load-more-btn">
-                        {groupMetadata[data.id]?.isFetchingNew ? (
-                          <LoadingSpinner size={'small'} />
-                        ) : (
-                          'Load more... (20 remaining)'
+                      {(groupMembersData[data.id] || []).length > 0 &&
+                        groupMetadata[data.id]?.pageNo <
+                          (groupMetadata[data.id]?.totalPages || 0) && (
+                          <div
+                            className="grow-dashboard-load-more-btn"
+                            onClick={() => loadMoreGroupMembers(data.id)}
+                          >
+                            {groupMetadata[data.id]?.isFetchingNew ? (
+                              <LoadingSpinner size={'small'} />
+                            ) : (
+                              `Load more... (${
+                                (groupMetadata[data.id]?.totalCount || 0) -
+                                (groupMetadata[data.id]?.endRecord || 0)
+                              } remaining)`
+                            )}
+                          </div>
                         )}
-                      </div>
                     </>
                   )}
                 </GrowDashboardGroupContainer>
               ))}
               {provided.placeholder}
+              <div
+                className="grow-dashboard-categories-container-add-group"
+                onClick={onCreateNewGroup}
+              >
+                <img src={SHARED_SVGS.AddCircleIcon} alt="" /> Add New Group
+              </div>
             </div>
           )}
         </Droppable>

@@ -62,4 +62,9 @@ export default [
         'no-extra-semi': 'off',
       },
     })),
-];
+{
+      "files": ["*.d.ts"],
+      "rules": {
+        "no-var": "off"
+      }
+    }];

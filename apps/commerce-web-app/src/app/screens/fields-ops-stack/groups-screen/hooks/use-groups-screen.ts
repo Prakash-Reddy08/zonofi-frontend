@@ -487,7 +487,7 @@ export const useGroups = () => {
         parentId:
           selectedGroupId && !_.isEmpty(selectedGroupId) ? selectedGroupId : '',
         customerGroupRules:
-          payload?.segmentRules?.map((item) => ({
+          payload?.segmentRules?.map((item, index) => ({
             ...(item?.id ? { id: item?.id } : {}),
             segmentId: payload?.groupId,
             metricPeriod: item?.metricPeriod,
@@ -496,8 +496,11 @@ export const useGroups = () => {
               item?.metricValue && !_.isEmpty(item?.metricValue)
                 ? item?.metricValue
                 : `${item?.valueFrom},${item?.valueTo}`,
-            sequence: item?.sequence,
-            groupOperator: item?.groupOperator ?? 'AND',
+            sequence: index + 1,
+            groupOperator:
+              payload?.segmentRules?.length === index + 1
+                ? payload?.segmentRules[index - 1]?.groupOperator
+                : (item?.groupOperator ?? 'AND'),
             metricId: item?.metricId,
           })) ?? [],
       },

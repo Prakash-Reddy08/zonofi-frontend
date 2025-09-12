@@ -5,7 +5,12 @@ import {
   FunnelTypeEnum,
   useGrowDashboardView,
 } from '../hooks/use-grow-dashboard-view';
-import { LoadingSpinner, SHARED_PNGS, WarningModal } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  WarningModal,
+} from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
 import {
   CreateGroupDrawer,
@@ -13,13 +18,23 @@ import {
 } from '@zonofi/commerce-groups-stack';
 import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
 import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
+import { GrowFilters } from '../grow-filters/grow-filters';
+import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
 interface GrowDashboardMarketingViewProps {
   id: string;
+  funnelsData: CustomerFunnelResponse['data']['funnels'];
+  setToastState: React.Dispatch<
+    React.SetStateAction<{
+      isOpen: boolean;
+      message: string;
+      type: 'success' | 'failure';
+    }>
+  >;
 }
 
 export const GrowDashboardMarketingView: React.FC<
   GrowDashboardMarketingViewProps
-> = ({ id }) => {
+> = ({ id, funnelsData, setToastState }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -27,9 +42,12 @@ export const GrowDashboardMarketingView: React.FC<
     groupMetadata,
     onDragEnd,
     loadMoreGroupMembers,
+    remainingFunnelGroups,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
+    funnelsData,
+    setToastState,
   });
   const {
     createGroupDrawerState,
@@ -47,6 +65,7 @@ export const GrowDashboardMarketingView: React.FC<
     warningModal,
     addGroupDrawerData,
     setAddGroupDrawerData,
+    onCreateNewGroup,
   } = useGrowDashboardDrawers({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
@@ -58,6 +77,27 @@ export const GrowDashboardMarketingView: React.FC<
 
   return (
     <>
+      <GrowFilters
+        statuses={
+          getGroupAPIResponse?.data?.data?.available_filters?.statuses || []
+        }
+        teamMembers={
+          getGroupAPIResponse?.data?.data?.available_filters?.team_members || []
+        }
+        tags={getGroupAPIResponse?.data?.data?.available_filters?.tags || []}
+        onAddGroup={() => {
+          setAddGroupDrawerData({
+            open: true,
+            id: id,
+          });
+        }}
+        onEditWorkflow={() => {
+          setWorkFlowDrawerData({
+            open: true,
+            id,
+          });
+        }}
+      />
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
           {(provided) => (
@@ -72,6 +112,7 @@ export const GrowDashboardMarketingView: React.FC<
                   id={data.id}
                   categoryName={data?.name}
                   index={index}
+                  emoji={data?.icon}
                   onLoadMore={loadMoreGroupMembers}
                   getKebabMenuOptions={getKebabMenuOptions}
                 >
@@ -85,20 +126,40 @@ export const GrowDashboardMarketingView: React.FC<
                           key={data.id}
                           data={data}
                           index={index}
+                          groupsData={
+                            getGroupAPIResponse?.data?.data?.groups || []
+                          }
+                          remainingFunnelGroups={remainingFunnelGroups}
                         />
                       ))}
-                      <div className="grow-dashboard-load-more-btn">
-                        {groupMetadata[data.id]?.isFetchingNew ? (
-                          <LoadingSpinner size={'small'} />
-                        ) : (
-                          'Load more... (20 remaining)'
+                      {(groupMembersData[data.id] || []).length > 0 &&
+                        groupMetadata[data.id]?.pageNo <
+                          (groupMetadata[data.id]?.totalPages || 0) && (
+                          <div
+                            className="grow-dashboard-load-more-btn"
+                            onClick={() => loadMoreGroupMembers(data.id)}
+                          >
+                            {groupMetadata[data.id]?.isFetchingNew ? (
+                              <LoadingSpinner size={'small'} />
+                            ) : (
+                              `Load more... (${
+                                (groupMetadata[data.id]?.totalCount || 0) -
+                                (groupMetadata[data.id]?.endRecord || 0)
+                              } remaining)`
+                            )}
+                          </div>
                         )}
-                      </div>
                     </>
                   )}
                 </GrowDashboardGroupContainer>
               ))}
               {provided.placeholder}
+              <div
+                className="grow-dashboard-categories-container-add-group"
+                onClick={onCreateNewGroup}
+              >
+                <img src={SHARED_SVGS.AddCircleIcon} alt="" /> Add New Group
+              </div>
             </div>
           )}
         </Droppable>

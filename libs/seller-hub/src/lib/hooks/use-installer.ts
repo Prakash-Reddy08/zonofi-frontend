@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -8,7 +8,7 @@ interface BeforeInstallPromptEvent extends Event {
 export function useInstaller() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
-  const [canInstall, setCanInstall] = useState(false);
+  const canInstallRef = useRef(false);
   const [platform, setPlatform] = useState('unknown'); // ios | chromium | firefox | standalone | unsupported
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export function useInstaller() {
 
     if (isStandalone) {
       setPlatform('standalone');
-      setCanInstall(false);
+      canInstallRef.current = false;
       return;
     }
 
@@ -36,7 +36,7 @@ export function useInstaller() {
       const handleBeforeInstallPrompt = (e: Event) => {
         e.preventDefault();
         setDeferredPrompt(e as BeforeInstallPromptEvent);
-        setCanInstall(true);
+        canInstallRef.current = true;
         setPlatform('chromium');
       };
 
@@ -51,18 +51,18 @@ export function useInstaller() {
 
     if (isFirefox) {
       setPlatform('firefox');
-      setCanInstall(true); // Show custom guide
+      canInstallRef.current = true; // Show custom guide
       return;
     }
 
     if (isIos) {
       setPlatform('ios');
-      setCanInstall(true); // Show custom guide
+      canInstallRef.current = true; // Show custom guide
       return;
     }
 
     setPlatform('unsupported');
-    setCanInstall(false);
+    canInstallRef.current = false;
     return;
   }, []);
 
@@ -71,7 +71,7 @@ export function useInstaller() {
     deferredPrompt.prompt();
     const choice = await deferredPrompt.userChoice;
     setDeferredPrompt(null);
-    setCanInstall(false);
+    canInstallRef.current = false;
     return choice;
   };
 
@@ -92,7 +92,7 @@ export function useInstaller() {
   };
 
   return {
-    canInstall,
+    canInstall: canInstallRef.current,
     handleInstall,
   };
 }

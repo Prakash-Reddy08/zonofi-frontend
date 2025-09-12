@@ -1707,7 +1707,7 @@ export interface ProductTitle {
 export interface UpdateOrderRequest {
   workspaceId: string;
   body: {
-    orderId?: string;
+    orderId?: number | string;
     customerId: string;
     lines?: UpdatedLine[];
     notes?: Record<string, any>;
@@ -1726,9 +1726,11 @@ export enum ActionIntention {
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
+  orderId?: number;
+  customerId?: string;
   quantity: number;
   orderLineId?: number;
-  unitPrice?: number;
+  unitPrice?: number | null | string;
   discount?: number;
   discountType?: DiscountType;
   operator?: 'minus' | 'add';

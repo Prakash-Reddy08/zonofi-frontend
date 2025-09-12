@@ -14,6 +14,7 @@ import {
   DiscountType,
   POLineData,
   SelectedLine,
+  UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import {
   DiscountDetailsBelowSKU,
@@ -527,6 +528,14 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
         <OrderNoteDisplay
           orderNoteData={orderNotes}
           customerId={customerId}
+          lines={productsInCart?.map(
+            (line) =>
+              ({
+                quantity: line?.quantity,
+                productVariantId: line?.productVariantId,
+                unitPrice: line?.unitPrice,
+              }) as UpdatedLine
+          )}
           shippingAddress={shippingAddress}
         />
       )}

@@ -179,6 +179,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           '2',
         slabs: scheme?.slabs,
         customersRes: data?.customersRes ? data?.customersRes : [],
+        segments: scheme?.product?.segments ?? [],
         schemeappliedStatus:
           (scheme?.cfaResponse ?? [])?.length > 0
             ? 'SelectedCfa'
