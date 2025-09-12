@@ -248,8 +248,8 @@ export const ProductsScreen: React.FC = () => {
               getProductStatus && getProductStatus.length > 0
                 ? ''
                 : searchActive
-                  ? 'products-screen-header-padded'
-                  : ''
+                ? 'products-screen-header-padded'
+                : ''
             } `}
           >
             <CustomHeader
@@ -316,6 +316,7 @@ export const ProductsScreen: React.FC = () => {
                   ListInputItemOptions.activeStatus,
                   ListInputItemOptions.divisions,
                   ListInputItemOptions.categories,
+                  ListInputItemOptions.ProductSegments,
                   // ListInputItemOptions.collections,
                   // ListInputItemOptions.cfaInventory,
                   // ListInputItemOptions.stockLevel,

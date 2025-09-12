@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  overflow: auto;
   width: 100%;
 
   &-item {
@@ -16,14 +17,26 @@
     border-bottom: 1px solid #f0f0f0;
     cursor: pointer;
 
+    &:hover {
+      background-color: #ebf6fd;
+    }
+
     &.selected {
       background-color: #ebf6fd;
       border: 1px solid #32a7e8;
     }
 
-    &-checkbox {
+    .checked-radio-icon {
       width: 20px;
       height: 20px;
+      fill: #32a7e8;
+      flex-shrink: 0;
+    }
+
+    .unchecked-radio-icon {
+      width: 20px;
+      height: 20px;
+      fill: #8C8C8C;
       flex-shrink: 0;
     }
 

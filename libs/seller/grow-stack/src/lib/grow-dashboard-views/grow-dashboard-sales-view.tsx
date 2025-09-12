@@ -24,10 +24,18 @@ import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
 interface GrowDashboardSalesViewProps {
   id: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
+  setToastState: React.Dispatch<
+    React.SetStateAction<{
+      isOpen: boolean;
+      message: string;
+      type: 'success' | 'failure';
+    }>
+  >;
 }
 export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
   id,
   funnelsData,
+  setToastState,
 }) => {
   const {
     getGroupAPIResponse,
@@ -41,6 +49,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
     funnelsData,
+    setToastState,
   });
   const {
     createGroupDrawerState,
@@ -63,8 +72,17 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
   });
-  if (!items.length) {
-    return null;
+  if (getGroupAPIResponse?.isFetching) {
+    return (
+      <div
+        style={{
+          alignSelf: 'center',
+          justifySelf: 'center',
+        }}
+      >
+        <LoadingSpinner size={'large'} />
+      </div>
+    );
   }
 
   return (
@@ -105,6 +123,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                   categoryName={data?.name}
                   index={index}
                   onLoadMore={loadMoreGroupMembers}
+                  emoji={data?.icon}
                   getKebabMenuOptions={getKebabMenuOptions}
                 >
                   {getGroupAPIResponse?.isFetching ||
@@ -123,13 +142,23 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                           remainingFunnelGroups={remainingFunnelGroups}
                         />
                       ))}
-                      <div className="grow-dashboard-load-more-btn">
-                        {groupMetadata[data.id]?.isFetchingNew ? (
-                          <LoadingSpinner size={'small'} />
-                        ) : (
-                          'Load more... (20 remaining)'
+                      {(groupMembersData[data.id] || []).length > 0 &&
+                        groupMetadata[data.id]?.pageNo <
+                          (groupMetadata[data.id]?.totalPages || 0) && (
+                          <div
+                            className="grow-dashboard-load-more-btn"
+                            onClick={() => loadMoreGroupMembers(data.id)}
+                          >
+                            {groupMetadata[data.id]?.isFetchingNew ? (
+                              <LoadingSpinner size={'small'} />
+                            ) : (
+                              `Load more... (${
+                                (groupMetadata[data.id]?.totalCount || 0) -
+                                (groupMetadata[data.id]?.endRecord || 0)
+                              } remaining)`
+                            )}
+                          </div>
                         )}
-                      </div>
                     </>
                   )}
                 </GrowDashboardGroupContainer>

@@ -73,8 +73,8 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
           userType === null
             ? 'Team Owner'
             : userType === 'M'
-              ? 'Member'
-              : userType
+            ? 'Member'
+            : userType
         } • ${teamMemberRole?.[0]?.title}`,
         isSelected: selectedTeamMember?.id === id,
         onPress: () => {
@@ -105,9 +105,14 @@ export const AssignTeamMemberDrawer: React.FC<AssignTeamMemberDrawerProps> = ({
       className="grow-dashboard-add-group"
     >
       <div className="assign-team-member-header">
-        <span className="primary-font-semibold seller-font-size-medium">
-          Assign Team Member
-        </span>
+        <div className="assign-team-member-header-info">
+          <span className="assign-team-member-header-info-header primary-font-semibold seller-font-size-medium">
+            Assign Team Member
+          </span>
+          <span className="assign-team-member-header-info-description primary-font-regular seller-font-size-small">
+            Choose the owner and watchers to the conversation
+          </span>
+        </div>
         <img
           src={SHARED_SVGS.CloseCrossIcon}
           alt="close drawer icon"

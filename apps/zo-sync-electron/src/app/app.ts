@@ -1414,6 +1414,8 @@ export default class App {
           isSyncLedger,
           isSyncCfa,
           isSyncDivisions,
+          isSyncTrialBalance,
+          isSyncOrderInbound,
         } = savedPreferences?.settings || {};
 
         const masterSyncMap = {
@@ -1424,6 +1426,8 @@ export default class App {
           LEDGER_DETAILS: isSyncLedger,
           CFA_MASTER: isSyncCfa,
           DIVISION_MASTER: isSyncDivisions,
+          TRIALBALANCE_MASTER: isSyncTrialBalance,
+          ORDER_INBOUND: isSyncOrderInbound,
         };
 
         for (const file of allFiles) {
@@ -1437,6 +1441,8 @@ export default class App {
           const isLedgerFile = /ledger/i.test(file);
           const isCfaFile = /cfa/i.test(file);
           const isDivisionFile = /division/i.test(file);
+          const isTrialBalanceFile = /trial_?balance/i.test(file);
+          const isSyncOrderInboundFile = /order_?inbound/i.test(file);
 
           const shouldIncludeFile =
             (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
@@ -1445,7 +1451,9 @@ export default class App {
             (masterSyncMap['INVOICE_INBOUND'] && isInvoiceFile) ||
             (masterSyncMap['LEDGER_DETAILS'] && isLedgerFile) ||
             (masterSyncMap['CFA_MASTER'] && isCfaFile) ||
-            (masterSyncMap['DIVISION_MASTER'] && isDivisionFile);
+            (masterSyncMap['DIVISION_MASTER'] && isDivisionFile) ||
+            (masterSyncMap['TRIALBALANCE_MASTER'] && isTrialBalanceFile) ||
+            (masterSyncMap['ORDER_INBOUND'] && isSyncOrderInboundFile);
 
           if (!shouldIncludeFile) continue;
 
@@ -1477,8 +1485,8 @@ export default class App {
                 ext === '.csv'
                   ? 'text/csv'
                   : ext === '.xls' || ext === '.xlsx'
-                    ? 'application/vnd.ms-excel'
-                    : 'unknown';
+                  ? 'application/vnd.ms-excel'
+                  : 'unknown';
 
               return {
                 fileName: file,
@@ -1518,6 +1526,8 @@ export default class App {
           isSyncLedger: savedPreferences?.settings?.isSyncLedger,
           isSyncCfa: savedPreferences?.settings?.isSyncCfa,
           isSyncDivisions: savedPreferences?.settings?.isSyncDivisions,
+          isSyncTrialBalance: savedPreferences?.settings?.isSyncTrialBalance,
+          isSyncOrderInbound: savedPreferences?.settings?.isSyncOrderInbound,
           isAll: savedPreferences?.settings?.isAll,
         };
 
@@ -1542,6 +1552,8 @@ export default class App {
             isSyncLedger: ['ledger', 'ledgers'],
             isSyncCfa: ['cfa', 'cfas'],
             isSyncDivisions: ['division', 'divisions'],
+            isSyncTrialBalance: ['Trial_Balance', 'trial_balance'],
+            isSyncOrderInbound: ['Order_Inbound', 'order_inbound'],
           };
 
           files = files.filter((file) => {
@@ -1598,7 +1610,6 @@ export default class App {
           try {
             renameSync(filePath, newPath);
             console.log(`Moved file: ${file} → ${newFileName}`);
-            console.log(`Hellloooooo file: ${file} → ${newFileName}`);
           } catch (error) {
             console.error(`Error moving file ${file}:`, error);
           }

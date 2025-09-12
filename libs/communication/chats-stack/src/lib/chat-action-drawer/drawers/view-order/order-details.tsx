@@ -22,6 +22,7 @@ import {
   useCancelOrderMutation,
   SchemaFields,
   useGetIsUserPermitted,
+  UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import { OrderRawData } from './order-raw-data';
 import { ProductCard } from './product-card';
@@ -345,6 +346,14 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     otherDetails: (
       <OrderNoteDisplay
         orderNoteData={data?.notes as SchemaFields}
+        lines={data?.lines?.map(
+          (line) =>
+            ({
+              quantity: line?.quantity,
+              productVariantId: line?.productVariantId,
+              unitPrice: line?.price,
+            } as UpdatedLine)
+        )}
         shippingAddress={data?.shippingAddress || {}}
       />
     ),
@@ -450,7 +459,9 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
             {tabs.map((tab, index) => (
               <span
                 key={index}
-                className={`tab ${selectedTab === tab ? 'selected' : ''} comms-font-size-regular`}
+                className={`tab ${
+                  selectedTab === tab ? 'selected' : ''
+                } comms-font-size-regular`}
                 onClick={() => setSelectedTab(tab)}
                 style={{
                   ...theme.fontConfig.semiBold,

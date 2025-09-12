@@ -1,5 +1,5 @@
 import { CustomerData, CustomerSchemeSummary } from '../customers';
-import { ProductVariants } from '../products';
+import { ProductSegment, ProductVariants } from '../products';
 import { Location } from '../cfa';
 
 export interface CreateSchemeDiscountRequest {
@@ -140,6 +140,7 @@ export interface SchemeProduct {
   maxOrderQty: number;
   qtyMultiplier: number;
   assetUrl: string;
+  segments: ProductSegment[];
   facets?: {
     facetName: string;
     facetValue: string;
@@ -257,6 +258,7 @@ export interface GetScheme {
   mrp: number | string | null;
   upc: any;
   category?: string;
+  segments?: ProductSegment[];
   maximumQty: number | string;
   freeQty?: string;
   cfaDetails: SchemeCfaData[];

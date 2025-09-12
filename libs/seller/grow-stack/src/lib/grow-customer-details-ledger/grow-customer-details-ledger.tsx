@@ -1,96 +1,48 @@
 import { Skeleton } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
-import {
-  CustomerSearchResponse,
-  getWorkspaceId,
-  useAppSelector,
-  useLazyGetLedgerTrailBalanceSummaryQuery,
-} from '@zonofi/seller-rtk-store';
-import React, { useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { useGrowCustomerDetailsLedger } from './use-grow-customer-details-ledger';
+import { GrowCustomerDetailsLedgerLifecycle } from './grow-customer-details-ledger-lifecycle';
 
 export const GrowCustomerDetailsLedger: React.FC<{
   customerData: CustomerSearchResponse;
   isLoading: boolean;
-}> = ({ customerData, isLoading }) => {
-  const [params] = useSearchParams();
-  const customerId = params?.get('id');
-
-  const workspaceId = useAppSelector(getWorkspaceId);
-
-  const [fetchLedgerSummaryAPI, fetchLedgerSummaryAPIResponse] =
-    useLazyGetLedgerTrailBalanceSummaryQuery();
-
-  const isLoadingLedger = useMemo(
-    () =>
-      fetchLedgerSummaryAPIResponse?.isLoading ||
-      fetchLedgerSummaryAPIResponse?.isFetching,
-    [fetchLedgerSummaryAPIResponse]
-  );
-
-  const infoMap = useMemo(
-    () => [
-      {
-        label: 'Contact Name',
-        value: customerData?.name || '-',
-      },
-      {
-        label: 'Phone No.',
-        value:
-          (customerData?.invite?.phone &&
-            `+91 ${customerData?.invite?.phone?.slice(3)}`) ||
-          '-',
-      },
-      {
-        label: 'Email ID',
-        value: customerData?.email || '-',
-      },
-    ],
-    [customerData]
-  );
-
-  const ledgerMap = useMemo(() => {
-    return {
-      credit: customerData?.grossCreditLimit,
-      openingBal: fetchLedgerSummaryAPIResponse?.data?.openingBalance,
-      outStandingBalance: fetchLedgerSummaryAPIResponse?.data?.netBalance,
-    };
-  }, []);
-
-  useEffect(() => {
-    fetchLedgerSummaryAPI({
-      inviteId: customerId || '',
-      startDate: '',
-      endDate: '',
-      sellerWorkspaceId: workspaceId,
-    });
-  }, []);
+  updateCustomerDetails: (key: string, val: any) => void;
+}> = ({ customerData, isLoading, updateCustomerDetails }) => {
+  const { ledgerMap, infoMap, isLoadingLedger } = useGrowCustomerDetailsLedger({
+    customerData,
+  });
 
   return (
     <div className="grow-customer-details-container grow-customer-details-ledger">
       <div className="grow-customer-details-ledger-details primary-font-semibold">
         <div className="grow-customer-details-ledger-details-container">
-          <span className="seller-font-size-small grow-customer-details-grey-color">
+          <span className="seller-font-size-regular grow-customer-details-grey-color">
             Credit Limit
           </span>
           {isLoading ? (
             <Skeleton animation="wave" variant="text" width={50} height={18} />
           ) : (
-            <span>{getFormattedAmount(ledgerMap?.credit ?? 0)}</span>
+            <span className="seller-font-size-subheading">
+              {getFormattedAmount(ledgerMap?.credit ?? 0)}
+            </span>
           )}
         </div>
         <div className="grow-customer-details-ledger-details-container">
-          <span className="seller-font-size-small grow-customer-details-grey-color">
+          <span className="seller-font-size-regular grow-customer-details-grey-color">
             Opening Balance
           </span>
           {isLoadingLedger ? (
             <Skeleton animation="wave" variant="text" width={50} height={18} />
           ) : (
-            <span>{getFormattedAmount(ledgerMap?.openingBal ?? 0)}</span>
+            <span className="seller-font-size-subheading">
+              {getFormattedAmount(ledgerMap?.openingBal ?? 0)}
+            </span>
           )}
         </div>
         <div className="grow-customer-details-ledger-details-container">
-          <span className="seller-font-size-small grow-customer-details-grey-color">
+          <span className="seller-font-size-regular grow-customer-details-grey-color">
             {ledgerMap?.outStandingBalance && ledgerMap?.outStandingBalance > 0
               ? 'To Receive'
               : 'To Pay'}
@@ -98,7 +50,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
           {isLoadingLedger ? (
             <Skeleton animation="wave" variant="text" width={50} height={18} />
           ) : (
-            <span>
+            <span className="seller-font-size-subheading">
               {getFormattedAmount(ledgerMap?.outStandingBalance ?? 0)}
             </span>
           )}
@@ -126,16 +78,27 @@ export const GrowCustomerDetailsLedger: React.FC<{
                   />
                 ) : (
                   <input
-                    name={i?.label}
+                    name={i?.name}
                     value={i?.value}
-                    disabled
+                    disabled={i?.disable}
                     className="primary-font-regular seller-font-size-regular"
+                    onChange={(e) =>
+                      updateCustomerDetails(i?.name, e?.target?.value)
+                    }
                   />
                 )}
               </div>
             );
           })}
         </div>
+      </div>
+
+      <div className="grow-customer-details-info">
+        <span className="seller-font-size-regular primary-font-semibold grow-customer-details-grey-color">
+          Customer Lifecycle Group
+        </span>
+        <div className="grow-customer-details-divider" />
+        <GrowCustomerDetailsLedgerLifecycle customerData={customerData} />
       </div>
     </div>
   );

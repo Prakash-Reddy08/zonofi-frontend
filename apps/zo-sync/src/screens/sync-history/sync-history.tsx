@@ -155,7 +155,9 @@ export const Synchistory: React.FC = () => {
                 }
               >
                 <button
-                  className={`sync-now-btn ${isSyncing && 'sync-now-btn-disabled'}`}
+                  className={`sync-now-btn ${
+                    isSyncing && 'sync-now-btn-disabled'
+                  }`}
                   onClick={syncNow}
                   type="button"
                   disabled={isSyncing}
@@ -168,18 +170,20 @@ export const Synchistory: React.FC = () => {
             {erpSystemCode === 'CUSTOM' && (
               <ToolTip
                 title={
-                  isSyncing
+                  isOrder
                     ? 'Exporting in progress, please wait...'
                     : 'Click to Export Sales Orders'
                 }
               >
                 <button
-                  className={`sync-now-btn ${isOrder && 'sync-now-btn-disabled'}`}
+                  className={`sync-now-btn ${
+                    isOrder && 'sync-now-btn-disabled'
+                  }`}
                   onClick={() => SyncOrderCustom(true)}
                   type="button"
                   disabled={isOrder}
                 >
-                  {isSyncing ? 'Exporting Order...' : 'Export Order'}
+                  {isOrder ? 'Exporting Order...' : 'Export Order'}
                 </button>
               </ToolTip>
             )}

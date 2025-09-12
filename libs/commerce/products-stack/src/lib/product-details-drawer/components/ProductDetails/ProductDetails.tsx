@@ -113,7 +113,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     () =>
       getForSpecificCustomer
         ? getCustomerProductResponse.data?.products?.[0].productVariants?.[0]
-        : (data?.products?.[0]?.productVariants?.[0] ?? null),
+        : data?.products?.[0]?.productVariants?.[0] ?? null,
     [
       getForSpecificCustomer,
       getCustomerProductResponse.data?.products,
@@ -174,6 +174,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     MRP: productDetails?.MRP
       ? `₹${formatCurrency((productDetails.MRP / 100).toFixed(2))}`
       : '-',
+    segments: productDetails?.segments || [],
     promotions: productDetails?.promotions,
     collections: productDetails?.collections,
     boxQuantity: productDetails?.caseSize?.toString() || '-',

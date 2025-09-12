@@ -18,11 +18,14 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
 
   const {
     conversationsData,
-    onScroll,
-    lastItemRef,
+    closedConversationsData,
     loadMoreData,
     hasMoreData,
     isLoading,
+    isLoadingClosed,
+    chips,
+    loadMoreDataClosed,
+    hasMoreDataClosed,
   } = useGetConversationList({ customerId });
 
   const {
@@ -57,6 +60,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
         <div className="grow-customer-details-body-left">
           <GrowCustomerDetailsLedger
             customerData={customerData}
+            updateCustomerDetails={updateCustomerDetails}
             isLoading={
               getCustomerDetailsAPIResponse?.isLoading ||
               getCustomerDetailsAPIResponse?.isFetching
@@ -82,43 +86,32 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           ) : (
             <>
               <div className="grow-customer-details-body-right-conversations-container">
-                <span className="primary-font-semibold seller-font-size-medium">
+                <span className="primary-font-semibold seller-font-size-sub-heading">
                   All Conversations
                 </span>
-                {conversationsData?.length > 0 ? (
-                  <GrowCustomerDetailsConversationsList
-                    data={conversationsData}
-                    onScroll={onScroll}
-                    setShowCustomerConversations={setShowCustomerConversations}
-                    setConversationId={setConversationId}
-                    lastItemRef={lastItemRef}
-                    loadMoreData={loadMoreData}
-                    hasMoreData={hasMoreData}
-                    isLoading={isLoading}
-                  />
-                ) : (
-                  <EmptyConversation />
-                )}
+                <GrowCustomerDetailsConversationsList
+                  data={conversationsData}
+                  setShowCustomerConversations={setShowCustomerConversations}
+                  setConversationId={setConversationId}
+                  loadMoreData={loadMoreData}
+                  hasMoreData={hasMoreData}
+                  isLoading={isLoading}
+                  chips={chips}
+                  showFilters={true}
+                />
               </div>
               <div className="grow-customer-details-body-right-conversations-container">
-                <span className="primary-font-semibold seller-font-size-medium">
+                <span className="primary-font-semibold seller-font-size-sub-heading">
                   Closed Conversations
                 </span>
-                {conversationsData?.filter((data) => data?.status === 'Close')
-                  .length > 0 ? (
-                  <GrowCustomerDetailsConversationsList
-                    data={conversationsData?.filter(
-                      (data) => data?.status === 'Close'
-                    )}
-                    onScroll={onScroll}
-                    setShowCustomerConversations={setShowCustomerConversations}
-                    setConversationId={setConversationId}
-                    lastItemRef={lastItemRef}
-                    loadMoreData={loadMoreData}
-                  />
-                ) : (
-                  <EmptyConversation />
-                )}
+                <GrowCustomerDetailsConversationsList
+                  data={closedConversationsData}
+                  setShowCustomerConversations={setShowCustomerConversations}
+                  setConversationId={setConversationId}
+                  hasMoreData={hasMoreDataClosed}
+                  isLoading={isLoadingClosed}
+                  loadMoreData={loadMoreDataClosed}
+                />
               </div>
             </>
           )}

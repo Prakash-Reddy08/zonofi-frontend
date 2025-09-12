@@ -250,9 +250,9 @@ export const Mapping: React.FC<MappingProps> = ({
         master: selectedMaster.endsWith('Beat Plan')
           ? codeToMaster['BeatPlan']
           : selectedMaster.startsWith('Trial')
-            ? codeToMaster['TrialBalance']
-            : // @ts-ignore
-              codeToMaster[selectedMaster?.split(' ')?.[0]],
+          ? codeToMaster['TrialBalance']
+          : // @ts-ignore
+            codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {
@@ -339,7 +339,11 @@ export const Mapping: React.FC<MappingProps> = ({
       setError(false);
 
       const combinedOptions = [
-        ...(columnMapping ? Object.values(columnMapping) : []),
+        ...(columnMapping ? Object.values(columnMapping) : []).filter(
+          (item) => {
+            return typeof item !== 'object';
+          }
+        ),
         ...(fileColumnNames ? fileColumnNames : []),
       ];
 

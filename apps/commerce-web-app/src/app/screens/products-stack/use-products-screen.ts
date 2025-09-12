@@ -478,6 +478,7 @@ export const useProductScreen = ({ extraComponents }) => {
           ?.filter((x) => x.selected)
           .map((x) => x.id),
         categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+        segmentIds: getSelectedIds(ListInputItemOptions.ProductSegments),
         cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
         schemeType: selectedSchemes
           ?.filter((x) => x.selected)
@@ -621,6 +622,7 @@ export const useProductScreen = ({ extraComponents }) => {
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         categoryCodes: getSelectedIds(ListInputItemOptions.categories),
+        segmentIds: getSelectedIds(ListInputItemOptions.ProductSegments),
         statusFilter: selectedStatus
           ?.filter((x) => x.selected)
           .map((x) => x.id)
@@ -730,8 +732,8 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedTab === 1
       ? ['search']
       : cfaView
-        ? ['search', 'filter', 'other', 'break', 'pagination']
-        : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
+      ? ['search', 'filter', 'other', 'break', 'pagination']
+      : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
   const onViewUploadStatus = () => {
     navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
   };
