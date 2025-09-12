@@ -72,13 +72,26 @@ export interface CustomerFunnelGroupsRequest {
   };
 }
 export interface UpdateCustomerFunnelGroupRequest {
-  funnelId: string;
   body: {
-    sequence: number;
-    groupId: string;
+    action: string;
+    data: {
+      funnelId: string;
+      groups: {
+        groupId: string;
+        sequence: number;
+      }[];
+    };
   };
   params: {
     sellerWorkspaceId: string;
+  };
+}
+export interface UpdateCustomerFunnelGroupResponse {
+  success: boolean;
+  message: string;
+  data: {
+    funnelId: string;
+    updatedAt: string;
   };
 }
 
@@ -170,5 +183,16 @@ export interface FunnelGroupCustomerConversationsRequest {
     limit?: number;
     sort_by?: string;
     sort_order?: string;
+  };
+}
+export interface MoveCustomerToDifferentGroupResponse {}
+export interface MoveCustomerToDifferentGroupRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    fromGroupId: string;
+    toGroupId: string;
+    customerIds: string[];
   };
 }

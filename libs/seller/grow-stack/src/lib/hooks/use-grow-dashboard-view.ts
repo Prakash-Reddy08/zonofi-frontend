@@ -188,26 +188,65 @@ export const useGrowDashboardView = ({
   const handleDragEnd = useCallback(
     async (sourceIndex: number, destinationIndex: number) => {
       const newItems = Array.from(items);
+      const tempItems = Array.from(items);
       const [reorderedItem] = newItems.splice(sourceIndex, 1);
       newItems.splice(destinationIndex, 0, reorderedItem);
 
       setItems(newItems);
 
-      // try {
-      //   await updateCustomerFunnelGroupAPI({
-      //     funnelId: id,
-      //     body: {
-      //       groupId: reorderedItem.groupId,
-      //       sequence: destinationIndex + 1,
-      //     },
-      //     params: {
-      //       sellerWorkspaceId: workspaceId,
-      //     },
-      //   }).unwrap();
-      // } catch (error) {
-      //   console.error('Failed to update group order:', error);
-      //   setItems(items);
-      // }
+      try {
+        const data = await updateCustomerFunnelGroupAPI({
+          body: {
+            action: 'reorder_groups',
+            data: {
+              funnelId,
+              groups: tempItems.map((item, index) => {
+                if (index === sourceIndex) {
+                  return {
+                    sequence: tempItems[destinationIndex]?.sequence,
+                    groupId: item.id,
+                  };
+                } else if (index === destinationIndex) {
+                  return {
+                    sequence: tempItems[sourceIndex]?.sequence,
+                    groupId: item.id,
+                  };
+                }
+                return {
+                  sequence: item.sequence,
+                  groupId: item.id,
+                };
+              }),
+            },
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        }).unwrap();
+        if (!data.success) {
+          setItems(tempItems);
+          setItems(tempItems);
+          setToastState({
+            isOpen: true,
+            message: 'Failed to rearranged tabs',
+            type: 'success',
+          });
+          return;
+        }
+        setToastState({
+          isOpen: true,
+          message: 'Tabs rearranged successfully',
+          type: 'success',
+        });
+      } catch (error) {
+        console.error('Failed to update group order:', error);
+        setItems(tempItems);
+        setToastState({
+          isOpen: true,
+          message: 'Failed to rearranged tabs',
+          type: 'success',
+        });
+      }
     },
     [items, funnelId]
   );
