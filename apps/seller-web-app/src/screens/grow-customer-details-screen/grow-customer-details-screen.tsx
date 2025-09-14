@@ -40,6 +40,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     onConversationBackClick,
     setShowCustomerConversations,
     setConversationId,
+    setShippingAddressSameAsPhysical,
   } = useGrowCustomerDetailsScreen();
 
   return (
@@ -75,6 +76,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
               getCustomerDetailsAPIResponse?.isLoading ||
               getCustomerDetailsAPIResponse?.isFetching
             }
+            setShippingAddressSameAsPhysical={setShippingAddressSameAsPhysical}
           />
         </div>
         <div className="grow-customer-details-body-right">

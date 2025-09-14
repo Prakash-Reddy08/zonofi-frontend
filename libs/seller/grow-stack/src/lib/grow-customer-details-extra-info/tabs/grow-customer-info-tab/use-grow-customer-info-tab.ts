@@ -1,6 +1,7 @@
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
+import { key } from 'localforage';
 import { camelCase, startCase } from 'lodash';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 export const useGrowCustomerInfoTab = ({
   customerData,
@@ -89,7 +90,7 @@ export const useGrowCustomerInfoTab = ({
         name: key,
       })) || []),
       {
-        label: 'PinCode',
+        label: 'Pincode',
         value: customerData?.postalCode || '',
         name: 'postalCode',
       },
@@ -101,12 +102,12 @@ export const useGrowCustomerInfoTab = ({
       {
         label: 'State',
         value: customerData?.stateDetails?.name || '',
-        name: 'state',
+        name: 'name',
       },
       {
         label: 'Country Code',
-        value: customerData?.countryCode || '',
-        name: 'countryCode',
+        value: customerData?.countryId || '',
+        name: 'countryId',
       },
     ],
     [customerData]
@@ -155,6 +156,23 @@ export const useGrowCustomerInfoTab = ({
         return;
     }
   };
+
+  useEffect(() => {
+    if (customerData && customerData?.shippingAddress) {
+      let defaultShippingAddress = true;
+      Object.entries(customerData?.shippingAddress)
+        ?.filter(([key, val]) => key !== 'countryCode')
+        ?.forEach(([key, val]) => {
+          if (val && val?.length > 0) {
+            defaultShippingAddress = false;
+            return;
+          }
+        });
+      if (defaultShippingAddress) {
+        setShowShippingAddress(false);
+      }
+    }
+  }, [customerData?.shippingAddress]);
 
   return {
     otherDetails1,
