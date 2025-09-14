@@ -54,7 +54,7 @@ export const useGrowCustomerDetailsScreen = () => {
         shippingAddress: customerData?.shippingAddress,
         postalCode: customerData?.postalCode,
         languageCode: customerData?.languageCode,
-        countryCode: customerData?.countryCode,
+        countryId: customerData?.countryId,
         cityName: customerData?.cityName,
       },
     };
@@ -83,25 +83,44 @@ export const useGrowCustomerDetailsScreen = () => {
   };
 
   const updateCustomerDetails = (key: string, val: any, key2?: string) => {
-    console.log('key, val, key2: ', key, val, key2);
     setCustomerData((prevData) => {
-      return key2
-        ? key2 === 'address1' || key2 === 'address2'
-          ? {
-              ...prevData,
-              physicalAddress: {
-                ...prevData?.physicalAddress,
-                [key]: val,
-              },
-            }
-          : {
-              ...prevData,
-              [key2]: { ...prevData[key2], [key]: val },
-            }
-        : {
+      if (key2) {
+        if (key2 === 'address1' || key2 === 'address2')
+          return {
             ...prevData,
-            [key]: val,
+            physicalAddress: {
+              ...prevData?.physicalAddress,
+              [key]: val,
+            },
           };
+        else
+          return {
+            ...prevData,
+            [key2]: { ...prevData[key2], [key]: val },
+          };
+      } else {
+        return {
+          ...prevData,
+          [key]: val,
+        };
+      }
+    });
+  };
+
+  const setShippingAddressSameAsPhysical = () => {
+    setCustomerData((prevData) => {
+      return {
+        ...prevData,
+        shippingAddress: {
+          ...prevData?.shippingAddress,
+          city: prevData?.cityName,
+          countryCode: prevData?.countryId,
+          pincode: prevData?.postalCode,
+          state: prevData?.stateDetails?.name,
+          shippingAddress1: prevData?.physicalAddress?.address1 ?? '',
+          shippingAddress2: prevData?.physicalAddress?.address2 ?? '',
+        },
+      };
     });
   };
 
@@ -166,5 +185,6 @@ export const useGrowCustomerDetailsScreen = () => {
     onConversationBackClick,
     setShowCustomerConversations,
     setConversationId,
+    setShippingAddressSameAsPhysical,
   };
 };

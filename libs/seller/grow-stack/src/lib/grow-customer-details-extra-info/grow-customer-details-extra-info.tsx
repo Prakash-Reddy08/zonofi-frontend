@@ -14,12 +14,14 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
   isLoading: boolean;
   isLoadingSave: boolean;
   onSave: () => void;
+  setShippingAddressSameAsPhysical?: () => void;
 }> = ({
   customerData,
   updateCustomerDetails,
   isLoading,
   onSave,
   isLoadingSave,
+  setShippingAddressSameAsPhysical = () => {},
 }) => {
   const [value, setValue] = React.useState(0);
 
@@ -44,6 +46,7 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
           isLoading={isLoading}
           onSave={onSave}
           isLoadingSave={isLoadingSave}
+          setShippingAddressSameAsPhysical={setShippingAddressSameAsPhysical}
         />
       )}
       {value === 1 && <GrowCustomerOrders />}

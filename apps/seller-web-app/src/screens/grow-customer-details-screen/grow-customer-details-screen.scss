@@ -138,6 +138,11 @@
       padding: 3px 5px;
       align-items: center;
       gap: 10px;
+
+      &-span {
+        color: #000000;
+        white-space: nowrap;
+      }
     }
   }
 

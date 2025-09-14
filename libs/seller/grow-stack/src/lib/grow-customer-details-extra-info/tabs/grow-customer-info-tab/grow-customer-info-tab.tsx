@@ -12,12 +12,14 @@ export const GrowCustomerInfoTab: React.FC<{
   isLoading: boolean;
   isLoadingSave: boolean;
   onSave: () => void;
+  setShippingAddressSameAsPhysical: () => void;
 }> = ({
   customerData,
   updateCustomerDetails,
   isLoading,
   onSave,
   isLoadingSave,
+  setShippingAddressSameAsPhysical,
 }) => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
@@ -100,13 +102,24 @@ export const GrowCustomerInfoTab: React.FC<{
         Address
       </span>
       <div className="grow-customer-details-divider" />
-      <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-row">
-        {showShippingAddress ? 'Show' : 'Hide'} shipping address
+      <span className="primary-font-semibold seller-font-size-small grow-customer-details-info-row">
         <ZoSwitch
-          checked={showShippingAddress}
+          checked={!showShippingAddress}
           color="#32A7E8"
-          onClick={() => setShowShippingAddress((prev) => !prev)}
+          onClick={() => {
+            setShowShippingAddress((prev) => {
+              if (prev === false) {
+                return true;
+              } else {
+                setShippingAddressSameAsPhysical();
+                return false;
+              }
+            });
+          }}
         />
+        <span className="grow-customer-details-info-row-span">
+          Shipping address is same as physical address
+        </span>
       </span>
       <div className="grow-customer-details-info-tab-container">
         <div className="grow-customer-details-info-column">
@@ -123,11 +136,13 @@ export const GrowCustomerInfoTab: React.FC<{
                   inputVal={i?.value?.toString()}
                   name={i?.name}
                   disabled={false}
-                  onBlur={(key, val) =>
-                    key === 'address1' || key === 'address2'
-                      ? onBlur(key, val, key)
-                      : onBlur(key, val)
-                  }
+                  onBlur={(key, val) => {
+                    if (key === 'address1' || key === 'address2') {
+                      onBlur(key, val, key);
+                    } else if (key === 'name') {
+                      onBlur(key, val, 'stateDetails');
+                    } else onBlur(key, val);
+                  }}
                   isLoading={isLoading}
                 />
               </div>
