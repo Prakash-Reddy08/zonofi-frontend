@@ -18,7 +18,6 @@ import {
   updateFeedbackBadCount,
   updateLocalhostPort,
   getSimulatorInviteId,
-  getToken,
   SendWhatsappMessageRequest,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
@@ -27,8 +26,8 @@ import { useMessageListCore } from '@zonofi/chats-common/components/message-list
 import { usePubnubListener } from '@zonofi/chats-common/hooks/pubnub-listener';
 import { useSearchParams } from 'react-router-dom';
 import { ReplyData, SimulatorScreenEnum } from '../../../common/interface';
-import axios from 'axios';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { axiosWithAuth } from '../../../common/axios-config';
 
 interface PublishWhatsapp {
   name: string;
@@ -66,7 +65,6 @@ export const useMobileWhatsappSimulator = () => {
   const messages = useAppSelector(
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
-  const token = useAppSelector(getToken);
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
   const simulatorInviteId = useAppSelector(getSimulatorInviteId);
@@ -81,10 +79,7 @@ export const useMobileWhatsappSimulator = () => {
       ? `http://localhost:${localhostPort}`
       : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
     const url = `${baseUrl}/bot/api/v1/zotok-mock`;
-    axios.post(url, req.body, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+    axiosWithAuth.post(url, req.body, {
       params: req.params,
     });
   };
