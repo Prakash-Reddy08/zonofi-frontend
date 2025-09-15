@@ -129,6 +129,12 @@ export const GrowDashboardMarketingView: React.FC<
                   {getGroupAPIResponse?.isFetching ||
                   groupMetadata[data.id]?.isLoading ? (
                     <LoadingSpinner size={'small'} />
+                  ) : groupMembersData[data.id]?.length === 0 ? (
+                    <div className="grow-dashboard-category-empty-state primary-font-regular seller-font-size-medium">
+                      <img src={SHARED_SVGS.InfoIcon} alt="" />
+                      No customers in this group yet. Move relevant customers to
+                      this group.
+                    </div>
                   ) : (
                     <>
                       {(groupMembersData[data.id] || [])?.map(
