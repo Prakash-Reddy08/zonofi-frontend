@@ -4,7 +4,6 @@ export * from './lib/FloatingTextInput';
 export { default as LoadingOverlay } from './lib/LoadingOverlay';
 export { default as ReactTable } from './lib/ReactTable';
 export * from './lib/Reports';
-export * from './lib/UserDetails';
 export * from './lib/BlurView';
 export * from './lib/GroupOperations';
 export * from './lib/GSTNReports';
