@@ -2,10 +2,6 @@ import React, { useState } from 'react';
 import './welcome-menu.scss';
 import { JTBD_SVGS } from '../../../../assets';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
-import {
-  dispatch,
-  updateShowGetOnWhatsappStrip,
-} from '@zonofi/seller-rtk-store';
 
 interface WelcomeMenuProps {
   onClose: () => void;
@@ -106,9 +102,6 @@ export const WelcomeMenu: React.FC<WelcomeMenuProps> = ({
           <ZoButton
             onClick={() => {
               onSendClick();
-              if (quickReply === 'View catalogue') {
-                dispatch(updateShowGetOnWhatsappStrip(true));
-              }
             }}
             label={'Send'}
             className="welcome-menu-footer-btn"

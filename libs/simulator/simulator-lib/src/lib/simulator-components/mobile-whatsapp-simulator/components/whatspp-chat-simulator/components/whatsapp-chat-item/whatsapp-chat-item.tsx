@@ -18,7 +18,7 @@ import {
   getIsTourActive,
   updateActiveTourTooltipIndex,
   useAppSelector,
-} from '@zonofi/seller-rtk-store';
+} from '@zonofi/simulator-store';
 import { ReplyView } from '@zonofi/chats-web/message-template/reply-view';
 import { MessageLabel } from '@zonofi/chats-web/message-template/message-label';
 import { JTBD_SVGS } from '../../../../../../assets';

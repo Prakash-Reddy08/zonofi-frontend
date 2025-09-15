@@ -19,7 +19,7 @@ import {
   updateLocalhostPort,
   getSimulatorInviteId,
   SendWhatsappMessageRequest,
-} from '@zonofi/seller-rtk-store';
+} from '@zonofi/simulator-store';
 import { isEmpty } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMessageListCore } from '@zonofi/chats-common/components/message-list';

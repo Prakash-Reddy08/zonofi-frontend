@@ -5,17 +5,11 @@ import {
   updateRefreshToken,
   updateToken,
   updateUser,
-  // useLazyGetUserChannelGroupsQuery,
-  // updateCurrentChannel,
-  // useLazyGetWorkspaceQuery,
-  // updateSimulatorInviteId,
-} from '@zonofi/simulator-store';
-import {
   useLazyGetUserChannelGroupsQuery,
   updateCurrentChannel,
   useLazyGetWorkspaceQuery,
   updateSimulatorInviteId,
-} from '@zonofi/seller-rtk-store';
+} from '@zonofi/simulator-store';
 
 import { Provider as ReduxProvider } from 'react-redux';
 import './fonts.css';

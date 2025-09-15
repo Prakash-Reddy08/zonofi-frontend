@@ -1,45 +1,33 @@
-import { createSelector } from '@reduxjs/toolkit';
-import { RootState } from '../root/store';
-import { USERAUTH_FEATURE_KEY } from './slice';
+import { createEntityAdapter } from '@reduxjs/toolkit';
+import { RootState, store } from '../root';
+import { User } from './model';
 
-const selectUserAuthState = (state: RootState) => state[USERAUTH_FEATURE_KEY];
+export const userAdapter = createEntityAdapter<User>({
+  selectId: (user) => user.id,
+});
 
-export const getToken = createSelector(
-  [selectUserAuthState],
-  (userAuth) => userAuth.token
+export const userSelectors = userAdapter.getSelectors(
+  //@ts-ignore
+  (state: RootState) => state.user
 );
 
-export const getRefreshToken = createSelector(
-  [selectUserAuthState],
-  (userAuth) => userAuth.refreshToken
-);
+export const getUser = () => {
+  return store.getState().userAuth.userData;
+};
 
-export const getUser = createSelector(
-  [selectUserAuthState],
-  (userAuth) => userAuth.userData
-);
+export const findCfaId = () => {
+  return store.getState().userAuth.userData.cfaIDs;
+};
 
-export const getIsAuthenticated = createSelector(
-  [selectUserAuthState],
-  (userAuth) => userAuth.isAuthenticated
-);
+export const getAllTokens = (rootState: RootState) => {
+  return {
+    token: rootState?.userAuth?.token,
 
-export const getIsInvite = createSelector(
-  [selectUserAuthState],
-  (userAuth) => userAuth.isInvite
-);
+    refreshToken: rootState?.userAuth?.refreshToken,
 
-export const getWorkspaceId = createSelector(
-  [selectUserAuthState],
-  (userAuth) => userAuth.userData.workspaceId
-);
-
-export const getIsLoggedInOnBehalf = createSelector(
-  [selectUserAuthState],
-  (userAuth) => userAuth.userData.loggedInOnBehalfData.isLoggedInOnBehalf
-);
-
-export const getLoggedInOnBehalfWorkspaceId = createSelector(
-  [selectUserAuthState],
-  (userAuth) => userAuth.userData.loggedInOnBehalfData.workspaceId
-);
+    workspaceId: rootState?.workspace?.workspace?.id,
+  };
+};
+export const getUserPermissions = (rootState: RootState) => {
+  return rootState?.userAuth?.userPermissions;
+};

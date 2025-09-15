@@ -8,7 +8,7 @@ import './whatsapp-chat-simulator.scss';
 import {
   getShowTypingIndicator,
   useAppSelector,
-} from '@zonofi/seller-rtk-store';
+} from '@zonofi/simulator-store';
 // import { MenuItem } from '../../common/interface';
 
 interface WhatsappChatSimulatorProps {

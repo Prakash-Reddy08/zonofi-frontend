@@ -9,7 +9,7 @@ import {
   onRefreshToken,
   logOut,
   dispatch,
-} from '@zonofi/seller-rtk-store';
+} from '@zonofi/simulator-store';
 import { getConfigValue } from '@zonofi/common';
 
 interface RefreshTokenResponse {
