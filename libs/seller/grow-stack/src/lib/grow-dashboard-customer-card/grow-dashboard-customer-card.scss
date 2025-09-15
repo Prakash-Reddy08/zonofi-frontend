@@ -1,6 +1,6 @@
 .grow-dashboard-customer-card {
   display: flex;
-  padding-bottom: 12px;
+  padding-block: 12px;
   flex-direction: column;
   align-self: stretch;
   border-radius: 8px;
@@ -11,7 +11,7 @@
   cursor: pointer;
   position: relative;
   &-drag-handle {
-    width: --webkit-fill-available;
+    position: absolute;
     display: flex;
     align-items: center;
     justify-content: center;

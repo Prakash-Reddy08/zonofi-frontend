@@ -49,7 +49,7 @@ export const useFirebasePushNotifications = () => {
         onCloseToast();
       }, 8000);
     },
-    [],
+    []
   );
 
   // Handle notification click
@@ -57,11 +57,11 @@ export const useFirebasePushNotifications = () => {
     (data: DisplayNotificationObject) => {
       if (data.type === 'conversation_assignment') {
         navigate(
-          `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${data.conversationId}`,
+          `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${data.conversationId}`
         );
       }
     },
-    [navigate],
+    [navigate]
   );
 
   const { addMessageListener, getClientToken } = usePushNotificationService({
@@ -79,7 +79,7 @@ export const useFirebasePushNotifications = () => {
         sellerWorkspaceId: workspace,
       });
     },
-    [updateFCMToken, userId, workspace],
+    [updateFCMToken, userId, workspace]
   );
 
   // Initialize Firebase Messaging safely
@@ -163,13 +163,13 @@ export const useFirebasePushNotifications = () => {
       if (event.data?.type === 'NOTIFICATION_CLICK') {
         console.log(
           'Notification clicked - received data:',
-          event.data.payload,
+          event.data.payload
         );
 
         const notificationData = event.data.payload;
 
         handleNotificationClick(
-          notificationData?.data as DisplayNotificationObject,
+          notificationData?.data as DisplayNotificationObject
         );
       }
     };
@@ -177,7 +177,7 @@ export const useFirebasePushNotifications = () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener(
         'message',
-        handleServiceWorkerMessage,
+        handleServiceWorkerMessage
       );
     }
 
@@ -185,7 +185,7 @@ export const useFirebasePushNotifications = () => {
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.removeEventListener(
           'message',
-          handleServiceWorkerMessage,
+          handleServiceWorkerMessage
         );
       }
     };

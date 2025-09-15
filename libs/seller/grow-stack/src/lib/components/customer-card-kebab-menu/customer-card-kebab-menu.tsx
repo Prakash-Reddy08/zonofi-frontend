@@ -9,40 +9,59 @@ interface CustomerCardSubMenuProps {
   type: 'funnel' | 'group';
   groupsData: CustomerFunnelGroups[];
   remainingFunnelGroups: RemainingFunnelGroups[];
+  onMoveCustomerToDifferentGroup: (
+    destinationGroupId: string,
+    toDifferentFunnel?: boolean
+  ) => void;
+  currentGroupId?: string;
 }
 
 const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
   type,
   groupsData,
   remainingFunnelGroups,
+  onMoveCustomerToDifferentGroup,
+  currentGroupId,
 }) => {
+  const [searchKey, setSearchKey] = useState('');
+
   if (type === 'funnel') {
     return (
       <div className="customer-card-submenu funnel-submenu">
-        {remainingFunnelGroups.map((data) => {
-          return (
-            <>
-              <div className="customer-card-submenu-header primary-font-semibold">
-                Move To {data.funnelName}
-              </div>
-              {data.groups.map((item) => {
-                return (
-                  <div key={item.id} className="customer-card-submenu-item">
-                    <span className="icon">{''}</span>
-                    <div className="customer-card-submenu-item-right">
-                      <span className="label primary-font-regular">
-                        {item.name}
-                      </span>
-                      <span className="count primary-font-regular">
-                        Customers: {item.stats.total_customers}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </>
-          );
-        })}
+        {remainingFunnelGroups
+          .filter((i) => i.type !== 'conversation')
+          .map((data) => {
+            return (
+              <>
+                <div className="customer-card-submenu-header primary-font-semibold">
+                  Move To {data.funnelName}
+                </div>
+                {data.groups
+                  .filter((item) => item.group_type === 'manual')
+                  ?.map((item) => {
+                    return (
+                      <div
+                        key={item.id}
+                        className="customer-card-submenu-item"
+                        onClick={() => {
+                          onMoveCustomerToDifferentGroup(item.id, true);
+                        }}
+                      >
+                        <span className="icon">{item.icon}</span>
+                        <div className="customer-card-submenu-item-right">
+                          <span className="label primary-font-regular">
+                            {item.name}
+                          </span>
+                          <span className="count primary-font-regular">
+                            Customers: {item.stats.total_customers}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </>
+            );
+          })}
       </div>
     );
   }
@@ -60,21 +79,34 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
           onClick: (e) => {
             e.stopPropagation();
           },
-          value: '',
-          onChange: (e) => {},
+          value: searchKey,
+          onChange: (e) => {
+            setSearchKey(e.target.value);
+          },
         }}
       />
-      {groupsData.map((item) => (
-        <div key={item.id} className="customer-card-submenu-item">
-          <span className="icon">{''}</span>
-          <div className="customer-card-submenu-item-right">
-            <span className="label primary-font-regular">{item.name}</span>
-            <span className="count primary-font-regular">
-              Customers: {item.stats.total_customers}
-            </span>
+      {groupsData
+        ?.filter(
+          (i) =>
+            i.name.toLowerCase().includes(searchKey.toLowerCase()) &&
+            i.group_type === 'manual' &&
+            i.id !== currentGroupId
+        )
+        ?.map((item) => (
+          <div
+            key={item.id}
+            className="customer-card-submenu-item"
+            onClick={() => onMoveCustomerToDifferentGroup(item.id)}
+          >
+            <span className="icon">{item.icon}</span>
+            <div className="customer-card-submenu-item-right">
+              <span className="label primary-font-regular">{item.name}</span>
+              <span className="count primary-font-regular">
+                Customers: {item.stats.total_customers}
+              </span>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
     </div>
   );
 };
@@ -82,10 +114,17 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
 interface CustomerCardKebabMenuProps {
   groupsData: CustomerFunnelGroups[];
   remainingFunnelGroups: RemainingFunnelGroups[];
+  onMoveCustomerToDifferentGroup: (
+    destinationGroupId: string,
+    toDifferentFunnel?: boolean
+  ) => void;
+  currentGroupId?: string;
 }
 export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
   groupsData,
   remainingFunnelGroups,
+  onMoveCustomerToDifferentGroup,
+  currentGroupId,
 }) => {
   return (
     <div className="customer-card-kebab-container">
@@ -120,6 +159,8 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
               type="funnel"
               groupsData={groupsData}
               remainingFunnelGroups={remainingFunnelGroups}
+              onMoveCustomerToDifferentGroup={onMoveCustomerToDifferentGroup}
+              currentGroupId={currentGroupId}
             />
           </Popup>
           <Popup
@@ -143,6 +184,8 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
               type="group"
               groupsData={groupsData}
               remainingFunnelGroups={remainingFunnelGroups}
+              onMoveCustomerToDifferentGroup={onMoveCustomerToDifferentGroup}
+              currentGroupId={currentGroupId}
             />
           </Popup>
         </div>
