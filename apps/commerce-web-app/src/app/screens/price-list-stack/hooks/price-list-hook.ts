@@ -29,6 +29,7 @@ import {
   ModifiedList,
   getSearchActive,
   Facet,
+  ProductSegment,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
@@ -63,6 +64,7 @@ interface ColumnData {
   price?: string;
   ptr?: string;
   isModified?: boolean;
+  segments?: ProductSegment[];
   facets?: Facet[];
 }
 interface InputSet {
@@ -570,6 +572,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               price: ((pvItems?.mPrice || 0) / 100)?.toString() || '',
               ptr: ((pvItems?.mPTR || 0) / 100)?.toString() || '',
               isModified: false,
+              segments: pvItems?.segments || [],
             };
           }),
         segmentValue: segmentValue,
@@ -645,6 +648,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
             ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
             facets: pvItems.facets || [],
+            segments: pvItems?.segments,
           };
         });
       setColumnData(data);
