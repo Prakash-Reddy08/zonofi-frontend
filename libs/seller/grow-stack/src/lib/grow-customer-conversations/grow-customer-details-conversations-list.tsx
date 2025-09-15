@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React from 'react';
 import './grow-customer-details-conversations-list.scss';
 import {
   ConversationData,
@@ -12,30 +12,32 @@ import {
 import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-conversation/grow-dashboard-customer-conversation';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoSpinner } from '@zonofi/zo-components';
+import { ChipFilters, EmptyConversation, ListSkeleton } from '../components';
+import { ChipFilterSection } from './types';
 
 interface GrowCustomerDetailsConversationsListProps {
-  showFilters?: boolean;
   data: ConversationData[];
   setShowCustomerConversations?: (val: boolean) => void;
   setConversationId?: (val: string) => void;
-  onScroll?: () => void;
-  lastItemRef: React.MutableRefObject<HTMLDivElement>;
   loadMoreData?: () => void;
   hasMoreData?: boolean;
   isLoading?: boolean;
+  chips?: ChipFilterSection[];
+  showFilters?: boolean;
 }
 export const GrowCustomerDetailsConversationsList: React.FC<
   GrowCustomerDetailsConversationsListProps
 > = ({
   data,
+  chips = [] as ChipFilterSection[],
   setShowCustomerConversations = () => {},
   setConversationId = () => {},
-  onScroll = () => {},
-  lastItemRef = null,
   loadMoreData = () => {},
   hasMoreData = false,
   isLoading = false,
+  showFilters = false,
 }) => {
+  console.log('data from conversation list : ', data);
   const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -65,47 +67,42 @@ export const GrowCustomerDetailsConversationsList: React.FC<
       }`}
     >
       <div className="grow-customer-details-conversations-container">
-        {/* {showFilters && (
-          <div className="grow-customer-details-conversations-filters">
-            <div className="grow-customer-details-conversations-filters-item primary-font-regular">
-              All
-            </div>
-            <div className="grow-customer-details-conversations-filters-item primary-font-regular">
-              Open
-            </div>
-          </div>
-        )} */}
-        {data?.map((item, index, arr) => {
-          return (
-            <>
-              <div
-                key={index}
-                className="grow-customer-details-conversations-container-item"
-                onClick={() => {
-                  handleChannelUpdate(item?.customerId || '');
-                  setShowCustomerConversations(true);
-                  setConversationId(item?.conversationId || '');
-                  dispatch(updateCurrentConversation(item));
-                }}
-              >
-                <GrowDashboardCustomerConversation
-                  gist={item?.summary || ''}
-                  lastMessagedAt={item?.createdAt || ''}
-                  status={item?.status || ''}
-                  tags={item?.metadata?.tags || []}
-                  assignedTo={item?.metadata?.assignedTo || []}
-                />
-                <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
-              </div>
-              {arr?.length - 1 !== index && (
+        {showFilters && <ChipFilters sections={chips} />}
+        {data?.length > 0 ? (
+          data?.map((item, index, arr) => {
+            return (
+              <>
                 <div
-                  key={index}
-                  className="grow-customer-details-conversations-container-divider"
-                />
-              )}
-            </>
-          );
-        })}
+                  key={item?.conversationId}
+                  className="grow-customer-details-conversations-container-item"
+                  onClick={() => {
+                    dispatch(updateCurrentConversation(item));
+                    setConversationId(item?.conversationId || '');
+                    handleChannelUpdate(item?.customerId || '');
+                    setShowCustomerConversations(true);
+                  }}
+                >
+                  <GrowDashboardCustomerConversation
+                    gist={item?.summary || ''}
+                    lastMessagedAt={item?.createdAt || ''}
+                    assignedTo={item?.metadata?.assignedTo || []}
+                    status={item?.status || ''}
+                    tags={item?.metadata?.tags || []}
+                  />
+                  <img src={SHARED_SVGS.ArrowRightGrey} alt="" />
+                </div>
+                {arr?.length - 1 !== index && (
+                  <div
+                    key={item?.conversationId}
+                    className="grow-customer-details-conversations-container-divider"
+                  />
+                )}
+              </>
+            );
+          })
+        ) : (
+          <EmptyConversation />
+        )}
         {isLoading ? (
           <ZoSpinner size="small" />
         ) : hasMoreData ? (

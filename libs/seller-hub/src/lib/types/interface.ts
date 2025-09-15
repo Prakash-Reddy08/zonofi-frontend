@@ -58,3 +58,18 @@ export interface ConversationModalState {
   open: boolean;
   conversation: ConversationData;
 }
+
+export interface DisplayNotificationObject
+  extends ConversationAssignmentNotificationData {
+  title: string;
+  body: string;
+  type: 'conversation_assignment';
+}
+
+export interface ConversationAssignmentNotificationData {
+  type: string;
+  customerId: string;
+  notificationType: string;
+  conversationId: string;
+  customerName: string;
+}

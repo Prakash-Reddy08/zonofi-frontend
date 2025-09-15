@@ -2,9 +2,9 @@ import React from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import { Box } from '@mui/material';
-import { GrowCustomerOrders } from './tabs/grow-customer-orders/grow-customer-orders';
-import { GrowCustomerInvoices } from './tabs/grow-customer-invoices';
-import { GrowCustomerLedgers } from './tabs/grow-customer-ledgers';
+import { GrowCustomerOrders } from './tabs/grow-customer-orders-tab/grow-customer-orders';
+import { GrowCustomerInvoices } from './tabs/grow-customer-invoices-tab/grow-customer-invoices';
+import { GrowCustomerLedgers } from './tabs/grow-customer-ledgers-tab/grow-customer-ledgers-tab';
 import { GrowCustomerInfoTab } from './tabs/grow-customer-info-tab/grow-customer-info-tab';
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 
@@ -14,12 +14,14 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
   isLoading: boolean;
   isLoadingSave: boolean;
   onSave: () => void;
+  setShippingAddressSameAsPhysical?: () => void;
 }> = ({
   customerData,
   updateCustomerDetails,
   isLoading,
   onSave,
   isLoadingSave,
+  setShippingAddressSameAsPhysical = () => {},
 }) => {
   const [value, setValue] = React.useState(0);
 
@@ -44,6 +46,7 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
           isLoading={isLoading}
           onSave={onSave}
           isLoadingSave={isLoadingSave}
+          setShippingAddressSameAsPhysical={setShippingAddressSameAsPhysical}
         />
       )}
       {value === 1 && <GrowCustomerOrders />}

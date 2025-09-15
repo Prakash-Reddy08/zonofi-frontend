@@ -1,68 +1,89 @@
-.message-input-container {
+.message-input {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
   width: 100%;
-  padding-left: 24px;
   box-sizing: border-box;
+  background-color: #ffffff;
+  border-radius: 6px;
+  width: 100%;
 
-  .message-input {
+  &-icon {
     display: flex;
-    flex-direction: row;
+    justify-content: center;
     align-items: center;
-    width: 100%;
-    padding: 16px 16px 16px 24px;
+    align-self: flex-start;
+  }
+
+  &-input {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+    padding-bottom: 12px;
     box-sizing: border-box;
-    background-color: #ecf0f5;
-    border-radius: 6px;
-    position: relative;
+    width: 100%;
+    align-items: flex-start;
 
-    &-icon {
+    &-text-area {
       display: flex;
-      justify-content: center;
-      align-items: center;
-      position: absolute;
-      top: 8px;
-      left: -16px;
-    }
-
-    &-input {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      align-items: flex-start;
+      justify-content: flex-start;
+      flex: 1;
+      padding: 8px;
+      box-sizing: border-box;
+      border-radius: 6px;
+      border: 1px solid #d9d9d9;
+      outline: none;
+      min-height: 100px;
+      max-height: 350px;
+      overflow-y: auto;
+      white-space: wrap;
+      background-color: #ecf0f5;
+      max-width: 100%;
       width: 100%;
-      overflow: hidden;
+      resize: none;
 
-      &-text-area {
-        display: flex;
-        justify-content: flex-start;
-        flex: 1;
-        padding: 8px;
-        box-sizing: border-box;
-        border-radius: 6px;
-        border: 1px solid #d9d9d9;
-        outline: none;
-        min-height: 100px;
-        max-height: 350px;
-        overflow-y: auto;
-        white-space: wrap;
-        background-color: #ffffff;
-        max-width: 100%;
-        width: 100%;
-        resize: none;
-
-        &::placeholder {
-          color: #8c8c8c;
-          font-size: 14px;
-          line-height: 20px;
-        }
+      &::placeholder {
+        color: #8c8c8c;
+        font-size: 14px;
+        line-height: 20px;
       }
     }
 
-    &-send {
+    &-activity {
       display: flex;
+      flex-direction: row;
+      gap: 8px;
+      justify-content: flex-start;
       align-items: center;
-      justify-content: center;
-      background-color: #ffffff;
-      border: none;
+      width: 100%;
+
+      &-send {
+        display: flex;
+        align-self: flex-start;
+        align-items: center;
+        justify-content: center;
+        background-color: #32a7e8;
+        border-radius: 4px;
+        padding: 6px 12px;
+        box-sizing: border-box;
+        border: none;
+        min-width: 76px;
+        flex-shrink: 0;
+        color: #ffffff;
+
+        &:disabled {
+          background-color: #8c8c8c !important;
+        }
+
+        &-spinner {
+          color: #ffffff;
+        }
+      }
+      &-info {
+        color: #8c8c8c;
+      }
     }
   }
 }

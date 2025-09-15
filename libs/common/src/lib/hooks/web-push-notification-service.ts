@@ -46,6 +46,7 @@ export const usePushNotificationService = <TData = MessagePayloadData>({
       const registration = await navigator.serviceWorker.ready;
 
       const vapidKey = getConfigValue('FIREBASE_VAPID_KEY');
+
       if (!vapidKey) {
         console.error('FIREBASE_VAPID_KEY is not configured');
         return null;
@@ -72,23 +73,56 @@ export const usePushNotificationService = <TData = MessagePayloadData>({
   };
 
   const addMessageListener = (messaging: Messaging) => {
-    if (messaging) {
+    if (!messaging) {
+      console.error('❌ Firebase messaging instance not provided.');
+      return;
+    }
+
+    try {
       onMessage(messaging, (payload: FirebaseMessagePayload) => {
-        console.log('push-notification-listener', payload);
+        try {
+          console.log('📩 push-notification-listener', payload);
 
-        const msgPayload = payload as MessagePayload<TData>;
+          const msgPayload = payload as MessagePayload<TData>;
 
-        playNotificationSound();
-        if (payload?.notification?.body && payload?.notification?.title) {
-          if (displayNotification) {
-            displayNotification({
-              title: payload?.notification?.title,
-              body: payload?.notification?.body,
-              ...(msgPayload.data ?? {}),
-            });
+          // Play sound safely
+          try {
+            playNotificationSound();
+          } catch (soundErr) {
+            console.error('⚠️ Failed to play notification sound:', soundErr);
           }
+
+          // Display notification safely
+          if (payload?.notification?.title && payload?.notification?.body) {
+            if (typeof displayNotification === 'function') {
+              try {
+                displayNotification({
+                  title: payload.notification.title,
+                  body: payload.notification.body,
+                  ...(msgPayload.data ?? {}),
+                });
+              } catch (displayErr) {
+                console.error('⚠️ Failed to display notification:', displayErr);
+              }
+            } else {
+              console.warn(
+                '⚠️ displayNotification is not defined or not a function.'
+              );
+            }
+          } else {
+            console.warn(
+              '⚠️ Received notification payload without title or body.'
+            );
+          }
+        } catch (cbErr) {
+          console.error('❌ Error in onMessage callback:', cbErr, payload);
         }
       });
+    } catch (listenerErr) {
+      console.error(
+        '❌ Failed to attach Firebase onMessage listener:',
+        listenerErr
+      );
     }
   };
 

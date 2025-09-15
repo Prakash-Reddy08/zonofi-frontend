@@ -67,7 +67,7 @@ export const GrowCustomerDetailsConversation: React.FC<
           width={20}
           height={20}
         />
-        <span className="grow-customer-details-conversation-header-title primary-font-regular seller-font-size-medium">
+        <span className="grow-customer-details-conversation-header-title primary-font-regular seller-font-size-sub-heading">
           Conversation Details
         </span>
       </div>

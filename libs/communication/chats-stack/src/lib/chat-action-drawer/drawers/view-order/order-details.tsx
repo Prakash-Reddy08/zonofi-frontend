@@ -22,6 +22,7 @@ import {
   useGetLoggedInUserType,
   useCancelOrderMutation,
   SchemaFields,
+  UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderRawData } from './order-raw-data';
@@ -346,6 +347,14 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
     otherDetails: (
       <OrderNoteDisplay
         orderNoteData={data?.notes as SchemaFields}
+        lines={data?.lines?.map(
+          (line) =>
+            ({
+              quantity: line?.quantity,
+              productVariantId: line?.productVariantId,
+              unitPrice: line?.price,
+            } as UpdatedLine)
+        )}
         shippingAddress={data?.shippingAddress || {}}
       />
     ),

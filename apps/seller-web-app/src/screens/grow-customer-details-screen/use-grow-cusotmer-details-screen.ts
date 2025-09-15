@@ -8,6 +8,8 @@ import {
   getWorkspaceId,
   updateWaConfig,
   useAppSelector,
+  useInActiveCustomerMutation,
+  useLazyGetAllGroupsQuery,
   useLazyGetWhatsappConfigQuery,
   useLazySearchCustomerQuery,
   useOrgsUpdateCustomersMutation,
@@ -32,15 +34,28 @@ export const useGrowCustomerDetailsScreen = () => {
     useLazySearchCustomerQuery();
   const [updateCustomerAPI, updateCustomerAPIResponse] =
     useOrgsUpdateCustomersMutation();
+  const [toggleCustomerStatusAPI, toggleCustomerStatusAPIResponse] =
+    useInActiveCustomerMutation();
 
   const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
 
   const onSave = () => {
     let updatedCustomer: CreateCustomerRequest = {
+      senderWorkspaceId: workspaceId,
       phone: customerData?.invite?.phone,
+      inviteId: customerData?.inviteId,
       customerDetails: {
-        ...customerData,
-        ...customerData.invite,
+        name: customerData?.name,
+        companyName: customerData?.companyName,
+        telephone: customerData?.telephone,
+        email: customerData?.email,
+        customerCode: customerData?.distributorCode,
+        physicalAddress: customerData?.physicalAddress,
+        shippingAddress: customerData?.shippingAddress,
+        postalCode: customerData?.postalCode,
+        languageCode: customerData?.languageCode,
+        countryId: customerData?.countryId,
+        cityName: customerData?.cityName,
       },
     };
 
@@ -50,6 +65,11 @@ export const useGrowCustomerDetailsScreen = () => {
       body: {
         ...updatedCustomer,
       },
+    });
+
+    toggleCustomerStatusAPI({
+      isActive: customerData?.invite?.isActive,
+      workspaceId: customerData?.inviteId,
     });
   };
 
@@ -62,11 +82,44 @@ export const useGrowCustomerDetailsScreen = () => {
     setConversationId('');
   };
 
-  const updateCustomerDetails = (key: string, val: any) => {
+  const updateCustomerDetails = (key: string, val: any, key2?: string) => {
+    setCustomerData((prevData) => {
+      if (key2) {
+        if (key2 === 'address1' || key2 === 'address2')
+          return {
+            ...prevData,
+            physicalAddress: {
+              ...prevData?.physicalAddress,
+              [key]: val,
+            },
+          };
+        else
+          return {
+            ...prevData,
+            [key2]: { ...prevData[key2], [key]: val },
+          };
+      } else {
+        return {
+          ...prevData,
+          [key]: val,
+        };
+      }
+    });
+  };
+
+  const setShippingAddressSameAsPhysical = () => {
     setCustomerData((prevData) => {
       return {
         ...prevData,
-        [key]: val,
+        shippingAddress: {
+          ...prevData?.shippingAddress,
+          city: prevData?.cityName,
+          countryCode: prevData?.countryId,
+          pincode: prevData?.postalCode,
+          state: prevData?.stateDetails?.name,
+          shippingAddress1: prevData?.physicalAddress?.address1 ?? '',
+          shippingAddress2: prevData?.physicalAddress?.address2 ?? '',
+        },
       };
     });
   };
@@ -110,6 +163,15 @@ export const useGrowCustomerDetailsScreen = () => {
     }
   }, [getCustomerDetailsAPIResponse]);
 
+  useEffect(() => {
+    if (
+      updateCustomerAPIResponse?.isSuccess &&
+      toggleCustomerStatusAPIResponse?.isSuccess
+    ) {
+      callCustomerDetails();
+    }
+  }, [updateCustomerAPIResponse, toggleCustomerStatusAPIResponse]);
+
   return {
     onBack,
     onSave,
@@ -117,10 +179,12 @@ export const useGrowCustomerDetailsScreen = () => {
     getCustomerDetailsAPIResponse,
     updateCustomerDetails,
     updateCustomerAPIResponse,
+    toggleCustomerStatusAPIResponse,
     showCustomerConversations,
     conversationId,
     onConversationBackClick,
     setShowCustomerConversations,
     setConversationId,
+    setShippingAddressSameAsPhysical,
   };
 };

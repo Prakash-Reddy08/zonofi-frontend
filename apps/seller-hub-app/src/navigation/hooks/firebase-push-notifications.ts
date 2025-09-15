@@ -1,25 +1,30 @@
-import { useEffect, useCallback, useRef } from 'react';
+import { useEffect, useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Messaging } from 'firebase/messaging';
 import { usePushNotificationService } from '@zonofi/common/hooks/web-push-notification-service';
 import {
   getIsAuthenticated,
   getSellerWorkspaceId,
-  getToken,
   getUserAuthId,
   useAppSelector,
   useUpdateFCMTokenMutation,
 } from '@zonofi/zono-money-store';
 import { AppName, DevicePlatform } from '@zonofi/common/types/enum';
+import {
+  DisplayNotificationObject,
+  SELLER_WEBAPP_ROUTES,
+  useNotificationToast,
+} from '@zonofi/seller-hub';
 
 export const useFirebasePushNotifications = () => {
   const navigate = useNavigate();
 
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const token = useAppSelector(getToken);
   const workspace = useAppSelector(getSellerWorkspaceId);
   const [updateFCMToken] = useUpdateFCMTokenMutation();
   const userId = useAppSelector(getUserAuthId);
+  const [isFirebaseReady, setIsFirebaseReady] = useState(false);
+  const { onShowToast, onCloseToast } = useNotificationToast();
 
   const messagingRef = useRef<Messaging | null>(null);
   const fcmTokenRef = useRef<string | null>(null);
@@ -32,29 +37,29 @@ export const useFirebasePushNotifications = () => {
       [key: string]: string | undefined;
     }) => {
       if (Notification.permission !== 'granted') return;
+      const data = payload as unknown as DisplayNotificationObject;
 
-      const notification = new Notification(payload.title, {
-        body: payload.body,
-        data: payload,
+      onShowToast({
+        body: data.body,
+        title: data.title,
+        navigationPath: `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${data.conversationId}`,
       });
 
-      notification.onclick = () => {
-        window.focus();
-        handleNotificationClick(payload);
-        notification.close();
-      };
-
-      setTimeout(() => notification.close(), 5000);
+      setTimeout(() => {
+        onCloseToast();
+      }, 8000);
     },
     []
   );
 
   // Handle notification click
   const handleNotificationClick = useCallback(
-    (data: { [key: string]: string | undefined }) => {
-      // Navigate based on notification data
-      // Example: navigate(`${ROUTES.ORDER_DETAILS}/${data.entityId}`);
-      console.log('Notification clicked:', data);
+    (data: DisplayNotificationObject) => {
+      if (data.type === 'conversation_assignment') {
+        navigate(
+          `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${data.conversationId}`
+        );
+      }
     },
     [navigate]
   );
@@ -65,7 +70,7 @@ export const useFirebasePushNotifications = () => {
 
   const updateFCM = useCallback(
     async (fcmToken: string) => {
-      if (!token || !workspace) return;
+      if (!workspace) return;
       await updateFCMToken({
         appName: AppName.SELLER,
         token: fcmToken,
@@ -74,7 +79,7 @@ export const useFirebasePushNotifications = () => {
         sellerWorkspaceId: workspace,
       });
     },
-    [token, updateFCMToken, userId, workspace]
+    [updateFCMToken, userId, workspace]
   );
 
   // Initialize Firebase Messaging safely
@@ -82,8 +87,8 @@ export const useFirebasePushNotifications = () => {
     if (typeof window === 'undefined') return; // Skip SSR
 
     try {
-      // Initialize Firebase messaging with service worker
       const messaging = globalThis.sellerHubFirebaseMessaging;
+
       if (!messaging) {
         console.warn('Firebase messaging initialization failed');
         return;
@@ -91,53 +96,98 @@ export const useFirebasePushNotifications = () => {
 
       messagingRef.current = messaging;
 
-      // Request notification permission if needed
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
         console.log('Notification permission not granted');
         return;
       }
 
-      // Get FCM token
       const fcmToken = await getClientToken(messaging);
       if (fcmToken) {
         fcmTokenRef.current = fcmToken;
         await updateFCM(fcmToken);
       }
 
-      // Listen for foreground messages
       addMessageListener(messaging);
     } catch (error) {
       console.error('Firebase initialization failed:', error);
-      throw error; // Propagate error for debugging
+      throw error;
     }
   }, [getClientToken, addMessageListener, updateFCM]);
 
+  // Check if Firebase is ready
+  useEffect(() => {
+    const checkFirebaseReady = () => {
+      if (globalThis.sellerHubFirebaseMessaging) {
+        setIsFirebaseReady(true);
+      } else {
+        setTimeout(checkFirebaseReady, 100);
+      }
+    };
+
+    checkFirebaseReady();
+  }, []);
+
   // Initialize when user is authenticated
   useEffect(() => {
-    if (isAuthenticated && workspace && token) {
+    if (isAuthenticated && workspace && isFirebaseReady) {
       initializeFirebase();
     }
-  }, [isAuthenticated, workspace, token]);
+  }, [isAuthenticated, workspace, isFirebaseReady]);
 
   // Cleanup on logout
   useEffect(() => {
     if (!isAuthenticated && fcmTokenRef.current) {
       updateFCM('');
+      fcmTokenRef.current = null;
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, updateFCM]);
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (fcmTokenRef.current && token) {
-        updateFCM('');
+      if (fcmTokenRef.current) {
+        const token = fcmTokenRef.current;
+        fcmTokenRef.current = null;
+        // Schedule async clear safely after unmount
+        setTimeout(() => {
+          updateFCM(token ? '' : '');
+        }, 0);
       }
     };
-  }, [token]);
+  }, [updateFCM]);
 
-  return {
-    messaging: messagingRef.current,
-    fcmToken: fcmTokenRef.current,
-  };
+  // Listen for messages from service worker
+  useEffect(() => {
+    const handleServiceWorkerMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'NOTIFICATION_CLICK') {
+        console.log(
+          'Notification clicked - received data:',
+          event.data.payload
+        );
+
+        const notificationData = event.data.payload;
+
+        handleNotificationClick(
+          notificationData?.data as DisplayNotificationObject
+        );
+      }
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener(
+        'message',
+        handleServiceWorkerMessage
+      );
+    }
+
+    return () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener(
+          'message',
+          handleServiceWorkerMessage
+        );
+      }
+    };
+  }, []);
 };
