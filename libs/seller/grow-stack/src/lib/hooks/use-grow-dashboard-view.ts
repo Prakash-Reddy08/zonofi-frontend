@@ -371,11 +371,11 @@ export const useGrowDashboardView = ({
 
     if (sourceGroupId === destinationGroupId) {
       // Moving within the same group
-      newSourceMembers.splice(destinationIndex, 0, itemToMove);
-      setGroupMembersData((prev) => ({
-        ...prev,
-        [sourceGroupId]: newSourceMembers,
-      }));
+      // newSourceMembers.splice(destinationIndex, 0, itemToMove);
+      // setGroupMembersData((prev) => ({
+      //   ...prev,
+      //   [sourceGroupId]: newSourceMembers,
+      // }));
     } else {
       // Moving between different groups
       newDestMembers.splice(destinationIndex, 0, itemToMove);
@@ -386,52 +386,33 @@ export const useGrowDashboardView = ({
       }));
     }
 
-    try {
-      if (sourceGroupId !== destinationGroupId) {
-        try {
-          await moveCustomerToDifferentGroup({
-            body: {
-              customerIds: [itemToMove.customerId],
-              fromGroupId: sourceGroupId,
-              toGroupId: destinationGroupId,
-            },
-            sellerWorkspaceId: workspaceId,
-          }).unwrap();
-          setToastState({
-            isOpen: true,
-            message: `Customer ${itemToMove.customerName} moved successfully`,
-            type: 'success',
-          });
-        } catch (error) {
-          setGroupMembersData((prev) => ({
-            ...prev,
-            [sourceGroupId]: initialSourceMembers,
-            [destinationGroupId]: initialDestMembers,
-          }));
-          setToastState({
-            isOpen: true,
-            message: `Failed to move Customer ${itemToMove.customerName}`,
-            type: 'failure',
-          });
-        }
+    if (sourceGroupId !== destinationGroupId) {
+      try {
+        await moveCustomerToDifferentGroup({
+          body: {
+            customerIds: [itemToMove.customerId],
+            fromGroupId: sourceGroupId,
+            toGroupId: destinationGroupId,
+          },
+          sellerWorkspaceId: workspaceId,
+        }).unwrap();
+        setToastState({
+          isOpen: true,
+          message: `Customer ${itemToMove.customerName} moved successfully`,
+          type: 'success',
+        });
+      } catch (error) {
+        setGroupMembersData((prev) => ({
+          ...prev,
+          [sourceGroupId]: initialSourceMembers,
+          [destinationGroupId]: initialDestMembers,
+        }));
+        setToastState({
+          isOpen: true,
+          message: `Failed to move Customer ${itemToMove.customerName}`,
+          type: 'failure',
+        });
       }
-
-      console.log('Item moved successfully:', {
-        itemId,
-        sourceGroupId,
-        destinationGroupId,
-        sourceIndex,
-        destinationIndex,
-      });
-    } catch (error) {
-      console.error('Failed to move item:', error);
-
-      // Revert optimistic update on failure
-      setGroupMembersData((prev) => ({
-        ...prev,
-        [sourceGroupId]: sourceGroupMembers,
-        [destinationGroupId]: destGroupMembers,
-      }));
     }
   };
   const onDragEnd = (result: DropResult) => {
@@ -464,6 +445,15 @@ export const useGrowDashboardView = ({
         destination.index
       );
     }
+  };
+  const fetchGroups = () => {
+    getGroupAPI({
+      sellerWorkspaceId: workspaceId,
+      params: {
+        funnel_id: funnelId,
+        sellerWorkspaceId: workspaceId,
+      },
+    });
   };
   // Load groups effect
   useEffect(() => {
@@ -553,5 +543,6 @@ export const useGrowDashboardView = ({
     groupCustomerMetadata,
     onAddGroup,
     addNewGroupAPIResponse,
+    fetchGroups,
   };
 };

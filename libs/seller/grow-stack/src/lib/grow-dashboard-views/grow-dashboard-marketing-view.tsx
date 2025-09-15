@@ -47,6 +47,7 @@ export const GrowDashboardMarketingView: React.FC<
     groupCustomerMetadata,
     onAddGroup,
     addNewGroupAPIResponse,
+    fetchGroups,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
@@ -73,6 +74,9 @@ export const GrowDashboardMarketingView: React.FC<
   } = useGrowDashboardDrawers({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
+    fetchGroups,
+    setToastState,
+    funnelsData,
   });
 
   if (!items.length) {
