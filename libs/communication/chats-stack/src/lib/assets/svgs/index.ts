@@ -77,10 +77,6 @@ import { ReactComponent as DateSkyBg } from './date.svg';
 import { ReactComponent as FileBlue } from './file-blue.svg';
 import { ReactComponent as ReplaceIcon } from './replace.svg';
 import { ReactComponent as AirplaneOutline } from './airplane-outline.svg';
-import { Environment } from '@zonofi/shared';
-import Expired from './expired.svg';
-import Active from './active.svg';
-import ComingSoon from './comming-soon.svg';
 import { ReactComponent as PaymentIcon } from './payment.svg';
 import { ReactComponent as ZoeyMic } from './zoeyMic.svg';
 import { ReactComponent as CampaignIcon } from './campaign.svg';
@@ -141,7 +137,6 @@ import GroupIconFallback from './GroupIconFallback.svg';
 import { ReactComponent as EscapeKey } from './escape-key.svg';
 import KanbanMenu from './kanban-menu.svg';
 import RedirectBlack from './redirect-black.svg';
-const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
 export const COMMS_SVGS = {
   Airplane,
@@ -178,13 +173,9 @@ export const COMMS_SVGS = {
   CheckboxChecked,
   CheckboxNeutral,
   CheckboxUnchecked,
-  CheckboxCheckedSVG: isPharmConnect
-    ? CheckboxCheckedSVG
-    : CheckboxCheckedZonoBlueSVG,
+  CheckboxCheckedSVG: CheckboxCheckedZonoBlueSVG,
   CheckboxCheckedZonoBlueSVG,
-  CheckboxNeutralSVG: isPharmConnect
-    ? CheckboxNeutralSVG
-    : CheckboxNeutralZonoBlueSVG,
+  CheckboxNeutralSVG: CheckboxNeutralZonoBlueSVG,
   CheckboxUncheckedSVG,
   CampaignIcon,
   ReplyArrow,
@@ -221,9 +212,6 @@ export const COMMS_SVGS = {
   ZoeyIcon,
   ThreadOrangeBg,
   DateSkyBg,
-  Expired,
-  Active,
-  ComingSoon,
   FileBlue,
   ZoeyMic,
   SpreadSheetIcon,

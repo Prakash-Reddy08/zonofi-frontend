@@ -25,7 +25,6 @@ import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
-import { borderRadius, lineHeight } from '@mui/system';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -514,10 +513,10 @@ export const getToolTipMap = (scheme: Scheme) => {
       ? '#e6564c'
       : '#4f9e52';
   const image = isComingSoon
-    ? SVGS.CommingSoon
+    ? SHARED_SVGS.ComingSoon
     : isExpired
-      ? SVGS.Expired
-      : SVGS.Active;
+      ? SHARED_SVGS.Expired
+      : SHARED_SVGS.Active;
   const bgColor = isComingSoon
     ? '#99c9f0'
     : isExpired || !scheme?.enabled
