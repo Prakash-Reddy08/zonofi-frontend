@@ -8,7 +8,6 @@ import Icon from 'react-native-easy-icon';
 import { getMetricValue } from '../../../helpers';
 import { colors, globalStyles } from '../../../styles';
 import { CampaignItem, TrackEventType } from '@zonofi/seller-rtk-store';
-import { ACTUAL_WIDTH } from '../../../constants';
 import { Strings } from '../../../locales';
 
 interface CampaignItemProps {
@@ -34,9 +33,9 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
         ]}
         numberOfLines={2}
       >
-        {`${dotString ? `${dotString} ` : ''}${
-          Strings.TARGETS
-        }: ${getMetricValue(item?.customersCount)}`}
+        {`${dotString ? `${dotString} ` : ''}${Strings.TARGETS}: ${getMetricValue(
+          item?.customersCount
+        )}`}
       </Text>
     );
   }, []);
@@ -111,6 +110,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
         style={[{ backgroundColor: colors['lightTheme'].white }]}
       >
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          {/* Left image */}
           <View style={[globalStyles.flexRow]}>
             {!isEmpty(item?.assets) ? (
               <Image
@@ -132,13 +132,17 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
               </View>
             )}
 
+            {/* Right content */}
             <View
               style={[
-                globalStyles.flexColAlCenterJcSpaceBetn,
+                globalStyles.flexColumn,
                 globalStyles.pH12,
+                globalStyles.justifyContentSpcbtwn,
+                globalStyles.alignItemsFlexStart,
               ]}
             >
-              <View style={[{ maxWidth: ACTUAL_WIDTH * 0.55 }]}>
+              {/* Title + dates */}
+              <View>
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
@@ -190,6 +194,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                 </View>
               </View>
 
+              {/* Tags */}
               <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
                 <View
                   style={[
@@ -240,7 +245,6 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           />
         </View>
       </TouchableEvent>
-      {/* <MetricTimeCard metricsData={metricsData} /> */}
     </View>
   );
 };
