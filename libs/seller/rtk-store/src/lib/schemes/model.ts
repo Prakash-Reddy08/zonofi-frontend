@@ -258,6 +258,7 @@ export interface GetScheme {
   mrp: number | string | null;
   upc: any;
   category?: string;
+  segments?: ProductSegment[];
   maximumQty: number | string;
   freeQty?: string;
   cfaDetails: SchemeCfaData[];

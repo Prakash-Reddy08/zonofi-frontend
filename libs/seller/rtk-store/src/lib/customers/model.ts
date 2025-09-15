@@ -1082,6 +1082,7 @@ export interface CreateCustomerDetails {
   postalCode?: string;
   stateCode?: string;
   countryCode?: string;
+  countryId?: string;
   cityName?: string;
   customerCode?: string;
   distributorCode?: string;

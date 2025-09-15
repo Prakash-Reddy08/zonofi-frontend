@@ -22,10 +22,10 @@ import {
   useLazyGetUserPermissionsQuery,
   updateUserPermissions,
   authenticate,
-  logOut,
   clearCollectPaymentSuccess,
   clearSelectedItemsMap,
   updateWorkspaces,
+  useLogoutMutation,
 } from '@zonofi/zono-money-store';
 import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
 import { useFirebasePushNotifications } from './firebase-push-notifications';
@@ -42,6 +42,7 @@ export const useAppInitialization = () => {
   const [fetchWorkspaces, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
   const [getConfigAPI] = useGetConfigDetailsMutation();
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
+  const [logoutApi] = useLogoutMutation();
 
   const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
     useState(false);
@@ -114,7 +115,7 @@ export const useAppInitialization = () => {
       if (!originalUrlPath.current) {
         originalUrlPath.current = location.pathname;
       }
-      dispatch(logOut());
+      logoutApi();
       dispatch(OnGuestUserAuthenticated(queryParams.token));
       setShouldClearParamsAfterAuth(true);
       dispatch(authenticate());

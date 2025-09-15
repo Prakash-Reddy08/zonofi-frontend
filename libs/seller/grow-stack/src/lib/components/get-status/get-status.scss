@@ -17,7 +17,7 @@
     &.open {
       background-color: #8c3cff;
     }
-    &.close {
+    &.closed {
       background-color: #249f6c;
     }
     &.in-progress {
@@ -32,7 +32,7 @@
     &-open {
       color: #8c3cff;
     }
-    &-close {
+    &-closed {
       color: #249f6c;
     }
     &-in-progress {

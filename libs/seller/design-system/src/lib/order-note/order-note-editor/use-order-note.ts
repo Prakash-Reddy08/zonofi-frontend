@@ -7,6 +7,8 @@ import {
   JsonSchema,
   useEditOrderMutation,
   UpdateOrderRequest,
+  OrderDataLine,
+  UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
 
@@ -33,12 +35,15 @@ export const useOrderNote = () => {
 
   const updateOrderNoteValues = (
     customerId: string,
-    notes: Record<string, any>
+    notes: Record<string, any>,
+    lines: UpdatedLine[] = [] as UpdatedLine[]
   ) => {
     const payload = {
       body: {
+        ...(lines && lines?.length > 0 && { orderId: lines[0]?.orderId }),
         customerId: customerId,
         sellerWorkspaceId,
+        lines,
         notes: notes,
       } as UpdateOrderRequest['body'],
       workspaceId: sellerWorkspaceId,
