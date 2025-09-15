@@ -1,5 +1,5 @@
 import { OrderImportSourceEnum, OrderStatusEnum } from '../helpers';
-import { Asset, Cfa, Facet } from '../products';
+import { Asset, Cfa, Facet, ProductSegment } from '../products';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',
@@ -415,6 +415,7 @@ export interface ProductVariant {
   languageCode: string;
   name: string;
   assetUrl: string;
+  segments: ProductSegment[];
   facetValues: FacetValues[];
 }
 
@@ -1250,6 +1251,7 @@ export interface POLines {
     productVariantId?: number;
     assetUrl?: string;
     facetValues?: FacetValues[];
+    segments?: ProductSegment[];
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -1676,6 +1678,7 @@ export interface EditLineData {
   divisionId: string;
   divisionName: string;
   sequence?: number;
+  segments?: ProductSegment[];
   distributorProductName?: string;
   uploadedProductName?: string;
   orderLineId?: number;
