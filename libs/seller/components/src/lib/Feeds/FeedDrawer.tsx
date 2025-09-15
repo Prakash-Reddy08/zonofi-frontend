@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Image,
   Modal,
   StyleSheet,
   Text,
@@ -24,13 +23,15 @@ import {
   useLazyGetEventsQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { isEmpty } from 'lodash';
-import { SVGS } from '../Assets';
 
-interface FeedDrawer {
+interface FeedDrawerProps {
   open: boolean;
   onCloseDrawer: () => void;
 }
-export const FeedDrawer: React.FC<FeedDrawer> = ({ open, onCloseDrawer }) => {
+export const FeedDrawer: React.FC<FeedDrawerProps> = ({
+  open,
+  onCloseDrawer,
+}) => {
   const { theme } = useContext(ThemeContext);
   const [isHovered, setIsHovered] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);

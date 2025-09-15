@@ -10,12 +10,7 @@ import {
   ZoSelect,
   ZoTimePicker,
 } from '@zonofi/zo-components';
-import {
-  ALL_ROUTES,
-  globalStyles,
-  SearchableDropdown,
-  SHARED_SVGS,
-} from '@zonofi/shared';
+import { ALL_ROUTES, globalStyles, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
 import { useMessageBotsDefaultSettings } from './hooks/use-message-bots-default-settings';
@@ -32,13 +27,9 @@ import {
   dispatch,
   FrequencyWeekDay,
   FrequencyWeekDays,
-  getWorkspaceId,
   RateUnit,
-  TriggerOnWeekDay,
   updateSearchActive,
   updateSearchKey,
-  useAppSelector,
-  useLazyListSurveyFormsQuery,
   WeekDayTriggerOn,
 } from '@zonofi/seller-rtk-store';
 import { CSS } from '@dnd-kit/utilities';
@@ -56,7 +47,6 @@ import { DynamicSegments } from './dynamic-segments';
 import { CustomerSelection } from './customers-selection';
 import { Radio } from '@mui/material';
 import { SurveyFormList } from './survey-form-list';
-import { debounce } from 'lodash';
 
 const DraggableMenuItem = ({
   item,

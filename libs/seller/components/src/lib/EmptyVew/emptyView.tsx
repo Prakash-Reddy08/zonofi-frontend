@@ -1,12 +1,7 @@
 import React from 'react';
-import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { Text, View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface EmptyViewProps {

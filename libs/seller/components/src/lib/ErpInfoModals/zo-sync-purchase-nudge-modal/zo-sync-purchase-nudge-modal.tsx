@@ -9,7 +9,6 @@ import {
   updateOverlay,
 } from '@zonofi/seller-rtk-store';
 import { PNGS } from '../../Assets';
-import { plans } from '../../MyAccount';
 
 interface ZoSyncPaymentNudgeModalProps {
   setContentIndex: (val: number) => void;

@@ -425,7 +425,6 @@ import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
 import UploadOrder from './pngs/upload-order.png';
 import InfoBlue3d from './pngs/info-blue-3d.png';
 import UploadFileBlack from './svgs/upload-file-black.svg';
-import RefreshIcon from './svgs/Refresh.svg';
 import PaperPinBlack from './svgs/paper-pin-black.svg';
 import { ReactComponent as FilterIcon } from './svgs/filter.svg';
 import CloseIconNew from './svgs/closeIconNew.svg';
@@ -1402,7 +1401,7 @@ export const SHARED_SVGS = {
   ReminderIconNew,
   languageIcon,
   UploadFileBlack,
-  RefreshIcon,
+  RefreshIcon: ResendIcon,
   PaperPinBlack,
   FilterIcon,
   CloseIconNew,
