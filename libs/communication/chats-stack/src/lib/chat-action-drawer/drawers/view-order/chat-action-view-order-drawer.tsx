@@ -707,7 +707,7 @@ const extractDataFromOrder = (
       productVariantId: productVariant?.id,
       deleted: false,
       isEdited: false,
-
+      segments: productVariant?.segments ?? [],
       discountedPrice: Number(discountedUnitPrice),
       discountedTotal: Number(discountedLinePriceWithTax),
       promotionIds: promotionIds,
@@ -810,6 +810,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       isEdited: false,
       uploadedProductName: distributorProductName,
       uploadedQty,
+      segments: productVariant?.segments ?? [],
       discountedPrice: Number(discountedUnitPrice),
       discountedTotal: Number(discountedLinePriceWithTax),
       promotionIds: promotionIds,

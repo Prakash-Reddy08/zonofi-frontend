@@ -74,7 +74,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         trigger={
           <div
             className="more-chip-tags-count font-primary"
-            style={{ color: colors.white.color, zIndex: 99999999 }}
+            style={{ zIndex: 99999999 }}
           >
             {`+ ${tags.length}`}
           </div>
