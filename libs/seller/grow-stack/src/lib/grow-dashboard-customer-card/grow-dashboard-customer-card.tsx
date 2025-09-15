@@ -48,7 +48,7 @@ export const GrowDashboardCustomerCard: React.FC<
   isAutomatedGroup = false,
   onMoveCustomerToDifferentGroup,
 }) => {
-  const draggableId = data.id;
+  const draggableId = data.id || data.customerId;
   const navigate = useNavigate();
 
   const goToDetails = () => {
