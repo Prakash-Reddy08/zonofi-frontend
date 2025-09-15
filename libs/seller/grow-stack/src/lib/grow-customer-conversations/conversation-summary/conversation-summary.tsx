@@ -14,7 +14,7 @@ import { AssignedTeamMembersModal } from '../assign-team-members-modal/assigned-
 import { findTagType } from '../../helpers';
 import { TagsIcon } from '../constants';
 
-interface ConversationSummaryProps extends ConversationData {
+interface ConversationSummaryProps {
   onAssignTeamMember: () => void;
   findStatusCategory: (status: string) => ConversationStatusGroup;
 }
