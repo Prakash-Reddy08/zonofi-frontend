@@ -217,19 +217,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               </a>
             </li>
 
-            <li
-              className={`orderInbound ${
-                isActive('/home?screen=orderInbound') ? 'active' : ''
-              }`}
-            >
-              <a
-                onClick={() =>
-                  handleNavigation('orderInbound', '/home?screen=orderInbound')
-                }
+            {erpSystemCode === 'CUSTOM' && (
+              <li
+                className={`orderInbound ${
+                  isActive('/home?screen=orderInbound') ? 'active' : ''
+                }`}
               >
-                Order Inbound
-              </a>
-            </li>
+                <a
+                  onClick={() =>
+                    handleNavigation(
+                      'orderInbound',
+                      '/home?screen=orderInbound'
+                    )
+                  }
+                >
+                  Order Inbound
+                </a>
+              </li>
+            )}
 
             <li
               className={`salesOrders ${
