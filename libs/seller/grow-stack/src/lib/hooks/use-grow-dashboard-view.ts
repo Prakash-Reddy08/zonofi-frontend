@@ -383,8 +383,13 @@ export const useGrowDashboardView = ({
       }));
       setGroupCustomerMetadata((prev) => {
         const newData = { ...prev };
-        const temp = { ...newData[sourceGroupId][itemToMove.customerId] };
-        delete newData[sourceGroupId][itemToMove.customerId];
+        const temp = {
+          ...(newData[sourceGroupId]?.[itemToMove.customerId] || {}),
+        };
+        delete newData[sourceGroupId]?.[itemToMove.customerId];
+        if (!newData[destinationGroupId]) {
+          newData[destinationGroupId] = {};
+        }
         newData[destinationGroupId][itemToMove.customerId] = temp;
         return newData;
       });
@@ -523,7 +528,7 @@ export const useGrowDashboardView = ({
 
       setGroupCustomerMetadata((prev) => {
         const newData = { ...prev };
-        const temp = { ...newData[sourceGroupId]?.[customerId] };
+        const temp = { ...(newData[sourceGroupId]?.[customerId] || {}) };
 
         delete newData[sourceGroupId]?.[customerId];
 
