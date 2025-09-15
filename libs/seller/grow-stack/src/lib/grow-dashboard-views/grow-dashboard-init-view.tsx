@@ -1,10 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SHARED_PNGS, SHARED_SVGS, SHARED_LOTTIES } from '@zonofi/shared';
 import './grow-dashboard-init-view.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { Player } from '@lottiefiles/react-lottie-player';
+import { useInitialzeFunnelMutation } from '@zonofi/seller-rtk-store';
 
-export const GrowDashboardInitView: React.FC = () => {
+interface GrowDashboardInitViewProps {
+  initalizeFunnels: () => void;
+  initalizeFunnelsAPIResponse: ReturnType<typeof useInitialzeFunnelMutation>[1];
+}
+export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
+  initalizeFunnels,
+  initalizeFunnelsAPIResponse,
+}) => {
   const [openPopup, setOpenPopup] = useState(false);
   const [popupStep, setPopupStep] = useState<'funnels' | 'loading' | 'success'>(
     'funnels'
@@ -15,19 +23,20 @@ export const GrowDashboardInitView: React.FC = () => {
     setPopupStep('funnels');
   };
 
-  const handleLoading = () => {
-    setPopupStep('loading');
-
-    // Simulate loading for 30 seconds
-    setTimeout(() => {
-      setPopupStep('success');
-    }, 5000);
-  };
-
   const handleClosePopup = () => {
     setOpenPopup(false);
     setPopupStep('funnels');
   };
+
+  useEffect(() => {
+    if (initalizeFunnelsAPIResponse.isLoading) {
+      setPopupStep('loading');
+    } else if (initalizeFunnelsAPIResponse.isSuccess) {
+      setPopupStep('success');
+    } else if (initalizeFunnelsAPIResponse.isError) {
+      setPopupStep('funnels');
+    }
+  }, [initalizeFunnelsAPIResponse]);
 
   return (
     <div className="growdashboardIntview">
@@ -128,7 +137,7 @@ export const GrowDashboardInitView: React.FC = () => {
                     size="medium"
                     shape="squared"
                     label="Ok, Got it"
-                    onClick={handleLoading}
+                    onClick={initalizeFunnels}
                     className="okGotit"
                     style={{ width: '370px', fontWeight: 500 }}
                   />

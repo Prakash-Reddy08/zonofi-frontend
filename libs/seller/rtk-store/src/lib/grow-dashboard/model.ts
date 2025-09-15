@@ -217,3 +217,9 @@ export interface GetAvailableGroupsRequest {
     sellerWorkspaceId: string;
   };
 }
+
+export interface InitalizeFunnelsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}

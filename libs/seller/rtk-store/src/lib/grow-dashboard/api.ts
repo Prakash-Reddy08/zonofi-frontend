@@ -8,6 +8,7 @@ import {
   UpdateCustomerFunnelGroupResponse,
   GetAvailableGroupsResponse,
   GetAvailableGroupsRequest,
+  InitalizeFunnelsRequest,
 } from './model';
 
 export const growDashboardApi = Api.injectEndpoints({
@@ -74,6 +75,15 @@ export const growDashboardApi = Api.injectEndpoints({
         };
       },
     }),
+    initialzeFunnel: builder.mutation<any, InitalizeFunnelsRequest>({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/workspaces/${arg.params.sellerWorkspaceId}/funnels/initialize`,
+          method: 'POST',
+          params: arg.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -83,4 +93,5 @@ export const {
   useUpdateCustomerFunnelGroupMutation,
   useLazyGetAvailableGroupsQuery,
   // useLazyGetFunnelGroupCustomerConversationsQuery,
+  useInitialzeFunnelMutation,
 } = growDashboardApi;
