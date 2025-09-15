@@ -1,0 +1,61 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.move-lifecycle-modal {
+  @include flexGap(column, 20px);
+  padding: 44px 24px;
+  background-color: #ffffff;
+  align-items: center;
+  justify-content: center;
+  width: 530px;
+
+  &-image {
+    width: 140px;
+    height: 140px;
+  }
+
+  &-text {
+    @include flexGap(column, 4px);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    &-heading {
+      font-size: 20px;
+      line-height: 28px;
+      color: #000000;
+    }
+
+    &-description {
+      font-size: 14px;
+      line-height: 20px;
+      color: #595959;
+
+      .group-name {
+        color: #262626;
+      }
+    }
+  }
+
+  &-buttons {
+    @include flexGap(row, 12px);
+
+    &-cancel {
+      width: 132px;
+      background-color: transparent;
+      border: 1.5px solid #32a7e8;
+      color: #32a7e8;
+
+      &:hover {
+        background-color: #ceeaf9be;
+      }
+    }
+
+    &-move {
+      width: 132px;
+    }
+  }
+}
