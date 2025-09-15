@@ -25,6 +25,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   status,
   metadata: { assignedTo = [], tags = [] },
   summary,
+  lastMessage,
 }) => {
   const [expanded, setExpanded] = useState<boolean>(false);
   return (
@@ -32,7 +33,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
       <div className="conversation-summary-top">
         {summary && (
           <div className="conversation-summary-top-summary primary-font-semibold">
-            {summary || 'NA'}
+            {summary || lastMessage}
           </div>
         )}
         <div className="conversation-summary-top-tags">

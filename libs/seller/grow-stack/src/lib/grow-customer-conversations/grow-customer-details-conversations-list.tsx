@@ -83,7 +83,7 @@ export const GrowCustomerDetailsConversationsList: React.FC<
                   }}
                 >
                   <GrowDashboardCustomerConversation
-                    gist={item?.summary || ''}
+                    gist={item?.summary || item?.lastMessage || ''}
                     lastMessagedAt={item?.createdAt || ''}
                     assignedTo={item?.metadata?.assignedTo || []}
                     status={item?.status || ''}
