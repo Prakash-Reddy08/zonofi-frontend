@@ -13,10 +13,11 @@
   flex: 1;
   cursor: pointer;
 
+
   & > img {
     align-self: flex-start;
   }
-
+  
   &-right {
     display: flex;
     flex-direction: column;

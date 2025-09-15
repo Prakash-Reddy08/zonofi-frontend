@@ -51,7 +51,7 @@ export const GrowCustomerLedgers: React.FC = () => {
     },
     date: {
       name: 'Date',
-      sortField: 'date',
+      sortField: 'transactionDate',
     },
     docType: {
       name: 'Document Type',

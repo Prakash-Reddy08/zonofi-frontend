@@ -61,8 +61,8 @@ export const useGrowCustomerInfoTab = ({
       },
       {
         label: 'Credit Days',
-        value: '',
-        name: '',
+        value: customerData?.creditLimitPeriod || '',
+        name: 'creditLimitPeriod',
       },
     ],
     [customerData]
@@ -88,26 +88,31 @@ export const useGrowCustomerInfoTab = ({
         label: startCase(camelCase(key)),
         value: value || '',
         name: key,
+        disabled: false,
       })) || []),
       {
         label: 'Pincode',
         value: customerData?.postalCode || '',
         name: 'postalCode',
+        disabled: false,
       },
       {
         label: 'City',
         value: customerData?.cityName || '',
         name: 'city',
+        disabled: false,
       },
       {
         label: 'State',
         value: customerData?.stateDetails?.name || '',
         name: 'name',
+        disabled: false,
       },
       {
         label: 'Country Code',
-        value: customerData?.countryId || '',
+        value: customerData?.shippingAddress?.countryCode || '',
         name: 'countryId',
+        disabled: true,
       },
     ],
     [customerData]
@@ -128,6 +133,7 @@ export const useGrowCustomerInfoTab = ({
         label: startCase(camelCase(key)),
         value: value || '',
         name: key,
+        ...(key?.includes('country') ? { disabled: true } : {}),
       })),
     [customerData?.shippingAddress]
   );
