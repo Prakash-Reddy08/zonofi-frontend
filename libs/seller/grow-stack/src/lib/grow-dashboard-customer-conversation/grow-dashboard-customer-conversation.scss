@@ -13,7 +13,7 @@
   flex: 1;
   cursor: pointer;
 
-  img {
+  & > img {
     align-self: flex-start;
   }
 
