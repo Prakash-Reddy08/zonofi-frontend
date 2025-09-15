@@ -1,8 +1,6 @@
 import React, { useEffect } from 'react';
 import { ZONOAPPROUTES } from '../constants';
 import {
-  AppName,
-  DevicePlatform,
   User,
   authenticate,
   dispatch,
@@ -28,6 +26,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../navigation';
 import { Strings } from '../locales';
 import { Platform } from 'react-native';
+import { AppName, DevicePlatform } from '@zonofi/common';
 
 interface VerifyOtpButtonProps {
   mfaStatus: boolean;
@@ -177,7 +176,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
                 firstName: invite?.name,
                 inviteUserType: invite?.userType,
                 newUser: true,
-              }),
+              })
             );
           } else {
             fetchPrincipalInvite().then(({ data: response }) => {

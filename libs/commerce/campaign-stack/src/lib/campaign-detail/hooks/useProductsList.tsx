@@ -1,9 +1,7 @@
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { productsList } from '../configs/products';
 import {
+  useGetIsUserPermitted,
   getPaginationKey,
   getSearchKey,
   getWorkspace,

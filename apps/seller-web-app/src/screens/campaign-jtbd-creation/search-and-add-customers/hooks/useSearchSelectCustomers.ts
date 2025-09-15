@@ -288,8 +288,8 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
       ...(!_.isUndefined(searchText)
         ? {}
         : !_.isEmpty(searchKey)
-        ? { searchKey }
-        : {}),
+          ? { searchKey }
+          : {}),
     };
 
     const selectedCustomers: InputItem[] =

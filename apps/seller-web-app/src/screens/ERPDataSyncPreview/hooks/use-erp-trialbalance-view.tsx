@@ -261,8 +261,8 @@ export const useErpTrialBalanceView = (
             isMapped
               ? mappedTo?.name
               : item?.mapping_status === 'NEW'
-              ? 'Create as New Product'
-              : 'Add as new or select existing product'
+                ? 'Create as New Product'
+                : 'Add as new or select existing product'
           }
           selectedValueStyle={
             (erpBatchStatus === 'COMPLETED' && {

@@ -8,7 +8,7 @@ const reactotron = Reactotron.configure({
   // host: '<machine host ip>', // for ios
   name: 'ZoTok App',
 })
-  .use(networking())
+  .use(networking({ ignoreUrls: /\/(symbolicate)$/ }))
   .use(reactotronRedux())
   .use(trackGlobalErrors())
   .connect(); // let's connect!

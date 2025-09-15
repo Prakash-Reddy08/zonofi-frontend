@@ -63,9 +63,7 @@ export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`threads-spotlight-search-bar ${
-          dropdownVisible ? 'dropdown-visible' : ''
-        }`}
+        className={`threads-spotlight-search-bar ${dropdownVisible ? 'dropdown-visible' : ''}`}
       >
         <COMMS_SVGS.Search className="thread-search-icon" />
         <input

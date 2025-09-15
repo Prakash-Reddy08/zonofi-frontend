@@ -39,7 +39,9 @@ export const useGetSelectedSidebarKey = (
   }
   if (loggedInUser !== 'distributor') {
     if (
-      ['orders', 'returns', 'ledgers', 'payments'].includes(splitLocation[2])
+      ['orders', 'returns', 'ledgers', 'payments', 'ai-agent'].includes(
+        splitLocation[2]
+      )
     ) {
       return SellerPrimarySidebarKeys.Sales;
     }

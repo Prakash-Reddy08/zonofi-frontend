@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ChipFilter } from './chip-filter';
 import { AppliedFilters } from './applied-filters';
@@ -10,17 +10,21 @@ interface ChipWithAppliedFiltersProps {
   screen: MobileSiftScreen;
   openFilters: (filter: FilterSelectionItemOptions) => void;
   filterKey: FilterSelectionItemOptions;
+  appliedContainerStyle?: ViewStyle;
+  chipFilterItemStyle?: ViewStyle;
 }
 
 export const ChipWithAppliedFilters: React.FC<ChipWithAppliedFiltersProps> = ({
   screen,
   openFilters,
   filterKey,
+  appliedContainerStyle,
+  chipFilterItemStyle,
 }) => {
   return (
     <ScrollView
       horizontal
-      contentContainerStyle={[globalStyles.flexRowAlFlexStart]}
+      contentContainerStyle={[globalStyles.flexRowAlCenter]}
       showsHorizontalScrollIndicator={false}
     >
       <ChipFilter
@@ -34,11 +38,13 @@ export const ChipWithAppliedFilters: React.FC<ChipWithAppliedFiltersProps> = ({
         ]}
         hideUnselectedFilters={true}
         openFilters={openFilters}
+        chipFilterItemStyle={chipFilterItemStyle}
       />
       <AppliedFilters
         screen={screen}
         openFilters={openFilters}
         hideFilters={[filterKey]}
+        containerStyle={appliedContainerStyle}
       />
     </ScrollView>
   );

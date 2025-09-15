@@ -432,12 +432,12 @@ export const useIntegrationDetail = ({
       if (selectedMaster) {
         const isColumnMappingNotDone =
           erpFileUploadAPIResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping.includes(
-            selectedMaster,
+            selectedMaster
           );
         if (isColumnMappingNotDone) {
           const master = capitalize(selectedMaster?.split('_')?.[0] || '');
           navigate(
-            `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}/?masters=${master}&erpSyncBatchId=${erpFileUploadAPIResponse?.data?.id}`,
+            `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}/?masters=${master}&erpSyncBatchId=${erpFileUploadAPIResponse?.data?.id}`
           );
         } else {
           navigateToDataSyncTab?.();

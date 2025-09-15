@@ -184,9 +184,7 @@ export const SchemeAddDrawerProducts: React.FC<
               />
             )}
             <div
-              className={`scheme-drawer-search-dropdown ${
-                hideDropdown && ' hide-dropdown'
-              }`}
+              className={`scheme-drawer-search-dropdown ${hideDropdown && ' hide-dropdown'}`}
               style={theme.fontConfig.regular}
             >
               {fetchProductsListResponse?.isLoading ? (

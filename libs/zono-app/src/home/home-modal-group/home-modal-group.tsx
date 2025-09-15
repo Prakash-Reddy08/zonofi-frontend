@@ -44,7 +44,7 @@ export const HomeModalGroup = forwardRef(
     const tripId = useAppSelector(getCurrentTripId);
     const visitId = useAppSelector(getActiveVisitId);
     const [clockInHeadingTxt, setClockInHeadingTxt] = React.useState(
-      Strings.CONFIRM_CLOCK_IN,
+      Strings.CONFIRM_CLOCK_IN
     );
     const isFirstTimeHome = useAppSelector(getIsFirstTimeHome);
 
@@ -79,7 +79,7 @@ export const HomeModalGroup = forwardRef(
         updateUser({
           ...userData,
           newUser: false,
-        }),
+        })
       );
       teamInviteWecomeRef.current?.close();
     };
@@ -96,7 +96,7 @@ export const HomeModalGroup = forwardRef(
           endDate: moment(endDate).endOf('day').toDate(),
         });
       },
-      [setOpenDateRange, setDateRange],
+      [setOpenDateRange, setDateRange]
     );
 
     useFocusEffect(
@@ -104,7 +104,7 @@ export const HomeModalGroup = forwardRef(
         if (visitId && isFirstTimeHome) {
           activeCheckinRef.current?.present();
         }
-      }, [visitId, isFirstTimeHome]),
+      }, [visitId, isFirstTimeHome])
     );
 
     return (
@@ -137,5 +137,5 @@ export const HomeModalGroup = forwardRef(
         />
       </React.Fragment>
     );
-  },
+  }
 );

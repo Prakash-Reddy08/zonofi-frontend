@@ -118,11 +118,11 @@ export const useChatActionCreateOrder = () => {
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
     [currentChannel, currentPage, selectedCustomer]
   );
   const {
@@ -143,6 +143,9 @@ export const useChatActionCreateOrder = () => {
     refOrderNumber,
     setIsFirstCall,
     onChangePrice,
+    orderNotes,
+    setOrderNotes,
+    shippingAddress,
   } = useGetOrderOrCartData({ customerId });
 
   const isOpen = useMemo(
@@ -150,11 +153,11 @@ export const useChatActionCreateOrder = () => {
       currentPage === CurrentPage.THREADS
         ? actionDrawer?.open
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? cartModalState || false
-        : false,
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+            ].includes(currentPage)
+          ? cartModalState || false
+          : false,
     [actionDrawer, cartModalState, currentPage]
   );
 
@@ -276,9 +279,7 @@ export const useChatActionCreateOrder = () => {
         if ('data' in res) {
           dispatch(
             showToast({
-              message: `Order ${
-                res?.data?.refOrderNumber || ''
-              } Approved successfully`,
+              message: `Order ${res?.data?.refOrderNumber || ''} Approved successfully`,
               type: ErrorVariants.SUCCESS,
               canDisplay: true,
               responseStatus: 'Success',
@@ -752,5 +753,8 @@ export const useChatActionCreateOrder = () => {
     setShowCancelPopup,
     onChangePrice,
     handleDownloadXLSX,
+    orderNotes,
+    setOrderNotes,
+    shippingAddress,
   };
 };

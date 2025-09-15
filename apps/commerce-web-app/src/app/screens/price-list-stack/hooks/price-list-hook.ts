@@ -188,6 +188,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     setSortDirection,
     SHARED_SVGS.SortIcon
   );
+  const totalProducts = location?.state?.totalProducts || 20;
 
   const handleInputChange = useCallback(
     (
@@ -516,7 +517,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       const segmentValue =
         responseData?.segments?.map((segment, index) => {
           return {
-            id: index?.toString(),
+            id: segment.channelId,
             name: segment.channelName,
           };
         }) ?? [];
@@ -830,6 +831,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       priceListDetails({
         productPriceList: {
           sellerWorkspaceId: selectedPrincipal,
+          pageNo: 1,
+          pageSize: totalProducts,
         },
         dispatchFilters: false,
         priceListId: priceListId,

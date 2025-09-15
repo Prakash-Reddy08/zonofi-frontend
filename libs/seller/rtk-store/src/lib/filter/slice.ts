@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import {
   ArithmeticOperatorInputOptions,
   BooleanInputItem,
@@ -163,6 +163,7 @@ const initialState: FiltersState = {
     },
     [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS]: undefined,
     [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS_DETAILS]: undefined,
+    [SiftScreenEnum.TYPEBOT_USER_RESPONSES]: undefined,
   },
   threadsFilters: {
     transactionStatus: {
@@ -422,7 +423,7 @@ export const filtersSlice = createSlice({
         undefined;
 
       const setSelectedToFalse = (obj: any) => {
-        for (let key in obj) {
+        for (const key in obj) {
           if (typeof obj[key] === 'object' && obj[key] !== null) {
             setSelectedToFalse(obj[key]);
           } else if (key === 'selected' && obj[key] === true) {
@@ -623,7 +624,10 @@ export const filtersSlice = createSlice({
       if (state.filters.arithmeticOperatorInputItem) {
         state.filters.arithmeticOperatorInputItem[
           key as ArithmeticOperatorInputOptions
-        ] = { operator, value };
+        ] = {
+          operator,
+          value,
+        };
       }
     },
     updateEpochTimeWithScreen(
@@ -657,6 +661,7 @@ export const filtersSlice = createSlice({
       }>
     ) {
       const currentSiftValue = state.sift[action.payload.screen];
+      console.log('currentSiftValue', currentSiftValue);
       if (currentSiftValue) {
         currentSiftValue[action.payload.key] = action.payload.value;
       }

@@ -48,12 +48,12 @@ export interface CategoryFilterItem {
   selected?: boolean;
 }
 export interface CategoryTreeItem {
-  id: string;
-  name: string;
+  id?: string;
+  name?: string;
   categoryCode: string;
   description?: string;
-  parentId: string | null;
-  children: CategoryTreeItem[];
+  parentId?: string | null;
+  children?: CategoryTreeItem[];
 }
 
 export interface Facets {

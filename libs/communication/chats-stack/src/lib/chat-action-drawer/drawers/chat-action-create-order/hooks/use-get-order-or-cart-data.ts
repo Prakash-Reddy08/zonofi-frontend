@@ -24,6 +24,10 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
   const [orderProductsInCart, setOrderProductsInCart] = useState<POLineData[]>(
     []
   );
+  const [orderNotes, setOrderNotes] = useState<Record<string, any>>(
+    {} as Record<string, any>
+  );
+  const [shippingAddress, setShippingAddress] = useState<any>({});
   const [refOrderNumber, setRefOrderNumber] = useState('');
   const [isFirstCall, setIsFirstCall] = useState(true);
   const [submittedOrderSummary, setSubmittedOrderSummary] =
@@ -163,6 +167,8 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
         totalOrderValue: Number(fetchPoFileResponse?.data?.subTotal) || 0,
         grossOrderNumber: 0,
       });
+      setOrderNotes(fetchPoFileResponse?.data?.notes as Record<string, any>);
+      setShippingAddress(fetchPoFileResponse?.data?.shippingAddress);
       setRefOrderNumber(fetchPoFileResponse?.data?.refOrderNumber || '');
     }
   }, [fetchPoFileResponse]);
@@ -264,5 +270,8 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     refOrderNumber,
     setIsFirstCall,
     onChangePrice,
+    orderNotes,
+    setOrderNotes,
+    shippingAddress,
   };
 };

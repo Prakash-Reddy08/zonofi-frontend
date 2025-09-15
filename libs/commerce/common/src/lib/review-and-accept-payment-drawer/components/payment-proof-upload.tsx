@@ -86,9 +86,7 @@ export const PaymentProofUpload: React.FC<PaymentProofUploadProps> = ({
                     : {}
                 }
               />
-              <span className="primary-font-regular">
-                {`Payment Proof(${index})`}
-              </span>
+              <span className="primary-font-regular">{`Payment Proof(${index})`}</span>
               <Tooltip title="Parse">
                 <img
                   src={SHARED_SVGS.ParseFileIcon}

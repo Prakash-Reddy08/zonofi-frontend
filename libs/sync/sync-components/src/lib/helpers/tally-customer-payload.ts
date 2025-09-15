@@ -18,11 +18,7 @@ export const getTallyCustomerAlterIdsWithinDateRange = (
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                 <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                 <SVTODATE Type="DATE">${toDate}</SVTODATE>
-                ${
-                  companyName
-                    ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                    : ''
-                }
+                ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -53,11 +49,7 @@ export const getTallyCustomersWithinAlterIds = (
         <BODY>
             <DESC>
                         <STATICVARIABLES>
-                ${
-                  companyName
-                    ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                    : ''
-                }
+                ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
             </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
@@ -129,11 +121,7 @@ export const getTallyCustomersWithAlterId = (
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                     ${
-                       companyName
-                         ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                         : ''
-                     }
+                     ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -211,11 +199,7 @@ export const getTallyCustomerWithDateRange = (
                       <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                       <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                       <SVTODATE Type="DATE">${toDate}</SVTODATE>
-                      ${
-                        companyName
-                          ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
-                          : ''
-                      }
+                      ${companyName ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>` : ''}
                   </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>

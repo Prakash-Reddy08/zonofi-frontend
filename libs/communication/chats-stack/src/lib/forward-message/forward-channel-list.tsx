@@ -53,8 +53,8 @@ export const ForwardChannelList: React.FC<ForwardChannelListProps> = (
           isFolder
             ? 'pn-forward__container__list__folder'
             : isRoot
-            ? 'pn-forward__container__list__root-channel'
-            : ''
+              ? 'pn-forward__container__list__root-channel'
+              : ''
         }`}
       >
         <div style={{ position: 'absolute', left: 48 }}>

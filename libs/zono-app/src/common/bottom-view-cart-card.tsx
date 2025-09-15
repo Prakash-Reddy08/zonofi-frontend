@@ -90,9 +90,9 @@ export const ViewCart: React.FC<CartProps> = ({
               ]}
             >
               <Text>{Strings.SAVINGS_FROM_SCHEME}</Text>
-              <Text style={[globalStyles.ttHovesBold10]}>
-                {` ${schemeSavings}`}
-              </Text>
+              <Text
+                style={[globalStyles.ttHovesBold10]}
+              >{` ${schemeSavings}`}</Text>
             </Text>
           </View>
         ) : screen === 'reorder' ? (
@@ -103,9 +103,7 @@ export const ViewCart: React.FC<CartProps> = ({
                 fonts.ttHovesMedium,
               ]}
             >
-              {`${totalSkuCounts} Product${
-                totalSkuCounts === 1 ? '' : 's'
-              } Selected`}
+              {`${totalSkuCounts} Product${totalSkuCounts === 1 ? '' : 's'} Selected`}
             </Text>
           </View>
         ) : null}

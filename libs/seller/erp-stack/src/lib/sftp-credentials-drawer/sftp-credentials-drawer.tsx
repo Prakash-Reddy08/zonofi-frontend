@@ -268,7 +268,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                 window.open(
                   'https://filezilla-project.org',
                   '_blank',
-                  'noopener,noreferrer',
+                  'noopener,noreferrer'
                 );
               }}
               className="recommended-sftp-clients-section-item-external-icon"
@@ -295,7 +295,7 @@ export const SFTPCredentialsDrawer: React.FC<SFTPCredentialsDrawerProps> = ({
                 window.open(
                   'https://winscp.net/eng',
                   '_blank',
-                  'noopener,noreferrer',
+                  'noopener,noreferrer'
                 );
               }}
             />

@@ -21,12 +21,12 @@ import {
   useUpdateDiscountAndPriceOrderMutation,
   UpdatedLine,
   updateSelectedMessage,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { TableSkeleton, ThemeContext, WarningModal } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import './view-order.scss';
 import _, { isEmpty } from 'lodash';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { OrderData, OrderDataLine } from './interface';
 import { DetailsHeader } from './details-header';
 import { SummarySection } from './summary-section';
@@ -309,7 +309,9 @@ export const ChatActionViewOrderDrawer: React.FC<{
       if (_.isEmpty(fetchOrderResponse?.data)) {
         setData(undefined);
       } else {
+        console.log('fetchOrderRes before : ', fetchOrderResponse?.data);
         const data = extractDataFromOrder(fetchOrderResponse?.data);
+        console.log('fetchOrderRes after : ', data);
         setData(data);
       }
     }
@@ -320,7 +322,9 @@ export const ChatActionViewOrderDrawer: React.FC<{
       if (_.isEmpty(fetchPoFileResponse?.data)) {
         setData(undefined);
       } else {
+        console.log('fetchPoFileRes before : ', fetchOrderResponse?.data);
         const data = extractDataFromPO(fetchPoFileResponse?.data);
+        console.log('fetchPoFileRes after : ', data);
         setData(data);
       }
     }
@@ -665,6 +669,8 @@ const extractDataFromOrder = (
     notifyToBuyer,
     fullFillmentLocationId,
     userType,
+    notes,
+    shippingAddress,
   } = data || {};
   const orderlines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -736,6 +742,8 @@ const extractDataFromOrder = (
     notifyToBuyer,
     cfaId: fullFillmentLocationId,
     userType,
+    shippingAddress,
+    notes,
   };
 };
 
@@ -759,6 +767,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     notifyToBuyer,
     userType,
     orderDiscount,
+    notes,
+    shippingAddress,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -835,6 +845,8 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     notifyToBuyer: notifyToBuyer,
     cfaId: lines[0]?.cfaId,
     userType,
+    shippingAddress,
+    notes,
   };
 };
 

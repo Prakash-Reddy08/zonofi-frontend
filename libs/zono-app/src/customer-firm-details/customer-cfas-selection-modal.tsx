@@ -30,7 +30,7 @@ interface CustomerCFAsDivisionSelectionModalProps {
 export const CustomerCFAsDivisionSelectionModal = forwardRef(
   (
     props: CustomerCFAsDivisionSelectionModalProps,
-    ref: Ref<BottomSheetModal>,
+    ref: Ref<BottomSheetModal>
   ) => {
     const {
       onBackdropPress,
@@ -92,7 +92,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
             fulfillmentLocationCode: item.fulfillmentLocationCode,
             divisionData: divisionData.divisions,
           };
-        },
+        }
       );
       onPreviewButtonPress?.(processedData);
       dispatch(updateShowDivisionIdsData({ items: allSelectedItems }));
@@ -166,7 +166,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
               onPress={onPreviewPress}
               text={Strings.PREVIEW}
               gradientColor={Object.values(
-                colors['lightTheme'].secondaryGradient,
+                colors['lightTheme'].secondaryGradient
               )}
               disabled={allSelectedItems?.length === 0}
             />
@@ -174,5 +174,5 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
         </View>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

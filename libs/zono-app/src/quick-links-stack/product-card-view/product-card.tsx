@@ -41,7 +41,7 @@ interface ProductCardProps {
   onSave?: (
     updatedLine: ComOrderDataLine,
     isPriceUpdated?: boolean,
-    type?: OrderEditActionType,
+    type?: OrderEditActionType
   ) => void;
   onDelete?: (item: ComOrderDataLine) => void;
   onAddNewProduct?: (item: ProductVariants) => void;
@@ -110,10 +110,10 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
 
   const [removeProductId, setRemoveProductsId] = useState<number>();
   const isProductSelected = selectedProductIds?.some(
-    (selectedItem) => selectedItem === item.productVariantId,
+    (selectedItem) => selectedItem === item.productVariantId
   );
   const isToggeleProductSelected = toggleProductIds?.some(
-    (selectedItem) => selectedItem === item.productVariantId,
+    (selectedItem) => selectedItem === item.productVariantId
   );
 
   return (

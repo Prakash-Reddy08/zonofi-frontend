@@ -106,9 +106,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     >
       {showImage && (
         <View
-          className={`product-image-view ${
-            imageUrl ? 'product-image-bg' : 'placeholder-image-bg'
-          }`}
+          className={`product-image-view ${imageUrl ? 'product-image-bg' : 'placeholder-image-bg'}`}
         >
           <img
             className={imageUrl ? 'product-image' : 'placeholder-image'}

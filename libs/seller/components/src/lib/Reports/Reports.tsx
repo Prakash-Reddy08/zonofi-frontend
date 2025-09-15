@@ -64,9 +64,7 @@ const Reports = () => {
                 navigate(
                   `/admin/payments/daybook/collection?endDate=${moment().format(
                     'DD-MM-YYYY'
-                  )}&selectedId=Today&startDate=${moment().format(
-                    'DD-MM-YYYY'
-                  )}`
+                  )}&selectedId=Today&startDate=${moment().format('DD-MM-YYYY')}`
                 ),
               true
             )}

@@ -648,8 +648,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-        ? '98%'
-        : '99.5%',
+          ? '98%'
+          : '99.5%',
   },
   flexRow: {
     display: 'flex',

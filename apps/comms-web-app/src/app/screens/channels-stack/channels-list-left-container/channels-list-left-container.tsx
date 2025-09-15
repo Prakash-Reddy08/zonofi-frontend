@@ -8,8 +8,10 @@ import {
 } from '@zonofi/comms-channels-stack';
 import { ThemeContext, globalStyles } from '@zonofi/shared';
 import './styles.scss';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import {
+  useGetLoggedInUserType,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-rtk-store';
 
 export interface IChannelsListLeftContainerProps {
   addChannelMembersModalOpen: (val: boolean) => void;

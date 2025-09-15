@@ -1,6 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isArray, defaultTo } from 'lodash';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { ProductVariants } from '../products';
 import { WhatsappTemplateData } from '../channel';
 import { CampaignDataProps, RepeatTypeEnum } from './model';
@@ -120,7 +120,7 @@ export const campaignSlice = createSlice({
     },
     updateCampaignsProductData(
       state,
-      action: PayloadAction<ProductVariants[]>,
+      action: PayloadAction<ProductVariants[]>
     ) {
       if (!isEmpty(action.payload)) {
         state.campaignProducts = action.payload;
@@ -133,7 +133,7 @@ export const campaignSlice = createSlice({
     },
     updateHeaderSteps(
       state,
-      action: PayloadAction<{ id: number; label: string }[]>,
+      action: PayloadAction<{ id: number; label: string }[]>
     ) {
       if (!isEmpty(action.payload)) {
         state.headerSteps = action.payload;
@@ -151,7 +151,7 @@ export const campaignSlice = createSlice({
         } | null;
         campaignType?: string;
         campaignName?: string;
-      }>,
+      }>
     ) {
       const { bodyPartKeysData, mediafile, campaignType, campaignName } =
         action.payload;
@@ -163,7 +163,7 @@ export const campaignSlice = createSlice({
     },
     updateTemplateData(
       state,
-      action: PayloadAction<WhatsappTemplateData | null>,
+      action: PayloadAction<WhatsappTemplateData | null>
     ) {
       state.templateData = action.payload ?? null;
     },
@@ -178,7 +178,7 @@ export const campaignSlice = createSlice({
     },
     onChangeCampaignData(
       state,
-      action: PayloadAction<{ key: string; val: any }>,
+      action: PayloadAction<{ key: string; val: any }>
     ) {
       const data = {
         ...state.campaignData,
@@ -209,55 +209,55 @@ const getcampaignState = (rootState: RootState): campaignState =>
 
 export const getSelectedIds = createSelector(
   getcampaignState,
-  (state) => state.selectedIds,
+  (state) => state.selectedIds
 );
 
 export const getCampaignsProduct = createSelector(
   getcampaignState,
-  (state) => state.campaignProducts,
+  (state) => state.campaignProducts
 );
 
 export const getHeaderSteps = createSelector(
   getcampaignState,
-  (state) => state.headerSteps,
+  (state) => state.headerSteps
 );
 
 export const getBodyPartKeysData = createSelector(
   getcampaignState,
-  (state) => state.bodyPartKeysData,
+  (state) => state.bodyPartKeysData
 );
 
 export const getMediafile = createSelector(
   getcampaignState,
-  (state) => state.mediafile,
+  (state) => state.mediafile
 );
 
 export const getCampaignType = createSelector(
   getcampaignState,
-  (state) => state.campaignType,
+  (state) => state.campaignType
 );
 
 export const getCampaignName = createSelector(
   getcampaignState,
-  (state) => state.campaignName,
+  (state) => state.campaignName
 );
 
 export const getTemplateData = createSelector(
   getcampaignState,
-  (state) => state.templateData,
+  (state) => state.templateData
 );
 
 export const getTemplateCampaignType = createSelector(
   getcampaignState,
-  (state) => state.templateCampaignType,
+  (state) => state.templateCampaignType
 );
 
 export const getScreenRoute = createSelector(
   getcampaignState,
-  (state) => state.screenRoute,
+  (state) => state.screenRoute
 );
 
 export const getCampaignData = createSelector(
   getcampaignState,
-  (state) => state.campaignData,
+  (state) => state.campaignData
 );

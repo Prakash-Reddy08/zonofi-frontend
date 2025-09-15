@@ -152,9 +152,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
           />
           <div className="visited-card-location-detail">
             <GetString
-              text={`${moment(visits?.visitedDateTime).format(
-                'h:mm A'
-              )} Check In`}
+              text={`${moment(visits?.visitedDateTime).format('h:mm A')} Check In`}
               fontSize="12px"
               fontColor="#151515"
               fontStyle="semibold"
@@ -329,9 +327,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   fontColor="#151515"
                   fontSize="12px"
                   fontStyle="semibold"
-                  text={`${moment(order.orderPlacedAt).format(
-                    'h:mm A'
-                  )} Order Placed`}
+                  text={`${moment(order.orderPlacedAt).format('h:mm A')} Order Placed`}
                 />
                 <span>
                   <GetString
@@ -365,9 +361,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
               <img alt="order-add" src={SHARED_SVGS.PaymentCollect} />
               <div className="visited-card-user-info">
                 <GetString
-                  text={`${moment(payment.paymentDate).format(
-                    'h:mm A'
-                  )} Payment Collected`}
+                  text={`${moment(payment.paymentDate).format('h:mm A')} Payment Collected`}
                   fontSize="12px"
                   fontStyle="semibold"
                   fontColor="#151515"
@@ -423,9 +417,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
               />
               <div className="visited-card-location-detail">
                 <GetString
-                  text={`${moment(visits?.checkoutTime).format(
-                    'h:mm A'
-                  )} Check Out`}
+                  text={`${moment(visits?.checkoutTime).format('h:mm A')} Check Out`}
                   fontSize="12px"
                   fontColor="#151515"
                   fontStyle="semibold"

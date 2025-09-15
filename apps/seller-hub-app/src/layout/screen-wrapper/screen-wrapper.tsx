@@ -1,4 +1,4 @@
-import React, { UIEventHandler } from 'react';
+import React, { ReactNode, UIEventHandler } from 'react';
 import './screen-wrapper.scss';
 import { Header, HeaderProps } from '../header/header';
 import { Toast, View } from '@zonofi/seller-hub';
@@ -8,7 +8,10 @@ export interface ScreenWrapperProps {
   children: React.ReactNode;
   childrenClassName?: string;
   headerProps?: HeaderProps;
+  selectCheckbox?: ReactNode;
+  chipFilters?: ReactNode;
   onScroll?: UIEventHandler<HTMLDivElement>;
+  tabs?: ReactNode;
 }
 
 export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
@@ -16,11 +19,17 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   childrenClassName = '',
   children,
   headerProps,
+  chipFilters,
+  selectCheckbox,
   onScroll,
+  tabs,
 }) => {
   return (
     <View className={`screen-container ${containerClassName}`}>
       {headerProps && <Header {...headerProps} />}
+      {selectCheckbox && selectCheckbox}
+      {chipFilters && chipFilters}
+      {tabs && tabs}
       <View
         onScroll={onScroll}
         className={`screen-children ${childrenClassName}`}

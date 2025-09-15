@@ -1,5 +1,6 @@
 import { ValidationRule } from '@zonofi/common';
 import { InputKeyboardType } from './enum';
+import { CheckoutNotes, ShippingAddress } from '@zonofi/zono-money-store';
 
 export interface PaymentErrorBottomSheetModalRef {
   showBottomSheetModal: () => void;
@@ -87,6 +88,9 @@ export interface OrderData {
     facetValue: string;
     facetValueCode: string;
   }[];
+  notes?: CheckoutNotes;
+  shippingAddress?: ShippingAddress;
+  billingAddress?: ShippingAddress;
 }
 
 export interface OrderDataLine {

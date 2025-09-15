@@ -28,9 +28,7 @@ const Pagination: React.FC<PaginationProps> = ({
         &lt;
       </span>
       <span
-        className={`pagination-arrow ${
-          currentPage === totalPages ? 'disabled' : ''
-        }`}
+        className={`pagination-arrow ${currentPage === totalPages ? 'disabled' : ''}`}
         onClick={handleNext}
       >
         &gt;

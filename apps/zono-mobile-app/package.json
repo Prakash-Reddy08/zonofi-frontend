@@ -96,7 +96,8 @@
     "react-i18next": "*",
     "react-native-video": "*",
     "firebase": "*",
-    "reactotron-react-native": "*"
+    "reactotron-react-native": "*",
+    "howler": "*"
   },
   "devDependencies": {}
 }

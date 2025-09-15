@@ -1,5 +1,5 @@
-import React, { useContext, useState, useRef, useCallback } from 'react';
-import { TouchableOpacity, View, Text, StyleSheet, Image } from 'react-native';
+import React, { useContext, useState, useRef } from 'react';
+import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import {
   ThemeContext,
   Avatar,
@@ -13,10 +13,7 @@ import {
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import TeamMemberDetailsDrawer from './TeamMemberDetailsDrawer';
 import {
   TeamMember,
@@ -25,23 +22,20 @@ import {
   useUpdateTeamMemberInviteMutation,
   UserType,
   getUserId,
-  AssignedCustomer,
   useGetLoggedInUserType,
   ColumnKey,
   ColumnConfig,
   updateSearchActive,
   dispatch,
   updateSearchKey,
-  useLazyGetTeamMemberCustomersQuery,
   useDeleteTeamMemberMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
-import { isEmpty } from 'lodash';
 import WarningModal from '../Settings/warningModal';
 import { getTag } from '../MyAccount/selectDropDown';
 import { titleTruncate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
-import { connectFirestoreEmulator } from 'firebase/firestore';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -345,8 +339,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                    ? theme.input.label
-                    : '#1D1D22',
+                      ? theme.input.label
+                      : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -380,8 +374,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                    ? theme.input.label
-                    : '#1D1D22',
+                      ? theme.input.label
+                      : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -418,8 +412,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                    ? theme.input.label
-                    : '#1D1D22',
+                      ? theme.input.label
+                      : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -648,9 +642,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 >
                   {`${
                     item?.mobile
-                      ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(
-                          3
-                        )} `
+                      ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(3)} `
                       : ''
                   }${item?.userType ? ` | ${item?.userType}` : ''} ${
                     item?.inviteType === 'teamowner' ? '| Team Owner' : ''
@@ -786,8 +778,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           actionType === ActionType.DELETE_USER
             ? 'Delete'
             : selectedTeamMember?.isActive
-            ? 'Suspend'
-            : 'Re Active'
+              ? 'Suspend'
+              : 'Re Active'
         }
         onClose={() => setOpenWarningModal(false)}
         deleteHandler={() => {

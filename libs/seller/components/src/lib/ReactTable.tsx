@@ -63,8 +63,8 @@ const ReactTable = (props) => {
                   hoveredItemId === rowId
                     ? theme.table.firstRow
                     : evenRow
-                    ? null
-                    : theme.table.secondRow,
+                      ? null
+                      : theme.table.secondRow,
                 // : '#21222B',
                 justifyContent: 'center',
                 alignItems: 'center',

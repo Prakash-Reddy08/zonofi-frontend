@@ -1,5 +1,9 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
-import { usePushNotificationService } from '@zonofi/seller-utilities';
+import {
+  AppName,
+  DevicePlatform,
+  usePushNotificationService,
+} from '@zonofi/common';
 import {
   dispatch,
   getIsAuthenticated,
@@ -10,8 +14,6 @@ import {
   useAppSelector,
   useUpdateFCMTokenMutation,
   useGetLoggedInUserType,
-  AppName,
-  DevicePlatform,
   getUserId,
   getWorkspaces,
   getWorkspace,
@@ -19,6 +21,10 @@ import {
   getTourDataFromFirbase,
   getJTBDDataFromFirebase,
   JTBDTourData,
+  getTourProgress,
+  initializeUserChecklist,
+  initializeUserWorkspace,
+  NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
@@ -26,13 +32,8 @@ import {
   NotificationPermissionPopUp,
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
-import {
-  getTourProgress,
-  initializeUserChecklist,
-  initializeUserWorkspace,
-  fetchJTBDData,
-} from '@zonofi/seller-tour-stack';
-import { LoadingSpinner } from '@zonofi/shared';
+import { fetchJTBDData } from '@zonofi/seller-tour-stack';
+import { LoadingSpinner, triggerToast } from '@zonofi/shared';
 
 declare global {
   interface Window {
@@ -53,7 +54,19 @@ export const HomeLayout: React.FC = () => {
 
   const userId = useAppSelector(getUserId);
   const [updateFCMToken] = useUpdateFCMTokenMutation();
-  const { getClientToken, addMessageListener } = usePushNotificationService();
+  const { getClientToken, addMessageListener } = usePushNotificationService({
+    displayNotification: (payload) =>
+      triggerToast({
+        title: payload?.title,
+        body: payload?.body,
+        orderId: payload?.orderId,
+        inviteId: payload?.inviteId,
+        notificationType: payload?.notificationType as NotificationTypeEnum,
+        channelId: payload?.channelId || payload?.cId,
+        poFileId: payload?.poNumber,
+        orderType: payload?.orderType,
+      }),
+  });
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
   const [newSellerName, setNewSellerName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);

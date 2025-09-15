@@ -3,22 +3,15 @@ import './embedded-signup-screen.scss';
 import {
   useAppSelector,
   useEmbeddedSignupCallbackMutation,
-  dispatch,
   getWorkspace,
-  getUser,
+  getUserId,
   useApiLogsWhatsappMutation,
-  //   updateUserId,
-  // getUserId,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
-import { PNGS, SVGS } from '@zonofi/zono-money-design-system';
 import { getConfigValue } from '@zonofi/common';
-import { DrawerWrapperNew, ZoButton } from '@zonofi/zo-components';
-// import { dispatch, updateUserId, getUserId } from '@zonofi/zono-money-store';
-// import {
-//   getAgentFlowProgress,
-//   updateAgentFlowProgress,
-// } from '@zonofi/zono-money-helpers';
+import { DrawerWrapperNew, ZoAvatar, ZoButton } from '@zonofi/zo-components';
+import { PNGS, SVGS } from '../Assets';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 export enum AbandonedFlowScreens {
   BUSINESS_ACCOUNT_SELECTION = 'BUSINESS_ACCOUNT_SELECTION',
@@ -68,7 +61,7 @@ export const EmbeddedSignupScreen: React.FC<{
   isEmbeddedSignupScreenOpen: boolean;
   onClose: () => void;
 }> = ({ isEmbeddedSignupScreenOpen, onClose }) => {
-  const userIdFromStore = useAppSelector(getUser)?.id;
+  const userIdFromStore = useAppSelector(getUserId);
   const appURL = getConfigValue('LOGIN');
   const [isSuccess, setIsSuccess] = React.useState(false);
   const workspaceData = useAppSelector(getWorkspace);
@@ -77,7 +70,8 @@ export const EmbeddedSignupScreen: React.FC<{
   const [embeddedSignupCallback] = useEmbeddedSignupCallbackMutation();
   const [ApiLogs] = useApiLogsWhatsappMutation();
   const [searchParams] = useSearchParams();
-  const esLinkId = searchParams.get('esLinkId');
+  const esLinkId =
+    localStorage.getItem('esLinkId') || searchParams.get('esLinkId');
   const firmName = workspaceData?.spaceName;
   const userId = userIdFromStore;
   // const userId = searchParams.get('userId') || '';
@@ -117,7 +111,7 @@ export const EmbeddedSignupScreen: React.FC<{
       'https://connect.facebook.net/en_US/fbevents.js',
       null,
       null,
-      null,
+      null
     );
     /* eslint-enable */
     if ((window as any).fbq) {
@@ -147,37 +141,42 @@ export const EmbeddedSignupScreen: React.FC<{
     })(document, 'script', 'facebook-jssdk');
 
     window.addEventListener('message', async (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        const logPayload = {
-          logs: [
-            {
-              level: 'INFO',
-              message: 'Page loaded successfully',
-              metadata: data,
-              source: 'page-tracker',
-              userId: userId,
-              sessionId: '',
-              timestamp: Date.now(),
-            },
-          ],
-        };
-        ApiLogs(logPayload);
-      } catch (err) {
-        const logPayload = {
-          logs: [
-            {
-              level: 'INFO',
-              message: 'Page loaded successfully',
-              metadata: event,
-              source: 'page-tracker',
-              userId: userId,
-              sessionId: '',
-              timestamp: Date.now(),
-            },
-          ],
-        };
-        ApiLogs(logPayload);
+      if (
+        event.origin === 'https://www.facebook.com' ||
+        event.origin === 'https://web.facebook.com'
+      ) {
+        try {
+          const data = JSON.parse(event.data);
+          const logPayload = {
+            // logs: [
+            //   {
+            level: 'INFO',
+            message: 'Page loaded successfully',
+            metadata: data,
+            source: 'page-tracker',
+            userId: userId,
+            sessionId: '',
+            timestamp: Date.now(),
+            //   },
+            // ],
+          };
+          ApiLogs(logPayload);
+        } catch (err) {
+          const logPayload = {
+            // logs: [
+            //   {
+            level: 'INFO',
+            message: 'Page loaded successfully',
+            metadata: event,
+            source: 'page-tracker',
+            userId: userId,
+            sessionId: '',
+            timestamp: Date.now(),
+            //   },
+            // ],
+          };
+          ApiLogs(logPayload);
+        }
       }
 
       if (
@@ -191,9 +190,7 @@ export const EmbeddedSignupScreen: React.FC<{
         console.log('event.data: ', event); // remove after testing
         const data = JSON.parse(event.data);
         console.log('message event: ', data); // remove after testing
-
         console.log('data.event : ', data.event);
-
         if (data.event === 'FINISH') {
           console.log('getting finish event');
           setIsSuccess(true);
@@ -242,7 +239,6 @@ export const EmbeddedSignupScreen: React.FC<{
         // your code goes here
       }
     });
-
     return () => {
       // Clean up the event listener on component unmount
       window.removeEventListener('message', () => {});
@@ -259,7 +255,7 @@ export const EmbeddedSignupScreen: React.FC<{
     console.log(
       'launchWhatsAppSignup called : ',
       typeof (window as any).FB,
-      facebookSDKLoaded,
+      facebookSDKLoaded
     );
     if (facebookSDKLoaded && typeof (window as any).FB !== 'undefined') {
       console.log('launchWhatsAppSignup');
@@ -295,6 +291,20 @@ export const EmbeddedSignupScreen: React.FC<{
           if (response.authResponse) {
             console.log(response, 'response');
           } else {
+            const logPayload = {
+              // logs: [
+              //   {
+              level: 'INFO',
+              message: 'Page cancelled',
+              metadata: response,
+              source: 'page-tracker',
+              userId: userId,
+              sessionId: '',
+              timestamp: Date.now(),
+              //   },
+              // ],
+            };
+            ApiLogs(logPayload);
             embeddedSignupCallback({
               event: 'CANCEL',
               esLinkID: esLinkId,
@@ -317,7 +327,7 @@ export const EmbeddedSignupScreen: React.FC<{
             sessionInfoVersion: '3',
             setup: { solutionID: '973279847657464' },
           },
-        },
+        }
       );
     }
   };
@@ -344,7 +354,7 @@ export const EmbeddedSignupScreen: React.FC<{
         }}
       >
         {/* Header */}
-        <header className="header">
+        <header className="header" style={{ margin: 0 }}>
           <div className="header__content">
             <img
               src={SVGS.ZotokNewLogo}
@@ -354,16 +364,19 @@ export const EmbeddedSignupScreen: React.FC<{
           </div>
           <ZoButton
             variant="secondary"
+            size="small"
             isLoading={false}
             onClick={() => {
               console.log('closing embedded signup screen');
               onClose();
             }}
             label={'Close'}
+            startIcon={
+              <img src={SHARED_SVGS.CloseBlueRound} width={20} height={20} />
+            }
             style={{
               borderRadius: '50px',
               border: '1px solid #32A7E8',
-              width: '100px',
               color: '#32A7E8',
             }}
             className=""
@@ -397,6 +410,8 @@ export const EmbeddedSignupScreen: React.FC<{
                 left: 0,
                 background:
                   'linear-gradient(90deg, #8C3CFF -0.88%, #32A7E8 24.28%, #2ABB7F 49.35%, #0067FF 74.08%, #262626 99.16%)',
+                borderTopLeftRadius: 8,
+                borderTopRightRadius: 8,
               }}
             ></div>
 
@@ -406,7 +421,7 @@ export const EmbeddedSignupScreen: React.FC<{
                 <div className="card__logo-wrapper-inner">
                   <div className="card__logo">
                     <img
-                      src={isSuccess ? SVGS.SuccessTick : PNGS.Whatsapp3D}
+                      src={isSuccess ? SVGS.SuccessTickIcon : PNGS.Whatsapp3D}
                       width={120}
                       height={120}
                       alt="WhatsApp Logo"
@@ -447,32 +462,58 @@ complete the flow.`
                 className="card__form-input"
                 style={{
                   display: 'inline-flex',
-                  width: 'auto',
+                  width: '100%',
+                  maxWidth: '324px',
                   fontFamily: 'Segoe-UI, sans-serif',
                 }}
               >
                 <div className="card__form-input-prefix">
-                  <div className="card__form-input-prefix-initials">
+                  {/* <div className="card__form-input-prefix-initials">
                     {firmName?.slice(0, 2).toUpperCase()}
-                  </div>
+                  </div> */}
+                  <ZoAvatar title={firmName || 'Firm'} shape="round" />
                 </div>
                 <div
                   className="card__form-input-content"
-                  style={{ fontFamily: 'Segoe-UI, sans-serif' }}
+                  style={{ fontFamily: 'Segoe-UI, sans-serif', padding: 0 }}
                 >
-                  <div
+                  {/* <div
                     className="card__form-input-content-label"
                     style={{ fontFamily: 'Segoe-UI, sans-serif' }}
                   >
                     Firm Name
-                  </div>
+                  </div> */}
                   <input
                     type="text"
                     disabled
                     value={firmName}
                     onChange={() => {}}
                     placeholder="Enter your firm name"
-                    style={{ fontFamily: 'Segoe-UI, sans-serif' }}
+                    style={{
+                      fontFamily: 'Segoe-UI-semibold, sans-serif',
+                      color: '#262626',
+                      padding: 0,
+                    }}
+                  />
+                  <input
+                    type="text"
+                    disabled
+                    value={
+                      workspaceData?.businessDetails?.mobile
+                        ? `+${workspaceData?.businessDetails?.mobile?.slice(
+                            1,
+                            workspaceData?.businessDetails?.mobile?.length - 10
+                          )} ${workspaceData?.businessDetails?.mobile?.slice(
+                            3
+                          )}`
+                        : '-'
+                    }
+                    placeholder="Enter your mobile number"
+                    style={{
+                      fontFamily: 'Segoe-UI, sans-serif',
+                      color: '#595959',
+                      padding: 0,
+                    }}
                   />
                 </div>
               </div>
@@ -488,7 +529,7 @@ complete the flow.`
                     window.open(appURL, '_blank');
                   } else {
                     console.log(
-                      'opening url : calling embeddedSignupCallback...',
+                      'opening url : calling embeddedSignupCallback...'
                     );
                     embeddedSignupCallback({
                       event: 'START',
@@ -501,7 +542,8 @@ complete the flow.`
                 }}
                 className="card__button"
                 style={{
-                  width: 250,
+                  width: 324,
+                  height: 44,
                   padding: '0.75rem 2rem',
                   fontFamily: 'Segoe-UI, sans-serif',
                 }}

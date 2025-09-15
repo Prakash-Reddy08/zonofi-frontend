@@ -69,7 +69,7 @@ interface ButtonPayload {
 
 const onButtonPress = (
   type: string,
-  props: MessageEnvelope | ButtonPayload,
+  props: MessageEnvelope | ButtonPayload
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
@@ -83,7 +83,7 @@ const onButtonPress = (
         orderStatus: status,
         suggestions,
         formAnswerId,
-      }),
+      })
     );
   }
   // else {
@@ -93,7 +93,7 @@ const onButtonPress = (
       action: type as MessageActionType,
       envelope: payload,
       isLoading: true,
-    }),
+    })
   );
   // }
 };
@@ -102,7 +102,7 @@ const TemplateButtonsMap = (
   isDistrbutor: boolean,
   props: MessageEnvelope | ButtonPayload,
   isLoading?: boolean,
-  buttonText?: string,
+  buttonText?: string
 ): Record<TemplateButtonKeys, Omit<TemplateButtons, 'type'>> => ({
   view_order: {
     text: buttonText || i18next.t('chats:VIEW_ORDER'),
@@ -153,7 +153,7 @@ const TemplateButtonsMap = (
       onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
     condition: !isDistrbutor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['accpetPayment', 'rejectPayment'].includes(x),
+      ['accpetPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -163,7 +163,7 @@ const TemplateButtonsMap = (
     color: '#EA0500',
     condition: !isDistrbutor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['confirmPayment', 'rejectPayment'].includes(x),
+      ['confirmPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -190,14 +190,14 @@ const TemplateButtonsMap = (
 const updateTemplateTypeButtonsMap = (
   map: Record<TemplateKeys, TemplateButtonKeys[]>,
   type: TemplateKeys,
-  value: TemplateButtonKeys[],
+  value: TemplateButtonKeys[]
 ): Record<TemplateKeys, TemplateButtonKeys[]> => {
   map[type] = value;
   return map;
 };
 
 export const useGetTemplateFromData = (
-  envelope: MessageEnvelope,
+  envelope: MessageEnvelope
 ): {
   template: MsgTemplate;
   buttons: TemplateButtons[];
@@ -283,7 +283,7 @@ export const useGetTemplateFromData = (
         ? (msgData?.invoice as PaymentInvoiceData)?.flatMap((x) =>
             x.isReminder
               ? x.docNumber?.replace(' ', '')?.replace(' ', '').split(',') || []
-              : [x.docNumber],
+              : [x.docNumber]
           )
         : [],
     },
@@ -324,15 +324,15 @@ export const useGetTemplateFromData = (
               loggedInUserType === 'distributor',
               buttonPropsMap[x],
               action === x && isLoading,
-              getCampaignStatus(tmpName, statusMap)?.text,
-            )[x],
+              getCampaignStatus(tmpName, statusMap)?.text
+            )[x]
         )
         .map((item) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
       return buttons.filter(
         ({ permissions, condition }) =>
           condition &&
           (permissions.some((item) => userPermissions.includes(item)) ||
-            permissions.length === 0),
+            permissions.length === 0)
       );
     }
     return [];
@@ -360,7 +360,7 @@ export const useGetTemplateFromData = (
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
-  console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
+  // console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [], systemButtons: [] };
   } else if (type === MessageType.INTERACTIVE) {
@@ -380,7 +380,7 @@ export const useGetTemplateFromData = (
   } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
       const currentTemplate = Object.entries(
-        originalTemplate as NoIntentTemplate,
+        originalTemplate as NoIntentTemplate
       )?.[0];
       const { caption, filename, url } = currentTemplate?.[1] || {};
       const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';
@@ -389,7 +389,7 @@ export const useGetTemplateFromData = (
     }
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
-      templateName,
+      templateName
     );
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = templateName ?? Object.keys(template)?.[0];
@@ -423,19 +423,19 @@ export const useGetTemplateFromData = (
   if (hasMsgData) {
     const orderTemplates = getOrderTemplateParams(
       data as OrderMessage,
-      sellerName,
+      sellerName
     );
 
     const invoiceTemplate = getInvoiceTemplateParams(
       data as InvoiceMessage,
-      sellerName,
+      sellerName
     );
 
     const paymentTempate = getPaymentTemplateParams(
       data as PaymentMessage,
       sellerName,
       channelName || '',
-      media?.[0]?.cUrl,
+      media?.[0]?.cUrl
     );
 
     const listTemplate = getListTemplateParams(data);

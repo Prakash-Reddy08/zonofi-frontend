@@ -144,7 +144,7 @@ export const PrincipleInviteScreen: React.FC<
             updateUser({
               ...user,
               firstName: String(customerDetails?.customerDetails?.name),
-            }),
+            })
           );
         })
         .finally(() => setLoader(false));
@@ -194,7 +194,7 @@ export const PrincipleInviteScreen: React.FC<
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
-        }),
+        })
       );
     }
   }, [createWorkspaceResponse, acceptPrincipalInviteResponse]);
@@ -234,7 +234,7 @@ export const PrincipleInviteScreen: React.FC<
           <Text style={{ color: colors['lightTheme'].secondaryBlack }}>
             {`${principalInvites?.length} ${Strings.INVITES.replace(
               's',
-              principalInvites?.length < 2 ? '' : 's',
+              principalInvites?.length < 2 ? '' : 's'
             ).toLocaleLowerCase()},`}
           </Text>
           {Strings.CONNECT_MSG}

@@ -189,7 +189,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               type="font-awesome5"
               color={theme.secondary}
               size={14}
-              style={globalStyles.mL4}
+              style={{ marginLeft: 4 }}
             />
           </span>
         )}

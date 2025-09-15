@@ -59,7 +59,7 @@ export const useCFACustomerWiseProductReport = () => {
     //   ?.filter((item) => item.selected)
     //   ?.map((item) => item.value);
     const cfa = appliedSiftFilters?.cfa;
-    const customers = appliedSiftFilters?.customer;
+    const customers = appliedSiftFilters?.customers;
     const payload = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
@@ -87,8 +87,8 @@ export const useCFACustomerWiseProductReport = () => {
       type === 'search'
         ? reportSearchReq
         : type === 'enter'
-        ? reportEnterhReq
-        : reportReq;
+          ? reportEnterhReq
+          : reportReq;
     apiRequest && apiRequest(payload);
   };
 

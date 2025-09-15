@@ -41,7 +41,7 @@ export const useSuccessOrder = ({ onClose }: Params) => {
         ? Strings.ORDER_CANCELLED_SUCCESS.replace('X', String(data?.orderNo))
         : Strings.ORDER_PLACED_SUCCESS.replace(
             'X',
-            (data?.skuCount || 0)?.toString(),
+            (data?.skuCount || 0)?.toString()
           ).replace('Y', String(data?.orderNo)),
     primaryBtn: {
       text: currentChannelId

@@ -7,6 +7,7 @@ import { SVGS } from '../../../assets';
 import { PaymentMethodType } from '@zonofi/seller-rtk-store';
 import { PaymentMethodCard } from './payment-method-card';
 import { PaymentMethodsLoader } from './payment-methods-loader';
+import Icon from 'react-native-easy-icon';
 
 interface PaymentMethodsListProps {
   paymentMethods: PaymentMethodType[];
@@ -23,7 +24,7 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
 }) => {
   const isItemSelected = useCallback(
     (item: PaymentMethodType) => selectedMethods[item.type] === item.id,
-    [selectedMethods],
+    [selectedMethods]
   );
 
   return (
@@ -50,7 +51,12 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
             { backgroundColor: colors['lightTheme'].lightIceBlue },
           ]}
         >
-          <SVGS.InfoIcon width={16} height={16} />
+          <Icon
+            type={'feather'}
+            name={'info'}
+            color={colors['lightTheme'].black}
+            size={14}
+          />
           <Text
             style={[
               globalStyles.ttHovesRegular12,

@@ -40,6 +40,7 @@ export const InvoicePdfViewer: React.FC<{
     updatePdfMappingAPIResponse,
     noOfMissingMandatoryFields,
     toastMessage,
+    clearAllSelections,
   } = useInvoicePDFViewer();
 
   const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
@@ -234,7 +235,19 @@ export const InvoicePdfViewer: React.FC<{
           </div>
           <div className="invoice-pdf-viewer-right-panel">
             <div className="invoice-details-heading primary-font-bold">
-              <img src={SHARED_SVGS.InvoicePDF} alt="" /> Invoice Details
+              <div className="invoice-details-heading-left">
+                <img src={SHARED_SVGS.InvoicePDF} alt="" /> Invoice Details
+              </div>
+              {!isPreview && (
+                <div className="invoice-details-heading-right">
+                  <ZoButton
+                    onClick={clearAllSelections}
+                    label={'Clear All'}
+                    variant="secondaryDanger"
+                    style={{ width: 'max-content', border: 'none' }}
+                  />
+                </div>
+              )}
             </div>
             <div className="pdf-right-horizontal-line"></div>
             {!isPreview && (
@@ -251,8 +264,8 @@ export const InvoicePdfViewer: React.FC<{
                 required={option.required}
                 value={option.selectedOption}
                 options={option.options}
-                onSelectValue={(val: string) => {
-                  updateOptionsAndGetCoordinates(val, index);
+                onSelectValue={(val: string, isCustom?: boolean) => {
+                  updateOptionsAndGetCoordinates(val, index, isCustom);
                 }}
                 color={option.color}
                 extractedValue={option.extractedValue}

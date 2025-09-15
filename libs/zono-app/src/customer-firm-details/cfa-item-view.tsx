@@ -50,10 +50,10 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
   const { cfa } = getSellerCustomer ?? {};
 
   const isItemSelected = allSelectedItems?.some(
-    (selectedItem) => selectedItem.id === item.id,
+    (selectedItem) => selectedItem.id === item.id
   );
   const defaultCfaSelected = cfa?.some(
-    (selectedItem) => selectedItem.id === item.id,
+    (selectedItem) => selectedItem.id === item.id
   );
 
   return (
@@ -125,9 +125,7 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
                 ? `${numberOfDivisions} ${Strings.DIVISIONS}`
                 : `${item?.userType}${
                     item?.userRole
-                      ? ` ${Strings.DOT_SEPERATOR_M} ${startCase(
-                          camelCase(item?.userRole),
-                        )}`
+                      ? ` ${Strings.DOT_SEPERATOR_M} ${startCase(camelCase(item?.userRole))}`
                       : ''
                   }`}
             </Text>

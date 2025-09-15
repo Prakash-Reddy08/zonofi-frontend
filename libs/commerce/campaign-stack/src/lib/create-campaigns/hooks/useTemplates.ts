@@ -50,11 +50,11 @@ export const useTemplates = (actionType: CampaignActionType) => {
   const getCampaignTemplateResponse = (
     templateType: SelectedTemplate,
     selectedLanguage: string,
-    searchKey: string,
+    searchKey: string
   ) => {
     const approvedCampaigns =
       getCustomTemplatesResponse?.data?.filter(
-        (x) => x?.status !== 'REJECTED',
+        (x) => x?.status !== 'REJECTED'
       ) ?? [];
     let dataToUse =
       templateType === SelectedTemplate.CUSTOM
@@ -66,13 +66,13 @@ export const useTemplates = (actionType: CampaignActionType) => {
     const data =
       dataToUse?.map((campaign) => {
         const headerBody = campaign?.components?.find(
-          (x) => x?.type === 'HEADER',
+          (x) => x?.type === 'HEADER'
         );
         const campaignBody = campaign?.components?.find(
-          (x) => x?.type === 'BODY',
+          (x) => x?.type === 'BODY'
         );
         const carouselBody = campaign?.components?.find(
-          (x) => x?.type === 'CAROUSEL',
+          (x) => x?.type === 'CAROUSEL'
         );
         const footerText =
           campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
@@ -95,7 +95,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
         const campaignDescription =
           campaignBody?.text.replace(
             /\*?\{\{(\d)\}\}\*?/g,
-            (_, index) => bodyTextValues[index - 1],
+            (_, index) => bodyTextValues[index - 1]
           ) ?? '';
         const productView = campaign?.isCustomized
           ? 'CUSTOM'
@@ -109,7 +109,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
               x?.components?.find((y) => y?.type === 'HEADER')?.example
                 ?.header_handle?.[0] ?? '';
             const carouselBody_ = x?.components?.find(
-              (y) => y?.type === 'BODY',
+              (y) => y?.type === 'BODY'
             );
 
             const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
@@ -135,7 +135,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
           const key = value.replace(/^{{|}}$/g, '');
 
           const isPredefined = Object.values(CampaignMessage).includes(
-            key as CampaignMessage,
+            key as CampaignMessage
           );
 
           return {
@@ -153,7 +153,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
               ?.replace('_2_zono_digital_prod_v1', '')
               ?.replace('_zono_digital_qa_v1', '')
               ?.replace('zono_digital_qa', '')
-              ?.replace('zono_digital_prod', ''),
+              ?.replace('zono_digital_prod', '')
           ),
           environment: 'all',
           campaignName: '',
@@ -175,7 +175,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
 
     if (!_.isEmpty(selectedLanguage)) {
       filteredData = filteredData?.filter(
-        (x) => x?.laguage === selectedLanguage,
+        (x) => x?.laguage === selectedLanguage
       );
     }
     if (searchKey?.length > 0) {
@@ -183,7 +183,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
         x?.campaignTitle
           ?.toLowerCase()
           ?.replace(/\s/g, '')
-          ?.includes(searchKey?.toLowerCase()?.replace(/\s/g, '')),
+          ?.includes(searchKey?.toLowerCase()?.replace(/\s/g, ''))
       );
     }
 
@@ -202,7 +202,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
       getCustomTemplatesResponse?.data
     ) {
       setTemplateData(
-        getCampaignTemplateResponse(selectedTemplate, selectedLanguage, ''),
+        getCampaignTemplateResponse(selectedTemplate, selectedLanguage, '')
       );
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
@@ -211,11 +211,7 @@ export const useTemplates = (actionType: CampaignActionType) => {
 
   const handleKeyEnter = (searchKey: string) => {
     setTemplateData(
-      getCampaignTemplateResponse(
-        selectedTemplate,
-        selectedLanguage,
-        searchKey,
-      ),
+      getCampaignTemplateResponse(selectedTemplate, selectedLanguage, searchKey)
     );
   };
 

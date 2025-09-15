@@ -6,18 +6,18 @@ import {
 } from '@reduxjs/toolkit';
 import { sentTeamsInvitesApi } from './api';
 import { TeamMember } from './model';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 
 export const sentTeamInvitesAdapter = createEntityAdapter({
   selectId: (data: TeamMember) => data?.id,
 });
 
-interface State {
+export interface TeamInviteState {
   isLoading: boolean;
   teamMembers: TeamMember[];
 }
 
-const initialState: State = {
+const initialState: TeamInviteState = {
   isLoading: false,
   teamMembers: [],
 };
@@ -64,8 +64,9 @@ export const {
 
 const SLICE_FEATURE_KEY = 'sentTeamInvites';
 
-export const sentTeamInvitesSliceState = (rootState: RootState): State =>
-  rootState[SLICE_FEATURE_KEY];
+export const sentTeamInvitesSliceState = (
+  rootState: RootState
+): TeamInviteState => rootState[SLICE_FEATURE_KEY];
 
 export const getTeamMembers = createSelector(
   sentTeamInvitesSliceState,

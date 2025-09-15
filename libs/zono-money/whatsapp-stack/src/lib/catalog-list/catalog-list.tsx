@@ -125,9 +125,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
           >
             {showImage && (
               <div
-                className={`catalog-list-item${
-                  listView ? '-grid-' : '-'
-                }img-container`}
+                className={`catalog-list-item${listView ? '-grid-' : '-'}img-container`}
               >
                 <img
                   src={updatedImageURL ? updatedImageURL : SVGS.DefaultProduct}
@@ -158,17 +156,13 @@ export const CatalogList: React.FC<CatalogListProps> = ({
               </div>
             )}
             <div
-              className={`catalog-list-item${
-                listView ? '-grid-' : '-'
-              }info-container`}
+              className={`catalog-list-item${listView ? '-grid-' : '-'}info-container`}
             >
               <div
                 className={`catalog-list-item${listView ? '-grid-' : '-'}info`}
               >
                 <span
-                  className={`catalog-list-item${
-                    listView ? '-grid-' : '-'
-                  }info-name font-primary`}
+                  className={`catalog-list-item${listView ? '-grid-' : '-'}info-name font-primary`}
                 >
                   {item?.name}
                 </span>

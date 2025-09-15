@@ -8,6 +8,7 @@ interface LedgerCustomerItem {
   sNo: number;
   inviteId: string;
   customerName: string;
+  customerFirmName: string;
   customerCode: string;
   creditLimit: number;
   outstandingAmount: number;
@@ -28,11 +29,11 @@ export const LedgerCustomerSearchCard: React.FC<any> = ({
           <ZoCustomerDetails
             customer={{
               id: item?.inviteId,
-              companyName: item?.customerName,
+              companyName: item?.customerFirmName || 'N/A',
               customerName: item?.customerName || 'N/A',
               isLocked: false,
             }}
-            onClick={() => {}}
+            onClick={() => onGoToLedger(item)}
           />
           <div className="ledger-customer-screen-header-search-card-divider" />
           <div className="ledger-customer-screen-header-search-card-section seller-font-size-mini">

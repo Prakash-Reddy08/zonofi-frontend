@@ -13,11 +13,16 @@ import {
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { TextPair, confirmModalDataCustomer } from '@zonofi/seller-erp-stack';
+import {
+  MappingStatusTag,
+  TextPair,
+  confirmModalDataCustomer,
+} from '@zonofi/seller-erp-stack';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
 import moment from 'moment';
+import { getTaskTag } from './getTaskStatus';
 
 export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
   const { theme } = useContext(ThemeContext);
@@ -169,9 +174,10 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
           ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
             ? 'Morning'
             : item?.tag === 'PM' || item?.tag?.toLocaleLowerCase() === 'evening'
-            ? 'Evening'
-            : item?.tag
+              ? 'Evening'
+              : item?.tag
           : '-',
+        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
   };

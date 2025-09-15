@@ -221,5 +221,5 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
         )}
       </Animated.View>
     );
-  },
+  }
 );

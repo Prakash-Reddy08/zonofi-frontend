@@ -79,7 +79,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
   const checkinLocation = useAppSelector(getCurrentLocation);
   const tripId = useAppSelector(getCurrentTripId);
   const { geoFencingRadius, enableGeoTagging } = useAppSelector(
-    getFieldAutomationConfig,
+    getFieldAutomationConfig
   );
   const { beatPlanScheduleCustomerId, beatPlanScheduleRouteId } =
     useAppSelector(getCurrentBeat);
@@ -108,7 +108,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
 
   const isSalesManPermittedToCheckin = React.useMemo(
     () => !enableGeoTagging || salesmanDistance <= geoFencingRadius,
-    [geoFencingRadius, salesmanDistance, enableGeoTagging],
+    [geoFencingRadius, salesmanDistance, enableGeoTagging]
   );
 
   const info: Info[] = [
@@ -121,11 +121,9 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
         customerDetailsResponse.isFetching,
       val:
         customerLocation.latitude !== 0 && customerLocation.longitude !== 0
-          ? `${
-              customerLocation?.address ? `${customerLocation?.address}\n` : ''
-            }${getLatLngTxt(
+          ? `${customerLocation?.address ? `${customerLocation?.address}\n` : ''}${getLatLngTxt(
               customerLocation.latitude,
-              customerLocation.longitude,
+              customerLocation.longitude
             )}`
           : customerLocation?.address
             ? `${customerLocation?.address}\n`
@@ -135,11 +133,9 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
       icon: <SVGS.CurrentLocationIcon />,
       title: Strings.YOUR_LOCATION,
       isLoading: salesmanAddress?.isLoading,
-      val: `${
-        salesmanAddress?.address ? `${salesmanAddress?.address}\n` : ''
-      }${getLatLngTxt(
+      val: `${salesmanAddress?.address ? `${salesmanAddress?.address}\n` : ''}${getLatLngTxt(
         salesmanLocation?.latitude,
-        salesmanLocation?.longitude,
+        salesmanLocation?.longitude
       )}`,
     },
     {
@@ -216,13 +212,13 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
         const address = json.results[0].formatted_address;
         const pincode =
           json.results[0].address_components.find((x) =>
-            x.types.includes('postal_code'),
+            x.types.includes('postal_code')
           )?.short_name || '';
         setSalesmanAddress((prev) => ({ ...prev, address, pincode }));
       })
       .catch((error) => console.warn('Error getting address: ', error))
       .finally(() =>
-        setSalesmanAddress((prev) => ({ ...prev, isLoading: false })),
+        setSalesmanAddress((prev) => ({ ...prev, isLoading: false }))
       );
   }, [salesmanLocation]);
 
@@ -232,7 +228,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
       customerLocation.latitude,
       customerLocation.longitude,
       salesmanLocation.latitude,
-      salesmanLocation.longitude,
+      salesmanLocation.longitude
     );
     setSalesmanDistance(distance);
   }, [salesmanLocation, customerLocation]);
@@ -255,7 +251,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
         distanceFilter: 10, // Update only when the user has moved at least 10 meters
         timeout: 20000,
         maximumAge: 1000,
-      },
+      }
     );
   };
 
@@ -276,7 +272,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
           message: Strings.CHECK_IN_SUCCESS,
           responseStatus: '',
           type: ErrorVariants.SUCCESS,
-        }),
+        })
       );
       dispatch(
         updateOngoingTrip({
@@ -285,7 +281,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
             id: checkinResponse.data?.customerId,
             name: channel?.channelName || '',
           },
-        }),
+        })
       );
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
       setTimeout(() => handleCheckinSuccess(), 1000);
@@ -299,7 +295,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
             Strings.CHECK_IN_ERROR,
           responseStatus: '',
           type: ErrorVariants.DANGER,
-        }),
+        })
       );
     }
   }, [checkinResponse, channelId]);
@@ -310,7 +306,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
       () => {
         onGoBack();
         return true;
-      },
+      }
     );
     return () => backHandler.remove();
   }, []);
@@ -451,7 +447,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
               gradientColor={Array(2).fill(
                 colors['lightTheme'][
                   checkinResponse.isLoading ? 'grey' : 'black'
-                ],
+                ]
               )}
               text={Strings.YES_CHECK_IN}
             />

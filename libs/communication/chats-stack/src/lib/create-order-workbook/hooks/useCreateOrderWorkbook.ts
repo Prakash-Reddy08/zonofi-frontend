@@ -17,13 +17,13 @@ import {
   useGetCfaProductsListMutation,
   usePublishToBotMutation,
   useUpdateActiveOrderItemMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined, set } from 'lodash';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { v4 as uuidv4 } from 'uuid';
 import { ChatActionType } from '@zonofi/common';
 
@@ -129,6 +129,7 @@ export const useCreateOrderWorkbook = ({
   const isUserAllowedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
   ]);
+  const [selected, setSelected] = useState<number>(0);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showKeys, setShowKeys] = useState(true);
   const [searchKey, setSearchKey] = useState('');
@@ -160,11 +161,11 @@ export const useCreateOrderWorkbook = ({
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId
         : [
-            CurrentPage.SEARCH_AND_ADD_PRODUCT,
-            CurrentPage.CUSTOMERS_PAGE,
-          ].includes(currentPage)
-        ? selectedCustomer?.id
-        : '',
+              CurrentPage.SEARCH_AND_ADD_PRODUCT,
+              CurrentPage.CUSTOMERS_PAGE,
+            ].includes(currentPage)
+          ? selectedCustomer?.id
+          : '',
     [currentChannel, currentPage, selectedCustomer]
   );
   const currentPoNumber = useMemo(
@@ -1009,5 +1010,8 @@ export const useCreateOrderWorkbook = ({
     tableRef,
     dropDownMaxHeight,
     publishToBotAPIResponse,
+    selected,
+    setSelected,
+    customerId,
   };
 };

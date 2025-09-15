@@ -43,7 +43,7 @@ interface AddProductToOrderSearchViewProps {
   onSave: (
     updatedLine: ComOrderDataLine,
     isPriceUpdated?: boolean,
-    type?: OrderEditActionType,
+    type?: OrderEditActionType
   ) => void;
   onDelete: (item: ComOrderDataLine) => void;
   onAddNewProduct: (product: ProductVariants) => void;
@@ -112,7 +112,7 @@ export const AddProductToOrderSearchView: React.FC<
 
   const renderItem = (item: ProductVariants) => {
     const foundOrderLine = orderLines.find(
-      (line) => line?.productVariantId === item?.productVariantId,
+      (line) => line?.productVariantId === item?.productVariantId
     );
 
     return (

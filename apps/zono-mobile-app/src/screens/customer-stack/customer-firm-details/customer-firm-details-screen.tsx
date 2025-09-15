@@ -121,7 +121,7 @@ export const CustomerFirmDetailsScreen: React.FC<
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
-      handleBackAction,
+      handleBackAction
     );
 
     return () => {

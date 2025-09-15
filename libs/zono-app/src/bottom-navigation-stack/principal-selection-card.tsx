@@ -55,12 +55,12 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
 
   const ledgerOutStandingBalance = React.useMemo(
     () => ledgerDetailsResponse.data?.customers?.[0]?.outStandingBalance ?? 0,
-    [ledgerDetailsResponse],
+    [ledgerDetailsResponse]
   );
 
   const customerCode = React.useMemo(
     () => ledgerDetailsResponse.data?.customers?.[0]?.customerCode ?? '-',
-    [ledgerDetailsResponse],
+    [ledgerDetailsResponse]
   );
 
   const ledgerInfo = React.useMemo(
@@ -84,7 +84,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       {
         text: Strings.CREDIT_LIMIT,
         value: getCalculatedAmount(
-          String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0),
+          String(ledgerDetailsResponse.data?.customers?.[0]?.creditLimit ?? 0)
         ),
         valueColor: colors['lightTheme'].limeGreen,
       },
@@ -93,7 +93,7 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
       ledgerOutStandingBalance,
       orderSchemeSummaryResponse,
       ledgerDetailsResponse,
-    ],
+    ]
   );
 
   React.useEffect(() => {
@@ -303,13 +303,11 @@ export const PrincipalSelectionCard: React.FC<Props> = ({
             <TouchableOpacity
               onPress={() =>
                 Linking.openURL(
-                  `whatsapp://send?phone=${item?.teamMember?.mobile?.slice(
-                    1,
-                  )}&text=Hi`,
+                  `whatsapp://send?phone=${item?.teamMember?.mobile?.slice(1)}&text=Hi`
                 )
               }
             >
-              <SVGS.WhatsAppIcon />
+              <SVGS.WhatsAppIcon width={30} height={30} />
             </TouchableOpacity>
           )}
           <TouchableOpacity

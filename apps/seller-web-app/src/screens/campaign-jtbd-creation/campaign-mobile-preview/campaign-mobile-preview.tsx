@@ -28,7 +28,7 @@ export const processText = (
     }[];
     templateDescription: string;
   },
-  heighlightText?: boolean,
+  heighlightText?: boolean
 ) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
@@ -40,7 +40,7 @@ export const processText = (
           // Find the corresponding message or fallback to [number] if message is empty
           const message = messages[parseInt(number) - 1]
             ? Object.values(CampaignMessage)?.includes(
-                messages[parseInt(number) - 1] as CampaignMessage,
+                messages[parseInt(number) - 1] as CampaignMessage
               )
               ? `<span style="color: #1E855A; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #EAF8F2; padding: 2px 6px; border-radius: 4px;">${`${
                   messages[parseInt(number) - 1]
@@ -150,7 +150,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                   messages: campaignData?.messages,
                   templateDescription: campaignData?.templateDescription ?? '',
                 },
-                true,
+                true
               )}
             </div>
           </div>

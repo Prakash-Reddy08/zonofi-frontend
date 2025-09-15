@@ -153,8 +153,8 @@ export const UploadedBulkFileView: React.FC = () => {
                 entity === 'PRICE_LIST'
                   ? getPriceListData()
                   : entity === MasterEnum.CART_INBOUND
-                  ? getOrderListData()
-                  : getRowCellDataMap(editableData ?? []) ?? []
+                    ? getOrderListData()
+                    : (getRowCellDataMap(editableData ?? []) ?? [])
               }
               wrapperClassName="fixActionColumn"
             />

@@ -47,7 +47,7 @@ export const InvoiceDetailsScreen: React.FC<
           message: Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
-        }),
+        })
       );
     },
     onSuccess: () => {
@@ -58,7 +58,7 @@ export const InvoiceDetailsScreen: React.FC<
           message: Strings.SUCCESS_DOWNLOAD,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
-        }),
+        })
       );
     },
     skipFileCheck: true,
@@ -68,9 +68,7 @@ export const InvoiceDetailsScreen: React.FC<
     {
       text: Strings.DOWNLOAD,
       onPress: () => {
-        const fileName = `invoice-${
-          invoiceDetailsRes?.data?.id
-        }-${moment().format('DD-YYYY-MM')}`;
+        const fileName = `invoice-${invoiceDetailsRes?.data?.id}-${moment().format('DD-YYYY-MM')}`;
 
         downloadFile({
           filename: fileName,
@@ -94,7 +92,7 @@ export const InvoiceDetailsScreen: React.FC<
       } catch (error) {
         console.error(
           'Error fetching invoice details or uploaded media: ',
-          error,
+          error
         );
       }
     };
@@ -104,7 +102,7 @@ export const InvoiceDetailsScreen: React.FC<
 
   const invoicedProducts = React.useMemo(
     () => invoiceDetailsRes.data?.lines || [],
-    [invoiceDetailsRes],
+    [invoiceDetailsRes]
   );
 
   React.useEffect(() => {
@@ -173,10 +171,10 @@ export const InvoiceDetailsScreen: React.FC<
                     ? padStart(
                         invoiceDetailsRes.data?.lines?.length?.toString(),
                         2,
-                        '0',
+                        '0'
                       )
-                    : 0,
-                ),
+                    : 0
+                )
               )}
             </Text>
           )}

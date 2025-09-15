@@ -27,7 +27,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
   const navigation = useNavigation();
   const foundPrincipal = linkedWorkSpaces.find(
     (principalWorkspace) =>
-      principalWorkspace.principalWorkspaceId === product?.workspaceId,
+      principalWorkspace.principalWorkspaceId === product?.workspaceId
   );
 
   const viewDetailsHandler = () => {
@@ -42,7 +42,7 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
           workspaceId: foundPrincipal?.clientWorkspaceId,
           profilePic: foundPrincipal?.profilePic,
           customerCode: foundPrincipal?.customerCode,
-        }),
+        })
       );
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
@@ -180,8 +180,8 @@ export const NewProductCard: React.FC<Props> = ({ product }) => {
             >
               {getFormattedAmount(
                 Math.abs(
-                  ((productVariant?.PTR || 0) - productVariant?.price) / 100,
-                ),
+                  ((productVariant?.PTR || 0) - productVariant?.price) / 100
+                )
               ) || 0}
             </Text>
           </View>

@@ -167,7 +167,7 @@ export const useWhatsappTemplate = () => {
   >([]);
 
   const metricDateSelectRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.CONSUMPTION_METRICS),
+    getEpochRangeWithScreen(EpochScreenType.CONSUMPTION_METRICS)
   );
 
   const [consumptionMetrics, consumptionMetricsResponse] =
@@ -212,12 +212,8 @@ export const useWhatsappTemplate = () => {
     if (selectedTab === 2) {
       consumptionMetrics({
         sellerWorkspaceId: workspaceId,
-        startDate: `${moment(metricDateSelectRange.startDate).format(
-          'YYYY/MM/DD',
-        )}`,
-        endDate: `${moment(metricDateSelectRange.endDate).format(
-          'YYYY/MM/DD',
-        )}`,
+        startDate: `${moment(metricDateSelectRange.startDate).format('YYYY/MM/DD')}`,
+        endDate: `${moment(metricDateSelectRange.endDate).format('YYYY/MM/DD')}`,
       });
     }
   }, [selectedTab, metricPageNo, metricPageSize, metricDateSelectRange]);
@@ -229,15 +225,15 @@ export const useWhatsappTemplate = () => {
 
   const getSelectedIds = useCallback(
     (key: any) => getSelectedFilterIds(appliedFilters, key),
-    [appliedFilters],
+    [appliedFilters]
   );
 
   const filters = useMemo(() => {
     const getSelectedStatus = getSelectedIds(
-      ListInputItemOptions.TemplateStatus,
+      ListInputItemOptions.TemplateStatus
     );
     const getSelectedCategory = getSelectedIds(
-      ListInputItemOptions.TemplateCategory,
+      ListInputItemOptions.TemplateCategory
     );
     const getSelectedLanguage = getSelectedIds(ListInputItemOptions.Language);
     console.log('getSelectedStatus : ', getSelectedStatus);
@@ -345,13 +341,13 @@ export const useWhatsappTemplate = () => {
       updateLastUpdated({
         lastUpdated: `${getDaysSinceLastUpdate(updatedDateArg)}`,
         updatedDate: updatedDateArg,
-      }),
+      })
     );
     console.log(
       'InitialJson : ',
       initialJson,
       ' templateDetails : ',
-      templateDetails,
+      templateDetails
     );
   };
 
@@ -390,7 +386,7 @@ export const useWhatsappTemplate = () => {
   const toTitleCase = (str: string): string => {
     return str.replace(
       /\w\S*/g,
-      (text) => text.charAt(0).toUpperCase() + text.substring(1).toLowerCase(),
+      (text) => text.charAt(0).toUpperCase() + text.substring(1).toLowerCase()
     );
   };
 
@@ -410,14 +406,14 @@ export const useWhatsappTemplate = () => {
         'lastUpdated : ',
         lastUpdated,
         ' ListApiResponse : ',
-        getTemplateListDataResponse?.data,
+        getTemplateListDataResponse?.data
       );
       getTemplateListDataResponse?.data?.wabaTemplates?.forEach((template) => {
         dispatch(
           updateLastUpdated({
             lastUpdated: `${getDaysSinceLastUpdate(template?.updatedDate)}`,
             updatedDate: template?.updatedDate,
-          }),
+          })
         );
       });
     }
@@ -486,7 +482,7 @@ export const useWhatsappTemplate = () => {
   useEffect(() => {
     if (wabaTemplateList && wabaTemplateList?.wabaId) {
       const waConfigId = workspace?.whatsappConfigs?.find(
-        (waConfig) => waConfig?.wabaId === wabaTemplateList?.wabaId,
+        (waConfig) => waConfig?.wabaId === wabaTemplateList?.wabaId
       )?.id;
       getTemplateListDataRefresh({
         sellerWorkspaceId: workspaceId,
@@ -503,13 +499,13 @@ export const useWhatsappTemplate = () => {
       getTemplateListDataRefreshResponse?.isSuccess
     ) {
       setCatalogueDetails(
-        getTemplateListDataRefreshResponse?.data?.catalogDetails,
+        getTemplateListDataRefreshResponse?.data?.catalogDetails
       );
     }
   }, [getTemplateListDataRefreshResponse]);
 
   console.log(
-    wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails),
+    wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
   );
 
   const getRowData = () => {
@@ -535,7 +531,7 @@ export const useWhatsappTemplate = () => {
                     id || ''
                   }&pageNo=${pageNo}&pageSize=${pageSize}&screen=${
                     selectedTab === 1 ? 'edit' : 'view'
-                  }&platformFlag=${selectedTab === 1 ? '1' : '0'}`,
+                  }&platformFlag=${selectedTab === 1 ? '1' : '0'}`
                 );
                 // : navgiteToWhatsapp({
                 //     templateDetails:
@@ -587,10 +583,10 @@ export const useWhatsappTemplate = () => {
             <Tooltip
               title={
                 item?.templateDetails?.components?.find(
-                  (obj) => obj.type === 'BODY',
+                  (obj) => obj.type === 'BODY'
                 )?.text ||
                 item?.templateBody?.components?.find(
-                  (obj) => obj.type === 'BODY',
+                  (obj) => obj.type === 'BODY'
                 )?.text
               }
             >
@@ -598,12 +594,12 @@ export const useWhatsappTemplate = () => {
                 {((text) =>
                   text.length > 60 ? text.slice(0, 60) + '...' : text)(
                   item?.templateDetails?.components?.find(
-                    (obj) => obj.type === 'BODY',
+                    (obj) => obj.type === 'BODY'
                   )?.text ||
                     item?.templateBody?.components?.find(
-                      (obj) => obj.type === 'BODY',
+                      (obj) => obj.type === 'BODY'
                     )?.text ||
-                    '',
+                    ''
                 )}
               </span>
             </Tooltip>
@@ -625,12 +621,12 @@ export const useWhatsappTemplate = () => {
             text={getStatusLabel(item?.templateDetails?.status || item?.status)}
             bgColor={
               getColor(
-                getStatusLabel(item?.templateDetails?.status || item?.status),
+                getStatusLabel(item?.templateDetails?.status || item?.status)
               ).bgColor
             }
             fontColor={
               getColor(
-                getStatusLabel(item?.templateDetails?.status || item?.status),
+                getStatusLabel(item?.templateDetails?.status || item?.status)
               ).fontColor
             }
           />
@@ -638,7 +634,7 @@ export const useWhatsappTemplate = () => {
         lastEdited: `${
           lastUpdated &&
           lastUpdated?.find(
-            (template) => template?.updatedDate === item?.updatedDate,
+            (template) => template?.updatedDate === item?.updatedDate
           )?.lastUpdated
         } days ago`,
         statusInfo: (

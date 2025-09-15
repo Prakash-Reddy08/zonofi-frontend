@@ -42,23 +42,23 @@ export const QuantityHandler: React.FC<QuantityHandlerProps> = ({
 
   const getDefaultValueIfNotExists = (
     value: number | undefined,
-    defaultValue: number,
+    defaultValue: number
   ) => {
     return _.isUndefined(value) || value === 0 ? defaultValue : value;
   };
 
   const qtyMultiplier = useMemo(
     () => getDefaultValueIfNotExists(selectedOrder?.packSize, 1),
-    [selectedOrder],
+    [selectedOrder]
   );
 
   const minOrderQty = useMemo(
     () =>
       Math.ceil(
         getDefaultValueIfNotExists(selectedOrder?.moq, defaultMOQ) /
-          qtyMultiplier,
+          qtyMultiplier
       ) * qtyMultiplier,
-    [qtyMultiplier, selectedOrder, defaultMOQ],
+    [qtyMultiplier, selectedOrder, defaultMOQ]
   );
 
   const updateQuantity = useCallback((value: number) => {

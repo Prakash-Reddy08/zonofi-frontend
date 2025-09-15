@@ -219,7 +219,7 @@ export const useAgentSettings = () => {
           title: AGENT_TASK_DISPLAY[key as AgentGuidanceTaskEnum] || key,
           prompts,
           expanded: expandedItems.includes(key as AgentGuidanceAssistantIdEnum),
-        } as GuidanceContent)
+        }) as GuidanceContent
     );
   };
 

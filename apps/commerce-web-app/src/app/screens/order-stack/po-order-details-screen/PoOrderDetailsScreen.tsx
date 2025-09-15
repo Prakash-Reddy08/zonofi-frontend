@@ -50,6 +50,8 @@ import {
   getSelectedPrincipalAccount,
   useCancelOrderMutation,
   useUpdatePoFileMutation,
+  useGetIsUserPermitted,
+  SchemaFields,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -65,11 +67,11 @@ import _, { isArray, isEmpty, isString } from 'lodash';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  OrderNoteDisplay,
   Toast,
   ToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   Linking,
   View,
@@ -95,7 +97,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedTab = location.state && location.state.selectedTab;
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -103,6 +104,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     useLazyDownloadPOFileDetailsQuery();
   const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
 
+  const [selectedTab, setSelectedTab] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState('');
   const [toast, setToast] = useState(false);
   const [activeModalType, setActiveModalType] = useState('');
@@ -600,7 +602,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
           id,
           selectedPrincipalName
         ),
-        { state: location.state }
+        {
+          state: location.state,
+        }
       );
     } else if (loggedInUserType === 'principal') {
       navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
@@ -1349,6 +1353,32 @@ export const PoOrderDetailsScreen: React.FC = () => {
     }
   }, [cancelOrderResponse, updatePOFileAPIResponse]);
 
+  const tabs = [
+    {
+      tabName: 'Order Items',
+      tabWidth: 105,
+    },
+    {
+      tabName: 'Other Details',
+      tabWidth: 115,
+    },
+  ];
+
+  const orderNoteUpdatedLines = useMemo(() => {
+    return (
+      response?.data?.lines?.map(
+        (line) =>
+          ({
+            quantity: line?.quantity,
+            productVariantId: line?.productVariantId,
+            unitPrice: line?.unitPrice,
+            orderId: line?.orderId,
+            customerId: response?.data?.customerId,
+          }) as UpdatedLine
+      ) ?? ([] as UpdatedLine[])
+    );
+  }, [response?.data?.lines, response?.data?.customerId]);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -1444,8 +1474,28 @@ export const PoOrderDetailsScreen: React.FC = () => {
         <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             heading={{ text: 'Purchase Order Details' }}
-            left={['heading']}
+            left={['newTabs']}
             right={['search', 'filter', 'columns', 'other']}
+            tabs={{
+              tabContent: tabs,
+              selectedTab: selectedTab,
+              setSelectedTab: setSelectedTab,
+              tabButtonContainerStyles: {
+                paddingLeft: 0,
+                marginLeft: 0,
+                paddingBottom: 0,
+              },
+              tabTextStyle: {
+                fontSize: '16px',
+                lineHeight: '22px',
+              },
+              tabButtonStyle: {
+                minWidth: '195px',
+                height: '58px',
+              },
+              tabHeight: 58,
+              changeHoverState: true,
+            }}
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.invoice,
@@ -1516,44 +1566,54 @@ export const PoOrderDetailsScreen: React.FC = () => {
           />
           <AppliedSmartFilterView />
         </View>
-        {response?.isLoading ? (
-          <TableSkeleton columnCount={5} />
-        ) : !_.isEmpty(filteredData) ? (
-          <PoOrderDetailsList
-            data={filteredData}
-            setSortBy={setSortBy}
-            sortDirection={sortDirection}
-            setSortDirection={setSortDirection}
-            columnConfig={columnConfig}
-            handleNavigate={handleNavigate}
-            setIsOpen={setIsOpen}
-            setSelectedProductId={setSelectedProductId}
-            isEditable={isEditable}
-            poFileId={poFileId}
-            modeOfOrder={response?.data?.importSource}
-            onSave={onSave}
-            onDelete={(selectedLine: POLines) => {
-              setDeletingLine(selectedLine);
-              setActiveModalType('deleteLine');
-              setShowWarningModal(true);
-            }}
-            isLoading={editOrderResponse?.isLoading}
-            editingLineId={editingLineId}
-            replacingLine={replacingLine}
-            setReplacingLine={setReplacingLine}
-            selectedIds={selectedIds}
-            setSelectedIds={setSelectedIds}
-            status={summaryData.orderStatus}
-          />
+        {selectedTab === 0 ? (
+          response?.isLoading ? (
+            <TableSkeleton columnCount={5} />
+          ) : !_.isEmpty(filteredData) ? (
+            <PoOrderDetailsList
+              data={filteredData}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              handleNavigate={handleNavigate}
+              setIsOpen={setIsOpen}
+              setSelectedProductId={setSelectedProductId}
+              isEditable={isEditable}
+              poFileId={poFileId}
+              modeOfOrder={response?.data?.importSource}
+              onSave={onSave}
+              onDelete={(selectedLine: POLines) => {
+                setDeletingLine(selectedLine);
+                setActiveModalType('deleteLine');
+                setShowWarningModal(true);
+              }}
+              isLoading={editOrderResponse?.isLoading}
+              editingLineId={editingLineId}
+              replacingLine={replacingLine}
+              setReplacingLine={setReplacingLine}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              status={summaryData.orderStatus}
+            />
+          ) : (
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={
+                filterEmpty
+                  ? 'Sorry, we couldn’t find any Track PO’s.'
+                  : 'No matching track PO’s for the applied filter'
+              }
+              subHeader={''}
+            />
+          )
         ) : (
-          <EmptyView
-            image={SVGS.NoProducts}
-            header={
-              filterEmpty
-                ? 'Sorry, we couldn’t find any Track PO’s.'
-                : 'No matching track PO’s for the applied filter'
-            }
-            subHeader={''}
+          <OrderNoteDisplay
+            orderNoteData={response?.data?.notes as Record<string, any>}
+            status={getStatus(response?.data?.orderState)}
+            lines={orderNoteUpdatedLines}
+            shippingAddress={response?.data?.shippingAddress}
+            customerId={response?.data?.customerId}
           />
         )}
       </LinearGradientCard>
@@ -1677,7 +1737,7 @@ const styles = StyleSheet.create({
     width: '48%',
     marginRight: '1%',
     paddingVertical: '1%',
-    border: '1px solid #5281B0',
+    // border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
   },

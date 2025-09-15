@@ -106,7 +106,7 @@ export const ConversationModalGroup = forwardRef(
           setCheckoutOnBack(onBackPress || false);
         }
       },
-      [checkLocationPermission, isCustomerCheckedIn],
+      [checkLocationPermission, isCustomerCheckedIn]
     );
 
     const onUploadNavigate = (file: {
@@ -160,7 +160,7 @@ export const ConversationModalGroup = forwardRef(
           message: Strings.MESSAGE_DELETED_SUCCESS,
           responseStatus: '',
           type: ErrorVariants.SUCCESS,
-        }),
+        })
       );
       onCloseModal();
     };
@@ -172,7 +172,7 @@ export const ConversationModalGroup = forwardRef(
           message: Strings.FAILED_TO_DELETE_MESSAGE,
           responseStatus: '',
           type: ErrorVariants.DANGER,
-        }),
+        })
       );
       warningRef.current?.close();
       onCloseModal();
@@ -184,7 +184,7 @@ export const ConversationModalGroup = forwardRef(
 
     const onPaymentAction = async (
       type: 'confirm' | 'reject',
-      text: string,
+      text: string
     ) => {
       const botMsgData: PaymentActionMessage = {
         type,
@@ -208,7 +208,7 @@ export const ConversationModalGroup = forwardRef(
           },
           function (status, response) {
             console.log(status, response);
-          },
+          }
         );
       };
       await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
@@ -352,5 +352,5 @@ export const ConversationModalGroup = forwardRef(
         <Toast />
       </React.Fragment>
     );
-  },
+  }
 );

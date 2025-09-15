@@ -65,9 +65,7 @@ export const CollectPaymentsScreen: React.FC = () => {
       screenProps={{ onScroll }}
     >
       <View
-        className={`collect-payment-container ${
-          selectedItems ? 'with-padding-bottom' : ''
-        }`}
+        className={`collect-payment-container ${selectedItems ? 'with-padding-bottom' : ''}`}
       >
         <HeaderCard
           title={'SELECT A CUSTOMER'}

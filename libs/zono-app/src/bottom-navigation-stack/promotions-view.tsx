@@ -31,7 +31,7 @@ export const PromotionsView: React.FC<Props> = ({ campaigns }) => {
         workspaceId: campaign?.clientWorkspaceId,
         profilePic: campaign?.profilePic,
         customerCode: campaign?.customerCode,
-      }),
+      })
     );
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
       screen: ZONOAPPROUTES.HOME_SCREEN,

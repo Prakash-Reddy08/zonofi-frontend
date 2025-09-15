@@ -86,11 +86,11 @@ export const CreateCampaignViaTemplate: React.FC<
     useCallback(() => {
       const backHandler = BackHandler.addEventListener(
         'hardwareBackPress',
-        onGoBack,
+        onGoBack
       );
 
       return () => backHandler.remove();
-    }, [onGoBack]),
+    }, [onGoBack])
   );
 
   const { campaignDetails } = useFetchCampaignDetails(campaignId);
@@ -109,7 +109,7 @@ export const CreateCampaignViaTemplate: React.FC<
       templateData?.components?.some(
         (item) =>
           upperCase(item.type) === TemplateComponentTypeEnum.header &&
-          upperCase(item.format) === TemplateComponentTypeEnum.image,
+          upperCase(item.format) === TemplateComponentTypeEnum.image
       ) ?? false
     );
   }, [templateData]);
@@ -142,7 +142,7 @@ export const CreateCampaignViaTemplate: React.FC<
             templateBodyPart.value === 'custom_message' &&
             templateBodyPart.label === '';
           return !ignoreEmptyCustom && templateBodyPart.value === data.label;
-        }),
+        })
     );
 
     setHighlightedMessageData(updatedHighlightedMessageData);
@@ -156,12 +156,12 @@ export const CreateCampaignViaTemplate: React.FC<
     const updatedBodyPartKeysData = bodyPartKeysData?.map((templateBodyPart) =>
       templateBodyPart.key === states.selectedHighlightedKey
         ? { ...templateBodyPart, label: item.value, value: item.label }
-        : templateBodyPart,
+        : templateBodyPart
     );
     dispatch(
       updateTemplateCampaignData({
         bodyPartKeysData: updatedBodyPartKeysData,
-      }),
+      })
     );
     closeModal();
 
@@ -174,7 +174,7 @@ export const CreateCampaignViaTemplate: React.FC<
             customMessageModal: true,
           }));
         },
-        isIos() ? 300 : 0,
+        isIos() ? 300 : 0
       );
     }
   };
@@ -190,7 +190,7 @@ export const CreateCampaignViaTemplate: React.FC<
       dispatch(
         updateTemplateCampaignData({
           bodyPartKeysData: updatedData,
-        }),
+        })
       );
     }
   };
@@ -200,14 +200,14 @@ export const CreateCampaignViaTemplate: React.FC<
     const formData = new FormData();
     const updatedTemplate = updateTemplateWithHighlightedKeys(
       templateData as WhatsappTemplateData,
-      highlightedKeysData,
+      highlightedKeysData
     );
 
     formData.append('name', campaignName);
     formData.append('template', JSON.stringify(updatedTemplate));
     formData.append(
       'imagePreview',
-      templateCampaignType === TemplateTypeEnum.CAROUSAL ? 'GALLERY' : 'LIST',
+      templateCampaignType === TemplateTypeEnum.CAROUSAL ? 'GALLERY' : 'LIST'
     );
     // @ts-ignore
     formData.append('sendNow', false);
@@ -226,7 +226,7 @@ export const CreateCampaignViaTemplate: React.FC<
 
   const uploadMediaToS3 = async (
     presignedUrl: string,
-    file: typeof mediaFile,
+    file: typeof mediaFile
   ): Promise<void> => {
     if (!file?.path) return;
 
@@ -293,7 +293,7 @@ export const CreateCampaignViaTemplate: React.FC<
           message: Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
-        }),
+        })
       );
       setCreateLoadingState(false);
     }

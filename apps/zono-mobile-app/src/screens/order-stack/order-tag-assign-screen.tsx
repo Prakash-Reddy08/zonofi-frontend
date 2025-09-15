@@ -36,14 +36,14 @@ export const OrderTagAssignScreen: React.FC<
       const foundId = selectedOrderIds.find((orderId) => orderId === id);
       if (foundId) {
         const filteredIds = selectedOrderIds.filter(
-          (orderId) => orderId !== id,
+          (orderId) => orderId !== id
         );
         setOrderSelectedIds(filteredIds);
       } else {
         setOrderSelectedIds((prev) => [...prev, id]);
       }
     },
-    [selectedOrderIds],
+    [selectedOrderIds]
   );
   const [isTagsFooterFullView, setIsTagsFooterFullView] = React.useState(false);
   const {
@@ -75,7 +75,7 @@ export const OrderTagAssignScreen: React.FC<
       return () => {
         dispatch(updateIsAssignTags(false));
       };
-    }, []),
+    }, [])
   );
 
   return (
@@ -232,7 +232,7 @@ export const OrderTagAssignScreen: React.FC<
                 onUnSelectAllTags()
                   .then(() => {
                     Promise.all(
-                      selectedTags.map((tag) => onSelectTagWithApi(tag)),
+                      selectedTags.map((tag) => onSelectTagWithApi(tag))
                     )
                       .then((res) => {
                         setIsLoading(false);
@@ -245,7 +245,7 @@ export const OrderTagAssignScreen: React.FC<
                             message: 'Failed to assign tags',
                             responseStatus: '',
                             type: ErrorVariants.DANGER,
-                          }),
+                          })
                         );
                       });
                   })
@@ -256,7 +256,7 @@ export const OrderTagAssignScreen: React.FC<
                         message: 'Failed to assign tags',
                         responseStatus: '',
                         type: ErrorVariants.DANGER,
-                      }),
+                      })
                     );
                   })
                   .finally(() => {
@@ -265,7 +265,7 @@ export const OrderTagAssignScreen: React.FC<
               }}
               text={'Assign Tags'}
               gradientColor={Object.values(
-                colors['lightTheme'].secondaryGradient,
+                colors['lightTheme'].secondaryGradient
               )}
               disabled={!selectedTags.length || isLoading}
               isLoading={isLoading}

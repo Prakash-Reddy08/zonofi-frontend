@@ -110,9 +110,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
           <span className="primary-font-semibold">
             {isUpdate
               ? 'Edit Beat Plan'
-              : `Create Beat Plan By ${
-                  beatPlanType === 'route' ? 'Route' : 'Customers'
-                }`}
+              : `Create Beat Plan By ${beatPlanType === 'route' ? 'Route' : 'Customers'}`}
           </span>
         </div>
 

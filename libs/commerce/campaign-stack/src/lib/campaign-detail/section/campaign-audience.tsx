@@ -355,11 +355,7 @@ export const CampaignAudience: React.FC<CampaignAudienceProps> = ({
             <div className="custom-footer-container">
               <DualButton
                 primary={{
-                  text: `${
-                    selectedIds?.length === data?.length
-                      ? ' Remove All'
-                      : ' Remove'
-                  }`,
+                  text: `${selectedIds?.length === data?.length ? ' Remove All' : ' Remove'}`,
                   styles: { fontWeight: '600' },
                   onClick: () => {
                     setWarningModal({

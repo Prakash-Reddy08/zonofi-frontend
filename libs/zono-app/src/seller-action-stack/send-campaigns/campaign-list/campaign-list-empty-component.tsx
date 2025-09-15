@@ -43,7 +43,7 @@ export const CampaignListEmptyComponent: React.FC<
             onPress={onCreateCampaign}
             text={Strings.CREATE_CAMPAIGN}
             gradientColor={Object.values(
-              colors['lightTheme'].secondaryGradient,
+              colors['lightTheme'].secondaryGradient
             )}
             disabled={false}
             isLoading={false}

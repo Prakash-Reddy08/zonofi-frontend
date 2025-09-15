@@ -163,7 +163,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
     paginate(
       fetchTeamMembersResponse,
       fetchTeamMembersResponse?.data?.data,
-      () => {},
+      () => {}
     );
   }, [fetchTeamMembersResponse]);
 
@@ -179,7 +179,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
 
   const handlePress = (
     item: React.SetStateAction<ChannelCustomer | ChannelTeamMember>,
-    typeOf: string,
+    typeOf: string
   ) => {
     if (typeOf === RemoveThreadAction.CUSTOMER) {
       setCustomerSelected(item as ChannelCustomer);
@@ -202,7 +202,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
         'name',
         'companyName',
         handlePress,
-        'customer',
+        'customer'
       )
     : [];
 
@@ -221,7 +221,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
           'companyName',
           handlePress,
           'customer',
-          'role',
+          'role'
         );
       })
     : [];
@@ -234,7 +234,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
         'role',
         handlePress,
         'teamMember',
-        'issueRole',
+        'issueRole'
       )
     : [];
 
@@ -246,7 +246,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
         'companyName',
         handlePress,
         'teamMember',
-        'issueRole',
+        'issueRole'
       )
     : [];
 
@@ -257,8 +257,8 @@ export const ThreadCustomerMemberList: React.FC = () => {
   const OnInviteMembersPress = () => {
     Clipboard.setString(
       `${getConfigValue(
-        'API_ENDPOINT',
-      )}channels/invite?channelId=${channelId}&principalWorkspaceId=${workSpaceId}`,
+        'API_ENDPOINT'
+      )}channels/invite?channelId=${channelId}&principalWorkspaceId=${workSpaceId}`
     );
     dispatch(
       showToast({
@@ -266,7 +266,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
         type: ErrorVariants.SUCCESS,
         canDisplay: true,
         responseStatus: 'Success',
-      }),
+      })
     );
   };
 
@@ -473,7 +473,7 @@ export const ThreadCustomerMemberList: React.FC = () => {
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Success',
-          }),
+          })
         );
         ref.current?.customerMemberModalClose();
       } else {

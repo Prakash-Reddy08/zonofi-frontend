@@ -208,7 +208,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
                 availableIntegrations.find(
                   (item) =>
                     item.id === AppListCodes.ZOSYNC ||
-                    item.id === AppListCodes.CUSTOM,
+                    item.id === AppListCodes.CUSTOM
                 )?.version
               }
               isUploadLoading={erpFileUploadAPIResponse?.isLoading}

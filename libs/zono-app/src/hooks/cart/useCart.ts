@@ -53,7 +53,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
       replaceOrderResponse?.isLoading,
       remapOrderResponse?.isLoading,
       deleteOrderResponse?.isLoading,
-    ],
+    ]
   );
 
   const displayToast = (message: string, variant: ErrorVariants) => {
@@ -63,7 +63,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
         message,
         responseStatus: '',
         type: variant,
-      }),
+      })
     );
   };
 
@@ -96,7 +96,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
   const onIncrement = (
     selectedLine: POLineData,
     sellerWorkspaceId: string,
-    customerId: string,
+    customerId: string
   ) => {
     editOrder({
       workspaceId: sellerWorkspaceId,
@@ -117,7 +117,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
   const onDecrement = (
     selectedLine: POLineData,
     sellerWorkspaceId: string,
-    customerId: string,
+    customerId: string
   ) => {
     editOrder({
       workspaceId: sellerWorkspaceId,
@@ -138,7 +138,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
   const onAddToCart = (
     selectedLine: POLineData,
     sellerWorkspaceId: string,
-    customerId: string,
+    customerId: string
   ) => {
     addToCartAPI({
       body: {
@@ -161,7 +161,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     selectedLine: POLineData,
     qty: number,
     sellerWorkspaceId: string,
-    customerId: string,
+    customerId: string
   ) => {
     if (qty === selectedLine?.quantity) {
       return;
@@ -199,7 +199,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     newSelectedProduct: {
       productVariantId: number;
       moq: number;
-    },
+    }
   ) => {
     replaceOrder({
       workspaceId: sellerWorkspaceId,
@@ -226,7 +226,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     newSelectedProduct: {
       productVariantId: number;
       moq: number;
-    },
+    }
   ) => {
     remapOrder({
       body: {
@@ -253,7 +253,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     customerId: string,
     discount: number,
     discountType: DiscountType,
-    isOrderLevel: boolean,
+    isOrderLevel: boolean
   ) => {
     if (isOrderLevel) {
       editOrder({
@@ -294,10 +294,8 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     selectedLine: POLineData,
     sellerWorkspaceId: string,
     customerId: string,
-    isUnMapped?: boolean,
+    isUnMapped?: boolean
   ) => {
-    console.log('inUnMapped', isUnMapped, customerId, sellerWorkspaceId);
-    console.log('selectedLine', selectedLine);
     const payload = {
       workspaceId: sellerWorkspaceId,
       body: {
@@ -371,7 +369,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     ) {
       displayToast(
         Strings.PRODUCT_X_SUCCESSFULLY.replace('X', Strings.REMAPPED),
-        ErrorVariants.SUCCESS,
+        ErrorVariants.SUCCESS
       );
       onCloseRemapModal?.();
     }
@@ -383,7 +381,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     ) {
       displayToast(
         Strings.PRODUCT_X_FAILED.replace('X', Strings.REMAPPED),
-        ErrorVariants.DANGER,
+        ErrorVariants.DANGER
       );
       onCloseRemapModal?.();
     }
@@ -393,14 +391,14 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     if (replaceOrderResponse?.isSuccess && !replaceOrderResponse?.isLoading) {
       displayToast(
         Strings.PRODUCT_X_SUCCESSFULLY.replace('X', Strings.REPLACED),
-        ErrorVariants.SUCCESS,
+        ErrorVariants.SUCCESS
       );
       onCloseRemapModal?.();
     }
     if (replaceOrderResponse?.isError) {
       displayToast(
         Strings.PRODUCT_X_FAILED.replace('X', Strings.REPLACED),
-        ErrorVariants.DANGER,
+        ErrorVariants.DANGER
       );
       onCloseRemapModal?.();
     }
@@ -410,13 +408,13 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     if (deleteOrderResponse?.isSuccess && !deleteOrderResponse?.isLoading) {
       displayToast(
         Strings.PRODUCT_X_SUCCESSFULLY.replace('X', Strings.DELETED),
-        ErrorVariants.SUCCESS,
+        ErrorVariants.SUCCESS
       );
     }
     if (deleteOrderResponse?.isError) {
       displayToast(
         Strings.PRODUCT_X_FAILED.replace('X', Strings.DELETED),
-        ErrorVariants.DANGER,
+        ErrorVariants.DANGER
       );
     }
   }, [deleteOrderResponse]);
@@ -429,7 +427,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
       ) {
         displayToast(
           addToCartAPIResponse.data?.errors?.[0]?.msg,
-          ErrorVariants.DANGER,
+          ErrorVariants.DANGER
         );
       } else {
         displayToast(Strings.PRODUCT_ADDED, ErrorVariants.SUCCESS);

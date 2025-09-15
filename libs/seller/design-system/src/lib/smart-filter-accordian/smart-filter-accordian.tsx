@@ -108,8 +108,8 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                         {item.title === 'status '
                           ? 'Status'
                           : item?.title === 'CFAs'
-                          ? item?.title
-                          : startCase(lowerCase(item.title))}
+                            ? item?.title
+                            : startCase(lowerCase(item.title))}
                       </View>
                     }
                     titleStyle={[

@@ -1,5 +1,4 @@
 import { Api } from '../api';
-import { isWeb } from '@zonofi/common';
 import {
   GetAllGroupsResponse,
   GetAllGroupsRequest,
@@ -25,31 +24,50 @@ import {
   MoveGroupsResponse,
   MoveGroupsRequest,
   GroupMembersFilterResponse,
+  GetGroupByIdResponse,
+  GetGroupByIdRequest,
+  GetGroupTransitionsResponse,
+  GetGroupTransitionsRequest,
+  UpdateGroupTransitionsResponse,
+  UpdateGroupTransitionsRequest,
+  MoveGroupMembersResponse,
+  MoveGroupMembersRequest,
 } from './model';
-import {
-  ListInputItemOptions,
-  SiftScreenEnum,
-  addListInputItems,
-  mapDataToInputItems,
-  updateSiftByScreen,
-} from '../filter';
+import { mapDataToInputItems } from '../filter/helpers';
+import { addListInputItems } from '../filter/slice';
+import { ListInputItemOptions } from '../filter/model';
 
 export const groupsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getAllGroups: builder.query<GetAllGroupsResponse, GetAllGroupsRequest>({
+    getAllGroups: builder.query<GetAllGroupsResponse[], GetAllGroupsRequest>({
       query(arg) {
+        const { customerGroupTypes, ...otherParams } = arg;
+        const params = customerGroupTypes
+          ?.map((item) => `customerGroupTypes[]=${item}`)
+          ?.join('&');
         return {
-          url: `/hub/orgs/api/customer-group`,
+          url: `/hub/orgs/api/customer-group?${params}`,
           method: 'GET',
           params: {
-            ...arg,
+            ...otherParams,
             random: Math.random(),
           },
         };
       },
     }),
+    //
+    getGroupById: builder.query<GetGroupByIdResponse, GetGroupByIdRequest>({
+      query(arg) {
+        const { groupId, ...otherParams } = arg;
+        return {
+          url: `hub/orgs/api/customer-group/${groupId}`,
+          method: 'GET',
+          params: otherParams,
+        };
+      },
+    }),
 
-    createGroup: builder.mutation<CreateGroupsResponse, CreateGroupsRequest>({
+    createGroup: builder.mutation<CreateGroupsResponse[], CreateGroupsRequest>({
       query(arg) {
         const { body, ...otherParams } = arg;
         return {
@@ -72,6 +90,7 @@ export const groupsApi = Api.injectEndpoints({
         };
       },
     }),
+
     moveGroup: builder.mutation<MoveGroupsResponse, MoveGroupsRequest>({
       query(arg) {
         const { groupId, body, ...params } = arg;
@@ -151,6 +170,34 @@ export const groupsApi = Api.injectEndpoints({
       },
     }),
 
+    getGroupTransitions: builder.query<
+      GetGroupTransitionsResponse[],
+      GetGroupTransitionsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/customer-group/life-cycle-transitions`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+
+    updateGroupTransitions: builder.mutation<
+      UpdateGroupTransitionsResponse[],
+      UpdateGroupTransitionsRequest
+    >({
+      query(arg) {
+        const { transitionId, body, ...otherParams } = arg;
+        return {
+          url: `/hub/orgs/api/customer-group/life-cycle-transitions/${transitionId}`,
+          method: 'POST',
+          params: otherParams,
+          body,
+        };
+      },
+    }),
+
     getGroupMembers: builder.query<
       GetGroupMembersResponse,
       GetGroupMembersRequest
@@ -180,7 +227,7 @@ export const groupsApi = Api.injectEndpoints({
             groupsApi.endpoints.getGroupCustomerListFilters.initiate({
               groupId: request?.groupId,
               sellerWorkspaceId: request?.sellerWorkspaceId,
-            }),
+            })
           );
         });
       },
@@ -196,6 +243,21 @@ export const groupsApi = Api.injectEndpoints({
           url: `/hub/orgs/api/customer-group/${groupId}/members`,
           method: 'POST',
           params: params,
+          body,
+        };
+      },
+    }),
+
+    moveGroupMembers: builder.mutation<
+      MoveGroupMembersResponse,
+      MoveGroupMembersRequest
+    >({
+      query(arg) {
+        const { body, ...otherParams } = arg;
+        return {
+          url: `/hub/orgs/api/customer-group/move-customers`,
+          method: 'POST',
+          params: otherParams,
           body,
         };
       },
@@ -232,12 +294,12 @@ export const groupsApi = Api.injectEndpoints({
             const cfaInputItems = mapDataToInputItems(
               res?.data?.cfas,
               'id',
-              'name',
+              'name'
             );
             const divisionInputItems = mapDataToInputItems(
               res?.data?.divisions,
               'id',
-              'name',
+              'name'
             )?.filter((i: any) => i?.id && i?.value);
             // dispatch(
             //   updateSiftByScreen({
@@ -252,17 +314,17 @@ export const groupsApi = Api.injectEndpoints({
               addListInputItems({
                 inputItems: divisionInputItems,
                 key: ListInputItemOptions.divisions,
-              }),
+              })
             );
             dispatch(
               addListInputItems({
                 inputItems: cfaInputItems,
                 key: ListInputItemOptions.cfa,
-              }),
+              })
             );
           });
         },
-      },
+      }
     ),
   }),
 });
@@ -280,4 +342,8 @@ export const {
   useCreateGroupFolderMutation,
   useDeleteGroupFolderMutation,
   useRenameGroupFolderMutation,
+  useLazyGetGroupByIdQuery,
+  useLazyGetGroupTransitionsQuery,
+  useUpdateGroupTransitionsMutation,
+  useMoveGroupMembersMutation,
 } = groupsApi;

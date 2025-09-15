@@ -28,13 +28,13 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES),
+    getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
   );
   const dateRange = useMemo(
     () =>
       appliedFilters?.dateRange ||
       DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.INVOICES],
-    [appliedFilters?.dateRange],
+    [appliedFilters?.dateRange]
   );
   useEffect(() => {
     fetch({

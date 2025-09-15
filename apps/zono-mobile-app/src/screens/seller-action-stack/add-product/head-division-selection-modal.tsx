@@ -59,10 +59,10 @@ export const HeadDivisionSelectionModal = React.forwardRef<
       Object.values(
         groupBy(
           searchKey ? searchDivList : divList,
-          (div: Division) => div.headDivision?.id,
-        ),
+          (div: Division) => div.headDivision?.id
+        )
       ),
-    [searchKey, divList, searchDivList],
+    [searchKey, divList, searchDivList]
   );
   // handler
   const onClose = () => {
@@ -73,7 +73,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
     (item: Division) => {
       if (tempSelectedDiv.id !== item.id) setTempSelectedDiv(item);
     },
-    [tempSelectedDiv.id],
+    [tempSelectedDiv.id]
   );
 
   const onSubmit = () => {

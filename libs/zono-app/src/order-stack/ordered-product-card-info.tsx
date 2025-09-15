@@ -48,7 +48,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
 
   useEffect(() => {
     const isItemIncludes = productsList?.filter(
-      (i) => i?.productVariantId === item?.productVariantId && i?.selected,
+      (i) => i?.productVariantId === item?.productVariantId && i?.selected
     );
     setItemSelected(isItemIncludes?.length > 0);
   }, [productsList]);

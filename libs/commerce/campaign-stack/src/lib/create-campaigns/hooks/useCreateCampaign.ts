@@ -273,11 +273,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
       const campaign = data_?.template;
       const campaignBody = campaign?.components?.find(
-        (x) => x?.type === 'BODY',
+        (x) => x?.type === 'BODY'
       );
 
       const headerBody = campaign?.components?.find(
-        (x) => x?.type === 'HEADER',
+        (x) => x?.type === 'HEADER'
       );
 
       const footerText =
@@ -297,14 +297,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       };
 
       const carouselBody = campaign?.components?.find(
-        (x) => x?.type === 'CAROUSEL',
+        (x) => x?.type === 'CAROUSEL'
       );
 
       const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
       const campaignDescription =
         campaignBody?.text.replace(
           /\*?\{\{(\d)\}\}\*?/g,
-          (_, index) => bodyTextValues[index - 1],
+          (_, index) => bodyTextValues[index - 1]
         ) ?? '';
 
       const productList =
@@ -337,7 +337,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         const key = value.replace(/^{{|}}$/g, '');
 
         const isPredefined = Object.values(CampaignMessage).includes(
-          key as CampaignMessage,
+          key as CampaignMessage
         );
 
         return {
@@ -395,8 +395,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         buttons,
         footerText,
         isfooterIncludes,
-        AddId: data_?.adId,
-        postId: data_?.postId,
+        AddId: data_?.adId?.trim(),
+        postId: data_?.postId?.trim(),
         whatsAddEnabled: data_.isCTWAEnabled,
         campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
           ? true
@@ -450,7 +450,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               ? campaignData?.startTime?.format('HH:mm:ss')
               : '00:00:00'
           }`,
-          'YYYY-MM-DD HH:mm:ss',
+          'YYYY-MM-DD HH:mm:ss'
         )
       : '';
     const end = !_.isEmpty(campaignData?.endDate)
@@ -460,7 +460,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               ? campaignData?.endTime?.format('HH:mm:ss')
               : '00:00:00'
           }`,
-          'YYYY-MM-DD HH:mm:ss',
+          'YYYY-MM-DD HH:mm:ss'
         )
       : '';
 
@@ -563,7 +563,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           title: 'Failed to Send Campaign',
           description: '',
           type: MultiToastType.ERROR,
-        }),
+        })
       );
     }
   }, [createDraftCampaignResponse]);
@@ -583,12 +583,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const onClickPublish = async (
     publishedNow: boolean,
     s3Url?: string,
-    campId?: string,
+    campId?: string
   ) => {
     const formData = new FormData();
 
     const campaignBody = campaignData?.template?.components?.find(
-      (x) => x?.type === 'BODY',
+      (x) => x?.type === 'BODY'
     );
 
     const modifiedComponent =
@@ -617,7 +617,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         'imagePreview',
         campaignData?.productView === 'CUSTOM'
           ? 'CUSTOM'
-          : campaignData?.productView,
+          : campaignData?.productView
       );
 
       if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
@@ -653,13 +653,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     ) {
       //@ts-ignore
       formData.append('isCTWAEnabled', true);
-      formData.append('adId', campaignData?.AddId || '');
-      formData.append('postId', campaignData?.postId || '');
+      formData.append('adId', campaignData?.AddId?.trim() || '');
+      formData.append('postId', campaignData?.postId?.trim() || '');
     } else {
       //@ts-ignore
       formData.append('isCTWAEnabled', campaignData?.whatsAddEnabled);
       campaignData?.audienceType &&
         formData.append('audienceType', campaignData?.audienceType);
+
       if (campaignData?.audienceType === 'dynamic') {
         if (campaignData?.selectedTab === 0) {
           campaignData?.dynamicSegmentIds?.map((id) => {
@@ -671,7 +672,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           campaignData?.customerSegmentIds?.map((id) => {
             formData.append(
               'customerGroups[]',
-              JSON.stringify({ id, type: 'segments' }),
+              JSON.stringify({ id, type: 'segments' })
             );
           });
         }
@@ -680,7 +681,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           campaignData?.routeIds?.map((id) => {
             formData.append(
               'customerGroups[]',
-              JSON.stringify({ id, type: 'routes' }),
+              JSON.stringify({ id, type: 'routes' })
             );
           });
         }
@@ -705,7 +706,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               !_.isEmpty(campaignData?.startTime)
                 ? campaignData?.startTime?.format('HH:mm:ss')
                 : '00:00:00'
-            }` || '',
+            }` || ''
           );
         }
 
@@ -716,7 +717,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               !_.isEmpty(campaignData?.endTime)
                 ? campaignData?.endTime?.format('HH:mm:ss')
                 : '00:00:00'
-            }` || '',
+            }` || ''
           );
         }
       } else {
@@ -732,12 +733,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         formData.append(
           'startDate',
           `${campaignData?.campaignFrequency?.startDate?.format(
-            'YYYY-MM-DD',
+            'YYYY-MM-DD'
           )} ${
             !_.isEmpty(campaignData?.campaignFrequency?.startTime)
               ? campaignData?.campaignFrequency?.startTime?.format('HH:mm:ss')
               : '00:00:00'
-          }` || '',
+          }` || ''
         );
       }
 
@@ -745,17 +746,17 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         formData.append(
           'endDate',
           `${campaignData?.campaignFrequency?.endDate?.format(
-            'YYYY-MM-DD',
-          )} 00:00:00` || '',
+            'YYYY-MM-DD'
+          )} 00:00:00` || ''
         );
       }
       formData.append(
         'repeatFrequency',
-        campaignData?.campaignFrequency?.repeatFrequency ?? '',
+        campaignData?.campaignFrequency?.repeatFrequency ?? ''
       );
       formData.append(
         'repeatType',
-        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? '',
+        campaignData?.campaignFrequency?.repeatType?.toUpperCase() ?? ''
       );
 
       if (campaignData?.scheduleId && !_.isEmpty(campaignData?.scheduleId)) {
@@ -768,7 +769,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         if (campaignData?.campaignFrequency?.isTriggerOnDay) {
           formData.append(
             'triggerOnDay',
-            campaignData?.campaignFrequency?.triggerOnDay,
+            campaignData?.campaignFrequency?.triggerOnDay
           );
         } else {
           formData.append(
@@ -776,14 +777,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             TriggerFinders[
               campaignData?.campaignFrequency
                 ?.triggerOnWeekDay as keyof typeof TriggerFinders
-            ] ?? '',
+            ] ?? ''
           );
           formData.append(
             'weekDays',
             TriggerFinders[
               campaignData?.campaignFrequency
                 ?.weekDays as keyof typeof TriggerFinders
-            ] ?? '',
+            ] ?? ''
           );
         }
       } else if (
@@ -791,7 +792,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       ) {
         formData.append(
           'weekDays',
-          campaignData?.campaignFrequency?.weekDays ?? '',
+          campaignData?.campaignFrequency?.weekDays ?? ''
         );
       }
     }
@@ -799,7 +800,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     if (actionType === CampaignActionType.CUSTOMER_EDIT) {
       // Filter out already assigned customer IDs
       const newCustomerIds = campaignData.customersIds?.filter(
-        (id) => !campaignData.assignedCustomerIds?.includes(id),
+        (id) => !campaignData.assignedCustomerIds?.includes(id)
       );
       if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
         newCustomerIds.forEach((id) => {
@@ -811,7 +812,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     if (actionType === CampaignActionType.PRODUCT_EDIT) {
       // Filter out already assigned product IDs
       const newProductIds = campaignData.productsIds?.filter(
-        (id) => !campaignData.assignedProductIds?.includes(id),
+        (id) => !campaignData.assignedProductIds?.includes(id)
       );
       if (newProductIds && !_.isEmpty(newProductIds)) {
         newProductIds.forEach((id) => {
@@ -824,7 +825,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       campaignData?.teamMembers?.map((item) => {
         formData.append(
           'teamMembers[]',
-          JSON.stringify({ id: item?.id, name: item?.name }),
+          JSON.stringify({ id: item?.id, name: item?.name })
         );
       });
     }
@@ -835,7 +836,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     formData.append(
       'sendNow',
       //@ts-ignore
-      campaignData?.audienceType === 'ctwa' ? false : publishedNow,
+      campaignData?.audienceType === 'ctwa' ? false : publishedNow
     );
     if (publishedNow && campaignData?.whatsAddEnabled) {
       previewCompletedFn();
@@ -891,7 +892,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             title: actionToastContentData.description,
             description: actionToastContentData.description,
             type: MultiToastType.SUCCESS,
-          }),
+          })
         );
         getCampaignDetails();
       }
@@ -906,7 +907,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             title: actionToastContentData.description,
             description: actionToastContentData.description,
             type: MultiToastType.SUCCESS,
-          }),
+          })
         );
       }
       if (actionType === CampaignActionType.PRODUCT_EDIT) {
@@ -920,7 +921,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             title: actionToastContentData.description,
             description: actionToastContentData.description,
             type: MultiToastType.SUCCESS,
-          }),
+          })
         );
       }
       if (currentStep === 'Settings') {
@@ -936,7 +937,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             'Failed to Send Campaign',
           description: '',
           type: MultiToastType.ERROR,
-        }),
+        })
       );
     }
   }, [createCampaignResponse]);
@@ -977,18 +978,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const getCampaignFrequencyText = () => {
     const datePart = dayjs(
       campaignData?.campaignFrequency?.startDate,
-      'DD/MM/YYYY HH:mm:ss',
+      'DD/MM/YYYY HH:mm:ss'
     )?.format('DD/MM/YYYY');
     const timePart = dayjs(
       campaignData?.campaignFrequency?.startTime,
-      'HH:mm:ss',
+      'HH:mm:ss'
     )?.format('HH:mm:ss');
     const dateTimeString = `${datePart} ${
       timePart === 'Invalid Date' ? '00:00:00' : timePart
     }`;
 
     const startDate = dayjs(dateTimeString, 'DD/MM/YYYY HH:mm:ss')?.format(
-      'DD/MM/YYYY hh:mm A',
+      'DD/MM/YYYY hh:mm A'
     );
     switch (campaignData?.campaignFrequency?.repeatType) {
       case RepeatTypeEnum.DAY:
@@ -1002,7 +1003,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           ? `Occurs every ${campaignData?.campaignFrequency?.weekDays
               .split('')
               .map(
-                (char) => TriggerFinders[char as keyof typeof TriggerFinders],
+                (char) => TriggerFinders[char as keyof typeof TriggerFinders]
               )
               .join(', ')} starting ${startDate}`
           : `	

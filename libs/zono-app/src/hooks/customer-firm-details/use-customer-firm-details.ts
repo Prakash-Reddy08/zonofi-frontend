@@ -16,10 +16,10 @@ import {
   store,
   ErrorVariants,
   useOrgsUpdateCustomersMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Strings } from '../../locales';
-import { useGetIsUserPermitted } from '../get-is-user-permitted';
 
 const firmList = [
   { key: 'first', title: Strings.DETAILS },
@@ -56,7 +56,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
         updateSelectedCfaWithDivisions({
           cfaList: cfa,
           type: 'batch',
-        }),
+        })
       );
     }
   }, [cfa]);
@@ -83,7 +83,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
           message: Strings.CUSTOMER_EDITED,
           responseStatus: 'SUCCESS',
           type: ErrorVariants.SUCCESS,
-        }),
+        })
       );
       getCustomerDetailsApi();
     } else if (updateCustomerResponse.isError) {
@@ -94,7 +94,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
           message: Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
-        }),
+        })
       );
     }
   }, [updateCustomerResponse]);
@@ -183,7 +183,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
         inviteId: String(getCustomer?.inviteId) || String(customerId),
       });
     },
-    [getCustomer],
+    [getCustomer]
   );
 
   return {

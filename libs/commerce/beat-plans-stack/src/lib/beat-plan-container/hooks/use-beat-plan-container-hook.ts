@@ -25,7 +25,7 @@ import {
   updateActionToastData,
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
-import { BeatPlanSchedule } from '@zonofi/seller-rtk-store/beat-plans';
+import { BeatPlanSchedule } from '@zonofi/seller-rtk-store';
 import { addDays, addMonths } from 'date-fns';
 import { enumToList, findFirstValidDate, getValidDates } from '@zonofi/common';
 import { createStaticRanges } from 'react-date-range';
@@ -125,7 +125,7 @@ export const useBeatPlanRouteContainerHook = () => {
 
   const fetchAllGroups = () => {
     getAllGroups({
-      customerGroupType: 'ROUTE',
+      customerGroupTypes: ['ROUTE'],
       sellerWorkspaceId: workspaceId,
     });
   };
@@ -794,12 +794,15 @@ export const useBeatPlanRouteContainerHook = () => {
   const groupByScheduleDate = (
     data?: GetBeatPlanScheduleItem[]
   ): GroupedByDate => {
-    const map = data?.reduce((acc, item) => {
-      const date = item.scheduleDate;
-      if (!acc[date]) acc[date] = [];
-      acc[date].push(item);
-      return acc;
-    }, {} as Record<string, GetBeatPlanScheduleItem[]>);
+    const map = data?.reduce(
+      (acc, item) => {
+        const date = item.scheduleDate;
+        if (!acc[date]) acc[date] = [];
+        acc[date].push(item);
+        return acc;
+      },
+      {} as Record<string, GetBeatPlanScheduleItem[]>
+    );
     const safeMap = map ?? {};
 
     return Object.entries(safeMap).map(([date, items]) => ({ [date]: items }));
@@ -963,7 +966,7 @@ export const useBeatPlanRouteContainerHook = () => {
     setActivePerodic,
     selectedDateRange,
     setIsDropdownOpen,
-    folders: allGroupsResponse?.data?.folders ?? [],
+    folders: allGroupsResponse?.data?.[0]?.folders ?? [],
     onCreateBeatPlan,
     onBeatChange,
     onAddmiscellaneousItem,

@@ -109,9 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
           <ul>
             {erpSystemCode === 'TALLY' && (
               <li
-                className={`companies ${
-                  isActive('/home?screen=companies') ? 'active' : ''
-                }`}
+                className={`companies ${isActive('/home?screen=companies') ? 'active' : ''}`}
               >
                 <a
                   onClick={() =>
@@ -124,9 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
             )}
 
             <li
-              className={`sync ${
-                isActive('/home?screen=syncHistory') ? 'active' : ''
-              }`}
+              className={`sync ${isActive('/home?screen=syncHistory') ? 'active' : ''}`}
             >
               <a
                 onClick={() =>
@@ -139,9 +135,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
 
             {/* Reordered list items */}
             <li
-              className={`customers ${
-                isActive('/home?screen=customers') ? 'active' : ''
-              }`}
+              className={`customers ${isActive('/home?screen=customers') ? 'active' : ''}`}
             >
               <a
                 onClick={() =>
@@ -153,9 +147,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
             </li>
 
             <li
-              className={`products ${
-                isActive('/home?screen=products') ? 'active' : ''
-              }`}
+              className={`products ${isActive('/home?screen=products') ? 'active' : ''}`}
             >
               <a
                 onClick={() =>
@@ -166,9 +158,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               </a>
             </li>
             <li
-              className={`pricelist ${
-                isActive('/home?screen=pricelist') ? 'active' : ''
-              }`}
+              className={`pricelist ${isActive('/home?screen=pricelist') ? 'active' : ''}`}
             >
               <a
                 onClick={() =>
@@ -179,9 +169,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               </a>
             </li>
             <li
-              className={`invoices ${
-                isActive('/home?screen=invoices') ? 'active' : ''
-              }`}
+              className={`invoices ${isActive('/home?screen=invoices') ? 'active' : ''}`}
             >
               <a
                 onClick={() =>
@@ -193,9 +181,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
             </li>
 
             <li
-              className={`ledgers ${
-                isActive('/home?screen=ledgers') ? 'active' : ''
-              }`}
+              className={`ledgers ${isActive('/home?screen=ledgers') ? 'active' : ''}`}
             >
               <a
                 onClick={() =>
@@ -207,9 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
             </li>
 
             <li
-              className={`salesOrders ${
-                isActive('/home?screen=salesOrders') ? 'active' : ''
-              }`}
+              className={`salesOrders ${isActive('/home?screen=salesOrders') ? 'active' : ''}`}
             >
               <a
                 onClick={() =>
@@ -224,9 +208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         <div className="sidebar_last_sec">
           <ul>
             <li
-              className={`settings ${
-                isActive('/home?screen=settings') ? 'active' : ''
-              }`}
+              className={`settings ${isActive('/home?screen=settings') ? 'active' : ''}`}
             >
               <a
                 onClick={() =>

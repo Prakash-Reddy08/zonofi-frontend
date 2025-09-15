@@ -44,6 +44,8 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
       ALL_ROUTES.AI_AGENT_SETTINGS.path,
       ALL_ROUTES.BOTLIBRARY.path,
       ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
+      ALL_ROUTES.GROW_DASHBOARD.path,
+      ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path,
     ],
     key: SellerPrimarySidebarKeys.Sales,
     path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
@@ -120,7 +122,7 @@ const PrimarySidebar: Record<SellerPrimarySidebarKeys, PrimarySidebarItem> = {
 };
 
 const getRequiredSidebarItems = (
-  keys: SellerPrimarySidebarKeys[],
+  keys: SellerPrimarySidebarKeys[]
 ): PrimarySidebarItem[] => {
   return keys.map((key) => PrimarySidebar[key]);
 };

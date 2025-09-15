@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { ClockInData, CurrentTrip, StockProductItem } from './model';
-import { RootState } from '../root';
+import { RootState } from '../root/root-types';
 import { tripApi } from './api';
 import moment from 'moment';
 import { cloneDeep, isNull } from 'lodash';

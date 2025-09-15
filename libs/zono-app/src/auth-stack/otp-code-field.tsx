@@ -48,7 +48,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
       return {
         sent_otp_on: `${Strings.WE_SENT_FOUR_DIGIT_VIA}`.replace(
           'X',
-          `${channel === 'mobile' ? 'phone' : 'email'}`,
+          `${channel === 'mobile' ? 'phone' : 'email'}`
         ),
         inputValue: maskText(inputValue, channel),
       };

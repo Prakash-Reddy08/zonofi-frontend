@@ -4,6 +4,7 @@ import {
   getCatalogConfig,
   useAppSelector,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase, uniq } from 'lodash';
 import React from 'react';
@@ -19,7 +20,6 @@ import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
 import { Strings } from '../../locales';
 import { Tag, Text, TextInput, TouchableEvent } from '../../common';
-import { useGetIsUserPermitted } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';
@@ -37,7 +37,7 @@ interface Props {
   onSave?: (
     updatedLine: ComOrderDataLine,
     isPriceUpdated?: boolean,
-    type?: OrderEditActionType,
+    type?: OrderEditActionType
   ) => void;
   onDelete?: (item: ComOrderDataLine) => void;
   onRemap?: (orderLine: ComOrderDataLine) => void;
@@ -75,7 +75,7 @@ export const ProductEditCard: React.FC<Props> = ({
 
   const promotions = React.useMemo(
     () => uniq(data?.promotionNames) || [],
-    [data?.promotionNames],
+    [data?.promotionNames]
   );
 
   const onChangePrice = (price: string) => {
@@ -92,7 +92,7 @@ export const ProductEditCard: React.FC<Props> = ({
         newPrice: Number(price),
       },
       true,
-      OrderEditActionType.PRICE,
+      OrderEditActionType.PRICE
     );
     setIsEdit(false);
   };
@@ -116,7 +116,7 @@ export const ProductEditCard: React.FC<Props> = ({
     };
     const hideListener = Keyboard.addListener(
       'keyboardDidHide',
-      onKeyboardHide,
+      onKeyboardHide
     );
 
     return () => {
@@ -278,7 +278,7 @@ export const ProductEditCard: React.FC<Props> = ({
                         discountType: data?.lineDiscount?.discountType,
                       },
                       false,
-                      OrderEditActionType.DISCOUNT,
+                      OrderEditActionType.DISCOUNT
                     );
                   }}
                 />

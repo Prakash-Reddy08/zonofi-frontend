@@ -1097,8 +1097,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             isLoading
               ? 'Adding...'
               : isEdit
-              ? 'Update Customer'
-              : 'Add Customer'
+                ? 'Update Customer'
+                : 'Add Customer'
           }
           variant="primary"
           size="medium"

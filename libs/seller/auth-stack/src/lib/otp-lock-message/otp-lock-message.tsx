@@ -75,9 +75,9 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
 
   return (
     <View>
-      <Text style={styles.error}>
-        {`${Strings.LOCK_SCREEN_MESSAGE} ${formatTime} minutes.`}
-      </Text>
+      <Text
+        style={styles.error}
+      >{`${Strings.LOCK_SCREEN_MESSAGE} ${formatTime} minutes.`}</Text>
       {errorMessageArr?.[1] && (
         <Text style={styles.error}>{errorMessageArr?.[1]}</Text>
       )}

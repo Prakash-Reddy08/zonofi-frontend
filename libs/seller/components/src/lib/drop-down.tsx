@@ -194,9 +194,9 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                     },
                   ]}
                 >
-                  <Text style={{ color: 'white', fontSize: 14 }}>{`+ ${
-                    value.length - 2
-                  }`}</Text>
+                  <Text
+                    style={{ color: 'white', fontSize: 14 }}
+                  >{`+ ${value.length - 2}`}</Text>
                 </View>
               )}
             </View>
@@ -227,8 +227,8 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             !_.isUndefined(selected)
               ? selected
               : !_.isUndefined(value)
-              ? value[0]?.mainText
-              : ''
+                ? value[0]?.mainText
+                : ''
           }
           editable={false}
           style={{ width: '80%' }}

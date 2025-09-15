@@ -346,7 +346,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
 
           return supplier;
         })
-    : searchFilteredSuppliers ?? [];
+    : (searchFilteredSuppliers ?? []);
   return (
     <div id="cfa_division">
       <div
@@ -377,9 +377,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
             onClick={() => setActiveFilter('all')}
             sx={{
               bgcolor: activeFilter === 'all' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${
-                activeFilter === 'all' ? '#32A7E8' : '#D9D9D9'
-              }`,
+              border: `1px solid ${activeFilter === 'all' ? '#32A7E8' : '#D9D9D9'}`,
               fontSize: '12px',
               color: activeFilter === 'all' ? '#000000' : '#454545',
               textTransform: 'capitalize',
@@ -398,9 +396,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
             onClick={() => setActiveFilter('unlocked')}
             sx={{
               bgcolor: activeFilter === 'unlocked' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${
-                activeFilter === 'unlocked' ? '#32A7E8' : '#D9D9D9'
-              }`,
+              border: `1px solid ${activeFilter === 'unlocked' ? '#32A7E8' : '#D9D9D9'}`,
               fontSize: '12px',
               color: activeFilter === 'unlocked' ? '#000000' : '#454545',
               textTransform: 'capitalize',
@@ -419,9 +415,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
             onClick={() => setActiveFilter('locked')}
             sx={{
               bgcolor: activeFilter === 'locked' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${
-                activeFilter === 'locked' ? '#32A7E8' : '#D9D9D9'
-              }`,
+              border: `1px solid ${activeFilter === 'locked' ? '#32A7E8' : '#D9D9D9'}`,
               fontSize: '12px',
               color: activeFilter === 'locked' ? '#000000' : '#454545',
               textTransform: 'capitalize',

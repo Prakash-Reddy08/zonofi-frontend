@@ -61,9 +61,7 @@ export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
                 width={60}
               />
             ) : (
-              `Created on: ${moment(channelDetails?.createdAt).format(
-                'DD/MM/YYYY'
-              )}`
+              `Created on: ${moment(channelDetails?.createdAt).format('DD/MM/YYYY')}`
             )}
           </span>
         </div>
@@ -80,8 +78,8 @@ export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
             {updateThreadAPIResponse?.isLoading
               ? 'Please wait...'
               : isThreadActive
-              ? `Mark as Resolved`
-              : 'Re-Open Issue'}
+                ? `Mark as Resolved`
+                : 'Re-Open Issue'}
           </div>
           <ChatSVGS.Redirect
             onClick={() => {

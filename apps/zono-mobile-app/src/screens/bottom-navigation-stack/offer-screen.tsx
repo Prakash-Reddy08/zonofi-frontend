@@ -54,9 +54,7 @@ export const OffersScreen: React.FC<
     <ScreenWrapper>
       <TopHeader
         headerText={Strings.OFFERS}
-        subHeaderText={`${
-          campaigns?.length || 0
-        } promotions  · ${offersCount} offers`}
+        subHeaderText={`${campaigns?.length || 0} promotions  · ${offersCount} offers`}
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}

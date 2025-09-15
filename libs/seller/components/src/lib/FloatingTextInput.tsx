@@ -253,11 +253,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                   countryCodeStyles,
                 ]}
               >
-                {`${
-                  countryCode?.startsWith('0')
-                    ? `+${countryCode.slice(1)}`
-                    : countryCode
-                }`}
+                {`${countryCode?.startsWith('0') ? `+${countryCode.slice(1)}` : countryCode}`}
               </Text>
               {disabled ? (
                 <Text

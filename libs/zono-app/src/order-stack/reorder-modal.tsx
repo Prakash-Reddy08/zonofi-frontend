@@ -39,5 +39,5 @@ export const ReorderModal = React.forwardRef(
         <ReorderDetails handleCloseModalPress={() => handleCloseModalPress()} />
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

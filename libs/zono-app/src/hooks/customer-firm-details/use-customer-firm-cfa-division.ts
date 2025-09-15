@@ -37,7 +37,7 @@ export const useCustomerFirmCfaDivision = ({
   const totalCFAs = cfa?.length || '0';
   const totalDivisions = cfa?.reduce(
     (sum, cfaItem) => sum + cfaItem.divisions?.length || 0,
-    0,
+    0
   );
 
   useEffect(() => {
@@ -72,10 +72,10 @@ export const useCustomerFirmCfaDivision = ({
           cfa,
           division,
           type: 'single',
-        }),
+        })
       );
     },
-    [dispatch],
+    [dispatch]
   );
 
   const onShowDivisionPress = useCallback(
@@ -83,7 +83,7 @@ export const useCustomerFirmCfaDivision = ({
       setEditCfaId(null);
       dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
     },
-    [dispatch],
+    [dispatch]
   );
 
   const onSaveCfaDivisionsPress = useCallback(
@@ -92,7 +92,7 @@ export const useCustomerFirmCfaDivision = ({
         updateShowLoaderState({
           key: 'saveLoader',
           value: true,
-        }),
+        })
       );
       const newCfaData = selectedCfaDivisions.map((cfa) => ({
         cfaCode: cfa.fulfillmentLocationCode,
@@ -104,7 +104,7 @@ export const useCustomerFirmCfaDivision = ({
       }));
       onCfasDivisionSave?.(newCfaData);
     },
-    [selectedCfaDivisions, onCfasDivisionSave],
+    [selectedCfaDivisions, onCfasDivisionSave]
   );
 
   const onRemoveCfaPress = useCallback(
@@ -113,7 +113,7 @@ export const useCustomerFirmCfaDivision = ({
         updateShowLoaderState({
           key: 'removeLoader',
           value: true,
-        }),
+        })
       );
       const newCfaData = selectedCfaDivisions
         .filter((cfa) => cfa.id !== id)
@@ -125,7 +125,7 @@ export const useCustomerFirmCfaDivision = ({
         }));
       onCfasDivisionRemove?.(newCfaData);
     },
-    [selectedCfaDivisions, onCfasDivisionRemove],
+    [selectedCfaDivisions, onCfasDivisionRemove]
   );
 
   return {

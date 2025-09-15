@@ -159,9 +159,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
           >
             {`CO No: ${coNo} | SKU Count: ${skuCount} | Ordered Amt: ${getFormattedAmount(
               Number(orderedAmt)
-            )} | Invoice No: ${invoiceNo} | Invoice Amt: ${getFormattedAmount(
-              Number(invoiceAmt)
-            )}`}
+            )} | Invoice No: ${invoiceNo} | Invoice Amt: ${getFormattedAmount(Number(invoiceAmt))}`}
           </Text>
         </View>
       }

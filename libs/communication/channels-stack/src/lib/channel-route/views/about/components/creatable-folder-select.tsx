@@ -66,9 +66,7 @@ const RenderFolder: React.FC<{
   return (
     <div key={folder.value} className="folder-option primary-font-regular">
       <div
-        className={`folder-toggle ${
-          selectedFolderId === folder.value ? 'selected' : ''
-        }`}
+        className={`folder-toggle ${selectedFolderId === folder.value ? 'selected' : ''}`}
         onClick={(e) => {
           e.stopPropagation();
           toggleFolder(folder.value);
@@ -241,9 +239,7 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
     >
       <div className="dropdown-label primary-font-regular">{label}</div>
       <div
-        className={`dropdown-toggle ${
-          disableFolderOption ? 'disable-dropdown-input' : ''
-        }`}
+        className={`dropdown-toggle ${disableFolderOption ? 'disable-dropdown-input' : ''}`}
         onClick={() => {
           if (disableFolderOption) return;
           toggleDropdown();

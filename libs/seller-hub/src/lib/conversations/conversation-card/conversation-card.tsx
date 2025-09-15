@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { SwipeableCard } from '../../components';
 import './conversation-card.scss';
 import {
-  ChannelDetails,
   ConversationData,
   ConversationStatusGroup,
   dispatch,
@@ -52,8 +51,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
 
   const workspaceId = useAppSelector(getSellerWorkspaceId);
 
-  const [channelDetailsApi, channelDetailsResponse] =
-    useLazyGetChannelDetailsQuery();
+  const [channelDetailsApi] = useLazyGetChannelDetailsQuery();
 
   const options: OptionButtonsProps[] = [
     {
@@ -66,7 +64,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
       background: '#8C3CFF',
       icon: <UserFilled color="#8C3CFF" height={24} width={24} />,
       onPress: onAssignTeamMember,
-      title: 'Assign Team Member',
+      title: 'Assign Member',
     },
   ];
 

@@ -16,7 +16,6 @@ export * from './lib/contexts/ThemeContext';
 export * from './lib/increment-decrement-input/increment-decrement-input';
 export * from './lib/select-drop-down/select-drop-down';
 export * from './lib/animated-header/animated-header';
-export * from './lib/search-bar/search-bar';
 export * from './lib/check-list-item/check-list-item';
 export * from './lib/accordian/accordian';
 export * from './lib/avatar/avatar';

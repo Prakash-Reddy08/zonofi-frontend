@@ -110,9 +110,7 @@ export const AddCampaignCustomerModal = forwardRef(
         requireSearchBar
         requireBottomButton={selectedCustomerIds?.length > 0}
         bottomRightTitle={Strings.ADD}
-        bottomLeftTitle={`${getMetricValue(selectedCustomerIds?.length)} ${
-          Strings.ADD_CUSTOMER
-        }`}
+        bottomLeftTitle={`${getMetricValue(selectedCustomerIds?.length)} ${Strings.ADD_CUSTOMER}`}
         bottomButtonLoader={showLoader}
         onCrossIconPress={() => {
           dispatch(updateSearchKey(''));
@@ -120,5 +118,5 @@ export const AddCampaignCustomerModal = forwardRef(
         onBottomButtonPress={() => onAddCampaignCustomer(selectedCustomerIds)}
       />
     );
-  },
+  }
 );

@@ -8,11 +8,11 @@ import {
   getToken,
   getWorkspace,
   getWorkspaces,
-  logOut,
   updateUserPermissions,
   updateWorkspace,
   useAppSelector,
   useLazyGetUserPermissionsQuery,
+  useLogoutMutation,
   useRegenerateTokenMutation,
   Workspace,
 } from '@zonofi/zono-money-store';
@@ -39,6 +39,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
 
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
   const [regenerateToken] = useRegenerateTokenMutation();
+  const [logoutApi] = useLogoutMutation();
   const { canInstall, handleInstall } = useInstaller();
 
   const [items, setItems] = useState(DRAWER_ITEMS);
@@ -135,7 +136,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           canInstall={canInstall}
           handleInstall={handleInstall}
           onSwitchWorkspace={() => setSwitchWorkspace(true)}
-          onLogOutPress={() => dispatch(logOut())}
+          onLogOutPress={() => logoutApi()}
         />
       )}
     </Drawer>

@@ -46,7 +46,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
   const [showTable, setShowTable] = useState<boolean>(true);
 
   const columnConfigInvoice = useAppSelector(
-    getConfigByTableKey('chatActionViewInvoice'),
+    getConfigByTableKey('chatActionViewInvoice')
   );
 
   const onSearchHandler = (value: string) => {
@@ -71,7 +71,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
     sortDirection,
     setSortDirection,
     SHARED_SVGS.SortIcon,
-    () => {},
+    () => {}
   );
 
   const getRowCellDataMap = (invoiceLineData: InvoiceLine[]) => {
@@ -200,7 +200,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
           item.productTitle
             ?.toLowerCase()
             .replace(/\s+/g, '')
-            .includes(queryLower),
+            .includes(queryLower)
       );
 
       setFilteredData(matches);

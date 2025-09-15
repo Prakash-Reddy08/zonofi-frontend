@@ -31,7 +31,6 @@ import {
   ConversationModalRef,
   InviteUserType,
   ScreenWrapper,
-  Strings,
   UploadActionType,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';

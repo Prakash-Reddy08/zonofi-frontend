@@ -27,7 +27,7 @@ import {
   clearAppliedFilter,
   dispatch,
   getUserInviteId,
-  getUser,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { getReportTag } from '../report-list/report-list';
 import './styles.scss';
@@ -91,7 +91,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
   const teamMembers = useAppSelector(getTeamMembers);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const userInviteId = useAppSelector(getUserInviteId);
-  const userData = useAppSelector(getUser);
+  const userData = useAppSelector(getUserData);
 
   const [createScedulers, createScedulersResponse] =
     useCreateSchedulerMutation();
@@ -529,7 +529,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
             ...selectedTeamMemberObj,
             { id: userInviteId, name: userData?.firstName ?? '' },
           ]
-        : selectedTeamMemberObj ?? [],
+        : (selectedTeamMemberObj ?? []),
       isArchived: false,
     };
 
@@ -953,8 +953,8 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
                       item?.id === 'time'
                         ? '6px 0px 0px 6px'
                         : item?.id === 'meridiem'
-                        ? '0px 6px 6px 0px'
-                        : '6px ',
+                          ? '0px 6px 6px 0px'
+                          : '6px ',
                   }}
                 >
                   {inputOptions[item?.id as Frequencykeys]?.map((option) => (

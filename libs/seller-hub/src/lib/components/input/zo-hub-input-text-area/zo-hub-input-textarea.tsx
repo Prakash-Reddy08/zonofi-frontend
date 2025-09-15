@@ -117,9 +117,7 @@ export const ZoHubInputTextArea = ({
     <div className="input_text_area font-regular" style={containerStyles}>
       {title && (
         <span
-          className={`input_text_area__title ${
-            isFocused ? 'input_text_area__focused' : ''
-          }`}
+          className={`input_text_area__title ${isFocused ? 'input_text_area__focused' : ''}`}
         >
           {title}
           {required && <span className="input_text__asterisk">*</span>}

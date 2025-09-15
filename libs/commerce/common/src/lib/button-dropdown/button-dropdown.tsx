@@ -68,8 +68,8 @@ export const CommonHeaderButtonDropdown: React.FC<
         backgroundColor: isCfa
           ? theme.secondary
           : headerOpened
-          ? theme.dropDown.primary
-          : 'inherit',
+            ? theme.dropDown.primary
+            : 'inherit',
         borderRadius: 4,
       }}
       event="click"

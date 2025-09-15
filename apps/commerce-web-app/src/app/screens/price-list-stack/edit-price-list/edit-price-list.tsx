@@ -1,20 +1,14 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import '../price-list.scss';
 import Icon from 'react-native-easy-icon';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
-  CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
   colors,
+  globalStyles,
 } from '@zonofi/shared';
 import {
   Criteria,
@@ -32,18 +26,15 @@ import {
   updateSearchKey,
   useAppSelector,
   useProductPriceListMutation,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
-import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { Skeleton } from '@mui/material';
-import { margin } from '@mui/system';
 
 interface EditColumnData {
   sNo: number;
@@ -61,6 +52,7 @@ interface EditColumnData {
 
 export const EditPriceList = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [cfaNames, setCfaNames] = useState([]);
   const [segments, setSegments] = useState([]);
   const [tableData, setTableData] = useState<EditColumnData[]>([]);
@@ -120,6 +112,7 @@ export const EditPriceList = () => {
   }, [searchKey, tableData]);
 
   const priceListId = useLocation().state.id;
+  const totalProducts = location?.state?.totalProducts || 20;
 
   useEffect(() => {
     if (!selectedPrincipal && !priceListId) return;
@@ -375,13 +368,27 @@ export const EditPriceList = () => {
               onClick={() => {
                 !disableEdit &&
                   navigate(
-                    `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`
+                    `${CFA_COMMERCE_APP_ROUTES.PRICE_LIST_UPLOAD}?updatePriceList=true&id=${priceListId}`,
+                    {
+                      state: {
+                        totalProducts: totalProducts,
+                      },
+                    }
                   );
                 removeSearchKey();
               }}
               style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
             >
-              <SHARED_SVGS.EditIcon color="#33a7e8" height={24} width={24} />
+              <CustomSvg
+                svg={SHARED_SVGS.EditIcon}
+                colors={{
+                  fill: '#33A7E8',
+                }}
+                height={20}
+                width={20}
+                style={{ ...globalStyles.mR4 }}
+              />
+
               <span
                 style={{
                   ...theme.fontConfig.semiBold,

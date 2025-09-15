@@ -70,9 +70,7 @@ export const GroupsScreen: React.FC<GroupsScreenProps> = ({
             heading={
               !fromCreate
                 ? {
-                    text: `Search and Select ${
-                      selectedTab === 1 ? 'Segments' : 'Routes'
-                    }`,
+                    text: `Search and Select ${selectedTab === 1 ? 'Segments' : 'Routes'}`,
                     fontSize: 16,
                   }
                 : { text: '' }

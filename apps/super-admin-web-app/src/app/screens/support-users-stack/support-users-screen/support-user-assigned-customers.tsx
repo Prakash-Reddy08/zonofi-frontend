@@ -626,8 +626,8 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                    ? theme.input.label
-                    : '#1D1D22',
+                      ? theme.input.label
+                      : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
@@ -665,8 +665,8 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                       ? '#fff'
                       : '#4481B4'
                     : theme.enableEdit
-                    ? theme.input.label
-                    : '#1D1D22',
+                      ? theme.input.label
+                      : '#1D1D22',
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 paddingBottom: 6,
               }}
@@ -952,18 +952,17 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                   fontSize: 14,
                 }}
                 optionList={
-                  worspaceCFALocationMap[selectedWorkspaceId]?.sort(function (
-                    a,
-                    b
-                  ) {
-                    if (a.mainText < b.mainText) {
-                      return -1;
+                  worspaceCFALocationMap[selectedWorkspaceId]?.sort(
+                    function (a, b) {
+                      if (a.mainText < b.mainText) {
+                        return -1;
+                      }
+                      if (a.mainText > b.mainText) {
+                        return 1;
+                      }
+                      return 0;
                     }
-                    if (a.mainText > b.mainText) {
-                      return 1;
-                    }
-                    return 0;
-                  }) ?? []
+                  ) ?? []
                 }
                 arrowSize={12}
                 inputHeight={50}
@@ -1314,8 +1313,8 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
             actionType === ActionType.DELETE_USER
               ? 'Remove Customer'
               : selectedTeamMember?.isActive
-              ? 'Suspend'
-              : 'Re Active',
+                ? 'Suspend'
+                : 'Re Active',
           onPress: () => {
             deleteCustomer({ id: selectedWorkspaceRoleId });
           },

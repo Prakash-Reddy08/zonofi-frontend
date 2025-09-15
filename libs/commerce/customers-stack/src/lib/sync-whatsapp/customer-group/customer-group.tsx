@@ -408,8 +408,8 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
               item?.exists
                 ? SVGS.CheckboxDisabled
                 : selectedIds?.includes(item?.id)
-                ? SHARED_SVGS.CheckBoxBlueSVG
-                : SHARED_SVGS.UncheckedBox
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
             }
             width={item?.exists ? '20px' : '15px'}
             height={item?.exists ? '20px' : '15px'}

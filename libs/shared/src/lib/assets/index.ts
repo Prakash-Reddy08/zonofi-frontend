@@ -195,6 +195,7 @@ import { ReactComponent as TagIcon } from './svgs/orderTag-icon.svg';
 import iconInfo from './svgs/icon-info.svg';
 import Rupee from './svgs/rupee.svg';
 import ColumnIcon from './svgs/column-icon.svg';
+import Rename from './svgs/rename.svg';
 
 import CloseBlueIcon from './svgs/close_blue.svg';
 import CloseWhiteIcon from './svgs/close_white.svg';
@@ -218,6 +219,7 @@ import LeftArrowNew from './svgs/left_arrow_new.svg';
 import RightArrowNew from './svgs/right_arrow_new.svg';
 import MinusIcon from './svgs/minus-icon.svg';
 import IconPlus from './svgs/plus-icon.svg';
+import CloseBlueRound from './svgs/CloseBlueRound.svg';
 import ReturnIcon from './svgs/return.svg';
 import ZotokIcon from './svgs/brand-logos/zotok.svg';
 import DownloadIcon from './svgs/icon-download.svg';
@@ -303,6 +305,7 @@ import { ReactComponent as ProductIcon } from './svgs/product-icon.svg';
 import { ReactComponent as GraphIcon } from './svgs/graph.svg';
 import { ReactComponent as RightIcon } from './svgs/right-blue.svg';
 import PlusOutline from './svgs/plus-outline.svg';
+import PlusOutineWhite from './svgs/plus-outline-white.svg';
 import InfoNew from './svgs/info-icon-new.svg';
 import InfoIconBlack from './svgs/InfoIcon-black.svg';
 import { ReactComponent as InfoIconComponent } from './svgs/InfoIcon-black.svg';
@@ -600,6 +603,7 @@ import AgentTasksPlaceholder from './pngs/agent-tasks-placeholder.png';
 import AgentKnowledge1 from './pngs/agent-knowledge-placeholder-1.png';
 import AgentKnowledge2 from './pngs/agent-knowledge-placeholder-2.png';
 import AgentKnowledge3 from './pngs/agent-knowledge-placeholder-3.png';
+import FacebookSystemAccessToken from './pngs/Facebook-System-AccessToken.png';
 import PdfIcon from './svgs/pdf.svg';
 import CSVIcon from './svgs/CSV.svg';
 import CloseRedIconRounded from './svgs/CloseRed.svg';
@@ -638,7 +642,7 @@ import ExcelView from './pngs/excel-view.png';
 import GenerationFailedImage from './pngs/generation-failed-image.png';
 import LoadingAnimationLottie from './lotties/loading_animation_lottie.json';
 import PublishOnWhatsapp from './pngs/publish-on-whatsapp.png';
-import PublishOnWhatsappNew from './svgs/publish-on-whatsappNew.svg';
+import PublishOnWhatsappNew from './svgs/publish-on-whatsappNew1.svg';
 import PublishOnCtwa from './pngs/publish-on-ctwa.png';
 import PublishOnCtwaNew from './svgs/publish-on-ctwaNew.svg';
 import FacebookWhiteIcon from './svgs/facebook-icon.svg';
@@ -673,11 +677,9 @@ import { ReactComponent as SegmentsTabIcon } from './svgs/segments-icon.svg';
 import AiDrivenRepliesIcon from './svgs/AiDrivenReplies_Icon.svg';
 import AutoSendInvoicesIcon from './svgs/AutoSendInvoices_Icon.svg';
 import AutoSendLedgersIcon from './svgs/AutoSendLedgers_Icon.svg';
-import AutoPaymentsIcon from './svgs/AutoPayments_Icon.svg';
 import BoostSalesReachIcon from './svgs/BoostSalesReach_Icon.svg';
 import ManageEnquiriesicon from './svgs/manageEnquiries_icon.svg';
 import CTWAAdsIcon from './svgs/CTWAAds_Icon.svg';
-import PromoteOffersIcon from './svgs/PromoteOffers_Icon.svg';
 import EnhanceLoyaltyIcon from './svgs/EnhanceLoyalty_Icon.svg';
 import AnalyzeGrowthIcon from './svgs/AnalyzeGrowth_Icon.svg';
 import WhatsAppOrderingIcon from './svgs/WhatsAppOrdering_Icon.svg';
@@ -686,7 +688,7 @@ import Bysegments from './svgs/by-segments.svg';
 import Standard from './svgs/standard-icon.svg';
 import OnClickIcon from './svgs/on-click.svg';
 import BotMoreIcon from './svgs/bot-more-action.svg';
-import CustomerCountIcon from './svgs/CustomerCountIcon.svg';
+import CustomerCountIcon from './svgs/Customercounter.svg';
 
 import SendBlueIcon from './svgs/send-blue-icon.svg';
 import CampaignFacebook from './svgs/campaignFacebook.svg';
@@ -728,6 +730,13 @@ import OrderFormatIcon from './svgs/order-format-icon.svg';
 import OrderFormatIconNew from './svgs/order-format-iconNew.svg';
 import WhatsappOutlinedIcon from './svgs/whatsapp-outlined-icon.svg';
 import NotifyCustomersIcon from './svgs/notify-customers-icon.svg';
+import FolderGrey from './svgs/folder-grey.svg';
+import WorkFlow from './svgs/work-flow.svg';
+import { ReactComponent as WorkFlowComponent } from './svgs/work-flow.svg';
+import Manual from './svgs/manual.svg';
+import Automatic from './svgs/automatic.svg';
+import { ReactComponent as AutomaticComponent } from './svgs/automatic.svg';
+import RightArrowBlack from './svgs/right-arrow-black.svg';
 
 // import MetaIcon from './svgs/meta-icon.svg';
 // import WhatsAppBusinessPhone from './svgs/whatsapp-business-phone.svg';
@@ -763,6 +772,39 @@ import ErrorInfo from './svgs/error-info.svg';
 import EditMapping from './svgs/edit-mapping.svg';
 import ScannIcon from './svgs/scan-icon.svg';
 import PlayButton from './svgs/play-button.svg';
+// import Delete from './pngs/delete.png';
+// import Disconnect from './pngs/disconnect.png';
+// import connect from './svgs/connect.svg';
+// import DownloadOutlineIcon from './svgs/Download.svg';
+import SentIcon from './svgs/sent-icon.svg';
+import SeenIcon from './svgs/seen-icon.svg';
+import Impression from './svgs/impression-icon.svg';
+import EngagedIcon from './svgs/engaged-icon.svg';
+import SubmittedOrder from './svgs/submitted-order.svg';
+import AcceptedOrder from './svgs/accepted-order.svg';
+import BilledOrder from './svgs/billed-order.svg';
+import DispatchedOrder from './svgs/dispatched-order.svg';
+import OrderIconBlack from './svgs/order-new.svg';
+import ChatGrey from './svgs/chat-grey.svg';
+import Move from './svgs/move.svg';
+import alertIcon from './svgs/alertIcon.svg';
+import ArrowRightGrey from './svgs/arrow-right-grey.svg';
+import WhatsappIcon from './svgs/whatsapp.svg';
+import ErrorInfoIcon from './svgs/error-info.svg';
+import MessageInputRight from './svgs/message-input-right-icon.svg';
+import NewConversation from './svgs/new-conversation.svg';
+import InProgressConversation from './svgs/in-progress-conversation.svg';
+import ClosedConversation from './svgs/closed-conversation.svg';
+import DragHandleBlack from './svgs/drag-handle-black.svg';
+import { ReactComponent as UserFilledComponent } from './svgs/user-filled.svg';
+import ClockIconGrey from './svgs/clock-new-grey.svg';
+import AddTeamMember from './svgs/add-team-members.svg';
+import ClockIcon from './svgs/clock-icon.svg';
+import RaisedByPerson from './svgs/raised-by-person.svg';
+import AssignTeamMemberBtn from './svgs/assign-team-members.svg';
+import TeamMembers from './svgs/team-members.svg';
+
+import EmptyConversation from './pngs/empty-conversation.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -871,6 +913,7 @@ export const SHARED_PNGS = {
   AgentKnowledge1,
   AgentKnowledge2,
   AgentKnowledge3,
+  FacebookSystemAccessToken,
   WelcomeCup,
   WelcomeCard1,
   WelcomeLayer1,
@@ -916,6 +959,7 @@ export const SHARED_PNGS = {
   ZonoMoneySimulatorFooter,
   WabaSetupNudgeIcon,
   SFTPIcon,
+  EmptyConversation,
 };
 
 export const SHARED_SVGS = {
@@ -1255,6 +1299,7 @@ export const SHARED_SVGS = {
   UploadFileIcon,
   MinusIcon,
   IconPlus,
+  CloseBlueRound,
   CloseCross,
   ReturnIcon,
   ZotokIcon,
@@ -1286,12 +1331,14 @@ export const SHARED_SVGS = {
   OrderIconComponent,
   RightBlack,
   RightBlue,
+  RightArrowBlack,
   Roi,
   ViewIcon,
   ProductIcon,
   CustomersIcon,
   GraphIcon,
   PlusOutline,
+  PlusOutineWhite,
   InfoNew,
   InfoIconBlack,
   InfoIconComponent,
@@ -1459,6 +1506,10 @@ export const SHARED_SVGS = {
   Chat,
   Esacalate,
   Ledger,
+  FolderGrey,
+  Rename,
+  WorkFlow,
+  WorkFlowComponent,
   OrderAgent: Order_,
   Parse,
   PaymentAgent: Payment_,
@@ -1472,6 +1523,9 @@ export const SHARED_SVGS = {
   MappingArrow,
   KnowledgeAgent,
   AiIcon,
+  Manual,
+  Automatic,
+  AutomaticComponent,
   FunnelIcon,
   LoyalCustomersIcon,
   LoyalCustomersIconNew,
@@ -1500,11 +1554,9 @@ export const SHARED_SVGS = {
   AiDrivenRepliesIcon,
   AutoSendInvoicesIcon,
   AutoSendLedgersIcon,
-  AutoPaymentsIcon,
   BoostSalesReachIcon,
   ManageEnquiriesicon,
   CTWAAdsIcon,
-  PromoteOffersIcon,
   EnhanceLoyaltyIcon,
   AnalyzeGrowthIcon,
   WhatsAppOrderingIcon,
@@ -1525,8 +1577,35 @@ export const SHARED_SVGS = {
   ErrorInfo,
   EditMapping,
   ScannIcon,
+  OrderIconBlack,
+  SentIcon,
+  SeenIcon,
+  Impression,
+  EngagedIcon,
+  SubmittedOrder,
+  AcceptedOrder,
+  BilledOrder,
+  DispatchedOrder,
+  ChatGrey,
   WhatsappOutlinedIcon,
   NotifyCustomersIcon,
+  Move,
+  alertIcon,
+  ArrowRightGrey,
+  WhatsappIcon,
+  ErrorInfoIcon,
+  MessageInputRight,
+  NewConversation,
+  InProgressConversation,
+  ClosedConversation,
+  DragHandleBlack,
+  UserFilledComponent,
+  ClockIconGrey,
+  AddTeamMember,
+  ClockIcon,
+  RaisedByPerson,
+  AssignTeamMemberBtn,
+  TeamMembers,
 };
 
 export * from './svgs/sidebar-icons';

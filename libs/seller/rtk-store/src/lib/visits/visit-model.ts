@@ -1,4 +1,5 @@
-import { OrderImportSourceEnum } from '../helpers';
+import { OrderImportSourceEnum } from '../utils/helpers/enum';
+
 export interface VisitResponse {
   id: string;
   createdDate: string;

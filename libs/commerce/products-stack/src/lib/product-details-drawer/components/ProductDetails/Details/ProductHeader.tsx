@@ -4,6 +4,7 @@ import { Chip } from '@mui/material';
 import { Product } from './DetailsTab';
 import {
   SHARED_SVGS,
+  SegmentTag,
   Tag,
   ThemeContext,
   colors,
@@ -39,7 +40,7 @@ const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
       <span
         style={{
           color: bgColor?.color ?? colors.white.color,
-          fontSize: 12,
+          fontSize: 10,
           ...theme.fontConfig.regular,
         }}
       >
@@ -89,6 +90,7 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
       return SHARED_SVGS.DefaultProduct;
     }
   };
+
   const getTag = (text: string, image: string, index: number) => {
     return (
       <Tag
@@ -151,14 +153,14 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
                       return item === 'isSpecial'
                         ? getTag('Special Product', SVGS.Special, index)
                         : item?.toLowerCase() === 'new'
-                        ? getTag(
-                            item,
-                            item?.toLowerCase() === 'new'
-                              ? SVGS.New
-                              : SVGS.Folder,
-                            index
-                          )
-                        : null;
+                          ? getTag(
+                              item,
+                              item?.toLowerCase() === 'new'
+                                ? SVGS.New
+                                : SVGS.Folder,
+                              index
+                            )
+                          : null;
                     } else
                       return (
                         <OfferTooltip
@@ -183,12 +185,44 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
           <h2>{product.name}</h2>
           <div className="price">{product.price}</div>
           <div className="tags">
-            {product.categories?.map((category) => (
-              <TagItem
-                mainText={_.startCase(_.toLower(category?.categoryName || ''))}
-                key={category.categoryCode}
-              />
-            ))}
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <span
+                className="product-title-with-image-categories  primary-font-regular"
+                style={{ gap: '6px' }}
+              >
+                {product?.segments.map((item, index) =>
+                  item ? (
+                    <SegmentTag key={index} mainText={item.segmentName} />
+                  ) : null
+                )}
+              </span>
+              {product?.segments?.length > 0 && (
+                <div
+                  style={{
+                    width: 2,
+                    height: 20,
+                    backgroundColor: '#D9D9D9',
+                    marginLeft: 8,
+                    marginRight: 8,
+                    display: 'inline-block',
+                  }}
+                />
+              )}
+
+              {product.categories?.map((category) => (
+                <TagItem
+                  mainText={_.startCase(
+                    _.toLower(category?.categoryName || '')
+                  )}
+                  key={category.categoryCode}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
