@@ -1441,8 +1441,8 @@ export default class App {
           const isLedgerFile = /ledger/i.test(file);
           const isCfaFile = /cfa/i.test(file);
           const isDivisionFile = /division/i.test(file);
-          const isTrialBalanceFile = /trial_?balance/i.test(file);
-          const isSyncOrderInboundFile = /order_?inbound/i.test(file);
+          const isTrialBalanceFile = /trial[_ ]?balance/i.test(file);
+          const isSyncOrderInboundFile = /order[_ ]?inbound/i.test(file);
 
           const shouldIncludeFile =
             (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
@@ -1544,23 +1544,23 @@ export default class App {
         }
 
         if (!filters.isAll) {
-          const keywordsMap = {
-            isSyncCustomer: ['customer', 'customers'],
-            isSyncProducts: ['product', 'products'],
-            isSyncPriceList: ['pricelist', 'pricelists'],
-            isSyncInvoices: ['invoice', 'invoices'],
-            isSyncLedger: ['ledger', 'ledgers'],
-            isSyncCfa: ['cfa', 'cfas'],
-            isSyncDivisions: ['division', 'divisions'],
-            isSyncTrialBalance: ['Trial_Balance', 'trial_balance'],
-            isSyncOrderInbound: ['Order_Inbound', 'order_inbound'],
+          const regexMap = {
+            isSyncCustomer: [/customers?/i],
+            isSyncProducts: [/products?/i],
+            isSyncPriceList: [/pricelists?/i],
+            isSyncInvoices: [/invoices?/i],
+            isSyncLedger: [/ledgers?/i],
+            isSyncCfa: [/cfas?/i],
+            isSyncDivisions: [/divisions?/i],
+            isSyncTrialBalance: [/trial[_\s-]?balance/i],
+            isSyncOrderInbound: [/order[_\s-]?inbound/i],
           };
 
           files = files.filter((file) => {
-            return Object.entries(keywordsMap).some(([filterKey, keywords]) => {
+            return Object.entries(regexMap).some(([filterKey, patterns]) => {
               return (
                 filters[filterKey] &&
-                keywords.some((kw) => file.toLowerCase().includes(kw))
+                patterns.some((pattern) => pattern.test(file))
               );
             });
           });
