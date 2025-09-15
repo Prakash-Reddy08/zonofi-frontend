@@ -1,4 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
+import JSZip from 'jszip';
+import { saveAs } from 'file-saver';
 import {
   ColumnConfig,
   ListErpUploadsResponse,
@@ -274,7 +276,9 @@ export const useErpDataSyncList = () => {
             onClick={() => {
               columnMappingFailed
                 ? navigate(
-                    `${ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path}?${params?.toString()}`
+                    `${
+                      ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path
+                    }?${params?.toString()}`
                   )
                 : isActive
                   ? navigate(
@@ -368,18 +372,78 @@ export const useErpDataSyncList = () => {
   useEffect(() => {
     if (downloadFileAPIResponse?.isSuccess) {
       const filesData = downloadFileAPIResponse?.data;
-      console.log('filesData: ', filesData);
-      filesData?.forEach((fileData) => {
-        if (fileData?.url) {
-          const link = document.createElement('a');
-          link.href = fileData.url;
-          link.download =
-            fileData.fileName || `${downloadFileAPIResponse?.originalArgs?.id}`;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
+      const isTally =
+        (filesData[0]?.url?.includes('tally') || filesData?.length < 2) ??
+        false;
+      if (isTally) {
+        const filesData = downloadFileAPIResponse?.data;
+        // Each file
+        if (filesData?.length) {
+          Promise.all(
+            filesData.map(async (fileData) => {
+              if (!fileData?.url) return;
+
+              // Fetch the file first
+              const response = await fetch(fileData.url);
+              const blob = await response.blob();
+
+              // Create object URL for download
+              const link = document.createElement('a');
+              link.href = URL.createObjectURL(blob);
+              link.download =
+                fileData.fileName ||
+                `${downloadFileAPIResponse?.originalArgs?.id}`;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+
+              // Revoke URL after download
+              URL.revokeObjectURL(link.href);
+            })
+          )
+            .then(() => {
+              console.log('✅ All files have been downloaded');
+            })
+            .catch((err) => {
+              console.error('❌ Error downloading files', err);
+            });
         }
-      });
+      } else {
+        // ZIP File
+        if (filesData?.length) {
+          const zip = new JSZip();
+
+          Promise.all(
+            filesData.map(async (fileData, index) => {
+              if (!fileData?.url) return;
+
+              // Fetch file
+              const response = await fetch(fileData.url);
+              const blob = await response.blob();
+
+              // Ensure unique filename
+              let fileName =
+                fileData.fileName ||
+                `${
+                  downloadFileAPIResponse?.originalArgs?.id || 'file'
+                }_${index}`;
+
+              // Add to zip
+              zip.file(fileName, blob);
+            })
+          )
+            .then(() => {
+              // Only generate once all files are added
+              return zip.generateAsync({ type: 'blob' });
+            })
+            .then((content) => {
+              saveAs(content, 'files.zip');
+            })
+            .catch((err) => {
+              console.error('❌ Error creating ZIP', err);
+            });
+        }
+      }
     }
   }, [downloadFileAPIResponse]);
 

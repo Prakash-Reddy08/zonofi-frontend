@@ -108,16 +108,25 @@ export const useMessageBotsList = ({
           type: MultiToastType.SUCCESS,
         })
       );
+    } else if (cloneMessageBotResponse?.isError) {
+      const error = cloneMessageBotResponse.error as any; // cast to access response details
+      if (error?.status === 400 || error?.status === 404) {
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: error?.data?.message || 'Bad Request',
+            description: '',
+            type: MultiToastType.ERROR,
+          })
+        );
+      }
     }
   }, [cloneMessageBotResponse]);
 
   const onClickSettings = (item: ListMessageBotsData) => {
     const params = new URLSearchParams();
     params.set('id', item.id);
-    params.set(
-      'intent',
-      item?.additionalSettings?.length > 0 ? 'welcome' : 'other'
-    );
+    params.set('intent', item?.intent || '');
 
     params.set('isPlatFormBot', String(item.isPlatForm));
 
@@ -208,7 +217,21 @@ export const useMessageBotsList = ({
             View
           </span>
         ),
-        action: <KebabMenu options={kebabOptions} />,
+        action: (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'center',
+            }}
+          >
+            {selectedTab === 1 || item?.intent === 'welcome' ? (
+              <KebabMenu options={kebabOptions} />
+            ) : (
+              '-'
+            )}
+          </div>
+        ),
       };
     });
   };

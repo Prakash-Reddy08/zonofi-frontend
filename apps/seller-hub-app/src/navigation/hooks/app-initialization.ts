@@ -22,15 +22,19 @@ import {
   useLazyGetUserPermissionsQuery,
   updateUserPermissions,
   authenticate,
-  logOut,
   clearCollectPaymentSuccess,
   clearSelectedItemsMap,
   updateWorkspaces,
+  useLogoutMutation,
 } from '@zonofi/zono-money-store';
 import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
 import { useFirebasePushNotifications } from './firebase-push-notifications';
 
-export const useAppInitialization = () => {
+interface Props {
+  displayNotification: (msg: string) => void;
+}
+
+export const useAppInitialization = ({ displayNotification }: Props) => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const token = useAppSelector(getToken);
   const workspace = useAppSelector(getSellerWorkspaceId);
@@ -42,13 +46,16 @@ export const useAppInitialization = () => {
   const [fetchWorkspaces, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
   const [getConfigAPI] = useGetConfigDetailsMutation();
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
+  const [logoutApi] = useLogoutMutation();
 
   const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
     useState(false);
   const originalUrlPath = useRef<string | null>(null);
 
   // Initialize Firebase Push Notifications
-  useFirebasePushNotifications();
+  useFirebasePushNotifications({
+    displayNotificationSetup: displayNotification,
+  });
 
   // Extract query parameters
   const queryParams = {
@@ -114,7 +121,7 @@ export const useAppInitialization = () => {
       if (!originalUrlPath.current) {
         originalUrlPath.current = location.pathname;
       }
-      dispatch(logOut());
+      logoutApi();
       dispatch(OnGuestUserAuthenticated(queryParams.token));
       setShouldClearParamsAfterAuth(true);
       dispatch(authenticate());

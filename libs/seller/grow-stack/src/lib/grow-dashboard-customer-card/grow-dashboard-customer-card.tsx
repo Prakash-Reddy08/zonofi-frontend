@@ -1,11 +1,10 @@
 import React from 'react';
 import './grow-dashboard-customer-card.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import {
   CustomerFunnelGroups,
-  CustomerFunnelResponse,
-  FunnelGroupCustomers,
+  CustomerGroupMember,
 } from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
@@ -14,7 +13,7 @@ import { CustomerCardKebabMenu } from '../components/customer-card-kebab-menu/cu
 import { RemainingFunnelGroups } from '../hooks/use-grow-dashboard-view';
 
 interface GrowDashboardCustomerCardProps {
-  data: FunnelGroupCustomers;
+  data: CustomerGroupMember;
   index: number;
   groupsData?: CustomerFunnelGroups[];
   remainingFunnelGroups?: RemainingFunnelGroups[];
@@ -46,7 +45,6 @@ export const GrowDashboardCustomerCard: React.FC<
             ref={provided.innerRef}
             {...provided.draggableProps}
             className="grow-dashboard-customer-card"
-            // onClick={goToDetails}
             style={{
               ...provided.draggableProps.style,
               transform: customTransform,
@@ -55,9 +53,16 @@ export const GrowDashboardCustomerCard: React.FC<
                 : '1px solid #D9D9D9',
             }}
           >
+            <div className="grow-dashboard-customer-card-drag-handle">
+              <img
+                src={SHARED_SVGS.DragHandleBlack}
+                alt=""
+                {...provided.dragHandleProps}
+              />
+            </div>
             <div
               className="grow-dashboard-customer-card-top"
-              {...provided.dragHandleProps}
+              onClick={goToDetails}
             >
               <div className="grow-dashboard-customer-card-top-channel-details">
                 <div className="grow-dashboard-customer-card-top-channel-details-left">
@@ -75,19 +80,30 @@ export const GrowDashboardCustomerCard: React.FC<
                 />
               </div>
             </div>
-            <div className="grow-dashboard-customer-card-bottom">
-              {data?.conversations?.map((conversation, conversationIndex) => {
-                return (
-                  <GrowDashboardCustomerConversation
-                    key={conversationIndex}
-                    gist={conversation?.gist || ''}
-                    status={conversation?.status || ''}
-                    tags={conversation?.tags || []}
-                    createdAt={conversation?.created_at || ''}
-                    customerName={conversation?.team_member_name || ''}
-                  />
-                );
-              })}
+            <div
+              className="grow-dashboard-customer-card-bottom"
+              onClick={goToDetails}
+            >
+              {data?.conversations?.data?.map(
+                (conversation, conversationIndex) => {
+                  return (
+                    <>
+                      <GrowDashboardCustomerConversation
+                        key={conversationIndex}
+                        gist={conversation?.lastMessage || ''}
+                        status={conversation?.metadata?.status || ''}
+                        tags={conversation?.metadata?.tags || []}
+                        assignedTo={conversation?.metadata?.assignedTo || []}
+                        lastMessagedAt={conversation?.lastMessageAt || ''}
+                      />
+                      {conversationIndex !==
+                        data?.conversations?.data?.length - 1 && (
+                        <div className="grow-dashboard-customer-card-bottom-divider" />
+                      )}
+                    </>
+                  );
+                }
+              )}
             </div>
           </div>
         );

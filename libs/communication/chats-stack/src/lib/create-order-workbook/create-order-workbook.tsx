@@ -14,6 +14,7 @@ import {
   DiscountType,
   POLineData,
   SelectedLine,
+  UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import {
   DiscountDetailsBelowSKU,
@@ -527,6 +528,14 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
         <OrderNoteDisplay
           orderNoteData={orderNotes}
           customerId={customerId}
+          lines={productsInCart?.map(
+            (line) =>
+              ({
+                quantity: line?.quantity,
+                productVariantId: line?.productVariantId,
+                unitPrice: line?.unitPrice,
+              }) as UpdatedLine
+          )}
           shippingAddress={shippingAddress}
         />
       )}
@@ -574,7 +583,9 @@ const ProductInputField = ({
       key={rowIndex}
       ref={ref}
       value={val}
-      className={`create-order-workbook-table-input ${isUnmappedProduct ? 'unmapped-product' : ''}`}
+      className={`create-order-workbook-table-input ${
+        isUnmappedProduct ? 'unmapped-product' : ''
+      }`}
       onKeyDown={(e) => {
         if (
           (e.shiftKey && e.code === 'Tab') ||

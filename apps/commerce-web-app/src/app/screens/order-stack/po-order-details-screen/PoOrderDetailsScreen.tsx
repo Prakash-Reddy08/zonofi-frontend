@@ -51,6 +51,7 @@ import {
   useCancelOrderMutation,
   useUpdatePoFileMutation,
   useGetIsUserPermitted,
+  SchemaFields,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -1363,6 +1364,21 @@ export const PoOrderDetailsScreen: React.FC = () => {
     },
   ];
 
+  const orderNoteUpdatedLines = useMemo(() => {
+    return (
+      response?.data?.lines?.map(
+        (line) =>
+          ({
+            quantity: line?.quantity,
+            productVariantId: line?.productVariantId,
+            unitPrice: line?.unitPrice,
+            orderId: line?.orderId,
+            customerId: response?.data?.customerId,
+          }) as UpdatedLine
+      ) ?? ([] as UpdatedLine[])
+    );
+  }, [response?.data?.lines, response?.data?.customerId]);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -1595,6 +1611,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           <OrderNoteDisplay
             orderNoteData={response?.data?.notes as Record<string, any>}
             status={getStatus(response?.data?.orderState)}
+            lines={orderNoteUpdatedLines}
             shippingAddress={response?.data?.shippingAddress}
             customerId={response?.data?.customerId}
           />
