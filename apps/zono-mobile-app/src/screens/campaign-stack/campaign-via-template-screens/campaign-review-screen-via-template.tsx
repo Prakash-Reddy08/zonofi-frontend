@@ -39,9 +39,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { upperCase } from 'lodash';
 
-// ---------------------------------------------------
-// 🔹 Constants
-// ---------------------------------------------------
 const recurrenceTypesData = [
   { label: 'Day', value: RecurrenceTypeEnum.DAY },
   { label: 'Week', value: RecurrenceTypeEnum.WEEK },
@@ -73,9 +70,6 @@ export const monthlyWeeklyScheduleFinders = {
   Saturday: '6',
 };
 
-// ---------------------------------------------------
-// 🔹 Main Component
-// ---------------------------------------------------
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
 > = ({ navigation, route }) => {
@@ -85,9 +79,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const subHeaderText = useGetHeaderText().subHeaderText;
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  // ---------------------------------------------------
-  // 🔹 States
-  // ---------------------------------------------------
+  //  States
   const [campaignScheduleType, setCampaignScheduleType] =
     useState<CampaignScheduleTimingEnum | null>(null);
 
@@ -121,9 +113,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
 
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
-  // ---------------------------------------------------
-  // 🔹 Handlers
-  // ---------------------------------------------------
+  //  Handlers
   const onGoBack = () => navigation.goBack();
 
   const resetAllStates = () => {
@@ -183,7 +173,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     }
   };
 
-  // Reset states whenever timing changes (optional behaviour)
+  // Reset states
   useEffect(() => {
     resetAllStates();
   }, [campaignScheduleType]);
@@ -324,9 +314,6 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     }
   }, [createCampaignResponse]);
 
-  // ---------------------------------------------------
-  // 🔹 Render
-  // ---------------------------------------------------
   return (
     <ScreenWrapper
       containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
@@ -574,7 +561,6 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         </CampaignReviewSwitchCard>
       </ScrollView>
 
-      {/* Publish Button (shows when valid OR when none selected) */}
       {isPublishEnabled && (
         <View
           style={[
