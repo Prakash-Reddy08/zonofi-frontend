@@ -6,6 +6,7 @@ import { GrowCustomerOrders } from './tabs/grow-customer-orders-tab/grow-custome
 import { GrowCustomerInvoices } from './tabs/grow-customer-invoices-tab/grow-customer-invoices';
 import { GrowCustomerLedgers } from './tabs/grow-customer-ledgers-tab/grow-customer-ledgers-tab';
 import { GrowCustomerInfoTab } from './tabs/grow-customer-info-tab/grow-customer-info-tab';
+import { GrowCustomerNotes } from './tabs/grow-customer-notes-tab/grow-customer-notes-tab';
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 
 export const GrowCustomerDetailsExtraInfo: React.FC<{
@@ -36,7 +37,8 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
           <Tab label="Extra Information" />
           <Tab label="Orders" />
           <Tab label="Invoices" />
-          <Tab label="Ledgers" />
+          <Tab label="Ledger" />
+          <Tab label="Internal Notes" />
         </Tabs>
       </Box>
       {value === 0 && (
@@ -52,6 +54,7 @@ export const GrowCustomerDetailsExtraInfo: React.FC<{
       {value === 1 && <GrowCustomerOrders />}
       {value === 2 && <GrowCustomerInvoices />}
       {value === 3 && <GrowCustomerLedgers />}
+      {value === 3 && <GrowCustomerNotes />}
     </div>
   );
 };
