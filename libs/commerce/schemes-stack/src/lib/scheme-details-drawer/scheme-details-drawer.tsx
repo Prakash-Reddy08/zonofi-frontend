@@ -132,7 +132,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           ({
             ...(prev ?? {}),
             customersRes: updateCustomers,
-          } as GetScheme)
+          }) as GetScheme
       );
     }
   }, [fetchCustomerResponse]);
@@ -184,8 +184,8 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           (scheme?.cfaResponse ?? [])?.length > 0
             ? 'SelectedCfa'
             : scheme?.customerCodes?.[0] === 'ALL'
-            ? 'AllCustomers'
-            : 'SelectedCustomers',
+              ? 'AllCustomers'
+              : 'SelectedCustomers',
       });
     }
   }, [response, responseXSKUs]);

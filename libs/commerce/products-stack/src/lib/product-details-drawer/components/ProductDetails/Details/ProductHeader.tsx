@@ -153,14 +153,14 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product, imgSize }) => {
                       return item === 'isSpecial'
                         ? getTag('Special Product', SVGS.Special, index)
                         : item?.toLowerCase() === 'new'
-                        ? getTag(
-                            item,
-                            item?.toLowerCase() === 'new'
-                              ? SVGS.New
-                              : SVGS.Folder,
-                            index
-                          )
-                        : null;
+                          ? getTag(
+                              item,
+                              item?.toLowerCase() === 'new'
+                                ? SVGS.New
+                                : SVGS.Folder,
+                              index
+                            )
+                          : null;
                     } else
                       return (
                         <OfferTooltip

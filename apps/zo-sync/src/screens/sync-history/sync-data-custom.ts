@@ -446,9 +446,8 @@ export const useSyncNowCustom = () => {
         console.log('Formatted Data for Excel:', formattedData);
 
         // @ts-ignore
-        const { success, filePath } = await window.electron.saveSalesOrdersCSV(
-          formattedData
-        );
+        const { success, filePath } =
+          await window.electron.saveSalesOrdersCSV(formattedData);
 
         const updatedResponse = response.map((order: any) => ({
           ...order,

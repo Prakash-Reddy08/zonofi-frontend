@@ -352,7 +352,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
               quantity: line?.quantity,
               productVariantId: line?.productVariantId,
               unitPrice: line?.price,
-            } as UpdatedLine)
+            }) as UpdatedLine
         )}
         shippingAddress={data?.shippingAddress || {}}
       />

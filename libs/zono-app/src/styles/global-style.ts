@@ -941,6 +941,9 @@ export const globalStyles = StyleSheet.create({
   borderBWith1: {
     borderBottomWidth: 1,
   },
+  borderBWith2: {
+    borderBottomWidth: 2,
+  },
   borderWidth1: {
     borderWidth: 1,
   },

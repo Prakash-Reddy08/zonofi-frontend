@@ -73,8 +73,8 @@ export const useGetConversationList = ({
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
-          ? { assignedToMe: true }
-          : { category: appliedStatus }),
+            ? { assignedToMe: true }
+            : { category: appliedStatus }),
         customerId: customerId,
       });
     },

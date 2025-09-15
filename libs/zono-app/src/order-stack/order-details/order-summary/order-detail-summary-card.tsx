@@ -28,7 +28,8 @@ export const OrderDetailSummaryCard: React.FC<OrderDetailSummaryCardProps> = ({
         globalStyles.mH16,
         globalStyles.pV12,
         globalStyles.pH12,
-        globalStyles.mV6,
+        globalStyles.mB6,
+        globalStyles.mT12,
         {
           backgroundColor: colors['lightTheme'].secondary,
           borderWidth: 1,
