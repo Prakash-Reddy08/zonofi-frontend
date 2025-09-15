@@ -74,7 +74,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     setAddGroupDrawerData,
   } = useGrowDashboardDrawers({
     funnelId: id,
-    funnelType: FunnelTypeEnum.MARKETING,
+    funnelType: FunnelTypeEnum.SALES,
   });
   if (getGroupAPIResponse?.isFetching) {
     return (
@@ -129,6 +129,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                   onLoadMore={loadMoreGroupMembers}
                   emoji={data?.icon}
                   getKebabMenuOptions={getKebabMenuOptions}
+                  isAutomatedGroup={data?.group_type === 'automatic'}
                 >
                   {getGroupAPIResponse?.isFetching ||
                   groupMetadata[data.id]?.isLoading ? (

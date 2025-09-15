@@ -77,8 +77,7 @@ export const useGrowDashboardView = ({
   const [getGroupAPI, getGroupAPIResponse] =
     useLazyGetCustomerFunnelGroupsQuery();
   const [getRemainingGroupsAPI] = useLazyGetCustomerFunnelGroupsQuery();
-  const [updateCustomerFunnelGroupAPI, updateCustomerFunnelGroupAPIResponse] =
-    useUpdateCustomerFunnelGroupMutation();
+  const [updateCustomerFunnelGroupAPI] = useUpdateCustomerFunnelGroupMutation();
   const [addNewGroupAPI, addNewGroupAPIResponse] =
     useUpdateCustomerFunnelGroupMutation();
   const [moveCustomerToDifferentGroup] = useMoveGroupMembersMutation();

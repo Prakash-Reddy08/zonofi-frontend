@@ -17,27 +17,16 @@ interface GrowDashboardHeaderProps {
   activeTabId: string;
   setActiveTabId: (val: string) => void;
   tabs: GrowDashboardTabs[];
-  setTabs: (tabs: GrowDashboardTabs[]) => void; // <-- added for reordering
+  onDragEnd: (result: DropResult) => void;
 }
 
 export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   activeTabId,
   setActiveTabId,
   tabs,
-  setTabs,
+  onDragEnd,
 }) => {
   const [showManageTabs, setShowManageTabs] = useState(false);
-
-  const onDragEnd = (result: DropResult) => {
-    if (!result.destination) return;
-
-    const newTabs = Array.from(tabs);
-    const [moved] = newTabs.splice(result.source.index, 1);
-    newTabs.splice(result.destination.index, 0, moved);
-
-    const reordered = newTabs.map((t, idx) => ({ ...t, sequence: idx + 1 }));
-    setTabs(reordered);
-  };
 
   return (
     <div className="grow-dashboard-header">
