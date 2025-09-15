@@ -136,17 +136,18 @@ export const CreateCampaignViaTemplate: React.FC<
 
   useEffect(() => {
     const updatedHighlightedMessageData = highlightedMessageOptions.filter(
-      (data) =>
-        !bodyPartKeysData.some((templateBodyPart) => {
-          const ignoreEmptyCustom =
-            templateBodyPart.value === 'custom_message' &&
-            templateBodyPart.label === '';
-          return !ignoreEmptyCustom && templateBodyPart.value === data.label;
-        })
-    );
+      (data) => {
+        if (data.label === 'custom_message') {
+          return true;
+        }
 
+        return !bodyPartKeysData.some((templateBodyPart) => {
+          return templateBodyPart.value === data.label;
+        });
+      }
+    );
     setHighlightedMessageData(updatedHighlightedMessageData);
-  }, [bodyPartKeysData]);
+  }, [bodyPartKeysData, highlightedMessageOptions]);
 
   const onHighlightedDataUpdate = (item: {
     id: number;
