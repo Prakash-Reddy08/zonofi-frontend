@@ -29,6 +29,7 @@ import {
   OrderDetailsEditModalGroupRefObject,
   OrderDetailsFooter,
   OrderDiscountLevel,
+  OrderOtherDetailsCard,
   OrderStackNavProps,
   ProductEditCard,
   ScreenWrapper,
@@ -380,7 +381,7 @@ export const OrderDetailsEditScreen: React.FC<
           </View>
         );
       case 'second':
-        return <View key={route.key} style={[globalStyles.flex1]}></View>;
+        return <OrderOtherDetailsCard data={data} />;
       default:
         return null;
     }

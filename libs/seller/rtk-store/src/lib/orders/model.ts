@@ -2153,6 +2153,21 @@ export interface ComOrderData {
   tags?: { id: number; name: string }[];
   userType?: OrderedUserType;
   orderDiscount?: OrderDiscount;
+  shippingAddress?: ShippingAddress;
+}
+
+export interface ShippingAddress {
+  fullName?: string;
+  company?: string;
+  streetLine1?: string;
+  streetLine2?: string;
+  city?: string;
+  province?: string;
+  postalCode?: string;
+  countryCode?: string;
+  phoneNumber?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface OrderDataLine {

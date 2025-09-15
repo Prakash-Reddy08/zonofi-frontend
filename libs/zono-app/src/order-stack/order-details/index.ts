@@ -11,3 +11,4 @@ export * from './hooks';
 export * from './order-assign-tag-modal';
 export * from './line-discount-details';
 export * from './footer-section';
+export * from './order-other-details-card';
