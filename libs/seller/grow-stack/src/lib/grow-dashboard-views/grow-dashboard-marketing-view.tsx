@@ -48,6 +48,7 @@ export const GrowDashboardMarketingView: React.FC<
     onAddGroup,
     addNewGroupAPIResponse,
     fetchGroups,
+    onMoveCustomerToDifferentGroup,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
@@ -141,9 +142,11 @@ export const GrowDashboardMarketingView: React.FC<
                             }
                             remainingFunnelGroups={remainingFunnelGroups}
                             groupId={data.id}
-                            onLoadMore={fetchMoreConversations}
                             groupCustomerMetadata={groupCustomerMetadata}
                             isAutomatedGroup={data?.group_type === 'automatic'}
+                            onMoveCustomerToDifferentGroup={
+                              onMoveCustomerToDifferentGroup
+                            }
                           />
                         )
                       )}

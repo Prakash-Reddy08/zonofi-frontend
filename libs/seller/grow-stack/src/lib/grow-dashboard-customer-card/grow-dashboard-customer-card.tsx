@@ -20,18 +20,20 @@ interface GrowDashboardCustomerCardProps {
   index: number;
   groupsData?: CustomerFunnelGroups[];
   remainingFunnelGroups?: RemainingFunnelGroups[];
-  onLoadMore?: ({
-    customerId,
-    groupId,
-    lastMessageAt,
-  }: {
-    groupId: string;
-    customerId: string;
-    lastMessageAt: string;
-  }) => Promise<void>;
   groupCustomerMetadata?: GroupCustomerMetadata;
   groupId?: string;
   isAutomatedGroup?: boolean;
+  onMoveCustomerToDifferentGroup?: ({
+    sourceGroupId,
+    destinationGroupId,
+    customerId,
+    toDifferentFunnel,
+  }: {
+    sourceGroupId: string;
+    destinationGroupId: string;
+    customerId: string;
+    toDifferentFunnel?: boolean;
+  }) => Promise<void>;
 }
 
 export const GrowDashboardCustomerCard: React.FC<
@@ -41,17 +43,17 @@ export const GrowDashboardCustomerCard: React.FC<
   index,
   groupsData,
   remainingFunnelGroups,
-  onLoadMore,
   groupCustomerMetadata,
   groupId,
   isAutomatedGroup = false,
+  onMoveCustomerToDifferentGroup,
 }) => {
   const draggableId = data.id;
   const navigate = useNavigate();
 
   const goToDetails = () => {
     navigate(
-      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${data?.id}`
+      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${data?.customerId}`
     );
   };
 
@@ -82,13 +84,15 @@ export const GrowDashboardCustomerCard: React.FC<
                 : '1px solid #D9D9D9',
             }}
           >
-            <div className="grow-dashboard-customer-card-drag-handle">
-              <img
-                src={SHARED_SVGS.DragHandleBlack}
-                alt=""
-                {...provided.dragHandleProps}
-              />
-            </div>
+            {!isAutomatedGroup && (
+              <div className="grow-dashboard-customer-card-drag-handle">
+                <img
+                  src={SHARED_SVGS.DragHandleBlack}
+                  alt=""
+                  {...provided.dragHandleProps}
+                />
+              </div>
+            )}
             <div className="grow-dashboard-customer-card-top">
               <div className="grow-dashboard-customer-card-top-channel-details">
                 <div
@@ -103,10 +107,24 @@ export const GrowDashboardCustomerCard: React.FC<
                     {data?.name || ''}
                   </div>
                 </div>
-                <CustomerCardKebabMenu
-                  groupsData={groupsData || []}
-                  remainingFunnelGroups={remainingFunnelGroups || []}
-                />
+                {!isAutomatedGroup && (
+                  <CustomerCardKebabMenu
+                    currentGroupId={groupId}
+                    groupsData={groupsData || []}
+                    remainingFunnelGroups={remainingFunnelGroups || []}
+                    onMoveCustomerToDifferentGroup={(
+                      destinationGroupId,
+                      toDifferentFunnel
+                    ) => {
+                      onMoveCustomerToDifferentGroup?.({
+                        sourceGroupId: groupId || '',
+                        destinationGroupId,
+                        customerId: data.customerId,
+                        toDifferentFunnel,
+                      });
+                    }}
+                  />
+                )}
               </div>
             </div>
             <div className="grow-dashboard-customer-card-bottom">

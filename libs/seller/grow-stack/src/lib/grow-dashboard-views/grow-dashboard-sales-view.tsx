@@ -151,7 +151,6 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                             }
                             remainingFunnelGroups={remainingFunnelGroups}
                             groupId={data.id}
-                            onLoadMore={fetchMoreConversations}
                             groupCustomerMetadata={groupCustomerMetadata}
                           />
                         )

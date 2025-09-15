@@ -141,7 +141,7 @@ export const useGrowDashboardDrawers = ({
         icon: SHARED_SVGS.Move,
       },
       {
-        text: 'Delete Group',
+        text: 'Remove Group',
         onClick: () => {
           onDeleteGroup(groupId);
         },
@@ -292,6 +292,22 @@ export const useGrowDashboardDrawers = ({
       });
     }
   }, [moveGroupToDifferentFunnelAPIResponse]);
+  useEffect(() => {
+    if (updateGroupResponse.isSuccess) {
+      setToastState({
+        isOpen: true,
+        message: 'Group Updated successfully',
+        type: 'success',
+      });
+      fetchGroups?.();
+    } else if (updateGroupResponse.isError) {
+      setToastState({
+        isOpen: true,
+        message: 'Failed to update group',
+        type: 'failure',
+      });
+    }
+  }, [updateGroupResponse]);
   return {
     createGroupDrawerState,
     setCreateGroupDrawerState,
