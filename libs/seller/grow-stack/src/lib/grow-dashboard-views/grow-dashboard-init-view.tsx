@@ -8,10 +8,12 @@ import { useInitialzeFunnelMutation } from '@zonofi/seller-rtk-store';
 interface GrowDashboardInitViewProps {
   initalizeFunnels: () => void;
   initalizeFunnelsAPIResponse: ReturnType<typeof useInitialzeFunnelMutation>[1];
+  fetchFunnelsData: () => void;
 }
 export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
   initalizeFunnels,
   initalizeFunnelsAPIResponse,
+  fetchFunnelsData,
 }) => {
   const [openPopup, setOpenPopup] = useState(false);
   const [popupStep, setPopupStep] = useState<'funnels' | 'loading' | 'success'>(
@@ -198,7 +200,10 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
                   size="medium"
                   shape="squared"
                   label="Go to ZoGrow"
-                  onClick={handleClosePopup}
+                  onClick={() => {
+                    fetchFunnelsData();
+                    setOpenPopup(false);
+                  }}
                   className="okGotit"
                   style={{ width: '370px', fontWeight: 500 }}
                 />

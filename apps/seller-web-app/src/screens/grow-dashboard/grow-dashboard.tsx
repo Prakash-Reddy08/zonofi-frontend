@@ -26,6 +26,7 @@ export const GrowDashboard: React.FC = () => {
     onDragEnd,
     initalizeFunnels,
     initalizeFunnelsAPIResponse,
+    fetchFunnelsData,
   } = useGrowDashboard();
 
   if (getCustomerFunnelAPIResponse.isFetching) {
@@ -39,6 +40,7 @@ export const GrowDashboard: React.FC = () => {
         <GrowDashboardInitView
           initalizeFunnels={initalizeFunnels}
           initalizeFunnelsAPIResponse={initalizeFunnelsAPIResponse}
+          fetchFunnelsData={fetchFunnelsData}
         />
       ) : (
         <>
