@@ -32,7 +32,7 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
           .filter((i) => i.type !== 'conversation')
           .map((data) => {
             return (
-              <>
+              <React.Fragment key={data.funnelId}>
                 <div className="customer-card-submenu-header primary-font-semibold">
                   Move To {data.funnelName}
                 </div>
@@ -41,7 +41,7 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
                   ?.map((item) => {
                     return (
                       <div
-                        key={item.id}
+                        key={`${data.funnelId}-${item.id}`}
                         className="customer-card-submenu-item"
                         onClick={() => {
                           onMoveCustomerToDifferentGroup(item.id, true);
@@ -59,7 +59,7 @@ const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
                       </div>
                     );
                   })}
-              </>
+              </React.Fragment>
             );
           })}
       </div>

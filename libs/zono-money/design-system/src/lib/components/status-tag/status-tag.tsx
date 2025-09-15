@@ -83,6 +83,7 @@ export const SegmentTag: React.FC<{ mainText: ProductSegmentMetric }> = ({
         style={{
           color: '#fff',
           fontSize: 10,
+          width: 'max-content',
         }}
         className="font-primary"
       >

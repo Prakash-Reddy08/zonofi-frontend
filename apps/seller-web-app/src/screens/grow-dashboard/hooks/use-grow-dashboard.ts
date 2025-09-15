@@ -133,13 +133,12 @@ export const useGrowDashboard = () => {
       });
     }
   };
-  useEffect(() => {
-    if (initalizeFunnelsAPIResponse.isSuccess) {
-      getCustomerFunnelsAPI({
-        sellerWorkspaceId: workspaceId,
-      });
-    }
-  }, [initalizeFunnelsAPIResponse]);
+
+  const fetchFunnelsData = () => {
+    getCustomerFunnelsAPI({
+      sellerWorkspaceId: workspaceId,
+    });
+  };
   return {
     activeTabId,
     setActiveTabId,
@@ -154,5 +153,6 @@ export const useGrowDashboard = () => {
     onDragEnd,
     initalizeFunnels,
     initalizeFunnelsAPIResponse,
+    fetchFunnelsData,
   };
 };

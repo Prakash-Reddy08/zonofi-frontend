@@ -4,6 +4,12 @@ import { Avatar } from '../../components';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useMessageInput } from '../hooks/use-message-input';
 import { CircularProgress } from '@mui/material';
+import { ExpandLess, ExpandMore } from '@mui/icons-material';
+
+enum ConversationSendMessageDropdown {
+  SEND_TO_CUSTOMER = 'sendToCustomer',
+  INTERNAL_NOTES = 'internalNotes',
+}
 
 interface MessageInputProps {
   channelId: string;
@@ -30,6 +36,13 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   const workspace = useAppSelector(getWorkspace);
 
   const [isMultiline, setIsMultiline] = useState<boolean>(false);
+  const [selectedOption, setSelectedOption] =
+    useState<ConversationSendMessageDropdown>(
+      ConversationSendMessageDropdown.SEND_TO_CUSTOMER
+    );
+  const [expandedDropdownOptions, setExpandedDropdownOptions] =
+    useState<boolean>(false);
+
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
@@ -64,6 +77,11 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     }
   };
 
+  const dropDownOptions: Record<ConversationSendMessageDropdown, string> = {
+    [ConversationSendMessageDropdown.SEND_TO_CUSTOMER]: 'Send To Customer',
+    [ConversationSendMessageDropdown.INTERNAL_NOTES]: 'Internal Notes',
+  };
+
   return (
     <div className="message-input">
       <div className="message-input-icon">
@@ -74,6 +92,39 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         />
       </div>
       <div className="message-input-input">
+        <div className="message-input-input-dropdown">
+          <span
+            className={`message-input-input-dropdown-selected ${
+              expandedDropdownOptions ? 'expanded' : ''
+            } primary-font-semibold seller-font-size-small`}
+            onClick={() => {
+              setExpandedDropdownOptions((prev) => !prev);
+            }}
+          >
+            {dropDownOptions[selectedOption]}
+            {expandedDropdownOptions ? (
+              <ExpandLess width={16} height={16} />
+            ) : (
+              <ExpandMore width={16} height={16} />
+            )}
+          </span>
+          {expandedDropdownOptions && (
+            <div className="message-input-input-dropdown-container">
+              {Object.entries(dropDownOptions).map(([key, value]) => (
+                <span
+                  className="message-input-input-dropdown-container-item primary-font-regular seller-font-size-regular"
+                  key={key}
+                  onClick={() => {
+                    setSelectedOption(key as ConversationSendMessageDropdown);
+                    setExpandedDropdownOptions(false);
+                  }}
+                >
+                  {value}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
         <textarea
           placeholder={'Add a comment'}
           className="message-input-input-text-area primary-font-regular seller-font-size-regular"

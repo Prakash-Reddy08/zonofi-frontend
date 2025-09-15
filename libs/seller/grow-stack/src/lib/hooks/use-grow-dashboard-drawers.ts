@@ -49,7 +49,7 @@ export const useGrowDashboardDrawers = ({
   const [createFolder, createFolderRes] = useCreateGroupFolderMutation();
   const [createGroup, createGroupResponse] = useCreateGroupMutation();
   const [updateGroup, updateGroupResponse] = useUpdateGroupMutation();
-  const [deleteGroup, deleteGroupRes] = useDeleteGroupMutation();
+  const [removeGroup, removeGroupRes] = useUpdateCustomerFunnelGroupMutation();
   const [moveGroupToDifferentFunnelAPI, moveGroupToDifferentFunnelAPIResponse] =
     useUpdateCustomerFunnelGroupMutation();
 
@@ -186,12 +186,22 @@ export const useGrowDashboardDrawers = ({
   const onDeleteGroup = (groupId: string) => {
     setWarningModal({
       open: true,
-      heading: `Delete CUSTOMER_LIFE_CYCLE`,
-      description: `Are you sure you want to delete this added CUSTOMER_LIFE_CYCLE'`,
+      heading: `Remove Group from ${
+        funnelType === FunnelTypeEnum.MARKETING ? 'Marketing' : 'Sales'
+      }`,
+      description: 'Are you sure you want to remove this group?',
       onClick: () => {
-        deleteGroup({
-          groupId: groupId,
-          sellerWorkspaceId: workspaceId,
+        removeGroup({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            action: 'remove_group',
+            data: {
+              funnelId: funnelId,
+              groupId: groupId,
+            },
+          },
         });
       },
       variant: 'delete',
@@ -308,6 +318,22 @@ export const useGrowDashboardDrawers = ({
       });
     }
   }, [updateGroupResponse]);
+  useEffect(() => {
+    if (removeGroupRes.isSuccess) {
+      setToastState({
+        isOpen: true,
+        message: 'Group Removed successfully',
+        type: 'success',
+      });
+      fetchGroups?.();
+    } else if (removeGroupRes.isError) {
+      setToastState({
+        isOpen: true,
+        message: 'Failed to remove group',
+        type: 'failure',
+      });
+    }
+  }, [removeGroupRes]);
   return {
     createGroupDrawerState,
     setCreateGroupDrawerState,

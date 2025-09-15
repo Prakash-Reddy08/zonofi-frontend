@@ -9,7 +9,7 @@
     padding: 8px 20px;
     border: 1px solid #d9d9d9;
     border-radius: 12px;
-    background-color: #D1F0FF;
+    background-color: #d1f0ff;
     display: flex;
     gap: 16px;
     align-items: center;
@@ -21,7 +21,7 @@
 
       .desc {
         font-size: 14px;
-        color: #8C8C8C;
+        color: #8c8c8c;
       }
     }
   }
@@ -31,6 +31,7 @@
     padding: 0;
     margin: 0;
     height: 83vh;
+    overflow: hidden;
 
     .bgImg {
       width: 100%;
@@ -42,9 +43,11 @@
       position: absolute;
       bottom: 0;
       left: 0;
-      background: linear-gradient(to top,
-          #ffffff 50%,
-          rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(
+        to top,
+        #ffffff 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
       padding: 5% 20px;
       border-radius: 12px;
       width: 100%;
@@ -61,7 +64,7 @@
 
         .desc {
           font-size: 14px;
-          color: #8C8C8C;
+          color: #8c8c8c;
           margin: 0 auto;
         }
 
@@ -112,15 +115,15 @@
           margin-bottom: 12px;
 
           &.popup-marketing {
-            background-color: #DCEADF;
+            background-color: #dceadf;
           }
 
           &.popup-sales {
-            background-color: #CADEE8;
+            background-color: #cadee8;
           }
 
           &.popup-conversations {
-            background-color: #E2E2F8;
+            background-color: #e2e2f8;
           }
 
           .listItemSec {
@@ -147,7 +150,7 @@
 
               .popup-item-desc {
                 font-size: 14px;
-                color: #8C8C8C;
+                color: #8c8c8c;
                 margin: 2px 0 0;
               }
             }
@@ -163,9 +166,7 @@
         width: 100%;
 
         .okGotit {
-          background: linear-gradient(93.07deg,
-              #32a7e8 6.97%,
-              #8c3cff 113.11%);
+          background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
         }
       }
 
@@ -213,20 +214,25 @@
           .popup-status-note {
             font-size: 16px;
             color: #262626;
-            background-color: #E6F0FF;
+            background-color: #e6f0ff;
             padding: 12px 16px;
             border-radius: 4px;
           }
         }
 
         .okGotit {
-          background: linear-gradient(93.07deg,
-              #32a7e8 6.97%,
-              #8c3cff 113.11%);
+          background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
         }
       }
-
     }
   }
-
+}
+.grow-dashboard-category-empty-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #595959;
+  flex-direction: column;
+  padding: 40px;
+  text-align: center;
 }
