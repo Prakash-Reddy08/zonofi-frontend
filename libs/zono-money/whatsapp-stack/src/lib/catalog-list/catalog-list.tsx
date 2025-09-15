@@ -243,7 +243,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     )}
                   </span>
                 )}
-                <div style={{ display: 'flex' }}>
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
                   {visibleSegments?.length > 0 && (
                     <div className="catalog-list-item-info-tags">
                       {visibleSegments.map((item, index) =>
