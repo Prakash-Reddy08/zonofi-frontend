@@ -5,6 +5,12 @@ import {
   updateRefreshToken,
   updateToken,
   updateUser,
+  // useLazyGetUserChannelGroupsQuery,
+  // updateCurrentChannel,
+  // useLazyGetWorkspaceQuery,
+  // updateSimulatorInviteId,
+} from '@zonofi/simulator-store';
+import {
   useLazyGetUserChannelGroupsQuery,
   updateCurrentChannel,
   useLazyGetWorkspaceQuery,
@@ -64,7 +70,7 @@ const Simulator = () => {
     console.log('Theme:', theme);
   }, [urlParams, hashParams, parentParams, isInIframe, getParam, getAllParams]);
 
-  const sellerWorkspaceId = urlParams?.sellerWorkspaceId;
+  // const sellerWorkspaceId = urlParams?.sellerWorkspaceId;
   const channelId = urlParams?.channelId;
   const inviteId = urlParams?.inviteId;
   const userId = urlParams?.userId;
