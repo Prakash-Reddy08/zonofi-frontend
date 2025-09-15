@@ -8,3 +8,4 @@ export * from './lib/grow-customer-conversations/grow-customer-details-conversat
 export * from './lib/grow-customer-details-extra-info/grow-customer-details-extra-info';
 export * from './lib/grow-customer-conversations';
 export * from './lib/components';
+export * from './lib/grow-dashboard-views/grow-dashboard-init-view';

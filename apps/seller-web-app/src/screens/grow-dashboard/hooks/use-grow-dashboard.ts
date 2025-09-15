@@ -3,6 +3,7 @@ import { GrowDashboardTabs } from '@zonofi/grow-stack';
 import {
   getWorkspaceId,
   useAppSelector,
+  useInitialzeFunnelMutation,
   useLazyGetCustomerFunnelsQuery,
   useUpdateCustomerFunnelGroupMutation,
 } from '@zonofi/seller-rtk-store';
@@ -14,6 +15,8 @@ export const useGrowDashboard = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerFunnelsAPI, getCustomerFunnelAPIResponse] =
     useLazyGetCustomerFunnelsQuery();
+  const [initalizeFunnelsAPI, initalizeFunnelsAPIResponse] =
+    useInitialzeFunnelMutation();
   const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
   const [toastState, setToastState] = useState<{
     isOpen: boolean;
@@ -75,7 +78,13 @@ export const useGrowDashboard = () => {
       }
     };
   }, [toastState]);
-
+  const initalizeFunnels = () => {
+    initalizeFunnelsAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
   const onDragEnd = async (result: DropResult) => {
     if (!result.destination) return;
 
@@ -124,6 +133,13 @@ export const useGrowDashboard = () => {
       });
     }
   };
+  useEffect(() => {
+    if (initalizeFunnelsAPIResponse.isSuccess) {
+      getCustomerFunnelsAPI({
+        sellerWorkspaceId: workspaceId,
+      });
+    }
+  }, [initalizeFunnelsAPIResponse]);
   return {
     activeTabId,
     setActiveTabId,
@@ -136,5 +152,7 @@ export const useGrowDashboard = () => {
     toastState,
     setToastState,
     onDragEnd,
+    initalizeFunnels,
+    initalizeFunnelsAPIResponse,
   };
 };
