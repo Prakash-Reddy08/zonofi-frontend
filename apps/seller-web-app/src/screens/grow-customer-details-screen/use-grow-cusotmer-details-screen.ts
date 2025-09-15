@@ -85,19 +85,29 @@ export const useGrowCustomerDetailsScreen = () => {
   const updateCustomerDetails = (key: string, val: any, key2?: string) => {
     setCustomerData((prevData) => {
       if (key2) {
-        if (key2 === 'address1' || key2 === 'address2')
-          return {
+        if (key2 === 'address1' || key2 === 'address2') {
+          let x = {
             ...prevData,
             physicalAddress: {
               ...prevData?.physicalAddress,
-              [key]: val,
+              [key]: val?.length !== 0 ? val : undefined,
             },
           };
-        else
+          if (Object?.keys(x?.physicalAddress)?.length === 0) {
+            x = {
+              ...x,
+              physicalAddress: undefined,
+            };
+          }
+          return {
+            ...x,
+          };
+        } else {
           return {
             ...prevData,
             [key2]: { ...prevData[key2], [key]: val },
           };
+        }
       } else {
         return {
           ...prevData,
@@ -114,7 +124,7 @@ export const useGrowCustomerDetailsScreen = () => {
         shippingAddress: {
           ...prevData?.shippingAddress,
           city: prevData?.cityName,
-          countryCode: prevData?.countryId,
+          countryCode: prevData?.shippingAddress?.countryCode,
           pincode: prevData?.postalCode,
           state: prevData?.stateDetails?.name,
           shippingAddress1: prevData?.physicalAddress?.address1 ?? '',
