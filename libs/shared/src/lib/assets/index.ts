@@ -805,7 +805,7 @@ import AssignTeamMemberBtn from './svgs/assign-team-members.svg';
 import TeamMembers from './svgs/team-members.svg';
 
 import EmptyConversation from './pngs/empty-conversation.png';
-
+import AutomaticGroupIcon from './svgs/automatic-group.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1606,6 +1606,7 @@ export const SHARED_SVGS = {
   RaisedByPerson,
   AssignTeamMemberBtn,
   TeamMembers,
+  AutomaticGroupIcon,
 };
 
 export * from './svgs/sidebar-icons';

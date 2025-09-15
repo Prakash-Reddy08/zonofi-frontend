@@ -31,6 +31,7 @@ interface GrowDashboardCustomerCardProps {
   }) => Promise<void>;
   groupCustomerMetadata?: GroupCustomerMetadata;
   groupId?: string;
+  isAutomatedGroup?: boolean;
 }
 
 export const GrowDashboardCustomerCard: React.FC<
@@ -43,6 +44,7 @@ export const GrowDashboardCustomerCard: React.FC<
   onLoadMore,
   groupCustomerMetadata,
   groupId,
+  isAutomatedGroup = false,
 }) => {
   const draggableId = data.id;
   const navigate = useNavigate();
@@ -54,7 +56,11 @@ export const GrowDashboardCustomerCard: React.FC<
   };
 
   return (
-    <Draggable draggableId={draggableId} index={index}>
+    <Draggable
+      draggableId={draggableId}
+      index={index}
+      isDragDisabled={isAutomatedGroup}
+    >
       {(provided, snapshot) => {
         const baseStyle = provided.draggableProps.style || {};
         const baseTransform = baseStyle.transform || '';

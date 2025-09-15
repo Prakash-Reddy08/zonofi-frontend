@@ -56,7 +56,7 @@ export interface CustomerFunnelGroups {
   sequence: number;
   color: string;
   icon: string;
-  group_type: string;
+  group_type: 'automatic' | 'manual';
   stats: {
     total_customers: number;
     total_conversations: number;
@@ -74,14 +74,16 @@ export interface CustomerFunnelGroupsRequest {
 export interface UpdateCustomerFunnelGroupRequest {
   body: {
     action: string;
-    data: {
-      funnelId: string;
-      groups?: {
-        groupId: string;
-        sequence: number;
-      }[];
-      groupIds?: string[];
-    };
+    data:
+      | {
+          funnelId: string;
+          groups?: {
+            groupId: string;
+            sequence: number;
+          }[];
+          groupIds?: string[];
+        }
+      | { funnelId: string; sequence: number }[];
   };
   params: {
     sellerWorkspaceId: string;

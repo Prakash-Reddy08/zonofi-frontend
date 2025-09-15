@@ -119,6 +119,7 @@ export const GrowDashboardMarketingView: React.FC<
                   emoji={data?.icon}
                   onLoadMore={loadMoreGroupMembers}
                   getKebabMenuOptions={getKebabMenuOptions}
+                  isAutomatedGroup={data?.group_type === 'automatic'}
                 >
                   {getGroupAPIResponse?.isFetching ||
                   groupMetadata[data.id]?.isLoading ? (
@@ -138,6 +139,7 @@ export const GrowDashboardMarketingView: React.FC<
                             groupId={data.id}
                             onLoadMore={fetchMoreConversations}
                             groupCustomerMetadata={groupCustomerMetadata}
+                            isAutomatedGroup={data?.group_type === 'automatic'}
                           />
                         )
                       )}
