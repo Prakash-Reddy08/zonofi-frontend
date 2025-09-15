@@ -6,3 +6,4 @@ export * from './campaign-review-reccurence-card';
 export * from './campaign-assign-member-modal';
 export * from './campaign-review-weekly-recurrence';
 export * from './campaign-review-monthly-recurrence';
+export * from './hook/use-campaign-review-and-publish';
