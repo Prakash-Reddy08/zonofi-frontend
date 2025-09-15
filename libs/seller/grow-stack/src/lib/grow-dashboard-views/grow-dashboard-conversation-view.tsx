@@ -75,6 +75,7 @@ export const GrowDashboardConversationView: React.FC<
             emoji={data?.icon}
             index={index}
             onLoadMore={loadMoreGroupMembers}
+            isAutomatedGroup={data?.group_type === 'automatic'}
           >
             {getGroupAPIResponse?.isFetching ||
             groupMetadata[data.id]?.isLoading ? (

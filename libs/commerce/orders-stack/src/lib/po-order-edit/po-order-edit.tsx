@@ -99,6 +99,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
           <TextWithOffer
             text={item?.productTitle?.text}
             promotionId={item?.productTitle?.promotionId ?? 0}
+            segments={item?.segments ?? []}
           />
         ),
         dtProductTitle: (

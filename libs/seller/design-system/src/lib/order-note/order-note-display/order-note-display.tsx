@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import './order-note-display.scss';
 import { isEmpty } from 'lodash';
-import { convertSchemaToFields, SchemaFields } from '@zonofi/seller-rtk-store';
+import {
+  convertSchemaToFields,
+  SchemaFields,
+  UpdatedLine,
+} from '@zonofi/seller-rtk-store';
 import { useOrderNote } from '../order-note-editor/use-order-note';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { ZoButton } from '@zonofi/zo-components';
@@ -11,12 +15,14 @@ import { getShippingAddress } from '../helpers';
 interface OrderNoteDisplayProps {
   orderNoteData: Record<string, any>;
   onUpdateOrderNotes?: (orderNotesData: Record<string, any>) => void;
+  lines?: UpdatedLine[];
   status?: string;
   customerId?: string;
   shippingAddress?: any;
 }
 export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
   orderNoteData,
+  lines = [] as UpdatedLine[],
   onUpdateOrderNotes = () => {},
   status = '',
   customerId = '',
@@ -52,7 +58,9 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
     ' customerId : ',
     customerId,
     ' shippingAddress : ',
-    shippingAddress
+    shippingAddress,
+    ' lines',
+    lines
   );
 
   useEffect(() => {
@@ -177,7 +185,9 @@ export const OrderNoteDisplay: React.FC<OrderNoteDisplayProps> = ({
       <ZoButton
         label="Update Notes"
         isLoading={updateOrderNoteValuesRes?.isLoading}
-        onClick={() => updateOrderNoteValues(customerId, orderNotesKeyValue)}
+        onClick={() =>
+          updateOrderNoteValues(customerId, orderNotesKeyValue, lines)
+        }
         className="seller-font-size-regular primary-font-regular"
       />
     </div>

@@ -22,7 +22,6 @@ import {
   useLazyGetUserPermissionsQuery,
   updateUserPermissions,
   authenticate,
-  logOut,
   clearCollectPaymentSuccess,
   clearSelectedItemsMap,
   updateWorkspaces,

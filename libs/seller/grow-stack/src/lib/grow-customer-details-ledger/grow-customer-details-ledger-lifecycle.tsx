@@ -52,6 +52,8 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
       {} as Record<string, any[]>
     );
 
+    delete groupsByFunnel['Conversations'];
+
     setFunnelGroups(groupsByFunnel);
   };
 

@@ -54,7 +54,7 @@ export const useGrowCustomerDetailsScreen = () => {
         shippingAddress: customerData?.shippingAddress,
         postalCode: customerData?.postalCode,
         languageCode: customerData?.languageCode,
-        countryCode: customerData?.countryId,
+        countryId: customerData?.countryId,
         cityName: customerData?.cityName,
       },
     };
@@ -82,11 +82,44 @@ export const useGrowCustomerDetailsScreen = () => {
     setConversationId('');
   };
 
-  const updateCustomerDetails = (key: string, val: any) => {
+  const updateCustomerDetails = (key: string, val: any, key2?: string) => {
+    setCustomerData((prevData) => {
+      if (key2) {
+        if (key2 === 'address1' || key2 === 'address2')
+          return {
+            ...prevData,
+            physicalAddress: {
+              ...prevData?.physicalAddress,
+              [key]: val,
+            },
+          };
+        else
+          return {
+            ...prevData,
+            [key2]: { ...prevData[key2], [key]: val },
+          };
+      } else {
+        return {
+          ...prevData,
+          [key]: val,
+        };
+      }
+    });
+  };
+
+  const setShippingAddressSameAsPhysical = () => {
     setCustomerData((prevData) => {
       return {
         ...prevData,
-        [key]: val,
+        shippingAddress: {
+          ...prevData?.shippingAddress,
+          city: prevData?.cityName,
+          countryCode: prevData?.countryId,
+          pincode: prevData?.postalCode,
+          state: prevData?.stateDetails?.name,
+          shippingAddress1: prevData?.physicalAddress?.address1 ?? '',
+          shippingAddress2: prevData?.physicalAddress?.address2 ?? '',
+        },
       };
     });
   };
@@ -152,5 +185,6 @@ export const useGrowCustomerDetailsScreen = () => {
     onConversationBackClick,
     setShowCustomerConversations,
     setConversationId,
+    setShippingAddressSameAsPhysical,
   };
 };

@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import './grow-filters.scss';
 import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 import { ZoAvatar, ZoButton, ZoInputText } from '@zonofi/zo-components';
+import { camelCase, startCase } from 'lodash';
 interface GrowFiltersProps {
   statuses: CustomerFunnelGroupsResponse['data']['available_filters']['statuses'];
   teamMembers: CustomerFunnelGroupsResponse['data']['available_filters']['team_members'];
@@ -113,7 +114,7 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
         <div className="grow-dashboard-status-filters">
           {statuses?.map((status) => (
             <div className="grow-dashboard-status-filters chip primary-font-regular">
-              {status?.value}
+              {startCase(camelCase(status?.value))}
             </div>
           ))}
         </div>

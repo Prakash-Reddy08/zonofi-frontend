@@ -23,6 +23,7 @@ export const GrowDashboard: React.FC = () => {
     setTabs,
     toastState,
     setToastState,
+    onDragEnd,
   } = useGrowDashboard();
   return getCustomerFunnelAPIResponse.isFetching ? (
     <LoadingSpinner size={'large'} />
@@ -33,7 +34,7 @@ export const GrowDashboard: React.FC = () => {
         activeTabId={activeTabId}
         setActiveTabId={setActiveTabId}
         tabs={tabs}
-        setTabs={setTabs}
+        onDragEnd={onDragEnd}
       />
       {/* <div className="divider" /> */}
       {activeTabId === salesId ? (
@@ -58,6 +59,7 @@ export const GrowDashboard: React.FC = () => {
         toastMessage={toastState.message}
         displayToast={toastState.isOpen}
         type={toastState.type}
+        toastTime={3}
       />
     </div>
   );

@@ -185,6 +185,8 @@ export const useERPDataSyncPreview = () => {
       'CFA_MASTER',
       'BEATPLAN_MASTER',
       'DIVISION_MASTER',
+      'ORDER_INBOUND',
+      'CART_INBOUND',
     ];
     const orderedEntitySteps = data2?.sort((a, b) => {
       const indexA = entityOrder.indexOf(a.entity);

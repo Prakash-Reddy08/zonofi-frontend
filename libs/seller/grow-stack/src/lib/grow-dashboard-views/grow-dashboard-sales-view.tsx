@@ -45,9 +45,13 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     onDragEnd,
     loadMoreGroupMembers,
     remainingFunnelGroups,
+    fetchMoreConversations,
+    groupCustomerMetadata,
+    onAddGroup,
+    addNewGroupAPIResponse,
   } = useGrowDashboardView({
     funnelId: id,
-    funnelType: FunnelTypeEnum.MARKETING,
+    funnelType: FunnelTypeEnum.SALES,
     funnelsData,
     setToastState,
   });
@@ -70,7 +74,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     setAddGroupDrawerData,
   } = useGrowDashboardDrawers({
     funnelId: id,
-    funnelType: FunnelTypeEnum.MARKETING,
+    funnelType: FunnelTypeEnum.SALES,
   });
   if (getGroupAPIResponse?.isFetching) {
     return (
@@ -125,23 +129,29 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                   onLoadMore={loadMoreGroupMembers}
                   emoji={data?.icon}
                   getKebabMenuOptions={getKebabMenuOptions}
+                  isAutomatedGroup={data?.group_type === 'automatic'}
                 >
                   {getGroupAPIResponse?.isFetching ||
                   groupMetadata[data.id]?.isLoading ? (
                     <LoadingSpinner size={'small'} />
                   ) : (
                     <>
-                      {(groupMembersData[data.id] || [])?.map((data, index) => (
-                        <GrowDashboardCustomerCard
-                          key={data.id}
-                          data={data}
-                          index={index}
-                          groupsData={
-                            getGroupAPIResponse?.data?.data?.groups || []
-                          }
-                          remainingFunnelGroups={remainingFunnelGroups}
-                        />
-                      ))}
+                      {(groupMembersData[data.id] || [])?.map(
+                        (customerData, index) => (
+                          <GrowDashboardCustomerCard
+                            key={customerData.id}
+                            data={customerData}
+                            index={index}
+                            groupsData={
+                              getGroupAPIResponse?.data?.data?.groups || []
+                            }
+                            remainingFunnelGroups={remainingFunnelGroups}
+                            groupId={data.id}
+                            onLoadMore={fetchMoreConversations}
+                            groupCustomerMetadata={groupCustomerMetadata}
+                          />
+                        )
+                      )}
                       {(groupMembersData[data.id] || []).length > 0 &&
                         groupMetadata[data.id]?.pageNo <
                           (groupMetadata[data.id]?.totalPages || 0) && (
@@ -166,7 +176,12 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
               {provided.placeholder}
               <div
                 className="grow-dashboard-categories-container-add-group"
-                onClick={onCreateNewGroup}
+                onClick={() => {
+                  setAddGroupDrawerData({
+                    open: true,
+                    id: id,
+                  });
+                }}
               >
                 <img src={SHARED_SVGS.AddCircleIcon} alt="" /> Add New Group
               </div>
@@ -221,7 +236,20 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
           warningIcon={SHARED_PNGS.DeleteFolder}
         />
       )}
-      {addGroupDrawerData?.open && <AddGroupDrawer onCloseDrawer={() => {}} />}
+      {addGroupDrawerData?.open && (
+        <AddGroupDrawer
+          onCloseDrawer={() => {
+            setAddGroupDrawerData({
+              open: false,
+              id: '',
+            });
+          }}
+          funnelId={id}
+          onCreateGroup={onCreateNewGroup}
+          onAddGroup={onAddGroup}
+          addNewGroupAPIResponse={addNewGroupAPIResponse}
+        />
+      )}
     </>
   );
 };

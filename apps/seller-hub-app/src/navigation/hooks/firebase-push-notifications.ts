@@ -13,6 +13,7 @@ import { AppName, DevicePlatform } from '@zonofi/common/types/enum';
 import {
   DisplayNotificationObject,
   SELLER_WEBAPP_ROUTES,
+  useNotificationToast,
 } from '@zonofi/seller-hub';
 
 export const useFirebasePushNotifications = () => {
@@ -23,6 +24,7 @@ export const useFirebasePushNotifications = () => {
   const [updateFCMToken] = useUpdateFCMTokenMutation();
   const userId = useAppSelector(getUserAuthId);
   const [isFirebaseReady, setIsFirebaseReady] = useState(false);
+  const { onShowToast, onCloseToast } = useNotificationToast();
 
   const messagingRef = useRef<Messaging | null>(null);
   const fcmTokenRef = useRef<string | null>(null);
@@ -35,21 +37,17 @@ export const useFirebasePushNotifications = () => {
       [key: string]: string | undefined;
     }) => {
       if (Notification.permission !== 'granted') return;
+      const data = payload as unknown as DisplayNotificationObject;
 
-      const notification = new Notification(payload.title, {
-        body: payload.body,
-        data: payload,
+      onShowToast({
+        body: data.body,
+        title: data.title,
+        navigationPath: `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${data.conversationId}`,
       });
 
-      notification.onclick = () => {
-        window.focus();
-        handleNotificationClick(
-          payload as unknown as DisplayNotificationObject
-        );
-        notification.close();
-      };
-
-      setTimeout(() => notification.close(), 5000);
+      setTimeout(() => {
+        onCloseToast();
+      }, 8000);
     },
     []
   );
