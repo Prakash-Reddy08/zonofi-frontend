@@ -26,7 +26,7 @@ export interface ConversationData {
   status: string;
   isAssigned: boolean;
   createdAt: string;
-  lastMessage: null | string;
+  lastMessage: string | null;
   conversationId: string;
   workspaceId: string;
   customerId: string;
