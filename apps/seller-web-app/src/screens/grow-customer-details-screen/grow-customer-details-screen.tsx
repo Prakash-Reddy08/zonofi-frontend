@@ -9,6 +9,7 @@ import {
   GrowCustomerDetailsLedger,
   EmptyConversation,
   useGetConversationList,
+  MoveLifecycleModal,
 } from '@zonofi/grow-stack';
 import { useGrowCustomerDetailsScreen } from './use-grow-cusotmer-details-screen';
 
@@ -119,6 +120,13 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           )}
         </div>
       </div>
+      <MoveLifecycleModal
+        open={false}
+        onClose={() => {}}
+        onMoveClick={() => {}}
+        oldGroup={''}
+        newGroup={''}
+      />
     </div>
   );
 };

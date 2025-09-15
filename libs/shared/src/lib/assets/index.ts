@@ -803,7 +803,7 @@ import ClockIcon from './svgs/clock-icon.svg';
 import RaisedByPerson from './svgs/raised-by-person.svg';
 import AssignTeamMemberBtn from './svgs/assign-team-members.svg';
 import TeamMembers from './svgs/team-members.svg';
-
+import MoveLifecycleGroupGif from './gifs/move-lifecycle-group.gif';
 import EmptyConversation from './pngs/empty-conversation.png';
 
 export const SHARED_LOTTIES = {
@@ -819,6 +819,7 @@ export const SHARED_LOTTIES = {
 
 export const SHARED_GIFS = {
   LoadingAnimationGif,
+  MoveLifecycleGroupGif,
 };
 
 export const SHARED_PNGS = {
