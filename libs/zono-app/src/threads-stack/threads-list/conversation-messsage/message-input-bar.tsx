@@ -40,12 +40,12 @@ export const MessageInputBar: React.FC<MessageInputBarProps> = ({
   const [inputHeight, setInputHeight] = useState<number>(DEFAULT_HEIGHT);
 
   const handleContentSizeChange = (
-    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>,
+    e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>
   ) => {
     const contentHeight = e.nativeEvent.contentSize.height || DEFAULT_HEIGHT;
     const newHeight = Math.min(
       Math.max(DEFAULT_HEIGHT, contentHeight),
-      MAX_HEIGHT,
+      MAX_HEIGHT
     );
     if (Math.abs(newHeight - inputHeight) > 0.5) {
       setInputHeight(newHeight);

@@ -78,12 +78,12 @@ export const findStatusCategory = (status: string): ConversationStatusGroup => {
   const STATUS_MAP = getConversationStatusMap(store.getState());
 
   return (Object.entries(STATUS_MAP)?.find(([_, values]) =>
-    values?.includes(status),
+    values?.includes(status)
   )?.[0] ?? ConversationStatusGroup.OPEN) as ConversationStatusGroup;
 };
 
 export const findTagType = (tag: string): TagsKey => {
   return (Object.entries(TAGS_MAP)?.find(([_, values]) =>
-    values?.includes(tag),
+    values?.includes(tag)
   )?.[0] ?? TagsKey.CUSTOM) as TagsKey;
 };

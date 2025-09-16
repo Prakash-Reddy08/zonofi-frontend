@@ -43,7 +43,7 @@ export const usePublishMessage = () => {
     channel: string,
     message: MessagePayload,
     inviteIds?: string[],
-    conversationId?: string,
+    conversationId?: string
   ) => {
     const currentChannel = allChannels[channel];
     const { type: channelType, sellerWorkspaceId } = currentChannel || {};
@@ -71,7 +71,7 @@ export const usePublishMessage = () => {
             message,
             timetoken: Date.now() + '0000',
             publisher: uuid,
-          }),
+          })
         );
         pubnub.publish(
           { channel, message },
@@ -80,11 +80,11 @@ export const usePublishMessage = () => {
               await updateChannelMetaData(
                 pubnub,
                 channel,
-                message.text || message.type,
+                message.text || message.type
               );
               dispatch(updateScrollToBottom(true));
             }
-          },
+          }
         );
       }
     } catch (error) {
@@ -96,7 +96,7 @@ export const usePublishMessage = () => {
     sellerWorkspaceId: string,
     message: any,
     onSuccess?: (params?: PublishToBotRes) => void,
-    onError?: (error?: any) => void,
+    onError?: (error?: any) => void
   ) => {
     const formData = new FormData();
 

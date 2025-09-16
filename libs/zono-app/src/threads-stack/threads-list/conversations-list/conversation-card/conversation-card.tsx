@@ -60,7 +60,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
   // ✅ Right Swipe Actions
   const renderRightActions = (
     prog: SharedValue<number>,
-    drag: SharedValue<number>,
+    drag: SharedValue<number>
   ) => {
     const swipeActions = [
       {
@@ -119,7 +119,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
                 onPress?.(
                   item?.conversationId,
                   item?.customerName ?? '',
-                  item?.status,
+                  item?.status
                 );
                 drag.value = withTiming(0, { duration: 200 });
               }}
@@ -136,7 +136,7 @@ export const ConversationCard: React.FC<ConversationCardProps> = ({
                 {label}
               </Text>
             </TouchableOpacity>
-          ),
+          )
         )}
       </Reanimated.View>
     );

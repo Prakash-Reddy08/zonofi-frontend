@@ -30,7 +30,7 @@ export const useSmartFilter = (screen: MobileSiftScreen) => {
         const initialFilterState: FiltersData = {};
         if (booleanFilterFields.length) {
           const booleanFilter = Object.fromEntries(
-            booleanFilterFields.map((x) => [x, false]),
+            booleanFilterFields.map((x) => [x, false])
           );
           initialFilterState.booleanFilter = booleanFilter;
         }
@@ -38,7 +38,7 @@ export const useSmartFilter = (screen: MobileSiftScreen) => {
           const listFilter = Object.fromEntries(
             listFilterFields
               .filter((item) => !isUndefined(LIST_FILTERS_MAP?.[item]))
-              .map((item) => [item, LIST_FILTERS_MAP[item]]),
+              .map((item) => [item, LIST_FILTERS_MAP[item]])
           ) as Partial<ListFilterInput>;
           initialFilterState.listFilter = listFilter;
         }
@@ -59,13 +59,13 @@ export const useSmartFilter = (screen: MobileSiftScreen) => {
               screen,
               filter: initialFilterState,
               loading: false,
-            }),
+            })
           );
       } catch (error) {
         console.log(error);
       }
     },
-    [screen],
+    [screen]
   );
 
   return { initializeFilters };
