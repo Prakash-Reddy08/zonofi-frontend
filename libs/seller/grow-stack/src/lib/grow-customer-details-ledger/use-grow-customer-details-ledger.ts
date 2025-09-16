@@ -249,7 +249,7 @@ export const useGrowCustomerDetailsLedger = ({
     ) {
       refreshCustomerData();
     }
-  }, [assignMemToCustomerAPIResponse]);
+  }, [assignMemToCustomerAPIResponse, removeMemFromCustomerAPIResponse]);
 
   console.log('assignedInfoMap: ', assignedInfoMap);
 
