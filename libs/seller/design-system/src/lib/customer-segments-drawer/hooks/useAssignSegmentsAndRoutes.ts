@@ -31,10 +31,13 @@ interface UseAssignSegmentsAndRoutes {
   onSave?: ({
     selectedRoutes,
     selectedSegments,
-  }: {
+  }?: {
     selectedSegments: CustomerGroupListItem[];
     selectedRoutes: CustomerGroupListItem[];
   }) => void;
+  inviteIdExt?: string;
+  selectedRoutes?: string[];
+  selectedSegments?: string[];
 }
 export const useAssignSegmentsAndRoutes = ({
   selectedCustomers,
@@ -42,11 +45,13 @@ export const useAssignSegmentsAndRoutes = ({
   tab,
   onClose,
   onSave,
+  inviteIdExt,
+  selectedRoutes = [],
+  selectedSegments = [],
 }: UseAssignSegmentsAndRoutes) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
-  const userId = user?.id;
-  const inviteId = user?.inviteId;
+  const inviteId = inviteIdExt ? inviteIdExt : user?.inviteId;
   const [selectedTab, setSelectedTab] = useState<number>(tab ?? 0);
   const [routes, setRoutes] = useState<Folder>();
   const [routeFolders, setRoutesFolders] = useState<FolderItem[]>([]);
@@ -60,14 +65,14 @@ export const useAssignSegmentsAndRoutes = ({
   const [segmentsSearchText, setSegmentsSearchText] = useState('');
   const [routesAddText, setRoutesAddText] = useState('');
   const [segmentsAddText, setSegmentsAddText] = useState('');
-  const [selectedRouteSegments, setSelectedRouteSegments] = useState<string[]>(
-    []
-  );
+  const [selectedRouteSegments, setSelectedRouteSegments] = useState<string[]>([
+    ...selectedRoutes,
+  ]);
   const [creatingNewChannel, setCreatingNewChannel] = useState(false);
   const [createChannel, createChannelResponse] = useCreateChannelMutation();
   const [selectedCustomerSegments, setSelectedCustomerSegments] = useState<
     string[]
-  >([]);
+  >([...selectedSegments]);
   const [isAssigningCustomers, setIsAssigningCustomers] = useState(false);
   const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
   const [getRoutesReq, getRoutesRes] = useLazyGetAllGroupsQuery();
@@ -254,7 +259,7 @@ export const useAssignSegmentsAndRoutes = ({
         entity: 'segments/routes',
       });
       addMembersAndCustomers(channelIds, selectedCustomerIds);
-
+      console.log('add customers to channel called');
       dispatch(
         updateActionToastData({
           visibility: true,
@@ -263,6 +268,8 @@ export const useAssignSegmentsAndRoutes = ({
           type: MultiToastType.SUCCESS,
         })
       );
+      console.log('add customers after call to onSave?.()');
+      onSave?.();
       refreshCustomerScreen?.();
     } catch (error) {
       console.log(error);
@@ -288,7 +295,7 @@ export const useAssignSegmentsAndRoutes = ({
   };
   useEffect(() => {
     getChannelsAPI({
-      inviteId,
+      inviteId: inviteIdExt ? inviteIdExt : inviteId,
       workspaceId,
       sellerWorkspaceId: workspaceId,
     });

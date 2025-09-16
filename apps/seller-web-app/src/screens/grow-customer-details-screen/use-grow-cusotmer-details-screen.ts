@@ -33,14 +33,47 @@ export const useGrowCustomerDetailsScreen = () => {
   const [showCustomerConversations, setShowCustomerConversations] =
     useState<boolean>(false);
 
+  const [selectedSegments, setSelectedSegments] = useState<string[]>([]);
+  const [selectedRoutes, setSelectedRoutes] = useState<string[]>([]);
+
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
+
+  const [tab, setTab] = useState<number>(0);
+
   const [getCustomerDetailsAPI, getCustomerDetailsAPIResponse] =
     useLazySearchCustomerQuery();
   const [updateCustomerAPI, updateCustomerAPIResponse] =
     useOrgsUpdateCustomersMutation();
   const [toggleCustomerStatusAPI, toggleCustomerStatusAPIResponse] =
     useInActiveCustomerMutation();
-
   const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
+
+  const handleAddSegment = () => {
+    setSegmentDrawerType?.('assign');
+    setTab?.(1);
+  };
+
+  const handleAddRoutes = () => {
+    setSegmentDrawerType?.('assign');
+    setTab?.(0);
+  };
+
+  const handleRemoveSegment = () => {
+    setSegmentDrawerType?.('remove');
+    setTab?.(1);
+  };
+
+  const handleRemoveRoutes = () => {
+    setSegmentDrawerType?.('remove');
+    setTab?.(0);
+  };
+
+  const onCloseSegmentDrawer = () => {
+    setSegmentDrawerType?.(null);
+    setTab?.(0);
+  };
 
   const onSave = () => {
     let physicalAddress = { ...customerData?.physicalAddress };
@@ -195,6 +228,18 @@ export const useGrowCustomerDetailsScreen = () => {
   useEffect(() => {
     if (getCustomerDetailsAPIResponse?.isSuccess) {
       setCustomerData(getCustomerDetailsAPIResponse?.data);
+      const segmentIds = getCustomerDetailsAPIResponse?.data?.segments?.map(
+        (item: any) => item?.id
+      );
+      const routeIds = getCustomerDetailsAPIResponse?.data?.routes?.map(
+        (item: any) => item?.id
+      );
+      console.log('selectedSegmentIds : ', {
+        segmentIds,
+        routeIds,
+      });
+      setSelectedRoutes([...routeIds]);
+      setSelectedSegments([...segmentIds]);
     }
   }, [getCustomerDetailsAPIResponse]);
 
@@ -238,5 +283,15 @@ export const useGrowCustomerDetailsScreen = () => {
     setConversationId,
     setShippingAddressSameAsPhysical,
     refreshCustomerData: callCustomerDetails,
+    segmentDrawerType,
+    tab,
+    setTab,
+    onAddSegment: handleAddSegment,
+    onAddRoutes: handleAddRoutes,
+    onRemoveSegment: handleRemoveSegment,
+    onRemoveRoute: handleRemoveRoutes,
+    onCloseSegmentDrawer,
+    selectedRoutes,
+    selectedSegments,
   };
 };
