@@ -90,7 +90,9 @@ export function applyProdConfig(
         terserOptions: {
           compress: {
             drop_console: true,
-            ...(customOptions.terserOptions?.compress ?? {}),
+            ...(typeof customOptions.terserOptions?.compress === 'object'
+              ? customOptions.terserOptions?.compress
+              : {}),
           },
           ...customOptions.terserOptions,
         },

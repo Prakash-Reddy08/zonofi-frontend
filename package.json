@@ -384,7 +384,7 @@
     "detox": "20.31.0",
     "electron": "32.2.6",
     "electron-builder": "^25.1.8",
-    "env-cmd": "^10.1.0",
+    "env-cmd": "^11.0.0",
     "eslint": "^9.31.0",
     "eslint-config-prettier": "10.1.5",
     "eslint-plugin-cypress": "2.15.2",

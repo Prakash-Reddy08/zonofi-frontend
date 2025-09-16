@@ -51,10 +51,26 @@ export function applyCommonConfig(
   config.resolve.mainFields = ['browser', 'module', 'main'];
 
   config.plugins = config.plugins || [];
+
+  const envObject = Object.keys(process.env).reduce(
+    (acc, key) => {
+      acc[key] = process.env[key];
+      return acc;
+    },
+    {} as Record<string, string>
+  );
+
   config.plugins.push(
     new webpack.DefinePlugin({
       __DEV__: process.env.NODE_ENV !== 'production',
-      ...customOptions.defines,
+      ...Object.keys(envObject).reduce(
+        (acc, key) => {
+          acc[`process.env.${key}`] = JSON.stringify(envObject[key]);
+          return acc;
+        },
+        {} as Record<string, string>
+      ),
+      ENV_OBJECT: JSON.stringify(envObject),
     })
   );
 

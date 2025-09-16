@@ -97,8 +97,6 @@ const App: React.FC = () => {
         <ReduxProvider store={store}>
           <PersistGate loading={null} persistor={persistor}>
             <ThemeContextProvider>
-              <span>hello-1</span>
-              <span>hello-2</span>
               <Router>
                 <Routes />
                 {/* <Controller /> */}
