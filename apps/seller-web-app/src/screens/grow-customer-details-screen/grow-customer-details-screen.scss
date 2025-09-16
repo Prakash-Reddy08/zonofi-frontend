@@ -163,6 +163,11 @@
         align-items: center;
       }
 
+      &-input:disabled {
+        border: none;
+        opacity: 0.8;
+      }
+
       &-input {
         border: none;
         border-bottom: 1px solid #dfe0e0;

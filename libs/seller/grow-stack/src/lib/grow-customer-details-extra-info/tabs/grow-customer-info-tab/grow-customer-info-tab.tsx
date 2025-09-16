@@ -56,6 +56,7 @@ export const GrowCustomerInfoTab: React.FC<{
                 <Input
                   inputVal={i?.value?.toString()}
                   name={i?.name}
+                  type={i?.type}
                   disabled={i?.disabled}
                   onBlur={onBlur}
                   isLoading={isLoading}
@@ -194,6 +195,7 @@ const Input = ({
   onBlur,
   isLoading,
   maxLength,
+  type,
 }: {
   name: string;
   inputVal: string;
@@ -202,6 +204,7 @@ const Input = ({
   minWidth?: number;
   isLoading: boolean;
   maxLength?: number;
+  type?: string;
 }) => {
   const [val, setVal] = useState('');
 
@@ -227,6 +230,7 @@ const Input = ({
     <input
       value={val}
       name={name}
+      type={type}
       disabled={disabled}
       maxLength={maxLength}
       onChange={(e) => setVal(e?.target?.value)}
