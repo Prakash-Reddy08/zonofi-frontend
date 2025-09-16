@@ -1,8 +1,6 @@
 import React from 'react';
 import {
   chatStyles,
-  FileParams,
-  isDocumentRequest,
   isRedingtonMedia,
   useHandleMediaDownload,
 } from '@zonofi/chats-common';
@@ -15,19 +13,11 @@ import {
 } from 'react-native';
 import { Text } from '../text';
 import { conversationStyles } from '../styles';
-import { theme } from '@zonofi/common';
+import { FileParams, theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { useFileDownloader } from '../helpers';
 import { ActivityIndicator } from 'react-native-paper';
-import {
-  dispatch,
-  ErrorVariants,
-  getWorkspaceId,
-  showToast,
-  useAppSelector,
-  useLazyGetDocumentsQuery,
-  useLazyGetMediaFromRedingtonQuery,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 
 interface DocumentViewParams extends FileParams {
   onLongPress: () => void;
@@ -67,7 +57,7 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
   });
 
   const getDocLink = async (action: 'open' | 'download') => {
-    await getMedia(generateLinkParams, action);
+    if (generateLinkParams) await getMedia(generateLinkParams, action);
   };
 
   const openFile = async () => {
@@ -92,7 +82,8 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
           <Text style={chatStyles.fontRegular10Secondary}>{ext}</Text>
         </View>
       </View>
-      {isDocumentRequest(generateLinkParams) &&
+      {generateLinkParams &&
+        !isRedingtonMedia(generateLinkParams) &&
         (loading || isLoading ? (
           <ActivityIndicator size={20} color={theme.text.secondary} />
         ) : !fileExists ? (

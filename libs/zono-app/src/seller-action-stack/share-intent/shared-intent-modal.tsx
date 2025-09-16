@@ -20,12 +20,12 @@ import PagerView from 'react-native-pager-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadSelectionView } from './thread-selection-view';
 import {
-  getPresignedUrl,
   useGetChannelDetails,
   usePublishMessage,
   sortThreads,
   useGetThreads,
   ChannelCustomType,
+  useGetPresignedUrl,
 } from '@zonofi/chats-common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
@@ -58,6 +58,7 @@ export const SharedIntentModal = forwardRef(
     const [actionType, setActionType] = React.useState<SharedIntentActionType>(
       SharedIntentActionType.SEND_IMAGE
     );
+    const { getPresignedUrl } = useGetPresignedUrl();
 
     const navigation = useNavigation();
 
@@ -180,12 +181,13 @@ export const SharedIntentModal = forwardRef(
           cntType: fileType,
         };
 
-        const presignedUrl = await getPresignedUrl(
-          channel.id,
-          messageId,
-          fileInfo,
-          'put'
-        );
+        const presignedUrl = await getPresignedUrl({
+          name: fileName,
+          cntType: fileType ?? '',
+          messageId: messageId,
+          method: 'put',
+          channelId: channel?.id,
+        });
         const fileData = await ReactNativeBlobUtil.fs.readFile(
           fileUri,
           'base64'
