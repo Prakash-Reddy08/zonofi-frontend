@@ -96,7 +96,7 @@ export const ChangeStatusModal = forwardRef(
               message: updateStatusResponse.data?.message,
               responseStatus: 'Success',
               type: ErrorVariants.SUCCESS,
-            }),
+            })
           );
         }, 100);
       }
@@ -231,5 +231,5 @@ export const ChangeStatusModal = forwardRef(
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );
-  },
+  }
 );

@@ -18,15 +18,15 @@ export const TemplateView: React.FC<TemplateViewProps> = ({
   onTemplatePress,
 }) => {
   const bodyPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.body
+    (item) => item.type === TemplateComponentTypeEnum.body,
   );
 
   const carouselPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.carousel
+    (item) => item.type === TemplateComponentTypeEnum.carousel,
   );
 
   const headerPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.header
+    (item) => item.type === TemplateComponentTypeEnum.header,
   );
 
   return (

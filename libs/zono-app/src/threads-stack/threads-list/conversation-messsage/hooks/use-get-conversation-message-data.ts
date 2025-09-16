@@ -112,7 +112,7 @@ export const useGetConversationMessageData = ({
         }
       }
     },
-    [msgId],
+    [msgId]
   );
 
   const text = textSchema.safeParse(msgText).success ? msgText : undefined;
@@ -133,7 +133,7 @@ export const useGetConversationMessageData = ({
         }
       } else if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
         const currentTemplate = Object.entries(
-          originalTemplate as NoIntentTemplate,
+          originalTemplate as NoIntentTemplate
         )?.[0];
         const { caption, filename, url } = currentTemplate?.[1] || {};
         const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';

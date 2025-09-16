@@ -25,7 +25,7 @@ export const ConversationMessageCard: React.FC<
   const renderedComponents = useRenderTemplateUi(
     template,
     null,
-    TemplateComponentsCard,
+    TemplateComponentsCard
   );
 
   return (

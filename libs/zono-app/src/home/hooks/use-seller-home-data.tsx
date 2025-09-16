@@ -43,7 +43,7 @@ interface SellerHomeData {
 
 export const useSellerHomeData = (
   dateRange: DateRangeInString,
-  isRefetch: boolean,
+  isRefetch: boolean
 ) => {
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -127,7 +127,7 @@ export const useSellerHomeData = (
           sortDirection: SortDirection.ASCENDING,
           pageNo: 1,
           pageSize: 10,
-        },
+        }
       ).unwrap();
 
       const currentConversationData = await fetchConversationsApi({
@@ -158,14 +158,14 @@ export const useSellerHomeData = (
   useFocusEffect(
     useCallback(() => {
       if (isDistributorFlow) dispatch(updateIsDistributorFlow(false));
-    }, [isDistributorFlow]),
+    }, [isDistributorFlow])
   );
 
   useFocusEffect(
     useCallback(() => {
       fetchSellerHomeApis();
       prevDateRangeRef.current = dateRange;
-    }, []),
+    }, [])
   );
 
   useEffect(() => {

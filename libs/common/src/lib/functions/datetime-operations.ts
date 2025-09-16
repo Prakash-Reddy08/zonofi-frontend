@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 
 export const displayDateTime = (
   timestamp: string,
-  type?: 'short' | 'date' | 'time',
+  type?: 'short' | 'date' | 'time'
 ) => {
   const dateTime = new Date(parseInt(timestamp) / 10000);
   const dt = dateTime.toISOString();
@@ -52,7 +52,7 @@ export const displayDateTime = (
         );
       return `${date.toLocaleString(
         'en-US',
-        dateOptions,
+        dateOptions
       )} at ${date.toLocaleString('en-US', timeOptions)}`;
   }
 };
@@ -98,7 +98,7 @@ export const getRange = ({ startDate, endDate }: DateRange): string => {
 export const findFirstValidDate = (
   start: any,
   end: any,
-  blockedDates: string[],
+  blockedDates: string[]
 ): Date | null => {
   if (!start || !end) return null;
   const blocked = new Set<string>(blockedDates);
@@ -119,7 +119,7 @@ export const findFirstValidDate = (
 export const getValidDates = (
   start: any,
   end: any,
-  blockedDates: string[],
+  blockedDates: string[]
 ): string[] => {
   if (!start || !end) return [];
 

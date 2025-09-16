@@ -82,12 +82,12 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
         });
       }
     },
-    [setSelectedTab],
+    [setSelectedTab]
   );
 
   const handleTabPress = useCallback(
     (tab: number) => onTabChange(tab, true),
-    [onTabChange],
+    [onTabChange]
   );
 
   const Tabs: Record<ThreadsScreenTabs, JSX.Element> = {

@@ -79,10 +79,10 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
         ? `Admin/${user.workspaceRoles[1]}`
         : user.workspaceRoles[1]
       : user?.workspaceRoles?.length > 0 && user?.workspaceRoles[0] === 'adm'
-      ? 'ADMIN'
-      : !isEmpty(user?.workspaceRoles)
-      ? user?.workspaceRoles[0]
-      : '';
+        ? 'ADMIN'
+        : !isEmpty(user?.workspaceRoles)
+          ? user?.workspaceRoles[0]
+          : '';
 
   const onProfileClick = () => {
     handleClose('profile');

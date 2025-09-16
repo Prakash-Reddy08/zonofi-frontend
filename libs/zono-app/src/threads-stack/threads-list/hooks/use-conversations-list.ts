@@ -23,7 +23,7 @@ export const useConversationsList = () => {
   const [fetchConversationsApi, conversationsApiResponse] =
     useLazyGetConversationsQuery();
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.CONVERSATIONS),
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CONVERSATIONS)
   );
   const { config, paginate, resetPageNo } = usePagination();
 
@@ -73,7 +73,7 @@ export const useConversationsList = () => {
     useCallback(() => {
       if (nextToken === 'stop') return;
       conversationsListApiCall();
-    }, [appliedFilters, nextToken]),
+    }, [appliedFilters, nextToken])
   );
 
   useFocusEffect(
@@ -85,10 +85,10 @@ export const useConversationsList = () => {
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.CONVERSATIONS,
-          }),
+          })
         );
       };
-    }, []),
+    }, [])
   );
 
   useEffect(() => {
@@ -120,8 +120,8 @@ export const useConversationsList = () => {
                 status: currentConversation.status,
                 metadata: currentConversation.metadata,
               }
-            : conv,
-        ),
+            : conv
+        )
       );
     }
   }, [currentConversation]);
@@ -130,7 +130,7 @@ export const useConversationsList = () => {
     paginate(
       conversationsApiResponse,
       conversationsApiResponse?.data?.data,
-      () => {},
+      () => {}
     );
   }, [conversationsApiResponse]);
 

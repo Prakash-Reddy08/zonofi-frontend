@@ -31,11 +31,11 @@ export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
   openAppliedFilters,
 }) => {
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.CONVERSATIONS),
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CONVERSATIONS)
   );
   const hasAppliedFilter = hasAppliedFilters(
     MobileSiftScreen.CONVERSATIONS,
-    appliedFilters,
+    appliedFilters
   );
 
   const appliedStartDate: Moment | null = useMemo(() => {
@@ -46,7 +46,7 @@ export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
   const today: Moment = useMemo(() => moment().startOf('day'), []);
   const yesterday: Moment = useMemo(
     () => moment().subtract(1, 'day').startOf('day'),
-    [],
+    []
   );
 
   const dateRange = useMemo(() => {
@@ -66,12 +66,12 @@ export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
               filter: {
                 dateRange: DATE_RANGE_FILTER_STATES[DateRangeKeys.Today],
               },
-            }),
+            })
           );
           dispatch(
             updateMobileAppliedFiltersByScreen({
               screen: MobileSiftScreen.CONVERSATIONS,
-            }),
+            })
           );
         },
         isSelected: isToday,
@@ -87,12 +87,12 @@ export const ConversationFilterComp: React.FC<ConversationFilterCompProps> = ({
               filter: {
                 dateRange: DATE_RANGE_FILTER_STATES[DateRangeKeys.Yesterday],
               },
-            }),
+            })
           );
           dispatch(
             updateMobileAppliedFiltersByScreen({
               screen: MobileSiftScreen.CONVERSATIONS,
-            }),
+            })
           );
         },
         isSelected: isYesterday,

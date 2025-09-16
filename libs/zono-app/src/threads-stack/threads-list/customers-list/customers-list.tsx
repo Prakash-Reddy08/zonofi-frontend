@@ -35,12 +35,12 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS),
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS)
   );
 
   const isSalesList = useMemo(
     () => loggedInUser === 'sales' && !isUndefined(teamMemberId),
-    [teamMemberId, loggedInUser],
+    [teamMemberId, loggedInUser]
   );
 
   const onRefresh = useCallback(() => {
@@ -73,7 +73,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   useFocusEffect(
     useCallback(() => {
       getData({ refresh: true });
-    }, [isFilterApplied, appliedFilters, pageNo]),
+    }, [isFilterApplied, appliedFilters, pageNo])
   );
 
   useEffect(() => {

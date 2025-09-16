@@ -248,8 +248,8 @@ export const ProductsScreen: React.FC = () => {
               getProductStatus && getProductStatus.length > 0
                 ? ''
                 : searchActive
-                ? 'products-screen-header-padded'
-                : ''
+                  ? 'products-screen-header-padded'
+                  : ''
             } `}
           >
             <CustomHeader
