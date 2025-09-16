@@ -34,6 +34,15 @@ interface GrowDashboardCustomerCardProps {
     customerId: string;
     toDifferentFunnel?: boolean;
   }) => Promise<void>;
+  fetchMoreConversations?: ({
+    customerId,
+    groupId,
+    lastMessageAt,
+  }: {
+    groupId: string;
+    customerId: string;
+    lastMessageAt: string;
+  }) => Promise<void>;
 }
 
 export const GrowDashboardCustomerCard: React.FC<
@@ -47,6 +56,7 @@ export const GrowDashboardCustomerCard: React.FC<
   groupId,
   isAutomatedGroup = false,
   onMoveCustomerToDifferentGroup,
+  fetchMoreConversations,
 }) => {
   const draggableId = data.id || data.customerId;
   const navigate = useNavigate();
@@ -150,17 +160,29 @@ export const GrowDashboardCustomerCard: React.FC<
                   );
                 }
               )}
-              {Boolean(
-                groupCustomerMetadata?.[groupId || ''][data.id]?.nextCursor
-                  ?.lastMessageAt
-              ) &&
-              !groupCustomerMetadata?.[groupId || ''][data.id]
+              {groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.hasMore &&
+              groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.nextCursor?.lastMessageAt &&
+              !groupCustomerMetadata?.[groupId || ''][data.customerId]
                 ?.isFetchingNew ? (
-                <div className="grow-dashboard-customer-card-bottom-show-more">
+                <div
+                  className="grow-dashboard-customer-card-bottom-show-more seller-font-size-medium"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fetchMoreConversations?.({
+                      customerId: data.customerId,
+                      groupId: groupId || '',
+                      lastMessageAt:
+                        groupCustomerMetadata?.[groupId || ''][data.customerId]
+                          ?.nextCursor?.lastMessageAt,
+                    });
+                  }}
+                >
                   <img src={SHARED_SVGS.ArrowDownBlue} width={12} alt="" />
                   Show More
                 </div>
-              ) : groupCustomerMetadata?.[groupId || ''][data.id]
+              ) : groupCustomerMetadata?.[groupId || ''][data.customerId]
                   ?.isFetchingNew ? (
                 <div className="grow-dashboard-customer-card-bottom-loading">
                   <LoadingSpinner size={'small'} color="#32A7E8" />
