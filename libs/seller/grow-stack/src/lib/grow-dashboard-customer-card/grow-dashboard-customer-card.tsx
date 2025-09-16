@@ -151,7 +151,11 @@ export const GrowDashboardCustomerCard: React.FC<
                           conversation?.lastMessage ||
                           ''
                         }
-                        status={conversation?.metadata?.status || ''}
+                        status={
+                          conversation?.metadata?.status ||
+                          conversation?.status ||
+                          ''
+                        }
                         tags={conversation?.metadata?.tags || []}
                         assignedTo={conversation?.metadata?.assignedTo || []}
                         lastMessagedAt={conversation?.lastMessageAt || ''}
