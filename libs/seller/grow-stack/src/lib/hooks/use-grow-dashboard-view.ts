@@ -117,12 +117,29 @@ export const useGrowDashboardView = ({
       pageSize,
       pageNo,
       append = false,
+      numberOfCustomers,
     }: {
       groupId: string;
       pageSize?: number;
       pageNo?: number;
       append?: boolean;
+      numberOfCustomers?: number;
     }) => {
+      if (typeof numberOfCustomers === 'number' && numberOfCustomers === 0) {
+        setGroupMembersData((prev) => ({
+          ...prev,
+          [groupId]: [],
+        }));
+        setGroupMetadata((prev) => ({
+          ...prev,
+          [groupId]: {
+            ...prev[groupId],
+            isLoading: false,
+            isFetchingNew: false,
+          },
+        }));
+        return;
+      }
       setGroupMetadata((prev) => ({
         ...prev,
         [groupId]: {
@@ -225,9 +242,12 @@ export const useGrowDashboardView = ({
   // Fetch all group members when groups are loaded
   const fetchAllGroupMembers = useCallback(
     async (groups: CustomerFunnelGroups[]) => {
-      const fetchPromises = groups
-        ?.filter((group) => group.stats.total_customers > 0)
-        .map((group) => fetchGroupMembers({ groupId: group.id }));
+      const fetchPromises = groups.map((group) =>
+        fetchGroupMembers({
+          groupId: group.id,
+          numberOfCustomers: group.stats?.total_customers,
+        })
+      );
       await Promise.all(fetchPromises);
     },
     [fetchGroupMembers]

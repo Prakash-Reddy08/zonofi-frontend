@@ -4,6 +4,8 @@ import './grow-dashboard-init-view.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useInitialzeFunnelMutation } from '@zonofi/seller-rtk-store';
+import GrowDashboardInitViewData from './grow-dashboard-init-view-data';
+import { ZoToast } from '@zonofi/zo-components';
 
 interface GrowDashboardInitViewProps {
   initalizeFunnels: () => void;
@@ -19,6 +21,16 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
   const [popupStep, setPopupStep] = useState<'funnels' | 'loading' | 'success'>(
     'funnels'
   );
+
+  const [toastState, setToastState] = useState<{
+    message: string;
+    type: 'success' | 'failure' | undefined;
+    isOpen: boolean;
+  }>({
+    message: '',
+    type: 'success',
+    isOpen: false,
+  });
 
   const handleOpenPopup = () => {
     setOpenPopup(true);
@@ -37,6 +49,11 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
     } else if (initalizeFunnelsAPIResponse.isSuccess) {
       timer = setTimeout(() => {
         setPopupStep('success');
+        setToastState({
+          message: 'Default ZoGrow board funnel sequence saved successfully!',
+          type: 'success',
+          isOpen: true,
+        });
       }, 5000);
     } else if (initalizeFunnelsAPIResponse.isError) {
       setPopupStep('funnels');
@@ -64,14 +81,14 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
         </div>
       </div>
       <div className="defaultFunnelSec">
-        <img className="bgImg" src={SHARED_PNGS.GrowDashboardInitViewBgImage} />
+        <GrowDashboardInitViewData />
         <div className="setUpYourFunnel">
           <div className="dataSection">
             <span className="icon">
               <img src={SHARED_SVGS.SetupDefaultFunelIcon} alt="" />
             </span>
             <span className="title primary-font-bold">
-              Setup you preferred default Funnel
+              Setup your preferred default Funnel
             </span>
             <span className="desc">
               Track leads, manage sales, and handle conversations — all in one
@@ -98,6 +115,14 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
           <div className={`popup-content ${popupStep}`}>
             {popupStep === 'funnels' && (
               <>
+                <button className="popup-close-btn" onClick={handleClosePopup}>
+                  <img
+                    src={SHARED_SVGS.CloseIconNew}
+                    alt="Close popup"
+                    width={20}
+                    height={20}
+                  />
+                </button>
                 <h2 className="popup-title">Setup Default Funnels</h2>
                 <ul className="popup-list">
                   {[
@@ -218,6 +243,13 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
           </div>
         </div>
       )}
+      <ZoToast
+        toastMessage={toastState.message}
+        displayToast={toastState.isOpen}
+        type={toastState.type}
+        toastTime={3}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };
