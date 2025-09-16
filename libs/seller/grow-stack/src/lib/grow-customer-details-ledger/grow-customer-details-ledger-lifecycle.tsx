@@ -12,7 +12,8 @@ import { MoveLifecycleModal } from '../components';
 
 export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
   customerData: CustomerSearchResponse;
-}> = ({ customerData }) => {
+  refreshCustomerData: () => void;
+}> = ({ customerData, refreshCustomerData }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [funnelGroups, setFunnelGroups] = useState<
@@ -96,6 +97,7 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
   useEffect(() => {
     if (moveCustomerToDifferentGroupAPIResponse.isSuccess) {
       setShowWarning(false);
+      refreshCustomerData();
     }
   }, [moveCustomerToDifferentGroupAPIResponse]);
   return (
