@@ -42,6 +42,8 @@ export const AutoCompleteInput: React.FC<{
     setVal(inputVal);
   }, [inputVal]);
 
+  console.log('val: ', val);
+
   if (isUpdatingVal) {
     return (
       <Skeleton
@@ -65,7 +67,7 @@ export const AutoCompleteInput: React.FC<{
       onOpen={onOpen}
       isOptionEqualToValue={(option, value) => option.val === value.val}
       onChange={onChange}
-      onBlurCapture={(xx) => {
+      onBlurCapture={() => {
         onBlur(val?.map((v) => v?.val));
       }}
       getOptionLabel={(option) => option.label}
@@ -125,6 +127,15 @@ export const AutoCompleteInput: React.FC<{
             key={option.val}
             label={option.label}
             size="small"
+            onDelete={() => {
+              onBlur(
+                val
+                  ?.filter((i) => {
+                    return i?.val !== option?.val;
+                  })
+                  ?.map((v) => v?.val)
+              );
+            }}
             sx={{
               borderRadius: '4px',
               height: 20,

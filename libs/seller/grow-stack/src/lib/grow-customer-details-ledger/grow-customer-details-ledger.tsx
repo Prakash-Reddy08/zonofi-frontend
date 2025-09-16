@@ -23,16 +23,11 @@ export const GrowCustomerDetailsLedger: React.FC<{
   updateCustomerDetails,
   refreshCustomerData,
 }) => {
-  const {
-    ledgerMap,
-    infoMap,
-    assignedInfoMap,
-    isLoadingLedger,
-    onSelectTeamMember,
-  } = useGrowCustomerDetailsLedger({
-    customerData,
-    refreshCustomerData,
-  });
+  const { ledgerMap, infoMap, assignedInfoMap, isLoadingLedger } =
+    useGrowCustomerDetailsLedger({
+      customerData,
+      refreshCustomerData,
+    });
 
   const handleAddRoute = () => {};
 

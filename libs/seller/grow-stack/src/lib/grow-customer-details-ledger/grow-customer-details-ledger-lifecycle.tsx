@@ -9,11 +9,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { MoveLifecycleModal } from '../components';
+import { useSearchParams } from 'react-router-dom';
 
 export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
   customerData: CustomerSearchResponse;
   refreshCustomerData: () => void;
 }> = ({ customerData, refreshCustomerData }) => {
+  const [params] = useSearchParams();
+  const customerId = params?.get('id');
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [funnelGroups, setFunnelGroups] = useState<
@@ -92,14 +96,13 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
     }
   }, [fetchFunnelsAPIResponse]);
 
-  console.log('funnelGroups: ', funnelGroups);
-  console.log('selectedGroup: ', selectedGroup);
   useEffect(() => {
     if (moveCustomerToDifferentGroupAPIResponse.isSuccess) {
       setShowWarning(false);
       refreshCustomerData();
     }
   }, [moveCustomerToDifferentGroupAPIResponse]);
+
   return (
     <>
       <div className="grow-customer-details-ledger-lifecycle">
@@ -151,7 +154,7 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
         onMoveClick={() => {
           moveCustomerToDifferentGroupAPI({
             body: {
-              customerIds: [customerData.id],
+              customerIds: [customerId || customerData?.inviteId],
               fromGroupId: currentGroup.id,
               toGroupId: selectedGroup?.id || '',
             },
