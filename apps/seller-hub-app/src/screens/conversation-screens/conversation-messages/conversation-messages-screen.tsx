@@ -16,8 +16,10 @@ import {
   dispatch,
   getChannel,
   getCurrentConversation,
+  getSellerWorkspaceId,
   updateCurrentConversation,
   useAppSelector,
+  useLazyGetConversationsQuery,
 } from '@zonofi/zono-money-store';
 
 export const ConversationMessagesScreen: React.FC = () => {
@@ -26,14 +28,29 @@ export const ConversationMessagesScreen: React.FC = () => {
   const conversationId = params['conversationId'] ?? '';
   const currentConversation = useAppSelector(getCurrentConversation);
   const channel = useAppSelector(getChannel);
+  const [fetchConversations, conversationsResponse] =
+    useLazyGetConversationsQuery();
+  const workspaceId = useAppSelector(getSellerWorkspaceId);
 
   useEffect(() => {
     console.log('currentConversation', currentConversation);
     if (conversationId !== currentConversation?.conversationId) {
-      dispatch(updateCurrentConversation(null));
-      navigate(-1);
+      fetchConversations({
+        sellerWorkspaceId: workspaceId,
+        conversationId,
+        limit: 1,
+      });
     }
   }, [conversationId, currentConversation]);
+
+  useEffect(() => {
+    if (conversationsResponse.isSuccess && conversationsResponse.data?.data) {
+      const conversation = Array.isArray(conversationsResponse.data.data[0])
+        ? conversationsResponse.data.data[0][0]
+        : conversationsResponse.data.data[0];
+      dispatch(updateCurrentConversation(conversation));
+    }
+  }, [conversationsResponse]);
 
   const { messages, isLoading, handleSendMsg, oldestFirst, setOldestFirst } =
     useGetConversationMessageList({

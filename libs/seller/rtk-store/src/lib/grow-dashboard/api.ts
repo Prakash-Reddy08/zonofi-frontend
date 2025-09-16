@@ -5,9 +5,13 @@ import {
   CustomerFunnelGroupsRequest,
   CustomerFunnelGroupsResponse,
   UpdateCustomerFunnelGroupRequest,
+  UpdateCustomerFunnelGroupResponse,
+  GetAvailableGroupsResponse,
+  GetAvailableGroupsRequest,
+  InitalizeFunnelsRequest,
 } from './model';
 
-export const groupDashboardApi = Api.injectEndpoints({
+export const growDashboardApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getCustomerFunnels: builder.query<
       CustomerFunnelResponse,
@@ -16,7 +20,7 @@ export const groupDashboardApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId } = arg;
         return {
-          url: `/hub/orgs/api/customer-funnel/workspace/${sellerWorkspaceId}`,
+          url: `/hub/orgs/api/workspaces/${sellerWorkspaceId}/funnels`,
           method: 'GET',
           params: arg,
         };
@@ -28,22 +32,55 @@ export const groupDashboardApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/orgs/api/customer-funnel/${arg.funnelId}/groups`,
+          url: `/hub/orgs/api/workspaces/${arg.sellerWorkspaceId}/funnels/groups`,
           method: 'GET',
           params: arg.params,
         };
       },
     }),
+    // getFunnelGroupCustomerConversations: builder.query<
+    //   FunnelGroupCustomerConversationsResponse,
+    //   FunnelGroupCustomerConversationsRequest
+    // >({
+    //   query(arg) {
+    //     return {
+    //       url: `/api/v1/workspaces/${arg.sellerWorkspaceId}/conversations`,
+    //       method: 'GET',
+    //       params: arg.params,
+    //     };
+    //   },
+    // }),
     updateCustomerFunnelGroup: builder.mutation<
-      any,
+      UpdateCustomerFunnelGroupResponse,
       UpdateCustomerFunnelGroupRequest
     >({
       query(arg) {
         return {
-          url: `/hub/orgs/api/customer-funnel/${arg.funnelId}/groups`,
-          method: 'POST',
+          url: `/hub/orgs/api/workspaces/${arg.params.sellerWorkspaceId}/funnels`,
+          method: 'PUT',
           params: arg.params,
           body: arg.body,
+        };
+      },
+    }),
+    getAvailableGroups: builder.query<
+      GetAvailableGroupsResponse,
+      GetAvailableGroupsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/workspaces/${arg.params.sellerWorkspaceId}/funnels/${arg.funnelId}/available-groups`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    initialzeFunnel: builder.mutation<any, InitalizeFunnelsRequest>({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/workspaces/${arg.params.sellerWorkspaceId}/funnels/initialize`,
+          method: 'POST',
+          params: arg.params,
         };
       },
     }),
@@ -54,4 +91,7 @@ export const {
   useLazyGetCustomerFunnelsQuery,
   useLazyGetCustomerFunnelGroupsQuery,
   useUpdateCustomerFunnelGroupMutation,
-} = groupDashboardApi;
+  useLazyGetAvailableGroupsQuery,
+  // useLazyGetFunnelGroupCustomerConversationsQuery,
+  useInitialzeFunnelMutation,
+} = growDashboardApi;

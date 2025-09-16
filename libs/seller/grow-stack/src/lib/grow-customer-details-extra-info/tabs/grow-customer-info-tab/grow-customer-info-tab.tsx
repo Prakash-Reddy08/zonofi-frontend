@@ -1,0 +1,241 @@
+import { Skeleton, Switch } from '@mui/material';
+import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
+import { ZoButton, ZoSwitch } from '@zonofi/zo-components';
+import { isBoolean } from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useGrowCustomerInfoTab } from './use-grow-customer-info-tab';
+
+export const GrowCustomerInfoTab: React.FC<{
+  customerData: CustomerSearchResponse;
+  updateCustomerDetails: (key: string, val: any) => void;
+  isLoading: boolean;
+  isLoadingSave: boolean;
+  onSave: () => void;
+  setShippingAddressSameAsPhysical: () => void;
+}> = ({
+  customerData,
+  updateCustomerDetails,
+  isLoading,
+  onSave,
+  isLoadingSave,
+  setShippingAddressSameAsPhysical,
+}) => {
+  const [params] = useSearchParams();
+  const customerId = params?.get('id');
+
+  const {
+    onBlur,
+    otherDetails1,
+    otherDetails2,
+    physicalAddress,
+    shippingAddress,
+    showShippingAddress,
+    setShowShippingAddress,
+  } = useGrowCustomerInfoTab({
+    customerData,
+    updateCustomerDetails,
+  });
+
+  console.log('customerData: ', customerData);
+
+  return (
+    <div className="grow-customer-details-info-tab">
+      <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color">
+        Other Details
+      </span>
+      <div className="grow-customer-details-divider" />
+      <div className="grow-customer-details-info-tab-container">
+        <div className="grow-customer-details-info-column">
+          {otherDetails1?.map((i) => {
+            return (
+              <div className="grow-customer-details-info-column-container">
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black grow-customer-details-info-column-span">
+                  {i?.label}
+                </span>
+                <Input
+                  inputVal={i?.value?.toString()}
+                  name={i?.name}
+                  type={i?.type}
+                  disabled={i?.disabled}
+                  onBlur={onBlur}
+                  isLoading={isLoading}
+                  maxLength={i?.name === 'phone2' ? 10 : undefined}
+                />
+              </div>
+            );
+          })}
+        </div>
+        <div className="grow-customer-details-info-column">
+          {otherDetails2?.map((i) => {
+            if (i?.name === 'isActive' && isBoolean(i?.value)) {
+              return (
+                <div className="grow-customer-details-info-column-container">
+                  <span className="primary-font-semibold seller-font-size-regular  grow-customer-details-info-column-span">
+                    {i?.label}
+                  </span>
+                  <Switch
+                    checked={i?.value}
+                    onChange={() => onBlur('isActive', i?.value)}
+                  />
+                </div>
+              );
+            }
+            return (
+              <div>
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+                  {i?.label}
+                </span>
+                <Input
+                  inputVal={i?.value?.toString()}
+                  name={i?.name}
+                  disabled={false}
+                  onBlur={onBlur}
+                  isLoading={isLoading}
+                  maxLength={i?.name === 'phone2' ? 10 : undefined}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <span className="primary-font-semibold seller-font-size-regular grow-customer-details-grey-color">
+        Address
+      </span>
+      <div className="grow-customer-details-divider" />
+      <span className="primary-font-semibold seller-font-size-small grow-customer-details-info-row">
+        <ZoSwitch
+          checked={!showShippingAddress}
+          color="#32A7E8"
+          onClick={() => {
+            setShowShippingAddress((prev) => {
+              if (prev === false) {
+                return true;
+              } else {
+                setShippingAddressSameAsPhysical();
+                return false;
+              }
+            });
+          }}
+        />
+        <span className="grow-customer-details-info-row-span">
+          Shipping address is same as physical address
+        </span>
+      </span>
+      <div className="grow-customer-details-info-tab-container">
+        <div className="grow-customer-details-info-column">
+          <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+            Physical Address
+          </span>
+          {physicalAddress?.map((i) => {
+            return (
+              <div className="grow-customer-details-info-column-container">
+                <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+                  {i.label}
+                </span>
+                <Input
+                  inputVal={i?.value?.toString()}
+                  name={i?.name}
+                  disabled={i?.disabled}
+                  onBlur={(key, val) => {
+                    if (key === 'address1' || key === 'address2') {
+                      onBlur(key, val, key);
+                    } else if (key === 'name') {
+                      onBlur(key, val, 'stateDetails');
+                    } else onBlur(key, val);
+                  }}
+                  isLoading={isLoading}
+                />
+              </div>
+            );
+          })}
+        </div>
+        {showShippingAddress && (
+          <div className="grow-customer-details-info-column">
+            <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+              Shipping Address
+            </span>
+            {shippingAddress?.map((i) => {
+              return (
+                <div className="grow-customer-details-info-column-container">
+                  <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+                    {i.label}
+                  </span>
+                  <Input
+                    inputVal={i?.value?.toString()}
+                    name={i?.name}
+                    disabled={false}
+                    onBlur={(key, val) => onBlur(key, val, 'shippingAddress')}
+                    isLoading={isLoading}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      <div className="grow-customer-details-info-tab-footer">
+        <ZoButton
+          onClick={onSave}
+          label={'Save Changes'}
+          variant="primary"
+          size="small"
+          isLoading={isLoadingSave}
+        />
+      </div>
+    </div>
+  );
+};
+
+const Input = ({
+  inputVal,
+  disabled = false,
+  name,
+  minWidth,
+  onBlur,
+  isLoading,
+  maxLength,
+  type,
+}: {
+  name: string;
+  inputVal: string;
+  onBlur: (key: string, val: string) => void;
+  disabled?: boolean;
+  minWidth?: number;
+  isLoading: boolean;
+  maxLength?: number;
+  type?: string;
+}) => {
+  const [val, setVal] = useState('');
+
+  useEffect(() => {
+    if (inputVal) {
+      setVal(inputVal);
+    }
+  }, [inputVal]);
+
+  if (isLoading) {
+    return (
+      <Skeleton
+        animation="wave"
+        variant="text"
+        width={170}
+        height={16}
+        sx={{ padding: '3px 0' }}
+      />
+    );
+  }
+
+  return (
+    <input
+      value={val}
+      name={name}
+      type={type}
+      disabled={disabled}
+      maxLength={maxLength}
+      onChange={(e) => setVal(e?.target?.value)}
+      onBlur={(e) => onBlur(name, e?.target?.value)}
+      className="primary-font-regular seller-font-size-regular  grow-customer-details-info-column-input"
+    />
+  );
+};

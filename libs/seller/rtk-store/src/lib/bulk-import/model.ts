@@ -928,7 +928,8 @@ export const codeToMaster = {
   Invoice: 'INVOICE_INBOUND',
   Ledger: 'LEDGER_DETAILS',
   PriceList: 'PRICE_LIST',
-  Order: 'CART_INBOUND',
+  Cart: 'CART_INBOUND',
+  Order: 'ORDER_INBOUND',
   Cfa: 'CFA_MASTER',
   BeatPlan: 'BEATPLAN_MASTER',
   Division: 'DIVISION_MASTER',
@@ -991,6 +992,10 @@ export interface UpdateErpSyncSettingsRequest {
     };
     priceLevel?: string;
     includeProductCategories?: boolean;
+    orderStatus?: {
+      Approved: boolean;
+      SubmittedByCustomer: boolean;
+    };
   };
 }
 
@@ -1007,6 +1012,10 @@ export interface GetErpSyncSettingResponse {
     syncType: string;
     filesPath: string;
     frequency: string;
+  };
+  orderStatus: {
+    Approved: boolean;
+    SubmittedByCustomer: boolean;
   };
   priceLevel: string;
   erpSystemCode: string;

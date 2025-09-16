@@ -8,11 +8,11 @@ import { useSearchParams } from 'react-router-dom';
 
 export const MessageBotsSetting: React.FC = () => {
   const [params] = useSearchParams();
-  const botId = params.get('id');
+  const IsWelcomeBot = params.get('intent');
 
   const isWelcomeBot = useMemo(() => {
-    return botId === 'welcome';
-  }, [botId]);
+    return IsWelcomeBot === 'welcome';
+  }, [IsWelcomeBot]);
 
   if (isWelcomeBot) {
     return <MessageBotsWelcomeSetting />;

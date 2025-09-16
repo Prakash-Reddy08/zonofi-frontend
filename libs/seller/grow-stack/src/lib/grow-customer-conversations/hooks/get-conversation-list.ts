@@ -1,0 +1,225 @@
+import {
+  ConversationData,
+  ConversationStatusGroup,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetConversationsQuery,
+  useLazyGetConversationStatusesQuery,
+} from '@zonofi/seller-rtk-store';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  useCustomDateRange,
+  useTokenizedPaginatedList,
+  useUrlDateRange,
+} from '.';
+import { ChipDataItem, ChipFilterSection } from '../types';
+// import moment from 'moment';
+// import { getTextFromRange } from '../helpers';
+
+export const StatusClassMap: Record<string, string> = {
+  [ConversationStatusGroup.OPEN]: 'open',
+  [ConversationStatusGroup.INPROGRESS]: 'in-progress',
+  [ConversationStatusGroup.CLOSED]: 'closed',
+};
+
+const CONVERSATION_FILTERS: ChipDataItem[] = [
+  { id: '', value: 'All', selected: true },
+  { id: 'assigned', value: 'Assigned To Me', selected: false },
+  { id: ConversationStatusGroup.OPEN, value: 'Open', selected: false },
+  {
+    id: ConversationStatusGroup.INPROGRESS,
+    value: 'In Progress',
+    selected: false,
+  },
+  { id: ConversationStatusGroup.CLOSED, value: 'Closed', selected: false },
+];
+
+export const useGetConversationList = ({
+  customerId,
+}: {
+  customerId: string;
+}) => {
+  const [fetchConversations, conversationsResponse] =
+    useLazyGetConversationsQuery();
+  const [fetchClosedConversations, closedConversationsResponse] =
+    useLazyGetConversationsQuery();
+
+  const [fetchStatuses] = useLazyGetConversationStatusesQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [appliedStatus, setAppliedStatus] = useState<string>('');
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+  const { applyNewDateRange } = useCustomDateRange();
+
+  const [conversations, setConversations] = useState<ConversationData[]>([]);
+  const [closedConversations, setClosedConversations] = useState<
+    ConversationData[]
+  >([]);
+  const [filterPage, setFilterPage] = useState<string>();
+  const [showFilter, setShowFilter] = useState(false);
+
+  const getConversations = useCallback(
+    ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
+      fetchConversations({
+        sellerWorkspaceId: workspaceId,
+        limit: pageSize,
+        lastMessageAt: nextToken,
+        // startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
+        //   .startOf('day')
+        //   .toISOString(),
+        // endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
+        //   .add(1, 'days')
+        //   .startOf('day')
+        //   .toISOString(),
+        ...(appliedStatus === ''
+          ? ''
+          : appliedStatus === 'assigned'
+          ? { assignedToMe: true }
+          : { category: appliedStatus }),
+        customerId: customerId,
+      });
+    },
+    [appliedStatus, appliedDateRange, customerId]
+  );
+  const getClosedConversations = useCallback(
+    ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {
+      fetchClosedConversations({
+        sellerWorkspaceId: workspaceId,
+        limit: pageSize,
+        lastMessageAt: nextToken,
+        // startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
+        //   .startOf('day')
+        //   .toISOString(),
+        // endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
+        //   .add(1, 'days')
+        //   .startOf('day')
+        //   .toISOString(),
+
+        category: 'Close',
+        customerId: customerId,
+      });
+    },
+    [appliedDateRange, customerId]
+  );
+
+  useEffect(() => {
+    setConversations(conversationsResponse.data?.data ?? []);
+    setClosedConversations(closedConversationsResponse.data?.data ?? []);
+  }, [conversationsResponse.data, closedConversationsResponse.data]);
+
+  useEffect(() => {
+    fetchStatuses({ sellerWorkspaceId: workspaceId });
+  }, []);
+
+  const {
+    data: conversationsData,
+    lastItemRef,
+    isPageLoading,
+    loadMoreData,
+    nextToken,
+    currentToken,
+    hasMoreData,
+  } = useTokenizedPaginatedList<ConversationData>({
+    fetchDataApiCall: getConversations,
+    apiResponseData: conversations,
+    isLoading: conversationsResponse.isLoading,
+    uniqueKey: 'conversationId',
+    dependencies: [
+      appliedStatus,
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
+    ],
+    isError: conversationsResponse.isError,
+    nextToken: conversationsResponse.data?.pagination?.nextCursor
+      ? conversationsResponse.data?.pagination?.nextCursor?.lastMessageAt
+      : 'stop',
+  });
+
+  const {
+    data: closedConversationsData,
+    lastItemRef: lastItemRefClosed,
+    isPageLoading: isPageLoadingClosed,
+    loadMoreData: loadMoreDataClosed,
+    nextToken: nextTokenClosed,
+    currentToken: currentTokenClosed,
+    hasMoreData: hasMoreDataClosed,
+  } = useTokenizedPaginatedList<ConversationData>({
+    fetchDataApiCall: getClosedConversations,
+    apiResponseData: closedConversations,
+    isLoading: closedConversationsResponse.isLoading,
+    uniqueKey: 'conversationId',
+    dependencies: [
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
+    ],
+    isError: closedConversationsResponse.isError,
+    nextToken: closedConversationsResponse.data?.pagination?.nextCursor
+      ? closedConversationsResponse.data?.pagination?.nextCursor?.lastMessageAt
+      : 'stop',
+  });
+
+  const updateConversations = (data: ConversationData) => {
+    const updated = conversations.map((item) =>
+      item.conversationId === data.conversationId ? data : item
+    );
+    setConversations(updated);
+
+    const updatedClosed = closedConversations.map((item) =>
+      item.conversationId === data.conversationId ? data : item
+    );
+    setClosedConversations(updatedClosed);
+  };
+
+  const chipFilters: ChipFilterSection[] = useMemo(
+    () => [
+      {
+        items: CONVERSATION_FILTERS.map((x) => ({
+          ...x,
+          selected: appliedStatus === x.id,
+        })),
+        onItemPress: ({ id }: { id: string }) => setAppliedStatus(id),
+      },
+    ],
+    [appliedStatus]
+  );
+
+  console.log(
+    'currentToken, nextToken',
+    { currentToken, nextToken },
+    ' currentTokenClosed, nextTokenClosed',
+    { currentTokenClosed, nextTokenClosed }
+  );
+
+  return {
+    conversationsData,
+    closedConversationsData,
+    lastItemRef,
+    lastItemRefClosed,
+    isPageLoading,
+    isPageLoadingClosed,
+    isLoading:
+      conversationsResponse.isUninitialized ||
+      conversationsResponse.isFetching ||
+      conversationsResponse.isLoading,
+    isLoadingClosed:
+      closedConversationsResponse.isUninitialized ||
+      closedConversationsResponse.isFetching ||
+      closedConversationsResponse.isLoading,
+    updateConversations,
+    chips: chipFilters,
+    appliedDateRange,
+    applyNewDateRange,
+    filterPage,
+    setFilterPage,
+    showFilter,
+    setShowFilter,
+    loadMoreData,
+    hasMoreData:
+      conversationsResponse?.data?.pagination?.nextCursor?.lastMessageAt !==
+        currentToken && (conversationsResponse?.data?.data || [])?.length >= 20,
+    loadMoreDataClosed,
+    hasMoreDataClosed:
+      closedConversationsResponse?.data?.pagination?.nextCursor
+        ?.lastMessageAt !== currentTokenClosed &&
+      (closedConversationsResponse?.data?.data || [])?.length >= 20,
+  };
+};

@@ -1414,6 +1414,8 @@ export default class App {
           isSyncLedger,
           isSyncCfa,
           isSyncDivisions,
+          isSyncTrialBalance,
+          isSyncOrderInbound,
         } = savedPreferences?.settings || {};
 
         const masterSyncMap = {
@@ -1424,6 +1426,8 @@ export default class App {
           LEDGER_DETAILS: isSyncLedger,
           CFA_MASTER: isSyncCfa,
           DIVISION_MASTER: isSyncDivisions,
+          TRIALBALANCE_MASTER: isSyncTrialBalance,
+          ORDER_INBOUND: isSyncOrderInbound,
         };
 
         for (const file of allFiles) {
@@ -1437,6 +1441,8 @@ export default class App {
           const isLedgerFile = /ledger/i.test(file);
           const isCfaFile = /cfa/i.test(file);
           const isDivisionFile = /division/i.test(file);
+          const isTrialBalanceFile = /trial[_ ]?balance/i.test(file);
+          const isSyncOrderInboundFile = /order[_ ]?inbound/i.test(file);
 
           const shouldIncludeFile =
             (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
@@ -1445,7 +1451,9 @@ export default class App {
             (masterSyncMap['INVOICE_INBOUND'] && isInvoiceFile) ||
             (masterSyncMap['LEDGER_DETAILS'] && isLedgerFile) ||
             (masterSyncMap['CFA_MASTER'] && isCfaFile) ||
-            (masterSyncMap['DIVISION_MASTER'] && isDivisionFile);
+            (masterSyncMap['DIVISION_MASTER'] && isDivisionFile) ||
+            (masterSyncMap['TRIALBALANCE_MASTER'] && isTrialBalanceFile) ||
+            (masterSyncMap['ORDER_INBOUND'] && isSyncOrderInboundFile);
 
           if (!shouldIncludeFile) continue;
 
@@ -1518,6 +1526,8 @@ export default class App {
           isSyncLedger: savedPreferences?.settings?.isSyncLedger,
           isSyncCfa: savedPreferences?.settings?.isSyncCfa,
           isSyncDivisions: savedPreferences?.settings?.isSyncDivisions,
+          isSyncTrialBalance: savedPreferences?.settings?.isSyncTrialBalance,
+          isSyncOrderInbound: savedPreferences?.settings?.isSyncOrderInbound,
           isAll: savedPreferences?.settings?.isAll,
         };
 
@@ -1534,21 +1544,23 @@ export default class App {
         }
 
         if (!filters.isAll) {
-          const keywordsMap = {
-            isSyncCustomer: ['customer', 'customers'],
-            isSyncProducts: ['product', 'products'],
-            isSyncPriceList: ['pricelist', 'pricelists'],
-            isSyncInvoices: ['invoice', 'invoices'],
-            isSyncLedger: ['ledger', 'ledgers'],
-            isSyncCfa: ['cfa', 'cfas'],
-            isSyncDivisions: ['division', 'divisions'],
+          const regexMap = {
+            isSyncCustomer: [/customers?/i],
+            isSyncProducts: [/products?/i],
+            isSyncPriceList: [/pricelists?/i],
+            isSyncInvoices: [/invoices?/i],
+            isSyncLedger: [/ledgers?/i],
+            isSyncCfa: [/cfas?/i],
+            isSyncDivisions: [/divisions?/i],
+            isSyncTrialBalance: [/trial[_\s-]?balance/i],
+            isSyncOrderInbound: [/order[_\s-]?inbound/i],
           };
 
           files = files.filter((file) => {
-            return Object.entries(keywordsMap).some(([filterKey, keywords]) => {
+            return Object.entries(regexMap).some(([filterKey, patterns]) => {
               return (
                 filters[filterKey] &&
-                keywords.some((kw) => file.toLowerCase().includes(kw))
+                patterns.some((pattern) => pattern.test(file))
               );
             });
           });
@@ -1598,7 +1610,6 @@ export default class App {
           try {
             renameSync(filePath, newPath);
             console.log(`Moved file: ${file} → ${newFileName}`);
-            console.log(`Hellloooooo file: ${file} → ${newFileName}`);
           } catch (error) {
             console.error(`Error moving file ${file}:`, error);
           }
@@ -2230,12 +2241,21 @@ export default class App {
       }
     }
 
+    function buildCronExpression(frequencyInMinutes: number): string {
+      const isMinuteSchedule = frequencyInMinutes < 60;
+      if (isMinuteSchedule) {
+        return `*/${frequencyInMinutes} * * * *`;
+      }
+      const frequencyInHours = Math.floor(frequencyInMinutes / 60);
+      return `0 */${frequencyInHours} * * *`;
+    }
+
     function initializeCronJobs(
       frequencyInMinutes: number,
       frequencyInHours: number
     ) {
       try {
-        const cronExpression = `0 */${frequencyInHours} * * *`;
+        const cronExpression = buildCronExpression(frequencyInMinutes);
 
         console.log(
           `Initializing cron job with frequency: ${frequencyInHours} hr for Tally`
@@ -2330,7 +2350,7 @@ export default class App {
       frequencyInHours: number
     ) {
       try {
-        const cronExpression = `0 */${frequencyInHours} * * *`;
+        const cronExpression = buildCronExpression(frequencyInMinutes);
 
         if (currentCronJobTallySalesOrder) {
           console.log(
@@ -2404,7 +2424,7 @@ export default class App {
       frequencyInMinutes: number,
       frequencyInHours: number
     ) {
-      const cronExpression = `0 */${frequencyInHours} * * *`;
+      const cronExpression = buildCronExpression(frequencyInMinutes);
 
       if (currentCronJobCustomSalesOrder) {
         console.log(
@@ -2465,7 +2485,7 @@ export default class App {
     }
 
     function initializeCronJobsSyncNow(frequencyInMinutes, frequencyInHours) {
-      const cronExpression = `0 */${frequencyInHours} * * *`;
+      const cronExpression = buildCronExpression(frequencyInMinutes);
 
       if (currentCronJobSyncNow) {
         console.log(

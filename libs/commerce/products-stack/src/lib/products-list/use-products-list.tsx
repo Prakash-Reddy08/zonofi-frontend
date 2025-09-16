@@ -14,6 +14,9 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CustomBeacon,
   Tooltip,
+  SegmentTag,
+  globalStyles,
+  SegmentTagsPopup,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -121,6 +124,7 @@ export const useProductsList = ({
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const [visibleTagsCount, setVisibleTagsCount] = useState(2);
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -143,6 +147,22 @@ export const useProductsList = ({
     isPopupOpen: false,
     id: 0,
   });
+
+  const updateVisibleTags = () => {
+    if (window.innerWidth < 1279) {
+      setVisibleTagsCount(1);
+    } else if (window.innerWidth >= 1280 && window.innerWidth <= 1479) {
+      setVisibleTagsCount(2);
+    } else {
+      setVisibleTagsCount(3);
+    }
+  };
+
+  useEffect(() => {
+    updateVisibleTags();
+    window.addEventListener('resize', updateVisibleTags);
+    return () => window.removeEventListener('resize', updateVisibleTags);
+  }, []);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -1264,6 +1284,12 @@ export const useProductsList = ({
 
   const getRowCellDataMap = (data: ProductVariants[]) => {
     return data.map((product, index) => {
+      const segments = product?.segments || [];
+
+      const visibleSegments = segments.slice(0, visibleTagsCount);
+
+      const moreSegments = segments.slice(visibleTagsCount);
+
       const productInACart =
         orderLines.find(
           (x: POLineData) => Number(x?.productVariantId) === product?.id
@@ -1357,15 +1383,15 @@ export const useProductsList = ({
                         ? SVGS.Checked
                         : SVGS.DefaultCheck,
 
-                    /**
-                         *   ? SVGS.CheckBoxGrey
-                          : categoryActionType === 'remove' &&
-                            product?.categories?.length === 0
-                            ? SVGS.CheckBoxGrey
-                            : selectedIds?.includes(product?.productVariantId)
-                              ? SVGS.Checked
-                              : SVGS.DefaultCheck,
-                         */
+                    // /**
+                    //      *   ? SVGS.CheckBoxGrey
+                    //       : categoryActionType === 'remove' &&
+                    //         product?.categories?.length === 0
+                    //         ? SVGS.CheckBoxGrey
+                    //         : selectedIds?.includes(product?.productVariantId)
+                    //           ? SVGS.Checked
+                    //           : SVGS.DefaultCheck,
+                    //      */
                   }}
                   style={{
                     height: 16,
@@ -1719,6 +1745,24 @@ export const useProductsList = ({
                 />
               ) : null}
             </div>
+          ) : null,
+          product?.segments && product?.segments?.length > 0 ? (
+            <>
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.alignItemsCenter,
+                  gap: '6px',
+                }}
+              >
+                {visibleSegments?.map((item, index) => (
+                  <SegmentTag key={index} mainText={item.segmentName} />
+                ))}
+                {moreSegments.length > 0 && (
+                  <SegmentTagsPopup tags={moreSegments} />
+                )}
+              </div>
+            </>
           ) : null,
         ],
         scheme: promotion?.promotion ?? 'N.A',

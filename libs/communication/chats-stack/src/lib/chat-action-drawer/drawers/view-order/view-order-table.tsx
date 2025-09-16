@@ -178,6 +178,7 @@ export const ViewOrderTable: React.FC<ViewOrderTableProps> = ({
               productVariantId={item?.productVariantId}
               assets={item?.assets}
               facets={item?.facetValues || []}
+              segments={item?.segments || []}
               discountDetails={
                 //@ts-ignore
                 BeforeConfirmedOrderStatuses.includes(status) &&

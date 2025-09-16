@@ -1,20 +1,64 @@
 import React from 'react';
 import './grow-dashboard-customer-card.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
-import { ALL_ROUTES, Chips, SHARED_SVGS } from '@zonofi/shared';
-import { CustomerGroupMember } from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES, LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
+import {
+  CustomerFunnelGroups,
+  CustomerGroupMember,
+} from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
+import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-conversation/grow-dashboard-customer-conversation';
+import { CustomerCardKebabMenu } from '../components/customer-card-kebab-menu/customer-card-kebab-menu';
+import {
+  GroupCustomerMetadata,
+  RemainingFunnelGroups,
+} from '../hooks/use-grow-dashboard-view';
 
 interface GrowDashboardCustomerCardProps {
   data: CustomerGroupMember;
   index: number;
+  groupsData?: CustomerFunnelGroups[];
+  remainingFunnelGroups?: RemainingFunnelGroups[];
+  groupCustomerMetadata?: GroupCustomerMetadata;
+  groupId?: string;
+  isAutomatedGroup?: boolean;
+  onMoveCustomerToDifferentGroup?: ({
+    sourceGroupId,
+    destinationGroupId,
+    customerId,
+    toDifferentFunnel,
+  }: {
+    sourceGroupId: string;
+    destinationGroupId: string;
+    customerId: string;
+    toDifferentFunnel?: boolean;
+  }) => Promise<void>;
+  fetchMoreConversations?: ({
+    customerId,
+    groupId,
+    lastMessageAt,
+  }: {
+    groupId: string;
+    customerId: string;
+    lastMessageAt: string;
+  }) => Promise<void>;
 }
 
 export const GrowDashboardCustomerCard: React.FC<
   GrowDashboardCustomerCardProps
-> = ({ data, index }) => {
-  const draggableId = data.id;
+> = ({
+  data,
+  index,
+  groupsData,
+  remainingFunnelGroups,
+  groupCustomerMetadata,
+  groupId,
+  isAutomatedGroup = false,
+  onMoveCustomerToDifferentGroup,
+  fetchMoreConversations,
+}) => {
+  const draggableId = data.id || data.customerId;
   const navigate = useNavigate();
 
   const goToDetails = () => {
@@ -24,20 +68,23 @@ export const GrowDashboardCustomerCard: React.FC<
   };
 
   return (
-    <Draggable draggableId={draggableId} index={index}>
+    <Draggable
+      draggableId={draggableId}
+      index={index}
+      isDragDisabled={isAutomatedGroup}
+    >
       {(provided, snapshot) => {
         const baseStyle = provided.draggableProps.style || {};
         const baseTransform = baseStyle.transform || '';
 
         const customTransform = snapshot.isDragging
-          ? `${baseTransform} rotate(-2deg)`
+          ? `${baseTransform} rotate(2deg)`
           : baseTransform;
         return (
           <div
             ref={provided.innerRef}
             {...provided.draggableProps}
             className="grow-dashboard-customer-card"
-            onClick={goToDetails}
             style={{
               ...provided.draggableProps.style,
               transform: customTransform,
@@ -46,47 +93,109 @@ export const GrowDashboardCustomerCard: React.FC<
                 : '1px solid #D9D9D9',
             }}
           >
-            <div
-              className="grow-dashboard-customer-card-top"
-              {...provided.dragHandleProps}
-            >
-              <div className="grow-dashboard-customer-card-top-channel-details">
-                <ZoAvatar
-                  title={data?.companyName || ''}
-                  variant={AvatarSizeVariants.SMALL}
+            {!isAutomatedGroup && (
+              <div className="grow-dashboard-customer-card-drag-handle">
+                <img
+                  src={SHARED_SVGS.DragHandleBlack}
+                  alt=""
+                  {...provided.dragHandleProps}
                 />
-                <div className="grow-dashboard-customer-card-top-channel-details-name primary-font-semibold">
-                  {data?.companyName || ''}
+              </div>
+            )}
+            <div className="grow-dashboard-customer-card-top">
+              <div className="grow-dashboard-customer-card-top-channel-details">
+                <div
+                  className="grow-dashboard-customer-card-top-channel-details-left"
+                  onClick={goToDetails}
+                >
+                  <ZoAvatar
+                    title={data?.name || ''}
+                    variant={AvatarSizeVariants.LARGE}
+                  />
+                  <div className="grow-dashboard-customer-card-top-channel-details-left-name primary-font-semibold">
+                    {data?.name || ''}
+                  </div>
                 </div>
+                {!isAutomatedGroup && (
+                  <CustomerCardKebabMenu
+                    currentGroupId={groupId}
+                    groupsData={groupsData || []}
+                    remainingFunnelGroups={remainingFunnelGroups || []}
+                    onMoveCustomerToDifferentGroup={(
+                      destinationGroupId,
+                      toDifferentFunnel
+                    ) => {
+                      onMoveCustomerToDifferentGroup?.({
+                        sourceGroupId: groupId || '',
+                        destinationGroupId,
+                        customerId: data.customerId,
+                        toDifferentFunnel,
+                      });
+                    }}
+                  />
+                )}
               </div>
             </div>
-            <div className="grow-dashboard-customer-card-bottom">
-              {data?.conversations?.map((conversation, conversationIndex) => {
-                return (
-                  <div
-                    key={conversationIndex}
-                    className="grow-dashboard-customer-card-bottom-chat-item"
-                  >
-                    <img src={SHARED_SVGS.ChatGrey} alt="" />
-                    <div className="grow-dashboard-customer-card-bottom-chat-item-right">
-                      <div className="grow-dashboard-customer-card-bottom-chat-item-right-top primary-font-regular">
-                        {conversation?.summary ||
-                          'lorem ipsum dolor sit amet  asdkjfsklda flkasdjf sdjfkljklj'}
-                      </div>
-                      <div className="grow-dashboard-customer-card-bottom-chat-item-right-middle">
-                        {conversation?.status}
-                      </div>
-                      <div className="grow-dashboard-customer-card-bottom-chat-item-right-bottom">
-                        <Chips
-                          tags={conversation?.metadata?.tags?.map((tag) => ({
-                            text: tag,
-                          }))}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+            <div
+              className="grow-dashboard-customer-card-bottom"
+              onClick={goToDetails}
+            >
+              {data?.conversations?.data?.map(
+                (conversation, conversationIndex) => {
+                  return (
+                    <>
+                      <GrowDashboardCustomerConversation
+                        key={conversationIndex}
+                        gist={
+                          conversation?.summary ||
+                          conversation?.lastMessage ||
+                          ''
+                        }
+                        status={
+                          conversation?.metadata?.status ||
+                          conversation?.status ||
+                          ''
+                        }
+                        tags={conversation?.metadata?.tags || []}
+                        assignedTo={conversation?.metadata?.assignedTo || []}
+                        lastMessagedAt={conversation?.lastMessageAt || ''}
+                      />
+                      {conversationIndex !==
+                        data?.conversations?.data?.length - 1 && (
+                        <div className="grow-dashboard-customer-card-bottom-divider" />
+                      )}
+                    </>
+                  );
+                }
+              )}
+              {groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.hasMore &&
+              groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.nextCursor?.lastMessageAt &&
+              !groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.isFetchingNew ? (
+                <div
+                  className="grow-dashboard-customer-card-bottom-show-more seller-font-size-regular primary-font-semibold"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fetchMoreConversations?.({
+                      customerId: data.customerId,
+                      groupId: groupId || '',
+                      lastMessageAt:
+                        groupCustomerMetadata?.[groupId || ''][data.customerId]
+                          ?.nextCursor?.lastMessageAt,
+                    });
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowDownBlue} width={12} alt="" />
+                  Show More
+                </div>
+              ) : groupCustomerMetadata?.[groupId || ''][data.customerId]
+                  ?.isFetchingNew ? (
+                <div className="grow-dashboard-customer-card-bottom-loading">
+                  <LoadingSpinner size={'small'} color="#32A7E8" />
+                </div>
+              ) : null}
             </div>
           </div>
         );

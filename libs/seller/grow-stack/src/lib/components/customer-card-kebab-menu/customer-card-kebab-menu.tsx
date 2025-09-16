@@ -1,0 +1,195 @@
+import React, { useState } from 'react';
+import './customer-card-kebab-menu.scss';
+import Popup from 'reactjs-popup';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { ZoInputText } from '@zonofi/zo-components';
+import { CustomerFunnelGroups } from '@zonofi/seller-rtk-store';
+import { RemainingFunnelGroups } from '../../hooks/use-grow-dashboard-view';
+interface CustomerCardSubMenuProps {
+  type: 'funnel' | 'group';
+  groupsData: CustomerFunnelGroups[];
+  remainingFunnelGroups: RemainingFunnelGroups[];
+  onMoveCustomerToDifferentGroup: (
+    destinationGroupId: string,
+    toDifferentFunnel?: boolean
+  ) => void;
+  currentGroupId?: string;
+}
+
+const CustomerCardSubMenu: React.FC<CustomerCardSubMenuProps> = ({
+  type,
+  groupsData,
+  remainingFunnelGroups,
+  onMoveCustomerToDifferentGroup,
+  currentGroupId,
+}) => {
+  const [searchKey, setSearchKey] = useState('');
+
+  if (type === 'funnel') {
+    return (
+      <div className="customer-card-submenu funnel-submenu">
+        {remainingFunnelGroups
+          .filter((i) => i.type !== 'conversation')
+          .map((data) => {
+            return (
+              <React.Fragment key={data.funnelId}>
+                <div className="customer-card-submenu-header primary-font-semibold">
+                  Move To {data.funnelName}
+                </div>
+                {data.groups
+                  .filter((item) => item.group_type === 'manual')
+                  ?.map((item) => {
+                    return (
+                      <div
+                        key={`${data.funnelId}-${item.id}`}
+                        className="customer-card-submenu-item"
+                        onClick={() => {
+                          onMoveCustomerToDifferentGroup(item.id, true);
+                        }}
+                      >
+                        <span className="icon">{item.icon}</span>
+                        <div className="customer-card-submenu-item-right">
+                          <span className="label primary-font-regular">
+                            {item.name}
+                          </span>
+                          <span className="count primary-font-regular">
+                            Customers: {item.stats.total_customers}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </React.Fragment>
+            );
+          })}
+      </div>
+    );
+  }
+
+  return (
+    <div className="customer-card-submenu group-submenu">
+      <div className="customer-card-submenu-header primary-font-regular">
+        Move To
+      </div>
+      <ZoInputText
+        name="search"
+        placeholder="Search"
+        onBlur={() => {}}
+        inputFieldProps={{
+          onClick: (e) => {
+            e.stopPropagation();
+          },
+          value: searchKey,
+          onChange: (e) => {
+            setSearchKey(e.target.value);
+          },
+        }}
+      />
+      {groupsData
+        ?.filter(
+          (i) =>
+            i.name.toLowerCase().includes(searchKey.toLowerCase()) &&
+            i.group_type === 'manual' &&
+            i.id !== currentGroupId
+        )
+        ?.map((item) => (
+          <div
+            key={item.id}
+            className="customer-card-submenu-item"
+            onClick={() => onMoveCustomerToDifferentGroup(item.id)}
+          >
+            <span className="icon">{item.icon}</span>
+            <div className="customer-card-submenu-item-right">
+              <span className="label primary-font-regular">{item.name}</span>
+              <span className="count primary-font-regular">
+                Customers: {item.stats.total_customers}
+              </span>
+            </div>
+          </div>
+        ))}
+    </div>
+  );
+};
+
+interface CustomerCardKebabMenuProps {
+  groupsData: CustomerFunnelGroups[];
+  remainingFunnelGroups: RemainingFunnelGroups[];
+  onMoveCustomerToDifferentGroup: (
+    destinationGroupId: string,
+    toDifferentFunnel?: boolean
+  ) => void;
+  currentGroupId?: string;
+}
+export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
+  groupsData,
+  remainingFunnelGroups,
+  onMoveCustomerToDifferentGroup,
+  currentGroupId,
+}) => {
+  return (
+    <div className="customer-card-kebab-container">
+      <Popup
+        trigger={<button className="customer-card-kebab-button">⋮</button>}
+        position="bottom left"
+        on="click"
+        closeOnDocumentClick
+        arrow={false}
+        nested
+      >
+        <div className="customer-card-menu">
+          {/* Funnel Option */}
+          <Popup
+            trigger={
+              <div className="customer-card-menu-item primary-font-regular">
+                <img src={SHARED_SVGS.Move} alt="" />
+                <span>Move to Funnel</span>
+                <img
+                  src={SHARED_SVGS.LeftArrowIcon}
+                  alt=""
+                  style={{ transform: 'rotate(180deg)' }}
+                />
+              </div>
+            }
+            position="right top"
+            arrow={false}
+            on="hover"
+            closeOnDocumentClick
+          >
+            <CustomerCardSubMenu
+              type="funnel"
+              groupsData={groupsData}
+              remainingFunnelGroups={remainingFunnelGroups}
+              onMoveCustomerToDifferentGroup={onMoveCustomerToDifferentGroup}
+              currentGroupId={currentGroupId}
+            />
+          </Popup>
+          <Popup
+            trigger={
+              <div className="customer-card-menu-item primary-font-regular">
+                <img src={SHARED_SVGS.Move} alt="" />
+                <span>Move to Group</span>
+                <img
+                  src={SHARED_SVGS.LeftArrowIcon}
+                  alt=""
+                  style={{ transform: 'rotate(180deg)' }}
+                />
+              </div>
+            }
+            position="right top"
+            arrow={false}
+            on="hover"
+            closeOnDocumentClick
+          >
+            <CustomerCardSubMenu
+              type="group"
+              groupsData={groupsData}
+              remainingFunnelGroups={remainingFunnelGroups}
+              onMoveCustomerToDifferentGroup={onMoveCustomerToDifferentGroup}
+              currentGroupId={currentGroupId}
+            />
+          </Popup>
+        </div>
+      </Popup>
+    </div>
+  );
+};

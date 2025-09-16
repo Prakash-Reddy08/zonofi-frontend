@@ -153,6 +153,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               newEntry: false,
               isLocked: false,
             }}
+            wrapperStyles={{ padding: 0 }}
             index={index}
             onClick={() => {}}
           />
@@ -218,7 +219,15 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
     >
       {!_.isUndefined(selectedMember) && (
         <>
-          <div style={{ ...globalStyles.pL16, ...globalStyles.pR12 }}>
+          <div
+            style={{
+              ...globalStyles.pL16,
+              ...globalStyles.pR12,
+              ...(groupMembersData?.data?.length > 0
+                ? {}
+                : { borderBottom: '1px solid #d9d9d9' }),
+            }}
+          >
             <CustomHeader
               left={['action']}
               right={['search', 'filter', 'break', 'other', 'pagination']}
@@ -525,12 +534,12 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         <AllInclusiveTable
           columns={columns}
           data={getGroupsCustomerData() || []}
+          // customStyles={{
+          //   borderTop: '1px solid #EEEFF2',
+          //   borderBottom: '1px solid #EEEFF2',
+          // }}
+          wrapperClassName="fixActionColumn customer-data-table"
           overrideCellWidth={true}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
-          }}
-          wrapperClassName={'fixActionColumn customer-data-table'}
         />
       )}
 

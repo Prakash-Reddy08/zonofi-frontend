@@ -1,22 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import './products.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import Pagination from '../helper/pagination';
 import { useNavigate } from 'react-router-dom';
-import {
-  getSelectedErpType,
-  getSettingsPreference,
-  getUserData,
-  getWorkspaceId,
-  ListErpUploadsStatus,
-  useAppSelector,
-  useGetErpColumnMappingMutation,
-  useLazyGetUploadBatchUploadQuery,
-  useListErpUploadsMutation,
-} from '@zonofi/sync-store';
+import { ListErpUploadsStatus } from '@zonofi/sync-store';
 import Popup from 'reactjs-popup';
 import { getStatusTag } from '../status-tag/status-tag';
+import { useProducts } from '../../hooks/useProducts';
 
 interface Product {
   sku: string;
@@ -27,264 +18,27 @@ interface Product {
 }
 
 export const Products = () => {
-  const [listErpHistoryAPI] = useListErpUploadsMutation();
-  const [getUploadBatchDetails, getUploadBatchDetailsResponse] =
-    useLazyGetUploadBatchUploadQuery();
-  const [loading, setLoading] = useState<boolean>(false);
-  const [dropdownOptions, setDropdownOptions] = useState([]);
-  const [selectedId, setSelectedId] = useState<string>('');
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const erpSystemCode = useAppSelector(getSelectedErpType);
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const workspace = useAppSelector(getUserData);
-  const config = useAppSelector(getSettingsPreference);
-  const sellerWorkspaceId = workspace.workspaceId;
-  const [erpColumnMapping] = useGetErpColumnMappingMutation();
-  const [isProductMapped, setIsProductMapped] = useState(false);
-  const [products, setProducts] = useState<Product[]>(() => {
-    const savedProducts = sessionStorage.getItem('products');
-    return savedProducts ? JSON.parse(savedProducts) : [];
-  });
-  const popupRef = useRef<any>(null);
   const navigate = useNavigate();
-  const [statusFilter, setStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [showFilter, setShowFilter] = useState(false);
-  const [tempStatusFilter, setTempStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const pageSize = 10;
-
-  useEffect(() => {
-    fetchBatchDetails(currentPage);
-  }, [currentPage, selectedId, erpSystemCode, sellerWorkspaceId]);
-
-  const fetchBatchDetails = (page: number) => {
-    setLoading(true);
-
-    getUploadBatchDetails({
-      params: {
-        pageNo: page,
-        pageSize: 10,
-        ...(erpSystemCode && { erpSystemCode }),
-        entity: 'PRODUCT_MASTER',
-        ...(selectedId && { erpSyncBatchId: selectedId }),
-        sellerWorkspaceId,
-      },
-    })
-      .then((response: any) => {
-        if (response?.data?.records?.length) {
-          const startIndex = (currentPage - 1) * pageSize;
-          const mappedProducts: Product[] = response.data.records.map(
-            (item: any, index: number) => ({
-              sno: startIndex + index + 1,
-              sku: item?.parentSku || '-',
-              name: item?.name || '-',
-              sellerprice: item?.productVariants_listPrice
-                ? `₹${(item.productVariants_listPrice / 100).toFixed(2)}`
-                : '-',
-              status: item?.upload_status || '-',
-            })
-          );
-          setProducts(mappedProducts);
-          setTotalPages(Math.ceil(response.data.totalRecords / 10));
-        } else {
-          setProducts([]);
-        }
-      })
-      .catch(() => {
-        setProducts([]);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  };
-
-  const applyFilter = () => {
-    setStatusFilter(tempStatusFilter);
-    setShowFilter(false);
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const clearFilter = () => {
-    setTempStatusFilter('all');
-    setStatusFilter('all');
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const filteredProductRecords = products.filter((ledger) => {
-    if (statusFilter === 'all') return true;
-    if (statusFilter === 'failed')
-      return ledger.status === ListErpUploadsStatus.FAILED;
-    if (statusFilter === 'successful')
-      return ledger.status === ListErpUploadsStatus.SUCCESSFUL;
-    return true;
-  });
-
-  useEffect(() => {
-    const updateOnlineStatus = () => {
-      setIsOnline(navigator.onLine);
-    };
-
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
-
-    return () => {
-      window.removeEventListener('online', updateOnlineStatus);
-      window.removeEventListener('offline', updateOnlineStatus);
-    };
-  }, []);
-
-  useEffect(() => {
-    const fetchBatchDetails = () => {
-      setLoading(true);
-
-      getUploadBatchDetails({
-        params: {
-          pageNo: currentPage,
-          pageSize: 10,
-          ...(erpSystemCode && { erpSystemCode }),
-          entity: 'PRODUCT_MASTER',
-          ...(selectedId && { erpSyncBatchId: selectedId }),
-          sellerWorkspaceId,
-        },
-      })
-        .then((response: any) => {
-          const startIndex = (currentPage - 1) * pageSize;
-          if (response?.data?.records?.length) {
-            const mappedProducts: Product[] = response.data.records.map(
-              (item: any, index: number) => ({
-                sno: startIndex + index + 1,
-                sku: item?.parentSku || '-',
-                name: item?.name || '-',
-                sellerprice: item?.productVariants_listPrice
-                  ? `₹${(item.productVariants_listPrice / 100).toFixed(2)}`
-                  : '-',
-                status: item?.upload_status || '-',
-              })
-            );
-            setProducts(mappedProducts);
-          } else {
-            setProducts([]);
-          }
-        })
-        .catch(() => {
-          setProducts([]);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    };
-
-    fetchBatchDetails();
-  }, [selectedId, erpSystemCode, sellerWorkspaceId]);
-
-  const ListProductCall = () => {
-    listErpHistoryAPI({
-      workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: 100,
-        ...(erpSystemCode && { erpSystemCode }),
-      },
-    })
-      .unwrap()
-      .then((response: any) => {
-        if (response?.records?.length > 0) {
-          const options = response.records.map((record: any) => ({
-            id: record?.id,
-            fileName: record?.fileName,
-          }));
-          setDropdownOptions(options);
-        } else {
-          setDropdownOptions([]);
-        }
-      })
-      .catch(() => {
-        setDropdownOptions([]);
-      });
-  };
-
-  const OnDropdownclick = () => {
-    ListProductCall();
-  };
-
-  const handleDropdownChange = async (
-    e: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    const selectedId = e.target.value;
-    setSelectedId(selectedId);
-    setLoading(true);
-
-    try {
-      const response: any = await getUploadBatchDetails({
-        params: {
-          pageNo: 1,
-          pageSize: 40,
-          ...(erpSystemCode && { erpSystemCode }),
-          entity: 'PRODUCT_MASTER',
-          erpSyncBatchId: selectedId,
-          sellerWorkspaceId,
-        },
-      });
-
-      if (response?.data?.records?.length) {
-        const startIndex = (currentPage - 1) * pageSize;
-        const mappedProducts: Product[] = response.data.records.map(
-          (item: any, index: number) => ({
-            sno: startIndex + index + 1,
-            sku: item?.parentSku || '-',
-            name: item?.name || '-',
-            sellerprice: item?.productVariants_listPrice
-              ? `₹${(item.productVariants_listPrice / 100).toFixed(2)}`
-              : '-',
-            status: item?.upload_status || '-',
-          })
-        );
-        setProducts(mappedProducts);
-      } else {
-        setProducts([]);
-      }
-    } catch {
-      setProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    ListProductCall();
-  }, []);
-
-  useEffect(() => {
-    if (erpSystemCode !== 'CUSTOM') {
-      setIsProductMapped(true);
-    } else {
-      const handleCheckCustomerMapping = async () => {
-        try {
-          const response = await erpColumnMapping({
-            params: {
-              master: 'PRODUCT_MASTER',
-              workspaceId,
-            },
-          }).unwrap();
-
-          setIsProductMapped(response?.isMapped === true);
-        } catch (error) {
-          console.error('Error fetching PRODUCT_MASTER mapping:', error);
-        }
-      };
-
-      handleCheckCustomerMapping();
-    }
-  }, [workspaceId, erpSystemCode]);
+  const {
+    config,
+    erpSystemCode,
+    isOnline,
+    isProductMapped,
+    loading,
+    selectedId,
+    dropdownOptions,
+    tempStatusFilter,
+    filteredProductRecords,
+    currentPage,
+    totalPages,
+    popupRef,
+    setTempStatusFilter,
+    applyFilter,
+    clearFilter,
+    onDropdownClick,
+    handleDropdownChange,
+    setCurrentPage,
+  } = useProducts();
 
   const handleNavigation = () => {
     navigate('/home?screen=settings');
@@ -446,8 +200,8 @@ export const Products = () => {
               <select
                 id="syncFrequency"
                 value={selectedId}
-                onClick={OnDropdownclick}
-                onChange={handleDropdownChange}
+                onClick={onDropdownClick}
+                onChange={(e) => handleDropdownChange(e.target.value)}
                 style={{
                   backgroundImage: ZO_SVGS.ArrowDown,
                 }}
@@ -496,19 +250,15 @@ export const Products = () => {
 
             {!loading && filteredProductRecords.length > 0 && (
               <tbody>
-                {filteredProductRecords.map((product, index) => {
-                  let sNo =
-                    getUploadBatchDetailsResponse?.data?.startRecord + index;
-                  return (
-                    <tr key={product.sku}>
-                      <td style={{ paddingLeft: '20px' }}>{sNo}</td>
-                      <td style={{ fontWeight: 600 }}>{product.name}</td>
-                      <td>{product.sku}</td>
-                      <td>{product.sellerprice}</td>
-                      <td>{getStatusTag(product.status)}</td>
-                    </tr>
-                  );
-                })}
+                {filteredProductRecords.map((product, index) => (
+                  <tr key={product.sku}>
+                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
+                    <td style={{ fontWeight: 600 }}>{product.name}</td>
+                    <td>{product.sku}</td>
+                    <td>{product.sellerprice}</td>
+                    <td>{getStatusTag(product.status)}</td>
+                  </tr>
+                ))}
               </tbody>
             )}
 

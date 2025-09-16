@@ -1,3 +1,5 @@
+import { AppName, DevicePlatform } from '@zonofi/common/types/enum';
+
 export enum ScreenOrientationType {
   LANDSCAPE = 'landscape-primary',
   PORTRAIT = 'portrait-primary',
@@ -380,4 +382,27 @@ export interface VerifyOTPRequest {
   otp: string;
   mfaStatus: boolean;
   fcmEnabled?: boolean;
+}
+
+export interface FCMTokenRequest {
+  appName: AppName;
+  deviceId?: string;
+  token: string;
+  userId: string;
+  sellerWorkspaceId?: string;
+  devicePlatform: DevicePlatform;
+}
+export interface FCMTokenResponse {
+  appName: string;
+  deviceId: string;
+  token: string;
+  inviteId: string;
+  workspaceId: string;
+  devicePlatform: string;
+  lastUpdatedTime: string;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  statusCode: number;
+  responseStatus: string;
 }

@@ -6,7 +6,7 @@ import {
   KebabMenuProps,
 } from '@zonofi/zo-components';
 import { Draggable, Droppable } from '@hello-pangea/dnd';
-
+import { SHARED_SVGS } from '@zonofi/shared';
 interface GrowDashboardGroupContainerProps {
   children: React.ReactNode;
   categoryName: string;
@@ -16,6 +16,8 @@ interface GrowDashboardGroupContainerProps {
   getKebabMenuOptions?: (
     groupId: string
   ) => KebabMenuProps['options'] | KebabMenuCampaignProps['options'];
+  emoji: string;
+  isAutomatedGroup?: boolean;
 }
 
 export const GrowDashboardGroupContainer: React.FC<
@@ -27,6 +29,8 @@ export const GrowDashboardGroupContainer: React.FC<
   index,
   onLoadMore,
   getKebabMenuOptions,
+  emoji,
+  isAutomatedGroup,
 }) => {
   return (
     <Draggable draggableId={id} index={index}>
@@ -35,7 +39,7 @@ export const GrowDashboardGroupContainer: React.FC<
         const baseTransform = baseStyle.transform || '';
 
         const customTransform = snapshot.isDragging
-          ? `${baseTransform} rotate(-2deg)`
+          ? `${baseTransform} rotate(2deg)`
           : baseTransform;
         return (
           <div
@@ -55,30 +59,33 @@ export const GrowDashboardGroupContainer: React.FC<
               {...provided.dragHandleProps}
             >
               <div className="grow-dashboard-group-container-header-name primary-font-semibold">
+                <div className="grow-dashboard-group-container-header-name-icon">
+                  {emoji}
+                </div>
                 {categoryName}
+                {isAutomatedGroup && (
+                  <img alt="" src={SHARED_SVGS.AutomaticGroupIcon} />
+                )}
               </div>
-              {/* <div className="grow-dashboard-group-container-header-count primary-font-bold">
-              {count}
-            </div> */}
+              <img
+                alt=""
+                src={SHARED_SVGS.DragHandleBlack}
+                className="grow-dashboard-group-container-drag-icon"
+              />
               <KebabMenu options={getKebabMenuOptions?.(id) || []} />
             </div>
 
-            <Droppable droppableId={id} type="ITEM">
+            <Droppable
+              droppableId={id}
+              type="ITEM"
+              isDropDisabled={isAutomatedGroup}
+            >
               {(provided, snapshot) => {
-                const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-                  const { scrollTop, scrollHeight, clientHeight } =
-                    e.currentTarget;
-                  if (scrollTop + clientHeight >= scrollHeight - 20) {
-                    // reached bottom → load next page
-                    onLoadMore?.(id);
-                  }
-                };
                 return (
                   <div
                     className="grow-dashboard-group-container-content"
                     ref={provided.innerRef}
                     {...provided.droppableProps}
-                    onScroll={handleScroll}
                     style={{
                       backgroundColor: snapshot.isDraggingOver
                         ? '#f0f8ff'

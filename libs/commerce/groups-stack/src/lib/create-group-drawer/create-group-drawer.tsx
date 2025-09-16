@@ -1090,84 +1090,72 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                 )}
               </>
             ) : (
-              <div
-                style={{
-                  ...globalStyles.displayFlex,
-                  ...globalStyles.flexRowAlCenter,
-                  ...globalStyles.mT16,
-                  gap: 4,
-                }}
-              >
-                <GetString
-                  text={isAutomatic ? 'Automatic' : 'Change Manually'}
-                  fontSize="16px"
-                  fontColor="#262626"
-                  fontStyle="semibold"
-                />
-                {isAutomatic ? (
-                  <img src={SHARED_SVGS.Automatic} alt="" />
-                ) : (
-                  <img src={SHARED_SVGS.Manual} alt="" />
+              <>
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                    ...globalStyles.mT16,
+                    gap: 4,
+                  }}
+                >
+                  <GetString
+                    text={isAutomatic ? 'Automatic' : 'Change Manually'}
+                    fontSize="16px"
+                    fontColor="#262626"
+                    fontStyle="semibold"
+                  />
+                  {isAutomatic ? (
+                    <img src={SHARED_SVGS.Automatic} alt="" />
+                  ) : (
+                    <img src={SHARED_SVGS.Manual} alt="" />
+                  )}
+                </div>
+                {isAutomatic && segmentDetailsState?.segmentRules?.length > 0 && (
+                  <div className="segment-rule-text">
+                    {segmentDetailsState?.segmentRules?.map((rules, index) => (
+                      <>
+                        <GetString
+                          text={`${
+                            metricOptions?.metricNames?.find(
+                              (x) => x?.value === rules?.metricId
+                            )?.label
+                          } ${getMetricOperator(rules.operator)} ${
+                            rules.metricValue
+                          }${
+                            rules?.metricName ===
+                            'Number of days since last order'
+                              ? ''
+                              : rules.metricPeriod &&
+                                !_.isNull(rules.metricPeriod)
+                              ? `in Last ${rules.metricPeriod} days`
+                              : ''
+                          }`}
+                          fontSize="14px"
+                          style={{
+                            backgroundColor: '#F5F5F5',
+                            border: '1px solid #D9D9D9',
+                            padding: '4px 8px',
+                            borderRadius: '4px',
+                          }}
+                        />
+                        {segmentDetailsState?.segmentRules?.length !==
+                          index + 1 && (
+                          <GetString
+                            text={rules.groupOperator}
+                            fontSize="14px"
+                            fontStyle="semibold"
+                            style={{ ...globalStyles.mL8 }}
+                          />
+                        )}
+                      </>
+                    ))}
+                  </div>
                 )}
-              </div>
+              </>
             )}
           </div>
         )}
-
-        {selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE' &&
-          !createGroupDrawerState?.isEdit &&
-          isAutomatic && (
-            <div className="create-route-panel">
-              <GetString
-                text={'Filter'}
-                fontSize="14px"
-                fontStyle="semibold"
-                style={{ lineHeight: '20px' }}
-              />
-
-              <GetString
-                text={'Add Segment filters to get the report'}
-                fontSize="12px"
-                fontColor="#8C8C8C"
-                style={{ lineHeight: '16px' }}
-              />
-              <div className="segment-rule-text">
-                {segmentDetailsState?.segmentRules?.map((rules, index) => (
-                  <>
-                    <GetString
-                      text={`${
-                        metricOptions?.metricNames?.find(
-                          (x) => x?.value === rules?.metricId
-                        )?.label
-                      } ${getMetricOperator(rules.operator)} ${
-                        rules.metricValue
-                      }${
-                        rules?.metricName === 'Number of days since last order'
-                          ? ''
-                          : `in Last ${rules.metricPeriod} days`
-                      }`}
-                      fontSize="14px"
-                      style={{
-                        backgroundColor: '#F5F5F5',
-                        border: '1px solid #D9D9D9',
-                        padding: '4px 8px',
-                        borderRadius: '4px',
-                      }}
-                    />
-                    {segmentDetailsState?.segmentRules?.length !==
-                      index + 1 && (
-                      <GetString
-                        text={rules.groupOperator}
-                        fontSize="14px"
-                        fontStyle="semibold"
-                        style={{ ...globalStyles.mL8 }}
-                      />
-                    )}
-                  </>
-                ))}
-              </div>
-            </div>
-          )}
 
         {createGroupDrawerState?.isEdit && (
           <div
@@ -1192,7 +1180,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
           >
             <ZoButton
               className="font-semiBold"
-              style={{ width: '48%' }}
+              style={{ width: '50%' }}
               label="Cancel"
               variant="secondary"
               size="medium"
@@ -1207,84 +1195,89 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
               }}
             />
 
-            <div style={{ position: 'relative', flex: 1 }}>
-              <ZoButton
-                className="font-semiBold"
-                label={'Save'}
-                variant="primary"
-                size="medium"
-                shape="squared"
-                disabled={
-                  selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
-                    ? !applyFilterButttonStatus || !isButtonDisable
-                    : !isButtonDisable
+            <ZoButton
+              className="font-semiBold"
+              label={'Save'}
+              style={{ width: '50%' }}
+              variant="primary"
+              size="medium"
+              shape="squared"
+              disabled={
+                selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE'
+                  ? !applyFilterButttonStatus || !isButtonDisable
+                  : !isButtonDisable
+              }
+              onClick={() => {
+                if (
+                  !_.isEmpty(createGroupDrawerState?.groupId) &&
+                  extractGroupIds(folders)?.includes(
+                    createGroupDrawerState?.groupId
+                  )
+                ) {
+                  onUpdateGroup({
+                    name: groupName,
+                    description: groupDescription,
+                    emojiId: emoji,
+                    groupId: createGroupDrawerState?.groupId,
+                    customerGroupType: selectedCustomerGroupType,
+                    segmentRules:
+                      isAutomatic &&
+                      createGroupDrawerState.type === 'CUSTOMER_LIFE_CYCLE'
+                        ? segmentDetailsState?.segmentRules?.map(
+                            ({ id, ...rest }) => ({
+                              ...rest,
+                              ...(id &&
+                              customerGroupRules?.map((x) => x?.id).includes(id)
+                                ? { id: id }
+                                : {}),
+                              metricPeriod: metricOptions?.metrics?.[
+                                rest?.metricId
+                              ]?.requiresTimePeriod
+                                ? rest.metricPeriod
+                                : null,
+                            })
+                          )
+                        : [],
+                    isAutomatic:
+                      createGroupDrawerState.type === 'CUSTOMER_LIFE_CYCLE'
+                        ? isAutomatic
+                        : false,
+                  });
+                } else {
+                  onCreateGroup({
+                    name: groupName,
+                    description: groupDescription,
+                    emojiId: emoji,
+                    customerGroupType: selectedCustomerGroupType,
+                    segmentRules:
+                      isAutomatic &&
+                      createGroupDrawerState.type === 'CUSTOMER_LIFE_CYCLE'
+                        ? segmentDetailsState?.segmentRules?.map(
+                            ({ id, ...rest }, index) => ({
+                              ...rest,
+                              sequence: index + 1,
+                              metricPeriod: metricOptions?.metrics?.[
+                                rest?.metricId
+                              ]?.requiresTimePeriod
+                                ? rest.metricPeriod
+                                : null,
+                              groupOperator:
+                                segmentDetailsState?.segmentRules?.length ===
+                                index + 1
+                                  ? segmentDetailsState?.segmentRules[index - 1]
+                                      ?.groupOperator
+                                  : rest?.groupOperator,
+                            })
+                          )
+                        : [],
+                    isAutomatic:
+                      createGroupDrawerState.type === 'CUSTOMER_LIFE_CYCLE'
+                        ? isAutomatic
+                        : false,
+                  });
                 }
-                onClick={() => {
-                  if (selectedCustomerGroupType === 'CUSTOMER_LIFE_CYCLE') {
-                    if (
-                      !_.isEmpty(createGroupDrawerState?.groupId) &&
-                      extractGroupIds(folders)?.includes(
-                        createGroupDrawerState?.groupId
-                      )
-                    ) {
-                      onUpdateGroup({
-                        name: groupName,
-                        description: groupDescription,
-                        emojiId: emoji,
-                        groupId: createGroupDrawerState?.groupId,
-                        customerGroupType: selectedCustomerGroupType,
-                        segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules?.map(
-                              ({ id, ...rest }) => ({
-                                ...rest,
-                                ...(id &&
-                                customerGroupRules
-                                  ?.map((x) => x?.id)
-                                  .includes(id)
-                                  ? { id: id }
-                                  : {}),
-                                metricPeriod: metricOptions?.metrics?.[
-                                  rest?.metricId
-                                ]?.requiresTimePeriod
-                                  ? rest.metricPeriod
-                                  : null,
-                              })
-                            )
-                          : [],
-                        isAutomatic,
-                      });
-                    } else {
-                      onCreateGroup({
-                        name: groupName,
-                        description: groupDescription,
-                        emojiId: emoji,
-                        customerGroupType: selectedCustomerGroupType,
-                        segmentRules: isAutomatic
-                          ? segmentDetailsState?.segmentRules?.map(
-                              ({ id, ...rest }) => ({
-                                ...rest,
-                                metricPeriod: metricOptions?.metrics?.[
-                                  rest?.metricId
-                                ]?.requiresTimePeriod
-                                  ? rest.metricPeriod
-                                  : null,
-                              })
-                            )
-                          : [],
-                        isAutomatic,
-                      });
-                    }
-                  } else {
-                    onCreateGroup({
-                      name: groupName,
-                      description: groupDescription,
-                      emojiId: emoji,
-                      customerGroupType: selectedCustomerGroupType,
-                    });
-                  }
-                }}
-              />
-            </div>
+              }}
+            />
           </div>
         )}
       </div>

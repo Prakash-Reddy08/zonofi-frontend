@@ -5,20 +5,38 @@ import {
   FunnelTypeEnum,
   useGrowDashboardView,
 } from '../hooks/use-grow-dashboard-view';
-import { LoadingSpinner, SHARED_PNGS, WarningModal } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  WarningModal,
+} from '@zonofi/shared';
 import { GrowDashboardCustomerCard } from '../grow-dashboard-customer-card/grow-dashboard-customer-card';
 import {
   CreateGroupDrawer,
   GroupsWorkflowsDrawer,
 } from '@zonofi/commerce-groups-stack';
-import { useGrowDashboardDrawers } from '../hooks/use-grow-dahboard-drawers';
+import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
+import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
+import { GrowFilters } from '../grow-filters/grow-filters';
+import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
+import { GetString } from '@zonofi/zo-components';
+import _ from 'lodash';
 interface GrowDashboardMarketingViewProps {
   id: string;
+  funnelsData: CustomerFunnelResponse['data']['funnels'];
+  setToastState: React.Dispatch<
+    React.SetStateAction<{
+      isOpen: boolean;
+      message: string;
+      type: 'success' | 'failure';
+    }>
+  >;
 }
 
 export const GrowDashboardMarketingView: React.FC<
   GrowDashboardMarketingViewProps
-> = ({ id }) => {
+> = ({ id, funnelsData, setToastState }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -26,9 +44,20 @@ export const GrowDashboardMarketingView: React.FC<
     groupMetadata,
     onDragEnd,
     loadMoreGroupMembers,
+    remainingFunnelGroups,
+    fetchMoreConversations,
+    groupCustomerMetadata,
+    onAddGroup,
+    addNewGroupAPIResponse,
+    fetchGroups,
+    onMoveCustomerToDifferentGroup,
+    metricOptions,
+    getMetricOperator,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
+    funnelsData,
+    setToastState,
   });
   const {
     createGroupDrawerState,
@@ -44,9 +73,15 @@ export const GrowDashboardMarketingView: React.FC<
     getKebabMenuOptions,
     setWarningModal,
     warningModal,
+    addGroupDrawerData,
+    setAddGroupDrawerData,
+    onCreateNewGroup,
   } = useGrowDashboardDrawers({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
+    fetchGroups,
+    setToastState,
+    funnelsData,
   });
 
   if (!items.length) {
@@ -55,6 +90,27 @@ export const GrowDashboardMarketingView: React.FC<
 
   return (
     <>
+      <GrowFilters
+        statuses={
+          getGroupAPIResponse?.data?.data?.available_filters?.statuses || []
+        }
+        teamMembers={
+          getGroupAPIResponse?.data?.data?.available_filters?.team_members || []
+        }
+        tags={getGroupAPIResponse?.data?.data?.available_filters?.tags || []}
+        onAddGroup={() => {
+          setAddGroupDrawerData({
+            open: true,
+            id: id,
+          });
+        }}
+        onEditWorkflow={() => {
+          setWorkFlowDrawerData({
+            open: true,
+            id: '',
+          });
+        }}
+      />
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
           {(provided) => (
@@ -63,37 +119,112 @@ export const GrowDashboardMarketingView: React.FC<
               ref={provided.innerRef}
               className="grow-dashboard-categories-container"
             >
-              {items.map((data, index) => (
+              {items?.map((data, index) => (
                 <GrowDashboardGroupContainer
-                  key={data.groupId}
-                  id={data.groupId}
+                  key={data.id}
+                  id={data.id}
                   categoryName={data?.name}
                   index={index}
+                  emoji={data?.icon}
                   onLoadMore={loadMoreGroupMembers}
                   getKebabMenuOptions={getKebabMenuOptions}
+                  isAutomatedGroup={data?.group_type === 'automatic'}
                 >
                   {getGroupAPIResponse?.isFetching ||
-                  groupMetadata[data.groupId]?.isLoading ? (
+                  groupMetadata[data.id]?.isLoading ? (
                     <LoadingSpinner size={'small'} />
+                  ) : groupMembersData[data.id]?.length === 0 ? (
+                    <div className="grow-dashboard-category-empty-state primary-font-regular seller-font-size-medium">
+                      <img src={SHARED_SVGS.InfoIcon} alt="" />
+                      {data.group_type === 'automatic'
+                        ? data?.customer_group_rules?.map((rules, index) => (
+                            <>
+                              <GetString
+                                text={`Customers with ${
+                                  metricOptions?.metricNames?.find(
+                                    (x) => x?.value === rules?.metricId
+                                  )?.label
+                                } ${getMetricOperator(rules.operator)} ${
+                                  rules.metricValue
+                                }${
+                                  rules?.metricName ===
+                                  'Number of days since last order'
+                                    ? ''
+                                    : rules.metricPeriod &&
+                                      !_.isNull(rules.metricPeriod)
+                                    ? ` in last ${rules.metricPeriod} days`
+                                    : ''
+                                }`}
+                                style={{ color: 'inherit' }}
+                                className="seller-font-size-regular"
+                              />
+                              {data?.customer_group_rules?.length !==
+                                index + 1 && (
+                                <GetString
+                                  text={rules.groupOperator}
+                                  style={{ color: 'inherit' }}
+                                  className="seller-font-size-regular"
+                                />
+                              )}
+                            </>
+                          ))
+                        : 'No customers in this group yet. Move relevant customers to this group.'}
+                    </div>
                   ) : (
                     <>
-                      {(groupMembersData[data.groupId] || [])?.map(
-                        (data, index) => (
+                      {(groupMembersData[data.id] || [])?.map(
+                        (customerData, index) => (
                           <GrowDashboardCustomerCard
-                            key={data.id}
-                            data={data}
+                            key={customerData.id}
+                            data={customerData}
                             index={index}
+                            groupsData={
+                              getGroupAPIResponse?.data?.data?.groups || []
+                            }
+                            remainingFunnelGroups={remainingFunnelGroups}
+                            groupId={data.id}
+                            groupCustomerMetadata={groupCustomerMetadata}
+                            isAutomatedGroup={data?.group_type === 'automatic'}
+                            onMoveCustomerToDifferentGroup={
+                              onMoveCustomerToDifferentGroup
+                            }
+                            fetchMoreConversations={fetchMoreConversations}
                           />
                         )
                       )}
-                      {groupMetadata[data.groupId]?.isFetchingNew ? (
-                        <LoadingSpinner size={'small'} />
-                      ) : null}
+                      {(groupMembersData[data.id] || []).length > 0 &&
+                        groupMetadata[data.id]?.pageNo <
+                          (groupMetadata[data.id]?.totalPages || 0) && (
+                          <div
+                            className="grow-dashboard-load-more-btn"
+                            onClick={() => loadMoreGroupMembers(data.id)}
+                          >
+                            {groupMetadata[data.id]?.isFetchingNew ? (
+                              <LoadingSpinner size={'small'} />
+                            ) : (
+                              `Load more... (${
+                                (groupMetadata[data.id]?.totalCount || 0) -
+                                (groupMetadata[data.id]?.endRecord || 0)
+                              } remaining)`
+                            )}
+                          </div>
+                        )}
                     </>
                   )}
                 </GrowDashboardGroupContainer>
               ))}
               {provided.placeholder}
+              <div
+                className="grow-dashboard-categories-container-add-group"
+                onClick={() => {
+                  setAddGroupDrawerData({
+                    open: true,
+                    id: id,
+                  });
+                }}
+              >
+                <img src={SHARED_SVGS.AddCircleIcon} alt="" /> Add New Group
+              </div>
             </div>
           )}
         </Droppable>
@@ -132,7 +263,7 @@ export const GrowDashboardMarketingView: React.FC<
           heading={warningModal?.heading}
           content={warningModal?.description}
           primaryButton={{
-            text: 'Delete',
+            text: 'Remove',
             onPress: () => {
               warningModal?.onClick && warningModal?.onClick();
               setWarningModal({ ...warningModal, open: false });
@@ -143,6 +274,17 @@ export const GrowDashboardMarketingView: React.FC<
             onPress: () => setWarningModal({ ...warningModal, open: false }),
           }}
           warningIcon={SHARED_PNGS.DeleteFolder}
+        />
+      )}
+      {addGroupDrawerData?.open && (
+        <AddGroupDrawer
+          onCloseDrawer={() => {
+            setAddGroupDrawerData({ open: false, id: '' });
+          }}
+          funnelId={id}
+          onCreateGroup={onCreateNewGroup}
+          onAddGroup={onAddGroup}
+          addNewGroupAPIResponse={addNewGroupAPIResponse}
         />
       )}
     </>
