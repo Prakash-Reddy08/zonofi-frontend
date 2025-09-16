@@ -50,12 +50,13 @@ export const useGrowCustomerDetailsScreen = () => {
         telephone: customerData?.telephone,
         email: customerData?.email,
         customerCode: customerData?.distributorCode,
-        physicalAddress: customerData?.physicalAddress,
+        physicalAddress: customerData?.physicalAddress || {},
         shippingAddress: customerData?.shippingAddress,
         postalCode: customerData?.postalCode,
         languageCode: customerData?.languageCode,
         countryId: customerData?.countryId,
         cityName: customerData?.cityName,
+        city: customerData?.city,
       },
     };
 
@@ -123,7 +124,7 @@ export const useGrowCustomerDetailsScreen = () => {
         ...prevData,
         shippingAddress: {
           ...prevData?.shippingAddress,
-          city: prevData?.cityName,
+          city: prevData?.city,
           countryCode: prevData?.shippingAddress?.countryCode,
           pincode: prevData?.postalCode,
           state: prevData?.stateDetails?.name,

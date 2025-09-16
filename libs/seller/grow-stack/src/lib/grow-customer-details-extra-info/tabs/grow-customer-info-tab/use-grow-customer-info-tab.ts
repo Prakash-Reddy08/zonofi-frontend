@@ -89,7 +89,20 @@ export const useGrowCustomerInfoTab = ({
         value: value || '',
         name: key,
         disabled: false,
-      })) || []),
+      })) || [
+        {
+          label: 'Address1',
+          value: customerData?.physicalAddress?.address1 || '',
+          name: 'address1',
+          disabled: false,
+        },
+        {
+          label: 'Address2',
+          value: customerData?.physicalAddress?.address2 || '',
+          name: 'address2',
+          disabled: false,
+        },
+      ]),
       {
         label: 'Pincode',
         value: customerData?.postalCode || '',
