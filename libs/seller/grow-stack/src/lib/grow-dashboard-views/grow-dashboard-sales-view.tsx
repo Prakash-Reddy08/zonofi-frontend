@@ -50,6 +50,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     onAddGroup,
     addNewGroupAPIResponse,
     fetchGroups,
+    onMoveCustomerToDifferentGroup,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.SALES,
@@ -152,6 +153,11 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                             remainingFunnelGroups={remainingFunnelGroups}
                             groupId={data.id}
                             groupCustomerMetadata={groupCustomerMetadata}
+                            isAutomatedGroup={data?.group_type === 'automatic'}
+                            onMoveCustomerToDifferentGroup={
+                              onMoveCustomerToDifferentGroup
+                            }
+                            fetchMoreConversations={fetchMoreConversations}
                           />
                         )
                       )}

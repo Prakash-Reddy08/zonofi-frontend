@@ -153,6 +153,7 @@ export const GrowDashboardMarketingView: React.FC<
                             onMoveCustomerToDifferentGroup={
                               onMoveCustomerToDifferentGroup
                             }
+                            fetchMoreConversations={fetchMoreConversations}
                           />
                         )
                       )}
