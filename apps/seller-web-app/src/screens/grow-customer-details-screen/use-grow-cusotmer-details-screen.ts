@@ -15,6 +15,7 @@ import {
   useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { isEmpty } from 'lodash';
 
 export const useGrowCustomerDetailsScreen = () => {
   const navigate = useNavigate();
@@ -57,6 +58,14 @@ export const useGrowCustomerDetailsScreen = () => {
         countryId: customerData?.countryId,
         cityName: customerData?.cityName,
         city: customerData?.city,
+        gstin: customerData?.gstin,
+        CSTNumber: customerData?.CSTNumber,
+        grossCreditLimit: !isEmpty(customerData?.grossCreditLimit)
+          ? Number(customerData?.grossCreditLimit)
+          : undefined,
+        creditLimitPeriod: !isEmpty(customerData?.creditLimitPeriod)
+          ? Number(customerData?.creditLimitPeriod)
+          : undefined,
       },
     };
 
