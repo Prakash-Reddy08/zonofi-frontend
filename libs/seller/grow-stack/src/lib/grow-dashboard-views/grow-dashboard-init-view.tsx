@@ -31,13 +31,19 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
   };
 
   useEffect(() => {
+    let timer: any;
     if (initalizeFunnelsAPIResponse.isLoading) {
       setPopupStep('loading');
     } else if (initalizeFunnelsAPIResponse.isSuccess) {
-      setPopupStep('success');
+      timer = setTimeout(() => {
+        setPopupStep('success');
+      }, 5000);
     } else if (initalizeFunnelsAPIResponse.isError) {
       setPopupStep('funnels');
     }
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [initalizeFunnelsAPIResponse]);
 
   return (

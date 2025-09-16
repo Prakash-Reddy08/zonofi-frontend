@@ -11,6 +11,7 @@ import {
   useMoveGroupMembersMutation,
   useLazyGetConversationsQuery,
   ConversationPagination,
+  useLazyGetAllMetricsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState, useCallback } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
@@ -68,6 +69,17 @@ export interface GroupCustomerMetadata {
     };
   };
 }
+interface MetricValueOptions {
+  metricDays: { value: string; label: string }[];
+  metricOperator: { value: string; label: string }[];
+  requiresTimePeriod: boolean;
+}
+interface MetricOptions {
+  metricNames: { value: string; label: string }[];
+  metrics?: {
+    [key: string]: MetricValueOptions;
+  };
+}
 export const useGrowDashboardView = ({
   funnelId,
   funnelType,
@@ -94,6 +106,10 @@ export const useGrowDashboardView = ({
   const [groupMetadata, setGroupMetadata] = useState<GroupStateMetadata>({});
   const [groupCustomerMetadata, setGroupCustomerMetadata] =
     useState<GroupCustomerMetadata>({});
+  const [getAllMetrics, getAllMetricsReponse] = useLazyGetAllMetricsQuery();
+  const [metricOptions, setMetricOptions] = useState<MetricOptions>({
+    metricNames: [],
+  });
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(
     async ({
@@ -101,12 +117,29 @@ export const useGrowDashboardView = ({
       pageSize,
       pageNo,
       append = false,
+      numberOfCustomers,
     }: {
       groupId: string;
       pageSize?: number;
       pageNo?: number;
       append?: boolean;
+      numberOfCustomers?: number;
     }) => {
+      if (typeof numberOfCustomers === 'number' && numberOfCustomers === 0) {
+        setGroupMembersData((prev) => ({
+          ...prev,
+          [groupId]: [],
+        }));
+        setGroupMetadata((prev) => ({
+          ...prev,
+          [groupId]: {
+            ...prev[groupId],
+            isLoading: false,
+            isFetchingNew: false,
+          },
+        }));
+        return;
+      }
       setGroupMetadata((prev) => ({
         ...prev,
         [groupId]: {
@@ -120,7 +153,7 @@ export const useGrowDashboardView = ({
         const response = await getGroupCustomerConversationsAPI({
           groupId,
           pageNo: pageNo || 1,
-          pageSize: pageSize || 10,
+          pageSize: pageSize || 20,
           sellerWorkspaceId: workspaceId,
           isConversation: true,
         }).unwrap();
@@ -209,62 +242,93 @@ export const useGrowDashboardView = ({
   // Fetch all group members when groups are loaded
   const fetchAllGroupMembers = useCallback(
     async (groups: CustomerFunnelGroups[]) => {
-      const fetchPromises = groups?.map((group) =>
-        fetchGroupMembers({ groupId: group.id })
+      const fetchPromises = groups.map((group) =>
+        fetchGroupMembers({
+          groupId: group.id,
+          numberOfCustomers: group.stats?.total_customers,
+        })
       );
       await Promise.all(fetchPromises);
     },
     [fetchGroupMembers]
   );
-  const fetchMoreConversations = useCallback(
-    async ({
-      customerId,
-      groupId,
-      lastMessageAt,
-    }: {
-      groupId: string;
-      customerId: string;
-      lastMessageAt: string;
-    }) => {
-      try {
-        setGroupCustomerMetadata((prev) => ({
-          ...prev,
-          [groupId]: {
-            ...prev[groupId],
-            [customerId]: {
-              ...prev[groupId][customerId],
-              isFetchingNew: true,
-            },
+  const fetchMoreConversations = async ({
+    customerId,
+    groupId,
+    lastMessageAt,
+  }: {
+    groupId: string;
+    customerId: string;
+    lastMessageAt: string;
+  }) => {
+    try {
+      setGroupCustomerMetadata((prev) => ({
+        ...prev,
+        [groupId]: {
+          ...prev[groupId],
+          [customerId]: {
+            ...prev[groupId][customerId],
+            isFetchingNew: true,
           },
-        }));
-        const response = await getMoreConversations({
-          limit: 3,
-          sellerWorkspaceId: workspaceId,
-          lastMessageAt: lastMessageAt,
-        }).unwrap();
+        },
+      }));
+      const response = await getMoreConversations({
+        limit: 3,
+        sellerWorkspaceId: workspaceId,
+        lastMessageAt: lastMessageAt,
+        customerId,
+      }).unwrap();
 
-        setGroupCustomerMetadata((prev) => ({
-          ...prev,
-          [groupId]: {
-            ...prev[groupId],
-            [customerId]: {
-              ...prev[groupId][customerId],
-              isFetchingNew: false,
-              nextCursor: response?.pagination?.nextCursor,
-              hasMore: response?.pagination?.hasMore,
-              total: response?.pagination?.total,
-            },
+      setGroupCustomerMetadata((prev) => ({
+        ...prev,
+        [groupId]: {
+          ...prev[groupId],
+          [customerId]: {
+            ...prev[groupId][customerId],
+            isFetchingNew: false,
+            nextCursor: response?.pagination?.nextCursor,
+            hasMore: response?.pagination?.hasMore,
+            total: response?.pagination?.total,
           },
-        }));
-      } catch (error) {
-        console.error(
-          `Failed to fetch more conversations for customer ${customerId}:`,
-          error
-        );
-      }
-    },
-    []
-  );
+        },
+      }));
+      const newData = groupMembersData[groupId].map((item) => {
+        if (item.customerId === customerId) {
+          return {
+            ...item,
+            conversations: {
+              ...item.conversations,
+              data: [
+                ...(item.conversations?.data || []),
+                ...(response?.data || []),
+              ],
+            },
+          };
+        }
+        return item;
+      });
+
+      setGroupMembersData((prev) => ({
+        ...prev,
+        [groupId]: newData,
+      }));
+    } catch (error) {
+      console.error(
+        `Failed to fetch more conversations for customer ${customerId}:`,
+        error
+      );
+      setGroupCustomerMetadata((prev) => ({
+        ...prev,
+        [groupId]: {
+          ...prev[groupId],
+          [customerId]: {
+            ...prev[groupId][customerId],
+            isFetchingNew: false,
+          },
+        },
+      }));
+    }
+  };
   const onAddGroup = useCallback((groupIds: string[]) => {
     addNewGroupAPI({
       params: {
@@ -571,7 +635,24 @@ export const useGrowDashboardView = ({
       });
     }
   };
-
+  const getMetricOperator = (val: string) => {
+    switch (val) {
+      case 'EQUAL':
+        return 'equal to';
+      case 'GREATER':
+        return 'greater than';
+      case 'LESS':
+        return 'less than';
+      case 'GREATER_EQUAL':
+        return 'greater than or equal to';
+      case 'LESS_EQUAL':
+        return 'less than or equal to';
+      case 'BETWEEN':
+        return 'in between';
+      default:
+        return '';
+    }
+  };
   // Load groups effect
   useEffect(() => {
     if (!getGroupAPIResponse?.isFetching && getGroupAPIResponse?.data) {
@@ -649,6 +730,44 @@ export const useGrowDashboardView = ({
     }
   }, [addNewGroupAPIResponse]);
 
+  useEffect(() => {
+    getAllMetrics({
+      sellerWorkspaceId: workspaceId,
+      active: true,
+    });
+  }, []);
+  useEffect(() => {
+    if (getAllMetricsReponse?.isSuccess && getAllMetricsReponse?.data) {
+      const metricNames = getAllMetricsReponse?.data?.map((x) => ({
+        value: x?.id,
+        label: x?.name,
+      }));
+
+      let metrics = {};
+      getAllMetricsReponse?.data?.map((item) => {
+        const metricDays = item?.availableTimePeriods?.map((x) => ({
+          label: `Last ${x} Days`,
+          value: x,
+        }));
+        const metricOperator = item?.validOperators?.map((x) => ({
+          label: getMetricOperator(x),
+          value: x,
+        }));
+        metrics = {
+          ...metrics,
+          [item?.id]: {
+            metricDays,
+            metricOperator,
+            requiresTimePeriod: item?.requiresTimePeriod,
+          },
+        };
+      });
+      setMetricOptions({
+        metricNames,
+        metrics,
+      });
+    }
+  }, [getAllMetricsReponse]);
   return {
     getGroupAPIResponse,
     items,
@@ -663,5 +782,7 @@ export const useGrowDashboardView = ({
     addNewGroupAPIResponse,
     fetchGroups,
     onMoveCustomerToDifferentGroup,
+    getMetricOperator,
+    metricOptions,
   };
 };

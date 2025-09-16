@@ -1,6 +1,7 @@
 import {
   BannerTypeKeys,
   GenerateLinkParams,
+  Media,
   MessageAction,
   MessageType,
   TemplateKeys,
@@ -24,41 +25,37 @@ const extractSubtype = (url: any): string => {
   );
   return subtype || 'official';
 };
+
 export const generateMediaParams = (
   type: MessageType,
   data: any,
-  mimeType: 'image' | 'document'
+  mimeType: 'image' | 'document',
+  media: Media,
+  messageId: string
 ): GenerateLinkParams => {
-  if (type === MessageType.INVOICE) {
-    return {
-      documentType: 'invoice',
-      entityId: data?.invoiceId || data?.id,
-      mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
-      subType: data?.docs ? extractSubtype(data?.docs) : 'official',
-    };
+  switch (type) {
+    case MessageType.INVOICE:
+      return {
+        documentType: 'invoice',
+        entityId: data?.invoiceId || data?.id,
+        mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
+        subType: data?.docs ? extractSubtype(data?.docs) : 'official',
+      };
+    case MessageType.DISPATCH: {
+      return {
+        documentType: 'dispatch',
+        entityId: data?.dispatchId || data?.id,
+        mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
+        subType: 'courier_receipt',
+      };
+    }
+    default:
+      return {
+        cntType: media?.cntType,
+        name: media?.name ?? media?._id,
+        messageId: messageId,
+      };
   }
-  // if (
-  //   type === MessageType.PAYMENT &&
-  //   data?.status === 'sendPaymentRequest' &&
-  //   data?.invoice?.upiAccount
-  // ) {
-  //   return {
-  //     documentType: 'payment',
-  //     entityId: data.invoice.upiAccount?.id || '',
-  //     mimeType: 'image/*',
-  //     subType: 'qr_code',
-  //     sequenceNo: 1,
-  //   };
-  // }
-  if (type === MessageType.DISPATCH) {
-    return {
-      documentType: 'dispatch',
-      entityId: data?.dispatchId || data?.id,
-      mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
-      subType: 'courier_receipt',
-    };
-  }
-  return undefined;
 };
 
 export const getMessageActionsData = (

@@ -98,6 +98,11 @@
       max-width: 100%;
       width: 100%;
       resize: none;
+      transition: all 0.2s ease-in-out;
+
+      &.internal-notes {
+        background-color: #fff7e6;
+      }
 
       &::placeholder {
         color: #8c8c8c;
