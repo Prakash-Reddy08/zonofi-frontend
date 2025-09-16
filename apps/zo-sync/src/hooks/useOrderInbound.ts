@@ -11,6 +11,7 @@ import {
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
+import { MasterEntity } from '../screens/companies/enums';
 
 export interface OrderInboundRecord {
   orderNumber: string;
@@ -96,7 +97,7 @@ export const useOrderInbound = () => {
         params: {
           pageNo: currentPage,
           pageSize: 10,
-          entity: 'ORDER_INBOUND',
+          entity: MasterEntity.ORDER_INBOUND,
           erpSystemCode,
           sellerWorkspaceId,
           ...(override?.erpSyncBatchId
@@ -158,7 +159,7 @@ export const useOrderInbound = () => {
     const handleCheckMapping = async () => {
       try {
         const response = await erpColumnMapping({
-          params: { master: 'ORDER_INBOUND', workspaceId },
+          params: { master: MasterEntity.ORDER_INBOUND, workspaceId },
         }).unwrap();
         setIsOrderInboundMapped(response?.isMapped === true);
       } catch (error) {

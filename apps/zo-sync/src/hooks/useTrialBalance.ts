@@ -11,6 +11,7 @@ import {
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
+import { MasterEntity } from '../screens/companies/enums';
 
 export interface TrialBalanceRecord {
   customerCode: string;
@@ -98,7 +99,7 @@ export const useTrialBalance = () => {
         params: {
           pageNo: currentPage,
           pageSize: 10,
-          entity: 'TRIALBALANCE_MASTER',
+          entity: MasterEntity.TRIALBALANCE_MASTER,
           erpSystemCode,
           sellerWorkspaceId,
           ...(override?.erpSyncBatchId
@@ -161,7 +162,7 @@ export const useTrialBalance = () => {
     const handleCheckCustomerMapping = async () => {
       try {
         const response = await erpColumnMapping({
-          params: { master: 'TRIALBALANCE_MASTER', workspaceId },
+          params: { master: MasterEntity.TRIALBALANCE_MASTER, workspaceId },
         }).unwrap();
         setIsTrialBalanceMapped(response?.isMapped === true);
       } catch (error) {
