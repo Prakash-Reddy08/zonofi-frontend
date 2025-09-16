@@ -282,11 +282,16 @@ export const useGrowDashboardView = ({
   // Handle group reordering
   const handleDragEnd = useCallback(
     async (sourceIndex: number, destinationIndex: number) => {
-      const newItems = Array.from(items);
+      let newItems = Array.from(items);
       const tempItems = Array.from(items);
       const [reorderedItem] = newItems.splice(sourceIndex, 1);
       newItems.splice(destinationIndex, 0, reorderedItem);
-
+      newItems = newItems.map((item, i) => {
+        return {
+          ...item,
+          sequence: i + 1,
+        };
+      });
       setItems(newItems);
 
       try {
@@ -295,18 +300,7 @@ export const useGrowDashboardView = ({
             action: 'reorder_groups',
             data: {
               funnelId,
-              groups: tempItems.map((item, index) => {
-                if (index === sourceIndex) {
-                  return {
-                    sequence: tempItems[destinationIndex]?.sequence,
-                    groupId: item.id,
-                  };
-                } else if (index === destinationIndex) {
-                  return {
-                    sequence: tempItems[sourceIndex]?.sequence,
-                    groupId: item.id,
-                  };
-                }
+              groups: newItems.map((item) => {
                 return {
                   sequence: item.sequence,
                   groupId: item.id,
