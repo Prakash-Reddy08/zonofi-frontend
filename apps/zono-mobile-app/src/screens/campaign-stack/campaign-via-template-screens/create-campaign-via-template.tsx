@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { BackHandler, View, KeyboardAvoidingView } from 'react-native';
+import { BackHandler, View, Keyboard, Animated } from 'react-native';
 import {
   dispatch,
   useAppSelector,
@@ -66,6 +66,7 @@ export const CreateCampaignViaTemplate: React.FC<
   const textInputRef = useRef<AnimatedTextInputRef>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
 
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [skeletonLoader, setSkeletonLoader] = useState(isEdit);
   const [isMediaUploaded, setIsMediaUploaded] = useState(false);
   const [createLoadingState, setCreateLoadingState] = useState(false);
@@ -133,6 +134,20 @@ export const CreateCampaignViaTemplate: React.FC<
     mediaFile,
     bodyPartKeysData,
   });
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   useEffect(() => {
     const updatedHighlightedMessageData = highlightedMessageOptions.filter(
@@ -363,12 +378,17 @@ export const CreateCampaignViaTemplate: React.FC<
           />
         </View>
       </KeyboardAwareScrollView>
-
       {states.customMessageModal && (
-        <KeyboardAvoidingView
-          style={[globalStyles.justifyContentFlexEnd]}
-          behavior={isIos() ? 'padding' : 'height'}
-          keyboardVerticalOffset={60}
+        <Animated.View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft0,
+            globalStyles.posRight0,
+            {
+              bottom: keyboardHeight,
+              backgroundColor: colors['lightTheme'].white,
+            },
+          ]}
         >
           <CustomMessageCard
             inputRef={customInputRef}
@@ -383,7 +403,7 @@ export const CreateCampaignViaTemplate: React.FC<
               }));
             }}
           />
-        </KeyboardAvoidingView>
+        </Animated.View>
       )}
 
       {!states.customMessageModal &&
