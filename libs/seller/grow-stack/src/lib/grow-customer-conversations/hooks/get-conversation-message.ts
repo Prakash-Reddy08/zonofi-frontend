@@ -51,6 +51,7 @@ export const useGetConversationMessage = ({
     intent,
     template: originalTemplate = {},
     sType,
+    sId,
     media: msgMedia = [],
     fileUrl,
     _id: msgId,
@@ -68,6 +69,7 @@ export const useGetConversationMessage = ({
 
   const userName = fName || firstName || mobile?.slice(3) || '-';
   const isWhatsapp = source === 'whatsapp';
+  const isSeller = sId === currentUserId;
   const msgTime = displayDateTime(String(timetoken));
   let type: MessageType;
   if (
@@ -156,5 +158,5 @@ export const useGetConversationMessage = ({
 
   console.log(timetoken, originalTemplate, template.template);
 
-  return { userId, userName, isWhatsapp, msgTime, ...template };
+  return { userId, userName, isWhatsapp, isSeller, msgTime, ...template };
 };

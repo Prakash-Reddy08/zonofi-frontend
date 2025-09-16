@@ -1084,6 +1084,7 @@ export interface CreateCustomerDetails {
   countryCode?: string;
   countryId?: string;
   cityName?: string;
+  city?: string;
   customerCode?: string;
   distributorCode?: string;
   id?: string;
