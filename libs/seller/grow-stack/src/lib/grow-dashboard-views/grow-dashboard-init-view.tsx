@@ -4,6 +4,7 @@ import './grow-dashboard-init-view.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useInitialzeFunnelMutation } from '@zonofi/seller-rtk-store';
+import GrowDashboardInitViewData from './grow-dashboard-init-view-data';
 
 interface GrowDashboardInitViewProps {
   initalizeFunnels: () => void;
@@ -64,14 +65,15 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
         </div>
       </div>
       <div className="defaultFunnelSec">
-        <img className="bgImg" src={SHARED_PNGS.GrowDashboardInitViewBgImage} />
+        {/* <img className="bgImg" src={SHARED_PNGS.GrowDashboardInitViewBgImage} /> */}
+        <GrowDashboardInitViewData />
         <div className="setUpYourFunnel">
           <div className="dataSection">
             <span className="icon">
               <img src={SHARED_SVGS.SetupDefaultFunelIcon} alt="" />
             </span>
             <span className="title primary-font-bold">
-              Setup you preferred default Funnel
+              Setup your preferred default Funnel
             </span>
             <span className="desc">
               Track leads, manage sales, and handle conversations — all in one
