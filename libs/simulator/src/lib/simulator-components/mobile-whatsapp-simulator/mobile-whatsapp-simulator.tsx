@@ -154,6 +154,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
           open={openMenu}
           onClose={onCloseMenu}
           maxHeight="80%"
+          height="80%"
         >
           <WhatsappChatMenu
             items={menuItems}
@@ -167,6 +168,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
         <CustomSwipeableDrawer
           open={openWelcomeMenu}
           onClose={onCloseWelcomeMenu}
+          height="70%"
           maxHeight="70%"
           showHandle={false}
         >
