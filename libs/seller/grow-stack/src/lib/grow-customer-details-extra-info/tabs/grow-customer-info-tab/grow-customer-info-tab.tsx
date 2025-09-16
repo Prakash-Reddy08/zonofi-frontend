@@ -51,7 +51,7 @@ export const GrowCustomerInfoTab: React.FC<{
             return (
               <div>
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black grow-customer-details-info-column-span">
-                  {i?.label}:
+                  {i?.label}
                 </span>
                 <Input
                   inputVal={i?.value?.toString()}
@@ -71,7 +71,7 @@ export const GrowCustomerInfoTab: React.FC<{
               return (
                 <div>
                   <span className="primary-font-semibold seller-font-size-regular  grow-customer-details-info-column-span">
-                    {i?.label}:
+                    {i?.label}
                   </span>
                   <Switch
                     checked={i?.value}
@@ -83,7 +83,7 @@ export const GrowCustomerInfoTab: React.FC<{
             return (
               <div>
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
-                  {i?.label}:
+                  {i?.label}
                 </span>
                 <Input
                   inputVal={i?.value?.toString()}
@@ -124,7 +124,7 @@ export const GrowCustomerInfoTab: React.FC<{
       <div className="grow-customer-details-info-tab-container">
         <div className="grow-customer-details-info-column">
           <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
-            Physical Address:
+            Physical Address
           </span>
           {physicalAddress?.map((i) => {
             return (
@@ -135,7 +135,7 @@ export const GrowCustomerInfoTab: React.FC<{
                 <Input
                   inputVal={i?.value?.toString()}
                   name={i?.name}
-                  disabled={false}
+                  disabled={i?.disabled}
                   onBlur={(key, val) => {
                     if (key === 'address1' || key === 'address2') {
                       onBlur(key, val, key);
@@ -152,7 +152,7 @@ export const GrowCustomerInfoTab: React.FC<{
         {showShippingAddress && (
           <div className="grow-customer-details-info-column">
             <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
-              Shipping Address:
+              Shipping Address
             </span>
             {shippingAddress?.map((i) => {
               return (
@@ -231,7 +231,7 @@ const Input = ({
       maxLength={maxLength}
       onChange={(e) => setVal(e?.target?.value)}
       onBlur={(e) => onBlur(name, e?.target?.value)}
-      className="primary-font-regular seller-font-size-regular"
+      className="primary-font-regular seller-font-size-regular  grow-customer-details-info-column-input"
     />
   );
 };

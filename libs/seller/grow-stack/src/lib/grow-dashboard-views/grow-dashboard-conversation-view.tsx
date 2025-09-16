@@ -38,6 +38,7 @@ export const GrowDashboardConversationView: React.FC<
     useGrowDashboardDrawers({
       funnelId: id,
       funnelType: FunnelTypeEnum.MARKETING,
+      setToastState,
     });
   if (!items.length) {
     return null;

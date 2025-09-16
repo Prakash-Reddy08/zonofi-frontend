@@ -8,6 +8,7 @@ import {
   colors,
   getTagItem,
   globalStyles,
+  SegmentTagsPopup,
 } from '@zonofi/shared';
 import {
   ProductVariants,
@@ -237,7 +238,9 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
                 <SegmentTag key={index} mainText={item.segmentName} />
               ) : null
             )}
-            {moreSegments.length > 0 && <MoreSegments tags={moreSegments} />}
+            {moreSegments.length > 0 && (
+              <SegmentTagsPopup tags={moreSegments} />
+            )}
           </span>
         </div>
       </div>

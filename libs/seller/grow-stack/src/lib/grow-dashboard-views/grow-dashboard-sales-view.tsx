@@ -49,6 +49,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     groupCustomerMetadata,
     onAddGroup,
     addNewGroupAPIResponse,
+    fetchGroups,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.SALES,
@@ -75,6 +76,9 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
   } = useGrowDashboardDrawers({
     funnelId: id,
     funnelType: FunnelTypeEnum.SALES,
+    funnelsData,
+    fetchGroups,
+    setToastState,
   });
   if (getGroupAPIResponse?.isFetching) {
     return (
@@ -147,7 +151,6 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                             }
                             remainingFunnelGroups={remainingFunnelGroups}
                             groupId={data.id}
-                            onLoadMore={fetchMoreConversations}
                             groupCustomerMetadata={groupCustomerMetadata}
                           />
                         )

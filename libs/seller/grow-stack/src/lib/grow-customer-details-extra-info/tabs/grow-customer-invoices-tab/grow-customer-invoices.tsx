@@ -123,6 +123,7 @@ export const GrowCustomerInvoices: React.FC = () => {
       pageSize: pageSize,
       sortBy: sortBy,
       sortDirection: sortDirection,
+      inviteId: customerId || '',
     });
   }, [pageNo, sortBy, sortDirection, pageSize, workspaceId]);
 

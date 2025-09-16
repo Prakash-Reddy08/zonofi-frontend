@@ -56,15 +56,10 @@ export const useFirebasePushNotifications = () => {
   const handleNotificationClick = useCallback(
     (data: DisplayNotificationObject) => {
       if (data.type === 'conversation_assignment') {
-        console.log('Notification clicked:', data);
+        navigate(
+          `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${data.conversationId}`
+        );
       }
-      navigate(
-        `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${data.conversationId}`
-      );
-      console.log(
-        'Navigating to:',
-        `${SELLER_WEBAPP_ROUTES.CONVERSATION_LIST}/${data.conversationId}`
-      );
     },
     [navigate]
   );

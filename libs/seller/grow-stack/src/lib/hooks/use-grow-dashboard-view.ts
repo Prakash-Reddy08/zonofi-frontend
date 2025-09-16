@@ -58,6 +58,7 @@ export interface CreateGroupDrawerState {
 export interface RemainingFunnelGroups {
   funnelName: string;
   funnelId: string;
+  type: string;
   groups: CustomerFunnelGroups[];
 }
 export interface GroupCustomerMetadata {
@@ -281,11 +282,16 @@ export const useGrowDashboardView = ({
   // Handle group reordering
   const handleDragEnd = useCallback(
     async (sourceIndex: number, destinationIndex: number) => {
-      const newItems = Array.from(items);
+      let newItems = Array.from(items);
       const tempItems = Array.from(items);
       const [reorderedItem] = newItems.splice(sourceIndex, 1);
       newItems.splice(destinationIndex, 0, reorderedItem);
-
+      newItems = newItems.map((item, i) => {
+        return {
+          ...item,
+          sequence: i + 1,
+        };
+      });
       setItems(newItems);
 
       try {
@@ -294,18 +300,7 @@ export const useGrowDashboardView = ({
             action: 'reorder_groups',
             data: {
               funnelId,
-              groups: tempItems.map((item, index) => {
-                if (index === sourceIndex) {
-                  return {
-                    sequence: tempItems[destinationIndex]?.sequence,
-                    groupId: item.id,
-                  };
-                } else if (index === destinationIndex) {
-                  return {
-                    sequence: tempItems[sourceIndex]?.sequence,
-                    groupId: item.id,
-                  };
-                }
+              groups: newItems.map((item) => {
                 return {
                   sequence: item.sequence,
                   groupId: item.id,
@@ -353,8 +348,6 @@ export const useGrowDashboardView = ({
     sourceIndex: number,
     destinationIndex: number
   ) => {
-    const itemId = draggableId.split('-').slice(1).join('-');
-
     const sourceGroupMembers = groupMembersData[sourceGroupId] || [];
     const destGroupMembers = groupMembersData[destinationGroupId] || [];
 
@@ -369,13 +362,11 @@ export const useGrowDashboardView = ({
 
     newSourceMembers.splice(sourceIndex, 1);
 
+    const sourceGroupCustomerMetadata = groupCustomerMetadata[sourceGroupId];
+    const destinationGroupCustomerMetadata =
+      groupCustomerMetadata[destinationGroupId];
     if (sourceGroupId === destinationGroupId) {
-      // Moving within the same group
-      newSourceMembers.splice(destinationIndex, 0, itemToMove);
-      setGroupMembersData((prev) => ({
-        ...prev,
-        [sourceGroupId]: newSourceMembers,
-      }));
+      return;
     } else {
       // Moving between different groups
       newDestMembers.splice(destinationIndex, 0, itemToMove);
@@ -384,54 +375,52 @@ export const useGrowDashboardView = ({
         [sourceGroupId]: newSourceMembers,
         [destinationGroupId]: newDestMembers,
       }));
+      setGroupCustomerMetadata((prev) => {
+        const newData = { ...prev };
+        const temp = { ...newData[sourceGroupId]?.[itemToMove.customerId] };
+        delete newData[sourceGroupId]?.[itemToMove.customerId];
+        if (!newData[destinationGroupId]) {
+          newData[destinationGroupId] = {};
+        }
+        newData[destinationGroupId][itemToMove.customerId] = temp;
+        return newData;
+      });
     }
 
-    try {
-      if (sourceGroupId !== destinationGroupId) {
-        try {
-          await moveCustomerToDifferentGroup({
-            body: {
-              customerIds: [itemToMove.customerId],
-              fromGroupId: sourceGroupId,
-              toGroupId: destinationGroupId,
-            },
-            sellerWorkspaceId: workspaceId,
-          }).unwrap();
-          setToastState({
-            isOpen: true,
-            message: `Customer ${itemToMove.customerName} moved successfully`,
-            type: 'success',
-          });
-        } catch (error) {
-          setGroupMembersData((prev) => ({
-            ...prev,
-            [sourceGroupId]: initialSourceMembers,
-            [destinationGroupId]: initialDestMembers,
-          }));
-          setToastState({
-            isOpen: true,
-            message: `Failed to move Customer ${itemToMove.customerName}`,
-            type: 'failure',
-          });
-        }
+    if (sourceGroupId !== destinationGroupId) {
+      try {
+        await moveCustomerToDifferentGroup({
+          body: {
+            customerIds: [itemToMove.customerId],
+            fromGroupId: sourceGroupId,
+            toGroupId: destinationGroupId,
+          },
+          sellerWorkspaceId: workspaceId,
+        }).unwrap();
+        setToastState({
+          isOpen: true,
+          message: `Customer ${itemToMove.companyName} moved successfully`,
+          type: 'success',
+        });
+      } catch (error) {
+        setGroupMembersData((prev) => ({
+          ...prev,
+          [sourceGroupId]: initialSourceMembers,
+          [destinationGroupId]: initialDestMembers,
+        }));
+        setGroupCustomerMetadata((prev) => ({
+          ...prev,
+          [sourceGroupId]: sourceGroupCustomerMetadata,
+          [destinationGroupId]: destinationGroupCustomerMetadata,
+        }));
+        setToastState({
+          isOpen: true,
+          message:
+            (error as any)?.data?.message ??
+            `Failed to move Customer ${itemToMove.companyName}`,
+          type: 'failure',
+        });
       }
-
-      console.log('Item moved successfully:', {
-        itemId,
-        sourceGroupId,
-        destinationGroupId,
-        sourceIndex,
-        destinationIndex,
-      });
-    } catch (error) {
-      console.error('Failed to move item:', error);
-
-      // Revert optimistic update on failure
-      setGroupMembersData((prev) => ({
-        ...prev,
-        [sourceGroupId]: sourceGroupMembers,
-        [destinationGroupId]: destGroupMembers,
-      }));
     }
   };
   const onDragEnd = (result: DropResult) => {
@@ -465,6 +454,124 @@ export const useGrowDashboardView = ({
       );
     }
   };
+  const fetchGroups = () => {
+    getGroupAPI({
+      sellerWorkspaceId: workspaceId,
+      params: {
+        funnel_id: funnelId,
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
+  const onMoveCustomerToDifferentGroup = async ({
+    customerId,
+    destinationGroupId,
+    sourceGroupId,
+    toDifferentFunnel,
+  }: {
+    sourceGroupId: string;
+    destinationGroupId: string;
+    customerId: string;
+    toDifferentFunnel?: boolean;
+  }) => {
+    const sourceGroupData = [...(groupMembersData[sourceGroupId] || [])];
+    const destinationGroupData = [
+      ...(groupMembersData[destinationGroupId] || []),
+    ];
+    const customerData = sourceGroupData.find(
+      (item) => item.customerId === customerId
+    );
+
+    const sourceGroupCustomerMetadata =
+      groupCustomerMetadata[sourceGroupId] || {};
+    const destinationGroupCustomerMetadata =
+      groupCustomerMetadata[destinationGroupId] || {};
+
+    try {
+      const newSourceGroupData = sourceGroupData.filter(
+        (item) => item.customerId !== customerId
+      );
+
+      // only add to destination if NOT moving to different funnel
+      const newDestinationGroupData = [...destinationGroupData];
+      if (!toDifferentFunnel && customerData) {
+        newDestinationGroupData.push(customerData);
+      }
+
+      console.log('Before move:', {
+        source: sourceGroupData.map((i) => i.customerId),
+        dest: destinationGroupData.map((i) => i.customerId),
+        moving: customerId,
+      });
+
+      console.log('After move (expected):', {
+        source: newSourceGroupData.map((i) => i.customerId),
+        dest: newDestinationGroupData.map((i) => i.customerId),
+      });
+
+      setGroupMembersData((prev) => ({
+        ...prev,
+        [sourceGroupId]: newSourceGroupData,
+        ...(toDifferentFunnel
+          ? {}
+          : { [destinationGroupId]: newDestinationGroupData }),
+      }));
+
+      setGroupCustomerMetadata((prev) => {
+        const newData = { ...prev };
+        const temp = { ...newData[sourceGroupId]?.[customerId] };
+
+        delete newData[sourceGroupId]?.[customerId];
+
+        if (!toDifferentFunnel) {
+          if (!newData[destinationGroupId]) {
+            newData[destinationGroupId] = {};
+          }
+          newData[destinationGroupId][customerId] = temp;
+        }
+
+        return newData;
+      });
+
+      await moveCustomerToDifferentGroup({
+        body: {
+          customerIds: [customerId],
+          fromGroupId: sourceGroupId,
+          toGroupId: destinationGroupId,
+        },
+        sellerWorkspaceId: workspaceId,
+      }).unwrap();
+
+      setToastState({
+        isOpen: true,
+        message: `Customer ${
+          customerData?.companyName ?? customerId
+        } moved successfully`,
+        type: 'success',
+      });
+    } catch (error) {
+      console.error(error);
+      setGroupMembersData((prev) => ({
+        ...prev,
+        [sourceGroupId]: sourceGroupData,
+        [destinationGroupId]: destinationGroupData,
+      }));
+      setGroupCustomerMetadata((prev) => ({
+        ...prev,
+        [sourceGroupId]: sourceGroupCustomerMetadata,
+        [destinationGroupId]: destinationGroupCustomerMetadata,
+      }));
+      setToastState({
+        isOpen: true,
+        message:
+          (error as any)?.data?.message ??
+          `Failed to move Customer ${customerData?.customerName ?? customerId}`,
+        type: 'failure',
+      });
+    }
+  };
+
   // Load groups effect
   useEffect(() => {
     if (!getGroupAPIResponse?.isFetching && getGroupAPIResponse?.data) {
@@ -517,6 +624,7 @@ export const useGrowDashboardView = ({
           newData.push({
             funnelId: data.id,
             funnelName: data.name,
+            type: data.type,
             groups: groups.data?.groups || [],
           });
           return newData;
@@ -553,5 +661,7 @@ export const useGrowDashboardView = ({
     groupCustomerMetadata,
     onAddGroup,
     addNewGroupAPIResponse,
+    fetchGroups,
+    onMoveCustomerToDifferentGroup,
   };
 };

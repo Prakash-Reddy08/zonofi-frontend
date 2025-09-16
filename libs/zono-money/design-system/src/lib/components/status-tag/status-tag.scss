@@ -1,0 +1,68 @@
+
+.product-segment-tag {
+    display: inline-block;
+    padding: 4px 16px;
+    color: white;
+    font-size: 20px;
+    font-family: sans-serif;
+    text-align: center;
+    border-radius: 4px; 
+    position: relative;
+    margin-right: 10px
+  }
+  
+  /* circular cut-outs */
+  .product-segment-tag::before,
+  .product-segment-tag::after {
+    content: "";
+    position: absolute;
+    top: 30%;
+    width: 15px;
+    height: 12px;
+    background: white; /* page background */
+    border-radius: 20px;
+    transform: translateY(-10%);
+  }
+  
+  .product-segment-tag::before {
+    left: -10px; /* half outside */
+  }
+  
+  .product-segment-tag::after {
+    right: -10px;
+  }
+
+  .more-chip-tags-count {
+    background-color: #f0f0f0;
+    border-radius: 4px;
+    padding: 4px;
+    font-size: 10px;
+    min-width: 24px;
+    display: flex;
+    align-items: center;
+    width: max-content;
+  }
+  
+  .more-chip-tags-popup {
+    box-shadow: 0px 3px 12px #00000029;
+    width: 150px;
+    padding: 8px 8px;
+    gap: 4px;
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    max-height: 240px;
+    overflow-y: scroll;
+  
+    .chip-tag {
+      background-color: #f0f0f0;
+      padding: 4px 8px;
+      margin-bottom: 1px;
+    }
+  
+    // .chip-tag:hover {
+    //   background-color: #a7d9f5!important;
+    // }
+  }
+  

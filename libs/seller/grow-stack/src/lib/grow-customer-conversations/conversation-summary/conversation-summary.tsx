@@ -3,17 +3,18 @@ import './conversation-summary.scss';
 import {
   ConversationData,
   ConversationStatusGroup,
+  getCurrentConversation,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { GetStatus } from '../../components';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { AssignedTeamMembersModal } from '../assign-team-members-modal/assigned-team-members-modal';
-import { BorderDotStyle } from '@zonofi/seller-design-system';
 import { findTagType } from '../../helpers';
 import { TagsIcon } from '../constants';
 
-interface ConversationSummaryProps extends ConversationData {
+interface ConversationSummaryProps {
   onAssignTeamMember: () => void;
   findStatusCategory: (status: string) => ConversationStatusGroup;
 }
@@ -21,20 +22,26 @@ interface ConversationSummaryProps extends ConversationData {
 export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   onAssignTeamMember,
   findStatusCategory,
-  isAssigned,
-  status,
-  metadata: { assignedTo = [], tags = [] },
-  summary,
 }) => {
   const [expanded, setExpanded] = useState<boolean>(false);
+  const currentConversation = useAppSelector(getCurrentConversation);
+  const {
+    lastMessage,
+    isAssigned,
+    status,
+    metadata: { assignedTo = [], tags = [] },
+    summary,
+  } = currentConversation ?? ({} as ConversationData);
   return (
     <div className="conversation-summary primary-font-semibold">
       <div className="conversation-summary-top">
-        {summary && (
-          <div className="conversation-summary-top-summary primary-font-semibold">
-            {summary || 'NA'}
-          </div>
-        )}
+        <div className="conversation-summary-top-summary primary-font-semibold">
+          {summary && summary?.length > 0
+            ? summary
+            : lastMessage && lastMessage?.length > 0
+            ? lastMessage
+            : ''}
+        </div>
         <div className="conversation-summary-top-tags">
           {tags.map((x, idx) => {
             const tagKey = findTagType(x);
@@ -49,7 +56,10 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           })}
         </div>
       </div>
-      <div className="conversation-summary-divider" />
+      {((summary && summary?.length > 0) ||
+        (lastMessage && lastMessage?.length > 0)) && (
+        <div className="conversation-summary-divider" />
+      )}
       <div className="conversation-summary-assignee">
         <GetStatus status={status} isAssigned={isAssigned} />
         {assignedTo.length === 0 ? (

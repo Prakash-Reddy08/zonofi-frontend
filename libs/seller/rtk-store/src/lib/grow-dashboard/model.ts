@@ -76,12 +76,15 @@ export interface UpdateCustomerFunnelGroupRequest {
     action: string;
     data:
       | {
-          funnelId: string;
+          funnelId?: string;
           groups?: {
             groupId: string;
             sequence: number;
           }[];
           groupIds?: string[];
+          groupId?: string;
+          fromFunnelId?: string;
+          toFunnelId?: string;
         }
       | { funnelId: string; sequence: number }[];
   };

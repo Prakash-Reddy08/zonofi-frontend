@@ -47,6 +47,8 @@ export const GrowDashboardMarketingView: React.FC<
     groupCustomerMetadata,
     onAddGroup,
     addNewGroupAPIResponse,
+    fetchGroups,
+    onMoveCustomerToDifferentGroup,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
@@ -73,6 +75,9 @@ export const GrowDashboardMarketingView: React.FC<
   } = useGrowDashboardDrawers({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
+    fetchGroups,
+    setToastState,
+    funnelsData,
   });
 
   if (!items.length) {
@@ -124,6 +129,12 @@ export const GrowDashboardMarketingView: React.FC<
                   {getGroupAPIResponse?.isFetching ||
                   groupMetadata[data.id]?.isLoading ? (
                     <LoadingSpinner size={'small'} />
+                  ) : groupMembersData[data.id]?.length === 0 ? (
+                    <div className="grow-dashboard-category-empty-state primary-font-regular seller-font-size-medium">
+                      <img src={SHARED_SVGS.InfoIcon} alt="" />
+                      No customers in this group yet. Move relevant customers to
+                      this group.
+                    </div>
                   ) : (
                     <>
                       {(groupMembersData[data.id] || [])?.map(
@@ -137,9 +148,11 @@ export const GrowDashboardMarketingView: React.FC<
                             }
                             remainingFunnelGroups={remainingFunnelGroups}
                             groupId={data.id}
-                            onLoadMore={fetchMoreConversations}
                             groupCustomerMetadata={groupCustomerMetadata}
                             isAutomatedGroup={data?.group_type === 'automatic'}
+                            onMoveCustomerToDifferentGroup={
+                              onMoveCustomerToDifferentGroup
+                            }
                           />
                         )
                       )}
