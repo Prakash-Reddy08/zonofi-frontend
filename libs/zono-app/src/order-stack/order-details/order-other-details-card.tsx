@@ -59,23 +59,21 @@ export const OrderOtherDetailsCard: React.FC<OrderOtherDetailsCardProps> = ({
     }
   }, [orderNoteResponse, data]);
 
-  const addressView = useMemo(
-    () => [
+  const addressView = useMemo(() => {
+    const addressParts = [
+      data?.shippingAddress?.streetLine1,
+      data?.shippingAddress?.streetLine2,
+      data?.shippingAddress?.city,
+      data?.shippingAddress?.province,
+      data?.shippingAddress?.postalCode,
+      data?.shippingAddress?.countryCode,
+    ].filter(Boolean);
+
+    return [
       {
         key: 0,
         title: Strings.ADDRESS,
-        value: data?.shippingAddress
-          ? [
-              data?.shippingAddress?.streetLine1,
-              data?.shippingAddress?.streetLine2,
-              data?.shippingAddress?.city,
-              data?.shippingAddress?.province,
-              data?.shippingAddress?.postalCode,
-              data?.shippingAddress?.countryCode,
-            ]
-              .filter(Boolean)
-              .join(', ')
-          : '-',
+        value: addressParts.length > 0 ? addressParts.join(', ') : '-',
       },
       {
         key: 1,
@@ -86,9 +84,8 @@ export const OrderOtherDetailsCard: React.FC<OrderOtherDetailsCardProps> = ({
             ? `${data.shippingAddress.latitude}, ${data.shippingAddress.longitude}`
             : '-',
       },
-    ],
-    [data]
-  );
+    ];
+  }, [data]);
 
   return (
     <ScrollView
@@ -107,7 +104,7 @@ export const OrderOtherDetailsCard: React.FC<OrderOtherDetailsCardProps> = ({
         <View>
           {schemaMappedData.map((item, index) => (
             <View key={item.key}>
-              <View style={[globalStyles.pH16]}>
+              <View style={[globalStyles.pH16, globalStyles.gap2]}>
                 <View style={[globalStyles.flexRowAlCenter]}>
                   <Text
                     style={[
@@ -182,7 +179,7 @@ export const OrderOtherDetailsCard: React.FC<OrderOtherDetailsCardProps> = ({
 
         {addressView.map((item, index) => (
           <View key={item.key}>
-            <View>
+            <View style={[globalStyles.gap2]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium14,

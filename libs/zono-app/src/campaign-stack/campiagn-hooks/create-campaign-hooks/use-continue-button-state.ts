@@ -13,14 +13,18 @@ export const useContinueButtonState = ({
 }: {
   campaignName: string;
   mediaFile: { path: string; type: string } | null;
-  bodyPartKeysData: Array<{ key: string; value: string }>;
+  bodyPartKeysData: Array<{ key: string; value: string; label: string }>;
 }) => {
   const templateType = useAppSelector(getTemplateCampaignType);
 
   return useMemo(() => {
-    const hasEmptyBodyPartValues = bodyPartKeysData.some((part) =>
-      isEmpty(part.value),
-    );
+    const hasEmptyBodyPartValues = bodyPartKeysData.some((part) => {
+      if (isEmpty(part.value)) return true;
+      if (part.value === 'custom_message' && isEmpty(part.label)) return true;
+
+      return false;
+    });
+
     const shouldCheckMediaFile = templateType === TemplateTypeEnum.ONE_FORM;
 
     return (

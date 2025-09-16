@@ -12,6 +12,8 @@ import {
   dispatch,
   showToast,
   ErrorVariants,
+  updateSelectedIds,
+  updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../../locales';
 import { ZONOAPPROUTES } from '../../../constants';
@@ -255,6 +257,8 @@ export const useCampaignReviewAndPublish = ({
           })
         );
       }, 100);
+      dispatch(updateSelectedIds([]));
+      dispatch(updatedBuyerSelectedIds(null));
     } else if (createCampaignResponse.isError) {
       dispatch(
         showToast({

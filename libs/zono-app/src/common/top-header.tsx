@@ -424,7 +424,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           </View>
         )}
       </View>
-      <Toast />
     </>
   );
 };
