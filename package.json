@@ -456,7 +456,7 @@
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^3.0.0",
     "webpack": "5.98.0",
-    "webpack-bundle-analyzer": "^4.9.1",
+    "webpack-bundle-analyzer": "^4.10.2",
     "webpack-obfuscator": "^3.5.1"
   },
   "resolutions": {

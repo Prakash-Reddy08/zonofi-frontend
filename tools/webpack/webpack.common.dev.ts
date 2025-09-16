@@ -22,11 +22,20 @@ export function applyDevConfig(
 
   // Development-specific watch options
   config.watchOptions = {
-    aggregateTimeout: 300,
-    poll: 1000,
-    ignored: /node_modules/,
+    aggregateTimeout: 400, // Increase timeout
+    poll: false,
+    ignored: [
+      '**/node_modules/**', // All node_modules (nested too)
+      '**/dist/**', // Build output
+      '**/build/**', // Build output
+      '**/.git/**', // Git files
+      '**/coverage/**', // Test coverage
+      '**/*.log', // Log files
+      '**/.DS_Store', // macOS files
+      '**/Thumbs.db', // Windows files
+      '**/.nx/cache/**', // Nx cache
+    ],
   };
-
   // Add development-specific rules
   if (customOptions.aliases) {
     if (!customOptions.babel) {

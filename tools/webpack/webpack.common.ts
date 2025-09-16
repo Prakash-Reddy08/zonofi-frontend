@@ -102,12 +102,12 @@ export function createBabelRule(
       {
         loader: 'thread-loader',
         options: {
-          workers: os.cpus().length,
-          workerParallelJobs: 2000,
+          workers: Math.min(os.cpus().length - 1, 4), // Leave one CPU free, max 4 workers
+          workerParallelJobs: 50, // Reduce parallel jobs
+          poolTimeout: 10000, // Increase timeout
+          poolParallelJobs: 50, // Reduce parallel jobs
           poolRespawn: false,
-          poolTimeout: 4000,
-          poolParallelJobs: 200,
-          workerNodeArgs: ['--max-old-space-size=16384'],
+          workerNodeArgs: ['--max-old-space-size=4096'],
         },
       },
       {
