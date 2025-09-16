@@ -80,6 +80,13 @@ interface MetricOptions {
     [key: string]: MetricValueOptions;
   };
 }
+
+export interface AppliedCustomerFilters {
+  status: string;
+  tagIds: string[];
+  teamMemberIds: string[];
+  searchKey: string;
+}
 export const useGrowDashboardView = ({
   funnelId,
   funnelType,
@@ -109,6 +116,12 @@ export const useGrowDashboardView = ({
   const [getAllMetrics, getAllMetricsReponse] = useLazyGetAllMetricsQuery();
   const [metricOptions, setMetricOptions] = useState<MetricOptions>({
     metricNames: [],
+  });
+  const [appliedFilters, setAppliedFilters] = useState<AppliedCustomerFilters>({
+    status: 'all',
+    tagIds: [],
+    teamMemberIds: [],
+    searchKey: '',
   });
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(
@@ -784,5 +797,7 @@ export const useGrowDashboardView = ({
     onMoveCustomerToDifferentGroup,
     getMetricOperator,
     metricOptions,
+    appliedFilters,
+    setAppliedFilters,
   };
 };

@@ -55,6 +55,8 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     onMoveCustomerToDifferentGroup,
     metricOptions,
     getMetricOperator,
+    appliedFilters,
+    setAppliedFilters,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.SALES,
@@ -120,6 +122,8 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
             id,
           });
         }}
+        appliedFilters={appliedFilters}
+        setAppliedFilters={setAppliedFilters}
       />
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
