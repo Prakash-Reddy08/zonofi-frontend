@@ -109,7 +109,9 @@ const OptionsDropdownWithSearch: React.FC<OptionsDropdownWithSearchProps> = ({
           size="small"
           label={'Clear Selection'}
           variant="secondaryDanger"
-          onClick={() => {}}
+          onClick={() => {
+            setSelected([]);
+          }}
           disabled={selected?.length === 0}
           style={{
             border: 'none',
@@ -153,10 +155,7 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
               key={status.value}
               onClick={() => {
                 if (appliedFilters?.status === status.value) {
-                  setAppliedFilters?.((prev) => ({
-                    ...prev,
-                    status: 'all',
-                  }));
+                  return;
                 } else {
                   setAppliedFilters?.((prev) => ({
                     ...prev,

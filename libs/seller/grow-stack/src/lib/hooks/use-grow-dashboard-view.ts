@@ -13,8 +13,9 @@ import {
   ConversationPagination,
   useLazyGetAllMetricsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
+import { camelCase, capitalize, upperFirst } from 'lodash';
 
 export enum FunnelTypeEnum {
   MARKETING = 'MARKETING',
@@ -117,6 +118,7 @@ export const useGrowDashboardView = ({
   const [metricOptions, setMetricOptions] = useState<MetricOptions>({
     metricNames: [],
   });
+  const isInitial = useRef(true);
   const [appliedFilters, setAppliedFilters] = useState<AppliedCustomerFilters>({
     status: 'all',
     tagIds: [],
@@ -169,6 +171,12 @@ export const useGrowDashboardView = ({
           pageSize: pageSize || 20,
           sellerWorkspaceId: workspaceId,
           isConversation: true,
+          ...(appliedFilters.status === 'all'
+            ? {}
+            : { status: upperFirst(camelCase(appliedFilters.status)) }),
+          ...(appliedFilters.tagIds.length > 0
+            ? { tag: appliedFilters.tagIds?.[0] }
+            : {}),
         }).unwrap();
 
         setGroupMembersData((prev) => ({
@@ -230,7 +238,7 @@ export const useGrowDashboardView = ({
         }));
       }
     },
-    [workspaceId]
+    [workspaceId, appliedFilters]
   );
 
   const loadMoreGroupMembers = useCallback(
@@ -686,9 +694,14 @@ export const useGrowDashboardView = ({
       });
       // Fetch members for all groups
       fetchAllGroupMembers(sortedGroups);
+      isInitial.current = false;
     }
   }, [getGroupAPIResponse]);
 
+  useEffect(() => {
+    if (isInitial.current) return;
+    fetchAllGroupMembers(items);
+  }, [appliedFilters]);
   useEffect(() => {
     if (!funnelId) return;
     getGroupAPI({
