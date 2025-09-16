@@ -9,11 +9,22 @@ interface RemoveSegmentsAndRoutesProps {
   selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
   type: 'assign' | 'remove';
+  tab?: number;
   onClose: () => void;
+  onSave?: () => void;
+  inviteId?: string;
 }
 export const RemoveSegmentsAndRoutes: React.FC<
   RemoveSegmentsAndRoutesProps
-> = ({ selectedCustomers, refreshCustomerScreen, onClose, type }) => {
+> = ({
+  selectedCustomers,
+  refreshCustomerScreen,
+  onClose,
+  type,
+  onSave = () => {},
+  inviteId = '',
+  tab = 0,
+}) => {
   const {
     clearAllSelected,
     selectedTab,
@@ -28,7 +39,13 @@ export const RemoveSegmentsAndRoutes: React.FC<
     toggleSelectedSegments,
     removeCustomersFromChannel,
     isRemovingCustomers,
-  } = useRemoveSegmentsAndRoutes({ selectedCustomers, refreshCustomerScreen });
+  } = useRemoveSegmentsAndRoutes({
+    selectedCustomers,
+    refreshCustomerScreen,
+    inviteIdExt: inviteId,
+    onSave,
+    tab,
+  });
   return (
     <SegmentsAndRoutes
       tabs={tabs}

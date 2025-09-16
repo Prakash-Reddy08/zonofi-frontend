@@ -1,10 +1,6 @@
 import { Skeleton } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
-import {
-  CustomerGroupListItem,
-  CustomerSearchResponse,
-  FolderItem,
-} from '@zonofi/seller-rtk-store';
+import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { useGrowCustomerDetailsLedger } from './use-grow-customer-details-ledger';
 import { GrowCustomerDetailsLedgerLifecycle } from './grow-customer-details-ledger-lifecycle';
@@ -17,21 +13,25 @@ export const GrowCustomerDetailsLedger: React.FC<{
   isLoading: boolean;
   updateCustomerDetails: (key: string, val: any) => void;
   refreshCustomerData: () => void;
+  onAddSegment: () => void;
+  onAddRoutes: () => void;
+  onRemoveSegment: () => void;
+  onRemoveRoute: () => void;
 }> = ({
   customerData,
   isLoading,
   updateCustomerDetails,
   refreshCustomerData,
+  onAddSegment,
+  onAddRoutes,
+  onRemoveSegment,
+  onRemoveRoute,
 }) => {
   const { ledgerMap, infoMap, assignedInfoMap, isLoadingLedger } =
     useGrowCustomerDetailsLedger({
       customerData,
       refreshCustomerData,
     });
-
-  const handleAddRoute = () => {};
-
-  const handleAddSegment = () => {};
 
   return (
     <div className="grow-customer-details-container grow-customer-details-ledger">
@@ -181,7 +181,17 @@ export const GrowCustomerDetailsLedger: React.FC<{
                         fill: '#32A7E8',
                       }}
                       className={`head_sec_icon`}
-                      onClick={handleAddSegment}
+                      onClick={onAddSegment}
+                    />
+                    <CustomSvg
+                      svg={SHARED_SVGS.DeleteIcon}
+                      colors={{
+                        fill: '#dd360c',
+                      }}
+                      width={12}
+                      height={12}
+                      className={`head_sec_icon`}
+                      onClick={onRemoveSegment}
                     />
                   </div>
                 </div>
@@ -243,7 +253,17 @@ export const GrowCustomerDetailsLedger: React.FC<{
                         fill: '#32A7E8',
                       }}
                       className={`head_sec_icon`}
-                      onClick={handleAddRoute}
+                      onClick={onAddRoutes}
+                    />
+                    <CustomSvg
+                      svg={SHARED_SVGS.DeleteIcon}
+                      colors={{
+                        fill: '#dd360c',
+                      }}
+                      className={`head_sec_icon`}
+                      onClick={onRemoveRoute}
+                      width={12}
+                      height={12}
                     />
                   </div>
                 </div>

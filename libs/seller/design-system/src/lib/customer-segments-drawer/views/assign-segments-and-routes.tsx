@@ -23,11 +23,14 @@ interface AssignSegmentsAndRoutesProps {
   onSave?: ({
     selectedRoutes,
     selectedSegments,
-  }: {
+  }?: {
     selectedSegments: CustomerGroupListItem[];
 
     selectedRoutes: CustomerGroupListItem[];
   }) => void;
+  inviteId?: string;
+  selectedRoutes?: string[];
+  selectedSegments?: string[];
 }
 export const AssignSegmentsAndRoutes: React.FC<
   AssignSegmentsAndRoutesProps
@@ -38,6 +41,9 @@ export const AssignSegmentsAndRoutes: React.FC<
   type,
   tab,
   onSave,
+  inviteId,
+  selectedRoutes = [],
+  selectedSegments = [],
 }) => {
   const {
     clearAllSelected,
@@ -65,6 +71,9 @@ export const AssignSegmentsAndRoutes: React.FC<
     tab,
     onClose,
     onSave,
+    inviteIdExt: inviteId,
+    selectedRoutes,
+    selectedSegments,
   });
 
   const renderTab = () => {
