@@ -1,8 +1,11 @@
+import { DropResult } from '@hello-pangea/dnd';
 import { GrowDashboardTabs } from '@zonofi/grow-stack';
 import {
   getWorkspaceId,
   useAppSelector,
+  useInitialzeFunnelMutation,
   useLazyGetCustomerFunnelsQuery,
+  useUpdateCustomerFunnelGroupMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -12,6 +15,9 @@ export const useGrowDashboard = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerFunnelsAPI, getCustomerFunnelAPIResponse] =
     useLazyGetCustomerFunnelsQuery();
+  const [initalizeFunnelsAPI, initalizeFunnelsAPIResponse] =
+    useInitialzeFunnelMutation();
+  const [updateFunnelSequenceAPI] = useUpdateCustomerFunnelGroupMutation();
   const [toastState, setToastState] = useState<{
     isOpen: boolean;
     message: string;
@@ -72,6 +78,67 @@ export const useGrowDashboard = () => {
       }
     };
   }, [toastState]);
+  const initalizeFunnels = () => {
+    initalizeFunnelsAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+  const onDragEnd = async (result: DropResult) => {
+    if (!result.destination) return;
+
+    const tempTabs = Array.from(tabs);
+    const newTabs = tabs
+      .map((x, i) => {
+        if (result.source.index === i) {
+          return {
+            ...x,
+            sequence: tabs[result.destination.index].sequence,
+          };
+        } else if (result.destination.index === i) {
+          return {
+            ...x,
+            sequence: tabs[result.source.index].sequence,
+          };
+        }
+        return x;
+      })
+      .sort((a, b) => a.sequence - b.sequence);
+    try {
+      setTabs(newTabs);
+      await updateFunnelSequenceAPI({
+        body: {
+          action: 'update_sequence',
+          data: newTabs.map((x) => ({
+            funnelId: x.id,
+            sequence: x.sequence,
+          })),
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+      setToastState({
+        isOpen: true,
+        message: 'Funnel sequence updated successfully',
+        type: 'success',
+      });
+    } catch (error) {
+      setTabs(tempTabs);
+      setToastState({
+        isOpen: true,
+        message: 'Failed to update funnel sequence',
+        type: 'failure',
+      });
+    }
+  };
+
+  const fetchFunnelsData = () => {
+    getCustomerFunnelsAPI({
+      sellerWorkspaceId: workspaceId,
+    });
+  };
   return {
     activeTabId,
     setActiveTabId,
@@ -83,5 +150,9 @@ export const useGrowDashboard = () => {
     setTabs,
     toastState,
     setToastState,
+    onDragEnd,
+    initalizeFunnels,
+    initalizeFunnelsAPIResponse,
+    fetchFunnelsData,
   };
 };

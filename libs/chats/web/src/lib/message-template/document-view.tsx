@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   chatStyles,
-  isDocumentRequest,
+  isRedingtonMedia,
   useHandleMediaDownload,
 } from '@zonofi/chats-common';
 import Icon from 'react-native-easy-icon';
@@ -47,7 +47,7 @@ export const DocumentView: React.FC<FileParams> = ({
   });
 
   const getDocLink = async (action: 'open' | 'download') => {
-    await getMedia(generateLinkParams, action);
+    if (generateLinkParams) await getMedia(generateLinkParams, action);
   };
 
   const openFile = async () => {
@@ -79,7 +79,8 @@ export const DocumentView: React.FC<FileParams> = ({
           <div style={chatStyles.fontRegular10Secondary}>{ext}</div>
         </div>
       </div>
-      {isDocumentRequest(generateLinkParams) &&
+      {generateLinkParams &&
+        !isRedingtonMedia(generateLinkParams) &&
         (loading || isLoading ? (
           <ActivityIndicator size={20} color={theme.text.secondary} />
         ) : (

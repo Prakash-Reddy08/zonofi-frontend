@@ -26,7 +26,7 @@ export interface ConversationData {
   status: string;
   isAssigned: boolean;
   createdAt: string;
-  lastMessage: null | string;
+  lastMessage: string | null;
   conversationId: string;
   workspaceId: string;
   customerId: string;
@@ -37,6 +37,7 @@ interface ConversationMetadata {
   assignedTo: ConversationAssignee[];
   tags: string[];
   customerType?: 'new' | 'new_lead';
+  status?: string;
 }
 
 export interface ConversationPagination {

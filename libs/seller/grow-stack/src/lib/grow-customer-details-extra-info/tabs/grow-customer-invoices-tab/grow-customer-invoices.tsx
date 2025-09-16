@@ -1,59 +1,39 @@
+import React from 'react';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
 import {
-  ColumnConfig,
-  getWorkspaceId,
-  useAppSelector,
-  useLazyGetInvoiceListQuery,
-} from '@zonofi/seller-rtk-store';
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import './grow-customer-invoices.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import { isNull } from 'lodash';
+import { useGrowCustomerInvoices } from './use-grow-customer-invoices';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 
 export const GrowCustomerInvoices: React.FC = () => {
-  const [params] = useSearchParams();
-  const customerId = params?.get('id');
-
-  const workspaceId = useAppSelector(getWorkspaceId);
-
-  const [pageNo, setPageNo] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(20);
-  const [sortBy, setSortBy] = useState('invoiceDate');
-  const [sortDirection, setSortDirection] = useState('DESC');
-
-  const [fetchInvoicesAPI, fetchInvoicesAPIResponse] =
-    useLazyGetInvoiceListQuery();
-
-  const columnConfig: Record<string, ColumnConfig> = {
-    invoiceNumberDate: {
-      name: 'Invoice No. & Date',
-      isComponent: true,
-    },
-    dueDate: {
-      name: 'Due Date',
-      sortField: 'dueDate',
-      alignment: 'flex-end',
-    },
-    customerName: {
-      name: 'Customer Name',
-      isComponent: true,
-    },
-    invoiceAmount: {
-      name: 'Invoice Amount',
-      sortField: 'invoiceAmount',
-      alignment: 'flex-end',
-    },
-    status: {
-      name: 'Status',
-      isComponent: true,
-    },
-  };
+  const {
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    sortBy,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    fetchInvoicesAPIResponse,
+    columnConfig,
+    fetchInvoiceAPIFn,
+    loggedInUserType,
+    dateSelectionRange,
+    setDateSelectionRange,
+    setOpenCalender,
+    openCalender,
+  } = useGrowCustomerInvoices();
 
   const columns = useReactTableCell(
     columnConfig,
@@ -116,23 +96,13 @@ export const GrowCustomerInvoices: React.FC = () => {
     });
   };
 
-  useEffect(() => {
-    fetchInvoicesAPI({
-      workspaceId: workspaceId,
-      pageNo: pageNo,
-      pageSize: pageSize,
-      sortBy: sortBy,
-      sortDirection: sortDirection,
-    });
-  }, [pageNo, sortBy, sortDirection, pageSize, workspaceId]);
-
   return (
     <div className="grow-customer-invoices">
       <div className="grow-customer-invoices-header">
         <CustomHeader
           heading={{ text: 'Invoices' }}
           left={['heading']}
-          right={['pagination']}
+          right={['search', 'filter', 'calendar', 'pagination']}
           pagination={{
             startRecord: fetchInvoicesAPIResponse?.data?.startRecord ?? 0,
             endRecord: fetchInvoicesAPIResponse?.data?.endRecord ?? 0,
@@ -145,8 +115,33 @@ export const GrowCustomerInvoices: React.FC = () => {
             pageSize: pageSize,
             setPageSize: setPageSize,
           }}
+          filter={{
+            listInputItemOptions:
+              loggedInUserType === 'distributor'
+                ? [ListInputItemOptions.invoiceStatus]
+                : [ListInputItemOptions.invoiceStatus],
+            stringInputItemOptions: [],
+          }}
+          search={{
+            handleKeyEnter: () => fetchInvoiceAPIFn(true),
+            renderSearchCard: () => null,
+            searchData: fetchInvoicesAPIResponse?.data?.invoices ?? [],
+            showSearchCard: false,
+            isLoading: fetchInvoicesAPIResponse?.isLoading,
+            onCancelSearch: () => fetchInvoiceAPIFn(false),
+            showEnterIcon: true,
+            placeholderText:
+              'Search by Customer Name, Customer Code, Mobile Number',
+          }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
         />
       </div>
+      <AppliedSmartFilterView />
       {fetchInvoicesAPIResponse?.isLoading ||
       fetchInvoicesAPIResponse?.isFetching ? (
         <TableSkeleton columnCount={4} />

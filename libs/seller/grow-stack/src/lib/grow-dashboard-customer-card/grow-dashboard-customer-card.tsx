@@ -20,7 +20,21 @@ interface GrowDashboardCustomerCardProps {
   index: number;
   groupsData?: CustomerFunnelGroups[];
   remainingFunnelGroups?: RemainingFunnelGroups[];
-  onLoadMore?: ({
+  groupCustomerMetadata?: GroupCustomerMetadata;
+  groupId?: string;
+  isAutomatedGroup?: boolean;
+  onMoveCustomerToDifferentGroup?: ({
+    sourceGroupId,
+    destinationGroupId,
+    customerId,
+    toDifferentFunnel,
+  }: {
+    sourceGroupId: string;
+    destinationGroupId: string;
+    customerId: string;
+    toDifferentFunnel?: boolean;
+  }) => Promise<void>;
+  fetchMoreConversations?: ({
     customerId,
     groupId,
     lastMessageAt,
@@ -29,8 +43,6 @@ interface GrowDashboardCustomerCardProps {
     customerId: string;
     lastMessageAt: string;
   }) => Promise<void>;
-  groupCustomerMetadata?: GroupCustomerMetadata;
-  groupId?: string;
 }
 
 export const GrowDashboardCustomerCard: React.FC<
@@ -40,21 +52,27 @@ export const GrowDashboardCustomerCard: React.FC<
   index,
   groupsData,
   remainingFunnelGroups,
-  onLoadMore,
   groupCustomerMetadata,
   groupId,
+  isAutomatedGroup = false,
+  onMoveCustomerToDifferentGroup,
+  fetchMoreConversations,
 }) => {
-  const draggableId = data.id;
+  const draggableId = data.id || data.customerId;
   const navigate = useNavigate();
 
   const goToDetails = () => {
     navigate(
-      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${data?.id}`
+      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${data?.customerId}`
     );
   };
 
   return (
-    <Draggable draggableId={draggableId} index={index}>
+    <Draggable
+      draggableId={draggableId}
+      index={index}
+      isDragDisabled={isAutomatedGroup}
+    >
       {(provided, snapshot) => {
         const baseStyle = provided.draggableProps.style || {};
         const baseTransform = baseStyle.transform || '';
@@ -75,17 +93,16 @@ export const GrowDashboardCustomerCard: React.FC<
                 : '1px solid #D9D9D9',
             }}
           >
-            <div className="grow-dashboard-customer-card-drag-handle">
-              <img
-                src={SHARED_SVGS.DragHandleBlack}
-                alt=""
-                {...provided.dragHandleProps}
-              />
-            </div>
-            <div
-              className="grow-dashboard-customer-card-top"
-              onClick={goToDetails}
-            >
+            {!isAutomatedGroup && (
+              <div className="grow-dashboard-customer-card-drag-handle">
+                <img
+                  src={SHARED_SVGS.DragHandleBlack}
+                  alt=""
+                  {...provided.dragHandleProps}
+                />
+              </div>
+            )}
+            <div className="grow-dashboard-customer-card-top">
               <div className="grow-dashboard-customer-card-top-channel-details">
                 <div
                   className="grow-dashboard-customer-card-top-channel-details-left"
@@ -99,10 +116,24 @@ export const GrowDashboardCustomerCard: React.FC<
                     {data?.name || ''}
                   </div>
                 </div>
-                <CustomerCardKebabMenu
-                  groupsData={groupsData || []}
-                  remainingFunnelGroups={remainingFunnelGroups || []}
-                />
+                {!isAutomatedGroup && (
+                  <CustomerCardKebabMenu
+                    currentGroupId={groupId}
+                    groupsData={groupsData || []}
+                    remainingFunnelGroups={remainingFunnelGroups || []}
+                    onMoveCustomerToDifferentGroup={(
+                      destinationGroupId,
+                      toDifferentFunnel
+                    ) => {
+                      onMoveCustomerToDifferentGroup?.({
+                        sourceGroupId: groupId || '',
+                        destinationGroupId,
+                        customerId: data.customerId,
+                        toDifferentFunnel,
+                      });
+                    }}
+                  />
+                )}
               </div>
             </div>
             <div
@@ -115,8 +146,16 @@ export const GrowDashboardCustomerCard: React.FC<
                     <>
                       <GrowDashboardCustomerConversation
                         key={conversationIndex}
-                        gist={conversation?.lastMessage || ''}
-                        status={conversation?.metadata?.status || ''}
+                        gist={
+                          conversation?.summary ||
+                          conversation?.lastMessage ||
+                          ''
+                        }
+                        status={
+                          conversation?.metadata?.status ||
+                          conversation?.status ||
+                          ''
+                        }
                         tags={conversation?.metadata?.tags || []}
                         assignedTo={conversation?.metadata?.assignedTo || []}
                         lastMessagedAt={conversation?.lastMessageAt || ''}
@@ -129,17 +168,29 @@ export const GrowDashboardCustomerCard: React.FC<
                   );
                 }
               )}
-              {Boolean(
-                groupCustomerMetadata?.[groupId || ''][data.id]?.nextCursor
-                  ?.lastMessageAt
-              ) &&
-              !groupCustomerMetadata?.[groupId || ''][data.id]
+              {groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.hasMore &&
+              groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.nextCursor?.lastMessageAt &&
+              !groupCustomerMetadata?.[groupId || ''][data.customerId]
                 ?.isFetchingNew ? (
-                <div className="grow-dashboard-customer-card-bottom-show-more">
+                <div
+                  className="grow-dashboard-customer-card-bottom-show-more seller-font-size-regular primary-font-semibold"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fetchMoreConversations?.({
+                      customerId: data.customerId,
+                      groupId: groupId || '',
+                      lastMessageAt:
+                        groupCustomerMetadata?.[groupId || ''][data.customerId]
+                          ?.nextCursor?.lastMessageAt,
+                    });
+                  }}
+                >
                   <img src={SHARED_SVGS.ArrowDownBlue} width={12} alt="" />
                   Show More
                 </div>
-              ) : groupCustomerMetadata?.[groupId || ''][data.id]
+              ) : groupCustomerMetadata?.[groupId || ''][data.customerId]
                   ?.isFetchingNew ? (
                 <div className="grow-dashboard-customer-card-bottom-loading">
                   <LoadingSpinner size={'small'} color="#32A7E8" />

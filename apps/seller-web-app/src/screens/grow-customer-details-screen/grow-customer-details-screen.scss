@@ -5,6 +5,18 @@
   margin: 8px 10px;
   overflow: hidden;
 
+  &-upper-case {
+    text-transform: uppercase;
+  }
+
+  &-receive {
+    color: #1e855a;
+  }
+
+  &-pay {
+    color: #d62b00;
+  }
+
   &-span-black {
     color: #000;
   }
@@ -72,6 +84,10 @@
     display: flex;
     gap: 30px;
 
+    &-row {
+      display: flex;
+    }
+
     &-container {
       display: flex;
       flex-direction: column;
@@ -120,7 +136,7 @@
         align-items: center;
       }
 
-      input {
+      &-input {
         border: none;
         border-bottom: 1px solid #dfe0e0;
         background-color: inherit;
@@ -165,6 +181,7 @@
   &-grey-color {
     color: #8c8c8c;
   }
+
   &-conversations {
     display: flex;
     flex-direction: column;

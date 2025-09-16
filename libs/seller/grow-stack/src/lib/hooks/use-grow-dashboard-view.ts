@@ -11,6 +11,7 @@ import {
   useMoveGroupMembersMutation,
   useLazyGetConversationsQuery,
   ConversationPagination,
+  useLazyGetAllMetricsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState, useCallback } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
@@ -58,6 +59,7 @@ export interface CreateGroupDrawerState {
 export interface RemainingFunnelGroups {
   funnelName: string;
   funnelId: string;
+  type: string;
   groups: CustomerFunnelGroups[];
 }
 export interface GroupCustomerMetadata {
@@ -65,6 +67,17 @@ export interface GroupCustomerMetadata {
     [customerId: string]: ConversationPagination & {
       isFetchingNew?: boolean;
     };
+  };
+}
+interface MetricValueOptions {
+  metricDays: { value: string; label: string }[];
+  metricOperator: { value: string; label: string }[];
+  requiresTimePeriod: boolean;
+}
+interface MetricOptions {
+  metricNames: { value: string; label: string }[];
+  metrics?: {
+    [key: string]: MetricValueOptions;
   };
 }
 export const useGrowDashboardView = ({
@@ -77,8 +90,7 @@ export const useGrowDashboardView = ({
   const [getGroupAPI, getGroupAPIResponse] =
     useLazyGetCustomerFunnelGroupsQuery();
   const [getRemainingGroupsAPI] = useLazyGetCustomerFunnelGroupsQuery();
-  const [updateCustomerFunnelGroupAPI, updateCustomerFunnelGroupAPIResponse] =
-    useUpdateCustomerFunnelGroupMutation();
+  const [updateCustomerFunnelGroupAPI] = useUpdateCustomerFunnelGroupMutation();
   const [addNewGroupAPI, addNewGroupAPIResponse] =
     useUpdateCustomerFunnelGroupMutation();
   const [moveCustomerToDifferentGroup] = useMoveGroupMembersMutation();
@@ -94,6 +106,10 @@ export const useGrowDashboardView = ({
   const [groupMetadata, setGroupMetadata] = useState<GroupStateMetadata>({});
   const [groupCustomerMetadata, setGroupCustomerMetadata] =
     useState<GroupCustomerMetadata>({});
+  const [getAllMetrics, getAllMetricsReponse] = useLazyGetAllMetricsQuery();
+  const [metricOptions, setMetricOptions] = useState<MetricOptions>({
+    metricNames: [],
+  });
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(
     async ({
@@ -101,12 +117,29 @@ export const useGrowDashboardView = ({
       pageSize,
       pageNo,
       append = false,
+      numberOfCustomers,
     }: {
       groupId: string;
       pageSize?: number;
       pageNo?: number;
       append?: boolean;
+      numberOfCustomers?: number;
     }) => {
+      if (typeof numberOfCustomers === 'number' && numberOfCustomers === 0) {
+        setGroupMembersData((prev) => ({
+          ...prev,
+          [groupId]: [],
+        }));
+        setGroupMetadata((prev) => ({
+          ...prev,
+          [groupId]: {
+            ...prev[groupId],
+            isLoading: false,
+            isFetchingNew: false,
+          },
+        }));
+        return;
+      }
       setGroupMetadata((prev) => ({
         ...prev,
         [groupId]: {
@@ -120,7 +153,7 @@ export const useGrowDashboardView = ({
         const response = await getGroupCustomerConversationsAPI({
           groupId,
           pageNo: pageNo || 1,
-          pageSize: pageSize || 10,
+          pageSize: pageSize || 20,
           sellerWorkspaceId: workspaceId,
           isConversation: true,
         }).unwrap();
@@ -209,62 +242,93 @@ export const useGrowDashboardView = ({
   // Fetch all group members when groups are loaded
   const fetchAllGroupMembers = useCallback(
     async (groups: CustomerFunnelGroups[]) => {
-      const fetchPromises = groups?.map((group) =>
-        fetchGroupMembers({ groupId: group.id })
+      const fetchPromises = groups.map((group) =>
+        fetchGroupMembers({
+          groupId: group.id,
+          numberOfCustomers: group.stats?.total_customers,
+        })
       );
       await Promise.all(fetchPromises);
     },
     [fetchGroupMembers]
   );
-  const fetchMoreConversations = useCallback(
-    async ({
-      customerId,
-      groupId,
-      lastMessageAt,
-    }: {
-      groupId: string;
-      customerId: string;
-      lastMessageAt: string;
-    }) => {
-      try {
-        setGroupCustomerMetadata((prev) => ({
-          ...prev,
-          [groupId]: {
-            ...prev[groupId],
-            [customerId]: {
-              ...prev[groupId][customerId],
-              isFetchingNew: true,
-            },
+  const fetchMoreConversations = async ({
+    customerId,
+    groupId,
+    lastMessageAt,
+  }: {
+    groupId: string;
+    customerId: string;
+    lastMessageAt: string;
+  }) => {
+    try {
+      setGroupCustomerMetadata((prev) => ({
+        ...prev,
+        [groupId]: {
+          ...prev[groupId],
+          [customerId]: {
+            ...prev[groupId][customerId],
+            isFetchingNew: true,
           },
-        }));
-        const response = await getMoreConversations({
-          limit: 3,
-          sellerWorkspaceId: workspaceId,
-          lastMessageAt: lastMessageAt,
-        }).unwrap();
+        },
+      }));
+      const response = await getMoreConversations({
+        limit: 3,
+        sellerWorkspaceId: workspaceId,
+        lastMessageAt: lastMessageAt,
+        customerId,
+      }).unwrap();
 
-        setGroupCustomerMetadata((prev) => ({
-          ...prev,
-          [groupId]: {
-            ...prev[groupId],
-            [customerId]: {
-              ...prev[groupId][customerId],
-              isFetchingNew: false,
-              nextCursor: response?.pagination?.nextCursor,
-              hasMore: response?.pagination?.hasMore,
-              total: response?.pagination?.total,
-            },
+      setGroupCustomerMetadata((prev) => ({
+        ...prev,
+        [groupId]: {
+          ...prev[groupId],
+          [customerId]: {
+            ...prev[groupId][customerId],
+            isFetchingNew: false,
+            nextCursor: response?.pagination?.nextCursor,
+            hasMore: response?.pagination?.hasMore,
+            total: response?.pagination?.total,
           },
-        }));
-      } catch (error) {
-        console.error(
-          `Failed to fetch more conversations for customer ${customerId}:`,
-          error
-        );
-      }
-    },
-    []
-  );
+        },
+      }));
+      const newData = groupMembersData[groupId].map((item) => {
+        if (item.customerId === customerId) {
+          return {
+            ...item,
+            conversations: {
+              ...item.conversations,
+              data: [
+                ...(item.conversations?.data || []),
+                ...(response?.data || []),
+              ],
+            },
+          };
+        }
+        return item;
+      });
+
+      setGroupMembersData((prev) => ({
+        ...prev,
+        [groupId]: newData,
+      }));
+    } catch (error) {
+      console.error(
+        `Failed to fetch more conversations for customer ${customerId}:`,
+        error
+      );
+      setGroupCustomerMetadata((prev) => ({
+        ...prev,
+        [groupId]: {
+          ...prev[groupId],
+          [customerId]: {
+            ...prev[groupId][customerId],
+            isFetchingNew: false,
+          },
+        },
+      }));
+    }
+  };
   const onAddGroup = useCallback((groupIds: string[]) => {
     addNewGroupAPI({
       params: {
@@ -282,11 +346,16 @@ export const useGrowDashboardView = ({
   // Handle group reordering
   const handleDragEnd = useCallback(
     async (sourceIndex: number, destinationIndex: number) => {
-      const newItems = Array.from(items);
+      let newItems = Array.from(items);
       const tempItems = Array.from(items);
       const [reorderedItem] = newItems.splice(sourceIndex, 1);
       newItems.splice(destinationIndex, 0, reorderedItem);
-
+      newItems = newItems.map((item, i) => {
+        return {
+          ...item,
+          sequence: i + 1,
+        };
+      });
       setItems(newItems);
 
       try {
@@ -295,18 +364,7 @@ export const useGrowDashboardView = ({
             action: 'reorder_groups',
             data: {
               funnelId,
-              groups: tempItems.map((item, index) => {
-                if (index === sourceIndex) {
-                  return {
-                    sequence: tempItems[destinationIndex]?.sequence,
-                    groupId: item.id,
-                  };
-                } else if (index === destinationIndex) {
-                  return {
-                    sequence: tempItems[sourceIndex]?.sequence,
-                    groupId: item.id,
-                  };
-                }
+              groups: newItems.map((item) => {
                 return {
                   sequence: item.sequence,
                   groupId: item.id,
@@ -354,8 +412,6 @@ export const useGrowDashboardView = ({
     sourceIndex: number,
     destinationIndex: number
   ) => {
-    const itemId = draggableId.split('-').slice(1).join('-');
-
     const sourceGroupMembers = groupMembersData[sourceGroupId] || [];
     const destGroupMembers = groupMembersData[destinationGroupId] || [];
 
@@ -370,13 +426,11 @@ export const useGrowDashboardView = ({
 
     newSourceMembers.splice(sourceIndex, 1);
 
+    const sourceGroupCustomerMetadata = groupCustomerMetadata[sourceGroupId];
+    const destinationGroupCustomerMetadata =
+      groupCustomerMetadata[destinationGroupId];
     if (sourceGroupId === destinationGroupId) {
-      // Moving within the same group
-      newSourceMembers.splice(destinationIndex, 0, itemToMove);
-      setGroupMembersData((prev) => ({
-        ...prev,
-        [sourceGroupId]: newSourceMembers,
-      }));
+      return;
     } else {
       // Moving between different groups
       newDestMembers.splice(destinationIndex, 0, itemToMove);
@@ -385,54 +439,52 @@ export const useGrowDashboardView = ({
         [sourceGroupId]: newSourceMembers,
         [destinationGroupId]: newDestMembers,
       }));
+      setGroupCustomerMetadata((prev) => {
+        const newData = { ...prev };
+        const temp = { ...newData[sourceGroupId]?.[itemToMove.customerId] };
+        delete newData[sourceGroupId]?.[itemToMove.customerId];
+        if (!newData[destinationGroupId]) {
+          newData[destinationGroupId] = {};
+        }
+        newData[destinationGroupId][itemToMove.customerId] = temp;
+        return newData;
+      });
     }
 
-    try {
-      if (sourceGroupId !== destinationGroupId) {
-        try {
-          await moveCustomerToDifferentGroup({
-            body: {
-              customerIds: [itemToMove.customerId],
-              fromGroupId: sourceGroupId,
-              toGroupId: destinationGroupId,
-            },
-            sellerWorkspaceId: workspaceId,
-          }).unwrap();
-          setToastState({
-            isOpen: true,
-            message: `Customer ${itemToMove.customerName} moved successfully`,
-            type: 'success',
-          });
-        } catch (error) {
-          setGroupMembersData((prev) => ({
-            ...prev,
-            [sourceGroupId]: initialSourceMembers,
-            [destinationGroupId]: initialDestMembers,
-          }));
-          setToastState({
-            isOpen: true,
-            message: `Failed to move Customer ${itemToMove.customerName}`,
-            type: 'failure',
-          });
-        }
+    if (sourceGroupId !== destinationGroupId) {
+      try {
+        await moveCustomerToDifferentGroup({
+          body: {
+            customerIds: [itemToMove.customerId],
+            fromGroupId: sourceGroupId,
+            toGroupId: destinationGroupId,
+          },
+          sellerWorkspaceId: workspaceId,
+        }).unwrap();
+        setToastState({
+          isOpen: true,
+          message: `Customer ${itemToMove.companyName} moved successfully`,
+          type: 'success',
+        });
+      } catch (error) {
+        setGroupMembersData((prev) => ({
+          ...prev,
+          [sourceGroupId]: initialSourceMembers,
+          [destinationGroupId]: initialDestMembers,
+        }));
+        setGroupCustomerMetadata((prev) => ({
+          ...prev,
+          [sourceGroupId]: sourceGroupCustomerMetadata,
+          [destinationGroupId]: destinationGroupCustomerMetadata,
+        }));
+        setToastState({
+          isOpen: true,
+          message:
+            (error as any)?.data?.message ??
+            `Failed to move Customer ${itemToMove.companyName}`,
+          type: 'failure',
+        });
       }
-
-      console.log('Item moved successfully:', {
-        itemId,
-        sourceGroupId,
-        destinationGroupId,
-        sourceIndex,
-        destinationIndex,
-      });
-    } catch (error) {
-      console.error('Failed to move item:', error);
-
-      // Revert optimistic update on failure
-      setGroupMembersData((prev) => ({
-        ...prev,
-        [sourceGroupId]: sourceGroupMembers,
-        [destinationGroupId]: destGroupMembers,
-      }));
     }
   };
   const onDragEnd = (result: DropResult) => {
@@ -464,6 +516,141 @@ export const useGrowDashboardView = ({
         source.index,
         destination.index
       );
+    }
+  };
+  const fetchGroups = () => {
+    getGroupAPI({
+      sellerWorkspaceId: workspaceId,
+      params: {
+        funnel_id: funnelId,
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
+  const onMoveCustomerToDifferentGroup = async ({
+    customerId,
+    destinationGroupId,
+    sourceGroupId,
+    toDifferentFunnel,
+  }: {
+    sourceGroupId: string;
+    destinationGroupId: string;
+    customerId: string;
+    toDifferentFunnel?: boolean;
+  }) => {
+    const sourceGroupData = [...(groupMembersData[sourceGroupId] || [])];
+    const destinationGroupData = [
+      ...(groupMembersData[destinationGroupId] || []),
+    ];
+    const customerData = sourceGroupData.find(
+      (item) => item.customerId === customerId
+    );
+
+    const sourceGroupCustomerMetadata =
+      groupCustomerMetadata[sourceGroupId] || {};
+    const destinationGroupCustomerMetadata =
+      groupCustomerMetadata[destinationGroupId] || {};
+
+    try {
+      const newSourceGroupData = sourceGroupData.filter(
+        (item) => item.customerId !== customerId
+      );
+
+      // only add to destination if NOT moving to different funnel
+      const newDestinationGroupData = [...destinationGroupData];
+      if (!toDifferentFunnel && customerData) {
+        newDestinationGroupData.push(customerData);
+      }
+
+      console.log('Before move:', {
+        source: sourceGroupData.map((i) => i.customerId),
+        dest: destinationGroupData.map((i) => i.customerId),
+        moving: customerId,
+      });
+
+      console.log('After move (expected):', {
+        source: newSourceGroupData.map((i) => i.customerId),
+        dest: newDestinationGroupData.map((i) => i.customerId),
+      });
+
+      setGroupMembersData((prev) => ({
+        ...prev,
+        [sourceGroupId]: newSourceGroupData,
+        ...(toDifferentFunnel
+          ? {}
+          : { [destinationGroupId]: newDestinationGroupData }),
+      }));
+
+      setGroupCustomerMetadata((prev) => {
+        const newData = { ...prev };
+        const temp = { ...newData[sourceGroupId]?.[customerId] };
+
+        delete newData[sourceGroupId]?.[customerId];
+
+        if (!toDifferentFunnel) {
+          if (!newData[destinationGroupId]) {
+            newData[destinationGroupId] = {};
+          }
+          newData[destinationGroupId][customerId] = temp;
+        }
+
+        return newData;
+      });
+
+      await moveCustomerToDifferentGroup({
+        body: {
+          customerIds: [customerId],
+          fromGroupId: sourceGroupId,
+          toGroupId: destinationGroupId,
+        },
+        sellerWorkspaceId: workspaceId,
+      }).unwrap();
+
+      setToastState({
+        isOpen: true,
+        message: `Customer ${
+          customerData?.companyName ?? customerId
+        } moved successfully`,
+        type: 'success',
+      });
+    } catch (error) {
+      console.error(error);
+      setGroupMembersData((prev) => ({
+        ...prev,
+        [sourceGroupId]: sourceGroupData,
+        [destinationGroupId]: destinationGroupData,
+      }));
+      setGroupCustomerMetadata((prev) => ({
+        ...prev,
+        [sourceGroupId]: sourceGroupCustomerMetadata,
+        [destinationGroupId]: destinationGroupCustomerMetadata,
+      }));
+      setToastState({
+        isOpen: true,
+        message:
+          (error as any)?.data?.message ??
+          `Failed to move Customer ${customerData?.customerName ?? customerId}`,
+        type: 'failure',
+      });
+    }
+  };
+  const getMetricOperator = (val: string) => {
+    switch (val) {
+      case 'EQUAL':
+        return 'equal to';
+      case 'GREATER':
+        return 'greater than';
+      case 'LESS':
+        return 'less than';
+      case 'GREATER_EQUAL':
+        return 'greater than or equal to';
+      case 'LESS_EQUAL':
+        return 'less than or equal to';
+      case 'BETWEEN':
+        return 'in between';
+      default:
+        return '';
     }
   };
   // Load groups effect
@@ -518,6 +705,7 @@ export const useGrowDashboardView = ({
           newData.push({
             funnelId: data.id,
             funnelName: data.name,
+            type: data.type,
             groups: groups.data?.groups || [],
           });
           return newData;
@@ -542,6 +730,44 @@ export const useGrowDashboardView = ({
     }
   }, [addNewGroupAPIResponse]);
 
+  useEffect(() => {
+    getAllMetrics({
+      sellerWorkspaceId: workspaceId,
+      active: true,
+    });
+  }, []);
+  useEffect(() => {
+    if (getAllMetricsReponse?.isSuccess && getAllMetricsReponse?.data) {
+      const metricNames = getAllMetricsReponse?.data?.map((x) => ({
+        value: x?.id,
+        label: x?.name,
+      }));
+
+      let metrics = {};
+      getAllMetricsReponse?.data?.map((item) => {
+        const metricDays = item?.availableTimePeriods?.map((x) => ({
+          label: `Last ${x} Days`,
+          value: x,
+        }));
+        const metricOperator = item?.validOperators?.map((x) => ({
+          label: getMetricOperator(x),
+          value: x,
+        }));
+        metrics = {
+          ...metrics,
+          [item?.id]: {
+            metricDays,
+            metricOperator,
+            requiresTimePeriod: item?.requiresTimePeriod,
+          },
+        };
+      });
+      setMetricOptions({
+        metricNames,
+        metrics,
+      });
+    }
+  }, [getAllMetricsReponse]);
   return {
     getGroupAPIResponse,
     items,
@@ -554,5 +780,9 @@ export const useGrowDashboardView = ({
     groupCustomerMetadata,
     onAddGroup,
     addNewGroupAPIResponse,
+    fetchGroups,
+    onMoveCustomerToDifferentGroup,
+    getMetricOperator,
+    metricOptions,
   };
 };

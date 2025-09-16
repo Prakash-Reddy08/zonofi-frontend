@@ -5,6 +5,7 @@ import {
   GrowDashboardSalesView,
   GrowDashboardConversationView,
   GrowDashboardMarketingView,
+  GrowDashboardInitView,
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
 import { LoadingSpinner } from '@zonofi/shared';
@@ -22,35 +23,57 @@ export const GrowDashboard: React.FC = () => {
     setTabs,
     toastState,
     setToastState,
+    onDragEnd,
+    initalizeFunnels,
+    initalizeFunnelsAPIResponse,
+    fetchFunnelsData,
   } = useGrowDashboard();
-  return getCustomerFunnelAPIResponse.isFetching ? (
-    <LoadingSpinner size={'large'} />
-  ) : (
+
+  if (getCustomerFunnelAPIResponse.isFetching) {
+    return <LoadingSpinner size={'large'} />;
+  }
+
+  return (
     <div className="grow-dashboard primary-font-regular">
-      <GrowDashboardHeader
-        activeTabId={activeTabId}
-        setActiveTabId={setActiveTabId}
-        tabs={tabs}
-        setTabs={setTabs}
-      />
-      {/* <div className="divider" /> */}
-      {activeTabId === salesId ? (
-        <GrowDashboardSalesView
-          id={salesId}
-          funnelsData={getCustomerFunnelAPIResponse?.data?.data?.funnels || []}
-          setToastState={setToastState}
-        />
-      ) : activeTabId === marketingId ? (
-        <GrowDashboardMarketingView
-          id={marketingId}
-          funnelsData={getCustomerFunnelAPIResponse?.data?.data?.funnels || []}
-          setToastState={setToastState}
+      {(getCustomerFunnelAPIResponse?.data?.data?.funnels || []).length ===
+      0 ? (
+        <GrowDashboardInitView
+          initalizeFunnels={initalizeFunnels}
+          initalizeFunnelsAPIResponse={initalizeFunnelsAPIResponse}
+          fetchFunnelsData={fetchFunnelsData}
         />
       ) : (
-        <GrowDashboardConversationView
-          id={conversationId}
-          setToastState={setToastState}
-        />
+        <>
+          <GrowDashboardHeader
+            activeTabId={activeTabId}
+            setActiveTabId={setActiveTabId}
+            tabs={tabs}
+            onDragEnd={onDragEnd}
+          />
+          <div className="divider" />
+          {activeTabId === salesId ? (
+            <GrowDashboardSalesView
+              id={salesId}
+              funnelsData={
+                getCustomerFunnelAPIResponse?.data?.data?.funnels || []
+              }
+              setToastState={setToastState}
+            />
+          ) : activeTabId === marketingId ? (
+            <GrowDashboardMarketingView
+              id={marketingId}
+              funnelsData={
+                getCustomerFunnelAPIResponse?.data?.data?.funnels || []
+              }
+              setToastState={setToastState}
+            />
+          ) : (
+            <GrowDashboardConversationView
+              id={conversationId}
+              setToastState={setToastState}
+            />
+          )}
+        </>
       )}
       <ZoToast
         toastMessage={toastState.message}

@@ -419,7 +419,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
         waConfigId: media?.[0]?.waConfigId || waConfig?.id,
       } as RedingtonMediaRequest;
     }
-    const payload = generateMediaParams(msgType, data, mimeType);
+    const payload = generateMediaParams(
+      msgType,
+      data,
+      mimeType,
+      media[0],
+      msgId
+    );
     return payload;
   };
 

@@ -5,8 +5,10 @@ import {
   useAppSelector,
   useLazyGetCustomerFunnelGroupsQuery,
   useLazyGetCustomerFunnelsQuery,
+  useMoveGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
+import { MoveLifecycleModal } from '../components';
 
 export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
   customerData: CustomerSearchResponse;
@@ -18,14 +20,34 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
   >({});
   const [selectedGroup, setSelectedGroup] = useState<CustomerFunnelGroups>();
   const [showWarning, setShowWarning] = useState(false);
-
+  const [currentGroup, setCurrentGroup] = useState({
+    id: '',
+    name: '',
+  });
   const [fetchFunnelsAPI, fetchFunnelsAPIResponse] =
     useLazyGetCustomerFunnelsQuery();
   const [fetchFunnelGroupsAPI, fetchFunnelGroupsAPIResponse] =
     useLazyGetCustomerFunnelGroupsQuery();
+  const [
+    moveCustomerToDifferentGroupAPI,
+    moveCustomerToDifferentGroupAPIResponse,
+  ] = useMoveGroupMembersMutation();
 
-  const onSelectGroup = (group: CustomerFunnelGroups) => {
+  const onSelectGroup = (group: CustomerFunnelGroups, key: string) => {
+    funnelGroups[key]?.forEach((group) => {
+      const found = customerData?.customerLifeCycleGroups?.find(
+        (i) => i?.id === group?.id
+      );
+      if (found) {
+        setCurrentGroup({
+          name: found?.name,
+          id: found?.id,
+        });
+        return;
+      }
+    });
     setSelectedGroup(group);
+    setShowWarning(true);
   };
 
   const fetchAllGroups = async () => {
@@ -71,48 +93,73 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
 
   console.log('funnelGroups: ', funnelGroups);
   console.log('selectedGroup: ', selectedGroup);
-
+  useEffect(() => {
+    if (moveCustomerToDifferentGroupAPIResponse.isSuccess) {
+      setShowWarning(false);
+    }
+  }, [moveCustomerToDifferentGroupAPIResponse]);
   return (
-    <div className="grow-customer-details-ledger-lifecycle">
-      {Object?.keys(funnelGroups)?.map((key, idx) => {
-        return (
-          <div
-            className="grow-customer-details-ledger-lifecycle-container"
-            key={idx}
-          >
-            <span className="grow-customer-details-ledger-lifecycle-container-span seller-font-size-regular primary-font-semibold">
-              {key}
-            </span>
-            <div className="grow-customer-details-ledger-lifecycle-groups seller-font-size-regular primary-font-regular">
-              {funnelGroups?.[key]
-                ?.filter((g) => g?.group_type !== 'automatic')
-                ?.map((group) => {
-                  let isActive = false;
-                  if (
-                    customerData?.customerLifeCycleGroups?.find(
-                      (i) => i?.id === group?.id
-                    )
-                  ) {
-                    isActive = true;
-                  }
-                  return (
-                    <div
-                      className={`grow-customer-details-ledger-lifecycle-group ${
-                        isActive
-                          ? 'grow-customer-details-ledger-lifecycle-group-active'
-                          : ''
-                      }`}
-                      key={group?.id}
-                      onClick={() => onSelectGroup(group)}
-                    >
-                      <span>{group?.name}</span>
-                    </div>
-                  );
-                })}
+    <>
+      <div className="grow-customer-details-ledger-lifecycle">
+        {Object?.keys(funnelGroups)?.map((key, idx) => {
+          return (
+            <div
+              className="grow-customer-details-ledger-lifecycle-container"
+              key={idx}
+            >
+              <span className="grow-customer-details-ledger-lifecycle-container-span seller-font-size-regular primary-font-semibold">
+                {key}
+              </span>
+              <div className="grow-customer-details-ledger-lifecycle-groups seller-font-size-regular primary-font-regular">
+                {funnelGroups?.[key]
+                  ?.filter((g) => g?.group_type !== 'automatic')
+                  ?.map((group) => {
+                    let isActive = false;
+                    if (
+                      customerData?.customerLifeCycleGroups?.find(
+                        (i) => i?.id === group?.id
+                      )
+                    ) {
+                      isActive = true;
+                    }
+                    return (
+                      <div
+                        className={`grow-customer-details-ledger-lifecycle-group ${
+                          isActive
+                            ? 'grow-customer-details-ledger-lifecycle-group-active'
+                            : ''
+                        }`}
+                        key={group?.id}
+                        onClick={() => onSelectGroup(group, key)}
+                      >
+                        <span>{group?.name}</span>
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
+      <MoveLifecycleModal
+        open={showWarning}
+        onClose={() => {
+          setShowWarning(false);
+        }}
+        onMoveClick={() => {
+          moveCustomerToDifferentGroupAPI({
+            body: {
+              customerIds: [customerData.id],
+              fromGroupId: currentGroup.id,
+              toGroupId: selectedGroup?.id || '',
+            },
+            sellerWorkspaceId: workspaceId,
+          });
+        }}
+        oldGroup={currentGroup.name ?? ''}
+        newGroup={selectedGroup?.name ?? ''}
+        isLoading={moveCustomerToDifferentGroupAPIResponse.isLoading}
+      />
+    </>
   );
 };

@@ -17,6 +17,7 @@ interface GrowDashboardGroupContainerProps {
     groupId: string
   ) => KebabMenuProps['options'] | KebabMenuCampaignProps['options'];
   emoji: string;
+  isAutomatedGroup?: boolean;
 }
 
 export const GrowDashboardGroupContainer: React.FC<
@@ -29,6 +30,7 @@ export const GrowDashboardGroupContainer: React.FC<
   onLoadMore,
   getKebabMenuOptions,
   emoji,
+  isAutomatedGroup,
 }) => {
   return (
     <Draggable draggableId={id} index={index}>
@@ -61,6 +63,9 @@ export const GrowDashboardGroupContainer: React.FC<
                   {emoji}
                 </div>
                 {categoryName}
+                {isAutomatedGroup && (
+                  <img alt="" src={SHARED_SVGS.AutomaticGroupIcon} />
+                )}
               </div>
               <img
                 alt=""
@@ -70,7 +75,11 @@ export const GrowDashboardGroupContainer: React.FC<
               <KebabMenu options={getKebabMenuOptions?.(id) || []} />
             </div>
 
-            <Droppable droppableId={id} type="ITEM">
+            <Droppable
+              droppableId={id}
+              type="ITEM"
+              isDropDisabled={isAutomatedGroup}
+            >
               {(provided, snapshot) => {
                 return (
                   <div

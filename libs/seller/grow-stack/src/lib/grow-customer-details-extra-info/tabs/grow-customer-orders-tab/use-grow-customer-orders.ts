@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   getAppliedFilters,
+  getSearchKey,
   getSelectedFilterIds,
   getWorkspaceId,
   ListInputItemOptions,
@@ -30,6 +31,7 @@ export const useGrowCustomerOrders = () => {
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
+  const searchText = useAppSelector(getSearchKey);
   const getSelectedIds = (key: ListInputItemOptions) =>
     getSelectedFilterIds(appliedFilters, key);
 
@@ -53,6 +55,7 @@ export const useGrowCustomerOrders = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
   const [dateSelectionRange, setDateSelectionRange] =
     useState(defaultInitialDates);
+  const [openCalender, setOpenCalender] = useState(false);
   const [fetchOrdersListReq, fetchOrdersListRes] = useListOrdersMutation();
 
   const startDate = moment(defaultInitialDates.startDate).format().toString();
@@ -90,7 +93,7 @@ export const useGrowCustomerOrders = () => {
   const columns =
     loggedInUserType !== 'principal' ? columnDistributor : columnsPrincipal;
 
-  useEffect(() => {
+  const fetchOrderList = (isSearch: boolean) => {
     fetchOrdersListReq({
       params: {
         workspaceId: workspaceId,
@@ -98,10 +101,11 @@ export const useGrowCustomerOrders = () => {
       body: {
         workspaceId: workspaceId,
         customerId: customerId,
-        pageNo: pageNo,
+        pageNo: isSearch ? 1 : pageNo,
         pageSize: pageSize,
         skip: pageNo,
         sortBy: sortBy,
+        ...(isSearch ? { searchKeyword: searchText ?? '' } : {}),
         sortDirection: sortDirection,
         includeInvoice: true,
         startDate: !_.isEmpty(selectedDateFilters)
@@ -125,15 +129,19 @@ export const useGrowCustomerOrders = () => {
         },
       },
     });
+  };
+
+  useEffect(() => {
+    fetchOrderList(false);
   }, [
     customerId,
-    endDate,
     pageNo,
     pageSize,
     sortBy,
     sortDirection,
-    startDate,
     workspaceId,
+    dateSelectionRange,
+    appliedFilters,
   ]);
 
   useEffect(() => {
@@ -159,5 +167,10 @@ export const useGrowCustomerOrders = () => {
     pageSize,
     setPageNo,
     setPageSize,
+    setDateSelectionRange,
+    dateSelectionRange,
+    setOpenCalender,
+    openCalender,
+    fetchOrderList,
   };
 };
