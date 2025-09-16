@@ -81,28 +81,14 @@ export const useGrowCustomerInfoTab = ({
 
   const physicalAddress = useMemo(
     () => [
-      ...(Object.entries(
-        customerData?.physicalAddress ??
-          ({} as { address1: string; address2: string })
-      )?.map(([key, value]) => ({
+      ...Object.entries(
+        customerData?.physicalAddress ?? { address1: '', address2: '' }
+      ).map(([key, value]) => ({
         label: startCase(camelCase(key)),
         value: value || '',
         name: key,
         disabled: false,
-      })) || [
-        {
-          label: 'Address1',
-          value: customerData?.physicalAddress?.address1 || '',
-          name: 'address1',
-          disabled: false,
-        },
-        {
-          label: 'Address2',
-          value: customerData?.physicalAddress?.address2 || '',
-          name: 'address2',
-          disabled: false,
-        },
-      ]),
+      })),
       {
         label: 'Pincode',
         value: customerData?.postalCode || '',
