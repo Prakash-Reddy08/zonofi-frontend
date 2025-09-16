@@ -422,3 +422,5 @@ export interface MappedPaymentDetailsState {
   paymentMediaFiles: CollectMediaItem[];
   mappedPaymentInvoice: Invoice[];
 }
+
+export type CampaignTabActions = 'search' | 'download';

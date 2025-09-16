@@ -1,21 +1,11 @@
-import { useEffect, useState } from 'react';
 import {
-  dispatch,
-  showToast,
   getWorkspaceId,
   useAppSelector,
-  ReturnOnInvestmentsDetails,
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsQuery,
-  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
-import {
-  UploadFile,
-  CTWADetailData,
-  CampaignFunnelDataState,
-  CampaignDetailsDataState,
-} from '../../types';
-import { Strings } from '../../locales';
+import moment from 'moment';
+import { useEffect, useMemo } from 'react';
 
 export const useCampaignDetails = (campaignId: string) => {
   const workspaceId: string = useAppSelector(getWorkspaceId) ?? '';
@@ -25,7 +15,7 @@ export const useCampaignDetails = (campaignId: string) => {
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignDetailsQuery();
 
-  const fetchCampaignByIdApiCall = () => {
+  const fetchCampaignByIdApiCall = (campaignId: string) => {
     fetchCampaignById({
       workspaceId,
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
@@ -35,9 +25,25 @@ export const useCampaignDetails = (campaignId: string) => {
 
   useEffect(() => {
     if (campaignId) {
-      fetchCampaignByIdApiCall();
+      fetchCampaignByIdApiCall(campaignId);
     }
   }, [campaignId]);
 
-  return { fetchCampaignByIdApiCall };
+  const { headerText, subHeaderText } = useMemo(() => {
+    if (campaignByIdResponse.isLoading) {
+      return { headerText: '....', subHeaderText: '....' };
+    }
+    const data = campaignByIdResponse?.data?.data;
+
+    return {
+      headerText: data?.campaignName ?? '-',
+      subHeaderText: data?.publishedDate
+        ? moment(data.publishedDate).format(
+            '[Created on] MMMM DD, YYYY hh:mm A'
+          )
+        : '-',
+    };
+  }, [campaignByIdResponse]);
+
+  return { headerText, subHeaderText, data: campaignByIdResponse?.data?.data };
 };

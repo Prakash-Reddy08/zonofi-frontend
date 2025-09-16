@@ -96,7 +96,7 @@ export const usePubnubListener = () => {
   const handleMessage = useCallback(
     async (m: Subscription.Message) => {
       const envelope = m as unknown as MessageEnvelope;
-      console.log('pubnub-listener Debug: handleMessage function: ', envelope);
+      // console.log('pubnub-listener Debug: handleMessage function: ', envelope);
       try {
         const { message, channel, timetoken } = envelope;
         const {
@@ -199,7 +199,7 @@ export const usePubnubListener = () => {
   // Handle message actions
   const handleAction = useCallback(
     (action: Subscription.MessageAction) => {
-      console.log('pubnub-listener Debug: handleAction function: ', action);
+      // console.log('pubnub-listener Debug: handleAction function: ', action);
       try {
         const { channel, event, data } = action;
         const { type, value, actionTimetoken, messageTimetoken, uuid } = data;
@@ -254,10 +254,10 @@ export const usePubnubListener = () => {
   // Handle objects events
   const handleObjectsEvent = useCallback(
     (event: Subscription.AppContextObject) => {
-      console.log(
-        'pubnub-listener Debug: handleObjectsEvent function: ',
-        event
-      );
+      // console.log(
+      //   'pubnub-listener Debug: handleObjectsEvent function: ',
+      //   event
+      // );
       try {
         const { channel, message } = event;
         const { data, type } = message;

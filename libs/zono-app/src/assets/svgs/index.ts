@@ -212,6 +212,10 @@ import BlueTick from './campaign/blue-tick.svg';
 import ImpressionBlue from './campaign/impression.svg';
 import EngagedPurple from './campaign/engaged.svg';
 import OrderedGreen from './campaign/ordered-green.svg';
+import CampaignProducts from './campaign/product.svg';
+import CampaignCustomers from './campaign/customers.svg';
+import CampaignGraph from './campaign/graph.svg';
+import CampaignReports from './campaign/reports.svg';
 import ArrowRightFilled from './arrow-right-filled.svg';
 import ArrowDownFilled from './arrow-down-filled.svg';
 import InfoWhite from './info_white.svg';
@@ -293,8 +297,16 @@ import ConvoWhatsapp from './convo-whatsapp.svg';
 import SentMessage from './send-message.svg';
 import DocBlueIcon from './doc-icon.svg';
 import CalendarWhite from './calendar_white.svg';
+import CalendarCircle from './calendar-circle.svg';
+import DownloadCircle from './download-circle.svg';
 
 export const SVGS = {
+  CalendarCircle,
+  DownloadCircle,
+  CampaignProducts,
+  CampaignCustomers,
+  CampaignGraph,
+  CampaignReports,
   CalendarWhite,
   DocBlueIcon,
   SentMessage,
