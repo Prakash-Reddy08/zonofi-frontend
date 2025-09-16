@@ -1,304 +1,36 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import './orderInbound.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
-import {
-  getSelectedErpType,
-  getSettingsPreference,
-  getUserData,
-  getWorkspaceId,
-  ListErpUploadsStatus,
-  useAppSelector,
-  useGetErpColumnMappingMutation,
-  useLazyGetUploadBatchUploadQuery,
-  useListErpUploadsMutation,
-} from '@zonofi/sync-store';
-import moment from 'moment';
+
 import Popup from 'reactjs-popup';
 import { useNavigate } from 'react-router-dom';
 import Pagination from '../helper/pagination';
 import { getStatusTag } from '../status-tag/status-tag';
+import { useOrderInbound } from '../../hooks/useOrderInbound';
 
-interface OrderInboundRecord {
-  orderNumber: string;
-  customerName: string;
-  orderDate: string;
-  totalOrderValue: string;
-  status: ListErpUploadsStatus | string;
-}
-
-export const OrderInbound: React.FC = () => {
-  const workspace = useAppSelector(getUserData);
-  const sellerWorkspaceId = workspace.workspaceId;
-  const [selectedId, setSelectedId] = useState<string>('');
-  const [getUploadBatchDetails, getUploadBatchDetailsResponse] =
-    useLazyGetUploadBatchUploadQuery();
-  const [listErpHistoryAPI] = useListErpUploadsMutation();
-  const [dropdownOptions, setDropdownOptions] = useState([]);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const erpSystemCode = useAppSelector(getSelectedErpType);
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [erpColumnMapping] = useGetErpColumnMappingMutation();
-  const [isOrderInboundMapped, setIsOrderInboundMapped] = useState(false);
-  const [orderRecords, setOrderRecords] = useState<OrderInboundRecord[]>(() => {
-    const saved = sessionStorage.getItem('orderInbound');
-    return saved ? JSON.parse(saved) : [];
-  });
-  const [loading, setLoading] = useState<boolean>(false);
-  const popupRef = useRef<any>(null);
-  const [statusFilter, setStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [showFilter, setShowFilter] = useState(false);
-  const [tempStatusFilter, setTempStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+export const OrderInbound = () => {
   const navigate = useNavigate();
-  const config = useAppSelector(getSettingsPreference);
-
-  const applyFilter = () => {
-    setStatusFilter(tempStatusFilter);
-    setShowFilter(false);
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const clearFilter = () => {
-    setTempStatusFilter('all');
-    setStatusFilter('all');
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const filteredOrderRecords = orderRecords.filter((record) => {
-    if (statusFilter === 'all') return true;
-    if (statusFilter === 'failed')
-      return record.status === ListErpUploadsStatus.FAILED;
-    if (statusFilter === 'successful')
-      return record.status === ListErpUploadsStatus.SUCCESSFUL;
-    return true;
-  });
-
-  useEffect(() => {
-    const updateOnlineStatus = () => {
-      setIsOnline(navigator.onLine);
-    };
-
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
-
-    return () => {
-      window.removeEventListener('online', updateOnlineStatus);
-      window.removeEventListener('offline', updateOnlineStatus);
-    };
-  }, []);
-
-  const fetchOrderInboundDetails = async () => {
-    setLoading(true);
-
-    try {
-      const params: any = {
-        pageNo: currentPage,
-        pageSize: 10,
-        entity: 'ORDER_INBOUND',
-        erpSystemCode,
-        sellerWorkspaceId,
-      };
-
-      const response = await getUploadBatchDetails({ params });
-
-      const records: OrderInboundRecord[] =
-        response?.data?.records?.map((item: any) => ({
-          orderNumber:
-            item?.erpOrderNumber ||
-            item?.refOrderNumber ||
-            item?.docNumber ||
-            '-',
-          customerName: item?.customerName || '-',
-          orderDate:
-            (item?.order_date &&
-              moment(item?.order_date).format('DD/MM/YYYY')) ||
-            (item?.orderDate && moment(item?.orderDate).format('DD/MM/YYYY')) ||
-            '-',
-          totalOrderValue:
-            (item?.totalOrderValue != null
-              ? item?.totalOrderValue?.toString?.() ||
-                `${item?.totalOrderValue}`
-              : '-') || '-',
-          status: item?.upload_status || '-',
-        })) || [];
-
-      setOrderRecords(records);
-      setTotalPages(Math.ceil(response?.data?.totalRecords / 10));
-    } catch (error) {
-      console.error('Error fetching batch details:', error);
-      setOrderRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchOrderInboundDetails();
-  }, [currentPage]);
-
-  useEffect(() => {
-    const fetchDetails = () => {
-      setLoading(true);
-
-      const params: any = {
-        pageNo: currentPage,
-        pageSize: 10,
-        entity: 'ORDER_INBOUND',
-        erpSystemCode,
-        sellerWorkspaceId,
-      };
-
-      getUploadBatchDetails({ params })
-        .then((response: any) => {
-          const records: OrderInboundRecord[] =
-            response?.data?.records?.map((item: any) => ({
-              orderNumber:
-                item?.erpOrderNumber ||
-                item?.refOrderNumber ||
-                item?.docNumber ||
-                '-',
-              customerName: item?.customerName || '-',
-              orderDate:
-                (item?.order_date &&
-                  moment(item?.order_date).format('DD/MM/YYYY')) ||
-                (item?.orderDate &&
-                  moment(item?.orderDate).format('DD/MM/YYYY')) ||
-                '-',
-              totalOrderValue:
-                (item?.totalOrderValue != null
-                  ? item?.totalOrderValue?.toString?.() ||
-                    `${item?.totalOrderValue}`
-                  : '-') || '-',
-              status: item?.upload_status || '-',
-            })) || [];
-          setOrderRecords(records);
-        })
-        .catch((error) => {
-          console.error('Error fetching batch details:', error);
-          setOrderRecords([]);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    };
-
-    fetchDetails();
-  }, []);
-
-  const listOrderInboundCall = () => {
-    listErpHistoryAPI({
-      workspaceId,
-      params: {
-        pageNo: currentPage,
-        pageSize: 100,
-        ...(erpSystemCode && { erpSystemCode }),
-      },
-    })
-      .unwrap()
-      .then((response: any) => {
-        const options =
-          response?.records?.map((record: any) => ({
-            id: record?.id,
-            fileName: record?.fileName,
-          })) || [];
-        setDropdownOptions(options);
-      })
-      .catch((error) => {
-        console.error('Error fetching dropdown options:', error);
-        setDropdownOptions([]);
-      })
-      .finally(() => {});
-  };
-
-  const onDropdownClick = () => {
-    listOrderInboundCall();
-  };
-
-  const handleDropdownChange = async (
-    e: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    const selectedId = e.target.value;
-    setSelectedId(selectedId);
-
-    setLoading(true);
-    try {
-      const response: any = await getUploadBatchDetails({
-        params: {
-          pageNo: currentPage,
-          pageSize: 10,
-          ...(erpSystemCode && { erpSystemCode }),
-          entity: 'ORDER_INBOUND',
-          erpSyncBatchId: selectedId,
-          sellerWorkspaceId,
-        },
-      });
-      const records: OrderInboundRecord[] =
-        response?.data?.records?.map((item: any) => ({
-          orderNumber:
-            item?.erpOrderNumber ||
-            item?.refOrderNumber ||
-            item?.docNumber ||
-            '-',
-          customerName: item?.customerName || '-',
-          orderDate:
-            (item?.order_date &&
-              moment(item?.order_date).format('DD/MM/YYYY')) ||
-            (item?.orderDate && moment(item?.orderDate).format('DD/MM/YYYY')) ||
-            '-',
-          totalOrderValue:
-            (item?.totalOrderValue != null
-              ? item?.totalOrderValue?.toString?.() ||
-                `${item?.totalOrderValue}`
-              : '-') || '-',
-          status: item?.upload_status || '-',
-        })) || [];
-      setOrderRecords(records);
-      setTotalPages(Math.ceil(response?.data?.totalRecords / 10));
-    } catch (error) {
-      console.error('Error fetching batch details:', error);
-      setOrderRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    listOrderInboundCall();
-  }, []);
-
-  useEffect(() => {
-    if (erpSystemCode !== 'CUSTOM') {
-      setIsOrderInboundMapped(true);
-    } else {
-      const handleCheckCustomerMapping = async () => {
-        try {
-          const response = await erpColumnMapping({
-            params: {
-              master: 'ORDER_INBOUND',
-              workspaceId,
-            },
-          }).unwrap();
-
-          setIsOrderInboundMapped(response?.isMapped === true);
-        } catch (error) {
-          console.error('Error fetching ORDER_INBOUND mapping:', error);
-        }
-      };
-
-      handleCheckCustomerMapping();
-    }
-  }, [workspaceId, erpSystemCode]);
-
+  const {
+    config,
+    erpSystemCode,
+    isOnline,
+    isOrderInboundMapped,
+    loading,
+    selectedId,
+    dropdownOptions,
+    tempStatusFilter,
+    filteredOrderRecords,
+    currentPage,
+    totalPages,
+    popupRef,
+    setTempStatusFilter,
+    applyFilter,
+    clearFilter,
+    onDropdownClick,
+    handleDropdownChange,
+    setCurrentPage,
+  } = useOrderInbound();
   const handleNavigation = () => {
     navigate('/home?screen=settings');
   };
@@ -462,7 +194,7 @@ export const OrderInbound: React.FC = () => {
                 id="syncFrequency"
                 value={selectedId}
                 onClick={onDropdownClick}
-                onChange={handleDropdownChange}
+                onChange={(e) => handleDropdownChange(e.target.value)}
                 style={{
                   backgroundImage: ZO_SVGS.ArrowDown,
                 }}
@@ -510,20 +242,16 @@ export const OrderInbound: React.FC = () => {
                   </td>
                 </tr>
               ) : filteredOrderRecords.length > 0 ? (
-                filteredOrderRecords.map((record, index) => {
-                  let sNo =
-                    getUploadBatchDetailsResponse?.data?.startRecord + index;
-                  return (
-                    <tr key={`${record.orderNumber}-${index}`}>
-                      <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                      <td>{record.orderNumber}</td>
-                      <td style={{ fontWeight: 600 }}>{record.customerName}</td>
-                      <td>{record.orderDate}</td>
-                      <td>{record.totalOrderValue}</td>
-                      <td>{getStatusTag(record.status as any)}</td>
-                    </tr>
-                  );
-                })
+                filteredOrderRecords.map((record, index) => (
+                  <tr key={`${record.orderNumber}-${index}`}>
+                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
+                    <td>{record.orderNumber}</td>
+                    <td style={{ fontWeight: 600 }}>{record.customerName}</td>
+                    <td>{record.orderDate}</td>
+                    <td>{record.totalOrderValue}</td>
+                    <td>{getStatusTag(record.status as any)}</td>
+                  </tr>
+                ))
               ) : (
                 <tr>
                   <td className="noledger_found" colSpan={9}>

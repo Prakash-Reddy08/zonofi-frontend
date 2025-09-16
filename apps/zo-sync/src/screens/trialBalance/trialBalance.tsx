@@ -1,302 +1,43 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import './trialBalance.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import {
   getSelectedErpType,
   getSettingsPreference,
-  getUserData,
-  getWorkspaceId,
-  ListErpUploadsStatus,
   useAppSelector,
-  useGetErpColumnMappingMutation,
-  useLazyGetUploadBatchUploadQuery,
-  useListErpUploadsMutation,
 } from '@zonofi/sync-store';
-import moment from 'moment';
 import Popup from 'reactjs-popup';
 import { useNavigate } from 'react-router-dom';
 import Pagination from '../helper/pagination';
 import { getStatusTag } from '../status-tag/status-tag';
-
-interface TrialBalanceRecord {
-  customerCode: string;
-  customerName: string;
-  fromDate: string;
-  toDate: string;
-  openingBalance: string;
-  closingBalance: string;
-  status: ListErpUploadsStatus | string;
-  reason: string;
-}
+import { useTrialBalance } from '../../hooks/useTrialBalance';
 
 export const TrialBalance: React.FC = () => {
-  const workspace = useAppSelector(getUserData);
-  const sellerWorkspaceId = workspace.workspaceId;
-  const [selectedId, setSelectedId] = useState<string>('');
-  const [getUploadBatchDetails, getUploadBatchDetailsResponse] =
-    useLazyGetUploadBatchUploadQuery();
-  const [listErpHistoryAPI] = useListErpUploadsMutation();
-  const [dropdownOptions, setDropdownOptions] = useState([]);
-  const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [erpColumnMapping] = useGetErpColumnMappingMutation();
-  const [isTrialBalanceMapped, setIsTrialBalanceMapped] = useState(false);
-  const [trialBalanceRecords, setTrialBalanceRecords] = useState<
-    TrialBalanceRecord[]
-  >(() => {
-    const saved = sessionStorage.getItem('trialBalance');
-    return saved ? JSON.parse(saved) : [];
-  });
-  const [loading, setLoading] = useState<boolean>(false);
-  const popupRef = useRef<any>(null);
-  const [statusFilter, setStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [showFilter, setShowFilter] = useState(false);
-  const [tempStatusFilter, setTempStatusFilter] = useState<
-    'all' | 'failed' | 'successful'
-  >('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const navigate = useNavigate();
-  const config = useAppSelector(getSettingsPreference);
-
-  const applyFilter = () => {
-    setStatusFilter(tempStatusFilter);
-    setShowFilter(false);
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const clearFilter = () => {
-    setTempStatusFilter('all');
-    setStatusFilter('all');
-    if (popupRef.current) {
-      popupRef.current.close();
-    }
-  };
-
-  const filteredTrialBalanceRecords = trialBalanceRecords.filter((record) => {
-    if (statusFilter === 'all') return true;
-    if (statusFilter === 'failed')
-      return record.status === ListErpUploadsStatus.FAILED;
-    if (statusFilter === 'successful')
-      return record.status === ListErpUploadsStatus.SUCCESSFUL;
-    return true;
-  });
-
-  useEffect(() => {
-    const updateOnlineStatus = () => {
-      setIsOnline(navigator.onLine);
-    };
-
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
-
-    return () => {
-      window.removeEventListener('online', updateOnlineStatus);
-      window.removeEventListener('offline', updateOnlineStatus);
-    };
-  }, []);
-
-  const fetchTrialBalanceDetails = async () => {
-    setLoading(true);
-
-    try {
-      const params: any = {
-        pageNo: currentPage,
-        pageSize: 10,
-        entity: 'TRIALBALANCE_MASTER',
-        erpSystemCode,
-        sellerWorkspaceId,
-      };
-
-      const response = await getUploadBatchDetails({ params });
-
-      const records: TrialBalanceRecord[] =
-        response?.data?.records?.map((item: any) => ({
-          customerCode: item?.customerCode || '-',
-          customerName: item?.customerName || '-',
-          fromDate: item?.fromDate
-            ? moment(item?.fromDate).format('DD/MM/YYYY')
-            : '-',
-          toDate: item?.toDate
-            ? moment(item?.toDate).format('DD/MM/YYYY')
-            : '-',
-          openingBalance:
-            item?.openingBalance?.toString?.() || item?.openingBalance || '-',
-          closingBalance:
-            item?.closingBalance?.toString?.() || item?.closingBalance || '-',
-          status: item?.upload_status || '-',
-          reason: item?.mdmerror?.message || '-',
-        })) || [];
-
-      setTrialBalanceRecords(records);
-      setTotalPages(Math.ceil(response?.data?.totalRecords / 10));
-    } catch (error) {
-      console.error('Error fetching batch details:', error);
-      setTrialBalanceRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchTrialBalanceDetails();
-  }, [currentPage]);
-
-  useEffect(() => {
-    const fetchDetails = () => {
-      setLoading(true);
-
-      const params: any = {
-        pageNo: currentPage,
-        pageSize: 10,
-        entity: 'TRIALBALANCE_MASTER',
-        erpSystemCode,
-        sellerWorkspaceId,
-      };
-
-      getUploadBatchDetails({ params })
-        .then((response: any) => {
-          const records: TrialBalanceRecord[] =
-            response?.data?.records?.map((item: any) => ({
-              customerCode: item?.customerCode || '-',
-              customerName: item?.customerName || '-',
-              fromDate: item?.fromDate
-                ? moment(item?.fromDate).format('DD/MM/YYYY')
-                : '-',
-              toDate: item?.toDate
-                ? moment(item?.toDate).format('DD/MM/YYYY')
-                : '-',
-              openingBalance:
-                item?.openingBalance?.toString?.() ||
-                item?.openingBalance ||
-                '-',
-              closingBalance:
-                item?.closingBalance?.toString?.() ||
-                item?.closingBalance ||
-                '-',
-              status: item?.upload_status || '-',
-              reason: item?.mdmerror?.message || '-',
-            })) || [];
-          setTrialBalanceRecords(records);
-        })
-        .catch((error) => {
-          console.error('Error fetching batch details:', error);
-          setTrialBalanceRecords([]);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    };
-
-    fetchDetails();
-  }, []);
-
-  const listTrialBalanceCall = () => {
-    listErpHistoryAPI({
-      workspaceId,
-      params: {
-        pageNo: currentPage,
-        pageSize: 100,
-        ...(erpSystemCode && { erpSystemCode }),
-      },
-    })
-      .unwrap()
-      .then((response: any) => {
-        const options =
-          response?.records?.map((record: any) => ({
-            id: record?.id,
-            fileName: record?.fileName,
-          })) || [];
-        setDropdownOptions(options);
-      })
-      .catch((error) => {
-        console.error('Error fetching dropdown options:', error);
-        setDropdownOptions([]);
-      })
-      .finally(() => {});
-  };
-
-  const onDropdownClick = () => {
-    listTrialBalanceCall();
-  };
-
-  const handleDropdownChange = async (
-    e: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    const selectedId = e.target.value;
-    setSelectedId(selectedId);
-
-    setLoading(true);
-    try {
-      const response: any = await getUploadBatchDetails({
-        params: {
-          pageNo: currentPage,
-          pageSize: 10,
-          ...(erpSystemCode && { erpSystemCode }),
-          entity: 'TRIALBALANCE_MASTER',
-          erpSyncBatchId: selectedId,
-          sellerWorkspaceId,
-        },
-      });
-      const records: TrialBalanceRecord[] =
-        response?.data?.records?.map((item: any) => ({
-          customerCode: item?.customerCode || '-',
-          customerName: item?.customerName || '-',
-          fromDate: item?.fromDate
-            ? moment(item?.fromDate).format('DD/MM/YYYY')
-            : '-',
-          toDate: item?.toDate
-            ? moment(item?.toDate).format('DD/MM/YYYY')
-            : '-',
-          openingBalance:
-            item?.openingBalance?.toString?.() || item?.openingBalance || '-',
-          closingBalance:
-            item?.closingBalance?.toString?.() || item?.closingBalance || '-',
-          status: item?.upload_status || '-',
-          reason: item?.mdmerror?.message || '-',
-        })) || [];
-      setTrialBalanceRecords(records);
-      setTotalPages(Math.ceil(response?.data?.totalRecords / 10));
-    } catch (error) {
-      console.error('Error fetching batch details:', error);
-      setTrialBalanceRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    listTrialBalanceCall();
-  }, []);
-
-  useEffect(() => {
-    if (erpSystemCode !== 'CUSTOM') {
-      setIsTrialBalanceMapped(true);
-    } else {
-      const handleCheckCustomerMapping = async () => {
-        try {
-          const response = await erpColumnMapping({
-            params: {
-              master: 'TRIALBALANCE_MASTER',
-              workspaceId,
-            },
-          }).unwrap();
-
-          setIsTrialBalanceMapped(response?.isMapped === true);
-        } catch (error) {
-          console.error('Error fetching TRIALBALANCE_MASTER mapping:', error);
-        }
-      };
-
-      handleCheckCustomerMapping();
-    }
-  }, [workspaceId, erpSystemCode]);
+  const {
+    config,
+    isOnline,
+    isTrialBalanceMapped,
+    loading,
+    selectedId,
+    dropdownOptions,
+    statusFilter,
+    showFilter,
+    tempStatusFilter,
+    currentPage,
+    totalPages,
+    filteredTrialBalanceRecords,
+    popupRef,
+    setShowFilter,
+    setTempStatusFilter,
+    applyFilter,
+    clearFilter,
+    onDropdownClick,
+    handleDropdownChange,
+    setCurrentPage,
+  } = useTrialBalance();
 
   const handleNavigation = () => {
     navigate('/home?screen=settings');
@@ -463,7 +204,7 @@ export const TrialBalance: React.FC = () => {
                 id="syncFrequency"
                 value={selectedId}
                 onClick={onDropdownClick}
-                onChange={handleDropdownChange}
+                onChange={(e) => handleDropdownChange(e.target.value)}
                 style={{
                   backgroundImage: ZO_SVGS.ArrowDown,
                 }}
@@ -513,22 +254,18 @@ export const TrialBalance: React.FC = () => {
                   </td>
                 </tr>
               ) : filteredTrialBalanceRecords.length > 0 ? (
-                filteredTrialBalanceRecords.map((record, index) => {
-                  let sNo =
-                    getUploadBatchDetailsResponse?.data?.startRecord + index;
-                  return (
-                    <tr key={`${record.customerCode}-${index}`}>
-                      <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                      <td>{record.customerCode}</td>
-                      <td style={{ fontWeight: 600 }}>{record.customerName}</td>
-                      <td>{record.fromDate}</td>
-                      <td>{record.toDate}</td>
-                      <td>{record.openingBalance}</td>
-                      <td>{record.closingBalance}</td>
-                      <td>{getStatusTag(record.status as any)}</td>
-                    </tr>
-                  );
-                })
+                filteredTrialBalanceRecords.map((record, index) => (
+                  <tr key={`${record.customerCode}-${index}`}>
+                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
+                    <td>{record.customerCode}</td>
+                    <td style={{ fontWeight: 600 }}>{record.customerName}</td>
+                    <td>{record.fromDate}</td>
+                    <td>{record.toDate}</td>
+                    <td>{record.openingBalance}</td>
+                    <td>{record.closingBalance}</td>
+                    <td>{getStatusTag(record.status as any)}</td>
+                  </tr>
+                ))
               ) : (
                 <tr>
                   <td className="noledger_found" colSpan={9}>
