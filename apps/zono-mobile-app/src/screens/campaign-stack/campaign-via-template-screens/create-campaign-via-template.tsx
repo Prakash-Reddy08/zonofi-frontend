@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { BackHandler, View, Keyboard, Animated } from 'react-native';
+import { BackHandler, View, Keyboard, Platform } from 'react-native';
 import {
   dispatch,
   useAppSelector,
@@ -378,18 +378,34 @@ export const CreateCampaignViaTemplate: React.FC<
           />
         </View>
       </KeyboardAwareScrollView>
-      {states.customMessageModal && (
-        <Animated.View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft0,
-            globalStyles.posRight0,
-            {
-              bottom: keyboardHeight,
-              backgroundColor: colors['lightTheme'].white,
-            },
-          ]}
-        >
+      {states.customMessageModal &&
+        (Platform.OS === 'android' && Platform.Version > 34 ? (
+          <View
+            style={[
+              globalStyles.posAbsolute,
+              globalStyles.posLeft0,
+              globalStyles.posRight0,
+              {
+                bottom: keyboardHeight,
+                backgroundColor: colors['lightTheme'].white,
+              },
+            ]}
+          >
+            <CustomMessageCard
+              inputRef={customInputRef}
+              value={''}
+              label={` ${Strings.CUSTOM_MESSAGE}* `}
+              onChangeText={onCustomMessageChange}
+              prefix={states.selectedHighlightedKey}
+              onSubmitEditing={() => {
+                setStates((prevState) => ({
+                  ...prevState,
+                  customMessageModal: false,
+                }));
+              }}
+            />
+          </View>
+        ) : (
           <CustomMessageCard
             inputRef={customInputRef}
             value={''}
@@ -403,8 +419,7 @@ export const CreateCampaignViaTemplate: React.FC<
               }));
             }}
           />
-        </Animated.View>
-      )}
+        ))}
 
       {!states.customMessageModal &&
         !states.isKeyboardShow &&
