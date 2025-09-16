@@ -76,6 +76,7 @@ export interface CustomerFunnelGroups {
     groupOperator: string;
     metricId: string;
     query: string;
+    metricName?: string;
   }[];
 }
 export interface CustomerFunnelGroupsRequest {

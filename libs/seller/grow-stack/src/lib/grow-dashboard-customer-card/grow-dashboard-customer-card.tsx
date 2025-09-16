@@ -167,7 +167,7 @@ export const GrowDashboardCustomerCard: React.FC<
               !groupCustomerMetadata?.[groupId || ''][data.customerId]
                 ?.isFetchingNew ? (
                 <div
-                  className="grow-dashboard-customer-card-bottom-show-more seller-font-size-medium"
+                  className="grow-dashboard-customer-card-bottom-show-more seller-font-size-regular primary-font-semibold"
                   onClick={(e) => {
                     e.stopPropagation();
                     fetchMoreConversations?.({
