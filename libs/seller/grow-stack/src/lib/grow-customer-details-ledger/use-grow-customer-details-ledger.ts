@@ -3,6 +3,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useAssignTeamMemberOrCustomerMutation,
+  useDeleteTeamMemberOrCustomerMutation,
   useLazyGetAllGroupsQuery,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetLedgerTrailBalanceSummaryQuery,
@@ -31,6 +32,8 @@ export const useGrowCustomerDetailsLedger = ({
     useLazyGetChannelMembersSentInviteQuery();
   const [assignMemToCustomerAPI, assignMemToCustomerAPIResponse] =
     useAssignTeamMemberOrCustomerMutation();
+  const [removeMemFromCustomerAPI, removeMemFromCustomerAPIResponse] =
+    useDeleteTeamMemberOrCustomerMutation();
 
   const onSelectSegments = (segments: string[]) => {
     console.log('segments: ', segments);
@@ -42,13 +45,28 @@ export const useGrowCustomerDetailsLedger = ({
 
   const onSelectTeamMember = (memberIds: string[]) => {
     console.log('memberIds: ', memberIds);
+
+    let membersToRemove = customerData?.teamMembers
+      ?.filter(
+        (teamMember) => !memberIds?.some((memId) => memId === teamMember?.id)
+      )
+      ?.map((i) => i?.id);
     let newMembers = memberIds?.filter(
       (memId) =>
         !customerData?.teamMembers?.some(
           (teamMember) => memId === teamMember?.id
         )
     );
+    console.log('membersToRemove: ', membersToRemove);
     console.log('newMembers: ', newMembers);
+
+    if (membersToRemove?.length !== 0) {
+      removeMemFromCustomerAPI({
+        workspaceId: workspaceId,
+        customerIds: customerId ? [customerId] : [],
+        teamMemberIds: [...membersToRemove],
+      });
+    }
     if (newMembers?.length !== 0) {
       assignMemToCustomerAPI({
         workspaceId: workspaceId,
@@ -171,7 +189,9 @@ export const useGrowCustomerDetailsLedger = ({
         label: 'Team Members',
         onBlur: onSelectTeamMember,
         onOpen: onOpenTeamMembers,
-        isUpdatingVal: assignMemToCustomerAPIResponse?.isLoading,
+        isUpdatingVal:
+          assignMemToCustomerAPIResponse?.isLoading ||
+          removeMemFromCustomerAPIResponse?.isLoading,
         folders: [],
         groups: [],
         value: customerData?.teamMembers?.map((i) => {
@@ -201,6 +221,7 @@ export const useGrowCustomerDetailsLedger = ({
       onOpenTeamMembers,
       onSelectTeamMember,
       assignMemToCustomerAPIResponse,
+      removeMemFromCustomerAPIResponse,
     ]
   );
 
@@ -222,10 +243,13 @@ export const useGrowCustomerDetailsLedger = ({
   }, []);
 
   useEffect(() => {
-    if (assignMemToCustomerAPIResponse?.isSuccess) {
+    if (
+      assignMemToCustomerAPIResponse?.isSuccess ||
+      removeMemFromCustomerAPIResponse?.isSuccess
+    ) {
       refreshCustomerData();
     }
-  }, [assignMemToCustomerAPIResponse]);
+  }, [assignMemToCustomerAPIResponse, removeMemFromCustomerAPIResponse]);
 
   console.log('assignedInfoMap: ', assignedInfoMap);
 
@@ -234,6 +258,5 @@ export const useGrowCustomerDetailsLedger = ({
     infoMap,
     assignedInfoMap,
     isLoadingLedger,
-    onSelectTeamMember,
   };
 };
