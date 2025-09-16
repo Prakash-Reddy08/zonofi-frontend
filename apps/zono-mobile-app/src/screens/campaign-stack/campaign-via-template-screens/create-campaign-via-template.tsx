@@ -198,7 +198,10 @@ export const CreateCampaignViaTemplate: React.FC<
   const onCustomMessageChange = (text: string) => {
     if (text) {
       const updatedData = bodyPartKeysData?.map((item) => {
-        if (item.value === 'custom_message') {
+        if (
+          item.value === 'custom_message' &&
+          item.key === states.selectedHighlightedKey
+        ) {
           return { ...item, label: text };
         }
         return item;
