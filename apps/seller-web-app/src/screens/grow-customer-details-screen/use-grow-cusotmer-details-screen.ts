@@ -197,5 +197,6 @@ export const useGrowCustomerDetailsScreen = () => {
     setShowCustomerConversations,
     setConversationId,
     setShippingAddressSameAsPhysical,
+    refreshCustomerData: callCustomerDetails,
   };
 };

@@ -49,7 +49,7 @@ export const GrowCustomerInfoTab: React.FC<{
         <div className="grow-customer-details-info-column">
           {otherDetails1?.map((i) => {
             return (
-              <div>
+              <div className="grow-customer-details-info-column-container">
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black grow-customer-details-info-column-span">
                   {i?.label}
                 </span>
@@ -69,7 +69,7 @@ export const GrowCustomerInfoTab: React.FC<{
           {otherDetails2?.map((i) => {
             if (i?.name === 'isActive' && isBoolean(i?.value)) {
               return (
-                <div>
+                <div className="grow-customer-details-info-column-container">
                   <span className="primary-font-semibold seller-font-size-regular  grow-customer-details-info-column-span">
                     {i?.label}
                   </span>
@@ -128,7 +128,7 @@ export const GrowCustomerInfoTab: React.FC<{
           </span>
           {physicalAddress?.map((i) => {
             return (
-              <div>
+              <div className="grow-customer-details-info-column-container">
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                   {i.label}
                 </span>
@@ -156,7 +156,7 @@ export const GrowCustomerInfoTab: React.FC<{
             </span>
             {shippingAddress?.map((i) => {
               return (
-                <div>
+                <div className="grow-customer-details-info-column-container">
                   <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                     {i.label}
                   </span>
