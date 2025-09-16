@@ -34,7 +34,11 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
     if (initalizeFunnelsAPIResponse.isLoading) {
       setPopupStep('loading');
     } else if (initalizeFunnelsAPIResponse.isSuccess) {
-      setPopupStep('success');
+      const timer = setTimeout(() => {
+        setPopupStep('success');
+      }, 5000);
+
+      return () => clearTimeout(timer);
     } else if (initalizeFunnelsAPIResponse.isError) {
       setPopupStep('funnels');
     }
