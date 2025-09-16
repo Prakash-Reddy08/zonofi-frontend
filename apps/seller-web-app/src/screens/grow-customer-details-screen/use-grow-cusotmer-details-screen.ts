@@ -4,8 +4,10 @@ import { ALL_ROUTES } from '@zonofi/shared';
 import {
   CreateCustomerRequest,
   CustomerSearchResponse,
+  MultiToastType,
   dispatch,
   getWorkspaceId,
+  updateActionToastData,
   updateWaConfig,
   useAppSelector,
   useInActiveCustomerMutation,
@@ -41,6 +43,14 @@ export const useGrowCustomerDetailsScreen = () => {
   const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
 
   const onSave = () => {
+    let physicalAddress = { ...customerData?.physicalAddress };
+
+    // Object.keys(customerData?.physicalAddress)?.forEach((key) => {
+    //   if (customerData?.physicalAddress[key]) {
+    //     physicalAddress[key] = customerData?.physicalAddress[key];
+    //   }
+    // });
+
     let updatedCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: customerData?.invite?.phone,
@@ -51,7 +61,10 @@ export const useGrowCustomerDetailsScreen = () => {
         telephone: customerData?.telephone,
         email: customerData?.email,
         customerCode: customerData?.distributorCode,
-        physicalAddress: customerData?.physicalAddress || {},
+        physicalAddress:
+          Object.keys(physicalAddress)?.length !== 0
+            ? physicalAddress
+            : undefined,
         shippingAddress: customerData?.shippingAddress,
         postalCode: customerData?.postalCode,
         languageCode: customerData?.languageCode,
@@ -68,6 +81,8 @@ export const useGrowCustomerDetailsScreen = () => {
           : undefined,
       },
     };
+
+    console.log('updatedCustomer: ', updatedCustomer);
 
     updateCustomerAPI({
       workspaceId: workspaceId,
@@ -100,7 +115,7 @@ export const useGrowCustomerDetailsScreen = () => {
             ...prevData,
             physicalAddress: {
               ...prevData?.physicalAddress,
-              [key]: val?.length !== 0 ? val : undefined,
+              [key]: val?.length !== 0 ? val : '',
             },
           };
           if (Object?.keys(x?.physicalAddress)?.length === 0) {
@@ -191,6 +206,22 @@ export const useGrowCustomerDetailsScreen = () => {
       callCustomerDetails();
     }
   }, [updateCustomerAPIResponse, toggleCustomerStatusAPIResponse]);
+
+  useEffect(() => {
+    if (updateCustomerAPIResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Failed to updated customer details',
+          description: `${
+            (updateCustomerAPIResponse?.error as any)?.data?.message ||
+            'Something went wrong!'
+          }`,
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [updateCustomerAPIResponse]);
 
   return {
     onBack,

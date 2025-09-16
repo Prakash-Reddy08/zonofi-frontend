@@ -37,7 +37,7 @@ export const GrowCustomerInfoTab: React.FC<{
     updateCustomerDetails,
   });
 
-  console.log('customerData: ', customerData);
+  console.log('customerData: ', customerData?.teamMembers);
 
   return (
     <div className="grow-customer-details-info-tab">
