@@ -225,9 +225,9 @@ export const useGrowDashboardView = ({
   // Fetch all group members when groups are loaded
   const fetchAllGroupMembers = useCallback(
     async (groups: CustomerFunnelGroups[]) => {
-      const fetchPromises = groups?.map((group) =>
-        fetchGroupMembers({ groupId: group.id })
-      );
+      const fetchPromises = groups
+        ?.filter((group) => group.stats.total_customers > 0)
+        .map((group) => fetchGroupMembers({ groupId: group.id }));
       await Promise.all(fetchPromises);
     },
     [fetchGroupMembers]
@@ -297,6 +297,16 @@ export const useGrowDashboardView = ({
         `Failed to fetch more conversations for customer ${customerId}:`,
         error
       );
+      setGroupCustomerMetadata((prev) => ({
+        ...prev,
+        [groupId]: {
+          ...prev[groupId],
+          [customerId]: {
+            ...prev[groupId][customerId],
+            isFetchingNew: false,
+          },
+        },
+      }));
     }
   };
   const onAddGroup = useCallback((groupIds: string[]) => {

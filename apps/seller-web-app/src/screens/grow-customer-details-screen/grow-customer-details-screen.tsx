@@ -120,13 +120,6 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           )}
         </div>
       </div>
-      <MoveLifecycleModal
-        open={false}
-        onClose={() => {}}
-        onMoveClick={() => {}}
-        oldGroup={''}
-        newGroup={''}
-      />
     </div>
   );
 };
