@@ -119,27 +119,22 @@ const Simulator = () => {
               height: '100%',
             }}
           >
-            {/* <Button
-              onClick={handleClick}
-              ref={setAnchor}
-              aria-describedby="placement-popper"
-              style={{
-                position: 'fixed',
-                bottom: 20,
-                right: 30,
+            <MobileWhatsappSimulator
+              branding={{
+                primaryColor: '#589981',
+                homeScreenLogo:
+                  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+                launcherLogo:
+                  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+                headerBackground: '#F5F1EB',
               }}
-            >
-              Open Chat
-            </Button> */}
-            {/* <BasePopup
-              id="placement-popper"
-              open={Boolean(anchor)}
-              anchor={anchor}
-              placement={'top-end'}
-              offset={4}
-            > */}
-            <MobileWhatsappSimulator />
-            {/* </BasePopup> */}
+              welcomeMessage={'Hi, How can I help you today?'}
+              launcher={{
+                position: 'right',
+                sideSpacing: 20,
+                bottomSpacing: 20,
+              }}
+            />
           </div>
         </div>
       </BrowserRouter>
