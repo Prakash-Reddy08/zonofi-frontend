@@ -2,7 +2,9 @@ import { getFormattedAmount } from '@zonofi/common';
 import {
   ColumnConfig,
   getAppliedFilters,
+  getSelectedFilterIds,
   getWorkspaceId,
+  ListInputItemOptions,
   useAppSelector,
   useGetCustomerLedgerMutation,
 } from '@zonofi/seller-rtk-store';
@@ -39,6 +41,8 @@ export const useGrowCustomerLedger = () => {
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
+
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const columnConfig: Record<string, ColumnConfig> = {
     docNumber: {
@@ -81,6 +85,7 @@ export const useGrowCustomerLedger = () => {
     const formattedEndDate = moment(dateSelectionRange.endDate).format(
       'YYYY-MM-DD'
     );
+
     fetchLedgersAPI({
       sellerWorkspaceId: workspaceId,
       pageNo: isSearch ? 1 : pageNo,
@@ -90,12 +95,26 @@ export const useGrowCustomerLedger = () => {
       startDate: formattedStartDate,
       endDate: formattedEndDate,
       inviteId: customerId || '',
+      filter: JSON.stringify({
+        transactionType: getSelectedIds(
+          ListInputItemOptions.ledgerTransactionType
+        ),
+      }),
     });
   };
 
   useEffect(() => {
     fetchLeaderAPIFn(false);
-  }, [pageNo, sortBy, sortDirection, pageSize, workspaceId]);
+  }, [
+    pageNo,
+    sortBy,
+    sortDirection,
+    pageSize,
+    workspaceId,
+    sortBy,
+    dateSelectionRange,
+    appliedFilters,
+  ]);
   const getRowCellDataMap = () => {
     return fetchLedgersAPIResponse?.data?.partyAccountBook?.map((ledger) => {
       return {

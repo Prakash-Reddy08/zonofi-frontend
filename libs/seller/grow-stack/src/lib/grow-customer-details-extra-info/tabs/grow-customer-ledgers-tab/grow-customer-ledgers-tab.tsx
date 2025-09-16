@@ -1,10 +1,18 @@
 import React from 'react';
 import './grow-customer-ledgers-tab.scss';
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
 import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useGrowCustomerLedger } from './use-grow-customer-ledger';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  ListInputItemOptions,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 
 export const GrowCustomerLedgers: React.FC = () => {
   const {
@@ -53,6 +61,9 @@ export const GrowCustomerLedgers: React.FC = () => {
             pageSize: pageSize,
             setPageSize: setPageSize,
           }}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.ledgerTransactionType],
+          }}
           calendar={{
             dateSelectionRange: dateSelectionRange,
             setDateSelectionRange: setDateSelectionRange,
@@ -75,6 +86,7 @@ export const GrowCustomerLedgers: React.FC = () => {
           }}
         />
       </div>
+      <AppliedSmartFilterView />
       {fetchLedgersAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={4} />
       ) : fetchLedgersAPIResponse?.data?.partyAccountBook?.length === 0 ? (
