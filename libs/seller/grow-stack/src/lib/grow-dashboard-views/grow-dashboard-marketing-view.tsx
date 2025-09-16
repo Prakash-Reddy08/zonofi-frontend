@@ -53,6 +53,8 @@ export const GrowDashboardMarketingView: React.FC<
     onMoveCustomerToDifferentGroup,
     metricOptions,
     getMetricOperator,
+    appliedFilters,
+    setAppliedFilters,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
@@ -110,6 +112,8 @@ export const GrowDashboardMarketingView: React.FC<
             id: '',
           });
         }}
+        appliedFilters={appliedFilters}
+        setAppliedFilters={setAppliedFilters}
       />
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
@@ -136,7 +140,8 @@ export const GrowDashboardMarketingView: React.FC<
                   ) : groupMembersData[data.id]?.length === 0 ? (
                     <div className="grow-dashboard-category-empty-state primary-font-regular seller-font-size-medium">
                       <img src={SHARED_SVGS.InfoIcon} alt="" />
-                      {data.group_type === 'automatic'
+                      {data.group_type === 'automatic' &&
+                      data?.customer_group_rules?.length > 0
                         ? data?.customer_group_rules?.map((rules, index) => (
                             <>
                               <GetString
