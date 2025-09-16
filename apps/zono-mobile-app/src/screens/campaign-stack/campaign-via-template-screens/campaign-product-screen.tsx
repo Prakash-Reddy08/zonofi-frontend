@@ -116,15 +116,15 @@ export const CampaignProductScreen: React.FC<
                 },
               },
             },
-          }),
+          })
         );
         dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.PRODUCTS,
-          }),
+          })
         );
       };
-    }, []),
+    }, [])
   );
 
   // Render Helpers
@@ -143,7 +143,7 @@ export const CampaignProductScreen: React.FC<
 
   const renderFooterButton = () => {
     return (
-      <View style={[globalStyles.pH16]}>
+      <View style={[globalStyles.pH16, globalStyles.pB10]}>
         <DualButtonRow
           leftButtonText={'Skip'}
           leftOnPress={onSkipPress}

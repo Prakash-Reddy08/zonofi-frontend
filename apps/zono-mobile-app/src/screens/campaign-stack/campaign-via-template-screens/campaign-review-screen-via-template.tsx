@@ -33,6 +33,7 @@ import {
   RecurrenceTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const recurrenceTypesData = [
   { label: 'Day', value: RecurrenceTypeEnum.DAY },
@@ -106,13 +107,15 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       />
 
       {/* Content */}
-      <ScrollView
+      <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           globalStyles.p16,
           globalStyles.gap12,
           globalStyles.pB80,
         ]}
+        scrollEnabled
+        keyboardShouldPersistTaps={'handled'}
       >
         {/* ---------------------- Schedule Campaign ---------------------- */}
         <CampaignReviewSwitchCard
@@ -346,7 +349,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             </>
           )}
         </CampaignReviewSwitchCard>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       {isPublishEnabled && (
         <View

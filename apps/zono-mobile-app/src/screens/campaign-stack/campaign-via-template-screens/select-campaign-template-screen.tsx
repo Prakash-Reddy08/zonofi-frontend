@@ -15,6 +15,8 @@ import {
   useGetCampaignCustomTemplatesMutation,
   getSelectedPrincipalAccount,
   getMobileFilterByScreen,
+  updateSelectedIds,
+  updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -76,7 +78,7 @@ export const SelectCampaignTemplateScreen: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_TEMPLATES),
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_TEMPLATES)
   );
   // api
   const [getTemplatesAPI, templatesResponse] =
@@ -87,11 +89,11 @@ export const SelectCampaignTemplateScreen: React.FC<
 
   const templateType = useMemo(
     () => getSelectedFilterIds(appliedFilters, ListFilterKeys.TemplateType)[0],
-    [appliedFilters],
+    [appliedFilters]
   );
 
   const { filters } = useAppSelector(
-    getMobileFilterByScreen(MobileSiftScreen.CAMPAIGN_TEMPLATES),
+    getMobileFilterByScreen(MobileSiftScreen.CAMPAIGN_TEMPLATES)
   );
 
   // derived state
@@ -102,7 +104,7 @@ export const SelectCampaignTemplateScreen: React.FC<
     templates?.forEach((template) => {
       if (
         template.components.find(
-          (item) => item.type === TemplateComponentTypeEnum.carousel,
+          (item) => item.type === TemplateComponentTypeEnum.carousel
         ) ||
         lowerCase(template?.name)?.includes('carousel')
       ) {
@@ -125,7 +127,7 @@ export const SelectCampaignTemplateScreen: React.FC<
     clearAppliedFiltersByType(
       MobileSiftScreen.CAMPAIGN_TEMPLATES,
       filters,
-      ListFilterKeys.TemplateType,
+      ListFilterKeys.TemplateType
     );
     navigation.goBack();
     return true;
@@ -134,6 +136,8 @@ export const SelectCampaignTemplateScreen: React.FC<
   //effects
   React.useEffect(() => {
     dispatch(updateHeaderSteps(steps));
+    dispatch(updateSelectedIds([]));
+    dispatch(updatedBuyerSelectedIds(null));
     getTemplatesAPI({
       sellerWorkspaceId,
       searchName: 'campaign',
@@ -149,7 +153,7 @@ export const SelectCampaignTemplateScreen: React.FC<
       const { data: templates } = templatesResponse;
       const approvedCampaigns =
         templates?.filter(
-          (x) => x?.status !== TemplateComponentTypeEnum.reject,
+          (x) => x?.status !== TemplateComponentTypeEnum.reject
         ) ?? [];
       const templatesToUse = approvedCampaigns?.filter((x) => !x?.isCustomized);
       setTemplates(templatesToUse);
@@ -159,7 +163,7 @@ export const SelectCampaignTemplateScreen: React.FC<
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
-      onGoBack,
+      onGoBack
     );
 
     return () => backHandler.remove();
@@ -168,7 +172,7 @@ export const SelectCampaignTemplateScreen: React.FC<
   const onTemplatePress = (template: WhatsappTemplateData) => {
     dispatch(updateTemplateData(template));
     const isTemplateCrousal = template?.components.some(
-      (item) => item.type === TemplateComponentTypeEnum.carousel,
+      (item) => item.type === TemplateComponentTypeEnum.carousel
     );
 
     const templateCampaignType = isTemplateCrousal
