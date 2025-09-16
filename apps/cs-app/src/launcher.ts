@@ -112,8 +112,8 @@ function createChatWidget() {
   console.log('Iframe created:', iframe);
 
   // Set the source with parameters
-  // const baseUrl = 'https://staging.d2kr5xikbjk2c2.amplifyapp.com/';
-  const baseUrl = 'http://localhost:4209/';
+  const baseUrl = 'https://chat-app.d3g7i7uwtr4d4f.amplifyapp.com/';
+  // const baseUrl = 'http://localhost:4209/';
   iframe.src = buildIframeUrl(baseUrl, {
     ...scriptParams,
     config: encodeURIComponent(JSON.stringify(defaultConfig)),
