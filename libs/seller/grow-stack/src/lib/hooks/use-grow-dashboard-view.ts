@@ -11,6 +11,7 @@ import {
   useMoveGroupMembersMutation,
   useLazyGetConversationsQuery,
   ConversationPagination,
+  useLazyGetAllMetricsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState, useCallback } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
@@ -68,6 +69,17 @@ export interface GroupCustomerMetadata {
     };
   };
 }
+interface MetricValueOptions {
+  metricDays: { value: string; label: string }[];
+  metricOperator: { value: string; label: string }[];
+  requiresTimePeriod: boolean;
+}
+interface MetricOptions {
+  metricNames: { value: string; label: string }[];
+  metrics?: {
+    [key: string]: MetricValueOptions;
+  };
+}
 export const useGrowDashboardView = ({
   funnelId,
   funnelType,
@@ -94,6 +106,10 @@ export const useGrowDashboardView = ({
   const [groupMetadata, setGroupMetadata] = useState<GroupStateMetadata>({});
   const [groupCustomerMetadata, setGroupCustomerMetadata] =
     useState<GroupCustomerMetadata>({});
+  const [getAllMetrics, getAllMetricsReponse] = useLazyGetAllMetricsQuery();
+  const [metricOptions, setMetricOptions] = useState<MetricOptions>({
+    metricNames: [],
+  });
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(
     async ({
@@ -592,17 +608,17 @@ export const useGrowDashboardView = ({
   const getMetricOperator = (val: string) => {
     switch (val) {
       case 'EQUAL':
-        return 'Equal to (=)';
+        return 'equal to';
       case 'GREATER':
-        return 'Greater Than (>)';
+        return 'greater than';
       case 'LESS':
-        return 'Less Than (<)';
+        return 'less than';
       case 'GREATER_EQUAL':
-        return 'Greater Than or Equal to (>=)';
+        return 'greater than or equal to';
       case 'LESS_EQUAL':
-        return 'Less Than or Equal to (<=)';
+        return 'less than or equal to';
       case 'BETWEEN':
-        return 'In Between (-)';
+        return 'in between';
       default:
         return '';
     }
@@ -684,6 +700,44 @@ export const useGrowDashboardView = ({
     }
   }, [addNewGroupAPIResponse]);
 
+  useEffect(() => {
+    getAllMetrics({
+      sellerWorkspaceId: workspaceId,
+      active: true,
+    });
+  }, []);
+  useEffect(() => {
+    if (getAllMetricsReponse?.isSuccess && getAllMetricsReponse?.data) {
+      const metricNames = getAllMetricsReponse?.data?.map((x) => ({
+        value: x?.id,
+        label: x?.name,
+      }));
+
+      let metrics = {};
+      getAllMetricsReponse?.data?.map((item) => {
+        const metricDays = item?.availableTimePeriods?.map((x) => ({
+          label: `Last ${x} Days`,
+          value: x,
+        }));
+        const metricOperator = item?.validOperators?.map((x) => ({
+          label: getMetricOperator(x),
+          value: x,
+        }));
+        metrics = {
+          ...metrics,
+          [item?.id]: {
+            metricDays,
+            metricOperator,
+            requiresTimePeriod: item?.requiresTimePeriod,
+          },
+        };
+      });
+      setMetricOptions({
+        metricNames,
+        metrics,
+      });
+    }
+  }, [getAllMetricsReponse]);
   return {
     getGroupAPIResponse,
     items,
@@ -699,5 +753,6 @@ export const useGrowDashboardView = ({
     fetchGroups,
     onMoveCustomerToDifferentGroup,
     getMetricOperator,
+    metricOptions,
   };
 };
