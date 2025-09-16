@@ -5,6 +5,12 @@
   margin: 8px 10px;
   overflow: hidden;
 
+  &-flex-gap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
   &-upper-case {
     text-transform: uppercase;
   }
@@ -19,6 +25,27 @@
 
   &-span-black {
     color: #000;
+  }
+
+  &-popup-trigger {
+    padding: 4px 8px;
+    background-color: #f0f0f0;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  &-popup {
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    margin: 4px;
+    gap: 4px;
+
+    div {
+      padding: 4px 8px;
+      background-color: #f0f0f0;
+      border-radius: 4px;
+    }
   }
 
   &-container {
@@ -130,7 +157,7 @@
       gap: 10px;
       flex: 1;
 
-      div {
+      &-container {
         display: flex;
         padding: 3px 0;
         align-items: center;
@@ -144,7 +171,7 @@
       }
 
       &-span {
-        width: 150px;
+        width: 125px;
       }
     }
 
