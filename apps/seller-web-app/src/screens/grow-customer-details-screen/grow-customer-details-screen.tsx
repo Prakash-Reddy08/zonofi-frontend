@@ -42,6 +42,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     setShowCustomerConversations,
     setConversationId,
     setShippingAddressSameAsPhysical,
+    refreshCustomerData,
   } = useGrowCustomerDetailsScreen();
 
   return (
@@ -63,6 +64,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
           <GrowCustomerDetailsLedger
             customerData={customerData}
             updateCustomerDetails={updateCustomerDetails}
+            refreshCustomerData={refreshCustomerData}
             isLoading={
               getCustomerDetailsAPIResponse?.isLoading ||
               getCustomerDetailsAPIResponse?.isFetching
