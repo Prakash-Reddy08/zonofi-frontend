@@ -146,7 +146,11 @@ export const GrowDashboardCustomerCard: React.FC<
                     <>
                       <GrowDashboardCustomerConversation
                         key={conversationIndex}
-                        gist={conversation?.lastMessage || ''}
+                        gist={
+                          conversation?.summary ||
+                          conversation?.lastMessage ||
+                          ''
+                        }
                         status={conversation?.metadata?.status || ''}
                         tags={conversation?.metadata?.tags || []}
                         assignedTo={conversation?.metadata?.assignedTo || []}

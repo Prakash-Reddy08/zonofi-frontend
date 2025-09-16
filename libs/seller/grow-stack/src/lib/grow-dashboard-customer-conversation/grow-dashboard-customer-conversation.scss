@@ -6,18 +6,16 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 8px 16px;
+  padding: 10px 16px;
   box-sizing: border-box;
   background-color: #fff;
-  margin: 12px;
   flex: 1;
   cursor: pointer;
-
 
   & > img {
     align-self: flex-start;
   }
-  
+
   &-right {
     display: flex;
     flex-direction: column;
