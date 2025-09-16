@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo } from 'react';
 import {
   BottomNavigationStackNavProps,
+  globalStyles,
   ScreenWrapper,
   ThreadsScreenTabs,
+  Text,
+  TouchableEvent,
   InviteUserType,
   Strings,
   ThreadScreenModalRef,
@@ -16,9 +19,13 @@ import {
 import { DrawerActions } from '@react-navigation/native';
 import {
   MobileSiftScreen,
+  dispatch,
   getShowRoutesState,
+  getWorkspaceId,
+  updateWaConfig,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyGetWhatsappConfigQuery,
   useGetIsUserPermitted,
 } from '@zonofi/seller-rtk-store';
 import { isAndroid } from '@zonofi/common';
@@ -26,7 +33,7 @@ import { isAndroid } from '@zonofi/common';
 const THREADS_FILTER_SCREEN = (
   isSales: boolean
 ): Record<ThreadsScreenTabs, MobileSiftScreen | undefined> => ({
-  [ThreadsScreenTabs.Issues]: MobileSiftScreen.ISSUE_THREADS,
+  [ThreadsScreenTabs.Conversations]: MobileSiftScreen.CONVERSATIONS,
   [ThreadsScreenTabs.Customers]: isSales
     ? undefined
     : MobileSiftScreen.CUSTOMER_THREADS,
@@ -37,6 +44,8 @@ const THREADS_FILTER_SCREEN = (
 export const ThreadsScreen: React.FC<
   BottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
+  const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
+
   const ref = React.useRef<ThreadScreenModalRef>(null);
   const { subHeaderText } = useGetHeaderText();
   const loggedInUser = useGetLoggedInUserType();
@@ -45,6 +54,17 @@ export const ThreadsScreen: React.FC<
   const [selectedTab, setSelectedTab] = React.useState(0);
   const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
   const showRoutes = useAppSelector(getShowRoutesState);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  useEffect(() => {
+    getWaConfig({ sellerWorkspaceId: workspaceId });
+  }, []);
+
+  useEffect(() => {
+    if (getWaConfigResponse.isSuccess && getWaConfigResponse.data) {
+      dispatch(updateWaConfig(getWaConfigResponse.data));
+    }
+  }, [getWaConfigResponse]);
 
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
@@ -93,20 +113,42 @@ export const ThreadsScreen: React.FC<
         onOpenMenuDrawer={() => {
           navigation?.dispatch(DrawerActions?.toggleDrawer());
         }}
-        headerText={Strings.THREADS}
+        headerText={Strings.THREADS_AND_CONVERSATIONS}
         subHeaderText={subHeaderText}
-        onSearchClick={handleSearchModalPress}
-        onFilterClick={!isDistributor && filterScreen && showFilter}
-        filterScreen={filterScreen}
-        onPlusIconPress={
-          isUserAllowedToAddCustomer && handleOpenAddCustomerModal
+        extraAction={
+          isUserAllowedToAddCustomer && (
+            <TouchableEvent
+              style={[
+                globalStyles.pH12,
+                globalStyles.pV6,
+                globalStyles.borderRd50,
+                globalStyles.borderWidth1,
+                { borderColor: colors['lightTheme'].black },
+              ]}
+              onPress={handleOpenAddCustomerModal}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {`+ ${Strings.ADD}`}
+              </Text>
+            </TouchableEvent>
+          )
         }
+        truncateText={false}
       />
       <ThreadsView
         filterScreen={filterScreen}
         selectedTab={selectedTab}
         setSelectedTab={setSelectedTab}
         onActiveCheckIn={handleActiveCheckinModal}
+        onMorePress={(val) => ref.current?.onChangeStatusModal(val)}
+        onAssignMemberPress={(val) => ref.current?.onAssignMembersModal(val)}
+        onFilterPress={() => ref.current?.onConversationFilterPress()}
+        openAppliedFilters={(val) => ref.current?.openAppliedFilter(val)}
       />
       <ThreadsModalGroup ref={ref} filterScreen={filterScreen} />
     </ScreenWrapper>

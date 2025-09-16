@@ -557,6 +557,10 @@ export type ThreadsStackParamList = {
       address?: string;
     };
   };
+  ConversationDetailsScreen: {
+    conversationId: string;
+    isNotification?: boolean;
+  };
 };
 
 /**

@@ -1,6 +1,6 @@
 import { Skeleton, Switch } from '@mui/material';
 import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton, ZoSwitch } from '@zonofi/zo-components';
 import { isBoolean } from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -12,21 +12,30 @@ export const GrowCustomerInfoTab: React.FC<{
   isLoading: boolean;
   isLoadingSave: boolean;
   onSave: () => void;
+  setShippingAddressSameAsPhysical: () => void;
 }> = ({
   customerData,
   updateCustomerDetails,
   isLoading,
   onSave,
   isLoadingSave,
+  setShippingAddressSameAsPhysical,
 }) => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
 
-  const { onBlur, otherDetails1, otherDetails2, address } =
-    useGrowCustomerInfoTab({
-      customerData,
-      updateCustomerDetails,
-    });
+  const {
+    onBlur,
+    otherDetails1,
+    otherDetails2,
+    physicalAddress,
+    shippingAddress,
+    showShippingAddress,
+    setShowShippingAddress,
+  } = useGrowCustomerInfoTab({
+    customerData,
+    updateCustomerDetails,
+  });
 
   console.log('customerData: ', customerData);
 
@@ -42,7 +51,7 @@ export const GrowCustomerInfoTab: React.FC<{
             return (
               <div>
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black grow-customer-details-info-column-span">
-                  {i?.label}:
+                  {i?.label}
                 </span>
                 <Input
                   inputVal={i?.value?.toString()}
@@ -62,7 +71,7 @@ export const GrowCustomerInfoTab: React.FC<{
               return (
                 <div>
                   <span className="primary-font-semibold seller-font-size-regular  grow-customer-details-info-column-span">
-                    {i?.label}:
+                    {i?.label}
                   </span>
                   <Switch
                     checked={i?.value}
@@ -74,7 +83,7 @@ export const GrowCustomerInfoTab: React.FC<{
             return (
               <div>
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
-                  {i?.label}:
+                  {i?.label}
                 </span>
                 <Input
                   inputVal={i?.value?.toString()}
@@ -93,25 +102,76 @@ export const GrowCustomerInfoTab: React.FC<{
         Address
       </span>
       <div className="grow-customer-details-divider" />
+      <span className="primary-font-semibold seller-font-size-small grow-customer-details-info-row">
+        <ZoSwitch
+          checked={!showShippingAddress}
+          color="#32A7E8"
+          onClick={() => {
+            setShowShippingAddress((prev) => {
+              if (prev === false) {
+                return true;
+              } else {
+                setShippingAddressSameAsPhysical();
+                return false;
+              }
+            });
+          }}
+        />
+        <span className="grow-customer-details-info-row-span">
+          Shipping address is same as physical address
+        </span>
+      </span>
       <div className="grow-customer-details-info-tab-container">
         <div className="grow-customer-details-info-column">
-          {address?.map((i) => {
+          <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+            Physical Address
+          </span>
+          {physicalAddress?.map((i) => {
             return (
               <div>
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
-                  {i?.label}:
+                  {i.label}
                 </span>
                 <Input
                   inputVal={i?.value?.toString()}
                   name={i?.name}
-                  disabled={true}
-                  onBlur={onBlur}
+                  disabled={i?.disabled}
+                  onBlur={(key, val) => {
+                    if (key === 'address1' || key === 'address2') {
+                      onBlur(key, val, key);
+                    } else if (key === 'name') {
+                      onBlur(key, val, 'stateDetails');
+                    } else onBlur(key, val);
+                  }}
                   isLoading={isLoading}
                 />
               </div>
             );
           })}
         </div>
+        {showShippingAddress && (
+          <div className="grow-customer-details-info-column">
+            <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+              Shipping Address
+            </span>
+            {shippingAddress?.map((i) => {
+              return (
+                <div>
+                  <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+                    {i.label}
+                  </span>
+                  <Input
+                    inputVal={i?.value?.toString()}
+                    name={i?.name}
+                    disabled={false}
+                    onBlur={(key, val) => onBlur(key, val, 'shippingAddress')}
+                    isLoading={isLoading}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
       <div className="grow-customer-details-info-tab-footer">
         <ZoButton
@@ -171,7 +231,7 @@ const Input = ({
       maxLength={maxLength}
       onChange={(e) => setVal(e?.target?.value)}
       onBlur={(e) => onBlur(name, e?.target?.value)}
-      className="primary-font-regular seller-font-size-regular"
+      className="primary-font-regular seller-font-size-regular  grow-customer-details-info-column-input"
     />
   );
 };

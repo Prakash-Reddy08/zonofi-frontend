@@ -29,11 +29,16 @@
       align-items: flex-start;
 
       &-name {
-        color: #172b4d;
         display: flex;
         flex-direction: row;
-        align-items: center;
         gap: 6px;
+        color: #172b4d;
+        align-items: center;
+
+        &.seller {
+          gap: 0;
+          color: #262626;
+        }
 
         .customer-tag {
           background: #ecf0f5;

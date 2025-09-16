@@ -20,12 +20,13 @@ import { ReactComponent as InfoIcon } from '@zonofi/svg-icons/info.svg';
 
 interface GrowCustomerDetailsConversationProps {
   conversationId?: string;
+  lastMessage?: string;
   onBackClick?: () => void;
 }
 
 export const GrowCustomerDetailsConversation: React.FC<
   GrowCustomerDetailsConversationProps
-> = ({ conversationId = '', onBackClick = () => {} }) => {
+> = ({ conversationId = '', onBackClick = () => {}, lastMessage = '' }) => {
   const currentConversation = useAppSelector(
     getCurrentConversation
   ) as ConversationData;
@@ -82,7 +83,6 @@ export const GrowCustomerDetailsConversation: React.FC<
               });
               setOpen(true);
             }}
-            {...currentConversation}
           />
         )}
         <MessageList

@@ -219,7 +219,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isWhatsapp = source === 'whatsapp';
 
   const { template, buttons, systemButtons } = useGetTemplateFromData(envelope);
-  console.log(timetoken, template, buttons, systemButtons);
+  // console.log(timetoken, template, buttons, systemButtons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   const reactions = actions?.['reaction'] || {};
   const reactionList = processReactions(reactions);
@@ -419,7 +419,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
         waConfigId: media?.[0]?.waConfigId || waConfig?.id,
       } as RedingtonMediaRequest;
     }
-    const payload = generateMediaParams(msgType, data, mimeType);
+    const payload = generateMediaParams(
+      msgType,
+      data,
+      mimeType,
+      media[0],
+      msgId
+    );
     return payload;
   };
 

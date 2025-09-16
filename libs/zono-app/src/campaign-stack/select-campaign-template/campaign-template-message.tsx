@@ -118,9 +118,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     flexShrink: 1,
   },
-  link: {
-    textDecorationLine: 'underline',
-  },
   highlight: {
     ...globalStyles.ttHovesMedium12,
     color: colors['lightTheme'].lynxBlue,

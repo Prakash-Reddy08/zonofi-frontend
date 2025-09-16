@@ -1,7 +1,7 @@
 import React from 'react';
 import './grow-dashboard-customer-card.scss';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
-import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
 import {
   CustomerFunnelGroups,
   CustomerGroupMember,
@@ -10,29 +10,69 @@ import { Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
 import { GrowDashboardCustomerConversation } from '../grow-dashboard-customer-conversation/grow-dashboard-customer-conversation';
 import { CustomerCardKebabMenu } from '../components/customer-card-kebab-menu/customer-card-kebab-menu';
-import { RemainingFunnelGroups } from '../hooks/use-grow-dashboard-view';
+import {
+  GroupCustomerMetadata,
+  RemainingFunnelGroups,
+} from '../hooks/use-grow-dashboard-view';
 
 interface GrowDashboardCustomerCardProps {
   data: CustomerGroupMember;
   index: number;
   groupsData?: CustomerFunnelGroups[];
   remainingFunnelGroups?: RemainingFunnelGroups[];
+  groupCustomerMetadata?: GroupCustomerMetadata;
+  groupId?: string;
+  isAutomatedGroup?: boolean;
+  onMoveCustomerToDifferentGroup?: ({
+    sourceGroupId,
+    destinationGroupId,
+    customerId,
+    toDifferentFunnel,
+  }: {
+    sourceGroupId: string;
+    destinationGroupId: string;
+    customerId: string;
+    toDifferentFunnel?: boolean;
+  }) => Promise<void>;
+  fetchMoreConversations?: ({
+    customerId,
+    groupId,
+    lastMessageAt,
+  }: {
+    groupId: string;
+    customerId: string;
+    lastMessageAt: string;
+  }) => Promise<void>;
 }
 
 export const GrowDashboardCustomerCard: React.FC<
   GrowDashboardCustomerCardProps
-> = ({ data, index, groupsData, remainingFunnelGroups }) => {
-  const draggableId = data.id;
+> = ({
+  data,
+  index,
+  groupsData,
+  remainingFunnelGroups,
+  groupCustomerMetadata,
+  groupId,
+  isAutomatedGroup = false,
+  onMoveCustomerToDifferentGroup,
+  fetchMoreConversations,
+}) => {
+  const draggableId = data.id || data.customerId;
   const navigate = useNavigate();
 
   const goToDetails = () => {
     navigate(
-      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${data?.id}`
+      `${ALL_ROUTES.GROW_DASHBOARD_CUSTOMER_DETAILS.path}?id=${data?.customerId}`
     );
   };
 
   return (
-    <Draggable draggableId={draggableId} index={index}>
+    <Draggable
+      draggableId={draggableId}
+      index={index}
+      isDragDisabled={isAutomatedGroup}
+    >
       {(provided, snapshot) => {
         const baseStyle = provided.draggableProps.style || {};
         const baseTransform = baseStyle.transform || '';
@@ -53,19 +93,21 @@ export const GrowDashboardCustomerCard: React.FC<
                 : '1px solid #D9D9D9',
             }}
           >
-            <div className="grow-dashboard-customer-card-drag-handle">
-              <img
-                src={SHARED_SVGS.DragHandleBlack}
-                alt=""
-                {...provided.dragHandleProps}
-              />
-            </div>
-            <div
-              className="grow-dashboard-customer-card-top"
-              onClick={goToDetails}
-            >
+            {!isAutomatedGroup && (
+              <div className="grow-dashboard-customer-card-drag-handle">
+                <img
+                  src={SHARED_SVGS.DragHandleBlack}
+                  alt=""
+                  {...provided.dragHandleProps}
+                />
+              </div>
+            )}
+            <div className="grow-dashboard-customer-card-top">
               <div className="grow-dashboard-customer-card-top-channel-details">
-                <div className="grow-dashboard-customer-card-top-channel-details-left">
+                <div
+                  className="grow-dashboard-customer-card-top-channel-details-left"
+                  onClick={goToDetails}
+                >
                   <ZoAvatar
                     title={data?.name || ''}
                     variant={AvatarSizeVariants.LARGE}
@@ -74,10 +116,24 @@ export const GrowDashboardCustomerCard: React.FC<
                     {data?.name || ''}
                   </div>
                 </div>
-                <CustomerCardKebabMenu
-                  groupsData={groupsData || []}
-                  remainingFunnelGroups={remainingFunnelGroups || []}
-                />
+                {!isAutomatedGroup && (
+                  <CustomerCardKebabMenu
+                    currentGroupId={groupId}
+                    groupsData={groupsData || []}
+                    remainingFunnelGroups={remainingFunnelGroups || []}
+                    onMoveCustomerToDifferentGroup={(
+                      destinationGroupId,
+                      toDifferentFunnel
+                    ) => {
+                      onMoveCustomerToDifferentGroup?.({
+                        sourceGroupId: groupId || '',
+                        destinationGroupId,
+                        customerId: data.customerId,
+                        toDifferentFunnel,
+                      });
+                    }}
+                  />
+                )}
               </div>
             </div>
             <div
@@ -90,8 +146,16 @@ export const GrowDashboardCustomerCard: React.FC<
                     <>
                       <GrowDashboardCustomerConversation
                         key={conversationIndex}
-                        gist={conversation?.lastMessage || ''}
-                        status={conversation?.metadata?.status || ''}
+                        gist={
+                          conversation?.summary ||
+                          conversation?.lastMessage ||
+                          ''
+                        }
+                        status={
+                          conversation?.metadata?.status ||
+                          conversation?.status ||
+                          ''
+                        }
                         tags={conversation?.metadata?.tags || []}
                         assignedTo={conversation?.metadata?.assignedTo || []}
                         lastMessagedAt={conversation?.lastMessageAt || ''}
@@ -104,6 +168,34 @@ export const GrowDashboardCustomerCard: React.FC<
                   );
                 }
               )}
+              {groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.hasMore &&
+              groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.nextCursor?.lastMessageAt &&
+              !groupCustomerMetadata?.[groupId || ''][data.customerId]
+                ?.isFetchingNew ? (
+                <div
+                  className="grow-dashboard-customer-card-bottom-show-more seller-font-size-regular primary-font-semibold"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fetchMoreConversations?.({
+                      customerId: data.customerId,
+                      groupId: groupId || '',
+                      lastMessageAt:
+                        groupCustomerMetadata?.[groupId || ''][data.customerId]
+                          ?.nextCursor?.lastMessageAt,
+                    });
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowDownBlue} width={12} alt="" />
+                  Show More
+                </div>
+              ) : groupCustomerMetadata?.[groupId || ''][data.customerId]
+                  ?.isFetchingNew ? (
+                <div className="grow-dashboard-customer-card-bottom-loading">
+                  <LoadingSpinner size={'small'} color="#32A7E8" />
+                </div>
+              ) : null}
             </div>
           </div>
         );

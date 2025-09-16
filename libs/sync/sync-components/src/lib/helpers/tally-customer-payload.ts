@@ -55,6 +55,7 @@ export const getTallyCustomersWithinAlterIds = (
                     <TDLMESSAGE>
                         <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMERDATA">
                             <TYPE>LEDGER</TYPE>
+                            <CHILDOF>$$GroupSundryDebtors</CHILDOF>
                             <FETCH>NAME,PARENT,GUID,PARTYGSTIN,BILLCREDITPERIOD,LEDGERMOBILE,LEDGERPHONE,LEDGERCOUNTRYISCODE,COUNTRYOFRESIDENCE,ISDELETED,ALTERID,EMAIL,PRIORSTATENAME,LEDGSTREGDETAILS.LIST,GSTIN,LEDMAILINGDETAILS.LIST,ADDRESS.LIST,ADDRESS,PINCODE,PRICELEVEL</FETCH>
                             <FILTER>Masterfilter</FILTER>
                         </COLLECTION>
@@ -127,6 +128,7 @@ export const getTallyCustomersWithAlterId = (
                 <TDLMESSAGE>
                     <COLLECTION NAME="ActiveDebtors" ISMODIFY="No" ISFIXED="No">
                         <TYPE>Ledger</TYPE>
+                        <CHILDOF>$$GroupSundryDebtors</CHILDOF>
                         <FETCH>GUID,Name,Parent,OpeningBalance,ClosingBalance,PARTYGSTIN,BILLCREDITPERIOD,LEDGERMOBILE,LEDGERPHONE,LEDGERCOUNTRYISCODE,COUNTRYOFRESIDENCE,ISDELETED,ALTERID,EMAIL,PRIORSTATENAME,LEDGSTREGDETAILS.LIST,GSTIN,LEDMAILINGDETAILS.LIST,ADDRESS.LIST,ADDRESS,PINCODE,PRICELEVEL</FETCH>
                         <FILTER>Masterfilter</FILTER>
                     </COLLECTION>

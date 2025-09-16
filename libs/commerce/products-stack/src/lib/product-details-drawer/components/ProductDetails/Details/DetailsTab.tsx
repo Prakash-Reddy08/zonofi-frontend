@@ -124,7 +124,9 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
                             {`${promotion?.slab?.length} Slab(s) • Code: ${promotion?.promotionCode} • `}
                             {type && (
                               <span
-                                className={`scheme-type-${type === 'free' ? 'free' : 'discount'}`}
+                                className={`scheme-type-${
+                                  type === 'free' ? 'free' : 'discount'
+                                }`}
                               >
                                 {type === 'free'
                                   ? 'Free Product'

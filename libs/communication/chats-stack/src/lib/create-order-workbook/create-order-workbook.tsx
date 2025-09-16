@@ -583,7 +583,9 @@ const ProductInputField = ({
       key={rowIndex}
       ref={ref}
       value={val}
-      className={`create-order-workbook-table-input ${isUnmappedProduct ? 'unmapped-product' : ''}`}
+      className={`create-order-workbook-table-input ${
+        isUnmappedProduct ? 'unmapped-product' : ''
+      }`}
       onKeyDown={(e) => {
         if (
           (e.shiftKey && e.code === 'Tab') ||

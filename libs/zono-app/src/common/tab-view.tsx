@@ -54,6 +54,7 @@ interface TabViewProps {
     onCalendarClick?: (() => void) | false;
     onMenuOptionClick?: (() => void) | false;
     onPlusIconPress?: (() => void) | false;
+    onReorderClick?: (() => void) | false;
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
@@ -89,6 +90,7 @@ interface headerProp extends TopHeaderProps {
   subHeaderText?: string;
   headerTextWidth?: number;
   onGoBack?: () => void;
+  showReorder?: boolean;
 }
 
 export const TabView: React.FC<TabViewProps> = ({
@@ -200,6 +202,9 @@ export const TabView: React.FC<TabViewProps> = ({
     filterScreen: headerProps?.filterScreen,
     onPlusIconPress: headerProps?.showAddIcon
       ? tabBarConfig?.onPlusIconPress
+      : false,
+    onReorderClick: headerProps?.showReorder
+      ? tabBarConfig?.onReorderClick
       : false,
     ...(!showBelowTabHeader
       ? {

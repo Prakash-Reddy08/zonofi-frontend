@@ -142,6 +142,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             <TextWithOffer
               text={item?.productTitle?.text}
               promotionId={item?.productTitle?.promotionId ?? 0}
+              segments={item?.segments ?? []}
               discountDetails={
                 item?.status &&
                 //@ts-ignore

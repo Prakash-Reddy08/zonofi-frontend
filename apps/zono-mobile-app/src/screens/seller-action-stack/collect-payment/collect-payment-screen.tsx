@@ -9,7 +9,6 @@ import {
   ACTUAL_WIDTH,
   globalStyles,
   ScreenWrapper,
-  ZONOAPPROUTES,
   GradientButton,
   MediaFileState,
   PaymentModeType,

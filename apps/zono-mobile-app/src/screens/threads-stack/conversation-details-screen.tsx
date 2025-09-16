@@ -1,0 +1,160 @@
+import React, { useEffect, useRef } from 'react';
+import { BackHandler, Linking, ScrollView, View } from 'react-native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import {
+  ConversationData,
+  dispatch,
+  updateAlreadyAssignedMembers,
+} from '@zonofi/seller-rtk-store';
+import {
+  colors,
+  ScreenWrapper,
+  ThreadsStackNavProps,
+  TopHeader,
+  AssignTeamMembersModal,
+  CurrentConversationCard,
+  ConversationInfoModal,
+  ConversationMessageList,
+  globalStyles,
+  Text,
+  MessageInputBar,
+  Strings,
+  ZONOAPPROUTES,
+  useConversationDetails,
+} from '@zonofi/zono-app';
+import Icon from 'react-native-easy-icon';
+import { isEmpty } from 'lodash';
+
+export const ConversationDetailsScreen: React.FC<
+  ThreadsStackNavProps<'ConversationDetailsScreen'>
+> = ({ navigation, route }) => {
+  const { conversationId = '', isNotification = false } = route?.params;
+  const assignMembersModalRef = useRef<BottomSheetModal>(null);
+  const conversationInfoModalRef = useRef<BottomSheetModal>(null);
+
+  const {
+    currentConversation,
+    messagesState,
+    messageInput,
+    setMessageInput,
+    sendLoader,
+    onSendMessagePress,
+    listLoading,
+  } = useConversationDetails(conversationId, isNotification);
+
+  const {
+    customerName = '',
+    customerPhone = '',
+    metadata: { assignedTo = [] } = {},
+  } = currentConversation ?? {};
+
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      handleGoBack
+    );
+
+    return () => backHandler.remove();
+  }, []);
+
+  const handleGoBack = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+      screen: ZONOAPPROUTES.THREAD_SCREEN,
+    });
+    return true;
+  };
+
+  return (
+    <ScreenWrapper
+      containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
+      backgroundColor={colors['lightTheme'].white}
+    >
+      <TopHeader
+        headerText={customerName}
+        onGoBack={handleGoBack}
+        onClikInfoIcon={() => conversationInfoModalRef.current?.present()}
+        onshowCallClick={() => {
+          Linking.openURL(`tel:${customerPhone?.slice(3) || ''}`);
+        }}
+        onWhatsAppClick={() => {
+          Linking.openURL(
+            `whatsapp://send?phone=${customerPhone?.slice(1) || ''}`
+          );
+        }}
+        showActionsStyle={{ gap: 0 }}
+        titleTruncateLength={35}
+      />
+
+      {currentConversation && (
+        <CurrentConversationCard
+          conversation={currentConversation}
+          onAssignMemberPress={() => {
+            dispatch(updateAlreadyAssignedMembers(assignedTo));
+            assignMembersModalRef.current?.present();
+          }}
+        />
+      )}
+
+      <View style={[globalStyles.flex1, globalStyles.pT14, globalStyles.pH12]}>
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mB16]}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].jetBlack },
+            ]}
+          >
+            {Strings.COMMENTS}
+          </Text>
+
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold14,
+                { color: colors['lightTheme'].jetBlack },
+              ]}
+            >
+              {Strings.LATEST_FIRST}
+            </Text>
+            <Icon
+              type={'feather'}
+              name={'arrow-up'}
+              color={colors['lightTheme'].jetBlack}
+              size={17}
+            />
+          </View>
+        </View>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <ConversationMessageList
+            messages={messagesState}
+            loading={listLoading}
+          />
+        </ScrollView>
+      </View>
+      <MessageInputBar
+        value={messageInput}
+        onChangeText={(item) => setMessageInput(item)}
+        onSend={onSendMessagePress}
+        sendLoader={sendLoader}
+        sendDisable={sendLoader || isEmpty(messageInput)}
+      />
+
+      <AssignTeamMembersModal
+        ref={assignMembersModalRef}
+        onClose={() => {
+          assignMembersModalRef?.current?.dismiss();
+        }}
+        id={conversationId}
+        name={customerName}
+      />
+
+      <ConversationInfoModal
+        ref={conversationInfoModalRef}
+        handleClose={() => conversationInfoModalRef.current?.dismiss()}
+        conversation={currentConversation as ConversationData}
+      />
+    </ScreenWrapper>
+  );
+};

@@ -2,6 +2,8 @@ import {
   CustomerSearchResponse,
   getWorkspaceId,
   useAppSelector,
+  useLazyGetAllGroupsQuery,
+  useLazyGetChannelMembersSentInviteQuery,
   useLazyGetLedgerTrailBalanceSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo } from 'react';
@@ -19,6 +21,39 @@ export const useGrowCustomerDetailsLedger = ({
 
   const [fetchLedgerSummaryAPI, fetchLedgerSummaryAPIResponse] =
     useLazyGetLedgerTrailBalanceSummaryQuery();
+  const [getAllSegmentsAPI, getAllSegmentsAPIResponse] =
+    useLazyGetAllGroupsQuery();
+  const [getAllRoutesAPI, getAllRoutesAPIResponse] = useLazyGetAllGroupsQuery();
+  const [fetchTeamMembersAPI, fetchTeamMembersAPIResponse] =
+    useLazyGetChannelMembersSentInviteQuery();
+
+  const onOpenSegments = () => {
+    getAllSegmentsAPI({
+      sellerWorkspaceId: workspaceId,
+      customerGroupTypes: ['DYNAMIC_SEGMENT'],
+      pageNo: 1,
+      pageSize: 10,
+    });
+  };
+
+  const onOpenRoutes = () => {
+    getAllRoutesAPI({
+      sellerWorkspaceId: workspaceId,
+      customerGroupTypes: ['ROUTE'],
+      pageNo: 1,
+      pageSize: 10,
+    });
+  };
+
+  const onOpenTeamMembers = () => {
+    fetchTeamMembersAPI({
+      workspaceId: workspaceId,
+      includeInactive: false,
+      includePendingInvites: false,
+      includeTeamCustomersMapping: true,
+      userType: ['TeamOwner', 'CFA', 'M'],
+    });
+  };
 
   const isLoadingLedger = useMemo(
     () =>
@@ -54,13 +89,89 @@ export const useGrowCustomerDetailsLedger = ({
     [customerData]
   );
 
+  const assignedInfoMap = useMemo(
+    () => [
+      {
+        name: 'segments',
+        label: 'Segments',
+        value: customerData?.segments?.map((i) => {
+          return {
+            label: i?.name,
+            val: i?.id,
+          };
+        }),
+        options:
+          getAllSegmentsAPIResponse?.data?.[0]?.rootCustomerGroups?.map((i) => {
+            return {
+              label: i?.name,
+              val: i?.id,
+            };
+          }) || [],
+        onOpen: onOpenSegments,
+        isLoading:
+          getAllSegmentsAPIResponse?.isLoading ||
+          getAllSegmentsAPIResponse?.isFetching,
+      },
+      {
+        name: 'routes',
+        label: 'Routes',
+        value: customerData?.routes?.map((i) => {
+          return {
+            label: i?.name,
+            val: i?.id,
+          };
+        }),
+        options:
+          getAllRoutesAPIResponse?.data?.[0]?.rootCustomerGroups?.map((i) => {
+            return {
+              label: i?.name,
+              val: i?.id,
+            };
+          }) || [],
+        onOpen: onOpenRoutes,
+        isLoading:
+          getAllRoutesAPIResponse?.isLoading ||
+          getAllRoutesAPIResponse?.isFetching,
+      },
+      {
+        name: 'teamMember',
+        label: 'Team Member',
+        value: customerData?.teamMembers?.map((i) => {
+          return {
+            label: i?.name,
+            val: i?.id,
+          };
+        }),
+        options:
+          fetchTeamMembersAPIResponse?.data?.data?.map((i) => {
+            return {
+              label: i?.name,
+              val: i?.id,
+            };
+          }) || [],
+        onOpen: onOpenTeamMembers,
+        isLoading:
+          fetchTeamMembersAPIResponse?.isLoading ||
+          fetchTeamMembersAPIResponse?.isFetching,
+      },
+    ],
+    [
+      customerData,
+      onOpenSegments,
+      getAllSegmentsAPIResponse,
+      onOpenRoutes,
+      getAllRoutesAPIResponse,
+      onOpenTeamMembers,
+    ]
+  );
+
   const ledgerMap = useMemo(() => {
     return {
       credit: customerData?.grossCreditLimit,
       openingBal: fetchLedgerSummaryAPIResponse?.data?.openingBalance,
       outStandingBalance: fetchLedgerSummaryAPIResponse?.data?.netBalance,
     };
-  }, []);
+  }, [customerData, fetchLedgerSummaryAPIResponse]);
 
   useEffect(() => {
     fetchLedgerSummaryAPI({
@@ -71,5 +182,7 @@ export const useGrowCustomerDetailsLedger = ({
     });
   }, []);
 
-  return { ledgerMap, infoMap, isLoadingLedger };
+  console.log('assignedInfoMap: ', assignedInfoMap);
+
+  return { ledgerMap, infoMap, assignedInfoMap, isLoadingLedger };
 };

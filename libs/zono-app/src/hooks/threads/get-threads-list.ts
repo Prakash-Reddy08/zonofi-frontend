@@ -43,9 +43,11 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
 
   const filterUnreadThreads = useCallback(
     (threads: ChannelDetails[]): ChannelDetails[] => {
-      const isUnreadFilterApplied = booleanFilter.includes(
-        BooleanFilterKeys.UnreadMessages
-      );
+      const isUnreadFilterApplied =
+        restAppliedFilters.listFilter?.[ListFilterKeys.ThreadStatus]?.some(
+          (f) => f.id === 'unread'
+        ) ?? false;
+
       if (isUnreadFilterApplied) {
         const unread = threads.filter(
           ({ id }) => unReadMessagesCount[id]?.count > 0
@@ -54,7 +56,7 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
       }
       return threads;
     },
-    [booleanFilter, unReadMessagesCount]
+    [restAppliedFilters.listFilter, unReadMessagesCount]
   );
 
   const handleRequest = useCallback(

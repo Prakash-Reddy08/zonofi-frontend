@@ -131,7 +131,9 @@ export const Syncfiles: React.FC = () => {
       <div className="sync_body_sec">
         <div className="sync_lst">
           <div
-            className={`section ${selectedOption === 'CUSTOM' ? 'selected' : ''}`}
+            className={`section ${
+              selectedOption === 'CUSTOM' ? 'selected' : ''
+            }`}
             onClick={() => setSelectedOption('CUSTOM')}
           >
             {selectedOption === 'CUSTOM' && (
@@ -145,7 +147,9 @@ export const Syncfiles: React.FC = () => {
           </div>
 
           <div
-            className={`section ${selectedOption === 'TALLY' ? 'selected' : ''}`}
+            className={`section ${
+              selectedOption === 'TALLY' ? 'selected' : ''
+            }`}
             onClick={() => setSelectedOption('TALLY')}
           >
             {selectedOption === 'TALLY' && (

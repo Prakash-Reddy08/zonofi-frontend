@@ -1,4 +1,4 @@
-import { Asset, Cfa, Facet } from '../products';
+import { Asset, Cfa, Facet, ProductSegment } from '../products';
 import { OrderImportSourceEnum, OrderStatusEnum } from '../utils/helpers/enum';
 
 export enum OrderLogsTypes {
@@ -415,6 +415,7 @@ export interface ProductVariant {
   languageCode: string;
   name: string;
   assetUrl: string;
+  segments: ProductSegment[];
   facetValues: FacetValues[];
 }
 
@@ -1250,6 +1251,7 @@ export interface POLines {
     productVariantId?: number;
     assetUrl?: string;
     facetValues?: FacetValues[];
+    segments?: ProductSegment[];
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -1676,6 +1678,7 @@ export interface EditLineData {
   divisionId: string;
   divisionName: string;
   sequence?: number;
+  segments?: ProductSegment[];
   distributorProductName?: string;
   uploadedProductName?: string;
   orderLineId?: number;
@@ -2153,6 +2156,21 @@ export interface ComOrderData {
   tags?: { id: number; name: string }[];
   userType?: OrderedUserType;
   orderDiscount?: OrderDiscount;
+  shippingAddress?: ShippingAddress;
+}
+
+export interface ShippingAddress {
+  fullName?: string;
+  company?: string;
+  streetLine1?: string;
+  streetLine2?: string;
+  city?: string;
+  province?: string;
+  postalCode?: string;
+  countryCode?: string;
+  phoneNumber?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface OrderDataLine {

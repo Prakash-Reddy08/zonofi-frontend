@@ -30,11 +30,7 @@ import {
 import { CatalogueView, defaultDateRangeValue } from '@zonofi/seller-hub';
 import { useFirebasePushNotifications } from './firebase-push-notifications';
 
-interface Props {
-  displayNotification: (msg: string) => void;
-}
-
-export const useAppInitialization = ({ displayNotification }: Props) => {
+export const useAppInitialization = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const token = useAppSelector(getToken);
   const workspace = useAppSelector(getSellerWorkspaceId);
@@ -53,9 +49,7 @@ export const useAppInitialization = ({ displayNotification }: Props) => {
   const originalUrlPath = useRef<string | null>(null);
 
   // Initialize Firebase Push Notifications
-  useFirebasePushNotifications({
-    displayNotificationSetup: displayNotification,
-  });
+  useFirebasePushNotifications();
 
   // Extract query parameters
   const queryParams = {

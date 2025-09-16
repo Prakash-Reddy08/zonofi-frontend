@@ -7,6 +7,8 @@ import {
   ThemeContext,
   Tooltip,
   colors,
+  SegmentTag,
+  globalStyles,
 } from '@zonofi/shared';
 import { DiscountDetailsBelowSKU } from '../discount-details-below-sku/discount-details-below-sku';
 import {
@@ -18,6 +20,7 @@ import {
   CatalogueView,
   ConfigModule,
   FacetValues,
+  ProductSegment,
   getWorkspaceId,
   useAppSelector,
   useLazyGetConfigDetailsQuery,
@@ -32,6 +35,7 @@ export interface TextWithOfferProps {
   discountDetails?: DiscountDetails | undefined;
   assetUrl?: string;
   facets?: FacetValues[];
+  segments: ProductSegment[];
 }
 
 export const TextWithOffer: React.FC<TextWithOfferProps> = ({
@@ -42,6 +46,7 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
   discountDetails,
   assetUrl,
   facets,
+  segments,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -155,6 +160,20 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
       {promotionId !== 0 ? (
         <OfferTooltip variant={'Offer Applied'} promotionId={promotionId} />
       ) : null}
+
+      {segments && segments?.length > 0 && (
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.alignItemsCenter,
+            gap: '6px',
+          }}
+        >
+          {segments?.map((item, index) => (
+            <SegmentTag key={index} mainText={item.segmentName} />
+          ))}
+        </div>
+      )}
       {/* {isEdit && ( */}
       {discountDetails && (
         <DiscountDetailsBelowSKU
