@@ -4,11 +4,9 @@ import {
   store,
   updateRefreshToken,
   updateToken,
-  updateUser,
-  useLazyGetUserChannelGroupsQuery,
   updateCurrentChannel,
-  useLazyGetWorkspaceQuery,
   updateSimulatorInviteId,
+  updateWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 
 import { Provider as ReduxProvider } from 'react-redux';
@@ -64,12 +62,13 @@ const Simulator = () => {
     console.log('Theme:', theme);
   }, [urlParams, hashParams, parentParams, isInIframe, getParam, getAllParams]);
 
-  const sellerWorkspaceId = urlParams?.sellerWorkspaceId;
+  const workspaceId = urlParams?.workspaceId;
   const channelId = urlParams?.channelId;
   const inviteId = urlParams?.inviteId;
   const userId = urlParams?.userId;
   const token = urlParams?.token;
   const refreshToken = urlParams?.refreshToken;
+  const config = urlParams?.config;
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
@@ -80,34 +79,16 @@ const Simulator = () => {
     // logVerbosity: true,
   });
 
-  const [getWorkspacesReq, getWorkspacesRes] = useLazyGetWorkspaceQuery();
-  const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
-
   useEffect(() => {
-    console.log('test: params: ', token, inviteId, refreshToken);
+    console.log('test: params: ', token, inviteId, refreshToken, workspaceId);
     if (token) {
       dispatch(updateToken(token));
       dispatch(updateRefreshToken(refreshToken));
       dispatch(updateCurrentChannel(channelId));
       dispatch(updateSimulatorInviteId(inviteId));
-      getWorkspacesReq();
+      dispatch(updateWorkspaceId(workspaceId || ''));
     }
   }, [token]);
-
-  useEffect(() => {
-    if (getWorkspacesRes?.isSuccess && getWorkspacesRes?.data) {
-      dispatch(updateUser(getWorkspacesRes?.data?.[0]?.user));
-      getUserChannelGroups({
-        sellerWorkspaceId: getWorkspacesRes?.data?.[0]?.id,
-      });
-    }
-  }, [getWorkspacesRes]);
-
-  const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
-
-  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchor(anchor ? null : event.currentTarget);
-  };
 
   return (
     <PubNubProvider client={pubnub}>
