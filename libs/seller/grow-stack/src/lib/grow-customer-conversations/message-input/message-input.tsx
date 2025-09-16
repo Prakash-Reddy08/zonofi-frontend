@@ -86,8 +86,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     <div className="message-input">
       <div className="message-input-icon">
         <Avatar
-          id={workspace?.id}
-          title={workspace?.profilePic || workspace?.spaceName}
+          id={workspace?.user?.id}
+          title={workspace?.user?.firstName || workspace?.spaceName}
           size={32}
         />
       </div>
@@ -127,7 +127,11 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         </div>
         <textarea
           placeholder={'Add a comment'}
-          className="message-input-input-text-area primary-font-regular seller-font-size-regular"
+          className={`message-input-input-text-area ${
+            selectedOption === ConversationSendMessageDropdown.INTERNAL_NOTES
+              ? 'internal-notes'
+              : ''
+          } primary-font-regular seller-font-size-regular`}
           data-testid="message-input"
           onChange={handleInputChange}
           onKeyDown={handleKeyPress}

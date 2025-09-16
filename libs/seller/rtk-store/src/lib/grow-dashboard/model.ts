@@ -63,6 +63,21 @@ export interface CustomerFunnelGroups {
     open_conversations: number;
     closed_conversations: number;
   };
+  customer_group_rules: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    segmentId: string;
+    groupId: string;
+    metricPeriod: string;
+    operator: string;
+    metricValue: string;
+    sequence: number;
+    groupOperator: string;
+    metricId: string;
+    query: string;
+    metricName?: string;
+  }[];
 }
 export interface CustomerFunnelGroupsRequest {
   sellerWorkspaceId: string;

@@ -8,6 +8,8 @@ import { Customers } from '../customers/customers';
 import { Synchistory } from '../sync-history/sync-history';
 import { Invoices } from '../invoices/invoices';
 import { Ledger } from '../ledgers/ledger';
+import { TrialBalance } from '../trialBalance/trialBalance';
+import { OrderInbound } from '../orderInbound/orderInbound';
 import { PriceList } from '../pricelist/pricelist';
 import { SalesOrder } from '../sales-order/salesOrder';
 import { getSelectedErpType, useAppSelector } from '@zonofi/sync-store';
@@ -59,6 +61,10 @@ export const Home: React.FC = () => {
           return <Invoices />;
         case 'ledgers':
           return <Ledger />;
+        case 'trialBalance':
+          return <TrialBalance />;
+        case 'orderInbound':
+          return <OrderInbound />;
         case 'pricelist':
           return <PriceList />;
         case 'salesOrders':
@@ -85,6 +91,10 @@ export const Home: React.FC = () => {
         return <Invoices />;
       case 'ledgers':
         return <Ledger />;
+      case 'trialBalance':
+        return <TrialBalance />;
+      case 'orderInbound':
+        return <OrderInbound />;
       case 'pricelist':
         return <PriceList />;
       case 'salesOrders':

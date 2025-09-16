@@ -10,6 +10,7 @@ interface MoveLifecycleModalProps {
   onMoveClick: () => void;
   oldGroup: string;
   newGroup: string;
+  isLoading?: boolean;
 }
 
 export const MoveLifecycleModal: React.FC<MoveLifecycleModalProps> = ({
@@ -18,6 +19,7 @@ export const MoveLifecycleModal: React.FC<MoveLifecycleModalProps> = ({
   onMoveClick,
   oldGroup,
   newGroup,
+  isLoading,
 }) => {
   return (
     <Dialog
@@ -59,6 +61,7 @@ export const MoveLifecycleModal: React.FC<MoveLifecycleModalProps> = ({
             onClick={onMoveClick}
             label={'Move'}
             className="move-lifecycle-modal-buttons-move"
+            isLoading={isLoading}
           />
         </div>
       </div>

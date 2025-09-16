@@ -21,6 +21,8 @@ import { AddGroupDrawer } from '../grow-drawers/add-group-drawer';
 import './grow-dashboard-views.scss';
 import { GrowFilters } from '../grow-filters/grow-filters';
 import { CustomerFunnelResponse } from '@zonofi/seller-rtk-store';
+import { GetString } from '@zonofi/zo-components';
+import _ from 'lodash';
 interface GrowDashboardSalesViewProps {
   id: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
@@ -50,6 +52,9 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     onAddGroup,
     addNewGroupAPIResponse,
     fetchGroups,
+    onMoveCustomerToDifferentGroup,
+    metricOptions,
+    getMetricOperator,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.SALES,
@@ -138,6 +143,43 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                   {getGroupAPIResponse?.isFetching ||
                   groupMetadata[data.id]?.isLoading ? (
                     <LoadingSpinner size={'small'} />
+                  ) : groupMembersData[data.id]?.length === 0 ? (
+                    <div className="grow-dashboard-category-empty-state primary-font-regular seller-font-size-medium">
+                      <img src={SHARED_SVGS.InfoIcon} alt="" />
+                      {data.group_type === 'automatic'
+                        ? data?.customer_group_rules?.map((rules, index) => (
+                            <>
+                              <GetString
+                                text={`Customers with ${
+                                  metricOptions?.metricNames?.find(
+                                    (x) => x?.value === rules?.metricId
+                                  )?.label
+                                } ${getMetricOperator(rules.operator)} ${
+                                  rules.metricValue
+                                }${
+                                  rules?.metricName ===
+                                  'Number of days since last order'
+                                    ? ''
+                                    : rules.metricPeriod &&
+                                      !_.isNull(rules.metricPeriod)
+                                    ? ` in last ${rules.metricPeriod} days`
+                                    : ''
+                                }`}
+                                style={{ color: 'inherit' }}
+                                className="seller-font-size-regular"
+                              />
+                              {data?.customer_group_rules?.length !==
+                                index + 1 && (
+                                <GetString
+                                  text={rules.groupOperator}
+                                  style={{ color: 'inherit' }}
+                                  className="seller-font-size-regular"
+                                />
+                              )}
+                            </>
+                          ))
+                        : 'No customers in this group yet. Move relevant customers to this group.'}
+                    </div>
                   ) : (
                     <>
                       {(groupMembersData[data.id] || [])?.map(
@@ -152,6 +194,11 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                             remainingFunnelGroups={remainingFunnelGroups}
                             groupId={data.id}
                             groupCustomerMetadata={groupCustomerMetadata}
+                            isAutomatedGroup={data?.group_type === 'automatic'}
+                            onMoveCustomerToDifferentGroup={
+                              onMoveCustomerToDifferentGroup
+                            }
+                            fetchMoreConversations={fetchMoreConversations}
                           />
                         )
                       )}

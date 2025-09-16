@@ -84,12 +84,9 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
           >
             <img src={SHARED_SVGS.TeamMembers} alt="team memmbers icon" />
             <span className="conversation-summary-assignee-names primary-font-regular seller-font-size-small">
-              {assignedTo
-                .map(({ teamMemberName }) => teamMemberName)
-                ?.slice(0, 2)
-                .join(', ')}{' '}
-              {assignedTo?.slice(2)?.length > 0 &&
-                `+${assignedTo?.slice(2)?.length}`}
+              {assignedTo.map(({ teamMemberName }) => teamMemberName)?.[0]}
+              {assignedTo?.slice(1)?.length > 0 &&
+                `,+${assignedTo?.slice(1)?.length}`}
             </span>
             {expanded ? (
               <ExpandLess htmlColor="#249F6C" />
