@@ -61,6 +61,7 @@ export const useProductDetails = () => {
     itemInCart: undefined,
     productVariantId: 0,
     facets: [],
+    segments: [],
   });
   const [addedToCart, setAddedToCart] = useState(false);
   const [showImageGallery, setShowImageGallery] = useState(false);
@@ -235,6 +236,7 @@ export const useProductDetails = () => {
           activeProduct?.assets?.map((asset) => asset?.redirectUrl || '') || [],
         productVariantId: activeProduct?.productVariantId,
         facets: activeProduct?.facets,
+        segments: activeProduct?.segments,
       });
 
       if (fromSource === 'order') {

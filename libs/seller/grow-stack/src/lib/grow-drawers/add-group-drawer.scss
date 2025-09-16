@@ -42,6 +42,7 @@
         background-color: #fcfcfc;
         padding: 12px 8px;
         border-radius: 4px;
+        cursor: pointer;
         &-left {
           display: flex;
           align-items: center;
@@ -53,6 +54,14 @@
           gap: 8px;
         }
       }
+    }
+    &-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #32a7e8;
+      font-size: 14px;
+      cursor: pointer;
     }
   }
   &-footer {

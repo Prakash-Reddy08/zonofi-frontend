@@ -32,6 +32,10 @@ const dropdownOptions = [
     label: 'Order',
   },
   {
+    value: MasterEnum.CART_INBOUND,
+    label: 'Cart Order',
+  },
+  {
     value: MasterEnum.INVOICE_INBOUND,
     label: 'Invoice',
   },

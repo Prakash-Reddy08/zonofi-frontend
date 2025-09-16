@@ -8,6 +8,7 @@ import {
   colors,
   getTagItem,
   globalStyles,
+  SegmentTagsPopup,
 } from '@zonofi/shared';
 import {
   ProductVariants,
@@ -74,7 +75,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         trigger={
           <div
             className="more-chip-tags-count font-primary"
-            style={{ color: colors.white.color, zIndex: 99999999 }}
+            style={{ zIndex: 99999999 }}
           >
             {`+ ${tags.length}`}
           </div>
@@ -237,7 +238,9 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
                 <SegmentTag key={index} mainText={item.segmentName} />
               ) : null
             )}
-            {moreSegments.length > 0 && <MoreSegments tags={moreSegments} />}
+            {moreSegments.length > 0 && (
+              <SegmentTagsPopup tags={moreSegments} />
+            )}
           </span>
         </div>
       </div>

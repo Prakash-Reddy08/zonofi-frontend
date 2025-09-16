@@ -56,13 +56,28 @@ export interface CustomerFunnelGroups {
   sequence: number;
   color: string;
   icon: string;
-  group_type: string;
+  group_type: 'automatic' | 'manual';
   stats: {
     total_customers: number;
     total_conversations: number;
     open_conversations: number;
     closed_conversations: number;
   };
+  customer_group_rules: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    segmentId: string;
+    groupId: string;
+    metricPeriod: string;
+    operator: string;
+    metricValue: string;
+    sequence: number;
+    groupOperator: string;
+    metricId: string;
+    query: string;
+    metricName?: string;
+  }[];
 }
 export interface CustomerFunnelGroupsRequest {
   sellerWorkspaceId: string;
@@ -72,13 +87,32 @@ export interface CustomerFunnelGroupsRequest {
   };
 }
 export interface UpdateCustomerFunnelGroupRequest {
-  funnelId: string;
   body: {
-    sequence: number;
-    groupId: string;
+    action: string;
+    data:
+      | {
+          funnelId?: string;
+          groups?: {
+            groupId: string;
+            sequence: number;
+          }[];
+          groupIds?: string[];
+          groupId?: string;
+          fromFunnelId?: string;
+          toFunnelId?: string;
+        }
+      | { funnelId: string; sequence: number }[];
   };
   params: {
     sellerWorkspaceId: string;
+  };
+}
+export interface UpdateCustomerFunnelGroupResponse {
+  success: boolean;
+  message: string;
+  data: {
+    funnelId: string;
+    updatedAt: string;
   };
 }
 
@@ -170,5 +204,40 @@ export interface FunnelGroupCustomerConversationsRequest {
     limit?: number;
     sort_by?: string;
     sort_order?: string;
+  };
+}
+export interface MoveCustomerToDifferentGroupResponse {}
+export interface MoveCustomerToDifferentGroupRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    fromGroupId: string;
+    toGroupId: string;
+    customerIds: string[];
+  };
+}
+
+export interface GetAvailableGroupsResponse {
+  success: boolean;
+  data: {
+    id: string;
+    name: string;
+    customerGroupType: string;
+    emojiId: string;
+    isAutomatic: boolean;
+    customerCount: number;
+  }[];
+}
+export interface GetAvailableGroupsRequest {
+  funnelId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface InitalizeFunnelsRequest {
+  params: {
+    sellerWorkspaceId: string;
   };
 }

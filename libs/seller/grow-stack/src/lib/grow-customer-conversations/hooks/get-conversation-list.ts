@@ -13,8 +13,8 @@ import {
   useUrlDateRange,
 } from '.';
 import { ChipDataItem, ChipFilterSection } from '../types';
-import moment from 'moment';
-import { getTextFromRange } from '../helpers';
+// import moment from 'moment';
+// import { getTextFromRange } from '../helpers';
 
 export const StatusClassMap: Record<string, string> = {
   [ConversationStatusGroup.OPEN]: 'open',
@@ -63,18 +63,18 @@ export const useGetConversationList = ({
         sellerWorkspaceId: workspaceId,
         limit: pageSize,
         lastMessageAt: nextToken,
-        startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
-          .startOf('day')
-          .toISOString(),
-        endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
-          .add(1, 'days')
-          .startOf('day')
-          .toISOString(),
+        // startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
+        //   .startOf('day')
+        //   .toISOString(),
+        // endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
+        //   .add(1, 'days')
+        //   .startOf('day')
+        //   .toISOString(),
         ...(appliedStatus === ''
           ? ''
           : appliedStatus === 'assigned'
-          ? { assignedToMe: true }
-          : { category: appliedStatus }),
+            ? { assignedToMe: true }
+            : { category: appliedStatus }),
         customerId: customerId,
       });
     },
@@ -86,13 +86,13 @@ export const useGetConversationList = ({
         sellerWorkspaceId: workspaceId,
         limit: pageSize,
         lastMessageAt: nextToken,
-        startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
-          .startOf('day')
-          .toISOString(),
-        endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
-          .add(1, 'days')
-          .startOf('day')
-          .toISOString(),
+        // startDate: moment(appliedDateRange?.startDate, 'DD-MM-YYYY')
+        //   .startOf('day')
+        //   .toISOString(),
+        // endDate: moment(appliedDateRange?.endDate, 'DD-MM-YYYY')
+        //   .add(1, 'days')
+        //   .startOf('day')
+        //   .toISOString(),
 
         category: 'Close',
         customerId: customerId,

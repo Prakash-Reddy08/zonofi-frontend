@@ -417,6 +417,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 discountType,
               });
             }}
+            segments={item?.productVariant?.segments ?? []}
             facets={item?.productVariant?.facetValues || []}
             text={item?.productVariant?.translations[0]?.name ?? '-'}
             promotionId={

@@ -406,6 +406,15 @@ import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
 import { ReactComponent as DateIcon } from './svgs/date.svg';
 import { ReactComponent as AddCircleUnfilled } from './svgs/add_circle.svg';
 import AddCircleIcon from './svgs/add_circle.svg';
+import GrowWhatsappCrmIcon from './svgs/grow-whatsapp-crm-Icon.svg';
+import MarketingFunelIcon from './svgs/marketingFunelIcon.svg';
+import SalesFunelIcon from './svgs/salesFunelIcon.svg';
+import ConversationsFunelIcon from './svgs/conversationsFunelIcon.svg';
+import PopupFunelLoadingIcon from './svgs/popupFunelLoadingIcon.svg';
+import PopupFunelSuccessIcon from './svgs/popupFunelSuccessIcon.svg';
+import SetupDefaultFunelIcon from './svgs/setupDefaultFunelIcon.svg';
+import SettingsFunnelIcon from './svgs/Settings_Funnel.svg';
+import GrowDashboardInitViewBgImage from './pngs/GrowDashboardInitView_BgImage.png';
 import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.svg';
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview-bottom.svg';
@@ -760,6 +769,7 @@ import { ReactComponent as KnowledgeAgent } from './svgs/knowledge-agent.svg';
 import flowBotIcon from './svgs/flowBotIcon.svg';
 import AddCircleBlueOutlined from './svgs/add-circle-blue-outlined.svg';
 import DocumentScannLottie from './lotties/document-scan.json';
+import GrowSetupLoaderLottie from './lotties/grow-setup-loader.json';
 import RotateAntiClockWhite from './svgs/rotate-anticlock-white.svg';
 import SFTPIcon from './pngs/sftp.png';
 import FileZillIcon from './svgs/filezilla.svg';
@@ -803,9 +813,9 @@ import ClockIcon from './svgs/clock-icon.svg';
 import RaisedByPerson from './svgs/raised-by-person.svg';
 import AssignTeamMemberBtn from './svgs/assign-team-members.svg';
 import TeamMembers from './svgs/team-members.svg';
-
+import MoveLifecycleGroupGif from './gifs/move-lifecycle-group.gif';
 import EmptyConversation from './pngs/empty-conversation.png';
-
+import AutomaticGroupIcon from './svgs/automatic-group.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -815,10 +825,12 @@ export const SHARED_LOTTIES = {
   LoadingLottie,
   WelcomeSplashLottie,
   DocumentScannLottie,
+  GrowSetupLoaderLottie,
 };
 
 export const SHARED_GIFS = {
   LoadingAnimationGif,
+  MoveLifecycleGroupGif,
 };
 
 export const SHARED_PNGS = {
@@ -834,6 +846,7 @@ export const SHARED_PNGS = {
   BankEmptyStateImage: BankEmptyStateImage,
   UpiEmptyStateImage: UpiEmptyStateImage,
   WhatsAppGrid: WhatsAppGrid,
+  GrowDashboardInitViewBgImage: GrowDashboardInitViewBgImage,
   BankAvatar,
   QRAvatar,
   NoVisits,
@@ -992,6 +1005,14 @@ export const SHARED_SVGS = {
   DownArrowBlue: DownArrowBlue,
   AddCircleUnfilled: AddCircleUnfilled,
   AddCircleIcon,
+  GrowWhatsappCrmIcon,
+  MarketingFunelIcon,
+  SalesFunelIcon,
+  ConversationsFunelIcon,
+  PopupFunelLoadingIcon,
+  PopupFunelSuccessIcon,
+  SetupDefaultFunelIcon,
+  SettingsFunnelIcon,
   DateIcon,
   DownloadHistory,
   ListView: ListView,
@@ -1606,6 +1627,7 @@ export const SHARED_SVGS = {
   RaisedByPerson,
   AssignTeamMemberBtn,
   TeamMembers,
+  AutomaticGroupIcon,
 };
 
 export * from './svgs/sidebar-icons';

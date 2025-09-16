@@ -30,3 +30,8 @@ export enum ErpSystem {
 export enum SyncMode {
   MANUAL_SYNC = 'MANUAL_SYNC',
 }
+
+export enum MasterEntity {
+  TRIALBALANCE_MASTER = 'TRIALBALANCE_MASTER',
+  ORDER_INBOUND = 'ORDER_INBOUND',
+}

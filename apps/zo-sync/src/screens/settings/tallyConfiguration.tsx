@@ -224,9 +224,10 @@ const TallyConfiguration: React.FC<Props> = ({
             >
               {process.env.NX_APP_ENV === 'PROD' ? (
                 <>
-                  <option value="1">Every 1 hour</option>
-                  <option value="3">Every 3 hours</option>
-                  <option value="6">Every 6 hours</option>
+                  <option value="30">Every 30 minutes</option>
+                  <option value="60">Every 1 hour</option>
+                  <option value="180">Every 3 hours</option>
+                  <option value="360">Every 6 hours</option>
                 </>
               ) : (
                 <>
