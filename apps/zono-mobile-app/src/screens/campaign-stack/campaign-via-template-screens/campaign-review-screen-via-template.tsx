@@ -32,6 +32,7 @@ import {
   ActiveDateFieldEnum,
   RecurrenceTypeEnum,
 } from '@zonofi/seller-rtk-store';
+import Icon from 'react-native-easy-icon';
 
 const recurrenceTypesData = [
   { label: 'Day', value: RecurrenceTypeEnum.DAY },
@@ -161,7 +162,12 @@ export const CampaignReviewScreenViaTemplate: React.FC<
               { backgroundColor: colors['lightTheme'].lightIceBlue },
             ]}
           >
-            <SVGS.InfoIcon width={18} height={18} />
+            <Icon
+              type={'feather'}
+              name={'info'}
+              size={14}
+              color={colors['lightTheme'].black}
+            />
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
@@ -311,7 +317,12 @@ export const CampaignReviewScreenViaTemplate: React.FC<
                     { backgroundColor: colors['lightTheme'].lightIceBlue },
                   ]}
                 >
-                  <SVGS.InfoIcon width={18} height={18} />
+                  <Icon
+                    type={'feather'}
+                    name={'info'}
+                    size={14}
+                    color={colors['lightTheme'].black}
+                  />{' '}
                   <Text
                     style={[
                       globalStyles.ttHovesMedium14,
@@ -385,6 +396,9 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         onConfirm={onConfirmTime}
         hours={new Date().getHours()}
         minutes={0}
+        autoFocusMinutes={false}
+        enableSubmitFocus={false}
+        disabled={true}
       />
     </ScreenWrapper>
   );
