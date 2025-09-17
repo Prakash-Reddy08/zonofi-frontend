@@ -26,18 +26,11 @@ interface GrowDashboardMarketingViewProps {
   id: string;
   currentTab: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
-  setToastState: React.Dispatch<
-    React.SetStateAction<{
-      isOpen: boolean;
-      message: string;
-      type: 'success' | 'failure';
-    }>
-  >;
 }
 
 export const GrowDashboardMarketingView: React.FC<
   GrowDashboardMarketingViewProps
-> = ({ id, currentTab, funnelsData, setToastState }) => {
+> = ({ id, currentTab, funnelsData }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -60,7 +53,6 @@ export const GrowDashboardMarketingView: React.FC<
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
     funnelsData,
-    setToastState,
   });
   const {
     createGroupDrawerState,
@@ -83,7 +75,6 @@ export const GrowDashboardMarketingView: React.FC<
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
     fetchGroups,
-    setToastState,
     funnelsData,
     addNewGroupAPIResponse,
   });
