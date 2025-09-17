@@ -35,6 +35,7 @@ interface UseGrowDashboardDrawersProps {
       type: 'success' | 'failure';
     }>
   >;
+  addNewGroupAPIResponse?: any;
 }
 export const useGrowDashboardDrawers = ({
   funnelId,
@@ -42,6 +43,7 @@ export const useGrowDashboardDrawers = ({
   funnelsData,
   fetchGroups,
   setToastState,
+  addNewGroupAPIResponse,
 }: UseGrowDashboardDrawersProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -254,11 +256,16 @@ export const useGrowDashboardDrawers = ({
         isDefaultLifeCycle: false,
         isAutomatic: payload?.isAutomatic ?? false,
         customerGroupType: payload.customerGroupType,
+        emojiId: payload.emojiId,
+        parentId:
+          selectedParentFolderId && !_.isEmpty(selectedParentFolderId)
+            ? selectedParentFolderId
+            : '',
         customerGroupRules:
           payload?.segmentRules?.map((item) => ({
             ...(item?.id ? { id: item?.id } : {}),
             segmentId: payload?.groupId,
-            metricPeriod: item?.metricPeriod || '',
+            metricPeriod: item?.metricPeriod,
             operator: item?.operator,
             metricValue:
               item?.metricValue && !_.isEmpty(item?.metricValue)
@@ -273,6 +280,10 @@ export const useGrowDashboardDrawers = ({
   };
   const onCreateNewGroup = () => {
     setSelectedParentFolderId(folders?.[0]?.id || '');
+    setAddGroupDrawerData((prev) => ({
+      open: false,
+      id: prev.id,
+    }));
     setCreateGroupDrawerState({
       open: true,
       type: 'CUSTOMER_LIFE_CYCLE',
@@ -309,6 +320,12 @@ export const useGrowDashboardDrawers = ({
         message: 'Group Updated successfully',
         type: 'success',
       });
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'CUSTOMER_LIFE_CYCLE',
+        groupId: '',
+        isEdit: false,
+      });
       fetchGroups?.();
     } else if (updateGroupResponse.isError) {
       setToastState({
@@ -334,6 +351,36 @@ export const useGrowDashboardDrawers = ({
       });
     }
   }, [removeGroupRes]);
+
+  useEffect(() => {
+    if (addNewGroupAPIResponse?.isSuccess) {
+      setAddGroupDrawerData({ open: false, id: '' });
+      fetchGroups?.();
+    }
+  }, [addNewGroupAPIResponse]);
+  useEffect(() => {
+    if (createGroupResponse.isSuccess) {
+      setToastState({
+        isOpen: true,
+        message: `Group Created successfully`,
+        type: 'success',
+      });
+      setAddGroupDrawerData((prev) => ({
+        open: true,
+        id: prev.id,
+      }));
+      setCreateGroupDrawerState({
+        open: false,
+        groupId: '',
+        type: 'CUSTOMER_LIFE_CYCLE',
+        isEdit: false,
+      });
+      getAllGroups({
+        sellerWorkspaceId: workspaceId,
+        customerGroupTypes: ['CUSTOMER_LIFE_CYCLE'],
+      });
+    }
+  }, [createGroupResponse]);
   return {
     createGroupDrawerState,
     setCreateGroupDrawerState,

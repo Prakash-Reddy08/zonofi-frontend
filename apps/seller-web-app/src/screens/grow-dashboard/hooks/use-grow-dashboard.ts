@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 export const useGrowDashboard = () => {
   const [activeTabId, setActiveTabId] = useState<string>('');
+  const [activeTabName, setActiveTabName] = useState<string>('');
   const [tabs, setTabs] = useState<GrowDashboardTabs[]>([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerFunnelsAPI, getCustomerFunnelAPIResponse] =
@@ -53,6 +54,9 @@ export const useGrowDashboard = () => {
     setActiveTabId(
       (getCustomerFunnelAPIResponse?.data?.data?.funnels || [])?.[0]?.id || ''
     );
+    setActiveTabName(
+      (getCustomerFunnelAPIResponse?.data?.data?.funnels || [])?.[0]?.name || ''
+    );
     return data;
   }, [getCustomerFunnelAPIResponse]);
   useEffect(() => {
@@ -87,7 +91,12 @@ export const useGrowDashboard = () => {
   };
   const onDragEnd = async (result: DropResult) => {
     if (!result.destination) return;
-
+    if (
+      result.source.droppableId === result.destination.droppableId &&
+      result.source.index === result.destination.index
+    ) {
+      return;
+    }
     const tempTabs = Array.from(tabs);
     const newTabs = tabs
       .map((x, i) => {
@@ -142,6 +151,8 @@ export const useGrowDashboard = () => {
   return {
     activeTabId,
     setActiveTabId,
+    activeTabName,
+    setActiveTabName,
     salesId,
     marketingId,
     conversationId,

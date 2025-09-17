@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './grow-dashboard-header.scss';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 import {
   DragDropContext,
   Droppable,
@@ -16,6 +16,7 @@ export interface GrowDashboardTabs {
 interface GrowDashboardHeaderProps {
   activeTabId: string;
   setActiveTabId: (val: string) => void;
+  setActiveTabName: (val: string) => void;
   tabs: GrowDashboardTabs[];
   onDragEnd: (result: DropResult) => void;
 }
@@ -23,11 +24,16 @@ interface GrowDashboardHeaderProps {
 export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   activeTabId,
   setActiveTabId,
+  setActiveTabName,
   tabs,
   onDragEnd,
 }) => {
   const [showManageTabs, setShowManageTabs] = useState(false);
-
+  const settingsRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.grow-dashboard-header-settings'))
+      return;
+    setShowManageTabs(false);
+  });
   return (
     <div className="grow-dashboard-header">
       <div className="grow-dashboard-header-options">
@@ -39,14 +45,17 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                 activeTabId === tab.id &&
                 'grow-dashboard-header-options-tab-active primary-font-semibold'
               }`}
-              onClick={() => setActiveTabId(tab.id)}
+              onClick={() => {
+                setActiveTabId(tab.id);
+                setActiveTabName(tab?.name);
+              }}
             >
               {tab.name}
             </div>
           ))}
         </div>
 
-        <div className="grow-dashboard-header-settings">
+        <div className="grow-dashboard-header-settings" ref={settingsRef}>
           <img
             src={SHARED_SVGS.SettingsBlack}
             alt=""
