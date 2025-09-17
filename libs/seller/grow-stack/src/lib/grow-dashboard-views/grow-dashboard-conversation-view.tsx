@@ -85,13 +85,13 @@ export const GrowDashboardConversationView: React.FC<
                   groupMetadata[data.id]?.pageNo <
                     (groupMetadata[data.id]?.totalPages || 0) && (
                     <div
-                      className="grow-dashboard-load-more-btn"
+                      className="grow-dashboard-load-more-btn seller-font-size-regular primary-font-semibold"
                       onClick={() => loadMoreGroupMembers(data.id)}
                     >
                       {groupMetadata[data.id]?.isFetchingNew ? (
                         <LoadingSpinner size={'small'} />
                       ) : (
-                        'Load more... (20 remaining)'
+                        'Load 20 more'
                       )}
                     </div>
                   )}

@@ -310,10 +310,16 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
           ref={actionsRef}
         >
           <div
-            className="grow-dashboard-filters-right-actions-dropdown-text"
+            className="grow-dashboard-filters-right-actions-dropdown-text primary-font-semibold seller-font-size-regular"
             onClick={() => setIsActionsOpen((prev) => !prev)}
           >
-            Actions <img src={SHARED_SVGS.DownArrowBlue} alt="" width={16} />
+            Actions{' '}
+            <img
+              src={SHARED_SVGS.DownArrowBlue}
+              alt=""
+              width={16}
+              className={`${isActionsOpen ? 'expanded' : ''}`}
+            />
           </div>
           {isActionsOpen && (
             <>

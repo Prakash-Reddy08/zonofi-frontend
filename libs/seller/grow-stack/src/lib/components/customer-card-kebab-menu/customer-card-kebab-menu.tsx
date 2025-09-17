@@ -129,6 +129,7 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
   currentGroupId,
 }) => {
   const parentPopup = useRef<HTMLDivElement>(null);
+  const [src, setSrc] = useState<string>(SHARED_SVGS.KebabMenu);
   const position = [
     'left bottom',
     'left top',
@@ -140,9 +141,19 @@ export const CustomerCardKebabMenu: React.FC<CustomerCardKebabMenuProps> = ({
     <div className="customer-card-kebab-container" ref={parentPopup}>
       <Popup
         trigger={
-          <button className="customer-card-kebab-button" type="button">
-            ⋮
-          </button>
+          <div
+            className={`customer-card-kebab-trigger ${
+              src === SHARED_SVGS.kebabMenuBlueIcon ? 'active' : ''
+            }`}
+            onMouseEnter={() => {
+              setSrc(SHARED_SVGS.kebabMenuBlueIcon);
+            }}
+            onMouseLeave={() => {
+              setSrc(SHARED_SVGS.KebabMenu);
+            }}
+          >
+            <img src={src} alt="" width={20} height={20} />
+          </div>
         }
         position={position}
         on="click"
