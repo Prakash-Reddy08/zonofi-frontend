@@ -87,7 +87,12 @@ export const useGrowDashboard = () => {
   };
   const onDragEnd = async (result: DropResult) => {
     if (!result.destination) return;
-
+    if (
+      result.source.droppableId === result.destination.droppableId &&
+      result.source.index === result.destination.index
+    ) {
+      return;
+    }
     const tempTabs = Array.from(tabs);
     const newTabs = tabs
       .map((x, i) => {

@@ -143,6 +143,15 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
       return;
     setIsTagsFilterOpen(false);
   });
+  const actionsRef = useOuterClick((event) => {
+    if (
+      (event.target as Element).closest(
+        '.grow-dashboard-filters-right-actions-dropdown'
+      )
+    )
+      return;
+    setIsActionsOpen(false);
+  });
   const areAnyFiltersApplied = useMemo(() => {
     return (
       appliedFilters?.status !== 'all' ||
@@ -291,7 +300,10 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
           }}
         /> */}
         <div className="groups-filter-vertical-line"></div>
-        <div className="grow-dashboard-filters-right-actions-dropdown">
+        <div
+          className="grow-dashboard-filters-right-actions-dropdown"
+          ref={actionsRef}
+        >
           <div
             className="grow-dashboard-filters-right-actions-dropdown-text"
             onClick={() => setIsActionsOpen((prev) => !prev)}
