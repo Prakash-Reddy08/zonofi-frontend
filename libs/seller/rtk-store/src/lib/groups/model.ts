@@ -314,6 +314,8 @@ export interface GetGroupMembersRequest {
   cfaIds?: string[];
   divisionIds?: string[];
   isConversation?: boolean;
+  status?: string;
+  tag?: string;
 }
 
 export type DeleteGroupMembersResponse = CustomerGroupMemberItem;

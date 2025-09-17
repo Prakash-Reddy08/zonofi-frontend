@@ -37,7 +37,7 @@ export const GrowCustomerInfoTab: React.FC<{
     updateCustomerDetails,
   });
 
-  console.log('customerData: ', customerData);
+  console.log('customerData: ', customerData?.teamMembers);
 
   return (
     <div className="grow-customer-details-info-tab">
@@ -49,13 +49,14 @@ export const GrowCustomerInfoTab: React.FC<{
         <div className="grow-customer-details-info-column">
           {otherDetails1?.map((i) => {
             return (
-              <div>
+              <div className="grow-customer-details-info-column-container">
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black grow-customer-details-info-column-span">
                   {i?.label}
                 </span>
                 <Input
                   inputVal={i?.value?.toString()}
                   name={i?.name}
+                  type={i?.type}
                   disabled={i?.disabled}
                   onBlur={onBlur}
                   isLoading={isLoading}
@@ -69,7 +70,7 @@ export const GrowCustomerInfoTab: React.FC<{
           {otherDetails2?.map((i) => {
             if (i?.name === 'isActive' && isBoolean(i?.value)) {
               return (
-                <div>
+                <div className="grow-customer-details-info-column-container">
                   <span className="primary-font-semibold seller-font-size-regular  grow-customer-details-info-column-span">
                     {i?.label}
                   </span>
@@ -128,7 +129,7 @@ export const GrowCustomerInfoTab: React.FC<{
           </span>
           {physicalAddress?.map((i) => {
             return (
-              <div>
+              <div className="grow-customer-details-info-column-container">
                 <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                   {i.label}
                 </span>
@@ -156,7 +157,7 @@ export const GrowCustomerInfoTab: React.FC<{
             </span>
             {shippingAddress?.map((i) => {
               return (
-                <div>
+                <div className="grow-customer-details-info-column-container">
                   <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
                     {i.label}
                   </span>
@@ -194,6 +195,7 @@ const Input = ({
   onBlur,
   isLoading,
   maxLength,
+  type,
 }: {
   name: string;
   inputVal: string;
@@ -202,6 +204,7 @@ const Input = ({
   minWidth?: number;
   isLoading: boolean;
   maxLength?: number;
+  type?: string;
 }) => {
   const [val, setVal] = useState('');
 
@@ -227,8 +230,10 @@ const Input = ({
     <input
       value={val}
       name={name}
+      type={type}
       disabled={disabled}
       maxLength={maxLength}
+      placeholder="-"
       onChange={(e) => setVal(e?.target?.value)}
       onBlur={(e) => onBlur(name, e?.target?.value)}
       className="primary-font-regular seller-font-size-regular  grow-customer-details-info-column-input"

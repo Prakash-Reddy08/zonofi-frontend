@@ -1,10 +1,8 @@
 import {
-  CustomerGroupMember,
   getWorkspaceId,
   useAppSelector,
   useLazyGetCustomerFunnelGroupsQuery,
   useUpdateCustomerFunnelGroupMutation,
-  useLazyGetGroupMembersQuery,
   CustomerGroupType,
   CustomerFunnelGroups,
   CustomerFunnelResponse,
@@ -12,8 +10,10 @@ import {
   useLazyGetConversationsQuery,
   ConversationPagination,
   useLazyGetAllMetricsQuery,
+  useGetFunnelGroupMembersMutation,
+  FunnelCustomerGroupMembers,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
 
 export enum FunnelTypeEnum {
@@ -35,7 +35,7 @@ interface UseGrowDashboardViewProps {
 }
 
 interface GroupMembersData {
-  [groupId: string]: CustomerGroupMember[];
+  [groupId: string]: FunnelCustomerGroupMembers[];
 }
 
 interface GroupStateMetadata {
@@ -80,6 +80,13 @@ interface MetricOptions {
     [key: string]: MetricValueOptions;
   };
 }
+
+export interface AppliedCustomerFilters {
+  status: string;
+  tagIds: string[];
+  teamMemberIds: string[];
+  searchKey: string;
+}
 export const useGrowDashboardView = ({
   funnelId,
   funnelType,
@@ -95,7 +102,7 @@ export const useGrowDashboardView = ({
     useUpdateCustomerFunnelGroupMutation();
   const [moveCustomerToDifferentGroup] = useMoveGroupMembersMutation();
   const [getMoreConversations] = useLazyGetConversationsQuery();
-  const [getGroupCustomerConversationsAPI] = useLazyGetGroupMembersQuery();
+  const [getGroupCustomerConversationsAPI] = useGetFunnelGroupMembersMutation();
   const [items, setItems] = useState<CustomerFunnelGroups[]>([]);
   const [remainingFunnelGroups, setRemainingFunnelGroups] = useState<
     RemainingFunnelGroups[]
@@ -109,6 +116,13 @@ export const useGrowDashboardView = ({
   const [getAllMetrics, getAllMetricsReponse] = useLazyGetAllMetricsQuery();
   const [metricOptions, setMetricOptions] = useState<MetricOptions>({
     metricNames: [],
+  });
+  const isInitial = useRef(true);
+  const [appliedFilters, setAppliedFilters] = useState<AppliedCustomerFilters>({
+    status: 'all',
+    tagIds: [],
+    teamMemberIds: [],
+    searchKey: '',
   });
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(
@@ -152,10 +166,18 @@ export const useGrowDashboardView = ({
       try {
         const response = await getGroupCustomerConversationsAPI({
           groupId,
-          pageNo: pageNo || 1,
-          pageSize: pageSize || 20,
-          sellerWorkspaceId: workspaceId,
-          isConversation: true,
+          params: {
+            pageNo: pageNo || 1,
+            pageSize: pageSize || 20,
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            pageNo: pageNo || 1,
+            pageSize: pageSize || 20,
+            status:
+              appliedFilters.status === 'all' ? [] : [appliedFilters.status],
+            tag: appliedFilters.tagIds,
+          },
         }).unwrap();
 
         setGroupMembersData((prev) => ({
@@ -217,7 +239,7 @@ export const useGrowDashboardView = ({
         }));
       }
     },
-    [workspaceId]
+    [workspaceId, appliedFilters]
   );
 
   const loadMoreGroupMembers = useCallback(
@@ -630,7 +652,7 @@ export const useGrowDashboardView = ({
         isOpen: true,
         message:
           (error as any)?.data?.message ??
-          `Failed to move Customer ${customerData?.customerName ?? customerId}`,
+          `Failed to move Customer ${customerData?.companyName ?? customerId}`,
         type: 'failure',
       });
     }
@@ -673,9 +695,14 @@ export const useGrowDashboardView = ({
       });
       // Fetch members for all groups
       fetchAllGroupMembers(sortedGroups);
+      isInitial.current = false;
     }
   }, [getGroupAPIResponse]);
 
+  useEffect(() => {
+    if (isInitial.current) return;
+    fetchAllGroupMembers(items);
+  }, [appliedFilters]);
   useEffect(() => {
     if (!funnelId) return;
     getGroupAPI({
@@ -690,7 +717,7 @@ export const useGrowDashboardView = ({
   useEffect(() => {
     if (funnelsData) {
       const remainingFunnels = funnelsData?.filter(
-        (funnel) => funnel.id !== funnelId
+        (funnel) => funnel.id !== funnelId && funnel.type !== 'conversation'
       );
       remainingFunnels.forEach(async (data) => {
         const groups = await getRemainingGroupsAPI({
@@ -768,6 +795,7 @@ export const useGrowDashboardView = ({
       });
     }
   }, [getAllMetricsReponse]);
+
   return {
     getGroupAPIResponse,
     items,
@@ -784,5 +812,7 @@ export const useGrowDashboardView = ({
     onMoveCustomerToDifferentGroup,
     getMetricOperator,
     metricOptions,
+    appliedFilters,
+    setAppliedFilters,
   };
 };

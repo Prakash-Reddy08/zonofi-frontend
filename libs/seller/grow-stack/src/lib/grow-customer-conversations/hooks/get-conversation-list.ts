@@ -31,7 +31,6 @@ const CONVERSATION_FILTERS: ChipDataItem[] = [
     value: 'In Progress',
     selected: false,
   },
-  { id: ConversationStatusGroup.CLOSED, value: 'Closed', selected: false },
 ];
 
 export const useGetConversationList = ({
@@ -78,7 +77,7 @@ export const useGetConversationList = ({
         customerId: customerId,
       });
     },
-    [appliedStatus, appliedDateRange, customerId]
+    [appliedStatus, customerId]
   );
   const getClosedConversations = useCallback(
     ({ pageSize, nextToken }: { nextToken?: string; pageSize: number }) => {

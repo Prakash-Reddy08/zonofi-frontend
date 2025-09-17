@@ -25,6 +25,7 @@ import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
 interface GrowDashboardSalesViewProps {
   id: string;
+  currentTab?: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
   setToastState: React.Dispatch<
     React.SetStateAction<{
@@ -36,6 +37,7 @@ interface GrowDashboardSalesViewProps {
 }
 export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
   id,
+  currentTab,
   funnelsData,
   setToastState,
 }) => {
@@ -55,6 +57,8 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     onMoveCustomerToDifferentGroup,
     metricOptions,
     getMetricOperator,
+    appliedFilters,
+    setAppliedFilters,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.SALES,
@@ -98,6 +102,8 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
     );
   }
 
+  console.log('sales view : ', currentTab);
+
   return (
     <>
       <GrowFilters
@@ -120,6 +126,8 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
             id,
           });
         }}
+        appliedFilters={appliedFilters}
+        setAppliedFilters={setAppliedFilters}
       />
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
@@ -146,7 +154,8 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                   ) : groupMembersData[data.id]?.length === 0 ? (
                     <div className="grow-dashboard-category-empty-state primary-font-regular seller-font-size-medium">
                       <img src={SHARED_SVGS.InfoIcon} alt="" />
-                      {data.group_type === 'automatic'
+                      {data.group_type === 'automatic' &&
+                      data?.customer_group_rules?.length > 0
                         ? data?.customer_group_rules?.map((rules, index) => (
                             <>
                               <GetString
@@ -166,19 +175,21 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                                       : ''
                                 }`}
                                 style={{ color: 'inherit' }}
-                                className="seller-font-size-regular"
+                                className="seller-font-size-medium"
+                                fontSize="unset"
                               />
                               {data?.customer_group_rules?.length !==
                                 index + 1 && (
                                 <GetString
                                   text={rules.groupOperator}
                                   style={{ color: 'inherit' }}
-                                  className="seller-font-size-regular"
+                                  className="seller-font-size-medium"
                                 />
                               )}
                             </>
                           ))
-                        : 'No customers in this group yet. Move relevant customers to this group.'}
+                        : data?.description ||
+                          'No customers in this group yet. Move relevant customers to this group.'}
                     </div>
                   ) : (
                     <>
@@ -294,6 +305,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
               id: '',
             });
           }}
+          funnelName={currentTab}
           funnelId={id}
           onCreateGroup={onCreateNewGroup}
           onAddGroup={onAddGroup}

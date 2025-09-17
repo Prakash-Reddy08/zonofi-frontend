@@ -4,16 +4,33 @@ import { CustomerSearchResponse } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { useGrowCustomerDetailsLedger } from './use-grow-customer-details-ledger';
 import { GrowCustomerDetailsLedgerLifecycle } from './grow-customer-details-ledger-lifecycle';
-import { AutoCompleteInput } from './grow-customer-details-autocomplete';
+import { AutoCompleteInput } from './components/grow-customer-details-autocomplete';
+import Popup from 'reactjs-popup';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 export const GrowCustomerDetailsLedger: React.FC<{
   customerData: CustomerSearchResponse;
   isLoading: boolean;
   updateCustomerDetails: (key: string, val: any) => void;
-}> = ({ customerData, isLoading, updateCustomerDetails }) => {
+  refreshCustomerData: () => void;
+  onAddSegment: () => void;
+  onAddRoutes: () => void;
+  onRemoveSegment: () => void;
+  onRemoveRoute: () => void;
+}> = ({
+  customerData,
+  isLoading,
+  updateCustomerDetails,
+  refreshCustomerData,
+  onAddSegment,
+  onAddRoutes,
+  onRemoveSegment,
+  onRemoveRoute,
+}) => {
   const { ledgerMap, infoMap, assignedInfoMap, isLoadingLedger } =
     useGrowCustomerDetailsLedger({
       customerData,
+      refreshCustomerData,
     });
 
   return (
@@ -76,7 +93,7 @@ export const GrowCustomerDetailsLedger: React.FC<{
           <div className="grow-customer-details-info-column">
             {infoMap?.map((i) => {
               return (
-                <div>
+                <div className="grow-customer-details-info-column-container">
                   <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
                     {i?.label}
                   </span>
@@ -104,33 +121,206 @@ export const GrowCustomerDetailsLedger: React.FC<{
             })}
           </div>
           <div className="grow-customer-details-info-column">
-            {assignedInfoMap?.map((i) => {
-              return (
-                <div>
-                  <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
-                    {i?.label}
-                  </span>
-                  {isLoading ? (
-                    <Skeleton
-                      animation="wave"
-                      variant="text"
-                      width={170}
-                      height={16}
-                      sx={{ padding: '3px 0' }}
+            <div className="grow-customer-details-flex-gap">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+                Segments
+              </span>
+              {isLoading ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  width={170}
+                  height={16}
+                  sx={{ padding: '3px 0' }}
+                />
+              ) : (
+                <div className="segment_list">
+                  <div className="segmentlist_data_sec">
+                    <ul>
+                      {assignedInfoMap?.[0]?.value
+                        ?.slice(0, 3)
+                        ?.map((segment, index) => (
+                          <li
+                            key={index}
+                            className="segment_item"
+                            title={segment?.label}
+                            style={{
+                              backgroundColor: '#f0f0f0',
+                              border: '1px solid #f0f0f0',
+                            }}
+                          >
+                            {segment?.label?.length > 15
+                              ? `${segment?.label?.slice(0, 15)}...`
+                              : segment?.label}
+                          </li>
+                        ))}
+                    </ul>
+                    {assignedInfoMap?.[0]?.value?.length > 3 && (
+                      <Popup
+                        on={'hover'}
+                        trigger={
+                          <span className="grow-customer-details-popup-trigger seller-font-size-small primary-font-regular">
+                            + {assignedInfoMap?.[0]?.value?.length - 3}
+                          </span>
+                        }
+                      >
+                        <div className="grow-customer-details-popup seller-font-size-small primary-font-regular">
+                          {assignedInfoMap?.[0]?.value
+                            ?.slice(3)
+                            ?.map((segment, index) => (
+                              <div>
+                                <span key={index}>{segment?.label}</span>
+                              </div>
+                            ))}
+                        </div>
+                      </Popup>
+                    )}
+                    <CustomSvg
+                      svg={SHARED_SVGS.AddCircleComp}
+                      colors={{
+                        fill: '#32A7E8',
+                      }}
+                      className={`head_sec_icon`}
+                      onClick={onAddSegment}
+                      width={13}
+                      height={13}
                     />
-                  ) : (
-                    <AutoCompleteInput
-                      name={i?.name}
-                      inputVal={i?.value}
-                      isLoading={i?.isLoading}
-                      onBlur={() => {}}
-                      onOpen={i?.onOpen}
-                      options={i?.options}
+                    <CustomSvg
+                      svg={SHARED_SVGS.DeleteIcon}
+                      colors={{
+                        fill: '#dd360c',
+                      }}
+                      width={13}
+                      height={13}
+                      className={`head_sec_icon`}
+                      onClick={onRemoveSegment}
                     />
-                  )}
+                  </div>
                 </div>
-              );
-            })}
+              )}
+            </div>
+            <div className="grow-customer-details-flex-gap">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+                Routes
+              </span>
+              {isLoading ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  width={170}
+                  height={16}
+                  sx={{ padding: '3px 0' }}
+                />
+              ) : (
+                <div className="segment_list">
+                  <div className="segmentlist_data_sec">
+                    <ul>
+                      {assignedInfoMap?.[1]?.value
+                        ?.slice(0, 3)
+                        ?.map((segment, index) => (
+                          <li
+                            key={index}
+                            className="segment_item"
+                            title={segment?.label}
+                            style={{
+                              backgroundColor: '#f0f0f0',
+                              border: '1px solid #f0f0f0',
+                            }}
+                          >
+                            {segment?.label?.length > 15
+                              ? `${segment?.label?.slice(0, 15)}...`
+                              : segment?.label}
+                          </li>
+                        ))}
+                    </ul>
+                    {assignedInfoMap?.[1]?.value?.length > 3 && (
+                      <div className="more_segment_wrapper">
+                        <span className="more_segment">
+                          + {assignedInfoMap?.[1]?.value?.length - 3}
+                        </span>
+                        <div className="hover_segments">
+                          <ul>
+                            {assignedInfoMap?.[1]?.value
+                              ?.slice(3)
+                              ?.map((segment, index) => (
+                                <li key={index}>{segment?.label}</li>
+                              ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+                    <CustomSvg
+                      svg={SHARED_SVGS.AddCircleComp}
+                      colors={{
+                        fill: '#32A7E8',
+                      }}
+                      className={`head_sec_icon`}
+                      onClick={onAddRoutes}
+                      width={13}
+                      height={13}
+                    />
+                    <CustomSvg
+                      svg={SHARED_SVGS.DeleteIcon}
+                      colors={{
+                        fill: '#dd360c',
+                      }}
+                      className={`head_sec_icon`}
+                      onClick={onRemoveRoute}
+                      width={13}
+                      height={13}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="grow-customer-details-flex-gap">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+                Team Members
+              </span>
+              {isLoading ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  width={170}
+                  height={16}
+                  sx={{ padding: '3px 0' }}
+                />
+              ) : (
+                <AutoCompleteInput
+                  name={assignedInfoMap[2]?.name}
+                  inputVal={assignedInfoMap[2]?.value}
+                  onBlur={assignedInfoMap[2]?.onBlur}
+                  onOpen={assignedInfoMap[2]?.onOpen}
+                  options={assignedInfoMap[2]?.options}
+                  isUpdatingVal={assignedInfoMap[2]?.isUpdatingVal}
+                  isLoadingOptions={assignedInfoMap[2]?.isLoadingOptions}
+                />
+              )}
+            </div>
+            <div className="grow-customer-details-flex-gap">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+                CFAs
+              </span>
+              {isLoading ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  width={170}
+                  height={16}
+                  sx={{ padding: '3px 0' }}
+                />
+              ) : (
+                <AutoCompleteInput
+                  name={assignedInfoMap[3]?.name}
+                  inputVal={assignedInfoMap[3]?.value}
+                  onBlur={assignedInfoMap[3]?.onBlur}
+                  onOpen={assignedInfoMap[3]?.onOpen}
+                  options={assignedInfoMap[3]?.options}
+                  isUpdatingVal={assignedInfoMap[3]?.isUpdatingVal}
+                  isLoadingOptions={assignedInfoMap[3]?.isLoadingOptions}
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -140,7 +330,10 @@ export const GrowCustomerDetailsLedger: React.FC<{
           Customer Lifecycle Group
         </span>
         <div className="grow-customer-details-divider" />
-        <GrowCustomerDetailsLedgerLifecycle customerData={customerData} />
+        <GrowCustomerDetailsLedgerLifecycle
+          customerData={customerData}
+          refreshCustomerData={refreshCustomerData}
+        />
       </div>
     </div>
   );
