@@ -10,17 +10,10 @@ import { GrowFilters } from '../grow-filters/grow-filters';
 import { useGrowDashboardDrawers } from '../hooks/use-grow-dashboard-drawers';
 interface GrowDashboardConversationViewProps {
   id: string;
-  setToastState: React.Dispatch<
-    React.SetStateAction<{
-      isOpen: boolean;
-      message: string;
-      type: 'success' | 'failure';
-    }>
-  >;
 }
 export const GrowDashboardConversationView: React.FC<
   GrowDashboardConversationViewProps
-> = ({ id, setToastState }) => {
+> = ({ id }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -31,14 +24,12 @@ export const GrowDashboardConversationView: React.FC<
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.CONVERSATION,
-    setToastState,
   });
 
   const { setAddGroupDrawerData, setWorkFlowDrawerData } =
     useGrowDashboardDrawers({
       funnelId: id,
       funnelType: FunnelTypeEnum.MARKETING,
-      setToastState,
     });
   if (!items.length) {
     return null;
