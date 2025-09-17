@@ -112,7 +112,7 @@ export const GrowDashboardCustomerCard: React.FC<
                     title={data?.name || ''}
                     variant={AvatarSizeVariants.LARGE}
                   />
-                  <div className="grow-dashboard-customer-card-top-channel-details-left-name primary-font-semibold">
+                  <div className="font-14-bold-tertiary grow-dashboard-customer-card-top-channel-details-left-name seller-font-size-regular">
                     {data?.name || ''}
                   </div>
                 </div>
@@ -137,7 +137,9 @@ export const GrowDashboardCustomerCard: React.FC<
               </div>
             </div>
             <div
-              className="grow-dashboard-customer-card-bottom"
+              className={`grow-dashboard-customer-card-bottom ${
+                data?.conversations?.data?.length === 0 ? 'data-exists' : ''
+              }`}
               onClick={goToDetails}
             >
               {data?.conversations?.data?.map(

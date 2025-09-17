@@ -3,11 +3,21 @@
   font-family: Arial, sans-serif;
 }
 
-.customer-card-kebab-button {
-  background: none;
+.customer-card-kebab-trigger {
+  display: flex;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  justify-content: center;
+  align-items: center;
+  background-color: transparent;
   border: none;
+  transition: all 0.3s ease-in-out;
   cursor: pointer;
-  font-size: 22px;
+
+  &.active {
+    background-color: #ebf6fd;
+  }
 }
 
 .customer-card-menu {

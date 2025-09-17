@@ -58,7 +58,7 @@ export const GrowDashboardGroupContainer: React.FC<
               className="grow-dashboard-group-container-header"
               {...provided.dragHandleProps}
             >
-              <div className="grow-dashboard-group-container-header-name primary-font-semibold">
+              <div className="font-16-bold-tertiary grow-dashboard-group-container-header-name">
                 <div className="grow-dashboard-group-container-header-name-icon">
                   {emoji}
                 </div>

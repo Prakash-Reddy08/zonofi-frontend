@@ -10,6 +10,7 @@
   height: max-content;
   cursor: pointer;
   position: relative;
+
   &-drag-handle {
     position: absolute;
     display: flex;
@@ -19,22 +20,27 @@
     left: 50%;
     top: 0;
   }
+
   &:hover &-drag-handle {
     opacity: 1;
   }
+
   &-top {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin-inline: 12px;
+
     &-channel-details {
       display: flex;
       align-items: center;
       justify-content: space-between;
+
       &-left {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 8px;
+
         &-name {
           font-size: 14px;
           color: #262626;
@@ -42,13 +48,20 @@
       }
     }
   }
+
   &-bottom {
     display: flex;
     flex-direction: column;
     margin-top: 4px;
+
+    &.data-exists {
+      display: none;
+    }
+
     &-divider {
       border: 1px solid #f0f0f0;
     }
+
     &-show-more {
       display: flex;
       align-items: center;
@@ -56,6 +69,7 @@
       color: #32a7e8;
       padding: 8px;
     }
+
     &-loading {
       display: flex;
       align-items: center;
