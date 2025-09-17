@@ -14,12 +14,12 @@ const checkedIcon = <CheckBoxIcon fontSize="small" />;
 
 export const AutoCompleteInput: React.FC<{
   name: string;
-  inputVal: { label: string; val: string }[];
-  onBlur: (val: string[]) => void;
+  inputVal: { label: string; val: string; info?: string; icon?: any }[];
+  onBlur?: (val: string[]) => void;
   onOpen: () => void;
   isUpdatingVal: boolean;
   isLoadingOptions: boolean;
-  options: { label: string; val: string }[];
+  options: { label: string; val: string; info?: string; icon?: any }[];
 }> = ({
   inputVal,
   name,
@@ -29,11 +29,15 @@ export const AutoCompleteInput: React.FC<{
   isLoadingOptions,
   options,
 }) => {
-  const [val, setVal] = useState<{ label: string; val: string }[]>([]);
+  const [val, setVal] = useState<
+    { label: string; val: string; info?: string; icon?: any }[]
+  >([...inputVal]);
 
   const onChange = (
     e: any,
-    newVal: React.SetStateAction<{ label: string; val: string }[]>
+    newVal: React.SetStateAction<
+      { label: string; val: string; info?: string; icon?: any }[]
+    >
   ) => {
     setVal(newVal);
   };
@@ -41,8 +45,6 @@ export const AutoCompleteInput: React.FC<{
   useEffect(() => {
     setVal(inputVal);
   }, [inputVal]);
-
-  console.log('val: ', val);
 
   if (isUpdatingVal) {
     return (
@@ -65,12 +67,12 @@ export const AutoCompleteInput: React.FC<{
       options={options || []}
       value={val || []}
       onOpen={onOpen}
-      isOptionEqualToValue={(option, value) => option.val === value.val}
+      isOptionEqualToValue={(option, value) => option?.val === value?.val}
       onChange={onChange}
       onBlurCapture={() => {
-        onBlur(val?.map((v) => v?.val));
+        onBlur && onBlur(val?.map((v) => v?.val));
       }}
-      getOptionLabel={(option) => option.label}
+      getOptionLabel={(option) => option?.label}
       loading={isLoadingOptions}
       clearOnEscape={false}
       clearIcon={null}
@@ -80,22 +82,34 @@ export const AutoCompleteInput: React.FC<{
           <li
             {...props}
             key={key}
-            className="seller-font-size-small primary-font-regular"
+            className="primary-font-regular"
             style={{
-              padding: '3px 8px',
+              margin: 8,
+              padding: '8px 6px',
               display: 'flex',
               alignItems: 'center',
-              backgroundColor: selected ? '#f5f5f5' : '#fff',
+              backgroundColor: selected ? '#f8f8f8ff' : '#fff',
               borderBottom: '1px solid #eee',
+              cursor: 'pointer',
+              borderRadius: 4,
+              gap: 3,
             }}
           >
             <Checkbox
               icon={icon}
               checkedIcon={checkedIcon}
-              style={{ marginRight: 2 }}
+              style={{ marginRight: 1 }}
               checked={selected}
             />
-            {option.label}
+            <div className="grow-customer-details-autocomplete-option">
+              {option?.icon ? <img src={option?.icon} /> : <></>}
+              <div className="grow-customer-details-autocomplete-option-label">
+                <span className="seller-font-size-regular primary-font-semibold">
+                  {option?.label}
+                </span>
+                <span className="seller-font-size-small">{option?.info}</span>
+              </div>
+            </div>
           </li>
         );
       }}
@@ -108,6 +122,27 @@ export const AutoCompleteInput: React.FC<{
             disableUnderline: false,
           }}
           className="primary-font-regular seller-font-size-regular grow-customer-details-info-column-input"
+          sx={{
+            '& .MuiOutlinedInput-root': {
+              // make the base outline deterministic
+              '& .MuiOutlinedInput-notchedOutline': {
+                border: '1px solid rgba(0,0,0,0.23)',
+                transition: 'none', // stop animated border changes
+              },
+              // override hover (use the class selector)
+              '&:hover .MuiOutlinedInput-notchedOutline': {
+                border: '1px solid rgba(0,0,0,0.23)',
+              },
+              // override focus
+              '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                border: '1px solid rgba(0,0,0,0.23)',
+              },
+              // optional: make sure no boxShadow is applied on focus
+              '&.Mui-focused': {
+                boxShadow: 'none',
+              },
+            },
+          }}
         />
       )}
       sx={{
@@ -121,20 +156,21 @@ export const AutoCompleteInput: React.FC<{
         },
       }}
       renderTags={(value, getTagProps) =>
-        value.map((option, index) => (
+        value?.map((option, index) => (
           <Chip
             {...getTagProps({ index })}
-            key={option.val}
-            label={option.label}
+            key={option?.val}
+            label={option?.label}
             size="small"
             onDelete={() => {
-              onBlur(
-                val
-                  ?.filter((i) => {
-                    return i?.val !== option?.val;
-                  })
-                  ?.map((v) => v?.val)
-              );
+              onBlur &&
+                onBlur(
+                  val
+                    ?.filter((i) => {
+                      return i?.val !== option?.val;
+                    })
+                    ?.map((v) => v?.val)
+                );
             }}
             sx={{
               borderRadius: '4px',

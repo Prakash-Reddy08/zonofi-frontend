@@ -1,13 +1,17 @@
 import {
+  CustomerSearchCFA,
   CustomerSearchResponse,
   getWorkspaceId,
   useAppSelector,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
   useLazyGetAllGroupsQuery,
+  useLazyGetAllLocationsQuery,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetLedgerTrailBalanceSummaryQuery,
+  useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -28,19 +32,49 @@ export const useGrowCustomerDetailsLedger = ({
   const [getAllSegmentsAPI, getAllSegmentsAPIResponse] =
     useLazyGetAllGroupsQuery();
   const [getAllRoutesAPI, getAllRoutesAPIResponse] = useLazyGetAllGroupsQuery();
+  const [getAllCfasAPI, getAllCfasAPIRespose] = useLazyGetAllLocationsQuery();
   const [fetchTeamMembersAPI, fetchTeamMembersAPIResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [assignMemToCustomerAPI, assignMemToCustomerAPIResponse] =
     useAssignTeamMemberOrCustomerMutation();
   const [removeMemFromCustomerAPI, removeMemFromCustomerAPIResponse] =
     useDeleteTeamMemberOrCustomerMutation();
+  const [updateCustomerAPI, updateCustomerAPIResponse] =
+    useOrgsUpdateCustomersMutation();
 
-  const onSelectSegments = (segments: string[]) => {
-    console.log('segments: ', segments);
-  };
+  const onSelectCFA = (cfaIds: string[]) => {
+    let cfas = getAllCfasAPIRespose?.data?.cfas?.filter((cfa) => {
+      return cfaIds?.some((id) => cfa?.id === id);
+    });
 
-  const onSelectRoutes = (routes: string[]) => {
-    console.log('routes: ', routes);
+    console.log('cfaIds: ', cfaIds);
+    console.log('cfas: ', cfas);
+
+    console.log(
+      'customerId || customerData?.inviteId: ',
+      customerId || customerData?.inviteId
+    );
+
+    updateCustomerAPI({
+      body: {
+        customerDetails: {},
+        phone: customerData?.invite?.phone,
+        cfa: cfas?.map((c) => {
+          return {
+            cfaCode: c?.fulfillmentLocationCode,
+            divisionCodes: c?.divisionData?.map((d) => {
+              return {
+                code: d?.code,
+              };
+            }),
+            salesOrg: '',
+          };
+        }),
+        inviteId: customerId || customerData?.inviteId,
+      },
+      workspaceId: workspaceId,
+      inviteId: customerId || customerData?.inviteId,
+    });
   };
 
   const onSelectTeamMember = (memberIds: string[]) => {
@@ -87,6 +121,14 @@ export const useGrowCustomerDetailsLedger = ({
     getAllRoutesAPI({
       sellerWorkspaceId: workspaceId,
       customerGroupTypes: ['ROUTE'],
+    });
+  };
+
+  const onOpenCFAs = () => {
+    getAllCfasAPI({
+      workspaceId: workspaceId,
+      isActive: true,
+      includeDivisionData: true,
     });
   };
 
@@ -139,7 +181,6 @@ export const useGrowCustomerDetailsLedger = ({
       {
         name: 'segments',
         label: 'Segments',
-        onBlur: onSelectSegments,
         onOpen: onOpenSegments,
         isUpdatingVal: false,
         value: customerData?.segments?.map((i) => {
@@ -163,7 +204,6 @@ export const useGrowCustomerDetailsLedger = ({
       {
         name: 'routes',
         label: 'Routes',
-        onBlur: onSelectRoutes,
         onOpen: onOpenRoutes,
         isUpdatingVal: false,
         value: customerData?.routes?.map((i) => {
@@ -198,6 +238,7 @@ export const useGrowCustomerDetailsLedger = ({
           return {
             label: i?.name,
             val: i?.id,
+            info: i?.mobile ? `+91 ${i?.mobile?.substring(3)}` : undefined,
           };
         }),
         options:
@@ -205,11 +246,42 @@ export const useGrowCustomerDetailsLedger = ({
             return {
               label: i?.name,
               val: i?.id,
+              info: i?.mobile ? `+91 ${i?.mobile?.substring(3)}` : undefined,
             };
           }) || [],
         isLoadingOptions:
           fetchTeamMembersAPIResponse?.isLoading ||
           fetchTeamMembersAPIResponse?.isFetching,
+      },
+      {
+        name: 'cfa',
+        label: "CFA's/Divisions",
+        onBlur: onSelectCFA,
+        onOpen: onOpenCFAs,
+        isUpdatingVal: updateCustomerAPIResponse?.isLoading,
+        folders: [],
+        groups: [],
+        value: customerData?.cfa?.map((i) => {
+          return {
+            label: i?.name,
+            val: i?.id,
+            info: 'CFA',
+            icon: SHARED_SVGS.LocationPinCircle,
+          };
+        }),
+        options:
+          getAllCfasAPIRespose?.data?.cfas
+            ?.filter((c) => c?.divisionData?.length !== 0)
+            ?.map((i) => {
+              return {
+                label: i?.supplierName,
+                val: i?.id,
+                info: i?.fulfillmentLocationCode,
+                icon: SHARED_SVGS.LocationPinCircle,
+              };
+            }) || [],
+        isLoadingOptions:
+          getAllCfasAPIRespose?.isLoading || getAllCfasAPIRespose?.isFetching,
       },
     ],
     [
@@ -222,6 +294,11 @@ export const useGrowCustomerDetailsLedger = ({
       onSelectTeamMember,
       assignMemToCustomerAPIResponse,
       removeMemFromCustomerAPIResponse,
+      onOpenCFAs,
+      onSelectCFA,
+      getAllCfasAPIRespose,
+      updateCustomerAPIResponse,
+      customerId,
     ]
   );
 
@@ -245,11 +322,29 @@ export const useGrowCustomerDetailsLedger = ({
   useEffect(() => {
     if (
       assignMemToCustomerAPIResponse?.isSuccess ||
-      removeMemFromCustomerAPIResponse?.isSuccess
+      removeMemFromCustomerAPIResponse?.isSuccess ||
+      updateCustomerAPIResponse?.isSuccess
     ) {
       refreshCustomerData();
     }
-  }, [assignMemToCustomerAPIResponse, removeMemFromCustomerAPIResponse]);
+  }, [
+    assignMemToCustomerAPIResponse,
+    updateCustomerAPIResponse,
+    removeMemFromCustomerAPIResponse,
+  ]);
+
+  useEffect(() => {
+    if (
+      assignMemToCustomerAPIResponse?.isError ||
+      removeMemFromCustomerAPIResponse?.isError ||
+      updateCustomerAPIResponse?.isError
+    ) {
+    }
+  }, [
+    assignMemToCustomerAPIResponse,
+    updateCustomerAPIResponse,
+    removeMemFromCustomerAPIResponse,
+  ]);
 
   console.log('assignedInfoMap: ', assignedInfoMap);
 

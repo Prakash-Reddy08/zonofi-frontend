@@ -27,15 +27,11 @@ export const useGrowCustomerDetailsScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [customerData, setCustomerData] = useState<CustomerSearchResponse>();
-
   const [conversationId, setConversationId] = useState<string>('');
-
   const [showCustomerConversations, setShowCustomerConversations] =
     useState<boolean>(false);
-
   const [selectedSegments, setSelectedSegments] = useState<string[]>([]);
   const [selectedRoutes, setSelectedRoutes] = useState<string[]>([]);
-
   const [segmentDrawerType, setSegmentDrawerType] = useState<
     null | 'remove' | 'assign'
   >(null);
