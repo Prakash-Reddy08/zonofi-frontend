@@ -103,6 +103,8 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
     }
   }, [moveCustomerToDifferentGroupAPIResponse]);
 
+  console.log('funnelGroups: ', funnelGroups);
+
   return (
     <>
       <div className="grow-customer-details-ledger-lifecycle">
@@ -137,6 +139,7 @@ export const GrowCustomerDetailsLedgerLifecycle: React.FC<{
                         key={group?.id}
                         onClick={() => onSelectGroup(group, key)}
                       >
+                        <div>{group?.icon}</div>
                         <span>{group?.name}</span>
                       </div>
                     );

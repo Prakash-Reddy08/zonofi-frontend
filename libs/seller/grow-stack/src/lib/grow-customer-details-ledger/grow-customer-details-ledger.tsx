@@ -182,14 +182,16 @@ export const GrowCustomerDetailsLedger: React.FC<{
                       }}
                       className={`head_sec_icon`}
                       onClick={onAddSegment}
+                      width={13}
+                      height={13}
                     />
                     <CustomSvg
                       svg={SHARED_SVGS.DeleteIcon}
                       colors={{
                         fill: '#dd360c',
                       }}
-                      width={12}
-                      height={12}
+                      width={13}
+                      height={13}
                       className={`head_sec_icon`}
                       onClick={onRemoveSegment}
                     />
@@ -254,6 +256,8 @@ export const GrowCustomerDetailsLedger: React.FC<{
                       }}
                       className={`head_sec_icon`}
                       onClick={onAddRoutes}
+                      width={13}
+                      height={13}
                     />
                     <CustomSvg
                       svg={SHARED_SVGS.DeleteIcon}
@@ -262,8 +266,8 @@ export const GrowCustomerDetailsLedger: React.FC<{
                       }}
                       className={`head_sec_icon`}
                       onClick={onRemoveRoute}
-                      width={12}
-                      height={12}
+                      width={13}
+                      height={13}
                     />
                   </div>
                 </div>
@@ -290,6 +294,30 @@ export const GrowCustomerDetailsLedger: React.FC<{
                   options={assignedInfoMap[2]?.options}
                   isUpdatingVal={assignedInfoMap[2]?.isUpdatingVal}
                   isLoadingOptions={assignedInfoMap[2]?.isLoadingOptions}
+                />
+              )}
+            </div>
+            <div className="grow-customer-details-flex-gap">
+              <span className="primary-font-semibold seller-font-size-regular grow-customer-details-info-column-span">
+                CFAs
+              </span>
+              {isLoading ? (
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  width={170}
+                  height={16}
+                  sx={{ padding: '3px 0' }}
+                />
+              ) : (
+                <AutoCompleteInput
+                  name={assignedInfoMap[3]?.name}
+                  inputVal={assignedInfoMap[3]?.value}
+                  onBlur={assignedInfoMap[3]?.onBlur}
+                  onOpen={assignedInfoMap[3]?.onOpen}
+                  options={assignedInfoMap[3]?.options}
+                  isUpdatingVal={assignedInfoMap[3]?.isUpdatingVal}
+                  isLoadingOptions={assignedInfoMap[3]?.isLoadingOptions}
                 />
               )}
             </div>
