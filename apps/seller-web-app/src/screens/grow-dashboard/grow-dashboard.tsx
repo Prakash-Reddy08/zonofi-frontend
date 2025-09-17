@@ -15,12 +15,13 @@ export const GrowDashboard: React.FC = () => {
   const {
     activeTabId,
     setActiveTabId,
+    activeTabName,
+    setActiveTabName,
     salesId,
     marketingId,
     conversationId,
     getCustomerFunnelAPIResponse,
     tabs,
-    setTabs,
     toastState,
     setToastState,
     onDragEnd,
@@ -47,6 +48,7 @@ export const GrowDashboard: React.FC = () => {
           <GrowDashboardHeader
             activeTabId={activeTabId}
             setActiveTabId={setActiveTabId}
+            setActiveTabName={setActiveTabName}
             tabs={tabs}
             onDragEnd={onDragEnd}
           />
@@ -54,6 +56,7 @@ export const GrowDashboard: React.FC = () => {
           {activeTabId === salesId ? (
             <GrowDashboardSalesView
               id={salesId}
+              currentTab={activeTabName}
               funnelsData={
                 getCustomerFunnelAPIResponse?.data?.data?.funnels || []
               }
@@ -62,6 +65,7 @@ export const GrowDashboard: React.FC = () => {
           ) : activeTabId === marketingId ? (
             <GrowDashboardMarketingView
               id={marketingId}
+              currentTab={activeTabName}
               funnelsData={
                 getCustomerFunnelAPIResponse?.data?.data?.funnels || []
               }

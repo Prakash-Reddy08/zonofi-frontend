@@ -24,6 +24,7 @@ import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
 interface GrowDashboardMarketingViewProps {
   id: string;
+  currentTab: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
   setToastState: React.Dispatch<
     React.SetStateAction<{
@@ -36,7 +37,7 @@ interface GrowDashboardMarketingViewProps {
 
 export const GrowDashboardMarketingView: React.FC<
   GrowDashboardMarketingViewProps
-> = ({ id, funnelsData, setToastState }) => {
+> = ({ id, currentTab, funnelsData, setToastState }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -87,7 +88,7 @@ export const GrowDashboardMarketingView: React.FC<
     addNewGroupAPIResponse,
   });
 
-  console.log('addGroupDrawer : ', addGroupDrawerData);
+  console.log('funnelId : ', id);
 
   if (!items.length) {
     return null;
@@ -128,7 +129,7 @@ export const GrowDashboardMarketingView: React.FC<
             >
               {items?.map((data, index) => (
                 <GrowDashboardGroupContainer
-                  key={data.id}
+                  key={`${data.id}-container`}
                   id={data.id}
                   categoryName={data?.name}
                   index={index}
@@ -148,7 +149,7 @@ export const GrowDashboardMarketingView: React.FC<
                         ? data?.customer_group_rules?.map((rules, index) => (
                             <>
                               <GetString
-                                key={rules?.id}
+                                key={`${rules?.id}-info`}
                                 text={`Customers with ${
                                   metricOptions?.metricNames?.find(
                                     (x) => x?.value === rules?.metricId
@@ -170,7 +171,7 @@ export const GrowDashboardMarketingView: React.FC<
                               {data?.customer_group_rules?.length !==
                                 index + 1 && (
                                 <GetString
-                                  key={rules?.id}
+                                  key={`${rules?.id}-groupOperator`}
                                   text={rules.groupOperator}
                                   style={{ color: 'inherit' }}
                                   className="seller-font-size-regular"
@@ -185,7 +186,7 @@ export const GrowDashboardMarketingView: React.FC<
                       {(groupMembersData[data.id] || [])?.map(
                         (customerData, index) => (
                           <GrowDashboardCustomerCard
-                            key={customerData.id}
+                            key={`${customerData.id}-card`}
                             data={customerData}
                             index={index}
                             groupsData={
@@ -208,7 +209,7 @@ export const GrowDashboardMarketingView: React.FC<
                           <div
                             className="grow-dashboard-load-more-btn"
                             onClick={() => loadMoreGroupMembers(data.id)}
-                            key={data?.id}
+                            key={`${data?.id}-pagination`}
                           >
                             {groupMetadata[data.id]?.isFetchingNew ? (
                               <LoadingSpinner size={'small'} />
@@ -293,6 +294,7 @@ export const GrowDashboardMarketingView: React.FC<
             setAddGroupDrawerData({ open: false, id: '' });
           }}
           funnelId={id}
+          funnelName={currentTab}
           onCreateGroup={onCreateNewGroup}
           onAddGroup={onAddGroup}
           addNewGroupAPIResponse={addNewGroupAPIResponse}

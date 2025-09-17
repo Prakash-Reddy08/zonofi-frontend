@@ -16,6 +16,7 @@ export interface GrowDashboardTabs {
 interface GrowDashboardHeaderProps {
   activeTabId: string;
   setActiveTabId: (val: string) => void;
+  setActiveTabName: (val: string) => void;
   tabs: GrowDashboardTabs[];
   onDragEnd: (result: DropResult) => void;
 }
@@ -23,6 +24,7 @@ interface GrowDashboardHeaderProps {
 export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   activeTabId,
   setActiveTabId,
+  setActiveTabName,
   tabs,
   onDragEnd,
 }) => {
@@ -39,7 +41,10 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
                 activeTabId === tab.id &&
                 'grow-dashboard-header-options-tab-active primary-font-semibold'
               }`}
-              onClick={() => setActiveTabId(tab.id)}
+              onClick={() => {
+                setActiveTabId(tab.id);
+                setActiveTabName(tab?.name);
+              }}
             >
               {tab.name}
             </div>
