@@ -1,5 +1,4 @@
-import React, { cloneElement, useCallback, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   SVGS,
   colors,
@@ -12,12 +11,12 @@ import {
   ScreenWrapper,
   Divider,
   Text,
-  TouchableEvent,
-  globalStyles,
   CampaignTabEnums,
-  CampaignTabActions,
+  CampaignDetailsHeaderTabs,
+  CampaignDetailsAnalytics,
 } from '@zonofi/zono-app';
 import {
+  CampaignDetails,
   getCurrentChannel,
   getUserData,
   useAppSelector,
@@ -72,7 +71,7 @@ export const CampaignDetailsScreen: React.FC<
         },
       },
     ],
-    [campaignId, fromScreen]
+    [campaignId]
   );
 
   const tabs = [
@@ -80,7 +79,9 @@ export const CampaignDetailsScreen: React.FC<
       key: CampaignTabEnums.ANALYTICS,
       label: 'Analytics',
       icon: <SVGS.CampaignGraph />,
-      component: <Text>Analytics Component</Text>,
+      component: (
+        <CampaignDetailsAnalytics data={campaignData as CampaignDetails} />
+      ),
     },
     {
       key: CampaignTabEnums.STATS,
@@ -106,21 +107,6 @@ export const CampaignDetailsScreen: React.FC<
     return tabs.find((tab) => tab.key === activeTab)?.component ?? null;
   }, [activeTab]);
 
-  const hiddenActions = useMemo<
-    Partial<Record<CampaignTabEnums, CampaignTabActions[]>>
-  >(
-    () => ({
-      [CampaignTabEnums.ANALYTICS]: ['search', 'download'],
-    }),
-    []
-  );
-
-  const isActionVisible = useCallback(
-    (tab: CampaignTabEnums, action: CampaignTabActions) =>
-      !hiddenActions[tab]?.includes(action),
-    [hiddenActions]
-  );
-
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
@@ -137,76 +123,14 @@ export const CampaignDetailsScreen: React.FC<
       />
 
       {/* header comp */}
-      <View
-        style={[
-          globalStyles.p12,
-          globalStyles.flexRowAlCenter,
-          globalStyles.gap8,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
-        {isActionVisible(activeTab, 'search') && (
-          <TouchableEvent onPress={() => {}}>
-            <SVGS.SearchCircle />
-          </TouchableEvent>
-        )}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[globalStyles.gap8]}
-        >
-          {tabs.map((item) => {
-            const { key, icon, label } = item;
-            const isActive = activeTab === key;
-            return (
-              <TouchableEvent
-                key={key}
-                style={[
-                  globalStyles.pH14,
-                  globalStyles.pV8,
-                  globalStyles.borderRd50,
-                  globalStyles.borderWidth1,
-                  globalStyles.flexRowAlCenter,
-                  globalStyles.gap2,
-                  {
-                    borderColor: isActive
-                      ? colors['lightTheme'].black
-                      : colors['lightTheme'].dimGray,
-                    backgroundColor: isActive
-                      ? colors['lightTheme'].black
-                      : colors['lightTheme'].white,
-                  },
-                ]}
-                onPress={() => setActiveTab(key)}
-              >
-                {cloneElement(icon, {
-                  fill: isActive
-                    ? colors['lightTheme'].white
-                    : colors['lightTheme'].jetBlack,
-                })}
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold14,
-                    {
-                      color: isActive
-                        ? colors['lightTheme'].white
-                        : colors['lightTheme'].dimGray,
-                    },
-                  ]}
-                >
-                  {label}
-                </Text>
-              </TouchableEvent>
-            );
-          })}
-        </ScrollView>
+      <CampaignDetailsHeaderTabs
+        tabs={tabs}
+        activeTab={activeTab}
+        onTabPress={(tab) => setActiveTab(tab)}
+        onSearchPress={() => {}}
+        onDownloadPress={() => {}}
+      />
 
-        {isActionVisible(activeTab, 'download') && (
-          <TouchableEvent onPress={() => {}}>
-            <SVGS.DownloadCircle />
-          </TouchableEvent>
-        )}
-      </View>
       {renderTabContent}
 
       <CampaignMenuModal
