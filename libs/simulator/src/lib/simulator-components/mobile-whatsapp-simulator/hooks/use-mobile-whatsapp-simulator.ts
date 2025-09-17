@@ -30,6 +30,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ReplyData, SimulatorScreenEnum } from '../../../common/interface';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import { axiosWithAuth } from '../../../common/axios-config';
+import axios from 'axios';
 
 interface PublishWhatsapp {
   name: string;
@@ -64,10 +65,9 @@ export const useMobileWhatsappSimulator = () => {
     SimulatorScreenEnum.WHATSAPP
   );
   const chatId = useAppSelector(getChatId);
-  const simulatorInviteId = useAppSelector(getSimulatorInviteId);
   const channelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(
-    getChannelMessages(simulatorInviteId || '')
+    getChannelMessages(chatId || '')
   ) as MessageEnvelope[];
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -89,6 +89,48 @@ export const useMobileWhatsappSimulator = () => {
 
   const initChatApiCall = (message: string) => {
     const params = new URLSearchParams();
+    if (chatId) {
+      params.set('chatId', chatId);
+    }
+    if (workspaceId) {
+      params.set('sellerWorkspaceId', workspaceId);
+    }
+    const queryParams = params.toString() ? `?${params.toString()}` : '';
+    const baseUrl = localhostPort
+      ? `http://localhost:${localhostPort}`
+      : `${getConfigValue('API_ENDPOINT')}${localhostPort ? '' : 'hub'}`;
+    const url = `${baseUrl}/bot/api/v1/chat/init/${workspaceId}${queryParams}`;
+    axios.post(url, { message: message }).then((response) => {
+      if (response?.data) {
+        dispatch(updateShowTypingIndicator(false));
+        typingTimeoutRef.current = null;
+        if (response?.data?.chatId) {
+          dispatch(updateChatId(response.data.chatId));
+        }
+        if (response?.data?.data) {
+          console.log('test: chatId: ', chatId ?? response.data.chatId ?? '');
+          const incomingMessage: MessageEnvelope = {
+            channel: chatId ?? response.data.chatId ?? '',
+            timetoken: Date.now() + '0000',
+            message: {
+              sId: workspaceId ?? '',
+              _id: uuidv4(),
+              type: response?.data?.data?.[0].type ?? MessageType.TEXT,
+              text: response?.data?.data?.[0].text?.body ?? '',
+            },
+          };
+          console.log('test: incomingMessage: ', incomingMessage);
+          dispatch(upsertMessage(incomingMessage));
+        }
+      }
+      console.log('test: response: ', response);
+      console.log('test: init chat cookie: ', document.cookie);
+      console.log('test: init chat response: ', response.data);
+    });
+  };
+
+  const chatApiCall = (message: string) => {
+    const params = new URLSearchParams();
     if (workspaceId) {
       params.set('sellerWorkspaceId', workspaceId);
     }
@@ -109,7 +151,7 @@ export const useMobileWhatsappSimulator = () => {
         }
         if (response?.data?.data) {
           const incomingMessage: MessageEnvelope = {
-            channel: simulatorInviteId ?? '',
+            channel: chatId ?? '',
             timetoken: Date.now() + '0000',
             message: {
               sId: workspaceId ?? '',
@@ -121,6 +163,8 @@ export const useMobileWhatsappSimulator = () => {
           dispatch(upsertMessage(incomingMessage));
         }
       }
+      console.log('test: response: ', response);
+      console.log('test: init chat cookie: ', document.cookie);
       console.log('test: init chat response: ', response.data);
     });
   };
@@ -336,7 +380,7 @@ export const useMobileWhatsappSimulator = () => {
   const updateReduxStateForMessage = (rFor?: string): string => {
     const msgUUID = uuidv4();
     const msg = {
-      channel: simulatorInviteId,
+      channel: chatId,
       message: {
         waConfigId: 'zotok-mock',
         _id: msgUUID,
@@ -470,29 +514,9 @@ export const useMobileWhatsappSimulator = () => {
     setReplyData(null);
   };
 
-  // useEffect(() => {
-  //   if (simulatorInviteId && workspaceId) {
-  //     getCustomerDetailsReq({
-  //       workspaceId: workspaceId,
-  //       inviteId: simulatorInviteId,
-  //       includeCFA: false,
-  //       includeInactive: false,
-  //     });
-  //   }
-  // }, [simulatorInviteId, workspaceId]);
-
-  // useEffect(() => {
-  //   if (getCustomerDetailsRes?.isSuccess) {
-  //     setCustomer(getCustomerDetailsRes?.data);
-  //     getChannelDetailsByCustomer(
-  //       getCustomerDetailsRes?.data?.inviteId ?? '',
-  //       'C'
-  //     );
-  //     if (localhostPort) {
-  //       dispatch(updateLocalhostPort(localhostPort));
-  //     }
-  //   }
-  // }, [getCustomerDetailsRes, localhostPort]);
+  useEffect(() => {
+    if (workspaceId) initChatApiCall('Hi');
+  }, [workspaceId]);
 
   useEffect(() => {
     scrollToBottom();
