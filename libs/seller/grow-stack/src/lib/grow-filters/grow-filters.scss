@@ -37,7 +37,7 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 4px;
     }
   }
   &-right {
@@ -120,4 +120,14 @@
 .groups-filter-vertical-line {
   height: 20px;
   border-right: 1px solid #bfbfbf;
+}
+.gow-dashboard-filters-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #dd360c;
+  color: #fff;
+  width: 18px;
+  height: 18px;
 }

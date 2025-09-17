@@ -1,10 +1,8 @@
 import {
-  CustomerGroupMember,
   getWorkspaceId,
   useAppSelector,
   useLazyGetCustomerFunnelGroupsQuery,
   useUpdateCustomerFunnelGroupMutation,
-  useLazyGetGroupMembersQuery,
   CustomerGroupType,
   CustomerFunnelGroups,
   CustomerFunnelResponse,
@@ -12,10 +10,11 @@ import {
   useLazyGetConversationsQuery,
   ConversationPagination,
   useLazyGetAllMetricsQuery,
+  useGetFunnelGroupMembersMutation,
+  FunnelCustomerGroupMembers,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
-import { camelCase, capitalize, upperFirst } from 'lodash';
 
 export enum FunnelTypeEnum {
   MARKETING = 'MARKETING',
@@ -36,7 +35,7 @@ interface UseGrowDashboardViewProps {
 }
 
 interface GroupMembersData {
-  [groupId: string]: CustomerGroupMember[];
+  [groupId: string]: FunnelCustomerGroupMembers[];
 }
 
 interface GroupStateMetadata {
@@ -103,7 +102,7 @@ export const useGrowDashboardView = ({
     useUpdateCustomerFunnelGroupMutation();
   const [moveCustomerToDifferentGroup] = useMoveGroupMembersMutation();
   const [getMoreConversations] = useLazyGetConversationsQuery();
-  const [getGroupCustomerConversationsAPI] = useLazyGetGroupMembersQuery();
+  const [getGroupCustomerConversationsAPI] = useGetFunnelGroupMembersMutation();
   const [items, setItems] = useState<CustomerFunnelGroups[]>([]);
   const [remainingFunnelGroups, setRemainingFunnelGroups] = useState<
     RemainingFunnelGroups[]
@@ -167,16 +166,18 @@ export const useGrowDashboardView = ({
       try {
         const response = await getGroupCustomerConversationsAPI({
           groupId,
-          pageNo: pageNo || 1,
-          pageSize: pageSize || 20,
-          sellerWorkspaceId: workspaceId,
-          isConversation: true,
-          ...(appliedFilters.status === 'all'
-            ? {}
-            : { status: upperFirst(camelCase(appliedFilters.status)) }),
-          ...(appliedFilters.tagIds.length > 0
-            ? { tag: appliedFilters.tagIds?.[0] }
-            : {}),
+          params: {
+            pageNo: pageNo || 1,
+            pageSize: pageSize || 20,
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            pageNo: pageNo || 1,
+            pageSize: pageSize || 20,
+            status:
+              appliedFilters.status === 'all' ? [] : [appliedFilters.status],
+            tag: appliedFilters.tagIds,
+          },
         }).unwrap();
 
         setGroupMembersData((prev) => ({
@@ -651,7 +652,7 @@ export const useGrowDashboardView = ({
         isOpen: true,
         message:
           (error as any)?.data?.message ??
-          `Failed to move Customer ${customerData?.customerName ?? customerId}`,
+          `Failed to move Customer ${customerData?.companyName ?? customerId}`,
         type: 'failure',
       });
     }

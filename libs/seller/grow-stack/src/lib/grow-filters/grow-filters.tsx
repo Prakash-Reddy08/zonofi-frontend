@@ -179,7 +179,14 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             }}
           >
             <img src={SHARED_SVGS.UserIcon} alt="" width={16} />
-            Assign To <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            Assign To
+            {(appliedFilters?.teamMemberIds?.length || 0) > 0 ? (
+              <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
+                {appliedFilters?.teamMemberIds?.length}
+              </div>
+            ) : (
+              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            )}
           </div>
           {isTeamFilterOpen && (
             <OptionsDropdownWithSearch
@@ -210,7 +217,14 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             }}
           >
             <img src={SHARED_SVGS.TagBlackIcon} alt="" width={16} />
-            Tags <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            Tags
+            {(appliedFilters?.tagIds?.length || 0) > 0 ? (
+              <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
+                {appliedFilters?.tagIds?.length}
+              </div>
+            ) : (
+              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            )}
           </div>
           {isTagsFilterOpen && (
             <OptionsDropdownWithSearch
