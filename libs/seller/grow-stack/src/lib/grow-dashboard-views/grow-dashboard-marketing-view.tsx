@@ -180,7 +180,8 @@ export const GrowDashboardMarketingView: React.FC<
                               )}
                             </>
                           ))
-                        : 'No customers in this group yet. Move relevant customers to this group.'}
+                        : data?.description ||
+                          'No customers in this group yet. Move relevant customers to this group.'}
                     </div>
                   ) : (
                     <>

@@ -65,6 +65,7 @@ export interface CustomerFunnelGroups {
     open_conversations: number;
     closed_conversations: number;
   };
+  description?: string;
   customer_group_rules: {
     id: string;
     createdDate: string;
