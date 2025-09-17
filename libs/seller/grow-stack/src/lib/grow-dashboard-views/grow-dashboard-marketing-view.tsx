@@ -84,7 +84,10 @@ export const GrowDashboardMarketingView: React.FC<
     fetchGroups,
     setToastState,
     funnelsData,
+    addNewGroupAPIResponse,
   });
+
+  console.log('addGroupDrawer : ', addGroupDrawerData);
 
   if (!items.length) {
     return null;
@@ -145,6 +148,7 @@ export const GrowDashboardMarketingView: React.FC<
                         ? data?.customer_group_rules?.map((rules, index) => (
                             <>
                               <GetString
+                                key={rules?.id}
                                 text={`Customers with ${
                                   metricOptions?.metricNames?.find(
                                     (x) => x?.value === rules?.metricId
@@ -166,6 +170,7 @@ export const GrowDashboardMarketingView: React.FC<
                               {data?.customer_group_rules?.length !==
                                 index + 1 && (
                                 <GetString
+                                  key={rules?.id}
                                   text={rules.groupOperator}
                                   style={{ color: 'inherit' }}
                                   className="seller-font-size-regular"
@@ -203,6 +208,7 @@ export const GrowDashboardMarketingView: React.FC<
                           <div
                             className="grow-dashboard-load-more-btn"
                             onClick={() => loadMoreGroupMembers(data.id)}
+                            key={data?.id}
                           >
                             {groupMetadata[data.id]?.isFetchingNew ? (
                               <LoadingSpinner size={'small'} />

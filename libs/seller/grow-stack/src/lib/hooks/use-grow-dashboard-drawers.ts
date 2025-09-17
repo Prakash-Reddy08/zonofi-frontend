@@ -35,6 +35,7 @@ interface UseGrowDashboardDrawersProps {
       type: 'success' | 'failure';
     }>
   >;
+  addNewGroupAPIResponse?: any;
 }
 export const useGrowDashboardDrawers = ({
   funnelId,
@@ -42,6 +43,7 @@ export const useGrowDashboardDrawers = ({
   funnelsData,
   fetchGroups,
   setToastState,
+  addNewGroupAPIResponse,
 }: UseGrowDashboardDrawersProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -334,6 +336,13 @@ export const useGrowDashboardDrawers = ({
       });
     }
   }, [removeGroupRes]);
+
+  useEffect(() => {
+    if (addNewGroupAPIResponse?.isSuccess) {
+      setAddGroupDrawerData({ open: false, id: '' });
+    }
+  }, [addNewGroupAPIResponse]);
+
   return {
     createGroupDrawerState,
     setCreateGroupDrawerState,

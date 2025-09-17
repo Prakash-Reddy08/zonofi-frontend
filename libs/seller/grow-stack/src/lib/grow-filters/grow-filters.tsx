@@ -261,22 +261,36 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             Actions <img src={SHARED_SVGS.DownArrowBlue} alt="" width={16} />
           </div>
           {isActionsOpen && (
-            <div className="grow-dashboard-filters-right-actions-dropdown-content">
-              <div
-                className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
-                onClick={onAddGroup}
-              >
-                <img src={SHARED_SVGS.AddCircleIcon} alt="" />
-                Add Group
+            <>
+              <div className="grow-dashboard-filters-right-actions-dropdown-content">
+                <div
+                  className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
+                  onClick={() => {
+                    onAddGroup();
+                    setIsActionsOpen(false);
+                  }}
+                >
+                  <img src={SHARED_SVGS.AddCircleIcon} alt="" />
+                  Add Group
+                </div>
+                <div
+                  className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
+                  onClick={() => {
+                    onEditWorkflow();
+                    setIsActionsOpen(false);
+                  }}
+                >
+                  <img src={SHARED_SVGS.WorkFlow} alt="" />
+                  Edit Workflow
+                </div>
               </div>
               <div
-                className="grow-dashboard-filters-right-actions-dropdown-content-item primary-font-regular"
-                onClick={onEditWorkflow}
-              >
-                <img src={SHARED_SVGS.WorkFlow} alt="" />
-                Edit Workflow
-              </div>
-            </div>
+                className="grow-dashboard-filters-right-actions-dropdown-backdrop"
+                onClick={() => {
+                  setIsActionsOpen(false);
+                }}
+              />
+            </>
           )}
         </div>
       </div>
