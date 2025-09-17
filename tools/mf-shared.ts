@@ -1,6 +1,8 @@
 import { SharedFunction } from '@nx/module-federation';
 
-const ZonofiSharedLibs = [
+const EagerSingleton = ['react', 'react-dom'];
+const NotEagerSingleton = ['react-router-dom'];
+const NotEagerNotSingleton = [
   '@zonofi/common',
   '@zonofi/zo-components',
   '@zonofi/shared',
@@ -9,7 +11,13 @@ const ZonofiSharedLibs = [
 ];
 
 export const mfShared: SharedFunction = (libraryName, libraryConfig) => {
-  if (ZonofiSharedLibs.includes(libraryName))
+  if (EagerSingleton.includes(libraryName)) {
+    return { ...libraryConfig, eager: true, singleton: true };
+  }
+  if (NotEagerSingleton.includes(libraryName)) {
+    return { ...libraryConfig, eager: false, singleton: true };
+  }
+  if (NotEagerNotSingleton.includes(libraryName))
     return { ...libraryConfig, eager: false, singleton: false };
   return { ...libraryConfig, singleton: false };
 };

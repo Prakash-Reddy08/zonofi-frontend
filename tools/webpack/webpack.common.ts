@@ -52,13 +52,17 @@ export function applyCommonConfig(
 
   config.plugins = config.plugins || [];
 
-  const envObject = Object.keys(process.env).reduce(
-    (acc, key) => {
-      acc[key] = process.env[key];
-      return acc;
-    },
-    {} as Record<string, string>
-  );
+  const envObject = Object.keys(process.env)
+    .filter((k) => k !== 'NX_MF_DEV_REMOTES')
+    .reduce(
+      (acc, key) => {
+        if (typeof key === 'string') {
+          acc[key] = process.env[key] ?? '';
+        }
+        return acc;
+      },
+      {} as Record<string, string>
+    );
 
   config.plugins.push(
     new webpack.DefinePlugin({

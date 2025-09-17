@@ -70,7 +70,7 @@ export function applyProdConfig(
         // Show warning or error
         failOnError: true, // ❌ fail the build on circular deps
         // Include warnings in webpack output
-        onDetected({ paths, compilation }) {
+        onDetected({ paths, compilation }: { paths: any; compilation: any }) {
           compilation.errors.push(
             new Error(`Circular dependency detected:\n${paths.join(' -> ')}`)
           );

@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { NewSwitchTabs, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { BulkImports } from '../BulkImports';
+import { BulkImports } from '../BulkImports/BulkImportedHistory';
 import { ERPDataSync } from '../ERPDataSync/erp-data-sync';
 import { useLocation } from 'react-router-dom';
 import { AppsIntegration } from '../apps-integration/apps-integration';
@@ -15,7 +15,7 @@ import {
   availableIntegrationApps,
   IntegrationDetail,
 } from '@zonofi/seller-erp-stack';
-import './index.scss';
+import './import-settings.scss';
 
 const defaultTabs = [
   {

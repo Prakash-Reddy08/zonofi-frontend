@@ -23,7 +23,7 @@ export default composePlugins(
 
     const gtmContainerId = process.env.GTM_CONTAINER_ID;
 
-    let x = applyDevConfig(config, 'seller', {
+    return applyDevConfig(config, 'seller', {
       aliases: {
         'pdfjs-dist/build/pdf.worker.min.js': require.resolve(
           'pdfjs-dist/build/pdf.worker.min.js'
@@ -38,9 +38,5 @@ export default composePlugins(
       // outputEnvironment: { module: true, dynamicImport: true },
       // output: { publicPath: 'auto' },
     });
-
-    console.log('config: ', x);
-
-    return x;
   }
 );

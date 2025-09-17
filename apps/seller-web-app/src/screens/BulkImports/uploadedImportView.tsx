@@ -1,10 +1,5 @@
-import React, { useContext, useEffect, useMemo } from 'react';
-import {
-  ThemeContext,
-  AllInclusiveTable,
-  TableSkeleton,
-  ALL_ROUTES,
-} from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { ThemeContext, AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
   CustomHeader,
