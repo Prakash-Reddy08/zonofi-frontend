@@ -317,6 +317,7 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
       selectedCustomers.length > 0;
     const body: UpdateMessageBotSettingRequest['body'] = {
       name: botName,
+      ...(selectedIntent ? { intent: selectedIntent } : {}),
       settings: {
         whatsApp: {
           ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings?.whatsApp ??
