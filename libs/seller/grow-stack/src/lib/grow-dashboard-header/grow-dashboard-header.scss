@@ -11,6 +11,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+
     &-tabs {
       display: flex;
       background-color: #fff;
@@ -20,7 +21,7 @@
 
     &-tab {
       padding: 6px 2px;
-      width: 100px;
+      width: 110px;
       font-size: 14px;
       text-align: center;
       display: flex;
@@ -80,8 +81,16 @@
   }
 
   &-settings {
+    display: flex;
     position: relative;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
+    opacity: 0;
+
+    &.show {
+      opacity: 1;
+    }
 
     &-button {
       fill: black;
@@ -104,7 +113,11 @@
     min-width: 255px;
     position: absolute;
     left: 0;
+    box-shadow: 0 10px 15px 0 rgba(0, 0, 0, 0.1),
+      0 4px 6px 0 rgba(0, 0, 0, 0.05);
     z-index: 999;
+    top: 22px;
+    opacity: 1 !important;
 
     &-header {
       display: flex;

@@ -14,6 +14,7 @@ import {
   GroupCustomerMetadata,
   RemainingFunnelGroups,
 } from '../hooks/use-grow-dashboard-view';
+import { camelCase, startCase } from 'lodash';
 
 interface GrowDashboardCustomerCardProps {
   data: FunnelCustomerGroupMembers;
@@ -110,10 +111,10 @@ export const GrowDashboardCustomerCard: React.FC<
                 >
                   <ZoAvatar
                     title={data?.name || ''}
-                    variant={AvatarSizeVariants.LARGE}
+                    variant={AvatarSizeVariants.MEDIUM}
                   />
                   <div className="font-14-bold-tertiary grow-dashboard-customer-card-top-channel-details-left-name seller-font-size-regular">
-                    {data?.name || ''}
+                    {startCase(camelCase(data?.name)) || ''}
                   </div>
                 </div>
                 {!isAutomatedGroup && (
@@ -163,7 +164,7 @@ export const GrowDashboardCustomerCard: React.FC<
                         lastMessagedAt={conversation?.lastMessageAt || ''}
                       />
                       {conversationIndex !==
-                        data?.conversations?.data?.length - 1 && (
+                        data?.conversations?.data?.length && (
                         <div className="grow-dashboard-customer-card-bottom-divider" />
                       )}
                     </>
@@ -189,7 +190,7 @@ export const GrowDashboardCustomerCard: React.FC<
                     });
                   }}
                 >
-                  <img src={SHARED_SVGS.ArrowDownBlue} width={12} alt="" />
+                  <img src={SHARED_SVGS.ArrowDownBlue} width={20} alt="" />
                   Show More
                 </div>
               ) : groupCustomerMetadata?.[groupId || ''][data.customerId]

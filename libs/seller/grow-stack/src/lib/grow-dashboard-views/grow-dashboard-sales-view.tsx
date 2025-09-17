@@ -208,16 +208,16 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                         groupMetadata[data.id]?.pageNo <
                           (groupMetadata[data.id]?.totalPages || 0) && (
                           <div
-                            className="grow-dashboard-load-more-btn"
+                            className="grow-dashboard-load-more-btn seller-font-size-semibold primary-font-semibold"
                             onClick={() => loadMoreGroupMembers(data.id)}
                           >
                             {groupMetadata[data.id]?.isFetchingNew ? (
                               <LoadingSpinner size={'small'} />
                             ) : (
-                              `Load more... (${
+                              `Load ${
                                 (groupMetadata[data.id]?.totalCount || 0) -
                                 (groupMetadata[data.id]?.endRecord || 0)
-                              } remaining)`
+                              } more`
                             )}
                           </div>
                         )}
