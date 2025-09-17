@@ -8,19 +8,20 @@ import {
   GrowDashboardInitView,
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
-import { LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
 import { ZoToast } from '@zonofi/zo-components';
 
 export const GrowDashboard: React.FC = () => {
   const {
     activeTabId,
     setActiveTabId,
+    activeTabName,
+    setActiveTabName,
     salesId,
     marketingId,
     conversationId,
     getCustomerFunnelAPIResponse,
     tabs,
-    setTabs,
     toastState,
     setToastState,
     onDragEnd,
@@ -47,13 +48,15 @@ export const GrowDashboard: React.FC = () => {
           <GrowDashboardHeader
             activeTabId={activeTabId}
             setActiveTabId={setActiveTabId}
+            setActiveTabName={setActiveTabName}
             tabs={tabs}
             onDragEnd={onDragEnd}
           />
-          <div className="divider" />
+          {/* <div className="divider" /> */}
           {activeTabId === salesId ? (
             <GrowDashboardSalesView
               id={salesId}
+              currentTab={activeTabName}
               funnelsData={
                 getCustomerFunnelAPIResponse?.data?.data?.funnels || []
               }
@@ -62,6 +65,7 @@ export const GrowDashboard: React.FC = () => {
           ) : activeTabId === marketingId ? (
             <GrowDashboardMarketingView
               id={marketingId}
+              currentTab={activeTabName}
               funnelsData={
                 getCustomerFunnelAPIResponse?.data?.data?.funnels || []
               }
@@ -80,6 +84,13 @@ export const GrowDashboard: React.FC = () => {
         displayToast={toastState.isOpen}
         type={toastState.type}
         toastTime={3}
+        startAdornment={
+          toastState.type === 'success' ? (
+            <SHARED_SVGS.VerificationSuccess />
+          ) : (
+            <SHARED_SVGS.ErrorIconRed />
+          )
+        }
       />
     </div>
   );

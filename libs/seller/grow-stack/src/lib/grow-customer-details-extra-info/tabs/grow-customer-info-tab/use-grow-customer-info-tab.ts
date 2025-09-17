@@ -30,20 +30,6 @@ export const useGrowCustomerInfoTab = ({
         name: 'distributorCode',
         disabled: true,
       },
-      // {
-      //   label: 'Language',
-      //   value: customerData?.languageCode
-      //     ? customerData.languageCode === 'en'
-      //       ? 'English'
-      //       : 'Hindi'
-      //     : '-' || '',
-      //   name: 'languageCode',
-      // },
-      {
-        label: 'Source',
-        value: customerData?.importSource || '',
-        name: 'importSource',
-      },
       {
         label: 'GST Number',
         value: customerData?.gstin || '',
@@ -58,11 +44,13 @@ export const useGrowCustomerInfoTab = ({
         label: 'Credit Limit',
         value: customerData?.grossCreditLimit || '',
         name: 'grossCreditLimit',
+        type: 'number',
       },
       {
         label: 'Credit Days',
         value: customerData?.creditLimitPeriod || '',
         name: 'creditLimitPeriod',
+        type: 'number',
       },
     ],
     [customerData]

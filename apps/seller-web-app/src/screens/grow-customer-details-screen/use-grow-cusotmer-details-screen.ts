@@ -4,8 +4,10 @@ import { ALL_ROUTES } from '@zonofi/shared';
 import {
   CreateCustomerRequest,
   CustomerSearchResponse,
+  MultiToastType,
   dispatch,
   getWorkspaceId,
+  updateActionToastData,
   updateWaConfig,
   useAppSelector,
   useInActiveCustomerMutation,
@@ -15,6 +17,7 @@ import {
   useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { isEmpty } from 'lodash';
 
 export const useGrowCustomerDetailsScreen = () => {
   const navigate = useNavigate();
@@ -24,11 +27,16 @@ export const useGrowCustomerDetailsScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [customerData, setCustomerData] = useState<CustomerSearchResponse>();
-
   const [conversationId, setConversationId] = useState<string>('');
-
   const [showCustomerConversations, setShowCustomerConversations] =
     useState<boolean>(false);
+  const [selectedSegments, setSelectedSegments] = useState<string[]>([]);
+  const [selectedRoutes, setSelectedRoutes] = useState<string[]>([]);
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
+
+  const [tab, setTab] = useState<number>(0);
 
   const [getCustomerDetailsAPI, getCustomerDetailsAPIResponse] =
     useLazySearchCustomerQuery();
@@ -36,10 +44,42 @@ export const useGrowCustomerDetailsScreen = () => {
     useOrgsUpdateCustomersMutation();
   const [toggleCustomerStatusAPI, toggleCustomerStatusAPIResponse] =
     useInActiveCustomerMutation();
-
   const [getWaConfig, getWaConfigResponse] = useLazyGetWhatsappConfigQuery();
 
+  const handleAddSegment = () => {
+    setSegmentDrawerType?.('assign');
+    setTab?.(1);
+  };
+
+  const handleAddRoutes = () => {
+    setSegmentDrawerType?.('assign');
+    setTab?.(0);
+  };
+
+  const handleRemoveSegment = () => {
+    setSegmentDrawerType?.('remove');
+    setTab?.(1);
+  };
+
+  const handleRemoveRoutes = () => {
+    setSegmentDrawerType?.('remove');
+    setTab?.(0);
+  };
+
+  const onCloseSegmentDrawer = () => {
+    setSegmentDrawerType?.(null);
+    setTab?.(0);
+  };
+
   const onSave = () => {
+    let physicalAddress = { ...customerData?.physicalAddress };
+
+    // Object.keys(customerData?.physicalAddress)?.forEach((key) => {
+    //   if (customerData?.physicalAddress[key]) {
+    //     physicalAddress[key] = customerData?.physicalAddress[key];
+    //   }
+    // });
+
     let updatedCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: customerData?.invite?.phone,
@@ -50,15 +90,28 @@ export const useGrowCustomerDetailsScreen = () => {
         telephone: customerData?.telephone,
         email: customerData?.email,
         customerCode: customerData?.distributorCode,
-        physicalAddress: customerData?.physicalAddress || {},
+        physicalAddress:
+          Object.keys(physicalAddress)?.length !== 0
+            ? physicalAddress
+            : undefined,
         shippingAddress: customerData?.shippingAddress,
         postalCode: customerData?.postalCode,
         languageCode: customerData?.languageCode,
         countryId: customerData?.countryId,
         cityName: customerData?.cityName,
         city: customerData?.city,
+        gstin: customerData?.gstin,
+        CSTNumber: customerData?.CSTNumber,
+        grossCreditLimit: !isEmpty(customerData?.grossCreditLimit)
+          ? Number(customerData?.grossCreditLimit)
+          : undefined,
+        creditLimitPeriod: !isEmpty(customerData?.creditLimitPeriod)
+          ? Number(customerData?.creditLimitPeriod)
+          : undefined,
       },
     };
+
+    console.log('updatedCustomer: ', updatedCustomer);
 
     updateCustomerAPI({
       workspaceId: workspaceId,
@@ -91,7 +144,7 @@ export const useGrowCustomerDetailsScreen = () => {
             ...prevData,
             physicalAddress: {
               ...prevData?.physicalAddress,
-              [key]: val?.length !== 0 ? val : undefined,
+              [key]: val?.length !== 0 ? val : '',
             },
           };
           if (Object?.keys(x?.physicalAddress)?.length === 0) {
@@ -171,6 +224,18 @@ export const useGrowCustomerDetailsScreen = () => {
   useEffect(() => {
     if (getCustomerDetailsAPIResponse?.isSuccess) {
       setCustomerData(getCustomerDetailsAPIResponse?.data);
+      const segmentIds = getCustomerDetailsAPIResponse?.data?.segments?.map(
+        (item: any) => item?.id
+      );
+      const routeIds = getCustomerDetailsAPIResponse?.data?.routes?.map(
+        (item: any) => item?.id
+      );
+      console.log('selectedSegmentIds : ', {
+        segmentIds,
+        routeIds,
+      });
+      setSelectedRoutes([...routeIds]);
+      setSelectedSegments([...segmentIds]);
     }
   }, [getCustomerDetailsAPIResponse]);
 
@@ -182,6 +247,22 @@ export const useGrowCustomerDetailsScreen = () => {
       callCustomerDetails();
     }
   }, [updateCustomerAPIResponse, toggleCustomerStatusAPIResponse]);
+
+  useEffect(() => {
+    if (updateCustomerAPIResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Failed to updated customer details',
+          description: `${
+            (updateCustomerAPIResponse?.error as any)?.data?.message ||
+            'Something went wrong!'
+          }`,
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [updateCustomerAPIResponse]);
 
   return {
     onBack,
@@ -197,5 +278,16 @@ export const useGrowCustomerDetailsScreen = () => {
     setShowCustomerConversations,
     setConversationId,
     setShippingAddressSameAsPhysical,
+    refreshCustomerData: callCustomerDetails,
+    segmentDrawerType,
+    tab,
+    setTab,
+    onAddSegment: handleAddSegment,
+    onAddRoutes: handleAddRoutes,
+    onRemoveSegment: handleRemoveSegment,
+    onRemoveRoute: handleRemoveRoutes,
+    onCloseSegmentDrawer,
+    selectedRoutes,
+    selectedSegments,
   };
 };

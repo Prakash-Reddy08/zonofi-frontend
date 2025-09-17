@@ -5,6 +5,7 @@ import { ZoButton } from '@zonofi/zo-components';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useInitialzeFunnelMutation } from '@zonofi/seller-rtk-store';
 import GrowDashboardInitViewData from './grow-dashboard-init-view-data';
+import { ZoToast } from '@zonofi/zo-components';
 
 interface GrowDashboardInitViewProps {
   initalizeFunnels: () => void;
@@ -20,6 +21,16 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
   const [popupStep, setPopupStep] = useState<'funnels' | 'loading' | 'success'>(
     'funnels'
   );
+
+  const [toastState, setToastState] = useState<{
+    message: string;
+    type: 'success' | 'failure' | undefined;
+    isOpen: boolean;
+  }>({
+    message: '',
+    type: 'success',
+    isOpen: false,
+  });
 
   const handleOpenPopup = () => {
     setOpenPopup(true);
@@ -38,6 +49,11 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
     } else if (initalizeFunnelsAPIResponse.isSuccess) {
       timer = setTimeout(() => {
         setPopupStep('success');
+        setToastState({
+          message: 'Default ZoGrow board funnel sequence saved successfully!',
+          type: 'success',
+          isOpen: true,
+        });
       }, 5000);
     } else if (initalizeFunnelsAPIResponse.isError) {
       setPopupStep('funnels');
@@ -65,7 +81,6 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
         </div>
       </div>
       <div className="defaultFunnelSec">
-        {/* <img className="bgImg" src={SHARED_PNGS.GrowDashboardInitViewBgImage} /> */}
         <GrowDashboardInitViewData />
         <div className="setUpYourFunnel">
           <div className="dataSection">
@@ -100,24 +115,32 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
           <div className={`popup-content ${popupStep}`}>
             {popupStep === 'funnels' && (
               <>
+                <button className="popup-close-btn" onClick={handleClosePopup}>
+                  <img
+                    src={SHARED_SVGS.CloseIconNew}
+                    alt="Close popup"
+                    width={20}
+                    height={20}
+                  />
+                </button>
                 <h2 className="popup-title">Setup Default Funnels</h2>
                 <ul className="popup-list">
                   {[
                     {
                       title: 'Marketing',
-                      desc: 'Organize and reorder your funnels to match the way your team works.',
+                      desc: 'Manage prospects and leads who haven’t placed orders yet. This funnel can also include discussions with potential or irrelevant customers grouped for better tracking.',
                       icon: SHARED_SVGS.MarketingFunelIcon,
                       className: 'popup-marketing',
                     },
                     {
                       title: 'Sales',
-                      desc: 'Organize and reorder your funnels to match the way your team works.',
+                      desc: 'Organize your actual customers, who are automatically grouped as Active, To-be Inactive, or Dormant based on their ordering activity and defined rules.',
                       icon: SHARED_SVGS.SalesFunelIcon,
                       className: 'popup-sales',
                     },
                     {
                       title: 'Conversations',
-                      desc: 'Organize and reorder your funnels to match the way your team works.',
+                      desc: 'Track all customer conversations, from new to existing, including those at risk of being lost. Each customer’s interactions are grouped and refreshed daily in 24-hour periods.',
                       icon: SHARED_SVGS.ConversationsFunelIcon,
                       className: 'popup-conversations',
                     },
@@ -146,7 +169,7 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
                     variant="primary"
                     size="medium"
                     shape="squared"
-                    label="Ok, Got it"
+                    label="Get Started"
                     onClick={initalizeFunnels}
                     className="okGotit"
                     style={{ width: '370px', fontWeight: 500 }}
@@ -167,16 +190,15 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
                 </span>
                 <span className="contentSec">
                   <span className="popup-status-title primary-font-bold">
-                    Your ZoGrow Board is getting ready…
+                    Preparing your ZoGrow Board…
                   </span>
                   <span className="popup-status-desc">
-                    We're analyzing and fetching customer data from your manual
-                    groups. Once the data is processed, your automatic groups
-                    will be populated.
+                    We’re analysing your groups and fetching customer data to
+                    get your ZoGrow Board ready. Please hold on..
                   </span>
-                  <span className="popup-status-note">
+                  {/* <span className="popup-status-note">
                     Note: ZoGrow data is updated automatically twice a day.
-                  </span>
+                  </span> */}
                 </span>
               </div>
             )}
@@ -192,15 +214,14 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
                 </span>
                 <span className="contentSec">
                   <span className="popup-status-title primary-font-bold">
-                    Your ZoGrow Board is getting ready…
+                    Your ZoGrow Board is ready!
                   </span>
                   <span className="popup-status-desc">
-                    We're analyzing and fetching customer data from your manual
-                    groups. Once the data is processed, your automatic groups
-                    will be populated.
+                    Customer data has been processed, and your automatic groups
+                    are now available. You can start exploring them right away.
                   </span>
                   <span className="popup-status-note">
-                    Note: ZoGrow data is updated automatically twice a day.
+                    Note: ZoGrow data updates automatically twice a day.
                   </span>
                 </span>
                 <ZoButton
@@ -220,6 +241,13 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
           </div>
         </div>
       )}
+      <ZoToast
+        toastMessage={toastState.message}
+        displayToast={toastState.isOpen}
+        type={toastState.type}
+        toastTime={3}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };

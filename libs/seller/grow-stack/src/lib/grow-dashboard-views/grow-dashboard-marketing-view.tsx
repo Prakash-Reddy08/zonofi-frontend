@@ -24,6 +24,7 @@ import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
 interface GrowDashboardMarketingViewProps {
   id: string;
+  currentTab: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
   setToastState: React.Dispatch<
     React.SetStateAction<{
@@ -36,7 +37,7 @@ interface GrowDashboardMarketingViewProps {
 
 export const GrowDashboardMarketingView: React.FC<
   GrowDashboardMarketingViewProps
-> = ({ id, funnelsData, setToastState }) => {
+> = ({ id, currentTab, funnelsData, setToastState }) => {
   const {
     getGroupAPIResponse,
     items,
@@ -53,6 +54,8 @@ export const GrowDashboardMarketingView: React.FC<
     onMoveCustomerToDifferentGroup,
     metricOptions,
     getMetricOperator,
+    appliedFilters,
+    setAppliedFilters,
   } = useGrowDashboardView({
     funnelId: id,
     funnelType: FunnelTypeEnum.MARKETING,
@@ -82,7 +85,10 @@ export const GrowDashboardMarketingView: React.FC<
     fetchGroups,
     setToastState,
     funnelsData,
+    addNewGroupAPIResponse,
   });
+
+  console.log('funnelId : ', id);
 
   if (!items.length) {
     return null;
@@ -110,6 +116,8 @@ export const GrowDashboardMarketingView: React.FC<
             id: '',
           });
         }}
+        appliedFilters={appliedFilters}
+        setAppliedFilters={setAppliedFilters}
       />
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="groups" type="GROUP" direction="horizontal">
@@ -121,7 +129,7 @@ export const GrowDashboardMarketingView: React.FC<
             >
               {items?.map((data, index) => (
                 <GrowDashboardGroupContainer
-                  key={data.id}
+                  key={`${data.id}-container`}
                   id={data.id}
                   categoryName={data?.name}
                   index={index}
@@ -136,10 +144,12 @@ export const GrowDashboardMarketingView: React.FC<
                   ) : groupMembersData[data.id]?.length === 0 ? (
                     <div className="grow-dashboard-category-empty-state primary-font-regular seller-font-size-medium">
                       <img src={SHARED_SVGS.InfoIcon} alt="" />
-                      {data.group_type === 'automatic'
+                      {data.group_type === 'automatic' &&
+                      data?.customer_group_rules?.length > 0
                         ? data?.customer_group_rules?.map((rules, index) => (
                             <>
                               <GetString
+                                key={`${rules?.id}-info`}
                                 text={`Customers with ${
                                   metricOptions?.metricNames?.find(
                                     (x) => x?.value === rules?.metricId
@@ -156,26 +166,29 @@ export const GrowDashboardMarketingView: React.FC<
                                       : ''
                                 }`}
                                 style={{ color: 'inherit' }}
-                                className="seller-font-size-regular"
+                                className="seller-font-size-medium"
+                                fontSize="unset"
                               />
                               {data?.customer_group_rules?.length !==
                                 index + 1 && (
                                 <GetString
+                                  key={`${rules?.id}-groupOperator`}
                                   text={rules.groupOperator}
                                   style={{ color: 'inherit' }}
-                                  className="seller-font-size-regular"
+                                  className="seller-font-size-medium"
                                 />
                               )}
                             </>
                           ))
-                        : 'No customers in this group yet. Move relevant customers to this group.'}
+                        : data?.description ||
+                          'No customers in this group yet. Move relevant customers to this group.'}
                     </div>
                   ) : (
                     <>
                       {(groupMembersData[data.id] || [])?.map(
                         (customerData, index) => (
                           <GrowDashboardCustomerCard
-                            key={customerData.id}
+                            key={`${customerData.id}-card`}
                             data={customerData}
                             index={index}
                             groupsData={
@@ -198,6 +211,7 @@ export const GrowDashboardMarketingView: React.FC<
                           <div
                             className="grow-dashboard-load-more-btn"
                             onClick={() => loadMoreGroupMembers(data.id)}
+                            key={`${data?.id}-pagination`}
                           >
                             {groupMetadata[data.id]?.isFetchingNew ? (
                               <LoadingSpinner size={'small'} />
@@ -282,6 +296,7 @@ export const GrowDashboardMarketingView: React.FC<
             setAddGroupDrawerData({ open: false, id: '' });
           }}
           funnelId={id}
+          funnelName={currentTab}
           onCreateGroup={onCreateNewGroup}
           onAddGroup={onAddGroup}
           addNewGroupAPIResponse={addNewGroupAPIResponse}

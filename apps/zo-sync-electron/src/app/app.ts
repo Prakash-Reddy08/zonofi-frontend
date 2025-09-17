@@ -207,7 +207,7 @@ export default class App {
     const menu = Menu.buildFromTemplate(menuTemplate);
 
     // Set the menu for the application
-    // Menu.setApplicationMenu(menu);
+    Menu.setApplicationMenu(menu);
     App.mainWindow.setMenu(menu);
 
     // Debug: Log menu creation

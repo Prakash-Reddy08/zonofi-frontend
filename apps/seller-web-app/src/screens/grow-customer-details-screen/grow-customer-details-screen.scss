@@ -5,6 +5,15 @@
   margin: 8px 10px;
   overflow: hidden;
 
+  &-tab {
+    text-transform: none !important;
+    min-height: 60px !important;
+  }
+
+  &-flex-gap {
+    display: flex;
+  }
+
   &-upper-case {
     text-transform: uppercase;
   }
@@ -19,6 +28,43 @@
 
   &-span-black {
     color: #000;
+  }
+
+  &-autocomplete-option {
+    display: flex;
+    align-items: center;
+
+    img {
+      margin-right: 4px;
+    }
+
+    &-label {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+  }
+
+  &-popup-trigger {
+    padding: 4px 8px;
+    background-color: #f0f0f0;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  &-popup {
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    margin: 4px;
+    gap: 4px;
+
+    div {
+      padding: 4px 8px;
+      background-color: #f0f0f0;
+      border-radius: 4px;
+    }
   }
 
   &-container {
@@ -130,10 +176,19 @@
       gap: 10px;
       flex: 1;
 
-      div {
+      svg {
+        cursor: pointer;
+      }
+
+      &-container {
         display: flex;
         padding: 3px 0;
         align-items: center;
+      }
+
+      &-input:disabled {
+        border: none;
+        opacity: 0.8;
       }
 
       &-input {
@@ -144,7 +199,7 @@
       }
 
       &-span {
-        width: 150px;
+        width: 125px;
       }
     }
 
@@ -227,7 +282,7 @@
 
     &-group {
       background-color: #f0f0f0;
-      padding: 10px 35px;
+      padding: 10px 30px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -235,6 +290,7 @@
       position: relative;
       padding-right: 15px;
       cursor: pointer;
+      gap: 6px;
 
       &-active {
         background-color: #32a7e8;
