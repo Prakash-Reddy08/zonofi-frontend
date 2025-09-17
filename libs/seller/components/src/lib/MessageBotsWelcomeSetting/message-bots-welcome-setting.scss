@@ -144,7 +144,14 @@
   width: 100%;
   font-family: -apple-system, BlinkMacSystemFont, 'Seogoe-UI-VF', Roboto, Oxygen,
     Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-
+  &-endAdornment {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    &:hover{
+      cursor: pointer;
+    }
+  }
   &__input-container {
     position: absolute;
     z-index: 100;

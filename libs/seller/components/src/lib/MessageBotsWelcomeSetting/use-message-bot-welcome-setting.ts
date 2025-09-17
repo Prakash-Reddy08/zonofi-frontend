@@ -58,10 +58,6 @@ export const useMessageBotWelcomeSetting = () => {
         label: 'unknown',
         value: 'unknown',
       },
-      {
-        label: 'others',
-        value: 'others',
-      },
     ],
     []
   );
