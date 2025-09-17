@@ -233,6 +233,7 @@ const Input = ({
       type={type}
       disabled={disabled}
       maxLength={maxLength}
+      placeholder="-"
       onChange={(e) => setVal(e?.target?.value)}
       onBlur={(e) => onBlur(name, e?.target?.value)}
       className="primary-font-regular seller-font-size-regular  grow-customer-details-info-column-input"

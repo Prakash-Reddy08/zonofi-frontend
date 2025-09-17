@@ -85,7 +85,7 @@ export const AutoCompleteInput: React.FC<{
             className="primary-font-regular"
             style={{
               margin: 8,
-              padding: '8px 6px',
+              padding: '8px 4px',
               display: 'flex',
               alignItems: 'center',
               backgroundColor: selected ? '#f8f8f8ff' : '#fff',
@@ -98,7 +98,6 @@ export const AutoCompleteInput: React.FC<{
             <Checkbox
               icon={icon}
               checkedIcon={checkedIcon}
-              style={{ marginRight: 1 }}
               checked={selected}
             />
             <div className="grow-customer-details-autocomplete-option">
