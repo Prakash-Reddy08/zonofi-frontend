@@ -220,7 +220,7 @@ export const GrowDashboardMarketingView: React.FC<
               ))}
               {provided.placeholder}
               <div
-                className="grow-dashboard-categories-container-add-group"
+                className="grow-dashboard-categories-container-add-group primary-font-semibold seller-font-size-medium"
                 onClick={() => {
                   setAddGroupDrawerData({
                     open: true,
