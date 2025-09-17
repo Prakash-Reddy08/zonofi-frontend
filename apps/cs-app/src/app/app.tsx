@@ -2,10 +2,6 @@ import {
   dispatch,
   persistor,
   store,
-  updateRefreshToken,
-  updateToken,
-  updateCurrentChannel,
-  updateSimulatorInviteId,
   updateWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 
@@ -63,32 +59,22 @@ const Simulator = () => {
   }, [urlParams, hashParams, parentParams, isInIframe, getParam, getAllParams]);
 
   const workspaceId = urlParams?.workspaceId;
-  const channelId = urlParams?.channelId;
-  const inviteId = urlParams?.inviteId;
-  const userId = urlParams?.userId;
-  const token = urlParams?.token;
-  const refreshToken = urlParams?.refreshToken;
   const config = urlParams?.config;
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
-    userId: userId || 'unknown-web-user',
+    userId: 'unknown-web-user',
     suppressLeaveEvents: true,
     // logVerbosity: true,
   });
 
   useEffect(() => {
-    console.log('test: params: ', token, inviteId, refreshToken, workspaceId);
-    if (token) {
-      dispatch(updateToken(token));
-      dispatch(updateRefreshToken(refreshToken));
-      dispatch(updateCurrentChannel(channelId));
-      dispatch(updateSimulatorInviteId(inviteId));
+    if (workspaceId) {
       dispatch(updateWorkspaceId(workspaceId || ''));
     }
-  }, [token]);
+  }, [workspaceId]);
 
   return (
     <PubNubProvider client={pubnub}>
