@@ -94,7 +94,12 @@ const DraggableMenuItem = ({
               onClick: () => setIsOpen(true),
             }}
             endAdornment={
-              <div style={{ display: 'flex', flexDirection: 'row', gap: 8 }}>
+              <div
+                className="message-bot-welcome-menu-endAdornment"
+                onClick={() => {
+                  setIsOpen(!isOpen);
+                }}
+              >
                 <div style={{ color: '#8c8c8c' }}>
                   {item?.title?.[selectedLanguage]?.length}/24
                 </div>
@@ -104,9 +109,8 @@ const DraggableMenuItem = ({
                       ? SHARED_SVGS?.SelectArrowDown
                       : SHARED_SVGS?.SelectArrowUp
                   }
-                  onClick={() => {
-                    setIsOpen(!isOpen);
-                  }}
+                  width={22}
+                  height={22}
                   alt="menu-options"
                 />
               </div>
@@ -155,7 +159,6 @@ const DraggableMenuItem = ({
             </div>
           }
         />
-        {}
       </div>
       <div>
         <SHARED_SVGS.DeleteIcon
@@ -196,8 +199,11 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     selectedIntent,
     setSelectIntent,
   } = useMessageBotWelcomeSetting();
-
-  console.log(isPlatForm, 'return the isPlatForm');
+  const [messageIsOpen, setMessageIsOpen] = React.useState(false);
+  const messageDropDownRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.message-bot-welcome-menu')) return;
+    setMessageIsOpen(false);
+  });
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -218,8 +224,6 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
       setSelectedOptions(arrayMove(selectedOptions, oldIndex, newIndex));
     }
   };
-
-  console.log('selectedOptions: ', selectedOptions);
 
   return (
     <div className="message-bots-welcome-setting primary-font-regular">
@@ -320,15 +324,56 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                             Choose a message intent type.
                           </div>
                         </div>
-                        <ZoSelect
-                          placeholder="Select Intent"
-                          onBlur={() => {}}
-                          options={intentOptions}
-                          value={selectedIntent}
-                          onSelectValue={(val) => {
-                            setSelectIntent(val);
-                          }}
-                        />
+                        <div className="message-bots-welcome-setting-body-menu-item-inputs">
+                          <div
+                            className="message-bot-welcome-menu"
+                            ref={messageDropDownRef}
+                          >
+                            <ZoInputText
+                              name="menu-option-title"
+                              onBlur={() => {}}
+                              inputFieldProps={{
+                                name: 'Name',
+                                value: selectedIntent,
+                                onChange: (e) => {
+                                  setSelectIntent(e?.target.value);
+                                },
+                                onClick: () => setMessageIsOpen(true),
+                              }}
+                              endAdornment={
+                                <div className="message-bot-welcome-menu-endAdornment">
+                                  <img
+                                    src={
+                                      messageIsOpen
+                                        ? SHARED_SVGS?.SelectArrowDown
+                                        : SHARED_SVGS?.SelectArrowUp
+                                    }
+                                    onClick={() => {
+                                      setMessageIsOpen(!messageIsOpen);
+                                    }}
+                                    alt="menu-options"
+                                  />
+                                </div>
+                              }
+                            />
+                            {messageIsOpen && (
+                              <div className="message-bot-welcome-menu__input-container">
+                                {intentOptions?.map((each) => (
+                                  <div
+                                    className="message-bot-welcome-menu__input-container-each"
+                                    onClick={() => {
+                                      setSelectIntent(each?.value);
+                                    }}
+                                  >
+                                    <span className="primary-font-regular">
+                                      {each?.value}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>

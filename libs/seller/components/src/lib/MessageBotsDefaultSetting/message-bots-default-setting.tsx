@@ -15,6 +15,7 @@ import {
   globalStyles,
   SearchableDropdown,
   SHARED_SVGS,
+  useOuterClick,
 } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
@@ -220,6 +221,11 @@ export const MessageBotsDefaultSetting: React.FC = () => {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+  const [messageIsOpen, setMessageIsOpen] = React.useState(false);
+  const messageDropDownRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.message-bot-welcome-menu')) return;
+    setMessageIsOpen(false);
+  });
 
   return (
     <>
@@ -273,7 +279,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
 
               <div
                 className="message-bot-welcome-setting-top-container-language-top"
-                style={{ marginTop: 24 }}
+                style={{ marginTop: 16 }}
               >
                 <div className="message-bot-welcome-setting-top-container-language-top-container">
                   <div className="primary-font-semibold seller-font-size-medium">
@@ -283,15 +289,58 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                     Choose a message intent type.
                   </div>
                 </div>
-                <ZoSelect
-                  placeholder="Select Intent"
-                  onBlur={() => {}}
-                  options={intentOptions}
-                  value={selectedIntent}
-                  onSelectValue={(val) => {
-                    setSelectIntent(val);
-                  }}
-                />
+                <div className="message-bots-welcome-setting-body-menu-item-inputs">
+                  <div
+                    className="message-bot-welcome-menu"
+                    ref={messageDropDownRef}
+                  >
+                    <ZoInputText
+                      name="bot-intent"
+                      onBlur={() => {}}
+                      placeholder="Enter custom intent"
+                      inputFieldProps={{
+                        name: 'Name',
+                        autoComplete: 'off',
+                        value: selectedIntent,
+                        onChange: (e) => {
+                          setSelectIntent(e?.target.value);
+                        },
+                        onClick: () => setMessageIsOpen(true),
+                      }}
+                      endAdornment={
+                        <div className="message-bot-welcome-menu-endAdornment">
+                          <img
+                            src={
+                              messageIsOpen
+                                ? SHARED_SVGS?.SelectArrowDown
+                                : SHARED_SVGS?.SelectArrowUp
+                            }
+                            onClick={() => {
+                              setMessageIsOpen(!messageIsOpen);
+                            }}
+                            alt="menu-options"
+                          />
+                        </div>
+                      }
+                    />
+                    {messageIsOpen && (
+                      <div className="message-bot-welcome-menu__input-container">
+                        {intentOptions?.map((each) => (
+                          <div
+                            className="message-bot-welcome-menu__input-container-each"
+                            onClick={() => {
+                              setSelectIntent(each?.value);
+                            }}
+                          >
+                            <span className="primary-font-regular">
+                              {each?.value}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             </MessageBotSettingContainer>
             {isPlatFormBot && botId !== 'sales-welcome' ? null : botId !==

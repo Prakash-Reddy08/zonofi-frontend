@@ -190,10 +190,6 @@ export const useMessageBotsDefaultSettings = ({ isPlatFormBot }) => {
         label: 'unknown',
         value: 'unknown',
       },
-      {
-        label: 'others',
-        value: 'others',
-      },
     ],
     []
   );
