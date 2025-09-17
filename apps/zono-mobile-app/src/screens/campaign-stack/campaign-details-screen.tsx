@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
 import {
   SVGS,
   colors,
@@ -14,6 +15,7 @@ import {
   CampaignTabEnums,
   CampaignDetailsHeaderTabs,
   CampaignDetailsAnalytics,
+  globalStyles,
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,
@@ -124,7 +126,7 @@ export const CampaignDetailsScreen: React.FC<
         onDownloadPress={() => {}}
       />
 
-      {renderTabContent}
+      <View style={[globalStyles.flex1]}>{renderTabContent}</View>
 
       <CampaignMenuModal
         menuOptionsOpen={menuOptionsOpen}

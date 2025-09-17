@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ViewStyle } from 'react-native';
 import { SVGS } from '../../assets';
 import { Text } from '../../common';
@@ -9,9 +9,11 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { DocumentView } from '../../seller-action-stack';
 import { Strings } from '../../locales';
+import { TemplateComponent } from '@zonofi/seller-rtk-store';
+import { TemplateComponentTypeEnum } from '../helper';
+import { CampaignTemplateMessageBody } from '../select-campaign-template';
 
-interface CampaignInfoCardProps {
-  isLoading: boolean;
+interface CampaignPublishedCardProps {
   mediafile: MediaFile | null;
   campaignData: {
     campaignName: string;
@@ -19,20 +21,52 @@ interface CampaignInfoCardProps {
     customerCount: number;
     productCount: number;
   } | null;
+  template: TemplateComponent[];
+  isLoading?: boolean;
 }
 
-export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
+const shimmerData = [
+  { width: ACTUAL_WIDTH * 0.8, height: ACTUAL_HEIGHT * 0.04 },
+  { width: ACTUAL_WIDTH * 0.8, height: ACTUAL_HEIGHT * 0.07 },
+  { width: ACTUAL_WIDTH * 0.35, height: ACTUAL_HEIGHT * 0.022 },
+];
+
+const processTemplateText = (bodyPart?: TemplateComponent): string => {
+  if (!bodyPart?.text) return '';
+
+  let processedText = bodyPart.text;
+
+  if (bodyPart.example?.body_text?.[0]) {
+    const replacements = bodyPart.example.body_text[0];
+    replacements.forEach((value, index) => {
+      const placeholder = new RegExp(`\\{\\{${index + 1}\\}\\}`, 'g');
+      processedText = processedText.replace(placeholder, value);
+    });
+  }
+
+  return processedText;
+};
+
+export const CampaignPublishedCard: React.FC<CampaignPublishedCardProps> = ({
   isLoading,
   mediafile,
   campaignData,
+  template,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
+  const [templateBodyPart, setTemplateBodyPart] = useState<TemplateComponent>();
 
-  const shimmerData = [
-    { width: ACTUAL_WIDTH * 0.8, height: ACTUAL_HEIGHT * 0.04 },
-    { width: ACTUAL_WIDTH * 0.8, height: ACTUAL_HEIGHT * 0.07 },
-    { width: ACTUAL_WIDTH * 0.35, height: ACTUAL_HEIGHT * 0.022 },
-  ];
+  useEffect(() => {
+    let bodyPart;
+
+    if (template) {
+      bodyPart = template.find(
+        (item: TemplateComponent) =>
+          item.type === TemplateComponentTypeEnum.body
+      );
+    }
+    setTemplateBodyPart(bodyPart);
+  }, [template]);
 
   const renderShimmerPlaceholder = (
     height: number,
@@ -142,18 +176,19 @@ export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
               {campaignData?.campaignName}
             </Text>
 
-            {/* <ExpandedCampaignDescription
-              description={campaignData?.description || ''}
-              textStyle={{
-                ...globalStyles.ttHovesRegular14,
-                color: colors['lightTheme'].textSecondary,
-                lineHeight: 20,
+            <CampaignTemplateMessageBody
+              text={processTemplateText(templateBodyPart)}
+              customStyles={{
+                regular: {
+                  ...globalStyles.ttHovesRegular14,
+                },
+                highlight: {
+                  ...globalStyles.ttHovesRegular14,
+                  color: colors['lightTheme'].blueRibbon,
+                },
               }}
-              readTextStyle={{
-                ...globalStyles.ttHovesMedium14,
-                color: colors['lightTheme'].brandiesBlue,
-              }}
-            /> */}
+              onMessagePartPress={() => {}}
+            />
 
             <Text
               style={[
