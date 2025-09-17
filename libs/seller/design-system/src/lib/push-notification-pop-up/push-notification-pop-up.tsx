@@ -60,16 +60,7 @@ export const triggerToast = ({
   }
 
   if (showDefault) {
-    toast(title, {
-      ...options,
-      icon(props) {
-        return props.type === 'success' ? (
-          <SHARED_SVGS.VerificationSuccess />
-        ) : (
-          <SHARED_SVGS.ErrorIconRed />
-        );
-      },
-    });
+    toast(title, options);
   } else {
     toast(
       <ToastContent

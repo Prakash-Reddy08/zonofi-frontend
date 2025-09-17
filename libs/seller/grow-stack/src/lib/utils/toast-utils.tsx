@@ -1,4 +1,5 @@
 import { triggerToast } from '@zonofi/seller-design-system';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { TypeOptions } from 'react-toastify';
 export const triggerToastMessage = ({
   message,
@@ -26,6 +27,13 @@ export const triggerToastMessage = ({
         height: 'fit-content',
         minHeight: 'unset',
         maxHeight: '100%',
+      },
+      icon(props) {
+        return props.type === 'success' ? (
+          <SHARED_SVGS.VerificationSuccess />
+        ) : (
+          <SHARED_SVGS.ErrorIconRed />
+        );
       },
     },
     showDefault: true,
