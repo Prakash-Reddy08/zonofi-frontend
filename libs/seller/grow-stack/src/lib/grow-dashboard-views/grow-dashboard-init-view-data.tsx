@@ -106,6 +106,13 @@ const GrowDashboardInitViewData: React.FC<
                   <span className="title primary-font-semibold">
                     {item.title}
                   </span>
+                  {item.title === 'Activated' && (
+                    <img
+                      src={SHARED_SVGS.AutomaticGroupIcon}
+                      alt=""
+                      width={16}
+                    />
+                  )}
                 </span>
                 <span className="right">
                   <img src={SHARED_SVGS.DotmenuIcon} alt="" width={16} /> <br />
