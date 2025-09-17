@@ -145,6 +145,13 @@ export const GrowDashboardCustomerCard: React.FC<
             >
               {data?.conversations?.data?.map(
                 (conversation, conversationIndex) => {
+                  const isLast =
+                    conversationIndex === data?.conversations?.data?.length - 1;
+                  const metadata =
+                    groupCustomerMetadata?.[groupId || '']?.[data.customerId];
+                  const showDivider =
+                    !isLast ||
+                    (metadata?.hasMore && metadata?.nextCursor?.lastMessageAt);
                   return (
                     <>
                       <GrowDashboardCustomerConversation
@@ -163,8 +170,7 @@ export const GrowDashboardCustomerCard: React.FC<
                         assignedTo={conversation?.metadata?.assignedTo || []}
                         lastMessagedAt={conversation?.lastMessageAt || ''}
                       />
-                      {conversationIndex !==
-                        data?.conversations?.data?.length && (
+                      {showDivider && (
                         <div className="grow-dashboard-customer-card-bottom-divider" />
                       )}
                     </>
