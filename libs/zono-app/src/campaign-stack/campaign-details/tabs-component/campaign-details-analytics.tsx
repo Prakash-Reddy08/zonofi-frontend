@@ -11,6 +11,9 @@ import { colors, globalStyles } from 'libs/zono-app/src/styles';
 import { Text } from '../../../common';
 import { CampaignPublishedCard } from '../campiagn-published-card';
 import { MediaFile } from '../../../types';
+import moment from 'moment';
+import { CampaignInfoCard } from '../campaign-info-card';
+import { CampaignScheduleCard } from '../campaign-schedule-card';
 
 interface CampaignDetailsAnalyticsProps {}
 
@@ -29,6 +32,16 @@ interface CampaignAnalyticsState {
     };
     template: TemplateComponent[];
   } | null;
+  campaignInfoData: {
+    audienceType: string;
+    assignTo: string;
+    publishedDate: string;
+    updatedDate: string;
+  } | null;
+  schedulePeriod: {
+    startDate: string;
+    endDate: string;
+  } | null;
 }
 
 export const CampaignDetailsAnalytics: React.FC<
@@ -40,11 +53,18 @@ export const CampaignDetailsAnalytics: React.FC<
   const [state, setState] = useState<CampaignAnalyticsState>({
     funnelData: null,
     campaignPublishedData: null,
+    campaignInfoData: null,
+    schedulePeriod: null,
   });
 
   useEffect(() => {
     if (!campaignData) {
-      setState({ funnelData: null, campaignPublishedData: null });
+      setState({
+        funnelData: null,
+        campaignPublishedData: null,
+        campaignInfoData: null,
+        schedulePeriod: null,
+      });
       return;
     }
 
@@ -68,7 +88,7 @@ export const CampaignDetailsAnalytics: React.FC<
       };
     }
 
-    // 🔹 Info card data
+    // 🔹 Publish card data
     const campaignPublishedData: CampaignAnalyticsState['campaignPublishedData'] =
       {
         mediafile: {
@@ -76,7 +96,7 @@ export const CampaignDetailsAnalytics: React.FC<
           type: 'image/jpeg',
         },
         campaignData: {
-          campaignName: campaignData?.campaignName ?? '',
+          campaignName: campaignData?.campaignName ?? '-',
           publishedDate: campaignData?.publishedDate ?? '',
           productCount: campaignData?.productCount ?? 0,
           customerCount: campaignData?.customerCount ?? 0,
@@ -84,7 +104,36 @@ export const CampaignDetailsAnalytics: React.FC<
         template: campaignData?.template?.components,
       };
 
-    setState({ funnelData, campaignPublishedData });
+    // 🔹 Campaign info data
+    const campaignInfoData: CampaignAnalyticsState['campaignInfoData'] = {
+      audienceType: campaignData?.audienceType || '-',
+      assignTo: '-',
+      publishedDate:
+        moment(campaignData?.publishedDate).format('Do MMM, YYYY') || '-',
+      updatedDate:
+        moment(campaignData?.updatedDate).format('Do MMM, YYYY') || '-',
+    };
+
+    const schedulePeriod = {
+      startDate: campaignData?.startDate
+        ? moment(campaignData.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+            'DD MMM YYYY, hh:mm A'
+          )
+        : '',
+      endDate: campaignData?.endDate
+        ? moment(campaignData.endDate, 'DD-MM-YYYY HH:mm:ss').format(
+            'DD MMM YYYY, hh:mm A'
+          )
+        : '',
+    };
+
+    // Update state
+    setState({
+      funnelData,
+      campaignPublishedData,
+      campaignInfoData,
+      schedulePeriod,
+    });
   }, [campaignData]);
 
   return (
@@ -118,6 +167,17 @@ export const CampaignDetailsAnalytics: React.FC<
           />
         )}
       </View>
+
+      {state.campaignInfoData && (
+        <CampaignInfoCard infoData={state.campaignInfoData} />
+      )}
+
+      {state.schedulePeriod?.startDate && (
+        <CampaignScheduleCard
+          startDate={state.schedulePeriod.startDate}
+          endDate={state.schedulePeriod.endDate}
+        />
+      )}
     </ScrollView>
   );
 };

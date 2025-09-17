@@ -86,7 +86,6 @@ export const CampaignPublishedCard: React.FC<CampaignPublishedCardProps> = ({
       style={[
         globalStyles.p12,
         globalStyles.borderRd12,
-        globalStyles.shadowEffect,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >

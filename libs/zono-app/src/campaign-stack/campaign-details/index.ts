@@ -14,3 +14,5 @@ export * from './common-search-card';
 export * from './add-campaign-products-modal';
 export * from './campaign-details-header-tabs';
 export * from './tabs-component';
+export * from './campaign-info-card';
+export * from './campaign-schedule-card';
