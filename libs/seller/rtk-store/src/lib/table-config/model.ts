@@ -1022,7 +1022,10 @@ export type PaymentReportsColumnKey =
 
 export type SalesLeaderboardReportColumnKey =
   | 'sNo'
+  | 'orderDate'
   | 'salespersonName'
+  | 'clockIns'
+  | 'clockOuts'
   | 'customers'
   | 'checkIns'
   | 'noOfOrders'
