@@ -25,6 +25,7 @@ import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
 interface GrowDashboardSalesViewProps {
   id: string;
+  currentTab?: string;
   funnelsData: CustomerFunnelResponse['data']['funnels'];
   setToastState: React.Dispatch<
     React.SetStateAction<{
@@ -36,6 +37,7 @@ interface GrowDashboardSalesViewProps {
 }
 export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
   id,
+  currentTab,
   funnelsData,
   setToastState,
 }) => {
@@ -99,6 +101,8 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
       </div>
     );
   }
+
+  console.log('sales view : ', currentTab);
 
   return (
     <>
@@ -171,19 +175,21 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
                                     : ''
                                 }`}
                                 style={{ color: 'inherit' }}
-                                className="seller-font-size-regular"
+                                className="seller-font-size-medium"
+                                fontSize="unset"
                               />
                               {data?.customer_group_rules?.length !==
                                 index + 1 && (
                                 <GetString
                                   text={rules.groupOperator}
                                   style={{ color: 'inherit' }}
-                                  className="seller-font-size-regular"
+                                  className="seller-font-size-medium"
                                 />
                               )}
                             </>
                           ))
-                        : 'No customers in this group yet. Move relevant customers to this group.'}
+                        : data?.description ||
+                          'No customers in this group yet. Move relevant customers to this group.'}
                     </div>
                   ) : (
                     <>
@@ -299,6 +305,7 @@ export const GrowDashboardSalesView: React.FC<GrowDashboardSalesViewProps> = ({
               id: '',
             });
           }}
+          funnelName={currentTab}
           funnelId={id}
           onCreateGroup={onCreateNewGroup}
           onAddGroup={onAddGroup}

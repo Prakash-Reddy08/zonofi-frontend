@@ -113,7 +113,11 @@ const GrowDashboardInitViewData: React.FC<
                 </span>
               </div>
               <div className="grow-dashboard-body-description">
-                <img src={SHARED_SVGS.InfoIcon} alt="" width={22} />
+                {item.title === 'Irrelevant' ? (
+                  <img src={SHARED_SVGS.IrrelevantIcon} alt="" width={32} />
+                ) : (
+                  <img src={SHARED_SVGS.InfoIcon} alt="" width={22} />
+                )}
                 {item.description}
               </div>
             </div>

@@ -9,6 +9,8 @@ import {
   GetAvailableGroupsResponse,
   GetAvailableGroupsRequest,
   InitalizeFunnelsRequest,
+  GetFunnelGroupMembersResponse,
+  GetFunnelGroupMembersRequest,
 } from './model';
 
 export const growDashboardApi = Api.injectEndpoints({
@@ -84,6 +86,19 @@ export const growDashboardApi = Api.injectEndpoints({
         };
       },
     }),
+    getFunnelGroupMembers: builder.mutation<
+      GetFunnelGroupMembersResponse,
+      GetFunnelGroupMembersRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/orgs/api/customer-group/conversations/${arg.groupId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -94,4 +109,5 @@ export const {
   useLazyGetAvailableGroupsQuery,
   // useLazyGetFunnelGroupCustomerConversationsQuery,
   useInitialzeFunnelMutation,
+  useGetFunnelGroupMembersMutation,
 } = growDashboardApi;
