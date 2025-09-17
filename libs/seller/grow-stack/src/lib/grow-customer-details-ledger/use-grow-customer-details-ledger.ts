@@ -55,26 +55,28 @@ export const useGrowCustomerDetailsLedger = ({
       customerId || customerData?.inviteId
     );
 
-    updateCustomerAPI({
-      body: {
-        customerDetails: {},
-        phone: customerData?.invite?.phone,
-        cfa: cfas?.map((c) => {
-          return {
-            cfaCode: c?.fulfillmentLocationCode,
-            divisionCodes: c?.divisionData?.map((d) => {
-              return {
-                code: d?.code,
-              };
-            }),
-            salesOrg: '',
-          };
-        }),
+    if (cfas?.length !== 0) {
+      updateCustomerAPI({
+        body: {
+          customerDetails: {},
+          phone: customerData?.invite?.phone,
+          cfa: cfas?.map((c) => {
+            return {
+              cfaCode: c?.fulfillmentLocationCode,
+              divisionCodes: c?.divisionData?.map((d) => {
+                return {
+                  code: d?.code,
+                };
+              }),
+              salesOrg: '',
+            };
+          }),
+          inviteId: customerId || customerData?.inviteId,
+        },
+        workspaceId: workspaceId,
         inviteId: customerId || customerData?.inviteId,
-      },
-      workspaceId: workspaceId,
-      inviteId: customerId || customerData?.inviteId,
-    });
+      });
+    }
   };
 
   const onSelectTeamMember = (memberIds: string[]) => {
@@ -94,14 +96,14 @@ export const useGrowCustomerDetailsLedger = ({
     console.log('membersToRemove: ', membersToRemove);
     console.log('newMembers: ', newMembers);
 
-    if (membersToRemove?.length !== 0) {
+    if (membersToRemove && membersToRemove?.length !== 0) {
       removeMemFromCustomerAPI({
         workspaceId: workspaceId,
         customerIds: customerId ? [customerId] : [],
         teamMemberIds: [...membersToRemove],
       });
     }
-    if (newMembers?.length !== 0) {
+    if (newMembers && newMembers?.length !== 0) {
       assignMemToCustomerAPI({
         workspaceId: workspaceId,
         customerIds: customerId ? [customerId] : [],
