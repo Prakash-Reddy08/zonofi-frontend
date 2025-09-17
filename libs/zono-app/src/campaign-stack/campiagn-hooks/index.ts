@@ -1,4 +1,4 @@
-export * from './use-campaign-details';
+export * from './use-get-campaign-details-api';
 export * from './use-campaign-products';
 export * from './use-campaign-customer';
 export * from './use-all-paginated-customer-list';

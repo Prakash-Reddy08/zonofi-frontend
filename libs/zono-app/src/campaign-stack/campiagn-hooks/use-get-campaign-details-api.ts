@@ -1,15 +1,19 @@
+import { useEffect, useState } from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsQuery,
+  dispatch,
+  updateCampaignDetailsData,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useEffect, useMemo } from 'react';
 
-export const useCampaignDetails = (campaignId: string) => {
+export const useGetCampaignDetailsApi = (campaignId: string) => {
   const workspaceId: string = useAppSelector(getWorkspaceId) ?? '';
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const [headerText, setHeaderText] = useState<string>('');
+  const [subHeaderText, setSubHeaderText] = useState<string>('');
 
   // API Query Hook
   const [fetchCampaignById, campaignByIdResponse] =
@@ -29,21 +33,25 @@ export const useCampaignDetails = (campaignId: string) => {
     }
   }, [campaignId]);
 
-  const { headerText, subHeaderText } = useMemo(() => {
+  useEffect(() => {
     if (campaignByIdResponse.isLoading) {
-      return { headerText: '....', subHeaderText: '....' };
+      setHeaderText('....');
+      setSubHeaderText('....');
     }
-    const data = campaignByIdResponse?.data?.data;
 
-    return {
-      headerText: data?.campaignName ?? '-',
-      subHeaderText: data?.publishedDate
-        ? moment(data.publishedDate).format(
-            '[Created on] MMMM DD, YYYY hh:mm A'
-          )
-        : '-',
-    };
+    if (campaignByIdResponse.isSuccess && campaignByIdResponse.data?.data) {
+      const data = campaignByIdResponse.data.data;
+      dispatch(updateCampaignDetailsData(data));
+      setHeaderText(data?.campaignName ?? '-');
+      setSubHeaderText(
+        data?.publishedDate
+          ? moment(data.publishedDate).format(
+              '[Created on] MMMM DD, YYYY hh:mm A'
+            )
+          : '-'
+      );
+    }
   }, [campaignByIdResponse]);
 
-  return { headerText, subHeaderText, data: campaignByIdResponse?.data?.data };
+  return { headerText, subHeaderText };
 };

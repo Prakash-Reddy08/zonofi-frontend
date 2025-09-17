@@ -6,7 +6,7 @@ import {
   TopHeader,
   ACTUAL_WIDTH,
   CampaignMenuModal,
-  useCampaignDetails,
+  useGetCampaignDetailsApi,
   CampaignStackNavProps,
   ScreenWrapper,
   Divider,
@@ -16,7 +16,6 @@ import {
   CampaignDetailsAnalytics,
 } from '@zonofi/zono-app';
 import {
-  CampaignDetails,
   getCurrentChannel,
   getUserData,
   useAppSelector,
@@ -46,11 +45,7 @@ export const CampaignDetailsScreen: React.FC<
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
 
   // API Hooks
-  const {
-    headerText,
-    subHeaderText,
-    data: campaignData,
-  } = useCampaignDetails(campaignId);
+  const { headerText, subHeaderText } = useGetCampaignDetailsApi(campaignId);
 
   // Handlers
   const handleGoBack = () => {
@@ -79,9 +74,7 @@ export const CampaignDetailsScreen: React.FC<
       key: CampaignTabEnums.ANALYTICS,
       label: 'Analytics',
       icon: <SVGS.CampaignGraph />,
-      component: (
-        <CampaignDetailsAnalytics data={campaignData as CampaignDetails} />
-      ),
+      component: <CampaignDetailsAnalytics />,
     },
     {
       key: CampaignTabEnums.STATS,

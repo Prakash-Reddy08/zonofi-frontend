@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, ViewStyle } from 'react-native';
 import { SVGS } from '../../assets';
 import { Text } from '../../common';
@@ -15,13 +15,11 @@ interface CampaignFunnelCardProps {
     customerCount: number;
     funnelMetrics: FunnelMetrics[];
   };
-  maxNumber: number;
   isLoading?: boolean;
 }
 
 export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
   campaignFunnelData,
-  maxNumber,
   isLoading = false,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
@@ -54,14 +52,41 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
     }
   };
 
+  const funnelColors: Record<string, string> = {
+    [Strings.SENT]: colors['lightTheme'].brandiesBlue,
+    [`${Strings.IMPRESSION}s`]: colors['lightTheme'].dodgerBlue,
+    [Strings.ENGAGED]: colors['lightTheme'].lightPurple,
+    [Strings.ORDERED]: colors['lightTheme'].checkGreen,
+  };
+
+  const widthLevels = [
+    ACTUAL_WIDTH * 0.5,
+    ACTUAL_WIDTH * 0.3667,
+    ACTUAL_WIDTH * 0.2333,
+    ACTUAL_WIDTH * 0.1,
+  ];
+
+  // Prepare mapping: number → width
+  const valueToWidth = useMemo(() => {
+    if (!campaignFunnelData?.funnelMetrics?.length) return new Map();
+
+    const values = campaignFunnelData.funnelMetrics.map((m) => m.number ?? 0);
+    const sortedUnique = [...new Set(values)].sort((a, b) => b - a);
+
+    const map = new Map<number, number>();
+    sortedUnique.forEach((val, idx) => {
+      map.set(val, widthLevels[idx] ?? widthLevels[widthLevels.length - 1]);
+    });
+
+    return map;
+  }, [campaignFunnelData]);
+
   return (
     <View
       style={[
-        globalStyles.mT16,
         globalStyles.pV20,
         globalStyles.pH16,
         globalStyles.borderRd12,
-        globalStyles.shadowEffect,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
@@ -114,22 +139,8 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
               )
             )
         : campaignFunnelData?.funnelMetrics.map((item, index) => {
-            let itemWidth = ACTUAL_WIDTH * 0.4;
-            let itemBackgroundColor = colors['lightTheme'].lightPurple;
-
-            if (item.number >= maxNumber * 0.75) {
-              itemWidth = ACTUAL_WIDTH * 0.4;
-              itemBackgroundColor = colors['lightTheme'].lightPurple;
-            } else if (item.number >= maxNumber * 0.5) {
-              itemWidth = ACTUAL_WIDTH * 0.3;
-              itemBackgroundColor = colors['lightTheme'].lavenderPurple;
-            } else if (item.number >= maxNumber * 0.25) {
-              itemWidth = ACTUAL_WIDTH * 0.2;
-              itemBackgroundColor = colors['lightTheme'].paleOrchid;
-            } else {
-              itemWidth = ACTUAL_WIDTH * 0.1;
-              itemBackgroundColor = colors['lightTheme'].purpleOpacity50;
-            }
+            const itemWidth = valueToWidth.get(item.number ?? 0);
+            const itemBackgroundColor = funnelColors[item.name];
 
             return (
               <View

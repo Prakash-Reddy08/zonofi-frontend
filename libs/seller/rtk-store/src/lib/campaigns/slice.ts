@@ -3,7 +3,7 @@ import { isEmpty, isArray, defaultTo } from 'lodash';
 import { RootState } from '../root/root-types';
 import { ProductVariants } from '../products';
 import { WhatsappTemplateData } from '../channel';
-import { CampaignDataProps, RepeatTypeEnum } from './model';
+import { CampaignDataProps, CampaignDetails, RepeatTypeEnum } from './model';
 
 export interface campaignState {
   selectedIds: number[];
@@ -20,6 +20,7 @@ export interface campaignState {
   templateCampaignType: string;
   screenRoute: string;
   campaignData: CampaignDataProps;
+  campaignDetailsData: CampaignDetails | undefined;
 }
 
 export const campaignInitialState: CampaignDataProps = {
@@ -98,6 +99,7 @@ export const initialcampaignState: campaignState = {
   templateCampaignType: '',
   screenRoute: '',
   campaignData: campaignInitialState,
+  campaignDetailsData: undefined,
 };
 
 const CAMPAIGN_FEATURE_KEY = 'campaign';
@@ -186,6 +188,12 @@ export const campaignSlice = createSlice({
       };
       state.campaignData = data;
     },
+    updateCampaignDetailsData(
+      state,
+      action: PayloadAction<CampaignDetails | undefined>
+    ) {
+      state.campaignDetailsData = action.payload;
+    },
   },
 });
 
@@ -202,6 +210,7 @@ export const {
   updateScreenRoute,
   updateCampaignData,
   onChangeCampaignData,
+  updateCampaignDetailsData,
 } = campaignSlice.actions;
 
 const getcampaignState = (rootState: RootState): campaignState =>
@@ -260,4 +269,9 @@ export const getScreenRoute = createSelector(
 export const getCampaignData = createSelector(
   getcampaignState,
   (state) => state.campaignData
+);
+
+export const getCampaignDetailsData = createSelector(
+  getcampaignState,
+  (state) => state.campaignDetailsData
 );
