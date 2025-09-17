@@ -717,7 +717,7 @@ export const useGrowDashboardView = ({
   useEffect(() => {
     if (funnelsData) {
       const remainingFunnels = funnelsData?.filter(
-        (funnel) => funnel.id !== funnelId
+        (funnel) => funnel.id !== funnelId && funnel.type !== 'conversation'
       );
       remainingFunnels.forEach(async (data) => {
         const groups = await getRemainingGroupsAPI({
