@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 export const useGrowDashboard = () => {
   const [activeTabId, setActiveTabId] = useState<string>('');
+  const [activeTabName, setActiveTabName] = useState<string>('');
   const [tabs, setTabs] = useState<GrowDashboardTabs[]>([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerFunnelsAPI, getCustomerFunnelAPIResponse] =
@@ -52,6 +53,9 @@ export const useGrowDashboard = () => {
     );
     setActiveTabId(
       (getCustomerFunnelAPIResponse?.data?.data?.funnels || [])?.[0]?.id || ''
+    );
+    setActiveTabName(
+      (getCustomerFunnelAPIResponse?.data?.data?.funnels || [])?.[0]?.name || ''
     );
     return data;
   }, [getCustomerFunnelAPIResponse]);
@@ -142,6 +146,8 @@ export const useGrowDashboard = () => {
   return {
     activeTabId,
     setActiveTabId,
+    activeTabName,
+    setActiveTabName,
     salesId,
     marketingId,
     conversationId,
