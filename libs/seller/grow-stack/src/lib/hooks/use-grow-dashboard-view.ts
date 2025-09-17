@@ -794,6 +794,7 @@ export const useGrowDashboardView = ({
       });
     }
   }, [getAllMetricsReponse]);
+
   return {
     getGroupAPIResponse,
     items,

@@ -44,11 +44,7 @@ export const AddGroupDrawer: React.FC<AddGroupDrawerProps> = ({
       },
     });
   }, []);
-  useEffect(() => {
-    if (addNewGroupAPIResponse.isSuccess) {
-      onCloseDrawer();
-    }
-  }, [addNewGroupAPIResponse]);
+
   return (
     <Drawer
       open={true}
@@ -100,6 +96,7 @@ export const AddGroupDrawer: React.FC<AddGroupDrawerProps> = ({
             <div className="grow-dashboard-add-group-body-list">
               {filteredGroups.map((group) => (
                 <div
+                  key={group.id}
                   className="grow-dashboard-add-group-body-list-item"
                   onClick={() => {
                     if (selectedGroups.includes(group.id)) {
