@@ -128,19 +128,19 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
                   {[
                     {
                       title: 'Marketing',
-                      desc: 'Organize and reorder your funnels to match the way your team works.',
+                      desc: 'Manage prospects and leads who haven’t placed orders yet. This funnel can also include discussions with potential or irrelevant customers grouped for better tracking.',
                       icon: SHARED_SVGS.MarketingFunelIcon,
                       className: 'popup-marketing',
                     },
                     {
                       title: 'Sales',
-                      desc: 'Organize and reorder your funnels to match the way your team works.',
+                      desc: 'Organize your actual customers, who are automatically grouped as Active, To-be Inactive, or Dormant based on their ordering activity and defined rules.',
                       icon: SHARED_SVGS.SalesFunelIcon,
                       className: 'popup-sales',
                     },
                     {
                       title: 'Conversations',
-                      desc: 'Organize and reorder your funnels to match the way your team works.',
+                      desc: 'Track all customer conversations, from new to existing, including those at risk of being lost. Each customer’s interactions are grouped and refreshed daily in 24-hour periods.',
                       icon: SHARED_SVGS.ConversationsFunelIcon,
                       className: 'popup-conversations',
                     },
@@ -169,7 +169,7 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
                     variant="primary"
                     size="medium"
                     shape="squared"
-                    label="Ok, Got it"
+                    label="Get Started"
                     onClick={initalizeFunnels}
                     className="okGotit"
                     style={{ width: '370px', fontWeight: 500 }}
@@ -190,16 +190,15 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
                 </span>
                 <span className="contentSec">
                   <span className="popup-status-title primary-font-bold">
-                    Your ZoGrow Board is getting ready…
+                    Preparing your ZoGrow Board…
                   </span>
                   <span className="popup-status-desc">
-                    We're analyzing and fetching customer data from your manual
-                    groups. Once the data is processed, your automatic groups
-                    will be populated.
+                    We’re analysing your groups and fetching customer data to
+                    get your ZoGrow Board ready. Please hold on..
                   </span>
-                  <span className="popup-status-note">
+                  {/* <span className="popup-status-note">
                     Note: ZoGrow data is updated automatically twice a day.
-                  </span>
+                  </span> */}
                 </span>
               </div>
             )}
@@ -215,15 +214,14 @@ export const GrowDashboardInitView: React.FC<GrowDashboardInitViewProps> = ({
                 </span>
                 <span className="contentSec">
                   <span className="popup-status-title primary-font-bold">
-                    Your ZoGrow Board is getting ready…
+                    Your ZoGrow Board is ready!
                   </span>
                   <span className="popup-status-desc">
-                    We're analyzing and fetching customer data from your manual
-                    groups. Once the data is processed, your automatic groups
-                    will be populated.
+                    Customer data has been processed, and your automatic groups
+                    are now available. You can start exploring them right away.
                   </span>
                   <span className="popup-status-note">
-                    Note: ZoGrow data is updated automatically twice a day.
+                    Note: ZoGrow data updates automatically twice a day.
                   </span>
                 </span>
                 <ZoButton
