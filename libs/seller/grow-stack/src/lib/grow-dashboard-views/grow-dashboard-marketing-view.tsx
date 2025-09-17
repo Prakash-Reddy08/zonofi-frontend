@@ -161,14 +161,15 @@ export const GrowDashboardMarketingView: React.FC<
                                     : ''
                                 }`}
                                 style={{ color: 'inherit' }}
-                                className="seller-font-size-regular"
+                                className="seller-font-size-medium"
+                                fontSize="unset"
                               />
                               {data?.customer_group_rules?.length !==
                                 index + 1 && (
                                 <GetString
                                   text={rules.groupOperator}
                                   style={{ color: 'inherit' }}
-                                  className="seller-font-size-regular"
+                                  className="seller-font-size-medium"
                                 />
                               )}
                             </>

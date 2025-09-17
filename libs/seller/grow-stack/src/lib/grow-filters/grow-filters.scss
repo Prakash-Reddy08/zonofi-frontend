@@ -39,6 +39,10 @@
       align-items: center;
       gap: 4px;
     }
+    &-clear {
+      color: #dd360c;
+      cursor: pointer;
+    }
   }
   &-right {
     display: flex;
@@ -98,7 +102,7 @@
   }
   &-content {
     padding-inline: 12px;
-    max-height: 150px;
+    max-height: 174px;
     overflow-y: auto;
     &-item {
       display: flex;
