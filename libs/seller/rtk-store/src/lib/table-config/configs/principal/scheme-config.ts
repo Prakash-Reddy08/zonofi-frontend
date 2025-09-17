@@ -14,8 +14,13 @@ export const principalSchemeConfig: Record<
   status: { name: 'Status', field: 'toolTip' },
 
   pts: {
-    name: 'PTS',
+    name: 'Price',
     sortField: 'ProductPrice',
+    alignment: 'flex-end',
+  },
+  ptr: {
+    name: 'Price With Margin',
+    sortField: 'ProductPriceMargin',
     alignment: 'flex-end',
   },
   minQty: {

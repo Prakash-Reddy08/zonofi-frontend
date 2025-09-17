@@ -449,6 +449,7 @@ export type PrincipalSchemesColumnKey =
   | 'schemeTitle'
   // | 'schemeType'
   | 'pts'
+  | 'ptr'
   | 'minQty'
   | 'freeQty'
   | 'discount'
