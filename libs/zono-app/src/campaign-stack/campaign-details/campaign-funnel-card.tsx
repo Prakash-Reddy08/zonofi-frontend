@@ -18,6 +18,20 @@ interface CampaignFunnelCardProps {
   isLoading?: boolean;
 }
 
+const funnelColors: Record<string, string> = {
+  [Strings.SENT]: colors['lightTheme'].brandiesBlue,
+  [`${Strings.IMPRESSION}s`]: colors['lightTheme'].dodgerBlue,
+  [Strings.ENGAGED]: colors['lightTheme'].lightPurple,
+  [Strings.ORDERED]: colors['lightTheme'].checkGreen,
+};
+
+const widthLevels = [
+  ACTUAL_WIDTH * 0.5,
+  ACTUAL_WIDTH * 0.3667,
+  ACTUAL_WIDTH * 0.2333,
+  ACTUAL_WIDTH * 0.1,
+];
+
 export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
   campaignFunnelData,
   isLoading = false,
@@ -37,34 +51,23 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
     />
   );
 
-  const getFunnelIcon = (type: string) => {
-    switch (type) {
-      case Strings.SENT:
-        return <SVGS.SmallTick />;
-      case `${Strings.IMPRESSION}s`:
-        return <SVGS.Impression />;
-      case Strings.ENGAGED:
-        return <SVGS.Engaged />;
-      case Strings.ORDERED:
-        return <SVGS.Ordered />;
-      default:
-        return null;
-    }
-  };
-
-  const funnelColors: Record<string, string> = {
-    [Strings.SENT]: colors['lightTheme'].brandiesBlue,
-    [`${Strings.IMPRESSION}s`]: colors['lightTheme'].dodgerBlue,
-    [Strings.ENGAGED]: colors['lightTheme'].lightPurple,
-    [Strings.ORDERED]: colors['lightTheme'].checkGreen,
-  };
-
-  const widthLevels = [
-    ACTUAL_WIDTH * 0.5,
-    ACTUAL_WIDTH * 0.3667,
-    ACTUAL_WIDTH * 0.2333,
-    ACTUAL_WIDTH * 0.1,
-  ];
+  const getFunnelIcon = useMemo(
+    () => (type: string) => {
+      switch (type) {
+        case Strings.SENT:
+          return <SVGS.SmallTick />;
+        case `${Strings.IMPRESSION}s`:
+          return <SVGS.Impression />;
+        case Strings.ENGAGED:
+          return <SVGS.Engaged />;
+        case Strings.ORDERED:
+          return <SVGS.Ordered />;
+        default:
+          return null;
+      }
+    },
+    []
+  );
 
   // Prepare mapping: number → width
   const valueToWidth = useMemo(() => {
