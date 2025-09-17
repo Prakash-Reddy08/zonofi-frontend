@@ -4,7 +4,7 @@ import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import { ALL_ROUTES, LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
 import {
   CustomerFunnelGroups,
-  CustomerGroupMember,
+  FunnelCustomerGroupMembers,
 } from '@zonofi/seller-rtk-store';
 import { Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
@@ -16,7 +16,7 @@ import {
 } from '../hooks/use-grow-dashboard-view';
 
 interface GrowDashboardCustomerCardProps {
-  data: CustomerGroupMember;
+  data: FunnelCustomerGroupMembers;
   index: number;
   groupsData?: CustomerFunnelGroups[];
   remainingFunnelGroups?: RemainingFunnelGroups[];

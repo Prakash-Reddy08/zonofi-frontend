@@ -52,7 +52,7 @@ export const GrowDashboard: React.FC = () => {
             tabs={tabs}
             onDragEnd={onDragEnd}
           />
-          <div className="divider" />
+          {/* <div className="divider" /> */}
           {activeTabId === salesId ? (
             <GrowDashboardSalesView
               id={salesId}

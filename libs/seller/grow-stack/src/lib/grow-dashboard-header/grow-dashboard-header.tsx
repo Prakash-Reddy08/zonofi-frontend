@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './grow-dashboard-header.scss';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 import {
   DragDropContext,
   Droppable,
@@ -29,7 +29,11 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
   onDragEnd,
 }) => {
   const [showManageTabs, setShowManageTabs] = useState(false);
-
+  const settingsRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.grow-dashboard-header-settings'))
+      return;
+    setShowManageTabs(false);
+  });
   return (
     <div className="grow-dashboard-header">
       <div className="grow-dashboard-header-options">
@@ -51,7 +55,7 @@ export const GrowDashboardHeader: React.FC<GrowDashboardHeaderProps> = ({
           ))}
         </div>
 
-        <div className="grow-dashboard-header-settings">
+        <div className="grow-dashboard-header-settings" ref={settingsRef}>
           <img
             src={SHARED_SVGS.SettingsBlack}
             alt=""

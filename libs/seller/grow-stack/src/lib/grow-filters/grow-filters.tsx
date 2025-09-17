@@ -143,13 +143,29 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
       return;
     setIsTagsFilterOpen(false);
   });
+  const actionsRef = useOuterClick((event) => {
+    if (
+      (event.target as Element).closest(
+        '.grow-dashboard-filters-right-actions-dropdown'
+      )
+    )
+      return;
+    setIsActionsOpen(false);
+  });
+  const areAnyFiltersApplied = useMemo(() => {
+    return (
+      appliedFilters?.status !== 'all' ||
+      appliedFilters?.teamMemberIds?.length > 0 ||
+      appliedFilters?.tagIds?.length > 0
+    );
+  }, [appliedFilters]);
   return (
     <div className="grow-dashboard-filters">
       <div className="grow-dashboard-filters-left">
         <div className="grow-dashboard-status-filters">
           {statuses?.map((status) => (
             <div
-              className={`grow-dashboard-status-filters chip primary-font-regular ${
+              className={`grow-dashboard-status-filters chip seller-font-size-regular primary-font-regular ${
                 appliedFilters?.status === status.value ? 'selected' : ''
               }`}
               key={status.value}
@@ -172,14 +188,21 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
         <div className="grow-dashboard-teams-filters">
           <div
             ref={teamMembersRef}
-            className="chip primary-font-regular"
+            className="chip primary-font-regular seller-font-size-regular"
             onClick={() => {
               setIsTeamFilterOpen(!isTeamFilterOpen);
               setIsTagsFilterOpen(false);
             }}
           >
             <img src={SHARED_SVGS.UserIcon} alt="" width={16} />
-            Assign To <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            Assign To
+            {(appliedFilters?.teamMemberIds?.length || 0) > 0 ? (
+              <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
+                {appliedFilters?.teamMemberIds?.length}
+              </div>
+            ) : (
+              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            )}
           </div>
           {isTeamFilterOpen && (
             <OptionsDropdownWithSearch
@@ -195,6 +218,7 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                   ...prev,
                   teamMemberIds: selectedOptions,
                 }));
+                setIsTeamFilterOpen(false);
               }}
               type="team-members"
             />
@@ -202,7 +226,7 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
         </div>
         <div className="grow-dashboard-tags-filters">
           <div
-            className="chip primary-font-regular"
+            className="chip primary-font-regular seller-font-size-regular"
             ref={tagsRef}
             onClick={() => {
               setIsTagsFilterOpen(!isTagsFilterOpen);
@@ -210,7 +234,14 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
             }}
           >
             <img src={SHARED_SVGS.TagBlackIcon} alt="" width={16} />
-            Tags <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            Tags
+            {(appliedFilters?.tagIds?.length || 0) > 0 ? (
+              <div className="gow-dashboard-filters-count primary-font-semibold seller-font-size-regular">
+                {appliedFilters?.tagIds?.length}
+              </div>
+            ) : (
+              <img src={SHARED_SVGS.DownArrow} alt="" width={16} />
+            )}
           </div>
           {isTagsFilterOpen && (
             <OptionsDropdownWithSearch
@@ -226,14 +257,30 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
                   ...prev,
                   tagIds: selectedOptions,
                 }));
+                setIsTagsFilterOpen(false);
               }}
               type="tags"
             />
           )}
         </div>
+        {areAnyFiltersApplied && (
+          <div
+            className="grow-dashboard-filters-left-clear primary-font-regular seller-font-size-regular"
+            onClick={() =>
+              setAppliedFilters?.({
+                status: 'all',
+                teamMemberIds: [],
+                tagIds: [],
+                searchKey: '',
+              })
+            }
+          >
+            Clear Filter
+          </div>
+        )}
       </div>
       <div className="grow-dashboard-filters-right">
-        <ZoInputText
+        {/* <ZoInputText
           startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
           placeholder="Search"
           name="search"
@@ -251,9 +298,12 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
           customZoInputContainerStyle={{
             backgroundColor: '#fff',
           }}
-        />
+        /> */}
         <div className="groups-filter-vertical-line"></div>
-        <div className="grow-dashboard-filters-right-actions-dropdown">
+        <div
+          className="grow-dashboard-filters-right-actions-dropdown"
+          ref={actionsRef}
+        >
           <div
             className="grow-dashboard-filters-right-actions-dropdown-text"
             onClick={() => setIsActionsOpen((prev) => !prev)}

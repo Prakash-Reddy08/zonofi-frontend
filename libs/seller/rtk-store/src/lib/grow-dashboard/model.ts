@@ -1,3 +1,5 @@
+import { ConversationListResponse } from '../conversations';
+
 export interface CustomerFunnelResponse {
   success: boolean;
   data: {
@@ -240,4 +242,52 @@ export interface InitalizeFunnelsRequest {
   params: {
     sellerWorkspaceId: string;
   };
+}
+
+export interface GetFunnelGroupMembersRequest {
+  groupId: string;
+  params: {
+    sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
+  };
+  body: {
+    pageNo: number;
+    pageSize: number;
+    tag: string[];
+    status: string[];
+  };
+}
+
+export interface FunnelCustomerGroupMembers {
+  id: string;
+  customerId: string;
+  workspaceId: string;
+  latestMessageTimeToken: string;
+  _id: string;
+  _score: any;
+  name: string;
+  companyName: string;
+  phone: string;
+  mobile: string;
+  address: string;
+  distributorCode: any;
+  email: string;
+  customerCode: string;
+  gstin: string;
+  languageCode: string;
+  inviteStatus: string;
+  isActive: number;
+  isArchive: number;
+  divisionIds: Array<string>;
+  cfaIds: Array<string>;
+  conversations: ConversationListResponse;
+}
+export interface GetFunnelGroupMembersResponse {
+  customerGroupMembers: FunnelCustomerGroupMembers[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
+  totalRecords: number;
 }
