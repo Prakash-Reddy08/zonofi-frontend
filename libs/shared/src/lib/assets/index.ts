@@ -186,6 +186,7 @@ import AssignTeamMember from './svgs/assign-team-member.svg';
 import { ReactComponent as AssignTeamMember_ } from './svgs/assign-team-member.svg';
 import InfoIcon from './svgs/info-icon.svg';
 import InfoGrey from './svgs/info-grey.svg';
+import IrrelevantIcon from './svgs/Irrelevant-Icon.svg';
 import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
 import kebabMenuBlueIcon from './svgs/kebabMenuBlueIcon.svg';
 import InvoiceIcon from './svgs/invoices-icon.svg';
@@ -1303,6 +1304,7 @@ export const SHARED_SVGS = {
   AssignTeamMember_: AssignTeamMember_,
   InfoIcon,
   InfoGrey,
+  IrrelevantIcon,
   KebabMenuIcon2,
   kebabMenuBlueIcon,
   AcceptTick,
