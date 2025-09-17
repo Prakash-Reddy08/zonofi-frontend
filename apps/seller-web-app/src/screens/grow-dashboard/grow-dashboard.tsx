@@ -8,7 +8,7 @@ import {
   GrowDashboardInitView,
 } from '@zonofi/grow-stack';
 import { useGrowDashboard } from './hooks/use-grow-dashboard';
-import { LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
 import { ZoToast } from '@zonofi/zo-components';
 
 export const GrowDashboard: React.FC = () => {
@@ -80,6 +80,13 @@ export const GrowDashboard: React.FC = () => {
         displayToast={toastState.isOpen}
         type={toastState.type}
         toastTime={3}
+        startAdornment={
+          toastState.type === 'success' ? (
+            <SHARED_SVGS.VerificationSuccess />
+          ) : (
+            <SHARED_SVGS.ErrorIconRed />
+          )
+        }
       />
     </div>
   );

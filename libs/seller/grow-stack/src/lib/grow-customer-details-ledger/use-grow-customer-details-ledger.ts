@@ -2,6 +2,8 @@ import {
   CustomerSearchResponse,
   getWorkspaceId,
   useAppSelector,
+  useAssignTeamMemberOrCustomerMutation,
+  useDeleteTeamMemberOrCustomerMutation,
   useLazyGetAllGroupsQuery,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetLedgerTrailBalanceSummaryQuery,
@@ -11,8 +13,10 @@ import { useSearchParams } from 'react-router-dom';
 
 export const useGrowCustomerDetailsLedger = ({
   customerData,
+  refreshCustomerData,
 }: {
   customerData: CustomerSearchResponse;
+  refreshCustomerData: () => void;
 }) => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
@@ -26,13 +30,56 @@ export const useGrowCustomerDetailsLedger = ({
   const [getAllRoutesAPI, getAllRoutesAPIResponse] = useLazyGetAllGroupsQuery();
   const [fetchTeamMembersAPI, fetchTeamMembersAPIResponse] =
     useLazyGetChannelMembersSentInviteQuery();
+  const [assignMemToCustomerAPI, assignMemToCustomerAPIResponse] =
+    useAssignTeamMemberOrCustomerMutation();
+  const [removeMemFromCustomerAPI, removeMemFromCustomerAPIResponse] =
+    useDeleteTeamMemberOrCustomerMutation();
+
+  const onSelectSegments = (segments: string[]) => {
+    console.log('segments: ', segments);
+  };
+
+  const onSelectRoutes = (routes: string[]) => {
+    console.log('routes: ', routes);
+  };
+
+  const onSelectTeamMember = (memberIds: string[]) => {
+    console.log('memberIds: ', memberIds);
+
+    let membersToRemove = customerData?.teamMembers
+      ?.filter(
+        (teamMember) => !memberIds?.some((memId) => memId === teamMember?.id)
+      )
+      ?.map((i) => i?.id);
+    let newMembers = memberIds?.filter(
+      (memId) =>
+        !customerData?.teamMembers?.some(
+          (teamMember) => memId === teamMember?.id
+        )
+    );
+    console.log('membersToRemove: ', membersToRemove);
+    console.log('newMembers: ', newMembers);
+
+    if (membersToRemove?.length !== 0) {
+      removeMemFromCustomerAPI({
+        workspaceId: workspaceId,
+        customerIds: customerId ? [customerId] : [],
+        teamMemberIds: [...membersToRemove],
+      });
+    }
+    if (newMembers?.length !== 0) {
+      assignMemToCustomerAPI({
+        workspaceId: workspaceId,
+        customerIds: customerId ? [customerId] : [],
+        teamMemberIds: [...newMembers],
+      });
+    }
+  };
 
   const onOpenSegments = () => {
     getAllSegmentsAPI({
       sellerWorkspaceId: workspaceId,
-      customerGroupTypes: ['DYNAMIC_SEGMENT'],
-      pageNo: 1,
-      pageSize: 10,
+      customerGroupTypes: ['SEGMENT'],
     });
   };
 
@@ -40,8 +87,6 @@ export const useGrowCustomerDetailsLedger = ({
     getAllRoutesAPI({
       sellerWorkspaceId: workspaceId,
       customerGroupTypes: ['ROUTE'],
-      pageNo: 1,
-      pageSize: 10,
     });
   };
 
@@ -94,48 +139,61 @@ export const useGrowCustomerDetailsLedger = ({
       {
         name: 'segments',
         label: 'Segments',
+        onBlur: onSelectSegments,
+        onOpen: onOpenSegments,
+        isUpdatingVal: false,
         value: customerData?.segments?.map((i) => {
           return {
             label: i?.name,
             val: i?.id,
           };
         }),
-        options:
-          getAllSegmentsAPIResponse?.data?.[0]?.rootCustomerGroups?.map((i) => {
-            return {
-              label: i?.name,
-              val: i?.id,
-            };
-          }) || [],
-        onOpen: onOpenSegments,
-        isLoading:
+        options: [
+          {
+            label: '',
+            val: '',
+          },
+        ],
+        groups: getAllSegmentsAPIResponse?.data?.[0]?.rootCustomerGroups,
+        folders: getAllSegmentsAPIResponse?.data?.[0]?.folders,
+        isLoadingOptions:
           getAllSegmentsAPIResponse?.isLoading ||
           getAllSegmentsAPIResponse?.isFetching,
       },
       {
         name: 'routes',
         label: 'Routes',
+        onBlur: onSelectRoutes,
+        onOpen: onOpenRoutes,
+        isUpdatingVal: false,
         value: customerData?.routes?.map((i) => {
           return {
             label: i?.name,
             val: i?.id,
           };
         }),
-        options:
-          getAllRoutesAPIResponse?.data?.[0]?.rootCustomerGroups?.map((i) => {
-            return {
-              label: i?.name,
-              val: i?.id,
-            };
-          }) || [],
-        onOpen: onOpenRoutes,
-        isLoading:
+        options: [
+          {
+            label: '',
+            val: '',
+          },
+        ],
+        groups: getAllRoutesAPIResponse?.data?.[0]?.rootCustomerGroups,
+        folders: getAllRoutesAPIResponse?.data?.[0]?.folders,
+        isLoadingOptions:
           getAllRoutesAPIResponse?.isLoading ||
           getAllRoutesAPIResponse?.isFetching,
       },
       {
         name: 'teamMember',
-        label: 'Team Member',
+        label: 'Team Members',
+        onBlur: onSelectTeamMember,
+        onOpen: onOpenTeamMembers,
+        isUpdatingVal:
+          assignMemToCustomerAPIResponse?.isLoading ||
+          removeMemFromCustomerAPIResponse?.isLoading,
+        folders: [],
+        groups: [],
         value: customerData?.teamMembers?.map((i) => {
           return {
             label: i?.name,
@@ -149,8 +207,7 @@ export const useGrowCustomerDetailsLedger = ({
               val: i?.id,
             };
           }) || [],
-        onOpen: onOpenTeamMembers,
-        isLoading:
+        isLoadingOptions:
           fetchTeamMembersAPIResponse?.isLoading ||
           fetchTeamMembersAPIResponse?.isFetching,
       },
@@ -162,6 +219,9 @@ export const useGrowCustomerDetailsLedger = ({
       onOpenRoutes,
       getAllRoutesAPIResponse,
       onOpenTeamMembers,
+      onSelectTeamMember,
+      assignMemToCustomerAPIResponse,
+      removeMemFromCustomerAPIResponse,
     ]
   );
 
@@ -182,7 +242,21 @@ export const useGrowCustomerDetailsLedger = ({
     });
   }, []);
 
+  useEffect(() => {
+    if (
+      assignMemToCustomerAPIResponse?.isSuccess ||
+      removeMemFromCustomerAPIResponse?.isSuccess
+    ) {
+      refreshCustomerData();
+    }
+  }, [assignMemToCustomerAPIResponse, removeMemFromCustomerAPIResponse]);
+
   console.log('assignedInfoMap: ', assignedInfoMap);
 
-  return { ledgerMap, infoMap, assignedInfoMap, isLoadingLedger };
+  return {
+    ledgerMap,
+    infoMap,
+    assignedInfoMap,
+    isLoadingLedger,
+  };
 };

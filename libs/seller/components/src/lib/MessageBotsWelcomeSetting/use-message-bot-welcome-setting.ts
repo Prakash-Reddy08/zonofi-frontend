@@ -16,6 +16,7 @@ export const useMessageBotWelcomeSetting = () => {
   const [params] = useSearchParams();
   const botId = params.get('id');
   const isPlatForm = params.get('isPlatFormBot');
+  const intent = params.get('intent');
   const workspaceId = useAppSelector(getWorkspaceId);
   const variableOptions = useMemo(
     () => [
@@ -32,6 +33,35 @@ export const useMessageBotWelcomeSetting = () => {
     () => [
       { label: 'English', value: 'en' },
       { label: 'Hindi', value: 'hi' },
+    ],
+    []
+  );
+  const intentOptions = useMemo(
+    () => [
+      {
+        label: 'welcome',
+        value: 'welcome',
+      },
+      {
+        label: 'order',
+        value: 'order',
+      },
+      {
+        label: 'campaign',
+        value: 'campaign',
+      },
+      {
+        label: 'signup',
+        value: 'signup',
+      },
+      {
+        label: 'unknown',
+        value: 'unknown',
+      },
+      {
+        label: 'others',
+        value: 'others',
+      },
     ],
     []
   );
@@ -53,6 +83,8 @@ export const useMessageBotWelcomeSetting = () => {
       hi: '',
     },
   });
+
+  const [selectedIntent, setSelectIntent] = useState<string>(intent ?? '');
 
   const [selectedOptions, setSelectedOptions] = useState<
     BotSettingsOptionInfo[]
@@ -340,6 +372,10 @@ export const useMessageBotWelcomeSetting = () => {
     selectedLanguage,
     setSelectedLanguage,
     languageOptions,
+    intentOptions,
     isSaveDisabled,
+    isPlatForm,
+    setSelectIntent,
+    selectedIntent,
   };
 };

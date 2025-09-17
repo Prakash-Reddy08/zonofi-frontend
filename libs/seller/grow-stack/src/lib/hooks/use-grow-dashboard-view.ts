@@ -13,8 +13,9 @@ import {
   ConversationPagination,
   useLazyGetAllMetricsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { DropResult } from '@hello-pangea/dnd';
+import { camelCase, capitalize, upperFirst } from 'lodash';
 
 export enum FunnelTypeEnum {
   MARKETING = 'MARKETING',
@@ -80,6 +81,13 @@ interface MetricOptions {
     [key: string]: MetricValueOptions;
   };
 }
+
+export interface AppliedCustomerFilters {
+  status: string;
+  tagIds: string[];
+  teamMemberIds: string[];
+  searchKey: string;
+}
 export const useGrowDashboardView = ({
   funnelId,
   funnelType,
@@ -109,6 +117,13 @@ export const useGrowDashboardView = ({
   const [getAllMetrics, getAllMetricsReponse] = useLazyGetAllMetricsQuery();
   const [metricOptions, setMetricOptions] = useState<MetricOptions>({
     metricNames: [],
+  });
+  const isInitial = useRef(true);
+  const [appliedFilters, setAppliedFilters] = useState<AppliedCustomerFilters>({
+    status: 'all',
+    tagIds: [],
+    teamMemberIds: [],
+    searchKey: '',
   });
   // Fetch group members for a specific group
   const fetchGroupMembers = useCallback(
@@ -156,6 +171,12 @@ export const useGrowDashboardView = ({
           pageSize: pageSize || 20,
           sellerWorkspaceId: workspaceId,
           isConversation: true,
+          ...(appliedFilters.status === 'all'
+            ? {}
+            : { status: upperFirst(camelCase(appliedFilters.status)) }),
+          ...(appliedFilters.tagIds.length > 0
+            ? { tag: appliedFilters.tagIds?.[0] }
+            : {}),
         }).unwrap();
 
         setGroupMembersData((prev) => ({
@@ -217,7 +238,7 @@ export const useGrowDashboardView = ({
         }));
       }
     },
-    [workspaceId]
+    [workspaceId, appliedFilters]
   );
 
   const loadMoreGroupMembers = useCallback(
@@ -673,9 +694,14 @@ export const useGrowDashboardView = ({
       });
       // Fetch members for all groups
       fetchAllGroupMembers(sortedGroups);
+      isInitial.current = false;
     }
   }, [getGroupAPIResponse]);
 
+  useEffect(() => {
+    if (isInitial.current) return;
+    fetchAllGroupMembers(items);
+  }, [appliedFilters]);
   useEffect(() => {
     if (!funnelId) return;
     getGroupAPI({
@@ -784,5 +810,7 @@ export const useGrowDashboardView = ({
     onMoveCustomerToDifferentGroup,
     getMetricOperator,
     metricOptions,
+    appliedFilters,
+    setAppliedFilters,
   };
 };
