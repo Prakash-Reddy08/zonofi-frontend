@@ -281,13 +281,13 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
         )}
       </div>
       <div className="grow-dashboard-filters-right">
-        {/* <ZoInputText
+        <ZoInputText
           startAdornment={<img src={SHARED_SVGS.SearchIconNew} alt="" />}
-          placeholder="Search"
+          placeholder="Search by customer name"
           name="search"
           onBlur={() => {}}
           inputFieldProps={{
-            placeholder: 'Search',
+            placeholder: 'Search by customer name',
             onChange: (e) => {
               setAppliedFilters?.((prev) => ({
                 ...prev,
@@ -298,8 +298,12 @@ export const GrowFilters: React.FC<GrowFiltersProps> = ({
           }}
           customZoInputContainerStyle={{
             backgroundColor: '#fff',
+            height: '28px',
           }}
-        /> */}
+          inputStyles={{
+            height: '28px',
+          }}
+        />
         <div className="groups-filter-vertical-line"></div>
         <div
           className="grow-dashboard-filters-right-actions-dropdown"

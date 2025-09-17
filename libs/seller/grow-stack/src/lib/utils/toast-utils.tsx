@@ -1,6 +1,7 @@
 import { triggerToast } from '@zonofi/seller-design-system';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { TypeOptions } from 'react-toastify';
+import React from 'react';
 export const triggerToastMessage = ({
   message,
   type,
