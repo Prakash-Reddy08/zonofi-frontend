@@ -209,6 +209,9 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     fetchData,
     removeWelcomeMenuSurveyFormItem,
     removeSupportMenuSurveyFormItem,
+    setSelectIntent,
+    selectedIntent,
+    intentOptions,
   } = useMessageBotsDefaultSettings({ isPlatFormBot });
 
   const sensors = useSensors(
@@ -267,6 +270,29 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                 value={botName}
                 disabled={isPlatFormBot && botId !== 'sales-welcome'}
               />
+
+              <div
+                className="message-bot-welcome-setting-top-container-language-top"
+                style={{ marginTop: 24 }}
+              >
+                <div className="message-bot-welcome-setting-top-container-language-top-container">
+                  <div className="primary-font-semibold seller-font-size-medium">
+                    Bot Intent
+                  </div>
+                  <div className="primary-font-regular seller-font-size-regular message-bot-welcome-setting-top-container-language-top-container-description">
+                    Choose a message intent type.
+                  </div>
+                </div>
+                <ZoSelect
+                  placeholder="Select Intent"
+                  onBlur={() => {}}
+                  options={intentOptions}
+                  value={selectedIntent}
+                  onSelectValue={(val) => {
+                    setSelectIntent(val);
+                  }}
+                />
+              </div>
             </MessageBotSettingContainer>
             {isPlatFormBot && botId !== 'sales-welcome' ? null : botId !==
               'sales-welcome' ? (
