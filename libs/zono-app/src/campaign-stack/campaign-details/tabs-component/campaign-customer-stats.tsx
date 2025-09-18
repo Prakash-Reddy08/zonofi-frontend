@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   ListFilterKeys,
   MobileSiftScreen,
@@ -12,15 +12,29 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { usePagination } from '../../../helpers';
-import { Text } from '../../../common';
-import { isEmpty } from 'lodash';
+import { Avatar, Text } from '../../../common';
+import { isEmpty, uniqBy } from 'lodash';
 import { colors, globalStyles } from '../../../styles';
 import { Dropdown } from 'react-native-element-dropdown';
 import moment from 'moment';
 import { ACTUAL_WIDTH } from 'libs/zono-app/src/constants';
+import { Strings } from 'libs/zono-app/src/locales';
 
 interface CampaignCustomerStatsProps {
   campaignId: string;
+}
+
+interface CampaignCustomer {
+  id: string;
+  customerInfo: {
+    name: string;
+    firmName: string;
+    code: string;
+  };
+  sent: boolean;
+  impression: boolean;
+  engaged: boolean;
+  ordered: boolean;
 }
 
 export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
@@ -42,6 +56,9 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
   const [attemptId, setAttemptId] = useState<string>('');
   const [formattedAttempts, setFormattedAttempts] = useState<
     { label: string; value: string }[]
+  >([]);
+  const [campaignCustomers, setCampaignCustomers] = useState<
+    CampaignCustomer[]
   >([]);
 
   useEffect(() => {
@@ -94,6 +111,34 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
   }, [campaignAttemptResponse, formattedAttempts]);
 
   useEffect(() => {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      campaignAttemptResponse?.isSuccess &&
+      campaignAttemptResponse?.data?.data?.attempts
+    ) {
+      const { customers } = campaignAttemptResponse.data.data.attempts;
+
+      const mappedCustomers = customers.map((cust: any) => ({
+        id: cust.id,
+        customerInfo: {
+          name: cust?.firstName,
+          firmName: cust?.firmName,
+          code: cust?.customerCode,
+        },
+        sent: !!cust.stats?.MESSAGE_SENT,
+        impression: !!cust.stats?.MESSAGE_SEEN,
+        engaged: !!cust.stats?.engaged,
+        ordered: !!cust.stats?.orderedCount,
+      }));
+
+      setCampaignCustomers((prev) =>
+        uniqBy([...prev, ...mappedCustomers], 'id')
+      );
+    }
+  }, [campaignAttemptResponse, pageNo, config]);
+
+  useEffect(() => {
     paginate(
       campaignAttemptResponse,
       campaignAttemptResponse?.data?.data,
@@ -105,6 +150,78 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
     if (!isEmpty(campaignAttemptResponse?.data?.data)) {
       nextPage();
     }
+  };
+
+  const CampaignCustomersStatsItem: React.FC<{
+    customer: CampaignCustomer;
+  }> = ({ customer }) => {
+    console.log('customer', customer);
+
+    return (
+      <View>
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.gap8,
+            globalStyles.mB16,
+          ]}
+        >
+          <Avatar
+            id={customer.id}
+            title={customer.customerInfo.name}
+            styles={{ marginHorizontal: 0 }}
+            size={32}
+            labelStyles={{ fontSize: 12 }}
+          />
+
+          {/* Text container */}
+          <View
+            style={{
+              flex: 1,
+              maxWidth: ACTUAL_WIDTH * 0.45,
+            }}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesRegular14,
+                { color: colors['lightTheme'].phantomBlack },
+              ]}
+              numberOfLines={1}
+            >
+              {customer.customerInfo.name}
+            </Text>
+
+            <View
+              style={[globalStyles.flexRowAlCenter, globalStyles.flexShrink1]}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular12,
+                  globalStyles.flexShrink1,
+                  { color: colors['lightTheme'].dimGray },
+                ]}
+                numberOfLines={1}
+              >
+                {customer.customerInfo.firmName}
+              </Text>
+
+              {customer.customerInfo.code && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular12,
+                    globalStyles.flexShrink1,
+                    { color: colors['lightTheme'].dimGray },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {` ${Strings.DOT_SEPERATOR_M} ${customer.customerInfo.code}`}
+                </Text>
+              )}
+            </View>
+          </View>
+        </View>
+      </View>
+    );
   };
 
   return (
@@ -163,6 +280,35 @@ export const CampaignCustomersStats: React.FC<CampaignCustomerStatsProps> = ({
             }}
           />
         </View>
+      </View>
+
+      <View
+        style={[
+          globalStyles.pV20,
+          globalStyles.pL16,
+          globalStyles.borderRd12,
+          globalStyles.mT12,
+          globalStyles.mB16,
+          { backgroundColor: colors['lightTheme'].white, overflow: 'hidden' },
+        ]}
+      >
+        <FlatList
+          data={campaignCustomers}
+          renderItem={({ item }) => (
+            <CampaignCustomersStatsItem customer={item} />
+          )}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          ListFooterComponent={
+            pageNo !== 1 && config.paginatedLoading ? (
+              <ActivityIndicator
+                size={'small'}
+                color={colors['lightTheme'].secondaryBlack}
+              />
+            ) : null
+          }
+          contentContainerStyle={{ ...globalStyles.pB40 }}
+        />
       </View>
     </View>
   );
