@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.zotok.qa</string>
+	<string>com.zotok</string>
 	<key>PROJECT_ID</key>
 	<string>zonodigital</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:456126078185:ios:5667f0b7065acf3904e478</string>
+	<string>1:456126078185:ios:21b83d4473a29bdb04e478</string>
 </dict>
 </plist>
