@@ -290,6 +290,9 @@ export interface BulkImportDataRecord {
   toDate?: string;
   openingBalance?: number;
   closingBalance?: number;
+
+  customerId?: string;
+  lines?: any[];
 }
 
 export interface ERPMappingSuggested {
