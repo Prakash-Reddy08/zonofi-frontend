@@ -1,5 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState, store } from '../root';
+import { MultiToastType } from '../helpers';
 import {
   ChannelListResponse,
   StoredFolder,
@@ -23,6 +24,7 @@ export interface ActionToastDataType {
   visibility: boolean;
   title: string;
   description: string;
+  type?: MultiToastType;
 }
 
 interface UpdateChannelListForUnreadParams {
