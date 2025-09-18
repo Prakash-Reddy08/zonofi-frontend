@@ -232,7 +232,7 @@ export const useProductDetails = () => {
             activeProduct?.PTR / 100 -
             activeProduct?.price / 100
           ).toFixed(2)}`,
-          moq: activeProduct?.minOrderQty,
+          moq: activeProduct?.minOrderuse - conversation - list.tsQty,
         },
         // images: activeProduct?.assets?.map((i) => i?.redirectUrl),
         images:

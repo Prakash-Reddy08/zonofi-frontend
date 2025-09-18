@@ -21,7 +21,6 @@ import {
 export const GrowCustomerDetailsScreen: React.FC = () => {
   const [params] = useSearchParams();
   const customerId = params?.get('id');
-
   const {
     conversationsData,
     closedConversationsData,
@@ -32,7 +31,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     chips,
     loadMoreDataClosed,
     hasMoreDataClosed,
-  } = useGetConversationList({ customerId });
+  } = useGetConversationList({});
 
   const {
     onBack,
