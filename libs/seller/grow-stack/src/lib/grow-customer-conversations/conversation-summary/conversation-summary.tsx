@@ -9,26 +9,36 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
-import { SHARED_SVGS } from '@zonofi/shared';
-import { GetStatus } from '../../components';
+import { SHARED_SVGS, Spinner } from '@zonofi/shared';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { AssignedTeamMembersModal } from '../assign-team-members-modal/assigned-team-members-modal';
 import { findTagType, StatusClassMap } from '../../helpers';
 import { TagsIcon } from '../constants';
-import { useUpdateStatus } from '../hooks';
-import { ModalContentItemData } from '../types';
+import { useAssignTeamMember, useUpdateStatus } from '../hooks';
+import { ConversationModalState, ModalContentItemData } from '../types';
+import { ToastMessageProps } from '@zonofi/zo-components';
 
 interface ConversationSummaryProps {
   onAssignTeamMember: () => void;
   updateConversations?: (val: ConversationData) => void;
-  findStatusCategory?: (status: string) => ConversationStatusGroup;
+  modalState?: ConversationModalState;
+  setToast: React.Dispatch<React.SetStateAction<ToastMessageProps>>;
+  loading?: boolean;
+  setLoading?: (val: boolean) => void;
 }
 
 export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   onAssignTeamMember,
   updateConversations = () => {},
+  modalState = {} as ConversationModalState,
+  setToast,
+  loading = false,
+  setLoading = () => {},
 }) => {
+  const statusMap = useAppSelector(getConversationStatusMap);
+
   const currentConversation = useAppSelector(getCurrentConversation);
+
   const {
     lastMessage,
     status,
@@ -37,7 +47,12 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
     conversationId,
   } = currentConversation ?? ({} as ConversationData);
 
-  console.log('status current : ', status);
+  const { onUpdateAssignee } = useAssignTeamMember({
+    updateConversations,
+    modalState,
+    setToast,
+    setLoading,
+  });
 
   const { statusData, onUpdateStatus } = useUpdateStatus({
     updateConversations: (item: ConversationData) => {
@@ -64,8 +79,6 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
   const [changeStatusDropdownOpen, setChangeStatusDropdownOpen] =
     useState<boolean>(false);
 
-  const statusMap = useAppSelector(getConversationStatusMap);
-
   const findStatusCategory = useCallback(
     (status: string): ConversationStatusGroup | ConversationStatusAssigned => {
       return (Object.entries(statusMap).find(([_, values]) =>
@@ -76,6 +89,7 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
     },
     [statusMap]
   );
+
   const statusClassName = StatusClassMap[findStatusCategory(status)];
 
   return (
@@ -152,7 +166,9 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
         {assignedTo.length === 0 ? (
           <div
             className="conversation-summary-assignee-btn"
-            onClick={() => setExpanded((prev) => !prev)}
+            onClick={() => {
+              onAssignTeamMember();
+            }}
           >
             <img
               src={SHARED_SVGS.AssignTeamMemberBtn}
@@ -164,6 +180,8 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
               Assign Team Member
             </span>
           </div>
+        ) : loading ? (
+          <Spinner color="#32A7E8" size="small" />
         ) : (
           <div
             className="conversation-summary-assignee-btn green"
@@ -185,8 +203,11 @@ export const ConversationSummary: React.FC<ConversationSummaryProps> = ({
         {expanded && (
           <AssignedTeamMembersModal
             assignedTeamMembers={assignedTo}
+            conversationId={conversationId}
+            onDeleteTeamMember={onUpdateAssignee}
             onAssignTeamMembers={onAssignTeamMember}
             onClose={() => setExpanded(false)}
+            loading={loading}
           />
         )}
       </div>

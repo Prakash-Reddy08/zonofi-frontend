@@ -112,11 +112,18 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             <div className="message-input-input-dropdown-container">
               {Object.entries(dropDownOptions).map(([key, value]) => (
                 <span
-                  className="message-input-input-dropdown-container-item primary-font-regular seller-font-size-regular"
+                  className={`message-input-input-dropdown-container-item ${
+                    selectedOption === key ? 'selected' : ''
+                  } primary-font-regular seller-font-size-regular`}
                   key={key}
                   onClick={() => {
-                    setSelectedOption(key as ConversationSendMessageDropdown);
-                    setExpandedDropdownOptions(false);
+                    selectedOption !== key &&
+                      (() => {
+                        setSelectedOption(
+                          key as ConversationSendMessageDropdown
+                        );
+                        setExpandedDropdownOptions(false);
+                      })();
                   }}
                 >
                   {value}

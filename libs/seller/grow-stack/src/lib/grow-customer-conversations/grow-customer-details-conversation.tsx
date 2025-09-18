@@ -44,8 +44,7 @@ export const GrowCustomerDetailsConversation: React.FC<
     useGetConversationMessageList({
       conversationId,
     });
-  const { onActionPress, modalState, updateSelectedConversation } =
-    useGetCommonConverationFunctions();
+  const { onActionPress, modalState } = useGetCommonConverationFunctions();
 
   const [open, setOpen] = useState<boolean>(false);
   const [toast, setToast] = useState<ToastMessageProps>({
@@ -53,6 +52,8 @@ export const GrowCustomerDetailsConversation: React.FC<
     displayToast: false,
     type: 'success',
   });
+  const [loadingUpdateTeamMember, setLoadingUpdateTeamMember] =
+    useState<boolean>(false);
 
   return (
     <div className="grow-customer-details-conversation">
@@ -77,6 +78,10 @@ export const GrowCustomerDetailsConversation: React.FC<
           <ConversationSummary
             key={currentConversation.status}
             updateConversations={updateConversations}
+            modalState={modalState}
+            setToast={setToast}
+            loading={loadingUpdateTeamMember}
+            setLoading={setLoadingUpdateTeamMember}
             onAssignTeamMember={() => {
               onActionPress({
                 action: 'assign',
@@ -105,9 +110,10 @@ export const GrowCustomerDetailsConversation: React.FC<
         openDrawer={open}
         onClose={() => setOpen(false)}
         conversationId={conversationId}
-        updateConversations={updateSelectedConversation}
+        updateConversations={updateConversations}
         modalState={modalState}
         setToast={setToast}
+        setLoading={setLoadingUpdateTeamMember}
       />
       <ZoToast
         toastMessage={toast?.toastMessage}

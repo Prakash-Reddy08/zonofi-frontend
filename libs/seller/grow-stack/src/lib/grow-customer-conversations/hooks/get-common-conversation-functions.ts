@@ -61,10 +61,6 @@ export const useGetCommonConverationFunctions = () => {
     setModalState(modalInitialState);
   };
 
-  const updateSelectedConversation = (conversation: ConversationData) => {
-    dispatch(updateCurrentConversation(conversation));
-  };
-
   const findTagType = (tag: string): TagsKey => {
     return (
       (Object.entries(TAGS_MAP).find(([_, values]) =>
@@ -78,7 +74,6 @@ export const useGetCommonConverationFunctions = () => {
     onActionPress,
     modalState,
     onCloseModal,
-    updateSelectedConversation,
     findTagType,
   };
 };
