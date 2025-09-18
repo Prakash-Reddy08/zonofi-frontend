@@ -132,7 +132,7 @@ export const GrowCustomerInfoTab: React.FC<{
       </span>
       <div className="grow-customer-details-info-tab-container">
         <div className="grow-customer-details-info-column">
-          <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+          <span className="primary-font-semibold seller-font-size-medium grow-customer-details-span-black  grow-customer-details-info-column-span">
             Physical Address
           </span>
           {physicalAddress?.map((i) => {
@@ -180,7 +180,7 @@ export const GrowCustomerInfoTab: React.FC<{
         </div>
         {showShippingAddress && (
           <div className="grow-customer-details-info-column">
-            <span className="primary-font-semibold seller-font-size-regular grow-customer-details-span-black  grow-customer-details-info-column-span">
+            <span className="primary-font-semibold seller-font-size-medium grow-customer-details-span-black  grow-customer-details-info-column-span">
               Shipping Address
             </span>
             {shippingAddress?.map((i) => {
@@ -212,7 +212,7 @@ export const GrowCustomerInfoTab: React.FC<{
                     <Input
                       inputVal={i?.value?.toString()}
                       name={i?.name}
-                      disabled={false}
+                      disabled={i?.disabled || false}
                       onBlur={(key, val) => onBlur(key, val, 'shippingAddress')}
                       isLoading={isLoading}
                     />

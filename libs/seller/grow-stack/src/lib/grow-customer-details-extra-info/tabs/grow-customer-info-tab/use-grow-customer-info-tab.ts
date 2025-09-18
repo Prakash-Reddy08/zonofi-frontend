@@ -5,6 +5,10 @@ import {
 import { key } from 'localforage';
 import { camelCase, startCase } from 'lodash';
 import { useEffect, useMemo, useState } from 'react';
+import {
+  physicalAddressFieldOrderMap,
+  shippingAddressFieldOrderMap,
+} from '../../../constants';
 
 export const useGrowCustomerInfoTab = ({
   customerData,
@@ -21,8 +25,7 @@ export const useGrowCustomerInfoTab = ({
     }[]
   >([]);
   const [stateLookup, setStateLookup] = useState<Record<string, string>>({});
-  const [showShippingAddress, setShowShippingAddress] =
-    useState<boolean>(false);
+  const [showShippingAddress, setShowShippingAddress] = useState<boolean>(true);
 
   const otherDetails1 = useMemo(
     () => [
@@ -79,40 +82,46 @@ export const useGrowCustomerInfoTab = ({
   );
 
   const physicalAddress = useMemo(
-    () => [
-      ...Object.entries(
-        customerData?.physicalAddress ?? { address1: '', address2: '' }
-      ).map(([key, value]) => ({
-        label: startCase(camelCase(key)),
-        value: value || '',
-        name: key,
-        disabled: false,
-      })),
-      {
-        label: 'Pincode',
-        value: customerData?.postalCode || '',
-        name: 'postalCode',
-        disabled: false,
-      },
-      {
-        label: 'City',
-        value: customerData?.cityName || '',
-        name: 'city',
-        disabled: false,
-      },
-      {
-        label: 'State',
-        value: customerData?.stateDetails?.stateCode || '',
-        name: 'stateCode',
-        disabled: false,
-      },
-      {
-        label: 'Country Code',
-        value: customerData?.shippingAddress?.countryCode || '',
-        name: 'countryId',
-        disabled: true,
-      },
-    ],
+    () =>
+      [
+        ...Object.entries(
+          customerData?.physicalAddress ?? { address1: '', address2: '' }
+        ).map(([key, value]) => ({
+          label: startCase(camelCase(key)),
+          value: value || '',
+          name: key,
+          disabled: false,
+          order: physicalAddressFieldOrderMap[key],
+        })),
+        {
+          label: 'Pincode',
+          value: customerData?.postalCode || '',
+          name: 'postalCode',
+          disabled: false,
+          order: physicalAddressFieldOrderMap['postalCode'],
+        },
+        {
+          label: 'City',
+          value: customerData?.cityName || '',
+          name: 'city',
+          disabled: false,
+          order: physicalAddressFieldOrderMap['city'],
+        },
+        {
+          label: 'State',
+          value: customerData?.stateDetails?.stateCode || '',
+          name: 'stateCode',
+          disabled: false,
+          order: physicalAddressFieldOrderMap['stateCode'],
+        },
+        {
+          label: 'Country Code',
+          value: customerData?.shippingAddress?.countryCode || '',
+          name: 'countryId',
+          disabled: true,
+          order: physicalAddressFieldOrderMap['countryId'],
+        },
+      ].sort((a, b) => a.order - b.order),
     [customerData]
   );
   const shippingAddress = useMemo(
@@ -127,12 +136,15 @@ export const useGrowCustomerInfoTab = ({
             state: string;
             countryCode: string;
           })
-      )?.map(([key, value]) => ({
-        label: startCase(camelCase(key)),
-        value: value || '',
-        name: key,
-        ...(key?.includes('country') ? { disabled: true } : {}),
-      })),
+      )
+        ?.map(([key, value]) => ({
+          label: startCase(camelCase(key)),
+          value: value || '',
+          name: key,
+          order: shippingAddressFieldOrderMap[key],
+          ...(key?.includes('country') ? { disabled: true } : {}),
+        }))
+        .sort((a, b) => a.order - b.order),
     [customerData?.shippingAddress]
   );
 

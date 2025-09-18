@@ -203,6 +203,28 @@ export const useGrowCustomerDetailsScreen = () => {
     });
   };
 
+  const matchPhysicalAndShippingAddress = (
+    customerData: CustomerSearchResponse
+  ) => {
+    const shippingAddress = {
+      address: customerData?.shippingAddress?.shippingAddress1,
+      city: customerData?.shippingAddress?.city,
+      state: customerData?.shippingAddress?.state,
+      pincode: customerData?.shippingAddress?.pincode,
+      country: customerData?.shippingAddress?.countryCode,
+    };
+
+    const physicalAddress = {
+      address: customerData?.physicalAddress?.address1,
+      city: customerData?.cityName,
+      state: customerData?.stateDetails.name,
+      pincode: customerData?.postalCode,
+      country: customerData?.countryCode,
+    };
+
+    return JSON.stringify(shippingAddress) === JSON.stringify(physicalAddress);
+  };
+
   const callCustomerDetails = () => {
     getCustomerDetailsAPI({
       workspaceId: workspaceId,
