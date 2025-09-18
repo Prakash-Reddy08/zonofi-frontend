@@ -248,6 +248,10 @@ import { ReactComponent as FreeProduct } from './svgs/free_product.svg';
 import { ReactComponent as DiscountOffer } from './svgs/discount_offer.svg';
 import { ReactComponent as EditIconBlack } from './svgs/edit-icon.svg';
 
+import OrdersIcon from './svgs/Order.svg';
+import InvoiceIcon from './svgs/invoiceIcon.svg';
+import LedgerIcon from './svgs/Ledger.svg';
+
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
   UnReadBellIcon: UnReadBellIcon,
@@ -481,6 +485,9 @@ export const Z_SVGS = {
   FreeProduct,
   DiscountOffer,
   EditIconBlack,
+  OrdersIcon,
+  InvoiceIcon,
+  LedgerIcon,
 };
 
 export const Z_PNGS = {
