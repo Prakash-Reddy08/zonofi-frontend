@@ -4,6 +4,7 @@ import {
   ConversationListResponse,
   ConversationMessagesRequest,
   ConversationMessagesResponse,
+  ConversationStatusAssigned,
   ConversationStatusGroup,
   ConversationStatusResponse,
   MessageMediaRequest,
@@ -69,13 +70,24 @@ export const conversationApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const statusMap: Record<ConversationStatusGroup, string[]> = {
+            const statusMap: Record<
+              ConversationStatusGroup | ConversationStatusAssigned,
+              string[]
+            > = {
               [ConversationStatusGroup.OPEN]: [],
               [ConversationStatusGroup.INPROGRESS]: [],
               [ConversationStatusGroup.CLOSED]: [],
+              [ConversationStatusAssigned.ASSIGNED]: [],
             };
             data.statuses.forEach(({ category, status }) => {
-              statusMap[category].push(status);
+              if (
+                category === ConversationStatusGroup.INPROGRESS &&
+                status === ConversationStatusAssigned.ASSIGNED
+              ) {
+                statusMap[ConversationStatusAssigned.ASSIGNED].push(status);
+              } else {
+                statusMap[category].push(status);
+              }
             });
             dispatch(loadConversationStatusMap(statusMap));
           })

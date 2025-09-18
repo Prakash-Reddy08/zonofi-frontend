@@ -24,7 +24,8 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
     chips,
     loadMoreDataClosed,
     hasMoreDataClosed,
-  } = useGetConversationList({});
+    updateConversations,
+  } = useGetConversationList({ customerId });
 
   const {
     onBack,
@@ -98,6 +99,7 @@ export const GrowCustomerDetailsScreen: React.FC = () => {
             <GrowCustomerDetailsConversation
               conversationId={conversationId}
               onBackClick={onConversationBackClick}
+              updateConversations={updateConversations}
             />
           ) : (
             <>
